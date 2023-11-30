@@ -541,4 +541,9 @@ public class SysUserServiceImpl implements ISysUserService
         }
         return successMsg.toString();
     }
+
+    @Override
+    public List<SysUser> selectUserByNameLike(String name) {
+        return userMapper.selectUserByNameLike(name);
+    }
 }

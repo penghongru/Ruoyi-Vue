@@ -53,6 +53,13 @@ public class SysUserController extends BaseController
     @Autowired
     private ISysPostService postService;
 
+
+    @GetMapping("/name/search")
+    public AjaxResult searchByName(String name) {
+        return AjaxResult.success(userService.selectUserByNameLike(name));
+    }
+
+
     /**
      * 获取用户列表
      */

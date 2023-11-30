@@ -1,6 +1,16 @@
 import request from '@/utils/request'
 import { parseStrEmpty } from "@/utils/ruoyi";
 
+// 根据用户名搜索用户
+export function searchUserByName(query) {
+  return request({
+    url: '/system/user/name/search',
+    method: 'get',
+    params: {
+      name: query,
+    }
+  })
+}
 // 查询用户列表
 export function listUser(query) {
   return request({

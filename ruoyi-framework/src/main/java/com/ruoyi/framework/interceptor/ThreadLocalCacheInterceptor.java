@@ -17,7 +17,10 @@ public class ThreadLocalCacheInterceptor implements HandlerInterceptor {
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
-        RequestThreadLocalUtil.setLoginUser(SecurityUtils.getLoginUser());
+        try {
+            RequestThreadLocalUtil.setLoginUser(SecurityUtils.getLoginUser());
+        } catch (Exception e) {
+        }
         return true;
     }
 

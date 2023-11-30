@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.basic.mapper.SalesAreaMapper">
+    
+    <resultMap type="SalesArea" id="SalesAreaResult">
+        <result property="id"    column="id"    />
+        <result property="portName"    column="port_name"    />
+        <result property="address"    column="address"    />
+        <result property="principal"    column="principal"    />
+        <result property="principalName"    column="principal_name"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectSalesAreaVo">
+        select id, port_name, address, principal, principal_name, create_by, create_time, update_by, update_time from jiayuhua_sales_area
+    </sql>
+
+    <select id="selectSalesAreaList" parameterType="SalesArea" resultMap="SalesAreaResult">
+        <include refid="selectSalesAreaVo"/>
+        <where>  
+            <if test="portName != null  and portName != ''"> and port_name like concat('%', #{portName}, '%')</if>
+            <if test="address != null  and address != ''"> and address like concat('%', #{address}, '%')</if>
+            <if test="principalName != null  and principalName != ''"> and principal_name like concat('%', #{principalName}, '%')</if>
+        </where>
+        order by create_time desc
+    </select>
+    
+    <select id="selectSalesAreaById" parameterType="Long" resultMap="SalesAreaResult">
+        <include refid="selectSalesAreaVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertSalesArea" parameterType="SalesArea" useGeneratedKeys="true" keyProperty="id">
+        insert into jiayuhua_sales_area
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="portName != null and portName != ''">port_name,</if>
+            <if test="address != null and address != ''">address,</if>
+            <if test="principal != null">principal,</if>
+            <if test="principalName != null and principalName != ''">principal_name,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null and updateBy != ''">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="portName != null and portName != ''">#{portName},</if>
+            <if test="address != null and address != ''">#{address},</if>
+            <if test="principal != null">#{principal},</if>
+            <if test="principalName != null and principalName != ''">#{principalName},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null and updateBy != ''">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateSalesArea" parameterType="SalesArea">
+        update jiayuhua_sales_area
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="portName != null and portName != ''">port_name = #{portName},</if>
+            <if test="address != null and address != ''">address = #{address},</if>
+            <if test="principal != null">principal = #{principal},</if>
+            <if test="principalName != null and principalName != ''">principal_name = #{principalName},</if>
+            <if test="createBy != null and createBy != ''">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteSalesAreaById" parameterType="Long">
+        delete from jiayuhua_sales_area where id = #{id}
+    </delete>
+
+    <delete id="deleteSalesAreaByIds" parameterType="String">
+        delete from jiayuhua_sales_area where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
