@@ -50,23 +50,91 @@ values ('花生', '斤', 'admin', 'admin'),
 drop table if exists jiayuhua_sales_area;
 create table jiayuhua_sales_area
 (
-    id          bigint(20)   not null auto_increment comment '主键id',
-    port_name   varchar(128) not null default '' comment '港口名称',
-    address     varchar(255) not null default '' comment '地址',
-    principal   bigint(20)   not null comment '负责人ID',
-    principal_name   varchar(255)   not null comment '负责人名称',
-    create_by   varchar(64)  not null default '' comment '创建者',
-    create_time datetime     not null default current_timestamp comment '创建时间',
-    update_by   varchar(64)  not null default '' comment '更新者',
-    update_time datetime     not null default current_timestamp comment '更新时间',
+    id             bigint(20)   not null auto_increment comment '主键id',
+    port_name      varchar(128) not null default '' comment '港口名称',
+    address        varchar(255) not null default '' comment '地址',
+    principal      bigint(20)   not null comment '负责人ID',
+    principal_name varchar(255) not null comment '负责人名称',
+    create_by      varchar(64)  not null default '' comment '创建者',
+    create_time    datetime     not null default current_timestamp comment '创建时间',
+    update_by      varchar(64)  not null default '' comment '更新者',
+    update_time    datetime     not null default current_timestamp comment '更新时间',
     primary key (id)
 ) engine = innodb
   auto_increment = 1000000 comment = '销售区域表';
 
 -- ----------------------------
--- 初始化-品名表
+-- 初始化-销售区域表
 -- ----------------------------
-insert into jiayuhua_sales_area (port_name, address, principal,principal_name, create_by, update_by)
-VALUES ('天津港','天津市北辰区',1,'admin','admin','admin'),
-       ('惠州港','惠州市大亚湾',1,'admin','admin','admin'),
-       ('上海港','上海市普陀区',1,'admin','admin','admin');
+insert into jiayuhua_sales_area (port_name, address, principal, principal_name, create_by, update_by)
+VALUES ('天津港', '天津市北辰区', 1, 'admin', 'admin', 'admin'),
+       ('惠州港', '惠州市大亚湾', 1, 'admin', 'admin', 'admin'),
+       ('上海港', '上海市普陀区', 1, 'admin', 'admin', 'admin');
+-- ----------------------------
+-- 3、运输车队表
+-- ----------------------------
+drop table if exists jiayuhua_transport_fleet;
+create table jiayuhua_transport_fleet
+(
+    id                            bigint(20)   not null auto_increment comment '主键id',
+    unit_name                     varchar(255) not null default '' comment '单位名称',
+    tax_id                        varchar(128) not null default '' comment '税号',
+    unified_social_credit_code    varchar(128) not null comment '统一社会信用代码',
+    registered_address            varchar(255) comment '注册地址',
+    registered_capital            varchar(32) comment '注册资金',
+    payee_name                    varchar(64) comment '收款人',
+    payment_account               varchar(128) comment '收款账号',
+    bank_name                     varchar(255) comment '开户行',
+    contact_person                varchar(64) comment '联系人',
+    contact_number                varchar(32) comment '联电话',
+    responsible                   bigint(20)   not null comment '责任人ID',
+    responsible_name              varchar(255) not null comment '责任人',
+    reconciliation_contact        varchar(64) comment '对账联系人',
+    reconciliation_contact_number varchar(32) comment '对账联系电话',
+    receiving_email               varchar(128) comment '收件邮箱',
+    appendix_1                    varchar(255) comment '附件1',
+    appendix_2                    varchar(255) comment '附件2',
+    appendix_3                    varchar(255) comment '附件3',
+    billing_address               varchar(255) comment '开票地址',
+    billing_phone                 varchar(32) comment '开票电话',
+    fax                           varchar(64) comment '传真',
+    area                          varchar(8) comment '区域',
+    create_by                     varchar(64)  not null default '' comment '创建者',
+    create_time                   datetime     not null default current_timestamp comment '创建时间',
+    update_by                     varchar(64)  not null default '' comment '更新者',
+    update_time                   datetime     not null default current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 1000000 comment = '运输车队表';
+
+-- ----------------------------
+-- 初始化-运输车队表
+-- ----------------------------
+insert into jiayuhua_transport_fleet (unit_name, tax_id, unified_social_credit_code, registered_address,
+                                      registered_capital,
+                                      payee_name, payment_account, bank_name, contact_person, contact_number,
+                                      responsible,
+                                      responsible_name, reconciliation_contact, reconciliation_contact_number,
+                                      receiving_email,
+                                      billing_address, billing_phone, fax, area, create_by, update_by)
+VALUES ('锦州嘉鑫华货物代理有限公司',
+        '91210700MA0TTGTXXP',
+        '91210700MA0TTGTXXP',
+        '辽宁省锦州经济技术开发区滨海花园17-31号',
+        '100万',
+        '锦州嘉鑫华货物代理有限公司',
+        '410100645305262',
+        '锦州银行股份有限公司天桥支行',
+        '张文凯',
+        '15204150995',
+        '1',
+        '管理员',
+        '张文凯',
+        '15204150995',
+        '',
+        '',
+        '',
+        '',
+        '北方',
+        '管理员',
+        '管理员');
