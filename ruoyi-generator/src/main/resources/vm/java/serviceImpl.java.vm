@@ -18,6 +18,7 @@ import ${packageName}.domain.${subClassName};
 import ${packageName}.mapper.${ClassName}Mapper;
 import ${packageName}.domain.${ClassName};
 import ${packageName}.service.I${ClassName}Service;
+import com.ruoyi.common.utils.RequestThreadLocalUtil;
 
 import javax.annotation.Resource;
 
@@ -66,9 +67,18 @@ public class ${ClassName}ServiceImpl implements I${ClassName}Service {
     @Override
     public int insert${ClassName}(${ClassName} ${className}) {
 #foreach ($column in $columns)
-#if($column.javaField == 'createTime')
+    #if($column.javaField == 'createTime')
         ${className}.setCreateTime(DateUtils.getNowDate());
-#end
+    #end
+    #if($column.javaField == 'createBy')
+        ${className}.setCreateBy(RequestThreadLocalUtil.getLoginUser().getUsername());
+    #end
+    #if($column.javaField == 'updateTime')
+        ${className}.setUpdateTime(DateUtils.getNowDate());
+    #end
+    #if($column.javaField == 'updateBy')
+        ${className}.setUpdateBy(RequestThreadLocalUtil.getLoginUser().getUsername());
+    #end
 #end
 #if($table.sub)
         int rows = ${className}Mapper.insert${ClassName}(${className});
@@ -91,9 +101,12 @@ public class ${ClassName}ServiceImpl implements I${ClassName}Service {
     @Override
     public int update${ClassName}(${ClassName} ${className}) {
 #foreach ($column in $columns)
-#if($column.javaField == 'updateTime')
+    #if($column.javaField == 'updateTime')
         ${className}.setUpdateTime(DateUtils.getNowDate());
-#end
+    #end
+    #if($column.javaField == 'updateBy')
+        ${className}.setUpdateBy(RequestThreadLocalUtil.getLoginUser().getUsername());
+    #end
 #end
 #if($table.sub)
         ${className}Mapper.delete${subClassName}By${subTableFkClassName}(${className}.get${pkColumn.capJavaField}());
