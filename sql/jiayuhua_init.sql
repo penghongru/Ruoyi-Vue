@@ -462,3 +462,40 @@ create table jiayuhua_storage_unit
     primary key (id)
 ) engine = innodb
   auto_increment = 1000000 comment = '仓储单位表';
+
+-- ----------------------------
+-- 13、港口相关单位表
+-- ----------------------------
+drop table if exists jiayuhua_port_related_unit;
+create table jiayuhua_port_related_unit
+(
+    id                         bigint(20)   not null auto_increment comment '主键id',
+    unit_name                  varchar(255) not null default '' comment '单位名称',
+    tax_id                     varchar(128)          default '' comment '税号',
+    unified_social_credit_code varchar(128) comment '统一社会信用代码',
+    registered_address         varchar(255) comment '注册地址',
+    registered_capital         varchar(32) comment '注册资金',
+    payee_name                 varchar(64) comment '收款人',
+    payment_account            varchar(128) comment '收款账号',
+    bank_name                  varchar(255) comment '开户行',
+    contact_person             varchar(64) comment '业务联系人',
+    contact_number             varchar(32) comment '业务联系电话',
+    responsible                bigint(20)   not null comment '对接负责人ID',
+    responsible_name           varchar(255) not null comment '对接负责人',
+    receiving_email            varchar(128) comment '邮箱',
+    address                    varchar(255) comment '地址',
+    billing_address            varchar(255) comment '开票地址',
+    billing_phone              varchar(255) comment '开票电话',
+    fax                        varchar(64) comment '传真',
+    appendix_1                 varchar(255) comment '附件1',
+    appendix_2                 varchar(255) comment '附件2',
+    appendix_3                 varchar(255) comment '附件3',
+    charges                    varchar(255) comment '收费标准',
+    remark                     varchar(255) comment '备注',
+    create_by                  varchar(64)  not null default '' comment '创建者',
+    create_time                datetime     not null default current_timestamp comment '创建时间',
+    update_by                  varchar(64)  not null default '' comment '更新者',
+    update_time                datetime     not null default current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 1000000 comment = '港口相关单位表';
