@@ -192,21 +192,9 @@
       <el-table-column label="地址" align="center" prop="address" />
       <el-table-column label="开票信息" align="center" prop="billingInfo" />
       <el-table-column label="传真" align="center" prop="fax" />
-      <el-table-column label="附件1" align="center" prop="appendix1" width="100">
-        <template slot-scope="scope">
-          <image-preview :src="scope.row.appendix1" :width="50" :height="50"/>
-        </template>
-      </el-table-column>
-      <el-table-column label="附件2" align="center" prop="appendix2" width="100">
-        <template slot-scope="scope">
-          <image-preview :src="scope.row.appendix2" :width="50" :height="50"/>
-        </template>
-      </el-table-column>
-      <el-table-column label="附件3" align="center" prop="appendix3" width="100">
-        <template slot-scope="scope">
-          <image-preview :src="scope.row.appendix3" :width="50" :height="50"/>
-        </template>
-      </el-table-column>
+      <el-table-column label="附件1" align="center" prop="appendix1" />
+      <el-table-column label="附件2" align="center" prop="appendix2" />
+      <el-table-column label="附件3" align="center" prop="appendix3" />
       <el-table-column label="仓储单位状态" align="center" prop="status">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.jiayuhua_storage_status" :value="scope.row.status"/>
@@ -297,13 +285,13 @@
           <el-input v-model="form.fax" placeholder="请输入传真" />
         </el-form-item>
         <el-form-item label="附件1" prop="appendix1">
-          <image-upload v-model="form.appendix1"/>
+          <file-upload v-model="form.appendix1"/>
         </el-form-item>
         <el-form-item label="附件2" prop="appendix2">
-          <image-upload v-model="form.appendix2"/>
+          <file-upload v-model="form.appendix2"/>
         </el-form-item>
         <el-form-item label="附件3" prop="appendix3">
-          <image-upload v-model="form.appendix3"/>
+          <file-upload v-model="form.appendix3"/>
         </el-form-item>
         <el-form-item label="仓储单位状态" prop="status">
           <el-select v-model="form.status" placeholder="请选择仓储单位状态">

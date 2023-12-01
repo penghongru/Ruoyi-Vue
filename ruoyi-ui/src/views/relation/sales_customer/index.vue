@@ -288,18 +288,11 @@
           <span>{{ parseTime(scope.row.powerOfAttorneyExpires, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="授信额度" align="center" prop="lineOfCredit"/>
-      <el-table-column label="附件1" align="center" prop="appendix1" width="100">
-        <template slot-scope="scope">
-          <image-preview :src="scope.row.appendix1" :width="50" :height="50"/>
-        </template>
-      </el-table-column>
-      <el-table-column label="附件2" align="center" prop="appendix2" width="100">
-        <template slot-scope="scope">
-          <image-preview :src="scope.row.appendix2" :width="50" :height="50"/>
-        </template>
-      </el-table-column>
-      <el-table-column label="附件3" align="center" prop="appendix3" width="100">
+      <el-table-column label="授信额度" align="center" prop="lineOfCredit" />
+      <el-table-column label="附件1" align="center" prop="appendix1" />
+      <el-table-column label="附件2" align="center" prop="appendix2" />
+      <el-table-column label="附件3" align="center" prop="appendix3" />
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <image-preview :src="scope.row.appendix3" :width="50" :height="50"/>
         </template>
@@ -448,13 +441,13 @@
           <el-input v-model="form.lineOfCredit" placeholder="请输入授信额度"/>
         </el-form-item>
         <el-form-item label="附件1" prop="appendix1">
-          <image-upload v-model="form.appendix1"/>
+          <file-upload v-model="form.appendix1"/>
         </el-form-item>
         <el-form-item label="附件2" prop="appendix2">
-          <image-upload v-model="form.appendix2"/>
+          <file-upload v-model="form.appendix2"/>
         </el-form-item>
         <el-form-item label="附件3" prop="appendix3">
-          <image-upload v-model="form.appendix3"/>
+          <file-upload v-model="form.appendix3"/>
         </el-form-item>
         <el-form-item label="备注" prop="remark">
           <el-input v-model="form.remark" placeholder="请输入备注"/>

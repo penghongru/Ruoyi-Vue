@@ -216,21 +216,9 @@
       <el-table-column label="对账联系人" align="center" prop="reconciliationContact" />
       <el-table-column label="对账联系电话" align="center" prop="reconciliationContactNumber" />
       <el-table-column label="收件邮箱" align="center" prop="receivingEmail" />
-      <el-table-column label="附件1" align="center" prop="appendix1" width="100">
-        <template slot-scope="scope">
-          <image-preview :src="scope.row.appendix1" :width="50" :height="50"/>
-        </template>
-      </el-table-column>
-      <el-table-column label="附件2" align="center" prop="appendix2" width="100">
-        <template slot-scope="scope">
-          <image-preview :src="scope.row.appendix2" :width="50" :height="50"/>
-        </template>
-      </el-table-column>
-      <el-table-column label="附件3" align="center" prop="appendix3" width="100">
-        <template slot-scope="scope">
-          <image-preview :src="scope.row.appendix3" :width="50" :height="50"/>
-        </template>
-      </el-table-column>
+      <el-table-column label="附件1" align="center" prop="appendix1" />
+      <el-table-column label="附件2" align="center" prop="appendix2" />
+      <el-table-column label="附件3" align="center" prop="appendix3" />
       <el-table-column label="开票地址" align="center" prop="billingAddress" />
       <el-table-column label="开票电话" align="center" prop="billingPhone" />
       <el-table-column label="传真" align="center" prop="fax" />
@@ -268,7 +256,7 @@
     />
 
     <!-- 添加或修改运输车队对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="700px" append-to-body>
+    <el-dialog :title="title" :visible.sync="open" width="800px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="150px">
         <el-form-item label="单位名称" prop="unitName">
           <el-input v-model="form.unitName" placeholder="请输入单位名称" />
@@ -319,13 +307,13 @@
           <el-input v-model="form.receivingEmail" placeholder="请输入收件邮箱" />
         </el-form-item>
         <el-form-item label="附件1" prop="appendix1">
-          <image-upload v-model="form.appendix1"/>
+          <file-upload v-model="form.appendix1"/>
         </el-form-item>
         <el-form-item label="附件2" prop="appendix2">
-          <image-upload v-model="form.appendix2"/>
+          <file-upload v-model="form.appendix2"/>
         </el-form-item>
         <el-form-item label="附件3" prop="appendix3">
-          <image-upload v-model="form.appendix3"/>
+          <file-upload v-model="form.appendix3"/>
         </el-form-item>
         <el-form-item label="开票地址" prop="billingAddress">
           <el-input v-model="form.billingAddress" placeholder="请输入开票地址" />

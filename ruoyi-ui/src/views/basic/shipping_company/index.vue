@@ -170,37 +170,24 @@
     </el-row>
 
     <el-table v-loading="loading" :data="shipping_companyList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center"/>
-      <el-table-column label="主键id" align="center" prop="id"/>
-      <el-table-column label="公司名称" align="center" prop="unitName"/>
-      <el-table-column label="起始港口" align="center" prop="startPortName"/>
-      <el-table-column label="注册地址" align="center" prop="registeredAddress"/>
-      <el-table-column label="注册资金" align="center" prop="registeredCapital"/>
-      <el-table-column label="收款人" align="center" prop="payeeName"/>
-      <el-table-column label="收款账号" align="center" prop="paymentAccount"/>
-      <el-table-column label="开户行" align="center" prop="bankName"/>
-      <el-table-column label="联系人" align="center" prop="contactPerson"/>
-      <el-table-column label="联电话" align="center" prop="contactNumber"/>
-      <el-table-column label="开票信息" align="center" prop="billingInformation"/>
-      <el-table-column label="责任人" align="center" prop="responsibleName"/>
-      <el-table-column label="对账联系人" align="center" prop="reconciliationContact"/>
-      <el-table-column label="对账联系电话" align="center" prop="reconciliationContactNumber"/>
-      <el-table-column label="收件邮箱" align="center" prop="receivingEmail"/>
-      <el-table-column label="附件1" align="center" prop="appendix1" width="100">
-        <template slot-scope="scope">
-          <image-preview :src="scope.row.appendix1" :width="50" :height="50"/>
-        </template>
-      </el-table-column>
-      <el-table-column label="附件2" align="center" prop="appendix2" width="100">
-        <template slot-scope="scope">
-          <image-preview :src="scope.row.appendix2" :width="50" :height="50"/>
-        </template>
-      </el-table-column>
-      <el-table-column label="附件3" align="center" prop="appendix3" width="100">
-        <template slot-scope="scope">
-          <image-preview :src="scope.row.appendix3" :width="50" :height="50"/>
-        </template>
-      </el-table-column>
+      <el-table-column type="selection" width="55" align="center" />
+      <el-table-column label="公司名称" align="center" prop="unitName" />
+      <el-table-column label="起始港口" align="center" prop="startPortName" />
+      <el-table-column label="注册地址" align="center" prop="registeredAddress" />
+      <el-table-column label="注册资金" align="center" prop="registeredCapital" />
+      <el-table-column label="收款人" align="center" prop="payeeName" />
+      <el-table-column label="收款账号" align="center" prop="paymentAccount" />
+      <el-table-column label="开户行" align="center" prop="bankName" />
+      <el-table-column label="联系人" align="center" prop="contactPerson" />
+      <el-table-column label="联电话" align="center" prop="contactNumber" />
+      <el-table-column label="开票信息" align="center" prop="billingInformation" />
+      <el-table-column label="责任人" align="center" prop="responsibleName" />
+      <el-table-column label="对账联系人" align="center" prop="reconciliationContact" />
+      <el-table-column label="对账联系电话" align="center" prop="reconciliationContactNumber" />
+      <el-table-column label="收件邮箱" align="center" prop="receivingEmail" />
+      <el-table-column label="附件1" align="center" prop="appendix1" />
+      <el-table-column label="附件2" align="center" prop="appendix2" />
+      <el-table-column label="附件3" align="center" prop="appendix3" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -291,13 +278,13 @@
           <el-input v-model="form.receivingEmail" placeholder="请输入收件邮箱"/>
         </el-form-item>
         <el-form-item label="附件1" prop="appendix1">
-          <image-upload v-model="form.appendix1"/>
+          <file-upload v-model="form.appendix1"/>
         </el-form-item>
         <el-form-item label="附件2" prop="appendix2">
-          <image-upload v-model="form.appendix2"/>
+          <file-upload v-model="form.appendix2"/>
         </el-form-item>
         <el-form-item label="附件3" prop="appendix3">
-          <image-upload v-model="form.appendix3"/>
+          <file-upload v-model="form.appendix3"/>
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -521,13 +508,12 @@ export default {
     /** 删除按钮操作 */
     handleDelete(row) {
       const ids = row.id || this.ids;
-      this.$modal.confirm('是否确认删除船务公司编号为"' + ids + '"的数据项？').then(function () {
+      this.$modal.confirm('是否确认删除船务公司编号为"' + ids + '"的数据项？').then(function() {
         return delShipping_company(ids);
       }).then(() => {
         this.getList();
         this.$modal.msgSuccess("删除成功");
-      }).catch(() => {
-      });
+      }).catch(() => {});
     },
     /** 导出按钮操作 */
     handleExport() {

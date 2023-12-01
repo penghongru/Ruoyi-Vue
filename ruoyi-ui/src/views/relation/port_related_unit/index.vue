@@ -199,21 +199,9 @@
       <el-table-column label="开票地址" align="center" prop="billingAddress" />
       <el-table-column label="开票电话" align="center" prop="billingPhone" />
       <el-table-column label="传真" align="center" prop="fax" />
-      <el-table-column label="附件1" align="center" prop="appendix1" width="100">
-        <template slot-scope="scope">
-          <image-preview :src="scope.row.appendix1" :width="50" :height="50"/>
-        </template>
-      </el-table-column>
-      <el-table-column label="附件2" align="center" prop="appendix2" width="100">
-        <template slot-scope="scope">
-          <image-preview :src="scope.row.appendix2" :width="50" :height="50"/>
-        </template>
-      </el-table-column>
-      <el-table-column label="附件3" align="center" prop="appendix3" width="100">
-        <template slot-scope="scope">
-          <image-preview :src="scope.row.appendix3" :width="50" :height="50"/>
-        </template>
-      </el-table-column>
+      <el-table-column label="附件1" align="center" prop="appendix1" />
+      <el-table-column label="附件2" align="center" prop="appendix2" />
+      <el-table-column label="附件3" align="center" prop="appendix3" />
       <el-table-column label="备注" align="center" prop="remark" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
@@ -302,13 +290,13 @@
           <el-input v-model="form.fax" placeholder="请输入传真" />
         </el-form-item>
         <el-form-item label="附件1" prop="appendix1">
-          <image-upload v-model="form.appendix1"/>
+          <file-upload v-model="form.appendix1"/>
         </el-form-item>
         <el-form-item label="附件2" prop="appendix2">
-          <image-upload v-model="form.appendix2"/>
+          <file-upload v-model="form.appendix2"/>
         </el-form-item>
         <el-form-item label="附件3" prop="appendix3">
-          <image-upload v-model="form.appendix3"/>
+          <file-upload v-model="form.appendix3"/>
         </el-form-item>
         <el-form-item label="收费标准" prop="charges">
           <el-input v-model="form.charges" type="textarea" placeholder="请输入内容" />
@@ -486,11 +474,6 @@ export default {
     /** 提交按钮 */
     submitForm() {
       this.$refs["form"].validate(valid => {
-        this.userList.forEach(user => {
-          if (user.nickName === this.form.responsibleName) {
-            this.form.responsible = user.userId;
-          }
-        })
         if (valid) {
           if (this.form.id != null) {
             updatePort_related_unit(this.form).then(response => {
