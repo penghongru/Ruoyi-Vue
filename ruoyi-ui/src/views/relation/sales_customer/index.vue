@@ -289,9 +289,27 @@
         </template>
       </el-table-column>
       <el-table-column label="授信额度" align="center" prop="lineOfCredit" />
-      <el-table-column label="附件1" align="center" prop="appendix1" />
-      <el-table-column label="附件2" align="center" prop="appendix2" />
-      <el-table-column label="附件3" align="center" prop="appendix3" />
+      <el-table-column label="附件1" align="center" prop="appendix1">
+        <template v-slot="scope">
+          <div style="color: lightskyblue" @click="downloadFix(scope.row.appendix1)">
+            {{scope.row.appendix1}}
+          </div>
+        </template>
+      </el-table-column>
+      <el-table-column label="附件2" align="center" prop="appendix2">
+        <template v-slot="scope">
+          <div style="color: lightskyblue" @click="downloadFix(scope.row.appendix2)">
+            {{scope.row.appendix2}}
+          </div>
+        </template>
+      </el-table-column>
+      <el-table-column label="附件3" align="center" prop="appendix3">
+        <template v-slot="scope">
+          <div style="color: lightskyblue" @click="downloadFix(scope.row.appendix3)">
+            {{scope.row.appendix3}}
+          </div>
+        </template>
+      </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <image-preview :src="scope.row.appendix3" :width="50" :height="50"/>
@@ -554,6 +572,9 @@ export default {
     this.getSalesAreaList('');
   },
   methods: {
+    downloadFix(url) {
+      this.$download.resource(url);
+    },
     deliveryFilter(val) {
       this.form.deliveryAreaName = val;
       this.getDeliveryAreaList(val)

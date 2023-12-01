@@ -192,9 +192,27 @@
       <el-table-column label="地址" align="center" prop="address" />
       <el-table-column label="开票信息" align="center" prop="billingInfo" />
       <el-table-column label="传真" align="center" prop="fax" />
-      <el-table-column label="附件1" align="center" prop="appendix1" />
-      <el-table-column label="附件2" align="center" prop="appendix2" />
-      <el-table-column label="附件3" align="center" prop="appendix3" />
+      <el-table-column label="附件1" align="center" prop="appendix1">
+        <template v-slot="scope">
+          <div style="color: lightskyblue" @click="downloadFix(scope.row.appendix1)">
+            {{scope.row.appendix1}}
+          </div>
+        </template>
+      </el-table-column>
+      <el-table-column label="附件2" align="center" prop="appendix2">
+        <template v-slot="scope">
+          <div style="color: lightskyblue" @click="downloadFix(scope.row.appendix2)">
+            {{scope.row.appendix2}}
+          </div>
+        </template>
+      </el-table-column>
+      <el-table-column label="附件3" align="center" prop="appendix3">
+        <template v-slot="scope">
+          <div style="color: lightskyblue" @click="downloadFix(scope.row.appendix3)">
+            {{scope.row.appendix3}}
+          </div>
+        </template>
+      </el-table-column>
       <el-table-column label="仓储单位状态" align="center" prop="status">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.jiayuhua_storage_status" :value="scope.row.status"/>
@@ -385,6 +403,9 @@ export default {
     this.getUserList('');
   },
   methods: {
+    downloadFix(url) {
+      this.$download.resource(url);
+    },
     dataFilter(val) {
       this.form.responsibleName = val;
       this.getUserList(val)

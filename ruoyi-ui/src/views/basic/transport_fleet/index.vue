@@ -216,9 +216,27 @@
       <el-table-column label="对账联系人" align="center" prop="reconciliationContact" />
       <el-table-column label="对账联系电话" align="center" prop="reconciliationContactNumber" />
       <el-table-column label="收件邮箱" align="center" prop="receivingEmail" />
-      <el-table-column label="附件1" align="center" prop="appendix1" />
-      <el-table-column label="附件2" align="center" prop="appendix2" />
-      <el-table-column label="附件3" align="center" prop="appendix3" />
+      <el-table-column label="附件1" align="center" prop="appendix1">
+        <template v-slot="scope">
+          <div style="color: lightskyblue" @click="downloadFix(scope.row.appendix1)">
+            {{scope.row.appendix1}}
+          </div>
+        </template>
+      </el-table-column>
+      <el-table-column label="附件2" align="center" prop="appendix2">
+        <template v-slot="scope">
+          <div style="color: lightskyblue" @click="downloadFix(scope.row.appendix2)">
+            {{scope.row.appendix2}}
+          </div>
+        </template>
+      </el-table-column>
+      <el-table-column label="附件3" align="center" prop="appendix3">
+        <template v-slot="scope">
+          <div style="color: lightskyblue" @click="downloadFix(scope.row.appendix3)">
+            {{scope.row.appendix3}}
+          </div>
+        </template>
+      </el-table-column>
       <el-table-column label="开票地址" align="center" prop="billingAddress" />
       <el-table-column label="开票电话" align="center" prop="billingPhone" />
       <el-table-column label="传真" align="center" prop="fax" />
@@ -420,6 +438,9 @@ export default {
     this.getUserList('');
   },
   methods: {
+    downloadFix(url) {
+      this.$download.resource(url);
+    },
     dataFilter(val) {
       this.form.responsibleName = val;
       this.getUserList(val)
