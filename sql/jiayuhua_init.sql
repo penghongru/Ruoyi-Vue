@@ -78,8 +78,8 @@ create table jiayuhua_transport_fleet
 (
     id                            bigint(20)   not null auto_increment comment '主键id',
     unit_name                     varchar(255) not null default '' comment '单位名称',
-    tax_id                        varchar(128)  default '' comment '税号',
-    unified_social_credit_code    varchar(128)  comment '统一社会信用代码',
+    tax_id                        varchar(128)          default '' comment '税号',
+    unified_social_credit_code    varchar(128) comment '统一社会信用代码',
     registered_address            varchar(255) comment '注册地址',
     registered_capital            varchar(32) comment '注册资金',
     payee_name                    varchar(64) comment '收款人',
@@ -147,8 +147,8 @@ create table jiayuhua_port
 (
     id                            bigint(20)   not null auto_increment comment '主键id',
     port_name                     varchar(255) not null default '' comment '港口名称',
-    tax_id                        varchar(128) not null default '' comment '税号',
-    unified_social_credit_code    varchar(128) not null comment '统一社会信用代码',
+    tax_id                        varchar(128)          default '' comment '税号',
+    unified_social_credit_code    varchar(128) comment '统一社会信用代码',
     registered_address            varchar(255) comment '注册地址',
     registered_capital            varchar(32) comment '注册资金',
     payee_name                    varchar(64) comment '收款人',
@@ -187,45 +187,55 @@ insert into jiayuhua_port (port_name, tax_id, unified_social_credit_code, regist
                            responsible_name, reconciliation_contact, reconciliation_contact_number,
                            receiving_email,
                            billing_address, billing_phone, fax, port_type, create_by, update_by)
-VALUES ('锦州港',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '1',
-        '管理员',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '启运港',
-        '管理员',
+VALUES ('锦州港', '', '', '', '', '', '', '', '', '', '1', '管理员', '', '', '', '', '', '', '启运港', '管理员',
         '管理员'),
-       ('花都巴江',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '1',
-        '管理员',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '启运港',
-        '管理员',
+       ('花都巴江', '', '', '', '', '', '', '', '', '', '1', '管理员', '', '', '', '', '', '', '目的港', '管理员',
+        '管理员');
+
+-- ----------------------------
+-- 6、船务公司表
+-- ----------------------------
+drop table if exists jiayuhua_shipping_company;
+create table jiayuhua_shipping_company
+(
+    id                            bigint(20)   not null auto_increment comment '主键id',
+    unit_name                     varchar(255) not null default '' comment '公司名称',
+    start_port                    bigint(20)   not null comment '起始港口id',
+    start_port_name               varchar(255) not null default '' comment '起始港口',
+    registered_address            varchar(255) comment '注册地址',
+    registered_capital            varchar(32) comment '注册资金',
+    payee_name                    varchar(64) comment '收款人',
+    payment_account               varchar(128) comment '收款账号',
+    bank_name                     varchar(255) comment '开户行',
+    contact_person                varchar(64) comment '联系人',
+    contact_number                varchar(32) comment '联电话',
+    billing_information           varchar(32) comment '开票信息',
+    responsible                   bigint(20)   not null comment '责任人ID',
+    responsible_name              varchar(255) not null comment '责任人',
+    reconciliation_contact        varchar(64) comment '对账联系人',
+    reconciliation_contact_number varchar(32) comment '对账联系电话',
+    receiving_email               varchar(128) comment '收件邮箱',
+    appendix_1                    varchar(255) comment '附件1',
+    appendix_2                    varchar(255) comment '附件2',
+    appendix_3                    varchar(255) comment '附件3',
+    create_by                     varchar(64)  not null default '' comment '创建者',
+    create_time                   datetime     not null default current_timestamp comment '创建时间',
+    update_by                     varchar(64)  not null default '' comment '更新者',
+    update_time                   datetime     not null default current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 1000000 comment = '船务公司表';
+
+-- ----------------------------
+-- 初始化-船务公司表
+-- ----------------------------
+insert into jiayuhua_shipping_company (unit_name, start_port, start_port_name, registered_address,
+                                       registered_capital,
+                                       payee_name, payment_account, bank_name, contact_person, contact_number,
+                                       billing_information, responsible,
+                                       responsible_name, reconciliation_contact, reconciliation_contact_number,
+                                       receiving_email, create_by, update_by)
+VALUES ('广州侨益嘉华供应链服务有限公司', '1000000', '锦州港', '', '', '', '', '', 'aa', '13060695000', '','1', '管理员', '', '', '', '管理员',
+        '管理员'),
+       ('锦州安通', '1000000', '锦州港', '', '', '', '', '', 'bb', '13060695000', '','1', '管理员', '', '', '', '管理员',
         '管理员');
