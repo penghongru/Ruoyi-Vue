@@ -303,7 +303,7 @@ VALUES ('黑山县志楠粮贸商行', '912107260762859704', '912107260762859704
 
 
 -- ----------------------------
--- 7、供应商拜访记录表
+-- 8、供应商拜访记录表
 -- ----------------------------
 drop table if exists jiayuhua_supplier_visit_record;
 create table jiayuhua_supplier_visit_record
@@ -322,3 +322,75 @@ create table jiayuhua_supplier_visit_record
     primary key (id)
 ) engine = innodb
   auto_increment = 1000000 comment = '供应商拜访记录表';
+
+-- ----------------------------
+-- 9、销售客户表
+-- ----------------------------
+drop table if exists jiayuhua_sales_customer;
+create table jiayuhua_sales_customer
+(
+    id                               bigint(20)   not null auto_increment comment '主键id',
+    unit_name                        varchar(255) not null default '' comment '单位名称',
+    tax_id                           varchar(128)          default '' comment '税号',
+    unified_social_credit_code       varchar(128) comment '统一社会信用代码',
+    registered_address               varchar(255) comment '注册地址',
+    registered_capital               varchar(32) comment '注册资金',
+    payee_name                       varchar(64) comment '收款人',
+    payment_account                  varchar(128) comment '收款账号',
+    bank_name                        varchar(255) comment '开户行',
+    contact_person                   varchar(64) comment '业务联系人',
+    contact_number                   varchar(32) comment '业务联电话',
+    shipping_address                 varchar(255) comment '客户收货地址',
+    responsible                      bigint(20)   not null comment '责任人ID',
+    responsible_name                 varchar(255) not null comment '我司责任人',
+    reconciliation_contact           varchar(64) comment '对账联系人',
+    reconciliation_contact_number    varchar(32) comment '对账联系电话',
+    receiving_email                  varchar(128) comment '电子邮箱',
+    billing_info                     varchar(255) comment '开票信息',
+    fax                              varchar(64) comment '传真电话',
+    sales_area                       bigint(20) comment '销售区域ID',
+    sales_area_name                  varchar(128) comment '销售区域',
+    delivery_area                    bigint(20) comment '送货区域ID',
+    delivery_area_name               varchar(128) comment '送货区域',
+    port_to_door_freight_rate        varchar(64) comment '港口到门运价',
+    account_period                   varchar(128) comment '账期',
+    business_license_expiration_date timestamp comment '营业执照到期时间',
+    power_of_attorney_expires        timestamp comment '委托书到期时间',
+    line_of_credit                   varchar(64) comment '授信额度',
+    appendix_1                       varchar(255) comment '附件1',
+    appendix_2                       varchar(255) comment '附件2',
+    appendix_3                       varchar(255) comment '附件3',
+    remark                           varchar(255) comment '备注',
+    create_by                        varchar(64)  not null default '' comment '创建者',
+    create_time                      datetime     not null default current_timestamp comment '创建时间',
+    update_by                        varchar(64)  not null default '' comment '更新者',
+    update_time                      datetime     not null default current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 1000000 comment = '销售客户表';
+
+-- ----------------------------
+-- 初始化-销售客户表
+-- ----------------------------
+
+-- ----------------------------
+-- 10、销售客户拜访记录表
+-- ----------------------------
+drop table if exists jiayuhua_sales_customer_visit_record;
+create table jiayuhua_sales_customer_visit_record
+(
+    id            bigint(20)   not null auto_increment comment '主键id',
+    sales_customer_id   bigint(20)   not null comment '销售客户ID',
+    sales_customer_name varchar(255) not null default '' comment '销售客户名称',
+    visit_date    timestamp comment '拜访日期',
+    status        varchar(16) comment '状态',
+    content       blob comment '内容',
+    remark        varchar(255) comment '备注',
+    create_by     varchar(64)  not null default '' comment '创建者',
+    create_time   datetime     not null default current_timestamp comment '创建时间',
+    update_by     varchar(64)  not null default '' comment '更新者',
+    update_time   datetime     not null default current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 1000000 comment = '销售客户拜访记录表';
+

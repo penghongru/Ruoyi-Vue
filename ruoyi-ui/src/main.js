@@ -77,7 +77,7 @@ Vue.use(Element, {
 })
 
 Vue.config.productionTip = false
-
+Element.Dialog.props.closeOnClickModal.default = false
 new Vue({
   el: '#app',
   router,
