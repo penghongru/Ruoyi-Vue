@@ -379,17 +379,17 @@ create table jiayuhua_sales_customer
 drop table if exists jiayuhua_sales_customer_visit_record;
 create table jiayuhua_sales_customer_visit_record
 (
-    id            bigint(20)   not null auto_increment comment '主键id',
+    id                  bigint(20)   not null auto_increment comment '主键id',
     sales_customer_id   bigint(20)   not null comment '销售客户ID',
     sales_customer_name varchar(255) not null default '' comment '销售客户名称',
-    visit_date    timestamp comment '拜访日期',
-    status        varchar(16) comment '状态',
-    content       blob comment '内容',
-    remark        varchar(255) comment '备注',
-    create_by     varchar(64)  not null default '' comment '创建者',
-    create_time   datetime     not null default current_timestamp comment '创建时间',
-    update_by     varchar(64)  not null default '' comment '更新者',
-    update_time   datetime     not null default current_timestamp comment '更新时间',
+    visit_date          timestamp comment '拜访日期',
+    status              varchar(16) comment '状态',
+    content             blob comment '内容',
+    remark              varchar(255) comment '备注',
+    create_by           varchar(64)  not null default '' comment '创建者',
+    create_time         datetime     not null default current_timestamp comment '创建时间',
+    update_by           varchar(64)  not null default '' comment '更新者',
+    update_time         datetime     not null default current_timestamp comment '更新时间',
     primary key (id)
 ) engine = innodb
   auto_increment = 1000000 comment = '销售客户拜访记录表';
@@ -400,29 +400,65 @@ create table jiayuhua_sales_customer_visit_record
 drop table if exists jiayuhua_financing_company;
 create table jiayuhua_financing_company
 (
-    id                            bigint(20)   not null auto_increment comment '主键id',
-    unit_name                     varchar(255) not null default '' comment '单位名称',
-    tax_id                        varchar(128)          default '' comment '税号',
-    unified_social_credit_code    varchar(128) comment '统一社会信用代码',
-    registered_address            varchar(255) comment '注册地址',
-    registered_capital            varchar(32) comment '注册资金',
-    payee_name                    varchar(64) comment '收款人',
-    payment_account               varchar(128) comment '收款账号',
-    bank_name                     varchar(255) comment '开户行',
-    contact_person                varchar(64) comment '业务联系人',
-    contact_number                varchar(32) comment '业务联系电话',
-    responsible                   bigint(20)   not null comment '对接负责人ID',
-    responsible_name              varchar(255) not null comment '对接负责人',
-    reconciliation_contact        varchar(64) comment '对账联系人',
-    reconciliation_contact_number varchar(32) comment '对账联系电话',
-    receiving_email               varchar(128) comment '邮箱',
-    fax                           varchar(64) comment '传真',
-    billing_info               varchar(255) comment '开票信息',
+    id                               bigint(20)   not null auto_increment comment '主键id',
+    unit_name                        varchar(255) not null default '' comment '单位名称',
+    tax_id                           varchar(128)          default '' comment '税号',
+    unified_social_credit_code       varchar(128) comment '统一社会信用代码',
+    registered_address               varchar(255) comment '注册地址',
+    registered_capital               varchar(32) comment '注册资金',
+    payee_name                       varchar(64) comment '收款人',
+    payment_account                  varchar(128) comment '收款账号',
+    bank_name                        varchar(255) comment '开户行',
+    contact_person                   varchar(64) comment '业务联系人',
+    contact_number                   varchar(32) comment '业务联系电话',
+    responsible                      bigint(20)   not null comment '对接负责人ID',
+    responsible_name                 varchar(255) not null comment '对接负责人',
+    reconciliation_contact           varchar(64) comment '对账联系人',
+    reconciliation_contact_number    varchar(32) comment '对账联系电话',
+    receiving_email                  varchar(128) comment '邮箱',
+    fax                              varchar(64) comment '传真',
+    billing_info                     varchar(255) comment '开票信息',
     business_license_expiration_date timestamp comment '营业执照到期时间',
-    create_by                     varchar(64)  not null default '' comment '创建者',
-    create_time                   datetime     not null default current_timestamp comment '创建时间',
-    update_by                     varchar(64)  not null default '' comment '更新者',
-    update_time                   datetime     not null default current_timestamp comment '更新时间',
+    create_by                        varchar(64)  not null default '' comment '创建者',
+    create_time                      datetime     not null default current_timestamp comment '创建时间',
+    update_by                        varchar(64)  not null default '' comment '更新者',
+    update_time                      datetime     not null default current_timestamp comment '更新时间',
     primary key (id)
 ) engine = innodb
   auto_increment = 1000000 comment = '融资公司表';
+
+-- ----------------------------
+-- 12、仓储单位表
+-- ----------------------------
+drop table if exists jiayuhua_storage_unit;
+create table jiayuhua_storage_unit
+(
+    id                         bigint(20)   not null auto_increment comment '主键id',
+    unit_name                  varchar(255) not null default '' comment '单位名称',
+    tax_id                     varchar(128)          default '' comment '税号',
+    unified_social_credit_code varchar(128) comment '统一社会信用代码',
+    registered_address         varchar(255) comment '注册地址',
+    registered_capital         varchar(32) comment '注册资金',
+    payee_name                 varchar(64) comment '收款人',
+    payment_account            varchar(128) comment '收款账号',
+    bank_name                  varchar(255) comment '开户行',
+    contact_person             varchar(64) comment '业务联系人',
+    contact_number             varchar(32) comment '业务联系电话',
+    responsible                bigint(20)   not null comment '对接负责人ID',
+    responsible_name           varchar(255) not null comment '对接负责人',
+    receiving_email            varchar(128) comment '邮箱',
+    address                    varchar(255) comment '地址',
+    billing_info               varchar(255) comment '开票信息',
+    fax                        varchar(64) comment '传真',
+    appendix_1                 varchar(255) comment '附件1',
+    appendix_2                 varchar(255) comment '附件2',
+    appendix_3                 varchar(255) comment '附件3',
+    status                     varchar(32) comment '仓储单位状态',
+    remark                     varchar(255) comment '备注',
+    create_by                  varchar(64)  not null default '' comment '创建者',
+    create_time                datetime     not null default current_timestamp comment '创建时间',
+    update_by                  varchar(64)  not null default '' comment '更新者',
+    update_time                datetime     not null default current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 1000000 comment = '仓储单位表';

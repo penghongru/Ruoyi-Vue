@@ -481,7 +481,7 @@ export default {
     submitForm() {
       this.$refs["form"].validate(valid => {
         this.userList.forEach(user => {
-          if (user.nickName === this.form.principalName) {
+          if (user.nickName === this.form.responsibleName) {
             this.form.responsible = user.userId;
           }
         })
