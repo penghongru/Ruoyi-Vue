@@ -1,0 +1,60 @@
+package com.ruoyi.purchase.mapper;
+
+import java.util.List;
+import com.ruoyi.purchase.domain.PurchaseForm;
+
+/**
+ * 采购单Mapper接口
+ * 
+ * @author hongru
+ * @date 2023-12-01
+ */
+public interface PurchaseFormMapper {
+    /**
+     * 查询采购单
+     * 
+     * @param id 采购单主键
+     * @return 采购单
+     */
+     PurchaseForm selectPurchaseFormById(Long id);
+
+    /**
+     * 查询采购单列表
+     * 
+     * @param purchaseForm 采购单
+     * @return 采购单集合
+     */
+     List<PurchaseForm> selectPurchaseFormList(PurchaseForm purchaseForm);
+
+    /**
+     * 新增采购单
+     * 
+     * @param purchaseForm 采购单
+     * @return 结果
+     */
+     int insertPurchaseForm(PurchaseForm purchaseForm);
+
+    /**
+     * 修改采购单
+     * 
+     * @param purchaseForm 采购单
+     * @return 结果
+     */
+     int updatePurchaseForm(PurchaseForm purchaseForm);
+
+    /**
+     * 删除采购单
+     * 
+     * @param id 采购单主键
+     * @return 结果
+     */
+     int deletePurchaseFormById(Long id);
+
+    /**
+     * 批量删除采购单
+     * 
+     * @param ids 需要删除的数据主键集合
+     * @return 结果
+     */
+     int deletePurchaseFormByIds(Long[] ids);
+}

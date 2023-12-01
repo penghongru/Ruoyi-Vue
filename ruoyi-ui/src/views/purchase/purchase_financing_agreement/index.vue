@@ -152,7 +152,6 @@
 
     <el-table v-loading="loading" :data="purchase_financing_agreementList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="主键id" align="center" prop="id" />
       <el-table-column label="协议号" align="center" prop="fromNo" />
       <el-table-column label="关联融资方" align="center" prop="relatedFinanciersName" />
       <el-table-column label="融资方付款委托书到期时间" align="center" prop="orderExpirationTime" width="180">
