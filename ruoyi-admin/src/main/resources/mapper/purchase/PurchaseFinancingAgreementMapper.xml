@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.purchase.mapper.PurchaseFinancingAgreementMapper">
+    
+    <resultMap type="PurchaseFinancingAgreement" id="PurchaseFinancingAgreementResult">
+        <result property="id"    column="id"    />
+        <result property="fromNo"    column="from_no"    />
+        <result property="relatedFinanciers"    column="related_financiers"    />
+        <result property="relatedFinanciersName"    column="related_financiers_name"    />
+        <result property="orderExpirationTime"    column="order_expiration_time"    />
+        <result property="agreementStartDate"    column="agreement_start_date"    />
+        <result property="agreementEndDate"    column="agreement_end_date"    />
+        <result property="interest"    column="interest"    />
+        <result property="profit"    column="profit"    />
+        <result property="rent"    column="rent"    />
+        <result property="storageFee"    column="storage_fee"    />
+        <result property="fee1"    column="fee_1"    />
+        <result property="fee2"    column="fee_2"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectPurchaseFinancingAgreementVo">
+        select id, from_no, related_financiers, related_financiers_name, order_expiration_time, agreement_start_date, agreement_end_date, interest, profit, rent, storage_fee, fee_1, fee_2, create_by, create_time, update_by, update_time from jiayuhua_purchase_financing_agreement
+    </sql>
+
+    <select id="selectPurchaseFinancingAgreementList" parameterType="PurchaseFinancingAgreement" resultMap="PurchaseFinancingAgreementResult">
+        <include refid="selectPurchaseFinancingAgreementVo"/>
+        <where>  
+            <if test="fromNo != null  and fromNo != ''"> and from_no = #{fromNo}</if>
+            <if test="relatedFinanciersName != null  and relatedFinanciersName != ''"> and related_financiers_name like concat('%', #{relatedFinanciersName}, '%')</if>
+            <if test="params.beginOrderExpirationTime != null and params.beginOrderExpirationTime != '' and params.endOrderExpirationTime != null and params.endOrderExpirationTime != ''"> and order_expiration_time between #{params.beginOrderExpirationTime} and #{params.endOrderExpirationTime}</if>
+            <if test="params.beginAgreementStartDate != null and params.beginAgreementStartDate != '' and params.endAgreementStartDate != null and params.endAgreementStartDate != ''"> and agreement_start_date between #{params.beginAgreementStartDate} and #{params.endAgreementStartDate}</if>
+            <if test="params.beginAgreementEndDate != null and params.beginAgreementEndDate != '' and params.endAgreementEndDate != null and params.endAgreementEndDate != ''"> and agreement_end_date between #{params.beginAgreementEndDate} and #{params.endAgreementEndDate}</if>
+            <if test="interest != null  and interest != ''"> and interest like concat('%', #{interest}, '%')</if>
+            <if test="profit != null  and profit != ''"> and profit like concat('%', #{profit}, '%')</if>
+            <if test="rent != null  and rent != ''"> and rent like concat('%', #{rent}, '%')</if>
+            <if test="storageFee != null  and storageFee != ''"> and storage_fee like concat('%', #{storageFee}, '%')</if>
+            <if test="fee1 != null  and fee1 != ''"> and fee_1 like concat('%', #{fee1}, '%')</if>
+            <if test="fee2 != null  and fee2 != ''"> and fee_2 like concat('%', #{fee2}, '%')</if>
+        </where>
+    </select>
+    
+    <select id="selectPurchaseFinancingAgreementById" parameterType="Long" resultMap="PurchaseFinancingAgreementResult">
+        <include refid="selectPurchaseFinancingAgreementVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertPurchaseFinancingAgreement" parameterType="PurchaseFinancingAgreement" useGeneratedKeys="true" keyProperty="id">
+        insert into jiayuhua_purchase_financing_agreement
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="fromNo != null and fromNo != ''">from_no,</if>
+            <if test="relatedFinanciers != null">related_financiers,</if>
+            <if test="relatedFinanciersName != null">related_financiers_name,</if>
+            <if test="orderExpirationTime != null">order_expiration_time,</if>
+            <if test="agreementStartDate != null">agreement_start_date,</if>
+            <if test="agreementEndDate != null">agreement_end_date,</if>
+            <if test="interest != null">interest,</if>
+            <if test="profit != null">profit,</if>
+            <if test="rent != null">rent,</if>
+            <if test="storageFee != null">storage_fee,</if>
+            <if test="fee1 != null">fee_1,</if>
+            <if test="fee2 != null">fee_2,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="fromNo != null and fromNo != ''">#{fromNo},</if>
+            <if test="relatedFinanciers != null">#{relatedFinanciers},</if>
+            <if test="relatedFinanciersName != null">#{relatedFinanciersName},</if>
+            <if test="orderExpirationTime != null">#{orderExpirationTime},</if>
+            <if test="agreementStartDate != null">#{agreementStartDate},</if>
+            <if test="agreementEndDate != null">#{agreementEndDate},</if>
+            <if test="interest != null">#{interest},</if>
+            <if test="profit != null">#{profit},</if>
+            <if test="rent != null">#{rent},</if>
+            <if test="storageFee != null">#{storageFee},</if>
+            <if test="fee1 != null">#{fee1},</if>
+            <if test="fee2 != null">#{fee2},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updatePurchaseFinancingAgreement" parameterType="PurchaseFinancingAgreement">
+        update jiayuhua_purchase_financing_agreement
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="fromNo != null and fromNo != ''">from_no = #{fromNo},</if>
+            <if test="relatedFinanciers != null">related_financiers = #{relatedFinanciers},</if>
+            <if test="relatedFinanciersName != null">related_financiers_name = #{relatedFinanciersName},</if>
+            <if test="orderExpirationTime != null">order_expiration_time = #{orderExpirationTime},</if>
+            <if test="agreementStartDate != null">agreement_start_date = #{agreementStartDate},</if>
+            <if test="agreementEndDate != null">agreement_end_date = #{agreementEndDate},</if>
+            <if test="interest != null">interest = #{interest},</if>
+            <if test="profit != null">profit = #{profit},</if>
+            <if test="rent != null">rent = #{rent},</if>
+            <if test="storageFee != null">storage_fee = #{storageFee},</if>
+            <if test="fee1 != null">fee_1 = #{fee1},</if>
+            <if test="fee2 != null">fee_2 = #{fee2},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deletePurchaseFinancingAgreementById" parameterType="Long">
+        delete from jiayuhua_purchase_financing_agreement where id = #{id}
+    </delete>
+
+    <delete id="deletePurchaseFinancingAgreementByIds" parameterType="String">
+        delete from jiayuhua_purchase_financing_agreement where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

@@ -499,3 +499,30 @@ create table jiayuhua_port_related_unit
     primary key (id)
 ) engine = innodb
   auto_increment = 1000000 comment = '港口相关单位表';
+
+-- ----------------------------
+-- 13、采购融资协议表
+-- ----------------------------
+drop table if exists jiayuhua_purchase_financing_agreement;
+create table jiayuhua_purchase_financing_agreement
+(
+    id                      bigint(20)   not null auto_increment comment '主键id',
+    from_no                 varchar(255) not null default '' comment '协议号',
+    related_financiers      bigint(20)   not null comment '关联融资方ID',
+    related_financiers_name varchar(128)          default '' comment '关联融资方',
+    order_expiration_time   timestamp comment '融资方付款委托书到期时间',
+    agreement_start_date    timestamp comment '协议开始日期',
+    agreement_end_date      timestamp comment '协议截止日期',
+    interest                varchar(16) comment '利息',
+    profit                  varchar(32) comment '利润',
+    rent                    varchar(32) comment '租金',
+    storage_fee             varchar(32) comment '仓储费',
+    fee_1                   varchar(32) comment '费用1',
+    fee_2                   varchar(32) comment '费用2',
+    create_by               varchar(64)  not null default '' comment '创建者',
+    create_time             datetime     not null default current_timestamp comment '创建时间',
+    update_by               varchar(64)  not null default '' comment '更新者',
+    update_time             datetime     not null default current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 1000000 comment = '采购融资协议表';
