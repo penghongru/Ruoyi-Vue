@@ -235,7 +235,90 @@ insert into jiayuhua_shipping_company (unit_name, start_port, start_port_name, r
                                        billing_information, responsible,
                                        responsible_name, reconciliation_contact, reconciliation_contact_number,
                                        receiving_email, create_by, update_by)
-VALUES ('广州侨益嘉华供应链服务有限公司', '1000000', '锦州港', '', '', '', '', '', 'aa', '13060695000', '','1', '管理员', '', '', '', '管理员',
+VALUES ('广州侨益嘉华供应链服务有限公司', '1000000', '锦州港', '', '', '', '', '', 'aa', '13060695000', '', '1',
+        '管理员', '', '', '', '管理员',
         '管理员'),
-       ('锦州安通', '1000000', '锦州港', '', '', '', '', '', 'bb', '13060695000', '','1', '管理员', '', '', '', '管理员',
+       ('锦州安通', '1000000', '锦州港', '', '', '', '', '', 'bb', '13060695000', '', '1', '管理员', '', '', '',
+        '管理员',
         '管理员');
+
+-- ----------------------------
+-- 7、供应商表
+-- ----------------------------
+drop table if exists jiayuhua_supplier;
+create table jiayuhua_supplier
+(
+    id                               bigint(20)   not null auto_increment comment '主键id',
+    unit_name                        varchar(255) not null default '' comment '单位名称',
+    tax_id                           varchar(128)          default '' comment '税号',
+    unified_social_credit_code       varchar(128) comment '统一社会信用代码',
+    registered_address               varchar(255) comment '注册地址',
+    registered_capital               varchar(32) comment '注册资金',
+    payee_name                       varchar(64) comment '收款人',
+    payment_account                  varchar(128) comment '收款账号',
+    bank_name                        varchar(255) comment '开户行',
+    contact_person                   varchar(64) comment '业务联系人',
+    contact_number                   varchar(32) comment '业务联电话',
+    responsible                      bigint(20)   not null comment '责任人ID',
+    responsible_name                 varchar(255) not null comment '我司责任人',
+    reconciliation_contact           varchar(64) comment '对账联系人',
+    reconciliation_contact_number    varchar(32) comment '对账联系电话',
+    receiving_email                  varchar(128) comment '电子邮箱',
+    fax                              varchar(64) comment '传真电话',
+    billing_info                     varchar(255) comment '开票信息',
+    billing_phone                    varchar(32) comment '开票电话',
+    business_license_expiration_date timestamp comment '营业执照到期时间',
+    power_of_attorney_expires        timestamp comment '委托书到期时间',
+    appendix_1                       varchar(255) comment '附件1',
+    appendix_2                       varchar(255) comment '附件2',
+    appendix_3                       varchar(255) comment '附件3',
+    remark                           varchar(255) comment '备注',
+    create_by                        varchar(64)  not null default '' comment '创建者',
+    create_time                      datetime     not null default current_timestamp comment '创建时间',
+    update_by                        varchar(64)  not null default '' comment '更新者',
+    update_time                      datetime     not null default current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 1000000 comment = '供应商表';
+
+-- ----------------------------
+-- 初始化-运输车队表
+-- ----------------------------
+insert into jiayuhua_supplier (unit_name, tax_id, unified_social_credit_code, registered_address, registered_capital,
+                               payee_name, payment_account, bank_name, contact_person, contact_number, responsible,
+                               responsible_name, reconciliation_contact, reconciliation_contact_number, receiving_email,
+                               fax, billing_info, billing_phone,
+                               remark, create_by, update_by)
+VALUES ('黑山县志楠粮贸商行', '912107260762859704', '912107260762859704', '黑山县新立屯镇二街第0002959号', '50万',
+        '黑山县志楠粮贸商行',
+        '0708009109248056835', '中国工商银行黑山县支行', '黄光明', '13841882073', '1', '管理员', '朱研', '15940652380',
+        '', '', '',
+        '', '', '管理员', '管理员'),
+       ('黑山县汇昌粮食贸易有限公司', '91210726318654944B', '91210726318654944B', '黑山县镇安乡马屯村', '500万',
+        '黑山县汇昌粮食贸易有限公司',
+        '06557901040026052', '中国农业银行股份有限公司黑山县支行', '张洪博', '13941632626', '1', '管理员', '刘娜',
+        '13188117915',
+        '', '', '',
+        '', '', '管理员', '管理员');
+
+
+-- ----------------------------
+-- 7、供应商拜访记录表
+-- ----------------------------
+drop table if exists jiayuhua_supplier_visit_record;
+create table jiayuhua_supplier_visit_record
+(
+    id            bigint(20)   not null auto_increment comment '主键id',
+    supplier_id   bigint(20)   not null comment '供应商ID',
+    supplier_name varchar(255) not null default '' comment '供应商名称',
+    visit_date    timestamp comment '拜访日期',
+    status        varchar(16) comment '状态',
+    content       blob comment '内容',
+    remark        varchar(255) comment '备注',
+    create_by     varchar(64)  not null default '' comment '创建者',
+    create_time   datetime     not null default current_timestamp comment '创建时间',
+    update_by     varchar(64)  not null default '' comment '更新者',
+    update_time   datetime     not null default current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 1000000 comment = '供应商拜访记录表';
