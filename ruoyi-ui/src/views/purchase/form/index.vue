@@ -230,7 +230,9 @@
               <el-select v-model="form.financierNo1" placeholder="请选择融资协议1" filterable
                          :filter-method="financingFilter1" @change="onFinancing1Change">
                 <el-option v-for="item in financingList1" :key="item.id" :label="item.fromNo"
-                           :value="item.id"/>
+                           :value="item.id">
+                  <div>{{ item.fromNo }} - {{item.relatedFinanciersName}}</div>
+                </el-option>
               </el-select>
             </section>
           </template>
@@ -244,7 +246,9 @@
               <el-select v-model="form.financierNo2" placeholder="请选择融资协议2" filterable
                          :filter-method="financingFilter2" @change="onFinancing2Change">
                 <el-option v-for="item in financingList2" :key="item.id" :label="item.fromNo"
-                           :value="item.id"/>
+                           :value="item.id">
+                  <div>{{ item.fromNo }} - {{item.relatedFinanciersName}}</div>
+                </el-option>
               </el-select>
             </section>
           </template>
