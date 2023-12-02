@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.purchase.mapper.PurchaseScoreMapper">
+    
+    <resultMap type="PurchaseScore" id="PurchaseScoreResult">
+        <result property="id"    column="id"    />
+        <result property="contractNo"    column="contract_no"    />
+        <result property="supplierId"    column="supplier_id"    />
+        <result property="supplierName"    column="supplier_name"    />
+        <result property="goodsQuality"    column="goods_quality"    />
+        <result property="packingEquipment"    column="packing_equipment"    />
+        <result property="packingSpeed"    column="packing_speed"    />
+        <result property="cooperationLoadingPersonnel"    column="cooperation_loading_personnel"    />
+        <result property="loadingIntegrity"    column="loading_integrity"    />
+        <result property="foodAndAccommodation"    column="food_and_accommodation"    />
+        <result property="overallRating"    column="overall_rating"    />
+        <result property="evaluate"    column="evaluate"    />
+        <result property="appraiserId"    column="appraiser_id"    />
+        <result property="appraiserName"    column="appraiser_name"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectPurchaseScoreVo">
+        select id, contract_no, supplier_id, supplier_name, goods_quality, packing_equipment, packing_speed, cooperation_loading_personnel, loading_integrity, food_and_accommodation, overall_rating, evaluate, appraiser_id, appraiser_name, create_by, create_time, update_by, update_time from jiayuhua_purchase_score
+    </sql>
+
+    <select id="selectPurchaseScoreList" parameterType="PurchaseScore" resultMap="PurchaseScoreResult">
+        <include refid="selectPurchaseScoreVo"/>
+        <where>  
+            <if test="contractNo != null  and contractNo != ''"> and contract_no like concat('%', #{contractNo}, '%')</if>
+            <if test="supplierName != null  and supplierName != ''"> and supplier_name like concat('%', #{supplierName}, '%')</if>
+            <if test="goodsQuality != null  and goodsQuality != ''"> and goods_quality like concat('%', #{goodsQuality}, '%')</if>
+            <if test="packingEquipment != null  and packingEquipment != ''"> and packing_equipment like concat('%', #{packingEquipment}, '%')</if>
+            <if test="packingSpeed != null  and packingSpeed != ''"> and packing_speed like concat('%', #{packingSpeed}, '%')</if>
+            <if test="cooperationLoadingPersonnel != null  and cooperationLoadingPersonnel != ''"> and cooperation_loading_personnel like concat('%', #{cooperationLoadingPersonnel}, '%')</if>
+            <if test="loadingIntegrity != null  and loadingIntegrity != ''"> and loading_integrity like concat('%', #{loadingIntegrity}, '%')</if>
+            <if test="foodAndAccommodation != null  and foodAndAccommodation != ''"> and food_and_accommodation like concat('%', #{foodAndAccommodation}, '%')</if>
+            <if test="overallRating != null  and overallRating != ''"> and overall_rating like concat('%', #{overallRating}, '%')</if>
+            <if test="evaluate != null  and evaluate != ''"> and evaluate like concat('%', #{evaluate}, '%')</if>
+            <if test="appraiserName != null  and appraiserName != ''"> and appraiser_name like concat('%', #{appraiserName}, '%')</if>
+        </where>
+    </select>
+    
+    <select id="selectPurchaseScoreById" parameterType="Long" resultMap="PurchaseScoreResult">
+        <include refid="selectPurchaseScoreVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertPurchaseScore" parameterType="PurchaseScore" useGeneratedKeys="true" keyProperty="id">
+        insert into jiayuhua_purchase_score
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="contractNo != null and contractNo != ''">contract_no,</if>
+            <if test="supplierId != null">supplier_id,</if>
+            <if test="supplierName != null">supplier_name,</if>
+            <if test="goodsQuality != null">goods_quality,</if>
+            <if test="packingEquipment != null">packing_equipment,</if>
+            <if test="packingSpeed != null">packing_speed,</if>
+            <if test="cooperationLoadingPersonnel != null">cooperation_loading_personnel,</if>
+            <if test="loadingIntegrity != null">loading_integrity,</if>
+            <if test="foodAndAccommodation != null">food_and_accommodation,</if>
+            <if test="overallRating != null">overall_rating,</if>
+            <if test="evaluate != null">evaluate,</if>
+            <if test="appraiserId != null">appraiser_id,</if>
+            <if test="appraiserName != null">appraiser_name,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="contractNo != null and contractNo != ''">#{contractNo},</if>
+            <if test="supplierId != null">#{supplierId},</if>
+            <if test="supplierName != null">#{supplierName},</if>
+            <if test="goodsQuality != null">#{goodsQuality},</if>
+            <if test="packingEquipment != null">#{packingEquipment},</if>
+            <if test="packingSpeed != null">#{packingSpeed},</if>
+            <if test="cooperationLoadingPersonnel != null">#{cooperationLoadingPersonnel},</if>
+            <if test="loadingIntegrity != null">#{loadingIntegrity},</if>
+            <if test="foodAndAccommodation != null">#{foodAndAccommodation},</if>
+            <if test="overallRating != null">#{overallRating},</if>
+            <if test="evaluate != null">#{evaluate},</if>
+            <if test="appraiserId != null">#{appraiserId},</if>
+            <if test="appraiserName != null">#{appraiserName},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updatePurchaseScore" parameterType="PurchaseScore">
+        update jiayuhua_purchase_score
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="contractNo != null and contractNo != ''">contract_no = #{contractNo},</if>
+            <if test="supplierId != null">supplier_id = #{supplierId},</if>
+            <if test="supplierName != null">supplier_name = #{supplierName},</if>
+            <if test="goodsQuality != null">goods_quality = #{goodsQuality},</if>
+            <if test="packingEquipment != null">packing_equipment = #{packingEquipment},</if>
+            <if test="packingSpeed != null">packing_speed = #{packingSpeed},</if>
+            <if test="cooperationLoadingPersonnel != null">cooperation_loading_personnel = #{cooperationLoadingPersonnel},</if>
+            <if test="loadingIntegrity != null">loading_integrity = #{loadingIntegrity},</if>
+            <if test="foodAndAccommodation != null">food_and_accommodation = #{foodAndAccommodation},</if>
+            <if test="overallRating != null">overall_rating = #{overallRating},</if>
+            <if test="evaluate != null">evaluate = #{evaluate},</if>
+            <if test="appraiserId != null">appraiser_id = #{appraiserId},</if>
+            <if test="appraiserName != null">appraiser_name = #{appraiserName},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deletePurchaseScoreById" parameterType="Long">
+        delete from jiayuhua_purchase_score where id = #{id}
+    </delete>
+
+    <delete id="deletePurchaseScoreByIds" parameterType="String">
+        delete from jiayuhua_purchase_score where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

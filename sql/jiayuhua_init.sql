@@ -584,3 +584,31 @@ create table jiayuhua_purchase_form_detail
     primary key (id)
 ) engine = innodb
   auto_increment = 1000000 comment = '采购单详情表';
+
+-- ----------------------------
+-- 16、采购评分表
+-- ----------------------------
+drop table if exists jiayuhua_purchase_score;
+create table jiayuhua_purchase_score
+(
+    id                            bigint(20)   not null auto_increment comment '主键id',
+    contract_no                   varchar(255) not null default '' comment '采购单号',
+    supplier_id                   bigint(20) comment '供应商ID',
+    supplier_name                 varchar(128) comment '供应商',
+    goods_quality                 varchar(16) comment '货物质量评分',
+    packing_equipment             varchar(16) comment '装箱设备评分',
+    packing_speed                 varchar(16) comment '装箱速度评分',
+    cooperation_loading_personnel varchar(16) comment '装箱人员配合程度评分',
+    loading_integrity             varchar(16) comment '装货诚信度评分',
+    food_and_accommodation        varchar(16) comment '监装业务人员食宿评分',
+    overall_rating                varchar(16) comment '综合评分',
+    evaluate                      varchar(255) comment '评价',
+    appraiser_id                  bigint(20) comment '评价人ID',
+    appraiser_name                varchar(128) comment '评价人',
+    create_by                     varchar(64)  not null default '' comment '创建者',
+    create_time                   datetime     not null default current_timestamp comment '创建时间',
+    update_by                     varchar(64)  not null default '' comment '更新者',
+    update_time                   datetime     not null default current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 1000000 comment = '采购评分表';
