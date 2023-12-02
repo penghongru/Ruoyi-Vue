@@ -163,6 +163,13 @@
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-time"
+            @click="handleDetail(scope.row)"
+          >详情
+          </el-button>
+          <el-button
               size="mini"
               type="text"
               icon="el-icon-edit"
@@ -347,6 +354,11 @@ export default {
     this.getFinancingList2('');
   },
   methods: {
+
+    /** 跳转采购单详情 **/
+    handleDetail(row) {
+      this.$tab.openPage('采购单详情', '/buy/form_detail', {contractNo: row.contractNo,})
+    },
     onSupplierChange(data) {
       this.supplierList.forEach(supplier => {
         if (supplier.id === data) {

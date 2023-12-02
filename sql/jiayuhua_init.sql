@@ -557,29 +557,30 @@ create table jiayuhua_purchase_form
   auto_increment = 1000000 comment = '采购单表';
 
 -- ----------------------------
--- 14、采购单表
+-- 15、采购单详情表
 -- ----------------------------
-drop table if exists jiayuhua_purchase_form;
-create table jiayuhua_purchase_form
+drop table if exists jiayuhua_purchase_form_detail;
+create table jiayuhua_purchase_form_detail
 (
-    id                        bigint(20)   not null auto_increment comment '主键id',
-    contract_no               varchar(255) not null default '' comment '采购单号',
-    purchase_date             timestamp comment '采购时间',
-    supplier                  bigint(20) comment '供应商ID',
-    supplier_name             varchar(128) comment '供应商',
-    supplier_responsible      bigint(20) comment '供应商负责人ID',
-    supplier_responsible_name varchar(128) comment '供应商负责人',
-    financier_1               varchar(128) comment '融资方1',
-    financier_no_1            varchar(128) comment '融资协议1',
-    financier_2               varchar(128) comment '融资方2',
-    financier_no_2            varchar(128) comment '融资协议2',
-    cost                      varchar(64) comment '成本',
-    type                      varchar(16) comment '类型',
-    remark                    varchar(255) comment '备注',
-    create_by                 varchar(64)  not null default '' comment '创建者',
-    create_time               datetime     not null default current_timestamp comment '创建时间',
-    update_by                 varchar(64)  not null default '' comment '更新者',
-    update_time               datetime     not null default current_timestamp comment '更新时间',
+    id                  bigint(20)   not null auto_increment comment '主键id',
+    contract_no         varchar(255) not null default '' comment '采购单号',
+    supplier_id         bigint(20) comment '供应商ID',
+    supplier_name       varchar(128) comment '供应商',
+    product_id          bigint(20) comment '产品ID',
+    product_name        varchar(128) comment '产品',
+    unit_price          varchar(32) comment '单价',
+    weight              varchar(32) comment '重量',
+    settlement_pound    varchar(32) comment '结算磅',
+    boxes_num           varchar(32) comment '箱数',
+    delivery            varchar(16) comment '是否包到港',
+    invoicing           varchar(16) comment '是否开票',
+    delivery_start_time datetime comment '交货开始时间',
+    delivery_end_time   datetime comment '交货截止时间',
+    payment_time        datetime comment '付款时间',
+    create_by           varchar(64)  not null default '' comment '创建者',
+    create_time         datetime     not null default current_timestamp comment '创建时间',
+    update_by           varchar(64)  not null default '' comment '更新者',
+    update_time         datetime     not null default current_timestamp comment '更新时间',
     primary key (id)
 ) engine = innodb
-  auto_increment = 1000000 comment = '采购单表';
+  auto_increment = 1000000 comment = '采购单详情表';
