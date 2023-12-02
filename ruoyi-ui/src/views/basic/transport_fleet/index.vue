@@ -219,21 +219,21 @@
       <el-table-column label="附件1" align="center" prop="appendix1">
         <template v-slot="scope">
           <div style="color: lightskyblue" @click="downloadFix(scope.row.appendix1)">
-            {{scope.row.appendix1}}
+            {{scope.row.appendix1 ? scope.row.appendix1.match(/[^/_]{1,}_/g)[0].replace('_','') : ''}}
           </div>
         </template>
       </el-table-column>
       <el-table-column label="附件2" align="center" prop="appendix2">
         <template v-slot="scope">
           <div style="color: lightskyblue" @click="downloadFix(scope.row.appendix2)">
-            {{scope.row.appendix2}}
+            {{scope.row.appendix2 ? scope.row.appendix2.match(/[^/_]{1,}_/g)[0].replace('_','') : ''}}
           </div>
         </template>
       </el-table-column>
       <el-table-column label="附件3" align="center" prop="appendix3">
         <template v-slot="scope">
           <div style="color: lightskyblue" @click="downloadFix(scope.row.appendix3)">
-            {{scope.row.appendix3}}
+            {{scope.row.appendix3 ? scope.row.appendix3.match(/[^/_]{1,}_/g)[0].replace('_','') : ''}}
           </div>
         </template>
       </el-table-column>
