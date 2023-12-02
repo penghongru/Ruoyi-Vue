@@ -2,7 +2,11 @@ package com.ruoyi.purchase.service.impl;
 
 import java.util.List;
 import com.ruoyi.common.utils.DateUtils;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.ruoyi.purchase.domain.PurchaseFinancingAgreement;
+import com.ruoyi.purchase.domain.PurchaseFormDetail;
+import com.ruoyi.purchase.domain.PurchaseFormWrapper;
+import com.ruoyi.purchase.mapper.PurchaseFinancingAgreementMapper;
+import com.ruoyi.purchase.mapper.PurchaseFormDetailMapper;
 import org.springframework.stereotype.Service;
 import com.ruoyi.purchase.mapper.PurchaseFormMapper;
 import com.ruoyi.purchase.domain.PurchaseForm;
@@ -21,6 +25,12 @@ import javax.annotation.Resource;
 public class PurchaseFormServiceImpl implements IPurchaseFormService {
     @Resource
     private PurchaseFormMapper purchaseFormMapper;
+
+    @Resource
+    private PurchaseFinancingAgreementMapper financingAgreementMapper;
+
+    @Resource
+    private PurchaseFormDetailMapper detailMapper;
 
     /**
      * 查询采购单
@@ -42,6 +52,20 @@ public class PurchaseFormServiceImpl implements IPurchaseFormService {
     @Override
     public List<PurchaseForm> selectPurchaseFormList(PurchaseForm purchaseForm) {
         return purchaseFormMapper.selectPurchaseFormList(purchaseForm);
+    }
+
+    @Override
+    public PurchaseFormWrapper wrapper(PurchaseForm purchaseForm) {
+        PurchaseFormWrapper wrapper = new PurchaseFormWrapper(purchaseForm);
+        PurchaseFinancingAgreement financingQuery = new PurchaseFinancingAgreement();
+        financingQuery.setFromNo(wrapper.getFinancierNo1());
+        wrapper.setFinancingInfo1(financingAgreementMapper.selectPurchaseFinancingAgreementList(financingQuery).get(0));
+        financingQuery.setFromNo(wrapper.getFinancierNo2());
+        wrapper.setFinancingInfo2(financingAgreementMapper.selectPurchaseFinancingAgreementList(financingQuery).get(0));
+        PurchaseFormDetail query = new PurchaseFormDetail();
+        query.setContractNo(wrapper.getContractNo());
+        wrapper.setProducts(detailMapper.selectPurchaseFormDetailList(query));
+        return wrapper;
     }
 
     /**

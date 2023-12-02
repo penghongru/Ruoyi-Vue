@@ -3,6 +3,7 @@ package com.ruoyi.common.core.controller;
 import java.beans.PropertyEditorSupport;
 import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import com.ruoyi.common.utils.*;
 import org.slf4j.Logger;
@@ -77,6 +78,22 @@ public class BaseController {
         rspData.setRows(list);
         rspData.setTotal(new PageInfo(list).getTotal());
         return rspData;
+    }
+
+
+    protected <S,T> TableDataInfo getDataTableWrapper(List<S> list,Wrapper<S,T> wrapper)
+    {
+        TableDataInfo rspData = new TableDataInfo();
+        rspData.setCode(HttpStatus.SUCCESS);
+        rspData.setMsg("查询成功");
+        rspData.setTotal(new PageInfo(list).getTotal());
+        List<T> wrappers = list.stream().map(s -> wrapper.wrapper(s)).collect(Collectors.toList());
+        rspData.setRows(wrappers);
+        return rspData;
+    }
+
+    public interface Wrapper<S,T> {
+        T wrapper(S s);
     }
 
     /**

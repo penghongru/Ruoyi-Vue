@@ -3,6 +3,8 @@ package com.ruoyi.purchase.controller;
 import java.util.List;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
+
+import com.ruoyi.purchase.domain.PurchaseFormWrapper;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -42,7 +44,7 @@ public class PurchaseFormController extends BaseController {
     public TableDataInfo list(PurchaseForm purchaseForm) {
         startPage();
         List<PurchaseForm> list = purchaseFormService.selectPurchaseFormList(purchaseForm);
-        return getDataTable(list);
+        return getDataTableWrapper(list, val -> purchaseFormService.wrapper(val));
     }
 
     /**

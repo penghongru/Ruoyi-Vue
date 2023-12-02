@@ -153,7 +153,11 @@
       <el-table-column label="融资协议1" align="center" prop="financierNo1"/>
       <el-table-column label="融资方2" align="center" prop="financier2"/>
       <el-table-column label="融资协议2" align="center" prop="financierNo2"/>
-      <el-table-column label="成本" align="center" prop="cost"/>
+      <el-table-column label="成本" align="center" prop="cost">
+        <template slot-scope="scope">
+          <div>{{calculatorPurchaseCost(scope.row)}}</div>
+        </template>
+      </el-table-column>
       <el-table-column label="类型" align="center" prop="type">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.jiayuhua_purchase_type" :value="scope.row.type"/>
@@ -263,9 +267,6 @@
         <el-form-item label="融资方2" prop="financier2">
           <el-input v-model="form.financier2" placeholder="融资方2" :disabled="true"/>
         </el-form-item>
-        <el-form-item label="成本" prop="cost">
-          <el-input v-model="form.cost" placeholder="请输入成本"/>
-        </el-form-item>
         <el-form-item label="类型" prop="type">
           <el-select v-model="form.type" placeholder="请选择类型">
             <el-option
@@ -293,6 +294,7 @@ import {listForm, getForm, delForm, addForm, updateForm} from "@/api/purchase/fo
 import {listSupplier} from "@/api/relation/supplier";
 import {listPurchase_financing_agreement} from "@/api/purchase/purchase_financing_agreement";
 import {searchUserByName} from "@/api/system/user";
+import {calculatorPurchaseCost} from "@/utils/calculatorUtil";
 
 export default {
   name: "Form",
@@ -354,6 +356,7 @@ export default {
     this.getFinancingList2('');
   },
   methods: {
+    calculatorPurchaseCost,
 
     /** 跳转采购单详情 **/
     handleDetail(row) {

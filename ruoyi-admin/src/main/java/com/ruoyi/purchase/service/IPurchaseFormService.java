@@ -2,6 +2,7 @@ package com.ruoyi.purchase.service;
 
 import java.util.List;
 import com.ruoyi.purchase.domain.PurchaseForm;
+import com.ruoyi.purchase.domain.PurchaseFormWrapper;
 
 /**
  * 采购单Service接口
@@ -25,6 +26,8 @@ public interface IPurchaseFormService {
      * @return 采购单集合
      */
      List<PurchaseForm> selectPurchaseFormList(PurchaseForm purchaseForm);
+
+    PurchaseFormWrapper wrapper(PurchaseForm purchaseForm);
 
     /**
      * 新增采购单
