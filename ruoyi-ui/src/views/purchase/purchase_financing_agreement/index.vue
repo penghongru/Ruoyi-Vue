@@ -50,6 +50,14 @@
           end-placeholder="结束日期"
         ></el-date-picker>
       </el-form-item>
+      <el-form-item label="融资金额" prop="amount">
+        <el-input
+          v-model="queryParams.amount"
+          placeholder="请输入融资金额"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
       <el-form-item label="利息" prop="interest">
         <el-input
           v-model="queryParams.interest"
@@ -169,6 +177,7 @@
           <span>{{ parseTime(scope.row.agreementEndDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
+      <el-table-column label="融资金额" align="center" prop="amount" />
       <el-table-column label="利息" align="center" prop="interest" />
       <el-table-column label="利润" align="center" prop="profit" />
       <el-table-column label="租金" align="center" prop="rent" />
@@ -242,6 +251,9 @@
             value-format="yyyy-MM-dd"
             placeholder="请选择协议截止日期">
           </el-date-picker>
+        </el-form-item>
+        <el-form-item label="融资金额" prop="amount">
+          <el-input v-model="form.amount" placeholder="请输入融资金额" />
         </el-form-item>
         <el-form-item label="利息" prop="interest">
           <el-input v-model="form.interest" placeholder="请输入利息" />
@@ -382,6 +394,7 @@ export default {
         orderExpirationTime: null,
         agreementStartDate: null,
         agreementEndDate: null,
+        amount: null,
         interest: null,
         profit: null,
         rent: null,

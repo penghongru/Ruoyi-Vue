@@ -7,7 +7,7 @@ import com.ruoyi.purchase.domain.PurchaseFinancingAgreement;
  * 采购融资协议Service接口
  * 
  * @author hongru
- * @date 2023-12-01
+ * @date 2023-12-02
  */
 public interface IPurchaseFinancingAgreementService {
     /**

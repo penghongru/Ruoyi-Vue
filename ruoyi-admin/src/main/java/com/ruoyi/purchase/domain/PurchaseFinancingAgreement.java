@@ -11,7 +11,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 采购融资协议对象 jiayuhua_purchase_financing_agreement
  * 
  * @author hongru
- * @date 2023-12-01
+ * @date 2023-12-02
  */
 public class PurchaseFinancingAgreement extends BaseEntity{
     private static final long serialVersionUID = 1L;
@@ -44,6 +44,10 @@ public class PurchaseFinancingAgreement extends BaseEntity{
     @JsonFormat(pattern = "yyyy-MM-dd")
     @Excel(name = "协议截止日期", width = 30, dateFormat = "yyyy-MM-dd")
     private Date agreementEndDate;
+
+    /** 融资金额 */
+    @Excel(name = "融资金额")
+    private String amount;
 
     /** 利息 */
     @Excel(name = "利息")
@@ -118,6 +122,13 @@ public class PurchaseFinancingAgreement extends BaseEntity{
     public Date getAgreementEndDate(){
         return agreementEndDate;
     }
+    public void setAmount(String amount){
+        this.amount = amount;
+    }
+
+    public String getAmount(){
+        return amount;
+    }
     public void setInterest(String interest){
         this.interest = interest;
     }
@@ -171,6 +182,7 @@ public class PurchaseFinancingAgreement extends BaseEntity{
             .append("orderExpirationTime", getOrderExpirationTime())
             .append("agreementStartDate", getAgreementStartDate())
             .append("agreementEndDate", getAgreementEndDate())
+            .append("amount", getAmount())
             .append("interest", getInterest())
             .append("profit", getProfit())
             .append("rent", getRent())

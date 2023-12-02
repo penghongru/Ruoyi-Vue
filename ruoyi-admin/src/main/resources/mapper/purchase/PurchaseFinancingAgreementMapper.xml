@@ -12,6 +12,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="orderExpirationTime"    column="order_expiration_time"    />
         <result property="agreementStartDate"    column="agreement_start_date"    />
         <result property="agreementEndDate"    column="agreement_end_date"    />
+        <result property="amount"    column="amount"    />
         <result property="interest"    column="interest"    />
         <result property="profit"    column="profit"    />
         <result property="rent"    column="rent"    />
@@ -25,7 +26,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectPurchaseFinancingAgreementVo">
-        select id, from_no, related_financiers, related_financiers_name, order_expiration_time, agreement_start_date, agreement_end_date, interest, profit, rent, storage_fee, fee_1, fee_2, create_by, create_time, update_by, update_time from jiayuhua_purchase_financing_agreement
+        select id, from_no, related_financiers, related_financiers_name, order_expiration_time, agreement_start_date, agreement_end_date, amount, interest, profit, rent, storage_fee, fee_1, fee_2, create_by, create_time, update_by, update_time from jiayuhua_purchase_financing_agreement
     </sql>
 
     <select id="selectPurchaseFinancingAgreementList" parameterType="PurchaseFinancingAgreement" resultMap="PurchaseFinancingAgreementResult">
@@ -36,6 +37,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="params.beginOrderExpirationTime != null and params.beginOrderExpirationTime != '' and params.endOrderExpirationTime != null and params.endOrderExpirationTime != ''"> and order_expiration_time between #{params.beginOrderExpirationTime} and #{params.endOrderExpirationTime}</if>
             <if test="params.beginAgreementStartDate != null and params.beginAgreementStartDate != '' and params.endAgreementStartDate != null and params.endAgreementStartDate != ''"> and agreement_start_date between #{params.beginAgreementStartDate} and #{params.endAgreementStartDate}</if>
             <if test="params.beginAgreementEndDate != null and params.beginAgreementEndDate != '' and params.endAgreementEndDate != null and params.endAgreementEndDate != ''"> and agreement_end_date between #{params.beginAgreementEndDate} and #{params.endAgreementEndDate}</if>
+            <if test="amount != null  and amount != ''"> and amount = #{amount}</if>
             <if test="interest != null  and interest != ''"> and interest like concat('%', #{interest}, '%')</if>
             <if test="profit != null  and profit != ''"> and profit like concat('%', #{profit}, '%')</if>
             <if test="rent != null  and rent != ''"> and rent like concat('%', #{rent}, '%')</if>
@@ -59,6 +61,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="orderExpirationTime != null">order_expiration_time,</if>
             <if test="agreementStartDate != null">agreement_start_date,</if>
             <if test="agreementEndDate != null">agreement_end_date,</if>
+            <if test="amount != null">amount,</if>
             <if test="interest != null">interest,</if>
             <if test="profit != null">profit,</if>
             <if test="rent != null">rent,</if>
@@ -77,6 +80,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="orderExpirationTime != null">#{orderExpirationTime},</if>
             <if test="agreementStartDate != null">#{agreementStartDate},</if>
             <if test="agreementEndDate != null">#{agreementEndDate},</if>
+            <if test="amount != null">#{amount},</if>
             <if test="interest != null">#{interest},</if>
             <if test="profit != null">#{profit},</if>
             <if test="rent != null">#{rent},</if>
@@ -99,6 +103,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="orderExpirationTime != null">order_expiration_time = #{orderExpirationTime},</if>
             <if test="agreementStartDate != null">agreement_start_date = #{agreementStartDate},</if>
             <if test="agreementEndDate != null">agreement_end_date = #{agreementEndDate},</if>
+            <if test="amount != null">amount = #{amount},</if>
             <if test="interest != null">interest = #{interest},</if>
             <if test="profit != null">profit = #{profit},</if>
             <if test="rent != null">rent = #{rent},</if>

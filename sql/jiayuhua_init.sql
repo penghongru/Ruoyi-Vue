@@ -510,9 +510,10 @@ create table jiayuhua_purchase_financing_agreement
     from_no                 varchar(255) not null default '' comment '协议号',
     related_financiers      bigint(20)   not null comment '关联融资方ID',
     related_financiers_name varchar(128)          default '' comment '关联融资方',
-    order_expiration_time   timestamp comment '融资方付款委托书到期时间',
-    agreement_start_date    timestamp comment '协议开始日期',
-    agreement_end_date      timestamp comment '协议截止日期',
+    order_expiration_time   datetime comment '融资方付款委托书到期时间',
+    agreement_start_date    datetime comment '协议开始日期',
+    agreement_end_date      datetime comment '协议截止日期',
+    amount                  varchar(32) comment '融资金额',
     interest                varchar(16) comment '利息',
     profit                  varchar(32) comment '利润',
     rent                    varchar(32) comment '租金',
@@ -528,13 +529,41 @@ create table jiayuhua_purchase_financing_agreement
   auto_increment = 1000000 comment = '采购融资协议表';
 
 -- ----------------------------
--- 13、采购单表
+-- 14、采购单表
 -- ----------------------------
 drop table if exists jiayuhua_purchase_form;
 create table jiayuhua_purchase_form
 (
     id                        bigint(20)   not null auto_increment comment '主键id',
     contract_no               varchar(255) not null default '' comment '合同号',
+    purchase_date             timestamp comment '采购时间',
+    supplier                  bigint(20) comment '供应商ID',
+    supplier_name             varchar(128) comment '供应商',
+    supplier_responsible      bigint(20) comment '供应商负责人ID',
+    supplier_responsible_name varchar(128) comment '供应商负责人',
+    financier_1               varchar(128) comment '融资方1',
+    financier_no_1            varchar(128) comment '融资协议1',
+    financier_2               varchar(128) comment '融资方2',
+    financier_no_2            varchar(128) comment '融资协议2',
+    cost                      varchar(64) comment '成本',
+    type                      varchar(16) comment '类型',
+    remark                    varchar(255) comment '备注',
+    create_by                 varchar(64)  not null default '' comment '创建者',
+    create_time               datetime     not null default current_timestamp comment '创建时间',
+    update_by                 varchar(64)  not null default '' comment '更新者',
+    update_time               datetime     not null default current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 1000000 comment = '采购单表';
+
+-- ----------------------------
+-- 14、采购单表
+-- ----------------------------
+drop table if exists jiayuhua_purchase_form;
+create table jiayuhua_purchase_form
+(
+    id                        bigint(20)   not null auto_increment comment '主键id',
+    contract_no               varchar(255) not null default '' comment '采购单号',
     purchase_date             timestamp comment '采购时间',
     supplier                  bigint(20) comment '供应商ID',
     supplier_name             varchar(128) comment '供应商',

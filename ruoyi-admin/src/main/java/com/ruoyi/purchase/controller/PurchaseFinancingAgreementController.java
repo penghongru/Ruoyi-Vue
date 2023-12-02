@@ -26,7 +26,7 @@ import com.ruoyi.common.core.page.TableDataInfo;
  * 采购融资协议Controller
  * 
  * @author hongru
- * @date 2023-12-01
+ * @date 2023-12-02
  */
 @RestController
 @RequestMapping("/purchase/purchase_financing_agreement")
