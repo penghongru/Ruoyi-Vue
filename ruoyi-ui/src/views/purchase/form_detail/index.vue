@@ -177,6 +177,11 @@
         </template>
       </el-table-column>
       <el-table-column label="箱数" align="center" prop="boxesNum" />
+      <el-table-column label="成本" align="center" prop="boxesNum" >
+        <template slot-scope="scope" >
+          <div>{{scope.row.unitPrice * scope.row.weight}}</div>
+        </template>
+      </el-table-column>
       <el-table-column label="是否包到港" align="center" prop="delivery">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.jiayuhua_yes_no" :value="scope.row.delivery"/>
