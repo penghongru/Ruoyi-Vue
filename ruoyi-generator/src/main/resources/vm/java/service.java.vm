@@ -32,7 +32,7 @@ public interface I${ClassName}Service {
      * @param ${className} ${functionName}
      * @return 结果
      */
-     int insert${ClassName}(${ClassName} ${className});
+     ${ClassName} insert${ClassName}(${ClassName} ${className});
 
     /**
      * 修改${functionName}
@@ -40,7 +40,7 @@ public interface I${ClassName}Service {
      * @param ${className} ${functionName}
      * @return 结果
      */
-     int update${ClassName}(${ClassName} ${className});
+     ${ClassName} update${ClassName}(${ClassName} ${className});
 
     /**
      * 批量删除${functionName}

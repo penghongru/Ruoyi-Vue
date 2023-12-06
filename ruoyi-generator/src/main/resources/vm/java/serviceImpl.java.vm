@@ -65,7 +65,7 @@ public class ${ClassName}ServiceImpl implements I${ClassName}Service {
     @Transactional
 #end
     @Override
-    public int insert${ClassName}(${ClassName} ${className}) {
+    public ${ClassName} insert${ClassName}(${ClassName} ${className}) {
 #foreach ($column in $columns)
     #if($column.javaField == 'createTime')
         ${className}.setCreateTime(DateUtils.getNowDate());
@@ -85,7 +85,8 @@ public class ${ClassName}ServiceImpl implements I${ClassName}Service {
         insert${subClassName}(${className});
         return rows;
 #else
-        return ${className}Mapper.insert${ClassName}(${className});
+        ${className}Mapper.insert${ClassName}(${className});
+        return ${className}
 #end
     }
 
@@ -99,7 +100,7 @@ public class ${ClassName}ServiceImpl implements I${ClassName}Service {
     @Transactional
 #end
     @Override
-    public int update${ClassName}(${ClassName} ${className}) {
+    public ${ClassName} update${ClassName}(${ClassName} ${className}) {
 #foreach ($column in $columns)
     #if($column.javaField == 'updateTime')
         ${className}.setUpdateTime(DateUtils.getNowDate());
@@ -112,7 +113,8 @@ public class ${ClassName}ServiceImpl implements I${ClassName}Service {
         ${className}Mapper.delete${subClassName}By${subTableFkClassName}(${className}.get${pkColumn.capJavaField}());
         insert${subClassName}(${className});
 #end
-        return ${className}Mapper.update${ClassName}(${className});
+        ${className}Mapper.update${ClassName}(${className});
+        return ${className}
     }
 
     /**
