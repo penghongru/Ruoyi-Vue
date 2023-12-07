@@ -1,0 +1,60 @@
+package com.ruoyi.purchase.service;
+
+import java.util.List;
+import com.ruoyi.purchase.domain.FinanceUnit;
+
+/**
+ * 融资单位Service接口
+ * 
+ * @author hongru
+ * @date 2023-12-07
+ */
+public interface IFinanceUnitService {
+    /**
+     * 查询融资单位
+     * 
+     * @param id 融资单位主键
+     * @return 融资单位
+     */
+     FinanceUnit selectFinanceUnitById(Long id);
+
+    /**
+     * 查询融资单位列表
+     * 
+     * @param financeUnit 融资单位
+     * @return 融资单位集合
+     */
+     List<FinanceUnit> selectFinanceUnitList(FinanceUnit financeUnit);
+
+    /**
+     * 新增融资单位
+     * 
+     * @param financeUnit 融资单位
+     * @return 结果
+     */
+     FinanceUnit insertFinanceUnit(FinanceUnit financeUnit);
+
+    /**
+     * 修改融资单位
+     * 
+     * @param financeUnit 融资单位
+     * @return 结果
+     */
+     FinanceUnit updateFinanceUnit(FinanceUnit financeUnit);
+
+    /**
+     * 批量删除融资单位
+     * 
+     * @param ids 需要删除的融资单位主键集合
+     * @return 结果
+     */
+     int deleteFinanceUnitByIds(Long[] ids);
+
+    /**
+     * 删除融资单位信息
+     * 
+     * @param id 融资单位主键
+     * @return 结果
+     */
+     int deleteFinanceUnitById(Long id);
+}
