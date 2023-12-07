@@ -2,6 +2,7 @@ package com.ruoyi.transport.service;
 
 import java.util.List;
 import com.ruoyi.transport.domain.PortRelatedUnit;
+import com.ruoyi.transport.domain.PortRelatedUnitWrapper;
 
 /**
  * 港口相关单位Service接口
@@ -10,6 +11,8 @@ import com.ruoyi.transport.domain.PortRelatedUnit;
  * @date 2023-12-07
  */
 public interface IPortRelatedUnitService {
+    PortRelatedUnitWrapper wrapper(PortRelatedUnit port);
+
     /**
      * 查询港口相关单位
      * 
@@ -32,7 +35,7 @@ public interface IPortRelatedUnitService {
      * @param portRelatedUnit 港口相关单位
      * @return 结果
      */
-     PortRelatedUnit insertPortRelatedUnit(PortRelatedUnit portRelatedUnit);
+    PortRelatedUnitWrapper insertPortRelatedUnit(PortRelatedUnitWrapper portRelatedUnit);
 
     /**
      * 修改港口相关单位
@@ -40,7 +43,7 @@ public interface IPortRelatedUnitService {
      * @param portRelatedUnit 港口相关单位
      * @return 结果
      */
-     PortRelatedUnit updatePortRelatedUnit(PortRelatedUnit portRelatedUnit);
+    PortRelatedUnitWrapper updatePortRelatedUnit(PortRelatedUnitWrapper portRelatedUnit);
 
     /**
      * 批量删除港口相关单位

@@ -1,8 +1,11 @@
 package com.ruoyi.transport.service.impl;
 
 import java.util.List;
+
+import com.ruoyi.basic.service.IAppendixService;
 import com.ruoyi.common.utils.DateUtils;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.ruoyi.system.service.ISysUserService;
+import com.ruoyi.transport.domain.PortRelatedUnitWrapper;
 import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import com.ruoyi.common.utils.StringUtils;
@@ -25,6 +28,20 @@ import javax.annotation.Resource;
 public class PortRelatedUnitServiceImpl implements IPortRelatedUnitService {
     @Resource
     private PortRelatedUnitMapper portRelatedUnitMapper;
+
+    @Resource
+    private IAppendixService appendixService;
+
+    @Resource
+    private ISysUserService userService;
+
+    @Override
+    public PortRelatedUnitWrapper wrapper(PortRelatedUnit port) {
+        PortRelatedUnitWrapper wrapper = appendixService.wrapper(port, new PortRelatedUnitWrapper());
+        userService.selectUserById(wrapper.getPrincipal());
+        wrapper.setPrincipalInfo(userService.selectUserById(wrapper.getPrincipal()));
+        return wrapper;
+    }
 
     /**
      * 查询港口相关单位
@@ -56,14 +73,15 @@ public class PortRelatedUnitServiceImpl implements IPortRelatedUnitService {
      */
     @Transactional
     @Override
-    public PortRelatedUnit insertPortRelatedUnit(PortRelatedUnit portRelatedUnit) {
+    public PortRelatedUnitWrapper insertPortRelatedUnit(PortRelatedUnitWrapper portRelatedUnit) {
         portRelatedUnit.setCreateBy(RequestThreadLocalUtil.getLoginUser().getUsername());
         portRelatedUnit.setCreateTime(DateUtils.getNowDate());
         portRelatedUnit.setUpdateBy(RequestThreadLocalUtil.getLoginUser().getUsername());
         portRelatedUnit.setUpdateTime(DateUtils.getNowDate());
         int rows = portRelatedUnitMapper.insertPortRelatedUnit(portRelatedUnit);
         insertPortRelatedUnitFee(portRelatedUnit);
-        return rows;
+        appendixService.insertAppendixList(portRelatedUnit);
+        return portRelatedUnit;
     }
 
     /**
@@ -74,12 +92,13 @@ public class PortRelatedUnitServiceImpl implements IPortRelatedUnitService {
      */
     @Transactional
     @Override
-    public PortRelatedUnit updatePortRelatedUnit(PortRelatedUnit portRelatedUnit) {
+    public PortRelatedUnitWrapper updatePortRelatedUnit(PortRelatedUnitWrapper portRelatedUnit) {
         portRelatedUnit.setUpdateBy(RequestThreadLocalUtil.getLoginUser().getUsername());
         portRelatedUnit.setUpdateTime(DateUtils.getNowDate());
         portRelatedUnitMapper.deletePortRelatedUnitFeeByUnitId(portRelatedUnit.getId());
         insertPortRelatedUnitFee(portRelatedUnit);
         portRelatedUnitMapper.updatePortRelatedUnit(portRelatedUnit);
+        appendixService.updateAppendixList(portRelatedUnit);
         return portRelatedUnit;
     }
 
@@ -93,6 +112,9 @@ public class PortRelatedUnitServiceImpl implements IPortRelatedUnitService {
     @Override
     public int deletePortRelatedUnitByIds(Long[] ids) {
         portRelatedUnitMapper.deletePortRelatedUnitFeeByUnitIds(ids);
+        for (Long id : ids) {
+            appendixService.deleteAppendixList(wrapper(selectPortRelatedUnitById(id)));
+        }
         return portRelatedUnitMapper.deletePortRelatedUnitByIds(ids);
     }
 
@@ -106,6 +128,7 @@ public class PortRelatedUnitServiceImpl implements IPortRelatedUnitService {
     @Override
     public int deletePortRelatedUnitById(Long id) {
         portRelatedUnitMapper.deletePortRelatedUnitFeeByUnitId(id);
+        appendixService.deleteAppendixList(wrapper(selectPortRelatedUnitById(id)));
         return portRelatedUnitMapper.deletePortRelatedUnitById(id);
     }
 

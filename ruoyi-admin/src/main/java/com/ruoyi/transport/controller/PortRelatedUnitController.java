@@ -3,6 +3,8 @@ package com.ruoyi.transport.controller;
 import java.util.List;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
+
+import com.ruoyi.transport.domain.PortRelatedUnitWrapper;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -42,7 +44,7 @@ public class PortRelatedUnitController extends BaseController {
     public TableDataInfo list(PortRelatedUnit portRelatedUnit) {
         startPage();
         List<PortRelatedUnit> list = portRelatedUnitService.selectPortRelatedUnitList(portRelatedUnit);
-        return getDataTable(list);
+        return getDataTableWrapper(list,v -> portRelatedUnitService.wrapper(v));
     }
 
     /**
@@ -63,7 +65,7 @@ public class PortRelatedUnitController extends BaseController {
     @PreAuthorize("@ss.hasPermi('transport:port_related_unit:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id) {
-        return success(portRelatedUnitService.selectPortRelatedUnitById(id));
+        return success(portRelatedUnitService.wrapper(portRelatedUnitService.selectPortRelatedUnitById(id)));
     }
 
     /**
@@ -72,7 +74,7 @@ public class PortRelatedUnitController extends BaseController {
     @PreAuthorize("@ss.hasPermi('transport:port_related_unit:add')")
     @Log(title = "港口相关单位", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@RequestBody PortRelatedUnit portRelatedUnit) {
+    public AjaxResult add(@RequestBody PortRelatedUnitWrapper portRelatedUnit) {
         return AjaxResult.success(portRelatedUnitService.insertPortRelatedUnit(portRelatedUnit));
     }
 
@@ -82,7 +84,7 @@ public class PortRelatedUnitController extends BaseController {
     @PreAuthorize("@ss.hasPermi('transport:port_related_unit:edit')")
     @Log(title = "港口相关单位", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@RequestBody PortRelatedUnit portRelatedUnit) {
+    public AjaxResult edit(@RequestBody PortRelatedUnitWrapper portRelatedUnit) {
         return AjaxResult.success(portRelatedUnitService.updatePortRelatedUnit(portRelatedUnit));
     }
 
