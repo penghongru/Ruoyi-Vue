@@ -2,6 +2,7 @@ package com.ruoyi.basic.service;
 
 import java.util.List;
 import com.ruoyi.basic.domain.SalesArea;
+import com.ruoyi.basic.domain.SalesAreaWrapper;
 
 /**
  * 销售区域Service接口
@@ -10,6 +11,8 @@ import com.ruoyi.basic.domain.SalesArea;
  * @date 2023-12-07
  */
 public interface ISalesAreaService {
+    SalesAreaWrapper wrapper(SalesArea salesArea);
+
     /**
      * 查询销售区域
      * 

@@ -9,21 +9,11 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="我司负责人id" prop="principal">
-        <el-input
-          v-model="queryParams.principal"
-          placeholder="请输入我司负责人id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="负责人" prop="principal">
+        <user-select v-model="queryParams.principal"/>
       </el-form-item>
-      <el-form-item label="港口id" prop="port">
-        <el-input
-          v-model="queryParams.port"
-          placeholder="请输入港口id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="港口" prop="port">
+        <port-select v-model="queryParams.port"/>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -79,10 +69,13 @@
 
     <el-table v-loading="loading" :data="sales_areaList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="主键id" align="center" prop="id" />
-      <el-table-column label="名称" align="center" prop="name" />
-      <el-table-column label="我司负责人id" align="center" prop="principal" />
-      <el-table-column label="港口id" align="center" prop="port" />
+      <el-table-column label="名称" align="center" prop="name">
+        <template slot-scope="scope">
+          <div style="color: #4AB7BD;cursor: pointer" @click="displayCompanyInfo(scope.row)">{{scope.row.name}}</div>
+        </template>
+      </el-table-column>
+      <el-table-column label="负责人" align="center" prop="principalInfo.userName" />
+      <el-table-column label="港口" align="center" prop="portInfo.name" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -102,7 +95,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -112,33 +105,81 @@
     />
 
     <!-- 添加或修改销售区域对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="名称" prop="name">
-          <el-input v-model="form.name" placeholder="请输入名称" />
-        </el-form-item>
-        <el-form-item label="我司负责人id" prop="principal">
-          <el-input v-model="form.principal" placeholder="请输入我司负责人id" />
-        </el-form-item>
-        <el-form-item label="港口id" prop="port">
-          <el-input v-model="form.port" placeholder="请输入港口id" />
-        </el-form-item>
+    <el-dialog :title="title" :visible.sync="open" width="60vw" append-to-body>
+      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
+        <el-divider>销售区域信息</el-divider>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="名称" prop="name">
+              <el-input v-model="form.name" placeholder="请输入名称"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="负责人" prop="principal">
+              <user-select v-model="form.principal"/>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="港口" prop="port">
+              <port-select v-model="form.port"/>
+            </el-form-item>
+          </el-col>
+        </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
+
+    <!-- 销售区域信息对话框 -->
+    <el-dialog :title="display.title" :visible.sync="display.open" width="60vw" append-to-body>
+      <div style="width: 100%;height: 100%">
+        <el-form ref="form" :model="form" label-width="100px">
+          <el-divider />
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <el-form-item label="名称" prop="name">
+                <el-input v-model="form.name" readonly />
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="负责人" prop="principalInfo.userName">
+                <el-input v-model="form.principalInfo == null ? '': form.principalInfo.userName" readonly/>
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <el-form-item label="港口" prop="portInfo.name">
+                <el-input v-model="form.portInfo == null ? '': form.portInfo.name" readonly/>
+              </el-form-item>
+            </el-col>
+          </el-row>
+        </el-form>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
 <script>
+import UserSelect from "@/components/SysUser/UserSelect.vue";
 import { listSales_area, getSales_area, delSales_area, addSales_area, updateSales_area } from "@/api/basic/sales_area";
 
+import PortSelect from "@/components/port/PortSelect.vue";
+
 export default {
-  name: "Sales_area",
+  name: "Port",
+  components: {PortSelect, UserSelect},
+  dicts: ['jiayuhua_belong'],
   data() {
     return {
+      display: {
+        open: false,
+        title: '销售区域信息',
+      },
       // 遮罩层
       loading: true,
       // 选中数组
@@ -161,9 +202,9 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        name: null,
-        principal: null,
+        principal:null,
         port: null,
+        name: null,
       },
       // 表单参数
       form: {},
@@ -240,6 +281,15 @@ export default {
         this.form = response.data;
         this.open = true;
         this.title = "修改销售区域";
+      });
+    },
+    displayCompanyInfo(row) {
+      this.reset();
+      const id = row.id || this.ids
+      getSales_area(id).then(response => {
+        this.form = response.data;
+        this.display.open = true;
+        this.display.title = '销售区域信息';
       });
     },
     /** 提交按钮 */

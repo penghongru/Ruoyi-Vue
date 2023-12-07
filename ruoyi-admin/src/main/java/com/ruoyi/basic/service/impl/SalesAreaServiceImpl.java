@@ -1,8 +1,11 @@
 package com.ruoyi.basic.service.impl;
 
 import java.util.List;
+
+import com.ruoyi.basic.domain.SalesAreaWrapper;
+import com.ruoyi.basic.service.IPortService;
 import com.ruoyi.common.utils.DateUtils;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.ruoyi.system.service.ISysUserService;
 import org.springframework.stereotype.Service;
 import com.ruoyi.basic.mapper.SalesAreaMapper;
 import com.ruoyi.basic.domain.SalesArea;
@@ -21,6 +24,21 @@ import javax.annotation.Resource;
 public class SalesAreaServiceImpl implements ISalesAreaService {
     @Resource
     private SalesAreaMapper salesAreaMapper;
+
+    @Resource
+    private ISysUserService userService;
+
+    @Resource
+    private IPortService portService;
+
+    @Override
+    public SalesAreaWrapper wrapper(SalesArea salesArea) {
+        SalesAreaWrapper wrapper = new SalesAreaWrapper();
+        wrapper.copySource(salesArea);
+        wrapper.setPrincipalInfo(userService.selectUserById(wrapper.getPrincipal()));
+        wrapper.setPortInfo(portService.wrapper(portService.selectPortById(wrapper.getPort())));
+        return wrapper;
+    }
 
     /**
      * 查询销售区域

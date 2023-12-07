@@ -42,7 +42,7 @@ public class SalesAreaController extends BaseController {
     public TableDataInfo list(SalesArea salesArea) {
         startPage();
         List<SalesArea> list = salesAreaService.selectSalesAreaList(salesArea);
-        return getDataTable(list);
+        return getDataTableWrapper(list,v -> salesAreaService.wrapper(v));
     }
 
     /**
@@ -63,7 +63,7 @@ public class SalesAreaController extends BaseController {
     @PreAuthorize("@ss.hasPermi('basic:sales_area:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id) {
-        return success(salesAreaService.selectSalesAreaById(id));
+        return success(salesAreaService.wrapper(salesAreaService.selectSalesAreaById(id)));
     }
 
     /**
