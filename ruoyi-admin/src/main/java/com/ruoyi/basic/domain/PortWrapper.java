@@ -1,10 +1,16 @@
 package com.ruoyi.basic.domain;
 
+import com.ruoyi.basic.service.impl.AppendixSource;
+import com.ruoyi.basic.service.impl.AppendixWrapper;
 import com.ruoyi.common.utils.bean.BeanUtils;
 
 import java.util.List;
 
-public class PortWrapper extends Port {
+public class PortWrapper extends Port implements AppendixWrapper {
+
+    public PortWrapper() {
+    }
+
     public PortWrapper(Port port) {
         if (port == null) {
             return;
@@ -29,5 +35,10 @@ public class PortWrapper extends Port {
 
     public void setFileList(List<Appendix> fileList) {
         this.fileList = fileList;
+    }
+
+    @Override
+    public void copySource(AppendixSource source) {
+        BeanUtils.copyBeanProp(this, source);
     }
 }

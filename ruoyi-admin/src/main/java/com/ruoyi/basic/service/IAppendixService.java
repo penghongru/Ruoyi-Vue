@@ -14,6 +14,12 @@ import com.ruoyi.basic.service.impl.AppendixWrapper;
 public interface IAppendixService {
     <T extends AppendixWrapper> T wrapper(AppendixSource source, T wrapper);
 
+    void insertAppendixList(AppendixWrapper wrapper);
+
+    void deleteAppendixList(AppendixWrapper wrapper);
+
+    void updateAppendixList(AppendixWrapper wrapper);
+
     /**
      * 查询附件
      * 

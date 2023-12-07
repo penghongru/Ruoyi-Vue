@@ -85,27 +85,8 @@ public class CompanyServiceImpl implements ICompanyService {
         company.setUpdateBy(RequestThreadLocalUtil.getLoginUser().getUsername());
         company.setUpdateTime(DateUtils.getNowDate());
         companyMapper.insertCompany(company);
+        appendixService.insertAppendixList(company);
         return new CompanyWrapper(company);
-    }
-
-    private void insertAppendixList(CompanyWrapper company) {
-        for (Appendix appendix : company.getImgList()) {
-            setInsertInfo(appendix);
-            appendixMapper.insertAppendix(appendix);
-            relCompanyAppendixMapper.insertRelCompanyAppendix(new RelCompanyAppendix(company.getId(), appendix.getId()));
-        }
-        for (Appendix appendix : company.getFileList()) {
-            setInsertInfo(appendix);
-            appendixMapper.insertAppendix(appendix);
-            relCompanyAppendixMapper.insertRelCompanyAppendix(new RelCompanyAppendix(company.getId(), appendix.getId()));
-        }
-    }
-
-    private void setInsertInfo(Appendix appendix) {
-        appendix.setCreateBy(RequestThreadLocalUtil.getLoginUser().getUsername());
-        appendix.setCreateTime(DateUtils.getNowDate());
-        appendix.setUpdateBy(RequestThreadLocalUtil.getLoginUser().getUsername());
-        appendix.setUpdateTime(DateUtils.getNowDate());
     }
 
     /**
@@ -120,21 +101,8 @@ public class CompanyServiceImpl implements ICompanyService {
         company.setUpdateBy(RequestThreadLocalUtil.getLoginUser().getUsername());
         company.setUpdateTime(DateUtils.getNowDate());
         companyMapper.updateCompany(company);
-        deleteAppendixList(company);
-        insertAppendixList(company);
+        appendixService.updateAppendixList(company);
         return new CompanyWrapper(company);
-    }
-
-
-    private void deleteAppendixList(CompanyWrapper company) {
-        for (Appendix appendix : company.getImgList()) {
-            appendixMapper.deleteAppendixById(appendix.getId());
-            relCompanyAppendixMapper.deleteRelCompanyAppendixByCompanyId(company.getId());
-        }
-        for (Appendix appendix : company.getFileList()) {
-            appendixMapper.insertAppendix(appendix);
-            relCompanyAppendixMapper.deleteRelCompanyAppendixByCompanyId(company.getId());
-        }
     }
 
     /**
@@ -145,6 +113,9 @@ public class CompanyServiceImpl implements ICompanyService {
      */
     @Override
     public int deleteCompanyByIds(Long[] ids) {
+        for (Long id : ids) {
+            appendixService.deleteAppendixList(wrapper(selectCompanyById(id)));
+        }
         return companyMapper.deleteCompanyByIds(ids);
     }
 
@@ -156,6 +127,7 @@ public class CompanyServiceImpl implements ICompanyService {
      */
     @Override
     public int deleteCompanyById(Long id) {
+        appendixService.deleteAppendixList(wrapper(selectCompanyById(id)));
         return companyMapper.deleteCompanyById(id);
     }
 }

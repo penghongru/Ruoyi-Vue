@@ -4,7 +4,7 @@ import com.ruoyi.basic.domain.Appendix;
 
 import java.util.List;
 
-public interface AppendixWrapper {
+public interface AppendixWrapper  extends AppendixSource{
 
     List<Appendix> getImgList();
 
