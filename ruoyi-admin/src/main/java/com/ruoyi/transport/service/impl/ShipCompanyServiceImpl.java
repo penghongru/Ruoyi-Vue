@@ -1,8 +1,10 @@
 package com.ruoyi.transport.service.impl;
 
 import java.util.List;
+
+import com.ruoyi.basic.service.IAppendixService;
 import com.ruoyi.common.utils.DateUtils;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.ruoyi.transport.domain.ShipCompanyWrapper;
 import org.springframework.stereotype.Service;
 import com.ruoyi.transport.mapper.ShipCompanyMapper;
 import com.ruoyi.transport.domain.ShipCompany;
@@ -21,6 +23,9 @@ import javax.annotation.Resource;
 public class ShipCompanyServiceImpl implements IShipCompanyService {
     @Resource
     private ShipCompanyMapper shipCompanyMapper;
+
+    @Resource
+    private IAppendixService appendixService;
 
     /**
      * 查询船务公司
@@ -44,6 +49,11 @@ public class ShipCompanyServiceImpl implements IShipCompanyService {
         return shipCompanyMapper.selectShipCompanyList(shipCompany);
     }
 
+    @Override
+    public ShipCompanyWrapper wrapper(ShipCompany shipCompany) {
+        return appendixService.wrapper(shipCompany, new ShipCompanyWrapper());
+    }
+
     /**
      * 新增船务公司
      * 
@@ -51,12 +61,13 @@ public class ShipCompanyServiceImpl implements IShipCompanyService {
      * @return 结果
      */
     @Override
-    public ShipCompany insertShipCompany(ShipCompany shipCompany) {
+    public ShipCompanyWrapper insertShipCompany(ShipCompanyWrapper shipCompany) {
         shipCompany.setCreateBy(RequestThreadLocalUtil.getLoginUser().getUsername());
         shipCompany.setCreateTime(DateUtils.getNowDate());
         shipCompany.setUpdateBy(RequestThreadLocalUtil.getLoginUser().getUsername());
         shipCompany.setUpdateTime(DateUtils.getNowDate());
         shipCompanyMapper.insertShipCompany(shipCompany);
+        appendixService.insertAppendixList(shipCompany);
         return shipCompany;
     }
 
@@ -67,10 +78,11 @@ public class ShipCompanyServiceImpl implements IShipCompanyService {
      * @return 结果
      */
     @Override
-    public ShipCompany updateShipCompany(ShipCompany shipCompany) {
+    public ShipCompanyWrapper updateShipCompany(ShipCompanyWrapper shipCompany) {
         shipCompany.setUpdateBy(RequestThreadLocalUtil.getLoginUser().getUsername());
         shipCompany.setUpdateTime(DateUtils.getNowDate());
         shipCompanyMapper.updateShipCompany(shipCompany);
+        appendixService.updateAppendixList(shipCompany);
         return shipCompany;
     }
 
@@ -82,6 +94,9 @@ public class ShipCompanyServiceImpl implements IShipCompanyService {
      */
     @Override
     public int deleteShipCompanyByIds(Long[] ids) {
+        for (Long id : ids) {
+            appendixService.deleteAppendixList(wrapper(selectShipCompanyById(id)));
+        }
         return shipCompanyMapper.deleteShipCompanyByIds(ids);
     }
 
@@ -93,6 +108,7 @@ public class ShipCompanyServiceImpl implements IShipCompanyService {
      */
     @Override
     public int deleteShipCompanyById(Long id) {
+        appendixService.deleteAppendixList(wrapper(selectShipCompanyById(id)));
         return shipCompanyMapper.deleteShipCompanyById(id);
     }
 }

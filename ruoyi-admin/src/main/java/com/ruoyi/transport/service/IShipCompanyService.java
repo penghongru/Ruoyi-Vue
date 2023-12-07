@@ -2,6 +2,7 @@ package com.ruoyi.transport.service;
 
 import java.util.List;
 import com.ruoyi.transport.domain.ShipCompany;
+import com.ruoyi.transport.domain.ShipCompanyWrapper;
 
 /**
  * 船务公司Service接口
@@ -16,7 +17,7 @@ public interface IShipCompanyService {
      * @param id 船务公司主键
      * @return 船务公司
      */
-     ShipCompany selectShipCompanyById(Long id);
+    ShipCompany selectShipCompanyById(Long id);
 
     /**
      * 查询船务公司列表
@@ -26,13 +27,15 @@ public interface IShipCompanyService {
      */
      List<ShipCompany> selectShipCompanyList(ShipCompany shipCompany);
 
+    ShipCompanyWrapper wrapper(ShipCompany shipCompany);
+
     /**
      * 新增船务公司
      * 
      * @param shipCompany 船务公司
      * @return 结果
      */
-     ShipCompany insertShipCompany(ShipCompany shipCompany);
+     ShipCompany insertShipCompany(ShipCompanyWrapper shipCompany);
 
     /**
      * 修改船务公司
@@ -40,7 +43,7 @@ public interface IShipCompanyService {
      * @param shipCompany 船务公司
      * @return 结果
      */
-     ShipCompany updateShipCompany(ShipCompany shipCompany);
+     ShipCompany updateShipCompany(ShipCompanyWrapper shipCompany);
 
     /**
      * 批量删除船务公司

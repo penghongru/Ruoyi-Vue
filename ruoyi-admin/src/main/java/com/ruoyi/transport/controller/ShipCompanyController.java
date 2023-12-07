@@ -3,6 +3,8 @@ package com.ruoyi.transport.controller;
 import java.util.List;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
+
+import com.ruoyi.transport.domain.ShipCompanyWrapper;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,7 +26,7 @@ import com.ruoyi.common.core.page.TableDataInfo;
 
 /**
  * 船务公司Controller
- * 
+ *
  * @author hongru
  * @date 2023-12-07
  */
@@ -42,7 +44,7 @@ public class ShipCompanyController extends BaseController {
     public TableDataInfo list(ShipCompany shipCompany) {
         startPage();
         List<ShipCompany> list = shipCompanyService.selectShipCompanyList(shipCompany);
-        return getDataTable(list);
+        return getDataTableWrapper(list, v -> shipCompanyService.wrapper(v));
     }
 
     /**
@@ -63,7 +65,7 @@ public class ShipCompanyController extends BaseController {
     @PreAuthorize("@ss.hasPermi('transport:ship_company:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id) {
-        return success(shipCompanyService.selectShipCompanyById(id));
+        return success(shipCompanyService.wrapper(shipCompanyService.selectShipCompanyById(id)));
     }
 
     /**
@@ -72,7 +74,7 @@ public class ShipCompanyController extends BaseController {
     @PreAuthorize("@ss.hasPermi('transport:ship_company:add')")
     @Log(title = "船务公司", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@RequestBody ShipCompany shipCompany) {
+    public AjaxResult add(@RequestBody ShipCompanyWrapper shipCompany) {
         return AjaxResult.success(shipCompanyService.insertShipCompany(shipCompany));
     }
 
@@ -82,7 +84,7 @@ public class ShipCompanyController extends BaseController {
     @PreAuthorize("@ss.hasPermi('transport:ship_company:edit')")
     @Log(title = "船务公司", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@RequestBody ShipCompany shipCompany) {
+    public AjaxResult edit(@RequestBody ShipCompanyWrapper shipCompany) {
         return AjaxResult.success(shipCompanyService.updateShipCompany(shipCompany));
     }
 
@@ -91,7 +93,7 @@ public class ShipCompanyController extends BaseController {
      */
     @PreAuthorize("@ss.hasPermi('transport:ship_company:remove')")
     @Log(title = "船务公司", businessType = BusinessType.DELETE)
-	@DeleteMapping("/{ids}")
+    @DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(shipCompanyService.deleteShipCompanyByIds(ids));
     }
