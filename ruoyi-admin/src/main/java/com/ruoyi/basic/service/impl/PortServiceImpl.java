@@ -10,6 +10,7 @@ import com.ruoyi.basic.mapper.AppendixMapper;
 import com.ruoyi.basic.mapper.RelCompanyAppendixMapper;
 import com.ruoyi.basic.service.IAppendixService;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.system.service.ISysUserService;
 import org.springframework.stereotype.Service;
 import com.ruoyi.basic.mapper.PortMapper;
 import com.ruoyi.basic.service.IPortService;
@@ -30,6 +31,9 @@ public class PortServiceImpl implements IPortService {
 
     @Resource
     private IAppendixService appendixService;
+
+    @Resource
+    private ISysUserService userService;
 
     /**
      * 查询港口
@@ -56,7 +60,10 @@ public class PortServiceImpl implements IPortService {
 
     @Override
     public PortWrapper wrapper(Port port) {
-        return appendixService.wrapper(port, new PortWrapper());
+        PortWrapper wrapper = appendixService.wrapper(port, new PortWrapper());
+        userService.selectUserById(wrapper.getPrincipal());
+        wrapper.setPrincipalInfo(userService.selectUserById(wrapper.getPrincipal()));
+        return wrapper;
     }
 
     /**

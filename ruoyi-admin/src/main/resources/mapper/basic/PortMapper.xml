@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
-PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ruoyi.basic.mapper.PortMapper">
-    
+
     <resultMap type="Port" id="PortResult">
         <result property="id"    column="id"    />
         <result property="name"    column="name"    />
@@ -14,6 +14,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="collectionName"    column="collection_name"    />
         <result property="collectionAccount"    column="collection_account"    />
         <result property="bankName"    column="bank_name"    />
+        <result property="principal"    column="principal"    />
         <result property="businessContract"    column="business_contract"    />
         <result property="businessContractTel"    column="business_contract_tel"    />
         <result property="businessPrincipal"    column="business_principal"    />
@@ -34,22 +35,43 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectPortVo">
-        select id, name, tax_id, credit_id, register_address, register_capital, collection_name, collection_account, bank_name, business_contract, business_contract_tel, business_principal, business_principal_tel, statement_contract, statement_tel, email, fax, invoice_name, invoice_tax_id, invoice_address, invoice_tel, belong, create_by, create_time, update_by, update_time from jiayuhua_port
+        select id, name, tax_id, credit_id, register_address, register_capital, collection_name, collection_account, bank_name, principal, business_contract, business_contract_tel, business_principal, business_principal_tel, statement_contract, statement_tel, email, fax, invoice_name, invoice_tax_id, invoice_address, invoice_tel, belong, create_by, create_time, update_by, update_time from jiayuhua_port
     </sql>
 
     <select id="selectPortList" parameterType="Port" resultMap="PortResult">
         <include refid="selectPortVo"/>
-        <where>  
+        <where>
             <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="taxId != null  and taxId != ''"> and tax_id = #{taxId}</if>
+            <if test="creditId != null  and creditId != ''"> and credit_id = #{creditId}</if>
+            <if test="registerAddress != null  and registerAddress != ''"> and register_address = #{registerAddress}</if>
+            <if test="registerCapital != null  and registerCapital != ''"> and register_capital = #{registerCapital}</if>
+            <if test="collectionName != null  and collectionName != ''"> and collection_name like concat('%', #{collectionName}, '%')</if>
+            <if test="collectionAccount != null  and collectionAccount != ''"> and collection_account = #{collectionAccount}</if>
+            <if test="bankName != null  and bankName != ''"> and bank_name like concat('%', #{bankName}, '%')</if>
+            <if test="principal != null "> and principal = #{principal}</if>
+            <if test="businessContract != null  and businessContract != ''"> and business_contract = #{businessContract}</if>
+            <if test="businessContractTel != null  and businessContractTel != ''"> and business_contract_tel = #{businessContractTel}</if>
+            <if test="businessPrincipal != null  and businessPrincipal != ''"> and business_principal = #{businessPrincipal}</if>
+            <if test="businessPrincipalTel != null  and businessPrincipalTel != ''"> and business_principal_tel = #{businessPrincipalTel}</if>
+            <if test="statementContract != null  and statementContract != ''"> and statement_contract = #{statementContract}</if>
+            <if test="statementTel != null  and statementTel != ''"> and statement_tel = #{statementTel}</if>
+            <if test="email != null  and email != ''"> and email = #{email}</if>
+            <if test="fax != null  and fax != ''"> and fax = #{fax}</if>
+            <if test="invoiceName != null  and invoiceName != ''"> and invoice_name like concat('%', #{invoiceName}, '%')</if>
+            <if test="invoiceTaxId != null  and invoiceTaxId != ''"> and invoice_tax_id = #{invoiceTaxId}</if>
+            <if test="invoiceAddress != null  and invoiceAddress != ''"> and invoice_address = #{invoiceAddress}</if>
+            <if test="invoiceTel != null  and invoiceTel != ''"> and invoice_tel = #{invoiceTel}</if>
             <if test="belong != null  and belong != ''"> and belong = #{belong}</if>
         </where>
+        order by update_time desc
     </select>
-    
+
     <select id="selectPortById" parameterType="Long" resultMap="PortResult">
         <include refid="selectPortVo"/>
         where id = #{id}
     </select>
-        
+
     <insert id="insertPort" parameterType="Port" useGeneratedKeys="true" keyProperty="id">
         insert into jiayuhua_port
         <trim prefix="(" suffix=")" suffixOverrides=",">
@@ -61,6 +83,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="collectionName != null">collection_name,</if>
             <if test="collectionAccount != null">collection_account,</if>
             <if test="bankName != null">bank_name,</if>
+            <if test="principal != null">principal,</if>
             <if test="businessContract != null">business_contract,</if>
             <if test="businessContractTel != null">business_contract_tel,</if>
             <if test="businessPrincipal != null">business_principal,</if>
@@ -78,7 +101,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
             <if test="updateTime != null">update_time,</if>
-         </trim>
+        </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="name != null">#{name},</if>
             <if test="taxId != null">#{taxId},</if>
@@ -88,6 +111,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="collectionName != null">#{collectionName},</if>
             <if test="collectionAccount != null">#{collectionAccount},</if>
             <if test="bankName != null">#{bankName},</if>
+            <if test="principal != null">#{principal},</if>
             <if test="businessContract != null">#{businessContract},</if>
             <if test="businessContractTel != null">#{businessContractTel},</if>
             <if test="businessPrincipal != null">#{businessPrincipal},</if>
@@ -105,7 +129,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
-         </trim>
+        </trim>
     </insert>
 
     <update id="updatePort" parameterType="Port">
@@ -119,6 +143,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="collectionName != null">collection_name = #{collectionName},</if>
             <if test="collectionAccount != null">collection_account = #{collectionAccount},</if>
             <if test="bankName != null">bank_name = #{bankName},</if>
+            <if test="principal != null">principal = #{principal},</if>
             <if test="businessContract != null">business_contract = #{businessContract},</if>
             <if test="businessContractTel != null">business_contract_tel = #{businessContractTel},</if>
             <if test="businessPrincipal != null">business_principal = #{businessPrincipal},</if>
@@ -145,7 +170,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </delete>
 
     <delete id="deletePortByIds" parameterType="String">
-        delete from jiayuhua_port where id in 
+        delete from jiayuhua_port where id in
         <foreach item="id" collection="array" open="(" separator="," close=")">
             #{id}
         </foreach>
