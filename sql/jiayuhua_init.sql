@@ -388,7 +388,7 @@ create table jiayuhua_supplier
 
 
 -- ----------------------------
--- 12、供应商拜访记录表
+-- 13、供应商拜访记录表
 -- ----------------------------
 drop table if exists jiayuhua_supplier_visit_record;
 create table jiayuhua_supplier_visit_record
@@ -406,3 +406,31 @@ create table jiayuhua_supplier_visit_record
     primary key (id)
 ) engine = innodb
   auto_increment = 1000000 comment = '供应商拜访记录表';
+
+
+-- ----------------------------
+-- 14、仓储协议表
+-- ----------------------------
+drop table if exists jiayuhua_store_agreement;
+create table jiayuhua_store_agreement
+(
+    id                   bigint(20) not null auto_increment comment '主键id',
+    store_id             bigint(20) not null comment '仓库id',
+    agreement_start_date timestamp           default current_timestamp() comment '协议开始时间',
+    agreement_end_date   timestamp           default current_timestamp() comment '协议结束时间',
+    rent                 varchar(32)         default '0' comment '租金',
+    free_day             varchar(16)         default '0' comment '免堆期',
+    over_fee             varchar(32)         default '0' comment '超期费',
+    over_fee_type        varchar(16)         default '' comment '超期费用类型',
+    package_fee          varchar(32)         default '0' comment '装箱费',
+    package_fee_type     varchar(16)         default '' comment '装箱费类型',
+    trailer_fee          varchar(32)         default '0' comment '拖车费',
+    weighing_fee         varchar(32)         default '0' comment '过磅费',
+    weighing_fee_type    varchar(32)         default '' comment '过磅费类型',
+    create_by            varchar(64)         default '' comment '创建者',
+    create_time          datetime comment '创建时间',
+    update_by            varchar(64)         default '' comment '更新者',
+    update_time          datetime comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 1000000 comment = '仓储协议表';

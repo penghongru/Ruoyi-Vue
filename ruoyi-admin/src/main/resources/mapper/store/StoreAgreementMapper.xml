@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.store.mapper.StoreAgreementMapper">
+    
+    <resultMap type="StoreAgreement" id="StoreAgreementResult">
+        <result property="id"    column="id"    />
+        <result property="storeId"    column="store_id"    />
+        <result property="agreementStartDate"    column="agreement_start_date"    />
+        <result property="agreementEndDate"    column="agreement_end_date"    />
+        <result property="rent"    column="rent"    />
+        <result property="freeDay"    column="free_day"    />
+        <result property="overFee"    column="over_fee"    />
+        <result property="overFeeType"    column="over_fee_type"    />
+        <result property="packageFee"    column="package_fee"    />
+        <result property="packageFeeType"    column="package_fee_type"    />
+        <result property="trailerFee"    column="trailer_fee"    />
+        <result property="weighingFee"    column="weighing_fee"    />
+        <result property="weighingFeeType"    column="weighing_fee_type"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectStoreAgreementVo">
+        select id, store_id, agreement_start_date, agreement_end_date, rent, free_day, over_fee, over_fee_type, package_fee, package_fee_type, trailer_fee, weighing_fee, weighing_fee_type, create_by, create_time, update_by, update_time from jiayuhua_store_agreement
+    </sql>
+
+    <select id="selectStoreAgreementList" parameterType="StoreAgreement" resultMap="StoreAgreementResult">
+        <include refid="selectStoreAgreementVo"/>
+        <where>  
+            <if test="storeId != null "> and store_id = #{storeId}</if>
+            <if test="agreementStartDate != null "> and agreement_start_date = #{agreementStartDate}</if>
+            <if test="agreementEndDate != null "> and agreement_end_date = #{agreementEndDate}</if>
+            <if test="rent != null  and rent != ''"> and rent = #{rent}</if>
+            <if test="freeDay != null  and freeDay != ''"> and free_day = #{freeDay}</if>
+            <if test="overFee != null  and overFee != ''"> and over_fee = #{overFee}</if>
+            <if test="overFeeType != null  and overFeeType != ''"> and over_fee_type = #{overFeeType}</if>
+            <if test="packageFee != null  and packageFee != ''"> and package_fee = #{packageFee}</if>
+            <if test="packageFeeType != null  and packageFeeType != ''"> and package_fee_type = #{packageFeeType}</if>
+            <if test="trailerFee != null  and trailerFee != ''"> and trailer_fee = #{trailerFee}</if>
+            <if test="weighingFee != null  and weighingFee != ''"> and weighing_fee = #{weighingFee}</if>
+            <if test="weighingFeeType != null  and weighingFeeType != ''"> and weighing_fee_type = #{weighingFeeType}</if>
+        </where>
+        order by update_time desc
+    </select>
+    
+    <select id="selectStoreAgreementById" parameterType="Long" resultMap="StoreAgreementResult">
+        <include refid="selectStoreAgreementVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertStoreAgreement" parameterType="StoreAgreement" useGeneratedKeys="true" keyProperty="id">
+        insert into jiayuhua_store_agreement
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="storeId != null">store_id,</if>
+            <if test="agreementStartDate != null">agreement_start_date,</if>
+            <if test="agreementEndDate != null">agreement_end_date,</if>
+            <if test="rent != null">rent,</if>
+            <if test="freeDay != null">free_day,</if>
+            <if test="overFee != null">over_fee,</if>
+            <if test="overFeeType != null">over_fee_type,</if>
+            <if test="packageFee != null">package_fee,</if>
+            <if test="packageFeeType != null">package_fee_type,</if>
+            <if test="trailerFee != null">trailer_fee,</if>
+            <if test="weighingFee != null">weighing_fee,</if>
+            <if test="weighingFeeType != null">weighing_fee_type,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="storeId != null">#{storeId},</if>
+            <if test="agreementStartDate != null">#{agreementStartDate},</if>
+            <if test="agreementEndDate != null">#{agreementEndDate},</if>
+            <if test="rent != null">#{rent},</if>
+            <if test="freeDay != null">#{freeDay},</if>
+            <if test="overFee != null">#{overFee},</if>
+            <if test="overFeeType != null">#{overFeeType},</if>
+            <if test="packageFee != null">#{packageFee},</if>
+            <if test="packageFeeType != null">#{packageFeeType},</if>
+            <if test="trailerFee != null">#{trailerFee},</if>
+            <if test="weighingFee != null">#{weighingFee},</if>
+            <if test="weighingFeeType != null">#{weighingFeeType},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateStoreAgreement" parameterType="StoreAgreement">
+        update jiayuhua_store_agreement
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="storeId != null">store_id = #{storeId},</if>
+            <if test="agreementStartDate != null">agreement_start_date = #{agreementStartDate},</if>
+            <if test="agreementEndDate != null">agreement_end_date = #{agreementEndDate},</if>
+            <if test="rent != null">rent = #{rent},</if>
+            <if test="freeDay != null">free_day = #{freeDay},</if>
+            <if test="overFee != null">over_fee = #{overFee},</if>
+            <if test="overFeeType != null">over_fee_type = #{overFeeType},</if>
+            <if test="packageFee != null">package_fee = #{packageFee},</if>
+            <if test="packageFeeType != null">package_fee_type = #{packageFeeType},</if>
+            <if test="trailerFee != null">trailer_fee = #{trailerFee},</if>
+            <if test="weighingFee != null">weighing_fee = #{weighingFee},</if>
+            <if test="weighingFeeType != null">weighing_fee_type = #{weighingFeeType},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteStoreAgreementById" parameterType="Long">
+        delete from jiayuhua_store_agreement where id = #{id}
+    </delete>
+
+    <delete id="deleteStoreAgreementByIds" parameterType="String">
+        delete from jiayuhua_store_agreement where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
