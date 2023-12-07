@@ -44,6 +44,12 @@ public class ShipCompany extends BaseEntity implements AppendixSource {
     /** 开户行名称 */
     private String bankName;
 
+    /** 我司负责人id */
+    private Long principal;
+
+    /** 港口id */
+    private Long port;
+
     /** 业务联系人 */
     @Excel(name = "业务联系人")
     private String businessContract;
@@ -266,5 +272,21 @@ public class ShipCompany extends BaseEntity implements AppendixSource {
             .append("updateBy", getUpdateBy())
             .append("updateTime", getUpdateTime())
             .toString();
+    }
+
+    public Long getPrincipal() {
+        return principal;
+    }
+
+    public void setPrincipal(Long principal) {
+        this.principal = principal;
+    }
+
+    public Long getPort() {
+        return port;
+    }
+
+    public void setPort(Long port) {
+        this.port = port;
     }
 }

@@ -3,7 +3,9 @@ package com.ruoyi.transport.service.impl;
 import java.util.List;
 
 import com.ruoyi.basic.service.IAppendixService;
+import com.ruoyi.basic.service.IPortService;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.system.service.ISysUserService;
 import com.ruoyi.transport.domain.ShipCompanyWrapper;
 import org.springframework.stereotype.Service;
 import com.ruoyi.transport.mapper.ShipCompanyMapper;
@@ -15,7 +17,7 @@ import javax.annotation.Resource;
 
 /**
  * 船务公司Service业务层处理
- * 
+ *
  * @author hongru
  * @date 2023-12-07
  */
@@ -27,9 +29,15 @@ public class ShipCompanyServiceImpl implements IShipCompanyService {
     @Resource
     private IAppendixService appendixService;
 
+    @Resource
+    private ISysUserService sysUserService;
+
+    @Resource
+    private IPortService portService;
+
     /**
      * 查询船务公司
-     * 
+     *
      * @param id 船务公司主键
      * @return 船务公司
      */
@@ -40,7 +48,7 @@ public class ShipCompanyServiceImpl implements IShipCompanyService {
 
     /**
      * 查询船务公司列表
-     * 
+     *
      * @param shipCompany 船务公司
      * @return 船务公司
      */
@@ -51,12 +59,15 @@ public class ShipCompanyServiceImpl implements IShipCompanyService {
 
     @Override
     public ShipCompanyWrapper wrapper(ShipCompany shipCompany) {
-        return appendixService.wrapper(shipCompany, new ShipCompanyWrapper());
+        ShipCompanyWrapper wrapper = appendixService.wrapper(shipCompany, new ShipCompanyWrapper());
+        wrapper.setPrincipalInfo(sysUserService.selectUserById(wrapper.getPrincipal()));
+        wrapper.setPortInfo(portService.wrapper(portService.selectPortById(wrapper.getPort())));
+        return wrapper;
     }
 
     /**
      * 新增船务公司
-     * 
+     *
      * @param shipCompany 船务公司
      * @return 结果
      */
@@ -73,7 +84,7 @@ public class ShipCompanyServiceImpl implements IShipCompanyService {
 
     /**
      * 修改船务公司
-     * 
+     *
      * @param shipCompany 船务公司
      * @return 结果
      */
@@ -88,7 +99,7 @@ public class ShipCompanyServiceImpl implements IShipCompanyService {
 
     /**
      * 批量删除船务公司
-     * 
+     *
      * @param ids 需要删除的船务公司主键
      * @return 结果
      */
@@ -102,7 +113,7 @@ public class ShipCompanyServiceImpl implements IShipCompanyService {
 
     /**
      * 删除船务公司信息
-     * 
+     *
      * @param id 船务公司主键
      * @return 结果
      */

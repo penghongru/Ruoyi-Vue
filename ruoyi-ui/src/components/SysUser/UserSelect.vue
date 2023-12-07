@@ -8,7 +8,14 @@ export default {
     }
   },
   created() {
-    this.getUserList({})
+    listUser({}).then(res => {
+      this.userList = res.rows;
+        this.userList.forEach(user => {
+          if (user.userId === this.value) {
+            this.selectedUserId = user.userName;
+          }
+        })
+    })
   },
   data() {
     return {
@@ -26,10 +33,16 @@ export default {
       })
     },
     onSelectChange(data) {
-      this.selectedUserId = data.userName;
-      console.log(data)
-      this.$emit('change', data)
-      this.$emit('input',data.userId)
+      this.selectedUserId = data;
+      var userInfo = {};
+      this.userList.forEach(user => {
+        if (user.userName === this.selectedUserId) {
+          userInfo = user;
+        }
+      })
+      console.log(userInfo)
+      this.$emit('change', userInfo)
+      this.$emit('input',userInfo.userId)
     },
     dataFilter(val) {
       this.selectedUserId = val;
@@ -47,7 +60,7 @@ export default {
 <template>
   <el-select v-model="selectedUserId" placeholder="请选择负责人" @change="onSelectChange" clearable filterable
              :filter-method="dataFilter" @clear="clear">
-    <el-option v-for="user in userList" :key="user.userId" :label="user.userName" :value="user"/>
+    <el-option v-for="user in userList" :key="user.userId" :label="user.userName" :value="user.userName"/>
   </el-select>
 </template>
 

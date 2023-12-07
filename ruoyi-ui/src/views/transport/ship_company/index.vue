@@ -9,6 +9,12 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
+      <el-form-item label="负责人" prop="belong">
+        <user-select v-model="queryParams.principal"/>
+      </el-form-item>
+      <el-form-item label="港口" prop="belong">
+        <port-select v-model="queryParams.port"/>
+      </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -70,6 +76,8 @@
       </el-table-column>
       <el-table-column label="税号" align="center" prop="taxId" />
       <el-table-column label="信用代码" align="center" prop="creditId" />
+      <el-table-column label="负责人" align="center" prop="principalInfo.userName" />
+      <el-table-column label="港口" align="center" prop="portInfo.name" />
       <el-table-column label="业务联系人" align="center" prop="businessContract" />
       <el-table-column label="业务联系电话" align="center" prop="businessContractTel" />
       <el-table-column label="业务负责人" align="center" prop="businessPrincipal" />
@@ -228,8 +236,13 @@
         </el-row>
         <el-row :gutter="20">
           <el-col :span="12">
-            <el-form-item label="开票税号" prop="invoiceTaxId">
-              <el-input v-model="form.invoiceTaxId" placeholder="请输入开票税号"/>
+            <el-form-item label="负责人" prop="principal">
+              <user-select v-model="form.principal"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="港口" prop="port">
+              <port-select v-model="form.port"/>
             </el-form-item>
           </el-col>
         </el-row>
@@ -379,6 +392,18 @@
               </el-form-item>
             </el-col>
           </el-row>
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <el-form-item label="负责人" prop="principalInfo.userName">
+                <el-input v-model="form.principalInfo == null ? '': form.principalInfo.userName" readonly/>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="港口" prop="portInfo.name">
+                <el-input v-model="form.portInfo == null ? '': form.portInfo.name" readonly/>
+              </el-form-item>
+            </el-col>
+          </el-row>
           <el-divider />
           <el-row :gutter="20">
             <el-col :span="8">
@@ -422,12 +447,19 @@
 </template>
 
 <script>
-import CompanyDisplay from "@/components/Company/CompanyDisplay.vue";
-import {addShip_company, getShip_company, listShip_company, updateShip_company} from "@/api/transport/ship_company";
+import UserSelect from "@/components/SysUser/UserSelect.vue";
+import {
+  addShip_company,
+  delShip_company,
+  getShip_company,
+  listShip_company,
+  updateShip_company
+} from "@/api/transport/ship_company";
+import PortSelect from "@/components/port/PortSelect.vue";
 
 export default {
   name: "Port",
-  components: {CompanyDisplay},
+  components: {PortSelect, UserSelect},
   dicts: ['jiayuhua_belong'],
   data() {
     return {
@@ -457,6 +489,8 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
+        principal:null,
+        port: null,
         name: null,
       },
       // 表单参数
@@ -557,7 +591,7 @@ export default {
         this.form.imgUrlList = this.form.imgList.map(v => v.url).join(',');
         this.form.fileUrlList = this.form.fileList.map(v => v.url).join(',');
         this.display.open = true;
-        this.display.title = '公司信息';
+        this.display.title = '船务公司信息';
       });
     },
     /** 提交按钮 */

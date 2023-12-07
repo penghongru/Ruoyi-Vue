@@ -8,6 +8,7 @@ import java.util.stream.Stream;
 import com.ruoyi.basic.domain.RelCompanyAppendix;
 import com.ruoyi.basic.mapper.RelCompanyAppendixMapper;
 import com.ruoyi.common.utils.DateUtils;
+import org.apache.poi.xdgf.usermodel.section.geometry.RelEllipticalArcTo;
 import org.springframework.stereotype.Service;
 import com.ruoyi.basic.mapper.AppendixMapper;
 import com.ruoyi.basic.domain.Appendix;
@@ -37,6 +38,9 @@ public class AppendixServiceImpl implements IAppendixService {
 
     @Override
     public <T extends AppendixWrapper> T wrapper(AppendixSource source, T wrapper) {
+        if (source == null) {
+            return wrapper;
+        }
         wrapper.copySource(source);
         RelCompanyAppendix relQuery = new RelCompanyAppendix();
         relQuery.setCompanyId(source.getId());
