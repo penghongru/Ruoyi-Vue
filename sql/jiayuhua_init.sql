@@ -100,7 +100,7 @@ create table jiayuhua_port
     update_time datetime comment '更新时间',
     primary key (id)
 ) engine = innodb
-  auto_increment = 1000000 comment = '港口表';
+  auto_increment = 2000000 comment = '港口表';
 
 
 

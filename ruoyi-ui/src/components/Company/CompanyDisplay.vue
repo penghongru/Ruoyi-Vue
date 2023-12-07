@@ -189,7 +189,6 @@ export default {
         </el-col>
       </el-row>
     </el-form>
-
   </div>
 </template>
 
