@@ -86,7 +86,7 @@ public class ${ClassName}ServiceImpl implements I${ClassName}Service {
         return rows;
 #else
         ${className}Mapper.insert${ClassName}(${className});
-        return ${className}
+        return ${className};
 #end
     }
 
@@ -114,7 +114,7 @@ public class ${ClassName}ServiceImpl implements I${ClassName}Service {
         insert${subClassName}(${className});
 #end
         ${className}Mapper.update${ClassName}(${className});
-        return ${className}
+        return ${className};
     }
 
     /**

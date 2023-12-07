@@ -2,8 +2,7 @@ package com.ruoyi.basic.service;
 
 import java.util.List;
 import com.ruoyi.basic.domain.Company;
-import com.ruoyi.basic.domain.CompanyInsert;
-import com.ruoyi.basic.domain.CompanyRes;
+import com.ruoyi.basic.domain.CompanyWrapper;
 
 /**
  * 公司Service接口
@@ -28,7 +27,7 @@ public interface ICompanyService {
      */
      List<Company> selectCompanyList(Company company);
 
-    CompanyRes wrapper(Company company);
+    CompanyWrapper wrapper(Company company);
 
     /**
      * 新增公司
@@ -36,7 +35,7 @@ public interface ICompanyService {
      * @param company 公司
      * @return 结果
      */
-    Company insertCompany(CompanyInsert company);
+    CompanyWrapper insertCompany(CompanyWrapper company);
 
     /**
      * 修改公司
@@ -44,7 +43,7 @@ public interface ICompanyService {
      * @param company 公司
      * @return 结果
      */
-    CompanyRes updateCompany(CompanyInsert company);
+    CompanyWrapper updateCompany(CompanyWrapper company);
 
     /**
      * 批量删除公司

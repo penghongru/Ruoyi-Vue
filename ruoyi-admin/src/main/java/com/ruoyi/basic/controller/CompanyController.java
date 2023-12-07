@@ -4,10 +4,8 @@ import java.util.List;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 
-import com.ruoyi.basic.domain.CompanyInsert;
-import com.ruoyi.basic.domain.CompanyRes;
+import com.ruoyi.basic.domain.CompanyWrapper;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -75,7 +73,7 @@ public class CompanyController extends BaseController {
     @PreAuthorize("@ss.hasPermi('basic:company:add')")
     @Log(title = "公司", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@RequestBody CompanyInsert company) {
+    public AjaxResult add(@RequestBody CompanyWrapper company) {
         return AjaxResult.success(companyService.insertCompany(company));
     }
 
@@ -85,7 +83,7 @@ public class CompanyController extends BaseController {
     @PreAuthorize("@ss.hasPermi('basic:company:edit')")
     @Log(title = "公司", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@RequestBody CompanyInsert company) {
+    public AjaxResult edit(@RequestBody CompanyWrapper company) {
         return AjaxResult.success(companyService.updateCompany(company));
     }
 

@@ -2,6 +2,8 @@ package com.ruoyi.basic.service;
 
 import java.util.List;
 import com.ruoyi.basic.domain.Appendix;
+import com.ruoyi.basic.service.impl.AppendixSource;
+import com.ruoyi.basic.service.impl.AppendixWrapper;
 
 /**
  * 附件Service接口
@@ -10,6 +12,8 @@ import com.ruoyi.basic.domain.Appendix;
  * @date 2023-12-06
  */
 public interface IAppendixService {
+    <T extends AppendixWrapper> T wrapper(AppendixSource source, T wrapper);
+
     /**
      * 查询附件
      * 

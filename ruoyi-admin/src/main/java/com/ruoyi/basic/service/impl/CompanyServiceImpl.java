@@ -8,6 +8,7 @@ import java.util.stream.Stream;
 import com.ruoyi.basic.domain.*;
 import com.ruoyi.basic.mapper.AppendixMapper;
 import com.ruoyi.basic.mapper.RelCompanyAppendixMapper;
+import com.ruoyi.basic.service.IAppendixService;
 import com.ruoyi.common.utils.DateUtils;
 import org.springframework.stereotype.Service;
 import com.ruoyi.basic.mapper.CompanyMapper;
@@ -27,6 +28,9 @@ import javax.annotation.Resource;
 public class CompanyServiceImpl implements ICompanyService {
     @Resource
     private CompanyMapper companyMapper;
+
+    @Resource
+    private IAppendixService appendixService;
 
     @Resource
     private AppendixMapper appendixMapper;
@@ -63,24 +67,8 @@ public class CompanyServiceImpl implements ICompanyService {
     }
 
     @Override
-    public CompanyRes wrapper(Company company) {
-        CompanyRes res = new CompanyRes(company);
-        RelCompanyAppendix relQuery = new RelCompanyAppendix();
-        relQuery.setCompanyId(company.getId());
-        List<RelCompanyAppendix> relCompanyAppendices = relCompanyAppendixMapper.selectRelCompanyAppendixList(relQuery);
-        res.setImgList(new ArrayList<>());
-        res.setFileList(new ArrayList<>());
-        for (RelCompanyAppendix rel : relCompanyAppendices) {
-            Appendix appendix = appendixMapper.selectAppendixById(rel.getAppendixId());
-            if (imgTypeList.contains(appendix.getType())) {
-                res.getImgList().add(appendix);
-            } else if (fileTypeList.contains(appendix.getType())) {
-                res.getFileList().add(appendix);
-            }
-        }
-
-
-        return res;
+    public CompanyWrapper wrapper(Company company) {
+        return appendixService.wrapper(company, new CompanyWrapper());
     }
 
     /**
@@ -91,16 +79,16 @@ public class CompanyServiceImpl implements ICompanyService {
      */
     @Transactional
     @Override
-    public CompanyRes insertCompany(CompanyInsert company) {
+    public CompanyWrapper insertCompany(CompanyWrapper company) {
         company.setCreateBy(RequestThreadLocalUtil.getLoginUser().getUsername());
         company.setCreateTime(DateUtils.getNowDate());
         company.setUpdateBy(RequestThreadLocalUtil.getLoginUser().getUsername());
         company.setUpdateTime(DateUtils.getNowDate());
         companyMapper.insertCompany(company);
-        return new CompanyRes(company);
+        return new CompanyWrapper(company);
     }
 
-    private void insertAppendixList(CompanyInsert company) {
+    private void insertAppendixList(CompanyWrapper company) {
         for (Appendix appendix : company.getImgList()) {
             setInsertInfo(appendix);
             appendixMapper.insertAppendix(appendix);
@@ -128,17 +116,17 @@ public class CompanyServiceImpl implements ICompanyService {
      */
     @Transactional
     @Override
-    public CompanyRes updateCompany(CompanyInsert company) {
+    public CompanyWrapper updateCompany(CompanyWrapper company) {
         company.setUpdateBy(RequestThreadLocalUtil.getLoginUser().getUsername());
         company.setUpdateTime(DateUtils.getNowDate());
         companyMapper.updateCompany(company);
         deleteAppendixList(company);
         insertAppendixList(company);
-        return new CompanyRes(company);
+        return new CompanyWrapper(company);
     }
 
 
-    private void deleteAppendixList(CompanyInsert company) {
+    private void deleteAppendixList(CompanyWrapper company) {
         for (Appendix appendix : company.getImgList()) {
             appendixMapper.deleteAppendixById(appendix.getId());
             relCompanyAppendixMapper.deleteRelCompanyAppendixByCompanyId(company.getId());

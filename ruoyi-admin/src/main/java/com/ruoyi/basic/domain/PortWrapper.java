@@ -1,18 +1,15 @@
 package com.ruoyi.basic.domain;
 
-
 import com.ruoyi.common.utils.bean.BeanUtils;
 
 import java.util.List;
 
-public class CompanyRes extends Company{
-
-    public CompanyRes(Company company) {
-        BeanUtils.copyBeanProp(this,company);
-    }
-
-    public CompanyRes(CompanyInsert company) {
-        BeanUtils.copyBeanProp(this,company);
+public class PortWrapper extends Port {
+    public PortWrapper(Port port) {
+        if (port == null) {
+            return;
+        }
+        BeanUtils.copyBeanProp(this, port);
     }
 
     private List<Appendix> imgList;

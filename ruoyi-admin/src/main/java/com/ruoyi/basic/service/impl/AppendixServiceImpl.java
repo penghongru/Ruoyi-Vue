@@ -1,8 +1,13 @@
 package com.ruoyi.basic.service.impl;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+import com.ruoyi.basic.domain.RelCompanyAppendix;
+import com.ruoyi.basic.mapper.RelCompanyAppendixMapper;
 import com.ruoyi.common.utils.DateUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.ruoyi.basic.mapper.AppendixMapper;
 import com.ruoyi.basic.domain.Appendix;
@@ -13,7 +18,7 @@ import javax.annotation.Resource;
 
 /**
  * 附件Service业务层处理
- * 
+ *
  * @author hongru
  * @date 2023-12-06
  */
@@ -21,10 +26,37 @@ import javax.annotation.Resource;
 public class AppendixServiceImpl implements IAppendixService {
     @Resource
     private AppendixMapper appendixMapper;
+    @Resource
+    private RelCompanyAppendixMapper relCompanyAppendixMapper;
+
+    private List<String> imgTypeList = Stream.of("png", "jpg", "jpeg")
+            .collect(Collectors.toList());
+
+    private List<String> fileTypeList = Stream.of("doc", "xls", "xlsx", "ppt", "txt", "pdf")
+            .collect(Collectors.toList());
+
+    @Override
+    public <T extends AppendixWrapper> T wrapper(AppendixSource source, T wrapper) {
+        wrapper.copySource(source);
+        RelCompanyAppendix relQuery = new RelCompanyAppendix();
+        relQuery.setCompanyId(source.getId());
+        List<RelCompanyAppendix> relCompanyAppendices = relCompanyAppendixMapper.selectRelCompanyAppendixList(relQuery);
+        wrapper.setImgList(new ArrayList<>());
+        wrapper.setFileList(new ArrayList<>());
+        for (RelCompanyAppendix rel : relCompanyAppendices) {
+            Appendix appendix = appendixMapper.selectAppendixById(rel.getAppendixId());
+            if (imgTypeList.contains(appendix.getType())) {
+                wrapper.getImgList().add(appendix);
+            } else if (fileTypeList.contains(appendix.getType())) {
+                wrapper.getFileList().add(appendix);
+            }
+        }
+        return wrapper;
+    }
 
     /**
      * 查询附件
-     * 
+     *
      * @param id 附件主键
      * @return 附件
      */
@@ -35,7 +67,7 @@ public class AppendixServiceImpl implements IAppendixService {
 
     /**
      * 查询附件列表
-     * 
+     *
      * @param appendix 附件
      * @return 附件
      */
@@ -46,7 +78,7 @@ public class AppendixServiceImpl implements IAppendixService {
 
     /**
      * 新增附件
-     * 
+     *
      * @param appendix 附件
      * @return 结果
      */
@@ -61,7 +93,7 @@ public class AppendixServiceImpl implements IAppendixService {
 
     /**
      * 修改附件
-     * 
+     *
      * @param appendix 附件
      * @return 结果
      */
@@ -74,7 +106,7 @@ public class AppendixServiceImpl implements IAppendixService {
 
     /**
      * 批量删除附件
-     * 
+     *
      * @param ids 需要删除的附件主键
      * @return 结果
      */
@@ -85,7 +117,7 @@ public class AppendixServiceImpl implements IAppendixService {
 
     /**
      * 删除附件信息
-     * 
+     *
      * @param id 附件主键
      * @return 结果
      */
