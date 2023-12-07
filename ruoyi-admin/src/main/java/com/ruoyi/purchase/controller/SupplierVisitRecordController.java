@@ -42,7 +42,7 @@ public class SupplierVisitRecordController extends BaseController {
     public TableDataInfo list(SupplierVisitRecord supplierVisitRecord) {
         startPage();
         List<SupplierVisitRecord> list = supplierVisitRecordService.selectSupplierVisitRecordList(supplierVisitRecord);
-        return getDataTable(list);
+        return getDataTableWrapper(list,v -> supplierVisitRecordService.wrapper(v));
     }
 
     /**
@@ -63,7 +63,7 @@ public class SupplierVisitRecordController extends BaseController {
     @PreAuthorize("@ss.hasPermi('purchase:supplier_visit_record:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id) {
-        return success(supplierVisitRecordService.selectSupplierVisitRecordById(id));
+        return success(supplierVisitRecordService.wrapper(supplierVisitRecordService.selectSupplierVisitRecordById(id)));
     }
 
     /**

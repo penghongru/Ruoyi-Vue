@@ -35,7 +35,6 @@ public class SupplierServiceImpl implements ISupplierService {
     @Override
     public SupplierWrapper wrapper(Supplier supplier) {
         SupplierWrapper wrapper = appendixService.wrapper(supplier, new SupplierWrapper());
-        userService.selectUserById(wrapper.getPrincipal());
         wrapper.setPrincipalInfo(userService.selectUserById(wrapper.getPrincipal()));
         return wrapper;
     }

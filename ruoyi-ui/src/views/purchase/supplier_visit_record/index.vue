@@ -1,13 +1,11 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="供应商id" prop="supplierId">
-        <el-input
-          v-model="queryParams.supplierId"
-          placeholder="请输入供应商id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="供应商" prop="supplierId">
+        <supplier-select v-model="queryParams.supplierId"/>
+      </el-form-item>
+      <el-form-item label="负责人" prop="belong">
+        <user-select v-model="queryParams.principal"/>
       </el-form-item>
       <el-form-item label="状态" prop="status">
         <el-select v-model="queryParams.status" placeholder="请选择状态" clearable>
@@ -18,25 +16,6 @@
             :value="dict.value"
           />
         </el-select>
-      </el-form-item>
-      <el-form-item label="我司负责人id" prop="principal">
-        <el-input
-          v-model="queryParams.principal"
-          placeholder="请输入我司负责人id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="拜访时间时间">
-        <el-date-picker
-          v-model="daterangeVisitExpiry"
-          style="width: 240px"
-          value-format="yyyy-MM-dd"
-          type="daterange"
-          range-separator="-"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-        ></el-date-picker>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -92,15 +71,18 @@
 
     <el-table v-loading="loading" :data="supplier_visit_recordList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="主键id" align="center" prop="id" />
-      <el-table-column label="供应商id" align="center" prop="supplierId" />
-      <el-table-column label="拜访内容" align="center" prop="content" />
+      <el-table-column label="供应商" align="center" prop="supplierInfo.name" />
+      <el-table-column label="拜访内容" align="center" prop="content" >
+        <template slot-scope="scope">
+          <div v-html="scope.row.content"/>
+        </template>
+      </el-table-column>
       <el-table-column label="状态" align="center" prop="status">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.jiayuhua_customer_visit_status" :value="scope.row.status"/>
         </template>
       </el-table-column>
-      <el-table-column label="我司负责人id" align="center" prop="principal" />
+      <el-table-column label="负责人" align="center" prop="principalInfo.userName" />
       <el-table-column label="拜访时间时间" align="center" prop="visitExpiry" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.visitExpiry, '{y}-{m}-{d}') }}</span>
@@ -125,7 +107,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -135,35 +117,52 @@
     />
 
     <!-- 添加或修改供应商拜访记录对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="供应商id" prop="supplierId">
-          <el-input v-model="form.supplierId" placeholder="请输入供应商id" />
-        </el-form-item>
-        <el-form-item label="拜访内容">
-          <editor v-model="form.content" :min-height="192"/>
-        </el-form-item>
-        <el-form-item label="状态" prop="status">
-          <el-select v-model="form.status" placeholder="请选择状态">
-            <el-option
-              v-for="dict in dict.type.jiayuhua_customer_visit_status"
-              :key="dict.value"
-              :label="dict.label"
-              :value="dict.value"
-            ></el-option>
-          </el-select>
-        </el-form-item>
-        <el-form-item label="我司负责人id" prop="principal">
-          <el-input v-model="form.principal" placeholder="请输入我司负责人id" />
-        </el-form-item>
-        <el-form-item label="拜访时间时间" prop="visitExpiry">
-          <el-date-picker clearable
-            v-model="form.visitExpiry"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择拜访时间时间">
-          </el-date-picker>
-        </el-form-item>
+    <el-dialog :title="title" :visible.sync="open" width="60vw" append-to-body>
+      <el-form ref="form" :model="form" :rules="rules" label-width="120px">
+        <el-divider>供应商拜访记录信息</el-divider>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="供应商" prop="supplierId">
+              <supplier-select v-model="form.supplierId"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="负责人" prop="invoiceTaxId">
+              <user-select v-model="form.principal"/>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="状态" prop="status">
+              <el-select v-model="form.status" placeholder="请选择状态">
+                <el-option
+                  v-for="dict in dict.type.jiayuhua_customer_visit_status"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="拜访时间时间" prop="visitExpiry">
+              <el-date-picker clearable
+                              v-model="form.visitExpiry"
+                              type="date"
+                              value-format="yyyy-MM-dd"
+                              placeholder="请选择拜访时间时间">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="24">
+            <el-form-item label="拜访内容">
+              <editor v-model="form.content" :min-height="192"/>
+            </el-form-item>
+          </el-col>
+        </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
@@ -175,9 +174,13 @@
 
 <script>
 import { listSupplier_visit_record, getSupplier_visit_record, delSupplier_visit_record, addSupplier_visit_record, updateSupplier_visit_record } from "@/api/purchase/supplier_visit_record";
+import { listPort, getPort, delPort, addPort, updatePort } from "@/api/basic/port";
+import UserSelect from "@/components/SysUser/UserSelect.vue";
+import SupplierSelect from "@/components/supplier/SupplierSelect.vue";
 
 export default {
   name: "Supplier_visit_record",
+  components: {SupplierSelect, UserSelect},
   dicts: ['jiayuhua_customer_visit_status'],
   data() {
     return {
@@ -268,6 +271,7 @@ export default {
     },
     /** 搜索按钮操作 */
     handleQuery() {
+      console.log(this.queryParams)
       this.queryParams.pageNum = 1;
       this.getList();
     },

@@ -1,8 +1,11 @@
 package com.ruoyi.purchase.service.impl;
 
 import java.util.List;
+
 import com.ruoyi.common.utils.DateUtils;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.ruoyi.purchase.domain.SupplierVisitRecordWrapper;
+import com.ruoyi.purchase.service.ISupplierService;
+import com.ruoyi.system.service.ISysUserService;
 import org.springframework.stereotype.Service;
 import com.ruoyi.purchase.mapper.SupplierVisitRecordMapper;
 import com.ruoyi.purchase.domain.SupplierVisitRecord;
@@ -21,6 +24,22 @@ import javax.annotation.Resource;
 public class SupplierVisitRecordServiceImpl implements ISupplierVisitRecordService {
     @Resource
     private SupplierVisitRecordMapper supplierVisitRecordMapper;
+
+    @Resource
+    private ISupplierService supplierService;
+
+    @Resource
+    private ISysUserService userService;
+
+
+    @Override
+    public SupplierVisitRecordWrapper wrapper(SupplierVisitRecord supplierVisitRecord) {
+        SupplierVisitRecordWrapper wrapper = new SupplierVisitRecordWrapper();
+        wrapper.copySource(supplierVisitRecord);
+        wrapper.setPrincipalInfo(userService.selectUserById(wrapper.getPrincipal()));
+        wrapper.setSupplierInfo(supplierService.selectSupplierById(wrapper.getSupplierId()));
+        return wrapper;
+    }
 
     /**
      * 查询供应商拜访记录
