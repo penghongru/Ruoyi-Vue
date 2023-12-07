@@ -103,6 +103,22 @@ create table jiayuhua_port
   auto_increment = 2000000 comment = '港口表';
 
 
+-- ----------------------------
+-- 2、商品表
+-- ----------------------------
+drop table if exists jiayuhua_product;
+create table jiayuhua_product
+(
+    id          bigint(20) not null auto_increment comment '主键id',
+    name        varchar(128) default '' comment '商品名称',
+    unit         varchar(32) default '' comment '单位',
+    create_by   varchar(64)  default '' comment '创建者',
+    create_time datetime comment '创建时间',
+    update_by   varchar(64)  default '' comment '更新者',
+    update_time datetime comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 1000000 comment = '商品表';
 
 
 
