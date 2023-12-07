@@ -95,22 +95,38 @@
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-edit"
-            @click="handleUpdate(scope.row)"
-            v-hasPermi="['store:store_unit:edit']"
-          >修改
-          </el-button>
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-delete"
-            @click="handleDelete(scope.row)"
-            v-hasPermi="['store:store_unit:remove']"
-          >删除
-          </el-button>
+          <el-row :gutter="20">
+            <el-col :span="8">
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-coffee-cup"
+                @click="handleVisited(scope.row)"
+                v-hasPermi="['purchase:supplier:edit']"
+              >协议
+              </el-button>
+            </el-col>
+            <el-col :span="8">
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-edit"
+                @click="handleUpdate(scope.row)"
+                v-hasPermi="['purchase:supplier:edit']"
+              >修改
+              </el-button>
+            </el-col>
+            <el-col :span="8">
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-delete"
+                @click="handleDelete(scope.row)"
+                v-hasPermi="['purchase:supplier:remove']"
+              >删除
+              </el-button>
+            </el-col>
+          </el-row>
         </template>
       </el-table-column>
     </el-table>
@@ -489,6 +505,14 @@
         </el-form>
       </div>
     </el-dialog>
+
+
+    <!-- 仓储协议对话框 -->
+    <el-dialog :title="agreement.title" :visible.sync="agreement.open" width="60vw" append-to-body>
+      <div style="width: 100%;height: 100%">
+        <store-agreement-table v-model="agreement.storeUnitId"/>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
@@ -496,13 +520,21 @@
 import {listStore_unit, getStore_unit, delStore_unit, addStore_unit, updateStore_unit} from "@/api/store/store_unit";
 import {listPort, getPort, delPort, addPort, updatePort} from "@/api/basic/port";
 import UserSelect from "@/components/SysUser/UserSelect.vue";
+import SupplierTable from "@/components/supplier/SupplierTable.vue";
+import Store_agreement from "@/components/StoreUnit/StoreAgreementTable.vue";
+import StoreAgreementTable from "@/components/StoreUnit/StoreAgreementTable.vue";
 
 export default {
   name: "Store_unit",
   dicts: ['jiayuhua_property_right'],
-  components: {UserSelect},
+  components: {StoreAgreementTable, Store_agreement, SupplierTable, UserSelect},
   data() {
     return {
+      agreement: {
+        open: false,
+        storeUnitId: '',
+        title: '',
+      },
       display: {
         open: false,
         title: '仓储单位信息',
@@ -613,6 +645,11 @@ export default {
       this.reset();
       this.open = true;
       this.title = "添加仓储单位";
+    },
+    handleVisited(row) {
+      this.agreement.title = row.name + '仓储协议';
+      this.agreement.storeUnitId = row.id;
+      this.agreement.open = true;
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
