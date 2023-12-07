@@ -114,22 +114,37 @@
           <span>{{ parseTime(scope.row.entrustExpiry, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="操作" align="center" min-width="100">
         <template slot-scope="scope">
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-edit"
-            @click="handleUpdate(scope.row)"
-            v-hasPermi="['purchase:supplier:edit']"
-          >修改</el-button>
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-delete"
-            @click="handleDelete(scope.row)"
-            v-hasPermi="['purchase:supplier:remove']"
-          >删除</el-button>
+          <el-row :gutter="20">
+            <el-col :span="8" >
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-coffee-cup"
+                @click="handleUpdate(scope.row)"
+                v-hasPermi="['purchase:supplier:edit']"
+              >拜访</el-button>
+            </el-col>
+            <el-col :span="8" >
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-edit"
+                @click="handleUpdate(scope.row)"
+                v-hasPermi="['purchase:supplier:edit']"
+              >修改</el-button>
+            </el-col>
+            <el-col :span="8" >
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-delete"
+                @click="handleDelete(scope.row)"
+                v-hasPermi="['purchase:supplier:remove']"
+              >删除</el-button>
+            </el-col>
+          </el-row>
         </template>
       </el-table-column>
     </el-table>
