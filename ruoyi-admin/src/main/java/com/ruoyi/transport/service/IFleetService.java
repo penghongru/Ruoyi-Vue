@@ -1,7 +1,10 @@
 package com.ruoyi.transport.service;
 
 import java.util.List;
+
+import com.ruoyi.basic.domain.Port;
 import com.ruoyi.transport.domain.Fleet;
+import com.ruoyi.transport.domain.FleetWrapper;
 
 /**
  * 车队Service接口
@@ -10,6 +13,8 @@ import com.ruoyi.transport.domain.Fleet;
  * @date 2023-12-07
  */
 public interface IFleetService {
+    FleetWrapper wrapper(Fleet port);
+
     /**
      * 查询车队
      * 
@@ -32,7 +37,7 @@ public interface IFleetService {
      * @param fleet 车队
      * @return 结果
      */
-     Fleet insertFleet(Fleet fleet);
+     Fleet insertFleet(FleetWrapper fleet);
 
     /**
      * 修改车队
@@ -40,7 +45,7 @@ public interface IFleetService {
      * @param fleet 车队
      * @return 结果
      */
-     Fleet updateFleet(Fleet fleet);
+     Fleet updateFleet(FleetWrapper fleet);
 
     /**
      * 批量删除车队

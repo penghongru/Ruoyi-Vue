@@ -1,8 +1,12 @@
 package com.ruoyi.transport.service.impl;
 
 import java.util.List;
+
+import com.ruoyi.basic.domain.Port;
+import com.ruoyi.basic.service.IAppendixService;
 import com.ruoyi.common.utils.DateUtils;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.ruoyi.system.service.ISysUserService;
+import com.ruoyi.transport.domain.FleetWrapper;
 import org.springframework.stereotype.Service;
 import com.ruoyi.transport.mapper.FleetMapper;
 import com.ruoyi.transport.domain.Fleet;
@@ -21,6 +25,22 @@ import javax.annotation.Resource;
 public class FleetServiceImpl implements IFleetService {
     @Resource
     private FleetMapper fleetMapper;
+
+    @Resource
+    private IAppendixService appendixService;
+
+    @Resource
+    private ISysUserService userService;
+
+
+
+    @Override
+    public FleetWrapper wrapper(Fleet fleet) {
+        FleetWrapper wrapper = appendixService.wrapper(fleet, new FleetWrapper());
+        userService.selectUserById(wrapper.getPrincipal());
+        wrapper.setPrincipalInfo(userService.selectUserById(wrapper.getPrincipal()));
+        return wrapper;
+    }
 
     /**
      * 查询车队
@@ -51,12 +71,13 @@ public class FleetServiceImpl implements IFleetService {
      * @return 结果
      */
     @Override
-    public Fleet insertFleet(Fleet fleet) {
+    public Fleet insertFleet(FleetWrapper fleet) {
         fleet.setCreateBy(RequestThreadLocalUtil.getLoginUser().getUsername());
         fleet.setCreateTime(DateUtils.getNowDate());
         fleet.setUpdateBy(RequestThreadLocalUtil.getLoginUser().getUsername());
         fleet.setUpdateTime(DateUtils.getNowDate());
         fleetMapper.insertFleet(fleet);
+        appendixService.insertAppendixList(fleet);
         return fleet;
     }
 
@@ -67,10 +88,11 @@ public class FleetServiceImpl implements IFleetService {
      * @return 结果
      */
     @Override
-    public Fleet updateFleet(Fleet fleet) {
+    public Fleet updateFleet(FleetWrapper fleet) {
         fleet.setUpdateBy(RequestThreadLocalUtil.getLoginUser().getUsername());
         fleet.setUpdateTime(DateUtils.getNowDate());
         fleetMapper.updateFleet(fleet);
+        appendixService.deleteAppendixList(fleet);
         return fleet;
     }
 
@@ -82,6 +104,9 @@ public class FleetServiceImpl implements IFleetService {
      */
     @Override
     public int deleteFleetByIds(Long[] ids) {
+        for (Long id : ids) {
+            appendixService.deleteAppendixList(wrapper(selectFleetById(id)));
+        }
         return fleetMapper.deleteFleetByIds(ids);
     }
 
@@ -93,6 +118,7 @@ public class FleetServiceImpl implements IFleetService {
      */
     @Override
     public int deleteFleetById(Long id) {
+        appendixService.deleteAppendixList(wrapper(selectFleetById(id)));
         return fleetMapper.deleteFleetById(id);
     }
 }

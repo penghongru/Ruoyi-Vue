@@ -9,21 +9,18 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="我司负责人id" prop="principal">
-        <el-input
-          v-model="queryParams.principal"
-          placeholder="请输入我司负责人id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
       <el-form-item label="归属" prop="belong">
-        <el-input
-          v-model="queryParams.belong"
-          placeholder="请输入归属"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+        <el-select v-model="queryParams.belong" placeholder="请选择归属" clearable>
+          <el-option
+            v-for="dict in dict.type.jiayuhua_belong"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="负责人" prop="belong">
+        <user-select v-model="queryParams.principal"/>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -79,16 +76,14 @@
 
     <el-table v-loading="loading" :data="fleetList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="主键id" align="center" prop="id" />
-      <el-table-column label="名称" align="center" prop="name" />
+      <el-table-column label="名称" align="center" prop="name">
+        <template slot-scope="scope">
+          <div style="color: #4AB7BD;cursor: pointer" @click="displayFleetInfo(scope.row)">{{scope.row.name}}</div>
+        </template>
+      </el-table-column>
       <el-table-column label="税号" align="center" prop="taxId" />
       <el-table-column label="信用代码" align="center" prop="creditId" />
-      <el-table-column label="注册地址" align="center" prop="registerAddress" />
-      <el-table-column label="注册资金" align="center" prop="registerCapital" />
-      <el-table-column label="收款人" align="center" prop="collectionName" />
-      <el-table-column label="收款账户" align="center" prop="collectionAccount" />
-      <el-table-column label="开户行名称" align="center" prop="bankName" />
-      <el-table-column label="我司负责人id" align="center" prop="principal" />
+      <el-table-column label="负责人" align="center" prop="principalInfo.userName" />
       <el-table-column label="业务联系人" align="center" prop="businessContract" />
       <el-table-column label="业务联系电话" align="center" prop="businessContractTel" />
       <el-table-column label="业务负责人" align="center" prop="businessPrincipal" />
@@ -97,11 +92,11 @@
       <el-table-column label="对账联系电话" align="center" prop="statementTel" />
       <el-table-column label="邮箱" align="center" prop="email" />
       <el-table-column label="传真" align="center" prop="fax" />
-      <el-table-column label="开票名称" align="center" prop="invoiceName" />
-      <el-table-column label="开票税号" align="center" prop="invoiceTaxId" />
-      <el-table-column label="开票地址" align="center" prop="invoiceAddress" />
-      <el-table-column label="开票电话" align="center" prop="invoiceTel" />
-      <el-table-column label="归属" align="center" prop="belong" />
+      <el-table-column label="归属" align="center" prop="belong">
+        <template slot-scope="scope">
+          <dict-tag :options="dict.type.jiayuhua_belong" :value="scope.row.belong"/>
+        </template>
+      </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -121,7 +116,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -131,90 +126,364 @@
     />
 
     <!-- 添加或修改车队对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="名称" prop="name">
-          <el-input v-model="form.name" placeholder="请输入名称" />
-        </el-form-item>
-        <el-form-item label="税号" prop="taxId">
-          <el-input v-model="form.taxId" placeholder="请输入税号" />
-        </el-form-item>
-        <el-form-item label="信用代码" prop="creditId">
-          <el-input v-model="form.creditId" placeholder="请输入信用代码" />
-        </el-form-item>
-        <el-form-item label="注册地址" prop="registerAddress">
-          <el-input v-model="form.registerAddress" placeholder="请输入注册地址" />
-        </el-form-item>
-        <el-form-item label="注册资金" prop="registerCapital">
-          <el-input v-model="form.registerCapital" placeholder="请输入注册资金" />
-        </el-form-item>
-        <el-form-item label="收款人" prop="collectionName">
-          <el-input v-model="form.collectionName" placeholder="请输入收款人" />
-        </el-form-item>
-        <el-form-item label="收款账户" prop="collectionAccount">
-          <el-input v-model="form.collectionAccount" placeholder="请输入收款账户" />
-        </el-form-item>
-        <el-form-item label="开户行名称" prop="bankName">
-          <el-input v-model="form.bankName" placeholder="请输入开户行名称" />
-        </el-form-item>
-        <el-form-item label="我司负责人id" prop="principal">
-          <el-input v-model="form.principal" placeholder="请输入我司负责人id" />
-        </el-form-item>
-        <el-form-item label="业务联系人" prop="businessContract">
-          <el-input v-model="form.businessContract" placeholder="请输入业务联系人" />
-        </el-form-item>
-        <el-form-item label="业务联系电话" prop="businessContractTel">
-          <el-input v-model="form.businessContractTel" placeholder="请输入业务联系电话" />
-        </el-form-item>
-        <el-form-item label="业务负责人" prop="businessPrincipal">
-          <el-input v-model="form.businessPrincipal" placeholder="请输入业务负责人" />
-        </el-form-item>
-        <el-form-item label="业务负责电话" prop="businessPrincipalTel">
-          <el-input v-model="form.businessPrincipalTel" placeholder="请输入业务负责电话" />
-        </el-form-item>
-        <el-form-item label="对账联系人" prop="statementContract">
-          <el-input v-model="form.statementContract" placeholder="请输入对账联系人" />
-        </el-form-item>
-        <el-form-item label="对账联系电话" prop="statementTel">
-          <el-input v-model="form.statementTel" placeholder="请输入对账联系电话" />
-        </el-form-item>
-        <el-form-item label="邮箱" prop="email">
-          <el-input v-model="form.email" placeholder="请输入邮箱" />
-        </el-form-item>
-        <el-form-item label="传真" prop="fax">
-          <el-input v-model="form.fax" placeholder="请输入传真" />
-        </el-form-item>
-        <el-form-item label="开票名称" prop="invoiceName">
-          <el-input v-model="form.invoiceName" placeholder="请输入开票名称" />
-        </el-form-item>
-        <el-form-item label="开票税号" prop="invoiceTaxId">
-          <el-input v-model="form.invoiceTaxId" placeholder="请输入开票税号" />
-        </el-form-item>
-        <el-form-item label="开票地址" prop="invoiceAddress">
-          <el-input v-model="form.invoiceAddress" placeholder="请输入开票地址" />
-        </el-form-item>
-        <el-form-item label="开票电话" prop="invoiceTel">
-          <el-input v-model="form.invoiceTel" placeholder="请输入开票电话" />
-        </el-form-item>
-        <el-form-item label="归属" prop="belong">
-          <el-input v-model="form.belong" placeholder="请输入归属" />
-        </el-form-item>
+    <el-dialog :title="title" :visible.sync="open" width="60vw" append-to-body>
+      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
+        <el-divider>车队信息</el-divider>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="名称" prop="name">
+              <el-input v-model="form.name" placeholder="请输入名称"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="税号" prop="taxId">
+              <el-input v-model="form.taxId" placeholder="请输入税号"/>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="信用代码" prop="creditId">
+              <el-input v-model="form.creditId" placeholder="请输入信用代码"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="注册资金" prop="registerCapital">
+              <el-input v-model="form.registerCapital" placeholder="请输入注册资金"/>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="24">
+            <el-form-item label="注册地址" prop="registerAddress">
+              <el-input v-model="form.registerAddress" type="textarea" placeholder="请输入内容"/>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="收款人" prop="collectionName">
+              <el-input v-model="form.collectionName" placeholder="请输入收款人"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="收款账户" prop="collectionAccount">
+              <el-input v-model="form.collectionAccount" placeholder="请输入收款账户"/>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="开户行名称" prop="bankName">
+              <el-input v-model="form.bankName" placeholder="请输入开户行名称"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="邮箱" prop="email">
+              <el-input v-model="form.email" placeholder="请输入邮箱"/>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="业务联系人" prop="businessContract">
+              <el-input v-model="form.businessContract" placeholder="请输入业务联系人"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="业务联系电话" prop="businessPrincipal">
+              <el-input v-model="form.businessContractTel" placeholder="请输入业务联系电话"/>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="业务负责人" prop="businessContract">
+              <el-input v-model="form.businessPrincipal" placeholder="请输入业务负责人"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="业务负责电话" prop="businessPrincipal">
+              <el-input v-model="form.businessPrincipalTel" placeholder="请输入业务负责电话"/>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="对账联系人" prop="statementContract">
+              <el-input v-model="form.statementContract" placeholder="请输入对账联系人"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="对账联系电话" prop="statementTel">
+              <el-input v-model="form.statementTel" placeholder="请输入对账联系电话"/>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="传真" prop="fax">
+              <el-input v-model="form.fax" placeholder="请输入传真"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="开票名称" prop="invoiceName">
+              <el-input v-model="form.invoiceName" placeholder="请输入开票名称"/>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="开票税号" prop="invoiceTaxId">
+              <el-input v-model="form.invoiceTaxId" placeholder="请输入开票税号"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="开票电话" prop="invoiceTel">
+              <el-input v-model="form.invoiceTel" placeholder="请输入开票电话"/>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="归属" prop="belong">
+              <el-select v-model="form.belong" placeholder="请选择归属">
+                <el-option
+                  v-for="dict in dict.type.jiayuhua_belong"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="负责人" prop="invoiceTaxId">
+              <user-select v-model="form.principal"/>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-divider>图片附件</el-divider>
+        <el-row :gutter="20" style="margin-top: 10px">
+          <el-col :span="24">
+            <image-upload v-model="form.imgUrlList"/>
+          </el-col>
+        </el-row>
+        <el-divider>文件附件</el-divider>
+        <el-row :gutter="20" style="margin-top: 10px">
+          <el-col :span="24">
+            <file-upload v-model="form.fileUrlList"/>
+          </el-col>
+        </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
+
+    <!-- 车队信息对话框 -->
+    <el-dialog :title="display.title" :visible.sync="display.open" width="60vw" append-to-body>
+      <div style="width: 100%;height: 100%">
+        <el-form ref="form" :model="form" label-width="100px">
+          <el-divider />
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <el-form-item label="名称" prop="name">
+                <el-input v-model="form.name" readonly />
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="税号" prop="taxId">
+                <el-input v-model="form.taxId" readonly/>
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <el-form-item label="信用代码" prop="creditId">
+                <el-input v-model="form.creditId" readonly/>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="注册资金" prop="registerCapital">
+                <el-input v-model="form.registerCapital" readonly/>
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
+            <el-col :span="24">
+              <el-form-item label="注册地址" prop="registerAddress">
+                <el-input v-model="form.registerAddress" type="textarea" readonly/>
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <el-form-item label="收款人" prop="collectionName">
+                <el-input v-model="form.collectionName" readonly/>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="收款账户" prop="collectionAccount">
+                <el-input v-model="form.collectionAccount" readonly/>
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <el-form-item label="开户行名称" prop="bankName">
+                <el-input v-model="form.bankName" readonly/>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="邮箱" prop="email">
+                <el-input v-model="form.email" readonly/>
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <el-form-item label="业务联系人" prop="businessContract">
+                <el-input v-model="form.businessContract" readonly/>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="业务联系电话" prop="businessPrincipal">
+                <el-input v-model="form.businessContractTel" readonly/>
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <el-form-item label="业务负责人" prop="businessContract">
+                <el-input v-model="form.businessPrincipal" readonly/>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="业务负责电话" prop="businessPrincipal">
+                <el-input v-model="form.businessPrincipalTel" readonly/>
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <el-form-item label="对账联系人" prop="statementContract">
+                <el-input v-model="form.statementContract" readonly/>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="对账联系电话" prop="statementTel">
+                <el-input v-model="form.statementTel" readonly/>
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <el-form-item label="传真" prop="fax">
+                <el-input v-model="form.fax" readonly/>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="开票名称" prop="invoiceName">
+                <el-input v-model="form.invoiceName" readonly/>
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <el-form-item label="开票税号" prop="invoiceTaxId">
+                <el-input v-model="form.invoiceTaxId" readonly/>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="开票电话" prop="invoiceTel">
+                <el-input v-model="form.invoiceTel" readonly/>
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
+            <el-col :span="24">
+              <el-form-item label="开票地址" prop="invoiceAddress">
+                <el-input v-model="form.invoiceAddress" type="textarea" readonly/>
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <el-form-item label="归属" prop="belong">
+                <el-select v-model="form.belong" placeholder="请选择归属" :disabled="true">
+                  <el-option
+                    v-for="dict in dict.type.jiayuhua_belong"
+                    :key="dict.value"
+                    :label="dict.label"
+                    :value="dict.value"
+                  ></el-option>
+                </el-select>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="负责人" prop="principalInfo.userName">
+                <el-input v-model="form.principalInfo == null ? '': form.principalInfo.userName" readonly/>
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-divider />
+          <el-row :gutter="20">
+            <el-col :span="8">
+              <div style="font-weight: bold;font-size: 16px;color: rgb(105,100,100);">图片附件:多图点击打开左右切换展示</div>
+            </el-col>
+            <el-col :span="16">
+              <div style="font-weight: bold;font-size: 16px;color: rgb(105,100,100);">文件附件:</div>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20" style="margin-top: 10px">
+            <el-col :span="8">
+              <image-preview :src="form.imgUrlList" style="width: 10vw;height: 10vw"/>
+            </el-col>
+            <el-col :span="16">
+              <el-table :data="form.fileList">
+                <el-table-column label="文件名称" align="center" prop="name" >
+                  <template slot-scope="scope">
+                    <div style="color: #4AB7BD;cursor: pointer" @click="downloadFile(scope.row)">{{scope.row.name}}</div>
+                  </template>
+                </el-table-column>
+                <el-table-column label="类型" align="center" prop="type" />
+                <el-table-column label="创建者" align="center" prop="createBy" />
+                <el-table-column label="创建时间" align="center" prop="createTime" width="180">
+                  <template slot-scope="scope">
+                    <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d}') }}</span>
+                  </template>
+                </el-table-column>
+                <el-table-column label="更新者" align="center" prop="updateBy" />
+                <el-table-column label="更新时间" align="center" prop="updateTime" width="180">
+                  <template slot-scope="scope">
+                    <span>{{ parseTime(scope.row.updateTime, '{y}-{m}-{d}') }}</span>
+                  </template>
+                </el-table-column>
+              </el-table>
+            </el-col>
+          </el-row>
+        </el-form>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
 <script>
-import { listFleet, getFleet, delFleet, addFleet, updateFleet } from "@/api/transport/fleet";
+import UserSelect from "@/components/SysUser/UserSelect.vue";
 
+import { listFleet, getFleet, delFleet, addFleet, updateFleet } from "@/api/transport/fleet";
 export default {
   name: "Fleet",
+  components: {UserSelect},
+  dicts: ['jiayuhua_belong'],
   data() {
     return {
+      display: {
+        open: false,
+        title: '车队信息',
+      },
       // 遮罩层
       loading: true,
       // 选中数组
@@ -237,8 +506,8 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
+        principal:null,
         name: null,
-        principal: null,
         belong: null,
       },
       // 表单参数
@@ -330,14 +599,59 @@ export default {
       const id = row.id || this.ids
       getFleet(id).then(response => {
         this.form = response.data;
+        this.form.imgUrlList = this.form.imgList.map(v => v.url).join(',');
+        this.form.fileUrlList = this.form.fileList.map(v => v.url).join(',');
         this.open = true;
         this.title = "修改车队";
+      });
+    },
+    displayFleetInfo(row) {
+      this.reset();
+      const id = row.id || this.ids
+      getFleet(id).then(response => {
+        this.form = response.data;
+        this.form.imgUrlList = this.form.imgList.map(v => v.url).join(',');
+        this.form.fileUrlList = this.form.fileList.map(v => v.url).join(',');
+        this.display.open = true;
+        this.display.title = '车队信息';
       });
     },
     /** 提交按钮 */
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
+          let imgUrlList = this.form.imgUrlList.split(',')
+          if (imgUrlList === null) {
+            imgUrlList = [];
+          }
+          this.form.imgList = [];
+          imgUrlList.forEach(imgUrl => {
+            let uploadFileName = imgUrl.replace(/(.*\/)*([^.]+).*/ig, "$2");
+            let imgType = imgUrl.replace(/.+\./, "");
+            let split = uploadFileName.split('_');
+            let imgName = split.slice(0, split.length - 1).join('_')
+            this.form.imgList.push({
+              name: imgName,
+              type: imgType,
+              url: imgUrl
+            })
+          })
+          let fileUrlList = this.form.fileUrlList.split(',');
+          if (fileUrlList === null) {
+            fileUrlList = [];
+          }
+          this.form.fileList = [];
+          fileUrlList.forEach(fileUrl => {
+            let uploadFileName = fileUrl.replace(/(.*\/)*([^.]+).*/ig, "$2");
+            let fileType = fileUrl.replace(/.+\./, "");
+            let split = uploadFileName.split('_');
+            let fileName = split.slice(0, split.length - 1).join('_')
+            this.form.fileList.push({
+              name: fileName,
+              type: fileType,
+              url: fileUrl
+            })
+          })
           if (this.form.id != null) {
             updateFleet(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");

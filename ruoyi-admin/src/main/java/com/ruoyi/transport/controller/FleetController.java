@@ -3,6 +3,8 @@ package com.ruoyi.transport.controller;
 import java.util.List;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
+
+import com.ruoyi.transport.domain.FleetWrapper;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -42,7 +44,7 @@ public class FleetController extends BaseController {
     public TableDataInfo list(Fleet fleet) {
         startPage();
         List<Fleet> list = fleetService.selectFleetList(fleet);
-        return getDataTable(list);
+        return getDataTableWrapper(list, v -> fleetService.wrapper(v));
     }
 
     /**
@@ -63,7 +65,7 @@ public class FleetController extends BaseController {
     @PreAuthorize("@ss.hasPermi('transport:fleet:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id) {
-        return success(fleetService.selectFleetById(id));
+        return success(fleetService.wrapper(fleetService.selectFleetById(id)));
     }
 
     /**
@@ -72,7 +74,7 @@ public class FleetController extends BaseController {
     @PreAuthorize("@ss.hasPermi('transport:fleet:add')")
     @Log(title = "车队", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@RequestBody Fleet fleet) {
+    public AjaxResult add(@RequestBody FleetWrapper fleet) {
         return AjaxResult.success(fleetService.insertFleet(fleet));
     }
 
@@ -82,7 +84,7 @@ public class FleetController extends BaseController {
     @PreAuthorize("@ss.hasPermi('transport:fleet:edit')")
     @Log(title = "车队", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@RequestBody Fleet fleet) {
+    public AjaxResult edit(@RequestBody FleetWrapper fleet) {
         return AjaxResult.success(fleetService.updateFleet(fleet));
     }
 
