@@ -3,6 +3,8 @@ package com.ruoyi.store.controller;
 import java.util.List;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
+
+import com.ruoyi.store.domain.StoreUnitWrapper;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -42,7 +44,7 @@ public class StoreUnitController extends BaseController {
     public TableDataInfo list(StoreUnit storeUnit) {
         startPage();
         List<StoreUnit> list = storeUnitService.selectStoreUnitList(storeUnit);
-        return getDataTable(list);
+        return getDataTableWrapper(list,v -> storeUnitService.wrapper(v));
     }
 
     /**
@@ -63,7 +65,7 @@ public class StoreUnitController extends BaseController {
     @PreAuthorize("@ss.hasPermi('store:store_unit:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id) {
-        return success(storeUnitService.selectStoreUnitById(id));
+        return success(storeUnitService.wrapper(storeUnitService.selectStoreUnitById(id)));
     }
 
     /**
@@ -72,7 +74,7 @@ public class StoreUnitController extends BaseController {
     @PreAuthorize("@ss.hasPermi('store:store_unit:add')")
     @Log(title = "仓储单位", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@RequestBody StoreUnit storeUnit) {
+    public AjaxResult add(@RequestBody StoreUnitWrapper storeUnit) {
         return AjaxResult.success(storeUnitService.insertStoreUnit(storeUnit));
     }
 
@@ -82,7 +84,7 @@ public class StoreUnitController extends BaseController {
     @PreAuthorize("@ss.hasPermi('store:store_unit:edit')")
     @Log(title = "仓储单位", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@RequestBody StoreUnit storeUnit) {
+    public AjaxResult edit(@RequestBody StoreUnitWrapper storeUnit) {
         return AjaxResult.success(storeUnitService.updateStoreUnit(storeUnit));
     }
 

@@ -2,6 +2,7 @@ package com.ruoyi.store.service;
 
 import java.util.List;
 import com.ruoyi.store.domain.StoreUnit;
+import com.ruoyi.store.domain.StoreUnitWrapper;
 
 /**
  * 仓储单位Service接口
@@ -10,6 +11,8 @@ import com.ruoyi.store.domain.StoreUnit;
  * @date 2023-12-07
  */
 public interface IStoreUnitService {
+    StoreUnitWrapper wrapper(StoreUnit storeUnit);
+
     /**
      * 查询仓储单位
      * 
@@ -32,7 +35,7 @@ public interface IStoreUnitService {
      * @param storeUnit 仓储单位
      * @return 结果
      */
-     StoreUnit insertStoreUnit(StoreUnit storeUnit);
+    StoreUnitWrapper insertStoreUnit(StoreUnitWrapper storeUnit);
 
     /**
      * 修改仓储单位
@@ -40,7 +43,7 @@ public interface IStoreUnitService {
      * @param storeUnit 仓储单位
      * @return 结果
      */
-     StoreUnit updateStoreUnit(StoreUnit storeUnit);
+    StoreUnitWrapper updateStoreUnit(StoreUnitWrapper storeUnit);
 
     /**
      * 批量删除仓储单位

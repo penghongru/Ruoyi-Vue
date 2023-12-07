@@ -1,8 +1,11 @@
 package com.ruoyi.store.service.impl;
 
 import java.util.List;
+
+import com.ruoyi.basic.service.IAppendixService;
 import com.ruoyi.common.utils.DateUtils;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.ruoyi.store.domain.StoreUnitWrapper;
+import com.ruoyi.system.service.ISysUserService;
 import org.springframework.stereotype.Service;
 import com.ruoyi.store.mapper.StoreUnitMapper;
 import com.ruoyi.store.domain.StoreUnit;
@@ -21,6 +24,20 @@ import javax.annotation.Resource;
 public class StoreUnitServiceImpl implements IStoreUnitService {
     @Resource
     private StoreUnitMapper storeUnitMapper;
+
+    @Resource
+    private IAppendixService appendixService;
+
+    @Resource
+    private ISysUserService userService;
+
+    @Override
+    public StoreUnitWrapper wrapper(StoreUnit storeUnit) {
+        StoreUnitWrapper wrapper = appendixService.wrapper(storeUnit, new StoreUnitWrapper());
+        userService.selectUserById(wrapper.getPrincipal());
+        wrapper.setPrincipalInfo(userService.selectUserById(wrapper.getPrincipal()));
+        return wrapper;
+    }
 
     /**
      * 查询仓储单位
@@ -51,12 +68,13 @@ public class StoreUnitServiceImpl implements IStoreUnitService {
      * @return 结果
      */
     @Override
-    public StoreUnit insertStoreUnit(StoreUnit storeUnit) {
+    public StoreUnitWrapper insertStoreUnit(StoreUnitWrapper storeUnit) {
         storeUnit.setCreateBy(RequestThreadLocalUtil.getLoginUser().getUsername());
         storeUnit.setCreateTime(DateUtils.getNowDate());
         storeUnit.setUpdateBy(RequestThreadLocalUtil.getLoginUser().getUsername());
         storeUnit.setUpdateTime(DateUtils.getNowDate());
         storeUnitMapper.insertStoreUnit(storeUnit);
+        appendixService.insertAppendixList(storeUnit);
         return storeUnit;
     }
 
@@ -67,10 +85,11 @@ public class StoreUnitServiceImpl implements IStoreUnitService {
      * @return 结果
      */
     @Override
-    public StoreUnit updateStoreUnit(StoreUnit storeUnit) {
+    public StoreUnitWrapper updateStoreUnit(StoreUnitWrapper storeUnit) {
         storeUnit.setUpdateBy(RequestThreadLocalUtil.getLoginUser().getUsername());
         storeUnit.setUpdateTime(DateUtils.getNowDate());
         storeUnitMapper.updateStoreUnit(storeUnit);
+        appendixService.updateAppendixList(storeUnit);
         return storeUnit;
     }
 
@@ -82,6 +101,9 @@ public class StoreUnitServiceImpl implements IStoreUnitService {
      */
     @Override
     public int deleteStoreUnitByIds(Long[] ids) {
+        for (Long id : ids) {
+            appendixService.deleteAppendixList(wrapper(selectStoreUnitById(id)));
+        }
         return storeUnitMapper.deleteStoreUnitByIds(ids);
     }
 
@@ -93,6 +115,7 @@ public class StoreUnitServiceImpl implements IStoreUnitService {
      */
     @Override
     public int deleteStoreUnitById(Long id) {
+        appendixService.deleteAppendixList(wrapper(selectStoreUnitById(id)));
         return storeUnitMapper.deleteStoreUnitById(id);
     }
 }
