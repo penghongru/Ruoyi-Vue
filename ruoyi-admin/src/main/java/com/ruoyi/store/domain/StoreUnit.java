@@ -8,9 +8,9 @@ import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
  * 仓储单位对象 jiayuhua_store_unit
- * 
+ *
  * @author hongru
- * @date 2023-12-07
+ * @date 2023-12-08
  */
 public class StoreUnit extends BaseEntity implements AppendixSource {
     private static final long serialVersionUID = 1L;
@@ -101,6 +101,14 @@ public class StoreUnit extends BaseEntity implements AppendixSource {
     /** 开票电话 */
     @Excel(name = "开票电话")
     private String invoiceTel;
+
+    /** 地址 */
+    @Excel(name = "地址")
+    private String address;
+
+    /** 物权 */
+    @Excel(name = "物权")
+    private String propertyRight;
 
     public void setId(Long id){
         this.id = id;
@@ -256,36 +264,52 @@ public class StoreUnit extends BaseEntity implements AppendixSource {
     public String getInvoiceTel(){
         return invoiceTel;
     }
+    public void setAddress(String address){
+        this.address = address;
+    }
+
+    public String getAddress(){
+        return address;
+    }
+    public void setPropertyRight(String propertyRight){
+        this.propertyRight = propertyRight;
+    }
+
+    public String getPropertyRight(){
+        return propertyRight;
+    }
 
     @Override
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
-            .append("id", getId())
-            .append("name", getName())
-            .append("taxId", getTaxId())
-            .append("creditId", getCreditId())
-            .append("registerAddress", getRegisterAddress())
-            .append("registerCapital", getRegisterCapital())
-            .append("collectionName", getCollectionName())
-            .append("collectionAccount", getCollectionAccount())
-            .append("bankName", getBankName())
-            .append("principal", getPrincipal())
-            .append("businessContract", getBusinessContract())
-            .append("businessContractTel", getBusinessContractTel())
-            .append("businessPrincipal", getBusinessPrincipal())
-            .append("businessPrincipalTel", getBusinessPrincipalTel())
-            .append("statementContract", getStatementContract())
-            .append("statementTel", getStatementTel())
-            .append("email", getEmail())
-            .append("fax", getFax())
-            .append("invoiceName", getInvoiceName())
-            .append("invoiceTaxId", getInvoiceTaxId())
-            .append("invoiceAddress", getInvoiceAddress())
-            .append("invoiceTel", getInvoiceTel())
-            .append("createBy", getCreateBy())
-            .append("createTime", getCreateTime())
-            .append("updateBy", getUpdateBy())
-            .append("updateTime", getUpdateTime())
-            .toString();
+                .append("id", getId())
+                .append("name", getName())
+                .append("taxId", getTaxId())
+                .append("creditId", getCreditId())
+                .append("registerAddress", getRegisterAddress())
+                .append("registerCapital", getRegisterCapital())
+                .append("collectionName", getCollectionName())
+                .append("collectionAccount", getCollectionAccount())
+                .append("bankName", getBankName())
+                .append("principal", getPrincipal())
+                .append("businessContract", getBusinessContract())
+                .append("businessContractTel", getBusinessContractTel())
+                .append("businessPrincipal", getBusinessPrincipal())
+                .append("businessPrincipalTel", getBusinessPrincipalTel())
+                .append("statementContract", getStatementContract())
+                .append("statementTel", getStatementTel())
+                .append("email", getEmail())
+                .append("fax", getFax())
+                .append("invoiceName", getInvoiceName())
+                .append("invoiceTaxId", getInvoiceTaxId())
+                .append("invoiceAddress", getInvoiceAddress())
+                .append("invoiceTel", getInvoiceTel())
+                .append("address", getAddress())
+                .append("propertyRight", getPropertyRight())
+                .append("createBy", getCreateBy())
+                .append("createTime", getCreateTime())
+                .append("updateBy", getUpdateBy())
+                .append("updateTime", getUpdateTime())
+                .toString();
     }
 }

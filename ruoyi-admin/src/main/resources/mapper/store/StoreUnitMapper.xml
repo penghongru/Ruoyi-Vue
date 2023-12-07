@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
-PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ruoyi.store.mapper.StoreUnitMapper">
-    
+
     <resultMap type="StoreUnit" id="StoreUnitResult">
         <result property="id"    column="id"    />
         <result property="name"    column="name"    />
@@ -27,6 +27,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="invoiceTaxId"    column="invoice_tax_id"    />
         <result property="invoiceAddress"    column="invoice_address"    />
         <result property="invoiceTel"    column="invoice_tel"    />
+        <result property="address"    column="address"    />
+        <result property="propertyRight"    column="property_right"    />
         <result property="createBy"    column="create_by"    />
         <result property="createTime"    column="create_time"    />
         <result property="updateBy"    column="update_by"    />
@@ -34,12 +36,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectStoreUnitVo">
-        select id, name, tax_id, credit_id, register_address, register_capital, collection_name, collection_account, bank_name, principal, business_contract, business_contract_tel, business_principal, business_principal_tel, statement_contract, statement_tel, email, fax, invoice_name, invoice_tax_id, invoice_address, invoice_tel, create_by, create_time, update_by, update_time from jiayuhua_store_unit
+        select id, name, tax_id, credit_id, register_address, register_capital, collection_name, collection_account, bank_name, principal, business_contract, business_contract_tel, business_principal, business_principal_tel, statement_contract, statement_tel, email, fax, invoice_name, invoice_tax_id, invoice_address, invoice_tel, address, property_right, create_by, create_time, update_by, update_time from jiayuhua_store_unit
     </sql>
 
     <select id="selectStoreUnitList" parameterType="StoreUnit" resultMap="StoreUnitResult">
         <include refid="selectStoreUnitVo"/>
-        <where>  
+        <where>
             <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
             <if test="taxId != null  and taxId != ''"> and tax_id = #{taxId}</if>
             <if test="creditId != null  and creditId != ''"> and credit_id = #{creditId}</if>
@@ -61,15 +63,17 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="invoiceTaxId != null  and invoiceTaxId != ''"> and invoice_tax_id = #{invoiceTaxId}</if>
             <if test="invoiceAddress != null  and invoiceAddress != ''"> and invoice_address = #{invoiceAddress}</if>
             <if test="invoiceTel != null  and invoiceTel != ''"> and invoice_tel = #{invoiceTel}</if>
+            <if test="address != null  and address != ''"> and address = #{address}</if>
+            <if test="propertyRight != null  and propertyRight != ''"> and property_right = #{propertyRight}</if>
         </where>
         order by update_time desc
     </select>
-    
+
     <select id="selectStoreUnitById" parameterType="Long" resultMap="StoreUnitResult">
         <include refid="selectStoreUnitVo"/>
         where id = #{id}
     </select>
-        
+
     <insert id="insertStoreUnit" parameterType="StoreUnit" useGeneratedKeys="true" keyProperty="id">
         insert into jiayuhua_store_unit
         <trim prefix="(" suffix=")" suffixOverrides=",">
@@ -94,11 +98,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="invoiceTaxId != null">invoice_tax_id,</if>
             <if test="invoiceAddress != null">invoice_address,</if>
             <if test="invoiceTel != null">invoice_tel,</if>
+            <if test="address != null">address,</if>
+            <if test="propertyRight != null">property_right,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
             <if test="updateTime != null">update_time,</if>
-         </trim>
+        </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="name != null">#{name},</if>
             <if test="taxId != null">#{taxId},</if>
@@ -121,11 +127,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="invoiceTaxId != null">#{invoiceTaxId},</if>
             <if test="invoiceAddress != null">#{invoiceAddress},</if>
             <if test="invoiceTel != null">#{invoiceTel},</if>
+            <if test="address != null">#{address},</if>
+            <if test="propertyRight != null">#{propertyRight},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
-         </trim>
+        </trim>
     </insert>
 
     <update id="updateStoreUnit" parameterType="StoreUnit">
@@ -152,6 +160,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="invoiceTaxId != null">invoice_tax_id = #{invoiceTaxId},</if>
             <if test="invoiceAddress != null">invoice_address = #{invoiceAddress},</if>
             <if test="invoiceTel != null">invoice_tel = #{invoiceTel},</if>
+            <if test="address != null">address = #{address},</if>
+            <if test="propertyRight != null">property_right = #{propertyRight},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>
             <if test="updateBy != null">update_by = #{updateBy},</if>
@@ -165,7 +175,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </delete>
 
     <delete id="deleteStoreUnitByIds" parameterType="String">
-        delete from jiayuhua_store_unit where id in 
+        delete from jiayuhua_store_unit where id in
         <foreach item="id" collection="array" open="(" separator="," close=")">
             #{id}
         </foreach>

@@ -280,6 +280,8 @@ create table jiayuhua_store_unit
     invoice_tax_id         varchar(64)         default '' comment '开票税号',
     invoice_address        varchar(255)        default '' comment '开票地址',
     invoice_tel            varchar(32)         default '' comment '开票电话',
+    address                varchar(255)        default '' comment '地址',
+    property_right         varchar(32)         default '' comment '物权',
     create_by              varchar(64)         default '' comment '创建者',
     create_time            datetime comment '创建时间',
     update_by              varchar(64)         default '' comment '更新者',

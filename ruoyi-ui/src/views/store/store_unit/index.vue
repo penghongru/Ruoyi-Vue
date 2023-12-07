@@ -27,7 +27,8 @@
           size="mini"
           @click="handleAdd"
           v-hasPermi="['store:store_unit:add']"
-        >新增</el-button>
+        >新增
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -38,7 +39,8 @@
           :disabled="single"
           @click="handleUpdate"
           v-hasPermi="['store:store_unit:edit']"
-        >修改</el-button>
+        >修改
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -49,7 +51,8 @@
           :disabled="multiple"
           @click="handleDelete"
           v-hasPermi="['store:store_unit:remove']"
-        >删除</el-button>
+        >删除
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -59,29 +62,37 @@
           size="mini"
           @click="handleExport"
           v-hasPermi="['store:store_unit:export']"
-        >导出</el-button>
+        >导出
+        </el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
     <el-table v-loading="loading" :data="store_unitList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />
+      <el-table-column type="selection" width="55" align="center"/>
       <el-table-column label="名称" align="center" prop="name">
         <template slot-scope="scope">
-          <div style="color: #4AB7BD;cursor: pointer" @click="displayStoreUnitInfo(scope.row)">{{scope.row.name}}</div>
+          <div style="color: #4AB7BD;cursor: pointer" @click="displayStoreUnitInfo(scope.row)">{{ scope.row.name }}
+          </div>
         </template>
       </el-table-column>
-      <el-table-column label="税号" align="center" prop="taxId" />
-      <el-table-column label="信用代码" align="center" prop="creditId" />
-      <el-table-column label="负责人" align="center" prop="principalInfo.userName" />
-      <el-table-column label="业务联系人" align="center" prop="businessContract" />
-      <el-table-column label="业务联系电话" align="center" prop="businessContractTel" />
-      <el-table-column label="业务负责人" align="center" prop="businessPrincipal" />
-      <el-table-column label="业务负责电话" align="center" prop="businessPrincipalTel" />
-      <el-table-column label="对账联系人" align="center" prop="statementContract" />
-      <el-table-column label="对账联系电话" align="center" prop="statementTel" />
-      <el-table-column label="邮箱" align="center" prop="email" />
-      <el-table-column label="传真" align="center" prop="fax" />
+      <el-table-column label="税号" align="center" prop="taxId"/>
+      <el-table-column label="信用代码" align="center" prop="creditId"/>
+      <el-table-column label="负责人" align="center" prop="principalInfo.userName"/>
+      <el-table-column label="业务联系人" align="center" prop="businessContract"/>
+      <el-table-column label="业务联系电话" align="center" prop="businessContractTel"/>
+      <el-table-column label="业务负责人" align="center" prop="businessPrincipal"/>
+      <el-table-column label="业务负责电话" align="center" prop="businessPrincipalTel"/>
+      <el-table-column label="对账联系人" align="center" prop="statementContract"/>
+      <el-table-column label="对账联系电话" align="center" prop="statementTel"/>
+      <el-table-column label="邮箱" align="center" prop="email"/>
+      <el-table-column label="传真" align="center" prop="fax"/>
+      <el-table-column label="地址" align="center" prop="address"/>
+      <el-table-column label="物权" align="center" prop="propertyRight">
+        <template slot-scope="scope">
+          <dict-tag :options="dict.type.jiayuhua_property_right" :value="scope.row.propertyRight"/>
+        </template>
+      </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -90,14 +101,16 @@
             icon="el-icon-edit"
             @click="handleUpdate(scope.row)"
             v-hasPermi="['store:store_unit:edit']"
-          >修改</el-button>
+          >修改
+          </el-button>
           <el-button
             size="mini"
             type="text"
             icon="el-icon-delete"
             @click="handleDelete(scope.row)"
             v-hasPermi="['store:store_unit:remove']"
-          >删除</el-button>
+          >删除
+          </el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -230,6 +243,32 @@
           </el-col>
         </el-row>
         <el-row :gutter="20">
+          <el-col :span="24">
+            <el-form-item label="开票地址" prop="invoiceAddress">
+              <el-input v-model="form.invoiceAddress" type="textarea" readonly/>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="地址" prop="address">
+              <el-input v-model="form.address" placeholder="请输入地址"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="物权" prop="propertyRight">
+              <el-select v-model="form.propertyRight" placeholder="请选择物权">
+                <el-option
+                  v-for="dict in dict.type.jiayuhua_property_right"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="负责人" prop="invoiceTaxId">
               <user-select v-model="form.principal"/>
@@ -259,11 +298,11 @@
     <el-dialog :title="display.title" :visible.sync="display.open" width="60vw" append-to-body>
       <div style="width: 100%;height: 100%">
         <el-form ref="form" :model="form" label-width="100px">
-          <el-divider />
+          <el-divider/>
           <el-row :gutter="20">
             <el-col :span="12">
               <el-form-item label="名称" prop="name">
-                <el-input v-model="form.name" readonly />
+                <el-input v-model="form.name" readonly/>
               </el-form-item>
             </el-col>
             <el-col :span="12">
@@ -384,15 +423,36 @@
           </el-row>
           <el-row :gutter="20">
             <el-col :span="12">
+              <el-form-item label="地址" prop="address">
+                <el-input v-model="form.address" placeholder="请输入地址" readonly/>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="物权" prop="propertyRight">
+                <el-select v-model="form.propertyRight" placeholder="请选择物权" :disabled="true">
+                  <el-option
+                    v-for="dict in dict.type.jiayuhua_property_right"
+                    :key="dict.value"
+                    :label="dict.label"
+                    :value="dict.value"
+                  ></el-option>
+                </el-select>
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
+            <el-col :span="12">
               <el-form-item label="负责人" prop="principalInfo.userName">
                 <el-input v-model="form.principalInfo == null ? '': form.principalInfo.userName" readonly/>
               </el-form-item>
             </el-col>
           </el-row>
-          <el-divider />
+          <el-divider/>
           <el-row :gutter="20">
             <el-col :span="8">
-              <div style="font-weight: bold;font-size: 16px;color: rgb(105,100,100);">图片附件:多图点击打开左右切换展示</div>
+              <div style="font-weight: bold;font-size: 16px;color: rgb(105,100,100);">
+                图片附件:多图点击打开左右切换展示
+              </div>
             </el-col>
             <el-col :span="16">
               <div style="font-weight: bold;font-size: 16px;color: rgb(105,100,100);">文件附件:</div>
@@ -404,19 +464,20 @@
             </el-col>
             <el-col :span="16">
               <el-table :data="form.fileList">
-                <el-table-column label="文件名称" align="center" prop="name" >
+                <el-table-column label="文件名称" align="center" prop="name">
                   <template slot-scope="scope">
-                    <div style="color: #4AB7BD;cursor: pointer" @click="downloadFile(scope.row)">{{scope.row.name}}</div>
+                    <div style="color: #4AB7BD;cursor: pointer" @click="downloadFile(scope.row)">{{ scope.row.name }}
+                    </div>
                   </template>
                 </el-table-column>
-                <el-table-column label="类型" align="center" prop="type" />
-                <el-table-column label="创建者" align="center" prop="createBy" />
+                <el-table-column label="类型" align="center" prop="type"/>
+                <el-table-column label="创建者" align="center" prop="createBy"/>
                 <el-table-column label="创建时间" align="center" prop="createTime" width="180">
                   <template slot-scope="scope">
                     <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d}') }}</span>
                   </template>
                 </el-table-column>
-                <el-table-column label="更新者" align="center" prop="updateBy" />
+                <el-table-column label="更新者" align="center" prop="updateBy"/>
                 <el-table-column label="更新时间" align="center" prop="updateTime" width="180">
                   <template slot-scope="scope">
                     <span>{{ parseTime(scope.row.updateTime, '{y}-{m}-{d}') }}</span>
@@ -432,12 +493,13 @@
 </template>
 
 <script>
-import { listStore_unit, getStore_unit, delStore_unit, addStore_unit, updateStore_unit } from "@/api/store/store_unit";
-import { listPort, getPort, delPort, addPort, updatePort } from "@/api/basic/port";
+import {listStore_unit, getStore_unit, delStore_unit, addStore_unit, updateStore_unit} from "@/api/store/store_unit";
+import {listPort, getPort, delPort, addPort, updatePort} from "@/api/basic/port";
 import UserSelect from "@/components/SysUser/UserSelect.vue";
 
 export default {
   name: "Store_unit",
+  dicts: ['jiayuhua_property_right'],
   components: {UserSelect},
   data() {
     return {
@@ -467,7 +529,7 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        principal:null,
+        principal: null,
         name: null,
       },
       // 表单参数
@@ -475,7 +537,7 @@ export default {
       // 表单校验
       rules: {
         principal: [
-          { required: true, message: "我司负责人id不能为空", trigger: "blur" }
+          {required: true, message: "我司负责人id不能为空", trigger: "blur"}
         ],
       }
     };
@@ -543,7 +605,7 @@ export default {
     // 多选框选中数据
     handleSelectionChange(selection) {
       this.ids = selection.map(item => item.id)
-      this.single = selection.length!==1
+      this.single = selection.length !== 1
       this.multiple = !selection.length
     },
     /** 新增按钮操作 */
@@ -630,12 +692,13 @@ export default {
     /** 删除按钮操作 */
     handleDelete(row) {
       const ids = row.id || this.ids;
-      this.$modal.confirm('是否确认删除仓储单位编号为"' + ids + '"的数据项？').then(function() {
+      this.$modal.confirm('是否确认删除仓储单位编号为"' + ids + '"的数据项？').then(function () {
         return delStore_unit(ids);
       }).then(() => {
         this.getList();
         this.$modal.msgSuccess("删除成功");
-      }).catch(() => {});
+      }).catch(() => {
+      });
     },
     /** 导出按钮操作 */
     handleExport() {
