@@ -1,8 +1,11 @@
 package com.ruoyi.purchase.service.impl;
 
 import java.util.List;
+
+import com.ruoyi.basic.service.IAppendixService;
 import com.ruoyi.common.utils.DateUtils;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.ruoyi.purchase.domain.FinanceUnitWrapper;
+import com.ruoyi.system.service.ISysUserService;
 import org.springframework.stereotype.Service;
 import com.ruoyi.purchase.mapper.FinanceUnitMapper;
 import com.ruoyi.purchase.domain.FinanceUnit;
@@ -22,6 +25,20 @@ public class FinanceUnitServiceImpl implements IFinanceUnitService {
     @Resource
     private FinanceUnitMapper financeUnitMapper;
 
+    @Resource
+    private IAppendixService appendixService;
+
+    @Resource
+    private ISysUserService userService;
+
+
+    @Override
+    public FinanceUnitWrapper wrapper(FinanceUnit financeUnit) {
+        FinanceUnitWrapper wrapper = appendixService.wrapper(financeUnit, new FinanceUnitWrapper());
+        userService.selectUserById(wrapper.getPrincipal());
+        wrapper.setPrincipalInfo(userService.selectUserById(wrapper.getPrincipal()));
+        return wrapper;
+    }
     /**
      * 查询融资单位
      * 
@@ -51,12 +68,13 @@ public class FinanceUnitServiceImpl implements IFinanceUnitService {
      * @return 结果
      */
     @Override
-    public FinanceUnit insertFinanceUnit(FinanceUnit financeUnit) {
+    public FinanceUnitWrapper insertFinanceUnit(FinanceUnitWrapper financeUnit) {
         financeUnit.setCreateBy(RequestThreadLocalUtil.getLoginUser().getUsername());
         financeUnit.setCreateTime(DateUtils.getNowDate());
         financeUnit.setUpdateBy(RequestThreadLocalUtil.getLoginUser().getUsername());
         financeUnit.setUpdateTime(DateUtils.getNowDate());
         financeUnitMapper.insertFinanceUnit(financeUnit);
+        appendixService.insertAppendixList(financeUnit);
         return financeUnit;
     }
 
@@ -67,10 +85,11 @@ public class FinanceUnitServiceImpl implements IFinanceUnitService {
      * @return 结果
      */
     @Override
-    public FinanceUnit updateFinanceUnit(FinanceUnit financeUnit) {
+    public FinanceUnitWrapper updateFinanceUnit(FinanceUnitWrapper financeUnit) {
         financeUnit.setUpdateBy(RequestThreadLocalUtil.getLoginUser().getUsername());
         financeUnit.setUpdateTime(DateUtils.getNowDate());
         financeUnitMapper.updateFinanceUnit(financeUnit);
+        appendixService.updateAppendixList(financeUnit);
         return financeUnit;
     }
 
@@ -82,6 +101,9 @@ public class FinanceUnitServiceImpl implements IFinanceUnitService {
      */
     @Override
     public int deleteFinanceUnitByIds(Long[] ids) {
+        for (Long id : ids) {
+            appendixService.deleteAppendixList(wrapper(selectFinanceUnitById(id)));
+        }
         return financeUnitMapper.deleteFinanceUnitByIds(ids);
     }
 
@@ -93,6 +115,7 @@ public class FinanceUnitServiceImpl implements IFinanceUnitService {
      */
     @Override
     public int deleteFinanceUnitById(Long id) {
+        appendixService.deleteAppendixList(wrapper(selectFinanceUnitById(id)));
         return financeUnitMapper.deleteFinanceUnitById(id);
     }
 }

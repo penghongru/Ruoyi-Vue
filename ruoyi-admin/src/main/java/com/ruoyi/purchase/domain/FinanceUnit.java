@@ -1,5 +1,8 @@
 package com.ruoyi.purchase.domain;
 
+import java.util.Date;
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.ruoyi.basic.service.impl.AppendixSource;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import com.ruoyi.common.annotation.Excel;
@@ -7,11 +10,11 @@ import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
  * 融资单位对象 jiayuhua_finance_unit
- * 
+ *
  * @author hongru
  * @date 2023-12-07
  */
-public class FinanceUnit extends BaseEntity{
+public class FinanceUnit extends BaseEntity implements AppendixSource {
     private static final long serialVersionUID = 1L;
 
     /** 主键id */
@@ -100,6 +103,11 @@ public class FinanceUnit extends BaseEntity{
     /** 开票电话 */
     @Excel(name = "开票电话")
     private String invoiceTel;
+
+    /** 执照到期时间 */
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    @Excel(name = "执照到期时间", width = 30, dateFormat = "yyyy-MM-dd")
+    private Date licenseExpiry;
 
     public void setId(Long id){
         this.id = id;
@@ -255,36 +263,44 @@ public class FinanceUnit extends BaseEntity{
     public String getInvoiceTel(){
         return invoiceTel;
     }
+    public void setLicenseExpiry(Date licenseExpiry){
+        this.licenseExpiry = licenseExpiry;
+    }
+
+    public Date getLicenseExpiry(){
+        return licenseExpiry;
+    }
 
     @Override
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
-            .append("id", getId())
-            .append("name", getName())
-            .append("taxId", getTaxId())
-            .append("creditId", getCreditId())
-            .append("registerAddress", getRegisterAddress())
-            .append("registerCapital", getRegisterCapital())
-            .append("collectionName", getCollectionName())
-            .append("collectionAccount", getCollectionAccount())
-            .append("bankName", getBankName())
-            .append("principal", getPrincipal())
-            .append("businessContract", getBusinessContract())
-            .append("businessContractTel", getBusinessContractTel())
-            .append("businessPrincipal", getBusinessPrincipal())
-            .append("businessPrincipalTel", getBusinessPrincipalTel())
-            .append("statementContract", getStatementContract())
-            .append("statementTel", getStatementTel())
-            .append("email", getEmail())
-            .append("fax", getFax())
-            .append("invoiceName", getInvoiceName())
-            .append("invoiceTaxId", getInvoiceTaxId())
-            .append("invoiceAddress", getInvoiceAddress())
-            .append("invoiceTel", getInvoiceTel())
-            .append("createBy", getCreateBy())
-            .append("createTime", getCreateTime())
-            .append("updateBy", getUpdateBy())
-            .append("updateTime", getUpdateTime())
-            .toString();
+                .append("id", getId())
+                .append("name", getName())
+                .append("taxId", getTaxId())
+                .append("creditId", getCreditId())
+                .append("registerAddress", getRegisterAddress())
+                .append("registerCapital", getRegisterCapital())
+                .append("collectionName", getCollectionName())
+                .append("collectionAccount", getCollectionAccount())
+                .append("bankName", getBankName())
+                .append("principal", getPrincipal())
+                .append("businessContract", getBusinessContract())
+                .append("businessContractTel", getBusinessContractTel())
+                .append("businessPrincipal", getBusinessPrincipal())
+                .append("businessPrincipalTel", getBusinessPrincipalTel())
+                .append("statementContract", getStatementContract())
+                .append("statementTel", getStatementTel())
+                .append("email", getEmail())
+                .append("fax", getFax())
+                .append("invoiceName", getInvoiceName())
+                .append("invoiceTaxId", getInvoiceTaxId())
+                .append("invoiceAddress", getInvoiceAddress())
+                .append("invoiceTel", getInvoiceTel())
+                .append("licenseExpiry", getLicenseExpiry())
+                .append("createBy", getCreateBy())
+                .append("createTime", getCreateTime())
+                .append("updateBy", getUpdateBy())
+                .append("updateTime", getUpdateTime())
+                .toString();
     }
 }

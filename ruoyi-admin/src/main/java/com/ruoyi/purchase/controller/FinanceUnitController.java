@@ -3,6 +3,8 @@ package com.ruoyi.purchase.controller;
 import java.util.List;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
+
+import com.ruoyi.purchase.domain.FinanceUnitWrapper;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -42,7 +44,7 @@ public class FinanceUnitController extends BaseController {
     public TableDataInfo list(FinanceUnit financeUnit) {
         startPage();
         List<FinanceUnit> list = financeUnitService.selectFinanceUnitList(financeUnit);
-        return getDataTable(list);
+        return getDataTableWrapper(list,v -> financeUnitService.wrapper(v));
     }
 
     /**
@@ -63,7 +65,7 @@ public class FinanceUnitController extends BaseController {
     @PreAuthorize("@ss.hasPermi('purchase:finance_unit:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id) {
-        return success(financeUnitService.selectFinanceUnitById(id));
+        return success(financeUnitService.wrapper(financeUnitService.selectFinanceUnitById(id)));
     }
 
     /**
@@ -72,7 +74,7 @@ public class FinanceUnitController extends BaseController {
     @PreAuthorize("@ss.hasPermi('purchase:finance_unit:add')")
     @Log(title = "融资单位", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@RequestBody FinanceUnit financeUnit) {
+    public AjaxResult add(@RequestBody FinanceUnitWrapper financeUnit) {
         return AjaxResult.success(financeUnitService.insertFinanceUnit(financeUnit));
     }
 
@@ -82,7 +84,7 @@ public class FinanceUnitController extends BaseController {
     @PreAuthorize("@ss.hasPermi('purchase:finance_unit:edit')")
     @Log(title = "融资单位", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@RequestBody FinanceUnit financeUnit) {
+    public AjaxResult edit(@RequestBody FinanceUnitWrapper financeUnit) {
         return AjaxResult.success(financeUnitService.updateFinanceUnit(financeUnit));
     }
 

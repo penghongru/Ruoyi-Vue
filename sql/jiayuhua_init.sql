@@ -202,14 +202,14 @@ create table jiayuhua_fleet
 drop table if exists jiayuhua_sales_area;
 create table jiayuhua_sales_area
 (
-    id                     bigint(20) not null auto_increment comment '主键id',
-    name                   varchar(128)        default '' comment '名称',
-    principal              bigint(20) not null default 0 comment '我司负责人id',
-    port                   bigint(20) not null default 0 comment '港口id',
-    create_by              varchar(64)         default '' comment '创建者',
-    create_time            datetime comment '创建时间',
-    update_by              varchar(64)         default '' comment '更新者',
-    update_time            datetime comment '更新时间',
+    id          bigint(20) not null auto_increment comment '主键id',
+    name        varchar(128)        default '' comment '名称',
+    principal   bigint(20) not null default 0 comment '我司负责人id',
+    port        bigint(20) not null default 0 comment '港口id',
+    create_by   varchar(64)         default '' comment '创建者',
+    create_time datetime comment '创建时间',
+    update_by   varchar(64)         default '' comment '更新者',
+    update_time datetime comment '更新时间',
     primary key (id)
 ) engine = innodb
   auto_increment = 1000000 comment = '销售区域表';
@@ -242,10 +242,11 @@ create table jiayuhua_finance_unit
     invoice_tax_id         varchar(64)         default '' comment '开票税号',
     invoice_address        varchar(255)        default '' comment '开票地址',
     invoice_tel            varchar(32)         default '' comment '开票电话',
+    license_expiry         timestamp           default current_timestamp() comment '执照到期时间',
     create_by              varchar(64)         default '' comment '创建者',
     create_time            datetime comment '创建时间',
     update_by              varchar(64)         default '' comment '更新者',
     update_time            datetime comment '更新时间',
     primary key (id)
 ) engine = innodb
-  auto_increment = 1000000 comment = '融资单位表';
+  auto_increment = 5000000 comment = '融资单位表';

@@ -2,6 +2,7 @@ package com.ruoyi.purchase.service;
 
 import java.util.List;
 import com.ruoyi.purchase.domain.FinanceUnit;
+import com.ruoyi.purchase.domain.FinanceUnitWrapper;
 
 /**
  * 融资单位Service接口
@@ -10,6 +11,8 @@ import com.ruoyi.purchase.domain.FinanceUnit;
  * @date 2023-12-07
  */
 public interface IFinanceUnitService {
+    FinanceUnitWrapper wrapper(FinanceUnit financeUnit);
+
     /**
      * 查询融资单位
      * 
@@ -32,7 +35,7 @@ public interface IFinanceUnitService {
      * @param financeUnit 融资单位
      * @return 结果
      */
-     FinanceUnit insertFinanceUnit(FinanceUnit financeUnit);
+    FinanceUnitWrapper insertFinanceUnit(FinanceUnitWrapper financeUnit);
 
     /**
      * 修改融资单位
@@ -40,7 +43,7 @@ public interface IFinanceUnitService {
      * @param financeUnit 融资单位
      * @return 结果
      */
-     FinanceUnit updateFinanceUnit(FinanceUnit financeUnit);
+    FinanceUnitWrapper updateFinanceUnit(FinanceUnitWrapper financeUnit);
 
     /**
      * 批量删除融资单位

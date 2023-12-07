@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
-PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ruoyi.purchase.mapper.FinanceUnitMapper">
-    
+
     <resultMap type="FinanceUnit" id="FinanceUnitResult">
         <result property="id"    column="id"    />
         <result property="name"    column="name"    />
@@ -27,6 +27,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="invoiceTaxId"    column="invoice_tax_id"    />
         <result property="invoiceAddress"    column="invoice_address"    />
         <result property="invoiceTel"    column="invoice_tel"    />
+        <result property="licenseExpiry"    column="license_expiry"    />
         <result property="createBy"    column="create_by"    />
         <result property="createTime"    column="create_time"    />
         <result property="updateBy"    column="update_by"    />
@@ -34,23 +35,43 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectFinanceUnitVo">
-        select id, name, tax_id, credit_id, register_address, register_capital, collection_name, collection_account, bank_name, principal, business_contract, business_contract_tel, business_principal, business_principal_tel, statement_contract, statement_tel, email, fax, invoice_name, invoice_tax_id, invoice_address, invoice_tel, create_by, create_time, update_by, update_time from jiayuhua_finance_unit
+        select id, name, tax_id, credit_id, register_address, register_capital, collection_name, collection_account, bank_name, principal, business_contract, business_contract_tel, business_principal, business_principal_tel, statement_contract, statement_tel, email, fax, invoice_name, invoice_tax_id, invoice_address, invoice_tel, license_expiry, create_by, create_time, update_by, update_time from jiayuhua_finance_unit
     </sql>
 
     <select id="selectFinanceUnitList" parameterType="FinanceUnit" resultMap="FinanceUnitResult">
         <include refid="selectFinanceUnitVo"/>
-        <where>  
+        <where>
             <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="taxId != null  and taxId != ''"> and tax_id = #{taxId}</if>
+            <if test="creditId != null  and creditId != ''"> and credit_id = #{creditId}</if>
+            <if test="registerAddress != null  and registerAddress != ''"> and register_address = #{registerAddress}</if>
+            <if test="registerCapital != null  and registerCapital != ''"> and register_capital = #{registerCapital}</if>
+            <if test="collectionName != null  and collectionName != ''"> and collection_name like concat('%', #{collectionName}, '%')</if>
+            <if test="collectionAccount != null  and collectionAccount != ''"> and collection_account = #{collectionAccount}</if>
+            <if test="bankName != null  and bankName != ''"> and bank_name like concat('%', #{bankName}, '%')</if>
             <if test="principal != null "> and principal = #{principal}</if>
+            <if test="businessContract != null  and businessContract != ''"> and business_contract = #{businessContract}</if>
+            <if test="businessContractTel != null  and businessContractTel != ''"> and business_contract_tel = #{businessContractTel}</if>
+            <if test="businessPrincipal != null  and businessPrincipal != ''"> and business_principal = #{businessPrincipal}</if>
+            <if test="businessPrincipalTel != null  and businessPrincipalTel != ''"> and business_principal_tel = #{businessPrincipalTel}</if>
+            <if test="statementContract != null  and statementContract != ''"> and statement_contract = #{statementContract}</if>
+            <if test="statementTel != null  and statementTel != ''"> and statement_tel = #{statementTel}</if>
+            <if test="email != null  and email != ''"> and email = #{email}</if>
+            <if test="fax != null  and fax != ''"> and fax = #{fax}</if>
+            <if test="invoiceName != null  and invoiceName != ''"> and invoice_name like concat('%', #{invoiceName}, '%')</if>
+            <if test="invoiceTaxId != null  and invoiceTaxId != ''"> and invoice_tax_id = #{invoiceTaxId}</if>
+            <if test="invoiceAddress != null  and invoiceAddress != ''"> and invoice_address = #{invoiceAddress}</if>
+            <if test="invoiceTel != null  and invoiceTel != ''"> and invoice_tel = #{invoiceTel}</if>
+            <if test="params.beginLicenseExpiry != null and params.beginLicenseExpiry != '' and params.endLicenseExpiry != null and params.endLicenseExpiry != ''"> and license_expiry between #{params.beginLicenseExpiry} and #{params.endLicenseExpiry}</if>
         </where>
         order by update_time desc
     </select>
-    
+
     <select id="selectFinanceUnitById" parameterType="Long" resultMap="FinanceUnitResult">
         <include refid="selectFinanceUnitVo"/>
         where id = #{id}
     </select>
-        
+
     <insert id="insertFinanceUnit" parameterType="FinanceUnit" useGeneratedKeys="true" keyProperty="id">
         insert into jiayuhua_finance_unit
         <trim prefix="(" suffix=")" suffixOverrides=",">
@@ -75,11 +96,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="invoiceTaxId != null">invoice_tax_id,</if>
             <if test="invoiceAddress != null">invoice_address,</if>
             <if test="invoiceTel != null">invoice_tel,</if>
+            <if test="licenseExpiry != null">license_expiry,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
             <if test="updateTime != null">update_time,</if>
-         </trim>
+        </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="name != null">#{name},</if>
             <if test="taxId != null">#{taxId},</if>
@@ -102,11 +124,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="invoiceTaxId != null">#{invoiceTaxId},</if>
             <if test="invoiceAddress != null">#{invoiceAddress},</if>
             <if test="invoiceTel != null">#{invoiceTel},</if>
+            <if test="licenseExpiry != null">#{licenseExpiry},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
-         </trim>
+        </trim>
     </insert>
 
     <update id="updateFinanceUnit" parameterType="FinanceUnit">
@@ -133,6 +156,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="invoiceTaxId != null">invoice_tax_id = #{invoiceTaxId},</if>
             <if test="invoiceAddress != null">invoice_address = #{invoiceAddress},</if>
             <if test="invoiceTel != null">invoice_tel = #{invoiceTel},</if>
+            <if test="licenseExpiry != null">license_expiry = #{licenseExpiry},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>
             <if test="updateBy != null">update_by = #{updateBy},</if>
@@ -146,7 +170,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </delete>
 
     <delete id="deleteFinanceUnitByIds" parameterType="String">
-        delete from jiayuhua_finance_unit where id in 
+        delete from jiayuhua_finance_unit where id in
         <foreach item="id" collection="array" open="(" separator="," close=")">
             #{id}
         </foreach>
