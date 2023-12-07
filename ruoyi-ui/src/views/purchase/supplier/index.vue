@@ -47,7 +47,7 @@
           plain
           icon="el-icon-plus"
           size="mini"
-          @click="handleAdd"
+          @click="handleVisited"
           v-hasPermi="['purchase:supplier:add']"
         >新增</el-button>
       </el-col>
@@ -666,6 +666,10 @@ export default {
       this.reset();
       this.open = true;
       this.title = "添加供应商";
+    },
+    /** 打开拜访记录 */
+    handleVisited(row) {
+
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
