@@ -2,6 +2,7 @@ package com.ruoyi.purchase.service;
 
 import java.util.List;
 import com.ruoyi.purchase.domain.FinanceAgreement;
+import com.ruoyi.purchase.domain.FinanceAgreementWrapper;
 
 /**
  * 融资协议Service接口
@@ -10,6 +11,8 @@ import com.ruoyi.purchase.domain.FinanceAgreement;
  * @date 2023-12-08
  */
 public interface IFinanceAgreementService {
+    FinanceAgreementWrapper wrapper(FinanceAgreement financeAgreement);
+
     /**
      * 查询融资协议
      * 

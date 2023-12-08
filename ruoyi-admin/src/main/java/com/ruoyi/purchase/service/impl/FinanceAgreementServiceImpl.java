@@ -2,14 +2,13 @@ package com.ruoyi.purchase.service.impl;
 
 import java.util.List;
 import com.ruoyi.common.utils.DateUtils;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.ruoyi.purchase.domain.*;
+import com.ruoyi.purchase.service.IFinanceUnitService;
 import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import com.ruoyi.common.utils.StringUtils;
 import org.springframework.transaction.annotation.Transactional;
-import com.ruoyi.purchase.domain.FinanceAgreementExt;
 import com.ruoyi.purchase.mapper.FinanceAgreementMapper;
-import com.ruoyi.purchase.domain.FinanceAgreement;
 import com.ruoyi.purchase.service.IFinanceAgreementService;
 import com.ruoyi.common.utils.RequestThreadLocalUtil;
 
@@ -25,6 +24,19 @@ import javax.annotation.Resource;
 public class FinanceAgreementServiceImpl implements IFinanceAgreementService {
     @Resource
     private FinanceAgreementMapper financeAgreementMapper;
+
+    @Resource
+    private IFinanceUnitService financeUnitService;
+
+
+
+    @Override
+    public FinanceAgreementWrapper wrapper(FinanceAgreement financeAgreement) {
+        FinanceAgreementWrapper wrapper = new FinanceAgreementWrapper();
+        wrapper.copySource(financeAgreement);
+        wrapper.setFinanceUnitInfo(financeUnitService.selectFinanceUnitById(financeAgreement.getFinanceCompanyId()));
+        return wrapper;
+    }
 
     /**
      * 查询融资协议
@@ -63,7 +75,7 @@ public class FinanceAgreementServiceImpl implements IFinanceAgreementService {
         financeAgreement.setUpdateTime(DateUtils.getNowDate());
         int rows = financeAgreementMapper.insertFinanceAgreement(financeAgreement);
         insertFinanceAgreementExt(financeAgreement);
-        return rows;
+        return financeAgreement;
     }
 
     /**

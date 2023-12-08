@@ -42,7 +42,7 @@ public class FinanceAgreementController extends BaseController {
     public TableDataInfo list(FinanceAgreement financeAgreement) {
         startPage();
         List<FinanceAgreement> list = financeAgreementService.selectFinanceAgreementList(financeAgreement);
-        return getDataTable(list);
+        return getDataTableWrapper(list,v->financeAgreementService.wrapper(v));
     }
 
     /**
@@ -63,7 +63,7 @@ public class FinanceAgreementController extends BaseController {
     @PreAuthorize("@ss.hasPermi('purchase:finance_agreement:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id) {
-        return success(financeAgreementService.selectFinanceAgreementById(id));
+        return success(financeAgreementService.wrapper(financeAgreementService.selectFinanceAgreementById(id)));
     }
 
     /**
