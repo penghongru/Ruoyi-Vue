@@ -23,8 +23,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     <select id="selectPurchaseOrderList" parameterType="PurchaseOrder" resultMap="PurchaseOrderResult">
         <include refid="selectPurchaseOrderVo"/>
-        <where>  
-            <if test="orderNum != null  and orderNum != ''"> and order_num = #{orderNum}</if>
+        <where>
+            <if test="orderNum != null  and orderNum != ''"> and order_num like concat('%', #{orderNum}, '%')</if>
             <if test="supplierId != null "> and supplier_id = #{supplierId}</if>
             <if test="principal != null "> and principal = #{principal}</if>
             <if test="type != null  and type != ''"> and type = #{type}</if>

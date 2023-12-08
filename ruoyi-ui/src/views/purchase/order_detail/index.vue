@@ -1,99 +1,11 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="采购单id" prop="orderId">
-        <el-input
-          v-model="queryParams.orderId"
-          placeholder="请输入采购单id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="采购单" prop="orderId">
+        <purchase-order-select v-model="queryParams.orderId"/>
       </el-form-item>
-      <el-form-item label="商品id" prop="productId">
-        <el-input
-          v-model="queryParams.productId"
-          placeholder="请输入商品id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="单价" prop="unitPrice">
-        <el-input
-          v-model="queryParams.unitPrice"
-          placeholder="请输入单价"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="数量" prop="count">
-        <el-input
-          v-model="queryParams.count"
-          placeholder="请输入数量"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="结算磅" prop="settlePound">
-        <el-select v-model="queryParams.settlePound" placeholder="请选择结算磅" clearable>
-          <el-option
-            v-for="dict in dict.type.jiayuhua_settle_pound"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="箱数" prop="boxCount">
-        <el-input
-          v-model="queryParams.boxCount"
-          placeholder="请输入箱数"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="包到港" prop="delivery">
-        <el-select v-model="queryParams.delivery" placeholder="请选择包到港" clearable>
-          <el-option
-            v-for="dict in dict.type.jiayuhua_yes_no"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="开票" prop="invoicing">
-        <el-select v-model="queryParams.invoicing" placeholder="请选择开票" clearable>
-          <el-option
-            v-for="dict in dict.type.jiayuhua_yes_no"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="开始交货时间" prop="deliveryStartDate">
-        <el-date-picker clearable
-          v-model="queryParams.deliveryStartDate"
-          type="date"
-          value-format="yyyy-MM-dd"
-          placeholder="请选择开始交货时间">
-        </el-date-picker>
-      </el-form-item>
-      <el-form-item label="截止交货时间" prop="deliveryEndDate">
-        <el-date-picker clearable
-          v-model="queryParams.deliveryEndDate"
-          type="date"
-          value-format="yyyy-MM-dd"
-          placeholder="请选择截止交货时间">
-        </el-date-picker>
-      </el-form-item>
-      <el-form-item label="付款时间" prop="paymentDate">
-        <el-date-picker clearable
-          v-model="queryParams.paymentDate"
-          type="date"
-          value-format="yyyy-MM-dd"
-          placeholder="请选择付款时间">
-        </el-date-picker>
+      <el-form-item label="商品" prop="productId">
+        <product-select v-model="queryParams.productId"/>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -149,9 +61,14 @@
 
     <el-table v-loading="loading" :data="order_detailList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="主键id" align="center" prop="id" />
-      <el-table-column label="采购单id" align="center" prop="orderId" />
-      <el-table-column label="商品id" align="center" prop="productId" />
+      <el-table-column label="采购单" align="center" prop="purchaseOrderInfo.orderNum" >
+        <template v-slot="scope">
+          <div style="color: #4AB7BD;cursor: pointer" @click="handleInfo(scope.row)">{{ scope.row.purchaseOrderInfo.orderNum }}
+          </div>
+        </template>
+      </el-table-column>
+      <el-table-column label="供应商" align="center" prop="purchaseOrderInfo.supplierInfo.name" />
+      <el-table-column label="商品" align="center" prop="product.name" />
       <el-table-column label="单价" align="center" prop="unitPrice" />
       <el-table-column label="数量" align="center" prop="count" />
       <el-table-column label="结算磅" align="center" prop="settlePound">
@@ -204,7 +121,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -214,77 +131,111 @@
     />
 
     <!-- 添加或修改采购单详情对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="采购单id" prop="orderId">
-          <el-input v-model="form.orderId" placeholder="请输入采购单id" />
-        </el-form-item>
-        <el-form-item label="商品id" prop="productId">
-          <el-input v-model="form.productId" placeholder="请输入商品id" />
-        </el-form-item>
-        <el-form-item label="单价" prop="unitPrice">
-          <el-input v-model="form.unitPrice" placeholder="请输入单价" />
-        </el-form-item>
-        <el-form-item label="数量" prop="count">
-          <el-input v-model="form.count" placeholder="请输入数量" />
-        </el-form-item>
-        <el-form-item label="结算磅" prop="settlePound">
-          <el-select v-model="form.settlePound" placeholder="请选择结算磅">
-            <el-option
-              v-for="dict in dict.type.jiayuhua_settle_pound"
-              :key="dict.value"
-              :label="dict.label"
-              :value="dict.value"
-            ></el-option>
-          </el-select>
-        </el-form-item>
-        <el-form-item label="箱数" prop="boxCount">
-          <el-input v-model="form.boxCount" placeholder="请输入箱数" />
-        </el-form-item>
-        <el-form-item label="包到港" prop="delivery">
-          <el-select v-model="form.delivery" placeholder="请选择包到港">
-            <el-option
-              v-for="dict in dict.type.jiayuhua_yes_no"
-              :key="dict.value"
-              :label="dict.label"
-              :value="dict.value"
-            ></el-option>
-          </el-select>
-        </el-form-item>
-        <el-form-item label="开票" prop="invoicing">
-          <el-select v-model="form.invoicing" placeholder="请选择开票">
-            <el-option
-              v-for="dict in dict.type.jiayuhua_yes_no"
-              :key="dict.value"
-              :label="dict.label"
-              :value="dict.value"
-            ></el-option>
-          </el-select>
-        </el-form-item>
-        <el-form-item label="开始交货时间" prop="deliveryStartDate">
-          <el-date-picker clearable
-            v-model="form.deliveryStartDate"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择开始交货时间">
-          </el-date-picker>
-        </el-form-item>
-        <el-form-item label="截止交货时间" prop="deliveryEndDate">
-          <el-date-picker clearable
-            v-model="form.deliveryEndDate"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择截止交货时间">
-          </el-date-picker>
-        </el-form-item>
-        <el-form-item label="付款时间" prop="paymentDate">
-          <el-date-picker clearable
-            v-model="form.paymentDate"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择付款时间">
-          </el-date-picker>
-        </el-form-item>
+    <el-dialog :title="title" :visible.sync="open" width="30vw" append-to-body>
+      <el-form ref="form" :model="form" :rules="rules" label-width="120px">
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="采购单" prop="orderId">
+              <purchase-order-select v-model="form.orderId" :disable="editStatus.disable" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="商品" prop="productId">
+              <product-select v-model="form.productId" :disable="editStatus.disable"/>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="开票" prop="invoicing">
+              <el-select v-model="form.invoicing" placeholder="请选择开票" :disabled="editStatus.disable">
+                <el-option
+                  v-for="dict in dict.type.jiayuhua_yes_no"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="数量" prop="count">
+              <el-input v-model="form.count" placeholder="请输入数量" :readonly="editStatus.disable"/>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="结算磅" prop="settlePound">
+              <el-select v-model="form.settlePound" placeholder="请选择结算磅" :disabled="editStatus.disable">
+                <el-option
+                  v-for="dict in dict.type.jiayuhua_settle_pound"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="箱数" prop="boxCount">
+              <el-input v-model="form.boxCount" placeholder="请输入箱数" :readonly="editStatus.disable"/>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="包到港" prop="delivery">
+              <el-select v-model="form.delivery" placeholder="请选择包到港" :disabled="editStatus.disable">
+                <el-option
+                  v-for="dict in dict.type.jiayuhua_yes_no"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="单价" prop="unitPrice">
+              <el-input v-model="form.unitPrice" placeholder="请输入单价" :readonly="editStatus.disable" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="开始交货时间" prop="deliveryStartDate">
+              <el-date-picker clearable :disabled="editStatus.disable"
+                              v-model="form.deliveryStartDate"
+                              type="date"
+                              value-format="yyyy-MM-dd"
+                              placeholder="请选择开始交货时间">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="截止交货时间" prop="deliveryEndDate">
+              <el-date-picker clearable :disabled="editStatus.disable"
+                              v-model="form.deliveryEndDate"
+                              type="date"
+                              value-format="yyyy-MM-dd"
+                              placeholder="请选择截止交货时间">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="付款时间" prop="paymentDate">
+              <el-date-picker clearable :disabled="editStatus.disable"
+                              v-model="form.paymentDate"
+                              type="date"
+                              value-format="yyyy-MM-dd"
+                              placeholder="请选择付款时间">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+        </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
@@ -296,12 +247,18 @@
 
 <script>
 import { listOrder_detail, getOrder_detail, delOrder_detail, addOrder_detail, updateOrder_detail } from "@/api/purchase/order_detail";
+import ProductSelect from "@/components/Product/ProductSelect.vue";
+import PurchaseOrderSelect from "@/components/PurchaseOrder/PurchaseOrderSelect.vue";
 
 export default {
   name: "Order_detail",
+  components: {PurchaseOrderSelect, ProductSelect},
   dicts: ['jiayuhua_settle_pound', 'jiayuhua_yes_no'],
   data() {
     return {
+      editStatus: {
+        disable: false,
+      },
       // 遮罩层
       loading: true,
       // 选中数组
@@ -420,12 +377,23 @@ export default {
       this.open = true;
       this.title = "添加采购单详情";
     },
+    handleInfo(row) {
+      this.reset();
+      const id = row.id || this.ids
+      getOrder_detail(id).then(response => {
+        this.form = response.data;
+        this.editStatus.disable = true,
+        this.open = true;
+        this.title = "查看采购单详情";
+      });
+    },
     /** 修改按钮操作 */
     handleUpdate(row) {
       this.reset();
       const id = row.id || this.ids
       getOrder_detail(id).then(response => {
         this.form = response.data;
+        this.editStatus.disable = false,
         this.open = true;
         this.title = "修改采购单详情";
       });

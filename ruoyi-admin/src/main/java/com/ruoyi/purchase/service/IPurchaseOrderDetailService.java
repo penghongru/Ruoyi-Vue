@@ -2,6 +2,7 @@ package com.ruoyi.purchase.service;
 
 import java.util.List;
 import com.ruoyi.purchase.domain.PurchaseOrderDetail;
+import com.ruoyi.purchase.domain.PurchaseOrderDetailWrapper;
 
 /**
  * 采购单详情Service接口
@@ -10,6 +11,8 @@ import com.ruoyi.purchase.domain.PurchaseOrderDetail;
  * @date 2023-12-08
  */
 public interface IPurchaseOrderDetailService {
+    PurchaseOrderDetailWrapper wrapper(PurchaseOrderDetail purchaseOrderDetail);
+
     /**
      * 查询采购单详情
      * 
