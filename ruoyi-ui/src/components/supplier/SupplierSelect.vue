@@ -1,5 +1,6 @@
 <script>
 import {listSupplier} from "@/api/purchase/supplier";
+import {listStore_unit} from "@/api/store/store_unit";
 
 export default {
   props: {
@@ -9,6 +10,22 @@ export default {
     disable: {
       type: Boolean,
       default: false,
+    }
+  },
+  watch:{
+    value(data) {
+      if (data === null) {
+        this.selectedSupplierId = null;
+        return;
+      }
+      listSupplier({}).then(res => {
+        this.supplierList = res.rows;
+        this.supplierList.forEach(port => {
+          if (port.id === this.value) {
+            this.selectedSupplierId = port.name;
+          }
+        })
+      })
     }
   },
   created() {

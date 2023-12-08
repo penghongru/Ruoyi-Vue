@@ -1,6 +1,5 @@
 <script>
 import {listOrder} from "@/api/purchase/order";
-
 export default {
   props: {
     value: {
@@ -9,6 +8,22 @@ export default {
     disable: {
       type: Boolean,
       default: false,
+    }
+  },
+  watch:{
+    value(data) {
+      if (data === null) {
+        this.selectedPortId = null;
+        return;
+      }
+      listOrder({}).then(res => {
+        this.purchaseOrderList = res.rows;
+        this.purchaseOrderList.forEach(purchaseOrder => {
+          if (purchaseOrder.id === this.value) {
+            this.selectedPortId = purchaseOrder.orderNum;
+          }
+        })
+      })
     }
   },
   created() {
@@ -64,7 +79,7 @@ export default {
 <template>
   <el-select v-model="selectedPortId" placeholder="请选择采购单" @change="onSelectChange" clearable filterable :disabled="disable"
              :filter-method="dataFilter" @clear="clear">
-    <el-option v-for="purchaseOrder in purchaseOrderList" :key="purchaseOrder.id" :label="purchaseOrder.orderNum" :value="purchaseOrder.orderNum"/>
+    <el-option v-for="purchaseOrder in purchaseOrderList" :key="purchaseOrder.id" :label="purchaseOrder.orderNum" :value="purchaseOrder.id"/>
   </el-select>
 </template>
 

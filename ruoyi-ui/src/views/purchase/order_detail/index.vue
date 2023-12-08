@@ -251,7 +251,6 @@ import ProductSelect from "@/components/Product/ProductSelect.vue";
 import PurchaseOrderSelect from "@/components/PurchaseOrder/PurchaseOrderSelect.vue";
 
 export default {
-  name: "Order_detail",
   components: {PurchaseOrderSelect, ProductSelect},
   dicts: ['jiayuhua_settle_pound', 'jiayuhua_yes_no'],
   data() {
@@ -376,15 +375,17 @@ export default {
       this.reset();
       this.open = true;
       this.title = "添加采购单详情";
+      console.log(this.form)
     },
     handleInfo(row) {
       this.reset();
       const id = row.id || this.ids
       getOrder_detail(id).then(response => {
         this.form = response.data;
-        this.editStatus.disable = true,
+        this.editStatus.disable = true;
         this.open = true;
         this.title = "查看采购单详情";
+        console.log(this.form)
       });
     },
     /** 修改按钮操作 */
@@ -393,7 +394,7 @@ export default {
       const id = row.id || this.ids
       getOrder_detail(id).then(response => {
         this.form = response.data;
-        this.editStatus.disable = false,
+        this.editStatus.disable = false;
         this.open = true;
         this.title = "修改采购单详情";
       });

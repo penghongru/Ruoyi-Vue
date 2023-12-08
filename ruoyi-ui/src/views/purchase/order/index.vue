@@ -1,14 +1,6 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="合同号" prop="orderNum">
-        <el-input
-          v-model="queryParams.orderNum"
-          placeholder="请输入合同号"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
       <el-form-item label="供应商" prop="supplierId">
         <supplier-select v-model="queryParams.supplierId"/>
       </el-form-item>
@@ -117,7 +109,7 @@
                 size="mini"
                 type="text"
                 icon="el-icon-s-order"
-                @click="handleVisited(scope.row)"
+                @click="handleOrderDetail(scope.row)"
                 v-hasPermi="['purchase:supplier:edit']"
               >详情
               </el-button>
@@ -194,6 +186,11 @@
         <finance_agreement_table v-model="agreementStatus.agreementId"/>
       </div>
     </el-dialog>
+    <el-dialog :title="orderDetailStatus.title" :visible.sync="orderDetailStatus.open" width="65vw" append-to-body>
+      <div style="width: 100%;height: 100%">
+        <purchase-order-detail-table v-model="orderDetailStatus.orderId"/>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
@@ -202,10 +199,11 @@ import {listOrder, getOrder, delOrder, addOrder, updateOrder} from "@/api/purcha
 import SupplierSelect from "@/components/supplier/SupplierSelect.vue";
 import UserSelect from "@/components/SysUser/UserSelect.vue";
 import finance_agreement_table from "@/components/FinanceAgreement/FinanceAgreementTable.vue";
+import PurchaseOrderDetailTable from "@/components/PurchaseOrderDetail/PurchaseOrderDetailTable.vue";
 
 export default {
   name: "Order",
-  components: {finance_agreement_table, UserSelect, SupplierSelect},
+  components: {PurchaseOrderDetailTable, finance_agreement_table, UserSelect, SupplierSelect},
   dicts: ['jiayuhua_purchase_order_type'],
   data() {
     return {
@@ -216,6 +214,11 @@ export default {
         open: false,
         title: '',
         agreementId: '',
+      },
+      orderDetailStatus: {
+        open: false,
+        title: '',
+        orderId: '',
       },
       // 遮罩层
       loading: true,
@@ -332,6 +335,12 @@ export default {
       console.log('orderNum', this.agreementStatus.agreementId)
       this.agreementStatus.title = "采购单融资协议信息";
       this.agreementStatus.open = true;
+    },
+    handleOrderDetail(row) {
+      console.log(row)
+      this.orderDetailStatus.orderId = row.id;
+      this.orderDetailStatus.title = "采购单详情信息";
+      this.orderDetailStatus.open = true;
     },
     /** 修改按钮操作 */
     handleUpdate(row) {

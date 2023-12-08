@@ -1,5 +1,6 @@
 <script>
 import {listUser} from "@/api/system/user";
+import {listSupplier} from "@/api/purchase/supplier";
 
 export default {
   props: {
@@ -9,6 +10,22 @@ export default {
     disable: {
       type: Boolean,
       default: false,
+    }
+  },
+  watch:{
+    value(data) {
+      if (data === null) {
+        this.selectedUserId = null;
+        return;
+      }
+      listUser({}).then(res => {
+        this.userList = res.rows;
+        this.userList.forEach(user => {
+          if (user.userId === this.value) {
+            this.selectedUserId = user.userName;
+          }
+        })
+      });
     }
   },
   created() {

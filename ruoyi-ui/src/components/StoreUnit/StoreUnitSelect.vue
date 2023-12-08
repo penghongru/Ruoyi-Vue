@@ -1,5 +1,6 @@
 <script>
 import {listStore_unit} from "@/api/store/store_unit";
+import {listProduct} from "@/api/basic/product";
 
 export default {
   props: {
@@ -9,6 +10,22 @@ export default {
     disable: {
       type: Boolean,
       default: false,
+    }
+  },
+  watch:{
+    value(data) {
+      if (data === null) {
+        this.selectedStoreUnitId = null;
+        return;
+      }
+      listStore_unit({}).then(res => {
+        this.storeUnitList = res.rows;
+        this.storeUnitList.forEach(port => {
+          if (port.id === this.value) {
+            this.selectedStoreUnitId = port.name;
+          }
+        })
+      })
     }
   },
   created() {

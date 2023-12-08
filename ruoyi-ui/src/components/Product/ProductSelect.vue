@@ -1,5 +1,6 @@
 <script>
 import {listProduct} from "@/api/basic/product"
+import {listPort} from "@/api/basic/port";
 
 export default {
   props: {
@@ -11,19 +12,39 @@ export default {
       default: false,
     }
   },
+  watch:{
+    value(data) {
+      if (data === null) {
+        this.selectedProductId = null;
+        return;
+      }
+      listProduct({}).then(res => {
+        this.productList = res.rows;
+        console.log('value',this.value);
+        console.log('list',this.productList)
+        this.productList.forEach(product => {
+          if (product.id === this.value) {
+            this.selectedProductId = product.name;
+          }
+        })
+      })
+    }
+  },
   created() {
     listProduct({}).then(res => {
       this.productList = res.rows;
-      this.productList.forEach(port => {
-        if (port.id === this.value) {
-          this.selectedproductId = port.name;
+      console.log('value',this.value);
+      console.log('list',this.productList)
+      this.productList.forEach(product => {
+        if (product.id === this.value) {
+          this.selectedProductId = product.name;
         }
       })
     })
   },
   data() {
     return {
-      selectedproductId: '',
+      selectedProductId: '',
       queryParams: {
         belong: '',
       },
@@ -37,10 +58,10 @@ export default {
       })
     },
     onSelectChange(data) {
-      this.selectedproductId = data;
+      this.selectedProductId = data;
       var productInfo = {};
       this.productList.forEach(port => {
-        if (this.selectedproductId === port.name) {
+        if (this.selectedProductId === port.name) {
           productInfo = port;
         }
       })
@@ -49,7 +70,7 @@ export default {
       this.$emit('input',productInfo.id)
     },
     dataFilter(val) {
-      this.selectedproductId = val;
+      this.selectedProductId = val;
       this.getProductList({
         name: val
       });
@@ -62,7 +83,7 @@ export default {
 </script>
 
 <template>
-  <el-select v-model="selectedproductId" placeholder="请选择商品" @change="onSelectChange" clearable filterable :disabled="disable"
+  <el-select v-model="selectedProductId" placeholder="请选择商品" @change="onSelectChange" clearable filterable :disabled="disable"
              :filter-method="dataFilter" @clear="clear">
     <el-option v-for="product in productList" :key="product.id" :label="product.name" :value="product.name"/>
   </el-select>

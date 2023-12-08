@@ -1,5 +1,6 @@
 <script>
 import {listPort} from "@/api/basic/port";
+import {listFinance_unit} from "@/api/purchase/finance_unit";
 
 export default {
   props: {
@@ -9,6 +10,22 @@ export default {
     disable: {
       type: Boolean,
       default: false,
+    }
+  },
+  watch:{
+    value(data) {
+      if (data === null) {
+        this.selectedPortId = null;
+        return;
+      }
+      listPort({}).then(res => {
+        this.portList = res.rows;
+        this.portList.forEach(port => {
+          if (port.id === this.value) {
+            this.selectedPortId = port.name;
+          }
+        })
+      })
     }
   },
   created() {
