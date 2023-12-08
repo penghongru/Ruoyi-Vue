@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.purchase.mapper.PurchaseOrderDetailMapper">
+    
+    <resultMap type="PurchaseOrderDetail" id="PurchaseOrderDetailResult">
+        <result property="id"    column="id"    />
+        <result property="orderId"    column="order_id"    />
+        <result property="productId"    column="product_id"    />
+        <result property="unitPrice"    column="unit_price"    />
+        <result property="count"    column="count"    />
+        <result property="settlePound"    column="settle_pound"    />
+        <result property="boxCount"    column="box_count"    />
+        <result property="delivery"    column="delivery"    />
+        <result property="invoicing"    column="invoicing"    />
+        <result property="deliveryStartDate"    column="delivery_start_date"    />
+        <result property="deliveryEndDate"    column="delivery_end_date"    />
+        <result property="paymentDate"    column="payment_date"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectPurchaseOrderDetailVo">
+        select id, order_id, product_id, unit_price, count, settle_pound, box_count, delivery, invoicing, delivery_start_date, delivery_end_date, payment_date, create_by, create_time, update_by, update_time from jiayuhua_purchase_order_detail
+    </sql>
+
+    <select id="selectPurchaseOrderDetailList" parameterType="PurchaseOrderDetail" resultMap="PurchaseOrderDetailResult">
+        <include refid="selectPurchaseOrderDetailVo"/>
+        <where>  
+            <if test="orderId != null "> and order_id = #{orderId}</if>
+            <if test="productId != null "> and product_id = #{productId}</if>
+            <if test="unitPrice != null  and unitPrice != ''"> and unit_price = #{unitPrice}</if>
+            <if test="count != null  and count != ''"> and count = #{count}</if>
+            <if test="settlePound != null  and settlePound != ''"> and settle_pound = #{settlePound}</if>
+            <if test="boxCount != null  and boxCount != ''"> and box_count = #{boxCount}</if>
+            <if test="delivery != null  and delivery != ''"> and delivery = #{delivery}</if>
+            <if test="invoicing != null  and invoicing != ''"> and invoicing = #{invoicing}</if>
+            <if test="deliveryStartDate != null "> and delivery_start_date = #{deliveryStartDate}</if>
+            <if test="deliveryEndDate != null "> and delivery_end_date = #{deliveryEndDate}</if>
+            <if test="paymentDate != null "> and payment_date = #{paymentDate}</if>
+        </where>
+        order by update_time desc
+    </select>
+    
+    <select id="selectPurchaseOrderDetailById" parameterType="Long" resultMap="PurchaseOrderDetailResult">
+        <include refid="selectPurchaseOrderDetailVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertPurchaseOrderDetail" parameterType="PurchaseOrderDetail" useGeneratedKeys="true" keyProperty="id">
+        insert into jiayuhua_purchase_order_detail
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="orderId != null">order_id,</if>
+            <if test="productId != null">product_id,</if>
+            <if test="unitPrice != null">unit_price,</if>
+            <if test="count != null">count,</if>
+            <if test="settlePound != null">settle_pound,</if>
+            <if test="boxCount != null">box_count,</if>
+            <if test="delivery != null">delivery,</if>
+            <if test="invoicing != null">invoicing,</if>
+            <if test="deliveryStartDate != null">delivery_start_date,</if>
+            <if test="deliveryEndDate != null">delivery_end_date,</if>
+            <if test="paymentDate != null">payment_date,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="orderId != null">#{orderId},</if>
+            <if test="productId != null">#{productId},</if>
+            <if test="unitPrice != null">#{unitPrice},</if>
+            <if test="count != null">#{count},</if>
+            <if test="settlePound != null">#{settlePound},</if>
+            <if test="boxCount != null">#{boxCount},</if>
+            <if test="delivery != null">#{delivery},</if>
+            <if test="invoicing != null">#{invoicing},</if>
+            <if test="deliveryStartDate != null">#{deliveryStartDate},</if>
+            <if test="deliveryEndDate != null">#{deliveryEndDate},</if>
+            <if test="paymentDate != null">#{paymentDate},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updatePurchaseOrderDetail" parameterType="PurchaseOrderDetail">
+        update jiayuhua_purchase_order_detail
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="orderId != null">order_id = #{orderId},</if>
+            <if test="productId != null">product_id = #{productId},</if>
+            <if test="unitPrice != null">unit_price = #{unitPrice},</if>
+            <if test="count != null">count = #{count},</if>
+            <if test="settlePound != null">settle_pound = #{settlePound},</if>
+            <if test="boxCount != null">box_count = #{boxCount},</if>
+            <if test="delivery != null">delivery = #{delivery},</if>
+            <if test="invoicing != null">invoicing = #{invoicing},</if>
+            <if test="deliveryStartDate != null">delivery_start_date = #{deliveryStartDate},</if>
+            <if test="deliveryEndDate != null">delivery_end_date = #{deliveryEndDate},</if>
+            <if test="paymentDate != null">payment_date = #{paymentDate},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deletePurchaseOrderDetailById" parameterType="Long">
+        delete from jiayuhua_purchase_order_detail where id = #{id}
+    </delete>
+
+    <delete id="deletePurchaseOrderDetailByIds" parameterType="String">
+        delete from jiayuhua_purchase_order_detail where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
