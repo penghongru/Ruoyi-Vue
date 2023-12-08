@@ -416,21 +416,69 @@ create table jiayuhua_store_agreement
 (
     id                   bigint(20) not null auto_increment comment '主键id',
     store_id             bigint(20) not null comment '仓库id',
-    agreement_start_date timestamp           default current_timestamp() comment '协议开始时间',
-    agreement_end_date   timestamp           default current_timestamp() comment '协议结束时间',
-    rent                 varchar(32)         default '0' comment '租金',
-    free_day             varchar(16)         default '0' comment '免堆期',
-    over_fee             varchar(32)         default '0' comment '超期费',
-    over_fee_type        varchar(16)         default '' comment '超期费用类型',
-    package_fee          varchar(32)         default '0' comment '装箱费',
-    package_fee_type     varchar(16)         default '' comment '装箱费类型',
-    trailer_fee          varchar(32)         default '0' comment '拖车费',
-    weighing_fee         varchar(32)         default '0' comment '过磅费',
-    weighing_fee_type    varchar(32)         default '' comment '过磅费类型',
-    create_by            varchar(64)         default '' comment '创建者',
+    agreement_start_date timestamp   default current_timestamp() comment '协议开始时间',
+    agreement_end_date   timestamp   default current_timestamp() comment '协议结束时间',
+    rent                 varchar(32) default '0' comment '租金',
+    free_day             varchar(16) default '0' comment '免堆期',
+    over_fee             varchar(32) default '0' comment '超期费',
+    over_fee_type        varchar(16) default '' comment '超期费用类型',
+    package_fee          varchar(32) default '0' comment '装箱费',
+    package_fee_type     varchar(16) default '' comment '装箱费类型',
+    trailer_fee          varchar(32) default '0' comment '拖车费',
+    weighing_fee         varchar(32) default '0' comment '过磅费',
+    weighing_fee_type    varchar(32) default '' comment '过磅费类型',
+    create_by            varchar(64) default '' comment '创建者',
     create_time          datetime comment '创建时间',
-    update_by            varchar(64)         default '' comment '更新者',
+    update_by            varchar(64) default '' comment '更新者',
     update_time          datetime comment '更新时间',
     primary key (id)
 ) engine = innodb
   auto_increment = 1000000 comment = '仓储协议表';
+
+-- ----------------------------
+-- 15、融资协议表
+-- ----------------------------
+drop table if exists jiayuhua_finance_agreement;
+create table jiayuhua_finance_agreement
+(
+    id                    bigint(20) not null auto_increment comment '主键id',
+    agreement_num         varchar(32) default '' comment '合同号',
+    finance_company_id    bigint(20) not null comment '融资公司id',
+    payment_order_expires timestamp   default current_timestamp() comment '付款委托到期时间',
+    agreement_start_date  timestamp   default current_timestamp() comment '协议开始时间',
+    agreement_end_date    timestamp   default current_timestamp() comment '协议结束时间',
+    interest              varchar(32) default '0' comment '利息',
+    interest_type         varchar(16) default '0' comment '利息类型',
+    rent                  varchar(32) default '0' comment '租金',
+    rent_type             varchar(16) default '0' comment '租金类型',
+    profit                varchar(32) default '0' comment '利润',
+    profit_type           varchar(16) default '0' comment '利润类型',
+    store                 varchar(32) default '0' comment '仓储费',
+    store_type            varchar(16) default '0' comment '仓储费用',
+    create_by             varchar(64) default '' comment '创建者',
+    create_time           datetime comment '创建时间',
+    update_by             varchar(64) default '' comment '更新者',
+    update_time           datetime comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 1000000 comment = '融资协议表';
+
+
+-- ----------------------------
+-- 16、融资协议拓展费用表
+-- ----------------------------
+drop table if exists jiayuhua_finance_agreement_ext;
+create table jiayuhua_finance_agreement_ext
+(
+    id           bigint(20) not null auto_increment comment '主键id',
+    agreement_id bigint(20) not null comment '融资协议id',
+    name         varchar(32) default '' comment '名称',
+    type         varchar(16) default '0' comment '类型',
+    value        varchar(32) default '0' comment '费用',
+    create_by    varchar(64) default '' comment '创建者',
+    create_time  datetime comment '创建时间',
+    update_by    varchar(64) default '' comment '更新者',
+    update_time  datetime comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 1000000 comment = '融资协议拓展费用表';
