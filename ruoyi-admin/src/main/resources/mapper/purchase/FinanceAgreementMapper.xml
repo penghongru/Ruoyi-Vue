@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
-PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ruoyi.purchase.mapper.FinanceAgreementMapper">
-    
+
     <resultMap type="FinanceAgreement" id="FinanceAgreementResult">
         <result property="id"    column="id"    />
+        <result property="protocolNum"    column="protocol_num"    />
         <result property="agreementNum"    column="agreement_num"    />
         <result property="financeCompanyId"    column="finance_company_id"    />
         <result property="paymentOrderExpires"    column="payment_order_expires"    />
@@ -42,12 +43,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectFinanceAgreementVo">
-        select id, agreement_num, finance_company_id, payment_order_expires, agreement_start_date, agreement_end_date, interest, interest_type, rent, rent_type, profit, profit_type, store, store_type, create_by, create_time, update_by, update_time from jiayuhua_finance_agreement
+        select id, protocol_num, agreement_num, finance_company_id, payment_order_expires, agreement_start_date, agreement_end_date, interest, interest_type, rent, rent_type, profit, profit_type, store, store_type, create_by, create_time, update_by, update_time from jiayuhua_finance_agreement
     </sql>
 
     <select id="selectFinanceAgreementList" parameterType="FinanceAgreement" resultMap="FinanceAgreementResult">
         <include refid="selectFinanceAgreementVo"/>
-        <where>  
+        <where>
+            <if test="protocolNum != null  and protocolNum != ''"> and protocol_num = #{protocolNum}</if>
             <if test="agreementNum != null  and agreementNum != ''"> and agreement_num = #{agreementNum}</if>
             <if test="financeCompanyId != null "> and finance_company_id = #{financeCompanyId}</if>
             <if test="paymentOrderExpires != null "> and payment_order_expires = #{paymentOrderExpires}</if>
@@ -64,18 +66,19 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         </where>
         order by update_time desc
     </select>
-    
+
     <select id="selectFinanceAgreementById" parameterType="Long" resultMap="FinanceAgreementFinanceAgreementExtResult">
-        select a.id, a.agreement_num, a.finance_company_id, a.payment_order_expires, a.agreement_start_date, a.agreement_end_date, a.interest, a.interest_type, a.rent, a.rent_type, a.profit, a.profit_type, a.store, a.store_type, a.create_by, a.create_time, a.update_by, a.update_time,
- b.id as sub_id, b.agreement_id as sub_agreement_id, b.name as sub_name, b.type as sub_type, b.value as sub_value, b.create_by as sub_create_by, b.create_time as sub_create_time, b.update_by as sub_update_by, b.update_time as sub_update_time
+        select a.id, a.protocol_num, a.agreement_num, a.finance_company_id, a.payment_order_expires, a.agreement_start_date, a.agreement_end_date, a.interest, a.interest_type, a.rent, a.rent_type, a.profit, a.profit_type, a.store, a.store_type, a.create_by, a.create_time, a.update_by, a.update_time,
+               b.id as sub_id, b.agreement_id as sub_agreement_id, b.name as sub_name, b.type as sub_type, b.value as sub_value, b.create_by as sub_create_by, b.create_time as sub_create_time, b.update_by as sub_update_by, b.update_time as sub_update_time
         from jiayuhua_finance_agreement a
-        left join jiayuhua_finance_agreement_ext b on b.agreement_id = a.id
+                 left join jiayuhua_finance_agreement_ext b on b.agreement_id = a.id
         where a.id = #{id}
     </select>
-        
+
     <insert id="insertFinanceAgreement" parameterType="FinanceAgreement" useGeneratedKeys="true" keyProperty="id">
         insert into jiayuhua_finance_agreement
         <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="protocolNum != null and protocolNum != ''">protocol_num,</if>
             <if test="agreementNum != null">agreement_num,</if>
             <if test="financeCompanyId != null">finance_company_id,</if>
             <if test="paymentOrderExpires != null">payment_order_expires,</if>
@@ -93,8 +96,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
             <if test="updateTime != null">update_time,</if>
-         </trim>
+        </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="protocolNum != null and protocolNum != ''">#{protocolNum},</if>
             <if test="agreementNum != null">#{agreementNum},</if>
             <if test="financeCompanyId != null">#{financeCompanyId},</if>
             <if test="paymentOrderExpires != null">#{paymentOrderExpires},</if>
@@ -112,12 +116,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
-         </trim>
+        </trim>
     </insert>
 
     <update id="updateFinanceAgreement" parameterType="FinanceAgreement">
         update jiayuhua_finance_agreement
         <trim prefix="SET" suffixOverrides=",">
+            <if test="protocolNum != null and protocolNum != ''">protocol_num = #{protocolNum},</if>
             <if test="agreementNum != null">agreement_num = #{agreementNum},</if>
             <if test="financeCompanyId != null">finance_company_id = #{financeCompanyId},</if>
             <if test="paymentOrderExpires != null">payment_order_expires = #{paymentOrderExpires},</if>
@@ -144,14 +149,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </delete>
 
     <delete id="deleteFinanceAgreementByIds" parameterType="String">
-        delete from jiayuhua_finance_agreement where id in 
+        delete from jiayuhua_finance_agreement where id in
         <foreach item="id" collection="array" open="(" separator="," close=")">
             #{id}
         </foreach>
     </delete>
-    
+
     <delete id="deleteFinanceAgreementExtByAgreementIds" parameterType="String">
-        delete from jiayuhua_finance_agreement_ext where agreement_id in 
+        delete from jiayuhua_finance_agreement_ext where agreement_id in
         <foreach item="agreementId" collection="array" open="(" separator="," close=")">
             #{agreementId}
         </foreach>
@@ -163,7 +168,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     <insert id="batchFinanceAgreementExt">
         insert into jiayuhua_finance_agreement_ext( id, agreement_id, name, type, value, create_by, create_time, update_by, update_time) values
-		<foreach item="item" index="index" collection="list" separator=",">
+        <foreach item="item" index="index" collection="list" separator=",">
             ( #{item.id}, #{item.agreementId}, #{item.name}, #{item.type}, #{item.value}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime})
         </foreach>
     </insert>

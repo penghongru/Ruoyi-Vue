@@ -442,6 +442,7 @@ drop table if exists jiayuhua_finance_agreement;
 create table jiayuhua_finance_agreement
 (
     id                    bigint(20) not null auto_increment comment '主键id',
+    protocol_num varchar(32) not null default '' comment '协议号',
     agreement_num         varchar(32) default '' comment '合同号',
     finance_company_id    bigint(20) not null comment '融资公司id',
     payment_order_expires timestamp   default current_timestamp() comment '付款委托到期时间',
@@ -488,16 +489,16 @@ create table jiayuhua_finance_agreement_ext
 drop table if exists jiayuhua_purchase_order;
 create table jiayuhua_purchase_order
 (
-    id          bigint(20)  not null auto_increment comment '主键id',
-    order_num   varchar(32) not null default '' comment '合同号',
-    supplier_id bigint(20)  not null comment '供应商id',
-    principal   bigint(20)  not null default 0 comment '我司负责人id',
-    type        varchar(16)          default '0' comment '类型',
-    remark      varchar(128)         default '' comment '备注',
-    create_by   varchar(64)          default '' comment '创建者',
-    create_time datetime comment '创建时间',
-    update_by   varchar(64)          default '' comment '更新者',
-    update_time datetime comment '更新时间',
+    id            bigint(20)  not null auto_increment comment '主键id',
+    order_num     varchar(32) not null default '' comment '合同号',
+    supplier_id   bigint(20)  not null comment '供应商id',
+    principal     bigint(20)  not null default 0 comment '我司负责人id',
+    type          varchar(16)          default '0' comment '类型',
+    remark        varchar(128)         default '' comment '备注',
+    create_by     varchar(64)          default '' comment '创建者',
+    create_time   datetime comment '创建时间',
+    update_by     varchar(64)          default '' comment '更新者',
+    update_time   datetime comment '更新时间',
     primary key (id)
 ) engine = innodb
   auto_increment = 1000000 comment = '采购单表';

@@ -2,7 +2,9 @@ package com.ruoyi.purchase.service.impl;
 
 import java.util.List;
 import com.ruoyi.common.utils.DateUtils;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.ruoyi.purchase.domain.PurchaseOrderWrapper;
+import com.ruoyi.purchase.service.ISupplierService;
+import com.ruoyi.system.service.ISysUserService;
 import org.springframework.stereotype.Service;
 import com.ruoyi.purchase.mapper.PurchaseOrderMapper;
 import com.ruoyi.purchase.domain.PurchaseOrder;
@@ -21,6 +23,25 @@ import javax.annotation.Resource;
 public class PurchaseOrderServiceImpl implements IPurchaseOrderService {
     @Resource
     private PurchaseOrderMapper purchaseOrderMapper;
+
+    @Resource
+    private ISysUserService userService;
+
+    @Resource
+    private ISupplierService supplierService;
+
+
+    @Override
+    public PurchaseOrderWrapper wrapper(PurchaseOrder purchaseOrder) {
+        PurchaseOrderWrapper wrapper = new PurchaseOrderWrapper();
+        wrapper.copySource(purchaseOrder);
+        wrapper.setSupplierInfo(supplierService.selectSupplierById(wrapper.getSupplierId()));
+        wrapper.setPrincipalInfo(userService.selectUserById(wrapper.getPrincipal()));
+        return wrapper;
+    }
+
+
+
 
     /**
      * 查询采购单

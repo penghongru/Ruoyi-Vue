@@ -5,6 +5,10 @@ export default {
   props: {
     value: {
       type: Number
+    },
+    disable: {
+      type: Boolean,
+      default: false,
     }
   },
   created() {
@@ -58,7 +62,7 @@ export default {
 </script>
 
 <template>
-  <el-select v-model="selectedPortId" placeholder="请选择港口" @change="onSelectChange" clearable filterable
+  <el-select v-model="selectedPortId" placeholder="请选择港口" @change="onSelectChange" clearable filterable :disabled="disable"
              :filter-method="dataFilter" @clear="clear">
     <el-option v-for="port in portList" :key="port.id" :label="port.name" :value="port.name"/>
   </el-select>

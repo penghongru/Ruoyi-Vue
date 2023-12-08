@@ -70,6 +70,7 @@
 
     <el-table v-loading="loading" :data="finance_agreementList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center"/>
+      <el-table-column label="协议号" align="center" prop="protocolNum" />
       <el-table-column label="合同号" align="center" prop="agreementNum">
         <template slot-scope="scope">
           <div style="color: #4AB7BD;cursor: pointer" @click="displayFinanceAgreementInfo(scope.row)">
@@ -158,12 +159,17 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="融资公司" prop="financeCompanyId">
-              <finance-unit-select v-model="form.financeCompanyId"/>
+            <el-form-item label="协议号" prop="protocolNum">
+              <el-input v-model="form.protocolNum" placeholder="请输入协议号" />
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="融资公司" prop="financeCompanyId">
+              <finance-unit-select v-model="form.financeCompanyId"/>
+            </el-form-item>
+          </el-col>
           <el-col :span="12">
             <el-form-item label="付款委托到期时间" prop="paymentOrderExpires">
               <el-date-picker clearable
@@ -327,13 +333,18 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="融资公司" prop="financeCompanyId">
-              <finance-unit-select v-model="form.financeCompanyId" :disable="true"/>
-<!--              <el-input v-model="form.financeUnitInfo.name === null ? '' :form.financeUnitInfo.name" readonly/>-->
+            <el-form-item label="协议号" prop="protocolNum">
+              <el-input v-model="form.protocolNum" placeholder="请输入协议号" readonly/>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="融资公司" prop="financeCompanyId">
+              <finance-unit-select v-model="form.financeCompanyId" :disable="true"/>
+              <!--              <el-input v-model="form.financeUnitInfo.name === null ? '' :form.financeUnitInfo.name" readonly/>-->
+            </el-form-item>
+          </el-col>
           <el-col :span="12">
             <el-form-item label="付款委托到期时间" prop="paymentOrderExpires">
               <el-date-picker clearable :disabled="true"

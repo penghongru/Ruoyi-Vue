@@ -5,6 +5,10 @@ export default {
   props: {
     value: {
       type: Number
+    },
+    disable: {
+      type: Boolean,
+      default: false,
     }
   },
   created() {
@@ -58,7 +62,7 @@ export default {
 </script>
 
 <template>
-  <el-select v-model="selectedUserId" placeholder="请选择负责人" @change="onSelectChange" clearable filterable
+  <el-select v-model="selectedUserId" placeholder="请选择负责人" @change="onSelectChange" clearable filterable :disabled="disable"
              :filter-method="dataFilter" @clear="clear">
     <el-option v-for="user in userList" :key="user.userId" :label="user.userName" :value="user.userName"/>
   </el-select>

@@ -29,7 +29,8 @@
           size="mini"
           @click="handleAdd"
           v-hasPermi="['purchase:supplier_visit_record:add']"
-        >新增</el-button>
+        >新增
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -40,7 +41,8 @@
           :disabled="single"
           @click="handleUpdate"
           v-hasPermi="['purchase:supplier_visit_record:edit']"
-        >修改</el-button>
+        >修改
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -51,7 +53,8 @@
           :disabled="multiple"
           @click="handleDelete"
           v-hasPermi="['purchase:supplier_visit_record:remove']"
-        >删除</el-button>
+        >删除
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -61,15 +64,16 @@
           size="mini"
           @click="handleExport"
           v-hasPermi="['purchase:supplier_visit_record:export']"
-        >导出</el-button>
+        >导出
+        </el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
     <el-table v-loading="loading" :data="supplier_visit_recordList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="供应商" align="center" prop="supplierInfo.name" />
-      <el-table-column label="拜访内容" align="center" prop="content" >
+      <el-table-column type="selection" width="55" align="center"/>
+      <el-table-column label="供应商" align="center" prop="supplierInfo.name"/>
+      <el-table-column label="拜访内容" align="center" prop="content">
         <template slot-scope="scope">
           <div v-html="scope.row.content"/>
         </template>
@@ -79,7 +83,7 @@
           <dict-tag :options="dict.type.jiayuhua_customer_visit_status" :value="scope.row.status"/>
         </template>
       </el-table-column>
-      <el-table-column label="负责人" align="center" prop="principalInfo.userName" />
+      <el-table-column label="负责人" align="center" prop="principalInfo.userName"/>
       <el-table-column label="拜访时间时间" align="center" prop="visitExpiry" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.visitExpiry, '{y}-{m}-{d}') }}</span>
@@ -93,14 +97,16 @@
             icon="el-icon-edit"
             @click="handleUpdate(scope.row)"
             v-hasPermi="['purchase:supplier_visit_record:edit']"
-          >修改</el-button>
+          >修改
+          </el-button>
           <el-button
             size="mini"
             type="text"
             icon="el-icon-delete"
             @click="handleDelete(scope.row)"
             v-hasPermi="['purchase:supplier_visit_record:remove']"
-          >删除</el-button>
+          >删除
+          </el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -120,7 +126,7 @@
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="供应商" prop="supplierId">
-              <supplier-select v-model="form.supplierId"/>
+              <supplier-select v-model="form.supplierId" :disable="true"/>
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -171,8 +177,14 @@
 </template>
 
 <script>
-import { listSupplier_visit_record, getSupplier_visit_record, delSupplier_visit_record, addSupplier_visit_record, updateSupplier_visit_record } from "@/api/purchase/supplier_visit_record";
-import { listPort, getPort, delPort, addPort, updatePort } from "@/api/basic/port";
+import {
+  listSupplier_visit_record,
+  getSupplier_visit_record,
+  delSupplier_visit_record,
+  addSupplier_visit_record,
+  updateSupplier_visit_record
+} from "@/api/purchase/supplier_visit_record";
+import {listPort, getPort, delPort, addPort, updatePort} from "@/api/basic/port";
 import UserSelect from "@/components/SysUser/UserSelect.vue";
 import SupplierSelect from "@/components/supplier/SupplierSelect.vue";
 
@@ -217,17 +229,19 @@ export default {
         visitExpiry: null,
       },
       // 表单参数
-      form: {},
+      form: {
+        supplierId: this.value
+      },
       // 表单校验
       rules: {
         supplierId: [
-          { required: true, message: "供应商id不能为空", trigger: "blur" }
+          {required: true, message: "供应商id不能为空", trigger: "blur"}
         ],
         principal: [
-          { required: true, message: "我司负责人id不能为空", trigger: "blur" }
+          {required: true, message: "我司负责人id不能为空", trigger: "blur"}
         ],
         visitExpiry: [
-          { required: true, message: "拜访时间时间不能为空", trigger: "blur" }
+          {required: true, message: "拜访时间时间不能为空", trigger: "blur"}
         ],
       }
     };
@@ -259,7 +273,7 @@ export default {
     reset() {
       this.form = {
         id: null,
-        supplierId: null,
+        supplierId: this.value,
         content: null,
         status: null,
         principal: null,
@@ -286,7 +300,7 @@ export default {
     // 多选框选中数据
     handleSelectionChange(selection) {
       this.ids = selection.map(item => item.id)
-      this.single = selection.length!==1
+      this.single = selection.length !== 1
       this.multiple = !selection.length
     },
     /** 新增按钮操作 */
@@ -309,6 +323,7 @@ export default {
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
+          this.form.supplierId = this.value;
           if (this.form.id != null) {
             updateSupplier_visit_record(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");
@@ -328,12 +343,13 @@ export default {
     /** 删除按钮操作 */
     handleDelete(row) {
       const ids = row.id || this.ids;
-      this.$modal.confirm('是否确认删除供应商拜访记录编号为"' + ids + '"的数据项？').then(function() {
+      this.$modal.confirm('是否确认删除供应商拜访记录编号为"' + ids + '"的数据项？').then(function () {
         return delSupplier_visit_record(ids);
       }).then(() => {
         this.getList();
         this.$modal.msgSuccess("删除成功");
-      }).catch(() => {});
+      }).catch(() => {
+      });
     },
     /** 导出按钮操作 */
     handleExport() {

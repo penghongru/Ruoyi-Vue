@@ -5,6 +5,10 @@ export default {
   props: {
     value: {
       type: Number
+    },
+    disable: {
+      type: Boolean,
+      default: false,
     }
   },
   created() {
@@ -55,7 +59,7 @@ export default {
 </script>
 
 <template>
-  <el-select v-model="selectedSupplierId" placeholder="请选择供应商" @change="onSelectChange" clearable filterable
+  <el-select v-model="selectedSupplierId" placeholder="请选择供应商" @change="onSelectChange" clearable filterable :disabled="disable"
              :filter-method="dataFilter" @clear="clear">
     <el-option v-for="supplier in supplierList" :key="supplier.id" :label="supplier.name" :value="supplier.name"/>
   </el-select>

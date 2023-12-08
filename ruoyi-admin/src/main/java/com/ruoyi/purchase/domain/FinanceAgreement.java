@@ -11,7 +11,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
  * 融资协议对象 jiayuhua_finance_agreement
- * 
+ *
  * @author hongru
  * @date 2023-12-08
  */
@@ -20,6 +20,10 @@ public class FinanceAgreement extends BaseEntity implements AppendixSource {
 
     /** 主键id */
     private Long id;
+
+    /** 协议号 */
+    @Excel(name = "协议号")
+    private String protocolNum;
 
     /** 合同号 */
     @Excel(name = "合同号")
@@ -85,6 +89,13 @@ public class FinanceAgreement extends BaseEntity implements AppendixSource {
 
     public Long getId(){
         return id;
+    }
+    public void setProtocolNum(String protocolNum){
+        this.protocolNum = protocolNum;
+    }
+
+    public String getProtocolNum(){
+        return protocolNum;
     }
     public void setAgreementNum(String agreementNum){
         this.agreementNum = agreementNum;
@@ -189,25 +200,26 @@ public class FinanceAgreement extends BaseEntity implements AppendixSource {
     @Override
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
-            .append("id", getId())
-            .append("agreementNum", getAgreementNum())
-            .append("financeCompanyId", getFinanceCompanyId())
-            .append("paymentOrderExpires", getPaymentOrderExpires())
-            .append("agreementStartDate", getAgreementStartDate())
-            .append("agreementEndDate", getAgreementEndDate())
-            .append("interest", getInterest())
-            .append("interestType", getInterestType())
-            .append("rent", getRent())
-            .append("rentType", getRentType())
-            .append("profit", getProfit())
-            .append("profitType", getProfitType())
-            .append("store", getStore())
-            .append("storeType", getStoreType())
-            .append("createBy", getCreateBy())
-            .append("createTime", getCreateTime())
-            .append("updateBy", getUpdateBy())
-            .append("updateTime", getUpdateTime())
-            .append("financeAgreementExtList", getFinanceAgreementExtList())
-            .toString();
+                .append("id", getId())
+                .append("protocolNum", getProtocolNum())
+                .append("agreementNum", getAgreementNum())
+                .append("financeCompanyId", getFinanceCompanyId())
+                .append("paymentOrderExpires", getPaymentOrderExpires())
+                .append("agreementStartDate", getAgreementStartDate())
+                .append("agreementEndDate", getAgreementEndDate())
+                .append("interest", getInterest())
+                .append("interestType", getInterestType())
+                .append("rent", getRent())
+                .append("rentType", getRentType())
+                .append("profit", getProfit())
+                .append("profitType", getProfitType())
+                .append("store", getStore())
+                .append("storeType", getStoreType())
+                .append("createBy", getCreateBy())
+                .append("createTime", getCreateTime())
+                .append("updateBy", getUpdateBy())
+                .append("updateTime", getUpdateTime())
+                .append("financeAgreementExtList", getFinanceAgreementExtList())
+                .toString();
     }
 }

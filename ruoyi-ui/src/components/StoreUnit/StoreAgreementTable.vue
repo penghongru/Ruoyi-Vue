@@ -115,7 +115,7 @@
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="仓库" prop="storeId">
-              <store-unit-select v-model="form.storeId"/>
+              <store-unit-select v-model="form.storeId" :disable="true"/>
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -230,15 +230,15 @@ import StoreUnitSelect from "@/components/StoreUnit/StoreUnitSelect.vue";
 import UserSelect from "@/components/SysUser/UserSelect.vue";
 
 export default {
+  props: {
+    value: {
+      type: Number
+    }
+  },
   components: {UserSelect, StoreUnitSelect},
   dicts: ['jiayuhua_over_fee_type', 'jiayuhua_package_fee_type', 'jiayuhua_weighing_fee_type'],
   data() {
     return {
-      props: {
-        value: {
-          type: Number
-        }
-      },
       // 遮罩层
       loading: true,
       // 选中数组
@@ -291,6 +291,7 @@ export default {
     };
   },
   created() {
+    console.log('storeId',this.value)
     this.getList();
   },
   methods: {
@@ -312,7 +313,7 @@ export default {
     reset() {
       this.form = {
         id: null,
-        storeId: null,
+        storeId: this.value,
         agreementStartDate: null,
         agreementEndDate: null,
         rent: null,

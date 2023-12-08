@@ -42,7 +42,7 @@ public class PurchaseOrderController extends BaseController {
     public TableDataInfo list(PurchaseOrder purchaseOrder) {
         startPage();
         List<PurchaseOrder> list = purchaseOrderService.selectPurchaseOrderList(purchaseOrder);
-        return getDataTable(list);
+        return getDataTableWrapper(list,v -> purchaseOrderService.wrapper(v));
     }
 
     /**
@@ -63,7 +63,7 @@ public class PurchaseOrderController extends BaseController {
     @PreAuthorize("@ss.hasPermi('purchase:order:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id) {
-        return success(purchaseOrderService.selectPurchaseOrderById(id));
+        return success(purchaseOrderService.wrapper(purchaseOrderService.selectPurchaseOrderById(id)));
     }
 
     /**

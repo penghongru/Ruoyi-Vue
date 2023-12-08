@@ -5,6 +5,10 @@ export default {
   props: {
     value: {
       type: Number
+    },
+    disable: {
+      type: Boolean,
+      default: false,
     }
   },
   created() {
@@ -24,7 +28,7 @@ export default {
     }
   },
   methods: {
-    getstoreUnitList(query) {
+    getStoreUnitList(query) {
       listStore_unit(query).then(res => {
         this.storeUnitList = res.rows;
       })
@@ -43,7 +47,7 @@ export default {
     },
     dataFilter(val) {
       this.selectedStoreUnitId = val;
-      this.getstoreUnitList({
+      this.getStoreUnitList({
         name: val
       });
     },
@@ -55,9 +59,9 @@ export default {
 </script>
 
 <template>
-  <el-select v-model="selectedStoreUnitId" placeholder="请选择仓库" @change="onSelectChange" clearable filterable
+  <el-select v-model="selectedStoreUnitId" placeholder="请选择仓库" @change="onSelectChange" clearable filterable :disabled="disable"
              :filter-method="dataFilter" @clear="clear">
-    <el-option v-for="storeUnit in storeUnitList" :key="storeUnit.id" :label="storeUnit.name" :value="storeUnit.name"/>
+    <el-option v-for="storeUnit in storeUnitList" :key="storeUnit.id" :label="storeUnit.name" :value="storeUnit.id"/>
   </el-select>
 </template>
 

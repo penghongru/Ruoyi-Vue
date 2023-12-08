@@ -9,21 +9,11 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="供应商id" prop="supplierId">
-        <el-input
-          v-model="queryParams.supplierId"
-          placeholder="请输入供应商id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="供应商" prop="supplierId">
+        <supplier-select v-model="queryParams.supplierId"/>
       </el-form-item>
-      <el-form-item label="我司负责人id" prop="principal">
-        <el-input
-          v-model="queryParams.principal"
-          placeholder="请输入我司负责人id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="负责人" prop="principal">
+        <user-select v-model="queryParams.principal"/>
       </el-form-item>
       <el-form-item label="类型" prop="type">
         <el-select v-model="queryParams.type" placeholder="请选择类型" clearable>
@@ -50,7 +40,8 @@
           size="mini"
           @click="handleAdd"
           v-hasPermi="['purchase:order:add']"
-        >新增</el-button>
+        >新增
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -61,7 +52,8 @@
           :disabled="single"
           @click="handleUpdate"
           v-hasPermi="['purchase:order:edit']"
-        >修改</el-button>
+        >修改
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -72,7 +64,8 @@
           :disabled="multiple"
           @click="handleDelete"
           v-hasPermi="['purchase:order:remove']"
-        >删除</el-button>
+        >删除
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -82,43 +75,80 @@
           size="mini"
           @click="handleExport"
           v-hasPermi="['purchase:order:export']"
-        >导出</el-button>
+        >导出
+        </el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
     <el-table v-loading="loading" :data="orderList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="主键id" align="center" prop="id" />
-      <el-table-column label="合同号" align="center" prop="orderNum" />
-      <el-table-column label="供应商id" align="center" prop="supplierId" />
-      <el-table-column label="我司负责人id" align="center" prop="principal" />
+      <el-table-column type="selection" width="55" align="center"/>
+      <el-table-column label="合同号" align="center" prop="orderNum">
+        <template slot-scope="scope">
+          <div style="color: #4AB7BD;cursor: pointer" @click="displayPurchaseOrderInfo(scope.row)">{{
+              scope.row.orderNum
+            }}
+          </div>
+        </template>
+      </el-table-column>
+      <el-table-column label="供应商" align="center" prop="supplierInfo.name"/>
+      <el-table-column label="我司负责人" align="center" prop="principalInfo.userName"/>
       <el-table-column label="类型" align="center" prop="type">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.jiayuhua_purchase_order_type" :value="scope.row.type"/>
         </template>
       </el-table-column>
-      <el-table-column label="备注" align="center" prop="remark" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="备注" align="center" prop="remark"/>
+      <el-table-column label="操作" align="center" min-width="30">
         <template slot-scope="scope">
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-edit"
-            @click="handleUpdate(scope.row)"
-            v-hasPermi="['purchase:order:edit']"
-          >修改</el-button>
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-delete"
-            @click="handleDelete(scope.row)"
-            v-hasPermi="['purchase:order:remove']"
-          >删除</el-button>
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-document"
+                @click="handleAgreement(scope.row)"
+                v-hasPermi="['purchase:supplier:edit']"
+              >协议
+              </el-button>
+            </el-col>
+            <el-col :span="12">
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-s-order"
+                @click="handleVisited(scope.row)"
+                v-hasPermi="['purchase:supplier:edit']"
+              >详情
+              </el-button>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-edit"
+                @click="handleUpdate(scope.row)"
+                v-hasPermi="['purchase:supplier:edit']"
+              >修改
+              </el-button>
+            </el-col>
+            <el-col :span="12">
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-delete"
+                @click="handleDelete(scope.row)"
+                v-hasPermi="['purchase:supplier:remove']"
+              >删除
+              </el-button>
+            </el-col>
+          </el-row>
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -131,16 +161,16 @@
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
         <el-form-item label="合同号" prop="orderNum">
-          <el-input v-model="form.orderNum" placeholder="请输入合同号" />
+          <el-input v-model="form.orderNum" placeholder="请输入合同号" :readonly="editStatus.disable"/>
         </el-form-item>
-        <el-form-item label="供应商id" prop="supplierId">
-          <el-input v-model="form.supplierId" placeholder="请输入供应商id" />
+        <el-form-item label="供应商" prop="supplierId">
+          <supplier-select v-model="form.supplierId" :disable="editStatus.disable"/>
         </el-form-item>
-        <el-form-item label="我司负责人id" prop="principal">
-          <el-input v-model="form.principal" placeholder="请输入我司负责人id" />
+        <el-form-item label="负责人" prop="principal">
+          <user-select v-model="form.principal" :disable="editStatus.disable"/>
         </el-form-item>
         <el-form-item label="类型" prop="type">
-          <el-select v-model="form.type" placeholder="请选择类型">
+          <el-select v-model="form.type" placeholder="请选择类型" :disabled="editStatus.disable">
             <el-option
               v-for="dict in dict.type.jiayuhua_purchase_order_type"
               :key="dict.value"
@@ -150,7 +180,7 @@
           </el-select>
         </el-form-item>
         <el-form-item label="备注" prop="remark">
-          <el-input v-model="form.remark" placeholder="请输入备注" />
+          <el-input v-model="form.remark" placeholder="请输入备注" :readonly="editStatus.disable"/>
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -158,17 +188,35 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
+
+    <el-dialog :title="agreementStatus.title" :visible.sync="agreementStatus.open" width="65vw" append-to-body>
+      <div style="width: 100%;height: 100%">
+        <finance_agreement_table v-model="agreementStatus.agreementId"/>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
 <script>
-import { listOrder, getOrder, delOrder, addOrder, updateOrder } from "@/api/purchase/order";
+import {listOrder, getOrder, delOrder, addOrder, updateOrder} from "@/api/purchase/order";
+import SupplierSelect from "@/components/supplier/SupplierSelect.vue";
+import UserSelect from "@/components/SysUser/UserSelect.vue";
+import finance_agreement_table from "@/components/FinanceAgreement/FinanceAgreementTable.vue";
 
 export default {
   name: "Order",
+  components: {finance_agreement_table, UserSelect, SupplierSelect},
   dicts: ['jiayuhua_purchase_order_type'],
   data() {
     return {
+      editStatus: {
+        disable: false,
+      },
+      agreementStatus: {
+        open: false,
+        title: '',
+        agreementId: '',
+      },
       // 遮罩层
       loading: true,
       // 选中数组
@@ -201,13 +249,13 @@ export default {
       // 表单校验
       rules: {
         orderNum: [
-          { required: true, message: "合同号不能为空", trigger: "blur" }
+          {required: true, message: "合同号不能为空", trigger: "blur"}
         ],
         supplierId: [
-          { required: true, message: "供应商id不能为空", trigger: "blur" }
+          {required: true, message: "供应商id不能为空", trigger: "blur"}
         ],
         principal: [
-          { required: true, message: "我司负责人id不能为空", trigger: "blur" }
+          {required: true, message: "我司负责人id不能为空", trigger: "blur"}
         ],
       }
     };
@@ -259,7 +307,7 @@ export default {
     // 多选框选中数据
     handleSelectionChange(selection) {
       this.ids = selection.map(item => item.id)
-      this.single = selection.length!==1
+      this.single = selection.length !== 1
       this.multiple = !selection.length
     },
     /** 新增按钮操作 */
@@ -268,14 +316,32 @@ export default {
       this.open = true;
       this.title = "添加采购单";
     },
+    displayPurchaseOrderInfo(row) {
+      this.reset();
+      const id = row.id || this.ids
+      getOrder(id).then(response => {
+        this.form = response.data;
+        this.title = "采购单信息";
+        this.editStatus.disable = true;
+        this.open = true;
+      });
+    },
+    handleAgreement(row) {
+      console.log(row)
+      this.agreementStatus.agreementId = row.orderNum;
+      console.log('orderNum', this.agreementStatus.agreementId)
+      this.agreementStatus.title = "采购单融资协议信息";
+      this.agreementStatus.open = true;
+    },
     /** 修改按钮操作 */
     handleUpdate(row) {
       this.reset();
       const id = row.id || this.ids
       getOrder(id).then(response => {
         this.form = response.data;
-        this.open = true;
+        this.editStatus.disable = false;
         this.title = "修改采购单";
+        this.open = true;
       });
     },
     /** 提交按钮 */
@@ -301,12 +367,13 @@ export default {
     /** 删除按钮操作 */
     handleDelete(row) {
       const ids = row.id || this.ids;
-      this.$modal.confirm('是否确认删除采购单编号为"' + ids + '"的数据项？').then(function() {
+      this.$modal.confirm('是否确认删除采购单编号为"' + ids + '"的数据项？').then(function () {
         return delOrder(ids);
       }).then(() => {
         this.getList();
         this.$modal.msgSuccess("删除成功");
-      }).catch(() => {});
+      }).catch(() => {
+      });
     },
     /** 导出按钮操作 */
     handleExport() {
