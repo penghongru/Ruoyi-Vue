@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.store.mapper.StoreStorageMapper">
+    
+    <resultMap type="StoreStorage" id="StoreStorageResult">
+        <result property="id"    column="id"    />
+        <result property="num"    column="num"    />
+        <result property="storeUnitId"    column="store_unit_id"    />
+        <result property="storageDate"    column="storage_date"    />
+        <result property="purchaseOrderId"    column="purchase_order_id"    />
+        <result property="supplierId"    column="supplier_id"    />
+        <result property="principal"    column="principal"    />
+        <result property="remark"    column="remark"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectStoreStorageVo">
+        select id, num, store_unit_id, storage_date, purchase_order_id, supplier_id, principal, remark, create_by, create_time, update_by, update_time from jiayuhua_store_storage
+    </sql>
+
+    <select id="selectStoreStorageList" parameterType="StoreStorage" resultMap="StoreStorageResult">
+        <include refid="selectStoreStorageVo"/>
+        <where>  
+            <if test="num != null  and num != ''"> and num like concat('%', #{num}, '%')</if>
+            <if test="storeUnitId != null "> and store_unit_id = #{storeUnitId}</if>
+            <if test="storageDate != null "> and storage_date = #{storageDate}</if>
+            <if test="purchaseOrderId != null "> and purchase_order_id = #{purchaseOrderId}</if>
+            <if test="supplierId != null "> and supplier_id = #{supplierId}</if>
+            <if test="principal != null "> and principal = #{principal}</if>
+        </where>
+        order by update_time desc
+    </select>
+    
+    <select id="selectStoreStorageById" parameterType="Long" resultMap="StoreStorageResult">
+        <include refid="selectStoreStorageVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertStoreStorage" parameterType="StoreStorage" useGeneratedKeys="true" keyProperty="id">
+        insert into jiayuhua_store_storage
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="num != null">num,</if>
+            <if test="storeUnitId != null">store_unit_id,</if>
+            <if test="storageDate != null">storage_date,</if>
+            <if test="purchaseOrderId != null">purchase_order_id,</if>
+            <if test="supplierId != null">supplier_id,</if>
+            <if test="principal != null">principal,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="num != null">#{num},</if>
+            <if test="storeUnitId != null">#{storeUnitId},</if>
+            <if test="storageDate != null">#{storageDate},</if>
+            <if test="purchaseOrderId != null">#{purchaseOrderId},</if>
+            <if test="supplierId != null">#{supplierId},</if>
+            <if test="principal != null">#{principal},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateStoreStorage" parameterType="StoreStorage">
+        update jiayuhua_store_storage
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="num != null">num = #{num},</if>
+            <if test="storeUnitId != null">store_unit_id = #{storeUnitId},</if>
+            <if test="storageDate != null">storage_date = #{storageDate},</if>
+            <if test="purchaseOrderId != null">purchase_order_id = #{purchaseOrderId},</if>
+            <if test="supplierId != null">supplier_id = #{supplierId},</if>
+            <if test="principal != null">principal = #{principal},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteStoreStorageById" parameterType="Long">
+        delete from jiayuhua_store_storage where id = #{id}
+    </delete>
+
+    <delete id="deleteStoreStorageByIds" parameterType="String">
+        delete from jiayuhua_store_storage where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

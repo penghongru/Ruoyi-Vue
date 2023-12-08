@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.store.mapper.StoreOutboundDetailMapper">
+    
+    <resultMap type="StoreOutboundDetail" id="StoreOutboundDetailResult">
+        <result property="id"    column="id"    />
+        <result property="storeOutboundId"    column="store_outbound_id"    />
+        <result property="storeStorageId"    column="store_storage_id"    />
+        <result property="storeUnitId"    column="store_unit_id"    />
+        <result property="outboundDate"    column="outbound_date"    />
+        <result property="productId"    column="product_id"    />
+        <result property="productCount"    column="product_count"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectStoreOutboundDetailVo">
+        select id, store_outbound_id, store_storage_id, store_unit_id, outbound_date, product_id, product_count, create_by, create_time, update_by, update_time from jiayuhua_store_outbound_detail
+    </sql>
+
+    <select id="selectStoreOutboundDetailList" parameterType="StoreOutboundDetail" resultMap="StoreOutboundDetailResult">
+        <include refid="selectStoreOutboundDetailVo"/>
+        <where>  
+            <if test="storeOutboundId != null "> and store_outbound_id = #{storeOutboundId}</if>
+            <if test="storeStorageId != null "> and store_storage_id = #{storeStorageId}</if>
+            <if test="storeUnitId != null "> and store_unit_id = #{storeUnitId}</if>
+            <if test="outboundDate != null "> and outbound_date = #{outboundDate}</if>
+            <if test="productId != null "> and product_id = #{productId}</if>
+            <if test="productCount != null  and productCount != ''"> and product_count = #{productCount}</if>
+        </where>
+        order by update_time desc
+    </select>
+    
+    <select id="selectStoreOutboundDetailById" parameterType="Long" resultMap="StoreOutboundDetailResult">
+        <include refid="selectStoreOutboundDetailVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertStoreOutboundDetail" parameterType="StoreOutboundDetail" useGeneratedKeys="true" keyProperty="id">
+        insert into jiayuhua_store_outbound_detail
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="storeOutboundId != null">store_outbound_id,</if>
+            <if test="storeStorageId != null">store_storage_id,</if>
+            <if test="storeUnitId != null">store_unit_id,</if>
+            <if test="outboundDate != null">outbound_date,</if>
+            <if test="productId != null">product_id,</if>
+            <if test="productCount != null and productCount != ''">product_count,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="storeOutboundId != null">#{storeOutboundId},</if>
+            <if test="storeStorageId != null">#{storeStorageId},</if>
+            <if test="storeUnitId != null">#{storeUnitId},</if>
+            <if test="outboundDate != null">#{outboundDate},</if>
+            <if test="productId != null">#{productId},</if>
+            <if test="productCount != null and productCount != ''">#{productCount},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateStoreOutboundDetail" parameterType="StoreOutboundDetail">
+        update jiayuhua_store_outbound_detail
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="storeOutboundId != null">store_outbound_id = #{storeOutboundId},</if>
+            <if test="storeStorageId != null">store_storage_id = #{storeStorageId},</if>
+            <if test="storeUnitId != null">store_unit_id = #{storeUnitId},</if>
+            <if test="outboundDate != null">outbound_date = #{outboundDate},</if>
+            <if test="productId != null">product_id = #{productId},</if>
+            <if test="productCount != null and productCount != ''">product_count = #{productCount},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteStoreOutboundDetailById" parameterType="Long">
+        delete from jiayuhua_store_outbound_detail where id = #{id}
+    </delete>
+
+    <delete id="deleteStoreOutboundDetailByIds" parameterType="String">
+        delete from jiayuhua_store_outbound_detail where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
