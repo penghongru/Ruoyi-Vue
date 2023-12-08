@@ -1,6 +1,14 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+      <el-form-item label="合同号" prop="orderNum">
+        <el-input
+          v-model="queryParams.orderNum"
+          placeholder="请输入合同号"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
       <el-form-item label="供应商" prop="supplierId">
         <supplier-select v-model="queryParams.supplierId"/>
       </el-form-item>
@@ -88,6 +96,11 @@
       <el-table-column label="类型" align="center" prop="type">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.jiayuhua_purchase_order_type" :value="scope.row.type"/>
+        </template>
+      </el-table-column>
+      <el-table-column label="成本" align="center" prop="orderNum">
+        <template slot-scope="scope">
+          <el-button type="primary" @click="displayPurchaseOrderCost(scope.row)">成本</el-button>
         </template>
       </el-table-column>
       <el-table-column label="备注" align="center" prop="remark"/>
@@ -181,16 +194,25 @@
       </div>
     </el-dialog>
 
+    <!-- 采购单融资协议弹窗 -->
     <el-dialog :title="agreementStatus.title" :visible.sync="agreementStatus.open" width="65vw" append-to-body>
       <div style="width: 100%;height: 100%">
         <finance_agreement_table v-model="agreementStatus.agreementId"/>
       </div>
     </el-dialog>
+    <!-- 采购单详情弹窗 -->
     <el-dialog :title="orderDetailStatus.title" :visible.sync="orderDetailStatus.open" width="65vw" append-to-body>
       <div style="width: 100%;height: 100%">
         <purchase-order-detail-table v-model="orderDetailStatus.orderId"/>
       </div>
     </el-dialog>
+    <!-- 采购单成本弹窗 -->
+    <el-dialog :title="costStatus.title" :visible.sync="costStatus.open" width="40vw" append-to-body>
+      <div style="width: 100%;height: 100%">
+        <purchase-order-cost ref="purchaseOrderCost" v-model="costStatus.orderId"/>
+      </div>
+    </el-dialog>
+
   </div>
 </template>
 
@@ -200,13 +222,23 @@ import SupplierSelect from "@/components/supplier/SupplierSelect.vue";
 import UserSelect from "@/components/SysUser/UserSelect.vue";
 import finance_agreement_table from "@/components/FinanceAgreement/FinanceAgreementTable.vue";
 import PurchaseOrderDetailTable from "@/components/PurchaseOrderDetail/PurchaseOrderDetailTable.vue";
+import PurchaseOrderSelect from "@/components/PurchaseOrder/PurchaseOrderSelect.vue";
+import PurchaseOrderCost from "@/components/PurchaseOrder/PurchaseOrderCost.vue";
 
 export default {
   name: "Order",
-  components: {PurchaseOrderDetailTable, finance_agreement_table, UserSelect, SupplierSelect},
+  components: {
+    PurchaseOrderCost,
+    PurchaseOrderSelect, PurchaseOrderDetailTable, finance_agreement_table, UserSelect, SupplierSelect
+  },
   dicts: ['jiayuhua_purchase_order_type'],
   data() {
     return {
+      costStatus: {
+        open: false,
+        title: '采购单成本',
+        orderId: '',
+      },
       editStatus: {
         disable: false,
       },
@@ -318,6 +350,14 @@ export default {
       this.reset();
       this.open = true;
       this.title = "添加采购单";
+    },
+    displayPurchaseOrderCost(row) {
+      this.costStatus.open = true;
+      this.costStatus.orderId = row.orderId;
+      this.costStatus.title = '合同号: ' + row.orderNum;
+      if (this.$refs.purchaseOrderCost !== undefined) {
+        this.$refs.purchaseOrderCost.refreshData();
+      }
     },
     displayPurchaseOrderInfo(row) {
       this.reset();

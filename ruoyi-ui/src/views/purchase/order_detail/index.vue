@@ -71,6 +71,11 @@
       <el-table-column label="商品" align="center" prop="product.name" />
       <el-table-column label="单价" align="center" prop="unitPrice" />
       <el-table-column label="数量" align="center" prop="count" />
+      <el-table-column label="成本" align="center" prop="settlePound">
+        <template slot-scope="scope">
+          <div>{{scope.row.unitPrice * scope.row.count}}</div>
+        </template>
+      </el-table-column>
       <el-table-column label="结算磅" align="center" prop="settlePound">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.jiayuhua_settle_pound" :value="scope.row.settlePound"/>

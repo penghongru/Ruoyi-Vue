@@ -1,6 +1,5 @@
 <script>
 import {listPort} from "@/api/basic/port";
-import {listFinance_unit} from "@/api/purchase/finance_unit";
 
 export default {
   props: {
