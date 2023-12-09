@@ -144,11 +144,11 @@ import { listOutbound_detail, getOutbound_detail, delOutbound_detail, addOutboun
 import StoreOutboundSelect from "@/components/StoreOutbound/StoreOutboundSelect.vue";
 import StoreStorageSelect from "@/components/StoreStorage/StoreStorageSelect.vue";
 import ProductSelect from "@/components/Product/ProductSelect.vue";
-import StoreOutboundDettailProductSelect from "@/components/StoreOutboundDetail/StoreOutboundDettailProductSelect.vue";
+import StoreOutboundDetailProductSelect from "@/components/StoreOutboundDetail/StoreOutboundDetailProductSelect.vue";
 
 export default {
   name: "Outbound_detail",
-  components: {StoreOutboundDettailProductSelect, ProductSelect, StoreStorageSelect, StoreOutboundSelect},
+  components: {StoreOutboundDetailProductSelect, ProductSelect, StoreStorageSelect, StoreOutboundSelect},
   data() {
     return {
       editStatus: {

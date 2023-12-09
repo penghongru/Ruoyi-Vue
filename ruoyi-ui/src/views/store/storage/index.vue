@@ -197,7 +197,7 @@
     <!-- 入库单质检对话框 -->
     <el-dialog :title="inspection.title" :visible.sync="inspection.open" width="60vw" append-to-body>
       <div style="width: 100%;height: 100%">
-        <store-storage-detail-table v-model="inspection.storeStorageId"/>
+        <store-storage-inspection-table v-model="inspection.storeStorageId"/>
       </div>
     </el-dialog>
 
@@ -211,10 +211,11 @@ import PurchaseOrderSelect from "@/components/PurchaseOrder/PurchaseOrderSelect.
 import UserSelect from "@/components/SysUser/UserSelect.vue";
 import StoreAgreementTable from "@/components/StoreUnit/StoreAgreementTable.vue";
 import StoreStorageDetailTable from "@/components/StoreStorageDetail/StoreStorageDetailTable.vue";
+import StoreStorageInspectionTable from "@/components/StoreStorageInspection/StoreStorageInspectionTable.vue";
 
 export default {
   name: "Storage",
-  components: {StoreStorageDetailTable, UserSelect, PurchaseOrderSelect, StoreUnitSelect},
+  components: {StoreStorageInspectionTable, StoreStorageDetailTable, UserSelect, PurchaseOrderSelect, StoreUnitSelect},
   data() {
     return {
       inspection: {
