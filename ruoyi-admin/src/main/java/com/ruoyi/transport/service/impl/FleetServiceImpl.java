@@ -37,7 +37,6 @@ public class FleetServiceImpl implements IFleetService {
     @Override
     public FleetWrapper wrapper(Fleet fleet) {
         FleetWrapper wrapper = appendixService.wrapper(fleet, new FleetWrapper());
-        userService.selectUserById(wrapper.getPrincipal());
         wrapper.setPrincipalInfo(userService.selectUserById(wrapper.getPrincipal()));
         return wrapper;
     }

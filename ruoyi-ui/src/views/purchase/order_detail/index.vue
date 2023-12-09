@@ -22,7 +22,8 @@
           size="mini"
           @click="handleAdd"
           v-hasPermi="['purchase:order_detail:add']"
-        >新增</el-button>
+        >新增
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -33,7 +34,8 @@
           :disabled="single"
           @click="handleUpdate"
           v-hasPermi="['purchase:order_detail:edit']"
-        >修改</el-button>
+        >修改
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -44,7 +46,8 @@
           :disabled="multiple"
           @click="handleDelete"
           v-hasPermi="['purchase:order_detail:remove']"
-        >删除</el-button>
+        >删除
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -54,26 +57,28 @@
           size="mini"
           @click="handleExport"
           v-hasPermi="['purchase:order_detail:export']"
-        >导出</el-button>
+        >导出
+        </el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
     <el-table v-loading="loading" :data="order_detailList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="采购单" align="center" prop="purchaseOrderInfo.orderNum" >
+      <el-table-column type="selection" width="55" align="center"/>
+      <el-table-column label="采购单" align="center" prop="purchaseOrderInfo.orderNum">
         <template v-slot="scope">
-          <div style="color: #4AB7BD;cursor: pointer" @click="handleInfo(scope.row)">{{ scope.row.purchaseOrderInfo.orderNum }}
+          <div style="color: #4AB7BD;cursor: pointer" @click="handleInfo(scope.row)">
+            {{ scope.row.purchaseOrderInfo.orderNum }}
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="供应商" align="center" prop="purchaseOrderInfo.supplierInfo.name" />
-      <el-table-column label="商品" align="center" prop="product.name" />
-      <el-table-column label="单价" align="center" prop="unitPrice" />
-      <el-table-column label="数量" align="center" prop="count" />
+      <el-table-column label="供应商" align="center" prop="purchaseOrderInfo.supplierInfo.name"/>
+      <el-table-column label="商品" align="center" prop="product.name"/>
+      <el-table-column label="单价" align="center" prop="unitPrice"/>
+      <el-table-column label="数量" align="center" prop="count"/>
       <el-table-column label="成本" align="center" prop="settlePound">
         <template slot-scope="scope">
-          <div>{{scope.row.unitPrice * scope.row.count}}</div>
+          <div>{{ scope.row.unitPrice * scope.row.count }}</div>
         </template>
       </el-table-column>
       <el-table-column label="结算磅" align="center" prop="settlePound">
@@ -81,7 +86,7 @@
           <dict-tag :options="dict.type.jiayuhua_settle_pound" :value="scope.row.settlePound"/>
         </template>
       </el-table-column>
-      <el-table-column label="箱数" align="center" prop="boxCount" />
+      <el-table-column label="箱数" align="center" prop="boxCount"/>
       <el-table-column label="包到港" align="center" prop="delivery">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.jiayuhua_yes_no" :value="scope.row.delivery"/>
@@ -115,14 +120,16 @@
             icon="el-icon-edit"
             @click="handleUpdate(scope.row)"
             v-hasPermi="['purchase:order_detail:edit']"
-          >修改</el-button>
+          >修改
+          </el-button>
           <el-button
             size="mini"
             type="text"
             icon="el-icon-delete"
             @click="handleDelete(scope.row)"
             v-hasPermi="['purchase:order_detail:remove']"
-          >删除</el-button>
+          >删除
+          </el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -141,7 +148,7 @@
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="采购单" prop="orderId">
-              <purchase-order-select v-model="form.orderId" :disable="editStatus.disable" />
+              <purchase-order-select v-model="form.orderId" :disable="editStatus.disable"/>
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -203,7 +210,7 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="单价" prop="unitPrice">
-              <el-input v-model="form.unitPrice" placeholder="请输入单价" :readonly="editStatus.disable" />
+              <el-input v-model="form.unitPrice" placeholder="请输入单价" :readonly="editStatus.disable"/>
             </el-form-item>
           </el-col>
         </el-row>
@@ -242,7 +249,7 @@
           </el-col>
         </el-row>
       </el-form>
-      <div slot="footer" class="dialog-footer">
+      <div v-if="!editStatus.disable" slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
@@ -251,7 +258,13 @@
 </template>
 
 <script>
-import { listOrder_detail, getOrder_detail, delOrder_detail, addOrder_detail, updateOrder_detail } from "@/api/purchase/order_detail";
+import {
+  listOrder_detail,
+  getOrder_detail,
+  delOrder_detail,
+  addOrder_detail,
+  updateOrder_detail
+} from "@/api/purchase/order_detail";
 import ProductSelect from "@/components/Product/ProductSelect.vue";
 import PurchaseOrderSelect from "@/components/PurchaseOrder/PurchaseOrderSelect.vue";
 
@@ -302,19 +315,19 @@ export default {
       // 表单校验
       rules: {
         orderId: [
-          { required: true, message: "采购单id不能为空", trigger: "blur" }
+          {required: true, message: "采购单id不能为空", trigger: "blur"}
         ],
         productId: [
-          { required: true, message: "商品id不能为空", trigger: "blur" }
+          {required: true, message: "商品id不能为空", trigger: "blur"}
         ],
         deliveryStartDate: [
-          { required: true, message: "开始交货时间不能为空", trigger: "blur" }
+          {required: true, message: "开始交货时间不能为空", trigger: "blur"}
         ],
         deliveryEndDate: [
-          { required: true, message: "截止交货时间不能为空", trigger: "blur" }
+          {required: true, message: "截止交货时间不能为空", trigger: "blur"}
         ],
         paymentDate: [
-          { required: true, message: "付款时间不能为空", trigger: "blur" }
+          {required: true, message: "付款时间不能为空", trigger: "blur"}
         ],
       }
     };
@@ -372,7 +385,7 @@ export default {
     // 多选框选中数据
     handleSelectionChange(selection) {
       this.ids = selection.map(item => item.id)
-      this.single = selection.length!==1
+      this.single = selection.length !== 1
       this.multiple = !selection.length
     },
     /** 新增按钮操作 */
@@ -427,12 +440,13 @@ export default {
     /** 删除按钮操作 */
     handleDelete(row) {
       const ids = row.id || this.ids;
-      this.$modal.confirm('是否确认删除采购单详情编号为"' + ids + '"的数据项？').then(function() {
+      this.$modal.confirm('是否确认删除采购单详情编号为"' + ids + '"的数据项？').then(function () {
         return delOrder_detail(ids);
       }).then(() => {
         this.getList();
         this.$modal.msgSuccess("删除成功");
-      }).catch(() => {});
+      }).catch(() => {
+      });
     },
     /** 导出按钮操作 */
     handleExport() {

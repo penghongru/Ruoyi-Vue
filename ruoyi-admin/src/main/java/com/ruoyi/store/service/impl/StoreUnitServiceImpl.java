@@ -34,7 +34,6 @@ public class StoreUnitServiceImpl implements IStoreUnitService {
     @Override
     public StoreUnitWrapper wrapper(StoreUnit storeUnit) {
         StoreUnitWrapper wrapper = appendixService.wrapper(storeUnit, new StoreUnitWrapper());
-        userService.selectUserById(wrapper.getPrincipal());
         wrapper.setPrincipalInfo(userService.selectUserById(wrapper.getPrincipal()));
         return wrapper;
     }

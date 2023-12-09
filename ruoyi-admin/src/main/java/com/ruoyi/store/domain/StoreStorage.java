@@ -2,6 +2,7 @@ package com.ruoyi.store.domain;
 
 import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.ruoyi.basic.service.impl.AppendixSource;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import com.ruoyi.common.annotation.Excel;
@@ -13,7 +14,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * @author hongru
  * @date 2023-12-08
  */
-public class StoreStorage extends BaseEntity{
+public class StoreStorage extends BaseEntity implements AppendixSource {
     private static final long serialVersionUID = 1L;
 
     /** 主键id */
@@ -35,10 +36,6 @@ public class StoreStorage extends BaseEntity{
     /** 采购单id */
     @Excel(name = "采购单id")
     private Long purchaseOrderId;
-
-    /** 采购客户id */
-    @Excel(name = "采购客户id")
-    private Long supplierId;
 
     /** 我司负责人id */
     @Excel(name = "我司负责人id")
@@ -79,13 +76,7 @@ public class StoreStorage extends BaseEntity{
     public Long getPurchaseOrderId(){
         return purchaseOrderId;
     }
-    public void setSupplierId(Long supplierId){
-        this.supplierId = supplierId;
-    }
 
-    public Long getSupplierId(){
-        return supplierId;
-    }
     public void setPrincipal(Long principal){
         this.principal = principal;
     }
@@ -102,7 +93,6 @@ public class StoreStorage extends BaseEntity{
             .append("storeUnitId", getStoreUnitId())
             .append("storageDate", getStorageDate())
             .append("purchaseOrderId", getPurchaseOrderId())
-            .append("supplierId", getSupplierId())
             .append("principal", getPrincipal())
             .append("remark", getRemark())
             .append("createBy", getCreateBy())

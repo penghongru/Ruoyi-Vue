@@ -55,11 +55,10 @@ export default {
       this.selectedPortId = data;
       var purchaseOrderInfo = {};
       this.purchaseOrderList.forEach(purchaseOrder => {
-        if (this.selectedPortId === purchaseOrder.orderNum) {
+        if (this.selectedPortId === purchaseOrder.id) {
           purchaseOrderInfo = purchaseOrder;
         }
       })
-      console.log(purchaseOrderInfo)
       this.$emit('change', purchaseOrderInfo)
       this.$emit('input',purchaseOrderInfo.id)
     },

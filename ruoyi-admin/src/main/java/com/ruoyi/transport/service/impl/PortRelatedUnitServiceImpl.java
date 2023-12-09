@@ -38,7 +38,6 @@ public class PortRelatedUnitServiceImpl implements IPortRelatedUnitService {
     @Override
     public PortRelatedUnitWrapper wrapper(PortRelatedUnit port) {
         PortRelatedUnitWrapper wrapper = appendixService.wrapper(port, new PortRelatedUnitWrapper());
-        userService.selectUserById(wrapper.getPrincipal());
         wrapper.setPrincipalInfo(userService.selectUserById(wrapper.getPrincipal()));
         return wrapper;
     }

@@ -35,7 +35,6 @@ public class FinanceUnitServiceImpl implements IFinanceUnitService {
     @Override
     public FinanceUnitWrapper wrapper(FinanceUnit financeUnit) {
         FinanceUnitWrapper wrapper = appendixService.wrapper(financeUnit, new FinanceUnitWrapper());
-        userService.selectUserById(wrapper.getPrincipal());
         wrapper.setPrincipalInfo(userService.selectUserById(wrapper.getPrincipal()));
         return wrapper;
     }

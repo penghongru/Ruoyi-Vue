@@ -1,6 +1,5 @@
 <script>
 import {listStore_unit} from "@/api/store/store_unit";
-import {listProduct} from "@/api/basic/product";
 
 export default {
   props: {
@@ -58,7 +57,6 @@ export default {
           storeUnitInfo = storeUnit;
         }
       })
-      console.log(storeUnitInfo)
       this.$emit('change', storeUnitInfo)
       this.$emit('input',storeUnitInfo.id)
     },
@@ -78,7 +76,7 @@ export default {
 <template>
   <el-select v-model="selectedStoreUnitId" placeholder="请选择仓库" @change="onSelectChange" clearable filterable :disabled="disable"
              :filter-method="dataFilter" @clear="clear">
-    <el-option v-for="storeUnit in storeUnitList" :key="storeUnit.id" :label="storeUnit.name" :value="storeUnit.id"/>
+    <el-option v-for="storeUnit in storeUnitList" :key="storeUnit.id" :label="storeUnit.name" :value="storeUnit.name"/>
   </el-select>
 </template>
 

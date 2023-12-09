@@ -540,7 +540,6 @@ create table jiayuhua_store_storage
     store_unit_id     bigint(20) not null comment '仓库id',
     storage_date      datetime            default current_timestamp() comment '入库日期',
     purchase_order_id bigint(20) not null comment '采购单id',
-    supplier_id       bigint(20) not null comment '采购客户id',
     principal         bigint(20) not null default 0 comment '我司负责人id',
     remark            varchar(255)        default '' comment '备注',
     create_by         varchar(64)         default '' comment '创建者',

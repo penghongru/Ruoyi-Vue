@@ -61,7 +61,6 @@ public class PortServiceImpl implements IPortService {
     @Override
     public PortWrapper wrapper(Port port) {
         PortWrapper wrapper = appendixService.wrapper(port, new PortWrapper());
-        userService.selectUserById(wrapper.getPrincipal());
         wrapper.setPrincipalInfo(userService.selectUserById(wrapper.getPrincipal()));
         return wrapper;
     }

@@ -10,7 +10,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="storeUnitId"    column="store_unit_id"    />
         <result property="storageDate"    column="storage_date"    />
         <result property="purchaseOrderId"    column="purchase_order_id"    />
-        <result property="supplierId"    column="supplier_id"    />
         <result property="principal"    column="principal"    />
         <result property="remark"    column="remark"    />
         <result property="createBy"    column="create_by"    />
@@ -20,7 +19,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectStoreStorageVo">
-        select id, num, store_unit_id, storage_date, purchase_order_id, supplier_id, principal, remark, create_by, create_time, update_by, update_time from jiayuhua_store_storage
+        select id, num, store_unit_id, storage_date, purchase_order_id, principal, remark, create_by, create_time, update_by, update_time from jiayuhua_store_storage
     </sql>
 
     <select id="selectStoreStorageList" parameterType="StoreStorage" resultMap="StoreStorageResult">
@@ -30,7 +29,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="storeUnitId != null "> and store_unit_id = #{storeUnitId}</if>
             <if test="storageDate != null "> and storage_date = #{storageDate}</if>
             <if test="purchaseOrderId != null "> and purchase_order_id = #{purchaseOrderId}</if>
-            <if test="supplierId != null "> and supplier_id = #{supplierId}</if>
             <if test="principal != null "> and principal = #{principal}</if>
         </where>
         order by update_time desc
@@ -48,7 +46,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="storeUnitId != null">store_unit_id,</if>
             <if test="storageDate != null">storage_date,</if>
             <if test="purchaseOrderId != null">purchase_order_id,</if>
-            <if test="supplierId != null">supplier_id,</if>
             <if test="principal != null">principal,</if>
             <if test="remark != null">remark,</if>
             <if test="createBy != null">create_by,</if>
@@ -61,7 +58,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="storeUnitId != null">#{storeUnitId},</if>
             <if test="storageDate != null">#{storageDate},</if>
             <if test="purchaseOrderId != null">#{purchaseOrderId},</if>
-            <if test="supplierId != null">#{supplierId},</if>
             <if test="principal != null">#{principal},</if>
             <if test="remark != null">#{remark},</if>
             <if test="createBy != null">#{createBy},</if>
@@ -78,7 +74,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="storeUnitId != null">store_unit_id = #{storeUnitId},</if>
             <if test="storageDate != null">storage_date = #{storageDate},</if>
             <if test="purchaseOrderId != null">purchase_order_id = #{purchaseOrderId},</if>
-            <if test="supplierId != null">supplier_id = #{supplierId},</if>
             <if test="principal != null">principal = #{principal},</if>
             <if test="remark != null">remark = #{remark},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
