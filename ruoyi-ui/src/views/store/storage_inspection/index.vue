@@ -1,53 +1,8 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="入库单id" prop="storeStorageId">
-        <el-input
-          v-model="queryParams.storeStorageId"
-          placeholder="请输入入库单id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="仓库id" prop="storeUnitId">
-        <el-input
-          v-model="queryParams.storeUnitId"
-          placeholder="请输入仓库id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="检测日期" prop="inspectionDate">
-        <el-date-picker clearable
-          v-model="queryParams.inspectionDate"
-          type="date"
-          value-format="yyyy-MM-dd"
-          placeholder="请选择检测日期">
-        </el-date-picker>
-      </el-form-item>
-      <el-form-item label="呕吐毒素检测" prop="vomit">
-        <el-input
-          v-model="queryParams.vomit"
-          placeholder="请输入呕吐毒素检测"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="赤霉毒素检测" prop="gibberella">
-        <el-input
-          v-model="queryParams.gibberella"
-          placeholder="请输入赤霉毒素检测"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="赤霉毒素负责人id" prop="gibberellaPrincipal">
-        <el-input
-          v-model="queryParams.gibberellaPrincipal"
-          placeholder="请输入赤霉毒素负责人id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="入库单" prop="storeStorageId">
+        <store-storage-select v-model="queryParams.storeStorageId"/>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -103,9 +58,13 @@
 
     <el-table v-loading="loading" :data="storage_inspectionList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="主键id" align="center" prop="id" />
-      <el-table-column label="入库单id" align="center" prop="storeStorageId" />
-      <el-table-column label="仓库id" align="center" prop="storeUnitId" />
+      <el-table-column label="入库单" align="center" prop="storeStorageInfo.num" >
+        <template slot-scope="scope">
+          <div style="color: #4AB7BD;cursor: pointer" @click="displayStoreStorageInspectionInfo(scope.row)">{{ scope.row.storeStorageInfo.num }}
+          </div>
+        </template>
+      </el-table-column>
+      <el-table-column label="仓库" align="center" prop="storeStorageInfo.storeUnitInfo.name" />
       <el-table-column label="检测日期" align="center" prop="inspectionDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.inspectionDate, '{y}-{m}-{d}') }}</span>
@@ -113,7 +72,7 @@
       </el-table-column>
       <el-table-column label="呕吐毒素检测" align="center" prop="vomit" />
       <el-table-column label="赤霉毒素检测" align="center" prop="gibberella" />
-      <el-table-column label="赤霉毒素负责人id" align="center" prop="gibberellaPrincipal" />
+      <el-table-column label="赤霉毒素负责人" align="center" prop="gibberellaPrincipalInfo.userName" />
       <el-table-column label="备注" align="center" prop="remark" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
@@ -134,7 +93,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -145,15 +104,12 @@
 
     <!-- 添加或修改入库质检对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="入库单id" prop="storeStorageId">
-          <el-input v-model="form.storeStorageId" placeholder="请输入入库单id" />
-        </el-form-item>
-        <el-form-item label="仓库id" prop="storeUnitId">
-          <el-input v-model="form.storeUnitId" placeholder="请输入仓库id" />
+      <el-form ref="form" :model="form" :rules="rules" label-width="120px">
+        <el-form-item label="入库单" prop="storeStorageId">
+          <store-storage-select v-model="form.storeStorageId" :disable="editStatus.disable"/>
         </el-form-item>
         <el-form-item label="检测日期" prop="inspectionDate">
-          <el-date-picker clearable
+          <el-date-picker clearable :disabled="editStatus.disable"
             v-model="form.inspectionDate"
             type="date"
             value-format="yyyy-MM-dd"
@@ -161,16 +117,16 @@
           </el-date-picker>
         </el-form-item>
         <el-form-item label="呕吐毒素检测" prop="vomit">
-          <el-input v-model="form.vomit" placeholder="请输入呕吐毒素检测" />
+          <el-input v-model="form.vomit" placeholder="请输入呕吐毒素检测" :readonly="editStatus.disable"/>
         </el-form-item>
         <el-form-item label="赤霉毒素检测" prop="gibberella">
-          <el-input v-model="form.gibberella" placeholder="请输入赤霉毒素检测" />
+          <el-input v-model="form.gibberella" placeholder="请输入赤霉毒素检测" :readonly="editStatus.disable"/>
         </el-form-item>
-        <el-form-item label="赤霉毒素负责人id" prop="gibberellaPrincipal">
-          <el-input v-model="form.gibberellaPrincipal" placeholder="请输入赤霉毒素负责人id" />
+        <el-form-item label="赤霉毒素负责人" prop="gibberellaPrincipal">
+          <user-select v-model="form.gibberellaPrincipal" :disable="editStatus.disable"/>
         </el-form-item>
         <el-form-item label="备注" prop="remark">
-          <el-input v-model="form.remark" placeholder="请输入备注" />
+          <el-input v-model="form.remark" placeholder="请输入备注" :readonly="editStatus.disable"/>
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -183,11 +139,17 @@
 
 <script>
 import { listStorage_inspection, getStorage_inspection, delStorage_inspection, addStorage_inspection, updateStorage_inspection } from "@/api/store/storage_inspection";
+import StoreStorageSelect from "@/components/StoreStorage/StoreStorageSelect.vue";
+import UserSelect from "@/components/SysUser/UserSelect.vue";
 
 export default {
   name: "Storage_inspection",
+  components: {UserSelect, StoreStorageSelect},
   data() {
     return {
+      editStatus: {
+        disable: false,
+      },
       // 遮罩层
       loading: true,
       // 选中数组
@@ -289,7 +251,18 @@ export default {
     handleAdd() {
       this.reset();
       this.open = true;
+      this.editStatus.disable = false;
       this.title = "添加入库质检";
+    },
+    displayStoreStorageInspectionInfo(row) {
+      this.reset();
+      const id = row.id || this.ids
+      getStorage_inspection(id).then(response => {
+        this.form = response.data;
+        this.open = true;
+        this.editStatus.disable = true;
+        this.title = "入库质检信息";
+      });
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
@@ -298,6 +271,7 @@ export default {
       getStorage_inspection(id).then(response => {
         this.form = response.data;
         this.open = true;
+        this.editStatus.disable = false;
         this.title = "修改入库质检";
       });
     },

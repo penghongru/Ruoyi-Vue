@@ -2,7 +2,9 @@ package com.ruoyi.store.service.impl;
 
 import java.util.List;
 import com.ruoyi.common.utils.DateUtils;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.ruoyi.store.domain.StoreStorageInspectionWrapper;
+import com.ruoyi.store.service.IStoreStorageService;
+import com.ruoyi.system.service.ISysUserService;
 import org.springframework.stereotype.Service;
 import com.ruoyi.store.mapper.StoreStorageInspectionMapper;
 import com.ruoyi.store.domain.StoreStorageInspection;
@@ -21,6 +23,21 @@ import javax.annotation.Resource;
 public class StoreStorageInspectionServiceImpl implements IStoreStorageInspectionService {
     @Resource
     private StoreStorageInspectionMapper storeStorageInspectionMapper;
+
+    @Resource
+    private IStoreStorageService storeStorageService;
+
+    @Resource
+    private ISysUserService sysUserService;
+
+    @Override
+    public StoreStorageInspectionWrapper wrapper(StoreStorageInspection storeStorageInspection) {
+        StoreStorageInspectionWrapper wrapper = new StoreStorageInspectionWrapper();
+        wrapper.copySource(storeStorageInspection);
+        wrapper.setStoreStorageInfo(storeStorageService.wrapper(storeStorageService.selectStoreStorageById(wrapper.getStoreStorageId())));
+        wrapper.setGibberellaPrincipalInfo(sysUserService.selectUserById(wrapper.getGibberellaPrincipal()));
+        return wrapper;
+    }
 
     /**
      * 查询入库质检

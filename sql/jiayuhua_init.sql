@@ -582,7 +582,6 @@ create table jiayuhua_store_storage_inspection
 (
     id                   bigint(20) not null auto_increment comment '主键id',
     store_storage_id     bigint(20) not null comment '入库单id',
-    store_unit_id        bigint(20) not null comment '仓库id',
     inspection_date      datetime            default current_timestamp() comment '检测日期',
     vomit                varchar(32)         default '' comment '呕吐毒素检测',
     gibberella           varchar(32)         default '' comment '赤霉毒素检测',
