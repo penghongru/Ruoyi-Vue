@@ -1,53 +1,8 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="出库单id" prop="storeOutboundId">
-        <el-input
-          v-model="queryParams.storeOutboundId"
-          placeholder="请输入出库单id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="仓库id" prop="storeUnitId">
-        <el-input
-          v-model="queryParams.storeUnitId"
-          placeholder="请输入仓库id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="检测日期" prop="inspectionDate">
-        <el-date-picker clearable
-          v-model="queryParams.inspectionDate"
-          type="date"
-          value-format="yyyy-MM-dd"
-          placeholder="请选择检测日期">
-        </el-date-picker>
-      </el-form-item>
-      <el-form-item label="呕吐毒素检测" prop="vomit">
-        <el-input
-          v-model="queryParams.vomit"
-          placeholder="请输入呕吐毒素检测"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="赤霉毒素检测" prop="gibberella">
-        <el-input
-          v-model="queryParams.gibberella"
-          placeholder="请输入赤霉毒素检测"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="赤霉毒素负责人id" prop="gibberellaPrincipal">
-        <el-input
-          v-model="queryParams.gibberellaPrincipal"
-          placeholder="请输入赤霉毒素负责人id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="出库单" prop="storeOutboundId">
+        <store-outbound-select v-model="queryParams.storeOutboundId"/>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -103,9 +58,13 @@
 
     <el-table v-loading="loading" :data="outbound_inspectionList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="主键id" align="center" prop="id" />
-      <el-table-column label="出库单id" align="center" prop="storeOutboundId" />
-      <el-table-column label="仓库id" align="center" prop="storeUnitId" />
+      <el-table-column label="出库单" align="center" prop="storeOutboundInfo.num" >
+        <template slot-scope="scope">
+          <div style="color: #4AB7BD;cursor: pointer" @click="displayInfo(scope.row)">{{ scope.row.storeOutboundInfo.num }}
+          </div>
+        </template>
+      </el-table-column>
+      <el-table-column label="仓库" align="center" prop="storeOutboundInfo.storeUnitInfo.name" />
       <el-table-column label="检测日期" align="center" prop="inspectionDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.inspectionDate, '{y}-{m}-{d}') }}</span>
@@ -113,7 +72,7 @@
       </el-table-column>
       <el-table-column label="呕吐毒素检测" align="center" prop="vomit" />
       <el-table-column label="赤霉毒素检测" align="center" prop="gibberella" />
-      <el-table-column label="赤霉毒素负责人id" align="center" prop="gibberellaPrincipal" />
+      <el-table-column label="赤霉毒素负责人" align="center" prop="gibberellaPrincipalInfo.userName" />
       <el-table-column label="备注" align="center" prop="remark" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
@@ -134,7 +93,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -145,15 +104,12 @@
 
     <!-- 添加或修改出库质检对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="出库单id" prop="storeOutboundId">
-          <el-input v-model="form.storeOutboundId" placeholder="请输入出库单id" />
-        </el-form-item>
-        <el-form-item label="仓库id" prop="storeUnitId">
-          <el-input v-model="form.storeUnitId" placeholder="请输入仓库id" />
+      <el-form ref="form" :model="form" :rules="rules" label-width="120px">
+        <el-form-item label="出库单" prop="storeOutboundId">
+          <store-outbound-select v-model="form.storeOutboundId" :disable="editStatus.disable"/>
         </el-form-item>
         <el-form-item label="检测日期" prop="inspectionDate">
-          <el-date-picker clearable
+          <el-date-picker clearable :disabled="editStatus.disable"
             v-model="form.inspectionDate"
             type="date"
             value-format="yyyy-MM-dd"
@@ -161,19 +117,19 @@
           </el-date-picker>
         </el-form-item>
         <el-form-item label="呕吐毒素检测" prop="vomit">
-          <el-input v-model="form.vomit" placeholder="请输入呕吐毒素检测" />
+          <el-input v-model="form.vomit" placeholder="请输入呕吐毒素检测" :readonly="editStatus.disable"/>
         </el-form-item>
         <el-form-item label="赤霉毒素检测" prop="gibberella">
-          <el-input v-model="form.gibberella" placeholder="请输入赤霉毒素检测" />
+          <el-input v-model="form.gibberella" placeholder="请输入赤霉毒素检测" :readonly="editStatus.disable"/>
         </el-form-item>
-        <el-form-item label="赤霉毒素负责人id" prop="gibberellaPrincipal">
-          <el-input v-model="form.gibberellaPrincipal" placeholder="请输入赤霉毒素负责人id" />
+        <el-form-item label="赤霉毒素负责人" prop="gibberellaPrincipal">
+          <user-select v-model="form.gibberellaPrincipal" :disable="editStatus.disable"/>
         </el-form-item>
         <el-form-item label="备注" prop="remark">
-          <el-input v-model="form.remark" placeholder="请输入备注" />
+          <el-input v-model="form.remark" placeholder="请输入备注" :readonly="editStatus.disable"/>
         </el-form-item>
       </el-form>
-      <div slot="footer" class="dialog-footer">
+      <div v-if="!editStatus.disable" slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
@@ -183,11 +139,17 @@
 
 <script>
 import { listOutbound_inspection, getOutbound_inspection, delOutbound_inspection, addOutbound_inspection, updateOutbound_inspection } from "@/api/store/outbound_inspection";
+import StoreOutboundSelect from "@/components/StoreOutbound/StoreOutboundSelect.vue";
+import UserSelect from "@/components/SysUser/UserSelect.vue";
 
 export default {
   name: "Outbound_inspection",
+  components: {UserSelect, StoreOutboundSelect},
   data() {
     return {
+      editStatus: {
+        disable: false,
+      },
       // 遮罩层
       loading: true,
       // 选中数组
@@ -289,7 +251,18 @@ export default {
     handleAdd() {
       this.reset();
       this.open = true;
+      this.editStatus.disable = false;
       this.title = "添加出库质检";
+    },
+    displayInfo(row){
+      this.reset();
+      const id = row.id || this.ids
+      getOutbound_inspection(id).then(response => {
+        this.form = response.data;
+        this.open = true;
+        this.editStatus.disable = true;
+        this.title = "出库质检信息";
+      });
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
@@ -298,6 +271,7 @@ export default {
       getOutbound_inspection(id).then(response => {
         this.form = response.data;
         this.open = true;
+        this.editStatus.disable = false;
         this.title = "修改出库质检";
       });
     },

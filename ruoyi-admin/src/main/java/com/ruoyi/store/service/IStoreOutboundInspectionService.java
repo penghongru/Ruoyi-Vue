@@ -2,6 +2,7 @@ package com.ruoyi.store.service;
 
 import java.util.List;
 import com.ruoyi.store.domain.StoreOutboundInspection;
+import com.ruoyi.store.domain.StoreOutboundInspectionWrapper;
 
 /**
  * 出库质检Service接口
@@ -10,6 +11,8 @@ import com.ruoyi.store.domain.StoreOutboundInspection;
  * @date 2023-12-08
  */
 public interface IStoreOutboundInspectionService {
+    StoreOutboundInspectionWrapper wrapper(StoreOutboundInspection storeOutboundInspection);
+
     /**
      * 查询出库质检
      * 

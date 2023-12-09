@@ -2,7 +2,9 @@ package com.ruoyi.store.service.impl;
 
 import java.util.List;
 import com.ruoyi.common.utils.DateUtils;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.ruoyi.store.domain.StoreOutboundInspectionWrapper;
+import com.ruoyi.store.service.IStoreOutboundService;
+import com.ruoyi.system.service.ISysUserService;
 import org.springframework.stereotype.Service;
 import com.ruoyi.store.mapper.StoreOutboundInspectionMapper;
 import com.ruoyi.store.domain.StoreOutboundInspection;
@@ -21,6 +23,20 @@ import javax.annotation.Resource;
 public class StoreOutboundInspectionServiceImpl implements IStoreOutboundInspectionService {
     @Resource
     private StoreOutboundInspectionMapper storeOutboundInspectionMapper;
+    @Resource
+    private IStoreOutboundService storeOutboundService;
+
+    @Resource
+    private ISysUserService sysUserService;
+
+    @Override
+    public StoreOutboundInspectionWrapper wrapper(StoreOutboundInspection storeOutboundInspection) {
+        StoreOutboundInspectionWrapper wrapper = new StoreOutboundInspectionWrapper();
+        wrapper.copySource(storeOutboundInspection);
+        wrapper.setStoreOutboundInfo(storeOutboundService.wrapper(storeOutboundService.selectStoreOutboundById(wrapper.getStoreOutboundId())));
+        wrapper.setGibberellaPrincipalInfo(sysUserService.selectUserById(wrapper.getGibberellaPrincipal()));
+        return wrapper;
+    }
 
     /**
      * 查询出库质检
