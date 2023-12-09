@@ -1,8 +1,12 @@
 package com.ruoyi.store.service.impl;
 
 import java.util.List;
+
+import com.ruoyi.basic.service.IProductService;
 import com.ruoyi.common.utils.DateUtils;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.ruoyi.store.domain.StoreOutboundDetailWrapper;
+import com.ruoyi.store.service.IStoreOutboundService;
+import com.ruoyi.store.service.IStoreStorageService;
 import org.springframework.stereotype.Service;
 import com.ruoyi.store.mapper.StoreOutboundDetailMapper;
 import com.ruoyi.store.domain.StoreOutboundDetail;
@@ -21,6 +25,26 @@ import javax.annotation.Resource;
 public class StoreOutboundDetailServiceImpl implements IStoreOutboundDetailService {
     @Resource
     private StoreOutboundDetailMapper storeOutboundDetailMapper;
+
+    @Resource
+    private IStoreStorageService storeStorageService;
+
+    @Resource
+    private IStoreOutboundService storeOutboundService;
+
+    @Resource
+    private IProductService productService;
+
+
+    @Override
+    public StoreOutboundDetailWrapper wrapper(StoreOutboundDetail storeOutboundDetail) {
+        StoreOutboundDetailWrapper wrapper = new StoreOutboundDetailWrapper();
+        wrapper.copySource(storeOutboundDetail);
+        wrapper.setStoreStorageInfo(storeStorageService.wrapper(storeStorageService.selectStoreStorageById(wrapper.getStoreStorageId())));
+        wrapper.setStoreOutboundInfo(storeOutboundService.wrapper(storeOutboundService.selectStoreOutboundById(wrapper.getStoreOutboundId())));
+        wrapper.setProductInfo(productService.selectProductById(wrapper.getProductId()));
+        return wrapper;
+    }
 
     /**
      * 查询出库详情

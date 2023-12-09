@@ -1,53 +1,14 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="出库单id" prop="storeOutboundId">
-        <el-input
-          v-model="queryParams.storeOutboundId"
-          placeholder="请输入出库单id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="出库单" prop="storeOutboundId">
+        <store-outbound-select v-model="queryParams.storeOutboundId"/>
       </el-form-item>
-      <el-form-item label="入库单id" prop="storeStorageId">
-        <el-input
-          v-model="queryParams.storeStorageId"
-          placeholder="请输入入库单id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="入库单" prop="storeStorageId">
+        <store-storage-select v-model="queryParams.storeStorageId"/>
       </el-form-item>
-      <el-form-item label="仓库id" prop="storeUnitId">
-        <el-input
-          v-model="queryParams.storeUnitId"
-          placeholder="请输入仓库id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="出库日期" prop="outboundDate">
-        <el-date-picker clearable
-          v-model="queryParams.outboundDate"
-          type="date"
-          value-format="yyyy-MM-dd"
-          placeholder="请选择出库日期">
-        </el-date-picker>
-      </el-form-item>
-      <el-form-item label="商品id" prop="productId">
-        <el-input
-          v-model="queryParams.productId"
-          placeholder="请输入商品id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="商品数量" prop="productCount">
-        <el-input
-          v-model="queryParams.productCount"
-          placeholder="请输入商品数量"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="商品" prop="productId">
+        <product-select v-model="queryParams.productId"/>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -103,17 +64,21 @@
 
     <el-table v-loading="loading" :data="outbound_detailList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="主键id" align="center" prop="id" />
-      <el-table-column label="出库单id" align="center" prop="storeOutboundId" />
-      <el-table-column label="入库单id" align="center" prop="storeStorageId" />
-      <el-table-column label="仓库id" align="center" prop="storeUnitId" />
+      <el-table-column label="出库单" align="center" prop="storeOutboundInfo.num" >
+        <template slot-scope="scope">
+          <div style="color: #4AB7BD;cursor: pointer" @click="displayInfo(scope.row)">{{ scope.row.storeOutboundInfo.num }}
+          </div>
+        </template>
+      </el-table-column>
+      <el-table-column label="入库单" align="center" prop="storeStorageInfo.num" />
+      <el-table-column label="仓库" align="center" prop="storeOutboundInfo.storeUnitInfo.name" />
+      <el-table-column label="商品" align="center" prop="productInfo.name" />
+      <el-table-column label="商品数量" align="center" prop="productCount" />
       <el-table-column label="出库日期" align="center" prop="outboundDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.outboundDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="商品id" align="center" prop="productId" />
-      <el-table-column label="商品数量" align="center" prop="productCount" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -133,7 +98,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -145,31 +110,28 @@
     <!-- 添加或修改出库详情对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="出库单id" prop="storeOutboundId">
-          <el-input v-model="form.storeOutboundId" placeholder="请输入出库单id" />
+        <el-form-item label="出库单" prop="storeOutboundId">
+          <store-outbound-select v-model="form.storeOutboundId" :disable="editStatus.disable"/>
         </el-form-item>
-        <el-form-item label="入库单id" prop="storeStorageId">
-          <el-input v-model="form.storeStorageId" placeholder="请输入入库单id" />
+        <el-form-item label="入库单" prop="storeStorageId">
+          <store-storage-select v-model="form.storeStorageId" :disable="editStatus.disable"/>
         </el-form-item>
-        <el-form-item label="仓库id" prop="storeUnitId">
-          <el-input v-model="form.storeUnitId" placeholder="请输入仓库id" />
+        <el-form-item v-if="form.storeStorageId" label="商品" prop="productId">
+          <store-outbound-dettail-product-select v-model="form.productId" :store-storage-id="form.storeStorageId" :disable="editStatus.disable"/>
+        </el-form-item>
+        <el-form-item v-if="form.productId" label="商品数量" prop="productCount">
+          <el-input v-model="form.productCount" placeholder="请输入商品数量" :readonly="editStatus.disable"/>
         </el-form-item>
         <el-form-item label="出库日期" prop="outboundDate">
-          <el-date-picker clearable
-            v-model="form.outboundDate"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择出库日期">
+          <el-date-picker clearable :disabled="editStatus.disable"
+                          v-model="form.outboundDate"
+                          type="date"
+                          value-format="yyyy-MM-dd"
+                          placeholder="请选择出库日期">
           </el-date-picker>
         </el-form-item>
-        <el-form-item label="商品id" prop="productId">
-          <el-input v-model="form.productId" placeholder="请输入商品id" />
-        </el-form-item>
-        <el-form-item label="商品数量" prop="productCount">
-          <el-input v-model="form.productCount" placeholder="请输入商品数量" />
-        </el-form-item>
       </el-form>
-      <div slot="footer" class="dialog-footer">
+      <div v-if="!editStatus.disable" slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
@@ -179,11 +141,19 @@
 
 <script>
 import { listOutbound_detail, getOutbound_detail, delOutbound_detail, addOutbound_detail, updateOutbound_detail } from "@/api/store/outbound_detail";
+import StoreOutboundSelect from "@/components/StoreOutbound/StoreOutboundSelect.vue";
+import StoreStorageSelect from "@/components/StoreStorage/StoreStorageSelect.vue";
+import ProductSelect from "@/components/Product/ProductSelect.vue";
+import StoreOutboundDettailProductSelect from "@/components/StoreOutboundDetail/StoreOutboundDettailProductSelect.vue";
 
 export default {
   name: "Outbound_detail",
+  components: {StoreOutboundDettailProductSelect, ProductSelect, StoreStorageSelect, StoreOutboundSelect},
   data() {
     return {
+      editStatus: {
+        disable: false,
+      },
       // 遮罩层
       loading: true,
       // 选中数组
@@ -290,7 +260,18 @@ export default {
     handleAdd() {
       this.reset();
       this.open = true;
+      this.editStatus.disable = false;
       this.title = "添加出库详情";
+    },
+    displayInfo(row){
+      this.reset();
+      const id = row.id || this.ids
+      getOutbound_detail(id).then(response => {
+        this.form = response.data;
+        this.open = true;
+        this.editStatus.disable = true;
+        this.title = "出库详情信息";
+      });
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
@@ -299,6 +280,7 @@ export default {
       getOutbound_detail(id).then(response => {
         this.form = response.data;
         this.open = true;
+        this.editStatus.disable = false;
         this.title = "修改出库详情";
       });
     },

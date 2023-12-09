@@ -3,6 +3,7 @@ package com.ruoyi.store.controller;
 import java.util.List;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
+
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,7 +25,7 @@ import com.ruoyi.common.core.page.TableDataInfo;
 
 /**
  * 出库详情Controller
- * 
+ *
  * @author hongru
  * @date 2023-12-08
  */
@@ -42,7 +43,7 @@ public class StoreOutboundDetailController extends BaseController {
     public TableDataInfo list(StoreOutboundDetail storeOutboundDetail) {
         startPage();
         List<StoreOutboundDetail> list = storeOutboundDetailService.selectStoreOutboundDetailList(storeOutboundDetail);
-        return getDataTable(list);
+        return getDataTableWrapper(list, v -> storeOutboundDetailService.wrapper(v));
     }
 
     /**
@@ -63,7 +64,7 @@ public class StoreOutboundDetailController extends BaseController {
     @PreAuthorize("@ss.hasPermi('store:outbound_detail:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id) {
-        return success(storeOutboundDetailService.selectStoreOutboundDetailById(id));
+        return success(storeOutboundDetailService.wrapper(storeOutboundDetailService.selectStoreOutboundDetailById(id)));
     }
 
     /**
@@ -91,7 +92,7 @@ public class StoreOutboundDetailController extends BaseController {
      */
     @PreAuthorize("@ss.hasPermi('store:outbound_detail:remove')")
     @Log(title = "出库详情", businessType = BusinessType.DELETE)
-	@DeleteMapping("/{ids}")
+    @DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(storeOutboundDetailService.deleteStoreOutboundDetailByIds(ids));
     }
