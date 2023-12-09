@@ -9,37 +9,22 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="仓库id" prop="storeUnitId">
-        <el-input
-          v-model="queryParams.storeUnitId"
-          placeholder="请输入仓库id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="仓库" prop="storeUnitId">
+        <store-unit-select v-model="queryParams.storeUnitId"/>
+      </el-form-item>
+      <el-form-item label="采购单" prop="purchaseOrderId">
+        <purchase-order-select v-model="queryParams.purchaseOrderId"/>
+      </el-form-item>
+      <el-form-item label="负责人" prop="principal">
+        <user-select v-model="queryParams.principal"/>
       </el-form-item>
       <el-form-item label="出库日期" prop="outboundDate">
         <el-date-picker clearable
-          v-model="queryParams.outboundDate"
-          type="date"
-          value-format="yyyy-MM-dd"
-          placeholder="请选择出库日期">
+                        v-model="queryParams.outboundDate"
+                        type="date"
+                        value-format="yyyy-MM-dd"
+                        placeholder="请选择出库日期">
         </el-date-picker>
-      </el-form-item>
-      <el-form-item label="采购单id" prop="purchaseOrderId">
-        <el-input
-          v-model="queryParams.purchaseOrderId"
-          placeholder="请输入采购单id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="我司负责人id" prop="principal">
-        <el-input
-          v-model="queryParams.principal"
-          placeholder="请输入我司负责人id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
       </el-form-item>
       <el-form-item label="出库形式" prop="outboundType">
         <el-select v-model="queryParams.outboundType" placeholder="请选择出库形式" clearable>
@@ -105,16 +90,21 @@
 
     <el-table v-loading="loading" :data="outboundList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="主键id" align="center" prop="id" />
-      <el-table-column label="出库单号" align="center" prop="num" />
-      <el-table-column label="仓库id" align="center" prop="storeUnitId" />
+      <el-table-column label="出库单号" align="center" prop="num" >
+        <template slot-scope="scope">
+          <div style="color: #4AB7BD;cursor: pointer" @click="displayStoreOutboundInfo(scope.row)">{{ scope.row.num }}
+          </div>
+        </template>
+      </el-table-column>
+      <el-table-column label="仓库" align="center" prop="storeUnitInfo.name" />
       <el-table-column label="出库日期" align="center" prop="outboundDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.outboundDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="采购单id" align="center" prop="purchaseOrderId" />
-      <el-table-column label="我司负责人id" align="center" prop="principal" />
+      <el-table-column label="采购单" align="center" prop="purchaseOrderInfo.orderNum" />
+      <el-table-column label="采购客户" align="center" prop="purchaseOrderInfo.supplierInfo.name" />
+      <el-table-column label="负责人" align="center" prop="principalInfo.userName" />
       <el-table-column label="出库形式" align="center" prop="outboundType">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.jiayuhua_outbound_type" :value="scope.row.outboundType"/>
@@ -140,7 +130,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -153,27 +143,27 @@
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
         <el-form-item label="出库单号" prop="num">
-          <el-input v-model="form.num" placeholder="请输入出库单号" />
+          <el-input v-model="form.num" placeholder="请输入出库单号" :readonly="editStatus.disable"/>
         </el-form-item>
-        <el-form-item label="仓库id" prop="storeUnitId">
-          <el-input v-model="form.storeUnitId" placeholder="请输入仓库id" />
+        <el-form-item label="仓库" prop="storeUnitId">
+          <store-unit-select v-model="form.storeUnitId" :disable="editStatus.disable"/>
         </el-form-item>
         <el-form-item label="出库日期" prop="outboundDate">
-          <el-date-picker clearable
+          <el-date-picker clearable :disabled="editStatus.disable"
             v-model="form.outboundDate"
             type="date"
             value-format="yyyy-MM-dd"
             placeholder="请选择出库日期">
           </el-date-picker>
         </el-form-item>
-        <el-form-item label="采购单id" prop="purchaseOrderId">
-          <el-input v-model="form.purchaseOrderId" placeholder="请输入采购单id" />
+        <el-form-item label="采购单" prop="purchaseOrderId">
+          <purchase-order-select v-model="form.purchaseOrderId" :disable="editStatus.disable"/>
         </el-form-item>
-        <el-form-item label="我司负责人id" prop="principal">
-          <el-input v-model="form.principal" placeholder="请输入我司负责人id" />
+        <el-form-item label="负责人" prop="principal">
+          <user-select v-model="form.principal" :disable="editStatus.disable"/>
         </el-form-item>
         <el-form-item label="出库形式" prop="outboundType">
-          <el-select v-model="form.outboundType" placeholder="请选择出库形式">
+          <el-select v-model="form.outboundType" placeholder="请选择出库形式" :disabled="editStatus.disable">
             <el-option
               v-for="dict in dict.type.jiayuhua_outbound_type"
               :key="dict.value"
@@ -183,10 +173,10 @@
           </el-select>
         </el-form-item>
         <el-form-item label="备注" prop="remark">
-          <el-input v-model="form.remark" placeholder="请输入备注" />
+          <el-input v-model="form.remark" placeholder="请输入备注" :readonly="editStatus.disable"/>
         </el-form-item>
       </el-form>
-      <div slot="footer" class="dialog-footer">
+      <div v-if="!editStatus.disable" slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
@@ -196,12 +186,19 @@
 
 <script>
 import { listOutbound, getOutbound, delOutbound, addOutbound, updateOutbound } from "@/api/store/outbound";
+import StoreUnitSelect from "@/components/StoreUnit/StoreUnitSelect.vue";
+import PurchaseOrderSelect from "@/components/PurchaseOrder/PurchaseOrderSelect.vue";
+import UserSelect from "@/components/SysUser/UserSelect.vue";
 
 export default {
   name: "Outbound",
+  components: {UserSelect, PurchaseOrderSelect, StoreUnitSelect},
   dicts: ['jiayuhua_outbound_type'],
   data() {
     return {
+      editStatus: {
+        disable: false,
+      },
       // 遮罩层
       loading: true,
       // 选中数组
@@ -306,7 +303,18 @@ export default {
     handleAdd() {
       this.reset();
       this.open = true;
+      this.editStatus.disable = false;
       this.title = "添加出库";
+    },
+    displayStoreOutboundInfo(row) {
+      this.reset();
+      const id = row.id || this.ids
+      getOutbound(id).then(response => {
+        this.form = response.data;
+        this.open = true;
+        this.editStatus.disable = true;
+        this.title = "修改出库";
+      });
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
@@ -315,6 +323,7 @@ export default {
       getOutbound(id).then(response => {
         this.form = response.data;
         this.open = true;
+        this.editStatus.disable = false;
         this.title = "修改出库";
       });
     },

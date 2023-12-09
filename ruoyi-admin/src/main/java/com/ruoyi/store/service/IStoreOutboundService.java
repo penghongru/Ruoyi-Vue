@@ -2,6 +2,7 @@ package com.ruoyi.store.service;
 
 import java.util.List;
 import com.ruoyi.store.domain.StoreOutbound;
+import com.ruoyi.store.domain.StoreOutboundWrapper;
 
 /**
  * 出库Service接口
@@ -10,6 +11,8 @@ import com.ruoyi.store.domain.StoreOutbound;
  * @date 2023-12-08
  */
 public interface IStoreOutboundService {
+    StoreOutboundWrapper wrapper(StoreOutbound storeStorage);
+
     /**
      * 查询出库
      * 

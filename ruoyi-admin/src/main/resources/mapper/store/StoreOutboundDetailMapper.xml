@@ -8,7 +8,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="id"    column="id"    />
         <result property="storeOutboundId"    column="store_outbound_id"    />
         <result property="storeStorageId"    column="store_storage_id"    />
-        <result property="storeUnitId"    column="store_unit_id"    />
         <result property="outboundDate"    column="outbound_date"    />
         <result property="productId"    column="product_id"    />
         <result property="productCount"    column="product_count"    />
@@ -19,7 +18,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectStoreOutboundDetailVo">
-        select id, store_outbound_id, store_storage_id, store_unit_id, outbound_date, product_id, product_count, create_by, create_time, update_by, update_time from jiayuhua_store_outbound_detail
+        select id, store_outbound_id, store_storage_id, outbound_date, product_id, product_count, create_by, create_time, update_by, update_time from jiayuhua_store_outbound_detail
     </sql>
 
     <select id="selectStoreOutboundDetailList" parameterType="StoreOutboundDetail" resultMap="StoreOutboundDetailResult">
@@ -27,7 +26,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <where>  
             <if test="storeOutboundId != null "> and store_outbound_id = #{storeOutboundId}</if>
             <if test="storeStorageId != null "> and store_storage_id = #{storeStorageId}</if>
-            <if test="storeUnitId != null "> and store_unit_id = #{storeUnitId}</if>
             <if test="outboundDate != null "> and outbound_date = #{outboundDate}</if>
             <if test="productId != null "> and product_id = #{productId}</if>
             <if test="productCount != null  and productCount != ''"> and product_count = #{productCount}</if>
@@ -45,7 +43,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="storeOutboundId != null">store_outbound_id,</if>
             <if test="storeStorageId != null">store_storage_id,</if>
-            <if test="storeUnitId != null">store_unit_id,</if>
             <if test="outboundDate != null">outbound_date,</if>
             <if test="productId != null">product_id,</if>
             <if test="productCount != null and productCount != ''">product_count,</if>
@@ -57,7 +54,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="storeOutboundId != null">#{storeOutboundId},</if>
             <if test="storeStorageId != null">#{storeStorageId},</if>
-            <if test="storeUnitId != null">#{storeUnitId},</if>
             <if test="outboundDate != null">#{outboundDate},</if>
             <if test="productId != null">#{productId},</if>
             <if test="productCount != null and productCount != ''">#{productCount},</if>
@@ -73,7 +69,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <trim prefix="SET" suffixOverrides=",">
             <if test="storeOutboundId != null">store_outbound_id = #{storeOutboundId},</if>
             <if test="storeStorageId != null">store_storage_id = #{storeStorageId},</if>
-            <if test="storeUnitId != null">store_unit_id = #{storeUnitId},</if>
             <if test="outboundDate != null">outbound_date = #{outboundDate},</if>
             <if test="productId != null">product_id = #{productId},</if>
             <if test="productCount != null and productCount != ''">product_count = #{productCount},</if>

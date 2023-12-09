@@ -27,10 +27,6 @@ public class StoreOutboundDetail extends BaseEntity{
     @Excel(name = "入库单id")
     private Long storeStorageId;
 
-    /** 仓库id */
-    @Excel(name = "仓库id")
-    private Long storeUnitId;
-
     /** 出库日期 */
     @JsonFormat(pattern = "yyyy-MM-dd")
     @Excel(name = "出库日期", width = 30, dateFormat = "yyyy-MM-dd")
@@ -65,13 +61,6 @@ public class StoreOutboundDetail extends BaseEntity{
     public Long getStoreStorageId(){
         return storeStorageId;
     }
-    public void setStoreUnitId(Long storeUnitId){
-        this.storeUnitId = storeUnitId;
-    }
-
-    public Long getStoreUnitId(){
-        return storeUnitId;
-    }
     public void setOutboundDate(Date outboundDate){
         this.outboundDate = outboundDate;
     }
@@ -100,7 +89,6 @@ public class StoreOutboundDetail extends BaseEntity{
             .append("id", getId())
             .append("storeOutboundId", getStoreOutboundId())
             .append("storeStorageId", getStoreStorageId())
-            .append("storeUnitId", getStoreUnitId())
             .append("outboundDate", getOutboundDate())
             .append("productId", getProductId())
             .append("productCount", getProductCount())

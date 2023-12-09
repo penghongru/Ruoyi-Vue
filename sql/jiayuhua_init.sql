@@ -628,7 +628,6 @@ create table jiayuhua_store_outbound_detail
     id                bigint(20)  not null auto_increment comment '主键id',
     store_outbound_id bigint(20)  not null comment '出库单id',
     store_storage_id  bigint(20)  not null comment '入库单id',
-    store_unit_id     bigint(20)  not null comment '仓库id',
     outbound_date     datetime             default current_timestamp() comment '出库日期',
     product_id        bigint(20)  not null comment '商品id',
     product_count     varchar(32) not null default '0' comment '商品数量',
@@ -649,7 +648,6 @@ create table jiayuhua_store_outbound_inspection
 (
     id                   bigint(20) not null auto_increment comment '主键id',
     store_outbound_id    bigint(20) not null comment '出库单id',
-    store_unit_id        bigint(20) not null comment '仓库id',
     inspection_date      datetime            default current_timestamp() comment '检测日期',
     vomit                varchar(32)         default '' comment '呕吐毒素检测',
     gibberella           varchar(32)         default '' comment '赤霉毒素检测',
