@@ -98,20 +98,50 @@
       <el-table-column label="备注" align="center" prop="remark" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-edit"
-            @click="handleUpdate(scope.row)"
-            v-hasPermi="['store:storage:edit']"
-          >修改</el-button>
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-delete"
-            @click="handleDelete(scope.row)"
-            v-hasPermi="['store:storage:remove']"
-          >删除</el-button>
+            <el-row :gutter="20">
+              <el-col :span="12">
+                <el-button
+                  size="mini"
+                  type="text"
+                  icon="el-icon-document"
+                  @click="handleInspection(scope.row)"
+                  v-hasPermi="['store:storage:edit']"
+                >质检
+                </el-button>
+              </el-col>
+              <el-col :span="12">
+                <el-button
+                  size="mini"
+                  type="text"
+                  icon="el-icon-s-order"
+                  @click="handleDetail(scope.row)"
+                  v-hasPermi="['store:storage:edit']"
+                >详情
+                </el-button>
+              </el-col>
+            </el-row>
+            <el-row :gutter="20">
+              <el-col :span="12">
+                <el-button
+                  size="mini"
+                  type="text"
+                  icon="el-icon-edit"
+                  @click="handleUpdate(scope.row)"
+                  v-hasPermi="['store:storage:edit']"
+                >修改
+                </el-button>
+              </el-col>
+              <el-col :span="12">
+                <el-button
+                  size="mini"
+                  type="text"
+                  icon="el-icon-delete"
+                  @click="handleDelete(scope.row)"
+                  v-hasPermi="['store:storage:remove']"
+                >删除
+                </el-button>
+              </el-col>
+            </el-row>
         </template>
       </el-table-column>
     </el-table>
@@ -156,6 +186,21 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
+
+
+    <!-- 入库单详情对话框 -->
+    <el-dialog :title="detail.title" :visible.sync="detail.open" width="60vw" append-to-body>
+      <div style="width: 100%;height: 100%">
+        <store-storage-detail-table v-model="detail.storeStorageId"/>
+      </div>
+    </el-dialog>
+    <!-- 入库单质检对话框 -->
+    <el-dialog :title="inspection.title" :visible.sync="inspection.open" width="60vw" append-to-body>
+      <div style="width: 100%;height: 100%">
+        <store-storage-detail-table v-model="inspection.storeStorageId"/>
+      </div>
+    </el-dialog>
+
   </div>
 </template>
 
@@ -164,12 +209,24 @@ import { listStorage, getStorage, delStorage, addStorage, updateStorage } from "
 import StoreUnitSelect from "@/components/StoreUnit/StoreUnitSelect.vue";
 import PurchaseOrderSelect from "@/components/PurchaseOrder/PurchaseOrderSelect.vue";
 import UserSelect from "@/components/SysUser/UserSelect.vue";
+import StoreAgreementTable from "@/components/StoreUnit/StoreAgreementTable.vue";
+import StoreStorageDetailTable from "@/components/StoreStorageDetail/StoreStorageDetailTable.vue";
 
 export default {
   name: "Storage",
-  components: {UserSelect, PurchaseOrderSelect, StoreUnitSelect},
+  components: {StoreStorageDetailTable, UserSelect, PurchaseOrderSelect, StoreUnitSelect},
   data() {
     return {
+      inspection: {
+        open: false,
+        storeStorageId: '',
+        title: '',
+      },
+      detail: {
+        open: false,
+        storeStorageId: '',
+        title: '',
+      },
       editStatus: {
         disable: false,
       },
@@ -289,6 +346,16 @@ export default {
         this.editStatus.disable = true;
         this.title = "入库信息";
       });
+    },
+    handleInspection(row) {
+      this.inspection.open = true;
+      this.inspection.storeStorageId = row.id;
+      this.inspection.title = row.num + "质检信息"
+    },
+    handleDetail(row) {
+      this.detail.open = true;
+      this.detail.storeStorageId = row.id;
+      this.detail.title = row.num + "详情信息"
     },
     /** 修改按钮操作 */
     handleUpdate(row) {

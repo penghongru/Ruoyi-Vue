@@ -1,0 +1,310 @@
+<template>
+  <div class="app-container">
+    <el-row :gutter="10" class="mb8">
+      <el-col :span="1.5">
+        <el-button
+          type="primary"
+          plain
+          icon="el-icon-plus"
+          size="mini"
+          @click="handleAdd"
+          v-hasPermi="['store:storage_inspection:add']"
+        >新增</el-button>
+      </el-col>
+      <el-col :span="1.5">
+        <el-button
+          type="success"
+          plain
+          icon="el-icon-edit"
+          size="mini"
+          :disabled="single"
+          @click="handleUpdate"
+          v-hasPermi="['store:storage_inspection:edit']"
+        >修改</el-button>
+      </el-col>
+      <el-col :span="1.5">
+        <el-button
+          type="danger"
+          plain
+          icon="el-icon-delete"
+          size="mini"
+          :disabled="multiple"
+          @click="handleDelete"
+          v-hasPermi="['store:storage_inspection:remove']"
+        >删除</el-button>
+      </el-col>
+      <el-col :span="1.5">
+        <el-button
+          type="warning"
+          plain
+          icon="el-icon-download"
+          size="mini"
+          @click="handleExport"
+          v-hasPermi="['store:storage_inspection:export']"
+        >导出</el-button>
+      </el-col>
+      <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
+    </el-row>
+
+    <el-table v-loading="loading" :data="storage_inspectionList" @selection-change="handleSelectionChange">
+      <el-table-column type="selection" width="55" align="center" />
+      <el-table-column label="入库单" align="center" prop="storeStorageInfo.num" >
+        <template slot-scope="scope">
+          <div style="color: #4AB7BD;cursor: pointer" @click="displayStoreStorageInspectionInfo(scope.row)">{{ scope.row.storeStorageInfo.num }}
+          </div>
+        </template>
+      </el-table-column>
+      <el-table-column label="仓库" align="center" prop="storeStorageInfo.storeUnitInfo.name" />
+      <el-table-column label="检测日期" align="center" prop="inspectionDate" width="180">
+        <template slot-scope="scope">
+          <span>{{ parseTime(scope.row.inspectionDate, '{y}-{m}-{d}') }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="呕吐毒素检测" align="center" prop="vomit" />
+      <el-table-column label="赤霉毒素检测" align="center" prop="gibberella" />
+      <el-table-column label="赤霉毒素负责人" align="center" prop="gibberellaPrincipalInfo.userName" />
+      <el-table-column label="备注" align="center" prop="remark" />
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+        <template slot-scope="scope">
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-edit"
+            @click="handleUpdate(scope.row)"
+            v-hasPermi="['store:storage_inspection:edit']"
+          >修改</el-button>
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-delete"
+            @click="handleDelete(scope.row)"
+            v-hasPermi="['store:storage_inspection:remove']"
+          >删除</el-button>
+        </template>
+      </el-table-column>
+    </el-table>
+
+    <pagination
+      v-show="total>0"
+      :total="total"
+      :page.sync="queryParams.pageNum"
+      :limit.sync="queryParams.pageSize"
+      @pagination="getList"
+    />
+
+    <!-- 添加或修改入库质检对话框 -->
+    <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
+      <el-form ref="form" :model="form" :rules="rules" label-width="120px">
+        <el-form-item label="入库单" prop="storeStorageId">
+          <store-storage-select v-model="form.storeStorageId" :disable="true"/>
+        </el-form-item>
+        <el-form-item label="检测日期" prop="inspectionDate">
+          <el-date-picker clearable :disabled="editStatus.disable"
+                          v-model="form.inspectionDate"
+                          type="date"
+                          value-format="yyyy-MM-dd"
+                          placeholder="请选择检测日期">
+          </el-date-picker>
+        </el-form-item>
+        <el-form-item label="呕吐毒素检测" prop="vomit">
+          <el-input v-model="form.vomit" placeholder="请输入呕吐毒素检测" :readonly="editStatus.disable"/>
+        </el-form-item>
+        <el-form-item label="赤霉毒素检测" prop="gibberella">
+          <el-input v-model="form.gibberella" placeholder="请输入赤霉毒素检测" :readonly="editStatus.disable"/>
+        </el-form-item>
+        <el-form-item label="赤霉毒素负责人" prop="gibberellaPrincipal">
+          <user-select v-model="form.gibberellaPrincipal" :disable="editStatus.disable"/>
+        </el-form-item>
+        <el-form-item label="备注" prop="remark">
+          <el-input v-model="form.remark" placeholder="请输入备注" :readonly="editStatus.disable"/>
+        </el-form-item>
+      </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button type="primary" @click="submitForm">确 定</el-button>
+        <el-button @click="cancel">取 消</el-button>
+      </div>
+    </el-dialog>
+  </div>
+</template>
+
+<script>
+import { listStorage_inspection, getStorage_inspection, delStorage_inspection, addStorage_inspection, updateStorage_inspection } from "@/api/store/storage_inspection";
+import StoreStorageSelect from "@/components/StoreStorage/StoreStorageSelect.vue";
+import UserSelect from "@/components/SysUser/UserSelect.vue";
+
+export default {
+  props: {
+    value: {
+      type: Number
+    }
+  },
+  components: {UserSelect, StoreStorageSelect},
+  data() {
+    return {
+      editStatus: {
+        disable: false,
+      },
+      // 遮罩层
+      loading: true,
+      // 选中数组
+      ids: [],
+      // 非单个禁用
+      single: true,
+      // 非多个禁用
+      multiple: true,
+      // 显示搜索条件
+      showSearch: true,
+      // 总条数
+      total: 0,
+      // 入库质检表格数据
+      storage_inspectionList: [],
+      // 弹出层标题
+      title: "",
+      // 是否显示弹出层
+      open: false,
+      // 查询参数
+      queryParams: {
+        pageNum: 1,
+        pageSize: 10,
+        storeStorageId: this.value,
+        storeUnitId: null,
+        inspectionDate: null,
+        vomit: null,
+        gibberella: null,
+        gibberellaPrincipal: null,
+      },
+      // 表单参数
+      form: {},
+      // 表单校验
+      rules: {
+        storeStorageId: [
+          { required: true, message: "入库单id不能为空", trigger: "blur" }
+        ],
+        storeUnitId: [
+          { required: true, message: "仓库id不能为空", trigger: "blur" }
+        ],
+        gibberellaPrincipal: [
+          { required: true, message: "赤霉毒素负责人id不能为空", trigger: "blur" }
+        ],
+      }
+    };
+  },
+  created() {
+    this.getList();
+  },
+  methods: {
+    /** 查询入库质检列表 */
+    getList() {
+      this.loading = true;
+      listStorage_inspection(this.queryParams).then(response => {
+        this.storage_inspectionList = response.rows;
+        this.total = response.total;
+        this.loading = false;
+      });
+    },
+    // 取消按钮
+    cancel() {
+      this.open = false;
+      this.reset();
+    },
+    // 表单重置
+    reset() {
+      this.form = {
+        id: null,
+        storeStorageId: this.value,
+        storeUnitId: null,
+        inspectionDate: null,
+        vomit: null,
+        gibberella: null,
+        gibberellaPrincipal: null,
+        remark: null,
+        createBy: null,
+        createTime: null,
+        updateBy: null,
+        updateTime: null
+      };
+      this.resetForm("form");
+    },
+    /** 搜索按钮操作 */
+    handleQuery() {
+      this.queryParams.pageNum = 1;
+      this.getList();
+    },
+    /** 重置按钮操作 */
+    resetQuery() {
+      this.resetForm("queryForm");
+      this.handleQuery();
+    },
+    // 多选框选中数据
+    handleSelectionChange(selection) {
+      this.ids = selection.map(item => item.id)
+      this.single = selection.length!==1
+      this.multiple = !selection.length
+    },
+    /** 新增按钮操作 */
+    handleAdd() {
+      this.reset();
+      this.open = true;
+      this.editStatus.disable = false;
+      this.title = "添加入库质检";
+    },
+    displayStoreStorageInspectionInfo(row) {
+      this.reset();
+      const id = row.id || this.ids
+      getStorage_inspection(id).then(response => {
+        this.form = response.data;
+        this.open = true;
+        this.editStatus.disable = true;
+        this.title = "入库质检信息";
+      });
+    },
+    /** 修改按钮操作 */
+    handleUpdate(row) {
+      this.reset();
+      const id = row.id || this.ids
+      getStorage_inspection(id).then(response => {
+        this.form = response.data;
+        this.open = true;
+        this.editStatus.disable = false;
+        this.title = "修改入库质检";
+      });
+    },
+    /** 提交按钮 */
+    submitForm() {
+      this.$refs["form"].validate(valid => {
+        if (valid) {
+          if (this.form.id != null) {
+            updateStorage_inspection(this.form).then(response => {
+              this.$modal.msgSuccess("修改成功");
+              this.open = false;
+              this.getList();
+            });
+          } else {
+            addStorage_inspection(this.form).then(response => {
+              this.$modal.msgSuccess("新增成功");
+              this.open = false;
+              this.getList();
+            });
+          }
+        }
+      });
+    },
+    /** 删除按钮操作 */
+    handleDelete(row) {
+      const ids = row.id || this.ids;
+      this.$modal.confirm('是否确认删除入库质检编号为"' + ids + '"的数据项？').then(function() {
+        return delStorage_inspection(ids);
+      }).then(() => {
+        this.getList();
+        this.$modal.msgSuccess("删除成功");
+      }).catch(() => {});
+    },
+    /** 导出按钮操作 */
+    handleExport() {
+      this.download('store/storage_inspection/export', {
+        ...this.queryParams
+      }, `storage_inspection_${new Date().getTime()}.xlsx`)
+    }
+  }
+};
+</script>

@@ -291,7 +291,6 @@ export default {
     };
   },
   created() {
-    console.log('storeId',this.value)
     this.getList();
   },
   methods: {
