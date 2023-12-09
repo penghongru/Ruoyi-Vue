@@ -558,13 +558,11 @@ create table jiayuhua_store_storage_detail
 (
     id                     bigint(20)  not null auto_increment comment '主键id',
     store_storage_id       bigint(20)  not null comment '入库单id',
-    store_unit_id          bigint(20)  not null comment '仓库id',
     storage_date           datetime             default current_timestamp() comment '入库日期',
     product_id             bigint(20)  not null comment '商品id',
     product_count          varchar(32) not null default '0' comment '商品数量',
     purchase_unit_price    varchar(32) not null default '0' comment '商品采购单价',
     purchase_invoice_price varchar(32) not null default '0' comment '商品开票单价',
-    purchase_order_id      bigint(20)  not null comment '采购单id',
     invoice_info           varchar(128)         default '0' comment '开票信息',
     drop_deduction         varchar(32)          default '0' comment '超掉量扣款',
     fleet_id               bigint(20)  not null comment '车队id',

@@ -2,6 +2,7 @@ package com.ruoyi.store.domain;
 
 import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.ruoyi.basic.service.impl.AppendixSource;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import com.ruoyi.common.annotation.Excel;
@@ -13,7 +14,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * @author hongru
  * @date 2023-12-08
  */
-public class StoreStorageDetail extends BaseEntity{
+public class StoreStorageDetail extends BaseEntity implements AppendixSource {
     private static final long serialVersionUID = 1L;
 
     /** 主键id */
@@ -22,10 +23,6 @@ public class StoreStorageDetail extends BaseEntity{
     /** 入库单id */
     @Excel(name = "入库单id")
     private Long storeStorageId;
-
-    /** 仓库id */
-    @Excel(name = "仓库id")
-    private Long storeUnitId;
 
     /** 入库日期 */
     @JsonFormat(pattern = "yyyy-MM-dd")
@@ -47,10 +44,6 @@ public class StoreStorageDetail extends BaseEntity{
     /** 商品开票单价 */
     @Excel(name = "商品开票单价")
     private String purchaseInvoicePrice;
-
-    /** 采购单id */
-    @Excel(name = "采购单id")
-    private Long purchaseOrderId;
 
     /** 开票信息 */
     @Excel(name = "开票信息")
@@ -77,13 +70,6 @@ public class StoreStorageDetail extends BaseEntity{
 
     public Long getStoreStorageId(){
         return storeStorageId;
-    }
-    public void setStoreUnitId(Long storeUnitId){
-        this.storeUnitId = storeUnitId;
-    }
-
-    public Long getStoreUnitId(){
-        return storeUnitId;
     }
     public void setStorageDate(Date storageDate){
         this.storageDate = storageDate;
@@ -120,13 +106,6 @@ public class StoreStorageDetail extends BaseEntity{
     public String getPurchaseInvoicePrice(){
         return purchaseInvoicePrice;
     }
-    public void setPurchaseOrderId(Long purchaseOrderId){
-        this.purchaseOrderId = purchaseOrderId;
-    }
-
-    public Long getPurchaseOrderId(){
-        return purchaseOrderId;
-    }
     public void setInvoiceInfo(String invoiceInfo){
         this.invoiceInfo = invoiceInfo;
     }
@@ -154,13 +133,11 @@ public class StoreStorageDetail extends BaseEntity{
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
             .append("id", getId())
             .append("storeStorageId", getStoreStorageId())
-            .append("storeUnitId", getStoreUnitId())
             .append("storageDate", getStorageDate())
             .append("productId", getProductId())
             .append("productCount", getProductCount())
             .append("purchaseUnitPrice", getPurchaseUnitPrice())
             .append("purchaseInvoicePrice", getPurchaseInvoicePrice())
-            .append("purchaseOrderId", getPurchaseOrderId())
             .append("invoiceInfo", getInvoiceInfo())
             .append("dropDeduction", getDropDeduction())
             .append("fleetId", getFleetId())

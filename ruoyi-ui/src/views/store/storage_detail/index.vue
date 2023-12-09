@@ -1,93 +1,14 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="入库单id" prop="storeStorageId">
-        <el-input
-          v-model="queryParams.storeStorageId"
-          placeholder="请输入入库单id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="入库单" prop="storeStorageId">
+        <store-storage-select v-model="queryParams.storeStorageId"/>
       </el-form-item>
-      <el-form-item label="仓库id" prop="storeUnitId">
-        <el-input
-          v-model="queryParams.storeUnitId"
-          placeholder="请输入仓库id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="商品" prop="productId">
+        <product-select v-model="queryParams.productId"/>
       </el-form-item>
-      <el-form-item label="入库日期" prop="storageDate">
-        <el-date-picker clearable
-          v-model="queryParams.storageDate"
-          type="date"
-          value-format="yyyy-MM-dd"
-          placeholder="请选择入库日期">
-        </el-date-picker>
-      </el-form-item>
-      <el-form-item label="商品id" prop="productId">
-        <el-input
-          v-model="queryParams.productId"
-          placeholder="请输入商品id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="商品数量" prop="productCount">
-        <el-input
-          v-model="queryParams.productCount"
-          placeholder="请输入商品数量"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="商品采购单价" prop="purchaseUnitPrice">
-        <el-input
-          v-model="queryParams.purchaseUnitPrice"
-          placeholder="请输入商品采购单价"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="商品开票单价" prop="purchaseInvoicePrice">
-        <el-input
-          v-model="queryParams.purchaseInvoicePrice"
-          placeholder="请输入商品开票单价"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="采购单id" prop="purchaseOrderId">
-        <el-input
-          v-model="queryParams.purchaseOrderId"
-          placeholder="请输入采购单id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="开票信息" prop="invoiceInfo">
-        <el-input
-          v-model="queryParams.invoiceInfo"
-          placeholder="请输入开票信息"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="超掉量扣款" prop="dropDeduction">
-        <el-input
-          v-model="queryParams.dropDeduction"
-          placeholder="请输入超掉量扣款"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="车队id" prop="fleetId">
-        <el-input
-          v-model="queryParams.fleetId"
-          placeholder="请输入车队id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="车队" prop="fleetId">
+        <fleet-select v-model="queryParams.fleetId"/>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -143,22 +64,26 @@
 
     <el-table v-loading="loading" :data="storage_detailList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="主键id" align="center" prop="id" />
-      <el-table-column label="入库单id" align="center" prop="storeStorageId" />
-      <el-table-column label="仓库id" align="center" prop="storeUnitId" />
+      <el-table-column label="入库单" align="center" prop="storeStorageInfo.num" >
+        <template slot-scope="scope">
+          <div style="color: #4AB7BD;cursor: pointer" @click="displayStoreStorageDetailInfo(scope.row)">{{ scope.row.storeStorageInfo.num }}
+          </div>
+        </template>
+      </el-table-column>
+      <el-table-column label="仓库" align="center" prop="storeStorageInfo.storeUnitInfo.name" />
       <el-table-column label="入库日期" align="center" prop="storageDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.storageDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="商品id" align="center" prop="productId" />
+      <el-table-column label="商品" align="center" prop="productInfo.name" />
       <el-table-column label="商品数量" align="center" prop="productCount" />
       <el-table-column label="商品采购单价" align="center" prop="purchaseUnitPrice" />
       <el-table-column label="商品开票单价" align="center" prop="purchaseInvoicePrice" />
-      <el-table-column label="采购单id" align="center" prop="purchaseOrderId" />
+      <el-table-column label="采购单" align="center" prop="storeStorageInfo.purchaseOrderInfo.orderNum" />
       <el-table-column label="开票信息" align="center" prop="invoiceInfo" />
       <el-table-column label="超掉量扣款" align="center" prop="dropDeduction" />
-      <el-table-column label="车队id" align="center" prop="fleetId" />
+      <el-table-column label="车队" align="center" prop="fleetInfo.name" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -178,7 +103,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -189,47 +114,41 @@
 
     <!-- 添加或修改入库详情对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="入库单id" prop="storeStorageId">
-          <el-input v-model="form.storeStorageId" placeholder="请输入入库单id" />
-        </el-form-item>
-        <el-form-item label="仓库id" prop="storeUnitId">
-          <el-input v-model="form.storeUnitId" placeholder="请输入仓库id" />
+      <el-form ref="form" :model="form" :rules="rules" label-width="120px">
+        <el-form-item label="入库单" prop="storeStorageId">
+          <store-storage-select v-model="form.storeStorageId" :disable="editStatus.disable"/>
         </el-form-item>
         <el-form-item label="入库日期" prop="storageDate">
-          <el-date-picker clearable
+          <el-date-picker clearable :disabled="editStatus.disable"
             v-model="form.storageDate"
             type="date"
             value-format="yyyy-MM-dd"
             placeholder="请选择入库日期">
           </el-date-picker>
         </el-form-item>
-        <el-form-item label="商品id" prop="productId">
-          <el-input v-model="form.productId" placeholder="请输入商品id" />
+        <el-form-item label="商品" prop="productId">
+          <product-select v-model="form.productId" :disable="editStatus.disable"/>
         </el-form-item>
         <el-form-item label="商品数量" prop="productCount">
-          <el-input v-model="form.productCount" placeholder="请输入商品数量" />
+          <el-input v-model="form.productCount" placeholder="请输入商品数量"  :readonly="editStatus.disable"/>
         </el-form-item>
         <el-form-item label="商品采购单价" prop="purchaseUnitPrice">
-          <el-input v-model="form.purchaseUnitPrice" placeholder="请输入商品采购单价" />
+          <el-input v-model="form.purchaseUnitPrice" placeholder="请输入商品采购单价" :readonly="editStatus.disable"/>
         </el-form-item>
         <el-form-item label="商品开票单价" prop="purchaseInvoicePrice">
-          <el-input v-model="form.purchaseInvoicePrice" placeholder="请输入商品开票单价" />
-        </el-form-item>
-        <el-form-item label="采购单id" prop="purchaseOrderId">
-          <el-input v-model="form.purchaseOrderId" placeholder="请输入采购单id" />
+          <el-input v-model="form.purchaseInvoicePrice" placeholder="请输入商品开票单价" :readonly="editStatus.disable"/>
         </el-form-item>
         <el-form-item label="开票信息" prop="invoiceInfo">
-          <el-input v-model="form.invoiceInfo" placeholder="请输入开票信息" />
+          <el-input v-model="form.invoiceInfo" placeholder="请输入开票信息" :readonly="editStatus.disable"/>
         </el-form-item>
         <el-form-item label="超掉量扣款" prop="dropDeduction">
-          <el-input v-model="form.dropDeduction" placeholder="请输入超掉量扣款" />
+          <el-input v-model="form.dropDeduction" placeholder="请输入超掉量扣款" :readonly="editStatus.disable"/>
         </el-form-item>
-        <el-form-item label="车队id" prop="fleetId">
-          <el-input v-model="form.fleetId" placeholder="请输入车队id" />
+        <el-form-item label="车队" prop="fleetId">
+          <fleet-select v-model="form.fleetId" :disable="editStatus.disable"/>
         </el-form-item>
       </el-form>
-      <div slot="footer" class="dialog-footer">
+      <div v-if="!editStatus.disable" slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
@@ -239,11 +158,20 @@
 
 <script>
 import { listStorage_detail, getStorage_detail, delStorage_detail, addStorage_detail, updateStorage_detail } from "@/api/store/storage_detail";
+import StoreStorageSelect from "@/components/StoreStorage/StoreStorageSelect.vue";
+import StoreUnitSelect from "@/components/StoreUnit/StoreUnitSelect.vue";
+import ProductSelect from "@/components/Product/ProductSelect.vue";
+import PurchaseOrderSelect from "@/components/PurchaseOrder/PurchaseOrderSelect.vue";
+import FleetSelect from "@/components/Fleet/FleetSelect.vue";
 
 export default {
   name: "Storage_detail",
+  components: {FleetSelect, PurchaseOrderSelect, ProductSelect, StoreUnitSelect, StoreStorageSelect},
   data() {
     return {
+      editStatus: {
+        disable: false,
+      },
       // 遮罩层
       loading: true,
       // 选中数组
@@ -369,7 +297,18 @@ export default {
     handleAdd() {
       this.reset();
       this.open = true;
+      this.editStatus.disable = false;
       this.title = "添加入库详情";
+    },
+    displayStoreStorageDetailInfo(row) {
+      this.reset();
+      const id = row.id || this.ids
+      getStorage_detail(id).then(response => {
+        this.form = response.data;
+        this.open = true;
+        this.editStatus.disable = true;
+        this.title = "入库详情信息";
+      });
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
@@ -378,6 +317,7 @@ export default {
       getStorage_detail(id).then(response => {
         this.form = response.data;
         this.open = true;
+        this.editStatus.disable = false;
         this.title = "修改入库详情";
       });
     },

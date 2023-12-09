@@ -2,6 +2,7 @@ package com.ruoyi.store.service;
 
 import java.util.List;
 import com.ruoyi.store.domain.StoreStorageDetail;
+import com.ruoyi.store.domain.StoreStorageDetailWrapper;
 
 /**
  * 入库详情Service接口
@@ -10,6 +11,8 @@ import com.ruoyi.store.domain.StoreStorageDetail;
  * @date 2023-12-08
  */
 public interface IStoreStorageDetailService {
+    StoreStorageDetailWrapper wrapper(StoreStorageDetail storeStorageDetail);
+
     /**
      * 查询入库详情
      * 

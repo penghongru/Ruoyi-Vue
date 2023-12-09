@@ -1,8 +1,12 @@
 package com.ruoyi.store.service.impl;
 
 import java.util.List;
+
+import com.ruoyi.basic.service.IProductService;
 import com.ruoyi.common.utils.DateUtils;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.ruoyi.store.domain.StoreStorageDetailWrapper;
+import com.ruoyi.store.service.IStoreStorageService;
+import com.ruoyi.transport.service.IFleetService;
 import org.springframework.stereotype.Service;
 import com.ruoyi.store.mapper.StoreStorageDetailMapper;
 import com.ruoyi.store.domain.StoreStorageDetail;
@@ -13,7 +17,7 @@ import javax.annotation.Resource;
 
 /**
  * 入库详情Service业务层处理
- * 
+ *
  * @author hongru
  * @date 2023-12-08
  */
@@ -22,9 +26,28 @@ public class StoreStorageDetailServiceImpl implements IStoreStorageDetailService
     @Resource
     private StoreStorageDetailMapper storeStorageDetailMapper;
 
+    @Resource
+    private IStoreStorageService storeStorageService;
+
+    @Resource
+    private IProductService productService;
+
+    @Resource
+    private IFleetService fleetService;
+
+    @Override
+    public StoreStorageDetailWrapper wrapper(StoreStorageDetail storeStorageDetail) {
+        StoreStorageDetailWrapper wrapper = new StoreStorageDetailWrapper();
+        wrapper.copySource(storeStorageDetail);
+        wrapper.setFleetInfo(fleetService.wrapper(fleetService.selectFleetById(wrapper.getFleetId())));
+        wrapper.setStoreStorageInfo(storeStorageService.wrapper(storeStorageService.selectStoreStorageById(wrapper.getStoreStorageId())));
+        wrapper.setProductInfo(productService.selectProductById(wrapper.getProductId()));
+        return wrapper;
+    }
+
     /**
      * 查询入库详情
-     * 
+     *
      * @param id 入库详情主键
      * @return 入库详情
      */
@@ -35,7 +58,7 @@ public class StoreStorageDetailServiceImpl implements IStoreStorageDetailService
 
     /**
      * 查询入库详情列表
-     * 
+     *
      * @param storeStorageDetail 入库详情
      * @return 入库详情
      */
@@ -46,7 +69,7 @@ public class StoreStorageDetailServiceImpl implements IStoreStorageDetailService
 
     /**
      * 新增入库详情
-     * 
+     *
      * @param storeStorageDetail 入库详情
      * @return 结果
      */
@@ -62,7 +85,7 @@ public class StoreStorageDetailServiceImpl implements IStoreStorageDetailService
 
     /**
      * 修改入库详情
-     * 
+     *
      * @param storeStorageDetail 入库详情
      * @return 结果
      */
@@ -76,7 +99,7 @@ public class StoreStorageDetailServiceImpl implements IStoreStorageDetailService
 
     /**
      * 批量删除入库详情
-     * 
+     *
      * @param ids 需要删除的入库详情主键
      * @return 结果
      */
@@ -87,7 +110,7 @@ public class StoreStorageDetailServiceImpl implements IStoreStorageDetailService
 
     /**
      * 删除入库详情信息
-     * 
+     *
      * @param id 入库详情主键
      * @return 结果
      */

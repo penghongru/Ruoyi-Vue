@@ -3,6 +3,7 @@ package com.ruoyi.store.controller;
 import java.util.List;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
+
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,7 +25,7 @@ import com.ruoyi.common.core.page.TableDataInfo;
 
 /**
  * 入库详情Controller
- * 
+ *
  * @author hongru
  * @date 2023-12-08
  */
@@ -42,7 +43,7 @@ public class StoreStorageDetailController extends BaseController {
     public TableDataInfo list(StoreStorageDetail storeStorageDetail) {
         startPage();
         List<StoreStorageDetail> list = storeStorageDetailService.selectStoreStorageDetailList(storeStorageDetail);
-        return getDataTable(list);
+        return getDataTableWrapper(list, v -> storeStorageDetailService.wrapper(v));
     }
 
     /**
@@ -63,7 +64,7 @@ public class StoreStorageDetailController extends BaseController {
     @PreAuthorize("@ss.hasPermi('store:storage_detail:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id) {
-        return success(storeStorageDetailService.selectStoreStorageDetailById(id));
+        return success(storeStorageDetailService.wrapper(storeStorageDetailService.selectStoreStorageDetailById(id)));
     }
 
     /**
@@ -91,7 +92,7 @@ public class StoreStorageDetailController extends BaseController {
      */
     @PreAuthorize("@ss.hasPermi('store:storage_detail:remove')")
     @Log(title = "入库详情", businessType = BusinessType.DELETE)
-	@DeleteMapping("/{ids}")
+    @DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(storeStorageDetailService.deleteStoreStorageDetailByIds(ids));
     }
