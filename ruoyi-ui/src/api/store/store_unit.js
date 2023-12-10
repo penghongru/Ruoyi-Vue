@@ -16,6 +16,13 @@ export function getStore_unit(id) {
     method: 'get'
   })
 }
+// 查询仓储单位库存
+export function getStore_unit_stock(id) {
+  return request({
+    url: '/store/store_unit/stock/' + id,
+    method: 'get'
+  })
+}
 
 // 新增仓储单位
 export function addStore_unit(data) {

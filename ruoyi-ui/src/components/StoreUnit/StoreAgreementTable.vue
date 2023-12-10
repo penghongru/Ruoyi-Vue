@@ -48,7 +48,12 @@
 
     <el-table v-loading="loading" :data="store_agreementList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="仓库" align="center" prop="storeUnitInfo.name" />
+      <el-table-column label="仓库" align="center" prop="storeUnitInfo.name" >
+        <template slot-scope="scope">
+          <div style="color: #4AB7BD;cursor: pointer" @click="displayInfo(scope.row)">{{ scope.row.storeUnitInfo.name }}
+          </div>
+        </template>
+      </el-table-column>
       <el-table-column label="协议开始时间" align="center" prop="agreementStartDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.agreementStartDate, '{y}-{m}-{d}') }}</span>
@@ -115,19 +120,19 @@
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="仓库" prop="storeId">
-              <store-unit-select v-model="form.storeId" :disable="true"/>
+              <store-unit-select v-model="form.storeId" :disable="editStatus.disable"/>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="租金" prop="rent">
-              <el-input v-model="form.rent" placeholder="请输入租金" />
+              <el-input v-model="form.rent" placeholder="请输入租金" :readonly="editStatus.disable"/>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="协议开始时间" prop="agreementStartDate">
-              <el-date-picker clearable
+              <el-date-picker clearable :disabled="editStatus.disable"
                               v-model="form.agreementStartDate"
                               type="date"
                               value-format="yyyy-MM-dd"
@@ -137,7 +142,7 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="协议结束时间" prop="agreementEndDate">
-              <el-date-picker clearable
+              <el-date-picker clearable :disabled="editStatus.disable"
                               v-model="form.agreementEndDate"
                               type="date"
                               value-format="yyyy-MM-dd"
@@ -149,24 +154,24 @@
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="免堆期(天)" prop="freeDay">
-              <el-input v-model="form.freeDay" placeholder="请输入免堆期(天)" />
+              <el-input v-model="form.freeDay" placeholder="请输入免堆期(天)" :readonly="editStatus.disable"/>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="拖车费" prop="trailerFee">
-              <el-input v-model="form.trailerFee" placeholder="请输入拖车费" />
+              <el-input v-model="form.trailerFee" placeholder="请输入拖车费" :readonly="editStatus.disable"/>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="超期费" prop="overFee">
-              <el-input v-model="form.overFee" placeholder="请输入超期费" />
+              <el-input v-model="form.overFee" placeholder="请输入超期费" :readonly="editStatus.disable"/>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="超期费用类型" prop="overFeeType">
-              <el-select v-model="form.overFeeType" placeholder="请选择超期费用类型">
+              <el-select v-model="form.overFeeType" placeholder="请选择超期费用类型" :disabled="editStatus.disable">
                 <el-option
                   v-for="dict in dict.type.jiayuhua_over_fee_type"
                   :key="dict.value"
@@ -180,12 +185,12 @@
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="装箱费" prop="packageFee">
-              <el-input v-model="form.packageFee" placeholder="请输入装箱费" />
+              <el-input v-model="form.packageFee" placeholder="请输入装箱费" :readonly="editStatus.disable"/>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="装箱费类型" prop="packageFeeType">
-              <el-select v-model="form.packageFeeType" placeholder="请选择装箱费类型">
+              <el-select v-model="form.packageFeeType" placeholder="请选择装箱费类型" :disabled="editStatus.disable">
                 <el-option
                   v-for="dict in dict.type.jiayuhua_package_fee_type"
                   :key="dict.value"
@@ -199,12 +204,12 @@
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="过磅费" prop="weighingFee">
-              <el-input v-model="form.weighingFee" placeholder="请输入过磅费" />
+              <el-input v-model="form.weighingFee" placeholder="请输入过磅费" :readonly="editStatus.disable"/>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="过磅费类型" prop="weighingFeeType">
-              <el-select v-model="form.weighingFeeType" placeholder="请选择过磅费类型">
+              <el-select v-model="form.weighingFeeType" placeholder="请选择过磅费类型" :disabled="editStatus.disable">
                 <el-option
                   v-for="dict in dict.type.jiayuhua_weighing_fee_type"
                   :key="dict.value"
@@ -239,6 +244,9 @@ export default {
   dicts: ['jiayuhua_over_fee_type', 'jiayuhua_package_fee_type', 'jiayuhua_weighing_fee_type'],
   data() {
     return {
+      editStatus: {
+        disable: false,
+      },
       // 遮罩层
       loading: true,
       // 选中数组
@@ -351,7 +359,18 @@ export default {
     handleAdd() {
       this.reset();
       this.open = true;
+      this.editStatus.disable = true;
       this.title = "添加仓储协议";
+    },
+    displayInfo(row) {
+      this.reset();
+      const id = row.id || this.ids
+      getStore_agreement(id).then(response => {
+        this.form = response.data;
+        this.open = true;
+        this.editStatus.disable = false;
+        this.title = "修改仓储协议";
+      });
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
@@ -360,6 +379,7 @@ export default {
       getStore_agreement(id).then(response => {
         this.form = response.data;
         this.open = true;
+        this.editStatus.disable = true;
         this.title = "修改仓储协议";
       });
     },

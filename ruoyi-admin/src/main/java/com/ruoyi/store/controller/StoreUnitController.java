@@ -69,6 +69,15 @@ public class StoreUnitController extends BaseController {
     }
 
     /**
+     * 获取仓储单位详细信息
+     */
+    @PreAuthorize("@ss.hasPermi('store:store_unit:query')")
+    @GetMapping(value = "/stock/{id}")
+    public AjaxResult getStock(@PathVariable("id") Long id) {
+        return success(storeUnitService.stock(id));
+    }
+
+    /**
      * 新增仓储单位
      */
     @PreAuthorize("@ss.hasPermi('store:store_unit:add')")

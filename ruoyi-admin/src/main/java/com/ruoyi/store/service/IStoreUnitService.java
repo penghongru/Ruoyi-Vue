@@ -2,6 +2,7 @@ package com.ruoyi.store.service;
 
 import java.util.List;
 import com.ruoyi.store.domain.StoreUnit;
+import com.ruoyi.store.domain.StoreUnitStock;
 import com.ruoyi.store.domain.StoreUnitWrapper;
 
 /**
@@ -60,4 +61,6 @@ public interface IStoreUnitService {
      * @return 结果
      */
      int deleteStoreUnitById(Long id);
+
+    List<StoreUnitStock> stock(Long id);
 }

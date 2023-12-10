@@ -1,15 +1,19 @@
 package com.ruoyi.store.service.impl;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
+import com.ruoyi.basic.domain.Product;
 import com.ruoyi.basic.service.IAppendixService;
+import com.ruoyi.basic.service.IProductService;
 import com.ruoyi.common.utils.DateUtils;
-import com.ruoyi.store.domain.StoreUnitWrapper;
+import com.ruoyi.store.domain.*;
+import com.ruoyi.store.service.*;
 import com.ruoyi.system.service.ISysUserService;
 import org.springframework.stereotype.Service;
 import com.ruoyi.store.mapper.StoreUnitMapper;
-import com.ruoyi.store.domain.StoreUnit;
-import com.ruoyi.store.service.IStoreUnitService;
 import com.ruoyi.common.utils.RequestThreadLocalUtil;
 
 import javax.annotation.Resource;
@@ -30,6 +34,60 @@ public class StoreUnitServiceImpl implements IStoreUnitService {
 
     @Resource
     private ISysUserService userService;
+
+    @Resource
+    private IStoreStorageService storeStorageService;
+
+    @Resource
+    private IStoreStorageDetailService storeStorageDetailService;
+
+    @Resource
+    private IStoreOutboundService storeOutboundService;
+
+    @Resource
+    private IStoreOutboundDetailService storeOutboundDetailService;
+
+    @Resource
+    private IProductService productService;
+
+
+    @Override
+    public List<StoreUnitStock> stock(Long id) {
+        Map<Long, StoreUnitStock> stockMap = new HashMap<>();
+        StoreStorage storageQuery = new StoreStorage();
+        storageQuery.setStoreUnitId(id);
+        storeStorageService.selectStoreStorageList(storageQuery).stream()
+                .flatMap(storeStorage -> {
+                    StoreStorageDetail storageDetailQuery = new StoreStorageDetail();
+                    storageDetailQuery.setStoreStorageId(storeStorage.getId());
+                    return storeStorageDetailService.selectStoreStorageDetailList(storageDetailQuery).stream();
+                })
+                .forEach(detail -> {
+                    Product product = productService.selectProductById(detail.getProductId());
+                    if (stockMap.containsKey(product.getId())) {
+                        StoreUnitStock stock = stockMap.get(product.getId());
+                        stock.setCount(stock.getCount() + Integer.parseInt(detail.getProductCount()));
+                    } else {
+                        stockMap.put(product.getId(), new StoreUnitStock(product.getId(), product.getName(), product.getUnit(), Integer.parseInt(detail.getProductCount())));
+                    }
+                });
+        StoreOutbound outboundQuery = new StoreOutbound();
+        outboundQuery.setStoreUnitId(id);
+        storeOutboundService.selectStoreOutboundList(outboundQuery).stream()
+                .flatMap(storeOutbound -> {
+                    StoreOutboundDetail outboundDetailQuery = new StoreOutboundDetail();
+                    outboundDetailQuery.setStoreOutboundId(storeOutbound.getId());
+                    return storeOutboundDetailService.selectStoreOutboundDetailList(outboundDetailQuery).stream();
+                })
+                .forEach(detail -> {
+                    Product product = productService.selectProductById(detail.getProductId());
+                    if (stockMap.containsKey(product.getId())) {
+                        StoreUnitStock stock = stockMap.get(product.getId());
+                        stock.setCount(stock.getCount() - Integer.parseInt(detail.getProductCount()));
+                    }
+                });
+        return new ArrayList<>(stockMap.values());
+    }
 
     @Override
     public StoreUnitWrapper wrapper(StoreUnit storeUnit) {

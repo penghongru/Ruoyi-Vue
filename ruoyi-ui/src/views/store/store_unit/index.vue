@@ -96,33 +96,45 @@
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-row :gutter="20">
-            <el-col :span="8">
+            <el-col :span="12">
               <el-button
                 size="mini"
                 type="text"
-                icon="el-icon-coffee-cup"
+                icon="el-icon-document"
                 @click="handleVisited(scope.row)"
-                v-hasPermi="['purchase:supplier:edit']"
+                v-hasPermi="['store:store_unit:edit']"
               >协议
               </el-button>
             </el-col>
-            <el-col :span="8">
+            <el-col :span="12">
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-s-order"
+                @click="handleStock(scope.row)"
+                v-hasPermi="['store:store_unit:edit']"
+              >库存
+              </el-button>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
+            <el-col :span="12">
               <el-button
                 size="mini"
                 type="text"
                 icon="el-icon-edit"
                 @click="handleUpdate(scope.row)"
-                v-hasPermi="['purchase:supplier:edit']"
+                v-hasPermi="['store:store_unit:edit']"
               >修改
               </el-button>
             </el-col>
-            <el-col :span="8">
+            <el-col :span="12">
               <el-button
                 size="mini"
                 type="text"
                 icon="el-icon-delete"
                 @click="handleDelete(scope.row)"
-                v-hasPermi="['purchase:supplier:remove']"
+                v-hasPermi="['store:store_unit:remove']"
               >删除
               </el-button>
             </el-col>
@@ -513,6 +525,12 @@
         <store-agreement-table v-model="agreement.storeUnitId"/>
       </div>
     </el-dialog>
+    <!-- 库存对话框 -->
+    <el-dialog :title="stock.title" :visible.sync="stock.open" width="20vw" append-to-body>
+      <div style="width: 100%;height: 100%">
+        <store-unit-stock v-model="stock.storeUnitId"/>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
@@ -523,13 +541,19 @@ import UserSelect from "@/components/SysUser/UserSelect.vue";
 import SupplierTable from "@/components/supplier/SupplierTable.vue";
 import Store_agreement from "@/components/StoreUnit/StoreAgreementTable.vue";
 import StoreAgreementTable from "@/components/StoreUnit/StoreAgreementTable.vue";
+import StoreUnitStock from "@/components/StoreUnit/StoreUnitStock.vue";
 
 export default {
   name: "Store_unit",
   dicts: ['jiayuhua_property_right'],
-  components: {StoreAgreementTable, Store_agreement, SupplierTable, UserSelect},
+  components: {StoreUnitStock, StoreAgreementTable, Store_agreement, SupplierTable, UserSelect},
   data() {
     return {
+      stock: {
+        open: false,
+        storeUnitId: '',
+        title: '',
+      },
       agreement: {
         open: false,
         storeUnitId: '',
@@ -645,6 +669,11 @@ export default {
       this.reset();
       this.open = true;
       this.title = "添加仓储单位";
+    },
+    handleStock(row) {
+      this.stock.title = row.name + '库存';
+      this.stock.storeUnitId = row.id;
+      this.stock.open = true;
     },
     handleVisited(row) {
       this.agreement.title = row.name + '仓储协议';
