@@ -2,6 +2,7 @@ package com.ruoyi.purchase.service;
 
 import java.util.List;
 import com.ruoyi.purchase.domain.PurchaseRate;
+import com.ruoyi.purchase.domain.PurchaseRateWrapper;
 
 /**
  * 采购评分Service接口
@@ -10,6 +11,8 @@ import com.ruoyi.purchase.domain.PurchaseRate;
  * @date 2023-12-10
  */
 public interface IPurchaseRateService {
+    PurchaseRateWrapper wrapper(PurchaseRate purchaseRate);
+
     /**
      * 查询采购评分
      * 

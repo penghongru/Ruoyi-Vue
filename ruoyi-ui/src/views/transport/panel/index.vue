@@ -135,7 +135,6 @@
           <dict-tag :options="dict.type.jiayuhua_belong" :value="scope.row.belong"/>
         </template>
       </el-table-column>
-      <el-table-column label="备注" align="center" prop="remark"/>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -251,7 +250,13 @@
           </el-col>
         </el-row>
       </el-form>
-      <el-divider>运输信息</el-divider>
+      <el-divider>运输详情</el-divider>
+      <el-tabs v-model="activeName" type="card">
+        <el-tab-pane label="运输状态" name="first">运输状态</el-tab-pane>
+        <el-tab-pane label="集装箱" name="second">集装箱</el-tab-pane>
+        <el-tab-pane label="车队" name="third">车队</el-tab-pane>
+        <el-tab-pane label="船务公司" name="fourth">船务公司</el-tab-pane>
+      </el-tabs>
       <div v-if="!editStatus.disable" slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
@@ -273,6 +278,7 @@ export default {
   dicts: ['jiayuhua_belong', 'jiayuhua_transport_panel_status', 'jiayuhua_transport_panel_destination_type'],
   data() {
     return {
+      activeName: 'first',
       editStatus: {
         disable: false,
       },

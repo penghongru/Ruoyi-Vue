@@ -150,6 +150,18 @@
               </el-button>
             </el-col>
           </el-row>
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-edit"
+                @click="handleRate(scope.row)"
+                v-hasPermi="['purchase:supplier:edit']"
+              >评分
+              </el-button>
+            </el-col>
+          </el-row>
         </template>
       </el-table-column>
     </el-table>
@@ -206,6 +218,12 @@
         <purchase-order-detail-table v-model="orderDetailStatus.orderId" :dialog="true"/>
       </div>
     </el-dialog>
+    <!-- 采购单评分弹窗 -->
+    <el-dialog :title="rateStatus.title" :visible.sync="rateStatus.open" width="65vw" append-to-body>
+      <div style="width: 100%;height: 100%">
+        <purchase-rate-table v-model="rateStatus.orderId" :dialog="true"/>
+      </div>
+    </el-dialog>
     <!-- 采购单成本弹窗 -->
     <el-dialog :title="costStatus.title" :visible.sync="costStatus.open" width="40vw" append-to-body>
       <div style="width: 100%;height: 100%">
@@ -224,10 +242,12 @@ import finance_agreement_table from "@/components/FinanceAgreement/FinanceAgreem
 import PurchaseOrderDetailTable from "@/components/PurchaseOrderDetail/PurchaseOrderDetailTable.vue";
 import PurchaseOrderSelect from "@/components/PurchaseOrder/PurchaseOrderSelect.vue";
 import PurchaseOrderCost from "@/components/PurchaseOrder/PurchaseOrderCost.vue";
+import PurchaseRateTable from "@/components/PurchaseRate/PurchaseRateTable.vue";
 
 export default {
   name: "Order",
   components: {
+    PurchaseRateTable,
     PurchaseOrderCost,
     PurchaseOrderSelect, PurchaseOrderDetailTable, finance_agreement_table, UserSelect, SupplierSelect
   },
@@ -248,6 +268,11 @@ export default {
         agreementId: '',
       },
       orderDetailStatus: {
+        open: false,
+        title: '',
+        orderId: '',
+      },
+      rateStatus: {
         open: false,
         title: '',
         orderId: '',
@@ -370,17 +395,20 @@ export default {
       });
     },
     handleAgreement(row) {
-      console.log(row)
       this.agreementStatus.agreementId = row.orderNum;
       console.log('orderNum', this.agreementStatus.agreementId)
       this.agreementStatus.title = "采购单融资协议信息";
       this.agreementStatus.open = true;
     },
     handleOrderDetail(row) {
-      console.log(row)
       this.orderDetailStatus.orderId = row.id;
       this.orderDetailStatus.title = "采购单详情信息";
       this.orderDetailStatus.open = true;
+    },
+    handleRate(row) {
+      this.rateStatus.orderId = row.id;
+      this.rateStatus.title = "采购单详情信息";
+      this.rateStatus.open = true;
     },
     /** 修改按钮操作 */
     handleUpdate(row) {

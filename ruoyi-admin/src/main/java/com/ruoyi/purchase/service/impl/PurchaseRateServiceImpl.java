@@ -2,7 +2,9 @@ package com.ruoyi.purchase.service.impl;
 
 import java.util.List;
 import com.ruoyi.common.utils.DateUtils;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.ruoyi.purchase.domain.PurchaseRateWrapper;
+import com.ruoyi.purchase.service.IPurchaseOrderService;
+import com.ruoyi.system.service.ISysUserService;
 import org.springframework.stereotype.Service;
 import com.ruoyi.purchase.mapper.PurchaseRateMapper;
 import com.ruoyi.purchase.domain.PurchaseRate;
@@ -21,6 +23,48 @@ import javax.annotation.Resource;
 public class PurchaseRateServiceImpl implements IPurchaseRateService {
     @Resource
     private PurchaseRateMapper purchaseRateMapper;
+
+    @Resource
+    private IPurchaseOrderService purchaseOrderService;
+
+    @Resource
+    private ISysUserService userService;
+
+    @Override
+    public PurchaseRateWrapper wrapper(PurchaseRate purchaseRate) {
+        PurchaseRateWrapper wrapper = new PurchaseRateWrapper();
+        wrapper.copySource(purchaseRate);
+        wrapper.setEvaluateInfo(userService.selectUserById(wrapper.getEvaluateUserId()));
+        wrapper.setPurchaseOrderInfo(purchaseOrderService.wrapper(purchaseOrderService.selectPurchaseOrderById(wrapper.getOrderId())));
+        float sum = 0.0f;
+        float count = 0.0f;
+        if (purchaseRate.getLoadCreditRate() != 0.0) {
+            sum += purchaseRate.getLoadCreditRate();
+            count++;
+        }
+        if (purchaseRate.getLoaderCoordinateRate() != 0.0) {
+            sum += purchaseRate.getLoaderCoordinateRate();
+            count++;
+        }
+        if (purchaseRate.getMonitorRemunerationRate() != 0.0) {
+            sum += purchaseRate.getMonitorRemunerationRate();
+            count++;
+        }
+        if (purchaseRate.getPackageDeviceRate() != 0.0) {
+            sum += purchaseRate.getPackageDeviceRate();
+            count++;
+        }
+        if (purchaseRate.getPackageSpeedRate() != 0.0) {
+            sum += purchaseRate.getPackageSpeedRate();
+            count++;
+        }
+        if (purchaseRate.getProductQualityRate() != 0.0) {
+            sum += purchaseRate.getProductQualityRate();
+            count++;
+        }
+        wrapper.setOverallRate(sum / count);
+        return wrapper;
+    }
 
     /**
      * 查询采购评分
