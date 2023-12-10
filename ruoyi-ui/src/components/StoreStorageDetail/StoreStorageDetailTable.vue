@@ -1,6 +1,9 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+      <el-form-item label="入库单" prop="storeStorageId" v-if="!dialog">
+        <store-storage-select v-model="queryParams.storeStorageId"/>
+      </el-form-item>
       <el-form-item label="商品" prop="productId">
         <product-select v-model="queryParams.productId"/>
       </el-form-item>
@@ -113,7 +116,7 @@
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="120px">
         <el-form-item label="入库单" prop="storeStorageId">
-          <store-storage-select v-model="form.storeStorageId" :disable="true"/>
+          <store-storage-select v-model="form.storeStorageId" :disable="dialog || editStatus.disable"/>
         </el-form-item>
         <el-form-item label="入库日期" prop="storageDate">
           <el-date-picker clearable :disabled="editStatus.disable"
@@ -165,6 +168,10 @@ export default {
   props: {
     value: {
       type: Number
+    },
+    dialog: {
+      type: Boolean,
+      default: false,
     }
   },
   components: {FleetSelect, PurchaseOrderSelect, ProductSelect, StoreUnitSelect, StoreStorageSelect},
@@ -261,7 +268,7 @@ export default {
       this.form = {
         id: null,
         storeStorageId: this.value,
-        storeUnitId: this.value,
+        storeUnitId: null,
         storageDate: null,
         productId: null,
         productCount: null,
@@ -297,6 +304,7 @@ export default {
     /** 新增按钮操作 */
     handleAdd() {
       this.reset();
+      this.form.storeStorageId = this.dialog ? this.value : null;
       this.open = true;
       this.editStatus.disable = false;
       this.title = "添加入库详情";

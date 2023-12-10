@@ -534,7 +534,7 @@
     <!-- 供应商拜访记录对话框 -->
     <el-dialog :title="visitRecord.title" :visible.sync="visitRecord.open" width="60vw" append-to-body>
       <div style="width: 100%;height: 100%">
-        <supplier-table v-model="visitRecord.supplierId"/>
+        <supplier-table v-model="visitRecord.supplierId" :dialog="true"/>
       </div>
     </el-dialog>
   </div>

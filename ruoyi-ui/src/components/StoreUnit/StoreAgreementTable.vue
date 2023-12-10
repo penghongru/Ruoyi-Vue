@@ -1,5 +1,14 @@
 <template>
   <div class="app-container">
+    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px" v-if="!dialog">
+      <el-form-item label="仓库" prop="storeId">
+        <store-unit-select v-model="queryParams.storeId"/>
+      </el-form-item>
+      <el-form-item>
+        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
+        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+      </el-form-item>
+    </el-form>
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
         <el-button
@@ -120,7 +129,7 @@
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="仓库" prop="storeId">
-              <store-unit-select v-model="form.storeId" :disable="editStatus.disable"/>
+              <store-unit-select v-model="form.storeId" :disable="dialog ||editStatus.disable"/>
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -221,7 +230,7 @@
           </el-col>
         </el-row>
       </el-form>
-      <div slot="footer" class="dialog-footer">
+      <div v-if="!editStatus.disable" slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
@@ -238,6 +247,10 @@ export default {
   props: {
     value: {
       type: Number
+    },
+    dialog: {
+      type: Boolean,
+      default: false,
     }
   },
   components: {UserSelect, StoreUnitSelect},
@@ -359,7 +372,8 @@ export default {
     handleAdd() {
       this.reset();
       this.open = true;
-      this.editStatus.disable = true;
+      this.form.storeId = this.dialog ? this.value : null;
+      this.editStatus.disable = false;
       this.title = "添加仓储协议";
     },
     displayInfo(row) {
@@ -368,8 +382,8 @@ export default {
       getStore_agreement(id).then(response => {
         this.form = response.data;
         this.open = true;
-        this.editStatus.disable = false;
-        this.title = "修改仓储协议";
+        this.editStatus.disable = true;
+        this.title = "仓储协议信息";
       });
     },
     /** 修改按钮操作 */
@@ -379,7 +393,7 @@ export default {
       getStore_agreement(id).then(response => {
         this.form = response.data;
         this.open = true;
-        this.editStatus.disable = true;
+        this.editStatus.disable = false;
         this.title = "修改仓储协议";
       });
     },

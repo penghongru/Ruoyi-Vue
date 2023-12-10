@@ -475,7 +475,7 @@ export default {
     /** 新增按钮操作 */
     handleAdd() {
       this.reset();
-      this.form.agreementNum = this.value
+      this.form.agreementNum = this.dialog ? this.value : null;
       this.open = true;
       this.editStatus.disable = false;
       this.title = "添加融资协议";

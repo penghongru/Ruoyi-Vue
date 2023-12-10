@@ -1,5 +1,15 @@
 <template>
   <div class="app-container">
+    <el-form v-if="!dialog" :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch"
+             label-width="68px">
+      <el-form-item label="入库单" prop="storeStorageId">
+        <store-storage-select v-model="queryParams.storeStorageId"/>
+      </el-form-item>
+      <el-form-item>
+        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
+        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+      </el-form-item>
+    </el-form>
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
         <el-button
@@ -9,7 +19,8 @@
           size="mini"
           @click="handleAdd"
           v-hasPermi="['store:storage_inspection:add']"
-        >新增</el-button>
+        >新增
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -20,7 +31,8 @@
           :disabled="single"
           @click="handleUpdate"
           v-hasPermi="['store:storage_inspection:edit']"
-        >修改</el-button>
+        >修改
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -31,7 +43,8 @@
           :disabled="multiple"
           @click="handleDelete"
           v-hasPermi="['store:storage_inspection:remove']"
-        >删除</el-button>
+        >删除
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -41,29 +54,31 @@
           size="mini"
           @click="handleExport"
           v-hasPermi="['store:storage_inspection:export']"
-        >导出</el-button>
+        >导出
+        </el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
     <el-table v-loading="loading" :data="storage_inspectionList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="入库单" align="center" prop="storeStorageInfo.num" >
+      <el-table-column type="selection" width="55" align="center"/>
+      <el-table-column label="入库单" align="center" prop="storeStorageInfo.num">
         <template slot-scope="scope">
-          <div style="color: #4AB7BD;cursor: pointer" @click="displayStoreStorageInspectionInfo(scope.row)">{{ scope.row.storeStorageInfo.num }}
+          <div style="color: #4AB7BD;cursor: pointer" @click="displayStoreStorageInspectionInfo(scope.row)">
+            {{ scope.row.storeStorageInfo.num }}
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="仓库" align="center" prop="storeStorageInfo.storeUnitInfo.name" />
+      <el-table-column label="仓库" align="center" prop="storeStorageInfo.storeUnitInfo.name"/>
       <el-table-column label="检测日期" align="center" prop="inspectionDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.inspectionDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="呕吐毒素检测" align="center" prop="vomit" />
-      <el-table-column label="赤霉毒素检测" align="center" prop="gibberella" />
-      <el-table-column label="赤霉毒素负责人" align="center" prop="gibberellaPrincipalInfo.userName" />
-      <el-table-column label="备注" align="center" prop="remark" />
+      <el-table-column label="呕吐毒素检测" align="center" prop="vomit"/>
+      <el-table-column label="赤霉毒素检测" align="center" prop="gibberella"/>
+      <el-table-column label="赤霉毒素负责人" align="center" prop="gibberellaPrincipalInfo.userName"/>
+      <el-table-column label="备注" align="center" prop="remark"/>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -72,14 +87,16 @@
             icon="el-icon-edit"
             @click="handleUpdate(scope.row)"
             v-hasPermi="['store:storage_inspection:edit']"
-          >修改</el-button>
+          >修改
+          </el-button>
           <el-button
             size="mini"
             type="text"
             icon="el-icon-delete"
             @click="handleDelete(scope.row)"
             v-hasPermi="['store:storage_inspection:remove']"
-          >删除</el-button>
+          >删除
+          </el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -96,7 +113,7 @@
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="120px">
         <el-form-item label="入库单" prop="storeStorageId">
-          <store-storage-select v-model="form.storeStorageId" :disable="true"/>
+          <store-storage-select v-model="form.storeStorageId" :disable="dialog || editStatus.disable"/>
         </el-form-item>
         <el-form-item label="检测日期" prop="inspectionDate">
           <el-date-picker clearable :disabled="editStatus.disable"
@@ -119,7 +136,7 @@
           <el-input v-model="form.remark" placeholder="请输入备注" :readonly="editStatus.disable"/>
         </el-form-item>
       </el-form>
-      <div slot="footer" class="dialog-footer">
+      <div v-if="!editStatus.disable" slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
@@ -128,7 +145,13 @@
 </template>
 
 <script>
-import { listStorage_inspection, getStorage_inspection, delStorage_inspection, addStorage_inspection, updateStorage_inspection } from "@/api/store/storage_inspection";
+import {
+  listStorage_inspection,
+  getStorage_inspection,
+  delStorage_inspection,
+  addStorage_inspection,
+  updateStorage_inspection
+} from "@/api/store/storage_inspection";
 import StoreStorageSelect from "@/components/StoreStorage/StoreStorageSelect.vue";
 import UserSelect from "@/components/SysUser/UserSelect.vue";
 
@@ -136,6 +159,10 @@ export default {
   props: {
     value: {
       type: Number
+    },
+    dialog: {
+      type: Boolean,
+      default: false,
     }
   },
   components: {UserSelect, StoreStorageSelect},
@@ -178,13 +205,13 @@ export default {
       // 表单校验
       rules: {
         storeStorageId: [
-          { required: true, message: "入库单id不能为空", trigger: "blur" }
+          {required: true, message: "入库单id不能为空", trigger: "blur"}
         ],
         storeUnitId: [
-          { required: true, message: "仓库id不能为空", trigger: "blur" }
+          {required: true, message: "仓库id不能为空", trigger: "blur"}
         ],
         gibberellaPrincipal: [
-          { required: true, message: "赤霉毒素负责人id不能为空", trigger: "blur" }
+          {required: true, message: "赤霉毒素负责人id不能为空", trigger: "blur"}
         ],
       }
     };
@@ -238,13 +265,14 @@ export default {
     // 多选框选中数据
     handleSelectionChange(selection) {
       this.ids = selection.map(item => item.id)
-      this.single = selection.length!==1
+      this.single = selection.length !== 1
       this.multiple = !selection.length
     },
     /** 新增按钮操作 */
     handleAdd() {
       this.reset();
       this.open = true;
+      this.form.storeStorageId = this.dialog ? this.value : null;
       this.editStatus.disable = false;
       this.title = "添加入库质检";
     },
@@ -292,12 +320,13 @@ export default {
     /** 删除按钮操作 */
     handleDelete(row) {
       const ids = row.id || this.ids;
-      this.$modal.confirm('是否确认删除入库质检编号为"' + ids + '"的数据项？').then(function() {
+      this.$modal.confirm('是否确认删除入库质检编号为"' + ids + '"的数据项？').then(function () {
         return delStorage_inspection(ids);
       }).then(() => {
         this.getList();
         this.$modal.msgSuccess("删除成功");
-      }).catch(() => {});
+      }).catch(() => {
+      });
     },
     /** 导出按钮操作 */
     handleExport() {

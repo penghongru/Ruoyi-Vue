@@ -191,13 +191,13 @@
     <!-- 入库单详情对话框 -->
     <el-dialog :title="detail.title" :visible.sync="detail.open" width="60vw" append-to-body>
       <div style="width: 100%;height: 100%">
-        <store-storage-detail-table v-model="detail.storeStorageId"/>
+        <store-storage-detail-table v-model="detail.storeStorageId" :dialog="true"/>
       </div>
     </el-dialog>
     <!-- 入库单质检对话框 -->
     <el-dialog :title="inspection.title" :visible.sync="inspection.open" width="60vw" append-to-body>
       <div style="width: 100%;height: 100%">
-        <store-storage-inspection-table v-model="inspection.storeStorageId"/>
+        <store-storage-inspection-table v-model="inspection.storeStorageId" :dialog="true"/>
       </div>
     </el-dialog>
 

@@ -216,13 +216,13 @@
     <!-- 出库单详情对话框 -->
     <el-dialog :title="detail.title" :visible.sync="detail.open" width="60vw" append-to-body>
       <div style="width: 100%;height: 100%">
-        <store-outbound-detail-table v-model="detail.storeOutboundId"/>
+        <store-outbound-detail-table v-model="detail.storeOutboundId" :dialog="true"/>
       </div>
     </el-dialog>
     <!-- 出库单质检对话框 -->
     <el-dialog :title="inspection.title" :visible.sync="inspection.open" width="60vw" append-to-body>
       <div style="width: 100%;height: 100%">
-        <store-outbound-inspection-table v-model="inspection.storeOutboundId"/>
+        <store-outbound-inspection-table v-model="inspection.storeOutboundId" :dialog="true"/>
       </div>
     </el-dialog>
 

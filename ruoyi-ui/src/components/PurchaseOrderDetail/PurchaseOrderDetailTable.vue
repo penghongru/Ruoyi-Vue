@@ -400,7 +400,7 @@ export default {
     /** 新增按钮操作 */
     handleAdd() {
       this.reset();
-      this.form.orderId = this.value;
+      this.form.orderId = this.dialog ? this.value : null;
       this.open = true;
       this.title = "添加采购单详情";
     },

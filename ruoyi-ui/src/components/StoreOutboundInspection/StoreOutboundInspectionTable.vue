@@ -1,5 +1,14 @@
 <template>
   <div class="app-container">
+    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px" v-if="!dialog">
+      <el-form-item label="出库单" prop="storeOutboundId">
+        <store-outbound-select v-model="queryParams.storeOutboundId"/>
+      </el-form-item>
+      <el-form-item>
+        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
+        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+      </el-form-item>
+    </el-form>
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
         <el-button
@@ -96,7 +105,7 @@
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="120px">
         <el-form-item label="出库单" prop="storeOutboundId">
-          <store-outbound-select v-model="form.storeOutboundId" :disable="true"/>
+          <store-outbound-select v-model="form.storeOutboundId" :disable="dialog || editStatus.disable"/>
         </el-form-item>
         <el-form-item label="检测日期" prop="inspectionDate">
           <el-date-picker clearable :disabled="editStatus.disable"
@@ -136,6 +145,10 @@ export default {
   props: {
     value: {
       type: Number
+    },
+    dialog: {
+      type: Boolean,
+      default: false,
     }
   },
   components: {UserSelect, StoreOutboundSelect},
@@ -245,6 +258,7 @@ export default {
     handleAdd() {
       this.reset();
       this.open = true;
+      this.form.storeOutboundId = this.dialog ? this.value : null;
       this.editStatus.disable = false;
       this.title = "添加出库质检";
     },

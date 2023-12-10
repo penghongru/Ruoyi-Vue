@@ -522,7 +522,7 @@
     <!-- 仓储协议对话框 -->
     <el-dialog :title="agreement.title" :visible.sync="agreement.open" width="60vw" append-to-body>
       <div style="width: 100%;height: 100%">
-        <store-agreement-table v-model="agreement.storeUnitId"/>
+        <store-agreement-table v-model="agreement.storeUnitId" :dialog="true"/>
       </div>
     </el-dialog>
     <!-- 库存对话框 -->
