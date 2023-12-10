@@ -197,13 +197,13 @@
     <!-- 采购单融资协议弹窗 -->
     <el-dialog :title="agreementStatus.title" :visible.sync="agreementStatus.open" width="65vw" append-to-body>
       <div style="width: 100%;height: 100%">
-        <finance_agreement_table v-model="agreementStatus.agreementId"/>
+        <finance_agreement_table v-model="agreementStatus.agreementId" :dialog="true"/>
       </div>
     </el-dialog>
     <!-- 采购单详情弹窗 -->
     <el-dialog :title="orderDetailStatus.title" :visible.sync="orderDetailStatus.open" width="65vw" append-to-body>
       <div style="width: 100%;height: 100%">
-        <purchase-order-detail-table v-model="orderDetailStatus.orderId"/>
+        <purchase-order-detail-table v-model="orderDetailStatus.orderId" :dialog="true"/>
       </div>
     </el-dialog>
     <!-- 采购单成本弹窗 -->

@@ -1,6 +1,9 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+      <el-form-item v-if="!dialog" label="采购单" prop="orderId">
+        <purchase-order-select v-model="queryParams.orderId"/>
+      </el-form-item>
       <el-form-item label="商品" prop="productId">
         <product-select v-model="queryParams.productId"/>
       </el-form-item>
@@ -145,7 +148,7 @@
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="采购单" prop="orderId">
-              <purchase-order-select v-model="form.orderId" :disable="true"/>
+              <purchase-order-select v-model="form.orderId" :disable="dialog || editStatus.disable"/>
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -269,6 +272,10 @@ export default {
   props: {
     value: {
       type: Number
+    },
+    dialog: {
+      type: Boolean,
+      default: false,
     }
   },
   components: {PurchaseOrderSelect, ProductSelect},

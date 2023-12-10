@@ -1,6 +1,14 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+      <el-form-item label="合同号" prop="agreementNum" v-if="!dialog">
+        <el-input
+          v-model="queryParams.agreementNum"
+          placeholder="请输入合同号"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
       <el-form-item label="融资公司" prop="financeCompanyId">
         <finance-unit-select v-model="queryParams.financeCompanyId"/>
       </el-form-item>
@@ -147,24 +155,24 @@
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="合同号" prop="agreementNum" >
-              <el-input v-model="form.agreementNum" placeholder="请输入合同号" readonly/>
+              <el-input v-model="form.agreementNum" placeholder="请输入合同号" :readonly="dialog || editStatus.disable"/>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="协议号" prop="protocolNum">
-              <el-input v-model="form.protocolNum" placeholder="请输入协议号"/>
+              <el-input v-model="form.protocolNum" placeholder="请输入协议号" :readonly="editStatus.disable"/>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="融资公司" prop="financeCompanyId">
-              <finance-unit-select v-model="form.financeCompanyId"/>
+              <finance-unit-select v-model="form.financeCompanyId" :disable="editStatus.disable"/>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="付款委托到期时间" prop="paymentOrderExpires">
-              <el-date-picker clearable
+              <el-date-picker clearable :disabled="editStatus.disable"
                               v-model="form.paymentOrderExpires"
                               type="date"
                               value-format="yyyy-MM-dd"
@@ -176,7 +184,7 @@
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="协议开始时间" prop="agreementStartDate">
-              <el-date-picker clearable
+              <el-date-picker clearable :disabled="editStatus.disable"
                               v-model="form.agreementStartDate"
                               type="date"
                               value-format="yyyy-MM-dd"
@@ -186,7 +194,7 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="协议结束时间" prop="agreementEndDate">
-              <el-date-picker clearable
+              <el-date-picker clearable :disabled="editStatus.disable"
                               v-model="form.agreementEndDate"
                               type="date"
                               value-format="yyyy-MM-dd"
@@ -198,12 +206,12 @@
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="利息" prop="interest">
-              <el-input v-model="form.interest" placeholder="请输入利息"/>
+              <el-input v-model="form.interest" placeholder="请输入利息" :readonly="editStatus.disable"/>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="利息类型" prop="interestType">
-              <el-select v-model="form.interestType" placeholder="请选择利息类型">
+              <el-select v-model="form.interestType" placeholder="请选择利息类型" :disabled="editStatus.disable">
                 <el-option
                   v-for="dict in dict.type.jiayuhua_finance_fee_type"
                   :key="dict.value"
@@ -217,12 +225,12 @@
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="租金" prop="rent">
-              <el-input v-model="form.rent" placeholder="请输入租金"/>
+              <el-input v-model="form.rent" placeholder="请输入租金" :readonly="editStatus.disable"/>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="租金类型" prop="rentType">
-              <el-select v-model="form.rentType" placeholder="请选择租金类型">
+              <el-select v-model="form.rentType" placeholder="请选择租金类型" :disabled="editStatus.disable">
                 <el-option
                   v-for="dict in dict.type.jiayuhua_finance_fee_type"
                   :key="dict.value"
@@ -236,12 +244,12 @@
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="利润" prop="profit">
-              <el-input v-model="form.profit" placeholder="请输入利润"/>
+              <el-input v-model="form.profit" placeholder="请输入利润" :readonly="editStatus.disable"/>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="利润类型" prop="profitType">
-              <el-select v-model="form.profitType" placeholder="请选择利润类型">
+              <el-select v-model="form.profitType" placeholder="请选择利润类型" :disabled="editStatus.disable">
                 <el-option
                   v-for="dict in dict.type.jiayuhua_finance_fee_type"
                   :key="dict.value"
@@ -255,12 +263,12 @@
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="仓储费" prop="store">
-              <el-input v-model="form.store" placeholder="请输入仓储费"/>
+              <el-input v-model="form.store" placeholder="请输入仓储费" :readonly="editStatus.disable"/>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="仓储费用" prop="storeType">
-              <el-select v-model="form.storeType" placeholder="请选择仓储费用">
+              <el-select v-model="form.storeType" placeholder="请选择仓储费用" :disabled="editStatus.disable">
                 <el-option
                   v-for="dict in dict.type.jiayuhua_finance_fee_type"
                   :key="dict.value"
@@ -272,7 +280,7 @@
           </el-col>
         </el-row>
         <el-divider content-position="center">融资协议拓展费用信息</el-divider>
-        <el-row :gutter="10" class="mb8">
+        <el-row :gutter="10" class="mb8" v-if="!editStatus.disable">
           <el-col :span="1.5">
             <el-button type="primary" icon="el-icon-plus" size="mini" @click="handleAddFinanceAgreementExt">添加
             </el-button>
@@ -287,12 +295,12 @@
           <el-table-column type="selection" width="50" align="center"/>
           <el-table-column label="名称" prop="name" min-width="150">
             <template slot-scope="scope">
-              <el-input v-model="scope.row.name" placeholder="请输入名称"/>
+              <el-input v-model="scope.row.name" placeholder="请输入名称" :disabled="editStatus.disable"/>
             </template>
           </el-table-column>
           <el-table-column label="类型" prop="type" min-width="150">
             <template slot-scope="scope">
-              <el-select v-model="scope.row.type" placeholder="请选择类型">
+              <el-select v-model="scope.row.type" placeholder="请选择类型" :disabled="editStatus.disable">
                 <el-option
                   v-for="dict in dict.type.jiayuhua_finance_fee_type"
                   :key="dict.value"
@@ -304,176 +312,15 @@
           </el-table-column>
           <el-table-column label="费用" prop="value" min-width="150">
             <template slot-scope="scope">
-              <el-input v-model="scope.row.value" placeholder="请输入费用"/>
+              <el-input v-model="scope.row.value" placeholder="请输入费用" :readonly="editStatus.disable"/>
             </template>
           </el-table-column>
         </el-table>
       </el-form>
-      <div slot="footer" class="dialog-footer">
+      <div v-if="!editStatus.disable" slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
-    </el-dialog>
-    <!-- 融资协议信息对话框 -->
-    <el-dialog :title="display.title" :visible.sync="display.open" width="60vw" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="140px">
-        <el-divider>融资协议信息</el-divider>
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="合同号" prop="agreementNum">
-              <el-input v-model="form.agreementNum" placeholder="请输入合同号" readonly/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="协议号" prop="protocolNum">
-              <el-input v-model="form.protocolNum" placeholder="请输入协议号" readonly/>
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="融资公司" prop="financeCompanyId">
-              <finance-unit-select v-model="form.financeCompanyId" :disable="true"/>
-              <!--              <el-input v-model="form.financeUnitInfo.name === null ? '' :form.financeUnitInfo.name" readonly/>-->
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="付款委托到期时间" prop="paymentOrderExpires">
-              <el-date-picker clearable :disabled="true"
-                              v-model="form.paymentOrderExpires"
-                              type="date"
-                              value-format="yyyy-MM-dd"
-                              placeholder="请选择付款委托到期时间">
-              </el-date-picker>
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="协议开始时间" prop="agreementStartDate">
-              <el-date-picker clearable :disabled="true"
-                              v-model="form.agreementStartDate"
-                              type="date"
-                              value-format="yyyy-MM-dd"
-                              placeholder="请选择协议开始时间">
-              </el-date-picker>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="协议结束时间" prop="agreementEndDate">
-              <el-date-picker clearable :disabled="true"
-                              v-model="form.agreementEndDate"
-                              type="date"
-                              value-format="yyyy-MM-dd"
-                              placeholder="请选择协议结束时间">
-              </el-date-picker>
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="利息" prop="interest">
-              <el-input v-model="form.interest" placeholder="请输入利息" readonly/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="利息类型" prop="interestType">
-              <el-select v-model="form.interestType" placeholder="请选择利息类型" :disabled="true">
-                <el-option
-                  v-for="dict in dict.type.jiayuhua_finance_fee_type"
-                  :key="dict.value"
-                  :label="dict.label"
-                  :value="dict.value"
-                ></el-option>
-              </el-select>
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="租金" prop="rent">
-              <el-input v-model="form.rent" placeholder="请输入租金" readonly/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="租金类型" prop="rentType">
-              <el-select v-model="form.rentType" placeholder="请选择租金类型" :disabled="true">
-                <el-option
-                  v-for="dict in dict.type.jiayuhua_finance_fee_type"
-                  :key="dict.value"
-                  :label="dict.label"
-                  :value="dict.value"
-                ></el-option>
-              </el-select>
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="利润" prop="profit">
-              <el-input v-model="form.profit" placeholder="请输入利润" readonly/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="利润类型" prop="profitType">
-              <el-select v-model="form.profitType" placeholder="请选择利润类型" :disabled="true">
-                <el-option
-                  v-for="dict in dict.type.jiayuhua_finance_fee_type"
-                  :key="dict.value"
-                  :label="dict.label"
-                  :value="dict.value"
-                ></el-option>
-              </el-select>
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="仓储费" prop="store">
-              <el-input v-model="form.store" placeholder="请输入仓储费" readonly/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="仓储费用" prop="storeType">
-              <el-select v-model="form.storeType" placeholder="请选择仓储费用" :disabled="true">
-                <el-option
-                  v-for="dict in dict.type.jiayuhua_finance_fee_type"
-                  :key="dict.value"
-                  :label="dict.label"
-                  :value="dict.value"
-                ></el-option>
-              </el-select>
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-divider content-position="center">融资协议拓展费用信息</el-divider>
-        <el-table :data="financeAgreementExtList" :row-class-name="rowFinanceAgreementExtIndex"
-                  @selection-change="handleFinanceAgreementExtSelectionChange" ref="financeAgreementExt">
-          <el-table-column type="selection" width="50" align="center"/>
-          <el-table-column label="名称" prop="name" min-width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.name" placeholder="请输入名称" readonly/>
-            </template>
-          </el-table-column>
-          <el-table-column label="类型" prop="type" min-width="150">
-            <template slot-scope="scope">
-              <el-select v-model="scope.row.type" placeholder="请选择类型" :disabled="true">
-                <el-option
-                  v-for="dict in dict.type.jiayuhua_finance_fee_type"
-                  :key="dict.value"
-                  :label="dict.label"
-                  :value="dict.value"
-                ></el-option>
-              </el-select>
-            </template>
-          </el-table-column>
-          <el-table-column label="费用" prop="value" min-width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.value" placeholder="请输入费用" readonly/>
-            </template>
-          </el-table-column>
-        </el-table>
-      </el-form>
     </el-dialog>
   </div>
 </template>
@@ -492,17 +339,20 @@ export default {
   props: {
     value: {
       type: String
+    },
+    dialog: {
+      type: Boolean,
+      default: false,
     }
   },
   components: {FinanceUnitSelect},
   dicts: ['jiayuhua_finance_fee_type'],
   data() {
     return {
-      orderNum: '',
-      display: {
-        open: false,
-        title: '仓储单位信息',
+      editStatus: {
+        disable: false,
       },
+      orderNum: '',
       // 遮罩层
       loading: true,
       // 选中数组
@@ -567,16 +417,6 @@ export default {
     this.getList();
   },
   methods: {
-    displayFinanceAgreementInfo(row) {
-      this.reset();
-      const id = row.id || this.ids
-      getFinance_agreement(id).then(response => {
-        this.form = response.data;
-        this.financeAgreementExtList = response.data.financeAgreementExtList;
-        this.display.open = true;
-        this.display.title = '融资协议信息';
-      });
-    },
     /** 查询融资协议列表 */
     getList() {
       this.loading = true;
@@ -637,7 +477,19 @@ export default {
       this.reset();
       this.form.agreementNum = this.value
       this.open = true;
+      this.editStatus.disable = false;
       this.title = "添加融资协议";
+    },
+    displayFinanceAgreementInfo(row) {
+      this.reset();
+      const id = row.id || this.ids
+      getFinance_agreement(id).then(response => {
+        this.form = response.data;
+        this.financeAgreementExtList = response.data.financeAgreementExtList;
+        this.editStatus.disable = true;
+        this.open = true;
+        this.title = "修改融资协议";
+      });
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
@@ -646,6 +498,7 @@ export default {
       getFinance_agreement(id).then(response => {
         this.form = response.data;
         this.financeAgreementExtList = response.data.financeAgreementExtList;
+        this.editStatus.disable = false;
         this.open = true;
         this.title = "修改融资协议";
       });
