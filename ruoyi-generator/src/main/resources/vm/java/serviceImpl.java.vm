@@ -55,6 +55,18 @@ public class ${ClassName}ServiceImpl implements I${ClassName}Service {
         return ${className}Mapper.select${ClassName}List(${className});
     }
 
+
+    /**
+     * 查询${functionName}列表
+     *
+     * @param  ${pkColumn.javaField}s
+     * @return ${functionName}集合
+     */
+    @Override
+    public List<${ClassName}> select${ClassName}ListBy${pkColumn.capJavaField}s(${pkColumn.javaType}[] ${pkColumn.javaField}s){
+        return ${className}Mapper.select${ClassName}ListBy${pkColumn.capJavaField}s(${pkColumn.javaField}s);
+    }
+
     /**
      * 新增${functionName}
      * 

@@ -9,7 +9,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 商品对象 jiayuhua_product
  * 
  * @author hongru
- * @date 2023-12-07
+ * @date 2023-12-11
  */
 public class Product extends BaseEntity{
     private static final long serialVersionUID = 1L;

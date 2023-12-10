@@ -30,6 +30,14 @@ public interface ${ClassName}Mapper {
      List<${ClassName}> select${ClassName}List(${ClassName} ${className});
 
     /**
+     * 查询${functionName}列表
+     *
+     * @param  ${pkColumn.javaField}s
+     * @return ${functionName}集合
+     */
+     List<${ClassName}> select${ClassName}ListBy${pkColumn.capJavaField}s(${pkColumn.javaType}[] ${pkColumn.javaField}s);
+
+    /**
      * 新增${functionName}
      * 
      * @param ${className} ${functionName}

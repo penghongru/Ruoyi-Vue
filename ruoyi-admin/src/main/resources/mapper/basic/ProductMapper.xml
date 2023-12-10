@@ -18,6 +18,17 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         select id, name, unit, create_by, create_time, update_by, update_time from jiayuhua_product
     </sql>
 
+
+    <select id="selectProductListByIds" parameterType="String" resultMap="ProductResult">
+        <include refid="selectProductVo"/>
+        where
+        id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        order by update_time desc
+    </select>
+
     <select id="selectProductList" parameterType="Product" resultMap="ProductResult">
         <include refid="selectProductVo"/>
         <where>  
@@ -64,6 +75,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         </trim>
         where id = #{id}
     </update>
+
+
 
     <delete id="deleteProductById" parameterType="Long">
         delete from jiayuhua_product where id = #{id}

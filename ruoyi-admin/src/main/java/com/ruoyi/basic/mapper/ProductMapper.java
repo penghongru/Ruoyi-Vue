@@ -7,7 +7,7 @@ import com.ruoyi.basic.domain.Product;
  * 商品Mapper接口
  * 
  * @author hongru
- * @date 2023-12-07
+ * @date 2023-12-11
  */
 public interface ProductMapper {
     /**
@@ -25,6 +25,14 @@ public interface ProductMapper {
      * @return 商品集合
      */
      List<Product> selectProductList(Product product);
+
+    /**
+     * 查询商品列表
+     *
+     * @param Long[] ids
+     * @return 商品集合
+     */
+     List<Product> selectProductListByIds(Long[] ids);
 
     /**
      * 新增商品

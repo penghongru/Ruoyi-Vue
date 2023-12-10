@@ -15,7 +15,7 @@ import javax.annotation.Resource;
  * 商品Service业务层处理
  * 
  * @author hongru
- * @date 2023-12-07
+ * @date 2023-12-11
  */
 @Service
 public class ProductServiceImpl implements IProductService {
@@ -42,6 +42,18 @@ public class ProductServiceImpl implements IProductService {
     @Override
     public List<Product> selectProductList(Product product) {
         return productMapper.selectProductList(product);
+    }
+
+
+    /**
+     * 查询商品列表
+     *
+     * @param  ids
+     * @return 商品集合
+     */
+    @Override
+    public List<Product> selectProductListByIds(Long[] ids){
+        return productMapper.selectProductListByIds(ids);
     }
 
     /**

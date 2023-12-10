@@ -7,7 +7,7 @@ import com.ruoyi.basic.domain.Product;
  * 商品Service接口
  * 
  * @author hongru
- * @date 2023-12-07
+ * @date 2023-12-11
  */
 public interface IProductService {
     /**
@@ -17,6 +17,14 @@ public interface IProductService {
      * @return 商品
      */
      Product selectProductById(Long id);
+
+    /**
+     * 查询商品列表
+     *
+     * @param  ids
+     * @return 商品集合
+     */
+    List<Product> selectProductListByIds(Long[] ids);
 
     /**
      * 查询商品列表

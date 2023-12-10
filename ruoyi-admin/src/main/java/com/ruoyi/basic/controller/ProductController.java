@@ -26,7 +26,7 @@ import com.ruoyi.common.core.page.TableDataInfo;
  * 商品Controller
  * 
  * @author hongru
- * @date 2023-12-07
+ * @date 2023-12-11
  */
 @RestController
 @RequestMapping("/basic/product")
