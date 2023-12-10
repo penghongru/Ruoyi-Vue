@@ -2,6 +2,7 @@ package com.ruoyi.sell.service;
 
 import java.util.List;
 import com.ruoyi.sell.domain.Customer;
+import com.ruoyi.sell.domain.CustomerWrapper;
 
 /**
  * 销售客户Service接口
@@ -10,6 +11,8 @@ import com.ruoyi.sell.domain.Customer;
  * @date 2023-12-10
  */
 public interface ICustomerService {
+    CustomerWrapper wrapper(Customer customer);
+
     /**
      * 查询销售客户
      * 
@@ -32,7 +35,7 @@ public interface ICustomerService {
      * @param customer 销售客户
      * @return 结果
      */
-     Customer insertCustomer(Customer customer);
+    CustomerWrapper insertCustomer(CustomerWrapper customer);
 
     /**
      * 修改销售客户
@@ -40,7 +43,7 @@ public interface ICustomerService {
      * @param customer 销售客户
      * @return 结果
      */
-     Customer updateCustomer(Customer customer);
+    CustomerWrapper updateCustomer(CustomerWrapper customer);
 
     /**
      * 批量删除销售客户

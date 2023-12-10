@@ -3,6 +3,8 @@ package com.ruoyi.sell.controller;
 import java.util.List;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
+
+import com.ruoyi.sell.domain.CustomerWrapper;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -42,7 +44,7 @@ public class CustomerController extends BaseController {
     public TableDataInfo list(Customer customer) {
         startPage();
         List<Customer> list = customerService.selectCustomerList(customer);
-        return getDataTable(list);
+        return getDataTableWrapper(list,v-> customerService.wrapper(v));
     }
 
     /**
@@ -63,7 +65,7 @@ public class CustomerController extends BaseController {
     @PreAuthorize("@ss.hasPermi('sell:customer:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id) {
-        return success(customerService.selectCustomerById(id));
+        return success(customerService.wrapper(customerService.selectCustomerById(id)));
     }
 
     /**
@@ -72,7 +74,7 @@ public class CustomerController extends BaseController {
     @PreAuthorize("@ss.hasPermi('sell:customer:add')")
     @Log(title = "销售客户", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@RequestBody Customer customer) {
+    public AjaxResult add(@RequestBody CustomerWrapper customer) {
         return AjaxResult.success(customerService.insertCustomer(customer));
     }
 
@@ -82,7 +84,7 @@ public class CustomerController extends BaseController {
     @PreAuthorize("@ss.hasPermi('sell:customer:edit')")
     @Log(title = "销售客户", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@RequestBody Customer customer) {
+    public AjaxResult edit(@RequestBody CustomerWrapper customer) {
         return AjaxResult.success(customerService.updateCustomer(customer));
     }
 

@@ -1,8 +1,12 @@
 package com.ruoyi.sell.service.impl;
 
 import java.util.List;
+
+import com.ruoyi.basic.service.IAppendixService;
+import com.ruoyi.basic.service.IPortService;
 import com.ruoyi.common.utils.DateUtils;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.ruoyi.sell.domain.CustomerWrapper;
+import com.ruoyi.system.service.ISysUserService;
 import org.springframework.stereotype.Service;
 import com.ruoyi.sell.mapper.CustomerMapper;
 import com.ruoyi.sell.domain.Customer;
@@ -21,6 +25,23 @@ import javax.annotation.Resource;
 public class CustomerServiceImpl implements ICustomerService {
     @Resource
     private CustomerMapper customerMapper;
+
+    @Resource
+    private IAppendixService appendixService;
+
+    @Resource
+    private ISysUserService userService;
+    @Resource
+    private IPortService portService;
+
+
+    @Override
+    public CustomerWrapper wrapper(Customer customer) {
+        CustomerWrapper wrapper = appendixService.wrapper(customer, new CustomerWrapper());
+        wrapper.setPrincipalInfo(userService.selectUserById(wrapper.getPrincipal()));
+        wrapper.setPortInfo(portService.wrapper(portService.selectPortById(wrapper.getShipPortId())));
+        return wrapper;
+    }
 
     /**
      * 查询销售客户
@@ -51,12 +72,13 @@ public class CustomerServiceImpl implements ICustomerService {
      * @return 结果
      */
     @Override
-    public Customer insertCustomer(Customer customer) {
+    public CustomerWrapper insertCustomer(CustomerWrapper customer) {
         customer.setCreateBy(RequestThreadLocalUtil.getLoginUser().getUsername());
         customer.setCreateTime(DateUtils.getNowDate());
         customer.setUpdateBy(RequestThreadLocalUtil.getLoginUser().getUsername());
         customer.setUpdateTime(DateUtils.getNowDate());
         customerMapper.insertCustomer(customer);
+        appendixService.insertAppendixList(customer);
         return customer;
     }
 
@@ -67,10 +89,11 @@ public class CustomerServiceImpl implements ICustomerService {
      * @return 结果
      */
     @Override
-    public Customer updateCustomer(Customer customer) {
+    public CustomerWrapper updateCustomer(CustomerWrapper customer) {
         customer.setUpdateBy(RequestThreadLocalUtil.getLoginUser().getUsername());
         customer.setUpdateTime(DateUtils.getNowDate());
         customerMapper.updateCustomer(customer);
+        appendixService.updateAppendixList(customer);
         return customer;
     }
 
@@ -82,6 +105,9 @@ public class CustomerServiceImpl implements ICustomerService {
      */
     @Override
     public int deleteCustomerByIds(Long[] ids) {
+        for (Long id : ids) {
+            appendixService.deleteAppendixList(wrapper(selectCustomerById(id)));
+        }
         return customerMapper.deleteCustomerByIds(ids);
     }
 
@@ -93,6 +119,7 @@ public class CustomerServiceImpl implements ICustomerService {
      */
     @Override
     public int deleteCustomerById(Long id) {
+        appendixService.deleteAppendixList(wrapper(selectCustomerById(id)));
         return customerMapper.deleteCustomerById(id);
     }
 }

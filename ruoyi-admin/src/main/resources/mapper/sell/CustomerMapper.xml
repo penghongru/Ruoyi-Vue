@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
-PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ruoyi.sell.mapper.CustomerMapper">
-    
+
     <resultMap type="Customer" id="CustomerResult">
         <result property="id"    column="id"    />
         <result property="name"    column="name"    />
@@ -27,6 +27,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="invoiceTaxId"    column="invoice_tax_id"    />
         <result property="invoiceAddress"    column="invoice_address"    />
         <result property="invoiceTel"    column="invoice_tel"    />
+        <result property="accountPeriod"    column="account_period"    />
         <result property="shipAddress"    column="ship_address"    />
         <result property="shipPortId"    column="ship_port_id"    />
         <result property="creditLine"    column="credit_line"    />
@@ -39,12 +40,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectCustomerVo">
-        select id, name, tax_id, credit_id, register_address, register_capital, collection_name, collection_account, bank_name, principal, business_contract, business_contract_tel, business_principal, business_principal_tel, statement_contract, statement_tel, email, fax, invoice_name, invoice_tax_id, invoice_address, invoice_tel, ship_address, ship_port_id, credit_line, license_expiry, entrust_expiry, create_by, create_time, update_by, update_time from jiayuhua_customer
+        select id, name, tax_id, credit_id, register_address, register_capital, collection_name, collection_account, bank_name, principal, business_contract, business_contract_tel, business_principal, business_principal_tel, statement_contract, statement_tel, email, fax, invoice_name, invoice_tax_id, invoice_address, invoice_tel, account_period, ship_address, ship_port_id, credit_line, license_expiry, entrust_expiry, create_by, create_time, update_by, update_time from jiayuhua_customer
     </sql>
 
     <select id="selectCustomerList" parameterType="Customer" resultMap="CustomerResult">
         <include refid="selectCustomerVo"/>
-        <where>  
+        <where>
             <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
             <if test="taxId != null  and taxId != ''"> and tax_id = #{taxId}</if>
             <if test="creditId != null  and creditId != ''"> and credit_id = #{creditId}</if>
@@ -66,20 +67,21 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="invoiceTaxId != null  and invoiceTaxId != ''"> and invoice_tax_id = #{invoiceTaxId}</if>
             <if test="invoiceAddress != null  and invoiceAddress != ''"> and invoice_address = #{invoiceAddress}</if>
             <if test="invoiceTel != null  and invoiceTel != ''"> and invoice_tel = #{invoiceTel}</if>
+            <if test="accountPeriod != null  and accountPeriod != ''"> and account_period = #{accountPeriod}</if>
             <if test="shipAddress != null  and shipAddress != ''"> and ship_address = #{shipAddress}</if>
             <if test="shipPortId != null "> and ship_port_id = #{shipPortId}</if>
             <if test="creditLine != null  and creditLine != ''"> and credit_line = #{creditLine}</if>
-            <if test="licenseExpiry != null "> and license_expiry = #{licenseExpiry}</if>
-            <if test="entrustExpiry != null "> and entrust_expiry = #{entrustExpiry}</if>
+            <if test="params.beginLicenseExpiry != null and params.beginLicenseExpiry != '' and params.endLicenseExpiry != null and params.endLicenseExpiry != ''"> and license_expiry between #{params.beginLicenseExpiry} and #{params.endLicenseExpiry}</if>
+            <if test="params.beginEntrustExpiry != null and params.beginEntrustExpiry != '' and params.endEntrustExpiry != null and params.endEntrustExpiry != ''"> and entrust_expiry between #{params.beginEntrustExpiry} and #{params.endEntrustExpiry}</if>
         </where>
         order by update_time desc
     </select>
-    
+
     <select id="selectCustomerById" parameterType="Long" resultMap="CustomerResult">
         <include refid="selectCustomerVo"/>
         where id = #{id}
     </select>
-        
+
     <insert id="insertCustomer" parameterType="Customer" useGeneratedKeys="true" keyProperty="id">
         insert into jiayuhua_customer
         <trim prefix="(" suffix=")" suffixOverrides=",">
@@ -104,6 +106,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="invoiceTaxId != null">invoice_tax_id,</if>
             <if test="invoiceAddress != null">invoice_address,</if>
             <if test="invoiceTel != null">invoice_tel,</if>
+            <if test="accountPeriod != null">account_period,</if>
             <if test="shipAddress != null">ship_address,</if>
             <if test="shipPortId != null">ship_port_id,</if>
             <if test="creditLine != null and creditLine != ''">credit_line,</if>
@@ -113,7 +116,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
             <if test="updateTime != null">update_time,</if>
-         </trim>
+        </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="name != null">#{name},</if>
             <if test="taxId != null">#{taxId},</if>
@@ -136,6 +139,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="invoiceTaxId != null">#{invoiceTaxId},</if>
             <if test="invoiceAddress != null">#{invoiceAddress},</if>
             <if test="invoiceTel != null">#{invoiceTel},</if>
+            <if test="accountPeriod != null">#{accountPeriod},</if>
             <if test="shipAddress != null">#{shipAddress},</if>
             <if test="shipPortId != null">#{shipPortId},</if>
             <if test="creditLine != null and creditLine != ''">#{creditLine},</if>
@@ -145,7 +149,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
-         </trim>
+        </trim>
     </insert>
 
     <update id="updateCustomer" parameterType="Customer">
@@ -172,6 +176,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="invoiceTaxId != null">invoice_tax_id = #{invoiceTaxId},</if>
             <if test="invoiceAddress != null">invoice_address = #{invoiceAddress},</if>
             <if test="invoiceTel != null">invoice_tel = #{invoiceTel},</if>
+            <if test="accountPeriod != null">account_period = #{accountPeriod},</if>
             <if test="shipAddress != null">ship_address = #{shipAddress},</if>
             <if test="shipPortId != null">ship_port_id = #{shipPortId},</if>
             <if test="creditLine != null and creditLine != ''">credit_line = #{creditLine},</if>
@@ -190,7 +195,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </delete>
 
     <delete id="deleteCustomerByIds" parameterType="String">
-        delete from jiayuhua_customer where id in 
+        delete from jiayuhua_customer where id in
         <foreach item="id" collection="array" open="(" separator="," close=")">
             #{id}
         </foreach>

@@ -47,7 +47,7 @@
           plain
           icon="el-icon-plus"
           size="mini"
-          @click="handleVisited"
+          @click="handleAdd"
           v-hasPermi="['purchase:supplier:add']"
         >新增
         </el-button>
