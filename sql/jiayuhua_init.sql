@@ -662,6 +662,34 @@ create table jiayuhua_store_outbound_inspection
   auto_increment = 1000000 comment = '出库质检表';
 
 
+-- ----------------------------
+-- 24、运输面板表
+-- ----------------------------
+drop table if exists jiayuhua_transport_panel;
+create table jiayuhua_transport_panel
+(
+    id                bigint(20)  not null auto_increment comment '主键id',
+    purchase_order_id bigint(20)  not null comment '采购单id',
+    sales_order_id    bigint(20) comment '销售单id',
+    outset_id         bigint(20)  not null comment '起点仓库id',
+    destination_type  varchar(16) not null comment '目的地类型',
+    destination_id    bigint(20)  not null comment '目的地id',
+    product_id        bigint(20)  not null comment '商品',
+    productCount      int          default 0 comment '商品数量',
+    transport_status  varchar(16)  default '' comment '运输状态',
+    belong            varchar(16)  default '' comment '当前归属',
+    remark            varchar(255) default '' comment '备注',
+    create_by         varchar(64)  default '' comment '创建者',
+    create_time       datetime comment '创建时间',
+    update_by         varchar(64)  default '' comment '更新者',
+    update_time       datetime comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 1000000 comment = '运输面板表';
+
+
+
+
 
 
 
