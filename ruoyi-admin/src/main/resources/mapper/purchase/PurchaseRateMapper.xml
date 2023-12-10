@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.purchase.mapper.PurchaseRateMapper">
+    
+    <resultMap type="PurchaseRate" id="PurchaseRateResult">
+        <result property="id"    column="id"    />
+        <result property="orderId"    column="order_id"    />
+        <result property="rateDate"    column="rate_date"    />
+        <result property="evaluate"    column="evaluate"    />
+        <result property="evaluateUserId"    column="evaluate_user_id"    />
+        <result property="productQualityRate"    column="product_quality_rate"    />
+        <result property="packageDeviceRate"    column="package_device_rate"    />
+        <result property="packageSpeedRate"    column="package_speed_rate"    />
+        <result property="loaderCoordinateRate"    column="loader_coordinate_rate"    />
+        <result property="loadCreditRate"    column="load_credit_rate"    />
+        <result property="monitorRemunerationRate"    column="monitor_remuneration_rate"    />
+        <result property="remark"    column="remark"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectPurchaseRateVo">
+        select id, order_id, rate_date, evaluate, evaluate_user_id, product_quality_rate, package_device_rate, package_speed_rate, loader_coordinate_rate, load_credit_rate, monitor_remuneration_rate, remark, create_by, create_time, update_by, update_time from jiayuhua_purchase_rate
+    </sql>
+
+    <select id="selectPurchaseRateList" parameterType="PurchaseRate" resultMap="PurchaseRateResult">
+        <include refid="selectPurchaseRateVo"/>
+        <where>  
+            <if test="orderId != null "> and order_id = #{orderId}</if>
+            <if test="params.beginRateDate != null and params.beginRateDate != '' and params.endRateDate != null and params.endRateDate != ''"> and rate_date between #{params.beginRateDate} and #{params.endRateDate}</if>
+            <if test="evaluate != null  and evaluate != ''"> and evaluate = #{evaluate}</if>
+            <if test="evaluateUserId != null "> and evaluate_user_id = #{evaluateUserId}</if>
+            <if test="params.beginProductQualityRate != null and params.beginProductQualityRate != '' and params.endProductQualityRate != null and params.endProductQualityRate != ''"> and product_quality_rate between #{params.beginProductQualityRate} and #{params.endProductQualityRate}</if>
+            <if test="params.beginPackageDeviceRate != null and params.beginPackageDeviceRate != '' and params.endPackageDeviceRate != null and params.endPackageDeviceRate != ''"> and package_device_rate between #{params.beginPackageDeviceRate} and #{params.endPackageDeviceRate}</if>
+            <if test="params.beginPackageSpeedRate != null and params.beginPackageSpeedRate != '' and params.endPackageSpeedRate != null and params.endPackageSpeedRate != ''"> and package_speed_rate between #{params.beginPackageSpeedRate} and #{params.endPackageSpeedRate}</if>
+            <if test="params.beginLoaderCoordinateRate != null and params.beginLoaderCoordinateRate != '' and params.endLoaderCoordinateRate != null and params.endLoaderCoordinateRate != ''"> and loader_coordinate_rate between #{params.beginLoaderCoordinateRate} and #{params.endLoaderCoordinateRate}</if>
+            <if test="params.beginLoadCreditRate != null and params.beginLoadCreditRate != '' and params.endLoadCreditRate != null and params.endLoadCreditRate != ''"> and load_credit_rate between #{params.beginLoadCreditRate} and #{params.endLoadCreditRate}</if>
+            <if test="params.beginMonitorRemunerationRate != null and params.beginMonitorRemunerationRate != '' and params.endMonitorRemunerationRate != null and params.endMonitorRemunerationRate != ''"> and monitor_remuneration_rate between #{params.beginMonitorRemunerationRate} and #{params.endMonitorRemunerationRate}</if>
+        </where>
+        order by update_time desc
+    </select>
+    
+    <select id="selectPurchaseRateById" parameterType="Long" resultMap="PurchaseRateResult">
+        <include refid="selectPurchaseRateVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertPurchaseRate" parameterType="PurchaseRate" useGeneratedKeys="true" keyProperty="id">
+        insert into jiayuhua_purchase_rate
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="orderId != null">order_id,</if>
+            <if test="rateDate != null">rate_date,</if>
+            <if test="evaluate != null">evaluate,</if>
+            <if test="evaluateUserId != null">evaluate_user_id,</if>
+            <if test="productQualityRate != null">product_quality_rate,</if>
+            <if test="packageDeviceRate != null">package_device_rate,</if>
+            <if test="packageSpeedRate != null">package_speed_rate,</if>
+            <if test="loaderCoordinateRate != null">loader_coordinate_rate,</if>
+            <if test="loadCreditRate != null">load_credit_rate,</if>
+            <if test="monitorRemunerationRate != null">monitor_remuneration_rate,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="orderId != null">#{orderId},</if>
+            <if test="rateDate != null">#{rateDate},</if>
+            <if test="evaluate != null">#{evaluate},</if>
+            <if test="evaluateUserId != null">#{evaluateUserId},</if>
+            <if test="productQualityRate != null">#{productQualityRate},</if>
+            <if test="packageDeviceRate != null">#{packageDeviceRate},</if>
+            <if test="packageSpeedRate != null">#{packageSpeedRate},</if>
+            <if test="loaderCoordinateRate != null">#{loaderCoordinateRate},</if>
+            <if test="loadCreditRate != null">#{loadCreditRate},</if>
+            <if test="monitorRemunerationRate != null">#{monitorRemunerationRate},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updatePurchaseRate" parameterType="PurchaseRate">
+        update jiayuhua_purchase_rate
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="orderId != null">order_id = #{orderId},</if>
+            <if test="rateDate != null">rate_date = #{rateDate},</if>
+            <if test="evaluate != null">evaluate = #{evaluate},</if>
+            <if test="evaluateUserId != null">evaluate_user_id = #{evaluateUserId},</if>
+            <if test="productQualityRate != null">product_quality_rate = #{productQualityRate},</if>
+            <if test="packageDeviceRate != null">package_device_rate = #{packageDeviceRate},</if>
+            <if test="packageSpeedRate != null">package_speed_rate = #{packageSpeedRate},</if>
+            <if test="loaderCoordinateRate != null">loader_coordinate_rate = #{loaderCoordinateRate},</if>
+            <if test="loadCreditRate != null">load_credit_rate = #{loadCreditRate},</if>
+            <if test="monitorRemunerationRate != null">monitor_remuneration_rate = #{monitorRemunerationRate},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deletePurchaseRateById" parameterType="Long">
+        delete from jiayuhua_purchase_rate where id = #{id}
+    </delete>
+
+    <delete id="deletePurchaseRateByIds" parameterType="String">
+        delete from jiayuhua_purchase_rate where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

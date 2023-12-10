@@ -750,7 +750,31 @@ create table jiayuhua_customer_visit_record
 ) engine = innodb
   auto_increment = 1000000 comment = '销售客户拜访记录表';
 
-
+-- ----------------------------
+-- 17、采购评分表
+-- ----------------------------
+drop table if exists jiayuhua_purchase_rate;
+create table jiayuhua_purchase_rate
+(
+    id                        bigint(20) not null auto_increment comment '主键id',
+    order_id                  bigint(20) not null comment '采购单id',
+    rate_date                 datetime     default current_timestamp() comment '评分日期',
+    evaluate                  varchar(255) default '' comment '评价',
+    evaluate_user_id          bigint(20)   default 0 comment '评价人id',
+    product_quality_rate      float        default 0.0 comment '货物质量评分',
+    package_device_rate       float        default 0.0 comment '装箱设备评分',
+    package_speed_rate        float        default 0.0 comment '装箱速度评分',
+    loader_coordinate_rate    float        default 0.0 comment '装货人员配合程度评分',
+    load_credit_rate          float        default 0.0 comment '装货诚信度评分',
+    monitor_remuneration_rate float        default 0.0 comment '监装业务人员食宿',
+    remark                    varchar(128) default '' comment '备注',
+    create_by                 varchar(64)  default '' comment '创建者',
+    create_time               datetime comment '创建时间',
+    update_by                 varchar(64)  default '' comment '更新者',
+    update_time               datetime comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 1000000 comment = '采购评分表';
 
 
 
