@@ -2,6 +2,7 @@ package com.ruoyi.sell.service;
 
 import java.util.List;
 import com.ruoyi.sell.domain.CustomerVisitRecord;
+import com.ruoyi.sell.domain.CustomerVisitRecordWrapper;
 
 /**
  * 销售客户拜访记录Service接口
@@ -10,6 +11,8 @@ import com.ruoyi.sell.domain.CustomerVisitRecord;
  * @date 2023-12-10
  */
 public interface ICustomerVisitRecordService {
+    CustomerVisitRecordWrapper wrapper(CustomerVisitRecord supplierVisitRecord);
+
     /**
      * 查询销售客户拜访记录
      * 

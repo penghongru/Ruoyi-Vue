@@ -3,6 +3,7 @@ package com.ruoyi.sell.controller;
 import java.util.List;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
+
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,7 +25,7 @@ import com.ruoyi.common.core.page.TableDataInfo;
 
 /**
  * 销售客户拜访记录Controller
- * 
+ *
  * @author hongru
  * @date 2023-12-10
  */
@@ -42,7 +43,7 @@ public class CustomerVisitRecordController extends BaseController {
     public TableDataInfo list(CustomerVisitRecord customerVisitRecord) {
         startPage();
         List<CustomerVisitRecord> list = customerVisitRecordService.selectCustomerVisitRecordList(customerVisitRecord);
-        return getDataTable(list);
+        return getDataTableWrapper(list, v -> customerVisitRecordService.wrapper(v));
     }
 
     /**
@@ -63,7 +64,7 @@ public class CustomerVisitRecordController extends BaseController {
     @PreAuthorize("@ss.hasPermi('sell:customer_visit_record:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id) {
-        return success(customerVisitRecordService.selectCustomerVisitRecordById(id));
+        return success(customerVisitRecordService.wrapper(customerVisitRecordService.selectCustomerVisitRecordById(id)));
     }
 
     /**
@@ -91,7 +92,7 @@ public class CustomerVisitRecordController extends BaseController {
      */
     @PreAuthorize("@ss.hasPermi('sell:customer_visit_record:remove')")
     @Log(title = "销售客户拜访记录", businessType = BusinessType.DELETE)
-	@DeleteMapping("/{ids}")
+    @DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(customerVisitRecordService.deleteCustomerVisitRecordByIds(ids));
     }

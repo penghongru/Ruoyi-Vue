@@ -593,7 +593,7 @@
     <!-- 销售客户拜访记录对话框 -->
     <el-dialog :title="visitRecord.title" :visible.sync="visitRecord.open" width="60vw" append-to-body>
       <div style="width: 100%;height: 100%">
-        <supplier-table v-model="visitRecord.supplierId" :dialog="true"/>
+        <customer-visit-record-table v-model="visitRecord.customerId" :dialog="true"/>
       </div>
     </el-dialog>
   </div>
@@ -604,15 +604,16 @@ import { listCustomer, getCustomer, delCustomer, addCustomer, updateCustomer } f
 import UserSelect from "@/components/SysUser/UserSelect.vue";
 import SupplierTable from "@/components/supplier/SupplierTable.vue";
 import PortSelect from "@/components/port/PortSelect.vue";
+import CustomerVisitRecordTable from "@/components/Customer/CustomerVisitRecordTable.vue";
 
 export default {
   name: "Customer",
-  components: {PortSelect, SupplierTable, UserSelect},
+  components: {CustomerVisitRecordTable, PortSelect, SupplierTable, UserSelect},
   data() {
     return {
       visitRecord: {
         open: false,
-        supplierId: '',
+        customerId: '',
         title: '',
       },
       display: {
@@ -764,7 +765,7 @@ export default {
     /** 打开拜访记录 */
     handleVisited(row) {
       this.visitRecord.title = row.name + '拜访记录';
-      this.visitRecord.supplierId = row.id;
+      this.visitRecord.customerId = row.id;
       this.visitRecord.open = true;
     },
     /** 修改按钮操作 */

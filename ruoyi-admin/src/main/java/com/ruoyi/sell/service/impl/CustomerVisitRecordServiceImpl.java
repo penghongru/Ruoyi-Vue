@@ -2,7 +2,9 @@ package com.ruoyi.sell.service.impl;
 
 import java.util.List;
 import com.ruoyi.common.utils.DateUtils;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.ruoyi.sell.domain.CustomerVisitRecordWrapper;
+import com.ruoyi.sell.service.ICustomerService;
+import com.ruoyi.system.service.ISysUserService;
 import org.springframework.stereotype.Service;
 import com.ruoyi.sell.mapper.CustomerVisitRecordMapper;
 import com.ruoyi.sell.domain.CustomerVisitRecord;
@@ -21,6 +23,22 @@ import javax.annotation.Resource;
 public class CustomerVisitRecordServiceImpl implements ICustomerVisitRecordService {
     @Resource
     private CustomerVisitRecordMapper customerVisitRecordMapper;
+
+    @Resource
+    private ICustomerService customerService;
+
+    @Resource
+    private ISysUserService userService;
+
+
+    @Override
+    public CustomerVisitRecordWrapper wrapper(CustomerVisitRecord supplierVisitRecord) {
+        CustomerVisitRecordWrapper wrapper = new CustomerVisitRecordWrapper();
+        wrapper.copySource(supplierVisitRecord);
+        wrapper.setPrincipalInfo(userService.selectUserById(wrapper.getPrincipal()));
+        wrapper.setCustomerInfo(customerService.wrapper(customerService.selectCustomerById(wrapper.getCustomerId())));
+        return wrapper;
+    }
 
     /**
      * 查询销售客户拜访记录
