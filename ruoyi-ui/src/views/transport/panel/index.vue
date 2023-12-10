@@ -1,29 +1,11 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="采购单id" prop="purchaseOrderId">
-        <el-input
-          v-model="queryParams.purchaseOrderId"
-          placeholder="请输入采购单id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="100px">
+      <el-form-item label="采购单" prop="purchaseOrderId">
+        <purchase-order-select v-model="queryParams.purchaseOrderId"/>
       </el-form-item>
-      <el-form-item label="销售单id" prop="salesOrderId">
-        <el-input
-          v-model="queryParams.salesOrderId"
-          placeholder="请输入销售单id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="起点仓库id" prop="outsetId">
-        <el-input
-          v-model="queryParams.outsetId"
-          placeholder="请输入起点仓库id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="起点仓库" prop="outsetId">
+        <store-unit-select v-model="queryParams.outsetId"/>
       </el-form-item>
       <el-form-item label="目的地类型" prop="destinationType">
         <el-select v-model="queryParams.destinationType" placeholder="请选择目的地类型" clearable>
@@ -35,29 +17,14 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="目的地id" prop="destinationId">
-        <el-input
-          v-model="queryParams.destinationId"
-          placeholder="请输入目的地id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item v-if="queryParams.destinationType === '仓库'" label="目的地" prop="destinationId">
+        <store-unit-select v-model="queryParams.destinationId"/>
+      </el-form-item>
+      <el-form-item v-if="queryParams.destinationType === '码头'" label="目的地" prop="destinationId">
+        <port-select v-model="queryParams.destinationId"/>
       </el-form-item>
       <el-form-item label="商品" prop="productId">
-        <el-input
-          v-model="queryParams.productId"
-          placeholder="请输入商品"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="商品数量" prop="productCount">
-        <el-input
-          v-model="queryParams.productCount"
-          placeholder="请输入商品数量"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+        <product-select v-model="queryParams.productId"/>
       </el-form-item>
       <el-form-item label="运输状态" prop="transportStatus">
         <el-select v-model="queryParams.transportStatus" placeholder="请选择运输状态" clearable>
@@ -133,17 +100,26 @@
 
     <el-table v-loading="loading" :data="panelList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="主键id" align="center" prop="id" />
-      <el-table-column label="采购单id" align="center" prop="purchaseOrderId" />
-      <el-table-column label="销售单id" align="center" prop="salesOrderId" />
-      <el-table-column label="起点仓库id" align="center" prop="outsetId" />
+      <el-table-column label="采购单" align="center" prop="purchaseOrderInfo.orderNum" >
+        <template slot-scope="scope">
+          <div style="color: #4AB7BD;cursor: pointer" @click="displayInfo(scope.row)">{{
+              scope.row.purchaseOrderInfo.orderNum
+            }}
+          </div>
+        </template>
+      </el-table-column>
+      <el-table-column label="起点仓库" align="center" prop="outsetStoreUnitInfo.name" />
       <el-table-column label="目的地类型" align="center" prop="destinationType">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.jiayuhua_transport_panel_destination_type" :value="scope.row.destinationType"/>
         </template>
       </el-table-column>
-      <el-table-column label="目的地id" align="center" prop="destinationId" />
-      <el-table-column label="商品" align="center" prop="productId" />
+      <el-table-column label="目的地" align="center" prop="destinationId" >
+        <template v-slot="scope">
+          {{scope.row.destinationType === '仓库' ? scope.row.destinationStoreUnitInfo.name : scope.row.destinationPortInfo.name}}
+        </template>
+      </el-table-column>
+      <el-table-column label="商品" align="center" prop="productInfo.name" />
       <el-table-column label="商品数量" align="center" prop="productCount" />
       <el-table-column label="运输状态" align="center" prop="transportStatus">
         <template slot-scope="scope">
@@ -175,7 +151,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -186,18 +162,15 @@
 
     <!-- 添加或修改运输面板对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="采购单id" prop="purchaseOrderId">
-          <el-input v-model="form.purchaseOrderId" placeholder="请输入采购单id" />
+      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
+        <el-form-item label="采购单" prop="purchaseOrderId">
+          <purchase-order-select v-model="form.purchaseOrderId" :disable="editStatus.disable"/>
         </el-form-item>
-        <el-form-item label="销售单id" prop="salesOrderId">
-          <el-input v-model="form.salesOrderId" placeholder="请输入销售单id" />
-        </el-form-item>
-        <el-form-item label="起点仓库id" prop="outsetId">
-          <el-input v-model="form.outsetId" placeholder="请输入起点仓库id" />
+        <el-form-item label="起点仓库" prop="outsetId">
+          <store-unit-select v-model="form.outsetId" :disable="editStatus.disable"/>
         </el-form-item>
         <el-form-item label="目的地类型" prop="destinationType">
-          <el-select v-model="form.destinationType" placeholder="请选择目的地类型">
+          <el-select v-model="form.destinationType" placeholder="请选择目的地类型" :disabled="editStatus.disable">
             <el-option
               v-for="dict in dict.type.jiayuhua_transport_panel_destination_type"
               :key="dict.value"
@@ -206,17 +179,20 @@
             ></el-option>
           </el-select>
         </el-form-item>
-        <el-form-item label="目的地id" prop="destinationId">
-          <el-input v-model="form.destinationId" placeholder="请输入目的地id" />
+        <el-form-item v-if="form.destinationType === '仓库'" label="目的地" prop="destinationId">
+          <store-unit-select v-model="form.destinationId" :disable="editStatus.disable"/>
+        </el-form-item>
+        <el-form-item v-if="form.destinationType === '码头'" label="目的地" prop="destinationId">
+          <port-select v-model="form.destinationId" :disable="editStatus.disable"/>
         </el-form-item>
         <el-form-item label="商品" prop="productId">
-          <el-input v-model="form.productId" placeholder="请输入商品" />
+          <product-select v-model="form.productId" :disable="editStatus.disable"/>
         </el-form-item>
         <el-form-item label="商品数量" prop="productCount">
-          <el-input v-model="form.productCount" placeholder="请输入商品数量" />
+          <el-input v-model="form.productCount" placeholder="请输入商品数量" type="number" :readonly="editStatus.disable"/>
         </el-form-item>
         <el-form-item label="运输状态" prop="transportStatus">
-          <el-select v-model="form.transportStatus" placeholder="请选择运输状态">
+          <el-select v-model="form.transportStatus" placeholder="请选择运输状态" :disabled="editStatus.disable">
             <el-option
               v-for="dict in dict.type.jiayuhua_transport_panel_status"
               :key="dict.value"
@@ -226,7 +202,7 @@
           </el-select>
         </el-form-item>
         <el-form-item label="当前归属" prop="belong">
-          <el-select v-model="form.belong" placeholder="请选择当前归属">
+          <el-select v-model="form.belong" placeholder="请选择当前归属" :disabled="editStatus.disable">
             <el-option
               v-for="dict in dict.type.jiayuhua_belong"
               :key="dict.value"
@@ -236,10 +212,10 @@
           </el-select>
         </el-form-item>
         <el-form-item label="备注" prop="remark">
-          <el-input v-model="form.remark" placeholder="请输入备注" />
+          <el-input v-model="form.remark" placeholder="请输入备注" :readonly="editStatus.disable" />
         </el-form-item>
       </el-form>
-      <div slot="footer" class="dialog-footer">
+      <div v-if="!editStatus.disable" slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
@@ -249,12 +225,20 @@
 
 <script>
 import { listPanel, getPanel, delPanel, addPanel, updatePanel } from "@/api/transport/panel";
+import PurchaseOrderSelect from "@/components/PurchaseOrder/PurchaseOrderSelect.vue";
+import StoreUnitSelect from "@/components/StoreUnit/StoreUnitSelect.vue";
+import PortSelect from "@/components/port/PortSelect.vue";
+import ProductSelect from "@/components/Product/ProductSelect.vue";
 
 export default {
   name: "Panel",
+  components: {ProductSelect, PortSelect, StoreUnitSelect, PurchaseOrderSelect},
   dicts: ['jiayuhua_belong', 'jiayuhua_transport_panel_status', 'jiayuhua_transport_panel_destination_type'],
   data() {
     return {
+      editStatus: {
+        disable: false,
+      },
       // 遮罩层
       loading: true,
       // 选中数组
@@ -368,7 +352,18 @@ export default {
     handleAdd() {
       this.reset();
       this.open = true;
+      this.editStatus.disable = false;
       this.title = "添加运输面板";
+    },
+    displayInfo(row) {
+      this.reset();
+      const id = row.id || this.ids
+      getPanel(id).then(response => {
+        this.form = response.data;
+        this.open = true;
+        this.editStatus.disable = true;
+        this.title = "修改运输面板";
+      });
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
@@ -377,6 +372,7 @@ export default {
       getPanel(id).then(response => {
         this.form = response.data;
         this.open = true;
+        this.editStatus.disable = false;
         this.title = "修改运输面板";
       });
     },

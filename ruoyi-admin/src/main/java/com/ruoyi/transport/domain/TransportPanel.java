@@ -1,5 +1,6 @@
 package com.ruoyi.transport.domain;
 
+import com.ruoyi.basic.service.impl.AppendixSource;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import com.ruoyi.common.annotation.Excel;
@@ -11,7 +12,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * @author hongru
  * @date 2023-12-10
  */
-public class TransportPanel extends BaseEntity{
+public class TransportPanel extends BaseEntity implements AppendixSource {
     private static final long serialVersionUID = 1L;
 
     /** 主键id */
@@ -20,10 +21,6 @@ public class TransportPanel extends BaseEntity{
     /** 采购单id */
     @Excel(name = "采购单id")
     private Long purchaseOrderId;
-
-    /** 销售单id */
-    @Excel(name = "销售单id")
-    private Long salesOrderId;
 
     /** 起点仓库id */
     @Excel(name = "起点仓库id")
@@ -66,13 +63,6 @@ public class TransportPanel extends BaseEntity{
 
     public Long getPurchaseOrderId(){
         return purchaseOrderId;
-    }
-    public void setSalesOrderId(Long salesOrderId){
-        this.salesOrderId = salesOrderId;
-    }
-
-    public Long getSalesOrderId(){
-        return salesOrderId;
     }
     public void setOutsetId(Long outsetId){
         this.outsetId = outsetId;
@@ -129,7 +119,6 @@ public class TransportPanel extends BaseEntity{
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
             .append("id", getId())
             .append("purchaseOrderId", getPurchaseOrderId())
-            .append("salesOrderId", getSalesOrderId())
             .append("outsetId", getOutsetId())
             .append("destinationType", getDestinationType())
             .append("destinationId", getDestinationId())

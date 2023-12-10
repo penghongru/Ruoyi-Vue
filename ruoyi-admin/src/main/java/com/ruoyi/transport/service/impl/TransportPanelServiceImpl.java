@@ -1,8 +1,13 @@
 package com.ruoyi.transport.service.impl;
 
 import java.util.List;
+
+import com.ruoyi.basic.service.IPortService;
+import com.ruoyi.basic.service.IProductService;
 import com.ruoyi.common.utils.DateUtils;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.ruoyi.purchase.service.IPurchaseOrderService;
+import com.ruoyi.store.service.IStoreUnitService;
+import com.ruoyi.transport.domain.TransportPanelWrapper;
 import org.springframework.stereotype.Service;
 import com.ruoyi.transport.mapper.TransportPanelMapper;
 import com.ruoyi.transport.domain.TransportPanel;
@@ -21,6 +26,34 @@ import javax.annotation.Resource;
 public class TransportPanelServiceImpl implements ITransportPanelService {
     @Resource
     private TransportPanelMapper transportPanelMapper;
+
+    @Resource
+    private IPurchaseOrderService purchaseOrderService;
+
+    @Resource
+    private IProductService productService;
+
+    @Resource
+    private IStoreUnitService storeUnitService;
+
+    @Resource
+    private IPortService portService;
+
+
+    @Override
+    public TransportPanelWrapper wrapper(TransportPanel transportPanel) {
+        TransportPanelWrapper wrapper = new TransportPanelWrapper();
+        wrapper.copySource(transportPanel);
+        wrapper.setPurchaseOrderInfo(purchaseOrderService.wrapper(purchaseOrderService.selectPurchaseOrderById(wrapper.getPurchaseOrderId())));
+        wrapper.setProductInfo(productService.selectProductById(wrapper.getProductId()));
+        wrapper.setOutsetStoreUnitInfo(storeUnitService.wrapper(storeUnitService.selectStoreUnitById(wrapper.getOutsetId())));
+        if ("仓库".equals(wrapper.getDestinationType())) {
+            wrapper.setDestinationStoreUnitInfo(storeUnitService.wrapper(storeUnitService.selectStoreUnitById(wrapper.getDestinationId())));
+        } else if ("码头".equals(wrapper.getDestinationType())){
+            wrapper.setDestinationPortInfo(portService.wrapper(portService.selectPortById(wrapper.getDestinationId())));
+        }
+        return wrapper;
+    }
 
     /**
      * 查询运输面板

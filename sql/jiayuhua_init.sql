@@ -663,14 +663,13 @@ create table jiayuhua_store_outbound_inspection
 
 
 -- ----------------------------
--- 24、运输面板表
+-- 25、运输面板表
 -- ----------------------------
 drop table if exists jiayuhua_transport_panel;
 create table jiayuhua_transport_panel
 (
     id                bigint(20)  not null auto_increment comment '主键id',
     purchase_order_id bigint(20)  not null comment '采购单id',
-    sales_order_id    bigint(20) comment '销售单id',
     outset_id         bigint(20)  not null comment '起点仓库id',
     destination_type  varchar(16) not null comment '目的地类型',
     destination_id    bigint(20)  not null comment '目的地id',

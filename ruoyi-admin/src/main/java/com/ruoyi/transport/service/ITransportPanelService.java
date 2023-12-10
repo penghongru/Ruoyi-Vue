@@ -2,6 +2,7 @@ package com.ruoyi.transport.service;
 
 import java.util.List;
 import com.ruoyi.transport.domain.TransportPanel;
+import com.ruoyi.transport.domain.TransportPanelWrapper;
 
 /**
  * 运输面板Service接口
@@ -10,6 +11,8 @@ import com.ruoyi.transport.domain.TransportPanel;
  * @date 2023-12-10
  */
 public interface ITransportPanelService {
+    TransportPanelWrapper wrapper(TransportPanel transportPanel);
+
     /**
      * 查询运输面板
      * 

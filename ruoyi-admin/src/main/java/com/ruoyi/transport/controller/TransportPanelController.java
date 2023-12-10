@@ -42,7 +42,7 @@ public class TransportPanelController extends BaseController {
     public TableDataInfo list(TransportPanel transportPanel) {
         startPage();
         List<TransportPanel> list = transportPanelService.selectTransportPanelList(transportPanel);
-        return getDataTable(list);
+        return getDataTableWrapper(list,v->transportPanelService.wrapper(v));
     }
 
     /**
@@ -63,7 +63,7 @@ public class TransportPanelController extends BaseController {
     @PreAuthorize("@ss.hasPermi('transport:panel:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id) {
-        return success(transportPanelService.selectTransportPanelById(id));
+        return success(transportPanelService.wrapper(transportPanelService.selectTransportPanelById(id)));
     }
 
     /**
