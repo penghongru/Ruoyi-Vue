@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.transport.mapper.PackageExceptionMapper">
+    
+    <resultMap type="PackageException" id="PackageExceptionResult">
+        <result property="id"    column="id"    />
+        <result property="packageId"    column="package_id"    />
+        <result property="exceptionType"    column="exception_type"    />
+        <result property="des"    column="des"    />
+        <result property="status"    column="status"    />
+        <result property="result"    column="result"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectPackageExceptionVo">
+        select id, package_id, exception_type, des, status, result, create_by, create_time, update_by, update_time from jiayuhua_package_exception
+    </sql>
+
+    <select id="selectPackageExceptionListByIds" parameterType="String" resultMap="PackageExceptionResult">
+        <include refid="selectPackageExceptionVo"/>
+        where
+        id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        order by update_time desc
+    </select>
+
+    <select id="selectPackageExceptionList" parameterType="PackageException" resultMap="PackageExceptionResult">
+        <include refid="selectPackageExceptionVo"/>
+        <where>  
+            <if test="packageId != null "> and package_id = #{packageId}</if>
+            <if test="exceptionType != null  and exceptionType != ''"> and exception_type = #{exceptionType}</if>
+            <if test="des != null  and des != ''"> and des = #{des}</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+            <if test="result != null  and result != ''"> and result = #{result}</if>
+        </where>
+        order by update_time desc
+    </select>
+    
+    <select id="selectPackageExceptionById" parameterType="Long" resultMap="PackageExceptionResult">
+        <include refid="selectPackageExceptionVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertPackageException" parameterType="PackageException" useGeneratedKeys="true" keyProperty="id">
+        insert into jiayuhua_package_exception
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="packageId != null">package_id,</if>
+            <if test="exceptionType != null">exception_type,</if>
+            <if test="des != null">des,</if>
+            <if test="status != null">status,</if>
+            <if test="result != null">result,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="packageId != null">#{packageId},</if>
+            <if test="exceptionType != null">#{exceptionType},</if>
+            <if test="des != null">#{des},</if>
+            <if test="status != null">#{status},</if>
+            <if test="result != null">#{result},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updatePackageException" parameterType="PackageException">
+        update jiayuhua_package_exception
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="packageId != null">package_id = #{packageId},</if>
+            <if test="exceptionType != null">exception_type = #{exceptionType},</if>
+            <if test="des != null">des = #{des},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="result != null">result = #{result},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+
+
+    <delete id="deletePackageExceptionById" parameterType="Long">
+        delete from jiayuhua_package_exception where id = #{id}
+    </delete>
+
+    <delete id="deletePackageExceptionByIds" parameterType="String">
+        delete from jiayuhua_package_exception where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

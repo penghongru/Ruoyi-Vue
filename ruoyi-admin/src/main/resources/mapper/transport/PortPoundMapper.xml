@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.transport.mapper.PortPoundMapper">
+    
+    <resultMap type="PortPound" id="PortPoundResult">
+        <result property="id"    column="id"    />
+        <result property="purchaseOrderId"    column="purchase_order_id"    />
+        <result property="poundNum"    column="pound_num"    />
+        <result property="poundDate"    column="pound_date"    />
+        <result property="weight"    column="weight"    />
+        <result property="principal"    column="principal"    />
+        <result property="remark"    column="remark"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectPortPoundVo">
+        select id, purchase_order_id, pound_num, pound_date, weight, principal, remark, create_by, create_time, update_by, update_time from jiayuhua_port_pound
+    </sql>
+
+    <select id="selectPortPoundListByIds" parameterType="String" resultMap="PortPoundResult">
+        <include refid="selectPortPoundVo"/>
+        where
+        id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        order by update_time desc
+    </select>
+
+    <select id="selectPortPoundList" parameterType="PortPound" resultMap="PortPoundResult">
+        <include refid="selectPortPoundVo"/>
+        <where>  
+            <if test="purchaseOrderId != null "> and purchase_order_id = #{purchaseOrderId}</if>
+            <if test="poundNum != null  and poundNum != ''"> and pound_num = #{poundNum}</if>
+            <if test="poundDate != null "> and pound_date = #{poundDate}</if>
+            <if test="weight != null  and weight != ''"> and weight = #{weight}</if>
+            <if test="principal != null "> and principal = #{principal}</if>
+        </where>
+        order by update_time desc
+    </select>
+    
+    <select id="selectPortPoundById" parameterType="Long" resultMap="PortPoundResult">
+        <include refid="selectPortPoundVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertPortPound" parameterType="PortPound" useGeneratedKeys="true" keyProperty="id">
+        insert into jiayuhua_port_pound
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="purchaseOrderId != null">purchase_order_id,</if>
+            <if test="poundNum != null">pound_num,</if>
+            <if test="poundDate != null">pound_date,</if>
+            <if test="weight != null">weight,</if>
+            <if test="principal != null">principal,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="purchaseOrderId != null">#{purchaseOrderId},</if>
+            <if test="poundNum != null">#{poundNum},</if>
+            <if test="poundDate != null">#{poundDate},</if>
+            <if test="weight != null">#{weight},</if>
+            <if test="principal != null">#{principal},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updatePortPound" parameterType="PortPound">
+        update jiayuhua_port_pound
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="purchaseOrderId != null">purchase_order_id = #{purchaseOrderId},</if>
+            <if test="poundNum != null">pound_num = #{poundNum},</if>
+            <if test="poundDate != null">pound_date = #{poundDate},</if>
+            <if test="weight != null">weight = #{weight},</if>
+            <if test="principal != null">principal = #{principal},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+
+
+    <delete id="deletePortPoundById" parameterType="Long">
+        delete from jiayuhua_port_pound where id = #{id}
+    </delete>
+
+    <delete id="deletePortPoundByIds" parameterType="String">
+        delete from jiayuhua_port_pound where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

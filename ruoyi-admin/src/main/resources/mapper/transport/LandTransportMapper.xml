@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.transport.mapper.LandTransportMapper">
+    
+    <resultMap type="LandTransport" id="LandTransportResult">
+        <result property="id"    column="id"    />
+        <result property="packageId"    column="package_id"    />
+        <result property="orderDate"    column="order_date"    />
+        <result property="localArea"    column="local_area"    />
+        <result property="fleetId"    column="fleet_id"    />
+        <result property="principal"    column="principal"    />
+        <result property="status"    column="status"    />
+        <result property="shipOrderId"    column="ship_order_id"    />
+        <result property="startType"    column="start_type"    />
+        <result property="startStorageId"    column="start_storage_id"    />
+        <result property="startPortId"    column="start_port_id"    />
+        <result property="targetType"    column="target_type"    />
+        <result property="targetPortId"    column="target_port_id"    />
+        <result property="targetStorageId"    column="target_storage_id"    />
+        <result property="trailerFee"    column="trailer_fee"    />
+        <result property="remark"    column="remark"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectLandTransportVo">
+        select id, package_id, order_date, local_area, fleet_id, principal, status, ship_order_id, start_type, start_storage_id, start_port_id, target_type, target_port_id, target_storage_id, trailer_fee, remark, create_by, create_time, update_by, update_time from jiayuhua_land_transport
+    </sql>
+
+    <select id="selectLandTransportListByIds" parameterType="String" resultMap="LandTransportResult">
+        <include refid="selectLandTransportVo"/>
+        where
+        id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        order by update_time desc
+    </select>
+
+    <select id="selectLandTransportList" parameterType="LandTransport" resultMap="LandTransportResult">
+        <include refid="selectLandTransportVo"/>
+        <where>  
+            <if test="packageId != null "> and package_id = #{packageId}</if>
+            <if test="orderDate != null "> and order_date = #{orderDate}</if>
+            <if test="localArea != null  and localArea != ''"> and local_area = #{localArea}</if>
+            <if test="fleetId != null "> and fleet_id = #{fleetId}</if>
+            <if test="principal != null "> and principal = #{principal}</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+            <if test="shipOrderId != null "> and ship_order_id = #{shipOrderId}</if>
+            <if test="startType != null  and startType != ''"> and start_type = #{startType}</if>
+            <if test="startStorageId != null "> and start_storage_id = #{startStorageId}</if>
+            <if test="startPortId != null "> and start_port_id = #{startPortId}</if>
+            <if test="targetType != null  and targetType != ''"> and target_type = #{targetType}</if>
+            <if test="targetPortId != null "> and target_port_id = #{targetPortId}</if>
+            <if test="targetStorageId != null "> and target_storage_id = #{targetStorageId}</if>
+            <if test="trailerFee != null  and trailerFee != ''"> and trailer_fee = #{trailerFee}</if>
+        </where>
+        order by update_time desc
+    </select>
+    
+    <select id="selectLandTransportById" parameterType="Long" resultMap="LandTransportResult">
+        <include refid="selectLandTransportVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertLandTransport" parameterType="LandTransport" useGeneratedKeys="true" keyProperty="id">
+        insert into jiayuhua_land_transport
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="packageId != null">package_id,</if>
+            <if test="orderDate != null">order_date,</if>
+            <if test="localArea != null">local_area,</if>
+            <if test="fleetId != null">fleet_id,</if>
+            <if test="principal != null">principal,</if>
+            <if test="status != null">status,</if>
+            <if test="shipOrderId != null">ship_order_id,</if>
+            <if test="startType != null">start_type,</if>
+            <if test="startStorageId != null">start_storage_id,</if>
+            <if test="startPortId != null">start_port_id,</if>
+            <if test="targetType != null">target_type,</if>
+            <if test="targetPortId != null">target_port_id,</if>
+            <if test="targetStorageId != null">target_storage_id,</if>
+            <if test="trailerFee != null">trailer_fee,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="packageId != null">#{packageId},</if>
+            <if test="orderDate != null">#{orderDate},</if>
+            <if test="localArea != null">#{localArea},</if>
+            <if test="fleetId != null">#{fleetId},</if>
+            <if test="principal != null">#{principal},</if>
+            <if test="status != null">#{status},</if>
+            <if test="shipOrderId != null">#{shipOrderId},</if>
+            <if test="startType != null">#{startType},</if>
+            <if test="startStorageId != null">#{startStorageId},</if>
+            <if test="startPortId != null">#{startPortId},</if>
+            <if test="targetType != null">#{targetType},</if>
+            <if test="targetPortId != null">#{targetPortId},</if>
+            <if test="targetStorageId != null">#{targetStorageId},</if>
+            <if test="trailerFee != null">#{trailerFee},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateLandTransport" parameterType="LandTransport">
+        update jiayuhua_land_transport
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="packageId != null">package_id = #{packageId},</if>
+            <if test="orderDate != null">order_date = #{orderDate},</if>
+            <if test="localArea != null">local_area = #{localArea},</if>
+            <if test="fleetId != null">fleet_id = #{fleetId},</if>
+            <if test="principal != null">principal = #{principal},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="shipOrderId != null">ship_order_id = #{shipOrderId},</if>
+            <if test="startType != null">start_type = #{startType},</if>
+            <if test="startStorageId != null">start_storage_id = #{startStorageId},</if>
+            <if test="startPortId != null">start_port_id = #{startPortId},</if>
+            <if test="targetType != null">target_type = #{targetType},</if>
+            <if test="targetPortId != null">target_port_id = #{targetPortId},</if>
+            <if test="targetStorageId != null">target_storage_id = #{targetStorageId},</if>
+            <if test="trailerFee != null">trailer_fee = #{trailerFee},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+
+
+    <delete id="deleteLandTransportById" parameterType="Long">
+        delete from jiayuhua_land_transport where id = #{id}
+    </delete>
+
+    <delete id="deleteLandTransportByIds" parameterType="String">
+        delete from jiayuhua_land_transport where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.transport.mapper.ShipPackageMapper">
+    
+    <resultMap type="ShipPackage" id="ShipPackageResult">
+        <result property="id"    column="id"    />
+        <result property="packageNum"    column="package_num"    />
+        <result property="parentPackageId"    column="parent_package_id"    />
+        <result property="companyId"    column="company_id"    />
+        <result property="shipId"    column="ship_id"    />
+        <result property="productId"    column="product_id"    />
+        <result property="productCount"    column="product_count"    />
+        <result property="weather"    column="weather"    />
+        <result property="packageDate"    column="package_date"    />
+        <result property="packagePlaceType"    column="package_place_type"    />
+        <result property="packagePortId"    column="package_port_id"    />
+        <result property="packageStorageId"    column="package_storage_id"    />
+        <result property="packagePlace"    column="package_place"    />
+        <result property="shipOrderId"    column="ship_order_id"    />
+        <result property="fleetId"    column="fleet_id"    />
+        <result property="status"    column="status"    />
+        <result property="remark"    column="remark"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectShipPackageVo">
+        select id, package_num, parent_package_id, company_id, ship_id, product_id, product_count, weather, package_date, package_place_type, package_port_id, package_storage_id, package_place, ship_order_id, fleet_id, status, remark, create_by, create_time, update_by, update_time from jiayuhua_ship_package
+    </sql>
+
+    <select id="selectShipPackageListByIds" parameterType="String" resultMap="ShipPackageResult">
+        <include refid="selectShipPackageVo"/>
+        where
+        id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        order by update_time desc
+    </select>
+
+    <select id="selectShipPackageList" parameterType="ShipPackage" resultMap="ShipPackageResult">
+        <include refid="selectShipPackageVo"/>
+        <where>  
+            <if test="packageNum != null  and packageNum != ''"> and package_num like concat('%', #{packageNum}, '%')</if>
+            <if test="parentPackageId != null "> and parent_package_id = #{parentPackageId}</if>
+            <if test="companyId != null "> and company_id = #{companyId}</if>
+            <if test="shipId != null "> and ship_id = #{shipId}</if>
+            <if test="productId != null "> and product_id = #{productId}</if>
+            <if test="productCount != null  and productCount != ''"> and product_count = #{productCount}</if>
+            <if test="weather != null  and weather != ''"> and weather = #{weather}</if>
+            <if test="packageDate != null "> and package_date = #{packageDate}</if>
+            <if test="packagePlaceType != null  and packagePlaceType != ''"> and package_place_type = #{packagePlaceType}</if>
+            <if test="packagePortId != null "> and package_port_id = #{packagePortId}</if>
+            <if test="packageStorageId != null "> and package_storage_id = #{packageStorageId}</if>
+            <if test="packagePlace != null  and packagePlace != ''"> and package_place = #{packagePlace}</if>
+            <if test="shipOrderId != null "> and ship_order_id = #{shipOrderId}</if>
+            <if test="fleetId != null "> and fleet_id = #{fleetId}</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+        </where>
+        order by update_time desc
+    </select>
+    
+    <select id="selectShipPackageById" parameterType="Long" resultMap="ShipPackageResult">
+        <include refid="selectShipPackageVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertShipPackage" parameterType="ShipPackage" useGeneratedKeys="true" keyProperty="id">
+        insert into jiayuhua_ship_package
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="packageNum != null">package_num,</if>
+            <if test="parentPackageId != null">parent_package_id,</if>
+            <if test="companyId != null">company_id,</if>
+            <if test="shipId != null">ship_id,</if>
+            <if test="productId != null">product_id,</if>
+            <if test="productCount != null">product_count,</if>
+            <if test="weather != null">weather,</if>
+            <if test="packageDate != null">package_date,</if>
+            <if test="packagePlaceType != null">package_place_type,</if>
+            <if test="packagePortId != null">package_port_id,</if>
+            <if test="packageStorageId != null">package_storage_id,</if>
+            <if test="packagePlace != null">package_place,</if>
+            <if test="shipOrderId != null">ship_order_id,</if>
+            <if test="fleetId != null">fleet_id,</if>
+            <if test="status != null">status,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="packageNum != null">#{packageNum},</if>
+            <if test="parentPackageId != null">#{parentPackageId},</if>
+            <if test="companyId != null">#{companyId},</if>
+            <if test="shipId != null">#{shipId},</if>
+            <if test="productId != null">#{productId},</if>
+            <if test="productCount != null">#{productCount},</if>
+            <if test="weather != null">#{weather},</if>
+            <if test="packageDate != null">#{packageDate},</if>
+            <if test="packagePlaceType != null">#{packagePlaceType},</if>
+            <if test="packagePortId != null">#{packagePortId},</if>
+            <if test="packageStorageId != null">#{packageStorageId},</if>
+            <if test="packagePlace != null">#{packagePlace},</if>
+            <if test="shipOrderId != null">#{shipOrderId},</if>
+            <if test="fleetId != null">#{fleetId},</if>
+            <if test="status != null">#{status},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateShipPackage" parameterType="ShipPackage">
+        update jiayuhua_ship_package
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="packageNum != null">package_num = #{packageNum},</if>
+            <if test="parentPackageId != null">parent_package_id = #{parentPackageId},</if>
+            <if test="companyId != null">company_id = #{companyId},</if>
+            <if test="shipId != null">ship_id = #{shipId},</if>
+            <if test="productId != null">product_id = #{productId},</if>
+            <if test="productCount != null">product_count = #{productCount},</if>
+            <if test="weather != null">weather = #{weather},</if>
+            <if test="packageDate != null">package_date = #{packageDate},</if>
+            <if test="packagePlaceType != null">package_place_type = #{packagePlaceType},</if>
+            <if test="packagePortId != null">package_port_id = #{packagePortId},</if>
+            <if test="packageStorageId != null">package_storage_id = #{packageStorageId},</if>
+            <if test="packagePlace != null">package_place = #{packagePlace},</if>
+            <if test="shipOrderId != null">ship_order_id = #{shipOrderId},</if>
+            <if test="fleetId != null">fleet_id = #{fleetId},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+
+
+    <delete id="deleteShipPackageById" parameterType="Long">
+        delete from jiayuhua_ship_package where id = #{id}
+    </delete>
+
+    <delete id="deleteShipPackageByIds" parameterType="String">
+        delete from jiayuhua_ship_package where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

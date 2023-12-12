@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.transport.mapper.SeaTransportMapper">
+    
+    <resultMap type="SeaTransport" id="SeaTransportResult">
+        <result property="id"    column="id"    />
+        <result property="packageId"    column="package_id"    />
+        <result property="orderDate"    column="order_date"    />
+        <result property="localArea"    column="local_area"    />
+        <result property="companyId"    column="company_id"    />
+        <result property="principal"    column="principal"    />
+        <result property="status"    column="status"    />
+        <result property="shipOrderId"    column="ship_order_id"    />
+        <result property="startPortId"    column="start_port_id"    />
+        <result property="targetPortId"    column="target_port_id"    />
+        <result property="remark"    column="remark"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectSeaTransportVo">
+        select id, package_id, order_date, local_area, company_id, principal, status, ship_order_id, start_port_id, target_port_id, remark, create_by, create_time, update_by, update_time from jiayuhua_sea_transport
+    </sql>
+
+    <select id="selectSeaTransportListByIds" parameterType="String" resultMap="SeaTransportResult">
+        <include refid="selectSeaTransportVo"/>
+        where
+        id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        order by update_time desc
+    </select>
+
+    <select id="selectSeaTransportList" parameterType="SeaTransport" resultMap="SeaTransportResult">
+        <include refid="selectSeaTransportVo"/>
+        <where>  
+            <if test="packageId != null "> and package_id = #{packageId}</if>
+            <if test="orderDate != null "> and order_date = #{orderDate}</if>
+            <if test="localArea != null  and localArea != ''"> and local_area = #{localArea}</if>
+            <if test="companyId != null "> and company_id = #{companyId}</if>
+            <if test="principal != null "> and principal = #{principal}</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+            <if test="shipOrderId != null "> and ship_order_id = #{shipOrderId}</if>
+            <if test="startPortId != null "> and start_port_id = #{startPortId}</if>
+            <if test="targetPortId != null "> and target_port_id = #{targetPortId}</if>
+        </where>
+        order by update_time desc
+    </select>
+    
+    <select id="selectSeaTransportById" parameterType="Long" resultMap="SeaTransportResult">
+        <include refid="selectSeaTransportVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertSeaTransport" parameterType="SeaTransport" useGeneratedKeys="true" keyProperty="id">
+        insert into jiayuhua_sea_transport
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="packageId != null">package_id,</if>
+            <if test="orderDate != null">order_date,</if>
+            <if test="localArea != null">local_area,</if>
+            <if test="companyId != null">company_id,</if>
+            <if test="principal != null">principal,</if>
+            <if test="status != null">status,</if>
+            <if test="shipOrderId != null">ship_order_id,</if>
+            <if test="startPortId != null">start_port_id,</if>
+            <if test="targetPortId != null">target_port_id,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="packageId != null">#{packageId},</if>
+            <if test="orderDate != null">#{orderDate},</if>
+            <if test="localArea != null">#{localArea},</if>
+            <if test="companyId != null">#{companyId},</if>
+            <if test="principal != null">#{principal},</if>
+            <if test="status != null">#{status},</if>
+            <if test="shipOrderId != null">#{shipOrderId},</if>
+            <if test="startPortId != null">#{startPortId},</if>
+            <if test="targetPortId != null">#{targetPortId},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateSeaTransport" parameterType="SeaTransport">
+        update jiayuhua_sea_transport
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="packageId != null">package_id = #{packageId},</if>
+            <if test="orderDate != null">order_date = #{orderDate},</if>
+            <if test="localArea != null">local_area = #{localArea},</if>
+            <if test="companyId != null">company_id = #{companyId},</if>
+            <if test="principal != null">principal = #{principal},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="shipOrderId != null">ship_order_id = #{shipOrderId},</if>
+            <if test="startPortId != null">start_port_id = #{startPortId},</if>
+            <if test="targetPortId != null">target_port_id = #{targetPortId},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+
+
+    <delete id="deleteSeaTransportById" parameterType="Long">
+        delete from jiayuhua_sea_transport where id = #{id}
+    </delete>
+
+    <delete id="deleteSeaTransportByIds" parameterType="String">
+        delete from jiayuhua_sea_transport where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

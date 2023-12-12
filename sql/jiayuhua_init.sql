@@ -751,7 +751,7 @@ create table jiayuhua_customer_visit_record
   auto_increment = 1000000 comment = '销售客户拜访记录表';
 
 -- ----------------------------
--- 17、采购评分表
+-- 28、采购评分表
 -- ----------------------------
 drop table if exists jiayuhua_purchase_rate;
 create table jiayuhua_purchase_rate
@@ -775,6 +775,252 @@ create table jiayuhua_purchase_rate
     primary key (id)
 ) engine = innodb
   auto_increment = 1000000 comment = '采购评分表';
+
+
+-- ----------------------------
+-- 29、商船表
+-- ----------------------------
+drop table if exists jiayuhua_ship;
+create table jiayuhua_ship
+(
+    id          bigint(20) not null auto_increment comment '主键id',
+    name        varchar(64)  default '' comment '船名',
+    no          varchar(32)  default '' comment '商船编号',
+    belongs     bigint(20) not null comment '所属商船公司id',
+    remark      varchar(128) default '' comment '备注',
+    create_by   varchar(64)  default '' comment '创建者',
+    create_time datetime comment '创建时间',
+    update_by   varchar(64)  default '' comment '更新者',
+    update_time datetime comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 1000000 comment = '商船表';
+
+-- ----------------------------
+-- 30、商船预定表
+-- ----------------------------
+drop table if exists jiayuhua_ship_order;
+create table jiayuhua_ship_order
+(
+    id             bigint(20)  not null auto_increment comment '主键id',
+    company_id     bigint(20)  not null comment '商船公司id',
+    ship_id        bigint(20)  not null comment '商船id',
+    ship_num       varchar(32) not null default '' comment '航次',
+    start_port_id  bigint(20)  not null comment '启运港',
+    target_part_id bigint(20)  not null comment '目的港',
+    principal      bigint(20)  not null default 0 comment '我司负责人id',
+    is_proxy       varchar(16)          default '' comment '是否代订',
+    remark         varchar(128)         default '' comment '备注',
+    create_by      varchar(64)          default '' comment '创建者',
+    create_time    datetime comment '创建时间',
+    update_by      varchar(64)          default '' comment '更新者',
+    update_time    datetime comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 1000000 comment = '商船预定表';
+-- ----------------------------
+-- 31、集装箱表
+-- ----------------------------
+drop table if exists jiayuhua_ship_package;
+create table jiayuhua_ship_package
+(
+    id                 bigint(20) not null auto_increment comment '主键id',
+    package_num        varchar(32)  default '' comment '集装箱编号',
+    parent_package_id  bigint(20) comment '父箱id',
+    company_id         bigint(20) comment '商船公司id',
+    ship_id            bigint(20) comment '商船id',
+    product_id         bigint(20) comment '商品id',
+    product_count      varchar(16) comment '商品数量',
+    weather            varchar(16)  default '' comment '天气',
+    package_date       datetime comment '装箱日期',
+    package_place_type varchar(16) comment '装箱点类型',
+    package_port_id    bigint(20) comment '装箱港口',
+    package_storage_id bigint(20) comment '装箱仓库',
+    package_place varchar(128) comment '装箱地点',
+    ship_order_id      bigint(20) comment '商船预定id',
+    fleet_id           bigint(20) comment '车队id',
+    status             varchar(16)  default '' comment '集装箱状态',
+    remark             varchar(128) default '' comment '备注',
+    create_by          varchar(64)  default '' comment '创建者',
+    create_time        datetime comment '创建时间',
+    update_by          varchar(64)  default '' comment '更新者',
+    update_time        datetime comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 1000000 comment = '集装箱表';
+-- ----------------------------
+-- 32、装箱质检表
+-- ----------------------------
+drop table if exists jiayuhua_ship_package_inspection;
+create table jiayuhua_ship_package_inspection
+(
+    id              bigint(20) not null auto_increment comment '主键id',
+    package_id      bigint(20) comment '集装箱id',
+    inspection_date datetime comment '质检日期',
+    car_num         varchar(32)  default '' comment '车号',
+    seal_num        varchar(32)  default '' comment '封号',
+    inbound_trumpet varchar(32)  default '' comment '进港小号',
+    package_count   varchar(16)  default '0' comment '箱量',
+    volume          varchar(16)  default '' comment '箱重',
+    moisture        varchar(16)  default '' comment '水分%',
+    weight          varchar(16)  default '' comment '容重',
+    rotten          varchar(16)  default '' comment '霉变与坏死粒%',
+    ext_quality     varchar(128) default '' comment '其他粮质情况',
+    quality_type    varchar(16)  default '' comment '粮质分类',
+    origin          varchar(64)  default '' comment '产地',
+    ship_company_id bigint(20) comment '海运公司id',
+    fleet_id        bigint(20) comment '汽运公司id',
+    stick           varchar(16)  default '' comment '是否粘贴',
+    foam_fill       varchar(16)  default '' comment '是否打发泡',
+    medic_put       varchar(16)  default '' comment '是否投药',
+    vomit           varchar(16)  default '' comment '呕吐毒素检测',
+    gibberella      varchar(16)  default '' comment '赤霉毒素检测',
+    remark          varchar(128) default '' comment '备注',
+    create_by       varchar(64)  default '' comment '创建者',
+    create_time     datetime comment '创建时间',
+    update_by       varchar(64)  default '' comment '更新者',
+    update_time     datetime comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 1000000 comment = '装箱质检表';
+
+-- ----------------------------
+-- 33、港口过磅表
+-- ----------------------------
+drop table if exists jiayuhua_port_pound;
+create table jiayuhua_port_pound
+(
+    id                bigint(20) not null auto_increment comment '主键id',
+    purchase_order_id bigint(20) not null comment '采购单id',
+    pound_num         varchar(32)         default '' comment '港磅编号',
+    pound_date        datetime comment '称重日期',
+    weight            varchar(16)         default '' comment '重量',
+    principal         bigint(20) not null default 0 comment '我司负责人id',
+    remark            varchar(128)        default '' comment '备注',
+    create_by         varchar(64)         default '' comment '创建者',
+    create_time       datetime comment '创建时间',
+    update_by         varchar(64)         default '' comment '更新者',
+    update_time       datetime comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 1000000 comment = '港口过磅表';
+
+
+-- ----------------------------
+-- 34、关系-集装箱-港口过磅表
+-- ----------------------------
+drop table if exists jiayuhua_rel_package_port_pound;
+create table jiayuhua_rel_package_port_pound
+(
+    package_id    bigint(20) comment '集装箱id',
+    port_pound_id bigint(20) comment '港磅id',
+    create_by     varchar(64) default '' comment '创建者',
+    create_time   datetime comment '创建时间',
+    update_by     varchar(64) default '' comment '更新者',
+    update_time   datetime comment '更新时间',
+    primary key (package_id, port_pound_id)
+) engine = innodb
+  auto_increment = 1000000 comment = '关系-集装箱-港口过磅表';
+
+
+
+-- ----------------------------
+-- 35、陆路运输表
+-- ----------------------------
+drop table if exists jiayuhua_land_transport;
+create table jiayuhua_land_transport
+(
+    id                bigint(20) not null auto_increment comment '主键id',
+    package_id        bigint(20) not null comment '集装箱id',
+    order_date        datetime comment '订车日期',
+    local_area        varchar(32) comment '所在区域',
+    fleet_id          bigint(20) comment '车队id',
+    principal         bigint(20) not null default 0 comment '我司负责人id',
+    status            varchar(16)         default '' comment '状态',
+    ship_order_id     bigint(20) comment '商船预定单id',
+    start_type        varchar(16) comment '目的地类型',
+    start_storage_id  bigint(20) comment '启运仓库id',
+    start_port_id     bigint(20) comment '启运港口id',
+    target_type       varchar(16) comment '目的地类型',
+    target_port_id    bigint(20) comment '目的港口id',
+    target_storage_id bigint(20) comment '目的仓库id',
+    trailer_fee       varchar(32)         default '0' comment '拖车费用',
+    remark            varchar(128)        default '' comment '备注',
+    create_by         varchar(64)         default '' comment '创建者',
+    create_time       datetime comment '创建时间',
+    update_by         varchar(64)         default '' comment '更新者',
+    update_time       datetime comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 1000000 comment = '陆路运输表';
+
+
+-- ----------------------------
+-- 36、海运表
+-- ----------------------------
+drop table if exists jiayuhua_sea_transport;
+create table jiayuhua_sea_transport
+(
+    id             bigint(20) not null auto_increment comment '主键id',
+    package_id     bigint(20) not null comment '集装箱id',
+    order_date     datetime comment '订船日期',
+    local_area     varchar(32) comment '所在区域',
+    company_id     bigint(20) comment '船务公司id',
+    principal      bigint(20) not null default 0 comment '我司负责人id',
+    status         varchar(16)         default '' comment '状态',
+    ship_order_id  bigint(20) comment '商船预定单id',
+    start_port_id  bigint(20) comment '启运港口id',
+    target_port_id bigint(20) comment '目的港口id',
+    remark         varchar(128)        default '' comment '备注',
+    create_by      varchar(64)         default '' comment '创建者',
+    create_time    datetime comment '创建时间',
+    update_by      varchar(64)         default '' comment '更新者',
+    update_time    datetime comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 1000000 comment = '海运表';
+
+
+-- ----------------------------
+-- 37、卸船表
+-- ----------------------------
+drop table if exists jiayuhua_ship_unload;
+create table jiayuhua_ship_unload
+(
+    id          bigint(20) not null auto_increment comment '主键id',
+    package_id  bigint(20) not null comment '集装箱id',
+    unload_date datetime comment '卸船日期',
+    free_day    varchar(16)         default '0' comment '免堆期',
+    principal   bigint(20) not null default 0 comment '我司负责人id',
+    remark      varchar(128)        default '' comment '备注',
+    create_by   varchar(64)         default '' comment '创建者',
+    create_time datetime comment '创建时间',
+    update_by   varchar(64)         default '' comment '更新者',
+    update_time datetime comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 1000000 comment = '卸船表';
+
+
+-- ----------------------------
+-- 37、集装箱异常表
+-- ----------------------------
+drop table if exists jiayuhua_package_exception;
+create table jiayuhua_package_exception
+(
+    id             bigint(20) not null auto_increment comment '主键id',
+    package_id     bigint(20) not null comment '集装箱id',
+    exception_type varchar(16)  default '' comment '异常类型',
+    des            varchar(255) default '' comment '异常说明',
+    status         varchar(16)  default '' comment '状态',
+    result         varchar(255) default '' comment '处理结果',
+    create_by      varchar(64)  default '' comment '创建者',
+    create_time    datetime comment '创建时间',
+    update_by      varchar(64)  default '' comment '更新者',
+    update_time    datetime comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 1000000 comment = '集装箱异常表';
 
 
 

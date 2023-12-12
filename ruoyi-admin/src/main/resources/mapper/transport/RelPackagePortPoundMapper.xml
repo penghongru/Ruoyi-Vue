@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.transport.mapper.RelPackagePortPoundMapper">
+    
+    <resultMap type="RelPackagePortPound" id="RelPackagePortPoundResult">
+        <result property="packageId"    column="package_id"    />
+        <result property="portPoundId"    column="port_pound_id"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectRelPackagePortPoundVo">
+        select package_id, port_pound_id, create_by, create_time, update_by, update_time from jiayuhua_rel_package_port_pound
+    </sql>
+
+    <select id="selectRelPackagePortPoundListByPackageIds" parameterType="String" resultMap="RelPackagePortPoundResult">
+        <include refid="selectRelPackagePortPoundVo"/>
+        where
+        package_id in
+        <foreach item="packageId" collection="array" open="(" separator="," close=")">
+            #{packageId}
+        </foreach>
+        order by update_time desc
+    </select>
+
+    <select id="selectRelPackagePortPoundList" parameterType="RelPackagePortPound" resultMap="RelPackagePortPoundResult">
+        <include refid="selectRelPackagePortPoundVo"/>
+        <where>  
+        </where>
+        order by update_time desc
+    </select>
+    
+    <select id="selectRelPackagePortPoundByPackageId" parameterType="Long" resultMap="RelPackagePortPoundResult">
+        <include refid="selectRelPackagePortPoundVo"/>
+        where package_id = #{packageId}
+    </select>
+        
+    <insert id="insertRelPackagePortPound" parameterType="RelPackagePortPound">
+        insert into jiayuhua_rel_package_port_pound
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="packageId != null">package_id,</if>
+            <if test="portPoundId != null">port_pound_id,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="packageId != null">#{packageId},</if>
+            <if test="portPoundId != null">#{portPoundId},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateRelPackagePortPound" parameterType="RelPackagePortPound">
+        update jiayuhua_rel_package_port_pound
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="portPoundId != null">port_pound_id = #{portPoundId},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where package_id = #{packageId}
+    </update>
+
+
+
+    <delete id="deleteRelPackagePortPoundByPackageId" parameterType="Long">
+        delete from jiayuhua_rel_package_port_pound where package_id = #{packageId}
+    </delete>
+
+    <delete id="deleteRelPackagePortPoundByPackageIds" parameterType="String">
+        delete from jiayuhua_rel_package_port_pound where package_id in 
+        <foreach item="packageId" collection="array" open="(" separator="," close=")">
+            #{packageId}
+        </foreach>
+    </delete>
+</mapper>
