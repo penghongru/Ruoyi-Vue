@@ -1,119 +1,16 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="集装箱id" prop="packageId">
-        <el-input
-          v-model="queryParams.packageId"
-          placeholder="请输入集装箱id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="集装箱" prop="packageId">
+        <ship-package-select v-model="queryParams.packageId"/>
       </el-form-item>
-      <el-form-item label="质检日期" prop="inspectionDate">
-        <el-date-picker clearable
-          v-model="queryParams.inspectionDate"
-          type="date"
-          value-format="yyyy-MM-dd"
-          placeholder="请选择质检日期">
-        </el-date-picker>
+      <el-form-item label="海运公司" prop="shipCompanyId">
+        <ship-companyte-select v-model="queryParams.shipCompanyId"/>
       </el-form-item>
-      <el-form-item label="车号" prop="carNum">
-        <el-input
-          v-model="queryParams.carNum"
-          placeholder="请输入车号"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="汽运公司" prop="fleetId">
+        <fleet-select v-model="queryParams.fleetId"/>
       </el-form-item>
-      <el-form-item label="封号" prop="sealNum">
-        <el-input
-          v-model="queryParams.sealNum"
-          placeholder="请输入封号"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="进港小号" prop="inboundTrumpet">
-        <el-input
-          v-model="queryParams.inboundTrumpet"
-          placeholder="请输入进港小号"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="箱量" prop="packageCount">
-        <el-input
-          v-model="queryParams.packageCount"
-          placeholder="请输入箱量"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="箱重" prop="volume">
-        <el-input
-          v-model="queryParams.volume"
-          placeholder="请输入箱重"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="水分%" prop="moisture">
-        <el-input
-          v-model="queryParams.moisture"
-          placeholder="请输入水分%"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="容重" prop="weight">
-        <el-input
-          v-model="queryParams.weight"
-          placeholder="请输入容重"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="霉变与坏死粒%" prop="rotten">
-        <el-input
-          v-model="queryParams.rotten"
-          placeholder="请输入霉变与坏死粒%"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="其他粮质情况" prop="extQuality">
-        <el-input
-          v-model="queryParams.extQuality"
-          placeholder="请输入其他粮质情况"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="产地" prop="origin">
-        <el-input
-          v-model="queryParams.origin"
-          placeholder="请输入产地"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="海运公司id" prop="shipCompanyId">
-        <el-input
-          v-model="queryParams.shipCompanyId"
-          placeholder="请输入海运公司id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="汽运公司id" prop="fleetId">
-        <el-input
-          v-model="queryParams.fleetId"
-          placeholder="请输入汽运公司id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="是否粘贴" prop="stick">
+      <el-form-item label="粘贴" prop="stick">
         <el-select v-model="queryParams.stick" placeholder="请选择是否粘贴" clearable>
           <el-option
             v-for="dict in dict.type.jiayuhua_yes_no"
@@ -123,7 +20,7 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="是否打发泡" prop="foamFill">
+      <el-form-item label="打发泡" prop="foamFill">
         <el-select v-model="queryParams.foamFill" placeholder="请选择是否打发泡" clearable>
           <el-option
             v-for="dict in dict.type.jiayuhua_yes_no"
@@ -133,7 +30,7 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="是否投药" prop="medicPut">
+      <el-form-item label="投药" prop="medicPut">
         <el-select v-model="queryParams.medicPut" placeholder="请选择是否投药" clearable>
           <el-option
             v-for="dict in dict.type.jiayuhua_yes_no"
@@ -142,22 +39,6 @@
             :value="dict.value"
           />
         </el-select>
-      </el-form-item>
-      <el-form-item label="呕吐毒素检测" prop="vomit">
-        <el-input
-          v-model="queryParams.vomit"
-          placeholder="请输入呕吐毒素检测"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="赤霉毒素检测" prop="gibberella">
-        <el-input
-          v-model="queryParams.gibberella"
-          placeholder="请输入赤霉毒素检测"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -213,8 +94,7 @@
 
     <el-table v-loading="loading" :data="ship_package_inspectionList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="主键id" align="center" prop="id" />
-      <el-table-column label="集装箱id" align="center" prop="packageId" />
+      <el-table-column label="集装箱" align="center" prop="shipPackageInfo.packageNum" />
       <el-table-column label="质检日期" align="center" prop="inspectionDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.inspectionDate, '{y}-{m}-{d}') }}</span>
@@ -231,8 +111,8 @@
       <el-table-column label="其他粮质情况" align="center" prop="extQuality" />
       <el-table-column label="粮质分类" align="center" prop="qualityType" />
       <el-table-column label="产地" align="center" prop="origin" />
-      <el-table-column label="海运公司id" align="center" prop="shipCompanyId" />
-      <el-table-column label="汽运公司id" align="center" prop="fleetId" />
+      <el-table-column label="海运公司" align="center" prop="shipCompanyInfo.name" />
+      <el-table-column label="汽运公司" align="center" prop="fleetInfo.name" />
       <el-table-column label="是否粘贴" align="center" prop="stick">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.jiayuhua_yes_no" :value="scope.row.stick"/>
@@ -270,7 +150,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -280,94 +160,157 @@
     />
 
     <!-- 添加或修改装箱质检对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="集装箱id" prop="packageId">
-          <el-input v-model="form.packageId" placeholder="请输入集装箱id" />
-        </el-form-item>
-        <el-form-item label="质检日期" prop="inspectionDate">
-          <el-date-picker clearable
-            v-model="form.inspectionDate"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择质检日期">
-          </el-date-picker>
-        </el-form-item>
-        <el-form-item label="车号" prop="carNum">
-          <el-input v-model="form.carNum" placeholder="请输入车号" />
-        </el-form-item>
-        <el-form-item label="封号" prop="sealNum">
-          <el-input v-model="form.sealNum" placeholder="请输入封号" />
-        </el-form-item>
-        <el-form-item label="进港小号" prop="inboundTrumpet">
-          <el-input v-model="form.inboundTrumpet" placeholder="请输入进港小号" />
-        </el-form-item>
-        <el-form-item label="箱量" prop="packageCount">
-          <el-input v-model="form.packageCount" placeholder="请输入箱量" />
-        </el-form-item>
-        <el-form-item label="箱重" prop="volume">
-          <el-input v-model="form.volume" placeholder="请输入箱重" />
-        </el-form-item>
-        <el-form-item label="水分%" prop="moisture">
-          <el-input v-model="form.moisture" placeholder="请输入水分%" />
-        </el-form-item>
-        <el-form-item label="容重" prop="weight">
-          <el-input v-model="form.weight" placeholder="请输入容重" />
-        </el-form-item>
-        <el-form-item label="霉变与坏死粒%" prop="rotten">
-          <el-input v-model="form.rotten" placeholder="请输入霉变与坏死粒%" />
-        </el-form-item>
-        <el-form-item label="其他粮质情况" prop="extQuality">
-          <el-input v-model="form.extQuality" placeholder="请输入其他粮质情况" />
-        </el-form-item>
-        <el-form-item label="产地" prop="origin">
-          <el-input v-model="form.origin" placeholder="请输入产地" />
-        </el-form-item>
-        <el-form-item label="海运公司id" prop="shipCompanyId">
-          <el-input v-model="form.shipCompanyId" placeholder="请输入海运公司id" />
-        </el-form-item>
-        <el-form-item label="汽运公司id" prop="fleetId">
-          <el-input v-model="form.fleetId" placeholder="请输入汽运公司id" />
-        </el-form-item>
-        <el-form-item label="是否粘贴" prop="stick">
-          <el-select v-model="form.stick" placeholder="请选择是否粘贴">
-            <el-option
-              v-for="dict in dict.type.jiayuhua_yes_no"
-              :key="dict.value"
-              :label="dict.label"
-              :value="dict.value"
-            ></el-option>
-          </el-select>
-        </el-form-item>
-        <el-form-item label="是否打发泡" prop="foamFill">
-          <el-select v-model="form.foamFill" placeholder="请选择是否打发泡">
-            <el-option
-              v-for="dict in dict.type.jiayuhua_yes_no"
-              :key="dict.value"
-              :label="dict.label"
-              :value="dict.value"
-            ></el-option>
-          </el-select>
-        </el-form-item>
-        <el-form-item label="是否投药" prop="medicPut">
-          <el-select v-model="form.medicPut" placeholder="请选择是否投药">
-            <el-option
-              v-for="dict in dict.type.jiayuhua_yes_no"
-              :key="dict.value"
-              :label="dict.label"
-              :value="dict.value"
-            ></el-option>
-          </el-select>
-        </el-form-item>
-        <el-form-item label="呕吐毒素检测" prop="vomit">
-          <el-input v-model="form.vomit" placeholder="请输入呕吐毒素检测" />
-        </el-form-item>
-        <el-form-item label="赤霉毒素检测" prop="gibberella">
-          <el-input v-model="form.gibberella" placeholder="请输入赤霉毒素检测" />
-        </el-form-item>
-        <el-form-item label="备注" prop="remark">
-          <el-input v-model="form.remark" type="textarea" placeholder="请输入内容" />
-        </el-form-item>
+    <el-dialog :title="title" :visible.sync="open" width="40vw" append-to-body>
+      <el-form ref="form" :model="form" :rules="rules" label-width="120px">
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="集装箱" prop="packageId">
+              <ship-package-select v-model="form.packageId"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="质检日期" prop="inspectionDate">
+              <el-date-picker clearable
+                              v-model="form.inspectionDate"
+                              type="date"
+                              value-format="yyyy-MM-dd"
+                              placeholder="请选择质检日期">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="车号" prop="carNum">
+              <el-input v-model="form.carNum" placeholder="请输入车号" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="封号" prop="sealNum">
+              <el-input v-model="form.sealNum" placeholder="请输入封号" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="进港小号" prop="inboundTrumpet">
+              <el-input v-model="form.inboundTrumpet" placeholder="请输入进港小号" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="箱量" prop="packageCount">
+              <el-input v-model="form.packageCount" placeholder="请输入箱量" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="箱重" prop="volume">
+              <el-input v-model="form.volume" placeholder="请输入箱重" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="水分%" prop="moisture">
+              <el-input v-model="form.moisture" placeholder="请输入水分%" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="容重" prop="weight">
+              <el-input v-model="form.weight" placeholder="请输入容重" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="霉变与坏死粒%" prop="rotten">
+              <el-input v-model="form.rotten" placeholder="请输入霉变与坏死粒%" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="其他粮质情况" prop="extQuality">
+              <el-input v-model="form.extQuality" placeholder="请输入其他粮质情况" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="产地" prop="origin">
+              <el-input v-model="form.origin" placeholder="请输入产地" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="海运公司" prop="shipCompanyId">
+              <ship-companyte-select v-model="form.shipCompanyId"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="汽运公司" prop="fleetId">
+              <fleet-select v-model="form.fleetId"/>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="是否粘贴" prop="stick">
+              <el-select v-model="form.stick" placeholder="请选择是否粘贴">
+                <el-option
+                  v-for="dict in dict.type.jiayuhua_yes_no"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="是否打发泡" prop="foamFill">
+              <el-select v-model="form.foamFill" placeholder="请选择是否打发泡">
+                <el-option
+                  v-for="dict in dict.type.jiayuhua_yes_no"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="是否投药" prop="medicPut">
+              <el-select v-model="form.medicPut" placeholder="请选择是否投药">
+                <el-option
+                  v-for="dict in dict.type.jiayuhua_yes_no"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="呕吐毒素检测" prop="vomit">
+              <el-input v-model="form.vomit" placeholder="请输入呕吐毒素检测" />
+            </el-form-item>
+
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="赤霉毒素检测" prop="gibberella">
+              <el-input v-model="form.gibberella" placeholder="请输入赤霉毒素检测" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="24">
+            <el-form-item label="备注" prop="remark">
+              <el-input v-model="form.remark" type="textarea" placeholder="请输入内容" />
+            </el-form-item>
+          </el-col>
+        </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
@@ -379,9 +322,13 @@
 
 <script>
 import { listShip_package_inspection, getShip_package_inspection, delShip_package_inspection, addShip_package_inspection, updateShip_package_inspection } from "@/api/transport/ship_package_inspection";
+import ShipPackageSelect from "@/components/ShipPackage/ShipPackageSelect.vue";
+import ShipCompanyteSelect from "@/components/ShipCompany/ShipCompanyteSelect.vue";
+import FleetSelect from "@/components/Fleet/FleetSelect.vue";
 
 export default {
   name: "Ship_package_inspection",
+  components: {FleetSelect, ShipCompanyteSelect, ShipPackageSelect},
   dicts: ['jiayuhua_yes_no'],
   data() {
     return {

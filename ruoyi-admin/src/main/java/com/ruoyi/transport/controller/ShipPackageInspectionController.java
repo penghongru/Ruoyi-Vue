@@ -3,6 +3,7 @@ package com.ruoyi.transport.controller;
 import java.util.List;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
+
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,7 +25,7 @@ import com.ruoyi.common.core.page.TableDataInfo;
 
 /**
  * 装箱质检Controller
- * 
+ *
  * @author hongru
  * @date 2023-12-13
  */
@@ -42,7 +43,7 @@ public class ShipPackageInspectionController extends BaseController {
     public TableDataInfo list(ShipPackageInspection shipPackageInspection) {
         startPage();
         List<ShipPackageInspection> list = shipPackageInspectionService.selectShipPackageInspectionList(shipPackageInspection);
-        return getDataTable(list);
+        return getDataTableWrapper(list, v -> shipPackageInspectionService.wrapper(v));
     }
 
     /**
@@ -63,7 +64,7 @@ public class ShipPackageInspectionController extends BaseController {
     @PreAuthorize("@ss.hasPermi('transport:ship_package_inspection:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id) {
-        return success(shipPackageInspectionService.selectShipPackageInspectionById(id));
+        return success(shipPackageInspectionService.wrapper(shipPackageInspectionService.selectShipPackageInspectionById(id)));
     }
 
     /**
@@ -91,7 +92,7 @@ public class ShipPackageInspectionController extends BaseController {
      */
     @PreAuthorize("@ss.hasPermi('transport:ship_package_inspection:remove')")
     @Log(title = "装箱质检", businessType = BusinessType.DELETE)
-	@DeleteMapping("/{ids}")
+    @DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(shipPackageInspectionService.deleteShipPackageInspectionByIds(ids));
     }

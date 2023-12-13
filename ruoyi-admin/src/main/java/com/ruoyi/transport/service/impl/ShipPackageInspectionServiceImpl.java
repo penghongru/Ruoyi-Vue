@@ -2,7 +2,10 @@ package com.ruoyi.transport.service.impl;
 
 import java.util.List;
 import com.ruoyi.common.utils.DateUtils;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.ruoyi.transport.domain.ShipPackageInspectionWrapper;
+import com.ruoyi.transport.service.IFleetService;
+import com.ruoyi.transport.service.IShipCompanyService;
+import com.ruoyi.transport.service.IShipPackageService;
 import org.springframework.stereotype.Service;
 import com.ruoyi.transport.mapper.ShipPackageInspectionMapper;
 import com.ruoyi.transport.domain.ShipPackageInspection;
@@ -21,6 +24,25 @@ import javax.annotation.Resource;
 public class ShipPackageInspectionServiceImpl implements IShipPackageInspectionService {
     @Resource
     private ShipPackageInspectionMapper shipPackageInspectionMapper;
+
+    @Resource
+    private IShipCompanyService shipCompanyService;
+
+    @Resource
+    private IFleetService fleetService;
+
+    @Resource
+    private IShipPackageService shipPackageService;
+
+    @Override
+    public ShipPackageInspectionWrapper wrapper(ShipPackageInspection shipPackageInspection) {
+        ShipPackageInspectionWrapper wrapper = new ShipPackageInspectionWrapper();
+        wrapper.copySource(shipPackageInspection);
+        wrapper.setShipPackageInfo(shipPackageService.wrapper(shipPackageService.selectShipPackageById(wrapper.getPackageId())));
+        wrapper.setShipCompanyInfo(shipCompanyService.wrapper(shipCompanyService.selectShipCompanyById(wrapper.getShipCompanyId())));
+        wrapper.setFleetInfo(fleetService.wrapper(fleetService.selectFleetById(wrapper.getFleetId())));
+        return wrapper;
+    }
 
     /**
      * 查询装箱质检

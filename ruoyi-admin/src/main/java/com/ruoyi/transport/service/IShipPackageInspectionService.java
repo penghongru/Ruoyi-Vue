@@ -2,6 +2,7 @@ package com.ruoyi.transport.service;
 
 import java.util.List;
 import com.ruoyi.transport.domain.ShipPackageInspection;
+import com.ruoyi.transport.domain.ShipPackageInspectionWrapper;
 
 /**
  * 装箱质检Service接口
@@ -10,6 +11,8 @@ import com.ruoyi.transport.domain.ShipPackageInspection;
  * @date 2023-12-13
  */
 public interface IShipPackageInspectionService {
+    ShipPackageInspectionWrapper wrapper(ShipPackageInspection shipPackageInspection);
+
     /**
      * 查询装箱质检
      * 
