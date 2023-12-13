@@ -3,6 +3,7 @@ package com.ruoyi.transport.controller;
 import java.util.List;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
+
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,7 +25,7 @@ import com.ruoyi.common.core.page.TableDataInfo;
 
 /**
  * 商船Controller
- * 
+ *
  * @author hongru
  * @date 2023-12-13
  */
@@ -42,7 +43,7 @@ public class ShipController extends BaseController {
     public TableDataInfo list(Ship ship) {
         startPage();
         List<Ship> list = shipService.selectShipList(ship);
-        return getDataTable(list);
+        return getDataTableWrapper(list, v -> shipService.wrapper(v));
     }
 
     /**
@@ -63,7 +64,7 @@ public class ShipController extends BaseController {
     @PreAuthorize("@ss.hasPermi('transport:ship:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id) {
-        return success(shipService.selectShipById(id));
+        return success(shipService.wrapper(shipService.selectShipById(id)));
     }
 
     /**
@@ -91,7 +92,7 @@ public class ShipController extends BaseController {
      */
     @PreAuthorize("@ss.hasPermi('transport:ship:remove')")
     @Log(title = "商船", businessType = BusinessType.DELETE)
-	@DeleteMapping("/{ids}")
+    @DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(shipService.deleteShipByIds(ids));
     }

@@ -1,8 +1,10 @@
 package com.ruoyi.transport.service.impl;
 
 import java.util.List;
+
 import com.ruoyi.common.utils.DateUtils;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.ruoyi.transport.domain.ShipWrapper;
+import com.ruoyi.transport.service.IShipCompanyService;
 import org.springframework.stereotype.Service;
 import com.ruoyi.transport.mapper.ShipMapper;
 import com.ruoyi.transport.domain.Ship;
@@ -21,6 +23,17 @@ import javax.annotation.Resource;
 public class ShipServiceImpl implements IShipService {
     @Resource
     private ShipMapper shipMapper;
+
+    @Resource
+    private IShipCompanyService shipCompanyService;
+
+    @Override
+    public ShipWrapper wrapper(Ship ship) {
+        ShipWrapper wrapper = new ShipWrapper();
+        wrapper.copySource(ship);
+        wrapper.setShipCompanyInfo(shipCompanyService.wrapper(shipCompanyService.selectShipCompanyById(wrapper.getBelongs())));
+        return wrapper;
+    }
 
     /**
      * 查询商船

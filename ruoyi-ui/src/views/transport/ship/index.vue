@@ -17,13 +17,8 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="所属商船公司id" prop="belongs">
-        <el-input
-          v-model="queryParams.belongs"
-          placeholder="请输入所属商船公司id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="船务公司" prop="belongs">
+        <ship-companyte-select v-model="queryParams.belongs"/>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -79,10 +74,9 @@
 
     <el-table v-loading="loading" :data="shipList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="主键id" align="center" prop="id" />
       <el-table-column label="船名" align="center" prop="name" />
       <el-table-column label="商船编号" align="center" prop="no" />
-      <el-table-column label="所属商船公司id" align="center" prop="belongs" />
+      <el-table-column label="船务公司" align="center" prop="shipCompanyInfo.name" />
       <el-table-column label="备注" align="center" prop="remark" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
@@ -103,7 +97,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -121,8 +115,8 @@
         <el-form-item label="商船编号" prop="no">
           <el-input v-model="form.no" placeholder="请输入商船编号" />
         </el-form-item>
-        <el-form-item label="所属商船公司id" prop="belongs">
-          <el-input v-model="form.belongs" placeholder="请输入所属商船公司id" />
+        <el-form-item label="船务公司" prop="belongs">
+          <ship-companyte-select v-model="form.belongs"/>
         </el-form-item>
         <el-form-item label="备注" prop="remark">
           <el-input v-model="form.remark" type="textarea" placeholder="请输入内容" />
@@ -138,9 +132,11 @@
 
 <script>
 import { listShip, getShip, delShip, addShip, updateShip } from "@/api/transport/ship";
+import ShipCompanyteSelect from "@/components/ShipCompany/ShipCompanyteSelect.vue";
 
 export default {
   name: "Ship",
+  components: {ShipCompanyteSelect},
   data() {
     return {
       // 遮罩层

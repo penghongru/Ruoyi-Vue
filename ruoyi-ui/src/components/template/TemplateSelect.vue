@@ -53,7 +53,7 @@ export default {
       this.selectDataLabel = data;
       var selectData = {};
       this.dataList.forEach(data => {
-        if (this.selectDataLabel === data.num) {
+        if (this.selectDataLabel === data.name) {
           selectData = data;
         }
       })
@@ -76,7 +76,7 @@ export default {
 <template>
   <el-select v-model="selectDataLabel" placeholder="请选择入库单" @change="onSelectChange" clearable filterable :disabled="disable"
              :filter-method="dataFilter" @clear="clear">
-    <el-option v-for="data in dataList" :key="data.id" :label="data.num" :value="data.num"/>
+    <el-option v-for="data in dataList" :key="data.id" :label="data.name" :value="data.name"/>
   </el-select>
 </template>
 

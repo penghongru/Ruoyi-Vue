@@ -2,6 +2,7 @@ package com.ruoyi.transport.service;
 
 import java.util.List;
 import com.ruoyi.transport.domain.Ship;
+import com.ruoyi.transport.domain.ShipWrapper;
 
 /**
  * 商船Service接口
@@ -10,6 +11,8 @@ import com.ruoyi.transport.domain.Ship;
  * @date 2023-12-13
  */
 public interface IShipService {
+    ShipWrapper wrapper(Ship ship);
+
     /**
      * 查询商船
      * 

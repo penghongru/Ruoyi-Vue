@@ -35,6 +35,14 @@ public class ShipCompanyServiceImpl implements IShipCompanyService {
     @Resource
     private IPortService portService;
 
+    @Override
+    public ShipCompanyWrapper wrapper(ShipCompany shipCompany) {
+        ShipCompanyWrapper wrapper = appendixService.wrapper(shipCompany, new ShipCompanyWrapper());
+        wrapper.setPrincipalInfo(sysUserService.selectUserById(wrapper.getPrincipal()));
+        wrapper.setPortInfo(portService.wrapper(portService.selectPortById(wrapper.getPort())));
+        return wrapper;
+    }
+
     /**
      * 查询船务公司
      *
@@ -55,14 +63,6 @@ public class ShipCompanyServiceImpl implements IShipCompanyService {
     @Override
     public List<ShipCompany> selectShipCompanyList(ShipCompany shipCompany) {
         return shipCompanyMapper.selectShipCompanyList(shipCompany);
-    }
-
-    @Override
-    public ShipCompanyWrapper wrapper(ShipCompany shipCompany) {
-        ShipCompanyWrapper wrapper = appendixService.wrapper(shipCompany, new ShipCompanyWrapper());
-        wrapper.setPrincipalInfo(sysUserService.selectUserById(wrapper.getPrincipal()));
-        wrapper.setPortInfo(portService.wrapper(portService.selectPortById(wrapper.getPort())));
-        return wrapper;
     }
 
     /**
