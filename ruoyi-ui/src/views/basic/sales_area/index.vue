@@ -211,10 +211,10 @@ export default {
       // 表单校验
       rules: {
         principal: [
-          { required: true, message: "我司负责人id不能为空", trigger: "blur" }
+          { required: true, message: "负责人不能为空", trigger: "blur" }
         ],
         port: [
-          { required: true, message: "港口id不能为空", trigger: "blur" }
+          { required: true, message: "港口不能为空", trigger: "blur" }
         ],
       }
     };

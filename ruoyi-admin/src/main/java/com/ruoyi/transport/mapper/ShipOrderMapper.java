@@ -7,7 +7,7 @@ import com.ruoyi.transport.domain.ShipOrder;
  * 商船预定Mapper接口
  * 
  * @author hongru
- * @date 2023-12-13
+ * @date 2023-12-14
  */
 public interface ShipOrderMapper {
     /**

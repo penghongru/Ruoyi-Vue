@@ -12,7 +12,7 @@ import java.util.List;
 
 public class PortPoundWrapper extends PortPound implements AppendixWrapper {
 
-    private PurchaseOrderWrapper purchaseOrderInfo;
+    private TransportPanelWrapper transportPanelInfo;
     private List<ShipPackageWrapper> shipPackageList;
     private SysUser principalInfo;
     private List<Appendix> imgList;
@@ -47,19 +47,19 @@ public class PortPoundWrapper extends PortPound implements AppendixWrapper {
         this.principalInfo = principalInfo;
     }
 
-    public PurchaseOrderWrapper getPurchaseOrderInfo() {
-        return purchaseOrderInfo;
-    }
-
-    public void setPurchaseOrderInfo(PurchaseOrderWrapper purchaseOrderInfo) {
-        this.purchaseOrderInfo = purchaseOrderInfo;
-    }
-
     public List<ShipPackageWrapper> getShipPackageList() {
         return shipPackageList;
     }
 
     public void setShipPackageList(List<ShipPackageWrapper> shipPackageList) {
         this.shipPackageList = shipPackageList;
+    }
+
+    public TransportPanelWrapper getTransportPanelInfo() {
+        return transportPanelInfo;
+    }
+
+    public void setTransportPanelInfo(TransportPanelWrapper transportPanelInfo) {
+        this.transportPanelInfo = transportPanelInfo;
     }
 }

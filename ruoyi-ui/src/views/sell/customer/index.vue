@@ -656,10 +656,10 @@ export default {
       // 表单校验
       rules: {
         principal: [
-          {required: true, message: "我司负责人id不能为空", trigger: "blur"}
+          {required: true, message: "负责人不能为空", trigger: "blur"}
         ],
         shipPortId: [
-          { required: true, message: "送货片区港口id不能为空", trigger: "blur" }
+          { required: true, message: "送货片区港口不能为空", trigger: "blur" }
         ],
         creditLine: [
           { required: true, message: "授信额度不能为空", trigger: "blur" }

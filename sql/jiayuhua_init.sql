@@ -800,20 +800,21 @@ create table jiayuhua_ship
 drop table if exists jiayuhua_ship_order;
 create table jiayuhua_ship_order
 (
-    id             bigint(20)  not null auto_increment comment '主键id',
-    company_id     bigint(20)  not null comment '商船公司id',
-    name           varchar(64)          default '' comment '船名',
-    no             varchar(32)          default '' comment '商船编号',
-    ship_num       varchar(32) not null default '' comment '航次',
-    start_port_id  bigint(20)  not null comment '启运港',
-    target_port_id bigint(20)  not null comment '目的港',
-    principal      bigint(20)  not null default 0 comment '我司负责人id',
-    is_proxy       varchar(16)          default '' comment '是否代订',
-    remark         varchar(128)         default '' comment '备注',
-    create_by      varchar(64)          default '' comment '创建者',
-    create_time    datetime comment '创建时间',
-    update_by      varchar(64)          default '' comment '更新者',
-    update_time    datetime comment '更新时间',
+    id                 bigint(20)  not null auto_increment comment '主键id',
+    transport_panel_id bigint(20)  not null comment '运输面板id',
+    company_id         bigint(20)  not null comment '商船公司id',
+    name               varchar(64)          default '' comment '船名',
+    no                 varchar(32)          default '' comment '商船编号',
+    ship_num           varchar(32) not null default '' comment '航次',
+    start_port_id      bigint(20)  not null comment '启运港',
+    target_port_id     bigint(20)  not null comment '目的港',
+    principal          bigint(20)  not null default 0 comment '我司负责人id',
+    is_proxy           varchar(16)          default '' comment '是否代订',
+    remark             varchar(128)         default '' comment '备注',
+    create_by          varchar(64)          default '' comment '创建者',
+    create_time        datetime comment '创建时间',
+    update_by          varchar(64)          default '' comment '更新者',
+    update_time        datetime comment '更新时间',
     primary key (id)
 ) engine = innodb
   auto_increment = 1000000 comment = '商船预定表';
@@ -887,17 +888,17 @@ create table jiayuhua_ship_package_inspection
 drop table if exists jiayuhua_port_pound;
 create table jiayuhua_port_pound
 (
-    id                bigint(20) not null auto_increment comment '主键id',
-    purchase_order_id bigint(20) not null comment '采购单id',
-    pound_num         varchar(32)         default '' comment '港磅编号',
-    pound_date        datetime comment '称重日期',
-    weight            varchar(16)         default '' comment '重量',
-    principal         bigint(20) not null default 0 comment '我司负责人id',
-    remark            varchar(128)        default '' comment '备注',
-    create_by         varchar(64)         default '' comment '创建者',
-    create_time       datetime comment '创建时间',
-    update_by         varchar(64)         default '' comment '更新者',
-    update_time       datetime comment '更新时间',
+    id                 bigint(20) not null auto_increment comment '主键id',
+    transport_panel_id bigint(20) not null comment '运输面板id',
+    pound_num          varchar(32)         default '' comment '港磅编号',
+    pound_date         datetime comment '称重日期',
+    weight             varchar(16)         default '' comment '重量',
+    principal          bigint(20) not null default 0 comment '我司负责人id',
+    remark             varchar(128)        default '' comment '备注',
+    create_by          varchar(64)         default '' comment '创建者',
+    create_time        datetime comment '创建时间',
+    update_by          varchar(64)         default '' comment '更新者',
+    update_time        datetime comment '更新时间',
     primary key (id)
 ) engine = innodb
   auto_increment = 1000000 comment = '港口过磅表';

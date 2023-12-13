@@ -514,7 +514,7 @@ export default {
       // 表单校验
       rules: {
         principal: [
-          { required: true, message: "我司负责人id不能为空", trigger: "blur" }
+          { required: true, message: "负责人不能为空", trigger: "blur" }
         ],
         licenseExpiry: [
           { required: true, message: "执照到期时间不能为空", trigger: "blur" }

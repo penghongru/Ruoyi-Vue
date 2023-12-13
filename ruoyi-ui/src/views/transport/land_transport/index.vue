@@ -224,7 +224,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -366,10 +366,10 @@ export default {
       // 表单校验
       rules: {
         packageId: [
-          { required: true, message: "集装箱id不能为空", trigger: "blur" }
+          { required: true, message: "集装箱不能为空", trigger: "blur" }
         ],
         principal: [
-          { required: true, message: "我司负责人id不能为空", trigger: "blur" }
+          { required: true, message: "负责人不能为空", trigger: "blur" }
         ],
       }
     };

@@ -265,16 +265,16 @@ export default {
       // 表单校验
       rules: {
         storeUnitId: [
-          { required: true, message: "仓库id不能为空", trigger: "blur" }
+          { required: true, message: "仓库不能为空", trigger: "blur" }
         ],
         purchaseOrderId: [
-          { required: true, message: "采购单id不能为空", trigger: "blur" }
+          { required: true, message: "采购单不能为空", trigger: "blur" }
         ],
         supplierId: [
-          { required: true, message: "采购客户id不能为空", trigger: "blur" }
+          { required: true, message: "采购客户不能为空", trigger: "blur" }
         ],
         principal: [
-          { required: true, message: "我司负责人id不能为空", trigger: "blur" }
+          { required: true, message: "负责人不能为空", trigger: "blur" }
         ],
       }
     };

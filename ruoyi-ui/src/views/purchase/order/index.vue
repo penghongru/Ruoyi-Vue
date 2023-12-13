@@ -312,10 +312,10 @@ export default {
           {required: true, message: "合同号不能为空", trigger: "blur"}
         ],
         supplierId: [
-          {required: true, message: "供应商id不能为空", trigger: "blur"}
+          {required: true, message: "供应商不能为空", trigger: "blur"}
         ],
         principal: [
-          {required: true, message: "我司负责人id不能为空", trigger: "blur"}
+          {required: true, message: "负责人不能为空", trigger: "blur"}
         ],
       }
     };

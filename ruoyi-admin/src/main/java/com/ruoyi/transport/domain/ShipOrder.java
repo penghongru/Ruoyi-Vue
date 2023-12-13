@@ -10,13 +10,17 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 商船预定对象 jiayuhua_ship_order
  * 
  * @author hongru
- * @date 2023-12-13
+ * @date 2023-12-14
  */
 public class ShipOrder extends BaseEntity implements AppendixSource {
     private static final long serialVersionUID = 1L;
 
     /** 主键id */
     private Long id;
+
+    /** 运输面板id */
+    @Excel(name = "运输面板id")
+    private Long transportPanelId;
 
     /** 商船公司id */
     @Excel(name = "商船公司id")
@@ -56,6 +60,13 @@ public class ShipOrder extends BaseEntity implements AppendixSource {
 
     public Long getId(){
         return id;
+    }
+    public void setTransportPanelId(Long transportPanelId){
+        this.transportPanelId = transportPanelId;
+    }
+
+    public Long getTransportPanelId(){
+        return transportPanelId;
     }
     public void setCompanyId(Long companyId){
         this.companyId = companyId;
@@ -118,6 +129,7 @@ public class ShipOrder extends BaseEntity implements AppendixSource {
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
             .append("id", getId())
+            .append("transportPanelId", getTransportPanelId())
             .append("companyId", getCompanyId())
             .append("name", getName())
             .append("no", getNo())

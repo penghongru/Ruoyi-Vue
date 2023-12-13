@@ -8,7 +8,7 @@ import com.ruoyi.transport.domain.PortPoundWrapper;
  * 港口过磅Service接口
  * 
  * @author hongru
- * @date 2023-12-13
+ * @date 2023-12-14
  */
 public interface IPortPoundService {
     PortPoundWrapper wrapper(PortPound storeOutboundDetail);

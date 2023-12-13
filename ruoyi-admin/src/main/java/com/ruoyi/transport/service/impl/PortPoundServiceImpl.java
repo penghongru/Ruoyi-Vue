@@ -9,6 +9,7 @@ import com.ruoyi.purchase.service.IPurchaseOrderService;
 import com.ruoyi.transport.domain.*;
 import com.ruoyi.transport.service.IRelPackagePortPoundService;
 import com.ruoyi.transport.service.IShipPackageService;
+import com.ruoyi.transport.service.ITransportPanelService;
 import org.springframework.stereotype.Service;
 import com.ruoyi.transport.mapper.PortPoundMapper;
 import com.ruoyi.transport.service.IPortPoundService;
@@ -18,9 +19,9 @@ import javax.annotation.Resource;
 
 /**
  * 港口过磅Service业务层处理
- *
+ * 
  * @author hongru
- * @date 2023-12-13
+ * @date 2023-12-14
  */
 @Service
 public class PortPoundServiceImpl implements IPortPoundService {
@@ -28,7 +29,7 @@ public class PortPoundServiceImpl implements IPortPoundService {
     private PortPoundMapper portPoundMapper;
 
     @Resource
-    private IPurchaseOrderService purchaseOrderService;
+    private ITransportPanelService transportPanelService;
 
     @Resource
     private IRelPackagePortPoundService relPackagePortPoundService;
@@ -40,7 +41,7 @@ public class PortPoundServiceImpl implements IPortPoundService {
     public PortPoundWrapper wrapper(PortPound storeOutboundDetail) {
         PortPoundWrapper wrapper = new PortPoundWrapper();
         wrapper.copySource(storeOutboundDetail);
-        wrapper.setPurchaseOrderInfo(purchaseOrderService.wrapper(purchaseOrderService.selectPurchaseOrderById(wrapper.getPurchaseOrderId())));
+        wrapper.setTransportPanelInfo(transportPanelService.wrapper(transportPanelService.selectTransportPanelById(wrapper.getTransportPanelId())));
         RelPackagePortPound relQuery = new RelPackagePortPound();
         relQuery.setPortPoundId(wrapper.getId());
         wrapper.setShipPackageList(relPackagePortPoundService.selectRelPackagePortPoundList(relQuery)
@@ -54,7 +55,7 @@ public class PortPoundServiceImpl implements IPortPoundService {
 
     /**
      * 查询港口过磅
-     *
+     * 
      * @param id 港口过磅主键
      * @return 港口过磅
      */
@@ -65,7 +66,7 @@ public class PortPoundServiceImpl implements IPortPoundService {
 
     /**
      * 查询港口过磅列表
-     *
+     * 
      * @param portPound 港口过磅
      * @return 港口过磅
      */
@@ -78,17 +79,17 @@ public class PortPoundServiceImpl implements IPortPoundService {
     /**
      * 查询港口过磅列表
      *
-     * @param ids
+     * @param  ids
      * @return 港口过磅集合
      */
     @Override
-    public List<PortPound> selectPortPoundListByIds(Long[] ids) {
+    public List<PortPound> selectPortPoundListByIds(Long[] ids){
         return portPoundMapper.selectPortPoundListByIds(ids);
     }
 
     /**
      * 新增港口过磅
-     *
+     * 
      * @param portPound 港口过磅
      * @return 结果
      */
@@ -108,7 +109,7 @@ public class PortPoundServiceImpl implements IPortPoundService {
 
     /**
      * 修改港口过磅
-     *
+     * 
      * @param portPound 港口过磅
      * @return 结果
      */
@@ -127,7 +128,7 @@ public class PortPoundServiceImpl implements IPortPoundService {
 
     /**
      * 批量删除港口过磅
-     *
+     * 
      * @param ids 需要删除的港口过磅主键
      * @return 结果
      */
@@ -140,7 +141,7 @@ public class PortPoundServiceImpl implements IPortPoundService {
 
     /**
      * 删除港口过磅信息
-     *
+     * 
      * @param id 港口过磅主键
      * @return 结果
      */

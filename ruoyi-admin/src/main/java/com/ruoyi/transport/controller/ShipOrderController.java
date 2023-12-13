@@ -25,9 +25,9 @@ import com.ruoyi.common.core.page.TableDataInfo;
 
 /**
  * 商船预定Controller
- *
+ * 
  * @author hongru
- * @date 2023-12-13
+ * @date 2023-12-14
  */
 @RestController
 @RequestMapping("/transport/ship_order")
@@ -92,7 +92,7 @@ public class ShipOrderController extends BaseController {
      */
     @PreAuthorize("@ss.hasPermi('transport:ship_order:remove')")
     @Log(title = "商船预定", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{ids}")
+	@DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(shipOrderService.deleteShipOrderByIds(ids));
     }

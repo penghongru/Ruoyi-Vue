@@ -1,6 +1,9 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+      <el-form-item label="运输面板" prop="transportPanelId">
+        <transport-panel-select v-model="queryParams.transportPanelId"/>
+      </el-form-item>
       <el-form-item label="商船公司" prop="companyId">
         <ship-companyte-select v-model="queryParams.companyId"/>
       </el-form-item>
@@ -101,6 +104,7 @@
 
     <el-table v-loading="loading" :data="ship_orderList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
+      <el-table-column label="运输面板" align="center" prop="transportPanelId" />
       <el-table-column label="商船公司" align="center" prop="shipCompanyInfo.name" />
       <el-table-column label="船名" align="center" prop="name" />
       <el-table-column label="商船编号" align="center" prop="no" />
@@ -145,6 +149,9 @@
     <!-- 添加或修改商船预定对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
+        <el-form-item label="运输面板" prop="transportPanelId">
+          <transport-panel-select v-model="form.transportPanelId"/>
+        </el-form-item>
         <el-form-item label="商船公司" prop="companyId">
           <ship-companyte-select v-model="form.companyId"/>
         </el-form-item>
@@ -193,11 +200,12 @@ import { listShip_order, getShip_order, delShip_order, addShip_order, updateShip
 import ShipCompanyteSelect from "@/components/ShipCompany/ShipCompanyteSelect.vue";
 import PortSelect from "@/components/port/PortSelect.vue";
 import UserSelect from "@/components/SysUser/UserSelect.vue";
+import TransportPanelSelect from "@/components/TransportPanel/TransportPanelSelect.vue";
 
 export default {
   name: "Ship_order",
   dicts: ['jiayuhua_yes_no'],
-  components: {UserSelect, PortSelect, ShipCompanyteSelect},
+  components: {TransportPanelSelect, UserSelect, PortSelect, ShipCompanyteSelect},
   data() {
     return {
       // 遮罩层
@@ -222,6 +230,7 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
+        transportPanelId: null,
         companyId: null,
         name: null,
         no: null,
@@ -235,8 +244,11 @@ export default {
       form: {},
       // 表单校验
       rules: {
+        transportPanelId: [
+          { required: true, message: "运输面板不能为空", trigger: "blur" }
+        ],
         companyId: [
-          { required: true, message: "商船公司id不能为空", trigger: "blur" }
+          { required: true, message: "商船公司不能为空", trigger: "blur" }
         ],
         shipNum: [
           { required: true, message: "航次不能为空", trigger: "blur" }
@@ -248,7 +260,7 @@ export default {
           { required: true, message: "目的港不能为空", trigger: "blur" }
         ],
         principal: [
-          { required: true, message: "我司负责人id不能为空", trigger: "blur" }
+          { required: true, message: "负责人不能为空", trigger: "blur" }
         ],
       }
     };
@@ -275,6 +287,7 @@ export default {
     reset() {
       this.form = {
         id: null,
+        transportPanelId: null,
         companyId: null,
         name: null,
         no: null,

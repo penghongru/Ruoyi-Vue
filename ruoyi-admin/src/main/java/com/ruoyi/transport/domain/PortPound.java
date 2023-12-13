@@ -12,7 +12,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 港口过磅对象 jiayuhua_port_pound
  * 
  * @author hongru
- * @date 2023-12-13
+ * @date 2023-12-14
  */
 public class PortPound extends BaseEntity implements AppendixSource {
     private static final long serialVersionUID = 1L;
@@ -20,9 +20,9 @@ public class PortPound extends BaseEntity implements AppendixSource {
     /** 主键id */
     private Long id;
 
-    /** 采购单id */
-    @Excel(name = "采购单id")
-    private Long purchaseOrderId;
+    /** 运输面板id */
+    @Excel(name = "运输面板id")
+    private Long transportPanelId;
 
     /** 港磅编号 */
     @Excel(name = "港磅编号")
@@ -48,12 +48,12 @@ public class PortPound extends BaseEntity implements AppendixSource {
     public Long getId(){
         return id;
     }
-    public void setPurchaseOrderId(Long purchaseOrderId){
-        this.purchaseOrderId = purchaseOrderId;
+    public void setTransportPanelId(Long transportPanelId){
+        this.transportPanelId = transportPanelId;
     }
 
-    public Long getPurchaseOrderId(){
-        return purchaseOrderId;
+    public Long getTransportPanelId(){
+        return transportPanelId;
     }
     public void setPoundNum(String poundNum){
         this.poundNum = poundNum;
@@ -88,7 +88,7 @@ public class PortPound extends BaseEntity implements AppendixSource {
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
             .append("id", getId())
-            .append("purchaseOrderId", getPurchaseOrderId())
+            .append("transportPanelId", getTransportPanelId())
             .append("poundNum", getPoundNum())
             .append("poundDate", getPoundDate())
             .append("weight", getWeight())

@@ -1,8 +1,8 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="采购单" prop="purchaseOrderId">
-        <purchase-order-select v-model="queryParams.purchaseOrderId"/>
+      <el-form-item label="运输面板" prop="transportPanelId">
+        <transport-panel-select v-model="queryParams.transportPanelId"/>
       </el-form-item>
       <el-form-item label="港磅编号" prop="poundNum">
         <el-input
@@ -72,9 +72,9 @@
     </el-row>
 
     <el-table v-loading="loading" :data="port_poundList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center"/>
-      <el-table-column label="采购单" align="center" prop="purchaseOrderInfo.orderNum"/>
-      <el-table-column label="港磅编号" align="center" prop="poundNum"/>
+      <el-table-column type="selection" width="55" align="center" />
+      <el-table-column label="运输面板" align="center" prop="transportPanelId" />
+      <el-table-column label="港磅编号" align="center" prop="poundNum" />
       <el-table-column label="称重日期" align="center" prop="poundDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.poundDate, '{y}-{m}-{d}') }}</span>
@@ -123,8 +123,8 @@
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
         <el-row :gutter="20">
           <el-col :span="12">
-            <el-form-item label="采购单" prop="purchaseOrderId">
-              <purchase-order-select v-model="form.purchaseOrderId"/>
+            <el-form-item label="运输面板" prop="transportPanelId">
+              <transport-panel-select v-model="form.transportPanelId"/>
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -236,10 +236,11 @@ import PurchaseOrderCost from "@/components/PurchaseOrder/PurchaseOrderCost.vue"
 import PurchaseOrderSelect from "@/components/PurchaseOrder/PurchaseOrderSelect.vue";
 import UserSelect from "@/components/SysUser/UserSelect.vue";
 import ShipPackageSelect from "@/components/ShipPackage/ShipPackageSelect.vue";
+import TransportPanelSelect from "@/components/TransportPanel/TransportPanelSelect.vue";
 
 export default {
   name: "Port_pound",
-  components: {ShipPackageSelect, UserSelect, PurchaseOrderSelect, PurchaseOrderCost},
+  components: {TransportPanelSelect, ShipPackageSelect, UserSelect, PurchaseOrderSelect, PurchaseOrderCost},
   dicts: ['jiayuhua_package_status', 'jiayuhua_transport_panel_destination_type'],
   data() {
     return {
@@ -276,7 +277,7 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        purchaseOrderId: null,
+        transportPanelId: null,
         poundNum: null,
         poundDate: null,
         weight: null,
@@ -286,11 +287,11 @@ export default {
       form: {},
       // 表单校验
       rules: {
-        purchaseOrderId: [
-          {required: true, message: "采购单id不能为空", trigger: "blur"}
+        transportPanelId: [
+          {required: true, message: "运输面板不能为空", trigger: "blur"}
         ],
         principal: [
-          {required: true, message: "我司负责人id不能为空", trigger: "blur"}
+          { required: true, message: "负责人不能为空", trigger: "blur" }
         ],
       }
     };
@@ -317,7 +318,7 @@ export default {
     reset() {
       this.form = {
         id: null,
-        purchaseOrderId: null,
+        transportPanelId: null,
         shipPackageList: [],
         poundNum: null,
         poundDate: null,
@@ -344,7 +345,7 @@ export default {
     // 多选框选中数据
     handleSelectionChange(selection) {
       this.ids = selection.map(item => item.id)
-      this.single = selection.length !== 1
+      this.single = selection.length!==1
       this.multiple = !selection.length
     },
     handlePackageSelectionChange(selection) {
@@ -423,13 +424,12 @@ export default {
     /** 删除按钮操作 */
     handleDelete(row) {
       const ids = row.id || this.ids;
-      this.$modal.confirm('是否确认删除港口过磅编号为"' + ids + '"的数据项？').then(function () {
+      this.$modal.confirm('是否确认删除港口过磅编号为"' + ids + '"的数据项？').then(function() {
         return delPort_pound(ids);
       }).then(() => {
         this.getList();
         this.$modal.msgSuccess("删除成功");
-      }).catch(() => {
-      });
+      }).catch(() => {});
     },
     /** 导出按钮操作 */
     handleExport() {

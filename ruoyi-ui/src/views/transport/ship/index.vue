@@ -170,7 +170,7 @@ export default {
       // 表单校验
       rules: {
         belongs: [
-          { required: true, message: "所属商船公司id不能为空", trigger: "blur" }
+          { required: true, message: "所属商船公司不能为空", trigger: "blur" }
         ],
       }
     };

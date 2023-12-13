@@ -6,7 +6,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     
     <resultMap type="PortPound" id="PortPoundResult">
         <result property="id"    column="id"    />
-        <result property="purchaseOrderId"    column="purchase_order_id"    />
+        <result property="transportPanelId"    column="transport_panel_id"    />
         <result property="poundNum"    column="pound_num"    />
         <result property="poundDate"    column="pound_date"    />
         <result property="weight"    column="weight"    />
@@ -19,7 +19,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectPortPoundVo">
-        select id, purchase_order_id, pound_num, pound_date, weight, principal, remark, create_by, create_time, update_by, update_time from jiayuhua_port_pound
+        select id, transport_panel_id, pound_num, pound_date, weight, principal, remark, create_by, create_time, update_by, update_time from jiayuhua_port_pound
     </sql>
 
     <select id="selectPortPoundListByIds" parameterType="String" resultMap="PortPoundResult">
@@ -35,7 +35,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <select id="selectPortPoundList" parameterType="PortPound" resultMap="PortPoundResult">
         <include refid="selectPortPoundVo"/>
         <where>  
-            <if test="purchaseOrderId != null "> and purchase_order_id = #{purchaseOrderId}</if>
+            <if test="transportPanelId != null "> and transport_panel_id = #{transportPanelId}</if>
             <if test="poundNum != null  and poundNum != ''"> and pound_num = #{poundNum}</if>
             <if test="poundDate != null "> and pound_date = #{poundDate}</if>
             <if test="weight != null  and weight != ''"> and weight = #{weight}</if>
@@ -52,7 +52,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <insert id="insertPortPound" parameterType="PortPound" useGeneratedKeys="true" keyProperty="id">
         insert into jiayuhua_port_pound
         <trim prefix="(" suffix=")" suffixOverrides=",">
-            <if test="purchaseOrderId != null">purchase_order_id,</if>
+            <if test="transportPanelId != null">transport_panel_id,</if>
             <if test="poundNum != null">pound_num,</if>
             <if test="poundDate != null">pound_date,</if>
             <if test="weight != null">weight,</if>
@@ -64,7 +64,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="updateTime != null">update_time,</if>
          </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
-            <if test="purchaseOrderId != null">#{purchaseOrderId},</if>
+            <if test="transportPanelId != null">#{transportPanelId},</if>
             <if test="poundNum != null">#{poundNum},</if>
             <if test="poundDate != null">#{poundDate},</if>
             <if test="weight != null">#{weight},</if>
@@ -80,7 +80,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <update id="updatePortPound" parameterType="PortPound">
         update jiayuhua_port_pound
         <trim prefix="SET" suffixOverrides=",">
-            <if test="purchaseOrderId != null">purchase_order_id = #{purchaseOrderId},</if>
+            <if test="transportPanelId != null">transport_panel_id = #{transportPanelId},</if>
             <if test="poundNum != null">pound_num = #{poundNum},</if>
             <if test="poundDate != null">pound_date = #{poundDate},</if>
             <if test="weight != null">weight = #{weight},</if>

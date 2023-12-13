@@ -319,16 +319,16 @@ export default {
       // 表单校验
       rules: {
         purchaseOrderId: [
-          {required: true, message: "采购单id不能为空", trigger: "blur"}
+          {required: true, message: "采购单不能为空", trigger: "blur"}
         ],
         outsetId: [
-          {required: true, message: "起点仓库id不能为空", trigger: "blur"}
+          {required: true, message: "起点仓库不能为空", trigger: "blur"}
         ],
         destinationType: [
           {required: true, message: "目的地类型不能为空", trigger: "change"}
         ],
         destinationId: [
-          {required: true, message: "目的地id不能为空", trigger: "blur"}
+          {required: true, message: "目的地不能为空", trigger: "blur"}
         ],
         productId: [
           {required: true, message: "商品不能为空", trigger: "blur"}
