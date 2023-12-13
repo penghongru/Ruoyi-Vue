@@ -21,9 +21,13 @@ public class ShipOrder extends BaseEntity{
     @Excel(name = "商船公司id")
     private Long companyId;
 
-    /** 商船id */
-    @Excel(name = "商船id")
-    private Long shipId;
+    /** 船名 */
+    @Excel(name = "船名")
+    private String name;
+
+    /** 商船编号 */
+    @Excel(name = "商船编号")
+    private String no;
 
     /** 航次 */
     @Excel(name = "航次")
@@ -35,7 +39,7 @@ public class ShipOrder extends BaseEntity{
 
     /** 目的港 */
     @Excel(name = "目的港")
-    private Long targetPartId;
+    private Long targetPortId;
 
     /** 我司负责人id */
     @Excel(name = "我司负责人id")
@@ -59,12 +63,19 @@ public class ShipOrder extends BaseEntity{
     public Long getCompanyId(){
         return companyId;
     }
-    public void setShipId(Long shipId){
-        this.shipId = shipId;
+    public void setName(String name){
+        this.name = name;
     }
 
-    public Long getShipId(){
-        return shipId;
+    public String getName(){
+        return name;
+    }
+    public void setNo(String no){
+        this.no = no;
+    }
+
+    public String getNo(){
+        return no;
     }
     public void setShipNum(String shipNum){
         this.shipNum = shipNum;
@@ -80,12 +91,12 @@ public class ShipOrder extends BaseEntity{
     public Long getStartPortId(){
         return startPortId;
     }
-    public void setTargetPartId(Long targetPartId){
-        this.targetPartId = targetPartId;
+    public void setTargetPortId(Long targetPortId){
+        this.targetPortId = targetPortId;
     }
 
-    public Long getTargetPartId(){
-        return targetPartId;
+    public Long getTargetPortId(){
+        return targetPortId;
     }
     public void setPrincipal(Long principal){
         this.principal = principal;
@@ -107,10 +118,11 @@ public class ShipOrder extends BaseEntity{
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
             .append("id", getId())
             .append("companyId", getCompanyId())
-            .append("shipId", getShipId())
+            .append("name", getName())
+            .append("no", getNo())
             .append("shipNum", getShipNum())
             .append("startPortId", getStartPortId())
-            .append("targetPartId", getTargetPartId())
+            .append("targetPortId", getTargetPortId())
             .append("principal", getPrincipal())
             .append("isProxy", getIsProxy())
             .append("remark", getRemark())

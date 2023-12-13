@@ -27,14 +27,6 @@ public class ShipPackage extends BaseEntity{
     @Excel(name = "父箱id")
     private Long parentPackageId;
 
-    /** 商船公司id */
-    @Excel(name = "商船公司id")
-    private Long companyId;
-
-    /** 商船id */
-    @Excel(name = "商船id")
-    private Long shipId;
-
     /** 商品id */
     @Excel(name = "商品id")
     private Long productId;
@@ -100,20 +92,6 @@ public class ShipPackage extends BaseEntity{
 
     public Long getParentPackageId(){
         return parentPackageId;
-    }
-    public void setCompanyId(Long companyId){
-        this.companyId = companyId;
-    }
-
-    public Long getCompanyId(){
-        return companyId;
-    }
-    public void setShipId(Long shipId){
-        this.shipId = shipId;
-    }
-
-    public Long getShipId(){
-        return shipId;
     }
     public void setProductId(Long productId){
         this.productId = productId;
@@ -199,8 +177,6 @@ public class ShipPackage extends BaseEntity{
             .append("id", getId())
             .append("packageNum", getPackageNum())
             .append("parentPackageId", getParentPackageId())
-            .append("companyId", getCompanyId())
-            .append("shipId", getShipId())
             .append("productId", getProductId())
             .append("productCount", getProductCount())
             .append("weather", getWeather())

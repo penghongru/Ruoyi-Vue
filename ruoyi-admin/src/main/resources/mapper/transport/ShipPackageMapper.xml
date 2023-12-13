@@ -8,8 +8,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="id"    column="id"    />
         <result property="packageNum"    column="package_num"    />
         <result property="parentPackageId"    column="parent_package_id"    />
-        <result property="companyId"    column="company_id"    />
-        <result property="shipId"    column="ship_id"    />
         <result property="productId"    column="product_id"    />
         <result property="productCount"    column="product_count"    />
         <result property="weather"    column="weather"    />
@@ -29,7 +27,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectShipPackageVo">
-        select id, package_num, parent_package_id, company_id, ship_id, product_id, product_count, weather, package_date, package_place_type, package_port_id, package_storage_id, package_place, ship_order_id, fleet_id, status, remark, create_by, create_time, update_by, update_time from jiayuhua_ship_package
+        select id, package_num, parent_package_id, product_id, product_count, weather, package_date, package_place_type, package_port_id, package_storage_id, package_place, ship_order_id, fleet_id, status, remark, create_by, create_time, update_by, update_time from jiayuhua_ship_package
     </sql>
 
     <select id="selectShipPackageListByIds" parameterType="String" resultMap="ShipPackageResult">
@@ -47,8 +45,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <where>  
             <if test="packageNum != null  and packageNum != ''"> and package_num like concat('%', #{packageNum}, '%')</if>
             <if test="parentPackageId != null "> and parent_package_id = #{parentPackageId}</if>
-            <if test="companyId != null "> and company_id = #{companyId}</if>
-            <if test="shipId != null "> and ship_id = #{shipId}</if>
             <if test="productId != null "> and product_id = #{productId}</if>
             <if test="productCount != null  and productCount != ''"> and product_count = #{productCount}</if>
             <if test="weather != null  and weather != ''"> and weather = #{weather}</if>
@@ -74,8 +70,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="packageNum != null">package_num,</if>
             <if test="parentPackageId != null">parent_package_id,</if>
-            <if test="companyId != null">company_id,</if>
-            <if test="shipId != null">ship_id,</if>
             <if test="productId != null">product_id,</if>
             <if test="productCount != null">product_count,</if>
             <if test="weather != null">weather,</if>
@@ -96,8 +90,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="packageNum != null">#{packageNum},</if>
             <if test="parentPackageId != null">#{parentPackageId},</if>
-            <if test="companyId != null">#{companyId},</if>
-            <if test="shipId != null">#{shipId},</if>
             <if test="productId != null">#{productId},</if>
             <if test="productCount != null">#{productCount},</if>
             <if test="weather != null">#{weather},</if>
@@ -122,8 +114,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <trim prefix="SET" suffixOverrides=",">
             <if test="packageNum != null">package_num = #{packageNum},</if>
             <if test="parentPackageId != null">parent_package_id = #{parentPackageId},</if>
-            <if test="companyId != null">company_id = #{companyId},</if>
-            <if test="shipId != null">ship_id = #{shipId},</if>
             <if test="productId != null">product_id = #{productId},</if>
             <if test="productCount != null">product_count = #{productCount},</if>
             <if test="weather != null">weather = #{weather},</if>

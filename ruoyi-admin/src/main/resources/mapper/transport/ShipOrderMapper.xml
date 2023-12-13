@@ -7,10 +7,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <resultMap type="ShipOrder" id="ShipOrderResult">
         <result property="id"    column="id"    />
         <result property="companyId"    column="company_id"    />
-        <result property="shipId"    column="ship_id"    />
+        <result property="name"    column="name"    />
+        <result property="no"    column="no"    />
         <result property="shipNum"    column="ship_num"    />
         <result property="startPortId"    column="start_port_id"    />
-        <result property="targetPartId"    column="target_part_id"    />
+        <result property="targetPortId"    column="target_port_id"    />
         <result property="principal"    column="principal"    />
         <result property="isProxy"    column="is_proxy"    />
         <result property="remark"    column="remark"    />
@@ -21,7 +22,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectShipOrderVo">
-        select id, company_id, ship_id, ship_num, start_port_id, target_part_id, principal, is_proxy, remark, create_by, create_time, update_by, update_time from jiayuhua_ship_order
+        select id, company_id, name, no, ship_num, start_port_id, target_port_id, principal, is_proxy, remark, create_by, create_time, update_by, update_time from jiayuhua_ship_order
     </sql>
 
     <select id="selectShipOrderListByIds" parameterType="String" resultMap="ShipOrderResult">
@@ -38,10 +39,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <include refid="selectShipOrderVo"/>
         <where>  
             <if test="companyId != null "> and company_id = #{companyId}</if>
-            <if test="shipId != null "> and ship_id = #{shipId}</if>
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="no != null  and no != ''"> and no = #{no}</if>
             <if test="shipNum != null  and shipNum != ''"> and ship_num = #{shipNum}</if>
             <if test="startPortId != null "> and start_port_id = #{startPortId}</if>
-            <if test="targetPartId != null "> and target_part_id = #{targetPartId}</if>
+            <if test="targetPortId != null "> and target_port_id = #{targetPortId}</if>
             <if test="principal != null "> and principal = #{principal}</if>
             <if test="isProxy != null  and isProxy != ''"> and is_proxy = #{isProxy}</if>
         </where>
@@ -57,10 +59,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         insert into jiayuhua_ship_order
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="companyId != null">company_id,</if>
-            <if test="shipId != null">ship_id,</if>
+            <if test="name != null">name,</if>
+            <if test="no != null">no,</if>
             <if test="shipNum != null and shipNum != ''">ship_num,</if>
             <if test="startPortId != null">start_port_id,</if>
-            <if test="targetPartId != null">target_part_id,</if>
+            <if test="targetPortId != null">target_port_id,</if>
             <if test="principal != null">principal,</if>
             <if test="isProxy != null">is_proxy,</if>
             <if test="remark != null">remark,</if>
@@ -71,10 +74,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
          </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="companyId != null">#{companyId},</if>
-            <if test="shipId != null">#{shipId},</if>
+            <if test="name != null">#{name},</if>
+            <if test="no != null">#{no},</if>
             <if test="shipNum != null and shipNum != ''">#{shipNum},</if>
             <if test="startPortId != null">#{startPortId},</if>
-            <if test="targetPartId != null">#{targetPartId},</if>
+            <if test="targetPortId != null">#{targetPortId},</if>
             <if test="principal != null">#{principal},</if>
             <if test="isProxy != null">#{isProxy},</if>
             <if test="remark != null">#{remark},</if>
@@ -89,10 +93,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         update jiayuhua_ship_order
         <trim prefix="SET" suffixOverrides=",">
             <if test="companyId != null">company_id = #{companyId},</if>
-            <if test="shipId != null">ship_id = #{shipId},</if>
+            <if test="name != null">name = #{name},</if>
+            <if test="no != null">no = #{no},</if>
             <if test="shipNum != null and shipNum != ''">ship_num = #{shipNum},</if>
             <if test="startPortId != null">start_port_id = #{startPortId},</if>
-            <if test="targetPartId != null">target_part_id = #{targetPartId},</if>
+            <if test="targetPortId != null">target_port_id = #{targetPortId},</if>
             <if test="principal != null">principal = #{principal},</if>
             <if test="isProxy != null">is_proxy = #{isProxy},</if>
             <if test="remark != null">remark = #{remark},</if>

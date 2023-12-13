@@ -9,10 +9,18 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="商船id" prop="shipId">
+      <el-form-item label="船名" prop="name">
         <el-input
-          v-model="queryParams.shipId"
-          placeholder="请输入商船id"
+          v-model="queryParams.name"
+          placeholder="请输入船名"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="商船编号" prop="no">
+        <el-input
+          v-model="queryParams.no"
+          placeholder="请输入商船编号"
           clearable
           @keyup.enter.native="handleQuery"
         />
@@ -33,9 +41,9 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="目的港" prop="targetPartId">
+      <el-form-item label="目的港" prop="targetPortId">
         <el-input
-          v-model="queryParams.targetPartId"
+          v-model="queryParams.targetPortId"
           placeholder="请输入目的港"
           clearable
           @keyup.enter.native="handleQuery"
@@ -50,14 +58,12 @@
         />
       </el-form-item>
       <el-form-item label="是否代订" prop="isProxy">
-        <el-select v-model="queryParams.isProxy" placeholder="请选择是否代订" clearable>
-          <el-option
-            v-for="dict in dict.type.jiayuhua_yes_no"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
-        </el-select>
+        <el-input
+          v-model="queryParams.isProxy"
+          placeholder="请输入是否代订"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -115,10 +121,11 @@
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="主键id" align="center" prop="id" />
       <el-table-column label="商船公司id" align="center" prop="companyId" />
-      <el-table-column label="商船id" align="center" prop="shipId" />
+      <el-table-column label="船名" align="center" prop="name" />
+      <el-table-column label="商船编号" align="center" prop="no" />
       <el-table-column label="航次" align="center" prop="shipNum" />
       <el-table-column label="启运港" align="center" prop="startPortId" />
-      <el-table-column label="目的港" align="center" prop="targetPartId" />
+      <el-table-column label="目的港" align="center" prop="targetPortId" />
       <el-table-column label="我司负责人id" align="center" prop="principal" />
       <el-table-column label="是否代订" align="center" prop="isProxy">
         <template slot-scope="scope">
@@ -160,8 +167,11 @@
         <el-form-item label="商船公司id" prop="companyId">
           <el-input v-model="form.companyId" placeholder="请输入商船公司id" />
         </el-form-item>
-        <el-form-item label="商船id" prop="shipId">
-          <el-input v-model="form.shipId" placeholder="请输入商船id" />
+        <el-form-item label="船名" prop="name">
+          <el-input v-model="form.name" placeholder="请输入船名" />
+        </el-form-item>
+        <el-form-item label="商船编号" prop="no">
+          <el-input v-model="form.no" placeholder="请输入商船编号" />
         </el-form-item>
         <el-form-item label="航次" prop="shipNum">
           <el-input v-model="form.shipNum" placeholder="请输入航次" />
@@ -169,24 +179,17 @@
         <el-form-item label="启运港" prop="startPortId">
           <el-input v-model="form.startPortId" placeholder="请输入启运港" />
         </el-form-item>
-        <el-form-item label="目的港" prop="targetPartId">
-          <el-input v-model="form.targetPartId" placeholder="请输入目的港" />
+        <el-form-item label="目的港" prop="targetPortId">
+          <el-input v-model="form.targetPortId" placeholder="请输入目的港" />
         </el-form-item>
         <el-form-item label="我司负责人id" prop="principal">
           <el-input v-model="form.principal" placeholder="请输入我司负责人id" />
         </el-form-item>
         <el-form-item label="是否代订" prop="isProxy">
-          <el-select v-model="form.isProxy" placeholder="请选择是否代订">
-            <el-option
-              v-for="dict in dict.type.jiayuhua_yes_no"
-              :key="dict.value"
-              :label="dict.label"
-              :value="dict.value"
-            ></el-option>
-          </el-select>
+          <el-input v-model="form.isProxy" placeholder="请输入是否代订" />
         </el-form-item>
         <el-form-item label="备注" prop="remark">
-          <el-input v-model="form.remark" type="textarea" placeholder="请输入内容" />
+          <el-input v-model="form.remark" placeholder="请输入备注" />
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -202,7 +205,6 @@ import { listShip_order, getShip_order, delShip_order, addShip_order, updateShip
 
 export default {
   name: "Ship_order",
-  dicts: ['jiayuhua_yes_no'],
   data() {
     return {
       // 遮罩层
@@ -228,10 +230,11 @@ export default {
         pageNum: 1,
         pageSize: 10,
         companyId: null,
-        shipId: null,
+        name: null,
+        no: null,
         shipNum: null,
         startPortId: null,
-        targetPartId: null,
+        targetPortId: null,
         principal: null,
         isProxy: null,
       },
@@ -242,16 +245,13 @@ export default {
         companyId: [
           { required: true, message: "商船公司id不能为空", trigger: "blur" }
         ],
-        shipId: [
-          { required: true, message: "商船id不能为空", trigger: "blur" }
-        ],
         shipNum: [
           { required: true, message: "航次不能为空", trigger: "blur" }
         ],
         startPortId: [
           { required: true, message: "启运港不能为空", trigger: "blur" }
         ],
-        targetPartId: [
+        targetPortId: [
           { required: true, message: "目的港不能为空", trigger: "blur" }
         ],
         principal: [
@@ -283,10 +283,11 @@ export default {
       this.form = {
         id: null,
         companyId: null,
-        shipId: null,
+        name: null,
+        no: null,
         shipNum: null,
         startPortId: null,
-        targetPartId: null,
+        targetPortId: null,
         principal: null,
         isProxy: null,
         remark: null,

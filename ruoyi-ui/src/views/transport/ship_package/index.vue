@@ -17,22 +17,6 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="商船公司id" prop="companyId">
-        <el-input
-          v-model="queryParams.companyId"
-          placeholder="请输入商船公司id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="商船id" prop="shipId">
-        <el-input
-          v-model="queryParams.shipId"
-          placeholder="请输入商船id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
       <el-form-item label="商品id" prop="productId">
         <el-input
           v-model="queryParams.productId"
@@ -182,8 +166,6 @@
       <el-table-column label="主键id" align="center" prop="id" />
       <el-table-column label="集装箱编号" align="center" prop="packageNum" />
       <el-table-column label="父箱id" align="center" prop="parentPackageId" />
-      <el-table-column label="商船公司id" align="center" prop="companyId" />
-      <el-table-column label="商船id" align="center" prop="shipId" />
       <el-table-column label="商品id" align="center" prop="productId" />
       <el-table-column label="商品数量" align="center" prop="productCount" />
       <el-table-column label="天气" align="center" prop="weather" />
@@ -245,12 +227,6 @@
         <el-form-item label="父箱id" prop="parentPackageId">
           <el-input v-model="form.parentPackageId" placeholder="请输入父箱id" />
         </el-form-item>
-        <el-form-item label="商船公司id" prop="companyId">
-          <el-input v-model="form.companyId" placeholder="请输入商船公司id" />
-        </el-form-item>
-        <el-form-item label="商船id" prop="shipId">
-          <el-input v-model="form.shipId" placeholder="请输入商船id" />
-        </el-form-item>
         <el-form-item label="商品id" prop="productId">
           <el-input v-model="form.productId" placeholder="请输入商品id" />
         </el-form-item>
@@ -294,17 +270,16 @@
           <el-input v-model="form.fleetId" placeholder="请输入车队id" />
         </el-form-item>
         <el-form-item label="集装箱状态" prop="status">
-          <el-select v-model="form.status" placeholder="请选择集装箱状态">
-            <el-option
+          <el-radio-group v-model="form.status">
+            <el-radio
               v-for="dict in dict.type.jiayuhua_package_status"
               :key="dict.value"
-              :label="dict.label"
-              :value="dict.value"
-            ></el-option>
-          </el-select>
+              :label="dict.value"
+            >{{dict.label}}</el-radio>
+          </el-radio-group>
         </el-form-item>
         <el-form-item label="备注" prop="remark">
-          <el-input v-model="form.remark" type="textarea" placeholder="请输入内容" />
+          <el-input v-model="form.remark" placeholder="请输入备注" />
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -347,8 +322,6 @@ export default {
         pageSize: 10,
         packageNum: null,
         parentPackageId: null,
-        companyId: null,
-        shipId: null,
         productId: null,
         productCount: null,
         weather: null,
@@ -392,8 +365,6 @@ export default {
         id: null,
         packageNum: null,
         parentPackageId: null,
-        companyId: null,
-        shipId: null,
         productId: null,
         productCount: null,
         weather: null,
