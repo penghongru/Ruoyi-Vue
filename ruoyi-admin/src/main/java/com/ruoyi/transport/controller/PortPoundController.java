@@ -3,6 +3,8 @@ package com.ruoyi.transport.controller;
 import java.util.List;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
+
+import com.ruoyi.transport.domain.PortPoundWrapper;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -42,7 +44,7 @@ public class PortPoundController extends BaseController {
     public TableDataInfo list(PortPound portPound) {
         startPage();
         List<PortPound> list = portPoundService.selectPortPoundList(portPound);
-        return getDataTable(list);
+        return getDataTableWrapper(list,v -> portPoundService.wrapper(v));
     }
 
     /**
@@ -63,7 +65,7 @@ public class PortPoundController extends BaseController {
     @PreAuthorize("@ss.hasPermi('transport:port_pound:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id) {
-        return success(portPoundService.selectPortPoundById(id));
+        return success(portPoundService.wrapper(portPoundService.selectPortPoundById(id)));
     }
 
     /**
@@ -72,7 +74,7 @@ public class PortPoundController extends BaseController {
     @PreAuthorize("@ss.hasPermi('transport:port_pound:add')")
     @Log(title = "港口过磅", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@RequestBody PortPound portPound) {
+    public AjaxResult add(@RequestBody PortPoundWrapper portPound) {
         return AjaxResult.success(portPoundService.insertPortPound(portPound));
     }
 
@@ -82,7 +84,7 @@ public class PortPoundController extends BaseController {
     @PreAuthorize("@ss.hasPermi('transport:port_pound:edit')")
     @Log(title = "港口过磅", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@RequestBody PortPound portPound) {
+    public AjaxResult edit(@RequestBody PortPoundWrapper portPound) {
         return AjaxResult.success(portPoundService.updatePortPound(portPound));
     }
 

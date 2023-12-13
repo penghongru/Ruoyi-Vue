@@ -2,6 +2,7 @@ package com.ruoyi.transport.service;
 
 import java.util.List;
 import com.ruoyi.transport.domain.PortPound;
+import com.ruoyi.transport.domain.PortPoundWrapper;
 
 /**
  * 港口过磅Service接口
@@ -10,6 +11,8 @@ import com.ruoyi.transport.domain.PortPound;
  * @date 2023-12-13
  */
 public interface IPortPoundService {
+    PortPoundWrapper wrapper(PortPound storeOutboundDetail);
+
     /**
      * 查询港口过磅
      * 
@@ -40,7 +43,7 @@ public interface IPortPoundService {
      * @param portPound 港口过磅
      * @return 结果
      */
-     PortPound insertPortPound(PortPound portPound);
+    PortPoundWrapper insertPortPound(PortPoundWrapper portPound);
 
     /**
      * 修改港口过磅
@@ -48,7 +51,7 @@ public interface IPortPoundService {
      * @param portPound 港口过磅
      * @return 结果
      */
-     PortPound updatePortPound(PortPound portPound);
+    PortPoundWrapper updatePortPound(PortPoundWrapper portPound);
 
     /**
      * 批量删除港口过磅

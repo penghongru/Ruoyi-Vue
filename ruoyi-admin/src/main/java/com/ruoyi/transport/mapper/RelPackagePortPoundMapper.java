@@ -65,4 +65,20 @@ public interface RelPackagePortPoundMapper {
      * @return 结果
      */
      int deleteRelPackagePortPoundByPackageIds(Long[] packageIds);
+
+    /**
+     * 删除关系-集装箱-港口过磅
+     *
+     * @param portPoundId 关系-集装箱-港口过磅主键
+     * @return 结果
+     */
+     int deleteRelPackagePortPoundByPortPoundId(Long portPoundId);
+
+    /**
+     * 批量删除关系-集装箱-港口过磅
+     *
+     * @param portPoundIds 需要删除的数据主键集合
+     * @return 结果
+     */
+     int deleteRelPackagePortPoundByPortPoundIds(Long[] portPoundIds);
 }

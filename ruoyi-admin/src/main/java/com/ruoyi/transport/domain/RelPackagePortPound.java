@@ -14,6 +14,16 @@ import com.ruoyi.common.core.domain.BaseEntity;
 public class RelPackagePortPound extends BaseEntity{
     private static final long serialVersionUID = 1L;
 
+
+
+    public RelPackagePortPound() {
+    }
+
+    public RelPackagePortPound(Long packageId, Long portPoundId) {
+        this.packageId = packageId;
+        this.portPoundId = portPoundId;
+    }
+
     /** 集装箱id */
     private Long packageId;
 

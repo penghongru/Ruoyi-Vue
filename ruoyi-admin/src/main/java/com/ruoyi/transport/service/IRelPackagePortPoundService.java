@@ -58,6 +58,10 @@ public interface IRelPackagePortPoundService {
      */
      int deleteRelPackagePortPoundByPackageIds(Long[] packageIds);
 
+    int deleteRelPackagePortPoundByPortPoundId(Long packageId);
+
+    int deleteRelPackagePortPoundByPortPoundIds(Long[] packageIds);
+
     /**
      * 删除关系-集装箱-港口过磅信息
      * 

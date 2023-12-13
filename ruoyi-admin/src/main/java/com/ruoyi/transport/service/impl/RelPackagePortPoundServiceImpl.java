@@ -2,7 +2,6 @@ package com.ruoyi.transport.service.impl;
 
 import java.util.List;
 import com.ruoyi.common.utils.DateUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.ruoyi.transport.mapper.RelPackagePortPoundMapper;
 import com.ruoyi.transport.domain.RelPackagePortPound;
@@ -100,6 +99,28 @@ public class RelPackagePortPoundServiceImpl implements IRelPackagePortPoundServi
     /**
      * 删除关系-集装箱-港口过磅信息
      * 
+     * @param packageId 关系-集装箱-港口过磅主键
+     * @return 结果
+     */
+    @Override
+    public int deleteRelPackagePortPoundByPortPoundId(Long packageId) {
+        return relPackagePortPoundMapper.deleteRelPackagePortPoundByPortPoundId(packageId);
+    }
+
+    /**
+     * 批量删除关系-集装箱-港口过磅
+     *
+     * @param packageIds 需要删除的关系-集装箱-港口过磅主键
+     * @return 结果
+     */
+    @Override
+    public int deleteRelPackagePortPoundByPortPoundIds(Long[] packageIds) {
+        return relPackagePortPoundMapper.deleteRelPackagePortPoundByPortPoundIds(packageIds);
+    }
+
+    /**
+     * 删除关系-集装箱-港口过磅信息
+     *
      * @param packageId 关系-集装箱-港口过磅主键
      * @return 结果
      */

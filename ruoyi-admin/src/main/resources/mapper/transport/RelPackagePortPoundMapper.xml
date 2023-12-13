@@ -3,7 +3,7 @@
 PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ruoyi.transport.mapper.RelPackagePortPoundMapper">
-    
+
     <resultMap type="RelPackagePortPound" id="RelPackagePortPoundResult">
         <result property="packageId"    column="package_id"    />
         <result property="portPoundId"    column="port_pound_id"    />
@@ -29,16 +29,18 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     <select id="selectRelPackagePortPoundList" parameterType="RelPackagePortPound" resultMap="RelPackagePortPoundResult">
         <include refid="selectRelPackagePortPoundVo"/>
-        <where>  
+        <where>
+            <if test="packageId != null "> and package_id = #{packageId}</if>
+            <if test="portPoundId != null "> and port_pound_id = #{portPoundId}</if>
         </where>
         order by update_time desc
     </select>
-    
+
     <select id="selectRelPackagePortPoundByPackageId" parameterType="Long" resultMap="RelPackagePortPoundResult">
         <include refid="selectRelPackagePortPoundVo"/>
         where package_id = #{packageId}
     </select>
-        
+
     <insert id="insertRelPackagePortPound" parameterType="RelPackagePortPound">
         insert into jiayuhua_rel_package_port_pound
         <trim prefix="(" suffix=")" suffixOverrides=",">
@@ -48,7 +50,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
             <if test="updateTime != null">update_time,</if>
-         </trim>
+        </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="packageId != null">#{packageId},</if>
             <if test="portPoundId != null">#{portPoundId},</if>
@@ -56,7 +58,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
-         </trim>
+        </trim>
     </insert>
 
     <update id="updateRelPackagePortPound" parameterType="RelPackagePortPound">
@@ -78,9 +80,19 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </delete>
 
     <delete id="deleteRelPackagePortPoundByPackageIds" parameterType="String">
-        delete from jiayuhua_rel_package_port_pound where package_id in 
+        delete from jiayuhua_rel_package_port_pound where package_id in
         <foreach item="packageId" collection="array" open="(" separator="," close=")">
             #{packageId}
+        </foreach>
+    </delete>
+    <delete id="deleteRelPackagePortPoundByPortPoundId" parameterType="Long">
+        delete from jiayuhua_rel_package_port_pound where port_pound_id = #{portPoundId}
+    </delete>
+
+    <delete id="deleteRelPackagePortPoundByPortPoundIds" parameterType="String">
+        delete from jiayuhua_rel_package_port_pound where port_pound_id in
+        <foreach item="portPoundId" collection="array" open="(" separator="," close=")">
+            #{portPoundId}
         </foreach>
     </delete>
 </mapper>
