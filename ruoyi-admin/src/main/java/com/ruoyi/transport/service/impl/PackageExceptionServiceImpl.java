@@ -1,8 +1,10 @@
 package com.ruoyi.transport.service.impl;
 
 import java.util.List;
+
 import com.ruoyi.common.utils.DateUtils;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.ruoyi.transport.domain.PackageExceptionWrapper;
+import com.ruoyi.transport.service.IShipPackageService;
 import org.springframework.stereotype.Service;
 import com.ruoyi.transport.mapper.PackageExceptionMapper;
 import com.ruoyi.transport.domain.PackageException;
@@ -13,7 +15,7 @@ import javax.annotation.Resource;
 
 /**
  * 集装箱异常Service业务层处理
- * 
+ *
  * @author hongru
  * @date 2023-12-13
  */
@@ -22,9 +24,20 @@ public class PackageExceptionServiceImpl implements IPackageExceptionService {
     @Resource
     private PackageExceptionMapper packageExceptionMapper;
 
+    @Resource
+    private IShipPackageService shipPackageService;
+
+    @Override
+    public PackageExceptionWrapper wrapper(PackageException storeOutboundDetail) {
+        PackageExceptionWrapper wrapper = new PackageExceptionWrapper();
+        wrapper.copySource(storeOutboundDetail);
+        wrapper.setShipPackageInfo(shipPackageService.wrapper(shipPackageService.selectShipPackageById(wrapper.getPackageId())));
+        return wrapper;
+    }
+
     /**
      * 查询集装箱异常
-     * 
+     *
      * @param id 集装箱异常主键
      * @return 集装箱异常
      */
@@ -35,7 +48,7 @@ public class PackageExceptionServiceImpl implements IPackageExceptionService {
 
     /**
      * 查询集装箱异常列表
-     * 
+     *
      * @param packageException 集装箱异常
      * @return 集装箱异常
      */
@@ -48,17 +61,17 @@ public class PackageExceptionServiceImpl implements IPackageExceptionService {
     /**
      * 查询集装箱异常列表
      *
-     * @param  ids
+     * @param ids
      * @return 集装箱异常集合
      */
     @Override
-    public List<PackageException> selectPackageExceptionListByIds(Long[] ids){
+    public List<PackageException> selectPackageExceptionListByIds(Long[] ids) {
         return packageExceptionMapper.selectPackageExceptionListByIds(ids);
     }
 
     /**
      * 新增集装箱异常
-     * 
+     *
      * @param packageException 集装箱异常
      * @return 结果
      */
@@ -74,7 +87,7 @@ public class PackageExceptionServiceImpl implements IPackageExceptionService {
 
     /**
      * 修改集装箱异常
-     * 
+     *
      * @param packageException 集装箱异常
      * @return 结果
      */
@@ -88,7 +101,7 @@ public class PackageExceptionServiceImpl implements IPackageExceptionService {
 
     /**
      * 批量删除集装箱异常
-     * 
+     *
      * @param ids 需要删除的集装箱异常主键
      * @return 结果
      */
@@ -99,7 +112,7 @@ public class PackageExceptionServiceImpl implements IPackageExceptionService {
 
     /**
      * 删除集装箱异常信息
-     * 
+     *
      * @param id 集装箱异常主键
      * @return 结果
      */

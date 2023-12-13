@@ -3,6 +3,8 @@ package com.ruoyi.transport.controller;
 import java.util.List;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
+
+import com.ruoyi.transport.domain.PackageExceptionWrapper;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,7 +26,7 @@ import com.ruoyi.common.core.page.TableDataInfo;
 
 /**
  * 集装箱异常Controller
- * 
+ *
  * @author hongru
  * @date 2023-12-13
  */
@@ -42,7 +44,7 @@ public class PackageExceptionController extends BaseController {
     public TableDataInfo list(PackageException packageException) {
         startPage();
         List<PackageException> list = packageExceptionService.selectPackageExceptionList(packageException);
-        return getDataTable(list);
+        return getDataTableWrapper(list, v -> packageExceptionService.wrapper(v));
     }
 
     /**
@@ -63,7 +65,7 @@ public class PackageExceptionController extends BaseController {
     @PreAuthorize("@ss.hasPermi('transport:package_exception:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id) {
-        return success(packageExceptionService.selectPackageExceptionById(id));
+        return success(packageExceptionService.wrapper(packageExceptionService.selectPackageExceptionById(id)));
     }
 
     /**
@@ -91,7 +93,7 @@ public class PackageExceptionController extends BaseController {
      */
     @PreAuthorize("@ss.hasPermi('transport:package_exception:remove')")
     @Log(title = "集装箱异常", businessType = BusinessType.DELETE)
-	@DeleteMapping("/{ids}")
+    @DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(packageExceptionService.deletePackageExceptionByIds(ids));
     }

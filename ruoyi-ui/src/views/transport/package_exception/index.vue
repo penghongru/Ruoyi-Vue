@@ -1,13 +1,8 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="集装箱id" prop="packageId">
-        <el-input
-          v-model="queryParams.packageId"
-          placeholder="请输入集装箱id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="集装箱" prop="packageId">
+        <ship-package-select v-model="queryParams.packageId"/>
       </el-form-item>
       <el-form-item label="异常类型" prop="exceptionType">
         <el-select v-model="queryParams.exceptionType" placeholder="请选择异常类型" clearable>
@@ -83,8 +78,7 @@
 
     <el-table v-loading="loading" :data="package_exceptionList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="主键id" align="center" prop="id" />
-      <el-table-column label="集装箱id" align="center" prop="packageId" />
+      <el-table-column label="集装箱" align="center" prop="shipPackageInfo.packageNum" />
       <el-table-column label="异常类型" align="center" prop="exceptionType">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.jiayuhua_package_exception_type" :value="scope.row.exceptionType"/>
@@ -96,7 +90,11 @@
           <dict-tag :options="dict.type.jiayuhua_package_exception_status" :value="scope.row.status"/>
         </template>
       </el-table-column>
-      <el-table-column label="处理结果" align="center" prop="result" />
+      <el-table-column label="处理结果" align="center" prop="result" >
+        <template slot-scope="scope">
+          <div v-html="scope.row.result"/>
+        </template>
+      </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -128,8 +126,8 @@
     <!-- 添加或修改集装箱异常对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="集装箱id" prop="packageId">
-          <el-input v-model="form.packageId" placeholder="请输入集装箱id" />
+        <el-form-item label="集装箱" prop="packageId">
+          <ship-package-select v-model="form.packageId"/>
         </el-form-item>
         <el-form-item label="异常类型" prop="exceptionType">
           <el-select v-model="form.exceptionType" placeholder="请选择异常类型">
@@ -168,9 +166,11 @@
 
 <script>
 import { listPackage_exception, getPackage_exception, delPackage_exception, addPackage_exception, updatePackage_exception } from "@/api/transport/package_exception";
+import ShipPackageSelect from "@/components/ShipPackage/ShipPackageSelect.vue";
 
 export default {
   name: "Package_exception",
+  components: {ShipPackageSelect},
   dicts: ['jiayuhua_package_exception_type', 'jiayuhua_package_exception_status'],
   data() {
     return {

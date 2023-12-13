@@ -2,6 +2,7 @@ package com.ruoyi.transport.service;
 
 import java.util.List;
 import com.ruoyi.transport.domain.PackageException;
+import com.ruoyi.transport.domain.PackageExceptionWrapper;
 
 /**
  * 集装箱异常Service接口
@@ -10,6 +11,8 @@ import com.ruoyi.transport.domain.PackageException;
  * @date 2023-12-13
  */
 public interface IPackageExceptionService {
+    PackageExceptionWrapper wrapper(PackageException storeOutboundDetail);
+
     /**
      * 查询集装箱异常
      * 
