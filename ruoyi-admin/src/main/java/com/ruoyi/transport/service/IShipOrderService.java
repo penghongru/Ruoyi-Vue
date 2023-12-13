@@ -2,6 +2,7 @@ package com.ruoyi.transport.service;
 
 import java.util.List;
 import com.ruoyi.transport.domain.ShipOrder;
+import com.ruoyi.transport.domain.ShipOrderWrapper;
 
 /**
  * 商船预定Service接口
@@ -10,6 +11,8 @@ import com.ruoyi.transport.domain.ShipOrder;
  * @date 2023-12-13
  */
 public interface IShipOrderService {
+    ShipOrderWrapper wrapper(ShipOrder storeOutboundDetail);
+
     /**
      * 查询商船预定
      * 

@@ -1,13 +1,8 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="商船公司id" prop="companyId">
-        <el-input
-          v-model="queryParams.companyId"
-          placeholder="请输入商船公司id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="商船公司" prop="companyId">
+        <ship-companyte-select v-model="queryParams.companyId"/>
       </el-form-item>
       <el-form-item label="船名" prop="name">
         <el-input
@@ -34,36 +29,23 @@
         />
       </el-form-item>
       <el-form-item label="启运港" prop="startPortId">
-        <el-input
-          v-model="queryParams.startPortId"
-          placeholder="请输入启运港"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+        <port-select v-model="queryParams.startPortId"/>
       </el-form-item>
       <el-form-item label="目的港" prop="targetPortId">
-        <el-input
-          v-model="queryParams.targetPortId"
-          placeholder="请输入目的港"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+        <port-select v-model="queryParams.targetPortId"/>
       </el-form-item>
-      <el-form-item label="我司负责人id" prop="principal">
-        <el-input
-          v-model="queryParams.principal"
-          placeholder="请输入我司负责人id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="负责人" prop="principal">
+        <user-select v-model="queryParams.principal"/>
       </el-form-item>
       <el-form-item label="是否代订" prop="isProxy">
-        <el-input
-          v-model="queryParams.isProxy"
-          placeholder="请输入是否代订"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+        <el-select v-model="queryParams.isProxy" placeholder="请选择是否代订" clearable>
+          <el-option
+            v-for="dict in dict.type.jiayuhua_yes_no"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -119,14 +101,13 @@
 
     <el-table v-loading="loading" :data="ship_orderList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="主键id" align="center" prop="id" />
-      <el-table-column label="商船公司id" align="center" prop="companyId" />
+      <el-table-column label="商船公司" align="center" prop="shipCompanyInfo.name" />
       <el-table-column label="船名" align="center" prop="name" />
       <el-table-column label="商船编号" align="center" prop="no" />
       <el-table-column label="航次" align="center" prop="shipNum" />
-      <el-table-column label="启运港" align="center" prop="startPortId" />
-      <el-table-column label="目的港" align="center" prop="targetPortId" />
-      <el-table-column label="我司负责人id" align="center" prop="principal" />
+      <el-table-column label="启运港" align="center" prop="startPortInfo.name" />
+      <el-table-column label="目的港" align="center" prop="targetPortInfo.name" />
+      <el-table-column label="我司负责人id" align="center" prop="principalInfo.userName" />
       <el-table-column label="是否代订" align="center" prop="isProxy">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.jiayuhua_yes_no" :value="scope.row.isProxy"/>
@@ -152,7 +133,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -164,8 +145,8 @@
     <!-- 添加或修改商船预定对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="商船公司id" prop="companyId">
-          <el-input v-model="form.companyId" placeholder="请输入商船公司id" />
+        <el-form-item label="商船公司" prop="companyId">
+          <ship-companyte-select v-model="form.companyId"/>
         </el-form-item>
         <el-form-item label="船名" prop="name">
           <el-input v-model="form.name" placeholder="请输入船名" />
@@ -177,16 +158,23 @@
           <el-input v-model="form.shipNum" placeholder="请输入航次" />
         </el-form-item>
         <el-form-item label="启运港" prop="startPortId">
-          <el-input v-model="form.startPortId" placeholder="请输入启运港" />
+          <port-select v-model="form.startPortId"/>
         </el-form-item>
         <el-form-item label="目的港" prop="targetPortId">
-          <el-input v-model="form.targetPortId" placeholder="请输入目的港" />
+          <port-select v-model="form.targetPortId"/>
         </el-form-item>
-        <el-form-item label="我司负责人id" prop="principal">
-          <el-input v-model="form.principal" placeholder="请输入我司负责人id" />
+        <el-form-item label="负责人" prop="principal">
+          <user-select v-model="form.principal"/>
         </el-form-item>
         <el-form-item label="是否代订" prop="isProxy">
-          <el-input v-model="form.isProxy" placeholder="请输入是否代订" />
+          <el-select v-model="form.isProxy" placeholder="请选择是否代订">
+            <el-option
+              v-for="dict in dict.type.jiayuhua_yes_no"
+              :key="dict.value"
+              :label="dict.label"
+              :value="dict.value"
+            ></el-option>
+          </el-select>
         </el-form-item>
         <el-form-item label="备注" prop="remark">
           <el-input v-model="form.remark" placeholder="请输入备注" />
@@ -202,9 +190,14 @@
 
 <script>
 import { listShip_order, getShip_order, delShip_order, addShip_order, updateShip_order } from "@/api/transport/ship_order";
+import ShipCompanyteSelect from "@/components/ShipCompany/ShipCompanyteSelect.vue";
+import PortSelect from "@/components/port/PortSelect.vue";
+import UserSelect from "@/components/SysUser/UserSelect.vue";
 
 export default {
   name: "Ship_order",
+  dicts: ['jiayuhua_yes_no'],
+  components: {UserSelect, PortSelect, ShipCompanyteSelect},
   data() {
     return {
       // 遮罩层

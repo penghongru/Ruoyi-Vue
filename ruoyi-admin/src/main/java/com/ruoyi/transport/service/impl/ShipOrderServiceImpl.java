@@ -1,8 +1,12 @@
 package com.ruoyi.transport.service.impl;
 
 import java.util.List;
+
+import com.ruoyi.basic.service.IPortService;
 import com.ruoyi.common.utils.DateUtils;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.ruoyi.system.service.ISysUserService;
+import com.ruoyi.transport.domain.ShipOrderWrapper;
+import com.ruoyi.transport.service.IShipCompanyService;
 import org.springframework.stereotype.Service;
 import com.ruoyi.transport.mapper.ShipOrderMapper;
 import com.ruoyi.transport.domain.ShipOrder;
@@ -22,6 +26,25 @@ public class ShipOrderServiceImpl implements IShipOrderService {
     @Resource
     private ShipOrderMapper shipOrderMapper;
 
+    @Resource
+    private ISysUserService userService;
+
+    @Resource
+    private IShipCompanyService shipCompanyService;
+
+    @Resource
+    private IPortService portService;
+
+    @Override
+    public ShipOrderWrapper wrapper(ShipOrder storeOutboundDetail) {
+        ShipOrderWrapper wrapper = new ShipOrderWrapper();
+        wrapper.copySource(storeOutboundDetail);
+        wrapper.setPrincipalInfo(userService.selectUserById(wrapper.getPrincipal()));
+        wrapper.setShipCompanyInfo(shipCompanyService.wrapper(shipCompanyService.selectShipCompanyById(wrapper.getCompanyId())));
+        wrapper.setStartPortInfo(portService.wrapper(portService.selectPortById(wrapper.getStartPortId())));
+        wrapper.setTargetPortInfo(portService.wrapper(portService.selectPortById(wrapper.getTargetPortId())));
+        return wrapper;
+    }
     /**
      * 查询商船预定
      * 
