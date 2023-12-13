@@ -42,7 +42,7 @@ public class ShipPackageController extends BaseController {
     public TableDataInfo list(ShipPackage shipPackage) {
         startPage();
         List<ShipPackage> list = shipPackageService.selectShipPackageList(shipPackage);
-        return getDataTable(list);
+        return getDataTableWrapper(list,v -> shipPackageService.wrapper(v));
     }
 
     /**
@@ -63,7 +63,7 @@ public class ShipPackageController extends BaseController {
     @PreAuthorize("@ss.hasPermi('transport:ship_package:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id) {
-        return success(shipPackageService.selectShipPackageById(id));
+        return success(shipPackageService.wrapper(shipPackageService.selectShipPackageById(id)));
     }
 
     /**

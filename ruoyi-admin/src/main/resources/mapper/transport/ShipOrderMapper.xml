@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
-PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ruoyi.transport.mapper.ShipOrderMapper">
-    
+
     <resultMap type="ShipOrder" id="ShipOrderResult">
         <result property="id"    column="id"    />
         <result property="companyId"    column="company_id"    />
@@ -37,10 +37,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     <select id="selectShipOrderList" parameterType="ShipOrder" resultMap="ShipOrderResult">
         <include refid="selectShipOrderVo"/>
-        <where>  
+        <where>
             <if test="companyId != null "> and company_id = #{companyId}</if>
             <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
-            <if test="no != null  and no != ''"> and no = #{no}</if>
+            <if test="no != null  and no != ''"> and no like concat('%', #{no}, '%')</if>
             <if test="shipNum != null  and shipNum != ''"> and ship_num = #{shipNum}</if>
             <if test="startPortId != null "> and start_port_id = #{startPortId}</if>
             <if test="targetPortId != null "> and target_port_id = #{targetPortId}</if>
@@ -49,12 +49,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         </where>
         order by update_time desc
     </select>
-    
+
     <select id="selectShipOrderById" parameterType="Long" resultMap="ShipOrderResult">
         <include refid="selectShipOrderVo"/>
         where id = #{id}
     </select>
-        
+
     <insert id="insertShipOrder" parameterType="ShipOrder" useGeneratedKeys="true" keyProperty="id">
         insert into jiayuhua_ship_order
         <trim prefix="(" suffix=")" suffixOverrides=",">
@@ -71,7 +71,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
             <if test="updateTime != null">update_time,</if>
-         </trim>
+        </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="companyId != null">#{companyId},</if>
             <if test="name != null">#{name},</if>
@@ -86,7 +86,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
-         </trim>
+        </trim>
     </insert>
 
     <update id="updateShipOrder" parameterType="ShipOrder">
@@ -116,7 +116,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </delete>
 
     <delete id="deleteShipOrderByIds" parameterType="String">
-        delete from jiayuhua_ship_order where id in 
+        delete from jiayuhua_ship_order where id in
         <foreach item="id" collection="array" open="(" separator="," close=")">
             #{id}
         </foreach>

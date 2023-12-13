@@ -2,6 +2,7 @@ package com.ruoyi.transport.service;
 
 import java.util.List;
 import com.ruoyi.transport.domain.ShipPackage;
+import com.ruoyi.transport.domain.ShipPackageWrapper;
 
 /**
  * 集装箱Service接口
@@ -10,6 +11,8 @@ import com.ruoyi.transport.domain.ShipPackage;
  * @date 2023-12-13
  */
 public interface IShipPackageService {
+    ShipPackageWrapper wrapper(ShipPackage shipPackage);
+
     /**
      * 查询集装箱
      * 
