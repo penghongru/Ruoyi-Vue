@@ -129,20 +129,50 @@
       <el-table-column label="备注" align="center" prop="remark" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-edit"
-            @click="handleUpdate(scope.row)"
-            v-hasPermi="['transport:ship_package:edit']"
-          >修改</el-button>
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-delete"
-            @click="handleDelete(scope.row)"
-            v-hasPermi="['transport:ship_package:remove']"
-          >删除</el-button>
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-document"
+                @click="handleShipPackageInspection(scope.row)"
+                v-hasPermi="['store:storage:edit']"
+              >质检
+              </el-button>
+            </el-col>
+            <el-col :span="12" >
+              <!--              <el-button-->
+              <!--                size="mini"-->
+              <!--                type="text"-->
+              <!--                icon="el-icon-s-order"-->
+              <!--                @click="handleDetail(scope.row)"-->
+              <!--                v-hasPermi="['store:storage:edit']"-->
+              <!--              >详情-->
+              <!--              </el-button>-->
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-edit"
+                @click="handleUpdate(scope.row)"
+                v-hasPermi="['store:storage:edit']"
+              >修改
+              </el-button>
+            </el-col>
+            <el-col :span="12">
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-delete"
+                @click="handleDelete(scope.row)"
+                v-hasPermi="['store:storage:remove']"
+              >删除
+              </el-button>
+            </el-col>
+          </el-row>
         </template>
       </el-table-column>
     </el-table>
@@ -262,6 +292,12 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
+    <!-- 集装箱质检话框 -->
+    <el-dialog :title="shipPackageInspection.title" :visible.sync="shipPackageInspection.open" width="60vw" append-to-body>
+      <div style="width: 100%;height: 100%">
+        <ship-package-inspection-table v-model="shipPackageInspection.shipPackageId" :dialog="true"/>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
@@ -272,6 +308,7 @@ import PortSelect from "@/components/port/PortSelect.vue";
 import StoreUnitSelect from "@/components/StoreUnit/StoreUnitSelect.vue";
 import ShipOrderSelect from "@/components/ShipOrder/ShipOrderSelect.vue";
 import FleetSelect from "@/components/Fleet/FleetSelect.vue";
+import ShipPackageInspectionTable from "@/components/ShipPackageInspection/ShipPackageInspectionTable.vue";
 
 export default {
   props: {
@@ -283,10 +320,17 @@ export default {
       default: false,
     }
   },
-  components: {FleetSelect, ShipOrderSelect, StoreUnitSelect, PortSelect, ProductSelect},
+  components: {
+    ShipPackageInspectionTable,
+     FleetSelect, ShipOrderSelect, StoreUnitSelect, PortSelect, ProductSelect},
   dicts: ['jiayuhua_package_status', 'jiayuhua_transport_panel_destination_type'],
   data() {
     return {
+      shipPackageInspection: {
+        open: false,
+        shipPackageId: '',
+        title: '',
+      },
       // 遮罩层
       loading: true,
       // 选中数组
@@ -334,6 +378,11 @@ export default {
     this.getList();
   },
   methods: {
+    handleShipPackageInspection(row) {
+      this.shipPackageInspection.open = true;
+      this.shipPackageInspection.shipPackageId = row.id;
+      this.shipPackageInspection.title = "集装箱信息"
+    },
     /** 查询集装箱列表 */
     getList() {
       this.loading = true;
