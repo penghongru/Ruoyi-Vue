@@ -2,6 +2,7 @@ package com.ruoyi.transport.service;
 
 import java.util.List;
 import com.ruoyi.transport.domain.ShipUnload;
+import com.ruoyi.transport.domain.ShipUnloadWrapper;
 
 /**
  * 卸船Service接口
@@ -10,6 +11,8 @@ import com.ruoyi.transport.domain.ShipUnload;
  * @date 2023-12-13
  */
 public interface IShipUnloadService {
+    ShipUnloadWrapper wrapper(ShipUnload ship);
+
     /**
      * 查询卸船
      * 

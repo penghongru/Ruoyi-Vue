@@ -2,7 +2,9 @@ package com.ruoyi.transport.service.impl;
 
 import java.util.List;
 import com.ruoyi.common.utils.DateUtils;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.ruoyi.system.service.ISysUserService;
+import com.ruoyi.transport.domain.ShipUnloadWrapper;
+import com.ruoyi.transport.service.IShipPackageService;
 import org.springframework.stereotype.Service;
 import com.ruoyi.transport.mapper.ShipUnloadMapper;
 import com.ruoyi.transport.domain.ShipUnload;
@@ -21,6 +23,21 @@ import javax.annotation.Resource;
 public class ShipUnloadServiceImpl implements IShipUnloadService {
     @Resource
     private ShipUnloadMapper shipUnloadMapper;
+
+    @Resource
+    private ISysUserService sysUserService;
+
+    @Resource
+    private IShipPackageService shipPackageService;
+
+    @Override
+    public ShipUnloadWrapper wrapper(ShipUnload ship) {
+        ShipUnloadWrapper wrapper = new ShipUnloadWrapper();
+        wrapper.copySource(ship);
+        wrapper.setPrincipalInfo(sysUserService.selectUserById(wrapper.getPrincipal()));
+        wrapper.setShipPackageInfo(shipPackageService.wrapper(shipPackageService.selectShipPackageById(wrapper.getPackageId())));
+        return wrapper;
+    }
 
     /**
      * 查询卸船

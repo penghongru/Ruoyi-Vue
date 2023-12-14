@@ -42,7 +42,7 @@ public class ShipUnloadController extends BaseController {
     public TableDataInfo list(ShipUnload shipUnload) {
         startPage();
         List<ShipUnload> list = shipUnloadService.selectShipUnloadList(shipUnload);
-        return getDataTable(list);
+        return getDataTableWrapper(list,v->shipUnloadService.wrapper(v));
     }
 
     /**
@@ -63,7 +63,7 @@ public class ShipUnloadController extends BaseController {
     @PreAuthorize("@ss.hasPermi('transport:ship_unload:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id) {
-        return success(shipUnloadService.selectShipUnloadById(id));
+        return success(shipUnloadService.wrapper(shipUnloadService.selectShipUnloadById(id)));
     }
 
     /**

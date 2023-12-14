@@ -1,37 +1,11 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="集装箱id" prop="packageId">
-        <el-input
-          v-model="queryParams.packageId"
-          placeholder="请输入集装箱id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="集装箱" prop="packageId">
+        <ship-package-select v-model="queryParams.packageId"/>
       </el-form-item>
-      <el-form-item label="卸船日期" prop="unloadDate">
-        <el-date-picker clearable
-          v-model="queryParams.unloadDate"
-          type="date"
-          value-format="yyyy-MM-dd"
-          placeholder="请选择卸船日期">
-        </el-date-picker>
-      </el-form-item>
-      <el-form-item label="免堆期" prop="freeDay">
-        <el-input
-          v-model="queryParams.freeDay"
-          placeholder="请输入免堆期"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="我司负责人id" prop="principal">
-        <el-input
-          v-model="queryParams.principal"
-          placeholder="请输入我司负责人id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="负责人" prop="principal">
+        <user-select v-model="queryParams.principal"/>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -87,15 +61,18 @@
 
     <el-table v-loading="loading" :data="ship_unloadList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="主键id" align="center" prop="id" />
-      <el-table-column label="集装箱id" align="center" prop="packageId" />
+      <el-table-column label="集装箱" align="center" prop="shipPackageInfo.packageNum" />
+      <el-table-column label="商品" align="center" prop="shipPackageInfo.productInfo.name" />
+      <el-table-column label="商品数量" align="center" prop="shipPackageInfo.productCount" />
+      <el-table-column label="船名" align="center" prop="shipPackageInfo.shipOrderInfo.name" />
+      <el-table-column label="航次" align="center" prop="shipPackageInfo.shipOrderInfo.shipNum" />
       <el-table-column label="卸船日期" align="center" prop="unloadDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.unloadDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
       <el-table-column label="免堆期" align="center" prop="freeDay" />
-      <el-table-column label="我司负责人id" align="center" prop="principal" />
+      <el-table-column label="负责人" align="center" prop="principalInfo.userName" />
       <el-table-column label="备注" align="center" prop="remark" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
@@ -128,8 +105,8 @@
     <!-- 添加或修改卸船对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="集装箱id" prop="packageId">
-          <el-input v-model="form.packageId" placeholder="请输入集装箱id" />
+        <el-form-item label="集装箱" prop="packageId">
+          <ship-package-select v-model="form.packageId"/>
         </el-form-item>
         <el-form-item label="卸船日期" prop="unloadDate">
           <el-date-picker clearable
@@ -142,8 +119,8 @@
         <el-form-item label="免堆期" prop="freeDay">
           <el-input v-model="form.freeDay" placeholder="请输入免堆期" />
         </el-form-item>
-        <el-form-item label="我司负责人id" prop="principal">
-          <el-input v-model="form.principal" placeholder="请输入我司负责人id" />
+        <el-form-item label="负责人" prop="principal">
+          <user-select v-model="form.principal"/>
         </el-form-item>
         <el-form-item label="备注" prop="remark">
           <el-input v-model="form.remark" type="textarea" placeholder="请输入内容" />
@@ -159,9 +136,12 @@
 
 <script>
 import { listShip_unload, getShip_unload, delShip_unload, addShip_unload, updateShip_unload } from "@/api/transport/ship_unload";
+import ShipPackageSelect from "@/components/ShipPackage/ShipPackageSelect.vue";
+import UserSelect from "@/components/SysUser/UserSelect.vue";
 
 export default {
   name: "Ship_unload",
+  components: {UserSelect, ShipPackageSelect},
   data() {
     return {
       // 遮罩层
