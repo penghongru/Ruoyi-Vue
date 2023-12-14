@@ -1,8 +1,15 @@
 package com.ruoyi.transport.service.impl;
 
 import java.util.List;
+
+import com.ruoyi.basic.service.IPortService;
 import com.ruoyi.common.utils.DateUtils;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.ruoyi.store.service.IStoreUnitService;
+import com.ruoyi.system.service.ISysUserService;
+import com.ruoyi.transport.domain.LandTransportWrapper;
+import com.ruoyi.transport.service.IFleetService;
+import com.ruoyi.transport.service.IShipOrderService;
+import com.ruoyi.transport.service.IShipPackageService;
 import org.springframework.stereotype.Service;
 import com.ruoyi.transport.mapper.LandTransportMapper;
 import com.ruoyi.transport.domain.LandTransport;
@@ -21,6 +28,44 @@ import javax.annotation.Resource;
 public class LandTransportServiceImpl implements ILandTransportService {
     @Resource
     private LandTransportMapper landTransportMapper;
+    @Resource
+    private IShipPackageService shipPackageService;
+
+    @Resource
+    private IPortService portService;
+
+    @Resource
+    private IStoreUnitService storeUnitService;
+
+    @Resource
+    private IShipOrderService shipOrderService;
+
+    @Resource
+    private IFleetService fleetService;
+
+    @Resource
+    private ISysUserService sysUserService;
+
+    @Override
+    public LandTransportWrapper wrapper(LandTransport landTransport) {
+        LandTransportWrapper wrapper = new LandTransportWrapper();
+        wrapper.copySource(landTransport);
+        if ("仓库".equals(wrapper.getStartType())) {
+            wrapper.setStartStoreUnitInfo(storeUnitService.wrapper(storeUnitService.selectStoreUnitById(wrapper.getStartStorageId())));
+        } else if ("港口".equals(wrapper.getStartType())) {
+            wrapper.setStartPortInfo(portService.wrapper(portService.selectPortById(wrapper.getStartPortId())));
+        }
+        if ("仓库".equals(wrapper.getTargetType())) {
+            wrapper.setTargetStoreUnitInfo(storeUnitService.wrapper(storeUnitService.selectStoreUnitById(wrapper.getTargetStorageId())));
+        } else if ("港口".equals(wrapper.getTargetType())) {
+            wrapper.setTargetPortInfo(portService.wrapper(portService.selectPortById(wrapper.getTargetPortId())));
+        }
+        wrapper.setShipOrderInfo(shipOrderService.wrapper(shipOrderService.selectShipOrderById(wrapper.getShipOrderId())));
+        wrapper.setFleetInfo(fleetService.wrapper(fleetService.selectFleetById(wrapper.getFleetId())));
+        wrapper.setShipPackageInfo(shipPackageService.wrapper(shipPackageService.selectShipPackageById(wrapper.getPackageId())));
+        wrapper.setPrincipalInfo(sysUserService.selectUserById(wrapper.getPrincipal()));
+        return wrapper;
+    }
 
     /**
      * 查询陆路运输

@@ -929,6 +929,7 @@ drop table if exists jiayuhua_land_transport;
 create table jiayuhua_land_transport
 (
     id                bigint(20) not null auto_increment comment '主键id',
+    package_id        bigint(20) not null comment '集装箱id',
     order_date        datetime comment '订车日期',
     local_area        varchar(32) comment '所在区域',
     fleet_id          bigint(20) comment '车队id',

@@ -1,37 +1,14 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="订车日期" prop="orderDate">
-        <el-date-picker clearable
-          v-model="queryParams.orderDate"
-          type="date"
-          value-format="yyyy-MM-dd"
-          placeholder="请选择订车日期">
-        </el-date-picker>
+    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="100px">
+      <el-form-item label="集装箱" prop="packageId">
+        <ship-package-select v-model="queryParams.packageId"/>
       </el-form-item>
-      <el-form-item label="所在区域" prop="localArea">
-        <el-input
-          v-model="queryParams.localArea"
-          placeholder="请输入所在区域"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="车队" prop="fleetId">
+        <fleet-select v-model="queryParams.fleetId"/>
       </el-form-item>
-      <el-form-item label="车队id" prop="fleetId">
-        <el-input
-          v-model="queryParams.fleetId"
-          placeholder="请输入车队id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="我司负责人id" prop="principal">
-        <el-input
-          v-model="queryParams.principal"
-          placeholder="请输入我司负责人id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="负责人" prop="principal">
+        <user-select v-model="queryParams.principal"/>
       </el-form-item>
       <el-form-item label="状态" prop="status">
         <el-select v-model="queryParams.status" placeholder="请选择状态" clearable>
@@ -43,13 +20,8 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="商船预定单id" prop="shipOrderId">
-        <el-input
-          v-model="queryParams.shipOrderId"
-          placeholder="请输入商船预定单id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="商船预定单" prop="shipOrderId">
+        <ship-order-select v-model="queryParams.shipOrderId"/>
       </el-form-item>
       <el-form-item label="启运地类型" prop="startType">
         <el-select v-model="queryParams.startType" placeholder="请选择启运地类型" clearable>
@@ -61,21 +33,11 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="启运仓库id" prop="startStorageId">
-        <el-input
-          v-model="queryParams.startStorageId"
-          placeholder="请输入启运仓库id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item v-if="queryParams.startType === '仓库'" label="启运仓库" prop="startStorageId">
+        <store-unit-select v-model="queryParams.startStorageId"/>
       </el-form-item>
-      <el-form-item label="启运港口id" prop="startPortId">
-        <el-input
-          v-model="queryParams.startPortId"
-          placeholder="请输入启运港口id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item v-if="queryParams.startType === '港口'" label="启运港口" prop="startPortId">
+        <port-select v-model="queryParams.startPortId"/>
       </el-form-item>
       <el-form-item label="目的地类型" prop="targetType">
         <el-select v-model="queryParams.targetType" placeholder="请选择目的地类型" clearable>
@@ -87,29 +49,11 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="目的港口id" prop="targetPortId">
-        <el-input
-          v-model="queryParams.targetPortId"
-          placeholder="请输入目的港口id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item v-if="queryParams.targetType === '港口'" label="目的港口" prop="targetPortId">
+        <port-select v-model="queryParams.targetPortId"/>
       </el-form-item>
-      <el-form-item label="目的仓库id" prop="targetStorageId">
-        <el-input
-          v-model="queryParams.targetStorageId"
-          placeholder="请输入目的仓库id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="拖车费用" prop="trailerFee">
-        <el-input
-          v-model="queryParams.trailerFee"
-          placeholder="请输入拖车费用"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item v-if="queryParams.targetType === '仓库'" label="目的仓库" prop="targetStorageId">
+        <store-unit-select v-model="queryParams.targetStorageId"/>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -165,35 +109,41 @@
 
     <el-table v-loading="loading" :data="land_transportList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="主键id" align="center" prop="id" />
+      <el-table-column label="集装箱" align="center" prop="shipPackageInfo.packageNum" />
       <el-table-column label="订车日期" align="center" prop="orderDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.orderDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
       <el-table-column label="所在区域" align="center" prop="localArea" />
-      <el-table-column label="车队id" align="center" prop="fleetId" />
-      <el-table-column label="我司负责人id" align="center" prop="principal" />
+      <el-table-column label="车队" align="center" prop="fleetInfo.name" />
+      <el-table-column label="负责人" align="center" prop="principalInfo.userName" />
       <el-table-column label="状态" align="center" prop="status">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.jiayuhua_land_transport_status" :value="scope.row.status"/>
         </template>
       </el-table-column>
-      <el-table-column label="商船预定单id" align="center" prop="shipOrderId" />
-      <el-table-column label="启运地类型" align="center" prop="startType">
+      <el-table-column label="商船预定单" align="center" prop="shipOrderInfo.shipNum" />
+      <el-table-column label="启运地" align="center" prop="startType">
         <template slot-scope="scope">
-          <dict-tag :options="dict.type.jiayuhua_transport_panel_destination_type" :value="scope.row.startType"/>
+          <div v-if="scope.row.startType === '仓库'">
+            {{scope.row.startStoreUnitInfo.name}}
+          </div>
+          <div v-if="scope.row.startType === '港口'" >
+            {{scope.row.startPortInfo.name}}
+          </div>
         </template>
       </el-table-column>
-      <el-table-column label="启运仓库id" align="center" prop="startStorageId" />
-      <el-table-column label="启运港口id" align="center" prop="startPortId" />
-      <el-table-column label="目的地类型" align="center" prop="targetType">
+      <el-table-column label="目的地" align="center" prop="targetType">
         <template slot-scope="scope">
-          <dict-tag :options="dict.type.jiayuhua_transport_panel_destination_type" :value="scope.row.targetType"/>
+          <div v-if="scope.row.targetType === '仓库'">
+            {{scope.row.targetStoreUnitInfo.name}}
+          </div>
+          <div v-if="scope.row.targetType === '港口'" >
+            {{scope.row.targetPortInfo.name}}
+          </div>
         </template>
       </el-table-column>
-      <el-table-column label="目的港口id" align="center" prop="targetPortId" />
-      <el-table-column label="目的仓库id" align="center" prop="targetStorageId" />
       <el-table-column label="拖车费用" align="center" prop="trailerFee" />
       <el-table-column label="备注" align="center" prop="remark" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
@@ -215,7 +165,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -225,75 +175,123 @@
     />
 
     <!-- 添加或修改陆路运输对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="订车日期" prop="orderDate">
-          <el-date-picker clearable
-            v-model="form.orderDate"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择订车日期">
-          </el-date-picker>
-        </el-form-item>
-        <el-form-item label="所在区域" prop="localArea">
-          <el-input v-model="form.localArea" placeholder="请输入所在区域" />
-        </el-form-item>
-        <el-form-item label="车队id" prop="fleetId">
-          <el-input v-model="form.fleetId" placeholder="请输入车队id" />
-        </el-form-item>
-        <el-form-item label="我司负责人id" prop="principal">
-          <el-input v-model="form.principal" placeholder="请输入我司负责人id" />
-        </el-form-item>
-        <el-form-item label="状态" prop="status">
-          <el-radio-group v-model="form.status">
-            <el-radio
-              v-for="dict in dict.type.jiayuhua_land_transport_status"
-              :key="dict.value"
-              :label="dict.value"
-            >{{dict.label}}</el-radio>
-          </el-radio-group>
-        </el-form-item>
-        <el-form-item label="商船预定单id" prop="shipOrderId">
-          <el-input v-model="form.shipOrderId" placeholder="请输入商船预定单id" />
-        </el-form-item>
-        <el-form-item label="启运地类型" prop="startType">
-          <el-select v-model="form.startType" placeholder="请选择启运地类型">
-            <el-option
-              v-for="dict in dict.type.jiayuhua_transport_panel_destination_type"
-              :key="dict.value"
-              :label="dict.label"
-              :value="dict.value"
-            ></el-option>
-          </el-select>
-        </el-form-item>
-        <el-form-item label="启运仓库id" prop="startStorageId">
-          <el-input v-model="form.startStorageId" placeholder="请输入启运仓库id" />
-        </el-form-item>
-        <el-form-item label="启运港口id" prop="startPortId">
-          <el-input v-model="form.startPortId" placeholder="请输入启运港口id" />
-        </el-form-item>
-        <el-form-item label="目的地类型" prop="targetType">
-          <el-select v-model="form.targetType" placeholder="请选择目的地类型">
-            <el-option
-              v-for="dict in dict.type.jiayuhua_transport_panel_destination_type"
-              :key="dict.value"
-              :label="dict.label"
-              :value="dict.value"
-            ></el-option>
-          </el-select>
-        </el-form-item>
-        <el-form-item label="目的港口id" prop="targetPortId">
-          <el-input v-model="form.targetPortId" placeholder="请输入目的港口id" />
-        </el-form-item>
-        <el-form-item label="目的仓库id" prop="targetStorageId">
-          <el-input v-model="form.targetStorageId" placeholder="请输入目的仓库id" />
-        </el-form-item>
-        <el-form-item label="拖车费用" prop="trailerFee">
-          <el-input v-model="form.trailerFee" placeholder="请输入拖车费用" />
-        </el-form-item>
-        <el-form-item label="备注" prop="remark">
-          <el-input v-model="form.remark" placeholder="请输入备注" />
-        </el-form-item>
+    <el-dialog :title="title" :visible.sync="open" width="30vw" append-to-body>
+      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="集装箱" prop="packageId">
+              <ship-package-select v-model="form.packageId"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="订车日期" prop="orderDate">
+              <el-date-picker clearable
+                              v-model="form.orderDate"
+                              type="date"
+                              value-format="yyyy-MM-dd"
+                              placeholder="请选择订车日期">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="所在区域" prop="localArea">
+              <el-input v-model="form.localArea" placeholder="请输入所在区域" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="车队" prop="fleetId">
+              <fleet-select v-model="form.fleetId"/>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="负责人" prop="principal">
+              <user-select v-model="form.principal"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="状态" prop="status">
+              <el-select v-model="form.status" placeholder="请选择状态">
+                <el-option
+                  v-for="dict in dict.type.jiayuhua_land_transport_status"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="商船预定单" prop="shipOrderId">
+              <ship-order-select v-model="form.shipOrderId"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="拖车费用" prop="trailerFee">
+              <el-input v-model="form.trailerFee" placeholder="请输入拖车费用" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="启运地类型" prop="startType">
+              <el-select v-model="form.startType" placeholder="请选择启运地类型">
+                <el-option
+                  v-for="dict in dict.type.jiayuhua_transport_panel_destination_type"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12" v-if="form.startType === '仓库'">
+            <el-form-item label="启运仓库" prop="startStorageId">
+              <store-unit-select v-model="form.startStorageId"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12" v-if="form.startType === '港口'">
+            <el-form-item label="启运港口" prop="startPortId">
+              <port-select v-model="form.startPortId"/>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="目的地类型" prop="targetType">
+              <el-select v-model="form.targetType" placeholder="请选择目的地类型">
+                <el-option
+                  v-for="dict in dict.type.jiayuhua_transport_panel_destination_type"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12" v-if="form.targetType === '港口'">
+            <el-form-item label="目的港口" prop="targetPortId">
+              <port-select v-model="form.targetPortId"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12" v-if="form.targetType === '仓库'">
+            <el-form-item label="目的仓库" prop="targetStorageId">
+              <store-unit-select v-model="form.targetStorageId"/>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="24">
+            <el-form-item label="备注" prop="remark">
+              <el-input v-model="form.remark" type="textarea" placeholder="请输入备注" />
+            </el-form-item>
+          </el-col>
+        </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
@@ -305,9 +303,16 @@
 
 <script>
 import { listLand_transport, getLand_transport, delLand_transport, addLand_transport, updateLand_transport } from "@/api/transport/land_transport";
+import ShipPackageSelect from "@/components/ShipPackage/ShipPackageSelect.vue";
+import FleetSelect from "@/components/Fleet/FleetSelect.vue";
+import UserSelect from "@/components/SysUser/UserSelect.vue";
+import ShipOrderSelect from "@/components/ShipOrder/ShipOrderSelect.vue";
+import StoreUnitSelect from "@/components/StoreUnit/StoreUnitSelect.vue";
+import PortSelect from "@/components/port/PortSelect.vue";
 
 export default {
   name: "Land_transport",
+  components: {PortSelect, StoreUnitSelect, ShipOrderSelect, UserSelect, FleetSelect, ShipPackageSelect},
   dicts: ['jiayuhua_transport_panel_destination_type', 'jiayuhua_land_transport_status'],
   data() {
     return {
@@ -333,6 +338,7 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
+        packageId: null,
         orderDate: null,
         localArea: null,
         fleetId: null,
@@ -351,6 +357,9 @@ export default {
       form: {},
       // 表单校验
       rules: {
+        packageId: [
+          { required: true, message: "集装箱id不能为空", trigger: "blur" }
+        ],
         principal: [
           { required: true, message: "我司负责人id不能为空", trigger: "blur" }
         ],
@@ -379,6 +388,7 @@ export default {
     reset() {
       this.form = {
         id: null,
+        packageId: null,
         orderDate: null,
         localArea: null,
         fleetId: null,

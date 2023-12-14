@@ -2,6 +2,7 @@ package com.ruoyi.transport.service;
 
 import java.util.List;
 import com.ruoyi.transport.domain.LandTransport;
+import com.ruoyi.transport.domain.LandTransportWrapper;
 
 /**
  * 陆路运输Service接口
@@ -10,6 +11,8 @@ import com.ruoyi.transport.domain.LandTransport;
  * @date 2023-12-14
  */
 public interface ILandTransportService {
+    LandTransportWrapper wrapper(LandTransport landTransport);
+
     /**
      * 查询陆路运输
      * 

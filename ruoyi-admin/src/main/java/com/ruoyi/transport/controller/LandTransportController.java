@@ -42,7 +42,7 @@ public class LandTransportController extends BaseController {
     public TableDataInfo list(LandTransport landTransport) {
         startPage();
         List<LandTransport> list = landTransportService.selectLandTransportList(landTransport);
-        return getDataTable(list);
+        return getDataTableWrapper(list,v->landTransportService.wrapper(v));
     }
 
     /**
@@ -63,7 +63,7 @@ public class LandTransportController extends BaseController {
     @PreAuthorize("@ss.hasPermi('transport:land_transport:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id) {
-        return success(landTransportService.selectLandTransportById(id));
+        return success(landTransportService.wrapper(landTransportService.selectLandTransportById(id)));
     }
 
     /**
