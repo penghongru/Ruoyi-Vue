@@ -223,7 +223,7 @@
       </div>
     </el-dialog>
       <!-- 集装箱信息对话框 -->
-      <el-dialog :title="shipPackage.title" :visible.sync="shipPackage.open" width="60vw" append-to-body>
+      <el-dialog :title="shipPackage.title" :visible.sync="shipPackage.open" width="70vw" append-to-body>
         <div style="width: 100%;height: 100%">
           <ship-package-table v-model="shipPackage.shipOrderId" :dialog="true"/>
         </div>

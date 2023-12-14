@@ -131,7 +131,7 @@
       <el-table-column label="呕吐毒素检测" align="center" prop="vomit" />
       <el-table-column label="赤霉毒素检测" align="center" prop="gibberella" />
       <el-table-column label="备注" align="center" prop="remark" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column fixed="right" label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
             size="mini"

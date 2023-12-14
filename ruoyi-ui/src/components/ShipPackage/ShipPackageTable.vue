@@ -59,7 +59,8 @@
           size="mini"
           @click="handleAdd"
           v-hasPermi="['transport:ship_package:add']"
-        >新增</el-button>
+        >新增
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -70,7 +71,8 @@
           :disabled="single"
           @click="handleUpdate"
           v-hasPermi="['transport:ship_package:edit']"
-        >修改</el-button>
+        >修改
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -81,7 +83,8 @@
           :disabled="multiple"
           @click="handleDelete"
           v-hasPermi="['transport:ship_package:remove']"
-        >删除</el-button>
+        >删除
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -91,42 +94,43 @@
           size="mini"
           @click="handleExport"
           v-hasPermi="['transport:ship_package:export']"
-        >导出</el-button>
+        >导出
+        </el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
     <el-table v-loading="loading" :data="ship_packageList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="编号" align="center" prop="packageNum" />
-      <el-table-column label="商品" align="center" prop="productInfo.name" />
-      <el-table-column label="商品数量" align="center" prop="productCount" />
-      <el-table-column label="天气" align="center" prop="weather" />
-      <el-table-column label="启运港" align="center" prop="shipOrderInfo.startPortInfo.name" />
-      <el-table-column label="目的港" align="center" prop="shipOrderInfo.targetPortInfo.name" />
+      <el-table-column type="selection" width="55" align="center"/>
+      <el-table-column label="编号" align="center" prop="packageNum"/>
+      <el-table-column label="商品" align="center" prop="productInfo.name"/>
+      <el-table-column label="商品数量" align="center" prop="productCount"/>
+      <el-table-column label="天气" align="center" prop="weather"/>
+      <el-table-column label="启运港" align="center" prop="shipOrderInfo.startPortInfo.name"/>
+      <el-table-column label="目的港" align="center" prop="shipOrderInfo.targetPortInfo.name"/>
       <el-table-column label="装箱日期" align="center" prop="packageDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.packageDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="装箱地点" align="center" prop="packagePortId" >
+      <el-table-column label="装箱地点" align="center" prop="packagePortId">
         <template slot-scope="scope">
           <div v-if="scope.row.packagePlaceType === '港口'">
-            {{scope.row.packagePortInfo.name}}
+            {{ scope.row.packagePortInfo.name }}
           </div>
-          <div  v-if="scope.row.packagePlaceType === '仓库'">
-            {{scope.row.packageStoreUnitInfo.name}}
+          <div v-if="scope.row.packagePlaceType === '仓库'">
+            {{ scope.row.packageStoreUnitInfo.name }}
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="商船航次" align="center" prop="shipOrderInfo.shipNum" />
-      <el-table-column label="车队" align="center" prop="fleetInfo.name" />
+      <el-table-column label="商船航次" align="center" prop="shipOrderInfo.shipNum"/>
+      <el-table-column label="车队" align="center" prop="fleetInfo.name"/>
       <el-table-column label="集装箱状态" align="center" prop="status">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.jiayuhua_package_status" :value="scope.row.status"/>
         </template>
       </el-table-column>
-      <el-table-column label="备注" align="center" prop="remark" />
+      <el-table-column label="备注" align="center" prop="remark"/>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-row :gutter="20">
@@ -140,15 +144,15 @@
               >质检
               </el-button>
             </el-col>
-            <el-col :span="12" >
-              <!--              <el-button-->
-              <!--                size="mini"-->
-              <!--                type="text"-->
-              <!--                icon="el-icon-s-order"-->
-              <!--                @click="handleDetail(scope.row)"-->
-              <!--                v-hasPermi="['store:storage:edit']"-->
-              <!--              >详情-->
-              <!--              </el-button>-->
+            <el-col :span="12">
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-s-order"
+                @click="handleShipPackageException(scope.row)"
+                v-hasPermi="['store:storage:edit']"
+              >异常
+              </el-button>
             </el-col>
           </el-row>
           <el-row :gutter="20">
@@ -191,12 +195,12 @@
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="集装箱编号" prop="packageNum">
-              <el-input v-model="form.packageNum" placeholder="请输入集装箱编号" />
+              <el-input v-model="form.packageNum" placeholder="请输入集装箱编号"/>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="天气" prop="weather">
-              <el-input v-model="form.weather" placeholder="请输入天气" />
+              <el-input v-model="form.weather" placeholder="请输入天气"/>
             </el-form-item>
           </el-col>
         </el-row>
@@ -208,7 +212,7 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="商品数量" prop="productCount">
-              <el-input v-model="form.productCount" placeholder="请输入商品数量"  type="number"/>
+              <el-input v-model="form.productCount" placeholder="请输入商品数量" type="number"/>
             </el-form-item>
           </el-col>
         </el-row>
@@ -225,12 +229,12 @@
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col  v-if="form.packagePlaceType === '港口'" :span="12">
+          <el-col v-if="form.packagePlaceType === '港口'" :span="12">
             <el-form-item label="装箱港口" prop="packagePortId">
               <port-select v-model="form.packagePortId"/>
             </el-form-item>
           </el-col>
-          <el-col  v-if="form.packagePlaceType === '仓库'" :span="12">
+          <el-col v-if="form.packagePlaceType === '仓库'" :span="12">
             <el-form-item label="装箱仓库" prop="packageStorageId">
               <store-unit-select v-model="form.packageStorageId"/>
             </el-form-item>
@@ -249,7 +253,7 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="装箱地点" prop="packagePlace">
-              <el-input v-model="form.packagePlace" placeholder="请输入装箱地点" />
+              <el-input v-model="form.packagePlace" placeholder="请输入装箱地点"/>
             </el-form-item>
           </el-col>
         </el-row>
@@ -292,23 +296,38 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
-    <!-- 集装箱质检话框 -->
-    <el-dialog :title="shipPackageInspection.title" :visible.sync="shipPackageInspection.open" width="60vw" append-to-body>
+    <!-- 集装箱质检对话框 -->
+    <el-dialog :title="shipPackageInspection.title" :visible.sync="shipPackageInspection.open" width="70vw"
+               append-to-body>
       <div style="width: 100%;height: 100%">
         <ship-package-inspection-table v-model="shipPackageInspection.shipPackageId" :dialog="true"/>
+      </div>
+    </el-dialog>
+    <!-- 集装箱异常对话框 -->
+    <el-dialog :title="shipPackageException.title" :visible.sync="shipPackageException.open" width="60vw"
+               append-to-body>
+      <div style="width: 100%;height: 100%">
+        <ship-package-exception-table v-model="shipPackageException.shipPackageId" :dialog="true"/>
       </div>
     </el-dialog>
   </div>
 </template>
 
 <script>
-import { listShip_package, getShip_package, delShip_package, addShip_package, updateShip_package } from "@/api/transport/ship_package";
+import {
+  listShip_package,
+  getShip_package,
+  delShip_package,
+  addShip_package,
+  updateShip_package
+} from "@/api/transport/ship_package";
 import ProductSelect from "@/components/Product/ProductSelect.vue";
 import PortSelect from "@/components/port/PortSelect.vue";
 import StoreUnitSelect from "@/components/StoreUnit/StoreUnitSelect.vue";
 import ShipOrderSelect from "@/components/ShipOrder/ShipOrderSelect.vue";
 import FleetSelect from "@/components/Fleet/FleetSelect.vue";
 import ShipPackageInspectionTable from "@/components/ShipPackageInspection/ShipPackageInspectionTable.vue";
+import ShipPackageExceptionTable from "@/components/ShipPackageException/ShipPackageExceptionTable.vue";
 
 export default {
   props: {
@@ -321,12 +340,19 @@ export default {
     }
   },
   components: {
+    ShipPackageExceptionTable,
     ShipPackageInspectionTable,
-     FleetSelect, ShipOrderSelect, StoreUnitSelect, PortSelect, ProductSelect},
+    FleetSelect, ShipOrderSelect, StoreUnitSelect, PortSelect, ProductSelect
+  },
   dicts: ['jiayuhua_package_status', 'jiayuhua_transport_panel_destination_type'],
   data() {
     return {
       shipPackageInspection: {
+        open: false,
+        shipPackageId: '',
+        title: '',
+      },
+      shipPackageException: {
         open: false,
         shipPackageId: '',
         title: '',
@@ -370,8 +396,7 @@ export default {
       // 表单参数
       form: {},
       // 表单校验
-      rules: {
-      }
+      rules: {}
     };
   },
   created() {
@@ -381,7 +406,12 @@ export default {
     handleShipPackageInspection(row) {
       this.shipPackageInspection.open = true;
       this.shipPackageInspection.shipPackageId = row.id;
-      this.shipPackageInspection.title = "集装箱信息"
+      this.shipPackageInspection.title = "集装箱质检信息"
+    },
+    handleShipPackageException(row) {
+      this.shipPackageException.open = true;
+      this.shipPackageException.shipPackageId = row.id;
+      this.shipPackageException.title = "集装箱异常信息"
     },
     /** 查询集装箱列表 */
     getList() {
@@ -435,7 +465,7 @@ export default {
     // 多选框选中数据
     handleSelectionChange(selection) {
       this.ids = selection.map(item => item.id)
-      this.single = selection.length!==1
+      this.single = selection.length !== 1
       this.multiple = !selection.length
     },
     /** 新增按钮操作 */
@@ -477,12 +507,13 @@ export default {
     /** 删除按钮操作 */
     handleDelete(row) {
       const ids = row.id || this.ids;
-      this.$modal.confirm('是否确认删除集装箱编号为"' + ids + '"的数据项？').then(function() {
+      this.$modal.confirm('是否确认删除集装箱编号为"' + ids + '"的数据项？').then(function () {
         return delShip_package(ids);
       }).then(() => {
         this.getList();
         this.$modal.msgSuccess("删除成功");
-      }).catch(() => {});
+      }).catch(() => {
+      });
     },
     /** 导出按钮操作 */
     handleExport() {
