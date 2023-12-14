@@ -210,12 +210,14 @@
       </div>
     </el-dialog>
 
-    <el-dialog title="添加集装箱" :visible.sync="dialogOpen.addShipPackage" width="20vw" append-to-body>
+    <el-dialog title="添加集装箱" :visible.sync="dialogOpen.addShipPackage" width="60vw" append-to-body>
       <el-row :gutter="20">
-        <el-col :span="12">
-          <ship-package-select v-model="dialogData.addPackageId"/>
+        <el-col :span="24">
+          <ship-package-table-select ref="shipPackageTableSelect" :package-list="dialogData.packageList"/>
         </el-col>
-        <el-col :span="12">
+      </el-row>
+      <el-row :gutter="20">
+        <el-col :span="1.5" :offset="22">
           <el-button type="info" @click="handleAddPackage">添加</el-button>
         </el-col>
       </el-row>
@@ -237,10 +239,13 @@ import PurchaseOrderSelect from "@/components/PurchaseOrder/PurchaseOrderSelect.
 import UserSelect from "@/components/SysUser/UserSelect.vue";
 import ShipPackageSelect from "@/components/ShipPackage/ShipPackageSelect.vue";
 import TransportPanelSelect from "@/components/TransportPanel/TransportPanelSelect.vue";
+import ShipPackageTableSelect from "@/components/ShipPackage/ShipPackageTableSelect.vue";
 
 export default {
   name: "Port_pound",
-  components: {TransportPanelSelect, ShipPackageSelect, UserSelect, PurchaseOrderSelect, PurchaseOrderCost},
+  components: {
+    ShipPackageTableSelect,
+    TransportPanelSelect, ShipPackageSelect, UserSelect, PurchaseOrderSelect, PurchaseOrderCost},
   dicts: ['jiayuhua_package_status', 'jiayuhua_transport_panel_destination_type'],
   data() {
     return {
@@ -249,6 +254,7 @@ export default {
       },
       dialogData: {
         addPackageId: null,
+        packageList: [],
         ids: [],
         // 非单个禁用
         single: true,
@@ -365,25 +371,17 @@ export default {
       this.dialogOpen.addShipPackage = true;
     },
     handleAddPackage() {
-      if(this.form.shipPackageList.length > 0) {
-        let unique = false;
-        this.form.shipPackageList.forEach(shipPackage => {
-          if (shipPackage.id === this.dialogData.addPackageId) {
-            unique = true;
-          }
-        })
-        if (unique) {
-          this.$message.warning('当前集装箱在港磅单中已存在')
-          this.dialogData.addPackageId = null;
-          this.dialogOpen.addShipPackage = false;
-          return;
-        }
-      }
-      getShip_package(this.dialogData.addPackageId).then(res => {
-        this.form.shipPackageList.push(res.data);
-        this.dialogData.addPackageId = null;
-        this.dialogOpen.addShipPackage = false;
+      console.log('receive',this.dialogData.packageList)
+      let currentPackageIdList = [];
+      this.form.shipPackageList.forEach(info => {
+        currentPackageIdList.push(info.id);
       })
+      this.dialogData.packageList.forEach(packageInfo => {
+        currentPackageIdList.indexOf(packageInfo.id) === -1 && this.form.shipPackageList.push(packageInfo);
+      })
+      this.dialogData.packageList = [];
+      this.$refs.shipPackageTableSelect.$refs.dataTable.clearSelection();
+      this.dialogOpen.addShipPackage = false;
     },
     /** 新增按钮操作 */
     handleAdd() {
