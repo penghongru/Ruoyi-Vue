@@ -97,20 +97,41 @@
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-edit"
-            @click="handleUpdate(scope.row)"
-            v-hasPermi="['transport:package_exception:edit']"
-          >修改</el-button>
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-delete"
-            @click="handleDelete(scope.row)"
-            v-hasPermi="['transport:package_exception:remove']"
-          >删除</el-button>
+
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-document"
+                @click="handleShipPackageSplit(scope.row)"
+                v-hasPermi="['store:storage:edit']"
+              >拆箱
+              </el-button>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-edit"
+                @click="handleUpdate(scope.row)"
+                v-hasPermi="['store:storage:edit']"
+              >修改
+              </el-button>
+            </el-col>
+            <el-col :span="12">
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-delete"
+                @click="handleDelete(scope.row)"
+                v-hasPermi="['store:storage:remove']"
+              >删除
+              </el-button>
+            </el-col>
+          </el-row>
         </template>
       </el-table-column>
     </el-table>
@@ -161,12 +182,20 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
+    <!-- 拆箱对话框 -->
+    <el-dialog :title="shipPackageSplit.title" :visible.sync="shipPackageSplit.open" width="70vw" append-to-body>
+      <div style="width: 100%;height: 100%">
+        <ship-package-split-view v-model="shipPackageSplit.shipPackageId" @childCreateResponse="handleChildCreateResponse"/>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
 <script>
 import { listPackage_exception, getPackage_exception, delPackage_exception, addPackage_exception, updatePackage_exception } from "@/api/transport/package_exception";
 import ShipPackageSelect from "@/components/ShipPackage/ShipPackageSelect.vue";
+import ShipPackageTable from "@/components/ShipPackage/ShipPackageTable.vue";
+import ShipPackageSplitView from "@/components/ShipPackageException/ShipPackageSplitView.vue";
 
 export default {
   props: {
@@ -178,10 +207,15 @@ export default {
       default: false,
     }
   },
-  components: {ShipPackageSelect},
+  components: {ShipPackageSplitView, ShipPackageTable, ShipPackageSelect},
   dicts: ['jiayuhua_package_exception_type', 'jiayuhua_package_exception_status'],
   data() {
     return {
+      shipPackageSplit: {
+        open: false,
+        shipPackageId: '',
+        title: '',
+      },
       // 遮罩层
       loading: true,
       // 选中数组
@@ -224,6 +258,14 @@ export default {
     this.getList();
   },
   methods: {
+    handleChildCreateResponse() {
+      this.shipPackageSplit.open = false;
+    },
+    handleShipPackageSplit(row) {
+      this.shipPackageSplit.open = true;
+      this.shipPackageSplit.shipPackageId = row.packageId;
+      this.shipPackageSplit.title = "拆箱操作"
+    },
     /** 查询集装箱异常列表 */
     getList() {
       this.loading = true;

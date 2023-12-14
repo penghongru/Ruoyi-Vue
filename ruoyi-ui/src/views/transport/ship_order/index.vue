@@ -111,7 +111,7 @@
       <el-table-column label="航次" align="center" prop="shipNum" />
       <el-table-column label="启运港" align="center" prop="startPortInfo.name" />
       <el-table-column label="目的港" align="center" prop="targetPortInfo.name" />
-      <el-table-column label="我司负责人id" align="center" prop="principalInfo.userName" />
+      <el-table-column label="负责人" align="center" prop="principalInfo.userName" />
       <el-table-column label="是否代订" align="center" prop="isProxy">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.jiayuhua_yes_no" :value="scope.row.isProxy"/>
@@ -231,7 +231,7 @@
       <!-- 陆运对话框 -->
       <el-dialog :title="landTransport.title" :visible.sync="landTransport.open" width="70vw" append-to-body>
         <div style="width: 100%;height: 100%">
-          <ship-package-table v-model="landTransport.shipOrderId" :dialog="true"/>
+          <land-transport-table v-model="landTransport.shipOrderId" :dialog="true"/>
         </div>
       </el-dialog>
   </div>
@@ -245,11 +245,13 @@ import UserSelect from "@/components/SysUser/UserSelect.vue";
 import TransportPanelSelect from "@/components/TransportPanel/TransportPanelSelect.vue";
 import StoreStorageInspectionTable from "@/components/StoreStorageInspection/StoreStorageInspectionTable.vue";
 import ShipPackageTable from "@/components/ShipPackage/ShipPackageTable.vue";
+import LandTransportTable from "@/components/LandTransport/LandTransportTable.vue";
 
 export default {
   name: "Ship_order",
   dicts: ['jiayuhua_yes_no'],
   components: {
+    LandTransportTable,
     ShipPackageTable,
     StoreStorageInspectionTable, TransportPanelSelect, UserSelect, PortSelect, ShipCompanyteSelect},
   data() {

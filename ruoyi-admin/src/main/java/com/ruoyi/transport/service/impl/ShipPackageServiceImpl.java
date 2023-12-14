@@ -1,6 +1,7 @@
 package com.ruoyi.transport.service.impl;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 import com.ruoyi.basic.service.IPortService;
 import com.ruoyi.basic.service.IProductService;
@@ -19,7 +20,7 @@ import javax.annotation.Resource;
 
 /**
  * 集装箱Service业务层处理
- * 
+ *
  * @author hongru
  * @date 2023-12-13
  */
@@ -55,12 +56,18 @@ public class ShipPackageServiceImpl implements IShipPackageService {
         } else if ("码头".equals(wrapper.getPackagePlaceType())) {
             wrapper.setPackagePortInfo(portService.wrapper(portService.selectPortById(wrapper.getPackagePortId())));
         }
+        if (wrapper.getParentPackageId() != null) {
+            wrapper.setParentPackageInfo(selectShipPackageById(wrapper.getParentPackageId()));
+        }
+        ShipPackage childQuery = new ShipPackage();
+        childQuery.setParentPackageId(wrapper.getId());
+        wrapper.setChildPackageList(selectShipPackageList(childQuery));
         return wrapper;
     }
 
     /**
      * 查询集装箱
-     * 
+     *
      * @param id 集装箱主键
      * @return 集装箱
      */
@@ -71,7 +78,7 @@ public class ShipPackageServiceImpl implements IShipPackageService {
 
     /**
      * 查询集装箱列表
-     * 
+     *
      * @param shipPackage 集装箱
      * @return 集装箱
      */
@@ -84,17 +91,17 @@ public class ShipPackageServiceImpl implements IShipPackageService {
     /**
      * 查询集装箱列表
      *
-     * @param  ids
+     * @param ids
      * @return 集装箱集合
      */
     @Override
-    public List<ShipPackage> selectShipPackageListByIds(Long[] ids){
+    public List<ShipPackage> selectShipPackageListByIds(Long[] ids) {
         return shipPackageMapper.selectShipPackageListByIds(ids);
     }
 
     /**
      * 新增集装箱
-     * 
+     *
      * @param shipPackage 集装箱
      * @return 结果
      */
@@ -110,7 +117,7 @@ public class ShipPackageServiceImpl implements IShipPackageService {
 
     /**
      * 修改集装箱
-     * 
+     *
      * @param shipPackage 集装箱
      * @return 结果
      */
@@ -124,7 +131,7 @@ public class ShipPackageServiceImpl implements IShipPackageService {
 
     /**
      * 批量删除集装箱
-     * 
+     *
      * @param ids 需要删除的集装箱主键
      * @return 结果
      */
@@ -135,7 +142,7 @@ public class ShipPackageServiceImpl implements IShipPackageService {
 
     /**
      * 删除集装箱信息
-     * 
+     *
      * @param id 集装箱主键
      * @return 结果
      */

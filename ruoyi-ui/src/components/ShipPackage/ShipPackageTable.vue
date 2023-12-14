@@ -9,6 +9,9 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
+      <el-form-item label="父箱" prop="parentPackageId">
+        <ship-package-select v-model="queryParams.parentPackageId"/>
+      </el-form-item>
       <el-form-item label="商品" prop="productId">
         <product-select v-model="queryParams.productId"/>
       </el-form-item>
@@ -103,6 +106,19 @@
     <el-table v-loading="loading" :data="ship_packageList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center"/>
       <el-table-column label="编号" align="center" prop="packageNum"/>
+      <el-table-column label="父箱" align="center" prop="parentPackageInfo.packageNum">
+
+        <template slot-scope="scope">
+          {{ scope.row.parentPackageInfo !== null ? scope.row.parentPackageInfo.packageNum : '无' }}
+        </template>
+      </el-table-column>
+      <el-table-column label="子箱" align="center" prop="packageNum">
+        <template slot-scope="scope">
+          <el-button type="primary">
+            {{ scope.row.childPackageList !== null && scope.row.childPackageList.length > 0 ? scope.row.childPackageList.length : 0 }}
+          </el-button>
+        </template>
+      </el-table-column>
       <el-table-column label="商品" align="center" prop="productInfo.name"/>
       <el-table-column label="商品数量" align="center" prop="productCount"/>
       <el-table-column label="天气" align="center" prop="weather"/>
@@ -348,6 +364,7 @@ import FleetSelect from "@/components/Fleet/FleetSelect.vue";
 import ShipPackageInspectionTable from "@/components/ShipPackageInspection/ShipPackageInspectionTable.vue";
 import ShipPackageExceptionTable from "@/components/ShipPackageException/ShipPackageExceptionTable.vue";
 import ShipUnloadTable from "@/components/ShipUnload/ShipUnloadTable.vue";
+import ShipPackageSelect from "@/components/ShipPackage/ShipPackageSelect.vue";
 
 export default {
   props: {
@@ -360,6 +377,7 @@ export default {
     }
   },
   components: {
+    ShipPackageSelect,
     ShipUnloadTable,
     ShipPackageExceptionTable,
     ShipPackageInspectionTable,

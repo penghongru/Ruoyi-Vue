@@ -18,6 +18,8 @@ public class ShipPackageWrapper extends ShipPackage implements AppendixWrapper {
     private PortWrapper packagePortInfo;
     private ShipOrderWrapper shipOrderInfo;
     private FleetWrapper fleetInfo;
+    private ShipPackage parentPackageInfo;
+    private List<ShipPackage> childPackageList;
     private List<Appendix> imgList;
     private List<Appendix> fileList;
 
@@ -80,5 +82,22 @@ public class ShipPackageWrapper extends ShipPackage implements AppendixWrapper {
 
     public void setFleetInfo(FleetWrapper fleetInfo) {
         this.fleetInfo = fleetInfo;
+    }
+
+
+    public ShipPackage getParentPackageInfo() {
+        return parentPackageInfo;
+    }
+
+    public void setParentPackageInfo(ShipPackage parentPackageInfo) {
+        this.parentPackageInfo = parentPackageInfo;
+    }
+
+    public List<ShipPackage> getChildPackageList() {
+        return childPackageList;
+    }
+
+    public void setChildPackageList(List<ShipPackage> childPackageList) {
+        this.childPackageList = childPackageList;
     }
 }
