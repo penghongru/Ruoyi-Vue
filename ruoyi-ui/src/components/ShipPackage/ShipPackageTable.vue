@@ -160,6 +160,18 @@
               <el-button
                 size="mini"
                 type="text"
+                icon="el-icon-document"
+                @click="handleShipPackageUnload(scope.row)"
+                v-hasPermi="['store:storage:edit']"
+              >卸船
+              </el-button>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <el-button
+                size="mini"
+                type="text"
                 icon="el-icon-edit"
                 @click="handleUpdate(scope.row)"
                 v-hasPermi="['store:storage:edit']"
@@ -310,6 +322,13 @@
         <ship-package-exception-table v-model="shipPackageException.shipPackageId" :dialog="true"/>
       </div>
     </el-dialog>
+    <!-- 集装箱卸船对话框 -->
+    <el-dialog :title="shipPackageUnload.title" :visible.sync="shipPackageUnload.open" width="60vw"
+               append-to-body>
+      <div style="width: 100%;height: 100%">
+        <ship-unload-table v-model="shipPackageUnload.shipPackageId" :dialog="true"/>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
@@ -328,6 +347,7 @@ import ShipOrderSelect from "@/components/ShipOrder/ShipOrderSelect.vue";
 import FleetSelect from "@/components/Fleet/FleetSelect.vue";
 import ShipPackageInspectionTable from "@/components/ShipPackageInspection/ShipPackageInspectionTable.vue";
 import ShipPackageExceptionTable from "@/components/ShipPackageException/ShipPackageExceptionTable.vue";
+import ShipUnloadTable from "@/components/ShipUnload/ShipUnloadTable.vue";
 
 export default {
   props: {
@@ -340,6 +360,7 @@ export default {
     }
   },
   components: {
+    ShipUnloadTable,
     ShipPackageExceptionTable,
     ShipPackageInspectionTable,
     FleetSelect, ShipOrderSelect, StoreUnitSelect, PortSelect, ProductSelect
@@ -353,6 +374,11 @@ export default {
         title: '',
       },
       shipPackageException: {
+        open: false,
+        shipPackageId: '',
+        title: '',
+      },
+      shipPackageUnload: {
         open: false,
         shipPackageId: '',
         title: '',
@@ -412,6 +438,11 @@ export default {
       this.shipPackageException.open = true;
       this.shipPackageException.shipPackageId = row.id;
       this.shipPackageException.title = "集装箱异常信息"
+    },
+    handleShipPackageUnload(row) {
+      this.shipPackageUnload.open = true;
+      this.shipPackageUnload.shipPackageId = row.id;
+      this.shipPackageUnload.title = "卸船信息"
     },
     /** 查询集装箱列表 */
     getList() {
