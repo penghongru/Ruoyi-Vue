@@ -132,14 +132,14 @@
               </el-button>
             </el-col>
             <el-col :span="12" >
-<!--              <el-button-->
-<!--                size="mini"-->
-<!--                type="text"-->
-<!--                icon="el-icon-s-order"-->
-<!--                @click="handleDetail(scope.row)"-->
-<!--                v-hasPermi="['store:storage:edit']"-->
-<!--              >详情-->
-<!--              </el-button>-->
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-s-order"
+                @click="handleLandTransport(scope.row)"
+                v-hasPermi="['store:storage:edit']"
+              >陆运
+              </el-button>
             </el-col>
           </el-row>
           <el-row :gutter="20">
@@ -228,7 +228,12 @@
           <ship-package-table v-model="shipPackage.shipOrderId" :dialog="true"/>
         </div>
       </el-dialog>
-
+      <!-- 陆运对话框 -->
+      <el-dialog :title="landTransport.title" :visible.sync="landTransport.open" width="70vw" append-to-body>
+        <div style="width: 100%;height: 100%">
+          <ship-package-table v-model="landTransport.shipOrderId" :dialog="true"/>
+        </div>
+      </el-dialog>
   </div>
 </template>
 
@@ -250,6 +255,11 @@ export default {
   data() {
     return {
       shipPackage: {
+        open: false,
+        shipOrderId: '',
+        title: '',
+      },
+      landTransport: {
         open: false,
         shipOrderId: '',
         title: '',
@@ -319,6 +329,11 @@ export default {
       this.shipPackage.open = true;
       this.shipPackage.shipOrderId = row.id;
       this.shipPackage.title = "集装箱信息"
+    },
+    handleLandTransport(row) {
+      this.landTransport.open = true;
+      this.landTransport.shipOrderId = row.id;
+      this.landTransport.title = "陆运信息"
     },
     /** 查询商船预定列表 */
     getList() {
