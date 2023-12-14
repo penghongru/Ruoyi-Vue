@@ -929,14 +929,13 @@ drop table if exists jiayuhua_land_transport;
 create table jiayuhua_land_transport
 (
     id                bigint(20) not null auto_increment comment '主键id',
-    package_id        bigint(20) not null comment '集装箱id',
     order_date        datetime comment '订车日期',
     local_area        varchar(32) comment '所在区域',
     fleet_id          bigint(20) comment '车队id',
     principal         bigint(20) not null default 0 comment '我司负责人id',
     status            varchar(16)         default '' comment '状态',
     ship_order_id     bigint(20) comment '商船预定单id',
-    start_type        varchar(16) comment '目的地类型',
+    start_type        varchar(16) comment '启运地类型',
     start_storage_id  bigint(20) comment '启运仓库id',
     start_port_id     bigint(20) comment '启运港口id',
     target_type       varchar(16) comment '目的地类型',
@@ -951,7 +950,6 @@ create table jiayuhua_land_transport
     primary key (id)
 ) engine = innodb
   auto_increment = 1000000 comment = '陆路运输表';
-
 
 -- ----------------------------
 -- 36、海运表
@@ -1020,7 +1018,21 @@ create table jiayuhua_package_exception
 ) engine = innodb
   auto_increment = 1000000 comment = '集装箱异常表';
 
-
+-- ----------------------------
+-- 38、关系-陆路运输-集装箱表
+-- ----------------------------
+drop table if exists jiayuhua_rel_land_transport_package;
+create table jiayuhua_rel_land_transport_package
+(
+    ship_package_id                bigint(20) not null  comment '集装箱id',
+    land_transport_id                bigint(20) not null  comment '陆路运输id',
+    create_by         varchar(64)         default '' comment '创建者',
+    create_time       datetime comment '创建时间',
+    update_by         varchar(64)         default '' comment '更新者',
+    update_time       datetime comment '更新时间',
+    primary key (land_transport_id,ship_package_id)
+) engine = innodb
+  auto_increment = 1000000 comment = '关系-陆路运输-集装箱表';
 
 
 

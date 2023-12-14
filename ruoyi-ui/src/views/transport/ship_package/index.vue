@@ -102,6 +102,8 @@
       <el-table-column label="商品" align="center" prop="productInfo.name" />
       <el-table-column label="商品数量" align="center" prop="productCount" />
       <el-table-column label="天气" align="center" prop="weather" />
+      <el-table-column label="启运港" align="center" prop="shipOrderInfo.startPortInfo.name" />
+      <el-table-column label="目的港" align="center" prop="shipOrderInfo.targetPortInfo.name" />
       <el-table-column label="装箱日期" align="center" prop="packageDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.packageDate, '{y}-{m}-{d}') }}</span>
@@ -117,7 +119,6 @@
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="装箱区域" align="center" prop="packagePlace" />
       <el-table-column label="商船航次" align="center" prop="shipOrderInfo.shipNum" />
       <el-table-column label="车队" align="center" prop="fleetInfo.name" />
       <el-table-column label="集装箱状态" align="center" prop="status">
