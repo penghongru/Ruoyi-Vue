@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.transport.mapper.ShipPackageFeeMapper">
+    
+    <resultMap type="ShipPackageFee" id="ShipPackageFeeResult">
+        <result property="id"    column="id"    />
+        <result property="packageId"    column="package_id"    />
+        <result property="seaTransportFee"    column="sea_transport_fee"    />
+        <result property="truckTransportFee"    column="truck_transport_fee"    />
+        <result property="portChargeFee"    column="port_charge_fee"    />
+        <result property="orderFee"    column="order_fee"    />
+        <result property="billFee"    column="bill_fee"    />
+        <result property="interest"    column="interest"    />
+        <result property="rent"    column="rent"    />
+        <result property="outPoundFee"    column="out_pound_fee"    />
+        <result property="storeFee"    column="store_fee"    />
+        <result property="railTransportFee"    column="rail_transport_fee"    />
+        <result property="insuranceFee"    column="insurance_fee"    />
+        <result property="remark"    column="remark"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectShipPackageFeeVo">
+        select id, package_id, sea_transport_fee, truck_transport_fee, port_charge_fee, order_fee, bill_fee, interest, rent, out_pound_fee, store_fee, rail_transport_fee, insurance_fee, remark, create_by, create_time, update_by, update_time from jiayuhua_ship_package_fee
+    </sql>
+
+    <select id="selectShipPackageFeeListByIds" parameterType="String" resultMap="ShipPackageFeeResult">
+        <include refid="selectShipPackageFeeVo"/>
+        where
+        id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        order by update_time desc
+    </select>
+
+    <select id="selectShipPackageFeeList" parameterType="ShipPackageFee" resultMap="ShipPackageFeeResult">
+        <include refid="selectShipPackageFeeVo"/>
+        <where>  
+            <if test="packageId != null "> and package_id = #{packageId}</if>
+            <if test="seaTransportFee != null  and seaTransportFee != ''"> and sea_transport_fee = #{seaTransportFee}</if>
+            <if test="truckTransportFee != null  and truckTransportFee != ''"> and truck_transport_fee = #{truckTransportFee}</if>
+            <if test="portChargeFee != null  and portChargeFee != ''"> and port_charge_fee = #{portChargeFee}</if>
+            <if test="orderFee != null  and orderFee != ''"> and order_fee = #{orderFee}</if>
+            <if test="billFee != null  and billFee != ''"> and bill_fee = #{billFee}</if>
+            <if test="interest != null  and interest != ''"> and interest = #{interest}</if>
+            <if test="rent != null  and rent != ''"> and rent = #{rent}</if>
+            <if test="outPoundFee != null  and outPoundFee != ''"> and out_pound_fee = #{outPoundFee}</if>
+            <if test="storeFee != null  and storeFee != ''"> and store_fee = #{storeFee}</if>
+            <if test="railTransportFee != null  and railTransportFee != ''"> and rail_transport_fee = #{railTransportFee}</if>
+            <if test="insuranceFee != null  and insuranceFee != ''"> and insurance_fee = #{insuranceFee}</if>
+        </where>
+        order by update_time desc
+    </select>
+    
+    <select id="selectShipPackageFeeById" parameterType="Long" resultMap="ShipPackageFeeResult">
+        <include refid="selectShipPackageFeeVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertShipPackageFee" parameterType="ShipPackageFee" useGeneratedKeys="true" keyProperty="id">
+        insert into jiayuhua_ship_package_fee
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="packageId != null">package_id,</if>
+            <if test="seaTransportFee != null">sea_transport_fee,</if>
+            <if test="truckTransportFee != null">truck_transport_fee,</if>
+            <if test="portChargeFee != null">port_charge_fee,</if>
+            <if test="orderFee != null">order_fee,</if>
+            <if test="billFee != null">bill_fee,</if>
+            <if test="interest != null">interest,</if>
+            <if test="rent != null">rent,</if>
+            <if test="outPoundFee != null">out_pound_fee,</if>
+            <if test="storeFee != null">store_fee,</if>
+            <if test="railTransportFee != null">rail_transport_fee,</if>
+            <if test="insuranceFee != null">insurance_fee,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="packageId != null">#{packageId},</if>
+            <if test="seaTransportFee != null">#{seaTransportFee},</if>
+            <if test="truckTransportFee != null">#{truckTransportFee},</if>
+            <if test="portChargeFee != null">#{portChargeFee},</if>
+            <if test="orderFee != null">#{orderFee},</if>
+            <if test="billFee != null">#{billFee},</if>
+            <if test="interest != null">#{interest},</if>
+            <if test="rent != null">#{rent},</if>
+            <if test="outPoundFee != null">#{outPoundFee},</if>
+            <if test="storeFee != null">#{storeFee},</if>
+            <if test="railTransportFee != null">#{railTransportFee},</if>
+            <if test="insuranceFee != null">#{insuranceFee},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateShipPackageFee" parameterType="ShipPackageFee">
+        update jiayuhua_ship_package_fee
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="packageId != null">package_id = #{packageId},</if>
+            <if test="seaTransportFee != null">sea_transport_fee = #{seaTransportFee},</if>
+            <if test="truckTransportFee != null">truck_transport_fee = #{truckTransportFee},</if>
+            <if test="portChargeFee != null">port_charge_fee = #{portChargeFee},</if>
+            <if test="orderFee != null">order_fee = #{orderFee},</if>
+            <if test="billFee != null">bill_fee = #{billFee},</if>
+            <if test="interest != null">interest = #{interest},</if>
+            <if test="rent != null">rent = #{rent},</if>
+            <if test="outPoundFee != null">out_pound_fee = #{outPoundFee},</if>
+            <if test="storeFee != null">store_fee = #{storeFee},</if>
+            <if test="railTransportFee != null">rail_transport_fee = #{railTransportFee},</if>
+            <if test="insuranceFee != null">insurance_fee = #{insuranceFee},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+
+
+    <delete id="deleteShipPackageFeeById" parameterType="Long">
+        delete from jiayuhua_ship_package_fee where id = #{id}
+    </delete>
+
+    <delete id="deleteShipPackageFeeByIds" parameterType="String">
+        delete from jiayuhua_ship_package_fee where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

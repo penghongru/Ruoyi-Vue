@@ -182,6 +182,16 @@
               >卸船
               </el-button>
             </el-col>
+            <el-col :span="12">
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-document"
+                @click="handleShipPackageFee(scope.row)"
+                v-hasPermi="['store:storage:edit']"
+              >费用
+              </el-button>
+            </el-col>
           </el-row>
           <el-row :gutter="20">
             <el-col :span="12">
@@ -345,6 +355,13 @@
         <ship-unload-table v-model="shipPackageUnload.shipPackageId" :dialog="true"/>
       </div>
     </el-dialog>
+    <!-- 集装箱费用对话框 -->
+    <el-dialog :title="shipPackageFee.title" :visible.sync="shipPackageFee.open" width="60vw"
+               append-to-body>
+      <div style="width: 100%;height: 100%">
+        <ship-package-fee-table v-model="shipPackageFee.shipPackageId" :dialog="true"/>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
@@ -365,6 +382,7 @@ import ShipPackageInspectionTable from "@/components/ShipPackageInspection/ShipP
 import ShipPackageExceptionTable from "@/components/ShipPackageException/ShipPackageExceptionTable.vue";
 import ShipUnloadTable from "@/components/ShipUnload/ShipUnloadTable.vue";
 import ShipPackageSelect from "@/components/ShipPackage/ShipPackageSelect.vue";
+import ShipPackageFeeTable from "@/components/ShipPackageFee/ShipPackageFeeTable.vue";
 
 export default {
   props: {
@@ -377,6 +395,7 @@ export default {
     }
   },
   components: {
+    ShipPackageFeeTable,
     ShipPackageSelect,
     ShipUnloadTable,
     ShipPackageExceptionTable,
@@ -386,6 +405,11 @@ export default {
   dicts: ['jiayuhua_package_status', 'jiayuhua_transport_panel_destination_type'],
   data() {
     return {
+      shipPackageFee : {
+        open: false,
+        shipPackageId: '',
+        title: '',
+      },
       shipPackageInspection: {
         open: false,
         shipPackageId: '',
@@ -447,6 +471,11 @@ export default {
     this.getList();
   },
   methods: {
+    handleShipPackageFee(row) {
+      this.shipPackageFee.open = true;
+      this.shipPackageFee.shipPackageId = row.id;
+      this.shipPackageFee.title = "集装箱费用信息"
+    },
     handleShipPackageInspection(row) {
       this.shipPackageInspection.open = true;
       this.shipPackageInspection.shipPackageId = row.id;
