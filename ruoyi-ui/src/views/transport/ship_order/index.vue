@@ -120,20 +120,50 @@
       <el-table-column label="备注" align="center" prop="remark" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-edit"
-            @click="handleUpdate(scope.row)"
-            v-hasPermi="['transport:ship_order:edit']"
-          >修改</el-button>
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-delete"
-            @click="handleDelete(scope.row)"
-            v-hasPermi="['transport:ship_order:remove']"
-          >删除</el-button>
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-document"
+                @click="handleShipPackage(scope.row)"
+                v-hasPermi="['store:storage:edit']"
+              >集装箱
+              </el-button>
+            </el-col>
+            <el-col :span="12" >
+<!--              <el-button-->
+<!--                size="mini"-->
+<!--                type="text"-->
+<!--                icon="el-icon-s-order"-->
+<!--                @click="handleDetail(scope.row)"-->
+<!--                v-hasPermi="['store:storage:edit']"-->
+<!--              >详情-->
+<!--              </el-button>-->
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-edit"
+                @click="handleUpdate(scope.row)"
+                v-hasPermi="['store:storage:edit']"
+              >修改
+              </el-button>
+            </el-col>
+            <el-col :span="12">
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-delete"
+                @click="handleDelete(scope.row)"
+                v-hasPermi="['store:storage:remove']"
+              >删除
+              </el-button>
+            </el-col>
+          </el-row>
         </template>
       </el-table-column>
     </el-table>
@@ -192,6 +222,13 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
+      <!-- 集装箱信息对话框 -->
+      <el-dialog :title="shipPackage.title" :visible.sync="shipPackage.open" width="60vw" append-to-body>
+        <div style="width: 100%;height: 100%">
+          <ship-package-table v-model="shipPackage.shipOrderId" :dialog="true"/>
+        </div>
+      </el-dialog>
+
   </div>
 </template>
 
@@ -201,13 +238,22 @@ import ShipCompanyteSelect from "@/components/ShipCompany/ShipCompanyteSelect.vu
 import PortSelect from "@/components/port/PortSelect.vue";
 import UserSelect from "@/components/SysUser/UserSelect.vue";
 import TransportPanelSelect from "@/components/TransportPanel/TransportPanelSelect.vue";
+import StoreStorageInspectionTable from "@/components/StoreStorageInspection/StoreStorageInspectionTable.vue";
+import ShipPackageTable from "@/components/ShipPackage/ShipPackageTable.vue";
 
 export default {
   name: "Ship_order",
   dicts: ['jiayuhua_yes_no'],
-  components: {TransportPanelSelect, UserSelect, PortSelect, ShipCompanyteSelect},
+  components: {
+    ShipPackageTable,
+    StoreStorageInspectionTable, TransportPanelSelect, UserSelect, PortSelect, ShipCompanyteSelect},
   data() {
     return {
+      shipPackage: {
+        open: false,
+        shipOrderId: '',
+        title: '',
+      },
       // 遮罩层
       loading: true,
       // 选中数组
@@ -269,6 +315,11 @@ export default {
     this.getList();
   },
   methods: {
+    handleShipPackage(row) {
+      this.shipPackage.open = true;
+      this.shipPackage.shipOrderId = row.id;
+      this.shipPackage.title = "集装箱信息"
+    },
     /** 查询商船预定列表 */
     getList() {
       this.loading = true;
