@@ -6,7 +6,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     
     <resultMap type="LandTransport" id="LandTransportResult">
         <result property="id"    column="id"    />
-        <result property="packageId"    column="package_id"    />
         <result property="orderDate"    column="order_date"    />
         <result property="localArea"    column="local_area"    />
         <result property="fleetId"    column="fleet_id"    />
@@ -28,7 +27,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectLandTransportVo">
-        select id, package_id, order_date, local_area, fleet_id, principal, status, ship_order_id, start_type, start_storage_id, start_port_id, target_type, target_port_id, target_storage_id, trailer_fee, remark, create_by, create_time, update_by, update_time from jiayuhua_land_transport
+        select id, order_date, local_area, fleet_id, principal, status, ship_order_id, start_type, start_storage_id, start_port_id, target_type, target_port_id, target_storage_id, trailer_fee, remark, create_by, create_time, update_by, update_time from jiayuhua_land_transport
     </sql>
 
     <select id="selectLandTransportListByIds" parameterType="String" resultMap="LandTransportResult">
@@ -44,7 +43,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <select id="selectLandTransportList" parameterType="LandTransport" resultMap="LandTransportResult">
         <include refid="selectLandTransportVo"/>
         <where>  
-            <if test="packageId != null "> and package_id = #{packageId}</if>
             <if test="orderDate != null "> and order_date = #{orderDate}</if>
             <if test="localArea != null  and localArea != ''"> and local_area = #{localArea}</if>
             <if test="fleetId != null "> and fleet_id = #{fleetId}</if>
@@ -70,7 +68,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <insert id="insertLandTransport" parameterType="LandTransport" useGeneratedKeys="true" keyProperty="id">
         insert into jiayuhua_land_transport
         <trim prefix="(" suffix=")" suffixOverrides=",">
-            <if test="packageId != null">package_id,</if>
             <if test="orderDate != null">order_date,</if>
             <if test="localArea != null">local_area,</if>
             <if test="fleetId != null">fleet_id,</if>
@@ -91,7 +88,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="updateTime != null">update_time,</if>
          </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
-            <if test="packageId != null">#{packageId},</if>
             <if test="orderDate != null">#{orderDate},</if>
             <if test="localArea != null">#{localArea},</if>
             <if test="fleetId != null">#{fleetId},</if>
@@ -116,7 +112,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <update id="updateLandTransport" parameterType="LandTransport">
         update jiayuhua_land_transport
         <trim prefix="SET" suffixOverrides=",">
-            <if test="packageId != null">package_id = #{packageId},</if>
             <if test="orderDate != null">order_date = #{orderDate},</if>
             <if test="localArea != null">local_area = #{localArea},</if>
             <if test="fleetId != null">fleet_id = #{fleetId},</if>

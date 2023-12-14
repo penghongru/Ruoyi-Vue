@@ -1,14 +1,6 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="集装箱id" prop="packageId">
-        <el-input
-          v-model="queryParams.packageId"
-          placeholder="请输入集装箱id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
       <el-form-item label="订车日期" prop="orderDate">
         <el-date-picker clearable
           v-model="queryParams.orderDate"
@@ -59,8 +51,8 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="目的地类型" prop="startType">
-        <el-select v-model="queryParams.startType" placeholder="请选择目的地类型" clearable>
+      <el-form-item label="启运地类型" prop="startType">
+        <el-select v-model="queryParams.startType" placeholder="请选择启运地类型" clearable>
           <el-option
             v-for="dict in dict.type.jiayuhua_transport_panel_destination_type"
             :key="dict.value"
@@ -174,7 +166,6 @@
     <el-table v-loading="loading" :data="land_transportList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="主键id" align="center" prop="id" />
-      <el-table-column label="集装箱id" align="center" prop="packageId" />
       <el-table-column label="订车日期" align="center" prop="orderDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.orderDate, '{y}-{m}-{d}') }}</span>
@@ -189,7 +180,7 @@
         </template>
       </el-table-column>
       <el-table-column label="商船预定单id" align="center" prop="shipOrderId" />
-      <el-table-column label="目的地类型" align="center" prop="startType">
+      <el-table-column label="启运地类型" align="center" prop="startType">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.jiayuhua_transport_panel_destination_type" :value="scope.row.startType"/>
         </template>
@@ -224,7 +215,7 @@
         </template>
       </el-table-column>
     </el-table>
-
+    
     <pagination
       v-show="total>0"
       :total="total"
@@ -236,9 +227,6 @@
     <!-- 添加或修改陆路运输对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="集装箱id" prop="packageId">
-          <el-input v-model="form.packageId" placeholder="请输入集装箱id" />
-        </el-form-item>
         <el-form-item label="订车日期" prop="orderDate">
           <el-date-picker clearable
             v-model="form.orderDate"
@@ -257,20 +245,19 @@
           <el-input v-model="form.principal" placeholder="请输入我司负责人id" />
         </el-form-item>
         <el-form-item label="状态" prop="status">
-          <el-select v-model="form.status" placeholder="请选择状态">
-            <el-option
+          <el-radio-group v-model="form.status">
+            <el-radio
               v-for="dict in dict.type.jiayuhua_land_transport_status"
               :key="dict.value"
-              :label="dict.label"
-              :value="dict.value"
-            ></el-option>
-          </el-select>
+              :label="dict.value"
+            >{{dict.label}}</el-radio>
+          </el-radio-group>
         </el-form-item>
         <el-form-item label="商船预定单id" prop="shipOrderId">
           <el-input v-model="form.shipOrderId" placeholder="请输入商船预定单id" />
         </el-form-item>
-        <el-form-item label="目的地类型" prop="startType">
-          <el-select v-model="form.startType" placeholder="请选择目的地类型">
+        <el-form-item label="启运地类型" prop="startType">
+          <el-select v-model="form.startType" placeholder="请选择启运地类型">
             <el-option
               v-for="dict in dict.type.jiayuhua_transport_panel_destination_type"
               :key="dict.value"
@@ -305,7 +292,7 @@
           <el-input v-model="form.trailerFee" placeholder="请输入拖车费用" />
         </el-form-item>
         <el-form-item label="备注" prop="remark">
-          <el-input v-model="form.remark" type="textarea" placeholder="请输入内容" />
+          <el-input v-model="form.remark" placeholder="请输入备注" />
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -346,7 +333,6 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        packageId: null,
         orderDate: null,
         localArea: null,
         fleetId: null,
@@ -365,11 +351,8 @@ export default {
       form: {},
       // 表单校验
       rules: {
-        packageId: [
-          { required: true, message: "集装箱不能为空", trigger: "blur" }
-        ],
         principal: [
-          { required: true, message: "负责人不能为空", trigger: "blur" }
+          { required: true, message: "我司负责人id不能为空", trigger: "blur" }
         ],
       }
     };
@@ -396,7 +379,6 @@ export default {
     reset() {
       this.form = {
         id: null,
-        packageId: null,
         orderDate: null,
         localArea: null,
         fleetId: null,
