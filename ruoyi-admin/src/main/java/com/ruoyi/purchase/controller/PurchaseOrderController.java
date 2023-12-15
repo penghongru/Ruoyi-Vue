@@ -95,4 +95,13 @@ public class PurchaseOrderController extends BaseController {
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(purchaseOrderService.deletePurchaseOrderByIds(ids));
     }
+
+    /**
+     * 获取采购单成本
+     */
+    @PreAuthorize("@ss.hasPermi('purchase:order:query')")
+    @GetMapping(value = "/cost/{id}")
+    public AjaxResult getCost(@PathVariable("id") Long id) {
+        return success(purchaseOrderService.cost(id));
+    }
 }

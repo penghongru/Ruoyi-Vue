@@ -3,6 +3,7 @@ package com.ruoyi.purchase.service;
 import java.util.List;
 import com.ruoyi.purchase.domain.FinanceUnit;
 import com.ruoyi.purchase.domain.FinanceUnitWrapper;
+import com.ruoyi.purchase.domain.PurchaseOrderCost;
 
 /**
  * 融资单位Service接口
@@ -60,4 +61,13 @@ public interface IFinanceUnitService {
      * @return 结果
      */
      int deleteFinanceUnitById(Long id);
+
+    interface IPurchaseOrderCostService {
+        /**
+         * 计算采购单成本
+         * @param id 采购单id
+         * @return 成本
+         */
+        PurchaseOrderCost calculate(Long id);
+    }
 }

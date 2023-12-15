@@ -378,7 +378,7 @@ export default {
     },
     displayPurchaseOrderCost(row) {
       this.costStatus.open = true;
-      this.costStatus.orderId = row.orderId;
+      this.costStatus.orderId = row.id;
       this.costStatus.title = '合同号: ' + row.orderNum;
       if (this.$refs.purchaseOrderCost !== undefined) {
         this.$refs.purchaseOrderCost.refreshData();

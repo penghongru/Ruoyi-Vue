@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
-PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ruoyi.store.mapper.StoreAgreementMapper">
-    
+
     <resultMap type="StoreAgreement" id="StoreAgreementResult">
         <result property="id"    column="id"    />
         <result property="storeId"    column="store_id"    />
@@ -28,12 +28,22 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         select id, store_id, agreement_start_date, agreement_end_date, rent, free_day, over_fee, over_fee_type, package_fee, package_fee_type, trailer_fee, weighing_fee, weighing_fee_type, create_by, create_time, update_by, update_time from jiayuhua_store_agreement
     </sql>
 
+    <select id="selectStoreAgreementListByIds" parameterType="String" resultMap="StoreAgreementResult">
+        <include refid="selectStoreAgreementVo"/>
+        where
+        id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        order by update_time desc
+    </select>
+
     <select id="selectStoreAgreementList" parameterType="StoreAgreement" resultMap="StoreAgreementResult">
         <include refid="selectStoreAgreementVo"/>
-        <where>  
+        <where>
             <if test="storeId != null "> and store_id = #{storeId}</if>
-            <if test="agreementStartDate != null "> and agreement_start_date = #{agreementStartDate}</if>
-            <if test="agreementEndDate != null "> and agreement_end_date = #{agreementEndDate}</if>
+            <if test="agreementStartDate != null "> and agreement_start_date &lt;= #{agreementStartDate}</if>
+            <if test="agreementEndDate != null "> and agreement_end_date &gt;= #{agreementEndDate}</if>
             <if test="rent != null  and rent != ''"> and rent = #{rent}</if>
             <if test="freeDay != null  and freeDay != ''"> and free_day = #{freeDay}</if>
             <if test="overFee != null  and overFee != ''"> and over_fee = #{overFee}</if>
@@ -46,12 +56,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         </where>
         order by update_time desc
     </select>
-    
+
     <select id="selectStoreAgreementById" parameterType="Long" resultMap="StoreAgreementResult">
         <include refid="selectStoreAgreementVo"/>
         where id = #{id}
     </select>
-        
+
     <insert id="insertStoreAgreement" parameterType="StoreAgreement" useGeneratedKeys="true" keyProperty="id">
         insert into jiayuhua_store_agreement
         <trim prefix="(" suffix=")" suffixOverrides=",">
@@ -71,7 +81,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
             <if test="updateTime != null">update_time,</if>
-         </trim>
+        </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="storeId != null">#{storeId},</if>
             <if test="agreementStartDate != null">#{agreementStartDate},</if>
@@ -89,7 +99,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
-         </trim>
+        </trim>
     </insert>
 
     <update id="updateStoreAgreement" parameterType="StoreAgreement">
@@ -115,12 +125,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         where id = #{id}
     </update>
 
+
+
     <delete id="deleteStoreAgreementById" parameterType="Long">
         delete from jiayuhua_store_agreement where id = #{id}
     </delete>
 
     <delete id="deleteStoreAgreementByIds" parameterType="String">
-        delete from jiayuhua_store_agreement where id in 
+        delete from jiayuhua_store_agreement where id in
         <foreach item="id" collection="array" open="(" separator="," close=")">
             #{id}
         </foreach>

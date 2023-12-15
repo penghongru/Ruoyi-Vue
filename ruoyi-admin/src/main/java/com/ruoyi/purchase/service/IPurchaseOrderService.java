@@ -2,6 +2,7 @@ package com.ruoyi.purchase.service;
 
 import java.util.List;
 import com.ruoyi.purchase.domain.PurchaseOrder;
+import com.ruoyi.purchase.domain.PurchaseOrderCost;
 import com.ruoyi.purchase.domain.PurchaseOrderWrapper;
 
 /**
@@ -60,4 +61,11 @@ public interface IPurchaseOrderService {
      * @return 结果
      */
      int deletePurchaseOrderById(Long id);
+
+    /**
+     * 获取采购单成本
+     * @param id 采购单主键
+     * @return 成本
+     */
+    PurchaseOrderCost cost(Long id);
 }

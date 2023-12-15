@@ -2,7 +2,9 @@ package com.ruoyi.purchase.service.impl;
 
 import java.util.List;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.purchase.domain.PurchaseOrderCost;
 import com.ruoyi.purchase.domain.PurchaseOrderWrapper;
+import com.ruoyi.purchase.service.IFinanceUnitService;
 import com.ruoyi.purchase.service.ISupplierService;
 import com.ruoyi.system.service.ISysUserService;
 import org.springframework.stereotype.Service;
@@ -29,6 +31,14 @@ public class PurchaseOrderServiceImpl implements IPurchaseOrderService {
 
     @Resource
     private ISupplierService supplierService;
+
+    @Resource
+    private IFinanceUnitService.IPurchaseOrderCostService purchaseOrderCostService;
+
+    @Override
+    public PurchaseOrderCost cost(Long id) {
+        return purchaseOrderCostService.calculate(id);
+    }
 
 
     @Override

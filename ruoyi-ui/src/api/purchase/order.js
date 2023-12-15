@@ -16,6 +16,13 @@ export function getOrder(id) {
     method: 'get'
   })
 }
+// 查询采购单成本
+export function getOrderCost(id) {
+  return request({
+    url: '/purchase/order/cost/' + id,
+    method: 'get'
+  })
+}
 
 // 新增采购单
 export function addOrder(data) {
