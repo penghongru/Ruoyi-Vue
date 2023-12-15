@@ -707,38 +707,44 @@ export default {
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
-          let imgUrlList = this.form.imgUrlList.split(',')
-          if (imgUrlList === null) {
-            imgUrlList = [];
-          }
-          this.form.imgList = [];
-          imgUrlList.forEach(imgUrl => {
-            let uploadFileName = imgUrl.replace(/(.*\/)*([^.]+).*/ig, "$2");
-            let imgType = imgUrl.replace(/.+\./, "");
-            let split = uploadFileName.split('_');
-            let imgName = split.slice(0, split.length - 1).join('_')
-            this.form.imgList.push({
-              name: imgName,
-              type: imgType,
-              url: imgUrl
+          if(this.form.imgUrlList !== undefined &&this.form.imgUrlList !== null && this.form.imgUrlList !== '') {
+            let imgUrlList = this.form.imgUrlList.split(',')
+            if (imgUrlList === null) {
+              imgUrlList = [];
+            }
+            this.form.imgList = [];
+            imgUrlList.forEach(imgUrl => {
+              let uploadFileName = imgUrl.replace(/(.*\/)*([^.]+).*/ig, "$2");
+              let imgType = imgUrl.replace(/.+\./, "");
+              let split = uploadFileName.split('_');
+              let imgName = split.slice(0, split.length - 1).join('_')
+              console.log('imageName', imgName)
+              console.log('imgType', imgType)
+              this.form.imgList.push({
+                name: imgName,
+                type: imgType,
+                url: imgUrl
+              })
             })
-          })
-          let fileUrlList = this.form.fileUrlList.split(',');
-          if (fileUrlList === null) {
-            fileUrlList = [];
           }
-          this.form.fileList = [];
-          fileUrlList.forEach(fileUrl => {
-            let uploadFileName = fileUrl.replace(/(.*\/)*([^.]+).*/ig, "$2");
-            let fileType = fileUrl.replace(/.+\./, "");
-            let split = uploadFileName.split('_');
-            let fileName = split.slice(0, split.length - 1).join('_')
-            this.form.fileList.push({
-              name: fileName,
-              type: fileType,
-              url: fileUrl
+          if(this.form.fileUrlList !== undefined && this.form.fileUrlList !== null && this.form.fileUrlList !== '') {
+            let fileUrlList = this.form.fileUrlList.split(',');
+            if (fileUrlList === null) {
+              fileUrlList = [];
+            }
+            this.form.fileList = [];
+            fileUrlList.forEach(fileUrl => {
+              let uploadFileName = fileUrl.replace(/(.*\/)*([^.]+).*/ig, "$2");
+              let fileType = fileUrl.replace(/.+\./, "");
+              let split = uploadFileName.split('_');
+              let fileName = split.slice(0, split.length - 1).join('_')
+              this.form.fileList.push({
+                name: fileName,
+                type: fileType,
+                url: fileUrl
+              })
             })
-          })
+          }
           if (this.form.id != null) {
             updateStore_unit(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");

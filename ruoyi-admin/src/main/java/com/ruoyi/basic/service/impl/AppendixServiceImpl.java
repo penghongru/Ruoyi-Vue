@@ -59,18 +59,21 @@ public class AppendixServiceImpl implements IAppendixService {
     }
 
 
-
     @Override
     public void insertAppendixList(AppendixWrapper wrapper) {
-        for (Appendix appendix : wrapper.getImgList()) {
-            setInsertInfo(appendix);
-            appendixMapper.insertAppendix(appendix);
-            relCompanyAppendixMapper.insertRelCompanyAppendix(new RelCompanyAppendix(wrapper.getId(), appendix.getId()));
+        if (wrapper.getImgList() != null) {
+            for (Appendix appendix : wrapper.getImgList()) {
+                setInsertInfo(appendix);
+                appendixMapper.insertAppendix(appendix);
+                relCompanyAppendixMapper.insertRelCompanyAppendix(new RelCompanyAppendix(wrapper.getId(), appendix.getId()));
+            }
         }
-        for (Appendix appendix : wrapper.getFileList()) {
-            setInsertInfo(appendix);
-            appendixMapper.insertAppendix(appendix);
-            relCompanyAppendixMapper.insertRelCompanyAppendix(new RelCompanyAppendix(wrapper.getId(), appendix.getId()));
+        if (wrapper.getFileList() != null) {
+            for (Appendix appendix : wrapper.getFileList()) {
+                setInsertInfo(appendix);
+                appendixMapper.insertAppendix(appendix);
+                relCompanyAppendixMapper.insertRelCompanyAppendix(new RelCompanyAppendix(wrapper.getId(), appendix.getId()));
+            }
         }
     }
 
@@ -83,13 +86,17 @@ public class AppendixServiceImpl implements IAppendixService {
 
     @Override
     public void deleteAppendixList(AppendixWrapper wrapper) {
-        for (Appendix appendix : wrapper.getImgList()) {
-            appendixMapper.deleteAppendixById(appendix.getId());
-            relCompanyAppendixMapper.deleteRelCompanyAppendixByCompanyId(wrapper.getId());
+        if (wrapper.getImgList() != null) {
+            for (Appendix appendix : wrapper.getImgList()) {
+                appendixMapper.deleteAppendixById(appendix.getId());
+                relCompanyAppendixMapper.deleteRelCompanyAppendixByCompanyId(wrapper.getId());
+            }
         }
-        for (Appendix appendix : wrapper.getFileList()) {
-            appendixMapper.insertAppendix(appendix);
-            relCompanyAppendixMapper.deleteRelCompanyAppendixByCompanyId(wrapper.getId());
+        if (wrapper.getFileList() != null) {
+            for (Appendix appendix : wrapper.getFileList()) {
+                appendixMapper.insertAppendix(appendix);
+                relCompanyAppendixMapper.deleteRelCompanyAppendixByCompanyId(wrapper.getId());
+            }
         }
     }
 
