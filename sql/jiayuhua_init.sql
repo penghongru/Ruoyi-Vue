@@ -1011,6 +1011,7 @@ create table jiayuhua_package_exception
     des            varchar(255) default '' comment '异常说明',
     status         varchar(16)  default '' comment '状态',
     result         varchar(255) default '' comment '处理结果',
+    deal_fee       varchar(16)  default '0' comment '异常处理费用',
     create_by      varchar(64)  default '' comment '创建者',
     create_time    datetime comment '创建时间',
     update_by      varchar(64)  default '' comment '更新者',
@@ -1025,13 +1026,13 @@ create table jiayuhua_package_exception
 drop table if exists jiayuhua_rel_land_transport_package;
 create table jiayuhua_rel_land_transport_package
 (
-    ship_package_id                bigint(20) not null  comment '集装箱id',
-    land_transport_id                bigint(20) not null  comment '陆路运输id',
-    create_by         varchar(64)         default '' comment '创建者',
+    ship_package_id   bigint(20) not null comment '集装箱id',
+    land_transport_id bigint(20) not null comment '陆路运输id',
+    create_by         varchar(64) default '' comment '创建者',
     create_time       datetime comment '创建时间',
-    update_by         varchar(64)         default '' comment '更新者',
+    update_by         varchar(64) default '' comment '更新者',
     update_time       datetime comment '更新时间',
-    primary key (land_transport_id,ship_package_id)
+    primary key (land_transport_id, ship_package_id)
 ) engine = innodb
   auto_increment = 1000000 comment = '关系-陆路运输-集装箱表';
 
@@ -1042,24 +1043,24 @@ create table jiayuhua_rel_land_transport_package
 drop table if exists jiayuhua_ship_package_fee;
 create table jiayuhua_ship_package_fee
 (
-    id              bigint(20) not null auto_increment comment '主键id',
-    package_id      bigint(20) comment '集装箱id',
-    sea_transport_fee varchar(16) default '0' comment '海运费',
-    truck_transport_fee varchar(16) default '0' comment '汽运费',
-    port_charge_fee varchar(16) default '0' comment '港杂费',
-    order_fee varchar(16) default '0' comment '打单费',
-    bill_fee varchar(16) default '0' comment '开票费',
-    interest varchar(16) default '0' comment '利息',
-    rent varchar(16) default '0' comment '租金',
-    out_pound_fee varchar(16) default '0' comment '过磅费',
-    store_fee varchar(16) default '0' comment '仓储费',
-    rail_transport_fee varchar(16) default '0' comment '铁路运输费',
-    insurance_fee varchar(16) default '0' comment '保险费',
-    remark          varchar(255) default '' comment '备注',
-    create_by       varchar(64)  default '' comment '创建者',
-    create_time     datetime comment '创建时间',
-    update_by       varchar(64)  default '' comment '更新者',
-    update_time     datetime comment '更新时间',
+    id                  bigint(20) not null auto_increment comment '主键id',
+    package_id          bigint(20) comment '集装箱id',
+    sea_transport_fee   varchar(16)  default '0' comment '海运费',
+    truck_transport_fee varchar(16)  default '0' comment '汽运费',
+    port_charge_fee     varchar(16)  default '0' comment '港杂费',
+    order_fee           varchar(16)  default '0' comment '打单费',
+    bill_fee            varchar(16)  default '0' comment '开票费',
+    interest            varchar(16)  default '0' comment '利息',
+    rent                varchar(16)  default '0' comment '租金',
+    out_pound_fee       varchar(16)  default '0' comment '过磅费',
+    store_fee           varchar(16)  default '0' comment '仓储费',
+    rail_transport_fee  varchar(16)  default '0' comment '铁路运输费',
+    insurance_fee       varchar(16)  default '0' comment '保险费',
+    remark              varchar(255) default '' comment '备注',
+    create_by           varchar(64)  default '' comment '创建者',
+    create_time         datetime comment '创建时间',
+    update_by           varchar(64)  default '' comment '更新者',
+    update_time         datetime comment '更新时间',
     primary key (id)
 ) engine = innodb
   auto_increment = 1000000 comment = '集装箱费用表';

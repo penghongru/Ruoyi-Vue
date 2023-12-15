@@ -67,6 +67,71 @@ public class PurchaseOrderCost {
      */
     public double storeTrail = 0.0;
 
+    /**
+     * 海运费用
+     */
+    public double transportSea = 0.0;
+
+    /**
+     * 汽运费用
+     */
+    public double transportTruck = 0.0;
+
+    /**
+     * 港杂费用
+     */
+    public double transportPortCharge = 0.0;
+
+    /**
+     * 打单费用
+     */
+    public double transportBill = 0.0;
+
+    /**
+     * 开票费用
+     */
+    public double transportOrder = 0.0;
+
+    /**
+     * 保险费用
+     */
+    public double transportInsurance = 0.0;
+
+    /**
+     * 租金费用
+     */
+    public double transportRent = 0.0;
+
+    /**
+     * 过磅费用
+     */
+    public double transportOutPoundFee = 0.0;
+
+    /**
+     * 仓储费用
+     */
+    public double transportStore = 0.0;
+
+    /**
+     * 铁路运输费用
+     */
+    public double transportRail = 0.0;
+
+    /**
+     * 利息费用
+     */
+    public double transportInterest = 0.0;
+
+    /**
+     * 异常处理费用
+     */
+    public double exceptionDeal = 0.0;
+
+    /**
+     * 陆运拖车费用
+     */
+    public double transportLandTrailer = 0.0;
+
 
     public double getTotal() {
         return total;

@@ -117,6 +117,85 @@ export default {
       </el-row>
 
       <el-divider>运输成本</el-divider>
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <el-form-item label="海运" prop="finance.rent">
+            <el-input v-model="costInfo.transportSea" placeholder="" readonly/>
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="汽运" prop="finance.rent">
+            <el-input v-model="costInfo.transportTruck" placeholder="" readonly/>
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <el-form-item label="港杂" prop="finance.rent">
+            <el-input v-model="costInfo.transportPortCharge" placeholder="" readonly/>
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="打单" prop="finance.rent">
+            <el-input v-model="costInfo.transportBill" placeholder="" readonly/>
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <el-form-item label="开票" prop="finance.rent">
+            <el-input v-model="costInfo.transportOrder" placeholder="" readonly/>
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="保险" prop="finance.rent">
+            <el-input v-model="costInfo.transportInsurance" placeholder="" readonly/>
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <el-form-item label="租金" prop="finance.rent">
+            <el-input v-model="costInfo.transportRent" placeholder="" readonly/>
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="过磅" prop="finance.rent">
+            <el-input v-model="costInfo.transportOutPoundFee" placeholder="" readonly/>
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <el-form-item label="仓储" prop="finance.rent">
+            <el-input v-model="costInfo.transportStore" placeholder="" readonly/>
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="铁路" prop="finance.rent">
+            <el-input v-model="costInfo.transportRail" placeholder="" readonly/>
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <el-form-item label="利息" prop="finance.rent">
+            <el-input v-model="costInfo.transportInterest" placeholder="" readonly/>
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="异常处理" prop="finance.rent">
+            <el-input v-model="costInfo.exceptionDeal" placeholder="" readonly/>
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <el-form-item label="陆运拖车" prop="finance.rent">
+            <el-input v-model="costInfo.transportLandTrailer" placeholder="" readonly/>
+          </el-form-item>
+        </el-col>
+      </el-row>
       <el-divider>总计</el-divider>
       <el-row :gutter="20">
         <el-col :span="12">

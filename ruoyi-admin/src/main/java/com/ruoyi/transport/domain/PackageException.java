@@ -8,9 +8,9 @@ import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
  * 集装箱异常对象 jiayuhua_package_exception
- * 
+ *
  * @author hongru
- * @date 2023-12-13
+ * @date 2023-12-16
  */
 public class PackageException extends BaseEntity implements AppendixSource {
     private static final long serialVersionUID = 1L;
@@ -37,6 +37,10 @@ public class PackageException extends BaseEntity implements AppendixSource {
     /** 处理结果 */
     @Excel(name = "处理结果")
     private String result;
+
+    /** 异常处理费用 */
+    @Excel(name = "异常处理费用")
+    private String dealFee;
 
     public void setId(Long id){
         this.id = id;
@@ -80,20 +84,28 @@ public class PackageException extends BaseEntity implements AppendixSource {
     public String getResult(){
         return result;
     }
+    public void setDealFee(String dealFee){
+        this.dealFee = dealFee;
+    }
+
+    public String getDealFee(){
+        return dealFee;
+    }
 
     @Override
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
-            .append("id", getId())
-            .append("packageId", getPackageId())
-            .append("exceptionType", getExceptionType())
-            .append("des", getDes())
-            .append("status", getStatus())
-            .append("result", getResult())
-            .append("createBy", getCreateBy())
-            .append("createTime", getCreateTime())
-            .append("updateBy", getUpdateBy())
-            .append("updateTime", getUpdateTime())
-            .toString();
+                .append("id", getId())
+                .append("packageId", getPackageId())
+                .append("exceptionType", getExceptionType())
+                .append("des", getDes())
+                .append("status", getStatus())
+                .append("result", getResult())
+                .append("dealFee", getDealFee())
+                .append("createBy", getCreateBy())
+                .append("createTime", getCreateTime())
+                .append("updateBy", getUpdateBy())
+                .append("updateTime", getUpdateTime())
+                .toString();
     }
 }

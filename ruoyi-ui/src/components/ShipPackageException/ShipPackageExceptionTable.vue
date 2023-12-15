@@ -95,6 +95,7 @@
           <div v-html="scope.row.result"/>
         </template>
       </el-table-column>
+      <el-table-column label="异常处理费用" align="center" prop="dealFee" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
 
@@ -176,6 +177,9 @@
         <el-form-item label="处理结果">
           <editor v-model="form.result" :min-height="192"/>
         </el-form-item>
+        <el-form-item label="异常处理费用" prop="dealFee">
+          <el-input v-model="form.dealFee" placeholder="请输入异常处理费用" />
+        </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
@@ -243,6 +247,7 @@ export default {
         des: null,
         status: null,
         result: null,
+        dealFee: null,
       },
       // 表单参数
       form: {},
@@ -289,6 +294,7 @@ export default {
         des: null,
         status: null,
         result: null,
+        dealFee:null,
         createBy: null,
         createTime: null,
         updateBy: null,
