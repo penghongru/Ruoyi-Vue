@@ -13,6 +13,9 @@ import java.util.List;
 
 public class ShipPackageWrapper extends ShipPackage implements AppendixWrapper {
 
+    private SysUser portPoundPrincipalInfo;
+    private SysUser storePoundPrincipalInfo;
+    private SysUser unLoadPrincipalInfo;
     private Product productInfo;
     private StoreUnitWrapper packageStoreUnitInfo;
     private PortWrapper packagePortInfo;
@@ -99,5 +102,29 @@ public class ShipPackageWrapper extends ShipPackage implements AppendixWrapper {
 
     public void setChildPackageList(List<ShipPackage> childPackageList) {
         this.childPackageList = childPackageList;
+    }
+
+    public SysUser getPortPoundPrincipalInfo() {
+        return portPoundPrincipalInfo;
+    }
+
+    public void setPortPoundPrincipalInfo(SysUser portPoundPrincipalInfo) {
+        this.portPoundPrincipalInfo = portPoundPrincipalInfo;
+    }
+
+    public SysUser getUnLoadPrincipalInfo() {
+        return unLoadPrincipalInfo;
+    }
+
+    public void setUnLoadPrincipalInfo(SysUser unLoadPrincipalInfo) {
+        this.unLoadPrincipalInfo = unLoadPrincipalInfo;
+    }
+
+    public SysUser getStorePoundPrincipalInfo() {
+        return storePoundPrincipalInfo;
+    }
+
+    public void setStorePoundPrincipalInfo(SysUser storePoundPrincipalInfo) {
+        this.storePoundPrincipalInfo = storePoundPrincipalInfo;
     }
 }

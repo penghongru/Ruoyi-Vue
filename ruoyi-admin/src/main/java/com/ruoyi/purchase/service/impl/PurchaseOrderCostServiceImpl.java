@@ -58,9 +58,6 @@ public class PurchaseOrderCostServiceImpl implements IFinanceUnitService.IPurcha
     private IShipPackageService shipPackageService;
 
     @Resource
-    private IShipPackageFeeService shipPackageFeeService;
-
-    @Resource
     private IPackageExceptionService packageExceptionService;
 
     @Resource
@@ -109,22 +106,18 @@ public class PurchaseOrderCostServiceImpl implements IFinanceUnitService.IPurcha
                     return StreamUtil.listStream(result);
                 }).collect(Collectors.toList());
         // 统计集装箱费用
-        StreamUtil.listStream(shipPackageList).flatMap((Function<ShipPackage, Stream<ShipPackageFee>>) shipPackage -> {
-            ShipPackageFee shipPackageFeeQuery = new ShipPackageFee();
-            shipPackageFeeQuery.setPackageId(shipPackage.getId());
-            return StreamUtil.listStream(shipPackageFeeService.selectShipPackageFeeList(shipPackageFeeQuery));
-        }).forEach(shipPackageFee -> {
-            cost.transportSea += Double.parseDouble(shipPackageFee.getSeaTransportFee());
-            cost.transportTruck += Double.parseDouble(shipPackageFee.getTruckTransportFee());
-            cost.transportPortCharge += Double.parseDouble(shipPackageFee.getPortChargeFee());
-            cost.transportBill += Double.parseDouble(shipPackageFee.getBillFee());
-            cost.transportOrder += Double.parseDouble(shipPackageFee.getOrderFee());
-            cost.transportInsurance += Double.parseDouble(shipPackageFee.getInsuranceFee());
-            cost.transportRent += Double.parseDouble(shipPackageFee.getRent());
-            cost.transportOutPoundFee += Double.parseDouble(shipPackageFee.getOutPoundFee());
-            cost.transportStore += Double.parseDouble(shipPackageFee.getStoreFee());
-            cost.transportRail += Double.parseDouble(shipPackageFee.getRailTransportFee());
-            cost.transportInterest += Double.parseDouble(shipPackageFee.getInterest());
+        StreamUtil.listStream(shipPackageList).forEach(shipPackage -> {
+            cost.transportSea += Double.parseDouble(shipPackage.getSeaTransportFee());
+            cost.transportTruck += Double.parseDouble(shipPackage.getTruckTransportFee());
+            cost.transportPortCharge += Double.parseDouble(shipPackage.getPortChargeFee());
+            cost.transportBill += Double.parseDouble(shipPackage.getBillFee());
+            cost.transportOrder += Double.parseDouble(shipPackage.getOrderFee());
+            cost.transportInsurance += Double.parseDouble(shipPackage.getInsuranceFee());
+            cost.transportRent += Double.parseDouble(shipPackage.getRent());
+            cost.transportOutPoundFee += Double.parseDouble(shipPackage.getOutPoundFee());
+            cost.transportStore += Double.parseDouble(shipPackage.getStoreFee());
+            cost.transportRail += Double.parseDouble(shipPackage.getRailTransportFee());
+            cost.transportInterest += Double.parseDouble(shipPackage.getInterest());
         });
         cost.total += cost.transportSea;
         cost.total += cost.transportTruck;

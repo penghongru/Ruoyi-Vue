@@ -824,6 +824,7 @@ create table jiayuhua_ship_order
 drop table if exists jiayuhua_ship_package;
 create table jiayuhua_ship_package
 (
+    # 集装箱基础信息
     id                    bigint(20) not null auto_increment comment '主键id',
     package_num           varchar(32)  default '' comment '集装箱编号',
     parent_package_id     bigint(20) comment '父箱id',
@@ -837,6 +838,8 @@ create table jiayuhua_ship_package
     package_place         varchar(128) comment '装箱地点',
     ship_order_id         bigint(20) comment '商船预定id',
     fleet_id              bigint(20) comment '车队id',
+    status                varchar(16)  default '' comment '集装箱状态',
+    # 集装箱过磅信息
     port_pound_num        varchar(32)  default '' comment '港磅编号',
     port_pound_date       datetime comment '港磅称重日期',
     port_pound_weight     varchar(16)  default '' comment '港磅重量',
@@ -845,7 +848,41 @@ create table jiayuhua_ship_package
     store_pound_date      datetime comment '库磅称重日期',
     store_pound_weight    varchar(16)  default '' comment '库磅重量',
     store_pound_principal bigint(20)   default 0 comment '库磅负责人id',
-    status                varchar(16)  default '' comment '集装箱状态',
+    # 集装箱质检信息
+    inspection_date       datetime comment '质检日期',
+    car_num               varchar(32)  default '' comment '车号',
+    seal_num              varchar(32)  default '' comment '封号',
+    inbound_trumpet       varchar(32)  default '' comment '进港小号',
+    package_count         varchar(16)  default '0' comment '箱量',
+    volume                varchar(16)  default '' comment '箱重',
+    moisture              varchar(16)  default '' comment '水分%',
+    weight                varchar(16)  default '' comment '容重',
+    rotten                varchar(16)  default '' comment '霉变与坏死粒%',
+    ext_quality           varchar(128) default '' comment '其他粮质情况',
+    quality_type          varchar(16)  default '' comment '粮质分类',
+    origin                varchar(64)  default '' comment '产地',
+    stick                 varchar(16)  default '' comment '是否粘贴',
+    foam_fill             varchar(16)  default '' comment '是否打发泡',
+    medic_put             varchar(16)  default '' comment '是否投药',
+    vomit                 varchar(16)  default '' comment '呕吐毒素检测',
+    gibberella            varchar(16)  default '' comment '赤霉毒素检测',
+    # 集装箱卸船信息
+    unload_date           datetime comment '卸船日期',
+    free_day              varchar(16)  default '0' comment '免堆期',
+    unload_principal             bigint(20)   default 0 comment '卸船负责人id',
+    # 集装箱费用信息
+    sea_transport_fee     varchar(16)  default '0' comment '海运费',
+    truck_transport_fee   varchar(16)  default '0' comment '汽运费',
+    port_charge_fee       varchar(16)  default '0' comment '港杂费',
+    order_fee             varchar(16)  default '0' comment '打单费',
+    bill_fee              varchar(16)  default '0' comment '开票费',
+    interest              varchar(16)  default '0' comment '利息',
+    rent                  varchar(16)  default '0' comment '租金',
+    out_pound_fee         varchar(16)  default '0' comment '过磅费',
+    store_fee             varchar(16)  default '0' comment '仓储费',
+    rail_transport_fee    varchar(16)  default '0' comment '铁路运输费',
+    insurance_fee         varchar(16)  default '0' comment '保险费',
+    # 表基础数据
     remark                varchar(128) default '' comment '备注',
     create_by             varchar(64)  default '' comment '创建者',
     create_time           datetime comment '创建时间',
@@ -1151,22 +1188,22 @@ create table jiayuhua_sales_order_detail
 drop table if exists jiayuhua_sales_rate;
 create table jiayuhua_sales_rate
 (
-    id                        bigint(20) not null auto_increment comment '主键id',
-    sales_id                  bigint(20) not null comment '销售订单id',
-    customer_id               bigint(20) comment '销售客户id',
-    rate_date                 datetime     default current_timestamp() comment '评分日期',
-    evaluate                  varchar(255) default '' comment '评价',
-    evaluate_user_id          bigint(20)   default 0 comment '评价人id',
-    quality_rate      float        default 0.0 comment '质量评分',
-    pick_speed_rate        float        default 0.0 comment '接货速度评分',
-    fund_speed_rate        float        default 0.0 comment '资金速度评分',
-    contract_rate        float        default 0.0 comment '沟通情况评分',
-    execute_rate        float        default 0.0 comment '合同执行率评分',
-    remark                    varchar(128) default '' comment '备注',
-    create_by                 varchar(64)  default '' comment '创建者',
-    create_time               datetime comment '创建时间',
-    update_by                 varchar(64)  default '' comment '更新者',
-    update_time               datetime comment '更新时间',
+    id               bigint(20) not null auto_increment comment '主键id',
+    sales_id         bigint(20) not null comment '销售订单id',
+    customer_id      bigint(20) comment '销售客户id',
+    rate_date        datetime     default current_timestamp() comment '评分日期',
+    evaluate         varchar(255) default '' comment '评价',
+    evaluate_user_id bigint(20)   default 0 comment '评价人id',
+    quality_rate     float        default 0.0 comment '质量评分',
+    pick_speed_rate  float        default 0.0 comment '接货速度评分',
+    fund_speed_rate  float        default 0.0 comment '资金速度评分',
+    contract_rate    float        default 0.0 comment '沟通情况评分',
+    execute_rate     float        default 0.0 comment '合同执行率评分',
+    remark           varchar(128) default '' comment '备注',
+    create_by        varchar(64)  default '' comment '创建者',
+    create_time      datetime comment '创建时间',
+    update_by        varchar(64)  default '' comment '更新者',
+    update_time      datetime comment '更新时间',
     primary key (id)
 ) engine = innodb
   auto_increment = 1000000 comment = '销售评分表';

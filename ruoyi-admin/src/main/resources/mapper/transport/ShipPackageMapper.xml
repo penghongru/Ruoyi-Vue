@@ -18,6 +18,7 @@
         <result property="packagePlace"    column="package_place"    />
         <result property="shipOrderId"    column="ship_order_id"    />
         <result property="fleetId"    column="fleet_id"    />
+        <result property="status"    column="status"    />
         <result property="portPoundNum"    column="port_pound_num"    />
         <result property="portPoundDate"    column="port_pound_date"    />
         <result property="portPoundWeight"    column="port_pound_weight"    />
@@ -26,7 +27,37 @@
         <result property="storePoundDate"    column="store_pound_date"    />
         <result property="storePoundWeight"    column="store_pound_weight"    />
         <result property="storePoundPrincipal"    column="store_pound_principal"    />
-        <result property="status"    column="status"    />
+        <result property="inspectionDate"    column="inspection_date"    />
+        <result property="carNum"    column="car_num"    />
+        <result property="sealNum"    column="seal_num"    />
+        <result property="inboundTrumpet"    column="inbound_trumpet"    />
+        <result property="packageCount"    column="package_count"    />
+        <result property="volume"    column="volume"    />
+        <result property="moisture"    column="moisture"    />
+        <result property="weight"    column="weight"    />
+        <result property="rotten"    column="rotten"    />
+        <result property="extQuality"    column="ext_quality"    />
+        <result property="qualityType"    column="quality_type"    />
+        <result property="origin"    column="origin"    />
+        <result property="stick"    column="stick"    />
+        <result property="foamFill"    column="foam_fill"    />
+        <result property="medicPut"    column="medic_put"    />
+        <result property="vomit"    column="vomit"    />
+        <result property="gibberella"    column="gibberella"    />
+        <result property="unloadDate"    column="unload_date"    />
+        <result property="freeDay"    column="free_day"    />
+        <result property="unloadPrincipal"    column="unload_principal"    />
+        <result property="seaTransportFee"    column="sea_transport_fee"    />
+        <result property="truckTransportFee"    column="truck_transport_fee"    />
+        <result property="portChargeFee"    column="port_charge_fee"    />
+        <result property="orderFee"    column="order_fee"    />
+        <result property="billFee"    column="bill_fee"    />
+        <result property="interest"    column="interest"    />
+        <result property="rent"    column="rent"    />
+        <result property="outPoundFee"    column="out_pound_fee"    />
+        <result property="storeFee"    column="store_fee"    />
+        <result property="railTransportFee"    column="rail_transport_fee"    />
+        <result property="insuranceFee"    column="insurance_fee"    />
         <result property="remark"    column="remark"    />
         <result property="createBy"    column="create_by"    />
         <result property="createTime"    column="create_time"    />
@@ -35,7 +66,7 @@
     </resultMap>
 
     <sql id="selectShipPackageVo">
-        select id, package_num, parent_package_id, product_id, product_count, weather, package_date, package_place_type, package_port_id, package_storage_id, package_place, ship_order_id, fleet_id, port_pound_num, port_pound_date, port_pound_weight, port_pound_principal, store_pound_num, store_pound_date, store_pound_weight, store_pound_principal, status, remark, create_by, create_time, update_by, update_time from jiayuhua_ship_package
+        select id, package_num, parent_package_id, product_id, product_count, weather, package_date, package_place_type, package_port_id, package_storage_id, package_place, ship_order_id, fleet_id, status, port_pound_num, port_pound_date, port_pound_weight, port_pound_principal, store_pound_num, store_pound_date, store_pound_weight, store_pound_principal, inspection_date, car_num, seal_num, inbound_trumpet, package_count, volume, moisture, weight, rotten, ext_quality, quality_type, origin, stick, foam_fill, medic_put, vomit, gibberella, unload_date, free_day, unload_principal, sea_transport_fee, truck_transport_fee, port_charge_fee, order_fee, bill_fee, interest, rent, out_pound_fee, store_fee, rail_transport_fee, insurance_fee, remark, create_by, create_time, update_by, update_time from jiayuhua_ship_package
     </sql>
 
     <select id="selectShipPackageListByIds" parameterType="String" resultMap="ShipPackageResult">
@@ -63,6 +94,7 @@
             <if test="packagePlace != null  and packagePlace != ''"> and package_place = #{packagePlace}</if>
             <if test="shipOrderId != null "> and ship_order_id = #{shipOrderId}</if>
             <if test="fleetId != null "> and fleet_id = #{fleetId}</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
             <if test="portPoundNum != null  and portPoundNum != ''"> and port_pound_num = #{portPoundNum}</if>
             <if test="portPoundDate != null "> and port_pound_date = #{portPoundDate}</if>
             <if test="portPoundWeight != null  and portPoundWeight != ''"> and port_pound_weight = #{portPoundWeight}</if>
@@ -71,7 +103,37 @@
             <if test="storePoundDate != null "> and store_pound_date = #{storePoundDate}</if>
             <if test="storePoundWeight != null  and storePoundWeight != ''"> and store_pound_weight = #{storePoundWeight}</if>
             <if test="storePoundPrincipal != null "> and store_pound_principal = #{storePoundPrincipal}</if>
-            <if test="status != null  and status != ''"> and status = #{status}</if>
+            <if test="inspectionDate != null "> and inspection_date = #{inspectionDate}</if>
+            <if test="carNum != null  and carNum != ''"> and car_num = #{carNum}</if>
+            <if test="sealNum != null  and sealNum != ''"> and seal_num = #{sealNum}</if>
+            <if test="inboundTrumpet != null  and inboundTrumpet != ''"> and inbound_trumpet = #{inboundTrumpet}</if>
+            <if test="packageCount != null  and packageCount != ''"> and package_count = #{packageCount}</if>
+            <if test="volume != null  and volume != ''"> and volume = #{volume}</if>
+            <if test="moisture != null  and moisture != ''"> and moisture = #{moisture}</if>
+            <if test="weight != null  and weight != ''"> and weight = #{weight}</if>
+            <if test="rotten != null  and rotten != ''"> and rotten = #{rotten}</if>
+            <if test="extQuality != null  and extQuality != ''"> and ext_quality = #{extQuality}</if>
+            <if test="qualityType != null  and qualityType != ''"> and quality_type = #{qualityType}</if>
+            <if test="origin != null  and origin != ''"> and origin = #{origin}</if>
+            <if test="stick != null  and stick != ''"> and stick = #{stick}</if>
+            <if test="foamFill != null  and foamFill != ''"> and foam_fill = #{foamFill}</if>
+            <if test="medicPut != null  and medicPut != ''"> and medic_put = #{medicPut}</if>
+            <if test="vomit != null  and vomit != ''"> and vomit = #{vomit}</if>
+            <if test="gibberella != null  and gibberella != ''"> and gibberella = #{gibberella}</if>
+            <if test="unloadDate != null "> and unload_date = #{unloadDate}</if>
+            <if test="freeDay != null  and freeDay != ''"> and free_day = #{freeDay}</if>
+            <if test="unloadPrincipal != null "> and unload_principal = #{unloadPrincipal}</if>
+            <if test="seaTransportFee != null  and seaTransportFee != ''"> and sea_transport_fee = #{seaTransportFee}</if>
+            <if test="truckTransportFee != null  and truckTransportFee != ''"> and truck_transport_fee = #{truckTransportFee}</if>
+            <if test="portChargeFee != null  and portChargeFee != ''"> and port_charge_fee = #{portChargeFee}</if>
+            <if test="orderFee != null  and orderFee != ''"> and order_fee = #{orderFee}</if>
+            <if test="billFee != null  and billFee != ''"> and bill_fee = #{billFee}</if>
+            <if test="interest != null  and interest != ''"> and interest = #{interest}</if>
+            <if test="rent != null  and rent != ''"> and rent = #{rent}</if>
+            <if test="outPoundFee != null  and outPoundFee != ''"> and out_pound_fee = #{outPoundFee}</if>
+            <if test="storeFee != null  and storeFee != ''"> and store_fee = #{storeFee}</if>
+            <if test="railTransportFee != null  and railTransportFee != ''"> and rail_transport_fee = #{railTransportFee}</if>
+            <if test="insuranceFee != null  and insuranceFee != ''"> and insurance_fee = #{insuranceFee}</if>
         </where>
         order by update_time desc
     </select>
@@ -96,6 +158,7 @@
             <if test="packagePlace != null">package_place,</if>
             <if test="shipOrderId != null">ship_order_id,</if>
             <if test="fleetId != null">fleet_id,</if>
+            <if test="status != null">status,</if>
             <if test="portPoundNum != null">port_pound_num,</if>
             <if test="portPoundDate != null">port_pound_date,</if>
             <if test="portPoundWeight != null">port_pound_weight,</if>
@@ -104,7 +167,37 @@
             <if test="storePoundDate != null">store_pound_date,</if>
             <if test="storePoundWeight != null">store_pound_weight,</if>
             <if test="storePoundPrincipal != null">store_pound_principal,</if>
-            <if test="status != null">status,</if>
+            <if test="inspectionDate != null">inspection_date,</if>
+            <if test="carNum != null">car_num,</if>
+            <if test="sealNum != null">seal_num,</if>
+            <if test="inboundTrumpet != null">inbound_trumpet,</if>
+            <if test="packageCount != null">package_count,</if>
+            <if test="volume != null">volume,</if>
+            <if test="moisture != null">moisture,</if>
+            <if test="weight != null">weight,</if>
+            <if test="rotten != null">rotten,</if>
+            <if test="extQuality != null">ext_quality,</if>
+            <if test="qualityType != null">quality_type,</if>
+            <if test="origin != null">origin,</if>
+            <if test="stick != null">stick,</if>
+            <if test="foamFill != null">foam_fill,</if>
+            <if test="medicPut != null">medic_put,</if>
+            <if test="vomit != null">vomit,</if>
+            <if test="gibberella != null">gibberella,</if>
+            <if test="unloadDate != null">unload_date,</if>
+            <if test="freeDay != null">free_day,</if>
+            <if test="unloadPrincipal != null">unload_principal,</if>
+            <if test="seaTransportFee != null">sea_transport_fee,</if>
+            <if test="truckTransportFee != null">truck_transport_fee,</if>
+            <if test="portChargeFee != null">port_charge_fee,</if>
+            <if test="orderFee != null">order_fee,</if>
+            <if test="billFee != null">bill_fee,</if>
+            <if test="interest != null">interest,</if>
+            <if test="rent != null">rent,</if>
+            <if test="outPoundFee != null">out_pound_fee,</if>
+            <if test="storeFee != null">store_fee,</if>
+            <if test="railTransportFee != null">rail_transport_fee,</if>
+            <if test="insuranceFee != null">insurance_fee,</if>
             <if test="remark != null">remark,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
@@ -124,6 +217,7 @@
             <if test="packagePlace != null">#{packagePlace},</if>
             <if test="shipOrderId != null">#{shipOrderId},</if>
             <if test="fleetId != null">#{fleetId},</if>
+            <if test="status != null">#{status},</if>
             <if test="portPoundNum != null">#{portPoundNum},</if>
             <if test="portPoundDate != null">#{portPoundDate},</if>
             <if test="portPoundWeight != null">#{portPoundWeight},</if>
@@ -132,7 +226,37 @@
             <if test="storePoundDate != null">#{storePoundDate},</if>
             <if test="storePoundWeight != null">#{storePoundWeight},</if>
             <if test="storePoundPrincipal != null">#{storePoundPrincipal},</if>
-            <if test="status != null">#{status},</if>
+            <if test="inspectionDate != null">#{inspectionDate},</if>
+            <if test="carNum != null">#{carNum},</if>
+            <if test="sealNum != null">#{sealNum},</if>
+            <if test="inboundTrumpet != null">#{inboundTrumpet},</if>
+            <if test="packageCount != null">#{packageCount},</if>
+            <if test="volume != null">#{volume},</if>
+            <if test="moisture != null">#{moisture},</if>
+            <if test="weight != null">#{weight},</if>
+            <if test="rotten != null">#{rotten},</if>
+            <if test="extQuality != null">#{extQuality},</if>
+            <if test="qualityType != null">#{qualityType},</if>
+            <if test="origin != null">#{origin},</if>
+            <if test="stick != null">#{stick},</if>
+            <if test="foamFill != null">#{foamFill},</if>
+            <if test="medicPut != null">#{medicPut},</if>
+            <if test="vomit != null">#{vomit},</if>
+            <if test="gibberella != null">#{gibberella},</if>
+            <if test="unloadDate != null">#{unloadDate},</if>
+            <if test="freeDay != null">#{freeDay},</if>
+            <if test="unloadPrincipal != null">#{unloadPrincipal},</if>
+            <if test="seaTransportFee != null">#{seaTransportFee},</if>
+            <if test="truckTransportFee != null">#{truckTransportFee},</if>
+            <if test="portChargeFee != null">#{portChargeFee},</if>
+            <if test="orderFee != null">#{orderFee},</if>
+            <if test="billFee != null">#{billFee},</if>
+            <if test="interest != null">#{interest},</if>
+            <if test="rent != null">#{rent},</if>
+            <if test="outPoundFee != null">#{outPoundFee},</if>
+            <if test="storeFee != null">#{storeFee},</if>
+            <if test="railTransportFee != null">#{railTransportFee},</if>
+            <if test="insuranceFee != null">#{insuranceFee},</if>
             <if test="remark != null">#{remark},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
@@ -156,6 +280,7 @@
             <if test="packagePlace != null">package_place = #{packagePlace},</if>
             <if test="shipOrderId != null">ship_order_id = #{shipOrderId},</if>
             <if test="fleetId != null">fleet_id = #{fleetId},</if>
+            <if test="status != null">status = #{status},</if>
             <if test="portPoundNum != null">port_pound_num = #{portPoundNum},</if>
             <if test="portPoundDate != null">port_pound_date = #{portPoundDate},</if>
             <if test="portPoundWeight != null">port_pound_weight = #{portPoundWeight},</if>
@@ -164,7 +289,37 @@
             <if test="storePoundDate != null">store_pound_date = #{storePoundDate},</if>
             <if test="storePoundWeight != null">store_pound_weight = #{storePoundWeight},</if>
             <if test="storePoundPrincipal != null">store_pound_principal = #{storePoundPrincipal},</if>
-            <if test="status != null">status = #{status},</if>
+            <if test="inspectionDate != null">inspection_date = #{inspectionDate},</if>
+            <if test="carNum != null">car_num = #{carNum},</if>
+            <if test="sealNum != null">seal_num = #{sealNum},</if>
+            <if test="inboundTrumpet != null">inbound_trumpet = #{inboundTrumpet},</if>
+            <if test="packageCount != null">package_count = #{packageCount},</if>
+            <if test="volume != null">volume = #{volume},</if>
+            <if test="moisture != null">moisture = #{moisture},</if>
+            <if test="weight != null">weight = #{weight},</if>
+            <if test="rotten != null">rotten = #{rotten},</if>
+            <if test="extQuality != null">ext_quality = #{extQuality},</if>
+            <if test="qualityType != null">quality_type = #{qualityType},</if>
+            <if test="origin != null">origin = #{origin},</if>
+            <if test="stick != null">stick = #{stick},</if>
+            <if test="foamFill != null">foam_fill = #{foamFill},</if>
+            <if test="medicPut != null">medic_put = #{medicPut},</if>
+            <if test="vomit != null">vomit = #{vomit},</if>
+            <if test="gibberella != null">gibberella = #{gibberella},</if>
+            <if test="unloadDate != null">unload_date = #{unloadDate},</if>
+            <if test="freeDay != null">free_day = #{freeDay},</if>
+            <if test="unloadPrincipal != null">unload_principal = #{unloadPrincipal},</if>
+            <if test="seaTransportFee != null">sea_transport_fee = #{seaTransportFee},</if>
+            <if test="truckTransportFee != null">truck_transport_fee = #{truckTransportFee},</if>
+            <if test="portChargeFee != null">port_charge_fee = #{portChargeFee},</if>
+            <if test="orderFee != null">order_fee = #{orderFee},</if>
+            <if test="billFee != null">bill_fee = #{billFee},</if>
+            <if test="interest != null">interest = #{interest},</if>
+            <if test="rent != null">rent = #{rent},</if>
+            <if test="outPoundFee != null">out_pound_fee = #{outPoundFee},</if>
+            <if test="storeFee != null">store_fee = #{storeFee},</if>
+            <if test="railTransportFee != null">rail_transport_fee = #{railTransportFee},</if>
+            <if test="insuranceFee != null">insurance_fee = #{insuranceFee},</if>
             <if test="remark != null">remark = #{remark},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>

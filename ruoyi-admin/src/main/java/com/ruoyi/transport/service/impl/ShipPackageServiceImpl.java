@@ -7,6 +7,7 @@ import com.ruoyi.basic.service.IPortService;
 import com.ruoyi.basic.service.IProductService;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.store.service.IStoreUnitService;
+import com.ruoyi.system.service.ISysUserService;
 import com.ruoyi.transport.domain.ShipPackageWrapper;
 import com.ruoyi.transport.service.IFleetService;
 import com.ruoyi.transport.service.IShipOrderService;
@@ -30,6 +31,9 @@ public class ShipPackageServiceImpl implements IShipPackageService {
     private ShipPackageMapper shipPackageMapper;
 
     @Resource
+    private ISysUserService userService;
+
+    @Resource
     private IPortService portService;
 
     @Resource
@@ -48,6 +52,12 @@ public class ShipPackageServiceImpl implements IShipPackageService {
     public ShipPackageWrapper wrapper(ShipPackage shipPackage) {
         ShipPackageWrapper wrapper = new ShipPackageWrapper();
         wrapper.copySource(shipPackage);
+        if (wrapper.getParentPackageId() != null) {
+            wrapper.setParentPackageInfo(selectShipPackageById(wrapper.getParentPackageId()));
+        }
+        ShipPackage childQuery = new ShipPackage();
+        childQuery.setParentPackageId(wrapper.getId());
+        wrapper.setChildPackageList(selectShipPackageList(childQuery));
         wrapper.setProductInfo(productService.selectProductById(wrapper.getProductId()));
         wrapper.setShipOrderInfo(shipOrderService.wrapper(shipOrderService.selectShipOrderById(wrapper.getShipOrderId())));
         wrapper.setFleetInfo(fleetService.wrapper(fleetService.selectFleetById(wrapper.getFleetId())));
@@ -56,12 +66,9 @@ public class ShipPackageServiceImpl implements IShipPackageService {
         } else if ("码头".equals(wrapper.getPackagePlaceType())) {
             wrapper.setPackagePortInfo(portService.wrapper(portService.selectPortById(wrapper.getPackagePortId())));
         }
-        if (wrapper.getParentPackageId() != null) {
-            wrapper.setParentPackageInfo(selectShipPackageById(wrapper.getParentPackageId()));
-        }
-        ShipPackage childQuery = new ShipPackage();
-        childQuery.setParentPackageId(wrapper.getId());
-        wrapper.setChildPackageList(selectShipPackageList(childQuery));
+        wrapper.setPortPoundPrincipalInfo(userService.selectUserById(wrapper.getPortPoundPrincipal()));
+        wrapper.setStorePoundPrincipalInfo(userService.selectUserById(wrapper.getStorePoundPrincipal()));
+        wrapper.setUnLoadPrincipalInfo(userService.selectUserById(wrapper.getUnloadPrincipal()));
         return wrapper;
     }
 
