@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.sell.mapper.SalesOrderDetailMapper">
+    
+    <resultMap type="SalesOrderDetail" id="SalesOrderDetailResult">
+        <result property="id"    column="id"    />
+        <result property="salesOrderId"    column="sales_order_id"    />
+        <result property="shipPackageId"    column="ship_package_id"    />
+        <result property="pickDate"    column="pick_date"    />
+        <result property="salesCount"    column="sales_count"    />
+        <result property="salesUnitPrice"    column="sales_unit_price"    />
+        <result property="transportFee"    column="transport_fee"    />
+        <result property="portChargeFee"    column="port_charge_fee"    />
+        <result property="storageFee"    column="storage_fee"    />
+        <result property="packageOverFee"    column="package_over_fee"    />
+        <result property="packageWashFee"    column="package_wash_fee"    />
+        <result property="packageFixFee"    column="package_fix_fee"    />
+        <result property="outPoundFee"    column="out_pound_fee"    />
+        <result property="taxFee"    column="tax_fee"    />
+        <result property="billFee"    column="bill_fee"    />
+        <result property="returnFee"    column="return_fee"    />
+        <result property="thcFee"    column="thc_fee"    />
+        <result property="infoServiceFee"    column="info_service_fee"    />
+        <result property="unboxFee"    column="unbox_fee"    />
+        <result property="longTransportFee"    column="long_transport_fee"    />
+        <result property="extFee"    column="ext_fee"    />
+        <result property="remark"    column="remark"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectSalesOrderDetailVo">
+        select id, sales_order_id, ship_package_id, pick_date, sales_count, sales_unit_price, transport_fee, port_charge_fee, storage_fee, package_over_fee, package_wash_fee, package_fix_fee, out_pound_fee, tax_fee, bill_fee, return_fee, thc_fee, info_service_fee, unbox_fee, long_transport_fee, ext_fee, remark, create_by, create_time, update_by, update_time from jiayuhua_sales_order_detail
+    </sql>
+
+    <select id="selectSalesOrderDetailListByIds" parameterType="String" resultMap="SalesOrderDetailResult">
+        <include refid="selectSalesOrderDetailVo"/>
+        where
+        id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        order by update_time desc
+    </select>
+
+    <select id="selectSalesOrderDetailList" parameterType="SalesOrderDetail" resultMap="SalesOrderDetailResult">
+        <include refid="selectSalesOrderDetailVo"/>
+        <where>  
+            <if test="salesOrderId != null "> and sales_order_id = #{salesOrderId}</if>
+            <if test="shipPackageId != null  and shipPackageId != ''"> and ship_package_id = #{shipPackageId}</if>
+            <if test="pickDate != null "> and pick_date = #{pickDate}</if>
+            <if test="salesCount != null  and salesCount != ''"> and sales_count = #{salesCount}</if>
+            <if test="salesUnitPrice != null  and salesUnitPrice != ''"> and sales_unit_price = #{salesUnitPrice}</if>
+            <if test="transportFee != null  and transportFee != ''"> and transport_fee = #{transportFee}</if>
+            <if test="portChargeFee != null  and portChargeFee != ''"> and port_charge_fee = #{portChargeFee}</if>
+            <if test="storageFee != null  and storageFee != ''"> and storage_fee = #{storageFee}</if>
+            <if test="packageOverFee != null  and packageOverFee != ''"> and package_over_fee = #{packageOverFee}</if>
+            <if test="packageWashFee != null  and packageWashFee != ''"> and package_wash_fee = #{packageWashFee}</if>
+            <if test="packageFixFee != null  and packageFixFee != ''"> and package_fix_fee = #{packageFixFee}</if>
+            <if test="outPoundFee != null  and outPoundFee != ''"> and out_pound_fee = #{outPoundFee}</if>
+            <if test="taxFee != null  and taxFee != ''"> and tax_fee = #{taxFee}</if>
+            <if test="billFee != null  and billFee != ''"> and bill_fee = #{billFee}</if>
+            <if test="returnFee != null  and returnFee != ''"> and return_fee = #{returnFee}</if>
+            <if test="thcFee != null  and thcFee != ''"> and thc_fee = #{thcFee}</if>
+            <if test="infoServiceFee != null  and infoServiceFee != ''"> and info_service_fee = #{infoServiceFee}</if>
+            <if test="unboxFee != null  and unboxFee != ''"> and unbox_fee = #{unboxFee}</if>
+            <if test="longTransportFee != null  and longTransportFee != ''"> and long_transport_fee = #{longTransportFee}</if>
+            <if test="extFee != null  and extFee != ''"> and ext_fee = #{extFee}</if>
+        </where>
+        order by update_time desc
+    </select>
+    
+    <select id="selectSalesOrderDetailById" parameterType="Long" resultMap="SalesOrderDetailResult">
+        <include refid="selectSalesOrderDetailVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertSalesOrderDetail" parameterType="SalesOrderDetail" useGeneratedKeys="true" keyProperty="id">
+        insert into jiayuhua_sales_order_detail
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="salesOrderId != null">sales_order_id,</if>
+            <if test="shipPackageId != null">ship_package_id,</if>
+            <if test="pickDate != null">pick_date,</if>
+            <if test="salesCount != null">sales_count,</if>
+            <if test="salesUnitPrice != null">sales_unit_price,</if>
+            <if test="transportFee != null">transport_fee,</if>
+            <if test="portChargeFee != null">port_charge_fee,</if>
+            <if test="storageFee != null">storage_fee,</if>
+            <if test="packageOverFee != null">package_over_fee,</if>
+            <if test="packageWashFee != null">package_wash_fee,</if>
+            <if test="packageFixFee != null">package_fix_fee,</if>
+            <if test="outPoundFee != null">out_pound_fee,</if>
+            <if test="taxFee != null">tax_fee,</if>
+            <if test="billFee != null">bill_fee,</if>
+            <if test="returnFee != null">return_fee,</if>
+            <if test="thcFee != null">thc_fee,</if>
+            <if test="infoServiceFee != null">info_service_fee,</if>
+            <if test="unboxFee != null">unbox_fee,</if>
+            <if test="longTransportFee != null">long_transport_fee,</if>
+            <if test="extFee != null">ext_fee,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="salesOrderId != null">#{salesOrderId},</if>
+            <if test="shipPackageId != null">#{shipPackageId},</if>
+            <if test="pickDate != null">#{pickDate},</if>
+            <if test="salesCount != null">#{salesCount},</if>
+            <if test="salesUnitPrice != null">#{salesUnitPrice},</if>
+            <if test="transportFee != null">#{transportFee},</if>
+            <if test="portChargeFee != null">#{portChargeFee},</if>
+            <if test="storageFee != null">#{storageFee},</if>
+            <if test="packageOverFee != null">#{packageOverFee},</if>
+            <if test="packageWashFee != null">#{packageWashFee},</if>
+            <if test="packageFixFee != null">#{packageFixFee},</if>
+            <if test="outPoundFee != null">#{outPoundFee},</if>
+            <if test="taxFee != null">#{taxFee},</if>
+            <if test="billFee != null">#{billFee},</if>
+            <if test="returnFee != null">#{returnFee},</if>
+            <if test="thcFee != null">#{thcFee},</if>
+            <if test="infoServiceFee != null">#{infoServiceFee},</if>
+            <if test="unboxFee != null">#{unboxFee},</if>
+            <if test="longTransportFee != null">#{longTransportFee},</if>
+            <if test="extFee != null">#{extFee},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateSalesOrderDetail" parameterType="SalesOrderDetail">
+        update jiayuhua_sales_order_detail
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="salesOrderId != null">sales_order_id = #{salesOrderId},</if>
+            <if test="shipPackageId != null">ship_package_id = #{shipPackageId},</if>
+            <if test="pickDate != null">pick_date = #{pickDate},</if>
+            <if test="salesCount != null">sales_count = #{salesCount},</if>
+            <if test="salesUnitPrice != null">sales_unit_price = #{salesUnitPrice},</if>
+            <if test="transportFee != null">transport_fee = #{transportFee},</if>
+            <if test="portChargeFee != null">port_charge_fee = #{portChargeFee},</if>
+            <if test="storageFee != null">storage_fee = #{storageFee},</if>
+            <if test="packageOverFee != null">package_over_fee = #{packageOverFee},</if>
+            <if test="packageWashFee != null">package_wash_fee = #{packageWashFee},</if>
+            <if test="packageFixFee != null">package_fix_fee = #{packageFixFee},</if>
+            <if test="outPoundFee != null">out_pound_fee = #{outPoundFee},</if>
+            <if test="taxFee != null">tax_fee = #{taxFee},</if>
+            <if test="billFee != null">bill_fee = #{billFee},</if>
+            <if test="returnFee != null">return_fee = #{returnFee},</if>
+            <if test="thcFee != null">thc_fee = #{thcFee},</if>
+            <if test="infoServiceFee != null">info_service_fee = #{infoServiceFee},</if>
+            <if test="unboxFee != null">unbox_fee = #{unboxFee},</if>
+            <if test="longTransportFee != null">long_transport_fee = #{longTransportFee},</if>
+            <if test="extFee != null">ext_fee = #{extFee},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+
+
+    <delete id="deleteSalesOrderDetailById" parameterType="Long">
+        delete from jiayuhua_sales_order_detail where id = #{id}
+    </delete>
+
+    <delete id="deleteSalesOrderDetailByIds" parameterType="String">
+        delete from jiayuhua_sales_order_detail where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

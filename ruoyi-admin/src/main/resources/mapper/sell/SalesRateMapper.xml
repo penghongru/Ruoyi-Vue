@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.sell.mapper.SalesRateMapper">
+    
+    <resultMap type="SalesRate" id="SalesRateResult">
+        <result property="id"    column="id"    />
+        <result property="salesId"    column="sales_id"    />
+        <result property="customerId"    column="customer_id"    />
+        <result property="rateDate"    column="rate_date"    />
+        <result property="evaluate"    column="evaluate"    />
+        <result property="evaluateUserId"    column="evaluate_user_id"    />
+        <result property="qualityRate"    column="quality_rate"    />
+        <result property="pickSpeedRate"    column="pick_speed_rate"    />
+        <result property="fundSpeedRate"    column="fund_speed_rate"    />
+        <result property="contractRate"    column="contract_rate"    />
+        <result property="executeRate"    column="execute_rate"    />
+        <result property="remark"    column="remark"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectSalesRateVo">
+        select id, sales_id, customer_id, rate_date, evaluate, evaluate_user_id, quality_rate, pick_speed_rate, fund_speed_rate, contract_rate, execute_rate, remark, create_by, create_time, update_by, update_time from jiayuhua_sales_rate
+    </sql>
+
+    <select id="selectSalesRateListByIds" parameterType="String" resultMap="SalesRateResult">
+        <include refid="selectSalesRateVo"/>
+        where
+        id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        order by update_time desc
+    </select>
+
+    <select id="selectSalesRateList" parameterType="SalesRate" resultMap="SalesRateResult">
+        <include refid="selectSalesRateVo"/>
+        <where>  
+            <if test="salesId != null "> and sales_id = #{salesId}</if>
+            <if test="customerId != null "> and customer_id = #{customerId}</if>
+            <if test="rateDate != null "> and rate_date = #{rateDate}</if>
+            <if test="evaluate != null  and evaluate != ''"> and evaluate = #{evaluate}</if>
+            <if test="evaluateUserId != null "> and evaluate_user_id = #{evaluateUserId}</if>
+            <if test="qualityRate != null "> and quality_rate = #{qualityRate}</if>
+            <if test="pickSpeedRate != null "> and pick_speed_rate = #{pickSpeedRate}</if>
+            <if test="fundSpeedRate != null "> and fund_speed_rate = #{fundSpeedRate}</if>
+            <if test="contractRate != null "> and contract_rate = #{contractRate}</if>
+            <if test="executeRate != null "> and execute_rate = #{executeRate}</if>
+        </where>
+        order by update_time desc
+    </select>
+    
+    <select id="selectSalesRateById" parameterType="Long" resultMap="SalesRateResult">
+        <include refid="selectSalesRateVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertSalesRate" parameterType="SalesRate" useGeneratedKeys="true" keyProperty="id">
+        insert into jiayuhua_sales_rate
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="salesId != null">sales_id,</if>
+            <if test="customerId != null">customer_id,</if>
+            <if test="rateDate != null">rate_date,</if>
+            <if test="evaluate != null">evaluate,</if>
+            <if test="evaluateUserId != null">evaluate_user_id,</if>
+            <if test="qualityRate != null">quality_rate,</if>
+            <if test="pickSpeedRate != null">pick_speed_rate,</if>
+            <if test="fundSpeedRate != null">fund_speed_rate,</if>
+            <if test="contractRate != null">contract_rate,</if>
+            <if test="executeRate != null">execute_rate,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="salesId != null">#{salesId},</if>
+            <if test="customerId != null">#{customerId},</if>
+            <if test="rateDate != null">#{rateDate},</if>
+            <if test="evaluate != null">#{evaluate},</if>
+            <if test="evaluateUserId != null">#{evaluateUserId},</if>
+            <if test="qualityRate != null">#{qualityRate},</if>
+            <if test="pickSpeedRate != null">#{pickSpeedRate},</if>
+            <if test="fundSpeedRate != null">#{fundSpeedRate},</if>
+            <if test="contractRate != null">#{contractRate},</if>
+            <if test="executeRate != null">#{executeRate},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateSalesRate" parameterType="SalesRate">
+        update jiayuhua_sales_rate
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="salesId != null">sales_id = #{salesId},</if>
+            <if test="customerId != null">customer_id = #{customerId},</if>
+            <if test="rateDate != null">rate_date = #{rateDate},</if>
+            <if test="evaluate != null">evaluate = #{evaluate},</if>
+            <if test="evaluateUserId != null">evaluate_user_id = #{evaluateUserId},</if>
+            <if test="qualityRate != null">quality_rate = #{qualityRate},</if>
+            <if test="pickSpeedRate != null">pick_speed_rate = #{pickSpeedRate},</if>
+            <if test="fundSpeedRate != null">fund_speed_rate = #{fundSpeedRate},</if>
+            <if test="contractRate != null">contract_rate = #{contractRate},</if>
+            <if test="executeRate != null">execute_rate = #{executeRate},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+
+
+    <delete id="deleteSalesRateById" parameterType="Long">
+        delete from jiayuhua_sales_rate where id = #{id}
+    </delete>
+
+    <delete id="deleteSalesRateByIds" parameterType="String">
+        delete from jiayuhua_sales_rate where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

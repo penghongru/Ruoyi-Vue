@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.sell.mapper.SalesOrderMapper">
+    
+    <resultMap type="SalesOrder" id="SalesOrderResult">
+        <result property="id"    column="id"    />
+        <result property="orderNum"    column="order_num"    />
+        <result property="orderDate"    column="order_date"    />
+        <result property="customerId"    column="customer_id"    />
+        <result property="productId"    column="product_id"    />
+        <result property="packageCount"    column="package_count"    />
+        <result property="orderCount"    column="order_count"    />
+        <result property="orderUnitPrice"    column="order_unit_price"    />
+        <result property="deliveryDate"    column="delivery_date"    />
+        <result property="deliveryPortId"    column="delivery_port_id"    />
+        <result property="deliveryAddress"    column="delivery_address"    />
+        <result property="pickType"    column="pick_type"    />
+        <result property="settleType"    column="settle_type"    />
+        <result property="preFundInterest"    column="pre_fund_interest"    />
+        <result property="preQualityRis"    column="pre_quality_ris"    />
+        <result property="coverPortPrice"    column="cover_port_price"    />
+        <result property="invoice"    column="invoice"    />
+        <result property="principal"    column="principal"    />
+        <result property="status"    column="status"    />
+        <result property="remark"    column="remark"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectSalesOrderVo">
+        select id, order_num, order_date, customer_id, product_id, package_count, order_count, order_unit_price, delivery_date, delivery_port_id, delivery_address, pick_type, settle_type, pre_fund_interest, pre_quality_ris, cover_port_price, invoice, principal, status, remark, create_by, create_time, update_by, update_time from jiayuhua_sales_order
+    </sql>
+
+    <select id="selectSalesOrderListByIds" parameterType="String" resultMap="SalesOrderResult">
+        <include refid="selectSalesOrderVo"/>
+        where
+        id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        order by update_time desc
+    </select>
+
+    <select id="selectSalesOrderList" parameterType="SalesOrder" resultMap="SalesOrderResult">
+        <include refid="selectSalesOrderVo"/>
+        <where>  
+            <if test="orderNum != null  and orderNum != ''"> and order_num like concat('%', #{orderNum}, '%')</if>
+            <if test="orderDate != null "> and order_date = #{orderDate}</if>
+            <if test="customerId != null "> and customer_id = #{customerId}</if>
+            <if test="productId != null "> and product_id = #{productId}</if>
+            <if test="packageCount != null  and packageCount != ''"> and package_count = #{packageCount}</if>
+            <if test="orderCount != null  and orderCount != ''"> and order_count = #{orderCount}</if>
+            <if test="orderUnitPrice != null  and orderUnitPrice != ''"> and order_unit_price = #{orderUnitPrice}</if>
+            <if test="deliveryDate != null "> and delivery_date = #{deliveryDate}</if>
+            <if test="deliveryPortId != null "> and delivery_port_id = #{deliveryPortId}</if>
+            <if test="deliveryAddress != null  and deliveryAddress != ''"> and delivery_address = #{deliveryAddress}</if>
+            <if test="pickType != null  and pickType != ''"> and pick_type = #{pickType}</if>
+            <if test="settleType != null  and settleType != ''"> and settle_type = #{settleType}</if>
+            <if test="preFundInterest != null  and preFundInterest != ''"> and pre_fund_interest = #{preFundInterest}</if>
+            <if test="preQualityRis != null  and preQualityRis != ''"> and pre_quality_ris = #{preQualityRis}</if>
+            <if test="coverPortPrice != null  and coverPortPrice != ''"> and cover_port_price = #{coverPortPrice}</if>
+            <if test="invoice != null  and invoice != ''"> and invoice = #{invoice}</if>
+            <if test="principal != null "> and principal = #{principal}</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+        </where>
+        order by update_time desc
+    </select>
+    
+    <select id="selectSalesOrderById" parameterType="Long" resultMap="SalesOrderResult">
+        <include refid="selectSalesOrderVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertSalesOrder" parameterType="SalesOrder" useGeneratedKeys="true" keyProperty="id">
+        insert into jiayuhua_sales_order
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="orderNum != null">order_num,</if>
+            <if test="orderDate != null">order_date,</if>
+            <if test="customerId != null">customer_id,</if>
+            <if test="productId != null">product_id,</if>
+            <if test="packageCount != null">package_count,</if>
+            <if test="orderCount != null">order_count,</if>
+            <if test="orderUnitPrice != null">order_unit_price,</if>
+            <if test="deliveryDate != null">delivery_date,</if>
+            <if test="deliveryPortId != null">delivery_port_id,</if>
+            <if test="deliveryAddress != null">delivery_address,</if>
+            <if test="pickType != null">pick_type,</if>
+            <if test="settleType != null">settle_type,</if>
+            <if test="preFundInterest != null">pre_fund_interest,</if>
+            <if test="preQualityRis != null">pre_quality_ris,</if>
+            <if test="coverPortPrice != null">cover_port_price,</if>
+            <if test="invoice != null">invoice,</if>
+            <if test="principal != null">principal,</if>
+            <if test="status != null">status,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="orderNum != null">#{orderNum},</if>
+            <if test="orderDate != null">#{orderDate},</if>
+            <if test="customerId != null">#{customerId},</if>
+            <if test="productId != null">#{productId},</if>
+            <if test="packageCount != null">#{packageCount},</if>
+            <if test="orderCount != null">#{orderCount},</if>
+            <if test="orderUnitPrice != null">#{orderUnitPrice},</if>
+            <if test="deliveryDate != null">#{deliveryDate},</if>
+            <if test="deliveryPortId != null">#{deliveryPortId},</if>
+            <if test="deliveryAddress != null">#{deliveryAddress},</if>
+            <if test="pickType != null">#{pickType},</if>
+            <if test="settleType != null">#{settleType},</if>
+            <if test="preFundInterest != null">#{preFundInterest},</if>
+            <if test="preQualityRis != null">#{preQualityRis},</if>
+            <if test="coverPortPrice != null">#{coverPortPrice},</if>
+            <if test="invoice != null">#{invoice},</if>
+            <if test="principal != null">#{principal},</if>
+            <if test="status != null">#{status},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateSalesOrder" parameterType="SalesOrder">
+        update jiayuhua_sales_order
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="orderNum != null">order_num = #{orderNum},</if>
+            <if test="orderDate != null">order_date = #{orderDate},</if>
+            <if test="customerId != null">customer_id = #{customerId},</if>
+            <if test="productId != null">product_id = #{productId},</if>
+            <if test="packageCount != null">package_count = #{packageCount},</if>
+            <if test="orderCount != null">order_count = #{orderCount},</if>
+            <if test="orderUnitPrice != null">order_unit_price = #{orderUnitPrice},</if>
+            <if test="deliveryDate != null">delivery_date = #{deliveryDate},</if>
+            <if test="deliveryPortId != null">delivery_port_id = #{deliveryPortId},</if>
+            <if test="deliveryAddress != null">delivery_address = #{deliveryAddress},</if>
+            <if test="pickType != null">pick_type = #{pickType},</if>
+            <if test="settleType != null">settle_type = #{settleType},</if>
+            <if test="preFundInterest != null">pre_fund_interest = #{preFundInterest},</if>
+            <if test="preQualityRis != null">pre_quality_ris = #{preQualityRis},</if>
+            <if test="coverPortPrice != null">cover_port_price = #{coverPortPrice},</if>
+            <if test="invoice != null">invoice = #{invoice},</if>
+            <if test="principal != null">principal = #{principal},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+
+
+    <delete id="deleteSalesOrderById" parameterType="Long">
+        delete from jiayuhua_sales_order where id = #{id}
+    </delete>
+
+    <delete id="deleteSalesOrderByIds" parameterType="String">
+        delete from jiayuhua_sales_order where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
