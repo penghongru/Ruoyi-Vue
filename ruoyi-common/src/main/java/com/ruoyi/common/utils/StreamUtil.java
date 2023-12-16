@@ -1,5 +1,6 @@
 package com.ruoyi.common.utils;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -14,7 +15,7 @@ public class StreamUtil {
      * @return 流
      * @param <T> 集合类型
      */
-    public static <T> Stream<T> listStream(List<T> list) {
+    public static <T> Stream<T> listStream(Collection<T> list) {
         if (list == null) {
             return Stream.empty();
         } else {

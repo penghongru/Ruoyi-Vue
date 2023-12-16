@@ -1,7 +1,9 @@
 package com.ruoyi.aspectj;
 
+import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.basic.service.impl.AppendixSource;
 import com.ruoyi.common.core.redis.RedisCache;
+import com.ruoyi.common.utils.StreamUtil;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
@@ -12,6 +14,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
+import java.util.Collection;
+import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
 @Aspect
@@ -23,12 +27,27 @@ public class CacheAspect {
     private RedisCache redisCache;
 
 
+    @Pointcut("execution(* com.ruoyi.basic.service.impl.*ServiceImpl.select*List(*)) " +
+            "|| execution(* com.ruoyi.purchase.service.impl.*ServiceImpl.select*List(*)) " +
+            "|| execution(* com.ruoyi.store.service.impl.*ServiceImpl.select*List(*)) " +
+            "|| execution(* com.ruoyi.transport.service.impl.*ServiceImpl.select*List(*)) " +
+            "|| execution(* com.ruoyi.sell.service.impl.*ServiceImpl.select*List(*))")
+    public void selectList() {
+    }
     @Pointcut("execution(* com.ruoyi.basic.service.impl.*ServiceImpl.select*ById(java.lang.Long)) " +
             "|| execution(* com.ruoyi.purchase.service.impl.*ServiceImpl.select*ById(java.lang.Long)) " +
             "|| execution(* com.ruoyi.store.service.impl.*ServiceImpl.select*ById(java.lang.Long)) " +
             "|| execution(* com.ruoyi.transport.service.impl.*ServiceImpl.select*ById(java.lang.Long)) " +
             "|| execution(* com.ruoyi.sell.service.impl.*ServiceImpl.select*ById(java.lang.Long))")
     public void selectById() {
+    }
+
+    @Pointcut("execution(* com.ruoyi.basic.service.impl.*ServiceImpl.insert*(*)) " +
+            "|| execution(* com.ruoyi.purchase.service.impl.*ServiceImpl.insert*(*)) " +
+            "|| execution(* com.ruoyi.store.service.impl.*ServiceImpl.insert*(*)) " +
+            "|| execution(* com.ruoyi.transport.service.impl.*ServiceImpl.insert*(*)) " +
+            "|| execution(* com.ruoyi.sell.service.impl.*ServiceImpl.insert*(*))")
+    public void insert() {
     }
 
     @Pointcut("execution(* com.ruoyi.basic.service.impl.*ServiceImpl.update*(*)) " +
@@ -56,6 +75,27 @@ public class CacheAspect {
     }
 
 
+    @Around(value = "selectList()")
+    public Object aroundSelectList(ProceedingJoinPoint point) {
+        Object object = point.getArgs()[0];
+        MethodSignature signature = (MethodSignature) point.getSignature();
+        String methodName = signature.getName();
+        String cacheKey = String.format("list_%s_%s", methodName.replace("select","").replace("List",""), Objects.hashCode(JSONObject.toJSONString(object)));
+        Object cacheObject = redisCache.getCacheObject(cacheKey);
+        if (cacheObject != null) {
+            return cacheObject;
+        } else {
+            Object result = null;
+            try {
+                result = point.proceed();
+                redisCache.setCacheObject(cacheKey,result,3, TimeUnit.MINUTES);
+            } catch (Throwable e) {
+                LOGGER.error("select error",e);
+            }
+            return result;
+        }
+    }
+
     @Around(value = "selectById()")
     public Object aroundSelectById(ProceedingJoinPoint point) {
         long id = (long) point.getArgs()[0];
@@ -77,16 +117,33 @@ public class CacheAspect {
         }
     }
 
-    @Around(value = "updateById()")
-    public Object aroundUpdateById(ProceedingJoinPoint point) {
-        AppendixSource updateInfo = (AppendixSource) point.getArgs()[0];
+    @Around(value = "insert()")
+    public Object aroundInsert(ProceedingJoinPoint point) {
         MethodSignature signature = (MethodSignature) point.getSignature();
         String methodName = signature.getName();
-        String cacheKey = String.format("%s_%s", methodName.replace("update","").replace("ById",""), updateInfo.getId());
+        String dataName = methodName.replace("insert", "");
         Object result = null;
         try {
             result = point.proceed();
-            redisCache.setCacheObject(cacheKey,result);
+            deleteTableCache(dataName);
+        } catch (Throwable e) {
+            LOGGER.error("update error",e);
+        }
+        return result;
+    }
+
+    @Around(value = "updateById()")
+    public Object aroundUpdate(ProceedingJoinPoint point) {
+        AppendixSource updateInfo = (AppendixSource) point.getArgs()[0];
+        MethodSignature signature = (MethodSignature) point.getSignature();
+        String methodName = signature.getName();
+        String dataName = methodName.replace("update", "");
+        String cacheKey = String.format("%s_%s", dataName, updateInfo.getId());
+        Object result = null;
+        try {
+            result = point.proceed();
+            deleteTableCache(dataName);
+            redisCache.deleteObject(cacheKey);
         } catch (Throwable e) {
             LOGGER.error("update error",e);
         }
@@ -98,10 +155,12 @@ public class CacheAspect {
         Long id = (Long) point.getArgs()[0];
         MethodSignature signature = (MethodSignature) point.getSignature();
         String methodName = signature.getName();
-        String cacheKey = String.format("%s_%s", methodName.replace("delete","").replace("ById",""), id);
+        String dataName = methodName.replace("delete", "").replace("ById", "");
+        String cacheKey = String.format("%s_%s", dataName, id);
         Object result = null;
         try {
             result = point.proceed();
+            deleteTableCache(dataName);
             redisCache.deleteObject(cacheKey);
         } catch (Throwable e) {
             LOGGER.error("select error",e);
@@ -113,11 +172,13 @@ public class CacheAspect {
         Long[] ids = (Long[]) point.getArgs()[0];
         MethodSignature signature = (MethodSignature) point.getSignature();
         String methodName = signature.getName();
+        String dataName = methodName.replace("delete", "").replace("ByIds", "");
         Object result = null;
         try {
             result = point.proceed();
+            deleteTableCache(dataName);
             for (long id : ids) {
-                String cacheKey = String.format("%s_%s", methodName.replace("delete","").replace("ById",""), id);
+                String cacheKey = String.format("%s_%s", dataName, id);
                 redisCache.deleteObject(cacheKey);
             }
         } catch (Throwable e) {
@@ -127,4 +188,13 @@ public class CacheAspect {
     }
 
 
+    public void deleteTableCache(String dataName) {
+        Collection<String> keys = redisCache.keys(String.format("list_%s_*", dataName));
+        if (keys == null) {
+            return;
+        }
+        keys.forEach(key -> {
+            redisCache.deleteObject(key);
+        });
+    }
 }
