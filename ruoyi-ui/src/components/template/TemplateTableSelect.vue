@@ -31,7 +31,13 @@ export default {
     transRow2Label:{
       type: Function,
       default: (row) => {}
-    }
+    },
+    transRow2Value:{
+      type: Function,
+      default: (row) => {
+        return row.id;
+      }
+    },
   },
   data() {
     return {
@@ -80,7 +86,7 @@ export default {
         return
       }
       this.dataList.forEach(data => {
-        if (data.id === this.value) {
+        if (this.transRow2Value(data) === this.value) {
           this.selectDataLabel = this.transRow2Label(data)
         }
       })
@@ -91,8 +97,8 @@ export default {
     },
     responseSelect(row) {
       this.selectDataLabel = this.transRow2Label(row);
-      this.$emit("input", row.id)
-      this.$parent.$emit("input", row.id);
+      this.$emit("input", this.transRow2Value(row));
+      this.$parent.$emit("input", this.transRow2Value(row));
     },
   }
 }

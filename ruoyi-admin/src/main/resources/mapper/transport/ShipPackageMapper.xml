@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
-PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ruoyi.transport.mapper.ShipPackageMapper">
-    
+
     <resultMap type="ShipPackage" id="ShipPackageResult">
         <result property="id"    column="id"    />
         <result property="packageNum"    column="package_num"    />
@@ -18,6 +18,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="packagePlace"    column="package_place"    />
         <result property="shipOrderId"    column="ship_order_id"    />
         <result property="fleetId"    column="fleet_id"    />
+        <result property="portPoundNum"    column="port_pound_num"    />
+        <result property="portPoundDate"    column="port_pound_date"    />
+        <result property="portPoundWeight"    column="port_pound_weight"    />
+        <result property="portPoundPrincipal"    column="port_pound_principal"    />
+        <result property="storePoundNum"    column="store_pound_num"    />
+        <result property="storePoundDate"    column="store_pound_date"    />
+        <result property="storePoundWeight"    column="store_pound_weight"    />
+        <result property="storePoundPrincipal"    column="store_pound_principal"    />
         <result property="status"    column="status"    />
         <result property="remark"    column="remark"    />
         <result property="createBy"    column="create_by"    />
@@ -27,7 +35,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectShipPackageVo">
-        select id, package_num, parent_package_id, product_id, product_count, weather, package_date, package_place_type, package_port_id, package_storage_id, package_place, ship_order_id, fleet_id, status, remark, create_by, create_time, update_by, update_time from jiayuhua_ship_package
+        select id, package_num, parent_package_id, product_id, product_count, weather, package_date, package_place_type, package_port_id, package_storage_id, package_place, ship_order_id, fleet_id, port_pound_num, port_pound_date, port_pound_weight, port_pound_principal, store_pound_num, store_pound_date, store_pound_weight, store_pound_principal, status, remark, create_by, create_time, update_by, update_time from jiayuhua_ship_package
     </sql>
 
     <select id="selectShipPackageListByIds" parameterType="String" resultMap="ShipPackageResult">
@@ -42,7 +50,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     <select id="selectShipPackageList" parameterType="ShipPackage" resultMap="ShipPackageResult">
         <include refid="selectShipPackageVo"/>
-        <where>  
+        <where>
             <if test="packageNum != null  and packageNum != ''"> and package_num like concat('%', #{packageNum}, '%')</if>
             <if test="parentPackageId != null "> and parent_package_id = #{parentPackageId}</if>
             <if test="productId != null "> and product_id = #{productId}</if>
@@ -55,16 +63,24 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="packagePlace != null  and packagePlace != ''"> and package_place = #{packagePlace}</if>
             <if test="shipOrderId != null "> and ship_order_id = #{shipOrderId}</if>
             <if test="fleetId != null "> and fleet_id = #{fleetId}</if>
+            <if test="portPoundNum != null  and portPoundNum != ''"> and port_pound_num = #{portPoundNum}</if>
+            <if test="portPoundDate != null "> and port_pound_date = #{portPoundDate}</if>
+            <if test="portPoundWeight != null  and portPoundWeight != ''"> and port_pound_weight = #{portPoundWeight}</if>
+            <if test="portPoundPrincipal != null "> and port_pound_principal = #{portPoundPrincipal}</if>
+            <if test="storePoundNum != null  and storePoundNum != ''"> and store_pound_num = #{storePoundNum}</if>
+            <if test="storePoundDate != null "> and store_pound_date = #{storePoundDate}</if>
+            <if test="storePoundWeight != null  and storePoundWeight != ''"> and store_pound_weight = #{storePoundWeight}</if>
+            <if test="storePoundPrincipal != null "> and store_pound_principal = #{storePoundPrincipal}</if>
             <if test="status != null  and status != ''"> and status = #{status}</if>
         </where>
         order by update_time desc
     </select>
-    
+
     <select id="selectShipPackageById" parameterType="Long" resultMap="ShipPackageResult">
         <include refid="selectShipPackageVo"/>
         where id = #{id}
     </select>
-        
+
     <insert id="insertShipPackage" parameterType="ShipPackage" useGeneratedKeys="true" keyProperty="id">
         insert into jiayuhua_ship_package
         <trim prefix="(" suffix=")" suffixOverrides=",">
@@ -80,13 +96,21 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="packagePlace != null">package_place,</if>
             <if test="shipOrderId != null">ship_order_id,</if>
             <if test="fleetId != null">fleet_id,</if>
+            <if test="portPoundNum != null">port_pound_num,</if>
+            <if test="portPoundDate != null">port_pound_date,</if>
+            <if test="portPoundWeight != null">port_pound_weight,</if>
+            <if test="portPoundPrincipal != null">port_pound_principal,</if>
+            <if test="storePoundNum != null">store_pound_num,</if>
+            <if test="storePoundDate != null">store_pound_date,</if>
+            <if test="storePoundWeight != null">store_pound_weight,</if>
+            <if test="storePoundPrincipal != null">store_pound_principal,</if>
             <if test="status != null">status,</if>
             <if test="remark != null">remark,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
             <if test="updateTime != null">update_time,</if>
-         </trim>
+        </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="packageNum != null">#{packageNum},</if>
             <if test="parentPackageId != null">#{parentPackageId},</if>
@@ -100,13 +124,21 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="packagePlace != null">#{packagePlace},</if>
             <if test="shipOrderId != null">#{shipOrderId},</if>
             <if test="fleetId != null">#{fleetId},</if>
+            <if test="portPoundNum != null">#{portPoundNum},</if>
+            <if test="portPoundDate != null">#{portPoundDate},</if>
+            <if test="portPoundWeight != null">#{portPoundWeight},</if>
+            <if test="portPoundPrincipal != null">#{portPoundPrincipal},</if>
+            <if test="storePoundNum != null">#{storePoundNum},</if>
+            <if test="storePoundDate != null">#{storePoundDate},</if>
+            <if test="storePoundWeight != null">#{storePoundWeight},</if>
+            <if test="storePoundPrincipal != null">#{storePoundPrincipal},</if>
             <if test="status != null">#{status},</if>
             <if test="remark != null">#{remark},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
-         </trim>
+        </trim>
     </insert>
 
     <update id="updateShipPackage" parameterType="ShipPackage">
@@ -124,6 +156,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="packagePlace != null">package_place = #{packagePlace},</if>
             <if test="shipOrderId != null">ship_order_id = #{shipOrderId},</if>
             <if test="fleetId != null">fleet_id = #{fleetId},</if>
+            <if test="portPoundNum != null">port_pound_num = #{portPoundNum},</if>
+            <if test="portPoundDate != null">port_pound_date = #{portPoundDate},</if>
+            <if test="portPoundWeight != null">port_pound_weight = #{portPoundWeight},</if>
+            <if test="portPoundPrincipal != null">port_pound_principal = #{portPoundPrincipal},</if>
+            <if test="storePoundNum != null">store_pound_num = #{storePoundNum},</if>
+            <if test="storePoundDate != null">store_pound_date = #{storePoundDate},</if>
+            <if test="storePoundWeight != null">store_pound_weight = #{storePoundWeight},</if>
+            <if test="storePoundPrincipal != null">store_pound_principal = #{storePoundPrincipal},</if>
             <if test="status != null">status = #{status},</if>
             <if test="remark != null">remark = #{remark},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
@@ -141,7 +181,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </delete>
 
     <delete id="deleteShipPackageByIds" parameterType="String">
-        delete from jiayuhua_ship_package where id in 
+        delete from jiayuhua_ship_package where id in
         <foreach item="id" collection="array" open="(" separator="," close=")">
             #{id}
         </foreach>

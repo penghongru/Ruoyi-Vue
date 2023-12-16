@@ -309,6 +309,64 @@
         </el-row>
         <el-row :gutter="20">
           <el-col :span="12">
+            <el-form-item label="港磅编号" prop="portPoundNum">
+              <el-input v-model="form.portPoundNum" placeholder="请输入港磅编号" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="港磅称重日期" prop="portPoundDate">
+              <el-date-picker clearable
+                              v-model="form.portPoundDate"
+                              type="date"
+                              value-format="yyyy-MM-dd"
+                              placeholder="请选择港磅称重日期">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="港磅重量" prop="portPoundWeight">
+              <el-input v-model="form.portPoundWeight" placeholder="请输入港磅重量" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="港磅负责人" prop="portPoundPrincipal">
+              <user-select v-model="form.portPoundPrincipal"/>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="库磅编号" prop="storePoundNum">
+              <el-input v-model="form.storePoundNum" placeholder="请输入库磅编号" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="库磅称重日期" prop="storePoundDate">
+              <el-date-picker clearable
+                              v-model="form.storePoundDate"
+                              type="date"
+                              value-format="yyyy-MM-dd"
+                              placeholder="请选择库磅称重日期">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="库磅重量" prop="storePoundWeight">
+              <el-input v-model="form.storePoundWeight" placeholder="请输入库磅重量" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="库磅负责人" prop="storePoundPrincipal">
+              <user-select v-model="form.storePoundPrincipal"/>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
             <el-form-item label="集装箱状态" prop="status">
               <el-select v-model="form.status" placeholder="请选择集装箱状态">
                 <el-option
@@ -383,6 +441,7 @@ import ShipPackageExceptionTable from "@/components/ShipPackageException/ShipPac
 import ShipUnloadTable from "@/components/ShipUnload/ShipUnloadTable.vue";
 import ShipPackageSelect from "@/components/ShipPackage/ShipPackageSelect.vue";
 import ShipPackageFeeTable from "@/components/ShipPackageFee/ShipPackageFeeTable.vue";
+import UserSelect from "@/components/SysUser/UserSelect.vue";
 
 export default {
   props: {
@@ -395,6 +454,7 @@ export default {
     }
   },
   components: {
+    UserSelect,
     ShipPackageFeeTable,
     ShipPackageSelect,
     ShipUnloadTable,

@@ -10,9 +10,9 @@ import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
  * 集装箱对象 jiayuhua_ship_package
- * 
+ *
  * @author hongru
- * @date 2023-12-13
+ * @date 2023-12-17
  */
 public class ShipPackage extends BaseEntity implements AppendixSource {
     private static final long serialVersionUID = 1L;
@@ -68,6 +68,40 @@ public class ShipPackage extends BaseEntity implements AppendixSource {
     /** 车队id */
     @Excel(name = "车队id")
     private Long fleetId;
+
+    /** 港磅编号 */
+    @Excel(name = "港磅编号")
+    private String portPoundNum;
+
+    /** 港磅称重日期 */
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    @Excel(name = "港磅称重日期", width = 30, dateFormat = "yyyy-MM-dd")
+    private Date portPoundDate;
+
+    /** 港磅重量 */
+    @Excel(name = "港磅重量")
+    private String portPoundWeight;
+
+    /** 港磅负责人id */
+    @Excel(name = "港磅负责人id")
+    private Long portPoundPrincipal;
+
+    /** 库磅编号 */
+    @Excel(name = "库磅编号")
+    private String storePoundNum;
+
+    /** 库磅称重日期 */
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    @Excel(name = "库磅称重日期", width = 30, dateFormat = "yyyy-MM-dd")
+    private Date storePoundDate;
+
+    /** 库磅重量 */
+    @Excel(name = "库磅重量")
+    private String storePoundWeight;
+
+    /** 库磅负责人id */
+    @Excel(name = "库磅负责人id")
+    private Long storePoundPrincipal;
 
     /** 集装箱状态 */
     @Excel(name = "集装箱状态")
@@ -164,6 +198,62 @@ public class ShipPackage extends BaseEntity implements AppendixSource {
     public Long getFleetId(){
         return fleetId;
     }
+    public void setPortPoundNum(String portPoundNum){
+        this.portPoundNum = portPoundNum;
+    }
+
+    public String getPortPoundNum(){
+        return portPoundNum;
+    }
+    public void setPortPoundDate(Date portPoundDate){
+        this.portPoundDate = portPoundDate;
+    }
+
+    public Date getPortPoundDate(){
+        return portPoundDate;
+    }
+    public void setPortPoundWeight(String portPoundWeight){
+        this.portPoundWeight = portPoundWeight;
+    }
+
+    public String getPortPoundWeight(){
+        return portPoundWeight;
+    }
+    public void setPortPoundPrincipal(Long portPoundPrincipal){
+        this.portPoundPrincipal = portPoundPrincipal;
+    }
+
+    public Long getPortPoundPrincipal(){
+        return portPoundPrincipal;
+    }
+    public void setStorePoundNum(String storePoundNum){
+        this.storePoundNum = storePoundNum;
+    }
+
+    public String getStorePoundNum(){
+        return storePoundNum;
+    }
+    public void setStorePoundDate(Date storePoundDate){
+        this.storePoundDate = storePoundDate;
+    }
+
+    public Date getStorePoundDate(){
+        return storePoundDate;
+    }
+    public void setStorePoundWeight(String storePoundWeight){
+        this.storePoundWeight = storePoundWeight;
+    }
+
+    public String getStorePoundWeight(){
+        return storePoundWeight;
+    }
+    public void setStorePoundPrincipal(Long storePoundPrincipal){
+        this.storePoundPrincipal = storePoundPrincipal;
+    }
+
+    public Long getStorePoundPrincipal(){
+        return storePoundPrincipal;
+    }
     public void setStatus(String status){
         this.status = status;
     }
@@ -175,25 +265,33 @@ public class ShipPackage extends BaseEntity implements AppendixSource {
     @Override
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
-            .append("id", getId())
-            .append("packageNum", getPackageNum())
-            .append("parentPackageId", getParentPackageId())
-            .append("productId", getProductId())
-            .append("productCount", getProductCount())
-            .append("weather", getWeather())
-            .append("packageDate", getPackageDate())
-            .append("packagePlaceType", getPackagePlaceType())
-            .append("packagePortId", getPackagePortId())
-            .append("packageStorageId", getPackageStorageId())
-            .append("packagePlace", getPackagePlace())
-            .append("shipOrderId", getShipOrderId())
-            .append("fleetId", getFleetId())
-            .append("status", getStatus())
-            .append("remark", getRemark())
-            .append("createBy", getCreateBy())
-            .append("createTime", getCreateTime())
-            .append("updateBy", getUpdateBy())
-            .append("updateTime", getUpdateTime())
-            .toString();
+                .append("id", getId())
+                .append("packageNum", getPackageNum())
+                .append("parentPackageId", getParentPackageId())
+                .append("productId", getProductId())
+                .append("productCount", getProductCount())
+                .append("weather", getWeather())
+                .append("packageDate", getPackageDate())
+                .append("packagePlaceType", getPackagePlaceType())
+                .append("packagePortId", getPackagePortId())
+                .append("packageStorageId", getPackageStorageId())
+                .append("packagePlace", getPackagePlace())
+                .append("shipOrderId", getShipOrderId())
+                .append("fleetId", getFleetId())
+                .append("portPoundNum", getPortPoundNum())
+                .append("portPoundDate", getPortPoundDate())
+                .append("portPoundWeight", getPortPoundWeight())
+                .append("portPoundPrincipal", getPortPoundPrincipal())
+                .append("storePoundNum", getStorePoundNum())
+                .append("storePoundDate", getStorePoundDate())
+                .append("storePoundWeight", getStorePoundWeight())
+                .append("storePoundPrincipal", getStorePoundPrincipal())
+                .append("status", getStatus())
+                .append("remark", getRemark())
+                .append("createBy", getCreateBy())
+                .append("createTime", getCreateTime())
+                .append("updateBy", getUpdateBy())
+                .append("updateTime", getUpdateTime())
+                .toString();
     }
 }

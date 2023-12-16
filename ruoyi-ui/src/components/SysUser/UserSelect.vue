@@ -78,6 +78,9 @@ export default {
         callback(response)
       });
     },
+    transRow2Value(row) {
+      return row.userId;
+    }
   }
 }
 
@@ -92,6 +95,7 @@ export default {
     :query-params="queryParams"
     :query-data-list="queryDataList"
     :trans-row2-label="transRow2Label"
+    :trans-row2-value="transRow2Value"
     placeholder="请选择供应商"
   />
 </template>

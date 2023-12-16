@@ -148,16 +148,6 @@
               >商船预定
               </el-button>
             </el-col>
-            <el-col :span="12" >
-              <el-button
-                size="mini"
-                type="text"
-                icon="el-icon-s-order"
-                @click="handlePortPound(scope.row)"
-                v-hasPermi="['store:storage:edit']"
-              >港口过磅
-              </el-button>
-            </el-col>
           </el-row>
           <el-row :gutter="20">
             <el-col :span="12">
