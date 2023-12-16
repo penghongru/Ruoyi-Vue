@@ -1,8 +1,10 @@
 <script>
-import {listProduct} from "@/api/basic/product"
-import {listPort} from "@/api/basic/port";
+import UserSelect from "@/components/SysUser/UserSelect.vue";
+import TemplateTableSelect from "@/components/template/TemplateTableSelect.vue";
+import {listProduct} from "@/api/basic/product";
 
 export default {
+  components: {TemplateTableSelect, UserSelect},
   props: {
     value: {
       type: Number
@@ -12,81 +14,67 @@ export default {
       default: false,
     }
   },
-  watch:{
-    value(data) {
-      if (data === null) {
-        this.selectedProductId = null;
-        return;
-      }
-      listProduct({}).then(res => {
-        this.productList = res.rows;
-        console.log('value',this.value);
-        console.log('list',this.productList)
-        this.productList.forEach(product => {
-          if (product.id === this.value) {
-            this.selectedProductId = product.name;
-          }
-        })
-      })
-    }
-  },
-  created() {
-    listProduct({}).then(res => {
-      this.productList = res.rows;
-      console.log('value',this.value);
-      console.log('list',this.productList)
-      this.productList.forEach(product => {
-        if (product.id === this.value) {
-          this.selectedProductId = product.name;
-        }
-      })
-    })
-  },
   data() {
     return {
-      selectedProductId: '',
+      columns: [
+        {
+          label: '商品名称',
+          prop: 'name',
+          type: 'text',
+          width: 180
+        },
+        {
+          label: '单位',
+          prop: 'unit',
+          type: 'text',
+          width: 80
+        },
+      ],
+      queryColumns: [
+        {
+          label: '商品名称',
+          type:'text',
+          prop: 'name',
+          placeholder: '请输入商品名称',
+          label_width: '100px'
+        }
+      ],
+      // 查询参数
       queryParams: {
-        belong: '',
+        pageNum: 1,
+        pageSize: 10,
+        principal: null,
+        name: null,
+        licenseExpiry: null,
+        entrustExpiry: null,
       },
-      productList: [],
     }
   },
   methods: {
-    getProductList(query) {
-      listProduct(query).then(res => {
-        this.productList = res.rows;
-      })
+    transRow2Label(row){
+      return row.name;
     },
-    onSelectChange(data) {
-      this.selectedProductId = data;
-      var productInfo = {};
-      this.productList.forEach(port => {
-        if (this.selectedProductId === port.name) {
-          productInfo = port;
-        }
-      })
-      console.log(productInfo)
-      this.$emit('change', productInfo)
-      this.$emit('input',productInfo.id)
-    },
-    dataFilter(val) {
-      this.selectedProductId = val;
-      this.getProductList({
-        name: val
+    queryDataList(queryParams, callback) {
+      listProduct(queryParams).then(response => {
+        callback(response)
       });
     },
-    clear(){
-      this.dataFilter('')
-    }
   }
 }
+
 </script>
 
 <template>
-  <el-select v-model="selectedProductId" placeholder="请选择商品" @change="onSelectChange" clearable filterable :disabled="disable"
-             :filter-method="dataFilter" @clear="clear">
-    <el-option v-for="product in productList" :key="product.id" :label="product.name" :value="product.name"/>
-  </el-select>
+  <template-table-select
+    :value="value"
+    :disable="disable"
+    :columns="columns"
+    :query-columns="queryColumns"
+    :query-params="queryParams"
+    :query-data-list="queryDataList"
+    :trans-row2-label="transRow2Label"
+    placeholder="请选择商品"
+  />
 </template>
 
 <style scoped lang="scss">

@@ -122,8 +122,8 @@ export default {
 
         <el-table v-loading="loading" :data="dataList" @row-click="onRowClick">
           <template v-for="column in columns">
-            <el-table-column v-if="column.type === 'text'" :label="column.label" align="center" :prop="column.prop" :width="column.width"/>
-            <el-table-column v-if="column.type === 'date'" :label="column.label" align="center" :prop="column.prop" :width="column.width">
+            <el-table-column v-if="column.type === 'text'" :label="column.label" align="center" :prop="column.prop" :min-width="column.width"/>
+            <el-table-column v-if="column.type === 'date'" :label="column.label" align="center" :prop="column.prop" :min-width="column.width">
               <template slot-scope="scope">
                 <span>{{ parseTime(scope.row[column.prop], column.format) }}</span>
               </template>
