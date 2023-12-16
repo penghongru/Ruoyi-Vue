@@ -9,101 +9,11 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="订货日期" prop="orderDate">
-        <el-date-picker clearable
-                        v-model="queryParams.orderDate"
-                        type="date"
-                        value-format="yyyy-MM-dd"
-                        placeholder="请选择订货日期">
-        </el-date-picker>
-      </el-form-item>
       <el-form-item label="销售客户" prop="customerId">
-        <el-input
-          v-model="queryParams.customerId"
-          placeholder="请输入销售客户"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+        <customer-select v-model="queryParams.customerId"/>
       </el-form-item>
-      <el-form-item label="商品id" prop="productId">
-        <el-input
-          v-model="queryParams.productId"
-          placeholder="请输入商品id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="箱数" prop="packageCount">
-        <el-input
-          v-model="queryParams.packageCount"
-          placeholder="请输入箱数"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="合同数量" prop="orderCount">
-        <el-input
-          v-model="queryParams.orderCount"
-          placeholder="请输入合同数量"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="合同单价" prop="orderUnitPrice">
-        <el-input
-          v-model="queryParams.orderUnitPrice"
-          placeholder="请输入合同单价"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="交货日期" prop="deliveryDate">
-        <el-date-picker clearable
-                        v-model="queryParams.deliveryDate"
-                        type="date"
-                        value-format="yyyy-MM-dd"
-                        placeholder="请选择交货日期">
-        </el-date-picker>
-      </el-form-item>
-      <el-form-item label="交货港口" prop="deliveryPortId">
-        <el-input
-          v-model="queryParams.deliveryPortId"
-          placeholder="请输入交货港口"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="交货地址" prop="deliveryAddress">
-        <el-input
-          v-model="queryParams.deliveryAddress"
-          placeholder="请输入交货地址"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="预提资金利息" prop="preFundInterest">
-        <el-input
-          v-model="queryParams.preFundInterest"
-          placeholder="请输入预提资金利息"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="预提资粮风险金" prop="preQualityRis">
-        <el-input
-          v-model="queryParams.preQualityRis"
-          placeholder="请输入预提资粮风险金"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="折算码头价" prop="coverPortPrice">
-        <el-input
-          v-model="queryParams.coverPortPrice"
-          placeholder="请输入折算码头价"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="商品" prop="productId">
+        <product-select v-model="queryParams.productId"/>
       </el-form-item>
       <el-form-item label="开票" prop="invoice">
         <el-select v-model="queryParams.invoice" placeholder="请选择开票" clearable>
@@ -115,13 +25,8 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="我司负责人id" prop="principal">
-        <el-input
-          v-model="queryParams.principal"
-          placeholder="请输入我司负责人id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="负责人" prop="principal">
+        <user-select v-model="queryParams.principal"/>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -177,15 +82,14 @@
 
     <el-table v-loading="loading" :data="sales_orderList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="主键id" align="center" prop="id" />
       <el-table-column label="合同编号" align="center" prop="orderNum" />
       <el-table-column label="订货日期" align="center" prop="orderDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.orderDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="销售客户" align="center" prop="customerId" />
-      <el-table-column label="商品id" align="center" prop="productId" />
+      <el-table-column label="销售客户" align="center" prop="customerInfo.name" />
+      <el-table-column label="商品" align="center" prop="productInfo.name" />
       <el-table-column label="箱数" align="center" prop="packageCount" />
       <el-table-column label="合同数量" align="center" prop="orderCount" />
       <el-table-column label="合同单价" align="center" prop="orderUnitPrice" />
@@ -194,20 +98,28 @@
           <span>{{ parseTime(scope.row.deliveryDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="交货港口" align="center" prop="deliveryPortId" />
+      <el-table-column label="交货港口" align="center" prop="deliveryPortInfo.name" />
       <el-table-column label="交货地址" align="center" prop="deliveryAddress" />
-      <el-table-column label="提货方式" align="center" prop="pickType" />
+      <el-table-column label="提货方式" align="center" prop="pickType">
+        <template slot-scope="scope">
+          <dict-tag :options="dict.type.jiayuhua_sale_order_pick_type" :value="scope.row.pickType"/>
+        </template>
+      </el-table-column>
       <el-table-column label="结算方式" align="center" prop="settleType" />
       <el-table-column label="预提资金利息" align="center" prop="preFundInterest" />
-      <el-table-column label="预提资粮风险金" align="center" prop="preQualityRis" />
+      <el-table-column label="预提质量风险金" align="center" prop="preQualityRis" />
       <el-table-column label="折算码头价" align="center" prop="coverPortPrice" />
       <el-table-column label="开票" align="center" prop="invoice">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.jiayuhua_yes_no" :value="scope.row.invoice"/>
         </template>
       </el-table-column>
-      <el-table-column label="我司负责人id" align="center" prop="principal" />
-      <el-table-column label="状态" align="center" prop="status" />
+      <el-table-column label="负责人" align="center" prop="principalInfo.userName" />
+      <el-table-column label="状态" align="center" prop="status">
+        <template slot-scope="scope">
+          <dict-tag :options="dict.type.jiayuhua_sales_order_status" :value="scope.row.status"/>
+        </template>
+      </el-table-column>
       <el-table-column label="备注" align="center" prop="remark" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
@@ -238,73 +150,136 @@
     />
 
     <!-- 添加或修改销售订单对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="合同编号" prop="orderNum">
-          <el-input v-model="form.orderNum" placeholder="请输入合同编号" />
-        </el-form-item>
-        <el-form-item label="订货日期" prop="orderDate">
-          <el-date-picker clearable
-                          v-model="form.orderDate"
-                          type="date"
-                          value-format="yyyy-MM-dd"
-                          placeholder="请选择订货日期">
-          </el-date-picker>
-        </el-form-item>
-        <el-form-item label="销售客户" prop="customerId">
-          <el-input v-model="form.customerId" placeholder="请输入销售客户" />
-        </el-form-item>
-        <el-form-item label="商品id" prop="productId">
-          <el-input v-model="form.productId" placeholder="请输入商品id" />
-        </el-form-item>
-        <el-form-item label="箱数" prop="packageCount">
-          <el-input v-model="form.packageCount" placeholder="请输入箱数" />
-        </el-form-item>
-        <el-form-item label="合同数量" prop="orderCount">
-          <el-input v-model="form.orderCount" placeholder="请输入合同数量" />
-        </el-form-item>
-        <el-form-item label="合同单价" prop="orderUnitPrice">
-          <el-input v-model="form.orderUnitPrice" placeholder="请输入合同单价" />
-        </el-form-item>
-        <el-form-item label="交货日期" prop="deliveryDate">
-          <el-date-picker clearable
-                          v-model="form.deliveryDate"
-                          type="date"
-                          value-format="yyyy-MM-dd"
-                          placeholder="请选择交货日期">
-          </el-date-picker>
-        </el-form-item>
-        <el-form-item label="交货港口" prop="deliveryPortId">
-          <el-input v-model="form.deliveryPortId" placeholder="请输入交货港口" />
-        </el-form-item>
-        <el-form-item label="交货地址" prop="deliveryAddress">
-          <el-input v-model="form.deliveryAddress" placeholder="请输入交货地址" />
-        </el-form-item>
-        <el-form-item label="预提资金利息" prop="preFundInterest">
-          <el-input v-model="form.preFundInterest" placeholder="请输入预提资金利息" />
-        </el-form-item>
-        <el-form-item label="预提资粮风险金" prop="preQualityRis">
-          <el-input v-model="form.preQualityRis" placeholder="请输入预提资粮风险金" />
-        </el-form-item>
-        <el-form-item label="折算码头价" prop="coverPortPrice">
-          <el-input v-model="form.coverPortPrice" placeholder="请输入折算码头价" />
-        </el-form-item>
-        <el-form-item label="开票" prop="invoice">
-          <el-select v-model="form.invoice" placeholder="请选择开票">
-            <el-option
-              v-for="dict in dict.type.jiayuhua_yes_no"
-              :key="dict.value"
-              :label="dict.label"
-              :value="dict.value"
-            ></el-option>
-          </el-select>
-        </el-form-item>
-        <el-form-item label="我司负责人id" prop="principal">
-          <el-input v-model="form.principal" placeholder="请输入我司负责人id" />
-        </el-form-item>
-        <el-form-item label="备注" prop="remark">
-          <el-input v-model="form.remark" placeholder="请输入备注" />
-        </el-form-item>
+    <el-dialog :title="title" :visible.sync="open" width="40vw" append-to-body>
+      <el-form ref="form" :model="form" :rules="rules" label-width="120px">
+        <el-row :gutter="20" >
+          <el-col :span="12">
+            <el-form-item label="合同编号" prop="orderNum">
+              <el-input v-model="form.orderNum" placeholder="请输入合同编号" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="订货日期" prop="orderDate">
+              <el-date-picker clearable
+                              v-model="form.orderDate"
+                              type="date"
+                              value-format="yyyy-MM-dd"
+                              placeholder="请选择订货日期">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="销售客户" prop="customerId">
+              <customer-select v-model="form.customerId"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="商品" prop="productId">
+              <product-select v-model="form.productId"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="箱数" prop="packageCount">
+              <el-input v-model="form.packageCount" placeholder="请输入箱数" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="合同数量" prop="orderCount">
+              <el-input v-model="form.orderCount" placeholder="请输入合同数量" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="合同单价" prop="orderUnitPrice">
+              <el-input v-model="form.orderUnitPrice" placeholder="请输入合同单价" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="交货日期" prop="deliveryDate">
+              <el-date-picker clearable
+                              v-model="form.deliveryDate"
+                              type="date"
+                              value-format="yyyy-MM-dd"
+                              placeholder="请选择交货日期">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="交货港口" prop="deliveryPortId">
+              <port-select v-model="form.deliveryPortId"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="提货方式" prop="pickType">
+              <el-select v-model="form.pickType" placeholder="请选择提货方式">
+                <el-option
+                  v-for="dict in dict.type.jiayuhua_sale_order_pick_type"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="结算方式" prop="settleType">
+              <el-input v-model="form.settleType" placeholder="请输入结算方式" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="开票" prop="invoice">
+              <el-select v-model="form.invoice" placeholder="请选择开票">
+                <el-option
+                  v-for="dict in dict.type.jiayuhua_yes_no"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="交货地址" prop="deliveryAddress">
+              <el-input v-model="form.deliveryAddress" type="textarea" placeholder="请输入交货地址" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="预提资金利息" prop="preFundInterest">
+              <el-input v-model="form.preFundInterest" placeholder="请输入预提资金利息" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="预提质量风险金" prop="preQualityRis">
+              <el-input v-model="form.preQualityRis" placeholder="请输入预提质量风险金" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="折算码头价" prop="coverPortPrice">
+              <el-input v-model="form.coverPortPrice" placeholder="请输入折算码头价" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="负责人" prop="principal">
+              <user-select v-model="form.principal"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="状态" prop="status">
+              <el-select v-model="form.status" placeholder="请选择状态">
+                <el-option
+                  v-for="dict in dict.type.jiayuhua_sales_order_status"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="备注" prop="remark">
+              <el-input v-model="form.remark" type="textarea" placeholder="请输入备注" />
+            </el-form-item>
+          </el-col>
+        </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
@@ -316,10 +291,15 @@
 
 <script>
 import { listSales_order, getSales_order, delSales_order, addSales_order, updateSales_order } from "@/api/sell/sales_order";
+import CustomerSelect from "@/components/Customer/CustomerSelect.vue";
+import ProductSelect from "@/components/Product/ProductSelect.vue";
+import UserSelect from "@/components/SysUser/UserSelect.vue";
+import PortSelect from "@/components/port/PortSelect.vue";
 
 export default {
   name: "Sales_order",
-  dicts: ['jiayuhua_yes_no'],
+  components: {PortSelect, UserSelect, ProductSelect, CustomerSelect},
+  dicts: ['jiayuhua_yes_no','jiayuhua_sales_order_status','jiayuhua_sale_order_pick_type'],
   data() {
     return {
       // 遮罩层

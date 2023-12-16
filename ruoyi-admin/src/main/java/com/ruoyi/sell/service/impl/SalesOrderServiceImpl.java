@@ -1,8 +1,13 @@
 package com.ruoyi.sell.service.impl;
 
 import java.util.List;
+
+import com.ruoyi.basic.service.IPortService;
+import com.ruoyi.basic.service.IProductService;
 import com.ruoyi.common.utils.DateUtils;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.ruoyi.sell.domain.SalesOrderWrapper;
+import com.ruoyi.sell.service.ICustomerService;
+import com.ruoyi.system.service.ISysUserService;
 import org.springframework.stereotype.Service;
 import com.ruoyi.sell.mapper.SalesOrderMapper;
 import com.ruoyi.sell.domain.SalesOrder;
@@ -21,6 +26,29 @@ import javax.annotation.Resource;
 public class SalesOrderServiceImpl implements ISalesOrderService {
     @Resource
     private SalesOrderMapper salesOrderMapper;
+
+    @Resource
+    private ISysUserService userService;
+
+    @Resource
+    private IPortService portService;
+
+    @Resource
+    private ICustomerService customerService;
+
+    @Resource
+    private IProductService productService;
+
+    @Override
+    public SalesOrderWrapper wrapper(SalesOrder salesOrder) {
+        SalesOrderWrapper wrapper = new SalesOrderWrapper();
+        wrapper.copySource(salesOrder);
+        wrapper.setCustomerInfo(customerService.wrapper(customerService.selectCustomerById(wrapper.getCustomerId())));
+        wrapper.setProductInfo(productService.selectProductById(wrapper.getProductId()));
+        wrapper.setDeliveryPortInfo(portService.wrapper(portService.selectPortById(wrapper.getDeliveryPortId())));
+        wrapper.setPrincipalInfo(userService.selectUserById(wrapper.getPrincipal()));
+        return wrapper;
+    }
 
     /**
      * 查询销售订单
