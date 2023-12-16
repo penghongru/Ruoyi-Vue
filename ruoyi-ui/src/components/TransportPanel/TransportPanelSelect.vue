@@ -1,7 +1,9 @@
 <script>
+import TemplateTableSelect from "@/components/template/TemplateTableSelect.vue";
 import {listPanel} from "@/api/transport/panel";
 
 export default {
+  components: {TemplateTableSelect},
   props: {
     value: {
       type: Number
@@ -11,73 +13,79 @@ export default {
       default: false,
     }
   },
-  watch:{
-    value(data) {
-      if (data === null) {
-        this.selectDataLabel = null;
-        return;
-      }
-      listPanel({}).then(res => {
-        this.dataList = res.rows;
-        this.dataList.forEach(data => {
-          if (data.id === this.value) {
-            this.selectDataLabel = data.id;
-          }
-        })
-      })
-    }
-  },
-  created() {
-    listPanel({}).then(res => {
-      this.dataList = res.rows;
-      this.dataList.forEach(data => {
-        if (data.id === this.value) {
-          this.selectDataLabel = data.id;
-        }
-      })
-    })
-  },
   data() {
     return {
-      selectDataLabel: '',
-      dataList: [],
+      columns: [
+        {
+          label: '编号',
+          prop: 'id',
+          type: 'text',
+          width: 180
+        },
+        {
+          label: '采购单',
+          prop: 'purchaseOrderInfo.orderNum',
+          type: 'text',
+          width: 80
+        },
+        {
+          label: '商品',
+          prop: 'productInfo.name',
+          type: 'text',
+          width: 120
+        },
+        {
+          label: '商品数量',
+          prop: 'productCount',
+          type: 'text',
+          width: 100
+        },
+      ],
+      queryColumns: [
+        {
+          label: '编号',
+          type:'text',
+          prop: 'id',
+          placeholder: '请输入编号',
+          label_width: '100px'
+        }
+      ],
+      // 查询参数
+      queryParams: {
+        pageNum: 1,
+        pageSize: 10,
+        principal: null,
+        name: null,
+        licenseExpiry: null,
+        entrustExpiry: null,
+      },
     }
   },
   methods: {
-    getDataList(query) {
-      listPanel(query).then(res => {
-        this.dataList = res.rows;
-      })
+    transRow2Label(row){
+      return row.id;
     },
-    onSelectChange(data) {
-      this.selectDataLabel = data;
-      var selectData = {};
-      this.dataList.forEach(data => {
-        if (this.selectDataLabel === data.id) {
-          selectData = data;
-        }
-      })
-      this.$emit('change', selectData)
-      this.$emit('input',selectData.id)
-    },
-    dataFilter(val) {
-      this.selectDataLabel = val;
-      this.getDataList({
-        id: val
+    queryDataList(queryParams, callback) {
+      listPanel(queryParams).then(response => {
+        callback(response)
       });
     },
-    clear(){
-      this.dataFilter('')
-    }
   }
 }
+
 </script>
 
 <template>
-  <el-select v-model="selectDataLabel" placeholder="请选择运输面板" @change="onSelectChange" clearable filterable :disabled="disable"
-             :filter-method="dataFilter" @clear="clear">
-    <el-option v-for="data in dataList" :key="data.id" :label="data.id" :value="data.id"/>
-  </el-select>
+  <template-table-select
+    :value="value"
+    :disable="disable"
+    :columns="columns"
+    :query-columns="queryColumns"
+    :query-params="queryParams"
+    :query-data-list="queryDataList"
+    :trans-row2-label="transRow2Label"
+    placeholder="请选择供应商"
+  />
 </template>
 
 <style scoped lang="scss">
