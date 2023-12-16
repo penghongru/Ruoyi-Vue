@@ -137,22 +137,50 @@
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-edit"
-            @click="handleUpdate(scope.row)"
-            v-hasPermi="['transport:panel:edit']"
-          >修改
-          </el-button>
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-delete"
-            @click="handleDelete(scope.row)"
-            v-hasPermi="['transport:panel:remove']"
-          >删除
-          </el-button>
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-document"
+                @click="handleShipOrder(scope.row)"
+                v-hasPermi="['store:storage:edit']"
+              >商船预定
+              </el-button>
+            </el-col>
+            <el-col :span="12" >
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-s-order"
+                @click="handlePortPound(scope.row)"
+                v-hasPermi="['store:storage:edit']"
+              >港口过磅
+              </el-button>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-edit"
+                @click="handleUpdate(scope.row)"
+                v-hasPermi="['store:storage:edit']"
+              >修改
+              </el-button>
+            </el-col>
+            <el-col :span="12">
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-delete"
+                @click="handleDelete(scope.row)"
+                v-hasPermi="['store:storage:remove']"
+              >删除
+              </el-button>
+            </el-col>
+          </el-row>
         </template>
       </el-table-column>
     </el-table>
@@ -166,21 +194,23 @@
     />
 
     <!-- 添加或修改运输面板对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
+    <el-dialog :title="title" :visible.sync="open" width="40vw" append-to-body>
       <el-divider>面板信息</el-divider>
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
-          <el-col :span="4">
+          <el-col :span="12">
             <el-form-item label="采购单" prop="purchaseOrderId">
               <purchase-order-select v-model="form.purchaseOrderId" :disable="editStatus.disable"/>
             </el-form-item>
           </el-col>
-          <el-col :span="4">
+          <el-col :span="12">
             <el-form-item label="起点仓库" prop="outsetId">
               <store-unit-select v-model="form.outsetId" :disable="editStatus.disable"/>
             </el-form-item>
           </el-col>
-          <el-col :span="4">
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
             <el-form-item label="目的地类型" prop="destinationType">
               <el-select v-model="form.destinationType" placeholder="请选择目的地类型" :disabled="editStatus.disable">
                 <el-option
@@ -192,22 +222,24 @@
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col v-if="form.destinationType === '仓库'" :span="4">
+          <el-col v-if="form.destinationType === '仓库'" :span="12">
             <el-form-item label="目的地" prop="destinationId">
               <store-unit-select v-model="form.destinationId" :disable="editStatus.disable"/>
             </el-form-item>
           </el-col>
-          <el-col v-if="form.destinationType === '码头'" :span="4">
+          <el-col v-if="form.destinationType === '码头'" :span="12">
             <el-form-item label="目的地" prop="destinationId">
               <port-select v-model="form.destinationId" :disable="editStatus.disable"/>
             </el-form-item>
           </el-col>
-          <el-col :span="4">
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
             <el-form-item label="商品" prop="productId">
               <product-select v-model="form.productId" :disable="editStatus.disable"/>
             </el-form-item>
           </el-col>
-          <el-col :span="4">
+          <el-col :span="12">
             <el-form-item label="商品数量" prop="productCount">
               <el-input v-model="form.productCount" placeholder="请输入商品数量" type="number"
                         :readonly="editStatus.disable"/>
@@ -217,7 +249,7 @@
         <el-row :gutter="20">
         </el-row>
         <el-row :gutter="20">
-          <el-col :span="4">
+          <el-col :span="12">
             <el-form-item label="运输状态" prop="transportStatus">
               <el-select v-model="form.transportStatus" placeholder="请选择运输状态" :disabled="editStatus.disable">
                 <el-option
@@ -229,7 +261,7 @@
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col :span="4">
+          <el-col :span="12">
             <el-form-item label="当前归属" prop="belong">
               <el-select v-model="form.belong" placeholder="请选择当前归属" :disabled="editStatus.disable">
                 <el-option
@@ -250,18 +282,26 @@
           </el-col>
         </el-row>
       </el-form>
-      <el-divider>运输详情</el-divider>
-      <el-tabs v-model="activeName" type="card">
-        <el-tab-pane label="运输状态" name="first">运输状态</el-tab-pane>
-        <el-tab-pane label="集装箱" name="second">集装箱</el-tab-pane>
-        <el-tab-pane label="车队" name="third">车队</el-tab-pane>
-        <el-tab-pane label="船务公司" name="fourth">船务公司</el-tab-pane>
-      </el-tabs>
       <div v-if="!editStatus.disable" slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
+
+
+    <!-- 商船预定对话框 -->
+    <el-dialog :title="shipOrder.title" :visible.sync="shipOrder.open" width="70vw" append-to-body>
+      <div style="width: 100%;height: 100%">
+        <ship-order-table v-model="shipOrder.transportPanelId" :dialog="true"/>
+      </div>
+    </el-dialog>
+    <!-- 港磅对话框 -->
+    <el-dialog :title="portPound.title" :visible.sync="portPound.open" width="70vw" append-to-body>
+      <div style="width: 100%;height: 100%">
+        <ship-order-table v-model="portPound.transportPanelId" :dialog="true"/>
+      </div>
+    </el-dialog>
+
   </div>
 </template>
 
@@ -271,14 +311,25 @@ import PurchaseOrderSelect from "@/components/PurchaseOrder/PurchaseOrderSelect.
 import StoreUnitSelect from "@/components/StoreUnit/StoreUnitSelect.vue";
 import PortSelect from "@/components/port/PortSelect.vue";
 import ProductSelect from "@/components/Product/ProductSelect.vue";
+import LandTransportTable from "@/components/LandTransport/LandTransportTable.vue";
+import ShipOrderTable from "@/components/ShipOrder/ShipOrderTable.vue";
 
 export default {
   name: "Panel",
-  components: {ProductSelect, PortSelect, StoreUnitSelect, PurchaseOrderSelect},
+  components: {ShipOrderTable, LandTransportTable, ProductSelect, PortSelect, StoreUnitSelect, PurchaseOrderSelect},
   dicts: ['jiayuhua_belong', 'jiayuhua_transport_panel_status', 'jiayuhua_transport_panel_destination_type'],
   data() {
     return {
-      activeName: 'first',
+      shipOrder: {
+        open: false,
+        transportPanelId: '',
+        title: '',
+      },
+      portPound: {
+        open: false,
+        transportPanelId: '',
+        title: '',
+      },
       editStatus: {
         disable: false,
       },
@@ -374,6 +425,16 @@ export default {
         updateTime: null
       };
       this.resetForm("form");
+    },
+    handleShipOrder(row) {
+      this.shipOrder.open = true;
+      this.shipOrder.transportPanelId = row.id;
+      this.shipOrder.title = "商船预定信息"
+    },
+    handlePortPound(row) {
+      this.portPound.open = true;
+      this.portPound.transportPanelId = row.id;
+      this.portPound.title = "商船预定信息"
     },
     /** 搜索按钮操作 */
     handleQuery() {
