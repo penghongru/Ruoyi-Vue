@@ -67,10 +67,10 @@ export default {
       ],
       queryColumns: [
         {
-          label: '商船订单名称',
+          label: '商船订单航次',
           type: 'text',
-          prop: 'name',
-          placeholder: '请输入商船订单名称',
+          prop: 'shipNum',
+          placeholder: '请输入商船订单航次',
           label_width: '100px'
         }
       ],
@@ -108,7 +108,7 @@ export default {
     :query-params="queryParams"
     :query-data-list="queryDataList"
     :trans-row2-label="transRow2Label"
-    placeholder="请选择商船订单"
+    placeholder="请选择商船预定"
   />
 </template>
 

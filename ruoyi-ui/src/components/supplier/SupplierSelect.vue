@@ -1,10 +1,9 @@
 <script>
-import UserSelect from "@/components/SysUser/UserSelect.vue";
 import {listSupplier} from "@/api/purchase/supplier";
 import TemplateTableSelect from "@/components/template/TemplateTableSelect.vue";
 
 export default {
-  components: {TemplateTableSelect, UserSelect},
+  components: {TemplateTableSelect},
   props: {
     value: {
       type: Number
