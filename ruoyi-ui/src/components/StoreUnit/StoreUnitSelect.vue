@@ -1,7 +1,9 @@
 <script>
+import TemplateTableSelect from "@/components/template/TemplateTableSelect.vue";
 import {listStore_unit} from "@/api/store/store_unit";
 
 export default {
+  components: {TemplateTableSelect},
   props: {
     value: {
       type: Number
@@ -11,73 +13,92 @@ export default {
       default: false,
     }
   },
-  watch:{
-    value(data) {
-      if (data === null) {
-        this.selectedStoreUnitId = null;
-        return;
-      }
-      listStore_unit({}).then(res => {
-        this.storeUnitList = res.rows;
-        this.storeUnitList.forEach(port => {
-          if (port.id === this.value) {
-            this.selectedStoreUnitId = port.name;
-          }
-        })
-      })
-    }
-  },
-  created() {
-    listStore_unit({}).then(res => {
-      this.storeUnitList = res.rows;
-      this.storeUnitList.forEach(port => {
-        if (port.id === this.value) {
-          this.selectedStoreUnitId = port.name;
-        }
-      })
-    })
-  },
   data() {
     return {
-      selectedStoreUnitId: '',
-      storeUnitList: [],
+      columns: [
+        {
+          label: '名称',
+          prop: 'name',
+          type: 'text',
+          width: 180
+        },
+        {
+          label: '负责人',
+          prop: 'principalInfo.userName',
+          type: 'text',
+          width: 80
+        },
+        {
+          label: '业务负责人',
+          prop: 'businessPrincipal',
+          type: 'text',
+          width: 120
+        },
+        {
+          label: '业务负责电话',
+          prop: 'businessPrincipalTel',
+          type: 'text',
+          width: 100
+        },
+        {
+          label: '邮箱',
+          prop: 'email',
+          type: 'text',
+          width: 180
+        },
+        {
+          label: '传真',
+          prop: 'fax',
+          type: 'text',
+          width: 60
+        }
+
+      ],
+      queryColumns: [
+        {
+          label: '仓库名称',
+          type: 'text',
+          prop: 'name',
+          placeholder: '请输入仓库名称',
+          label_width: '100px'
+        }
+      ],
+      // 查询参数
+      queryParams: {
+        pageNum: 1,
+        pageSize: 10,
+        principal: null,
+        name: null,
+        licenseExpiry: null,
+        entrustExpiry: null,
+      },
     }
   },
   methods: {
-    getStoreUnitList(query) {
-      listStore_unit(query).then(res => {
-        this.storeUnitList = res.rows;
-      })
+    transRow2Label(row) {
+      return row.name;
     },
-    onSelectChange(data) {
-      this.selectedStoreUnitId = data;
-      var storeUnitInfo = {};
-      this.storeUnitList.forEach(storeUnit => {
-        if (this.selectedStoreUnitId === storeUnit.name) {
-          storeUnitInfo = storeUnit;
-        }
-      })
-      this.$emit('change', storeUnitInfo)
-      this.$emit('input',storeUnitInfo.id)
-    },
-    dataFilter(val) {
-      this.selectedStoreUnitId = val;
-      this.getStoreUnitList({
-        name: val
+    queryDataList(queryParams, callback) {
+      listStore_unit(queryParams).then(response => {
+        callback(response)
       });
     },
-    clear(){
-      this.dataFilter('')
-    }
   }
 }
+
 </script>
 
 <template>
-  <el-select v-model="selectedStoreUnitId" placeholder="请选择仓库" @change="onSelectChange" clearable filterable :disabled="disable"
-             :filter-method="dataFilter" @clear="clear">
-    <el-option v-for="storeUnit in storeUnitList" :key="storeUnit.id" :label="storeUnit.name" :value="storeUnit.name"/>
-  </el-select>
+  <template-table-select
+    :value="value"
+    :disable="disable"
+    :columns="columns"
+    :query-columns="queryColumns"
+    :query-params="queryParams"
+    :query-data-list="queryDataList"
+    :trans-row2-label="transRow2Label"
+    placeholder="请选择仓库"
+  />
 </template>
 
 <style scoped lang="scss">

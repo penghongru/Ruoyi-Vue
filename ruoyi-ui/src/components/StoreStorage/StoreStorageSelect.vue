@@ -1,5 +1,4 @@
 <script>
-import {listSupplier} from "@/api/purchase/supplier";
 import TemplateTableSelect from "@/components/template/TemplateTableSelect.vue";
 import {listStorage} from "@/api/store/storage";
 
