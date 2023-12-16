@@ -1,7 +1,9 @@
 <script>
+import TemplateTableSelect from "@/components/template/TemplateTableSelect.vue";
 import {listShip_company} from "@/api/transport/ship_company";
 
 export default {
+  components: {TemplateTableSelect},
   props: {
     value: {
       type: Number
@@ -11,73 +13,91 @@ export default {
       default: false,
     }
   },
-  watch:{
-    value(data) {
-      if (data === null) {
-        this.selectDataLabel = null;
-        return;
-      }
-      listShip_company({}).then(res => {
-        this.dataList = res.rows;
-        this.dataList.forEach(data => {
-          if (data.id === this.value) {
-            this.selectDataLabel = data.name;
-          }
-        })
-      })
-    }
-  },
-  created() {
-    listShip_company({}).then(res => {
-      this.dataList = res.rows;
-      this.dataList.forEach(data => {
-        if (data.id === this.value) {
-          this.selectDataLabel = data.name;
-        }
-      })
-    })
-  },
   data() {
     return {
-      selectDataLabel: '',
-      dataList: [],
+      columns: [
+        {
+          label: '名称',
+          prop: 'name',
+          type: 'text',
+          width: 180
+        },
+        {
+          label: '负责人',
+          prop: 'principalInfo.userName',
+          type: 'text',
+          width: 80
+        },
+        {
+          label: '业务负责人',
+          prop: 'businessPrincipal',
+          type: 'text',
+          width: 120
+        },
+        {
+          label: '业务负责电话',
+          prop: 'businessPrincipalTel',
+          type: 'text',
+          width: 100
+        },
+        {
+          label: '邮箱',
+          prop: 'email',
+          type: 'text',
+          width: 180
+        },
+        {
+          label: '传真',
+          prop: 'fax',
+          type: 'text',
+          width: 60
+        }
+      ],
+      queryColumns: [
+        {
+          label: '船务公司名称',
+          type:'text',
+          prop: 'name',
+          placeholder: '请输入船务公司名称',
+          label_width: '100px'
+        }
+      ],
+      // 查询参数
+      queryParams: {
+        pageNum: 1,
+        pageSize: 10,
+        principal: null,
+        name: null,
+        licenseExpiry: null,
+        entrustExpiry: null,
+      },
     }
   },
   methods: {
-    getDataList(query) {
-      listShip_company(query).then(res => {
-        this.dataList = res.rows;
-      })
+    transRow2Label(row){
+      return row.name;
     },
-    onSelectChange(data) {
-      this.selectDataLabel = data;
-      var selectData = {};
-      this.dataList.forEach(data => {
-        if (this.selectDataLabel === data.name) {
-          selectData = data;
-        }
-      })
-      this.$emit('change', selectData)
-      this.$emit('input',selectData.id)
-    },
-    dataFilter(val) {
-      this.selectDataLabel = val;
-      this.getDataList({
-        name: val
+    queryDataList(queryParams, callback) {
+      listShip_company(queryParams).then(response => {
+        callback(response)
       });
     },
-    clear(){
-      this.dataFilter('')
-    }
   }
 }
+
 </script>
 
 <template>
-  <el-select v-model="selectDataLabel" placeholder="请选择船务公司" @change="onSelectChange" clearable filterable :disabled="disable"
-             :filter-method="dataFilter" @clear="clear">
-    <el-option v-for="data in dataList" :key="data.id" :label="data.name" :value="data.name"/>
-  </el-select>
+  <template-table-select
+    :value="value"
+    :disable="disable"
+    :columns="columns"
+    :query-columns="queryColumns"
+    :query-params="queryParams"
+    :query-data-list="queryDataList"
+    :trans-row2-label="transRow2Label"
+    placeholder="请选择船务公司"
+  />
 </template>
 
 <style scoped lang="scss">
