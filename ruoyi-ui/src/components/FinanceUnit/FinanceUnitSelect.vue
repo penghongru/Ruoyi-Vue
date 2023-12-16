@@ -1,8 +1,11 @@
 <script>
-import {listFinance_unit} from "@/api/purchase/finance_unit"
-import {listOrder} from "@/api/purchase/order";
+import UserSelect from "@/components/SysUser/UserSelect.vue";
+import {listSupplier} from "@/api/purchase/supplier";
+import TemplateTableSelect from "@/components/template/TemplateTableSelect.vue";
+import {listFinance_unit} from "@/api/purchase/finance_unit";
 
 export default {
+  components: {TemplateTableSelect, UserSelect},
   props: {
     value: {
       type: Number
@@ -12,77 +15,98 @@ export default {
       default: false,
     }
   },
-  watch:{
-    value(data) {
-      if (data === null) {
-        this.selectedFinanceUnitName = null;
-        return;
-      }
-      listFinance_unit({}).then(res => {
-        this.financeUnitList = res.rows;
-        this.financeUnitList.forEach(port => {
-          if (port.id === this.value) {
-            this.selectedFinanceUnitName = port.name;
-          }
-        })
-      })
-    }
-  },
-  created() {
-    listFinance_unit({}).then(res => {
-      this.financeUnitList = res.rows;
-      this.financeUnitList.forEach(port => {
-        if (port.id === this.value) {
-          this.selectedFinanceUnitName = port.name;
-        }
-      })
-    })
-  },
   data() {
     return {
-      selectedFinanceUnitName: '',
+      columns: [
+        {
+          label: '名称',
+          prop: 'name',
+          type: 'text',
+          width: 180
+        },
+        {
+          label: '负责人',
+          prop: 'principalInfo.userName',
+          type: 'text',
+          width: 80
+        },
+        {
+          label: '业务负责人',
+          prop: 'businessPrincipal',
+          type: 'text',
+          width: 120
+        },
+        {
+          label: '业务负责电话',
+          prop: 'businessPrincipalTel',
+          type: 'text',
+          width: 100
+        },
+        {
+          label: '邮箱',
+          prop: 'email',
+          type: 'text',
+          width: 180
+        },
+        {
+          label: '传真',
+          prop: 'fax',
+          type: 'text',
+          width: 60
+        },
+        {
+          label: '执照到期时间',
+          prop: 'licenseExpiry',
+          type: 'date',
+          format: '{y}-{m}-{d}',
+          width: 180
+        },
+      ],
+      //
+      queryColumns: [
+        {
+          label: '融资单位名称',
+          type: 'text',
+          prop: 'name',
+          placeholder: '融资单位名称',
+          label_width: '100px'
+        }
+      ],
+      // 查询参数
       queryParams: {
-        belong: '',
+        pageNum: 1,
+        pageSize: 10,
+        principal:null,
+        name: null,
+        licenseExpiry: null,
       },
-      financeUnitList: [],
     }
   },
   methods: {
-    getFinanceUnitList(query) {
-      listFinance_unit(query).then(res => {
-        this.financeUnitList = res.rows;
-      })
+    transRow2Label(row) {
+      return row.name;
     },
-    onSelectChange(data) {
-      this.selectedFinanceUnitName = data;
-      var FinanceUnitInfo = {};
-      this.financeUnitList.forEach(port => {
-        if (this.selectedFinanceUnitName === port.name) {
-          FinanceUnitInfo = port;
-        }
-      })
-      console.log(FinanceUnitInfo)
-      this.$emit('change', FinanceUnitInfo)
-      this.$emit('input',FinanceUnitInfo.id)
-    },
-    dataFilter(val) {
-      this.selectedFinanceUnitName = val;
-      this.getFinanceUnitList({
-        name: val
+    queryDataList(queryParams, callback) {
+      listFinance_unit(queryParams).then(response => {
+        callback(response)
       });
     },
-    clear(){
-      this.dataFilter('')
-    }
   }
 }
+
 </script>
 
 <template>
-  <el-select v-model="selectedFinanceUnitName" placeholder="请选择融资单位" @change="onSelectChange" clearable filterable :disabled="disable"
-             :filter-method="dataFilter" @clear="clear">
-    <el-option v-for="financeUnit in financeUnitList" :key="financeUnit.id" :label="financeUnit.name" :value="financeUnit.name"/>
-  </el-select>
+  <template-table-select
+    :value="value"
+    :disable="disable"
+    :columns="columns"
+    :query-columns="queryColumns"
+    :query-params="queryParams"
+    :query-data-list="queryDataList"
+    :trans-row2-label="transRow2Label"
+    placeholder="请选择融资单位"
+  />
 </template>
 
 <style scoped lang="scss">
