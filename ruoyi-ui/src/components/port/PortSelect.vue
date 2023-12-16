@@ -1,7 +1,10 @@
 <script>
+import UserSelect from "@/components/SysUser/UserSelect.vue";
+import TemplateTableSelect from "@/components/template/TemplateTableSelect.vue";
 import {listPort} from "@/api/basic/port";
 
 export default {
+  components: {TemplateTableSelect, UserSelect},
   props: {
     value: {
       type: Number
@@ -11,77 +14,92 @@ export default {
       default: false,
     }
   },
-  watch:{
-    value(data) {
-      if (data === null) {
-        this.selectedPortId = null;
-        return;
-      }
-      listPort({}).then(res => {
-        this.portList = res.rows;
-        this.portList.forEach(port => {
-          if (port.id === this.value) {
-            this.selectedPortId = port.name;
-          }
-        })
-      })
-    }
-  },
-  created() {
-    listPort({}).then(res => {
-      this.portList = res.rows;
-      this.portList.forEach(port => {
-        if (port.id === this.value) {
-          this.selectedPortId = port.name;
-        }
-      })
-    })
-  },
   data() {
     return {
-      selectedPortId: '',
+      columns: [
+        {
+          label: '名称',
+          prop: 'name',
+          type: 'text',
+          width: 180
+        },
+        {
+          label: '负责人',
+          prop: 'principalInfo.userName',
+          type: 'text',
+          width: 80
+        },
+        {
+          label: '业务负责人',
+          prop: 'businessPrincipal',
+          type: 'text',
+          width: 120
+        },
+        {
+          label: '业务负责电话',
+          prop: 'businessPrincipalTel',
+          type: 'text',
+          width: 100
+        },
+        {
+          label: '邮箱',
+          prop: 'email',
+          type: 'text',
+          width: 180
+        },
+        {
+          label: '传真',
+          prop: 'fax',
+          type: 'text',
+          width: 60
+        }
+      ],
+      //
+      queryColumns: [
+        {
+          label: '港口名称',
+          type:'text',
+          prop: 'name',
+          placeholder: '请输入港口名称',
+          label_width: '100px'
+        }
+      ],
+      // 查询参数
       queryParams: {
-        belong: '',
+        pageNum: 1,
+        pageSize: 10,
+        principal: null,
+        name: null,
+        licenseExpiry: null,
+        entrustExpiry: null,
       },
-      portList: [],
     }
   },
   methods: {
-    getPortList(query) {
-      listPort(query).then(res => {
-        this.portList = res.rows;
-      })
+    transRow2Label(row){
+      return row.name;
     },
-    onSelectChange(data) {
-      this.selectedPortId = data;
-      var portInfo = {};
-      this.portList.forEach(port => {
-        if (this.selectedPortId === port.name) {
-          portInfo = port;
-        }
-      })
-      console.log(portInfo)
-      this.$emit('change', portInfo)
-      this.$emit('input',portInfo.id)
-    },
-    dataFilter(val) {
-      this.selectedPortId = val;
-      this.getPortList({
-        name: val
+    queryDataList(queryParams, callback) {
+      listPort(queryParams).then(response => {
+        callback(response)
       });
     },
-    clear(){
-      this.dataFilter('')
-    }
   }
 }
+
 </script>
 
 <template>
-  <el-select v-model="selectedPortId" placeholder="请选择港口" @change="onSelectChange" clearable filterable :disabled="disable"
-             :filter-method="dataFilter" @clear="clear">
-    <el-option v-for="port in portList" :key="port.id" :label="port.name" :value="port.name"/>
-  </el-select>
+  <template-table-select
+    :value="value"
+    :disable="disable"
+    :columns="columns"
+    :query-columns="queryColumns"
+    :query-params="queryParams"
+    :query-data-list="queryDataList"
+    :trans-row2-label="transRow2Label"
+    placeholder="请选择港口"
+  />
 </template>
 
 <style scoped lang="scss">
