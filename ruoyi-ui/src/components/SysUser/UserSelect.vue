@@ -1,8 +1,9 @@
 <script>
+import TemplateTableSelect from "@/components/template/TemplateTableSelect.vue";
 import {listUser} from "@/api/system/user";
-import {listSupplier} from "@/api/purchase/supplier";
 
 export default {
+  components: {TemplateTableSelect},
   props: {
     value: {
       type: Number
@@ -12,77 +13,87 @@ export default {
       default: false,
     }
   },
-  watch:{
-    value(data) {
-      if (data === null) {
-        this.selectedUserId = null;
-        return;
-      }
-      listUser({}).then(res => {
-        this.userList = res.rows;
-        this.userList.forEach(user => {
-          if (user.userId === this.value) {
-            this.selectedUserId = user.userName;
-          }
-        })
-      });
-    }
-  },
-  created() {
-    listUser({}).then(res => {
-      this.userList = res.rows;
-        this.userList.forEach(user => {
-          if (user.userId === this.value) {
-            this.selectedUserId = user.userName;
-          }
-        })
-    })
-  },
   data() {
     return {
-      selectedUserId: '',
+      columns: [
+        {
+          label: '用户编号',
+          prop: 'userId',
+          type: 'text',
+          width: 180
+        },
+        {
+          label: '用户名称',
+          prop: 'userName',
+          type: 'text',
+          width: 80
+        },
+        {
+          label: '用户昵称',
+          prop: 'nickName',
+          type: 'text',
+          width: 80
+        },
+        {
+          label: '部门',
+          prop: 'dept.deptName',
+          type: 'text',
+          width: 80
+        },
+        {
+          label: '手机号码',
+          prop: 'phonenumber',
+          type: 'text',
+          width: 100
+        }
+      ],
+      queryColumns: [
+        {
+          label: '用户名称',
+          type: 'text',
+          prop: 'userName',
+          placeholder: '请输入用户名称',
+          label_width: '100px'
+        }
+      ],
+      // 查询参数
       queryParams: {
-        belong: '',
+        pageNum: 1,
+        pageSize: 10,
+        principal: null,
+        name: null,
+        licenseExpiry: null,
+        entrustExpiry: null,
       },
-      userList: [],
     }
   },
   methods: {
-    getUserList(query) {
-      listUser(query).then(res => {
-        this.userList = res.rows;
-      })
+    transRow2Label(row) {
+      return row.userName;
     },
-    onSelectChange(data) {
-      this.selectedUserId = data;
-      var userInfo = {};
-      this.userList.forEach(user => {
-        if (user.userName === this.selectedUserId) {
-          userInfo = user;
-        }
-      })
-      console.log(userInfo)
-      this.$emit('change', userInfo)
-      this.$emit('input',userInfo.userId)
-    },
-    dataFilter(val) {
-      this.selectedUserId = val;
-      this.getUserList({
-        userName: val
+    queryDataList(queryParams, callback) {
+      queryParams.status = 0;
+      listUser(queryParams).then(response => {
+        console.log(response)
+        callback(response)
       });
     },
-    clear(){
-      this.dataFilter('')
-    }
   }
 }
+
 </script>
 
 <template>
-  <el-select v-model="selectedUserId" placeholder="请选择负责人" @change="onSelectChange" clearable filterable :disabled="disable"
-             :filter-method="dataFilter" @clear="clear">
-    <el-option v-for="user in userList" :key="user.userId" :label="user.userName" :value="user.userName"/>
-  </el-select>
+  <template-table-select
+    :value="value"
+    :disable="disable"
+    :columns="columns"
+    :query-columns="queryColumns"
+    :query-params="queryParams"
+    :query-data-list="queryDataList"
+    :trans-row2-label="transRow2Label"
+    placeholder="请选择供应商"
+  />
 </template>
 
 <style scoped lang="scss">
