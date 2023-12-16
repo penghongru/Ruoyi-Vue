@@ -69,7 +69,6 @@ export default {
         },
 
       ],
-      //
       queryColumns: [
         {
           label: '名称',

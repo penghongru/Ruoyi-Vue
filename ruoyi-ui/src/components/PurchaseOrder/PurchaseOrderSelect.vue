@@ -1,6 +1,10 @@
 <script>
+import UserSelect from "@/components/SysUser/UserSelect.vue";
+import TemplateTableSelect from "@/components/template/TemplateTableSelect.vue";
 import {listOrder} from "@/api/purchase/order";
+
 export default {
+  components: {TemplateTableSelect, UserSelect},
   props: {
     value: {
       type: Number
@@ -10,76 +14,73 @@ export default {
       default: false,
     }
   },
-  watch:{
-    value(data) {
-      if (data === null) {
-        this.selectedPortId = null;
-        return;
-      }
-      listOrder({}).then(res => {
-        this.purchaseOrderList = res.rows;
-        this.purchaseOrderList.forEach(purchaseOrder => {
-          if (purchaseOrder.id === this.value) {
-            this.selectedPortId = purchaseOrder.orderNum;
-          }
-        })
-      })
-    }
-  },
-  created() {
-    listOrder({}).then(res => {
-      this.purchaseOrderList = res.rows;
-      this.purchaseOrderList.forEach(purchaseOrder => {
-        if (purchaseOrder.id === this.value) {
-          this.selectedPortId = purchaseOrder.orderNum;
-        }
-      })
-    })
-  },
   data() {
     return {
-      selectedPortId: '',
+      columns: [
+        {
+          label: '合同号',
+          prop: 'orderNum',
+          type: 'text',
+          width: 80
+        },
+        {
+          label: '供应商',
+          prop: 'supplierInfo.name',
+          type: 'text',
+          width: 80
+        },
+        {
+          label: '我司负责人',
+          prop: 'principalInfo.userName',
+          type: 'text',
+          width: 120
+        }
+      ],
+      queryColumns: [
+        {
+          label: '采购单名称',
+          type: 'text',
+          prop: 'orderNum',
+          placeholder: '请输入采购单名称',
+          label_width: '100px'
+        }
+      ],
+      // 查询参数
       queryParams: {
-        belong: '',
+        pageNum: 1,
+        pageSize: 10,
+        orderNum: null,
+        supplierId: null,
+        principal: null,
+        type: null,
       },
-      purchaseOrderList: [],
     }
   },
   methods: {
-    getPurchaseOrderList(query) {
-      listOrder(query).then(res => {
-        this.purchaseOrderList = res.rows;
-      })
+    transRow2Label(row) {
+      return row.orderNum;
     },
-    onSelectChange(data) {
-      this.selectedPortId = data;
-      var purchaseOrderInfo = {};
-      this.purchaseOrderList.forEach(purchaseOrder => {
-        if (this.selectedPortId === purchaseOrder.id) {
-          purchaseOrderInfo = purchaseOrder;
-        }
-      })
-      this.$emit('change', purchaseOrderInfo)
-      this.$emit('input',purchaseOrderInfo.id)
-    },
-    dataFilter(val) {
-      this.selectedPortId = val;
-      this.getPurchaseOrderList({
-        orderNum: val
+    queryDataList(queryParams, callback) {
+      listOrder(queryParams).then(response => {
+        callback(response)
       });
     },
-    clear(){
-      this.dataFilter('')
-    }
   }
 }
+
 </script>
 
 <template>
-  <el-select v-model="selectedPortId" placeholder="请选择采购单" @change="onSelectChange" clearable filterable :disabled="disable"
-             :filter-method="dataFilter" @clear="clear">
-    <el-option v-for="purchaseOrder in purchaseOrderList" :key="purchaseOrder.id" :label="purchaseOrder.orderNum" :value="purchaseOrder.id"/>
-  </el-select>
+  <template-table-select
+    :value="value"
+    :disable="disable"
+    :columns="columns"
+    :query-columns="queryColumns"
+    :query-params="queryParams"
+    :query-data-list="queryDataList"
+    :trans-row2-label="transRow2Label"
+    placeholder="请选择采购单"
+  />
 </template>
 
 <style scoped lang="scss">
