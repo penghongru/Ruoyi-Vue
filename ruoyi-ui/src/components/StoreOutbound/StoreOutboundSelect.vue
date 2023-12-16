@@ -1,7 +1,10 @@
 <script>
+import {listSupplier} from "@/api/purchase/supplier";
+import TemplateTableSelect from "@/components/template/TemplateTableSelect.vue";
 import {listOutbound} from "@/api/store/outbound";
 
 export default {
+  components: {TemplateTableSelect},
   props: {
     value: {
       type: Number
@@ -11,73 +14,92 @@ export default {
       default: false,
     }
   },
-  watch:{
-    value(data) {
-      if (data === null) {
-        this.selectDataLabel = null;
-        return;
-      }
-      listOutbound({}).then(res => {
-        this.dataList = res.rows;
-        this.dataList.forEach(data => {
-          if (data.id === this.value) {
-            this.selectDataLabel = data.num;
-          }
-        })
-      })
-    }
-  },
-  created() {
-    listOutbound({}).then(res => {
-      this.dataList = res.rows;
-      this.dataList.forEach(data => {
-        if (data.id === this.value) {
-          this.selectDataLabel = data.num;
-        }
-      })
-    })
-  },
   data() {
     return {
-      selectDataLabel: '',
-      dataList: [],
+      columns: [
+        {
+          label: '出库单号',
+          prop: 'num',
+          type: 'text',
+          width: 180
+        },
+        {
+          label: '仓库',
+          prop: 'storeUnitInfo.name',
+          type: 'text',
+          width: 80
+        },
+        {
+          label: '出库日期',
+          prop: 'outboundDate',
+          type: 'date',
+          format: '{y}-{m}-{d}',
+          width: 180
+        },
+        {
+          label: '采购单',
+          prop: 'purchaseOrderInfo.orderNum',
+          type: 'text',
+          width: 120
+        },
+        {
+          label: '采购客户',
+          prop: 'purchaseOrderInfo.supplierInfo.name',
+          type: 'text',
+          width: 100
+        },
+        {
+          label: '负责人',
+          prop: 'principalInfo.userName',
+          type: 'text',
+          width: 180
+        },
+      ],
+      queryColumns: [
+        {
+          label: '出库单号',
+          type:'text',
+          prop: 'num',
+          placeholder: '请输入出库单号',
+          label_width: '100px'
+        }
+      ],
+      // 查询参数
+      queryParams: {
+        pageNum: 1,
+        pageSize: 10,
+        principal: null,
+        name: null,
+        licenseExpiry: null,
+        entrustExpiry: null,
+      },
     }
   },
   methods: {
-    getDataList(query) {
-      listOutbound(query).then(res => {
-        this.dataList = res.rows;
-      })
+    transRow2Label(row){
+      return row.num;
     },
-    onSelectChange(data) {
-      this.selectDataLabel = data;
-      var selectData = {};
-      this.dataList.forEach(data => {
-        if (this.selectDataLabel === data.num) {
-          selectData = data;
-        }
-      })
-      this.$emit('change', selectData)
-      this.$emit('input',selectData.id)
-    },
-    dataFilter(val) {
-      this.selectDataLabel = val;
-      this.getDataList({
-        name: val
+    queryDataList(queryParams, callback) {
+      listOutbound(queryParams).then(response => {
+        callback(response)
       });
     },
-    clear(){
-      this.dataFilter('')
-    }
   }
 }
+
 </script>
 
 <template>
-  <el-select v-model="selectDataLabel" placeholder="请选择出库单" @change="onSelectChange" clearable filterable :disabled="disable"
-             :filter-method="dataFilter" @clear="clear">
-    <el-option v-for="data in dataList" :key="data.id" :label="data.num" :value="data.num"/>
-  </el-select>
+  <template-table-select
+    :value="value"
+    :disable="disable"
+    :columns="columns"
+    :query-columns="queryColumns"
+    :query-params="queryParams"
+    :query-data-list="queryDataList"
+    :trans-row2-label="transRow2Label"
+    placeholder="请选择供应商"
+  />
 </template>
 
 <style scoped lang="scss">
