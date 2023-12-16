@@ -92,6 +92,7 @@ export default {
     responseSelect(row) {
       this.selectDataLabel = this.transRow2Label(row);
       this.$emit("input", row.id)
+      this.$parent.$emit("input", row.id);
     },
   }
 }
