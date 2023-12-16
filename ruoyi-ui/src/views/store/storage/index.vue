@@ -65,7 +65,7 @@
           v-hasPermi="['store:storage:remove']"
         >删除</el-button>
       </el-col>
-      <el-col :span="1.5">
+      <el-col :span="1.5" v-if="false">
         <el-button
           type="warning"
           plain
