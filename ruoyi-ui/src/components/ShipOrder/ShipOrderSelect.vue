@@ -1,7 +1,9 @@
 <script>
+import TemplateTableSelect from "@/components/template/TemplateTableSelect.vue";
 import {listShip_order} from "@/api/transport/ship_order";
 
 export default {
+  components: {TemplateTableSelect},
   props: {
     value: {
       type: Number
@@ -11,75 +13,103 @@ export default {
       default: false,
     }
   },
-  watch:{
-    value(data) {
-      if (data === null) {
-        this.selectDataLabel = null;
-        return;
-      }
-      listShip_order({}).then(res => {
-        this.dataList = res.rows;
-        this.dataList.forEach(data => {
-          if (data.id === this.value) {
-            this.selectDataLabel = data.no;
-          }
-        })
-      })
-    }
-  },
-  created() {
-    listShip_order({}).then(res => {
-      this.dataList = res.rows;
-      this.dataList.forEach(data => {
-        if (data.id === this.value) {
-          this.selectDataLabel = data.no;
-        }
-      })
-    })
-  },
   data() {
     return {
-      selectDataLabel: '',
-      dataList: [],
+      columns: [
+        {
+          label: '航次',
+          prop: 'shipNum',
+          type: 'text',
+          width: 180
+        },
+        {
+          label: '运输面板',
+          prop: 'transportPanelId',
+          type: 'text',
+          width: 80
+        },
+        {
+          label: '商船公司',
+          prop: 'shipCompanyInfo.name',
+          type: 'text',
+          width: 120
+        },
+        {
+          label: '船名',
+          prop: 'name',
+          type: 'text',
+          width: 100
+        },
+        {
+          label: '商船编号',
+          prop: 'no',
+          type: 'text',
+          width: 180
+        },
+        {
+          label: '启运港',
+          prop: 'startPortInfo.name',
+          type: 'text',
+          width: 60
+        },
+        {
+          label: '目的港',
+          prop: 'targetPortInfo.name',
+          type: 'text',
+          width: 60
+        },
+        {
+          label: '负责人',
+          prop: 'principalInfo.userName',
+          type: 'text',
+          width: 60
+        }
+      ],
+      queryColumns: [
+        {
+          label: '商船订单名称',
+          type: 'text',
+          prop: 'name',
+          placeholder: '请输入商船订单名称',
+          label_width: '100px'
+        }
+      ],
+      // 查询参数
+      queryParams: {
+        pageNum: 1,
+        pageSize: 10,
+        principal: null,
+        name: null,
+        licenseExpiry: null,
+        entrustExpiry: null,
+      },
     }
   },
   methods: {
-    getDataList(query) {
-      listShip_order(query).then(res => {
-        this.dataList = res.rows;
-      })
+    transRow2Label(row) {
+      return row.shipNum;
     },
-    onSelectChange(data) {
-      this.selectDataLabel = data;
-      var selectData = {};
-      this.dataList.forEach(data => {
-        if (this.selectDataLabel === data.no) {
-          selectData = data;
-        }
-      })
-      this.$emit('change', selectData)
-      this.$emit('input',selectData.id)
-    },
-    dataFilter(val) {
-      this.selectDataLabel = val;
-      this.getDataList({
-        no: val
+    queryDataList(queryParams, callback) {
+      listShip_order(queryParams).then(response => {
+        callback(response)
       });
     },
-    clear(){
-      this.dataFilter('')
-    }
   }
 }
+
 </script>
 
 <template>
-  <el-select v-model="selectDataLabel" placeholder="请选择商船订单" @change="onSelectChange" clearable filterable :disabled="disable"
-             :filter-method="dataFilter" @clear="clear">
-    <el-option v-for="data in dataList" :key="data.id" :label="data.no" :value="data.no">
-      {{data.name}} | {{data.no}} | {{data.shipNum}} | {{data.shipCompanyInfo.name}} | {{data.startPortInfo.name}} | {{data.targetPortInfo.name}}
-    </el-option>
-  </el-select>
+  <template-table-select
+    :value="value"
+    :disable="disable"
+    :columns="columns"
+    :query-columns="queryColumns"
+    :query-params="queryParams"
+    :query-data-list="queryDataList"
+    :trans-row2-label="transRow2Label"
+    placeholder="请选择商船订单"
+  />
 </template>
 
 <style scoped lang="scss">
