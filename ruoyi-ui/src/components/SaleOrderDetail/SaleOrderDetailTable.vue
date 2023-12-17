@@ -64,9 +64,23 @@
 
     <el-table v-loading="loading" :data="sales_order_detailList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
+      <el-table-column label="运单面板编号" align="center" prop="shipPackageInfo.shipOrderInfo.transportPanelId" />
       <el-table-column label="销售订单" align="center" prop="salesOrderInfo.orderNum" />
       <el-table-column label="销售客户" align="center" prop="salesOrderInfo.customerInfo.name" />
       <el-table-column label="合同单价" align="center" prop="salesOrderInfo.orderUnitPrice" />
+      <el-table-column label="扣款单价" align="center" prop="salesUnitPrice" />
+      <el-table-column label="结算单价" align="center" prop="salesUnitPrice" >
+        <template slot-scope="scope">
+          {{scope.row.salesOrderInfo.orderUnitPrice - scope.row.salesUnitPrice}}
+        </template>
+      </el-table-column>
+      <el-table-column label="销售数量" align="center" prop="salesCount" />
+      <el-table-column label="应收款" align="center" prop="salesCount" >
+        <template slot-scope="scope">
+          {{(scope.row.salesOrderInfo.orderUnitPrice - scope.row.salesUnitPrice) * scope.row.salesCount}}
+        </template>
+
+      </el-table-column>
       <el-table-column label="集装箱" align="center" prop="shipPackageInfo.packageNum" />
       <el-table-column label="卸货日期" align="center" prop="shipPackageInfo.unloadDate" width="180">
         <template slot-scope="scope">
@@ -75,10 +89,9 @@
       </el-table-column>
       <el-table-column label="船名" align="center" prop="shipPackageInfo.shipOrderInfo.name" />
       <el-table-column label="航次" align="center" prop="shipPackageInfo.shipOrderInfo.shipNum" />
-      <el-table-column label="目的港" align="center" prop="shipPackageInfo.packagePortInfo.name" />
+      <el-table-column label="目的港" align="center" prop="shipPackageInfo.shipOrderInfo.targetPortInfo.name" />
       <el-table-column label="库磅" align="center" prop="shipPackageInfo.storePoundWeight" />
       <el-table-column label="港磅" align="center" prop="shipPackageInfo.portPoundWeight" />
-      <el-table-column label="运单号" align="center" prop="shipPackageInfo.shipOrderInfo.transportPanelId" />
       <el-table-column label="供应商" align="center" prop="shipPackageInfo.shipOrderInfo.transportPanelInfo.purchaseOrderInfo.supplierInfo.name" />
       <el-table-column label="监装人" align="center" prop="shipPackageInfo.packagePrincipalInfo.userName" />
       <el-table-column label="提货日期" align="center" prop="pickDate" width="180">
@@ -86,8 +99,6 @@
           <span>{{ parseTime(scope.row.pickDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="销售数量" align="center" prop="salesCount" />
-      <el-table-column label="销售单价" align="center" prop="salesUnitPrice" />
       <el-table-column label="备注" align="center" prop="remark" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
@@ -147,8 +158,8 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="销售单价" prop="salesUnitPrice">
-              <el-input v-model="form.salesUnitPrice" placeholder="请输入销售单价" />
+            <el-form-item label="扣款单价" prop="salesUnitPrice">
+              <el-input v-model="form.salesUnitPrice" placeholder="请输入扣款单价" />
             </el-form-item>
           </el-col>
           <el-col :span="12">

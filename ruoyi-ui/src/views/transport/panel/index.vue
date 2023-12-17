@@ -104,6 +104,7 @@
 
     <el-table v-loading="loading" :data="panelList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center"/>
+      <el-table-column label="面板编号(自动生成)" align="center" prop="id"/>
       <el-table-column label="采购单" align="center" prop="purchaseOrderInfo.orderNum">
         <template slot-scope="scope">
           <div style="color: #4AB7BD;cursor: pointer" @click="displayInfo(scope.row)">{{
