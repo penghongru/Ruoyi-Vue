@@ -2,7 +2,9 @@ package com.ruoyi.sell.service.impl;
 
 import java.util.List;
 import com.ruoyi.common.utils.DateUtils;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.ruoyi.sell.domain.SalesOrderDetailWrapper;
+import com.ruoyi.sell.service.ISalesOrderService;
+import com.ruoyi.transport.service.IShipPackageService;
 import org.springframework.stereotype.Service;
 import com.ruoyi.sell.mapper.SalesOrderDetailMapper;
 import com.ruoyi.sell.domain.SalesOrderDetail;
@@ -21,6 +23,21 @@ import javax.annotation.Resource;
 public class SalesOrderDetailServiceImpl implements ISalesOrderDetailService {
     @Resource
     private SalesOrderDetailMapper salesOrderDetailMapper;
+
+    @Resource
+    private ISalesOrderService salesOrderService;
+
+    @Resource
+    private IShipPackageService shipPackageService;
+
+    @Override
+    public SalesOrderDetailWrapper wrapper(SalesOrderDetail salesOrder) {
+        SalesOrderDetailWrapper wrapper = new SalesOrderDetailWrapper();
+        wrapper.copySource(salesOrder);
+        wrapper.setSalesOrderInfo(salesOrderService.wrapper(salesOrderService.selectSalesOrderById(wrapper.getSalesOrderId())));
+        wrapper.setShipPackageInfo(shipPackageService.wrapper(shipPackageService.selectShipPackageById(wrapper.getShipPackageId())));
+        return wrapper;
+    }
 
     /**
      * 查询销售订单详情

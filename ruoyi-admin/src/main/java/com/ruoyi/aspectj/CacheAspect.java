@@ -73,28 +73,28 @@ public class CacheAspect {
             "|| execution(* com.ruoyi.sell.service.impl.*ServiceImpl.delete*ByIds(java.lang.Long[]))")
     public void deleteByIds() {
     }
-
-
-    @Around(value = "selectList()")
-    public Object aroundSelectList(ProceedingJoinPoint point) {
-        Object object = point.getArgs()[0];
-        MethodSignature signature = (MethodSignature) point.getSignature();
-        String methodName = signature.getName();
-        String cacheKey = String.format("list_%s_%s", methodName.replace("select","").replace("List",""), Objects.hashCode(JSONObject.toJSONString(object)));
-        Object cacheObject = redisCache.getCacheObject(cacheKey);
-        if (cacheObject != null) {
-            return cacheObject;
-        } else {
-            Object result = null;
-            try {
-                result = point.proceed();
-                redisCache.setCacheObject(cacheKey,result,3, TimeUnit.MINUTES);
-            } catch (Throwable e) {
-                LOGGER.error("select error",e);
-            }
-            return result;
-        }
-    }
+//
+//
+//    @Around(value = "selectList()")
+//    public Object aroundSelectList(ProceedingJoinPoint point) {
+//        Object object = point.getArgs()[0];
+//        MethodSignature signature = (MethodSignature) point.getSignature();
+//        String methodName = signature.getName();
+//        String cacheKey = String.format("list_%s_%s", methodName.replace("select","").replace("List",""), Objects.hashCode(JSONObject.toJSONString(object)));
+//        Object cacheObject = redisCache.getCacheObject(cacheKey);
+//        if (cacheObject != null) {
+//            return cacheObject;
+//        } else {
+//            Object result = null;
+//            try {
+//                result = point.proceed();
+//                redisCache.setCacheObject(cacheKey,result,3, TimeUnit.MINUTES);
+//            } catch (Throwable e) {
+//                LOGGER.error("select error",e);
+//            }
+//            return result;
+//        }
+//    }
 
     @Around(value = "selectById()")
     public Object aroundSelectById(ProceedingJoinPoint point) {

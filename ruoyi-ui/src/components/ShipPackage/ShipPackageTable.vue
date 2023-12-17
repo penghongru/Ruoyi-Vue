@@ -252,6 +252,11 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
+            <el-form-item label="装箱负责人" prop="packagePrincipal">
+              <user-select v-model="form.packagePrincipal"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
             <el-form-item label="装箱地点" prop="packagePlace">
               <el-input v-model="form.packagePlace" placeholder="请输入装箱地点"/>
             </el-form-item>

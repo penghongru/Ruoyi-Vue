@@ -96,7 +96,7 @@ export default {
     :query-data-list="queryDataList"
     :trans-row2-label="transRow2Label"
     :trans-row2-value="transRow2Value"
-    placeholder="请选择供应商"
+    placeholder="请选择用户"
   />
 </template>
 

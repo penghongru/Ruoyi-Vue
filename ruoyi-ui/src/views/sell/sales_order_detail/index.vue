@@ -1,157 +1,14 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="销售订单id" prop="salesOrderId">
-        <el-input
-          v-model="queryParams.salesOrderId"
-          placeholder="请输入销售订单id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="销售订单" prop="salesOrderId">
+        <sale-order-select v-model="queryParams.salesOrderId"/>
       </el-form-item>
-      <el-form-item label="提货日期" prop="pickDate">
-        <el-date-picker clearable
-          v-model="queryParams.pickDate"
-          type="date"
-          value-format="yyyy-MM-dd"
-          placeholder="请选择提货日期">
-        </el-date-picker>
+      <el-form-item label="集装箱id" prop="shipPackageId">
+        <ship-package-select v-model="queryParams.shipPackageId"/>
       </el-form-item>
-      <el-form-item label="销售数量" prop="salesCount">
-        <el-input
-          v-model="queryParams.salesCount"
-          placeholder="请输入销售数量"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="销售单价" prop="salesUnitPrice">
-        <el-input
-          v-model="queryParams.salesUnitPrice"
-          placeholder="请输入销售单价"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="运输费" prop="transportFee">
-        <el-input
-          v-model="queryParams.transportFee"
-          placeholder="请输入运输费"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="港杂费" prop="portChargeFee">
-        <el-input
-          v-model="queryParams.portChargeFee"
-          placeholder="请输入港杂费"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="堆存费" prop="storageFee">
-        <el-input
-          v-model="queryParams.storageFee"
-          placeholder="请输入堆存费"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="滞箱费" prop="packageOverFee">
-        <el-input
-          v-model="queryParams.packageOverFee"
-          placeholder="请输入滞箱费"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="洗箱费" prop="packageWashFee">
-        <el-input
-          v-model="queryParams.packageWashFee"
-          placeholder="请输入洗箱费"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="修箱费" prop="packageFixFee">
-        <el-input
-          v-model="queryParams.packageFixFee"
-          placeholder="请输入修箱费"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="过磅费" prop="outPoundFee">
-        <el-input
-          v-model="queryParams.outPoundFee"
-          placeholder="请输入过磅费"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="税费" prop="taxFee">
-        <el-input
-          v-model="queryParams.taxFee"
-          placeholder="请输入税费"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="办单费" prop="billFee">
-        <el-input
-          v-model="queryParams.billFee"
-          placeholder="请输入办单费"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="还柜费" prop="returnFee">
-        <el-input
-          v-model="queryParams.returnFee"
-          placeholder="请输入还柜费"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="thc费用" prop="thcFee">
-        <el-input
-          v-model="queryParams.thcFee"
-          placeholder="请输入thc费用"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="电子信息服务费" prop="infoServiceFee">
-        <el-input
-          v-model="queryParams.infoServiceFee"
-          placeholder="请输入电子信息服务费"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="拆箱费" prop="unboxFee">
-        <el-input
-          v-model="queryParams.unboxFee"
-          placeholder="请输入拆箱费"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="长途运输费" prop="longTransportFee">
-        <el-input
-          v-model="queryParams.longTransportFee"
-          placeholder="请输入长途运输费"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="额外费用" prop="extFee">
-        <el-input
-          v-model="queryParams.extFee"
-          placeholder="请输入额外费用"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="负责人" prop="principal">
+        <user-select v-model="queryParams.principal"/>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -207,9 +64,23 @@
 
     <el-table v-loading="loading" :data="sales_order_detailList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="主键id" align="center" prop="id" />
-      <el-table-column label="销售订单id" align="center" prop="salesOrderId" />
-      <el-table-column label="集装箱id" align="center" prop="shipPackageId" />
+      <el-table-column label="销售订单" align="center" prop="salesOrderInfo.orderNum" />
+      <el-table-column label="销售客户" align="center" prop="salesOrderInfo.customerInfo.name" />
+      <el-table-column label="合同单价" align="center" prop="salesOrderInfo.orderUnitPrice" />
+      <el-table-column label="集装箱" align="center" prop="shipPackageInfo.packageNum" />
+      <el-table-column label="卸货日期" align="center" prop="shipPackageInfo.unloadDate" width="180">
+        <template slot-scope="scope">
+          <span>{{ parseTime(scope.row.shipPackageInfo.unloadDate, '{y}-{m}-{d}') }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="船名" align="center" prop="shipPackageInfo.shipOrderInfo.name" />
+      <el-table-column label="航次" align="center" prop="shipPackageInfo.shipOrderInfo.shipNum" />
+      <el-table-column label="目的港" align="center" prop="shipPackageInfo.packagePortInfo.name" />
+      <el-table-column label="库磅" align="center" prop="shipPackageInfo.storePoundWeight" />
+      <el-table-column label="港磅" align="center" prop="shipPackageInfo.portPoundWeight" />
+      <el-table-column label="运单号" align="center" prop="shipPackageInfo.shipOrderInfo.transportPanelId" />
+      <el-table-column label="供应商" align="center" prop="shipPackageInfo.shipOrderInfo.transportPanelInfo.purchaseOrderInfo.supplierInfo.name" />
+      <el-table-column label="监装人" align="center" prop="shipPackageInfo.packagePrincipalInfo.userName" />
       <el-table-column label="提货日期" align="center" prop="pickDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.pickDate, '{y}-{m}-{d}') }}</span>
@@ -217,21 +88,6 @@
       </el-table-column>
       <el-table-column label="销售数量" align="center" prop="salesCount" />
       <el-table-column label="销售单价" align="center" prop="salesUnitPrice" />
-      <el-table-column label="运输费" align="center" prop="transportFee" />
-      <el-table-column label="港杂费" align="center" prop="portChargeFee" />
-      <el-table-column label="堆存费" align="center" prop="storageFee" />
-      <el-table-column label="滞箱费" align="center" prop="packageOverFee" />
-      <el-table-column label="洗箱费" align="center" prop="packageWashFee" />
-      <el-table-column label="修箱费" align="center" prop="packageFixFee" />
-      <el-table-column label="过磅费" align="center" prop="outPoundFee" />
-      <el-table-column label="税费" align="center" prop="taxFee" />
-      <el-table-column label="办单费" align="center" prop="billFee" />
-      <el-table-column label="还柜费" align="center" prop="returnFee" />
-      <el-table-column label="thc费用" align="center" prop="thcFee" />
-      <el-table-column label="电子信息服务费" align="center" prop="infoServiceFee" />
-      <el-table-column label="拆箱费" align="center" prop="unboxFee" />
-      <el-table-column label="长途运输费" align="center" prop="longTransportFee" />
-      <el-table-column label="额外费用" align="center" prop="extFee" />
       <el-table-column label="备注" align="center" prop="remark" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
@@ -252,7 +108,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -262,73 +118,120 @@
     />
 
     <!-- 添加或修改销售订单详情对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="销售订单id" prop="salesOrderId">
-          <el-input v-model="form.salesOrderId" placeholder="请输入销售订单id" />
-        </el-form-item>
-        <el-form-item label="提货日期" prop="pickDate">
-          <el-date-picker clearable
-            v-model="form.pickDate"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择提货日期">
-          </el-date-picker>
-        </el-form-item>
-        <el-form-item label="销售数量" prop="salesCount">
-          <el-input v-model="form.salesCount" placeholder="请输入销售数量" />
-        </el-form-item>
-        <el-form-item label="销售单价" prop="salesUnitPrice">
-          <el-input v-model="form.salesUnitPrice" placeholder="请输入销售单价" />
-        </el-form-item>
-        <el-form-item label="运输费" prop="transportFee">
-          <el-input v-model="form.transportFee" placeholder="请输入运输费" />
-        </el-form-item>
-        <el-form-item label="港杂费" prop="portChargeFee">
-          <el-input v-model="form.portChargeFee" placeholder="请输入港杂费" />
-        </el-form-item>
-        <el-form-item label="堆存费" prop="storageFee">
-          <el-input v-model="form.storageFee" placeholder="请输入堆存费" />
-        </el-form-item>
-        <el-form-item label="滞箱费" prop="packageOverFee">
-          <el-input v-model="form.packageOverFee" placeholder="请输入滞箱费" />
-        </el-form-item>
-        <el-form-item label="洗箱费" prop="packageWashFee">
-          <el-input v-model="form.packageWashFee" placeholder="请输入洗箱费" />
-        </el-form-item>
-        <el-form-item label="修箱费" prop="packageFixFee">
-          <el-input v-model="form.packageFixFee" placeholder="请输入修箱费" />
-        </el-form-item>
-        <el-form-item label="过磅费" prop="outPoundFee">
-          <el-input v-model="form.outPoundFee" placeholder="请输入过磅费" />
-        </el-form-item>
-        <el-form-item label="税费" prop="taxFee">
-          <el-input v-model="form.taxFee" placeholder="请输入税费" />
-        </el-form-item>
-        <el-form-item label="办单费" prop="billFee">
-          <el-input v-model="form.billFee" placeholder="请输入办单费" />
-        </el-form-item>
-        <el-form-item label="还柜费" prop="returnFee">
-          <el-input v-model="form.returnFee" placeholder="请输入还柜费" />
-        </el-form-item>
-        <el-form-item label="thc费用" prop="thcFee">
-          <el-input v-model="form.thcFee" placeholder="请输入thc费用" />
-        </el-form-item>
-        <el-form-item label="电子信息服务费" prop="infoServiceFee">
-          <el-input v-model="form.infoServiceFee" placeholder="请输入电子信息服务费" />
-        </el-form-item>
-        <el-form-item label="拆箱费" prop="unboxFee">
-          <el-input v-model="form.unboxFee" placeholder="请输入拆箱费" />
-        </el-form-item>
-        <el-form-item label="长途运输费" prop="longTransportFee">
-          <el-input v-model="form.longTransportFee" placeholder="请输入长途运输费" />
-        </el-form-item>
-        <el-form-item label="额外费用" prop="extFee">
-          <el-input v-model="form.extFee" placeholder="请输入额外费用" />
-        </el-form-item>
-        <el-form-item label="备注" prop="remark">
-          <el-input v-model="form.remark" placeholder="请输入备注" />
-        </el-form-item>
+    <el-dialog :title="title" :visible.sync="open" width="40vw" append-to-body>
+      <el-form ref="form" :model="form" :rules="rules" label-width="120px">
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="销售订单" prop="salesOrderId">
+              <sale-order-select v-model="form.salesOrderId"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="集装箱" prop="shipPackageId">
+              <ship-package-select v-model="form.shipPackageId"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="提货日期" prop="pickDate">
+              <el-date-picker clearable
+                              v-model="form.pickDate"
+                              type="date"
+                              value-format="yyyy-MM-dd"
+                              placeholder="请选择提货日期">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="销售数量" prop="salesCount">
+              <el-input v-model="form.salesCount" placeholder="请输入销售数量" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="销售单价" prop="salesUnitPrice">
+              <el-input v-model="form.salesUnitPrice" placeholder="请输入销售单价" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="运输费" prop="transportFee">
+              <el-input v-model="form.transportFee" placeholder="请输入运输费" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="港杂费" prop="portChargeFee">
+              <el-input v-model="form.portChargeFee" placeholder="请输入港杂费" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="堆存费" prop="storageFee">
+              <el-input v-model="form.storageFee" placeholder="请输入堆存费" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="滞箱费" prop="packageOverFee">
+              <el-input v-model="form.packageOverFee" placeholder="请输入滞箱费" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="洗箱费" prop="packageWashFee">
+              <el-input v-model="form.packageWashFee" placeholder="请输入洗箱费" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="修箱费" prop="packageFixFee">
+              <el-input v-model="form.packageFixFee" placeholder="请输入修箱费" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="过磅费" prop="outPoundFee">
+              <el-input v-model="form.outPoundFee" placeholder="请输入过磅费" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="税费" prop="taxFee">
+              <el-input v-model="form.taxFee" placeholder="请输入税费" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="办单费" prop="billFee">
+              <el-input v-model="form.billFee" placeholder="请输入办单费" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="还柜费" prop="returnFee">
+              <el-input v-model="form.returnFee" placeholder="请输入还柜费" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="thc费用" prop="thcFee">
+              <el-input v-model="form.thcFee" placeholder="请输入thc费用" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="电子信息服务费" prop="infoServiceFee">
+              <el-input v-model="form.infoServiceFee" placeholder="请输入电子信息服务费" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="拆箱费" prop="unboxFee">
+              <el-input v-model="form.unboxFee" placeholder="请输入拆箱费" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="长途运输费" prop="longTransportFee">
+              <el-input v-model="form.longTransportFee" placeholder="请输入长途运输费" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="额外费用" prop="extFee">
+              <el-input v-model="form.extFee" placeholder="请输入额外费用" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="备注" prop="remark">
+              <el-input v-model="form.remark" type="textarea" placeholder="请输入备注" />
+            </el-form-item>
+          </el-col>
+        </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
@@ -340,9 +243,13 @@
 
 <script>
 import { listSales_order_detail, getSales_order_detail, delSales_order_detail, addSales_order_detail, updateSales_order_detail } from "@/api/sell/sales_order_detail";
+import SaleOrderSelect from "@/components/SaleOrder/SaleOrderSelect.vue";
+import UserSelect from "@/components/SysUser/UserSelect.vue";
+import ShipPackageSelect from "@/components/ShipPackage/ShipPackageSelect.vue";
 
 export default {
   name: "Sales_order_detail",
+  components: {ShipPackageSelect, UserSelect, SaleOrderSelect},
   data() {
     return {
       // 遮罩层

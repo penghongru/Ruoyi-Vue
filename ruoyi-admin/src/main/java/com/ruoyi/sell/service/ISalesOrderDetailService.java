@@ -2,6 +2,7 @@ package com.ruoyi.sell.service;
 
 import java.util.List;
 import com.ruoyi.sell.domain.SalesOrderDetail;
+import com.ruoyi.sell.domain.SalesOrderDetailWrapper;
 
 /**
  * 销售订单详情Service接口
@@ -10,6 +11,8 @@ import com.ruoyi.sell.domain.SalesOrderDetail;
  * @date 2023-12-17
  */
 public interface ISalesOrderDetailService {
+    SalesOrderDetailWrapper wrapper(SalesOrderDetail salesOrder);
+
     /**
      * 查询销售订单详情
      * 

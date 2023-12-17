@@ -15,6 +15,7 @@ public class ShipOrderWrapper extends ShipOrder implements AppendixWrapper {
     private ShipCompanyWrapper shipCompanyInfo;
     private PortWrapper startPortInfo;
     private PortWrapper targetPortInfo;
+    private TransportPanelWrapper transportPanelInfo;
     private List<Appendix> imgList;
     private List<Appendix> fileList;
 
@@ -69,5 +70,13 @@ public class ShipOrderWrapper extends ShipOrder implements AppendixWrapper {
 
     public void setTargetPortInfo(PortWrapper targetPortInfo) {
         this.targetPortInfo = targetPortInfo;
+    }
+
+    public TransportPanelWrapper getTransportPanelInfo() {
+        return transportPanelInfo;
+    }
+
+    public void setTransportPanelInfo(TransportPanelWrapper transportPanelInfo) {
+        this.transportPanelInfo = transportPanelInfo;
     }
 }

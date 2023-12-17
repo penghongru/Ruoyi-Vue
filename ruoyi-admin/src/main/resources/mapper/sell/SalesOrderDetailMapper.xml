@@ -51,7 +51,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <include refid="selectSalesOrderDetailVo"/>
         <where>  
             <if test="salesOrderId != null "> and sales_order_id = #{salesOrderId}</if>
-            <if test="shipPackageId != null  and shipPackageId != ''"> and ship_package_id = #{shipPackageId}</if>
+            <if test="shipPackageId != null "> and ship_package_id = #{shipPackageId}</if>
             <if test="pickDate != null "> and pick_date = #{pickDate}</if>
             <if test="salesCount != null  and salesCount != ''"> and sales_count = #{salesCount}</if>
             <if test="salesUnitPrice != null  and salesUnitPrice != ''"> and sales_unit_price = #{salesUnitPrice}</if>

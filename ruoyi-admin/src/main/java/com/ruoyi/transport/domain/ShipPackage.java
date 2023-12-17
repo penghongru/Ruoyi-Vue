@@ -61,6 +61,10 @@ public class ShipPackage extends BaseEntity implements AppendixSource {
     @Excel(name = "装箱地点")
     private String packagePlace;
 
+    /** 装箱地点 */
+    @Excel(name = "装箱负责人")
+    private Long packagePrincipal;
+
     /** 商船预定id */
     @Excel(name = "商船预定id")
     private Long shipOrderId;
@@ -667,5 +671,13 @@ public class ShipPackage extends BaseEntity implements AppendixSource {
                 .append("updateBy", getUpdateBy())
                 .append("updateTime", getUpdateTime())
                 .toString();
+    }
+
+    public Long getPackagePrincipal() {
+        return packagePrincipal;
+    }
+
+    public void setPackagePrincipal(Long packagePrincipal) {
+        this.packagePrincipal = packagePrincipal;
     }
 }

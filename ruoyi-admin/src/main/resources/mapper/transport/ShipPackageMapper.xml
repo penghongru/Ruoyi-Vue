@@ -16,6 +16,7 @@
         <result property="packagePortId"    column="package_port_id"    />
         <result property="packageStorageId"    column="package_storage_id"    />
         <result property="packagePlace"    column="package_place"    />
+        <result property="packagePrincipal"    column="package_principal"    />
         <result property="shipOrderId"    column="ship_order_id"    />
         <result property="fleetId"    column="fleet_id"    />
         <result property="status"    column="status"    />
@@ -66,7 +67,7 @@
     </resultMap>
 
     <sql id="selectShipPackageVo">
-        select id, package_num, parent_package_id, product_id, product_count, weather, package_date, package_place_type, package_port_id, package_storage_id, package_place, ship_order_id, fleet_id, status, port_pound_num, port_pound_date, port_pound_weight, port_pound_principal, store_pound_num, store_pound_date, store_pound_weight, store_pound_principal, inspection_date, car_num, seal_num, inbound_trumpet, package_count, volume, moisture, weight, rotten, ext_quality, quality_type, origin, stick, foam_fill, medic_put, vomit, gibberella, unload_date, free_day, unload_principal, sea_transport_fee, truck_transport_fee, port_charge_fee, order_fee, bill_fee, interest, rent, out_pound_fee, store_fee, rail_transport_fee, insurance_fee, remark, create_by, create_time, update_by, update_time from jiayuhua_ship_package
+        select id, package_num, parent_package_id, product_id, product_count, weather, package_date, package_place_type, package_port_id, package_storage_id, package_place, package_principal, ship_order_id, fleet_id, status, port_pound_num, port_pound_date, port_pound_weight, port_pound_principal, store_pound_num, store_pound_date, store_pound_weight, store_pound_principal, inspection_date, car_num, seal_num, inbound_trumpet, package_count, volume, moisture, weight, rotten, ext_quality, quality_type, origin, stick, foam_fill, medic_put, vomit, gibberella, unload_date, free_day, unload_principal, sea_transport_fee, truck_transport_fee, port_charge_fee, order_fee, bill_fee, interest, rent, out_pound_fee, store_fee, rail_transport_fee, insurance_fee, remark, create_by, create_time, update_by, update_time from jiayuhua_ship_package
     </sql>
 
     <select id="selectShipPackageListByIds" parameterType="String" resultMap="ShipPackageResult">
@@ -92,6 +93,7 @@
             <if test="packagePortId != null "> and package_port_id = #{packagePortId}</if>
             <if test="packageStorageId != null "> and package_storage_id = #{packageStorageId}</if>
             <if test="packagePlace != null  and packagePlace != ''"> and package_place = #{packagePlace}</if>
+            <if test="packagePrincipal != null "> and package_principal = #{packagePrincipal}</if>
             <if test="shipOrderId != null "> and ship_order_id = #{shipOrderId}</if>
             <if test="fleetId != null "> and fleet_id = #{fleetId}</if>
             <if test="status != null  and status != ''"> and status = #{status}</if>
@@ -156,6 +158,7 @@
             <if test="packagePortId != null">package_port_id,</if>
             <if test="packageStorageId != null">package_storage_id,</if>
             <if test="packagePlace != null">package_place,</if>
+            <if test="packagePrincipal != null">package_principal,</if>
             <if test="shipOrderId != null">ship_order_id,</if>
             <if test="fleetId != null">fleet_id,</if>
             <if test="status != null">status,</if>
@@ -215,6 +218,7 @@
             <if test="packagePortId != null">#{packagePortId},</if>
             <if test="packageStorageId != null">#{packageStorageId},</if>
             <if test="packagePlace != null">#{packagePlace},</if>
+            <if test="packagePrincipal != null">#{packagePrincipal},</if>
             <if test="shipOrderId != null">#{shipOrderId},</if>
             <if test="fleetId != null">#{fleetId},</if>
             <if test="status != null">#{status},</if>
@@ -278,6 +282,7 @@
             <if test="packagePortId != null">package_port_id = #{packagePortId},</if>
             <if test="packageStorageId != null">package_storage_id = #{packageStorageId},</if>
             <if test="packagePlace != null">package_place = #{packagePlace},</if>
+            <if test="packagePrincipal != null">package_principal = #{packagePrincipal},</if>
             <if test="shipOrderId != null">ship_order_id = #{shipOrderId},</if>
             <if test="fleetId != null">fleet_id = #{fleetId},</if>
             <if test="status != null">status = #{status},</if>

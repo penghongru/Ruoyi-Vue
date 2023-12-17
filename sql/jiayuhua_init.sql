@@ -836,6 +836,7 @@ create table jiayuhua_ship_package
     package_port_id       bigint(20) comment '装箱港口',
     package_storage_id    bigint(20) comment '装箱仓库',
     package_place         varchar(128) comment '装箱地点',
+    package_principal  bigint(20)   default 0 comment '装箱负责人id',
     ship_order_id         bigint(20) comment '商船预定id',
     fleet_id              bigint(20) comment '车队id',
     status                varchar(16)  default '' comment '集装箱状态',
@@ -1151,8 +1152,8 @@ drop table if exists jiayuhua_sales_order_detail;
 create table jiayuhua_sales_order_detail
 (
     id                 bigint(20) not null auto_increment comment '主键id',
-    sales_order_id     bigint(20)   default '0' comment '销售订单id',
-    ship_package_id    binary(20)   default '0' comment '集装箱id',
+    sales_order_id     bigint(20)   default 0 comment '销售订单id',
+    ship_package_id    bigint(20)   default 0 comment '集装箱id',
     pick_date          datetime comment '提货日期',
     sales_count        varchar(16)  default '0' comment '销售数量',
     sales_unit_price   varchar(16)  default '0' comment '销售单价',

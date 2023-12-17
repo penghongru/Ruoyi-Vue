@@ -69,6 +69,7 @@ public class ShipPackageServiceImpl implements IShipPackageService {
         wrapper.setPortPoundPrincipalInfo(userService.selectUserById(wrapper.getPortPoundPrincipal()));
         wrapper.setStorePoundPrincipalInfo(userService.selectUserById(wrapper.getStorePoundPrincipal()));
         wrapper.setUnLoadPrincipalInfo(userService.selectUserById(wrapper.getUnloadPrincipal()));
+        wrapper.setPackagePrincipalInfo(userService.selectUserById(wrapper.getPackagePrincipal()));
         return wrapper;
     }
 

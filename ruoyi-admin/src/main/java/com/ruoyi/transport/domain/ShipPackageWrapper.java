@@ -16,6 +16,7 @@ public class ShipPackageWrapper extends ShipPackage implements AppendixWrapper {
     private SysUser portPoundPrincipalInfo;
     private SysUser storePoundPrincipalInfo;
     private SysUser unLoadPrincipalInfo;
+    private SysUser packagePrincipalInfo;
     private Product productInfo;
     private StoreUnitWrapper packageStoreUnitInfo;
     private PortWrapper packagePortInfo;
@@ -126,5 +127,13 @@ public class ShipPackageWrapper extends ShipPackage implements AppendixWrapper {
 
     public void setStorePoundPrincipalInfo(SysUser storePoundPrincipalInfo) {
         this.storePoundPrincipalInfo = storePoundPrincipalInfo;
+    }
+
+    public SysUser getPackagePrincipalInfo() {
+        return packagePrincipalInfo;
+    }
+
+    public void setPackagePrincipalInfo(SysUser packagePrincipalInfo) {
+        this.packagePrincipalInfo = packagePrincipalInfo;
     }
 }

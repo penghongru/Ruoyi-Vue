@@ -7,6 +7,7 @@ import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.system.service.ISysUserService;
 import com.ruoyi.transport.domain.ShipOrderWrapper;
 import com.ruoyi.transport.service.IShipCompanyService;
+import com.ruoyi.transport.service.ITransportPanelService;
 import org.springframework.stereotype.Service;
 import com.ruoyi.transport.mapper.ShipOrderMapper;
 import com.ruoyi.transport.domain.ShipOrder;
@@ -33,6 +34,9 @@ public class ShipOrderServiceImpl implements IShipOrderService {
     private IShipCompanyService shipCompanyService;
 
     @Resource
+    private ITransportPanelService transportPanelService;
+
+    @Resource
     private IPortService portService;
 
     @Override
@@ -43,6 +47,7 @@ public class ShipOrderServiceImpl implements IShipOrderService {
         wrapper.setShipCompanyInfo(shipCompanyService.wrapper(shipCompanyService.selectShipCompanyById(wrapper.getCompanyId())));
         wrapper.setStartPortInfo(portService.wrapper(portService.selectPortById(wrapper.getStartPortId())));
         wrapper.setTargetPortInfo(portService.wrapper(portService.selectPortById(wrapper.getTargetPortId())));
+        wrapper.setTransportPanelInfo(transportPanelService.wrapper(transportPanelService.selectTransportPanelById(wrapper.getTransportPanelId())));
         return wrapper;
     }
     /**
