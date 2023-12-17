@@ -104,7 +104,7 @@
         </template>
       </el-table-column>
       <el-table-column label="备注" align="center" prop="remark"/>
-      <el-table-column label="操作" align="center" min-width="30">
+      <el-table-column label="操作" align="center" min-width="30" fixed="right">
         <template slot-scope="scope">
           <el-row :gutter="20">
             <el-col :span="12">

@@ -64,7 +64,7 @@
       <el-table-column label="收款金额" align="center" prop="receive" />
       <el-table-column label="付款金额" align="center" prop="payment" />
       <el-table-column label="备注" align="center" prop="remark" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" fixed="right">
         <template slot-scope="scope">
           <el-button
             size="mini"

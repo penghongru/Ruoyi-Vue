@@ -87,7 +87,7 @@
       <el-table-column label="付款金额" align="center" prop="pay" />
       <el-table-column label="余额" align="center" prop="balance" />
       <el-table-column label="备注" align="center" prop="remark" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" fixed="right">
         <template slot-scope="scope">
           <el-row :gutter="20">
             <el-col :span="12">

@@ -78,7 +78,7 @@
       <el-table-column label="商船编号" align="center" prop="no" />
       <el-table-column label="船务公司" align="center" prop="shipCompanyInfo.name" />
       <el-table-column label="备注" align="center" prop="remark" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" fixed="right">
         <template slot-scope="scope">
           <el-button
             size="mini"

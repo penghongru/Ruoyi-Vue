@@ -118,7 +118,7 @@
           <dict-tag :options="dict.type.jiayuhua_finance_fee_type" :value="scope.row.storeType"/>
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" fixed="right">
         <template slot-scope="scope">
           <el-button
             size="mini"

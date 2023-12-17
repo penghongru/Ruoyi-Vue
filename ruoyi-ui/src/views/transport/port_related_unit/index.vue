@@ -82,7 +82,7 @@
       <el-table-column label="对账联系电话" align="center" prop="statementTel" />
       <el-table-column label="邮箱" align="center" prop="email" />
       <el-table-column label="传真" align="center" prop="fax" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" fixed="right">
         <template slot-scope="scope">
           <el-button
             size="mini"

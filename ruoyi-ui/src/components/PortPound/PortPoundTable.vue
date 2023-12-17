@@ -88,7 +88,7 @@
       </el-table-column>
       <el-table-column label="负责人" align="center" prop="principalInfo.userName"/>
       <el-table-column label="备注" align="center" prop="remark"/>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" fixed="right">
         <template slot-scope="scope">
           <el-button
             size="mini"

@@ -148,7 +148,7 @@
       <el-table-column label="启运港口id" align="center" prop="startPortId" />
       <el-table-column label="目的港口id" align="center" prop="targetPortId" />
       <el-table-column label="备注" align="center" prop="remark" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" fixed="right">
         <template slot-scope="scope">
           <el-button
             size="mini"

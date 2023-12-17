@@ -57,7 +57,7 @@
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="集装箱id" align="center" prop="packageId" />
       <el-table-column label="港磅id" align="center" prop="portPoundId" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" fixed="right">
         <template slot-scope="scope">
           <el-button
             size="mini"

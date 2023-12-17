@@ -84,7 +84,7 @@
       <el-table-column label="开票信息" align="center" prop="invoiceInfo" />
       <el-table-column label="超掉量扣款" align="center" prop="dropDeduction" />
       <el-table-column label="车队" align="center" prop="fleetInfo.name" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" fixed="right">
         <template slot-scope="scope">
           <el-button
             size="mini"

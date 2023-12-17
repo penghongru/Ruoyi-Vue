@@ -123,7 +123,7 @@
           <span>{{ parseTime(scope.row.entrustExpiry, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" min-width="100">
+      <el-table-column label="操作" align="center" min-width="100" fixed="right">
         <template slot-scope="scope">
           <el-row :gutter="20">
             <el-col :span="8">
