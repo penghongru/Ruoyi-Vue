@@ -99,16 +99,12 @@
         </template>
       </el-table-column>
       <el-table-column label="交货港口" align="center" prop="deliveryPortInfo.name" />
-      <el-table-column label="交货地址" align="center" prop="deliveryAddress" />
       <el-table-column label="提货方式" align="center" prop="pickType">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.jiayuhua_sale_order_pick_type" :value="scope.row.pickType"/>
         </template>
       </el-table-column>
       <el-table-column label="结算方式" align="center" prop="settleType" />
-      <el-table-column label="预提资金利息" align="center" prop="preFundInterest" />
-      <el-table-column label="预提质量风险金" align="center" prop="preQualityRis" />
-      <el-table-column label="折算码头价" align="center" prop="coverPortPrice" />
       <el-table-column label="开票" align="center" prop="invoice">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.jiayuhua_yes_no" :value="scope.row.invoice"/>
@@ -132,6 +128,16 @@
                 @click="handleSalesOrderDetail(scope.row)"
                 v-hasPermi="['store:storage:edit']"
               >详情
+              </el-button>
+            </el-col>
+            <el-col :span="12">
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-s-order"
+                @click="handleSalesRate(scope.row)"
+                v-hasPermi="['store:storage:edit']"
+              >评分
               </el-button>
             </el-col>
             <el-col :span="12">
@@ -311,6 +317,13 @@
         <sale-order-detail-table v-model="orderDetail.salesOrderId" :dialog="true"/>
       </div>
     </el-dialog>
+    <!-- 销售订单评分对话框 -->
+    <el-dialog :title="orderRate.title" :visible.sync="orderRate.open" width="60vw"
+               append-to-body>
+      <div style="width: 100%;height: 100%">
+        <sales-rate-table v-model="orderRate.salesOrderId" :dialog="true"/>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
@@ -322,14 +335,22 @@ import UserSelect from "@/components/SysUser/UserSelect.vue";
 import PortSelect from "@/components/port/PortSelect.vue";
 import ShipPackageExceptionTable from "@/components/ShipPackageException/ShipPackageExceptionTable.vue";
 import SaleOrderDetailTable from "@/components/SaleOrderDetail/SaleOrderDetailTable.vue";
+import SalesRateTable from "@/components/SalesRate/SalesRateTable.vue";
 
 export default {
   name: "Sales_order",
-  components: {SaleOrderDetailTable, ShipPackageExceptionTable, PortSelect, UserSelect, ProductSelect, CustomerSelect},
+  components: {
+    SalesRateTable,
+    SaleOrderDetailTable, ShipPackageExceptionTable, PortSelect, UserSelect, ProductSelect, CustomerSelect},
   dicts: ['jiayuhua_yes_no','jiayuhua_sales_order_status','jiayuhua_sale_order_pick_type'],
   data() {
     return {
       orderDetail: {
+        open: false,
+        salesOrderId: '',
+        title: '',
+      },
+      orderRate: {
         open: false,
         salesOrderId: '',
         title: '',
@@ -459,6 +480,11 @@ export default {
       this.orderDetail.open = true;
       this.orderDetail.salesOrderId = row.id;
       this.orderDetail.title = "销售订单信息"
+    },
+    handleSalesRate(row) {
+      this.orderRate.open = true;
+      this.orderRate.salesOrderId = row.id;
+      this.orderRate.title = "销售订单评分"
     },
     /** 修改按钮操作 */
     handleUpdate(row) {

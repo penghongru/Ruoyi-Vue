@@ -2,7 +2,10 @@ package com.ruoyi.sell.service.impl;
 
 import java.util.List;
 import com.ruoyi.common.utils.DateUtils;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.ruoyi.sell.domain.SalesRateWrapper;
+import com.ruoyi.sell.service.ICustomerService;
+import com.ruoyi.sell.service.ISalesOrderService;
+import com.ruoyi.system.service.ISysUserService;
 import org.springframework.stereotype.Service;
 import com.ruoyi.sell.mapper.SalesRateMapper;
 import com.ruoyi.sell.domain.SalesRate;
@@ -21,6 +24,25 @@ import javax.annotation.Resource;
 public class SalesRateServiceImpl implements ISalesRateService {
     @Resource
     private SalesRateMapper salesRateMapper;
+
+    @Resource
+    private ISalesOrderService salesOrderService;
+
+    @Resource
+    private ICustomerService customerService;
+
+    @Resource
+    private ISysUserService sysUserService;
+
+    @Override
+    public SalesRateWrapper wrapper(SalesRate salesOrder) {
+        SalesRateWrapper wrapper = new SalesRateWrapper();
+        wrapper.copySource(salesOrder);
+        wrapper.setSalesOrderInfo(salesOrderService.wrapper(salesOrderService.selectSalesOrderById(wrapper.getSalesId())));
+        wrapper.setCustomerInfo(customerService.wrapper(customerService.selectCustomerById(wrapper.getCustomerId())));
+        wrapper.setEvaluateInfo(sysUserService.selectUserById(wrapper.getEvaluateUserId()));
+        return wrapper;
+    }
 
     /**
      * 查询销售评分

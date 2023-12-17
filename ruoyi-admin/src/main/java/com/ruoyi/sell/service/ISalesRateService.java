@@ -2,6 +2,7 @@ package com.ruoyi.sell.service;
 
 import java.util.List;
 import com.ruoyi.sell.domain.SalesRate;
+import com.ruoyi.sell.domain.SalesRateWrapper;
 
 /**
  * 销售评分Service接口
@@ -10,6 +11,8 @@ import com.ruoyi.sell.domain.SalesRate;
  * @date 2023-12-17
  */
 public interface ISalesRateService {
+    SalesRateWrapper wrapper(SalesRate salesOrder);
+
     /**
      * 查询销售评分
      * 
