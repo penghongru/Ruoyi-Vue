@@ -2,7 +2,8 @@ package com.ruoyi.finance.service.impl;
 
 import java.util.List;
 import com.ruoyi.common.utils.DateUtils;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.ruoyi.finance.domain.ReceiveAccountDetailWrapper;
+import com.ruoyi.finance.service.ICompanyReceiveAccountService;
 import org.springframework.stereotype.Service;
 import com.ruoyi.finance.mapper.ReceiveAccountDetailMapper;
 import com.ruoyi.finance.domain.ReceiveAccountDetail;
@@ -21,6 +22,17 @@ import javax.annotation.Resource;
 public class ReceiveAccountDetailServiceImpl implements IReceiveAccountDetailService {
     @Resource
     private ReceiveAccountDetailMapper receiveAccountDetailMapper;
+
+    @Resource
+    private ICompanyReceiveAccountService companyReceiveAccountService;
+
+    @Override
+    public ReceiveAccountDetailWrapper wrapper(ReceiveAccountDetail receiveAccountDetail) {
+        ReceiveAccountDetailWrapper wrapper = new ReceiveAccountDetailWrapper();
+        wrapper.copySource(receiveAccountDetail);
+        wrapper.setAccountInfo(companyReceiveAccountService.selectCompanyReceiveAccountById(wrapper.getAccountId()));
+        return wrapper;
+    }
 
     /**
      * 查询账户明细

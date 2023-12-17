@@ -2,6 +2,7 @@ package com.ruoyi.finance.service;
 
 import java.util.List;
 import com.ruoyi.finance.domain.CompanyReceiveAccount;
+import com.ruoyi.finance.domain.CompanyReceiveAccountWrapper;
 
 /**
  * 我司收款账户Service接口
@@ -10,6 +11,8 @@ import com.ruoyi.finance.domain.CompanyReceiveAccount;
  * @date 2023-12-18
  */
 public interface ICompanyReceiveAccountService {
+    CompanyReceiveAccountWrapper wrapper(CompanyReceiveAccount companyReceiveAccount);
+
     /**
      * 查询我司收款账户
      * 

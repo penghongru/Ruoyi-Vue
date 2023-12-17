@@ -25,14 +25,6 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="开户行" prop="openBank">
-        <el-input
-          v-model="queryParams.openBank"
-          placeholder="请输入开户行"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -72,7 +64,7 @@
           v-hasPermi="['finance:company_receive_account:remove']"
         >删除</el-button>
       </el-col>
-      <el-col :span="1.5">
+      <el-col :span="1.5" v-if="false">
         <el-button
           type="warning"
           plain
@@ -87,11 +79,13 @@
 
     <el-table v-loading="loading" :data="company_receive_accountList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="主键id" align="center" prop="id" />
       <el-table-column label="名称" align="center" prop="name" />
       <el-table-column label="全称" align="center" prop="totalName" />
       <el-table-column label="账户" align="center" prop="account" />
       <el-table-column label="开户行" align="center" prop="openBank" />
+      <el-table-column label="收款金额" align="center" prop="receive" />
+      <el-table-column label="付款金额" align="center" prop="pay" />
+      <el-table-column label="余额" align="center" prop="balance" />
       <el-table-column label="备注" align="center" prop="remark" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
@@ -112,7 +106,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"

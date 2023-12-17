@@ -3,6 +3,7 @@ package com.ruoyi.finance.controller;
 import java.util.List;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
+
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,7 +25,7 @@ import com.ruoyi.common.core.page.TableDataInfo;
 
 /**
  * 账户明细Controller
- * 
+ *
  * @author hongru
  * @date 2023-12-18
  */
@@ -42,7 +43,7 @@ public class ReceiveAccountDetailController extends BaseController {
     public TableDataInfo list(ReceiveAccountDetail receiveAccountDetail) {
         startPage();
         List<ReceiveAccountDetail> list = receiveAccountDetailService.selectReceiveAccountDetailList(receiveAccountDetail);
-        return getDataTable(list);
+        return getDataTableWrapper(list, v -> receiveAccountDetailService.wrapper(v));
     }
 
     /**
@@ -63,7 +64,7 @@ public class ReceiveAccountDetailController extends BaseController {
     @PreAuthorize("@ss.hasPermi('finance:account_detail:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id) {
-        return success(receiveAccountDetailService.selectReceiveAccountDetailById(id));
+        return success(receiveAccountDetailService.wrapper(receiveAccountDetailService.selectReceiveAccountDetailById(id)));
     }
 
     /**
@@ -91,7 +92,7 @@ public class ReceiveAccountDetailController extends BaseController {
      */
     @PreAuthorize("@ss.hasPermi('finance:account_detail:remove')")
     @Log(title = "账户明细", businessType = BusinessType.DELETE)
-	@DeleteMapping("/{ids}")
+    @DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(receiveAccountDetailService.deleteReceiveAccountDetailByIds(ids));
     }

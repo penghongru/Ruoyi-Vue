@@ -1,37 +1,8 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="账户id" prop="accountId">
-        <el-input
-          v-model="queryParams.accountId"
-          placeholder="请输入账户id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="明细说明" prop="receiveTitle">
-        <el-input
-          v-model="queryParams.receiveTitle"
-          placeholder="请输入明细说明"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="收款金额" prop="receive">
-        <el-input
-          v-model="queryParams.receive"
-          placeholder="请输入收款金额"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="付款金额" prop="payment">
-        <el-input
-          v-model="queryParams.payment"
-          placeholder="请输入付款金额"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="账户" prop="accountId">
+        <receive-account-select v-model="queryParams.accountId"/>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -87,8 +58,8 @@
 
     <el-table v-loading="loading" :data="account_detailList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="主键id" align="center" prop="id" />
-      <el-table-column label="账户id" align="center" prop="accountId" />
+      <el-table-column label="账户" align="center" prop="accountInfo.account" />
+      <el-table-column label="账户名称" align="center" prop="accountInfo.name" />
       <el-table-column label="明细说明" align="center" prop="receiveTitle" />
       <el-table-column label="收款金额" align="center" prop="receive" />
       <el-table-column label="付款金额" align="center" prop="payment" />
@@ -112,7 +83,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -124,8 +95,8 @@
     <!-- 添加或修改账户明细对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="账户id" prop="accountId">
-          <el-input v-model="form.accountId" placeholder="请输入账户id" />
+        <el-form-item label="账户" prop="accountId">
+          <receive-account-select v-model="form.accountId"/>
         </el-form-item>
         <el-form-item label="明细说明" prop="receiveTitle">
           <el-input v-model="form.receiveTitle" placeholder="请输入明细说明" />
@@ -150,9 +121,11 @@
 
 <script>
 import { listAccount_detail, getAccount_detail, delAccount_detail, addAccount_detail, updateAccount_detail } from "@/api/finance/account_detail";
+import ReceiveAccountSelect from "@/components/ReceiveAccount/ReceiveAccountSelect.vue";
 
 export default {
   name: "Account_detail",
+  components: {ReceiveAccountSelect},
   data() {
     return {
       // 遮罩层

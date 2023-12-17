@@ -1,8 +1,12 @@
 package com.ruoyi.finance.service.impl;
 
 import java.util.List;
+
 import com.ruoyi.common.utils.DateUtils;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.finance.domain.CompanyReceiveAccountWrapper;
+import com.ruoyi.finance.domain.ReceiveAccountDetail;
+import com.ruoyi.finance.service.IReceiveAccountDetailService;
 import org.springframework.stereotype.Service;
 import com.ruoyi.finance.mapper.CompanyReceiveAccountMapper;
 import com.ruoyi.finance.domain.CompanyReceiveAccount;
@@ -21,6 +25,29 @@ import javax.annotation.Resource;
 public class CompanyReceiveAccountServiceImpl implements ICompanyReceiveAccountService {
     @Resource
     private CompanyReceiveAccountMapper companyReceiveAccountMapper;
+
+    @Resource
+    private IReceiveAccountDetailService detailService;
+
+
+    @Override
+    public CompanyReceiveAccountWrapper wrapper(CompanyReceiveAccount companyReceiveAccount) {
+        CompanyReceiveAccountWrapper wrapper = new CompanyReceiveAccountWrapper();
+        wrapper.copySource(companyReceiveAccount);
+        ReceiveAccountDetail detailQuery = new ReceiveAccountDetail();
+        detailQuery.setAccountId(companyReceiveAccount.getId());
+        List<ReceiveAccountDetail> receiveAccountDetails = detailService.selectReceiveAccountDetailList(detailQuery);
+        wrapper.setPay(StreamUtil.listStream(receiveAccountDetails)
+                .map(ReceiveAccountDetail::getPayment)
+                .mapToDouble(Double::parseDouble)
+                .sum());
+        wrapper.setReceive(StreamUtil.listStream(receiveAccountDetails)
+                .map(ReceiveAccountDetail::getReceive)
+                .mapToDouble(Double::parseDouble)
+                .sum());
+        wrapper.setBalance(wrapper.getReceive() - wrapper.getPay());
+        return wrapper;
+    }
 
     /**
      * 查询我司收款账户

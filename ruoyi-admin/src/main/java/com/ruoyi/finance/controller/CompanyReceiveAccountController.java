@@ -42,7 +42,7 @@ public class CompanyReceiveAccountController extends BaseController {
     public TableDataInfo list(CompanyReceiveAccount companyReceiveAccount) {
         startPage();
         List<CompanyReceiveAccount> list = companyReceiveAccountService.selectCompanyReceiveAccountList(companyReceiveAccount);
-        return getDataTable(list);
+        return getDataTableWrapper(list,v -> companyReceiveAccountService.wrapper(v));
     }
 
     /**
@@ -63,7 +63,7 @@ public class CompanyReceiveAccountController extends BaseController {
     @PreAuthorize("@ss.hasPermi('finance:company_receive_account:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id) {
-        return success(companyReceiveAccountService.selectCompanyReceiveAccountById(id));
+        return success(companyReceiveAccountService.wrapper(companyReceiveAccountService.selectCompanyReceiveAccountById(id)));
     }
 
     /**
