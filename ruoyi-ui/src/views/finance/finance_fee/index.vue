@@ -12,13 +12,8 @@
           end-placeholder="结束日期"
         ></el-date-picker>
       </el-form-item>
-      <el-form-item label="我司账户id" prop="accountId">
-        <el-input
-          v-model="queryParams.accountId"
-          placeholder="请输入我司账户id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="我司账户" prop="accountId">
+        <receive-account-select v-model="queryParams.accountId"/>
       </el-form-item>
       <el-form-item label="类型" prop="type">
         <el-select v-model="queryParams.type" placeholder="请选择类型" clearable>
@@ -29,22 +24,6 @@
             :value="dict.value"
           />
         </el-select>
-      </el-form-item>
-      <el-form-item label="应付金额" prop="paymentValue">
-        <el-input
-          v-model="queryParams.paymentValue"
-          placeholder="请输入应付金额"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="实付金额" prop="realPayment">
-        <el-input
-          v-model="queryParams.realPayment"
-          placeholder="请输入实付金额"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -100,13 +79,13 @@
 
     <el-table v-loading="loading" :data="finance_feeList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="主键id" align="center" prop="id" />
       <el-table-column label="费用日期" align="center" prop="feeDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.feeDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="我司账户id" align="center" prop="accountId" />
+      <el-table-column label="我司账户" align="center" prop="accountInfo.account" />
+      <el-table-column label="我司账户名称" align="center" prop="accountInfo.name" />
       <el-table-column label="类型" align="center" prop="type">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.jiayuhua_finance_type" :value="scope.row.type"/>
@@ -114,7 +93,11 @@
       </el-table-column>
       <el-table-column label="应付金额" align="center" prop="paymentValue" />
       <el-table-column label="实付金额" align="center" prop="realPayment" />
-      <el-table-column label="摘要" align="center" prop="remark" />
+      <el-table-column label="摘要" align="center" prop="remark" >
+        <template slot-scope="scope">
+          <div v-html="scope.row.remark"/>
+        </template>
+      </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -154,8 +137,8 @@
                           placeholder="请选择费用日期">
           </el-date-picker>
         </el-form-item>
-        <el-form-item label="我司账户id" prop="accountId">
-          <el-input v-model="form.accountId" placeholder="请输入我司账户id" />
+        <el-form-item label="我司账户" prop="accountId">
+          <receive-account-select v-model="form.accountId"/>
         </el-form-item>
         <el-form-item label="类型" prop="type">
           <el-select v-model="form.type" placeholder="请选择类型">
@@ -187,9 +170,11 @@
 
 <script>
 import { listFinance_fee, getFinance_fee, delFinance_fee, addFinance_fee, updateFinance_fee } from "@/api/finance/finance_fee";
+import ReceiveAccountSelect from "@/components/ReceiveAccount/ReceiveAccountSelect.vue";
 
 export default {
   name: "Finance_fee",
+  components: {ReceiveAccountSelect},
   dicts: ['jiayuhua_finance_type'],
   data() {
     return {

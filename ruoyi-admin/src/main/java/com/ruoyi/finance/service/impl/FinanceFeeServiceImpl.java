@@ -2,7 +2,8 @@ package com.ruoyi.finance.service.impl;
 
 import java.util.List;
 import com.ruoyi.common.utils.DateUtils;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.ruoyi.finance.domain.FinanceFeeWrapper;
+import com.ruoyi.finance.service.ICompanyReceiveAccountService;
 import org.springframework.stereotype.Service;
 import com.ruoyi.finance.mapper.FinanceFeeMapper;
 import com.ruoyi.finance.domain.FinanceFee;
@@ -21,6 +22,17 @@ import javax.annotation.Resource;
 public class FinanceFeeServiceImpl implements IFinanceFeeService {
     @Resource
     private FinanceFeeMapper financeFeeMapper;
+
+    @Resource
+    private ICompanyReceiveAccountService companyReceiveAccountService;
+
+    @Override
+    public FinanceFeeWrapper wrapper(FinanceFee financeFee) {
+        FinanceFeeWrapper wrapper = new FinanceFeeWrapper();
+        wrapper.copySource(financeFee);
+        wrapper.setAccountInfo(companyReceiveAccountService.selectCompanyReceiveAccountById(wrapper.getAccountId()));
+        return wrapper;
+    }
 
     /**
      * 查询财务费用

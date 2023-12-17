@@ -3,6 +3,7 @@ package com.ruoyi.finance.controller;
 import java.util.List;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
+
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,7 +25,7 @@ import com.ruoyi.common.core.page.TableDataInfo;
 
 /**
  * 财务费用Controller
- * 
+ *
  * @author hongru
  * @date 2023-12-18
  */
@@ -42,7 +43,7 @@ public class FinanceFeeController extends BaseController {
     public TableDataInfo list(FinanceFee financeFee) {
         startPage();
         List<FinanceFee> list = financeFeeService.selectFinanceFeeList(financeFee);
-        return getDataTable(list);
+        return getDataTableWrapper(list, v -> financeFeeService.wrapper(v));
     }
 
     /**
@@ -63,7 +64,7 @@ public class FinanceFeeController extends BaseController {
     @PreAuthorize("@ss.hasPermi('finance:finance_fee:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id) {
-        return success(financeFeeService.selectFinanceFeeById(id));
+        return success(financeFeeService.wrapper(financeFeeService.selectFinanceFeeById(id)));
     }
 
     /**
@@ -91,7 +92,7 @@ public class FinanceFeeController extends BaseController {
      */
     @PreAuthorize("@ss.hasPermi('finance:finance_fee:remove')")
     @Log(title = "财务费用", businessType = BusinessType.DELETE)
-	@DeleteMapping("/{ids}")
+    @DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(financeFeeService.deleteFinanceFeeByIds(ids));
     }

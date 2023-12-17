@@ -100,7 +100,6 @@
 
     <el-table v-loading="loading" :data="manage_feeList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="主键id" align="center" prop="id" />
       <el-table-column label="费用日期" align="center" prop="feeDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.feeDate, '{y}-{m}-{d}') }}</span>
@@ -114,7 +113,11 @@
       </el-table-column>
       <el-table-column label="应付金额" align="center" prop="paymentValue" />
       <el-table-column label="实付金额" align="center" prop="realPayment" />
-      <el-table-column label="摘要" align="center" prop="remark" />
+      <el-table-column label="摘要" align="center" prop="remark" >
+        <template slot-scope="scope">
+          <div v-html="scope.row.remark"/>
+        </template>
+      </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button

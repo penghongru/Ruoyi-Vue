@@ -2,6 +2,7 @@ package com.ruoyi.finance.service;
 
 import java.util.List;
 import com.ruoyi.finance.domain.FinanceFee;
+import com.ruoyi.finance.domain.FinanceFeeWrapper;
 
 /**
  * 财务费用Service接口
@@ -10,6 +11,8 @@ import com.ruoyi.finance.domain.FinanceFee;
  * @date 2023-12-18
  */
 public interface IFinanceFeeService {
+    FinanceFeeWrapper wrapper(FinanceFee receiveAccountDetail);
+
     /**
      * 查询财务费用
      * 
