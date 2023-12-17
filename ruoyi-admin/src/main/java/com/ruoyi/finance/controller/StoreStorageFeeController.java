@@ -42,7 +42,7 @@ public class StoreStorageFeeController extends BaseController {
     public TableDataInfo list(StoreStorageFee storeStorageFee) {
         startPage();
         List<StoreStorageFee> list = storeStorageFeeService.selectStoreStorageFeeList(storeStorageFee);
-        return getDataTable(list);
+        return getDataTableWrapper(list,v-> storeStorageFeeService.wrapper(v));
     }
 
     /**
@@ -63,7 +63,7 @@ public class StoreStorageFeeController extends BaseController {
     @PreAuthorize("@ss.hasPermi('finance:store_storage_fee:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id) {
-        return success(storeStorageFeeService.selectStoreStorageFeeById(id));
+        return success(storeStorageFeeService.wrapper(storeStorageFeeService.selectStoreStorageFeeById(id)));
     }
 
     /**

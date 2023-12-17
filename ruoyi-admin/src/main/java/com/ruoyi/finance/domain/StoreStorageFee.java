@@ -2,6 +2,7 @@ package com.ruoyi.finance.domain;
 
 import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.ruoyi.basic.service.impl.AppendixSource;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import com.ruoyi.common.annotation.Excel;
@@ -13,7 +14,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * @author hongru
  * @date 2023-12-18
  */
-public class StoreStorageFee extends BaseEntity{
+public class StoreStorageFee extends BaseEntity implements AppendixSource {
     private static final long serialVersionUID = 1L;
 
     /** 主键id */

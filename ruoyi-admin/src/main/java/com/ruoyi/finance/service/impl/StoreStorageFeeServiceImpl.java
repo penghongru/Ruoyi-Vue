@@ -1,8 +1,10 @@
 package com.ruoyi.finance.service.impl;
 
 import java.util.List;
+
 import com.ruoyi.common.utils.DateUtils;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.ruoyi.finance.domain.StoreStorageFeeWrapper;
+import com.ruoyi.store.service.IStoreStorageService;
 import org.springframework.stereotype.Service;
 import com.ruoyi.finance.mapper.StoreStorageFeeMapper;
 import com.ruoyi.finance.domain.StoreStorageFee;
@@ -13,7 +15,7 @@ import javax.annotation.Resource;
 
 /**
  * 入库费用Service业务层处理
- * 
+ *
  * @author hongru
  * @date 2023-12-18
  */
@@ -22,9 +24,20 @@ public class StoreStorageFeeServiceImpl implements IStoreStorageFeeService {
     @Resource
     private StoreStorageFeeMapper storeStorageFeeMapper;
 
+    @Resource
+    private IStoreStorageService storeStorageService;
+
+    @Override
+    public StoreStorageFeeWrapper wrapper(StoreStorageFee receiveAccountDetail) {
+        StoreStorageFeeWrapper wrapper = new StoreStorageFeeWrapper();
+        wrapper.copySource(receiveAccountDetail);
+        wrapper.setStoreStorageInfo(storeStorageService.wrapper(storeStorageService.selectStoreStorageById(wrapper.getStoreStorageId())));
+        return wrapper;
+    }
+
     /**
      * 查询入库费用
-     * 
+     *
      * @param id 入库费用主键
      * @return 入库费用
      */
@@ -35,7 +48,7 @@ public class StoreStorageFeeServiceImpl implements IStoreStorageFeeService {
 
     /**
      * 查询入库费用列表
-     * 
+     *
      * @param storeStorageFee 入库费用
      * @return 入库费用
      */
@@ -48,17 +61,17 @@ public class StoreStorageFeeServiceImpl implements IStoreStorageFeeService {
     /**
      * 查询入库费用列表
      *
-     * @param  ids
+     * @param ids
      * @return 入库费用集合
      */
     @Override
-    public List<StoreStorageFee> selectStoreStorageFeeListByIds(Long[] ids){
+    public List<StoreStorageFee> selectStoreStorageFeeListByIds(Long[] ids) {
         return storeStorageFeeMapper.selectStoreStorageFeeListByIds(ids);
     }
 
     /**
      * 新增入库费用
-     * 
+     *
      * @param storeStorageFee 入库费用
      * @return 结果
      */
@@ -74,7 +87,7 @@ public class StoreStorageFeeServiceImpl implements IStoreStorageFeeService {
 
     /**
      * 修改入库费用
-     * 
+     *
      * @param storeStorageFee 入库费用
      * @return 结果
      */
@@ -88,7 +101,7 @@ public class StoreStorageFeeServiceImpl implements IStoreStorageFeeService {
 
     /**
      * 批量删除入库费用
-     * 
+     *
      * @param ids 需要删除的入库费用主键
      * @return 结果
      */
@@ -99,7 +112,7 @@ public class StoreStorageFeeServiceImpl implements IStoreStorageFeeService {
 
     /**
      * 删除入库费用信息
-     * 
+     *
      * @param id 入库费用主键
      * @return 结果
      */

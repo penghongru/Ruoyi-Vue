@@ -2,6 +2,7 @@ package com.ruoyi.finance.service;
 
 import java.util.List;
 import com.ruoyi.finance.domain.StoreStorageFee;
+import com.ruoyi.finance.domain.StoreStorageFeeWrapper;
 
 /**
  * 入库费用Service接口
@@ -10,6 +11,8 @@ import com.ruoyi.finance.domain.StoreStorageFee;
  * @date 2023-12-18
  */
 public interface IStoreStorageFeeService {
+    StoreStorageFeeWrapper wrapper(StoreStorageFee receiveAccountDetail);
+
     /**
      * 查询入库费用
      * 

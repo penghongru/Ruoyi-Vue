@@ -1,13 +1,8 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="入库单id" prop="storeStorageId">
-        <el-input
-          v-model="queryParams.storeStorageId"
-          placeholder="请输入入库单id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="入库单" prop="storeStorageId">
+        <purchase-order-select v-model="queryParams.storeStorageId"/>
       </el-form-item>
       <el-form-item label="费用日期">
         <el-date-picker
@@ -74,8 +69,7 @@
 
     <el-table v-loading="loading" :data="store_storage_feeList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="主键id" align="center" prop="id" />
-      <el-table-column label="入库单id" align="center" prop="storeStorageId" />
+      <el-table-column label="入库单" align="center" prop="storeStorageInfo.num" />
       <el-table-column label="费用日期" align="center" prop="feeDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.feeDate, '{y}-{m}-{d}') }}</span>
@@ -101,7 +95,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -113,8 +107,8 @@
     <!-- 添加或修改入库费用对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="入库单id" prop="storeStorageId">
-          <el-input v-model="form.storeStorageId" placeholder="请输入入库单id" />
+        <el-form-item label="入库单" prop="storeStorageId">
+          <purchase-order-select v-model="form.storeStorageId"/>
         </el-form-item>
         <el-form-item label="费用日期" prop="feeDate">
           <el-date-picker clearable
@@ -138,9 +132,11 @@
 
 <script>
 import { listStore_storage_fee, getStore_storage_fee, delStore_storage_fee, addStore_storage_fee, updateStore_storage_fee } from "@/api/finance/store_storage_fee";
+import PurchaseOrderSelect from "@/components/PurchaseOrder/PurchaseOrderSelect.vue";
 
 export default {
   name: "Store_storage_fee",
+  components: {PurchaseOrderSelect},
   data() {
     return {
       // 遮罩层
