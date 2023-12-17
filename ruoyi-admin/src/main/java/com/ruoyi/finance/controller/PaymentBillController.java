@@ -42,7 +42,7 @@ public class PaymentBillController extends BaseController {
     public TableDataInfo list(PaymentBill paymentBill) {
         startPage();
         List<PaymentBill> list = paymentBillService.selectPaymentBillList(paymentBill);
-        return getDataTable(list);
+        return getDataTableWrapper(list,v-> paymentBillService.wrapper(v));
     }
 
     /**
@@ -63,7 +63,7 @@ public class PaymentBillController extends BaseController {
     @PreAuthorize("@ss.hasPermi('finance:payment_bill:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id) {
-        return success(paymentBillService.selectPaymentBillById(id));
+        return success(paymentBillService.wrapper(paymentBillService.selectPaymentBillById(id)));
     }
 
     /**

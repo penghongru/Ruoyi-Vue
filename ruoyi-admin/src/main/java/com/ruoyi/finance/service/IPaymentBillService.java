@@ -2,6 +2,7 @@ package com.ruoyi.finance.service;
 
 import java.util.List;
 import com.ruoyi.finance.domain.PaymentBill;
+import com.ruoyi.finance.domain.PaymentBillWrapper;
 
 /**
  * 付款单Service接口
@@ -10,6 +11,8 @@ import com.ruoyi.finance.domain.PaymentBill;
  * @date 2023-12-18
  */
 public interface IPaymentBillService {
+    PaymentBillWrapper wrapper(PaymentBill paymentBill);
+
     /**
      * 查询付款单
      * 

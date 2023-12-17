@@ -2,7 +2,10 @@ package com.ruoyi.finance.service.impl;
 
 import java.util.List;
 import com.ruoyi.common.utils.DateUtils;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.ruoyi.finance.domain.PaymentBillWrapper;
+import com.ruoyi.finance.service.ICompanyReceiveAccountService;
+import com.ruoyi.purchase.service.IPurchaseOrderService;
+import com.ruoyi.transport.service.IShipOrderService;
 import org.springframework.stereotype.Service;
 import com.ruoyi.finance.mapper.PaymentBillMapper;
 import com.ruoyi.finance.domain.PaymentBill;
@@ -21,6 +24,26 @@ import javax.annotation.Resource;
 public class PaymentBillServiceImpl implements IPaymentBillService {
     @Resource
     private PaymentBillMapper paymentBillMapper;
+
+    @Resource
+    private IPurchaseOrderService purchaseOrderService;
+
+    @Resource
+    private IShipOrderService shipOrderService;
+
+    @Resource
+    private ICompanyReceiveAccountService companyReceiveAccountService;
+
+    @Override
+    public PaymentBillWrapper wrapper(PaymentBill paymentBill) {
+        PaymentBillWrapper wrapper = new PaymentBillWrapper();
+        wrapper.copySource(paymentBill);
+        wrapper.setCompanyReceiveAccountInfo(companyReceiveAccountService.selectCompanyReceiveAccountById(wrapper.getAccountId()));
+        wrapper.setPurchaseOrderInfo(purchaseOrderService.wrapper(purchaseOrderService.selectPurchaseOrderById(wrapper.getPurchaseOrderId())));
+        wrapper.setShipOrderInfo(shipOrderService.wrapper(shipOrderService.selectShipOrderById(wrapper.getShipOrderId())));
+        return wrapper;
+    }
+
 
     /**
      * 查询付款单

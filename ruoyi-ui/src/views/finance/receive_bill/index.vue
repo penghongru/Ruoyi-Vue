@@ -36,6 +36,16 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
+      <el-form-item label="发票状态" prop="billStatus">
+        <el-select v-model="queryParams.billStatus" placeholder="请选择发票状态" clearable>
+          <el-option
+            v-for="dict in dict.type.jiayuhua_bill_status"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
       <el-form-item label="发票日期">
         <el-date-picker
           v-model="daterangeBillDate"
@@ -121,7 +131,11 @@
       <el-table-column label="销售订单id" align="center" prop="salesOrderId" />
       <el-table-column label="我司账户id" align="center" prop="accountId" />
       <el-table-column label="付款金额" align="center" prop="paymentValue" />
-      <el-table-column label="发票状态" align="center" prop="billStatus" />
+      <el-table-column label="发票状态" align="center" prop="billStatus">
+        <template slot-scope="scope">
+          <dict-tag :options="dict.type.jiayuhua_bill_status" :value="scope.row.billStatus"/>
+        </template>
+      </el-table-column>
       <el-table-column label="发票日期" align="center" prop="billDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.billDate, '{y}-{m}-{d}') }}</span>
@@ -152,7 +166,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -166,10 +180,10 @@
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
         <el-form-item label="日期" prop="paymentDate">
           <el-date-picker clearable
-            v-model="form.paymentDate"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择日期">
+                          v-model="form.paymentDate"
+                          type="date"
+                          value-format="yyyy-MM-dd"
+                          placeholder="请选择日期">
           </el-date-picker>
         </el-form-item>
         <el-form-item label="销售订单id" prop="salesOrderId">
@@ -181,20 +195,30 @@
         <el-form-item label="付款金额" prop="paymentValue">
           <el-input v-model="form.paymentValue" placeholder="请输入付款金额" />
         </el-form-item>
+        <el-form-item label="发票状态" prop="billStatus">
+          <el-select v-model="form.billStatus" placeholder="请选择发票状态">
+            <el-option
+              v-for="dict in dict.type.jiayuhua_bill_status"
+              :key="dict.value"
+              :label="dict.label"
+              :value="dict.value"
+            ></el-option>
+          </el-select>
+        </el-form-item>
         <el-form-item label="发票日期" prop="billDate">
           <el-date-picker clearable
-            v-model="form.billDate"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择发票日期">
+                          v-model="form.billDate"
+                          type="date"
+                          value-format="yyyy-MM-dd"
+                          placeholder="请选择发票日期">
           </el-date-picker>
         </el-form-item>
         <el-form-item label="费用日期" prop="feeDate">
           <el-date-picker clearable
-            v-model="form.feeDate"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择费用日期">
+                          v-model="form.feeDate"
+                          type="date"
+                          value-format="yyyy-MM-dd"
+                          placeholder="请选择费用日期">
           </el-date-picker>
         </el-form-item>
         <el-form-item label="备注" prop="remark">
@@ -214,6 +238,7 @@ import { listReceive_bill, getReceive_bill, delReceive_bill, addReceive_bill, up
 
 export default {
   name: "Receive_bill",
+  dicts: ['jiayuhua_bill_status'],
   data() {
     return {
       // 遮罩层

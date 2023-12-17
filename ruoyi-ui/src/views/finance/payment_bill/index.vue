@@ -12,75 +12,14 @@
           end-placeholder="结束日期"
         ></el-date-picker>
       </el-form-item>
-      <el-form-item label="采购单id" prop="purchaseOrderId">
-        <el-input
-          v-model="queryParams.purchaseOrderId"
-          placeholder="请输入采购单id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="采购单" prop="purchaseOrderId">
+        <purchase-order-select v-model="queryParams.purchaseOrderId"/>
       </el-form-item>
-      <el-form-item label="商船订单id" prop="shipOrderId">
-        <el-input
-          v-model="queryParams.shipOrderId"
-          placeholder="请输入商船订单id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="商船订单" prop="shipOrderId">
+        <ship-order-select v-model="queryParams.shipOrderId"/>
       </el-form-item>
-      <el-form-item label="我司账户id" prop="accountId">
-        <el-input
-          v-model="queryParams.accountId"
-          placeholder="请输入我司账户id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="结算年" prop="settleYear">
-        <el-input
-          v-model="queryParams.settleYear"
-          placeholder="请输入结算年"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="结算月" prop="settleMonth">
-        <el-input
-          v-model="queryParams.settleMonth"
-          placeholder="请输入结算月"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="付款金额" prop="paymentValue">
-        <el-input
-          v-model="queryParams.paymentValue"
-          placeholder="请输入付款金额"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="发票日期">
-        <el-date-picker
-          v-model="daterangeBillDate"
-          style="width: 240px"
-          value-format="yyyy-MM-dd"
-          type="daterange"
-          range-separator="-"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-        ></el-date-picker>
-      </el-form-item>
-      <el-form-item label="费用日期">
-        <el-date-picker
-          v-model="daterangeFeeDate"
-          style="width: 240px"
-          value-format="yyyy-MM-dd"
-          type="daterange"
-          range-separator="-"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-        ></el-date-picker>
+      <el-form-item label="我司账户" prop="accountId">
+        <receive-account-select v-model="queryParams.accountId"/>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -121,7 +60,7 @@
           v-hasPermi="['finance:payment_bill:remove']"
         >删除</el-button>
       </el-col>
-      <el-col :span="1.5">
+      <el-col :span="1.5" v-if="false">
         <el-button
           type="warning"
           plain
@@ -136,19 +75,23 @@
 
     <el-table v-loading="loading" :data="payment_billList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="主键id" align="center" prop="id" />
       <el-table-column label="日期" align="center" prop="paymentDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.paymentDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="采购单id" align="center" prop="purchaseOrderId" />
-      <el-table-column label="商船订单id" align="center" prop="shipOrderId" />
-      <el-table-column label="我司账户id" align="center" prop="accountId" />
+      <el-table-column label="采购单" align="center" prop="purchaseOrderInfo.orderNum" />
+      <el-table-column label="商船订单" align="center" prop="shipOrderInfo.shipNum" />
+      <el-table-column label="我司账户" align="center" prop="companyReceiveAccountInfo.account" />
+      <el-table-column label="我司账户名称" align="center" prop="companyReceiveAccountInfo.name" />
       <el-table-column label="结算年" align="center" prop="settleYear" />
       <el-table-column label="结算月" align="center" prop="settleMonth" />
       <el-table-column label="付款金额" align="center" prop="paymentValue" />
-      <el-table-column label="发票状态" align="center" prop="billStatus" />
+      <el-table-column label="发票状态" align="center" prop="billStatus">
+        <template slot-scope="scope">
+          <dict-tag :options="dict.type.jiayuhua_bill_status" :value="scope.row.billStatus"/>
+        </template>
+      </el-table-column>
       <el-table-column label="发票日期" align="center" prop="billDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.billDate, '{y}-{m}-{d}') }}</span>
@@ -179,7 +122,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -199,14 +142,14 @@
             placeholder="请选择日期">
           </el-date-picker>
         </el-form-item>
-        <el-form-item label="采购单id" prop="purchaseOrderId">
-          <el-input v-model="form.purchaseOrderId" placeholder="请输入采购单id" />
+        <el-form-item label="采购单" prop="purchaseOrderId">
+          <purchase-order-select v-model="form.purchaseOrderId"/>
         </el-form-item>
-        <el-form-item label="商船订单id" prop="shipOrderId">
-          <el-input v-model="form.shipOrderId" placeholder="请输入商船订单id" />
+        <el-form-item label="商船订单" prop="shipOrderId">
+          <ship-order-select v-model="form.shipOrderId"/>
         </el-form-item>
-        <el-form-item label="我司账户id" prop="accountId">
-          <el-input v-model="form.accountId" placeholder="请输入我司账户id" />
+        <el-form-item label="我司账户" prop="accountId">
+          <receive-account-select v-model="form.accountId"/>
         </el-form-item>
         <el-form-item label="结算年" prop="settleYear">
           <el-input v-model="form.settleYear" placeholder="请输入结算年" />
@@ -216,6 +159,16 @@
         </el-form-item>
         <el-form-item label="付款金额" prop="paymentValue">
           <el-input v-model="form.paymentValue" placeholder="请输入付款金额" />
+        </el-form-item>
+        <el-form-item label="发票状态" prop="billStatus">
+          <el-select v-model="form.billStatus" placeholder="请选择发票状态">
+            <el-option
+              v-for="dict in dict.type.jiayuhua_bill_status"
+              :key="dict.value"
+              :label="dict.label"
+              :value="dict.value"
+            ></el-option>
+          </el-select>
         </el-form-item>
         <el-form-item label="发票日期" prop="billDate">
           <el-date-picker clearable
@@ -247,9 +200,14 @@
 
 <script>
 import { listPayment_bill, getPayment_bill, delPayment_bill, addPayment_bill, updatePayment_bill } from "@/api/finance/payment_bill";
+import PurchaseOrderSelect from "@/components/PurchaseOrder/PurchaseOrderSelect.vue";
+import ShipOrderSelect from "@/components/ShipOrder/ShipOrderSelect.vue";
+import ReceiveAccountSelect from "@/components/ReceiveAccount/ReceiveAccountSelect.vue";
 
 export default {
   name: "Payment_bill",
+  dicts: ['jiayuhua_bill_status'],
+  components: {ReceiveAccountSelect, ShipOrderSelect, PurchaseOrderSelect},
   data() {
     return {
       // 遮罩层
