@@ -89,20 +89,38 @@
       <el-table-column label="备注" align="center" prop="remark" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-edit"
-            @click="handleUpdate(scope.row)"
-            v-hasPermi="['finance:company_receive_account:edit']"
-          >修改</el-button>
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-delete"
-            @click="handleDelete(scope.row)"
-            v-hasPermi="['finance:company_receive_account:remove']"
-          >删除</el-button>
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-document"
+                @click="handleAccountDetail(scope.row)"
+                v-hasPermi="['purchase:supplier:edit']"
+              >明细
+              </el-button>
+            </el-col>
+            <el-col :span="12">
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-edit"
+                @click="handleUpdate(scope.row)"
+                v-hasPermi="['purchase:supplier:edit']"
+              >修改
+              </el-button>
+            </el-col>
+            <el-col :span="12">
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-delete"
+                @click="handleDelete(scope.row)"
+                v-hasPermi="['purchase:supplier:remove']"
+              >删除
+              </el-button>
+            </el-col>
+          </el-row>
         </template>
       </el-table-column>
     </el-table>
@@ -139,16 +157,29 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
+    <!-- 账户明细弹窗 -->
+    <el-dialog :title="accountDetail.title" :visible.sync="accountDetail.open" width="40vw" append-to-body>
+      <div style="width: 100%;height: 100%">
+        <receive-account-detail-table v-model="accountDetail.accountId" :dialog="true"/>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
 <script>
 import { listCompany_receive_account, getCompany_receive_account, delCompany_receive_account, addCompany_receive_account, updateCompany_receive_account } from "@/api/finance/company_receive_account";
+import ReceiveAccountDetailTable from "@/components/ReceiverAcountDetail/ReceiveAccountDetailTable.vue";
 
 export default {
   name: "Company_receive_account",
+  components: {ReceiveAccountDetailTable},
   data() {
     return {
+      accountDetail: {
+        open: false,
+        title: '',
+        accountId: '',
+      },
       // 遮罩层
       loading: true,
       // 选中数组
@@ -226,6 +257,11 @@ export default {
     resetQuery() {
       this.resetForm("queryForm");
       this.handleQuery();
+    },
+    handleAccountDetail(row) {
+      this.accountDetail.accountId = row.id;
+      this.accountDetail.title = "账户明细信息";
+      this.accountDetail.open = true;
     },
     // 多选框选中数据
     handleSelectionChange(selection) {
