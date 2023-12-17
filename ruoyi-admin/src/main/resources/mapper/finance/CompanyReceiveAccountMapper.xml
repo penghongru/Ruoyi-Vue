@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.finance.mapper.CompanyReceiveAccountMapper">
+    
+    <resultMap type="CompanyReceiveAccount" id="CompanyReceiveAccountResult">
+        <result property="id"    column="id"    />
+        <result property="name"    column="name"    />
+        <result property="totalName"    column="total_name"    />
+        <result property="account"    column="account"    />
+        <result property="openBank"    column="open_bank"    />
+        <result property="remark"    column="remark"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectCompanyReceiveAccountVo">
+        select id, name, total_name, account, open_bank, remark, create_by, create_time, update_by, update_time from jiayuhua_company_receive_account
+    </sql>
+
+    <select id="selectCompanyReceiveAccountListByIds" parameterType="String" resultMap="CompanyReceiveAccountResult">
+        <include refid="selectCompanyReceiveAccountVo"/>
+        where
+        id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        order by update_time desc
+    </select>
+
+    <select id="selectCompanyReceiveAccountList" parameterType="CompanyReceiveAccount" resultMap="CompanyReceiveAccountResult">
+        <include refid="selectCompanyReceiveAccountVo"/>
+        <where>  
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="totalName != null  and totalName != ''"> and total_name like concat('%', #{totalName}, '%')</if>
+            <if test="account != null  and account != ''"> and account like concat('%', #{account}, '%')</if>
+            <if test="openBank != null  and openBank != ''"> and open_bank = #{openBank}</if>
+        </where>
+        order by update_time desc
+    </select>
+    
+    <select id="selectCompanyReceiveAccountById" parameterType="Long" resultMap="CompanyReceiveAccountResult">
+        <include refid="selectCompanyReceiveAccountVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertCompanyReceiveAccount" parameterType="CompanyReceiveAccount" useGeneratedKeys="true" keyProperty="id">
+        insert into jiayuhua_company_receive_account
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="name != null">name,</if>
+            <if test="totalName != null">total_name,</if>
+            <if test="account != null">account,</if>
+            <if test="openBank != null">open_bank,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="name != null">#{name},</if>
+            <if test="totalName != null">#{totalName},</if>
+            <if test="account != null">#{account},</if>
+            <if test="openBank != null">#{openBank},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateCompanyReceiveAccount" parameterType="CompanyReceiveAccount">
+        update jiayuhua_company_receive_account
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="name != null">name = #{name},</if>
+            <if test="totalName != null">total_name = #{totalName},</if>
+            <if test="account != null">account = #{account},</if>
+            <if test="openBank != null">open_bank = #{openBank},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+
+
+    <delete id="deleteCompanyReceiveAccountById" parameterType="Long">
+        delete from jiayuhua_company_receive_account where id = #{id}
+    </delete>
+
+    <delete id="deleteCompanyReceiveAccountByIds" parameterType="String">
+        delete from jiayuhua_company_receive_account where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

@@ -836,7 +836,7 @@ create table jiayuhua_ship_package
     package_port_id       bigint(20) comment '装箱港口',
     package_storage_id    bigint(20) comment '装箱仓库',
     package_place         varchar(128) comment '装箱地点',
-    package_principal  bigint(20)   default 0 comment '装箱负责人id',
+    package_principal     bigint(20)   default 0 comment '装箱负责人id',
     ship_order_id         bigint(20) comment '商船预定id',
     fleet_id              bigint(20) comment '车队id',
     status                varchar(16)  default '' comment '集装箱状态',
@@ -870,7 +870,7 @@ create table jiayuhua_ship_package
     # 集装箱卸船信息
     unload_date           datetime comment '卸船日期',
     free_day              varchar(16)  default '0' comment '免堆期',
-    unload_principal             bigint(20)   default 0 comment '卸船负责人id',
+    unload_principal      bigint(20)   default 0 comment '卸船负责人id',
     # 集装箱费用信息
     sea_transport_fee     varchar(16)  default '0' comment '海运费',
     truck_transport_fee   varchar(16)  default '0' comment '汽运费',
@@ -1208,6 +1208,157 @@ create table jiayuhua_sales_rate
     primary key (id)
 ) engine = innodb
   auto_increment = 1000000 comment = '销售评分表';
+
+
+
+-- ----------------------------
+-- 41、我司收款账户表
+-- ----------------------------
+drop table if exists jiayuhua_company_receive_account;
+create table jiayuhua_company_receive_account
+(
+    id          bigint(20) not null auto_increment comment '主键id',
+    name        varchar(32)  default '' comment '名称',
+    total_name  varchar(128) default '' comment '全称',
+    account     varchar(64)  default '' comment '账户',
+    open_bank   varchar(255) default '' comment '开户行',
+    remark      varchar(128) default '' comment '备注',
+    create_by   varchar(64)  default '' comment '创建者',
+    create_time datetime comment '创建时间',
+    update_by   varchar(64)  default '' comment '更新者',
+    update_time datetime comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 1000000 comment = '我司收款账户表';
+
+-- ----------------------------
+-- 41、账户明细表
+-- ----------------------------
+drop table if exists jiayuhua_receive_account_detail;
+create table jiayuhua_receive_account_detail
+(
+    id            bigint(20) not null auto_increment comment '主键id',
+    account_id    bigint(20) not null comment '账户id',
+    receive_title varchar(64)  default '' comment '明细说明',
+    receive       varchar(32)  default '0' comment '收款金额',
+    payment       varchar(32)  default '0' comment '付款金额',
+    remark        varchar(128) default '' comment '备注',
+    create_by     varchar(64)  default '' comment '创建者',
+    create_time   datetime comment '创建时间',
+    update_by     varchar(64)  default '' comment '更新者',
+    update_time   datetime comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 1000000 comment = '账户明细表';
+-- ----------------------------
+-- 42、入库费用表
+-- ----------------------------
+drop table if exists jiayuhua_store_storage_fee;
+create table jiayuhua_store_storage_fee
+(
+    id               bigint(20) not null auto_increment comment '主键id',
+    store_storage_id bigint(20) not null comment '入库单id',
+    fee_date         datetime comment '费用日期',
+    remark           varchar(128) default '' comment '备注',
+    create_by        varchar(64)  default '' comment '创建者',
+    create_time      datetime comment '创建时间',
+    update_by        varchar(64)  default '' comment '更新者',
+    update_time      datetime comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 1000000 comment = '入库费用表';
+-- ----------------------------
+-- 43、付款单表
+-- ----------------------------
+drop table if exists jiayuhua_payment_bill;
+create table jiayuhua_payment_bill
+(
+    id                bigint(20) not null auto_increment comment '主键id',
+    payment_date      datetime comment '日期',
+    purchase_order_id bigint(20) comment '采购单id',
+    ship_order_id     bigint(20) comment '商船订单id',
+    account_id        bigint(20) comment '我司账户id',
+    settle_year       varchar(8)   default '' comment '结算年',
+    settle_month      varchar(4)   default '' comment '结算月',
+    payment_value     varchar(32)  default '0' comment '付款金额',
+    bill_status       varchar(16)  default '' comment '发票状态',
+    bill_date         datetime comment '发票日期',
+    fee_date          datetime comment '费用日期',
+    remark            varchar(128) default '' comment '备注',
+    create_by         varchar(64)  default '' comment '创建者',
+    create_time       datetime comment '创建时间',
+    update_by         varchar(64)  default '' comment '更新者',
+    update_time       datetime comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 1000000 comment = '付款单表';
+-- ----------------------------
+-- 44、收款单表
+-- ----------------------------
+drop table if exists jiayuhua_receive_bill;
+create table jiayuhua_receive_bill
+(
+    id             bigint(20) not null auto_increment comment '主键id',
+    payment_date   datetime comment '日期',
+    sales_order_id bigint(20) comment '销售订单id',
+    account_id     bigint(20) comment '我司账户id',
+    payment_value  varchar(32)  default '0' comment '付款金额',
+    bill_status    varchar(16)  default '' comment '发票状态',
+    bill_date      datetime comment '发票日期',
+    fee_date       datetime comment '费用日期',
+    remark         varchar(128) default '' comment '备注',
+    create_by      varchar(64)  default '' comment '创建者',
+    create_time    datetime comment '创建时间',
+    update_by      varchar(64)  default '' comment '更新者',
+    update_time    datetime comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 1000000 comment = '收款单表';
+-- ----------------------------
+-- 45、管理费用表
+-- ----------------------------
+drop table if exists jiayuhua_manage_fee;
+create table jiayuhua_manage_fee
+(
+    id            bigint(20) not null auto_increment comment '主键id',
+    fee_date      datetime comment '费用日期',
+    name          varchar(32)  default '' comment '姓名',
+    type          varchar(16)  default '' comment '类型',
+    payment_value varchar(16)  default '0' comment '应付金额',
+    real_payment  varchar(16)  default '0' comment '实付金额',
+    remark        varchar(255) default '' comment '摘要',
+    create_by     varchar(64)  default '' comment '创建者',
+    create_time   datetime comment '创建时间',
+    update_by     varchar(64)  default '' comment '更新者',
+    update_time   datetime comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 1000000 comment = '管理费用表';
+-- ----------------------------
+-- 46、财务费用表
+-- ----------------------------
+drop table if exists jiayuhua_finance_fee;
+create table jiayuhua_finance_fee
+(
+    id            bigint(20) not null auto_increment comment '主键id',
+    fee_date      datetime comment '费用日期',
+    account_id    bigint(20) comment '我司账户id',
+    type          varchar(16)  default '' comment '类型',
+    payment_value varchar(16)  default '0' comment '应付金额',
+    real_payment  varchar(16)  default '0' comment '实付金额',
+    remark        varchar(255) default '' comment '摘要',
+    create_by     varchar(64)  default '' comment '创建者',
+    create_time   datetime comment '创建时间',
+    update_by     varchar(64)  default '' comment '更新者',
+    update_time   datetime comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 1000000 comment = '财务费用表';
+
+
+
+
+
 
 
 

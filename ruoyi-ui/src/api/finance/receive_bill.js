@@ -1,0 +1,44 @@
+import request from '@/utils/request'
+
+// 查询收款单列表
+export function listReceive_bill(query) {
+  return request({
+    url: '/finance/receive_bill/list',
+    method: 'get',
+    params: query
+  })
+}
+
+// 查询收款单详细
+export function getReceive_bill(id) {
+  return request({
+    url: '/finance/receive_bill/' + id,
+    method: 'get'
+  })
+}
+
+// 新增收款单
+export function addReceive_bill(data) {
+  return request({
+    url: '/finance/receive_bill',
+    method: 'post',
+    data: data
+  })
+}
+
+// 修改收款单
+export function updateReceive_bill(data) {
+  return request({
+    url: '/finance/receive_bill',
+    method: 'put',
+    data: data
+  })
+}
+
+// 删除收款单
+export function delReceive_bill(id) {
+  return request({
+    url: '/finance/receive_bill/' + id,
+    method: 'delete'
+  })
+}

@@ -1,0 +1,110 @@
+package com.ruoyi.finance.service.impl;
+
+import java.util.List;
+import com.ruoyi.common.utils.DateUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import com.ruoyi.finance.mapper.PaymentBillMapper;
+import com.ruoyi.finance.domain.PaymentBill;
+import com.ruoyi.finance.service.IPaymentBillService;
+import com.ruoyi.common.utils.RequestThreadLocalUtil;
+
+import javax.annotation.Resource;
+
+/**
+ * 付款单Service业务层处理
+ * 
+ * @author hongru
+ * @date 2023-12-18
+ */
+@Service
+public class PaymentBillServiceImpl implements IPaymentBillService {
+    @Resource
+    private PaymentBillMapper paymentBillMapper;
+
+    /**
+     * 查询付款单
+     * 
+     * @param id 付款单主键
+     * @return 付款单
+     */
+    @Override
+    public PaymentBill selectPaymentBillById(Long id) {
+        return paymentBillMapper.selectPaymentBillById(id);
+    }
+
+    /**
+     * 查询付款单列表
+     * 
+     * @param paymentBill 付款单
+     * @return 付款单
+     */
+    @Override
+    public List<PaymentBill> selectPaymentBillList(PaymentBill paymentBill) {
+        return paymentBillMapper.selectPaymentBillList(paymentBill);
+    }
+
+
+    /**
+     * 查询付款单列表
+     *
+     * @param  ids
+     * @return 付款单集合
+     */
+    @Override
+    public List<PaymentBill> selectPaymentBillListByIds(Long[] ids){
+        return paymentBillMapper.selectPaymentBillListByIds(ids);
+    }
+
+    /**
+     * 新增付款单
+     * 
+     * @param paymentBill 付款单
+     * @return 结果
+     */
+    @Override
+    public PaymentBill insertPaymentBill(PaymentBill paymentBill) {
+        paymentBill.setCreateBy(RequestThreadLocalUtil.getLoginUser().getUsername());
+        paymentBill.setCreateTime(DateUtils.getNowDate());
+        paymentBill.setUpdateBy(RequestThreadLocalUtil.getLoginUser().getUsername());
+        paymentBill.setUpdateTime(DateUtils.getNowDate());
+        paymentBillMapper.insertPaymentBill(paymentBill);
+        return paymentBill;
+    }
+
+    /**
+     * 修改付款单
+     * 
+     * @param paymentBill 付款单
+     * @return 结果
+     */
+    @Override
+    public PaymentBill updatePaymentBill(PaymentBill paymentBill) {
+        paymentBill.setUpdateBy(RequestThreadLocalUtil.getLoginUser().getUsername());
+        paymentBill.setUpdateTime(DateUtils.getNowDate());
+        paymentBillMapper.updatePaymentBill(paymentBill);
+        return paymentBill;
+    }
+
+    /**
+     * 批量删除付款单
+     * 
+     * @param ids 需要删除的付款单主键
+     * @return 结果
+     */
+    @Override
+    public int deletePaymentBillByIds(Long[] ids) {
+        return paymentBillMapper.deletePaymentBillByIds(ids);
+    }
+
+    /**
+     * 删除付款单信息
+     * 
+     * @param id 付款单主键
+     * @return 结果
+     */
+    @Override
+    public int deletePaymentBillById(Long id) {
+        return paymentBillMapper.deletePaymentBillById(id);
+    }
+}

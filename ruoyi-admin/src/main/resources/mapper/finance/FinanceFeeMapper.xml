@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.finance.mapper.FinanceFeeMapper">
+    
+    <resultMap type="FinanceFee" id="FinanceFeeResult">
+        <result property="id"    column="id"    />
+        <result property="feeDate"    column="fee_date"    />
+        <result property="accountId"    column="account_id"    />
+        <result property="type"    column="type"    />
+        <result property="paymentValue"    column="payment_value"    />
+        <result property="realPayment"    column="real_payment"    />
+        <result property="remark"    column="remark"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectFinanceFeeVo">
+        select id, fee_date, account_id, type, payment_value, real_payment, remark, create_by, create_time, update_by, update_time from jiayuhua_finance_fee
+    </sql>
+
+    <select id="selectFinanceFeeListByIds" parameterType="String" resultMap="FinanceFeeResult">
+        <include refid="selectFinanceFeeVo"/>
+        where
+        id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        order by update_time desc
+    </select>
+
+    <select id="selectFinanceFeeList" parameterType="FinanceFee" resultMap="FinanceFeeResult">
+        <include refid="selectFinanceFeeVo"/>
+        <where>  
+            <if test="params.beginFeeDate != null and params.beginFeeDate != '' and params.endFeeDate != null and params.endFeeDate != ''"> and fee_date between #{params.beginFeeDate} and #{params.endFeeDate}</if>
+            <if test="accountId != null "> and account_id = #{accountId}</if>
+            <if test="type != null  and type != ''"> and type = #{type}</if>
+            <if test="paymentValue != null  and paymentValue != ''"> and payment_value = #{paymentValue}</if>
+            <if test="realPayment != null  and realPayment != ''"> and real_payment = #{realPayment}</if>
+        </where>
+        order by update_time desc
+    </select>
+    
+    <select id="selectFinanceFeeById" parameterType="Long" resultMap="FinanceFeeResult">
+        <include refid="selectFinanceFeeVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertFinanceFee" parameterType="FinanceFee" useGeneratedKeys="true" keyProperty="id">
+        insert into jiayuhua_finance_fee
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="feeDate != null">fee_date,</if>
+            <if test="accountId != null">account_id,</if>
+            <if test="type != null">type,</if>
+            <if test="paymentValue != null">payment_value,</if>
+            <if test="realPayment != null">real_payment,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="feeDate != null">#{feeDate},</if>
+            <if test="accountId != null">#{accountId},</if>
+            <if test="type != null">#{type},</if>
+            <if test="paymentValue != null">#{paymentValue},</if>
+            <if test="realPayment != null">#{realPayment},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateFinanceFee" parameterType="FinanceFee">
+        update jiayuhua_finance_fee
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="feeDate != null">fee_date = #{feeDate},</if>
+            <if test="accountId != null">account_id = #{accountId},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="paymentValue != null">payment_value = #{paymentValue},</if>
+            <if test="realPayment != null">real_payment = #{realPayment},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+
+
+    <delete id="deleteFinanceFeeById" parameterType="Long">
+        delete from jiayuhua_finance_fee where id = #{id}
+    </delete>
+
+    <delete id="deleteFinanceFeeByIds" parameterType="String">
+        delete from jiayuhua_finance_fee where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

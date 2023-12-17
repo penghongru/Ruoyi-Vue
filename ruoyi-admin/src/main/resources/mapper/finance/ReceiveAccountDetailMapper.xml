@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.finance.mapper.ReceiveAccountDetailMapper">
+    
+    <resultMap type="ReceiveAccountDetail" id="ReceiveAccountDetailResult">
+        <result property="id"    column="id"    />
+        <result property="accountId"    column="account_id"    />
+        <result property="receiveTitle"    column="receive_title"    />
+        <result property="receive"    column="receive"    />
+        <result property="payment"    column="payment"    />
+        <result property="remark"    column="remark"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectReceiveAccountDetailVo">
+        select id, account_id, receive_title, receive, payment, remark, create_by, create_time, update_by, update_time from jiayuhua_receive_account_detail
+    </sql>
+
+    <select id="selectReceiveAccountDetailListByIds" parameterType="String" resultMap="ReceiveAccountDetailResult">
+        <include refid="selectReceiveAccountDetailVo"/>
+        where
+        id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        order by update_time desc
+    </select>
+
+    <select id="selectReceiveAccountDetailList" parameterType="ReceiveAccountDetail" resultMap="ReceiveAccountDetailResult">
+        <include refid="selectReceiveAccountDetailVo"/>
+        <where>  
+            <if test="accountId != null "> and account_id = #{accountId}</if>
+            <if test="receiveTitle != null  and receiveTitle != ''"> and receive_title = #{receiveTitle}</if>
+            <if test="receive != null  and receive != ''"> and receive = #{receive}</if>
+            <if test="payment != null  and payment != ''"> and payment = #{payment}</if>
+        </where>
+        order by update_time desc
+    </select>
+    
+    <select id="selectReceiveAccountDetailById" parameterType="Long" resultMap="ReceiveAccountDetailResult">
+        <include refid="selectReceiveAccountDetailVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertReceiveAccountDetail" parameterType="ReceiveAccountDetail" useGeneratedKeys="true" keyProperty="id">
+        insert into jiayuhua_receive_account_detail
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="accountId != null">account_id,</if>
+            <if test="receiveTitle != null">receive_title,</if>
+            <if test="receive != null">receive,</if>
+            <if test="payment != null">payment,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="accountId != null">#{accountId},</if>
+            <if test="receiveTitle != null">#{receiveTitle},</if>
+            <if test="receive != null">#{receive},</if>
+            <if test="payment != null">#{payment},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateReceiveAccountDetail" parameterType="ReceiveAccountDetail">
+        update jiayuhua_receive_account_detail
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="accountId != null">account_id = #{accountId},</if>
+            <if test="receiveTitle != null">receive_title = #{receiveTitle},</if>
+            <if test="receive != null">receive = #{receive},</if>
+            <if test="payment != null">payment = #{payment},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+
+
+    <delete id="deleteReceiveAccountDetailById" parameterType="Long">
+        delete from jiayuhua_receive_account_detail where id = #{id}
+    </delete>
+
+    <delete id="deleteReceiveAccountDetailByIds" parameterType="String">
+        delete from jiayuhua_receive_account_detail where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
