@@ -1,8 +1,11 @@
 package com.ruoyi.finance.service.impl;
 
 import java.util.List;
+
 import com.ruoyi.common.utils.DateUtils;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.ruoyi.finance.domain.ReceiveBillWrapper;
+import com.ruoyi.finance.service.ICompanyReceiveAccountService;
+import com.ruoyi.sell.service.ISalesOrderService;
 import org.springframework.stereotype.Service;
 import com.ruoyi.finance.mapper.ReceiveBillMapper;
 import com.ruoyi.finance.domain.ReceiveBill;
@@ -13,7 +16,7 @@ import javax.annotation.Resource;
 
 /**
  * 收款单Service业务层处理
- * 
+ *
  * @author hongru
  * @date 2023-12-18
  */
@@ -22,9 +25,24 @@ public class ReceiveBillServiceImpl implements IReceiveBillService {
     @Resource
     private ReceiveBillMapper receiveBillMapper;
 
+    @Resource
+    private ISalesOrderService salesOrderService;
+
+    @Resource
+    private ICompanyReceiveAccountService companyReceiveAccountService;
+
+    @Override
+    public ReceiveBillWrapper wrapper(ReceiveBill paymentBill) {
+        ReceiveBillWrapper wrapper = new ReceiveBillWrapper();
+        wrapper.copySource(paymentBill);
+        wrapper.setCompanyReceiveAccountInfo(companyReceiveAccountService.selectCompanyReceiveAccountById(wrapper.getAccountId()));
+        wrapper.setSalesOrderInfo(salesOrderService.wrapper(salesOrderService.selectSalesOrderById(wrapper.getSalesOrderId())));
+        return wrapper;
+    }
+
     /**
      * 查询收款单
-     * 
+     *
      * @param id 收款单主键
      * @return 收款单
      */
@@ -35,7 +53,7 @@ public class ReceiveBillServiceImpl implements IReceiveBillService {
 
     /**
      * 查询收款单列表
-     * 
+     *
      * @param receiveBill 收款单
      * @return 收款单
      */
@@ -48,17 +66,17 @@ public class ReceiveBillServiceImpl implements IReceiveBillService {
     /**
      * 查询收款单列表
      *
-     * @param  ids
+     * @param ids
      * @return 收款单集合
      */
     @Override
-    public List<ReceiveBill> selectReceiveBillListByIds(Long[] ids){
+    public List<ReceiveBill> selectReceiveBillListByIds(Long[] ids) {
         return receiveBillMapper.selectReceiveBillListByIds(ids);
     }
 
     /**
      * 新增收款单
-     * 
+     *
      * @param receiveBill 收款单
      * @return 结果
      */
@@ -74,7 +92,7 @@ public class ReceiveBillServiceImpl implements IReceiveBillService {
 
     /**
      * 修改收款单
-     * 
+     *
      * @param receiveBill 收款单
      * @return 结果
      */
@@ -88,7 +106,7 @@ public class ReceiveBillServiceImpl implements IReceiveBillService {
 
     /**
      * 批量删除收款单
-     * 
+     *
      * @param ids 需要删除的收款单主键
      * @return 结果
      */
@@ -99,7 +117,7 @@ public class ReceiveBillServiceImpl implements IReceiveBillService {
 
     /**
      * 删除收款单信息
-     * 
+     *
      * @param id 收款单主键
      * @return 结果
      */

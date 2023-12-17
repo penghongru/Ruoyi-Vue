@@ -20,6 +20,16 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
+      <el-form-item label="类型" prop="type">
+        <el-select v-model="queryParams.type" placeholder="请选择类型" clearable>
+          <el-option
+            v-for="dict in dict.type.jiayuhua_manage_fee_type"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
       <el-form-item label="应付金额" prop="paymentValue">
         <el-input
           v-model="queryParams.paymentValue"
@@ -97,7 +107,11 @@
         </template>
       </el-table-column>
       <el-table-column label="姓名" align="center" prop="name" />
-      <el-table-column label="类型" align="center" prop="type" />
+      <el-table-column label="类型" align="center" prop="type">
+        <template slot-scope="scope">
+          <dict-tag :options="dict.type.jiayuhua_manage_fee_type" :value="scope.row.type"/>
+        </template>
+      </el-table-column>
       <el-table-column label="应付金额" align="center" prop="paymentValue" />
       <el-table-column label="实付金额" align="center" prop="realPayment" />
       <el-table-column label="摘要" align="center" prop="remark" />
@@ -120,7 +134,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -134,14 +148,24 @@
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
         <el-form-item label="费用日期" prop="feeDate">
           <el-date-picker clearable
-            v-model="form.feeDate"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择费用日期">
+                          v-model="form.feeDate"
+                          type="date"
+                          value-format="yyyy-MM-dd"
+                          placeholder="请选择费用日期">
           </el-date-picker>
         </el-form-item>
         <el-form-item label="姓名" prop="name">
           <el-input v-model="form.name" placeholder="请输入姓名" />
+        </el-form-item>
+        <el-form-item label="类型" prop="type">
+          <el-select v-model="form.type" placeholder="请选择类型">
+            <el-option
+              v-for="dict in dict.type.jiayuhua_manage_fee_type"
+              :key="dict.value"
+              :label="dict.label"
+              :value="dict.value"
+            ></el-option>
+          </el-select>
         </el-form-item>
         <el-form-item label="应付金额" prop="paymentValue">
           <el-input v-model="form.paymentValue" placeholder="请输入应付金额" />
@@ -166,6 +190,7 @@ import { listManage_fee, getManage_fee, delManage_fee, addManage_fee, updateMana
 
 export default {
   name: "Manage_fee",
+  dicts: ['jiayuhua_manage_fee_type'],
   data() {
     return {
       // 遮罩层
