@@ -123,20 +123,38 @@
       <el-table-column label="备注" align="center" prop="remark" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-edit"
-            @click="handleUpdate(scope.row)"
-            v-hasPermi="['sell:sales_order:edit']"
-          >修改</el-button>
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-delete"
-            @click="handleDelete(scope.row)"
-            v-hasPermi="['sell:sales_order:remove']"
-          >删除</el-button>
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-s-order"
+                @click="handleSalesOrderDetail(scope.row)"
+                v-hasPermi="['store:storage:edit']"
+              >详情
+              </el-button>
+            </el-col>
+            <el-col :span="12">
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-edit"
+                @click="handleUpdate(scope.row)"
+                v-hasPermi="['store:storage:edit']"
+              >修改
+              </el-button>
+            </el-col>
+            <el-col :span="12">
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-delete"
+                @click="handleDelete(scope.row)"
+                v-hasPermi="['store:storage:remove']"
+              >删除
+              </el-button>
+            </el-col>
+          </el-row>
         </template>
       </el-table-column>
     </el-table>
@@ -286,6 +304,13 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
+    <!-- 销售订单详情对话框 -->
+    <el-dialog :title="orderDetail.title" :visible.sync="orderDetail.open" width="60vw"
+               append-to-body>
+      <div style="width: 100%;height: 100%">
+        <sale-order-detail-table v-model="orderDetail.salesOrderId" :dialog="true"/>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
@@ -295,13 +320,20 @@ import CustomerSelect from "@/components/Customer/CustomerSelect.vue";
 import ProductSelect from "@/components/Product/ProductSelect.vue";
 import UserSelect from "@/components/SysUser/UserSelect.vue";
 import PortSelect from "@/components/port/PortSelect.vue";
+import ShipPackageExceptionTable from "@/components/ShipPackageException/ShipPackageExceptionTable.vue";
+import SaleOrderDetailTable from "@/components/SaleOrderDetail/SaleOrderDetailTable.vue";
 
 export default {
   name: "Sales_order",
-  components: {PortSelect, UserSelect, ProductSelect, CustomerSelect},
+  components: {SaleOrderDetailTable, ShipPackageExceptionTable, PortSelect, UserSelect, ProductSelect, CustomerSelect},
   dicts: ['jiayuhua_yes_no','jiayuhua_sales_order_status','jiayuhua_sale_order_pick_type'],
   data() {
     return {
+      orderDetail: {
+        open: false,
+        salesOrderId: '',
+        title: '',
+      },
       // 遮罩层
       loading: true,
       // 选中数组
@@ -422,6 +454,11 @@ export default {
       this.reset();
       this.open = true;
       this.title = "添加销售订单";
+    },
+    handleSalesOrderDetail(row) {
+      this.orderDetail.open = true;
+      this.orderDetail.salesOrderId = row.id;
+      this.orderDetail.title = "销售订单信息"
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
