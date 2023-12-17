@@ -111,7 +111,7 @@
       <el-table-column label="传真" align="center" prop="fax"/>
       <el-table-column label="账期" align="center" prop="accountPeriod" />
       <el-table-column label="收货地址" align="center" prop="shipAddress" />
-      <el-table-column label="送货片区港口id" align="center" prop="shipPortId" />
+      <el-table-column label="送货片区港口" align="center" prop="portInfo.name" />
       <el-table-column label="授信额度" align="center" prop="creditLine" />
       <el-table-column label="执照到期时间" align="center" prop="licenseExpiry" width="180">
         <template slot-scope="scope">
