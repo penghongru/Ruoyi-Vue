@@ -56,7 +56,7 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="account_detailList" @selection-change="handleSelectionChange">
+    <el-table v-loading="loading" :data="account_detailList" @row-click="handleInfoDisplay" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="账户" align="center" prop="accountInfo.account" />
       <el-table-column label="账户名称" align="center" prop="accountInfo.name" />
@@ -64,24 +64,6 @@
       <el-table-column label="收款金额" align="center" prop="receive" />
       <el-table-column label="付款金额" align="center" prop="payment" />
       <el-table-column label="备注" align="center" prop="remark" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" fixed="right">
-        <template slot-scope="scope">
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-edit"
-            @click="handleUpdate(scope.row)"
-            v-hasPermi="['finance:account_detail:edit']"
-          >修改</el-button>
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-delete"
-            @click="handleDelete(scope.row)"
-            v-hasPermi="['finance:account_detail:remove']"
-          >删除</el-button>
-        </template>
-      </el-table-column>
     </el-table>
 
     <pagination
@@ -92,24 +74,66 @@
       @pagination="getList"
     />
 
+
+    <!-- 账户明细信息对话框 -->
+    <el-dialog :visible.sync="infoDisplay.open" width="60vw"
+               append-to-body>
+      <el-descriptions style="margin-top: 20px" title="账户明细信息" :column="4"  border>
+        <template slot="extra">
+          <el-button type="primary" size="small" @click="handleUpdate(form)">修改</el-button>
+          <el-button type="primary" size="small" @click="handleDelete(form)">删除</el-button>
+        </template>
+        <el-descriptions-item label="账户">
+          {{form.accountInfo === undefined ? '' : form.accountInfo.account}}
+        </el-descriptions-item>
+        <el-descriptions-item label="账户名称">
+          {{form.accountInfo === undefined ? '' : form.accountInfo.name}}
+        </el-descriptions-item>
+        <el-descriptions-item label="明细说明">
+          {{form.receiveTitle}}
+        </el-descriptions-item>
+        <el-descriptions-item label="收款金额">
+          {{form.receive}}
+        </el-descriptions-item>
+        <el-descriptions-item label="付款金额">
+          {{form.payment}}
+        </el-descriptions-item>
+        <el-descriptions-item label="备注">
+          {{form.remark}}
+        </el-descriptions-item>
+      </el-descriptions>
+    </el-dialog>
+
     <!-- 添加或修改账户明细对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="账户" prop="accountId">
-          <receive-account-select v-model="form.accountId" :disable="dialog"/>
-        </el-form-item>
-        <el-form-item label="明细说明" prop="receiveTitle">
-          <el-input v-model="form.receiveTitle" placeholder="请输入明细说明" />
-        </el-form-item>
-        <el-form-item label="收款金额" prop="receive">
-          <el-input v-model="form.receive" placeholder="请输入收款金额" />
-        </el-form-item>
-        <el-form-item label="付款金额" prop="payment">
-          <el-input v-model="form.payment" placeholder="请输入付款金额" />
-        </el-form-item>
-        <el-form-item label="备注" prop="remark">
-          <el-input v-model="form.remark" placeholder="请输入备注" />
-        </el-form-item>
+    <el-dialog :title="title" :visible.sync="open" width="60vw" append-to-body>
+      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
+        <el-row :gutter="20">
+          <el-col :span="6">
+            <el-form-item label="账户" prop="accountId">
+              <receive-account-select v-model="form.accountId" :disable="dialog"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="明细说明" prop="receiveTitle">
+              <el-input v-model="form.receiveTitle" placeholder="请输入明细说明" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="收款金额" prop="receive">
+              <el-input v-model="form.receive" placeholder="请输入收款金额" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="付款金额" prop="payment">
+              <el-input v-model="form.payment" placeholder="请输入付款金额" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="备注" prop="remark">
+              <el-input v-model="form.remark" type="textarea" placeholder="请输入备注" />
+            </el-form-item>
+          </el-col>
+        </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
@@ -136,6 +160,10 @@ export default {
   components: {ReceiveAccountSelect},
   data() {
     return {
+      // 信息弹窗
+      infoDisplay: {
+        open: false,
+      },
       // 遮罩层
       loading: true,
       // 选中数组
@@ -230,14 +258,18 @@ export default {
       this.title = "添加账户明细";
     },
     /** 修改按钮操作 */
-    handleUpdate(row) {
+    handleInfoDisplay(row) {
       this.reset();
       const id = row.id || this.ids
       getAccount_detail(id).then(response => {
         this.form = response.data;
-        this.open = true;
-        this.title = "修改账户明细";
+        this.infoDisplay.open = true;
       });
+    },
+    /** 修改按钮操作 */
+    handleUpdate(row) {
+      this.open = true;
+      this.title = "修改账户明细";
     },
     /** 提交按钮 */
     submitForm() {

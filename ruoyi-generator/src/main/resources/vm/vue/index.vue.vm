@@ -113,7 +113,7 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="${businessName}List" @selection-change="handleSelectionChange">
+    <el-table v-loading="loading" :data="${businessName}List" @row-click="handleInfoDisplay" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
 #foreach($column in $columns)
 #set($javaField=$column.javaField)
@@ -151,30 +151,6 @@
       <el-table-column label="${comment}" align="center" prop="${javaField}" />
 #end
 #end
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" fixed="right">
-        <template slot-scope="scope">
-          <el-row :gutter="20">
-            <el-col :span="12">
-              <el-button
-                size="mini"
-                type="text"
-                icon="el-icon-edit"
-                @click="handleUpdate(scope.row)"
-                v-hasPermi="['${moduleName}:${businessName}:edit']"
-            >修改</el-button>
-            </el-col>
-            <el-col :span="12">
-              <el-button
-                  size="mini"
-                  type="text"
-                  icon="el-icon-delete"
-                  @click="handleDelete(scope.row)"
-                  v-hasPermi="['${moduleName}:${businessName}:remove']"
-              >删除</el-button>
-            </el-col>
-          </el-row>
-        </template>
-      </el-table-column>
     </el-table>
 
     <pagination
@@ -185,9 +161,132 @@
       @pagination="getList"
     />
 
+
+    <!-- ${functionName}信息对话框 -->
+    <el-dialog :visible.sync="infoDisplay.open" width="60vw"
+               append-to-body>
+      <el-descriptions style="margin-top: 20px" title="${functionName}信息" :column="4"  border>
+        <template slot="extra">
+          <el-button type="primary" size="small" @click="handleUpdate(form)">修改</el-button>
+          <el-button type="primary" size="small" @click="handleDelete(form)">删除</el-button>
+        </template>
+          #foreach($column in $columns)
+              #set($field=$column.javaField)
+              #if($column.insert && !$column.pk)
+                  #if(($column.usableColumn) || (!$column.superColumn))
+                      #set($parentheseIndex=$column.columnComment.indexOf("（"))
+                      #if($parentheseIndex != -1)
+                          #set($comment=$column.columnComment.substring(0, $parentheseIndex))
+                      #else
+                          #set($comment=$column.columnComment)
+                      #end
+                      #set($dictType=$column.dictType)
+                      #if($column.htmlType == "input")
+                      <el-descriptions-item label="${comment}">
+                        {{form.${field}}}
+                      </el-descriptions-item>
+                      #elseif($column.htmlType == "imageUpload")
+                        <el-descriptions-item label="${comment}">
+                          <el-image
+                              style="width: 100px; height: 100px"
+                              :src="form.${field}"
+                              :fit="fit"></el-image>
+                        </el-descriptions-item>
+                      #elseif($column.htmlType == "fileUpload")
+                        <el-descriptions-item label="${comment}">
+                          {{form.${field}}}
+                        </el-descriptions-item>
+                      #elseif($column.htmlType == "editor")
+                        <el-descriptions-item label="${comment}">
+                          {{form.${field}}}
+                        </el-descriptions-item>
+                      #elseif($column.htmlType == "select" && "" != $dictType)
+                        <el-descriptions-item label="${comment}">
+                          {{dict.type.${dictType}[dict.type.${dictType}.map(item => item.value).indexOf(form.${field})].label}}
+                        </el-descriptions-item>
+                      #elseif($column.htmlType == "select" && $dictType)
+                        <el-descriptions-item label="${comment}">
+                          {{form.${field}}}
+                        </el-descriptions-item>
+                      #elseif($column.htmlType == "checkbox" && "" != $dictType)
+                        <el-form-item label="${comment}" prop="${field}">
+                        <el-descriptions-item label="${comment}">
+                          {{form.${field}}}
+                        </el-descriptions-item>
+                      #elseif($column.htmlType == "checkbox" && $dictType)
+                        <el-descriptions-item label="${comment}">
+                          {{form.${field}}}
+                        </el-descriptions-item>
+                      #elseif($column.htmlType == "radio" && "" != $dictType)
+                        <el-descriptions-item label="${comment}">
+                          {{form.${field}}}
+                        </el-descriptions-item>
+                      #elseif($column.htmlType == "radio" && $dictType)
+                        <el-descriptions-item label="${comment}">
+                          {{form.${field}}}
+                        </el-descriptions-item>
+                      #elseif($column.htmlType == "datetime")
+                        <el-form-item label="${comment}" prop="${field}">
+                        <el-descriptions-item label="${comment}">
+                          {{parseTime(form.${field}, '{y}-{m}-{d}')}}
+                        </el-descriptions-item>
+                      #elseif($column.htmlType == "textarea")
+                        <el-descriptions-item label="${comment}">
+                          {{form.${field}}}
+                        </el-descriptions-item>
+                      #end
+                  #end
+              #end
+          #end
+          #if($table.sub)
+            <el-divider content-position="center">${subTable.functionName}信息</el-divider>
+            <el-table :data="${subclassName}List" :row-class-name="row${subClassName}Index" @selection-change="handle${subClassName}SelectionChange" ref="${subclassName}">
+              <el-table-column type="selection" width="50" align="center" />
+              <el-table-column label="序号" align="center" prop="index" width="50"/>
+                #foreach($column in $subTable.columns)
+                    #set($javaField=$column.javaField)
+                    #set($parentheseIndex=$column.columnComment.indexOf("（"))
+                    #if($parentheseIndex != -1)
+                        #set($comment=$column.columnComment.substring(0, $parentheseIndex))
+                    #else
+                        #set($comment=$column.columnComment)
+                    #end
+                    #if($column.pk || $javaField == ${subTableFkclassName})
+                    #elseif($column.list && $column.htmlType == "input")
+                      <el-table-column label="$comment" prop="${javaField}" width="150">
+                        <template slot-scope="scope">
+                          {{scope.row.$javaField}}
+                        </template>
+                      </el-table-column>
+                    #elseif($column.list && $column.htmlType == "datetime")
+                      <el-table-column label="$comment" prop="${javaField}" width="240">
+                        <template slot-scope="scope">
+                          {{parseTime(cope.row.$javaField, '{y}-{m}-{d}')}}
+                        </template>
+                      </el-table-column>
+                    #elseif($column.list && ($column.htmlType == "select" || $column.htmlType == "radio") && "" != $column.dictType)
+                      <el-table-column label="$comment" prop="${javaField}" width="150">
+                        <template slot-scope="scope">
+                          {{scope.row.$javaField}}
+                        </template>
+                      </el-table-column>
+                    #elseif($column.list && ($column.htmlType == "select" || $column.htmlType == "radio") && "" == $column.dictType)
+                      <el-table-column label="$comment" prop="${javaField}" width="150">
+                        <template slot-scope="scope">
+                          {{scope.row.$javaField}}
+                        </template>
+                      </el-table-column>
+                    #end
+                #end
+            </el-table>
+          #end
+      </el-descriptions>
+    </el-dialog>
+
     <!-- 添加或修改${functionName}对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="40vw" append-to-body>
+    <el-dialog :title="title" :visible.sync="open" width="60vw" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
+        <el-row :gutter="20">
 #foreach($column in $columns)
 #set($field=$column.javaField)
 #if($column.insert && !$column.pk)
@@ -200,96 +299,121 @@
 #end
 #set($dictType=$column.dictType)
 #if($column.htmlType == "input")
-        <el-form-item label="${comment}" prop="${field}">
-          <el-input v-model="form.${field}" placeholder="请输入${comment}" />
-        </el-form-item>
+         <el-col :span="6">
+           <el-form-item label="${comment}" prop="${field}">
+             <el-input v-model="form.${field}" placeholder="请输入${comment}" />
+           </el-form-item>
+         </el-col>
 #elseif($column.htmlType == "imageUpload")
-        <el-form-item label="${comment}" prop="${field}">
-          <image-upload v-model="form.${field}"/>
-        </el-form-item>
+         <el-col :span="6">
+           <el-form-item label="${comment}" prop="${field}">
+             <image-upload v-model="form.${field}"/>
+           </el-form-item>
+         </el-col>
 #elseif($column.htmlType == "fileUpload")
-        <el-form-item label="${comment}" prop="${field}">
-          <file-upload v-model="form.${field}"/>
-        </el-form-item>
+         <el-col :span="12">
+           <el-form-item label="${comment}" prop="${field}">
+             <file-upload v-model="form.${field}"/>
+           </el-form-item>
+         </el-col>
 #elseif($column.htmlType == "editor")
-        <el-form-item label="${comment}">
-          <editor v-model="form.${field}" :min-height="192"/>
-        </el-form-item>
+         <el-col :span="24">
+           <el-form-item label="${comment}">
+             <editor v-model="form.${field}" :min-height="192"/>
+           </el-form-item>
+         </el-col>
 #elseif($column.htmlType == "select" && "" != $dictType)
-        <el-form-item label="${comment}" prop="${field}">
-          <el-select v-model="form.${field}" placeholder="请选择${comment}">
-            <el-option
-              v-for="dict in dict.type.${dictType}"
-              :key="dict.value"
-              :label="dict.label"
-#if($column.javaType == "Integer" || $column.javaType == "Long")
-              :value="parseInt(dict.value)"
-#else
-              :value="dict.value"
-#end
-            ></el-option>
-          </el-select>
-        </el-form-item>
+         <el-col :span="6">
+           <el-form-item label="${comment}" prop="${field}">
+             <el-select v-model="form.${field}" placeholder="请选择${comment}">
+               <el-option
+                   v-for="dict in dict.type.${dictType}"
+                   :key="dict.value"
+                   :label="dict.label"
+                   #if($column.javaType == "Integer" || $column.javaType == "Long")
+                   :value="parseInt(dict.value)"
+                   #else
+                   :value="dict.value"
+                   #end
+               ></el-option>
+             </el-select>
+           </el-form-item>
+         </el-col>
 #elseif($column.htmlType == "select" && $dictType)
-        <el-form-item label="${comment}" prop="${field}">
-          <el-select v-model="form.${field}" placeholder="请选择${comment}">
-            <el-option label="请选择字典生成" value="" />
-          </el-select>
-        </el-form-item>
+         <el-col :span="6">
+           <el-form-item label="${comment}" prop="${field}">
+             <el-select v-model="form.${field}" placeholder="请选择${comment}">
+               <el-option label="请选择字典生成" value="" />
+             </el-select>
+           </el-form-item>
+         </el-col>
 #elseif($column.htmlType == "checkbox" && "" != $dictType)
-        <el-form-item label="${comment}" prop="${field}">
-          <el-checkbox-group v-model="form.${field}">
-            <el-checkbox
-              v-for="dict in dict.type.${dictType}"
-              :key="dict.value"
-              :label="dict.value">
-              {{dict.label}}
-            </el-checkbox>
-          </el-checkbox-group>
-        </el-form-item>
+         <el-col :span="6">
+           <el-form-item label="${comment}" prop="${field}">
+             <el-checkbox-group v-model="form.${field}">
+               <el-checkbox
+                   v-for="dict in dict.type.${dictType}"
+                   :key="dict.value"
+                   :label="dict.value">
+                 {{dict.label}}
+               </el-checkbox>
+             </el-checkbox-group>
+           </el-form-item>
+         </el-col>
 #elseif($column.htmlType == "checkbox" && $dictType)
-        <el-form-item label="${comment}" prop="${field}">
-          <el-checkbox-group v-model="form.${field}">
-            <el-checkbox>请选择字典生成</el-checkbox>
-          </el-checkbox-group>
-        </el-form-item>
+          <el-col :span="6">
+            <el-form-item label="${comment}" prop="${field}">
+              <el-checkbox-group v-model="form.${field}">
+                <el-checkbox>请选择字典生成</el-checkbox>
+              </el-checkbox-group>
+            </el-form-item>
+          </el-col>
 #elseif($column.htmlType == "radio" && "" != $dictType)
-        <el-form-item label="${comment}" prop="${field}">
-          <el-radio-group v-model="form.${field}">
-            <el-radio
-              v-for="dict in dict.type.${dictType}"
-              :key="dict.value"
-#if($column.javaType == "Integer" || $column.javaType == "Long")
-              :label="parseInt(dict.value)"
-#else
-              :label="dict.value"
-#end
-            >{{dict.label}}</el-radio>
-          </el-radio-group>
-        </el-form-item>
+         <el-col :span="6">
+           <el-form-item label="${comment}" prop="${field}">
+             <el-radio-group v-model="form.${field}">
+               <el-radio
+                   v-for="dict in dict.type.${dictType}"
+                   :key="dict.value"
+                   #if($column.javaType == "Integer" || $column.javaType == "Long")
+                   :label="parseInt(dict.value)"
+                   #else
+                   :label="dict.value"
+                   #end
+               >{{dict.label}}</el-radio>
+             </el-radio-group>
+           </el-form-item>
+         </el-col>
 #elseif($column.htmlType == "radio" && $dictType)
-        <el-form-item label="${comment}" prop="${field}">
-          <el-radio-group v-model="form.${field}">
-            <el-radio label="1">请选择字典生成</el-radio>
-          </el-radio-group>
-        </el-form-item>
+         <el-col :span="6">
+           <el-form-item label="${comment}" prop="${field}">
+            <el-radio-group v-model="form.${field}">
+              <el-radio label="1">请选择字典生成</el-radio>
+            </el-radio-group>
+          </el-form-item>
+         </el-col>
 #elseif($column.htmlType == "datetime")
-        <el-form-item label="${comment}" prop="${field}">
-          <el-date-picker clearable
-            v-model="form.${field}"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择${comment}">
-          </el-date-picker>
-        </el-form-item>
+         <el-col :span="6">
+           <el-form-item label="${comment}" prop="${field}">
+             <el-date-picker clearable
+                             v-model="form.${field}"
+                             type="date"
+                             value-format="yyyy-MM-dd"
+                             placeholder="请选择${comment}">
+             </el-date-picker>
+           </el-form-item>
+         </el-col>
 #elseif($column.htmlType == "textarea")
-        <el-form-item label="${comment}" prop="${field}">
-          <el-input v-model="form.${field}" type="textarea" placeholder="请输入内容" />
-        </el-form-item>
+         <el-col :span="24">
+           <el-form-item label="${comment}" prop="${field}">
+             <el-input v-model="form.${field}" type="textarea" placeholder="请输入内容" />
+           </el-form-item>
+         </el-col>
 #end
 #end
 #end
 #end
+        </el-row>
 #if($table.sub)
         <el-divider content-position="center">${subTable.functionName}信息</el-divider>
         <el-row :gutter="10" class="mb8">
@@ -368,6 +492,10 @@ export default {
 #end
   data() {
     return {
+      // 信息弹窗
+      infoDisplay: {
+        open: false,
+      },
       // 遮罩层
       loading: true,
       // 选中数组
@@ -502,29 +630,33 @@ export default {
       this.single = selection.length!==1
       this.multiple = !selection.length
     },
-    /** 新增按钮操作 */
+    /** 行点击按钮操作 */
     handleAdd() {
       this.reset();
       this.open = true;
       this.title = "添加${functionName}";
     },
     /** 修改按钮操作 */
-    handleUpdate(row) {
+    handleInfoDisplay(row) {
       this.reset();
       const ${pkColumn.javaField} = row.${pkColumn.javaField} || this.ids
       get${BusinessName}(${pkColumn.javaField}).then(response => {
         this.form = response.data;
-#foreach ($column in $columns)
-#if($column.htmlType == "checkbox")
-        this.form.$column.javaField = this.form.${column.javaField}.split(",");
-#end
-#end
-#if($table.sub)
-        this.${subclassName}List = response.data.${subclassName}List;
-#end
-        this.open = true;
-        this.title = "修改${functionName}";
+          #foreach ($column in $columns)
+              #if($column.htmlType == "checkbox")
+                this.form.$column.javaField = this.form.${column.javaField}.split(",");
+              #end
+          #end
+          #if($table.sub)
+            this.${subclassName}List = response.data.${subclassName}List;
+          #end
+        this.infoDisplay.open = true;
       });
+    },
+    /** 修改按钮操作 */
+    handleUpdate(row) {
+      this.open = true;
+      this.title = "修改${functionName}";
     },
     /** 提交按钮 */
     submitForm() {

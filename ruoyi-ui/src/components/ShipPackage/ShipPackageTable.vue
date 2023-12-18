@@ -664,6 +664,7 @@
           {{ form.packagePrincipalInfo === undefined ? '' : form.packagePrincipalInfo.userName}}
         </el-descriptions-item>
         <el-descriptions-item label="集装箱状态">
+          {{ form.status }}
         </el-descriptions-item>
         <el-descriptions-item label="商船预定">
           {{form.shipOrderInfo === undefined ? '' :  form.shipOrderInfo.shipNum}}
@@ -678,7 +679,6 @@
           {{ form.remark}}
         </el-descriptions-item>
       </el-descriptions>
-
       <el-descriptions style="margin-top: 20px" title="过磅信息" :column="4"  border>
         <el-descriptions-item label="港磅编号">
           {{ form.portPoundNum}}
@@ -1058,9 +1058,9 @@ export default {
       this.title = "添加集装箱";
     },
     getActiveStatus(row) {
-      return this.dict.type.jiayuhua_package_status.map(item => item.value).indexOf(row.status);
+      return this.dict.type.jiayuhua_package_status.map(item => item.value).indexOf(row.status) + 1;
     },
-    /** 修改按钮操作 */
+    /** 点击行按钮操作 */
     handleInfoDisplay(row) {
       this.reset();
       const id = row.id || this.ids
@@ -1073,13 +1073,8 @@ export default {
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
-      this.reset();
-      const id = row.id || this.ids
-      getShip_package(id).then(response => {
-        this.form = response.data;
-        this.open = true;
-        this.title = "修改集装箱";
-      });
+      this.open = true;
+      this.title = "修改集装箱";
     },
     /** 提交按钮 */
     submitForm() {
