@@ -1,13 +1,13 @@
 <template>
   <div class="app-container">
-    <customer-visit-record-table/>
+    <company-visit-record-table type="销售客户"/>
   </div>
 </template>
 
 <script>
-import CustomerVisitRecordTable from "@/components/Customer/CustomerVisitRecordTable.vue";
+import CompanyVisitRecordTable from "@/components/Company/CompanyVisitRecordTable.vue";
 
 export default {
-  components: {CustomerVisitRecordTable}
+  components: {CompanyVisitRecordTable}
 }
 </script>

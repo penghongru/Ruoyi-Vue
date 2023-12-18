@@ -1,11 +1,11 @@
 <template>
-  <supplier-table />
+  <company-visit-record-table type="供应商"/>
 </template>
 
 <script>
-import SupplierTable from "@/components/supplier/SupplierTable.vue";
+import CompanyVisitRecordTable from "@/components/Company/CompanyVisitRecordTable.vue";
 
 export default {
-  components: {SupplierTable}
+  components: {CompanyVisitRecordTable}
 }
 </script>

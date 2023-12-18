@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.basic.mapper.CompanyVisitRecordMapper">
+    
+    <resultMap type="CompanyVisitRecord" id="CompanyVisitRecordResult">
+        <result property="id"    column="id"    />
+        <result property="type"    column="type"    />
+        <result property="companyId"    column="company_id"    />
+        <result property="content"    column="content"    />
+        <result property="status"    column="status"    />
+        <result property="principal"    column="principal"    />
+        <result property="visitExpiry"    column="visit_expiry"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectCompanyVisitRecordVo">
+        select id, type, company_id, content, status, principal, visit_expiry, create_by, create_time, update_by, update_time from jiayuhua_company_visit_record
+    </sql>
+
+    <select id="selectCompanyVisitRecordListByIds" parameterType="String" resultMap="CompanyVisitRecordResult">
+        <include refid="selectCompanyVisitRecordVo"/>
+        where
+        id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        order by update_time desc
+    </select>
+
+    <select id="selectCompanyVisitRecordList" parameterType="CompanyVisitRecord" resultMap="CompanyVisitRecordResult">
+        <include refid="selectCompanyVisitRecordVo"/>
+        <where>  
+            <if test="type != null  and type != ''"> and type = #{type}</if>
+            <if test="companyId != null "> and company_id = #{companyId}</if>
+            <if test="content != null  and content != ''"> and content = #{content}</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+            <if test="principal != null "> and principal = #{principal}</if>
+            <if test="visitExpiry != null "> and visit_expiry = #{visitExpiry}</if>
+        </where>
+        order by update_time desc
+    </select>
+    
+    <select id="selectCompanyVisitRecordById" parameterType="Long" resultMap="CompanyVisitRecordResult">
+        <include refid="selectCompanyVisitRecordVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertCompanyVisitRecord" parameterType="CompanyVisitRecord" useGeneratedKeys="true" keyProperty="id">
+        insert into jiayuhua_company_visit_record
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="type != null">type,</if>
+            <if test="companyId != null">company_id,</if>
+            <if test="content != null">content,</if>
+            <if test="status != null">status,</if>
+            <if test="principal != null">principal,</if>
+            <if test="visitExpiry != null">visit_expiry,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="type != null">#{type},</if>
+            <if test="companyId != null">#{companyId},</if>
+            <if test="content != null">#{content},</if>
+            <if test="status != null">#{status},</if>
+            <if test="principal != null">#{principal},</if>
+            <if test="visitExpiry != null">#{visitExpiry},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateCompanyVisitRecord" parameterType="CompanyVisitRecord">
+        update jiayuhua_company_visit_record
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="type != null">type = #{type},</if>
+            <if test="companyId != null">company_id = #{companyId},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="principal != null">principal = #{principal},</if>
+            <if test="visitExpiry != null">visit_expiry = #{visitExpiry},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+
+
+    <delete id="deleteCompanyVisitRecordById" parameterType="Long">
+        delete from jiayuhua_company_visit_record where id = #{id}
+    </delete>
+
+    <delete id="deleteCompanyVisitRecordByIds" parameterType="String">
+        delete from jiayuhua_company_visit_record where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

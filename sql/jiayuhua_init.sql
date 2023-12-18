@@ -44,9 +44,7 @@ create table jiayuhua_company
 ) engine = innodb
   auto_increment = 1000000 comment = '公司表';
 #----------------------------------------------------------------------------------------------------------------------
--- ----------------------------
--- 2、附件表
--- ----------------------------
+#----------------------------------- 附件表 ----------------------------------------------------------------------------
 drop table if exists jiayuhua_appendix;
 create table jiayuhua_appendix
 (
@@ -61,10 +59,8 @@ create table jiayuhua_appendix
     primary key (id)
 ) engine = innodb
   auto_increment = 1000000 comment = '附件表';
-
--- ----------------------------
--- 3、公司附件关联表
--- ----------------------------
+#----------------------------------------------------------------------------------------------------------------------
+#----------------------------------- 公司附件关联表 ----------------------------------------------------------------------
 drop table if exists jiayuhua_rel_company_appendix;
 create table jiayuhua_rel_company_appendix
 (
@@ -77,15 +73,8 @@ create table jiayuhua_rel_company_appendix
     primary key (company_id, appendix_id)
 ) engine = innodb
   auto_increment = 1000000 comment = '公司附件关联表';
--- ----------------------------
--- 4、港口表
--- ----------------------------
-drop table if exists jiayuhua_port;
-
-
--- ----------------------------
--- 5、商品表
--- ----------------------------
+#----------------------------------------------------------------------------------------------------------------------
+#----------------------------------- 商品表 ----------------------------------------------------------------------------
 drop table if exists jiayuhua_product;
 create table jiayuhua_product
 (
@@ -99,21 +88,8 @@ create table jiayuhua_product
     primary key (id)
 ) engine = innodb
   auto_increment = 1000000 comment = '商品表';
-
--- ----------------------------
--- 6、船务公司表
--- ----------------------------
-drop table if exists jiayuhua_ship_company;
-
--- ----------------------------
--- 7、车队表
--- ----------------------------
-drop table if exists jiayuhua_fleet;
-
-
--- ----------------------------
--- 8、销售区域表
--- ----------------------------
+#----------------------------------------------------------------------------------------------------------------------
+#----------------------------------- 销售区域表 -------------------------------------------------------------------------
 drop table if exists jiayuhua_sales_area;
 create table jiayuhua_sales_area
 (
@@ -128,103 +104,67 @@ create table jiayuhua_sales_area
     primary key (id)
 ) engine = innodb
   auto_increment = 1000000 comment = '销售区域表';
+#----------------------------------------------------------------------------------------------------------------------
+#----------------------------------- 拜访记录表 -------------------------------------------------------------------------
+drop table if exists jiayuhua_company_visit_record;
+create table jiayuhua_company_visit_record
+(
+    id           bigint(20) not null auto_increment comment '主键id',
+    type         varchar(16) comment '客户类型',
+    company_id   bigint(20) comment '客户id',
+    content      varchar(128) default '' comment '拜访内容',
+    status       varchar(32)  default '' comment '状态',
+    principal    bigint(20) comment '我司负责人id',
+    visit_expiry timestamp comment '拜访时间',
+    create_by    varchar(64)  default '' comment '创建者',
+    create_time  datetime comment '创建时间',
+    update_by    varchar(64)  default '' comment '更新者',
+    update_time  datetime comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 1000000 comment = '拜访记录表';
 
+
+
+-- ----------------------------
+-- 4、港口表
+-- ----------------------------
+drop table if exists jiayuhua_port;
+-- ----------------------------
+-- 6、船务公司表
+-- ----------------------------
+drop table if exists jiayuhua_ship_company;
+
+-- ----------------------------
+-- 7、车队表
+-- ----------------------------
+drop table if exists jiayuhua_fleet;
+-- ----------------------------
+-- 8、销售区域表
+-- ----------------------------
 -- ----------------------------
 -- 9、融资单位表
 -- ----------------------------
 drop table if exists jiayuhua_finance_unit;
-
-
 -- ----------------------------
 -- 10、仓储单位表
 -- ----------------------------
 drop table if exists jiayuhua_store_unit;
-
-
 -- ----------------------------
 -- 10、港口相关单位表
 -- ----------------------------
 drop table if exists jiayuhua_port_related_unit;
-create table jiayuhua_port_related_unit
-(
-    id                     bigint(20) not null auto_increment comment '主键id',
-    name                   varchar(128)        default '' comment '名称',
-    tax_id                 varchar(128)        default '' comment '税号',
-    credit_id              varchar(128)        default '' comment '信用代码',
-    register_address       varchar(255)        default '' comment '注册地址',
-    register_capital       varchar(64)         default '' comment '注册资金',
-    collection_name        varchar(64)         default '' comment '收款人',
-    collection_account     varchar(64)         default '' comment '收款账户',
-    bank_name              varchar(128)        default '' comment '开户行名称',
-    principal              bigint(20) not null default 0 comment '我司负责人id',
-    business_contract      varchar(64)         default '' comment '业务联系人',
-    business_contract_tel  varchar(64)         default '' comment '业务联系电话',
-    business_principal     varchar(64)         default '' comment '业务负责人',
-    business_principal_tel varchar(64)         default '' comment '业务负责电话',
-    statement_contract     varchar(64)         default '' comment '对账联系人',
-    statement_tel          varchar(32)         default '' comment '对账联系电话',
-    email                  varchar(128)        default '' comment '邮箱',
-    fax                    varchar(16)         default '' comment '传真',
-    invoice_name           varchar(128)        default '' comment '开票名称',
-    invoice_tax_id         varchar(64)         default '' comment '开票税号',
-    invoice_address        varchar(255)        default '' comment '开票地址',
-    invoice_tel            varchar(32)         default '' comment '开票电话',
-    create_by              varchar(64)         default '' comment '创建者',
-    create_time            datetime comment '创建时间',
-    update_by              varchar(64)         default '' comment '更新者',
-    update_time            datetime comment '更新时间',
-    primary key (id)
-) engine = innodb
-  auto_increment = 7000000 comment = '港口相关单位表';
-
-
 -- ----------------------------
 -- 11、港口相关单位费用表
 -- ----------------------------
 drop table if exists jiayuhua_port_related_unit_fee;
-create table jiayuhua_port_related_unit_fee
-(
-    id          bigint(20) not null auto_increment comment '主键id',
-    unit_id     bigint(20) not null comment '港口相关单位id',
-    name        varchar(128) default '' comment '名称',
-    type        varchar(32)  default '' comment '费用类型',
-    fee         varchar(32)  default '' comment '费用',
-    create_by   varchar(64)  default '' comment '创建者',
-    create_time datetime comment '创建时间',
-    update_by   varchar(64)  default '' comment '更新者',
-    update_time datetime comment '更新时间',
-    primary key (id)
-) engine = innodb
-  auto_increment = 1000000 comment = '港口相关单位费用表';
-
-
 -- ----------------------------
 -- 12、供应商表
 -- ----------------------------
 drop table if exists jiayuhua_supplier;
-
-
 -- ----------------------------
 -- 13、供应商拜访记录表
 -- ----------------------------
-drop table if exists jiayuhua_supplier_visit_record;
-create table jiayuhua_supplier_visit_record
-(
-    id           bigint(20) not null auto_increment comment '主键id',
-    supplier_id  bigint(20) not null comment '供应商id',
-    content      varchar(128)        default '' comment '拜访内容',
-    status       varchar(32)         default '' comment '状态',
-    principal    bigint(20) not null default 0 comment '我司负责人id',
-    visit_expiry timestamp           default current_timestamp() comment '拜访时间时间',
-    create_by    varchar(64)         default '' comment '创建者',
-    create_time  datetime comment '创建时间',
-    update_by    varchar(64)         default '' comment '更新者',
-    update_time  datetime comment '更新时间',
-    primary key (id)
-) engine = innodb
-  auto_increment = 1000000 comment = '供应商拜访记录表';
-
-
 -- ----------------------------
 -- 14、仓储协议表
 -- ----------------------------
@@ -514,21 +454,6 @@ drop table if exists jiayuhua_customer;
 -- 27、销售客户拜访记录表
 -- ----------------------------
 drop table if exists jiayuhua_customer_visit_record;
-create table jiayuhua_customer_visit_record
-(
-    id           bigint(20) not null auto_increment comment '主键id',
-    customer_id  bigint(20) not null comment '销售客户id',
-    content      varchar(128)        default '' comment '拜访内容',
-    status       varchar(32)         default '' comment '状态',
-    principal    bigint(20) not null default 0 comment '我司负责人id',
-    visit_expiry timestamp           default current_timestamp() comment '拜访时间时间',
-    create_by    varchar(64)         default '' comment '创建者',
-    create_time  datetime comment '创建时间',
-    update_by    varchar(64)         default '' comment '更新者',
-    update_time  datetime comment '更新时间',
-    primary key (id)
-) engine = innodb
-  auto_increment = 1000000 comment = '销售客户拜访记录表';
 
 -- ----------------------------
 -- 28、采购评分表

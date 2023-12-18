@@ -3,17 +3,22 @@ package com.ruoyi.basic.service.impl;
 import com.ruoyi.basic.domain.Appendix;
 import com.ruoyi.common.utils.bean.BeanUtils;
 
+import java.util.Collections;
 import java.util.List;
 
 public interface AppendixWrapper  extends AppendixSource{
 
-    List<Appendix> getImgList();
+    default List<Appendix> getImgList(){
+        return Collections.emptyList();
+    }
 
-    List<Appendix> getFileList();
+    default List<Appendix> getFileList(){
+        return Collections.emptyList();
+    }
 
-    void setImgList(List<Appendix> imgList);
+    default void setImgList(List<Appendix> imgList){};
 
-    void setFileList(List<Appendix> fileList);
+    default void setFileList(List<Appendix> fileList){}
 
     default void copySource(AppendixSource source){
         BeanUtils.copyBeanProp(this, source);
