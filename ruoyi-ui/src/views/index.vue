@@ -176,11 +176,8 @@
         </el-col>
       </el-row>
       <el-row :gutter="20">
-        <el-col :span="12" style="margin-top: 40px">
+        <el-col :span="24" style="margin-top: 40px">
           <profit-bar-chart :year="selectYear" style="height: 50vh"/>
-        </el-col>
-        <el-col :span="12" style="margin-top: 20px">
-          <el-calendar/>
         </el-col>
       </el-row>
     </div>
