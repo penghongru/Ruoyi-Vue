@@ -239,7 +239,10 @@
             <el-button type="primary" size="small" @click="handleVisitRecord(form)">拜访记录</el-button>
           </template>
           <template v-if="type === '仓库'">
-            <el-button type="primary" size="small" @click="handleAgreement(form)">仓储协议</el-button>
+            <el-button type="primary" size="small" @click="handleStoreAgreement(form)">仓储协议</el-button>
+          </template>
+          <template v-if="type === '融资单位'">
+            <el-button type="primary" size="small" @click="handleFinanceAgreement(form)">融资协议</el-button>
           </template>
           <el-button type="primary" size="small" @click="handleUpdate(form)">修改</el-button>
           <el-button type="primary" size="small" @click="handleDelete(form)">删除</el-button>
@@ -654,8 +657,11 @@
     <el-dialog  title="拜访记录" :visible.sync="visitRecord.open" width="60vw" append-to-body>
       <company-visit-record-table :type="type" v-model="visitRecord.companyId" :dialog="true"/>
     </el-dialog>
-    <el-dialog  title="仓储协议" :visible.sync="agreement.open" width="60vw" append-to-body>
-      <store-agreement-table :type="type" v-model="agreement.companyId" :dialog="true"/>
+    <el-dialog  title="仓储协议" :visible.sync="storeAgreement.open" width="60vw" append-to-body>
+      <store-agreement-table :type="type" v-model="storeAgreement.companyId" :dialog="true"/>
+    </el-dialog>
+    <el-dialog  title="融资协议" :visible.sync="financeAgreement.open" width="60vw" append-to-body>
+      <finance-agreement-table :type="type" v-model="financeAgreement.companyId" :dialog="true"/>
     </el-dialog>
 
   </div>
@@ -668,6 +674,7 @@ import PortSelect from "@/components/port/PortSelect.vue";
 import SalesAreaSelect from "@/components/SalesArea/SalesAreaSelect.vue";
 import CompanyVisitRecordTable from "@/components/Company/CompanyVisitRecordTable.vue";
 import StoreAgreementTable from "@/components/StoreUnit/StoreAgreementTable.vue";
+import FinanceAgreementTable from "@/components/FinanceAgreement/FinanceAgreementTable.vue";
 
 export default {
   props: {
@@ -676,7 +683,9 @@ export default {
       default: null,
     }
   },
-  components: {StoreAgreementTable, CompanyVisitRecordTable, SalesAreaSelect, PortSelect, UserSelect},
+  components: {
+    FinanceAgreementTable,
+    StoreAgreementTable, CompanyVisitRecordTable, SalesAreaSelect, PortSelect, UserSelect},
   dicts: ['jiayuhua_belong', 'jiayuhua_property_right'],
   data() {
     return {
@@ -684,7 +693,11 @@ export default {
         open: false,
         companyId: null,
       },
-      agreement: {
+      storeAgreement: {
+        open: false,
+        companyId: null,
+      },
+      financeAgreement: {
         open: false,
         companyId: null,
       },
@@ -855,9 +868,14 @@ export default {
       this.visitRecord.open = true;
     },
     /** 仓储协议弹窗 **/
-    handleAgreement(row) {
-      this.agreement.companyId = row.id;
-      this.agreement.open = true;
+    handleStoreAgreement(row) {
+      this.storeAgreement.companyId = row.id;
+      this.storeAgreement.open = true;
+    },
+    /** 融资协议弹窗 **/
+    handleFinanceAgreement(row) {
+      this.financeAgreement.companyId = row.id;
+      this.financeAgreement.open = true;
     },
     /** 修改按钮操作 */
     handleUpdate(row) {

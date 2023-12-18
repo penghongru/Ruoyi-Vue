@@ -1,6 +1,8 @@
 package com.ruoyi.purchase.service.impl;
 
 import java.util.List;
+
+import com.ruoyi.basic.service.ICompanyService;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.purchase.domain.*;
 import com.ruoyi.purchase.service.IFinanceUnitService;
@@ -26,7 +28,7 @@ public class FinanceAgreementServiceImpl implements IFinanceAgreementService {
     private FinanceAgreementMapper financeAgreementMapper;
 
     @Resource
-    private IFinanceUnitService financeUnitService;
+    private ICompanyService companyService;
 
 
 
@@ -34,7 +36,7 @@ public class FinanceAgreementServiceImpl implements IFinanceAgreementService {
     public FinanceAgreementWrapper wrapper(FinanceAgreement financeAgreement) {
         FinanceAgreementWrapper wrapper = new FinanceAgreementWrapper();
         wrapper.copySource(financeAgreement);
-        wrapper.setFinanceUnitInfo(financeUnitService.selectFinanceUnitById(financeAgreement.getFinanceCompanyId()));
+        wrapper.setFinanceUnitInfo(companyService.wrapper(companyService.selectCompanyById(wrapper.getFinanceCompanyId())));
         return wrapper;
     }
 
