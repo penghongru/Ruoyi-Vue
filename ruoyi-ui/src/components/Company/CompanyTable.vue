@@ -233,9 +233,6 @@
           <el-button type="primary" size="small" @click="handleUpdate(form)">修改</el-button>
           <el-button type="primary" size="small" @click="handleDelete(form)">删除</el-button>
         </template>
-        <el-descriptions-item label="类型">
-          {{form.type}}
-        </el-descriptions-item>
         <el-descriptions-item label="名称">
           {{form.name}}
         </el-descriptions-item>
