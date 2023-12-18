@@ -148,8 +148,6 @@
 
     <el-table v-loading="loading" :data="companyList" @row-click="handleInfoDisplay" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="主键id" align="center" prop="id" />
-      <el-table-column label="类型" align="center" prop="type" />
       <el-table-column label="名称" align="center" prop="name" />
       <el-table-column label="税号" align="center" prop="taxId" />
       <el-table-column label="信用代码" align="center" prop="creditId" />
@@ -359,6 +357,42 @@
           </el-descriptions-item>
         </template>
       </el-descriptions>
+      <el-divider />
+      <el-row :gutter="20">
+        <el-col :span="8">
+          <div style="font-weight: bold;font-size: 16px;color: rgb(105,100,100);">图片附件:多图点击打开左右切换展示</div>
+        </el-col>
+        <el-col :span="16">
+          <div style="font-weight: bold;font-size: 16px;color: rgb(105,100,100);">文件附件:</div>
+        </el-col>
+      </el-row>
+      <el-row :gutter="20" style="margin-top: 10px">
+        <el-col :span="8">
+          <image-preview :src="form.imgUrlList" style="width: 10vw;height: 10vw"/>
+        </el-col>
+        <el-col :span="16">
+          <el-table :data="form.fileList">
+            <el-table-column label="文件名称" align="center" prop="name" >
+              <template slot-scope="scope">
+                <div style="color: #4AB7BD;cursor: pointer" @click="downloadFile(scope.row)">{{scope.row.name}}</div>
+              </template>
+            </el-table-column>
+            <el-table-column label="类型" align="center" prop="type" />
+            <el-table-column label="创建者" align="center" prop="createBy" />
+            <el-table-column label="创建时间" align="center" prop="createTime" width="180">
+              <template slot-scope="scope">
+                <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d}') }}</span>
+              </template>
+            </el-table-column>
+            <el-table-column label="更新者" align="center" prop="updateBy" />
+            <el-table-column label="更新时间" align="center" prop="updateTime" width="180">
+              <template slot-scope="scope">
+                <span>{{ parseTime(scope.row.updateTime, '{y}-{m}-{d}') }}</span>
+              </template>
+            </el-table-column>
+          </el-table>
+        </el-col>
+      </el-row>
     </el-dialog>
 
     <!-- 添加或修改公司对话框 -->
@@ -590,6 +624,18 @@
             </el-col>
           </template>
         </el-row>
+        <el-divider>图片附件</el-divider>
+        <el-row :gutter="20" style="margin-top: 10px">
+          <el-col :span="24">
+            <image-upload v-model="form.imgUrlList"/>
+          </el-col>
+        </el-row>
+        <el-divider>文件附件</el-divider>
+        <el-row :gutter="20" style="margin-top: 10px">
+          <el-col :span="24">
+            <file-upload v-model="form.fileUrlList"/>
+          </el-col>
+        </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
@@ -765,7 +811,7 @@ export default {
     handleAdd() {
       this.reset();
       this.open = true;
-      this.title = "添加公司";
+      this.title = "添加" + this.type;
     },
     /** 修改按钮操作 */
     handleInfoDisplay(row) {
@@ -773,18 +819,58 @@ export default {
       const id = row.id || this.ids
       getCompany(id).then(response => {
         this.form = response.data;
+        this.form.imgUrlList = this.form.imgList.map(v => v.url).join(',');
+        this.form.fileUrlList = this.form.fileList.map(v => v.url).join(',');
         this.infoDisplay.open = true;
       });
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
       this.open = true;
-      this.title = "修改公司";
+      this.title = "修改" + this.type;
     },
     /** 提交按钮 */
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
+          if(this.form.imgUrlList !== undefined && this.form.imgUrlList !== null && this.form.imgUrlList !== '') {
+            let imgUrlList = this.form.imgUrlList.split(',')
+            if (imgUrlList === null) {
+              imgUrlList = [];
+            }
+            this.form.imgList = [];
+            imgUrlList.forEach(imgUrl => {
+              let uploadFileName = imgUrl.replace(/(.*\/)*([^.]+).*/ig, "$2");
+              let imgType = imgUrl.replace(/.+\./, "");
+              let split = uploadFileName.split('_');
+              let imgName = split.slice(0, split.length - 1).join('_')
+              console.log('imageName', imgName)
+              console.log('imgType', imgType)
+              this.form.imgList.push({
+                name: imgName,
+                type: imgType,
+                url: imgUrl
+              })
+            })
+          }
+          if(this.form.fileUrlList !== undefined && this.form.fileUrlList !== null && this.form.fileUrlList !== '') {
+            let fileUrlList = this.form.fileUrlList.split(',');
+            if (fileUrlList === null) {
+              fileUrlList = [];
+            }
+            this.form.fileList = [];
+            fileUrlList.forEach(fileUrl => {
+              let uploadFileName = fileUrl.replace(/(.*\/)*([^.]+).*/ig, "$2");
+              let fileType = fileUrl.replace(/.+\./, "");
+              let split = uploadFileName.split('_');
+              let fileName = split.slice(0, split.length - 1).join('_')
+              this.form.fileList.push({
+                name: fileName,
+                type: fileType,
+                url: fileUrl
+              })
+            })
+          }
           if (this.form.id != null) {
             updateCompany(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");
