@@ -103,7 +103,7 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="ship_packageList" @selection-change="handleSelectionChange">
+    <el-table v-loading="loading" :data="ship_packageList" @row-click="handleInfoDisplay" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center"/>
       <el-table-column label="编号" align="center" prop="packageNum"/>
       <el-table-column label="父箱" align="center" prop="parentPackageInfo.packageNum">
@@ -149,42 +149,6 @@
         </template>
       </el-table-column>
       <el-table-column label="备注" align="center" prop="remark"/>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" fixed="right">
-        <template slot-scope="scope">
-          <el-row :gutter="20">
-            <el-col :span="12">
-              <el-button
-                size="mini"
-                type="text"
-                icon="el-icon-s-order"
-                @click="handleShipPackageException(scope.row)"
-                v-hasPermi="['store:storage:edit']"
-              >异常
-              </el-button>
-            </el-col>
-            <el-col :span="12">
-              <el-button
-                size="mini"
-                type="text"
-                icon="el-icon-edit"
-                @click="handleUpdate(scope.row)"
-                v-hasPermi="['store:storage:edit']"
-              >修改
-              </el-button>
-            </el-col>
-            <el-col :span="12">
-              <el-button
-                size="mini"
-                type="text"
-                icon="el-icon-delete"
-                @click="handleDelete(scope.row)"
-                v-hasPermi="['store:storage:remove']"
-              >删除
-              </el-button>
-            </el-col>
-          </el-row>
-        </template>
-      </el-table-column>
     </el-table>
 
     <pagination
@@ -653,6 +617,186 @@
         <ship-package-exception-table v-model="shipPackageException.shipPackageId" :dialog="true"/>
       </div>
     </el-dialog>
+    <!-- 集装箱信息对话框 -->
+    <el-dialog :title="infoDisplay.title" :visible.sync="infoDisplay.open" width="60vw"
+               append-to-body>
+      <div class="app-container">
+        <el-steps :space="200" :active="getActiveStatus(form)" finish-status="success" align-center>
+          <template v-for="status in dict.type.jiayuhua_package_status">
+            <el-step :title="status.label"/>
+          </template>
+        </el-steps>
+      </div>
+      <el-descriptions style="margin-top: 20px" title="集装箱信息" :column="4"  border>
+        <template slot="extra">
+          <el-button type="primary" size="small" @click="handleShipPackageException(form)">异常</el-button>
+          <el-button type="primary" size="small" @click="handleUpdate(form)">修改</el-button>
+          <el-button type="primary" size="small" @click="handleDelete(form)">删除</el-button>
+        </template>
+        <el-descriptions-item label="集装箱编号">
+          {{ form.packageNum }}
+        </el-descriptions-item>
+        <el-descriptions-item label="天气">
+          {{ form.weather }}
+        </el-descriptions-item>
+        <el-descriptions-item label="商品">
+          {{ form.productId }}
+        </el-descriptions-item>
+        <el-descriptions-item label="商品数量">
+          {{ form.productCount }}
+        </el-descriptions-item>
+        <el-descriptions-item label="装箱点类型">
+          {{ form.packagePlaceType }}
+        </el-descriptions-item>
+        <el-descriptions-item label="装箱点类型">
+          {{ form.packagePlaceType }}
+        </el-descriptions-item>
+        <el-descriptions-item label="装箱港口"  v-if="form.packagePlaceType === '港口'">
+          {{ form.packagePortInfo === undefined ? '' :  form.packagePortInfo.name }}
+        </el-descriptions-item>
+        <el-descriptions-item label="装箱仓库"  v-if="form.packagePlaceType === '仓库'">
+          {{ form.packageStoreUnitInfo === undefined ? '' :  form.packageStoreUnitInfo.name }}
+        </el-descriptions-item>
+        <el-descriptions-item label="装箱日期">
+          {{parseTime(form.packageDate, '{y}-{m}-{d}')}}
+        </el-descriptions-item>
+        <el-descriptions-item label="装箱负责人">
+          {{ form.packagePrincipalInfo === undefined ? '' : form.packagePrincipalInfo.userName}}
+        </el-descriptions-item>
+        <el-descriptions-item label="集装箱状态">
+        </el-descriptions-item>
+        <el-descriptions-item label="商船预定">
+          {{form.shipOrderInfo === undefined ? '' :  form.shipOrderInfo.shipNum}}
+        </el-descriptions-item>
+        <el-descriptions-item label="车队">
+          {{form.fleetInfo === undefined ? '' :  form.fleetInfo.name}}
+        </el-descriptions-item>
+        <el-descriptions-item label="装箱地点">
+          {{ form.packagePlace}}
+        </el-descriptions-item>
+        <el-descriptions-item label="备注">
+          {{ form.remark}}
+        </el-descriptions-item>
+      </el-descriptions>
+
+      <el-descriptions style="margin-top: 20px" title="过磅信息" :column="4"  border>
+        <el-descriptions-item label="港磅编号">
+          {{ form.portPoundNum}}
+        </el-descriptions-item>
+        <el-descriptions-item label="港磅称重日期">
+          {{ parseTime(form.portPoundDate, '{y}-{m}-{d}')}}
+        </el-descriptions-item>
+        <el-descriptions-item label="港磅重量">
+          {{ form.portPoundWeight}}
+        </el-descriptions-item>
+        <el-descriptions-item label="港磅负责人">
+          {{ form.portPoundPrincipalInfo === undefined ? '' : form.portPoundPrincipalInfo.userName}}
+        </el-descriptions-item>
+        <el-descriptions-item label="库磅重量">
+          {{ form.storePoundWeight}}
+        </el-descriptions-item>
+        <el-descriptions-item label="库磅负责人">
+          {{ form.storePoundPrincipalInfo === undefined ? '' : form.storePoundPrincipalInfo.userName}}
+        </el-descriptions-item>
+      </el-descriptions>
+      <el-descriptions style="margin-top: 20px" title="质检信息" :column="4"  border>
+        <el-descriptions-item label="质检日期">
+          {{ parseTime(form.inspectionDate, '{y}-{m}-{d}')}}
+        </el-descriptions-item>
+        <el-descriptions-item label="车号">
+          {{ form.carNum}}
+        </el-descriptions-item>
+        <el-descriptions-item label="封号">
+          {{ form.sealNum}}
+        </el-descriptions-item>
+        <el-descriptions-item label="进港小号">
+          {{ form.inboundTrumpet}}
+        </el-descriptions-item>
+        <el-descriptions-item label="箱量">
+          {{ form.packageCount}}
+        </el-descriptions-item>
+        <el-descriptions-item label="箱重">
+          {{ form.volume}}
+        </el-descriptions-item>
+        <el-descriptions-item label="水分%">
+          {{ form.moisture}}
+        </el-descriptions-item>
+        <el-descriptions-item label="容重">
+          {{ form.weight}}
+        </el-descriptions-item>
+        <el-descriptions-item label="霉变与坏死粒%">
+          {{ form.rotten}}
+        </el-descriptions-item>
+        <el-descriptions-item label="其他粮质情况">
+          {{ form.extQuality}}
+        </el-descriptions-item>
+        <el-descriptions-item label="产地">
+          {{ form.origin}}
+        </el-descriptions-item>
+        <el-descriptions-item label="是否粘贴">
+          {{ form.stick}}
+        </el-descriptions-item>
+        <el-descriptions-item label="是否打发泡">
+          {{ form.foamFill}}
+        </el-descriptions-item>
+        <el-descriptions-item label="是否投药">
+          {{ form.medicPut}}
+        </el-descriptions-item>
+        <el-descriptions-item label="呕吐毒素检测">
+          {{ form.vomit}}
+        </el-descriptions-item>
+        <el-descriptions-item label="赤霉毒素检测">
+          {{ form.gibberella}}
+        </el-descriptions-item>
+      </el-descriptions>
+      <el-descriptions style="margin-top: 20px" title="卸船信息" :column="3"  border>
+        <el-descriptions-item label="卸船日期">
+          {{ parseTime(form.unloadDate, '{y}-{m}-{d}')}}
+        </el-descriptions-item>
+        <el-descriptions-item label="免堆期">
+          {{ form.freeDay}}
+        </el-descriptions-item>
+        <el-descriptions-item label="卸船负责人">
+          {{ form.unLoadPrincipalInfo === undefined ? '' : form.unLoadPrincipalInfo.userName}}
+        </el-descriptions-item>
+      </el-descriptions>
+      <el-descriptions style="margin-top: 20px" title="费用信息" :column="4"  border>
+        <el-descriptions-item label="海运费">
+          {{ form.seaTransportFee}}
+        </el-descriptions-item>
+        <el-descriptions-item label="汽运费">
+          {{ form.truckTransportFee}}
+        </el-descriptions-item>
+        <el-descriptions-item label="港杂费">
+          {{ form.portChargeFee}}
+        </el-descriptions-item>
+        <el-descriptions-item label="打单费">
+          {{ form.orderFee}}
+        </el-descriptions-item>
+        <el-descriptions-item label="开票费">
+          {{ form.billFee}}
+        </el-descriptions-item>
+        <el-descriptions-item label="利息">
+          {{ form.interest}}
+        </el-descriptions-item>
+        <el-descriptions-item label="租金">
+          {{ form.rent}}
+        </el-descriptions-item>
+        <el-descriptions-item label="过磅费">
+          {{ form.outPoundFee}}
+        </el-descriptions-item>
+        <el-descriptions-item label="仓储费">
+          {{ form.storeFee}}
+        </el-descriptions-item>
+        <el-descriptions-item label="铁路运输费">
+          {{ form.railTransportFee}}
+        </el-descriptions-item>
+        <el-descriptions-item label="保险费">
+          {{ form.insuranceFee}}
+        </el-descriptions-item>
+      </el-descriptions>
+    </el-dialog>
+
   </div>
 </template>
 
@@ -675,6 +819,7 @@ import ShipUnloadTable from "@/components/ShipUnload/ShipUnloadTable.vue";
 import ShipPackageSelect from "@/components/ShipPackage/ShipPackageSelect.vue";
 import ShipPackageFeeTable from "@/components/ShipPackageFee/ShipPackageFeeTable.vue";
 import UserSelect from "@/components/SysUser/UserSelect.vue";
+import {parseTime} from "../../utils/ruoyi";
 
 export default {
   props: {
@@ -698,6 +843,10 @@ export default {
   dicts: ['jiayuhua_package_status', 'jiayuhua_transport_panel_destination_type','jiayuhua_yes_no'],
   data() {
     return {
+      infoDisplay:{
+        open: false,
+        title: '',
+      },
       shipPackageFee: {
         open: false,
         shipPackageId: '',
@@ -803,25 +952,10 @@ export default {
     this.getList();
   },
   methods: {
-    handleShipPackageFee(row) {
-      this.shipPackageFee.open = true;
-      this.shipPackageFee.shipPackageId = row.id;
-      this.shipPackageFee.title = "集装箱费用信息"
-    },
-    handleShipPackageInspection(row) {
-      this.shipPackageInspection.open = true;
-      this.shipPackageInspection.shipPackageId = row.id;
-      this.shipPackageInspection.title = "集装箱质检信息"
-    },
     handleShipPackageException(row) {
       this.shipPackageException.open = true;
       this.shipPackageException.shipPackageId = row.id;
       this.shipPackageException.title = "集装箱异常信息"
-    },
-    handleShipPackageUnload(row) {
-      this.shipPackageUnload.open = true;
-      this.shipPackageUnload.shipPackageId = row.id;
-      this.shipPackageUnload.title = "卸船信息"
     },
     /** 查询集装箱列表 */
     getList() {
@@ -922,6 +1056,20 @@ export default {
       this.reset();
       this.open = true;
       this.title = "添加集装箱";
+    },
+    getActiveStatus(row) {
+      return this.dict.type.jiayuhua_package_status.map(item => item.value).indexOf(row.status);
+    },
+    /** 修改按钮操作 */
+    handleInfoDisplay(row) {
+      this.reset();
+      const id = row.id || this.ids
+      getShip_package(id).then(response => {
+        this.form = response.data;
+        console.log(this.form)
+        this.infoDisplay.open = true;
+        this.infoDisplay.title = "";
+      });
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
