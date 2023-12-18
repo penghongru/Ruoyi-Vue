@@ -1,6 +1,6 @@
 <script>
-import {listSupplier} from "@/api/purchase/supplier";
 import TemplateTableSelect from "@/components/template/TemplateTableSelect.vue";
+import {listCompany} from "@/api/basic/company";
 
 export default {
   components: {TemplateTableSelect},
@@ -93,7 +93,8 @@ export default {
       return row.name;
     },
     queryDataList(queryParams, callback) {
-      listSupplier(queryParams).then(response => {
+      queryParams.type = '供应商'
+      listCompany(queryParams).then(response => {
         callback(response)
       });
     },

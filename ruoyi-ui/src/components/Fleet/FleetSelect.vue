@@ -1,7 +1,7 @@
 <script>
 import UserSelect from "@/components/SysUser/UserSelect.vue";
 import TemplateTableSelect from "@/components/template/TemplateTableSelect.vue";
-import {listFleet} from "@/api/transport/fleet";
+import {listCompany} from "@/api/basic/company";
 
 export default {
   components: {TemplateTableSelect, UserSelect},
@@ -79,7 +79,8 @@ export default {
       return row.name;
     },
     queryDataList(queryParams, callback) {
-      listFleet(queryParams).then(response => {
+      queryParams.type = "运输车队"
+      listCompany(queryParams).then(response => {
         callback(response)
       });
     },

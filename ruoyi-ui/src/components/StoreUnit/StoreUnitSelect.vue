@@ -1,6 +1,7 @@
 <script>
 import TemplateTableSelect from "@/components/template/TemplateTableSelect.vue";
 import {listStore_unit} from "@/api/store/store_unit";
+import {listCompany} from "@/api/basic/company";
 
 export default {
   components: {TemplateTableSelect},
@@ -79,7 +80,8 @@ export default {
       return row.name;
     },
     queryDataList(queryParams, callback) {
-      listStore_unit(queryParams).then(response => {
+      queryParams.type = '仓库'
+      listCompany(queryParams).then(response => {
         callback(response)
       });
     },

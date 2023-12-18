@@ -688,7 +688,7 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        type: this.value,
+        type: this.type,
         name: null,
         taxId: null,
         creditId: null,
@@ -751,7 +751,7 @@ export default {
     reset() {
       this.form = {
         id: null,
-        type: this.value,
+        type: this.type,
         name: null,
         taxId: null,
         creditId: null,

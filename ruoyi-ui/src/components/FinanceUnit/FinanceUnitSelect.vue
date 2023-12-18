@@ -1,6 +1,6 @@
 <script>
 import TemplateTableSelect from "@/components/template/TemplateTableSelect.vue";
-import {listFinance_unit} from "@/api/purchase/finance_unit";
+import {listCompany} from "@/api/basic/company";
 
 export default {
   components: {TemplateTableSelect},
@@ -85,7 +85,8 @@ export default {
       return row.name;
     },
     queryDataList(queryParams, callback) {
-      listFinance_unit(queryParams).then(response => {
+      queryParams.type = '融资单位'
+      listCompany(queryParams).then(response => {
         callback(response)
       });
     },
