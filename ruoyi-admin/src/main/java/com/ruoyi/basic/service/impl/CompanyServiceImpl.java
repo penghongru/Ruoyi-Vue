@@ -9,6 +9,7 @@ import com.ruoyi.basic.domain.*;
 import com.ruoyi.basic.mapper.AppendixMapper;
 import com.ruoyi.basic.mapper.RelCompanyAppendixMapper;
 import com.ruoyi.basic.service.IAppendixService;
+import com.ruoyi.basic.service.ISalesAreaService;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.system.service.ISysUserService;
 import org.springframework.stereotype.Service;
@@ -34,6 +35,9 @@ public class CompanyServiceImpl implements ICompanyService {
     private IAppendixService appendixService;
 
     @Resource
+    private ISalesAreaService salesAreaService;
+
+    @Resource
     private ISysUserService sysUserService;
 
 
@@ -49,6 +53,9 @@ public class CompanyServiceImpl implements ICompanyService {
         }
         if (wrapper.getDeliveryPortId() != null && wrapper.getDeliveryPortId() != 0) {
             wrapper.setDeliveryPortInfo(wrapper(selectCompanyById(wrapper.getDeliveryPortId())));
+        }
+        if (wrapper.getSaleAreaId() != null && wrapper.getSaleAreaId() != 0) {
+            wrapper.setSalesAreaInfo(salesAreaService.wrapper(salesAreaService.selectSalesAreaById(wrapper.getSaleAreaId())));
         }
         appendixService.wrapper(company, wrapper);
         return wrapper;

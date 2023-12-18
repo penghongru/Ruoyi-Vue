@@ -138,6 +138,22 @@ public class Company extends BaseEntity implements AppendixSource {
     @Excel(name = "授信额度")
     private String creditLine;
 
+    /** 所属销售片区 */
+    @Excel(name = "所属销售片区")
+    private Long saleAreaId;
+
+    /** 客户收货地址 */
+    @Excel(name = "客户收货地址")
+    private String receiveAddress;
+
+    /** 港口到门运价 */
+    @Excel(name = "港口到门运价")
+    private String portGatePrice;
+
+    /** 账期 */
+    @Excel(name = "账期")
+    private String billDate;
+
     public void setId(Long id){
         this.id = id;
     }
@@ -348,6 +364,34 @@ public class Company extends BaseEntity implements AppendixSource {
     public String getCreditLine(){
         return creditLine;
     }
+    public void setSaleAreaId(Long saleAreaId){
+        this.saleAreaId = saleAreaId;
+    }
+
+    public Long getSaleAreaId(){
+        return saleAreaId;
+    }
+    public void setReceiveAddress(String receiveAddress){
+        this.receiveAddress = receiveAddress;
+    }
+
+    public String getReceiveAddress(){
+        return receiveAddress;
+    }
+    public void setPortGatePrice(String portGatePrice){
+        this.portGatePrice = portGatePrice;
+    }
+
+    public String getPortGatePrice(){
+        return portGatePrice;
+    }
+    public void setBillDate(String billDate){
+        this.billDate = billDate;
+    }
+
+    public String getBillDate(){
+        return billDate;
+    }
 
     @Override
     public String toString() {
@@ -382,6 +426,10 @@ public class Company extends BaseEntity implements AppendixSource {
                 .append("propertyRight", getPropertyRight())
                 .append("deliveryPortId", getDeliveryPortId())
                 .append("creditLine", getCreditLine())
+                .append("saleAreaId", getSaleAreaId())
+                .append("receiveAddress", getReceiveAddress())
+                .append("portGatePrice", getPortGatePrice())
+                .append("billDate", getBillDate())
                 .append("createBy", getCreateBy())
                 .append("createTime", getCreateTime())
                 .append("updateBy", getUpdateBy())

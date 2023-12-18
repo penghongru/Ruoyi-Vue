@@ -35,6 +35,10 @@
         <result property="propertyRight"    column="property_right"    />
         <result property="deliveryPortId"    column="delivery_port_id"    />
         <result property="creditLine"    column="credit_line"    />
+        <result property="saleAreaId"    column="sale_area_id"    />
+        <result property="receiveAddress"    column="receive_address"    />
+        <result property="portGatePrice"    column="port_gate_price"    />
+        <result property="billDate"    column="bill_date"    />
         <result property="createBy"    column="create_by"    />
         <result property="createTime"    column="create_time"    />
         <result property="updateBy"    column="update_by"    />
@@ -42,7 +46,7 @@
     </resultMap>
 
     <sql id="selectCompanyVo">
-        select id, type, name, tax_id, credit_id, register_address, register_capital, collection_name, collection_account, bank_name, business_contract, business_contract_tel, business_principal, business_principal_tel, statement_contract, statement_tel, email, fax, invoice_name, invoice_tax_id, invoice_address, invoice_tel, principal, belong, start_port_id, license_expiry, entrust_expiry, property_right, delivery_port_id, credit_line, create_by, create_time, update_by, update_time from jiayuhua_company
+        select id, type, name, tax_id, credit_id, register_address, register_capital, collection_name, collection_account, bank_name, business_contract, business_contract_tel, business_principal, business_principal_tel, statement_contract, statement_tel, email, fax, invoice_name, invoice_tax_id, invoice_address, invoice_tel, principal, belong, start_port_id, license_expiry, entrust_expiry, property_right, delivery_port_id, credit_line, sale_area_id, receive_address, port_gate_price, bill_date, create_by, create_time, update_by, update_time from jiayuhua_company
     </sql>
 
     <select id="selectCompanyListByIds" parameterType="String" resultMap="CompanyResult">
@@ -87,6 +91,10 @@
             <if test="propertyRight != null  and propertyRight != ''"> and property_right = #{propertyRight}</if>
             <if test="deliveryPortId != null "> and delivery_port_id = #{deliveryPortId}</if>
             <if test="creditLine != null  and creditLine != ''"> and credit_line = #{creditLine}</if>
+            <if test="saleAreaId != null "> and sale_area_id = #{saleAreaId}</if>
+            <if test="receiveAddress != null  and receiveAddress != ''"> and receive_address = #{receiveAddress}</if>
+            <if test="portGatePrice != null  and portGatePrice != ''"> and port_gate_price = #{portGatePrice}</if>
+            <if test="billDate != null  and billDate != ''"> and bill_date = #{billDate}</if>
         </where>
         order by update_time desc
     </select>
@@ -128,6 +136,10 @@
             <if test="propertyRight != null">property_right,</if>
             <if test="deliveryPortId != null">delivery_port_id,</if>
             <if test="creditLine != null">credit_line,</if>
+            <if test="saleAreaId != null">sale_area_id,</if>
+            <if test="receiveAddress != null">receive_address,</if>
+            <if test="portGatePrice != null">port_gate_price,</if>
+            <if test="billDate != null">bill_date,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
@@ -163,6 +175,10 @@
             <if test="propertyRight != null">#{propertyRight},</if>
             <if test="deliveryPortId != null">#{deliveryPortId},</if>
             <if test="creditLine != null">#{creditLine},</if>
+            <if test="saleAreaId != null">#{saleAreaId},</if>
+            <if test="receiveAddress != null">#{receiveAddress},</if>
+            <if test="portGatePrice != null">#{portGatePrice},</if>
+            <if test="billDate != null">#{billDate},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
@@ -202,6 +218,10 @@
             <if test="propertyRight != null">property_right = #{propertyRight},</if>
             <if test="deliveryPortId != null">delivery_port_id = #{deliveryPortId},</if>
             <if test="creditLine != null">credit_line = #{creditLine},</if>
+            <if test="saleAreaId != null">sale_area_id = #{saleAreaId},</if>
+            <if test="receiveAddress != null">receive_address = #{receiveAddress},</if>
+            <if test="portGatePrice != null">port_gate_price = #{portGatePrice},</if>
+            <if test="billDate != null">bill_date = #{billDate},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>
             <if test="updateBy != null">update_by = #{updateBy},</if>

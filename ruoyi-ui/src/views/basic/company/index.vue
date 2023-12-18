@@ -1,6 +1,14 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="120px">
+    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+      <el-form-item label="类型" prop="type">
+        <el-input
+          v-model="queryParams.type"
+          placeholder="请输入类型"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
       <el-form-item label="名称" prop="name">
         <el-input
           v-model="queryParams.name"
@@ -9,8 +17,165 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="我司负责人" prop="principal">
-        <user-select v-model="queryParams.principal"/>
+      <el-form-item label="税号" prop="taxId">
+        <el-input
+          v-model="queryParams.taxId"
+          placeholder="请输入税号"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="信用代码" prop="creditId">
+        <el-input
+          v-model="queryParams.creditId"
+          placeholder="请输入信用代码"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="注册地址" prop="registerAddress">
+        <el-input
+          v-model="queryParams.registerAddress"
+          placeholder="请输入注册地址"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="注册资金" prop="registerCapital">
+        <el-input
+          v-model="queryParams.registerCapital"
+          placeholder="请输入注册资金"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="收款人" prop="collectionName">
+        <el-input
+          v-model="queryParams.collectionName"
+          placeholder="请输入收款人"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="收款账户" prop="collectionAccount">
+        <el-input
+          v-model="queryParams.collectionAccount"
+          placeholder="请输入收款账户"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="开户行名称" prop="bankName">
+        <el-input
+          v-model="queryParams.bankName"
+          placeholder="请输入开户行名称"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="业务联系人" prop="businessContract">
+        <el-input
+          v-model="queryParams.businessContract"
+          placeholder="请输入业务联系人"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="业务联系电话" prop="businessContractTel">
+        <el-input
+          v-model="queryParams.businessContractTel"
+          placeholder="请输入业务联系电话"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="业务负责人" prop="businessPrincipal">
+        <el-input
+          v-model="queryParams.businessPrincipal"
+          placeholder="请输入业务负责人"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="业务负责电话" prop="businessPrincipalTel">
+        <el-input
+          v-model="queryParams.businessPrincipalTel"
+          placeholder="请输入业务负责电话"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="对账联系人" prop="statementContract">
+        <el-input
+          v-model="queryParams.statementContract"
+          placeholder="请输入对账联系人"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="对账联系电话" prop="statementTel">
+        <el-input
+          v-model="queryParams.statementTel"
+          placeholder="请输入对账联系电话"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="邮箱" prop="email">
+        <el-input
+          v-model="queryParams.email"
+          placeholder="请输入邮箱"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="传真" prop="fax">
+        <el-input
+          v-model="queryParams.fax"
+          placeholder="请输入传真"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="开票名称" prop="invoiceName">
+        <el-input
+          v-model="queryParams.invoiceName"
+          placeholder="请输入开票名称"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="开票税号" prop="invoiceTaxId">
+        <el-input
+          v-model="queryParams.invoiceTaxId"
+          placeholder="请输入开票税号"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="开票地址" prop="invoiceAddress">
+        <el-input
+          v-model="queryParams.invoiceAddress"
+          placeholder="请输入开票地址"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="开票电话" prop="invoiceTel">
+        <el-input
+          v-model="queryParams.invoiceTel"
+          placeholder="请输入开票电话"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="我司负责人id" prop="principal">
+        <el-input
+          v-model="queryParams.principal"
+          placeholder="请输入我司负责人id"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
       </el-form-item>
       <el-form-item label="归属" prop="belong">
         <el-select v-model="queryParams.belong" placeholder="请选择归属" clearable>
@@ -22,8 +187,13 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="起始港口" prop="startPortId">
-        <port-select v-model="queryParams.startPortId"/>
+      <el-form-item label="起始港口id" prop="startPortId">
+        <el-input
+          v-model="queryParams.startPortId"
+          placeholder="请输入起始港口id"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
       </el-form-item>
       <el-form-item label="执照到期时间" prop="licenseExpiry">
         <el-date-picker clearable
@@ -51,8 +221,53 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="送货片区港口" prop="deliveryPortId">
-        <port-select v-model="queryParams.deliveryPortId"/>
+      <el-form-item label="送货片区港口id" prop="deliveryPortId">
+        <el-input
+          v-model="queryParams.deliveryPortId"
+          placeholder="请输入送货片区港口id"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="授信额度" prop="creditLine">
+        <el-input
+          v-model="queryParams.creditLine"
+          placeholder="请输入授信额度"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="所属销售片区" prop="saleAreaId">
+        <el-input
+          v-model="queryParams.saleAreaId"
+          placeholder="请输入所属销售片区"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="客户收货地址" prop="receiveAddress">
+        <el-input
+          v-model="queryParams.receiveAddress"
+          placeholder="请输入客户收货地址"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="港口到门运价" prop="portGatePrice">
+        <el-input
+          v-model="queryParams.portGatePrice"
+          placeholder="请输入港口到门运价"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="账期" prop="billDate">
+        <el-input
+          v-model="queryParams.billDate"
+          placeholder="请输入账期"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -115,28 +330,28 @@
       <el-table-column label="信用代码" align="center" prop="creditId" />
       <el-table-column label="注册地址" align="center" prop="registerAddress" />
       <el-table-column label="注册资金" align="center" prop="registerCapital" />
-<!--      <el-table-column label="收款人" align="center" prop="collectionName" />-->
-<!--      <el-table-column label="收款账户" align="center" prop="collectionAccount" />-->
-<!--      <el-table-column label="开户行名称" align="center" prop="bankName" />-->
-<!--      <el-table-column label="业务联系人" align="center" prop="businessContract" />-->
-<!--      <el-table-column label="业务联系电话" align="center" prop="businessContractTel" />-->
-<!--      <el-table-column label="业务负责人" align="center" prop="businessPrincipal" />-->
-<!--      <el-table-column label="业务负责电话" align="center" prop="businessPrincipalTel" />-->
-<!--      <el-table-column label="对账联系人" align="center" prop="statementContract" />-->
-<!--      <el-table-column label="对账联系电话" align="center" prop="statementTel" />-->
-<!--      <el-table-column label="邮箱" align="center" prop="email" />-->
-<!--      <el-table-column label="传真" align="center" prop="fax" />-->
-<!--      <el-table-column label="开票名称" align="center" prop="invoiceName" />-->
-<!--      <el-table-column label="开票税号" align="center" prop="invoiceTaxId" />-->
-<!--      <el-table-column label="开票地址" align="center" prop="invoiceAddress" />-->
-<!--      <el-table-column label="开票电话" align="center" prop="invoiceTel" />-->
-      <el-table-column label="我司负责人" align="center" prop="principalInfo.userName" />
+      <el-table-column label="收款人" align="center" prop="collectionName" />
+      <el-table-column label="收款账户" align="center" prop="collectionAccount" />
+      <el-table-column label="开户行名称" align="center" prop="bankName" />
+      <el-table-column label="业务联系人" align="center" prop="businessContract" />
+      <el-table-column label="业务联系电话" align="center" prop="businessContractTel" />
+      <el-table-column label="业务负责人" align="center" prop="businessPrincipal" />
+      <el-table-column label="业务负责电话" align="center" prop="businessPrincipalTel" />
+      <el-table-column label="对账联系人" align="center" prop="statementContract" />
+      <el-table-column label="对账联系电话" align="center" prop="statementTel" />
+      <el-table-column label="邮箱" align="center" prop="email" />
+      <el-table-column label="传真" align="center" prop="fax" />
+      <el-table-column label="开票名称" align="center" prop="invoiceName" />
+      <el-table-column label="开票税号" align="center" prop="invoiceTaxId" />
+      <el-table-column label="开票地址" align="center" prop="invoiceAddress" />
+      <el-table-column label="开票电话" align="center" prop="invoiceTel" />
+      <el-table-column label="我司负责人id" align="center" prop="principal" />
       <el-table-column label="归属" align="center" prop="belong">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.jiayuhua_belong" :value="scope.row.belong"/>
         </template>
       </el-table-column>
-      <el-table-column label="起始港口" align="center" prop="startPortInfo.name" />
+      <el-table-column label="起始港口id" align="center" prop="startPortId" />
       <el-table-column label="执照到期时间" align="center" prop="licenseExpiry" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.licenseExpiry, '{y}-{m}-{d}') }}</span>
@@ -152,14 +367,12 @@
           <dict-tag :options="dict.type.jiayuhua_property_right" :value="scope.row.propertyRight"/>
         </template>
       </el-table-column>
-      <el-table-column label="送货片区港口" align="center" prop="deliveryPortInfo.name" />
+      <el-table-column label="送货片区港口id" align="center" prop="deliveryPortId" />
       <el-table-column label="授信额度" align="center" prop="creditLine" />
-      <el-table-column label="更新者" align="center" prop="updateBy" />
-      <el-table-column label="更新时间" align="center" prop="updateTime" width="180">
-        <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.updateTime, '{y}-{m}-{d}') }}</span>
-        </template>
-      </el-table-column>
+      <el-table-column label="所属销售片区" align="center" prop="saleAreaId" />
+      <el-table-column label="客户收货地址" align="center" prop="receiveAddress" />
+      <el-table-column label="港口到门运价" align="center" prop="portGatePrice" />
+      <el-table-column label="账期" align="center" prop="billDate" />
     </el-table>
 
     <pagination
@@ -242,14 +455,14 @@
         <el-descriptions-item label="开票电话">
           {{form.invoiceTel}}
         </el-descriptions-item>
-        <el-descriptions-item label="我司负责人">
-          {{form.principalInfo === undefined || form.principalInfo === null ? '' : form.principalInfo.userName}}
+        <el-descriptions-item label="我司负责人id">
+          {{form.principal}}
         </el-descriptions-item>
         <el-descriptions-item label="归属">
           {{form.belong}}
         </el-descriptions-item>
-        <el-descriptions-item label="起始港口">
-          {{form.startPortInfo === undefined || form.startPortInfo === null ? '' : form.startPortInfo.name}}
+        <el-descriptions-item label="起始港口id">
+          {{form.startPortId}}
         </el-descriptions-item>
         <el-descriptions-item label="执照到期时间">
           {{parseTime(form.licenseExpiry, '{y}-{m}-{d}')}}
@@ -260,11 +473,23 @@
         <el-descriptions-item label="物权">
           {{form.propertyRight}}
         </el-descriptions-item>
-        <el-descriptions-item label="送货片区港口">
-          {{form.deliveryPortInfo === undefined || form.deliveryPortInfo === null ? '' : form.deliveryPortInfo.name}}
+        <el-descriptions-item label="送货片区港口id">
+          {{form.deliveryPortId}}
         </el-descriptions-item>
         <el-descriptions-item label="授信额度">
           {{form.creditLine}}
+        </el-descriptions-item>
+        <el-descriptions-item label="所属销售片区">
+          {{form.saleAreaId}}
+        </el-descriptions-item>
+        <el-descriptions-item label="客户收货地址">
+          {{form.receiveAddress}}
+        </el-descriptions-item>
+        <el-descriptions-item label="港口到门运价">
+          {{form.portGatePrice}}
+        </el-descriptions-item>
+        <el-descriptions-item label="账期">
+          {{form.billDate}}
         </el-descriptions-item>
       </el-descriptions>
     </el-dialog>
@@ -273,6 +498,11 @@
     <el-dialog :title="title" :visible.sync="open" width="60vw" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
+          <el-col :span="6">
+            <el-form-item label="类型" prop="type">
+              <el-input v-model="form.type" placeholder="请输入类型" />
+            </el-form-item>
+          </el-col>
           <el-col :span="6">
             <el-form-item label="名称" prop="name">
               <el-input v-model="form.name" placeholder="请输入名称" />
@@ -374,8 +604,8 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="我司负责人" prop="principal">
-              <user-select v-model="form.principal"/>
+            <el-form-item label="我司负责人id" prop="principal">
+              <el-input v-model="form.principal" placeholder="请输入我司负责人id" />
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -391,8 +621,8 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="起始港口" prop="startPortId">
-              <port-select v-model="form.startPortId"/>
+            <el-form-item label="起始港口id" prop="startPortId">
+              <el-input v-model="form.startPortId" placeholder="请输入起始港口id" />
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -428,13 +658,33 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="送货片区港口" prop="deliveryPortId">
-              <port-select v-model="form.deliveryPortId"/>
+            <el-form-item label="送货片区港口id" prop="deliveryPortId">
+              <el-input v-model="form.deliveryPortId" placeholder="请输入送货片区港口id" />
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="授信额度" prop="creditLine">
               <el-input v-model="form.creditLine" placeholder="请输入授信额度" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="所属销售片区" prop="saleAreaId">
+              <el-input v-model="form.saleAreaId" placeholder="请输入所属销售片区" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="客户收货地址" prop="receiveAddress">
+              <el-input v-model="form.receiveAddress" placeholder="请输入客户收货地址" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="港口到门运价" prop="portGatePrice">
+              <el-input v-model="form.portGatePrice" placeholder="请输入港口到门运价" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="账期" prop="billDate">
+              <el-input v-model="form.billDate" placeholder="请输入账期" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -449,12 +699,9 @@
 
 <script>
 import { listCompany, getCompany, delCompany, addCompany, updateCompany } from "@/api/basic/company";
-import UserSelect from "@/components/SysUser/UserSelect.vue";
-import PortSelect from "@/components/port/PortSelect.vue";
 
 export default {
   name: "Company",
-  components: {PortSelect, UserSelect},
   dicts: ['jiayuhua_belong', 'jiayuhua_property_right'],
   data() {
     return {
@@ -513,6 +760,10 @@ export default {
         propertyRight: null,
         deliveryPortId: null,
         creditLine: null,
+        saleAreaId: null,
+        receiveAddress: null,
+        portGatePrice: null,
+        billDate: null,
       },
       // 表单参数
       form: {},
@@ -572,6 +823,10 @@ export default {
         propertyRight: null,
         deliveryPortId: null,
         creditLine: null,
+        saleAreaId: null,
+        receiveAddress: null,
+        portGatePrice: null,
+        billDate: null,
         createBy: null,
         createTime: null,
         updateBy: null,

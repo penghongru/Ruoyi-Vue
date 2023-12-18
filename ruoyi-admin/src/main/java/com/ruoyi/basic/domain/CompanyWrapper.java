@@ -15,6 +15,7 @@ public class CompanyWrapper  extends Company implements AppendixWrapper {
         BeanUtils.copyBeanProp(this,company);
     }
 
+    private SalesAreaWrapper salesAreaInfo;
     private CompanyWrapper deliveryPortInfo;
     private CompanyWrapper startPortInfo;
     private SysUser principalInfo;
@@ -64,5 +65,13 @@ public class CompanyWrapper  extends Company implements AppendixWrapper {
 
     public void setPrincipalInfo(SysUser principalInfo) {
         this.principalInfo = principalInfo;
+    }
+
+    public SalesAreaWrapper getSalesAreaInfo() {
+        return salesAreaInfo;
+    }
+
+    public void setSalesAreaInfo(SalesAreaWrapper salesAreaInfo) {
+        this.salesAreaInfo = salesAreaInfo;
     }
 }
