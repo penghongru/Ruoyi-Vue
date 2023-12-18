@@ -218,7 +218,7 @@
               <store-unit-select v-model="form.destinationId" :disable="editStatus.disable"/>
             </el-form-item>
           </el-col>
-          <el-col v-if="form.destinationType === '码头'" :span="12">
+          <el-col v-if="form.destinationType === '港口'" :span="12">
             <el-form-item label="目的地" prop="destinationId">
               <port-select v-model="form.destinationId" :disable="editStatus.disable"/>
             </el-form-item>
@@ -421,11 +421,6 @@ export default {
       this.shipOrder.open = true;
       this.shipOrder.transportPanelId = row.id;
       this.shipOrder.title = "商船预定信息"
-    },
-    handlePortPound(row) {
-      this.portPound.open = true;
-      this.portPound.transportPanelId = row.id;
-      this.portPound.title = "商船预定信息"
     },
     /** 搜索按钮操作 */
     handleQuery() {

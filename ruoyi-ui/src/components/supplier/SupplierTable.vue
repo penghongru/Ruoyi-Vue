@@ -351,7 +351,6 @@ export default {
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
-          this.form.supplierId = this.value;
           if (this.form.id != null) {
             updateSupplier_visit_record(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");

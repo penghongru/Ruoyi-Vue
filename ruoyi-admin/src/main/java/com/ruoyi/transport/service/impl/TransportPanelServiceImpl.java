@@ -49,7 +49,7 @@ public class TransportPanelServiceImpl implements ITransportPanelService {
         wrapper.setOutsetStoreUnitInfo(storeUnitService.wrapper(storeUnitService.selectStoreUnitById(wrapper.getOutsetId())));
         if ("仓库".equals(wrapper.getDestinationType())) {
             wrapper.setDestinationStoreUnitInfo(storeUnitService.wrapper(storeUnitService.selectStoreUnitById(wrapper.getDestinationId())));
-        } else if ("码头".equals(wrapper.getDestinationType())){
+        } else if ("港口".equals(wrapper.getDestinationType())){
             wrapper.setDestinationPortInfo(portService.wrapper(portService.selectPortById(wrapper.getDestinationId())));
         }
         return wrapper;

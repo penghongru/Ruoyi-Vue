@@ -54,6 +54,16 @@ export default {
   created() {
     this.getList();
   },
+  watch: {
+    value: function (newValue)  {
+      console.log(newValue)
+      if (newValue !== undefined && newValue !== null) {
+        this.selectDataLabel = '';
+        this.getList();
+      } else {
+      }
+    }
+  },
   methods: {
     clear() {
       this.selectDataLabel = '';
@@ -83,6 +93,7 @@ export default {
     },
     initSelectLabel() {
       if (this.value === undefined) {
+        this.selectDataLabel = '';
         return
       }
       this.dataList.forEach(data => {
