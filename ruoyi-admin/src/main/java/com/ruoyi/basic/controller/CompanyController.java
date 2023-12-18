@@ -27,7 +27,7 @@ import com.ruoyi.common.core.page.TableDataInfo;
  * 公司Controller
  * 
  * @author hongru
- * @date 2023-12-06
+ * @date 2023-12-19
  */
 @RestController
 @RequestMapping("/basic/company")

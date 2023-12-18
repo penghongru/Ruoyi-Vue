@@ -7,7 +7,7 @@ import com.ruoyi.basic.domain.Company;
  * 公司Mapper接口
  * 
  * @author hongru
- * @date 2023-12-06
+ * @date 2023-12-19
  */
 public interface CompanyMapper {
     /**
@@ -25,6 +25,14 @@ public interface CompanyMapper {
      * @return 公司集合
      */
      List<Company> selectCompanyList(Company company);
+
+    /**
+     * 查询公司列表
+     *
+     * @param  ids
+     * @return 公司集合
+     */
+     List<Company> selectCompanyListByIds(Long[] ids);
 
     /**
      * 新增公司

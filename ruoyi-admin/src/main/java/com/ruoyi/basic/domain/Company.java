@@ -1,5 +1,7 @@
 package com.ruoyi.basic.domain;
 
+import java.util.Date;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ruoyi.basic.service.impl.AppendixSource;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
@@ -8,15 +10,19 @@ import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
  * 公司对象 jiayuhua_company
- * 
+ *
  * @author hongru
- * @date 2023-12-06
+ * @date 2023-12-19
  */
 public class Company extends BaseEntity implements AppendixSource {
     private static final long serialVersionUID = 1L;
 
     /** 主键id */
     private Long id;
+
+    /** 类型 */
+    @Excel(name = "类型")
+    private String type;
 
     /** 名称 */
     @Excel(name = "名称")
@@ -66,22 +72,6 @@ public class Company extends BaseEntity implements AppendixSource {
     @Excel(name = "业务负责电话")
     private String businessPrincipalTel;
 
-    public String getBusinessContractTel() {
-        return businessContractTel;
-    }
-
-    public void setBusinessContractTel(String businessContractTel) {
-        this.businessContractTel = businessContractTel;
-    }
-
-    public String getBusinessPrincipalTel() {
-        return businessPrincipalTel;
-    }
-
-    public void setBusinessPrincipalTel(String businessPrincipalTel) {
-        this.businessPrincipalTel = businessPrincipalTel;
-    }
-
     /** 对账联系人 */
     @Excel(name = "对账联系人")
     private String statementContract;
@@ -114,12 +104,53 @@ public class Company extends BaseEntity implements AppendixSource {
     @Excel(name = "开票电话")
     private String invoiceTel;
 
+    /** 我司负责人id */
+    @Excel(name = "我司负责人id")
+    private Long principal;
+
+    /** 归属 */
+    @Excel(name = "归属")
+    private String belong;
+
+    /** 起始港口id */
+    @Excel(name = "起始港口id")
+    private Long startPortId;
+
+    /** 执照到期时间 */
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    @Excel(name = "执照到期时间", width = 30, dateFormat = "yyyy-MM-dd")
+    private Date licenseExpiry;
+
+    /** 委托到期时间 */
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    @Excel(name = "委托到期时间", width = 30, dateFormat = "yyyy-MM-dd")
+    private Date entrustExpiry;
+
+    /** 物权 */
+    @Excel(name = "物权")
+    private String propertyRight;
+
+    /** 送货片区港口id */
+    @Excel(name = "送货片区港口id")
+    private Long deliveryPortId;
+
+    /** 授信额度 */
+    @Excel(name = "授信额度")
+    private String creditLine;
+
     public void setId(Long id){
         this.id = id;
     }
 
     public Long getId(){
         return id;
+    }
+    public void setType(String type){
+        this.type = type;
+    }
+
+    public String getType(){
+        return type;
     }
     public void setName(String name){
         this.name = name;
@@ -184,12 +215,26 @@ public class Company extends BaseEntity implements AppendixSource {
     public String getBusinessContract(){
         return businessContract;
     }
+    public void setBusinessContractTel(String businessContractTel){
+        this.businessContractTel = businessContractTel;
+    }
+
+    public String getBusinessContractTel(){
+        return businessContractTel;
+    }
     public void setBusinessPrincipal(String businessPrincipal){
         this.businessPrincipal = businessPrincipal;
     }
 
     public String getBusinessPrincipal(){
         return businessPrincipal;
+    }
+    public void setBusinessPrincipalTel(String businessPrincipalTel){
+        this.businessPrincipalTel = businessPrincipalTel;
+    }
+
+    public String getBusinessPrincipalTel(){
+        return businessPrincipalTel;
     }
     public void setStatementContract(String statementContract){
         this.statementContract = statementContract;
@@ -247,33 +292,100 @@ public class Company extends BaseEntity implements AppendixSource {
     public String getInvoiceTel(){
         return invoiceTel;
     }
+    public void setPrincipal(Long principal){
+        this.principal = principal;
+    }
+
+    public Long getPrincipal(){
+        return principal;
+    }
+    public void setBelong(String belong){
+        this.belong = belong;
+    }
+
+    public String getBelong(){
+        return belong;
+    }
+    public void setStartPortId(Long startPortId){
+        this.startPortId = startPortId;
+    }
+
+    public Long getStartPortId(){
+        return startPortId;
+    }
+    public void setLicenseExpiry(Date licenseExpiry){
+        this.licenseExpiry = licenseExpiry;
+    }
+
+    public Date getLicenseExpiry(){
+        return licenseExpiry;
+    }
+    public void setEntrustExpiry(Date entrustExpiry){
+        this.entrustExpiry = entrustExpiry;
+    }
+
+    public Date getEntrustExpiry(){
+        return entrustExpiry;
+    }
+    public void setPropertyRight(String propertyRight){
+        this.propertyRight = propertyRight;
+    }
+
+    public String getPropertyRight(){
+        return propertyRight;
+    }
+    public void setDeliveryPortId(Long deliveryPortId){
+        this.deliveryPortId = deliveryPortId;
+    }
+
+    public Long getDeliveryPortId(){
+        return deliveryPortId;
+    }
+    public void setCreditLine(String creditLine){
+        this.creditLine = creditLine;
+    }
+
+    public String getCreditLine(){
+        return creditLine;
+    }
 
     @Override
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
-            .append("id", getId())
-            .append("name", getName())
-            .append("taxId", getTaxId())
-            .append("creditId", getCreditId())
-            .append("registerAddress", getRegisterAddress())
-            .append("registerCapital", getRegisterCapital())
-            .append("collectionName", getCollectionName())
-            .append("collectionAccount", getCollectionAccount())
-            .append("bankName", getBankName())
-            .append("businessContract", getBusinessContract())
-            .append("businessPrincipal", getBusinessPrincipal())
-            .append("statementContract", getStatementContract())
-            .append("statementTel", getStatementTel())
-            .append("email", getEmail())
-            .append("fax", getFax())
-            .append("invoiceName", getInvoiceName())
-            .append("invoiceTaxId", getInvoiceTaxId())
-            .append("invoiceAddress", getInvoiceAddress())
-            .append("invoiceTel", getInvoiceTel())
-            .append("createBy", getCreateBy())
-            .append("createTime", getCreateTime())
-            .append("updateBy", getUpdateBy())
-            .append("updateTime", getUpdateTime())
-            .toString();
+                .append("id", getId())
+                .append("type", getType())
+                .append("name", getName())
+                .append("taxId", getTaxId())
+                .append("creditId", getCreditId())
+                .append("registerAddress", getRegisterAddress())
+                .append("registerCapital", getRegisterCapital())
+                .append("collectionName", getCollectionName())
+                .append("collectionAccount", getCollectionAccount())
+                .append("bankName", getBankName())
+                .append("businessContract", getBusinessContract())
+                .append("businessContractTel", getBusinessContractTel())
+                .append("businessPrincipal", getBusinessPrincipal())
+                .append("businessPrincipalTel", getBusinessPrincipalTel())
+                .append("statementContract", getStatementContract())
+                .append("statementTel", getStatementTel())
+                .append("email", getEmail())
+                .append("fax", getFax())
+                .append("invoiceName", getInvoiceName())
+                .append("invoiceTaxId", getInvoiceTaxId())
+                .append("invoiceAddress", getInvoiceAddress())
+                .append("invoiceTel", getInvoiceTel())
+                .append("principal", getPrincipal())
+                .append("belong", getBelong())
+                .append("startPortId", getStartPortId())
+                .append("licenseExpiry", getLicenseExpiry())
+                .append("entrustExpiry", getEntrustExpiry())
+                .append("propertyRight", getPropertyRight())
+                .append("deliveryPortId", getDeliveryPortId())
+                .append("creditLine", getCreditLine())
+                .append("createBy", getCreateBy())
+                .append("createTime", getCreateTime())
+                .append("updateBy", getUpdateBy())
+                .append("updateTime", getUpdateTime())
+                .toString();
     }
 }

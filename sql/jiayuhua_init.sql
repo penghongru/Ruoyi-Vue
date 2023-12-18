@@ -1,10 +1,9 @@
--- ----------------------------
--- 1、公司表
--- ----------------------------
+#----------------------------------- 公司表 ----------------------------------------------------------------------------
 drop table if exists jiayuhua_company;
 create table jiayuhua_company
 (
     id                     bigint(20) not null auto_increment comment '主键id',
+    type                   varchar(16)  default '' comment '类型',
     name                   varchar(128) default '' comment '名称',
     tax_id                 varchar(128) default '' comment '税号',
     credit_id              varchar(128) default '' comment '信用代码',
@@ -25,6 +24,14 @@ create table jiayuhua_company
     invoice_tax_id         varchar(64)  default '' comment '开票税号',
     invoice_address        varchar(255) default '' comment '开票地址',
     invoice_tel            varchar(32)  default '' comment '开票电话',
+    principal              bigint(20) comment '我司负责人id',
+    belong                 varchar(32)  default '' comment '归属',
+    start_port_id          bigint(20) comment '起始港口id',
+    license_expiry         datetime comment '执照到期时间',
+    entrust_expiry         datetime comment '委托到期时间',
+    property_right         varchar(32)  default '' comment '物权',
+    delivery_port_id       bigint(20) comment '送货片区港口id',
+    credit_line            varchar(16)  default '' comment '授信额度',
     create_by              varchar(64)  default '' comment '创建者',
     create_time            datetime comment '创建时间',
     update_by              varchar(64)  default '' comment '更新者',
@@ -32,7 +39,7 @@ create table jiayuhua_company
     primary key (id)
 ) engine = innodb
   auto_increment = 1000000 comment = '公司表';
-
+#----------------------------------------------------------------------------------------------------------------------
 -- ----------------------------
 -- 2、附件表
 -- ----------------------------
@@ -70,38 +77,6 @@ create table jiayuhua_rel_company_appendix
 -- 4、港口表
 -- ----------------------------
 drop table if exists jiayuhua_port;
-create table jiayuhua_port
-(
-    id                     bigint(20) not null auto_increment comment '主键id',
-    name                   varchar(128)        default '' comment '名称',
-    tax_id                 varchar(128)        default '' comment '税号',
-    credit_id              varchar(128)        default '' comment '信用代码',
-    register_address       varchar(255)        default '' comment '注册地址',
-    register_capital       varchar(64)         default '' comment '注册资金',
-    collection_name        varchar(64)         default '' comment '收款人',
-    collection_account     varchar(64)         default '' comment '收款账户',
-    bank_name              varchar(128)        default '' comment '开户行名称',
-    principal              bigint(20) not null default 0 comment '我司负责人id',
-    business_contract      varchar(64)         default '' comment '业务联系人',
-    business_contract_tel  varchar(64)         default '' comment '业务联系电话',
-    business_principal     varchar(64)         default '' comment '业务负责人',
-    business_principal_tel varchar(64)         default '' comment '业务负责电话',
-    statement_contract     varchar(64)         default '' comment '对账联系人',
-    statement_tel          varchar(32)         default '' comment '对账联系电话',
-    email                  varchar(128)        default '' comment '邮箱',
-    fax                    varchar(16)         default '' comment '传真',
-    invoice_name           varchar(128)        default '' comment '开票名称',
-    invoice_tax_id         varchar(64)         default '' comment '开票税号',
-    invoice_address        varchar(255)        default '' comment '开票地址',
-    invoice_tel            varchar(32)         default '' comment '开票电话',
-    belong                 varchar(32)         default '' comment '归属',
-    create_by              varchar(64)         default '' comment '创建者',
-    create_time            datetime comment '创建时间',
-    update_by              varchar(64)         default '' comment '更新者',
-    update_time            datetime comment '更新时间',
-    primary key (id)
-) engine = innodb
-  auto_increment = 2000000 comment = '港口表';
 
 
 -- ----------------------------
@@ -125,75 +100,11 @@ create table jiayuhua_product
 -- 6、船务公司表
 -- ----------------------------
 drop table if exists jiayuhua_ship_company;
-create table jiayuhua_ship_company
-(
-    id                     bigint(20) not null auto_increment comment '主键id',
-    name                   varchar(128)        default '' comment '名称',
-    tax_id                 varchar(128)        default '' comment '税号',
-    credit_id              varchar(128)        default '' comment '信用代码',
-    register_address       varchar(255)        default '' comment '注册地址',
-    register_capital       varchar(64)         default '' comment '注册资金',
-    collection_name        varchar(64)         default '' comment '收款人',
-    collection_account     varchar(64)         default '' comment '收款账户',
-    bank_name              varchar(128)        default '' comment '开户行名称',
-    principal              bigint(20) not null default 0 comment '我司负责人id',
-    port                   bigint(20) not null default 0 comment '港口id',
-    business_contract      varchar(64)         default '' comment '业务联系人',
-    business_contract_tel  varchar(64)         default '' comment '业务联系电话',
-    business_principal     varchar(64)         default '' comment '业务负责人',
-    business_principal_tel varchar(64)         default '' comment '业务负责电话',
-    statement_contract     varchar(64)         default '' comment '对账联系人',
-    statement_tel          varchar(32)         default '' comment '对账联系电话',
-    email                  varchar(128)        default '' comment '邮箱',
-    fax                    varchar(16)         default '' comment '传真',
-    invoice_name           varchar(128)        default '' comment '开票名称',
-    invoice_tax_id         varchar(64)         default '' comment '开票税号',
-    invoice_address        varchar(255)        default '' comment '开票地址',
-    invoice_tel            varchar(32)         default '' comment '开票电话',
-    create_by              varchar(64)         default '' comment '创建者',
-    create_time            datetime comment '创建时间',
-    update_by              varchar(64)         default '' comment '更新者',
-    update_time            datetime comment '更新时间',
-    primary key (id)
-) engine = innodb
-  auto_increment = 3000000 comment = '船务公司表';
 
 -- ----------------------------
 -- 7、车队表
 -- ----------------------------
 drop table if exists jiayuhua_fleet;
-create table jiayuhua_fleet
-(
-    id                     bigint(20) not null auto_increment comment '主键id',
-    name                   varchar(128)        default '' comment '名称',
-    tax_id                 varchar(128)        default '' comment '税号',
-    credit_id              varchar(128)        default '' comment '信用代码',
-    register_address       varchar(255)        default '' comment '注册地址',
-    register_capital       varchar(64)         default '' comment '注册资金',
-    collection_name        varchar(64)         default '' comment '收款人',
-    collection_account     varchar(64)         default '' comment '收款账户',
-    bank_name              varchar(128)        default '' comment '开户行名称',
-    principal              bigint(20) not null default 0 comment '我司负责人id',
-    business_contract      varchar(64)         default '' comment '业务联系人',
-    business_contract_tel  varchar(64)         default '' comment '业务联系电话',
-    business_principal     varchar(64)         default '' comment '业务负责人',
-    business_principal_tel varchar(64)         default '' comment '业务负责电话',
-    statement_contract     varchar(64)         default '' comment '对账联系人',
-    statement_tel          varchar(32)         default '' comment '对账联系电话',
-    email                  varchar(128)        default '' comment '邮箱',
-    fax                    varchar(16)         default '' comment '传真',
-    invoice_name           varchar(128)        default '' comment '开票名称',
-    invoice_tax_id         varchar(64)         default '' comment '开票税号',
-    invoice_address        varchar(255)        default '' comment '开票地址',
-    invoice_tel            varchar(32)         default '' comment '开票电话',
-    belong                 varchar(32)         default '' comment '归属',
-    create_by              varchar(64)         default '' comment '创建者',
-    create_time            datetime comment '创建时间',
-    update_by              varchar(64)         default '' comment '更新者',
-    update_time            datetime comment '更新时间',
-    primary key (id)
-) engine = innodb
-  auto_increment = 4000000 comment = '车队表';
 
 
 -- ----------------------------
@@ -218,77 +129,12 @@ create table jiayuhua_sales_area
 -- 9、融资单位表
 -- ----------------------------
 drop table if exists jiayuhua_finance_unit;
-create table jiayuhua_finance_unit
-(
-    id                     bigint(20) not null auto_increment comment '主键id',
-    name                   varchar(128)        default '' comment '名称',
-    tax_id                 varchar(128)        default '' comment '税号',
-    credit_id              varchar(128)        default '' comment '信用代码',
-    register_address       varchar(255)        default '' comment '注册地址',
-    register_capital       varchar(64)         default '' comment '注册资金',
-    collection_name        varchar(64)         default '' comment '收款人',
-    collection_account     varchar(64)         default '' comment '收款账户',
-    bank_name              varchar(128)        default '' comment '开户行名称',
-    principal              bigint(20) not null default 0 comment '我司负责人id',
-    business_contract      varchar(64)         default '' comment '业务联系人',
-    business_contract_tel  varchar(64)         default '' comment '业务联系电话',
-    business_principal     varchar(64)         default '' comment '业务负责人',
-    business_principal_tel varchar(64)         default '' comment '业务负责电话',
-    statement_contract     varchar(64)         default '' comment '对账联系人',
-    statement_tel          varchar(32)         default '' comment '对账联系电话',
-    email                  varchar(128)        default '' comment '邮箱',
-    fax                    varchar(16)         default '' comment '传真',
-    invoice_name           varchar(128)        default '' comment '开票名称',
-    invoice_tax_id         varchar(64)         default '' comment '开票税号',
-    invoice_address        varchar(255)        default '' comment '开票地址',
-    invoice_tel            varchar(32)         default '' comment '开票电话',
-    license_expiry         timestamp           default current_timestamp() comment '执照到期时间',
-    create_by              varchar(64)         default '' comment '创建者',
-    create_time            datetime comment '创建时间',
-    update_by              varchar(64)         default '' comment '更新者',
-    update_time            datetime comment '更新时间',
-    primary key (id)
-) engine = innodb
-  auto_increment = 5000000 comment = '融资单位表';
 
 
 -- ----------------------------
 -- 10、仓储单位表
 -- ----------------------------
 drop table if exists jiayuhua_store_unit;
-create table jiayuhua_store_unit
-(
-    id                     bigint(20) not null auto_increment comment '主键id',
-    name                   varchar(128)        default '' comment '名称',
-    tax_id                 varchar(128)        default '' comment '税号',
-    credit_id              varchar(128)        default '' comment '信用代码',
-    register_address       varchar(255)        default '' comment '注册地址',
-    register_capital       varchar(64)         default '' comment '注册资金',
-    collection_name        varchar(64)         default '' comment '收款人',
-    collection_account     varchar(64)         default '' comment '收款账户',
-    bank_name              varchar(128)        default '' comment '开户行名称',
-    principal              bigint(20) not null default 0 comment '我司负责人id',
-    business_contract      varchar(64)         default '' comment '业务联系人',
-    business_contract_tel  varchar(64)         default '' comment '业务联系电话',
-    business_principal     varchar(64)         default '' comment '业务负责人',
-    business_principal_tel varchar(64)         default '' comment '业务负责电话',
-    statement_contract     varchar(64)         default '' comment '对账联系人',
-    statement_tel          varchar(32)         default '' comment '对账联系电话',
-    email                  varchar(128)        default '' comment '邮箱',
-    fax                    varchar(16)         default '' comment '传真',
-    invoice_name           varchar(128)        default '' comment '开票名称',
-    invoice_tax_id         varchar(64)         default '' comment '开票税号',
-    invoice_address        varchar(255)        default '' comment '开票地址',
-    invoice_tel            varchar(32)         default '' comment '开票电话',
-    address                varchar(255)        default '' comment '地址',
-    property_right         varchar(32)         default '' comment '物权',
-    create_by              varchar(64)         default '' comment '创建者',
-    create_time            datetime comment '创建时间',
-    update_by              varchar(64)         default '' comment '更新者',
-    update_time            datetime comment '更新时间',
-    primary key (id)
-) engine = innodb
-  auto_increment = 6000000 comment = '仓储单位表';
 
 
 -- ----------------------------
@@ -352,39 +198,6 @@ create table jiayuhua_port_related_unit_fee
 -- 12、供应商表
 -- ----------------------------
 drop table if exists jiayuhua_supplier;
-create table jiayuhua_supplier
-(
-    id                     bigint(20) not null auto_increment comment '主键id',
-    name                   varchar(128)        default '' comment '名称',
-    tax_id                 varchar(128)        default '' comment '税号',
-    credit_id              varchar(128)        default '' comment '信用代码',
-    register_address       varchar(255)        default '' comment '注册地址',
-    register_capital       varchar(64)         default '' comment '注册资金',
-    collection_name        varchar(64)         default '' comment '收款人',
-    collection_account     varchar(64)         default '' comment '收款账户',
-    bank_name              varchar(128)        default '' comment '开户行名称',
-    principal              bigint(20) not null default 0 comment '我司负责人id',
-    business_contract      varchar(64)         default '' comment '业务联系人',
-    business_contract_tel  varchar(64)         default '' comment '业务联系电话',
-    business_principal     varchar(64)         default '' comment '业务负责人',
-    business_principal_tel varchar(64)         default '' comment '业务负责电话',
-    statement_contract     varchar(64)         default '' comment '对账联系人',
-    statement_tel          varchar(32)         default '' comment '对账联系电话',
-    email                  varchar(128)        default '' comment '邮箱',
-    fax                    varchar(16)         default '' comment '传真',
-    invoice_name           varchar(128)        default '' comment '开票名称',
-    invoice_tax_id         varchar(64)         default '' comment '开票税号',
-    invoice_address        varchar(255)        default '' comment '开票地址',
-    invoice_tel            varchar(32)         default '' comment '开票电话',
-    license_expiry         timestamp           default current_timestamp() comment '执照到期时间',
-    entrust_expiry         timestamp           default current_timestamp() comment '委托到期时间',
-    create_by              varchar(64)         default '' comment '创建者',
-    create_time            datetime comment '创建时间',
-    update_by              varchar(64)         default '' comment '更新者',
-    update_time            datetime comment '更新时间',
-    primary key (id)
-) engine = innodb
-  auto_increment = 8000000 comment = '供应商表';
 
 
 -- ----------------------------
@@ -691,43 +504,6 @@ create table jiayuhua_transport_panel
 -- 26、销售客户表
 -- ----------------------------
 drop table if exists jiayuhua_customer;
-create table jiayuhua_customer
-(
-    id                     bigint(20)  not null auto_increment comment '主键id',
-    name                   varchar(128)         default '' comment '名称',
-    tax_id                 varchar(128)         default '' comment '税号',
-    credit_id              varchar(128)         default '' comment '信用代码',
-    register_address       varchar(255)         default '' comment '注册地址',
-    register_capital       varchar(64)          default '' comment '注册资金',
-    collection_name        varchar(64)          default '' comment '收款人',
-    collection_account     varchar(64)          default '' comment '收款账户',
-    bank_name              varchar(128)         default '' comment '开户行名称',
-    principal              bigint(20)  not null default 0 comment '我司负责人id',
-    business_contract      varchar(64)          default '' comment '业务联系人',
-    business_contract_tel  varchar(64)          default '' comment '业务联系电话',
-    business_principal     varchar(64)          default '' comment '业务负责人',
-    business_principal_tel varchar(64)          default '' comment '业务负责电话',
-    statement_contract     varchar(64)          default '' comment '对账联系人',
-    statement_tel          varchar(32)          default '' comment '对账联系电话',
-    email                  varchar(128)         default '' comment '邮箱',
-    fax                    varchar(16)          default '' comment '传真',
-    invoice_name           varchar(128)         default '' comment '开票名称',
-    invoice_tax_id         varchar(64)          default '' comment '开票税号',
-    invoice_address        varchar(255)         default '' comment '开票地址',
-    invoice_tel            varchar(32)          default '' comment '开票电话',
-    account_period         varchar(32)          default '0' comment '账期',
-    ship_address           varchar(255)         default '' comment '收货地址',
-    ship_port_id           bigint(20)  not null default 0 comment '送货片区港口id',
-    credit_line            varchar(16) not null default '0' comment '授信额度',
-    license_expiry         timestamp            default current_timestamp() comment '执照到期时间',
-    entrust_expiry         timestamp            default current_timestamp() comment '委托到期时间',
-    create_by              varchar(64)          default '' comment '创建者',
-    create_time            datetime comment '创建时间',
-    update_by              varchar(64)          default '' comment '更新者',
-    update_time            datetime comment '更新时间',
-    primary key (id)
-) engine = innodb
-  auto_increment = 9000000 comment = '销售客户表';
 
 
 -- ----------------------------

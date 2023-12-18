@@ -10,6 +10,7 @@ import com.ruoyi.basic.mapper.AppendixMapper;
 import com.ruoyi.basic.mapper.RelCompanyAppendixMapper;
 import com.ruoyi.basic.service.IAppendixService;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.system.service.ISysUserService;
 import org.springframework.stereotype.Service;
 import com.ruoyi.basic.mapper.CompanyMapper;
 import com.ruoyi.basic.service.ICompanyService;
@@ -22,7 +23,7 @@ import javax.annotation.Resource;
  * 公司Service业务层处理
  * 
  * @author hongru
- * @date 2023-12-06
+ * @date 2023-12-19
  */
 @Service
 public class CompanyServiceImpl implements ICompanyService {
@@ -33,16 +34,25 @@ public class CompanyServiceImpl implements ICompanyService {
     private IAppendixService appendixService;
 
     @Resource
-    private AppendixMapper appendixMapper;
+    private ISysUserService sysUserService;
 
-    @Resource
-    private RelCompanyAppendixMapper relCompanyAppendixMapper;
 
-    private List<String> imgTypeList = Stream.of("png", "jpg", "jpeg")
-            .collect(Collectors.toList());
-
-    private List<String> fileTypeList = Stream.of("doc", "xls","xlsx", "ppt", "txt", "pdf")
-            .collect(Collectors.toList());
+    @Override
+    public CompanyWrapper wrapper(Company company) {
+        CompanyWrapper wrapper = new CompanyWrapper();
+        wrapper.copySource(company);
+        if (wrapper.getPrincipal() != null) {
+            wrapper.setPrincipalInfo(sysUserService.selectUserById(wrapper.getPrincipal()));
+        }
+        if (wrapper.getStartPortId() != null && wrapper.getStartPortId() != 0) {
+            wrapper.setStartPortInfo(wrapper(selectCompanyById(wrapper.getStartPortId())));
+        }
+        if (wrapper.getDeliveryPortId() != null && wrapper.getDeliveryPortId() != 0) {
+            wrapper.setDeliveryPortInfo(wrapper(selectCompanyById(wrapper.getDeliveryPortId())));
+        }
+        appendixService.wrapper(company, wrapper);
+        return wrapper;
+    }
 
     /**
      * 查询公司
@@ -66,10 +76,6 @@ public class CompanyServiceImpl implements ICompanyService {
         return companyMapper.selectCompanyList(company);
     }
 
-    @Override
-    public CompanyWrapper wrapper(Company company) {
-        return appendixService.wrapper(company, new CompanyWrapper());
-    }
 
     /**
      * 新增公司

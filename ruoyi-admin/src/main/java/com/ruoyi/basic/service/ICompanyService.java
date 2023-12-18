@@ -8,7 +8,7 @@ import com.ruoyi.basic.domain.CompanyWrapper;
  * 公司Service接口
  * 
  * @author hongru
- * @date 2023-12-06
+ * @date 2023-12-19
  */
 public interface ICompanyService {
     /**

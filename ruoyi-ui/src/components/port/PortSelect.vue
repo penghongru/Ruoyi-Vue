@@ -1,6 +1,7 @@
 <script>
 import TemplateTableSelect from "@/components/template/TemplateTableSelect.vue";
 import {listPort} from "@/api/basic/port";
+import {listCompany} from "@/api/basic/company";
 
 export default {
   components: {TemplateTableSelect},
@@ -79,7 +80,8 @@ export default {
       return row.name;
     },
     queryDataList(queryParams, callback) {
-      listPort(queryParams).then(response => {
+      queryParams.type = '港口'
+      listCompany(queryParams).then(response => {
         callback(response)
       });
     },

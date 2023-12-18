@@ -202,7 +202,7 @@
                         </el-descriptions-item>
                       #elseif($column.htmlType == "select" && "" != $dictType)
                         <el-descriptions-item label="${comment}">
-                          {{dict.type.${dictType}[dict.type.${dictType}.map(item => item.value).indexOf(form.${field})].label}}
+                          {{form.${field}}}
                         </el-descriptions-item>
                       #elseif($column.htmlType == "select" && $dictType)
                         <el-descriptions-item label="${comment}">
@@ -226,7 +226,6 @@
                           {{form.${field}}}
                         </el-descriptions-item>
                       #elseif($column.htmlType == "datetime")
-                        <el-form-item label="${comment}" prop="${field}">
                         <el-descriptions-item label="${comment}">
                           {{parseTime(form.${field}, '{y}-{m}-{d}')}}
                         </el-descriptions-item>
@@ -694,6 +693,7 @@ export default {
       }).then(() => {
         this.getList();
         this.#[[$modal]]#.msgSuccess("删除成功");
+        this.infoDisplay.open = false;
       }).catch(() => {});
     },
 #if($table.sub)
