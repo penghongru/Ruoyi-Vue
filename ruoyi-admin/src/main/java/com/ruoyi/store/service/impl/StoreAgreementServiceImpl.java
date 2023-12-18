@@ -2,6 +2,7 @@ package com.ruoyi.store.service.impl;
 
 import java.util.List;
 
+import com.ruoyi.basic.service.ICompanyService;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.store.domain.StoreAgreementWrapper;
 import com.ruoyi.store.service.IStoreUnitService;
@@ -25,13 +26,13 @@ public class StoreAgreementServiceImpl implements IStoreAgreementService {
     private StoreAgreementMapper storeAgreementMapper;
 
     @Resource
-    private IStoreUnitService storeUnitService;
+    private ICompanyService companyService;
 
     @Override
     public StoreAgreementWrapper wrapper(StoreAgreement storeUnit) {
         StoreAgreementWrapper wrapper = new StoreAgreementWrapper();
         wrapper.copySource(storeUnit);
-        wrapper.setStoreUnitInfo(storeUnitService.selectStoreUnitById(storeUnit.getStoreId()));
+        wrapper.setStoreUnitInfo(companyService.wrapper(companyService.selectCompanyById(wrapper.getStoreId())));
         return wrapper;
     }
 

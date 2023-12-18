@@ -1,6 +1,7 @@
 package com.ruoyi.store.domain;
 
 import com.ruoyi.basic.domain.Appendix;
+import com.ruoyi.basic.domain.CompanyWrapper;
 import com.ruoyi.basic.service.impl.AppendixSource;
 import com.ruoyi.basic.service.impl.AppendixWrapper;
 import com.ruoyi.common.utils.bean.BeanUtils;
@@ -12,7 +13,7 @@ public class StoreAgreementWrapper extends StoreAgreement implements AppendixWra
     public StoreAgreementWrapper() {
     }
 
-    private StoreUnit storeUnitInfo;
+    private CompanyWrapper storeUnitInfo;
     private List<Appendix> imgList;
     private List<Appendix> fileList;
 
@@ -37,11 +38,11 @@ public class StoreAgreementWrapper extends StoreAgreement implements AppendixWra
         BeanUtils.copyBeanProp(this, source);
     }
 
-    public StoreUnit getStoreUnitInfo() {
+    public CompanyWrapper getStoreUnitInfo() {
         return storeUnitInfo;
     }
 
-    public void setStoreUnitInfo(StoreUnit storeUnitInfo) {
+    public void setStoreUnitInfo(CompanyWrapper storeUnitInfo) {
         this.storeUnitInfo = storeUnitInfo;
     }
 }

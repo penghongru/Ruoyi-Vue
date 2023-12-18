@@ -9,6 +9,7 @@
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
       </el-form-item>
     </el-form>
+
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
         <el-button
@@ -55,14 +56,9 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="store_agreementList" @selection-change="handleSelectionChange">
+    <el-table v-loading="loading" :data="store_agreementList" @row-click="handleInfoDisplay" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="仓库" align="center" prop="storeUnitInfo.name" >
-        <template slot-scope="scope">
-          <div style="color: #4AB7BD;cursor: pointer" @click="displayInfo(scope.row)">{{ scope.row.storeUnitInfo.name }}
-          </div>
-        </template>
-      </el-table-column>
+      <el-table-column label="仓库" align="center" prop="storeUnitInfo.name" />
       <el-table-column label="协议开始时间" align="center" prop="agreementStartDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.agreementStartDate, '{y}-{m}-{d}') }}</span>
@@ -94,24 +90,6 @@
           <dict-tag :options="dict.type.jiayuhua_weighing_fee_type" :value="scope.row.weighingFeeType"/>
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" fixed="right">
-        <template slot-scope="scope">
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-edit"
-            @click="handleUpdate(scope.row)"
-            v-hasPermi="['store:store_agreement:edit']"
-          >修改</el-button>
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-delete"
-            @click="handleDelete(scope.row)"
-            v-hasPermi="['store:store_agreement:remove']"
-          >删除</el-button>
-        </template>
-      </el-table-column>
     </el-table>
 
     <pagination
@@ -122,26 +100,66 @@
       @pagination="getList"
     />
 
+
+    <!-- 仓储协议信息对话框 -->
+    <el-dialog :visible.sync="infoDisplay.open" width="60vw"
+               append-to-body>
+      <el-descriptions style="margin-top: 20px" title="仓储协议信息" :column="4"  border>
+        <template slot="extra">
+          <el-button type="primary" size="small" @click="handleUpdate(form)">修改</el-button>
+          <el-button type="primary" size="small" @click="handleDelete(form)">删除</el-button>
+        </template>
+        <el-descriptions-item label="仓库">
+          {{form.storeUnitInfo === undefined ? '' : form.storeUnitInfo.name}}
+        </el-descriptions-item>
+        <el-descriptions-item label="协议开始时间">
+          {{parseTime(form.agreementStartDate, '{y}-{m}-{d}')}}
+        </el-descriptions-item>
+        <el-descriptions-item label="协议结束时间">
+          {{parseTime(form.agreementEndDate, '{y}-{m}-{d}')}}
+        </el-descriptions-item>
+        <el-descriptions-item label="租金">
+          {{form.rent}}
+        </el-descriptions-item>
+        <el-descriptions-item label="免堆期(天)">
+          {{form.freeDay}}
+        </el-descriptions-item>
+        <el-descriptions-item label="超期费">
+          {{form.overFee}}
+        </el-descriptions-item>
+        <el-descriptions-item label="超期费用类型">
+          {{form.overFeeType}}
+        </el-descriptions-item>
+        <el-descriptions-item label="装箱费">
+          {{form.packageFee}}
+        </el-descriptions-item>
+        <el-descriptions-item label="装箱费类型">
+          {{form.packageFeeType}}
+        </el-descriptions-item>
+        <el-descriptions-item label="拖车费">
+          {{form.trailerFee}}
+        </el-descriptions-item>
+        <el-descriptions-item label="过磅费">
+          {{form.weighingFee}}
+        </el-descriptions-item>
+        <el-descriptions-item label="过磅费类型">
+          {{form.weighingFeeType}}
+        </el-descriptions-item>
+      </el-descriptions>
+    </el-dialog>
+
     <!-- 添加或修改仓储协议对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="60vw" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="120px">
-        <el-divider>仓储单位信息</el-divider>
+      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
-          <el-col :span="12">
+          <el-col :span="6">
             <el-form-item label="仓库" prop="storeId">
-              <store-unit-select v-model="form.storeId" :disable="dialog ||editStatus.disable"/>
+              <store-unit-select v-model="form.storeId" :disable="dialog"/>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
-            <el-form-item label="租金" prop="rent">
-              <el-input v-model="form.rent" placeholder="请输入租金" :readonly="editStatus.disable"/>
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row :gutter="20">
-          <el-col :span="12">
+          <el-col :span="6">
             <el-form-item label="协议开始时间" prop="agreementStartDate">
-              <el-date-picker clearable :disabled="editStatus.disable"
+              <el-date-picker clearable
                               v-model="form.agreementStartDate"
                               type="date"
                               value-format="yyyy-MM-dd"
@@ -149,9 +167,9 @@
               </el-date-picker>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :span="6">
             <el-form-item label="协议结束时间" prop="agreementEndDate">
-              <el-date-picker clearable :disabled="editStatus.disable"
+              <el-date-picker clearable
                               v-model="form.agreementEndDate"
                               type="date"
                               value-format="yyyy-MM-dd"
@@ -159,28 +177,24 @@
               </el-date-picker>
             </el-form-item>
           </el-col>
-        </el-row>
-        <el-row :gutter="20">
-          <el-col :span="12">
+          <el-col :span="6">
+            <el-form-item label="租金" prop="rent">
+              <el-input v-model="form.rent" placeholder="请输入租金" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
             <el-form-item label="免堆期(天)" prop="freeDay">
-              <el-input v-model="form.freeDay" placeholder="请输入免堆期(天)" :readonly="editStatus.disable"/>
+              <el-input v-model="form.freeDay" placeholder="请输入免堆期(天)" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
-            <el-form-item label="拖车费" prop="trailerFee">
-              <el-input v-model="form.trailerFee" placeholder="请输入拖车费" :readonly="editStatus.disable"/>
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row :gutter="20">
-          <el-col :span="12">
+          <el-col :span="6">
             <el-form-item label="超期费" prop="overFee">
-              <el-input v-model="form.overFee" placeholder="请输入超期费" :readonly="editStatus.disable"/>
+              <el-input v-model="form.overFee" placeholder="请输入超期费" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :span="6">
             <el-form-item label="超期费用类型" prop="overFeeType">
-              <el-select v-model="form.overFeeType" placeholder="请选择超期费用类型" :disabled="editStatus.disable">
+              <el-select v-model="form.overFeeType" placeholder="请选择超期费用类型">
                 <el-option
                   v-for="dict in dict.type.jiayuhua_over_fee_type"
                   :key="dict.value"
@@ -190,16 +204,14 @@
               </el-select>
             </el-form-item>
           </el-col>
-        </el-row>
-        <el-row :gutter="20">
-          <el-col :span="12">
+          <el-col :span="6">
             <el-form-item label="装箱费" prop="packageFee">
-              <el-input v-model="form.packageFee" placeholder="请输入装箱费" :readonly="editStatus.disable"/>
+              <el-input v-model="form.packageFee" placeholder="请输入装箱费" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :span="6">
             <el-form-item label="装箱费类型" prop="packageFeeType">
-              <el-select v-model="form.packageFeeType" placeholder="请选择装箱费类型" :disabled="editStatus.disable">
+              <el-select v-model="form.packageFeeType" placeholder="请选择装箱费类型">
                 <el-option
                   v-for="dict in dict.type.jiayuhua_package_fee_type"
                   :key="dict.value"
@@ -209,16 +221,19 @@
               </el-select>
             </el-form-item>
           </el-col>
-        </el-row>
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="过磅费" prop="weighingFee">
-              <el-input v-model="form.weighingFee" placeholder="请输入过磅费" :readonly="editStatus.disable"/>
+          <el-col :span="6">
+            <el-form-item label="拖车费" prop="trailerFee">
+              <el-input v-model="form.trailerFee" placeholder="请输入拖车费" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :span="6">
+            <el-form-item label="过磅费" prop="weighingFee">
+              <el-input v-model="form.weighingFee" placeholder="请输入过磅费" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
             <el-form-item label="过磅费类型" prop="weighingFeeType">
-              <el-select v-model="form.weighingFeeType" placeholder="请选择过磅费类型" :disabled="editStatus.disable">
+              <el-select v-model="form.weighingFeeType" placeholder="请选择过磅费类型">
                 <el-option
                   v-for="dict in dict.type.jiayuhua_weighing_fee_type"
                   :key="dict.value"
@@ -230,7 +245,7 @@
           </el-col>
         </el-row>
       </el-form>
-      <div v-if="!editStatus.disable" slot="footer" class="dialog-footer">
+      <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
@@ -241,7 +256,6 @@
 <script>
 import { listStore_agreement, getStore_agreement, delStore_agreement, addStore_agreement, updateStore_agreement } from "@/api/store/store_agreement";
 import StoreUnitSelect from "@/components/StoreUnit/StoreUnitSelect.vue";
-import UserSelect from "@/components/SysUser/UserSelect.vue";
 
 export default {
   props: {
@@ -253,12 +267,13 @@ export default {
       default: false,
     }
   },
-  components: {UserSelect, StoreUnitSelect},
+  components: {StoreUnitSelect},
   dicts: ['jiayuhua_over_fee_type', 'jiayuhua_package_fee_type', 'jiayuhua_weighing_fee_type'],
   data() {
     return {
-      editStatus: {
-        disable: false,
+      // 信息弹窗
+      infoDisplay: {
+        open: false,
       },
       // 遮罩层
       loading: true,
@@ -368,34 +383,25 @@ export default {
       this.single = selection.length!==1
       this.multiple = !selection.length
     },
-    /** 新增按钮操作 */
+    /** 行点击按钮操作 */
     handleAdd() {
       this.reset();
       this.open = true;
-      this.form.storeId = this.dialog ? this.value : null;
-      this.editStatus.disable = false;
       this.title = "添加仓储协议";
     },
-    displayInfo(row) {
+    /** 修改按钮操作 */
+    handleInfoDisplay(row) {
       this.reset();
       const id = row.id || this.ids
       getStore_agreement(id).then(response => {
         this.form = response.data;
-        this.open = true;
-        this.editStatus.disable = true;
-        this.title = "仓储协议信息";
+        this.infoDisplay.open = true;
       });
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
-      this.reset();
-      const id = row.id || this.ids
-      getStore_agreement(id).then(response => {
-        this.form = response.data;
-        this.open = true;
-        this.editStatus.disable = false;
-        this.title = "修改仓储协议";
-      });
+      this.open = true;
+      this.title = "修改仓储协议";
     },
     /** 提交按钮 */
     submitForm() {
@@ -425,6 +431,7 @@ export default {
       }).then(() => {
         this.getList();
         this.$modal.msgSuccess("删除成功");
+        this.infoDisplay.open = false;
       }).catch(() => {});
     },
     /** 导出按钮操作 */
