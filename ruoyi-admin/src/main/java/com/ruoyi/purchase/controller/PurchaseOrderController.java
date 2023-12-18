@@ -26,7 +26,7 @@ import com.ruoyi.common.core.page.TableDataInfo;
  * 采购单Controller
  * 
  * @author hongru
- * @date 2023-12-08
+ * @date 2023-12-19
  */
 @RestController
 @RequestMapping("/purchase/order")
@@ -94,14 +94,5 @@ public class PurchaseOrderController extends BaseController {
 	@DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(purchaseOrderService.deletePurchaseOrderByIds(ids));
-    }
-
-    /**
-     * 获取采购单成本
-     */
-    @PreAuthorize("@ss.hasPermi('purchase:order:query')")
-    @GetMapping(value = "/cost/{id}")
-    public AjaxResult getCost(@PathVariable("id") Long id) {
-        return success(purchaseOrderService.cost(id));
     }
 }

@@ -7,7 +7,7 @@ import com.ruoyi.purchase.domain.PurchaseOrder;
  * 采购单Mapper接口
  * 
  * @author hongru
- * @date 2023-12-08
+ * @date 2023-12-19
  */
 public interface PurchaseOrderMapper {
     /**
@@ -25,6 +25,14 @@ public interface PurchaseOrderMapper {
      * @return 采购单集合
      */
      List<PurchaseOrder> selectPurchaseOrderList(PurchaseOrder purchaseOrder);
+
+    /**
+     * 查询采购单列表
+     *
+     * @param  ids
+     * @return 采购单集合
+     */
+     List<PurchaseOrder> selectPurchaseOrderListByIds(Long[] ids);
 
     /**
      * 新增采购单

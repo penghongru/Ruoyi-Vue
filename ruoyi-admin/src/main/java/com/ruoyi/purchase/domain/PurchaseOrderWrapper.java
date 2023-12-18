@@ -1,6 +1,8 @@
 package com.ruoyi.purchase.domain;
 
 import com.ruoyi.basic.domain.Appendix;
+import com.ruoyi.basic.domain.CompanyWrapper;
+import com.ruoyi.basic.domain.Product;
 import com.ruoyi.basic.service.impl.AppendixSource;
 import com.ruoyi.basic.service.impl.AppendixWrapper;
 import com.ruoyi.common.core.domain.entity.SysUser;
@@ -13,31 +15,9 @@ public class PurchaseOrderWrapper extends PurchaseOrder implements AppendixWrapp
     public PurchaseOrderWrapper() {
     }
 
-    private Supplier supplierInfo;
+    private CompanyWrapper supplierInfo;
     private SysUser principalInfo;
-    private List<Appendix> imgList;
-    private List<Appendix> fileList;
-
-    public List<Appendix> getImgList() {
-        return imgList;
-    }
-
-    public void setImgList(List<Appendix> imgList) {
-        this.imgList = imgList;
-    }
-
-    public List<Appendix> getFileList() {
-        return fileList;
-    }
-
-    public void setFileList(List<Appendix> fileList) {
-        this.fileList = fileList;
-    }
-
-    @Override
-    public void copySource(AppendixSource source) {
-        BeanUtils.copyBeanProp(this, source);
-    }
+    private Product productInfo;
 
     public SysUser getPrincipalInfo() {
         return principalInfo;
@@ -47,11 +27,19 @@ public class PurchaseOrderWrapper extends PurchaseOrder implements AppendixWrapp
         this.principalInfo = principalInfo;
     }
 
-    public Supplier getSupplierInfo() {
+    public CompanyWrapper getSupplierInfo() {
         return supplierInfo;
     }
 
-    public void setSupplierInfo(Supplier supplierInfo) {
+    public void setSupplierInfo(CompanyWrapper supplierInfo) {
         this.supplierInfo = supplierInfo;
+    }
+
+    public Product getProductInfo() {
+        return productInfo;
+    }
+
+    public void setProductInfo(Product productInfo) {
+        this.productInfo = productInfo;
     }
 }

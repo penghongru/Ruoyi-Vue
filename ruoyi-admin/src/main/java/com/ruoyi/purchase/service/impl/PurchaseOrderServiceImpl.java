@@ -1,6 +1,9 @@
 package com.ruoyi.purchase.service.impl;
 
 import java.util.List;
+
+import com.ruoyi.basic.service.ICompanyService;
+import com.ruoyi.basic.service.IProductService;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.purchase.domain.PurchaseOrderCost;
 import com.ruoyi.purchase.domain.PurchaseOrderWrapper;
@@ -19,7 +22,7 @@ import javax.annotation.Resource;
  * 采购单Service业务层处理
  * 
  * @author hongru
- * @date 2023-12-08
+ * @date 2023-12-19
  */
 @Service
 public class PurchaseOrderServiceImpl implements IPurchaseOrderService {
@@ -30,23 +33,19 @@ public class PurchaseOrderServiceImpl implements IPurchaseOrderService {
     private ISysUserService userService;
 
     @Resource
-    private ISupplierService supplierService;
+    private ICompanyService companyService;
 
     @Resource
-    private IFinanceUnitService.IPurchaseOrderCostService purchaseOrderCostService;
-
-    @Override
-    public PurchaseOrderCost cost(Long id) {
-        return purchaseOrderCostService.calculate(id);
-    }
+    private IProductService productService;
 
 
     @Override
     public PurchaseOrderWrapper wrapper(PurchaseOrder purchaseOrder) {
         PurchaseOrderWrapper wrapper = new PurchaseOrderWrapper();
         wrapper.copySource(purchaseOrder);
-        wrapper.setSupplierInfo(supplierService.selectSupplierById(wrapper.getSupplierId()));
+        wrapper.setSupplierInfo(companyService.wrapper(companyService.selectCompanyById(wrapper.getSupplierId())));
         wrapper.setPrincipalInfo(userService.selectUserById(wrapper.getPrincipal()));
+        wrapper.setProductInfo(productService.selectProductById(wrapper.getProductId()));
         return wrapper;
     }
 
@@ -73,6 +72,18 @@ public class PurchaseOrderServiceImpl implements IPurchaseOrderService {
     @Override
     public List<PurchaseOrder> selectPurchaseOrderList(PurchaseOrder purchaseOrder) {
         return purchaseOrderMapper.selectPurchaseOrderList(purchaseOrder);
+    }
+
+
+    /**
+     * 查询采购单列表
+     *
+     * @param  ids
+     * @return 采购单集合
+     */
+    @Override
+    public List<PurchaseOrder> selectPurchaseOrderListByIds(Long[] ids){
+        return purchaseOrderMapper.selectPurchaseOrderListByIds(ids);
     }
 
     /**

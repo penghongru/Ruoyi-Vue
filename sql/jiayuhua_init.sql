@@ -192,6 +192,34 @@ create table jiayuhua_finance_agreement_ext
     primary key (id)
 ) engine = innodb
   auto_increment = 1000000 comment = '融资协议拓展费用表';
+#----------------------------------------------------------------------------------------------------------------------
+#----------------------------------- 融资协议拓展费用表 -------------------------------------------------------------------
+drop table if exists jiayuhua_purchase_order;
+create table jiayuhua_purchase_order
+(
+    id                  bigint(20) not null auto_increment comment '主键id',
+    order_num           varchar(32) comment '合同号',
+    supplier_id         bigint(20) comment '供应商id',
+    principal           bigint(20) comment '我司负责人id',
+    type                varchar(16)  default '' comment '类型',
+    product_id          bigint(20) comment '商品id',
+    unit_price          varchar(32)  default '0' comment '单价',
+    count               varchar(32)  default '0' comment '数量',
+    settle_pound        varchar(16)  default '0' comment '结算磅',
+    box_count           varchar(16)  default '0' comment '箱数',
+    delivery            varchar(8)   default '' comment '包到港',
+    invoicing           varchar(8)   default '' comment '开票',
+    delivery_start_date datetime comment '开始交货时间',
+    delivery_end_date   datetime comment '截止交货时间',
+    payment_date        datetime comment '付款时间',
+    remark              varchar(128) default '' comment '备注',
+    create_by           varchar(64)  default '' comment '创建者',
+    create_time         datetime comment '创建时间',
+    update_by           varchar(64)  default '' comment '更新者',
+    update_time         datetime comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 1000000 comment = '采购单表';
 
 
 
@@ -237,61 +265,19 @@ drop table if exists jiayuhua_supplier;
 -- ----------------------------
 -- 14、仓储协议表
 -- ----------------------------
-
 -- ----------------------------
 -- 15、融资协议表
 -- ----------------------------
-
-
 -- ----------------------------
 -- 16、融资协议拓展费用表
 -- ----------------------------
 -- ----------------------------
 -- 17、采购单表
 -- ----------------------------
-drop table if exists jiayuhua_purchase_order;
-create table jiayuhua_purchase_order
-(
-    id          bigint(20)  not null auto_increment comment '主键id',
-    order_num   varchar(32) not null default '' comment '合同号',
-    supplier_id bigint(20)  not null comment '供应商id',
-    principal   bigint(20)  not null default 0 comment '我司负责人id',
-    type        varchar(16)          default '0' comment '类型',
-    remark      varchar(128)         default '' comment '备注',
-    create_by   varchar(64)          default '' comment '创建者',
-    create_time datetime comment '创建时间',
-    update_by   varchar(64)          default '' comment '更新者',
-    update_time datetime comment '更新时间',
-    primary key (id)
-) engine = innodb
-  auto_increment = 1000000 comment = '采购单表';
-
 -- ----------------------------
 -- 18、采购单详情表
 -- ----------------------------
 drop table if exists jiayuhua_purchase_order_detail;
-create table jiayuhua_purchase_order_detail
-(
-    id                  bigint(20) not null auto_increment comment '主键id',
-    order_id            bigint(20) not null comment '采购单id',
-    product_id          bigint(20) not null comment '商品id',
-    unit_price          varchar(32) default '0' comment '单价',
-    count               varchar(32) default '0' comment '数量',
-    settle_pound        varchar(16) default '0' comment '结算磅',
-    box_count           varchar(16) default '0' comment '箱数',
-    delivery            varchar(8)  default '0' comment '包到港',
-    invoicing           varchar(8)  default '0' comment '开票',
-    delivery_start_date timestamp   default current_timestamp() comment '开始交货时间',
-    delivery_end_date   timestamp   default current_timestamp() comment '截止交货时间',
-    payment_date        timestamp   default current_timestamp() comment '付款时间',
-    create_by           varchar(64) default '' comment '创建者',
-    create_time         datetime comment '创建时间',
-    update_by           varchar(64) default '' comment '更新者',
-    update_time         datetime comment '更新时间',
-    primary key (id)
-) engine = innodb
-  auto_increment = 1000000 comment = '采购单详情表';
-
 -- ----------------------------
 -- 19、入库表
 -- ----------------------------
