@@ -1,10 +1,7 @@
 package com.ruoyi.store.service.impl;
 
 import java.beans.Transient;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import com.ruoyi.basic.service.ICompanyService;
@@ -14,13 +11,11 @@ import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.purchase.service.IPurchaseOrderService;
 import com.ruoyi.sell.service.ISalesOrderService;
 import com.ruoyi.store.domain.*;
-import com.ruoyi.store.service.IRelOutboundStorageService;
-import com.ruoyi.store.service.IStoreStorageService;
-import com.ruoyi.store.service.IStoreUnitService;
+import com.ruoyi.store.service.*;
 import com.ruoyi.system.service.ISysUserService;
+import com.ruoyi.utils.FeeUtil;
 import org.springframework.stereotype.Service;
 import com.ruoyi.store.mapper.StoreOutboundMapper;
-import com.ruoyi.store.service.IStoreOutboundService;
 import com.ruoyi.common.utils.RequestThreadLocalUtil;
 
 import javax.annotation.Resource;
@@ -57,6 +52,9 @@ public class StoreOutboundServiceImpl implements IStoreOutboundService {
     @Resource
     private IRelOutboundStorageService relOutboundStorageService;
 
+    @Resource
+    private IStoreAgreementService agreementService;
+
     @Override
     public List<RelOutboundStorageWrapper> selectStorageOrder(StoreOutboundWrapper storeOutbound, String type) {
         StoreStorage storageQuery = new StoreStorage();
@@ -90,7 +88,7 @@ public class StoreOutboundServiceImpl implements IStoreOutboundService {
             if (stock >= count) {
                 // 当前入库单库存可以满足出库需求
                 RelOutboundStorageWrapper wrapper = new RelOutboundStorageWrapper();
-                wrapper.copySource(new RelOutboundStorage(storage.getId(),storeOutbound.getId(),String.valueOf(count)));
+                wrapper.copySource(new RelOutboundStorage(storage.getId(), storeOutbound.getId(), String.valueOf(count)));
                 wrapper.setStoreStorageInfo(storage);
                 wrapper.setStoreOutboundInfo(storeOutbound);
                 result.add(wrapper);
@@ -98,7 +96,7 @@ public class StoreOutboundServiceImpl implements IStoreOutboundService {
             } else {
                 // 当前出库单库存只能满足部分需求
                 RelOutboundStorageWrapper wrapper = new RelOutboundStorageWrapper();
-                wrapper.copySource(new RelOutboundStorage(storage.getId(),storeOutbound.getId(),String.valueOf(stock)));
+                wrapper.copySource(new RelOutboundStorage(storage.getId(), storeOutbound.getId(), String.valueOf(stock)));
                 wrapper.setStoreStorageInfo(storage);
                 wrapper.setStoreOutboundInfo(storeOutbound);
                 result.add(wrapper);
@@ -109,9 +107,9 @@ public class StoreOutboundServiceImpl implements IStoreOutboundService {
     }
 
     @Override
-    public StoreOutboundWrapper wrapper(StoreOutbound storeStorage) {
+    public StoreOutboundWrapper wrapper(StoreOutbound storeOutbound) {
         StoreOutboundWrapper wrapper = new StoreOutboundWrapper();
-        wrapper.copySource(storeStorage);
+        wrapper.copySource(storeOutbound);
         if (Objects.nonNull(wrapper.getPrincipal())) {
             wrapper.setPrincipalInfo(userService.selectUserById(wrapper.getPrincipal()));
         }
@@ -132,10 +130,69 @@ public class StoreOutboundServiceImpl implements IStoreOutboundService {
         }
         RelOutboundStorage relQuery = new RelOutboundStorage();
         relQuery.setOutboundId(wrapper.getId());
-        wrapper.setRelStorageList(StreamUtil.listStream(relOutboundStorageService.selectRelOutboundStorageList(relQuery))
+        List<RelOutboundStorage> relList = relOutboundStorageService.selectRelOutboundStorageList(relQuery);
+        wrapper.setRelStorageList(StreamUtil.listStream(relList)
                 .map(relOutboundStorageService::wrapper)
                 .collect(Collectors.toList()));
-
+        wrapper.setStoreStorageList(StreamUtil.listStream(relList)
+                .map(RelOutboundStorage::getStorageId)
+                .map(storageService::selectStoreStorageById)
+                .map(storageService::wrapper)
+                .collect(Collectors.toList()));
+        // 计算成本
+        double cost = 0L;
+        double sieveFeeCost = 0L;
+        double weighingFeeCost = 0L;
+        double packageFeeCost = 0L;
+        double overFeeCost = 0L;
+        double rentCost = 0L;
+        double trailerCost = 0L;
+        sieveFeeCost += FeeUtil.calculate(wrapper.getSieveFeeType(), Double.parseDouble(wrapper.getSieveFee()), Double.parseDouble(wrapper.getProductCount()));
+        cost += sieveFeeCost;
+        cost += Double.parseDouble(wrapper.getLandTransportFee());
+        StoreAgreement agreementQuery = new StoreAgreement();
+        agreementQuery.setStoreId(storeOutbound.getStoreUnitId());
+        agreementQuery.setAgreementEndDate(storeOutbound.getOutboundDate());
+        agreementQuery.setAgreementStartDate(storeOutbound.getOutboundDate());
+        Optional<StoreAgreement> agreementOpt = StreamUtil.listStream(agreementService.selectStoreAgreementList(agreementQuery)).findFirst();
+        if (agreementOpt.isPresent()) {
+            StoreAgreement agreement = agreementOpt.get();
+            weighingFeeCost += FeeUtil.calculate(agreement.getWeighingFeeType(), Double.parseDouble(agreement.getWeighingFee()), Double.parseDouble(wrapper.getProductCount()));
+            cost += weighingFeeCost;
+            packageFeeCost += FeeUtil.calculate(agreement.getPackageFeeType(), Double.parseDouble(agreement.getPackageFee()), Double.parseDouble(wrapper.getProductCount()), Double.parseDouble(storeOutbound.getPackageCount()));
+            cost += packageFeeCost;
+            trailerCost += Double.parseDouble(agreement.getTrailerFee());
+            cost += trailerCost;
+            // 计算超期费用
+            if (agreement.getOverFee() != null && Double.parseDouble(agreement.getOverFee()) != 0) {
+                for (int i = 0; i < StreamUtil.listStream(wrapper.getRelStorageList()).count(); i++) {
+                    RelOutboundStorageWrapper rel = wrapper.getRelStorageList().get(i);
+                    int overDays = (int) (((wrapper.getOutboundDate().getTime() - rel.getStoreStorageInfo().getStorageDate().getTime()) / (24 * 60 * 60 * 1000)) - Integer.parseInt(agreement.getFreeDay()));
+                    if (overDays > 0) {
+                        overFeeCost += FeeUtil.calculate(agreement.getOverFeeType(), Double.parseDouble(agreement.getOverFee()), Double.parseDouble(rel.getCount())) * overDays;
+                    }
+                    cost += overFeeCost;
+                }
+            }
+            // 计算租金
+            if (agreement.getRent() != null && Double.parseDouble(agreement.getRent()) != 0) {
+                StoreOutbound outboundQuery = new StoreOutbound();
+                outboundQuery.setStoreUnitId(storeOutbound.getStoreUnitId());
+                double outboundTotal = StreamUtil.listStream(selectStoreOutboundList(outboundQuery))
+                        .map(StoreOutbound::getProductCount)
+                        .mapToDouble(Double::parseDouble)
+                        .sum();
+                rentCost += (Double.parseDouble(agreement.getRent()) / outboundTotal) * Double.parseDouble(storeOutbound.getProductCount());
+                cost += rentCost;
+            }
+        }
+        wrapper.setSieveFeeCost(sieveFeeCost);
+        wrapper.setWeighingFeeCost(weighingFeeCost);
+        wrapper.setPackageFeeCost(packageFeeCost);
+        wrapper.setOverFeeCost(overFeeCost);
+        wrapper.setRentCost(rentCost);
+        wrapper.setTrailerCost(trailerCost);
+        wrapper.setCost(cost);
         return wrapper;
     }
 

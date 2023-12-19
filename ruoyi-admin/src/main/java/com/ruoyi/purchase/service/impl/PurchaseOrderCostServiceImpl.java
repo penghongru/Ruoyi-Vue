@@ -39,14 +39,10 @@ public class PurchaseOrderCostServiceImpl implements IFinanceUnitService.IPurcha
     @Resource
     private IStoreStorageService storeStorageService;
 
-    @Resource
-    private IStoreStorageDetailService storeStorageDetailService;
 
     @Resource
     private IStoreOutboundService storeOutboundService;
 
-    @Resource
-    private IStoreOutboundDetailService storeOutboundDetailService;
 
     @Resource
     private ITransportPanelService transportPanelService;
@@ -153,112 +149,6 @@ public class PurchaseOrderCostServiceImpl implements IFinanceUnitService.IPurcha
      * @param cost          成本数据模板
      */
     public void sumStore(PurchaseOrder purchaseOrder, PurchaseOrderCost cost) {
-        StoreOutbound storeOutboundQuery = new StoreOutbound();
-        storeOutboundQuery.setPurchaseOrderId(purchaseOrder.getId());
-        List<StoreOutbound> storeOutbounds = storeOutboundService.selectStoreOutboundList(storeOutboundQuery);
-        StreamUtil.listStream(storeOutbounds)
-                .flatMap(storeOutbound -> {
-                    StoreOutboundDetail storeOutboundDetailQuery = new StoreOutboundDetail();
-                    storeOutboundDetailQuery.setStoreOutboundId(storeOutbound.getId());
-                    List<StoreOutboundDetail> storeOutboundDetails = storeOutboundDetailService.selectStoreOutboundDetailList(storeOutboundDetailQuery);
-                    return StreamUtil.listStream(storeOutboundDetails);
-                })
-                .forEach(storeOutboundDetail -> {
-                    // 查询出库单详情对应的入库单
-                    StoreStorage storeStorage = storeStorageService.selectStoreStorageById(storeOutboundDetail.getStoreStorageId());
-                    // 查询出库单产品对应的入库单详情
-                    StoreStorageDetail storeStorageQuery = new StoreStorageDetail();
-                    storeStorageQuery.setStoreStorageId(storeStorage.getId());
-                    storeStorageQuery.setProductId(storeOutboundDetail.getProductId());
-                    List<StoreStorageDetail> storeStorageDetails = storeStorageDetailService.selectStoreStorageDetailList(storeStorageQuery);
-                    // 统计各入库单详情产品的剩余库存
-                    Map<Long, StoreStorageDetailProductStock> storageProductStockMap = new HashMap<>();
-                    StreamUtil.listStream(storeStorageDetails).forEach(storeStorageDetail -> {
-                        // 查询对应入库单产品的出库信息
-                        StoreOutboundDetail storeOutboundDetailQuery = new StoreOutboundDetail();
-                        storeOutboundDetailQuery.setStoreStorageId(storeStorageDetail.getStoreStorageId());
-                        storeOutboundDetailQuery.setProductId(storeStorageDetail.getProductId());
-                        List<StoreOutboundDetail> storeOutboundDetails = storeOutboundDetailService.selectStoreOutboundDetailList(storeOutboundDetailQuery);
-                        // 统计入库单详情产品的出库产品数量 过滤掉当前出库单信息
-                        int outboundCount = StreamUtil.listStream(storeOutboundDetails)
-                                .filter(detail -> !detail.getId().equals(storeOutboundDetail.getId()))
-                                .map(StoreOutboundDetail::getProductCount)
-                                .mapToInt(Integer::parseInt)
-                                .sum();
-                        Long stock = Long.parseLong(storeStorageDetail.getProductCount()) - outboundCount;
-                        storageProductStockMap.put(storeStorageDetail.getId(), new StoreStorageDetailProductStock(storeStorageDetail.getProductId(), stock));
-                    });
-                    // 获取当前需要出库产品数量
-                    long outboundProductCount = Long.parseLong(storeOutboundDetail.getProductCount());
-                    // 将入库单从旧到新重新排序
-                    List<StoreStorageDetail> sortedStoreStorageDetails = StreamUtil.listStream(storeStorageDetails).sorted(Comparator.comparing(StoreStorageDetail::getStorageDate)).collect(Collectors.toList());
-                    for (StoreStorageDetail sortedStoreStorageDetail : sortedStoreStorageDetails) {
-                        if (outboundProductCount <= 0) {
-                            // 当前需出库产品已全部出库, 结束出库费用统计
-                            break;
-                        }
-                        // 获取当前入库单产品库存
-                        StoreStorageDetailProductStock productStock = storageProductStockMap.get(sortedStoreStorageDetail.getId());
-                        if (productStock.productStock <= 0) {
-                            // 若当前入库单产品库存已被清空, 则跳过该入库单
-                            continue;
-                        }
-                        if (productStock.productStock >= outboundProductCount) {
-                            // 如果当前入库单产品库存满足需要出库产品库存
-                            productStock.productStock -= outboundProductCount;
-                            sumStoreOutbound(sortedStoreStorageDetail, storeOutboundDetail, outboundProductCount, cost);
-                            outboundProductCount = 0;
-                        } else {
-                            // 如果当前入库单产品库存不能完全满足出库产品库存, 则将当前入库单剩余的产品全部出库, 剩余的出库需求进入下一个入库单
-                            outboundProductCount -= productStock.productStock;
-                            sumStoreOutbound(sortedStoreStorageDetail, storeOutboundDetail, productStock.productStock, cost);
-                            productStock.productStock = 0L;
-                        }
-                    }
-                });
-        cost.total += cost.storeOver;
-        cost.total += cost.storeRent;
-        cost.total += cost.storePackage;
-        cost.total += cost.storeWeight;
-        cost.total += cost.storeTrail;
-    }
-
-    /**
-     * 计算出库费用
-     *
-     * @param storageDetail  入库详情
-     * @param outboundDetail 出库详情
-     * @param outBoundCount  出库数量
-     * @param cost           成本数据模板
-     */
-    public void sumStoreOutbound(StoreStorageDetail storageDetail, StoreOutboundDetail outboundDetail, Long outBoundCount, PurchaseOrderCost cost) {
-        // 获取对应仓库仓储协议
-        StoreOutbound storeOutbound = storeOutboundService.selectStoreOutboundById(outboundDetail.getStoreOutboundId());
-        StoreAgreement agreementQuery = new StoreAgreement();
-        agreementQuery.setStoreId(storeOutbound.getStoreUnitId());
-        agreementQuery.setAgreementStartDate(storeOutbound.getOutboundDate());
-        agreementQuery.setAgreementEndDate(storeOutbound.getOutboundDate());
-        Optional<StoreAgreement> agreementOpt = StreamUtil.listStream(storeAgreementService.selectStoreAgreementList(agreementQuery)).findFirst();
-        if (!agreementOpt.isPresent()) {
-            // 当前没有可用的协议, 跳过计费
-            return;
-        }
-        StoreAgreement agreement = agreementOpt.get();
-        // 获取入库日期
-        Date storageDate = storageDetail.getStorageDate();
-        // 获取出库日期
-        Date outboundDate = outboundDetail.getOutboundDate();
-        // 计算仓储时间
-        long storageDay = (outboundDate.getTime() - storageDate.getTime()) / 24 / 60 / 60 / 1000;
-        long freeDays = Long.parseLong(agreement.getFreeDay());
-        if (storageDay > freeDays) {
-            // 计算超期费用
-            cost.storeOver += calculateTypeFee(agreement.getOverFeeType(), Double.parseDouble(agreement.getOverFee()), outBoundCount);
-        }
-        cost.storeRent += Double.parseDouble(agreement.getRent()) * outBoundCount;
-        cost.storePackage += calculateTypeFee(agreement.getPackageFeeType(), Double.parseDouble(agreement.getPackageFee()), outBoundCount);
-        cost.storeWeight += calculateTypeFee(agreement.getWeighingFeeType(), Double.parseDouble(agreement.getWeighingFee()), outBoundCount);
-        cost.storeTrail += Double.parseDouble(agreement.getTrailerFee());
     }
 
 

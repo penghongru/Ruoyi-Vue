@@ -61,6 +61,4 @@ public interface IStoreUnitService {
      * @return 结果
      */
      int deleteStoreUnitById(Long id);
-
-    List<StoreUnitStock> stock(Long id);
 }

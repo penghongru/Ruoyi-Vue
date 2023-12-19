@@ -10,9 +10,9 @@ import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
  * 出库对象 jiayuhua_store_outbound
- * 
+ *
  * @author hongru
- * @date 2023-12-19
+ * @date 2023-12-20
  */
 public class StoreOutbound extends BaseEntity implements AppendixSource {
     private static final long serialVersionUID = 1L;
@@ -52,6 +52,10 @@ public class StoreOutbound extends BaseEntity implements AppendixSource {
     /** 商品数量 */
     @Excel(name = "商品数量")
     private String productCount;
+
+    /** 出库集装箱数量 */
+    @Excel(name = "出库集装箱数量")
+    private String packageCount;
 
     /** 计提掉量 */
     @Excel(name = "计提掉量")
@@ -157,6 +161,13 @@ public class StoreOutbound extends BaseEntity implements AppendixSource {
     public String getProductCount(){
         return productCount;
     }
+    public void setPackageCount(String packageCount){
+        this.packageCount = packageCount;
+    }
+
+    public String getPackageCount(){
+        return packageCount;
+    }
     public void setDropCount(String dropCount){
         this.dropCount = dropCount;
     }
@@ -231,30 +242,31 @@ public class StoreOutbound extends BaseEntity implements AppendixSource {
     @Override
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
-            .append("id", getId())
-            .append("purchaseOrderId", getPurchaseOrderId())
-            .append("salesOrderId", getSalesOrderId())
-            .append("storeUnitId", getStoreUnitId())
-            .append("num", getNum())
-            .append("outboundDate", getOutboundDate())
-            .append("outboundType", getOutboundType())
-            .append("productId", getProductId())
-            .append("productCount", getProductCount())
-            .append("dropCount", getDropCount())
-            .append("landTransportFee", getLandTransportFee())
-            .append("sieveFeeType", getSieveFeeType())
-            .append("sieveFee", getSieveFee())
-            .append("principal", getPrincipal())
-            .append("inspectionDate", getInspectionDate())
-            .append("vomit", getVomit())
-            .append("gibberella", getGibberella())
-            .append("gibberellaPrincipal", getGibberellaPrincipal())
-            .append("belongs", getBelongs())
-            .append("remark", getRemark())
-            .append("createBy", getCreateBy())
-            .append("createTime", getCreateTime())
-            .append("updateBy", getUpdateBy())
-            .append("updateTime", getUpdateTime())
-            .toString();
+                .append("id", getId())
+                .append("purchaseOrderId", getPurchaseOrderId())
+                .append("salesOrderId", getSalesOrderId())
+                .append("storeUnitId", getStoreUnitId())
+                .append("num", getNum())
+                .append("outboundDate", getOutboundDate())
+                .append("outboundType", getOutboundType())
+                .append("productId", getProductId())
+                .append("productCount", getProductCount())
+                .append("packageCount", getPackageCount())
+                .append("dropCount", getDropCount())
+                .append("landTransportFee", getLandTransportFee())
+                .append("sieveFeeType", getSieveFeeType())
+                .append("sieveFee", getSieveFee())
+                .append("principal", getPrincipal())
+                .append("inspectionDate", getInspectionDate())
+                .append("vomit", getVomit())
+                .append("gibberella", getGibberella())
+                .append("gibberellaPrincipal", getGibberellaPrincipal())
+                .append("belongs", getBelongs())
+                .append("remark", getRemark())
+                .append("createBy", getCreateBy())
+                .append("createTime", getCreateTime())
+                .append("updateBy", getUpdateBy())
+                .append("updateTime", getUpdateTime())
+                .toString();
     }
 }

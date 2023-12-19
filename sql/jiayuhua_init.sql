@@ -281,6 +281,7 @@ create table jiayuhua_store_outbound
     outbound_type        varchar(16)  default '' comment '出库形式',
     product_id           bigint(20) comment '商品id',
     product_count        varchar(32)  default '0' comment '商品数量',
+    package_count        varchar(32)  default '0' comment '集装箱数量',
     drop_count           varchar(16)  default '0' comment '计提掉量',
     land_transport_fee varchar(16) default '0' comment '仓库包到港陆运费',
     sieve_fee_type       varchar(16)  default '' comment '过筛费用类型',

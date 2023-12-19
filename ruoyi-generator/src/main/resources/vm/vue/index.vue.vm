@@ -673,6 +673,16 @@ export default {
             update${BusinessName}(this.form).then(response => {
               this.#[[$modal]]#.msgSuccess("修改成功");
               this.open = false;
+              get${BusinessName}(${pkColumn.javaField}).then(response => {
+                this.form = response.data;
+                #foreach ($column in $columns)
+                #if($column.htmlType == "checkbox")
+                this.form.$column.javaField = this.form.${column.javaField}.split(",");
+                #end
+                #end
+                #if($table.sub)
+                this.${subclassName}List = response.data.${subclassName}List;
+                #end
               this.getList();
             });
           } else {

@@ -35,60 +35,6 @@ public class StoreUnitServiceImpl implements IStoreUnitService {
     @Resource
     private ISysUserService userService;
 
-    @Resource
-    private IStoreStorageService storeStorageService;
-
-    @Resource
-    private IStoreStorageDetailService storeStorageDetailService;
-
-    @Resource
-    private IStoreOutboundService storeOutboundService;
-
-    @Resource
-    private IStoreOutboundDetailService storeOutboundDetailService;
-
-    @Resource
-    private IProductService productService;
-
-
-    @Override
-    public List<StoreUnitStock> stock(Long id) {
-        Map<Long, StoreUnitStock> stockMap = new HashMap<>();
-        StoreStorage storageQuery = new StoreStorage();
-        storageQuery.setStoreUnitId(id);
-        storeStorageService.selectStoreStorageList(storageQuery).stream()
-                .flatMap(storeStorage -> {
-                    StoreStorageDetail storageDetailQuery = new StoreStorageDetail();
-                    storageDetailQuery.setStoreStorageId(storeStorage.getId());
-                    return storeStorageDetailService.selectStoreStorageDetailList(storageDetailQuery).stream();
-                })
-                .forEach(detail -> {
-                    Product product = productService.selectProductById(detail.getProductId());
-                    if (stockMap.containsKey(product.getId())) {
-                        StoreUnitStock stock = stockMap.get(product.getId());
-                        stock.setCount(stock.getCount() + Integer.parseInt(detail.getProductCount()));
-                    } else {
-                        stockMap.put(product.getId(), new StoreUnitStock(product.getId(), product.getName(), product.getUnit(), Integer.parseInt(detail.getProductCount())));
-                    }
-                });
-        StoreOutbound outboundQuery = new StoreOutbound();
-        outboundQuery.setStoreUnitId(id);
-        storeOutboundService.selectStoreOutboundList(outboundQuery).stream()
-                .flatMap(storeOutbound -> {
-                    StoreOutboundDetail outboundDetailQuery = new StoreOutboundDetail();
-                    outboundDetailQuery.setStoreOutboundId(storeOutbound.getId());
-                    return storeOutboundDetailService.selectStoreOutboundDetailList(outboundDetailQuery).stream();
-                })
-                .forEach(detail -> {
-                    Product product = productService.selectProductById(detail.getProductId());
-                    if (stockMap.containsKey(product.getId())) {
-                        StoreUnitStock stock = stockMap.get(product.getId());
-                        stock.setCount(stock.getCount() - Integer.parseInt(detail.getProductCount()));
-                    }
-                });
-        return new ArrayList<>(stockMap.values());
-    }
-
     @Override
     public StoreUnitWrapper wrapper(StoreUnit storeUnit) {
         StoreUnitWrapper wrapper = appendixService.wrapper(storeUnit, new StoreUnitWrapper());

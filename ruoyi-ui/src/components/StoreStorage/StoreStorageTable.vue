@@ -116,6 +116,11 @@
           <el-tag>{{scope.row.stock}}</el-tag>
         </template>
       </el-table-column>
+      <el-table-column label="成本" align="center" prop="cost">
+        <template slot-scope="scope">
+          <el-tag type="success">{{scope.row.cost}}</el-tag>
+        </template>
+      </el-table-column>
       <el-table-column label="归属" align="center" prop="belongs">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.jiayuhua_belong" :value="scope.row.belongs"/>
@@ -182,9 +187,6 @@
         <el-descriptions-item label="开票信息">
           {{ form.invoiceInfo }}
         </el-descriptions-item>
-        <el-descriptions-item label="超掉量扣款">
-          {{ form.dropDeduction }}
-        </el-descriptions-item>
         <el-descriptions-item label="检测日期">
           {{ parseTime(form.inspectionDate, '{y}-{m}-{d}') }}
         </el-descriptions-item>
@@ -215,6 +217,22 @@
         <el-descriptions-item label="备注">
           {{ form.remark }}
         </el-descriptions-item>
+      </el-descriptions>
+
+      <el-descriptions style="margin-top: 20px" title="成本信息" :column="4" border>
+        <el-descriptions-item label="过磅费">
+          {{ form.poundFeeCost }}
+        </el-descriptions-item>
+        <el-descriptions-item label="过筛费">
+          {{ form.sieveFeeCost }}
+        </el-descriptions-item>
+        <el-descriptions-item label="超掉量扣款">
+          {{ form.dropDeduction }}
+        </el-descriptions-item>
+        <el-descriptions-item label="总成本">
+          {{ form.cost }}
+        </el-descriptions-item>
+
       </el-descriptions>
     </el-dialog>
 
@@ -555,6 +573,9 @@ export default {
             updateStorage(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");
               this.open = false;
+              getStorage(this.form.id).then(response => {
+                this.form = response.data;
+              });
               this.getList();
             });
           } else {

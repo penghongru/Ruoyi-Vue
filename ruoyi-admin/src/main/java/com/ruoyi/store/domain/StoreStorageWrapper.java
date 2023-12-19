@@ -27,6 +27,9 @@ public class StoreStorageWrapper extends StoreStorage implements AppendixWrapper
     private CompanyWrapper storeUnitInfo;
     private List<StoreOutbound> relStoreOutboundList;
     private Long stock;
+    private double poundFeeCost;
+    private double sieveFeeCost;
+    private double cost;
 
     public CompanyWrapper getStoreUnitInfo() {
         return storeUnitInfo;
@@ -98,5 +101,29 @@ public class StoreStorageWrapper extends StoreStorage implements AppendixWrapper
 
     public void setStock(Long stock) {
         this.stock = stock;
+    }
+
+    public double getPoundFeeCost() {
+        return poundFeeCost;
+    }
+
+    public void setPoundFeeCost(double poundFeeCost) {
+        this.poundFeeCost = poundFeeCost;
+    }
+
+    public double getSieveFeeCost() {
+        return sieveFeeCost;
+    }
+
+    public void setSieveFeeCost(double sieveFeeCost) {
+        this.sieveFeeCost = sieveFeeCost;
+    }
+
+    public double getCost() {
+        return cost;
+    }
+
+    public void setCost(double cost) {
+        this.cost = cost;
     }
 }

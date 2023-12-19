@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
-PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ruoyi.store.mapper.StoreOutboundMapper">
-    
+
     <resultMap type="StoreOutbound" id="StoreOutboundResult">
         <result property="id"    column="id"    />
         <result property="purchaseOrderId"    column="purchase_order_id"    />
@@ -14,6 +14,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="outboundType"    column="outbound_type"    />
         <result property="productId"    column="product_id"    />
         <result property="productCount"    column="product_count"    />
+        <result property="packageCount"    column="package_count"    />
         <result property="dropCount"    column="drop_count"    />
         <result property="landTransportFee"    column="land_transport_fee"    />
         <result property="sieveFeeType"    column="sieve_fee_type"    />
@@ -32,7 +33,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectStoreOutboundVo">
-        select id, purchase_order_id, sales_order_id, store_unit_id, num, outbound_date, outbound_type, product_id, product_count, drop_count, land_transport_fee, sieve_fee_type, sieve_fee, principal, inspection_date, vomit, gibberella, gibberella_principal, belongs, remark, create_by, create_time, update_by, update_time from jiayuhua_store_outbound
+        select id, purchase_order_id, sales_order_id, store_unit_id, num, outbound_date, outbound_type, product_id, product_count, package_count, drop_count, land_transport_fee, sieve_fee_type, sieve_fee, principal, inspection_date, vomit, gibberella, gibberella_principal, belongs, remark, create_by, create_time, update_by, update_time from jiayuhua_store_outbound
     </sql>
 
     <select id="selectStoreOutboundListByIds" parameterType="String" resultMap="StoreOutboundResult">
@@ -47,7 +48,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     <select id="selectStoreOutboundList" parameterType="StoreOutbound" resultMap="StoreOutboundResult">
         <include refid="selectStoreOutboundVo"/>
-        <where>  
+        <where>
             <if test="purchaseOrderId != null "> and purchase_order_id = #{purchaseOrderId}</if>
             <if test="salesOrderId != null "> and sales_order_id = #{salesOrderId}</if>
             <if test="storeUnitId != null "> and store_unit_id = #{storeUnitId}</if>
@@ -56,6 +57,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="outboundType != null  and outboundType != ''"> and outbound_type = #{outboundType}</if>
             <if test="productId != null "> and product_id = #{productId}</if>
             <if test="productCount != null  and productCount != ''"> and product_count = #{productCount}</if>
+            <if test="packageCount != null  and packageCount != ''"> and package_count = #{packageCount}</if>
             <if test="dropCount != null  and dropCount != ''"> and drop_count = #{dropCount}</if>
             <if test="landTransportFee != null  and landTransportFee != ''"> and land_transport_fee = #{landTransportFee}</if>
             <if test="sieveFeeType != null  and sieveFeeType != ''"> and sieve_fee_type = #{sieveFeeType}</if>
@@ -69,12 +71,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         </where>
         order by update_time desc
     </select>
-    
+
     <select id="selectStoreOutboundById" parameterType="Long" resultMap="StoreOutboundResult">
         <include refid="selectStoreOutboundVo"/>
         where id = #{id}
     </select>
-        
+
     <insert id="insertStoreOutbound" parameterType="StoreOutbound" useGeneratedKeys="true" keyProperty="id">
         insert into jiayuhua_store_outbound
         <trim prefix="(" suffix=")" suffixOverrides=",">
@@ -86,6 +88,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="outboundType != null">outbound_type,</if>
             <if test="productId != null">product_id,</if>
             <if test="productCount != null">product_count,</if>
+            <if test="packageCount != null">package_count,</if>
             <if test="dropCount != null">drop_count,</if>
             <if test="landTransportFee != null">land_transport_fee,</if>
             <if test="sieveFeeType != null">sieve_fee_type,</if>
@@ -101,7 +104,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
             <if test="updateTime != null">update_time,</if>
-         </trim>
+        </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="purchaseOrderId != null">#{purchaseOrderId},</if>
             <if test="salesOrderId != null">#{salesOrderId},</if>
@@ -111,6 +114,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="outboundType != null">#{outboundType},</if>
             <if test="productId != null">#{productId},</if>
             <if test="productCount != null">#{productCount},</if>
+            <if test="packageCount != null">#{packageCount},</if>
             <if test="dropCount != null">#{dropCount},</if>
             <if test="landTransportFee != null">#{landTransportFee},</if>
             <if test="sieveFeeType != null">#{sieveFeeType},</if>
@@ -126,7 +130,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
-         </trim>
+        </trim>
     </insert>
 
     <update id="updateStoreOutbound" parameterType="StoreOutbound">
@@ -140,6 +144,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="outboundType != null">outbound_type = #{outboundType},</if>
             <if test="productId != null">product_id = #{productId},</if>
             <if test="productCount != null">product_count = #{productCount},</if>
+            <if test="packageCount != null">package_count = #{packageCount},</if>
             <if test="dropCount != null">drop_count = #{dropCount},</if>
             <if test="landTransportFee != null">land_transport_fee = #{landTransportFee},</if>
             <if test="sieveFeeType != null">sieve_fee_type = #{sieveFeeType},</if>
@@ -166,7 +171,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </delete>
 
     <delete id="deleteStoreOutboundByIds" parameterType="String">
-        delete from jiayuhua_store_outbound where id in 
+        delete from jiayuhua_store_outbound where id in
         <foreach item="id" collection="array" open="(" separator="," close=")">
             #{id}
         </foreach>

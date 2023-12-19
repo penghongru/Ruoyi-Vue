@@ -17,6 +17,7 @@ import com.ruoyi.store.service.IStoreOutboundService;
 import com.ruoyi.store.service.IStoreUnitService;
 import com.ruoyi.system.service.ISysUserService;
 import com.ruoyi.transport.service.IFleetService;
+import com.ruoyi.utils.FeeUtil;
 import org.springframework.stereotype.Service;
 import com.ruoyi.store.mapper.StoreStorageMapper;
 import com.ruoyi.store.domain.StoreStorage;
@@ -82,6 +83,7 @@ public class StoreStorageServiceImpl implements IStoreStorageService {
         if (Objects.nonNull(wrapper.getSalesOrderId())) {
             wrapper.setSalesOrderInfo(salesOrderService.wrapper(salesOrderService.selectSalesOrderById(wrapper.getSalesOrderId())));
         }
+        // 计算库存
         RelOutboundStorage relQuery = new RelOutboundStorage();
         relQuery.setStorageId(wrapper.getId());
         wrapper.setRelStoreOutboundList(StreamUtil.listStream(relOutboundStorageService.selectRelOutboundStorageList(relQuery))
@@ -89,6 +91,18 @@ public class StoreStorageServiceImpl implements IStoreStorageService {
                 .map(storeOutboundService::selectStoreOutboundById)
                 .collect(Collectors.toList()));
         wrapper.setStock(Long.parseLong(wrapper.getProductCount()) - wrapper.getRelStoreOutboundList().stream().mapToLong(outbound -> Long.parseLong(outbound.getProductCount())).sum());
+        // 计算成本
+        double cost = 0L;
+        double poundFeeCost = 0L;
+        double sieveFeeCost = 0L;
+        poundFeeCost += FeeUtil.calculate(wrapper.getPoundFeeType(), Double.parseDouble(wrapper.getPoundFee()), Double.parseDouble(wrapper.getProductCount()));
+        sieveFeeCost += FeeUtil.calculate(wrapper.getSieveFeeType(), Double.parseDouble(wrapper.getSieveFee()), Double.parseDouble(wrapper.getProductCount()));
+        cost += poundFeeCost;
+        cost += sieveFeeCost;
+        cost -= Double.parseDouble(wrapper.getDropDeduction());
+        wrapper.setPoundFeeCost(poundFeeCost);
+        wrapper.setSieveFeeCost(sieveFeeCost);
+        wrapper.setCost(cost);
         return wrapper;
     }
 

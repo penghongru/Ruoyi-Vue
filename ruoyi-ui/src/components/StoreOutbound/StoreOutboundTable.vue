@@ -112,6 +112,11 @@
       </el-table-column>
       <el-table-column label="商品" align="center" prop="productInfo.name"/>
       <el-table-column label="负责人" align="center" prop="principalInfo.userName"/>
+      <el-table-column label="成本" align="center" prop="cost">
+        <template slot-scope="scope">
+          <el-tag type="success">{{scope.row.cost}}</el-tag>
+        </template>
+      </el-table-column>
       <el-table-column label="归属" align="center" prop="belongs">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.jiayuhua_belong" :value="scope.row.belongs"/>
@@ -163,11 +168,11 @@
         <el-descriptions-item label="商品数量">
           {{ form.productCount }}
         </el-descriptions-item>
+        <el-descriptions-item label="出库集装箱数量">
+          {{ form.packageCount }}
+        </el-descriptions-item>
         <el-descriptions-item label="计提掉量">
           {{ form.dropCount }}
-        </el-descriptions-item>
-        <el-descriptions-item label="仓库包到港陆运费">
-          {{ form.landTransportFee }}
         </el-descriptions-item>
         <el-descriptions-item label="过筛费用类型">
           {{ form.sieveFeeType }}
@@ -198,31 +203,58 @@
         </el-descriptions-item>
       </el-descriptions>
 
+      <el-descriptions style="margin-top: 20px" title="成本信息" :column="4" border>
+        <el-descriptions-item label="过筛费">
+          {{ form.sieveFeeCost }}
+        </el-descriptions-item>
+        <el-descriptions-item label="过磅费">
+          {{ form.weighingFeeCost }}
+        </el-descriptions-item>
+        <el-descriptions-item label="装箱费">
+          {{ form.packageFeeCost }}
+        </el-descriptions-item>
+        <el-descriptions-item label="超期费">
+          {{ form.overFeeCost }}
+        </el-descriptions-item>
+        <el-descriptions-item label="租金">
+          {{ form.rentCost }}
+        </el-descriptions-item>
+        <el-descriptions-item label="仓库包到港陆运费">
+          {{ form.landTransportFee }}
+        </el-descriptions-item>
+        <el-descriptions-item label="仓库拖车费">
+          {{ form.trailerCost }}
+        </el-descriptions-item>
+        <el-descriptions-item label="总成本">
+          {{ form.cost }}
+        </el-descriptions-item>
+      </el-descriptions>
+
       <el-divider>商品入库单</el-divider>
 
-      <el-table :data="form.relStorageList">
-        <el-table-column label="采购单" align="center" prop="storeStorageInfo.purchaseOrderInfo.orderNum"
-                         v-if="!dialog || storeStorageInfo.purchaseOrderId != null"/>
-        <el-table-column label="销售单" align="center" prop="storeStorageInfo.salesOrderInfo.orderNum"
-                         v-if="!dialog || storeStorageInfo.salesOrderId != null"/>
-        <el-table-column label="入库单号" align="center" prop="storeStorageInfo.num"/>
-        <el-table-column label="入库日期" align="center" prop="storeStorageInfo.storageDate" width="180">
+      <el-table :data="form.storeStorageList">
+        <el-table-column label="采购单" align="center" prop="purchaseOrderInfo.orderNum"
+                         v-if="!dialog || purchaseOrderId != null"/>
+        <el-table-column label="销售单" align="center" prop="salesOrderInfo.orderNum"
+                         v-if="!dialog || salesOrderId != null"/>
+        <el-table-column label="入库单号" align="center" prop="num"/>
+        <el-table-column label="入库日期" align="center" prop="storageDate" width="180">
           <template slot-scope="scope">
-            <span>{{ parseTime(scope.row.storeStorageInfo.storageDate, '{y}-{m}-{d}') }}</span>
+            <span>{{ parseTime(scope.row.storageDate, '{y}-{m}-{d}') }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="仓库" align="center" prop="storeStorageInfo.storeUnitInfo.name"/>
-        <el-table-column label="车队" align="center" prop="storeStorageInfo.fleetInfo.name"/>
-        <el-table-column label="负责人" align="center" prop="storeStorageInfo.principalInfo.userName"/>
-        <el-table-column label="商品" align="center" prop="storeStorageInfo.productInfo.name"/>
+        <el-table-column label="仓库" align="center" prop="storeUnitInfo.name"/>
+        <el-table-column label="车队" align="center" prop="fleetInfo.name"/>
+        <el-table-column label="负责人" align="center" prop="principalInfo.userName"/>
+        <el-table-column label="商品" align="center" prop="productInfo.name"/>
         <el-table-column label="出库数量" align="center" prop="count">
           <template slot-scope="scope">
             <el-tag>{{ scope.row.count }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="归属" align="center" prop="storeStorageInfo.belongs">
+        <el-table-column label="归属" align="center" prop="belongs">
           <template slot-scope="scope">
-            <dict-tag :options="dict.type.jiayuhua_belong" :value="scope.row.storeStorageInfo.belongs"/>
+            <dict-tag :options="dict.type.jiayuhua_belong" :value="scope.row.belongs"/>
           </template>
         </el-table-column>
         <el-table-column label="备注" align="center" prop="remark"/>
@@ -284,6 +316,11 @@
           <el-col :span="6">
             <el-form-item label="商品数量" prop="productCount">
               <el-input v-model="form.productCount" placeholder="请输入商品数量"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="出库集装箱数量" prop="productCount">
+              <el-input v-model="form.packageCount" placeholder="请输入商品数量"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -371,29 +408,29 @@
           <el-button type="primary" @click="findStorage('price_first')">按单价高选择</el-button>
         </el-col>
       </el-row>
-      <el-table :data="form.relStorageList">
-        <el-table-column label="采购单" align="center" prop="storeStorageInfo.purchaseOrderInfo.orderNum"
-                         v-if="!dialog || storeStorageInfo.purchaseOrderId != null"/>
-        <el-table-column label="销售单" align="center" prop="storeStorageInfo.salesOrderInfo.orderNum"
-                         v-if="!dialog || storeStorageInfo.salesOrderId != null"/>
-        <el-table-column label="入库单号" align="center" prop="storeStorageInfo.num"/>
-        <el-table-column label="入库日期" align="center" prop="storeStorageInfo.storageDate" width="180">
+      <el-table :data="form.storeStorageList">
+        <el-table-column label="采购单" align="center" prop="purchaseOrderInfo.orderNum"
+                         v-if="!dialog || purchaseOrderId != null"/>
+        <el-table-column label="销售单" align="center" prop="salesOrderInfo.orderNum"
+                         v-if="!dialog || salesOrderId != null"/>
+        <el-table-column label="入库单号" align="center" prop="num"/>
+        <el-table-column label="入库日期" align="center" prop="storageDate" width="180">
           <template slot-scope="scope">
-            <span>{{ parseTime(scope.row.storeStorageInfo.storageDate, '{y}-{m}-{d}') }}</span>
+            <span>{{ parseTime(scope.row.storageDate, '{y}-{m}-{d}') }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="仓库" align="center" prop="storeStorageInfo.storeUnitInfo.name"/>
-        <el-table-column label="车队" align="center" prop="storeStorageInfo.fleetInfo.name"/>
-        <el-table-column label="负责人" align="center" prop="storeStorageInfo.principalInfo.userName"/>
-        <el-table-column label="商品" align="center" prop="storeStorageInfo.productInfo.name"/>
+        <el-table-column label="仓库" align="center" prop="storeUnitInfo.name"/>
+        <el-table-column label="车队" align="center" prop="fleetInfo.name"/>
+        <el-table-column label="负责人" align="center" prop="principalInfo.userName"/>
+        <el-table-column label="商品" align="center" prop="productInfo.name"/>
         <el-table-column label="出库数量" align="center" prop="count">
           <template slot-scope="scope">
             <el-tag>{{ scope.row.count }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="归属" align="center" prop="storeStorageInfo.belongs">
+        <el-table-column label="归属" align="center" prop="belongs">
           <template slot-scope="scope">
-            <dict-tag :options="dict.type.jiayuhua_belong" :value="scope.row.storeStorageInfo.belongs"/>
+            <dict-tag :options="dict.type.jiayuhua_belong" :value="scope.row.belongs"/>
           </template>
         </el-table-column>
         <el-table-column label="备注" align="center" prop="remark"/>
@@ -413,6 +450,7 @@ import SaleOrderSelect from "@/components/SaleOrder/SaleOrderSelect.vue";
 import StoreUnitSelect from "@/components/StoreUnit/StoreUnitSelect.vue";
 import ProductSelect from "@/components/Product/ProductSelect.vue";
 import UserSelect from "@/components/SysUser/UserSelect.vue";
+import {getStorage} from "@/api/store/storage";
 
 export default {
   props: {
@@ -598,6 +636,9 @@ export default {
             updateOutbound(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");
               this.open = false;
+              getOutbound(this.form.id).then(response => {
+                this.form = response.data;
+              });
               this.getList();
             });
           } else {
