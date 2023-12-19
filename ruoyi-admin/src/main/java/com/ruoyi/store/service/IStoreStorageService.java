@@ -8,7 +8,7 @@ import com.ruoyi.store.domain.StoreStorageWrapper;
  * 入库Service接口
  * 
  * @author hongru
- * @date 2023-12-08
+ * @date 2023-12-19
  */
 public interface IStoreStorageService {
     StoreStorageWrapper wrapper(StoreStorage storeStorage);
@@ -20,6 +20,14 @@ public interface IStoreStorageService {
      * @return 入库
      */
      StoreStorage selectStoreStorageById(Long id);
+
+    /**
+     * 查询入库列表
+     *
+     * @param  ids
+     * @return 入库集合
+     */
+    List<StoreStorage> selectStoreStorageListByIds(Long[] ids);
 
     /**
      * 查询入库列表

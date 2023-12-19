@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
-PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ruoyi.purchase.mapper.PurchaseOrderMapper">
-    
+
     <resultMap type="PurchaseOrder" id="PurchaseOrderResult">
         <result property="id"    column="id"    />
         <result property="orderNum"    column="order_num"    />
@@ -20,6 +20,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="deliveryStartDate"    column="delivery_start_date"    />
         <result property="deliveryEndDate"    column="delivery_end_date"    />
         <result property="paymentDate"    column="payment_date"    />
+        <result property="belongs"    column="belongs"    />
         <result property="remark"    column="remark"    />
         <result property="createBy"    column="create_by"    />
         <result property="createTime"    column="create_time"    />
@@ -28,7 +29,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectPurchaseOrderVo">
-        select id, order_num, supplier_id, principal, type, product_id, unit_price, count, settle_pound, box_count, delivery, invoicing, delivery_start_date, delivery_end_date, payment_date, remark, create_by, create_time, update_by, update_time from jiayuhua_purchase_order
+        select id, order_num, supplier_id, principal, type, product_id, unit_price, count, settle_pound, box_count, delivery, invoicing, delivery_start_date, delivery_end_date, payment_date, belongs, remark, create_by, create_time, update_by, update_time from jiayuhua_purchase_order
     </sql>
 
     <select id="selectPurchaseOrderListByIds" parameterType="String" resultMap="PurchaseOrderResult">
@@ -43,7 +44,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     <select id="selectPurchaseOrderList" parameterType="PurchaseOrder" resultMap="PurchaseOrderResult">
         <include refid="selectPurchaseOrderVo"/>
-        <where>  
+        <where>
             <if test="orderNum != null  and orderNum != ''"> and order_num like concat('%', #{orderNum}, '%')</if>
             <if test="supplierId != null "> and supplier_id = #{supplierId}</if>
             <if test="principal != null "> and principal = #{principal}</if>
@@ -58,15 +59,16 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="deliveryStartDate != null "> and delivery_start_date = #{deliveryStartDate}</if>
             <if test="deliveryEndDate != null "> and delivery_end_date = #{deliveryEndDate}</if>
             <if test="paymentDate != null "> and payment_date = #{paymentDate}</if>
+            <if test="belongs != null  and belongs != ''"> and belongs = #{belongs}</if>
         </where>
         order by update_time desc
     </select>
-    
+
     <select id="selectPurchaseOrderById" parameterType="Long" resultMap="PurchaseOrderResult">
         <include refid="selectPurchaseOrderVo"/>
         where id = #{id}
     </select>
-        
+
     <insert id="insertPurchaseOrder" parameterType="PurchaseOrder" useGeneratedKeys="true" keyProperty="id">
         insert into jiayuhua_purchase_order
         <trim prefix="(" suffix=")" suffixOverrides=",">
@@ -84,12 +86,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="deliveryStartDate != null">delivery_start_date,</if>
             <if test="deliveryEndDate != null">delivery_end_date,</if>
             <if test="paymentDate != null">payment_date,</if>
+            <if test="belongs != null">belongs,</if>
             <if test="remark != null">remark,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
             <if test="updateTime != null">update_time,</if>
-         </trim>
+        </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="orderNum != null">#{orderNum},</if>
             <if test="supplierId != null">#{supplierId},</if>
@@ -105,12 +108,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="deliveryStartDate != null">#{deliveryStartDate},</if>
             <if test="deliveryEndDate != null">#{deliveryEndDate},</if>
             <if test="paymentDate != null">#{paymentDate},</if>
+            <if test="belongs != null">#{belongs},</if>
             <if test="remark != null">#{remark},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
-         </trim>
+        </trim>
     </insert>
 
     <update id="updatePurchaseOrder" parameterType="PurchaseOrder">
@@ -130,6 +134,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="deliveryStartDate != null">delivery_start_date = #{deliveryStartDate},</if>
             <if test="deliveryEndDate != null">delivery_end_date = #{deliveryEndDate},</if>
             <if test="paymentDate != null">payment_date = #{paymentDate},</if>
+            <if test="belongs != null">belongs = #{belongs},</if>
             <if test="remark != null">remark = #{remark},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>
@@ -146,7 +151,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </delete>
 
     <delete id="deletePurchaseOrderByIds" parameterType="String">
-        delete from jiayuhua_purchase_order where id in 
+        delete from jiayuhua_purchase_order where id in
         <foreach item="id" collection="array" open="(" separator="," close=")">
             #{id}
         </foreach>

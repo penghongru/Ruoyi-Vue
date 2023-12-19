@@ -7,7 +7,7 @@ import com.ruoyi.store.domain.StoreStorage;
  * 入库Mapper接口
  * 
  * @author hongru
- * @date 2023-12-08
+ * @date 2023-12-19
  */
 public interface StoreStorageMapper {
     /**
@@ -25,6 +25,14 @@ public interface StoreStorageMapper {
      * @return 入库集合
      */
      List<StoreStorage> selectStoreStorageList(StoreStorage storeStorage);
+
+    /**
+     * 查询入库列表
+     *
+     * @param  ids
+     * @return 入库集合
+     */
+     List<StoreStorage> selectStoreStorageListByIds(Long[] ids);
 
     /**
      * 新增入库

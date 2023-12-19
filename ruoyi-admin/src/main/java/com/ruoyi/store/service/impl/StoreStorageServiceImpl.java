@@ -2,11 +2,14 @@ package com.ruoyi.store.service.impl;
 
 import java.util.List;
 
+import com.ruoyi.basic.service.ICompanyService;
+import com.ruoyi.basic.service.IProductService;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.purchase.service.IPurchaseOrderService;
 import com.ruoyi.store.domain.StoreStorageWrapper;
 import com.ruoyi.store.service.IStoreUnitService;
 import com.ruoyi.system.service.ISysUserService;
+import com.ruoyi.transport.service.IFleetService;
 import org.springframework.stereotype.Service;
 import com.ruoyi.store.mapper.StoreStorageMapper;
 import com.ruoyi.store.domain.StoreStorage;
@@ -17,9 +20,9 @@ import javax.annotation.Resource;
 
 /**
  * 入库Service业务层处理
- *
+ * 
  * @author hongru
- * @date 2023-12-08
+ * @date 2023-12-19
  */
 @Service
 public class StoreStorageServiceImpl implements IStoreStorageService {
@@ -30,24 +33,30 @@ public class StoreStorageServiceImpl implements IStoreStorageService {
     private ISysUserService userService;
 
     @Resource
-    private IStoreUnitService storeUnitService;
+    private IPurchaseOrderService purchaseOrderService;
 
     @Resource
-    private IPurchaseOrderService purchaseOrderService;
+    private ICompanyService companyService;
+
+    @Resource
+    private IProductService productService;
 
     @Override
     public StoreStorageWrapper wrapper(StoreStorage storeStorage) {
         StoreStorageWrapper wrapper = new StoreStorageWrapper();
         wrapper.copySource(storeStorage);
+        wrapper.setGibberellaPrincipalInfo(userService.selectUserById(wrapper.getGibberellaPrincipal()));
+        wrapper.setProductInfo(productService.selectProductById(wrapper.getProductId()));
+        wrapper.setFleetInfo(companyService.wrapper(companyService.selectCompanyById(wrapper.getFleetId())));
         wrapper.setPrincipalInfo(userService.selectUserById(wrapper.getPrincipal()));
-        wrapper.setStoreUnitInfo(storeUnitService.wrapper(storeUnitService.selectStoreUnitById(wrapper.getStoreUnitId())));
+        wrapper.setStoreUnitInfo(companyService.wrapper(companyService.selectCompanyById(wrapper.getStoreUnitId())));
         wrapper.setPurchaseOrderInfo(purchaseOrderService.wrapper(purchaseOrderService.selectPurchaseOrderById(wrapper.getPurchaseOrderId())));
         return wrapper;
     }
 
     /**
      * 查询入库
-     *
+     * 
      * @param id 入库主键
      * @return 入库
      */
@@ -58,7 +67,7 @@ public class StoreStorageServiceImpl implements IStoreStorageService {
 
     /**
      * 查询入库列表
-     *
+     * 
      * @param storeStorage 入库
      * @return 入库
      */
@@ -67,9 +76,21 @@ public class StoreStorageServiceImpl implements IStoreStorageService {
         return storeStorageMapper.selectStoreStorageList(storeStorage);
     }
 
+
+    /**
+     * 查询入库列表
+     *
+     * @param  ids
+     * @return 入库集合
+     */
+    @Override
+    public List<StoreStorage> selectStoreStorageListByIds(Long[] ids){
+        return storeStorageMapper.selectStoreStorageListByIds(ids);
+    }
+
     /**
      * 新增入库
-     *
+     * 
      * @param storeStorage 入库
      * @return 结果
      */
@@ -85,7 +106,7 @@ public class StoreStorageServiceImpl implements IStoreStorageService {
 
     /**
      * 修改入库
-     *
+     * 
      * @param storeStorage 入库
      * @return 结果
      */
@@ -99,7 +120,7 @@ public class StoreStorageServiceImpl implements IStoreStorageService {
 
     /**
      * 批量删除入库
-     *
+     * 
      * @param ids 需要删除的入库主键
      * @return 结果
      */
@@ -110,7 +131,7 @@ public class StoreStorageServiceImpl implements IStoreStorageService {
 
     /**
      * 删除入库信息
-     *
+     * 
      * @param id 入库主键
      * @return 结果
      */

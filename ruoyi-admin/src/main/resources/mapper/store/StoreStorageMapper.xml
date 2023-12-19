@@ -1,16 +1,32 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
-PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ruoyi.store.mapper.StoreStorageMapper">
-    
+
     <resultMap type="StoreStorage" id="StoreStorageResult">
         <result property="id"    column="id"    />
-        <result property="num"    column="num"    />
-        <result property="storeUnitId"    column="store_unit_id"    />
-        <result property="storageDate"    column="storage_date"    />
         <result property="purchaseOrderId"    column="purchase_order_id"    />
+        <result property="num"    column="num"    />
+        <result property="storageDate"    column="storage_date"    />
+        <result property="storeUnitId"    column="store_unit_id"    />
+        <result property="fleetId"    column="fleet_id"    />
         <result property="principal"    column="principal"    />
+        <result property="productId"    column="product_id"    />
+        <result property="productCount"    column="product_count"    />
+        <result property="purchaseUnitPrice"    column="purchase_unit_price"    />
+        <result property="purchaseInvoicePrice"    column="purchase_invoice_price"    />
+        <result property="invoiceInfo"    column="invoice_info"    />
+        <result property="dropDeduction"    column="drop_deduction"    />
+        <result property="inspectionDate"    column="inspection_date"    />
+        <result property="vomit"    column="vomit"    />
+        <result property="gibberella"    column="gibberella"    />
+        <result property="gibberellaPrincipal"    column="gibberella_principal"    />
+        <result property="poundFeeType"    column="pound_fee_type"    />
+        <result property="poundFee"    column="pound_fee"    />
+        <result property="sieveFeeType"    column="sieve_fee_type"    />
+        <result property="sieveFee"    column="sieve_fee"    />
+        <result property="belongs"    column="belongs"    />
         <result property="remark"    column="remark"    />
         <result property="createBy"    column="create_by"    />
         <result property="createTime"    column="create_time"    />
@@ -19,62 +35,136 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectStoreStorageVo">
-        select id, num, store_unit_id, storage_date, purchase_order_id, principal, remark, create_by, create_time, update_by, update_time from jiayuhua_store_storage
+        select id, purchase_order_id, num, storage_date, store_unit_id, fleet_id, principal, product_id, product_count, purchase_unit_price, purchase_invoice_price, invoice_info, drop_deduction, inspection_date, vomit, gibberella, gibberella_principal, pound_fee_type, pound_fee, sieve_fee_type, sieve_fee, belongs, remark, create_by, create_time, update_by, update_time from jiayuhua_store_storage
     </sql>
+
+    <select id="selectStoreStorageListByIds" parameterType="String" resultMap="StoreStorageResult">
+        <include refid="selectStoreStorageVo"/>
+        where
+        id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        order by update_time desc
+    </select>
 
     <select id="selectStoreStorageList" parameterType="StoreStorage" resultMap="StoreStorageResult">
         <include refid="selectStoreStorageVo"/>
-        <where>  
-            <if test="num != null  and num != ''"> and num like concat('%', #{num}, '%')</if>
-            <if test="storeUnitId != null "> and store_unit_id = #{storeUnitId}</if>
-            <if test="storageDate != null "> and storage_date = #{storageDate}</if>
+        <where>
             <if test="purchaseOrderId != null "> and purchase_order_id = #{purchaseOrderId}</if>
+            <if test="num != null  and num != ''"> and num like concat('%', #{num}, '%')</if>
+            <if test="storageDate != null "> and storage_date = #{storageDate}</if>
+            <if test="storeUnitId != null "> and store_unit_id = #{storeUnitId}</if>
+            <if test="fleetId != null "> and fleet_id = #{fleetId}</if>
             <if test="principal != null "> and principal = #{principal}</if>
+            <if test="productId != null "> and product_id = #{productId}</if>
+            <if test="productCount != null  and productCount != ''"> and product_count = #{productCount}</if>
+            <if test="purchaseUnitPrice != null  and purchaseUnitPrice != ''"> and purchase_unit_price = #{purchaseUnitPrice}</if>
+            <if test="purchaseInvoicePrice != null  and purchaseInvoicePrice != ''"> and purchase_invoice_price = #{purchaseInvoicePrice}</if>
+            <if test="invoiceInfo != null  and invoiceInfo != ''"> and invoice_info = #{invoiceInfo}</if>
+            <if test="dropDeduction != null  and dropDeduction != ''"> and drop_deduction = #{dropDeduction}</if>
+            <if test="inspectionDate != null "> and inspection_date = #{inspectionDate}</if>
+            <if test="vomit != null  and vomit != ''"> and vomit = #{vomit}</if>
+            <if test="gibberella != null  and gibberella != ''"> and gibberella = #{gibberella}</if>
+            <if test="gibberellaPrincipal != null "> and gibberella_principal = #{gibberellaPrincipal}</if>
+            <if test="poundFeeType != null  and poundFeeType != ''"> and pound_fee_type = #{poundFeeType}</if>
+            <if test="poundFee != null  and poundFee != ''"> and pound_fee = #{poundFee}</if>
+            <if test="sieveFeeType != null  and sieveFeeType != ''"> and sieve_fee_type = #{sieveFeeType}</if>
+            <if test="sieveFee != null  and sieveFee != ''"> and sieve_fee = #{sieveFee}</if>
+            <if test="belongs != null  and belongs != ''"> and belongs = #{belongs}</if>
         </where>
         order by update_time desc
     </select>
-    
+
     <select id="selectStoreStorageById" parameterType="Long" resultMap="StoreStorageResult">
         <include refid="selectStoreStorageVo"/>
         where id = #{id}
     </select>
-        
+
     <insert id="insertStoreStorage" parameterType="StoreStorage" useGeneratedKeys="true" keyProperty="id">
         insert into jiayuhua_store_storage
         <trim prefix="(" suffix=")" suffixOverrides=",">
-            <if test="num != null">num,</if>
-            <if test="storeUnitId != null">store_unit_id,</if>
-            <if test="storageDate != null">storage_date,</if>
             <if test="purchaseOrderId != null">purchase_order_id,</if>
+            <if test="num != null">num,</if>
+            <if test="storageDate != null">storage_date,</if>
+            <if test="storeUnitId != null">store_unit_id,</if>
+            <if test="fleetId != null">fleet_id,</if>
             <if test="principal != null">principal,</if>
+            <if test="productId != null">product_id,</if>
+            <if test="productCount != null">product_count,</if>
+            <if test="purchaseUnitPrice != null">purchase_unit_price,</if>
+            <if test="purchaseInvoicePrice != null">purchase_invoice_price,</if>
+            <if test="invoiceInfo != null">invoice_info,</if>
+            <if test="dropDeduction != null">drop_deduction,</if>
+            <if test="inspectionDate != null">inspection_date,</if>
+            <if test="vomit != null">vomit,</if>
+            <if test="gibberella != null">gibberella,</if>
+            <if test="gibberellaPrincipal != null">gibberella_principal,</if>
+            <if test="poundFeeType != null">pound_fee_type,</if>
+            <if test="poundFee != null">pound_fee,</if>
+            <if test="sieveFeeType != null">sieve_fee_type,</if>
+            <if test="sieveFee != null">sieve_fee,</if>
+            <if test="belongs != null">belongs,</if>
             <if test="remark != null">remark,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
             <if test="updateTime != null">update_time,</if>
-         </trim>
+        </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
-            <if test="num != null">#{num},</if>
-            <if test="storeUnitId != null">#{storeUnitId},</if>
-            <if test="storageDate != null">#{storageDate},</if>
             <if test="purchaseOrderId != null">#{purchaseOrderId},</if>
+            <if test="num != null">#{num},</if>
+            <if test="storageDate != null">#{storageDate},</if>
+            <if test="storeUnitId != null">#{storeUnitId},</if>
+            <if test="fleetId != null">#{fleetId},</if>
             <if test="principal != null">#{principal},</if>
+            <if test="productId != null">#{productId},</if>
+            <if test="productCount != null">#{productCount},</if>
+            <if test="purchaseUnitPrice != null">#{purchaseUnitPrice},</if>
+            <if test="purchaseInvoicePrice != null">#{purchaseInvoicePrice},</if>
+            <if test="invoiceInfo != null">#{invoiceInfo},</if>
+            <if test="dropDeduction != null">#{dropDeduction},</if>
+            <if test="inspectionDate != null">#{inspectionDate},</if>
+            <if test="vomit != null">#{vomit},</if>
+            <if test="gibberella != null">#{gibberella},</if>
+            <if test="gibberellaPrincipal != null">#{gibberellaPrincipal},</if>
+            <if test="poundFeeType != null">#{poundFeeType},</if>
+            <if test="poundFee != null">#{poundFee},</if>
+            <if test="sieveFeeType != null">#{sieveFeeType},</if>
+            <if test="sieveFee != null">#{sieveFee},</if>
+            <if test="belongs != null">#{belongs},</if>
             <if test="remark != null">#{remark},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
-         </trim>
+        </trim>
     </insert>
 
     <update id="updateStoreStorage" parameterType="StoreStorage">
         update jiayuhua_store_storage
         <trim prefix="SET" suffixOverrides=",">
-            <if test="num != null">num = #{num},</if>
-            <if test="storeUnitId != null">store_unit_id = #{storeUnitId},</if>
-            <if test="storageDate != null">storage_date = #{storageDate},</if>
             <if test="purchaseOrderId != null">purchase_order_id = #{purchaseOrderId},</if>
+            <if test="num != null">num = #{num},</if>
+            <if test="storageDate != null">storage_date = #{storageDate},</if>
+            <if test="storeUnitId != null">store_unit_id = #{storeUnitId},</if>
+            <if test="fleetId != null">fleet_id = #{fleetId},</if>
             <if test="principal != null">principal = #{principal},</if>
+            <if test="productId != null">product_id = #{productId},</if>
+            <if test="productCount != null">product_count = #{productCount},</if>
+            <if test="purchaseUnitPrice != null">purchase_unit_price = #{purchaseUnitPrice},</if>
+            <if test="purchaseInvoicePrice != null">purchase_invoice_price = #{purchaseInvoicePrice},</if>
+            <if test="invoiceInfo != null">invoice_info = #{invoiceInfo},</if>
+            <if test="dropDeduction != null">drop_deduction = #{dropDeduction},</if>
+            <if test="inspectionDate != null">inspection_date = #{inspectionDate},</if>
+            <if test="vomit != null">vomit = #{vomit},</if>
+            <if test="gibberella != null">gibberella = #{gibberella},</if>
+            <if test="gibberellaPrincipal != null">gibberella_principal = #{gibberellaPrincipal},</if>
+            <if test="poundFeeType != null">pound_fee_type = #{poundFeeType},</if>
+            <if test="poundFee != null">pound_fee = #{poundFee},</if>
+            <if test="sieveFeeType != null">sieve_fee_type = #{sieveFeeType},</if>
+            <if test="sieveFee != null">sieve_fee = #{sieveFee},</if>
+            <if test="belongs != null">belongs = #{belongs},</if>
             <if test="remark != null">remark = #{remark},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>
@@ -84,12 +174,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         where id = #{id}
     </update>
 
+
+
     <delete id="deleteStoreStorageById" parameterType="Long">
         delete from jiayuhua_store_storage where id = #{id}
     </delete>
 
     <delete id="deleteStoreStorageByIds" parameterType="String">
-        delete from jiayuhua_store_storage where id in 
+        delete from jiayuhua_store_storage where id in
         <foreach item="id" collection="array" open="(" separator="," close=")">
             #{id}
         </foreach>

@@ -1,5 +1,6 @@
 package com.ruoyi.purchase.domain;
 
+import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ruoyi.basic.service.impl.AppendixSource;
 import org.apache.commons.lang3.builder.ToStringBuilder;
@@ -11,7 +12,7 @@ import java.util.Date;
 
 /**
  * 采购单对象 jiayuhua_purchase_order
- * 
+ *
  * @author hongru
  * @date 2023-12-19
  */
@@ -79,6 +80,10 @@ public class PurchaseOrder extends BaseEntity implements AppendixSource {
     @JsonFormat(pattern = "yyyy-MM-dd")
     @Excel(name = "付款时间", width = 30, dateFormat = "yyyy-MM-dd")
     private Date paymentDate;
+
+    /** 归属 */
+    @Excel(name = "归属")
+    private String belongs;
 
     public void setId(Long id){
         this.id = id;
@@ -185,30 +190,38 @@ public class PurchaseOrder extends BaseEntity implements AppendixSource {
     public Date getPaymentDate(){
         return paymentDate;
     }
+    public void setBelongs(String belongs){
+        this.belongs = belongs;
+    }
+
+    public String getBelongs(){
+        return belongs;
+    }
 
     @Override
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
-            .append("id", getId())
-            .append("orderNum", getOrderNum())
-            .append("supplierId", getSupplierId())
-            .append("principal", getPrincipal())
-            .append("type", getType())
-            .append("productId", getProductId())
-            .append("unitPrice", getUnitPrice())
-            .append("count", getCount())
-            .append("settlePound", getSettlePound())
-            .append("boxCount", getBoxCount())
-            .append("delivery", getDelivery())
-            .append("invoicing", getInvoicing())
-            .append("deliveryStartDate", getDeliveryStartDate())
-            .append("deliveryEndDate", getDeliveryEndDate())
-            .append("paymentDate", getPaymentDate())
-            .append("remark", getRemark())
-            .append("createBy", getCreateBy())
-            .append("createTime", getCreateTime())
-            .append("updateBy", getUpdateBy())
-            .append("updateTime", getUpdateTime())
-            .toString();
+                .append("id", getId())
+                .append("orderNum", getOrderNum())
+                .append("supplierId", getSupplierId())
+                .append("principal", getPrincipal())
+                .append("type", getType())
+                .append("productId", getProductId())
+                .append("unitPrice", getUnitPrice())
+                .append("count", getCount())
+                .append("settlePound", getSettlePound())
+                .append("boxCount", getBoxCount())
+                .append("delivery", getDelivery())
+                .append("invoicing", getInvoicing())
+                .append("deliveryStartDate", getDeliveryStartDate())
+                .append("deliveryEndDate", getDeliveryEndDate())
+                .append("paymentDate", getPaymentDate())
+                .append("belongs", getBelongs())
+                .append("remark", getRemark())
+                .append("createBy", getCreateBy())
+                .append("createTime", getCreateTime())
+                .append("updateBy", getUpdateBy())
+                .append("updateTime", getUpdateTime())
+                .toString();
     }
 }

@@ -2,7 +2,9 @@ package com.ruoyi.basic.service.impl;
 
 import java.util.List;
 
+import com.ruoyi.basic.domain.CompanyWrapper;
 import com.ruoyi.basic.domain.SalesAreaWrapper;
+import com.ruoyi.basic.service.ICompanyService;
 import com.ruoyi.basic.service.IPortService;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.system.service.ISysUserService;
@@ -29,14 +31,14 @@ public class SalesAreaServiceImpl implements ISalesAreaService {
     private ISysUserService userService;
 
     @Resource
-    private IPortService portService;
+    private ICompanyService companyService;
 
     @Override
     public SalesAreaWrapper wrapper(SalesArea salesArea) {
         SalesAreaWrapper wrapper = new SalesAreaWrapper();
         wrapper.copySource(salesArea);
         wrapper.setPrincipalInfo(userService.selectUserById(wrapper.getPrincipal()));
-        wrapper.setPortInfo(portService.wrapper(portService.selectPortById(wrapper.getPort())));
+        wrapper.setPortInfo(companyService.wrapper(companyService.selectCompanyById(wrapper.getPort())));
         return wrapper;
     }
 

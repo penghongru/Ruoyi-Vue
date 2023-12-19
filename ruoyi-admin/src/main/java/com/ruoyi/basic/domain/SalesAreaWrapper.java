@@ -11,7 +11,7 @@ import java.util.List;
 public class SalesAreaWrapper extends SalesArea implements AppendixWrapper {
 
     private SysUser principalInfo;
-    private PortWrapper portInfo;
+    private CompanyWrapper portInfo;
     private List<Appendix> imgList;
     private List<Appendix> fileList;
 
@@ -44,11 +44,11 @@ public class SalesAreaWrapper extends SalesArea implements AppendixWrapper {
         this.principalInfo = principalInfo;
     }
 
-    public PortWrapper getPortInfo() {
+    public CompanyWrapper getPortInfo() {
         return portInfo;
     }
 
-    public void setPortInfo(PortWrapper portInfo) {
+    public void setPortInfo(CompanyWrapper portInfo) {
         this.portInfo = portInfo;
     }
 }

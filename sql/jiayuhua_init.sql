@@ -193,7 +193,7 @@ create table jiayuhua_finance_agreement_ext
 ) engine = innodb
   auto_increment = 1000000 comment = '融资协议拓展费用表';
 #----------------------------------------------------------------------------------------------------------------------
-#----------------------------------- 融资协议拓展费用表 -------------------------------------------------------------------
+#----------------------------------- 采购单表 ---------------------------------------------------------------------------
 drop table if exists jiayuhua_purchase_order;
 create table jiayuhua_purchase_order
 (
@@ -212,6 +212,7 @@ create table jiayuhua_purchase_order
     delivery_start_date datetime comment '开始交货时间',
     delivery_end_date   datetime comment '截止交货时间',
     payment_date        datetime comment '付款时间',
+    belongs                varchar(16)  default '' comment '归属',
     remark              varchar(128) default '' comment '备注',
     create_by           varchar(64)  default '' comment '创建者',
     create_time         datetime comment '创建时间',
@@ -220,6 +221,77 @@ create table jiayuhua_purchase_order
     primary key (id)
 ) engine = innodb
   auto_increment = 1000000 comment = '采购单表';
+#----------------------------------------------------------------------------------------------------------------------
+#----------------------------------- 入库表 ----------------------------------------------------------------------------
+drop table if exists jiayuhua_store_storage;
+create table jiayuhua_store_storage
+(
+    id                     bigint(20) not null auto_increment comment '主键id',
+    purchase_order_id      bigint(20) comment '采购单id',
+    num                    varchar(32)  default '' comment '入库单号',
+    storage_date           datetime comment '入库日期',
+    store_unit_id          bigint(20) comment '仓库id',
+    fleet_id               bigint(20) comment '车队id',
+    principal              bigint(20) comment '我司负责人id',
+    product_id             bigint(20) comment '商品id',
+    product_count          varchar(32)  default '0' comment '商品数量',
+    purchase_unit_price    varchar(32)  default '0' comment '商品采购单价',
+    purchase_invoice_price varchar(32)  default '0' comment '商品开票单价',
+    invoice_info           varchar(128) default '' comment '开票信息',
+    drop_deduction         varchar(32)  default '0' comment '超掉量扣款',
+    inspection_date        datetime comment '检测日期',
+    vomit                  varchar(32)  default '' comment '呕吐毒素检测',
+    gibberella             varchar(32)  default '' comment '赤霉毒素检测',
+    gibberella_principal   bigint(20) comment '赤霉毒素负责人id',
+    pound_fee_type         varchar(16)  default '' comment '过磅费用类型',
+    pound_fee              varchar(16)  default '0' comment '过磅费用',
+    sieve_fee_type         varchar(16)  default '' comment '过筛费用类型',
+    sieve_fee              varchar(16)  default '0' comment '过筛费用',
+    belongs                varchar(16)  default '' comment '归属',
+    remark                 varchar(255) default '' comment '备注',
+    create_by              varchar(64)  default '' comment '创建者',
+    create_time            datetime comment '创建时间',
+    update_by              varchar(64)  default '' comment '更新者',
+    update_time            datetime comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 1000000 comment = '入库表';
+#----------------------------------------------------------------------------------------------------------------------
+#----------------------------------- 出库表 ----------------------------------------------------------------------------
+drop table if exists jiayuhua_store_outbound;
+create table jiayuhua_store_outbound
+(
+    id                   bigint(20) not null auto_increment comment '主键id',
+    purchase_order_id    bigint(20) comment '采购单id',
+    store_unit_id        bigint(20) comment '仓库id',
+    num                  varchar(32)  default '' comment '出库单号',
+    outbound_date        datetime comment '出库日期',
+    outbound_type        varchar(16)  default '' comment '出库形式',
+    product_id           bigint(20) comment '商品id',
+    product_count        varchar(32)  default '0' comment '商品数量',
+    principal            bigint(20) comment '我司负责人id',
+    inspection_date      datetime comment '检测日期',
+    vomit                varchar(32)  default '' comment '呕吐毒素检测',
+    gibberella           varchar(32)  default '' comment '赤霉毒素检测',
+    gibberella_principal bigint(20)   default 0 comment '赤霉毒素负责人id',
+    remark               varchar(255) default '' comment '备注',
+    create_by            varchar(64)  default '' comment '创建者',
+    create_time          datetime comment '创建时间',
+    update_by            varchar(64)  default '' comment '更新者',
+    update_time          datetime comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 1000000 comment = '出库表';
+#----------------------------------------------------------------------------------------------------------------------
+#----------------------------------- 出入关系库表 ----------------------------------------------------------------------------
+drop table if exists jiayuhua_rel_outbound_storage;
+create table jiayuhua_rel_outbound_storage
+(
+    storage_id  bigint(20) comment '入库单id',
+    outbound_id bigint(20) comment '出库单id',
+    primary key (storage_id, outbound_id)
+) engine = innodb
+  auto_increment = 1000000 comment = '出入关系库表';
 
 
 
@@ -231,7 +303,6 @@ drop table if exists jiayuhua_port;
 -- 6、船务公司表
 -- ----------------------------
 drop table if exists jiayuhua_ship_company;
-
 -- ----------------------------
 -- 7、车队表
 -- ----------------------------
@@ -281,136 +352,26 @@ drop table if exists jiayuhua_purchase_order_detail;
 -- ----------------------------
 -- 19、入库表
 -- ----------------------------
-drop table if exists jiayuhua_store_storage;
-create table jiayuhua_store_storage
-(
-    id                bigint(20) not null auto_increment comment '主键id',
-    num               varchar(32)         default '' comment '入库单号',
-    store_unit_id     bigint(20) not null comment '仓库id',
-    storage_date      datetime            default current_timestamp() comment '入库日期',
-    purchase_order_id bigint(20) not null comment '采购单id',
-    principal         bigint(20) not null default 0 comment '我司负责人id',
-    remark            varchar(255)        default '' comment '备注',
-    create_by         varchar(64)         default '' comment '创建者',
-    create_time       datetime comment '创建时间',
-    update_by         varchar(64)         default '' comment '更新者',
-    update_time       datetime comment '更新时间',
-    primary key (id)
-) engine = innodb
-  auto_increment = 1000000 comment = '入库表';
-
 -- ----------------------------
 -- 20、入库详情表
 -- ----------------------------
 drop table if exists jiayuhua_store_storage_detail;
-create table jiayuhua_store_storage_detail
-(
-    id                     bigint(20)  not null auto_increment comment '主键id',
-    store_storage_id       bigint(20)  not null comment '入库单id',
-    storage_date           datetime             default current_timestamp() comment '入库日期',
-    product_id             bigint(20)  not null comment '商品id',
-    product_count          varchar(32) not null default '0' comment '商品数量',
-    purchase_unit_price    varchar(32) not null default '0' comment '商品采购单价',
-    purchase_invoice_price varchar(32) not null default '0' comment '商品开票单价',
-    invoice_info           varchar(128)         default '0' comment '开票信息',
-    drop_deduction         varchar(32)          default '0' comment '超掉量扣款',
-    fleet_id               bigint(20)  not null comment '车队id',
-    create_by              varchar(64)          default '' comment '创建者',
-    create_time            datetime comment '创建时间',
-    update_by              varchar(64)          default '' comment '更新者',
-    update_time            datetime comment '更新时间',
-    primary key (id)
-) engine = innodb
-  auto_increment = 1000000 comment = '入库详情表';
 
 -- ----------------------------
 -- 21、入库质检表
 -- ----------------------------
 drop table if exists jiayuhua_store_storage_inspection;
-create table jiayuhua_store_storage_inspection
-(
-    id                   bigint(20) not null auto_increment comment '主键id',
-    store_storage_id     bigint(20) not null comment '入库单id',
-    inspection_date      datetime            default current_timestamp() comment '检测日期',
-    vomit                varchar(32)         default '' comment '呕吐毒素检测',
-    gibberella           varchar(32)         default '' comment '赤霉毒素检测',
-    gibberella_principal bigint(20) not null default 0 comment '赤霉毒素负责人id',
-    remark               varchar(255)        default '' comment '备注',
-    create_by            varchar(64)         default '' comment '创建者',
-    create_time          datetime comment '创建时间',
-    update_by            varchar(64)         default '' comment '更新者',
-    update_time          datetime comment '更新时间',
-    primary key (id)
-) engine = innodb
-  auto_increment = 1000000 comment = '入库质检表';
-
-
 -- ----------------------------
 -- 22、出库表
 -- ----------------------------
-drop table if exists jiayuhua_store_outbound;
-create table jiayuhua_store_outbound
-(
-    id                bigint(20)  not null auto_increment comment '主键id',
-    num               varchar(32)          default '' comment '出库单号',
-    store_unit_id     bigint(20)  not null comment '仓库id',
-    outbound_date     datetime             default current_timestamp() comment '出库日期',
-    purchase_order_id bigint(20)  not null comment '采购单id',
-    principal         bigint(20)  not null default 0 comment '我司负责人id',
-    outbound_type     varchar(16) not null default '' comment '出库形式',
-    remark            varchar(255)         default '' comment '备注',
-    create_by         varchar(64)          default '' comment '创建者',
-    create_time       datetime comment '创建时间',
-    update_by         varchar(64)          default '' comment '更新者',
-    update_time       datetime comment '更新时间',
-    primary key (id)
-) engine = innodb
-  auto_increment = 1000000 comment = '出库表';
-
-
 -- ----------------------------
 -- 23、出库详情表
 -- ----------------------------
 drop table if exists jiayuhua_store_outbound_detail;
-create table jiayuhua_store_outbound_detail
-(
-    id                bigint(20)  not null auto_increment comment '主键id',
-    store_outbound_id bigint(20)  not null comment '出库单id',
-    store_storage_id  bigint(20)  not null comment '入库单id',
-    outbound_date     datetime             default current_timestamp() comment '出库日期',
-    product_id        bigint(20)  not null comment '商品id',
-    product_count     varchar(32) not null default '0' comment '商品数量',
-    create_by         varchar(64)          default '' comment '创建者',
-    create_time       datetime comment '创建时间',
-    update_by         varchar(64)          default '' comment '更新者',
-    update_time       datetime comment '更新时间',
-    primary key (id)
-) engine = innodb
-  auto_increment = 1000000 comment = '出库详情表';
-
-
 -- ----------------------------
 -- 24、出库质检表
 -- ----------------------------
 drop table if exists jiayuhua_store_outbound_inspection;
-create table jiayuhua_store_outbound_inspection
-(
-    id                   bigint(20) not null auto_increment comment '主键id',
-    store_outbound_id    bigint(20) not null comment '出库单id',
-    inspection_date      datetime            default current_timestamp() comment '检测日期',
-    vomit                varchar(32)         default '' comment '呕吐毒素检测',
-    gibberella           varchar(32)         default '' comment '赤霉毒素检测',
-    gibberella_principal bigint(20) not null default 0 comment '赤霉毒素负责人id',
-    remark               varchar(255)        default '' comment '备注',
-    create_by            varchar(64)         default '' comment '创建者',
-    create_time          datetime comment '创建时间',
-    update_by            varchar(64)         default '' comment '更新者',
-    update_time          datetime comment '更新时间',
-    primary key (id)
-) engine = innodb
-  auto_increment = 1000000 comment = '出库质检表';
-
-
 -- ----------------------------
 -- 25、运输面板表
 -- ----------------------------
