@@ -1,11 +1,13 @@
 package com.ruoyi.store.service.impl;
 
 import java.util.List;
+import java.util.Objects;
 
 import com.ruoyi.basic.service.ICompanyService;
 import com.ruoyi.basic.service.IProductService;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.purchase.service.IPurchaseOrderService;
+import com.ruoyi.sell.service.ISalesOrderService;
 import com.ruoyi.store.domain.StoreStorageWrapper;
 import com.ruoyi.store.service.IStoreUnitService;
 import com.ruoyi.system.service.ISysUserService;
@@ -36,6 +38,9 @@ public class StoreStorageServiceImpl implements IStoreStorageService {
     private IPurchaseOrderService purchaseOrderService;
 
     @Resource
+    private ISalesOrderService salesOrderService;
+
+    @Resource
     private ICompanyService companyService;
 
     @Resource
@@ -45,12 +50,27 @@ public class StoreStorageServiceImpl implements IStoreStorageService {
     public StoreStorageWrapper wrapper(StoreStorage storeStorage) {
         StoreStorageWrapper wrapper = new StoreStorageWrapper();
         wrapper.copySource(storeStorage);
-        wrapper.setGibberellaPrincipalInfo(userService.selectUserById(wrapper.getGibberellaPrincipal()));
-        wrapper.setProductInfo(productService.selectProductById(wrapper.getProductId()));
-        wrapper.setFleetInfo(companyService.wrapper(companyService.selectCompanyById(wrapper.getFleetId())));
-        wrapper.setPrincipalInfo(userService.selectUserById(wrapper.getPrincipal()));
-        wrapper.setStoreUnitInfo(companyService.wrapper(companyService.selectCompanyById(wrapper.getStoreUnitId())));
-        wrapper.setPurchaseOrderInfo(purchaseOrderService.wrapper(purchaseOrderService.selectPurchaseOrderById(wrapper.getPurchaseOrderId())));
+        if (Objects.nonNull(wrapper.getGibberellaPrincipal())) {
+            wrapper.setGibberellaPrincipalInfo(userService.selectUserById(wrapper.getGibberellaPrincipal()));
+        }
+        if (Objects.nonNull(wrapper.getProductId())) {
+            wrapper.setProductInfo(productService.selectProductById(wrapper.getProductId()));
+        }
+        if (Objects.nonNull(wrapper.getFleetId())) {
+            wrapper.setFleetInfo(companyService.wrapper(companyService.selectCompanyById(wrapper.getFleetId())));
+        }
+        if (Objects.nonNull(wrapper.getPrincipal())) {
+            wrapper.setPrincipalInfo(userService.selectUserById(wrapper.getPrincipal()));
+        }
+        if (Objects.nonNull(wrapper.getStoreUnitId())) {
+            wrapper.setStoreUnitInfo(companyService.wrapper(companyService.selectCompanyById(wrapper.getStoreUnitId())));
+        }
+        if (Objects.nonNull(wrapper.getPurchaseOrderId())) {
+            wrapper.setPurchaseOrderInfo(purchaseOrderService.wrapper(purchaseOrderService.selectPurchaseOrderById(wrapper.getPurchaseOrderId())));
+        }
+        if (Objects.nonNull(wrapper.getSalesOrderId())) {
+            wrapper.setSalesOrderInfo(salesOrderService.wrapper(salesOrderService.selectSalesOrderById(wrapper.getSalesOrderId())));
+        }
         return wrapper;
     }
 

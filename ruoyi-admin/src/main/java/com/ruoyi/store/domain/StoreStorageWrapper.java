@@ -8,6 +8,7 @@ import com.ruoyi.basic.service.impl.AppendixWrapper;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.utils.bean.BeanUtils;
 import com.ruoyi.purchase.domain.PurchaseOrderWrapper;
+import com.ruoyi.sell.domain.SalesOrderWrapper;
 import com.ruoyi.transport.domain.FleetWrapper;
 
 import java.util.List;
@@ -20,6 +21,7 @@ public class StoreStorageWrapper extends StoreStorage implements AppendixWrapper
     private SysUser gibberellaPrincipalInfo;
     private Product productInfo;
     private CompanyWrapper fleetInfo;
+    private SalesOrderWrapper salesOrderInfo;
     private PurchaseOrderWrapper purchaseOrderInfo;
     private SysUser principalInfo;
     private CompanyWrapper storeUnitInfo;
@@ -70,5 +72,13 @@ public class StoreStorageWrapper extends StoreStorage implements AppendixWrapper
 
     public void setFleetInfo(CompanyWrapper fleetInfo) {
         this.fleetInfo = fleetInfo;
+    }
+
+    public SalesOrderWrapper getSalesOrderInfo() {
+        return salesOrderInfo;
+    }
+
+    public void setSalesOrderInfo(SalesOrderWrapper salesOrderInfo) {
+        this.salesOrderInfo = salesOrderInfo;
     }
 }

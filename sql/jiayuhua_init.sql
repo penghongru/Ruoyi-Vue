@@ -212,7 +212,7 @@ create table jiayuhua_purchase_order
     delivery_start_date datetime comment '开始交货时间',
     delivery_end_date   datetime comment '截止交货时间',
     payment_date        datetime comment '付款时间',
-    belongs                varchar(16)  default '' comment '归属',
+    belongs             varchar(16)  default '' comment '归属',
     remark              varchar(128) default '' comment '备注',
     create_by           varchar(64)  default '' comment '创建者',
     create_time         datetime comment '创建时间',
@@ -228,6 +228,7 @@ create table jiayuhua_store_storage
 (
     id                     bigint(20) not null auto_increment comment '主键id',
     purchase_order_id      bigint(20) comment '采购单id',
+    sales_order_id         bigint(20) comment '销售单id',
     num                    varchar(32)  default '' comment '入库单号',
     storage_date           datetime comment '入库日期',
     store_unit_id          bigint(20) comment '仓库id',

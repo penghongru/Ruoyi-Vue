@@ -2,6 +2,7 @@ package com.ruoyi.sell.service.impl;
 
 import java.util.List;
 
+import com.ruoyi.basic.service.ICompanyService;
 import com.ruoyi.basic.service.IPortService;
 import com.ruoyi.basic.service.IProductService;
 import com.ruoyi.common.utils.DateUtils;
@@ -34,7 +35,7 @@ public class SalesOrderServiceImpl implements ISalesOrderService {
     private IPortService portService;
 
     @Resource
-    private ICustomerService customerService;
+    private ICompanyService companyService;
 
     @Resource
     private IProductService productService;
@@ -43,7 +44,7 @@ public class SalesOrderServiceImpl implements ISalesOrderService {
     public SalesOrderWrapper wrapper(SalesOrder salesOrder) {
         SalesOrderWrapper wrapper = new SalesOrderWrapper();
         wrapper.copySource(salesOrder);
-        wrapper.setCustomerInfo(customerService.wrapper(customerService.selectCustomerById(wrapper.getCustomerId())));
+        wrapper.setCustomerInfo(companyService.wrapper(companyService.selectCompanyById(wrapper.getCustomerId())));
         wrapper.setProductInfo(productService.selectProductById(wrapper.getProductId()));
         wrapper.setDeliveryPortInfo(portService.wrapper(portService.selectPortById(wrapper.getDeliveryPortId())));
         wrapper.setPrincipalInfo(userService.selectUserById(wrapper.getPrincipal()));

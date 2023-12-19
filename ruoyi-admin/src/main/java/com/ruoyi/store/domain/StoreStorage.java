@@ -24,6 +24,10 @@ public class StoreStorage extends BaseEntity implements AppendixSource {
     @Excel(name = "采购单id")
     private Long purchaseOrderId;
 
+    /** 销售单id */
+    @Excel(name = "销售单id")
+    private Long salesOrderId;
+
     /** 入库单号 */
     @Excel(name = "入库单号")
     private String num;
@@ -119,6 +123,13 @@ public class StoreStorage extends BaseEntity implements AppendixSource {
 
     public Long getPurchaseOrderId(){
         return purchaseOrderId;
+    }
+    public void setSalesOrderId(Long salesOrderId){
+        this.salesOrderId = salesOrderId;
+    }
+
+    public Long getSalesOrderId(){
+        return salesOrderId;
     }
     public void setNum(String num){
         this.num = num;
@@ -266,6 +277,7 @@ public class StoreStorage extends BaseEntity implements AppendixSource {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
                 .append("id", getId())
                 .append("purchaseOrderId", getPurchaseOrderId())
+                .append("salesOrderId", getSalesOrderId())
                 .append("num", getNum())
                 .append("storageDate", getStorageDate())
                 .append("storeUnitId", getStoreUnitId())

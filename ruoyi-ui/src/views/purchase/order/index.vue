@@ -387,7 +387,7 @@
     </el-dialog>
     <!-- 入库单对话框 -->
     <el-dialog title="入库单" :visible.sync="storageDisplay.open" width="60vw" append-to-body>
-      <store-storage-table v-model="storageDisplay.purchaseOrderId" :dialog="true"/>
+      <store-storage-table :purchase-order-id="storageDisplay.purchaseOrderId" :dialog="true"/>
     </el-dialog>
   </div>
 </template>

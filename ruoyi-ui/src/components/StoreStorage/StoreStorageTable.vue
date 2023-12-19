@@ -4,6 +4,9 @@
       <el-form-item label="采购单" prop="purchaseOrderId" v-if="!dialog">
         <purchase-order-select v-model="queryParams.purchaseOrderId"/>
       </el-form-item>
+      <el-form-item label="销售单" prop="salesOrderId" v-if="!dialog">
+        <sale-order-select v-model="queryParams.salesOrderId"/>
+      </el-form-item>
       <el-form-item label="入库单号" prop="num">
         <el-input
           v-model="queryParams.num"
@@ -52,7 +55,8 @@
           size="mini"
           @click="handleAdd"
           v-hasPermi="['store:storage:add']"
-        >新增</el-button>
+        >新增
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -63,7 +67,8 @@
           :disabled="single"
           @click="handleUpdate"
           v-hasPermi="['store:storage:edit']"
-        >修改</el-button>
+        >修改
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -74,7 +79,8 @@
           :disabled="multiple"
           @click="handleDelete"
           v-hasPermi="['store:storage:remove']"
-        >删除</el-button>
+        >删除
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -84,7 +90,8 @@
           size="mini"
           @click="handleExport"
           v-hasPermi="['store:storage:export']"
-        >导出</el-button>
+        >导出
+        </el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
@@ -93,6 +100,7 @@
               @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center"/>
       <el-table-column label="采购单" align="center" prop="purchaseOrderInfo.orderNum"/>
+      <el-table-column label="销售单" align="center" prop="salesOrderInfo.orderNum"/>
       <el-table-column label="入库单号" align="center" prop="num"/>
       <el-table-column label="入库日期" align="center" prop="storageDate" width="180">
         <template slot-scope="scope">
@@ -108,7 +116,7 @@
           <dict-tag :options="dict.type.jiayuhua_belong" :value="scope.row.belongs"/>
         </template>
       </el-table-column>
-      <el-table-column label="备注" align="center" prop="remark" />
+      <el-table-column label="备注" align="center" prop="remark"/>
     </el-table>
 
     <pagination
@@ -123,19 +131,24 @@
     <!-- 入库信息对话框 -->
     <el-dialog :visible.sync="infoDisplay.open" width="60vw"
                append-to-body>
-      <el-descriptions style="margin-top: 20px" title="入库信息" :column="4"  border>
+      <el-descriptions style="margin-top: 20px" title="入库信息" :column="4" border>
         <template slot="extra">
           <el-button type="primary" size="small" @click="handleUpdate(form)">修改</el-button>
           <el-button type="primary" size="small" @click="handleDelete(form)">删除</el-button>
         </template>
-        <el-descriptions-item label="采购单">
-          {{ form.purchaseOrderInfo === undefined ? '' : form.purchaseOrderInfo.orderNum }}
+        <el-descriptions-item label="采购单" v-if="!dialog || purchaseOrderId !== undefined">
+          {{
+            form.purchaseOrderInfo !== undefined && form.purchaseOrderInfo !== null ? form.purchaseOrderInfo.orderNum : ''
+          }}
+        </el-descriptions-item>
+        <el-descriptions-item label="销售单" v-if="!dialog || salesOrderId !== undefined">
+          {{ form.salesOrderInfo !== undefined && form.salesOrderInfo !== null ? form.salesOrderInfo.orderNum : '' }}
         </el-descriptions-item>
         <el-descriptions-item label="入库单号">
-          {{form.num}}
+          {{ form.num }}
         </el-descriptions-item>
         <el-descriptions-item label="入库日期">
-          {{parseTime(form.storageDate, '{y}-{m}-{d}')}}
+          {{ parseTime(form.storageDate, '{y}-{m}-{d}') }}
         </el-descriptions-item>
         <el-descriptions-item label="仓库">
           {{ form.storeUnitInfo === undefined ? '' : form.storeUnitInfo.name }}
@@ -150,49 +163,49 @@
           {{ form.productInfo === undefined ? '' : form.productInfo.name }}
         </el-descriptions-item>
         <el-descriptions-item label="商品数量">
-          {{form.productCount}}
+          {{ form.productCount }}
         </el-descriptions-item>
         <el-descriptions-item label="商品采购单价">
-          {{form.purchaseUnitPrice}}
+          {{ form.purchaseUnitPrice }}
         </el-descriptions-item>
         <el-descriptions-item label="商品开票单价">
-          {{form.purchaseInvoicePrice}}
+          {{ form.purchaseInvoicePrice }}
         </el-descriptions-item>
         <el-descriptions-item label="开票信息">
-          {{form.invoiceInfo}}
+          {{ form.invoiceInfo }}
         </el-descriptions-item>
         <el-descriptions-item label="超掉量扣款">
-          {{form.dropDeduction}}
+          {{ form.dropDeduction }}
         </el-descriptions-item>
         <el-descriptions-item label="检测日期">
-          {{parseTime(form.inspectionDate, '{y}-{m}-{d}')}}
+          {{ parseTime(form.inspectionDate, '{y}-{m}-{d}') }}
         </el-descriptions-item>
         <el-descriptions-item label="呕吐毒素检测">
-          {{form.vomit}}
+          {{ form.vomit }}
         </el-descriptions-item>
         <el-descriptions-item label="赤霉毒素检测">
-          {{form.gibberella}}
+          {{ form.gibberella }}
         </el-descriptions-item>
         <el-descriptions-item label="赤霉毒素负责人">
           {{ form.gibberellaPrincipalInfo === undefined ? '' : form.gibberellaPrincipalInfo.userName }}
         </el-descriptions-item>
         <el-descriptions-item label="过磅费用类型">
-          {{form.poundFeeType}}
+          {{ form.poundFeeType }}
         </el-descriptions-item>
         <el-descriptions-item label="过磅费用">
-          {{form.poundFee}}
+          {{ form.poundFee }}
         </el-descriptions-item>
         <el-descriptions-item label="过筛费用类型">
-          {{form.sieveFeeType}}
+          {{ form.sieveFeeType }}
         </el-descriptions-item>
         <el-descriptions-item label="过筛费用">
-          {{form.sieveFee}}
+          {{ form.sieveFee }}
         </el-descriptions-item>
         <el-descriptions-item label="归属">
-          {{form.belongs}}
+          {{ form.belongs }}
         </el-descriptions-item>
         <el-descriptions-item label="备注">
-          {{form.remark}}
+          {{ form.remark }}
         </el-descriptions-item>
       </el-descriptions>
     </el-dialog>
@@ -201,9 +214,14 @@
     <el-dialog :title="title" :visible.sync="open" width="60vw" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="120px">
         <el-row :gutter="20">
-          <el-col :span="6">
+          <el-col :span="6" v-if="!dialog ||purchaseOrderId !== undefined">
             <el-form-item label="采购单" prop="purchaseOrderId">
               <purchase-order-select v-model="form.purchaseOrderId" :disable="dialog"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6" v-if="!dialog ||salesOrderId !== undefined">
+            <el-form-item label="销售单" prop="salesOrderId">
+              <sale-order-select v-model="form.salesOrderId" :disable="dialog"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -258,12 +276,12 @@
           </el-col>
           <el-col :span="6">
             <el-form-item label="开票信息" prop="invoiceInfo">
-              <el-input v-model="form.invoiceInfo" placeholder="请输入开票信息" />
+              <el-input v-model="form.invoiceInfo" placeholder="请输入开票信息"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="超掉量扣款" prop="dropDeduction">
-              <el-input v-model="form.dropDeduction" placeholder="请输入超掉量扣款" />
+              <el-input v-model="form.dropDeduction" placeholder="请输入超掉量扣款"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -278,12 +296,12 @@
           </el-col>
           <el-col :span="6">
             <el-form-item label="呕吐毒素检测" prop="vomit">
-              <el-input v-model="form.vomit" placeholder="请输入呕吐毒素检测" />
+              <el-input v-model="form.vomit" placeholder="请输入呕吐毒素检测"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="赤霉毒素检测" prop="gibberella">
-              <el-input v-model="form.gibberella" placeholder="请输入赤霉毒素检测" />
+              <el-input v-model="form.gibberella" placeholder="请输入赤霉毒素检测"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -305,7 +323,7 @@
           </el-col>
           <el-col :span="6">
             <el-form-item label="过磅费用" prop="poundFee">
-              <el-input v-model="form.poundFee" placeholder="请输入过磅费用" />
+              <el-input v-model="form.poundFee" placeholder="请输入过磅费用"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -322,7 +340,7 @@
           </el-col>
           <el-col :span="6">
             <el-form-item label="过筛费用" prop="sieveFee">
-              <el-input v-model="form.sieveFee" placeholder="请输入过筛费用" />
+              <el-input v-model="form.sieveFee" placeholder="请输入过筛费用"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -339,7 +357,7 @@
           </el-col>
           <el-col :span="6">
             <el-form-item label="备注" prop="remark">
-              <el-input v-model="form.remark" placeholder="请输入备注" />
+              <el-input v-model="form.remark" placeholder="请输入备注"/>
             </el-form-item>
           </el-col>
         </el-row>
@@ -359,10 +377,14 @@ import StoreUnitSelect from "@/components/StoreUnit/StoreUnitSelect.vue";
 import FleetSelect from "@/components/Fleet/FleetSelect.vue";
 import ProductSelect from "@/components/Product/ProductSelect.vue";
 import UserSelect from "@/components/SysUser/UserSelect.vue";
+import SaleOrderSelect from "@/components/SaleOrder/SaleOrderSelect.vue";
 
 export default {
   props: {
-    value: {
+    purchaseOrderId: {
+      type: Number
+    },
+    salesOrderId: {
       type: Number
     },
     dialog: {
@@ -371,7 +393,7 @@ export default {
     }
   },
   dicts: ['jiayuhua_belong', 'jiayuhua_port_related_unit_fee'],
-  components: {UserSelect, ProductSelect, FleetSelect, StoreUnitSelect, PurchaseOrderSelect},
+  components: {SaleOrderSelect, UserSelect, ProductSelect, FleetSelect, StoreUnitSelect, PurchaseOrderSelect},
   data() {
     return {
       // 信息弹窗
@@ -400,7 +422,7 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        purchaseOrderId: this.value,
+        purchaseOrderId: this.purchaseOrderId || this.salesOrderId,
         num: null,
         storageDate: null,
         storeUnitId: null,
@@ -425,8 +447,7 @@ export default {
       // 表单参数
       form: {},
       // 表单校验
-      rules: {
-      }
+      rules: {}
     };
   },
   created() {
@@ -451,7 +472,7 @@ export default {
     reset() {
       this.form = {
         id: null,
-        purchaseOrderId: this.value,
+        purchaseOrderId: this.purchaseOrderId || this.salesOrderId,
         num: null,
         storageDate: null,
         storeUnitId: null,
@@ -493,7 +514,7 @@ export default {
     // 多选框选中数据
     handleSelectionChange(selection) {
       this.ids = selection.map(item => item.id)
-      this.single = selection.length!==1
+      this.single = selection.length !== 1
       this.multiple = !selection.length
     },
     /** 行点击按钮操作 */
@@ -539,13 +560,14 @@ export default {
     /** 删除按钮操作 */
     handleDelete(row) {
       const ids = row.id || this.ids;
-      this.$modal.confirm('是否确认删除入库编号为"' + ids + '"的数据项？').then(function() {
+      this.$modal.confirm('是否确认删除入库编号为"' + ids + '"的数据项？').then(function () {
         return delStorage(ids);
       }).then(() => {
         this.getList();
         this.$modal.msgSuccess("删除成功");
         this.infoDisplay.open = false;
-      }).catch(() => {});
+      }).catch(() => {
+      });
     },
     /** 导出按钮操作 */
     handleExport() {
