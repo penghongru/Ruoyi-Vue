@@ -179,7 +179,7 @@
 
 
     <!-- 采购单信息对话框 -->
-    <el-dialog :visible.sync="infoDisplay.open" width="60vw"
+    <el-dialog :visible.sync="infoDisplay.open" width="70vw"
                append-to-body>
       <el-descriptions style="margin-top: 20px" title="采购单信息" :column="4" border>
         <template slot="extra">
@@ -232,12 +232,57 @@
           {{ parseTime(form.paymentDate, '{y}-{m}-{d}') }}
         </el-descriptions-item>
         <el-descriptions-item label="归属">
-          {{form.belongs}}
+          {{ form.belongs }}
         </el-descriptions-item>
         <el-descriptions-item label="备注">
           {{ form.remark }}
         </el-descriptions-item>
       </el-descriptions>
+      <el-divider>融资协议</el-divider>
+      <el-table ref="fromSelectedAgreementTable" :data="form.financeAgreementList" style="margin-top: 20px">
+        <el-table-column label="协议号" align="center" prop="protocolNum"/>
+        <el-table-column label="合同号" align="center" prop="agreementNum"/>
+        <el-table-column label="融资公司" align="center" prop="financeUnitInfo.name"/>
+        <el-table-column label="付款委托到期时间" align="center" prop="paymentOrderExpires" width="180">
+          <template slot-scope="scope">
+            <span>{{ parseTime(scope.row.paymentOrderExpires, '{y}-{m}-{d}') }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="协议开始时间" align="center" prop="agreementStartDate" width="180">
+          <template slot-scope="scope">
+            <span>{{ parseTime(scope.row.agreementStartDate, '{y}-{m}-{d}') }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="协议结束时间" align="center" prop="agreementEndDate" width="180">
+          <template slot-scope="scope">
+            <span>{{ parseTime(scope.row.agreementEndDate, '{y}-{m}-{d}') }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="利息" align="center" prop="interest"/>
+        <el-table-column label="利息类型" align="center" prop="interestType">
+          <template slot-scope="scope">
+            <dict-tag :options="dict.type.jiayuhua_finance_fee_type" :value="scope.row.interestType"/>
+          </template>
+        </el-table-column>
+        <el-table-column label="租金" align="center" prop="rent"/>
+        <el-table-column label="租金类型" align="center" prop="rentType">
+          <template slot-scope="scope">
+            <dict-tag :options="dict.type.jiayuhua_finance_fee_type" :value="scope.row.rentType"/>
+          </template>
+        </el-table-column>
+        <el-table-column label="利润" align="center" prop="profit"/>
+        <el-table-column label="利润类型" align="center" prop="profitType">
+          <template slot-scope="scope">
+            <dict-tag :options="dict.type.jiayuhua_finance_fee_type" :value="scope.row.profitType"/>
+          </template>
+        </el-table-column>
+        <el-table-column label="仓储费" align="center" prop="store"/>
+        <el-table-column label="仓储费用" align="center" prop="storeType">
+          <template slot-scope="scope">
+            <dict-tag :options="dict.type.jiayuhua_finance_fee_type" :value="scope.row.storeType"/>
+          </template>
+        </el-table-column>
+      </el-table>
     </el-dialog>
 
     <!-- 添加或修改采购单对话框 -->
@@ -376,12 +421,65 @@
           </el-col>
         </el-row>
       </el-form>
+      <el-divider>融资协议</el-divider>
+      <el-row :gutter="20">
+        <el-col :span="1.5">
+          <el-button type="primary" @click="handleAgreementSelect">添加</el-button>
+        </el-col>
+        <el-col :span="1.5">
+          <el-button type="danger" @click="handleDeleteAgreement">删除</el-button>
+        </el-col>
+      </el-row>
+      <el-table ref="fromSelectedAgreementTable" :data="form.financeAgreementList" style="margin-top: 20px">
+        <el-table-column type="selection" width="55" align="center" />
+        <el-table-column label="协议号" align="center" prop="protocolNum"/>
+        <el-table-column label="合同号" align="center" prop="agreementNum"/>
+        <el-table-column label="融资公司" align="center" prop="financeUnitInfo.name"/>
+        <el-table-column label="付款委托到期时间" align="center" prop="paymentOrderExpires" width="180">
+          <template slot-scope="scope">
+            <span>{{ parseTime(scope.row.paymentOrderExpires, '{y}-{m}-{d}') }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="协议开始时间" align="center" prop="agreementStartDate" width="180">
+          <template slot-scope="scope">
+            <span>{{ parseTime(scope.row.agreementStartDate, '{y}-{m}-{d}') }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="协议结束时间" align="center" prop="agreementEndDate" width="180">
+          <template slot-scope="scope">
+            <span>{{ parseTime(scope.row.agreementEndDate, '{y}-{m}-{d}') }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="利息" align="center" prop="interest"/>
+        <el-table-column label="利息类型" align="center" prop="interestType">
+          <template slot-scope="scope">
+            <dict-tag :options="dict.type.jiayuhua_finance_fee_type" :value="scope.row.interestType"/>
+          </template>
+        </el-table-column>
+        <el-table-column label="租金" align="center" prop="rent"/>
+        <el-table-column label="租金类型" align="center" prop="rentType">
+          <template slot-scope="scope">
+            <dict-tag :options="dict.type.jiayuhua_finance_fee_type" :value="scope.row.rentType"/>
+          </template>
+        </el-table-column>
+        <el-table-column label="利润" align="center" prop="profit"/>
+        <el-table-column label="利润类型" align="center" prop="profitType">
+          <template slot-scope="scope">
+            <dict-tag :options="dict.type.jiayuhua_finance_fee_type" :value="scope.row.profitType"/>
+          </template>
+        </el-table-column>
+        <el-table-column label="仓储费" align="center" prop="store"/>
+        <el-table-column label="仓储费用" align="center" prop="storeType">
+          <template slot-scope="scope">
+            <dict-tag :options="dict.type.jiayuhua_finance_fee_type" :value="scope.row.storeType"/>
+          </template>
+        </el-table-column>
+      </el-table>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
-
     <!-- 采购评分对话框 -->
     <el-dialog title="采购评分" :visible.sync="rateDisplay.open" width="60vw" append-to-body>
       <purchase-rate-table v-model="rateDisplay.purchaseOrderId" :dialog="true"/>
@@ -394,6 +492,11 @@
     <el-dialog title="出库单" :visible.sync="outboundDisplay.open" width="60vw" append-to-body>
       <store-outbound-table :purchase-order-id="outboundDisplay.purchaseOrderId" :dialog="true"/>
     </el-dialog>
+    <!-- 选择融资协议对话框 -->
+    <el-dialog title="选择融资协议" :visible.sync="agreementSelect.open" width="60vw" append-to-body>
+      <finance-agreement-table-select @addResponse="handleAgreementSelectResponse"
+                                      :select-finance-agreement="agreementSelect.selectAgreement"/>
+    </el-dialog>
   </div>
 </template>
 
@@ -405,13 +508,23 @@ import SupplierSelect from "@/components/supplier/SupplierSelect.vue";
 import PurchaseRateTable from "@/components/PurchaseRate/PurchaseRateTable.vue";
 import StoreStorageTable from "@/components/StoreStorage/StoreStorageTable.vue";
 import StoreOutboundTable from "@/components/StoreOutbound/StoreOutboundTable.vue";
+import FinanceAgreementTable from "@/components/FinanceAgreement/FinanceAgreementTable.vue";
+import FinanceAgreementTableSelect from "@/components/FinanceAgreement/FinanceAgreementTableSelect.vue";
 
 export default {
   name: "Order",
-  components: {StoreOutboundTable, StoreStorageTable, PurchaseRateTable, SupplierSelect, UserSelect, ProductSelect},
-  dicts: ['jiayuhua_purchase_order_type', 'jiayuhua_settle_pound', 'jiayuhua_yes_no','jiayuhua_belong'],
+  components: {
+    FinanceAgreementTableSelect,
+    FinanceAgreementTable,
+    StoreOutboundTable, StoreStorageTable, PurchaseRateTable, SupplierSelect, UserSelect, ProductSelect
+  },
+  dicts: ['jiayuhua_purchase_order_type', 'jiayuhua_settle_pound', 'jiayuhua_yes_no', 'jiayuhua_belong','jiayuhua_finance_fee_type'],
   data() {
     return {
+      agreementSelect: {
+        open: false,
+        selectAgreement: [],
+      },
       rateDisplay: {
         open: false,
         purchaseOrderId: null,
@@ -466,7 +579,8 @@ export default {
         paymentDate: null,
       },
       // 表单参数
-      form: {},
+      form: {
+      },
       // 表单校验
       rules: {}
     };
@@ -511,7 +625,7 @@ export default {
         createBy: null,
         createTime: null,
         updateBy: null,
-        updateTime: null
+        updateTime: null,
       };
       this.resetForm("form");
     },
@@ -550,6 +664,33 @@ export default {
     handleUpdate(row) {
       this.open = true;
       this.title = "修改采购单";
+    },
+    /** 采购评分弹窗 */
+    handleAgreementSelect() {
+      this.agreementSelect.selectAgreement.slice(0, this.agreementSelect.selectAgreement.length)
+      this.agreementSelect.open = true;
+    },
+    handleDeleteAgreement() {
+      let ids = this.$refs.fromSelectedAgreementTable.selection.map(item => item.id);
+      let temp = this.form.financeAgreementList;
+      while (this.form.financeAgreementList.length > 0) {
+        this.form.financeAgreementList.shift();
+      }
+      for (let i = 0; i < temp.length; i++) {
+        if (ids.indexOf(temp[i].id) === -1) {
+          this.form.financeAgreementList.push(temp[i])
+        }
+      }
+    },
+    handleAgreementSelectResponse() {
+      if (this.form.financeAgreementList === undefined || this.form.financeAgreementList === null) {
+        this.form.financeAgreementList = [];
+      }
+      let ids = this.form.financeAgreementList.map(item => item.id);
+      this.agreementSelect.selectAgreement.forEach(agreement => {
+        ids.indexOf(agreement.id) === -1 && this.form.financeAgreementList.push(agreement)
+      })
+      this.agreementSelect.open = false;
     },
     /** 采购评分弹窗 */
     handleRate(row) {

@@ -74,7 +74,6 @@ export default {
     queryDataList(queryParams, callback) {
       queryParams.status = 0;
       listUser(queryParams).then(response => {
-        console.log(response)
         callback(response)
       });
     },

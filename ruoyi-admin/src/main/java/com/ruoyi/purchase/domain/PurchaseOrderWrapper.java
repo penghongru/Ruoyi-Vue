@@ -18,6 +18,7 @@ public class PurchaseOrderWrapper extends PurchaseOrder implements AppendixWrapp
     private CompanyWrapper supplierInfo;
     private SysUser principalInfo;
     private Product productInfo;
+    private List<FinanceAgreementWrapper> financeAgreementList;
 
     public SysUser getPrincipalInfo() {
         return principalInfo;
@@ -41,5 +42,13 @@ public class PurchaseOrderWrapper extends PurchaseOrder implements AppendixWrapp
 
     public void setProductInfo(Product productInfo) {
         this.productInfo = productInfo;
+    }
+
+    public List<FinanceAgreementWrapper> getFinanceAgreementList() {
+        return financeAgreementList;
+    }
+
+    public void setFinanceAgreementList(List<FinanceAgreementWrapper> financeAgreementList) {
+        this.financeAgreementList = financeAgreementList;
     }
 }

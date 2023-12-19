@@ -56,7 +56,6 @@ export default {
   },
   watch: {
     value: function (newValue)  {
-      console.log(newValue)
       if (newValue !== undefined && newValue !== null) {
         this.selectDataLabel = '';
         this.getList();

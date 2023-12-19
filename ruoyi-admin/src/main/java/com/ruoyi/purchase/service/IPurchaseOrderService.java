@@ -43,7 +43,7 @@ public interface IPurchaseOrderService {
      * @param purchaseOrder 采购单
      * @return 结果
      */
-     PurchaseOrder insertPurchaseOrder(PurchaseOrder purchaseOrder);
+     PurchaseOrder insertPurchaseOrder(PurchaseOrderWrapper purchaseOrder);
 
     /**
      * 修改采购单
@@ -51,7 +51,7 @@ public interface IPurchaseOrderService {
      * @param purchaseOrder 采购单
      * @return 结果
      */
-     PurchaseOrder updatePurchaseOrder(PurchaseOrder purchaseOrder);
+     PurchaseOrder updatePurchaseOrder(PurchaseOrderWrapper purchaseOrder);
 
     /**
      * 批量删除采购单

@@ -193,6 +193,16 @@ create table jiayuhua_finance_agreement_ext
 ) engine = innodb
   auto_increment = 1000000 comment = '融资协议拓展费用表';
 #----------------------------------------------------------------------------------------------------------------------
+#----------------------------------- 采购单融资协议关系表 -----------------------------------------------------------------
+drop table if exists jiayuhua_rel_purchase_finance;
+create table jiayuhua_rel_purchase_finance
+(
+    purchase_order_id  bigint(20) comment '采购单id',
+    finance_agreement_id bigint(20) comment '融资协议id',
+    primary key (purchase_order_id, finance_agreement_id)
+) engine = innodb
+  auto_increment = 1000000 comment = '采购单融资协议关系表';
+#----------------------------------------------------------------------------------------------------------------------
 #----------------------------------- 采购单表 ---------------------------------------------------------------------------
 drop table if exists jiayuhua_purchase_order;
 create table jiayuhua_purchase_order
@@ -290,7 +300,7 @@ create table jiayuhua_store_outbound
 ) engine = innodb
   auto_increment = 1000000 comment = '出库表';
 #----------------------------------------------------------------------------------------------------------------------
-#----------------------------------- 出入库关系表 ----------------------------------------------------------------------------
+#----------------------------------- 出入库关系表 ------------------------------------------------------------------------
 drop table if exists jiayuhua_rel_outbound_storage;
 create table jiayuhua_rel_outbound_storage
 (

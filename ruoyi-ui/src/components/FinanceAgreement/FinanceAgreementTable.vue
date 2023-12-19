@@ -133,7 +133,7 @@
         <el-descriptions-item label="合同号">
           {{form.agreementNum}}
         </el-descriptions-item>
-        <el-descriptions-item label="融资公司id">
+        <el-descriptions-item label="融资公司">
           {{form.financeUnitInfo === undefined ? '' : form.financeUnitInfo.name}}
         </el-descriptions-item>
         <el-descriptions-item label="付款委托到期时间">
@@ -361,7 +361,7 @@ import FinanceUnitSelect from "@/components/FinanceUnit/FinanceUnitSelect.vue";
 export default {
   props: {
     value: {
-      type: String
+      type: Number
     },
     dialog: {
       type: Boolean,

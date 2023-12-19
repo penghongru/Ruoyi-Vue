@@ -3,6 +3,8 @@ package com.ruoyi.purchase.controller;
 import java.util.List;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
+
+import com.ruoyi.purchase.domain.PurchaseOrderWrapper;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -72,7 +74,7 @@ public class PurchaseOrderController extends BaseController {
     @PreAuthorize("@ss.hasPermi('purchase:order:add')")
     @Log(title = "采购单", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@RequestBody PurchaseOrder purchaseOrder) {
+    public AjaxResult add(@RequestBody PurchaseOrderWrapper purchaseOrder) {
         return AjaxResult.success(purchaseOrderService.insertPurchaseOrder(purchaseOrder));
     }
 
@@ -82,7 +84,7 @@ public class PurchaseOrderController extends BaseController {
     @PreAuthorize("@ss.hasPermi('purchase:order:edit')")
     @Log(title = "采购单", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@RequestBody PurchaseOrder purchaseOrder) {
+    public AjaxResult edit(@RequestBody PurchaseOrderWrapper purchaseOrder) {
         return AjaxResult.success(purchaseOrderService.updatePurchaseOrder(purchaseOrder));
     }
 

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.purchase.mapper.RelPurchaseFinanceMapper">
+    
+    <resultMap type="RelPurchaseFinance" id="RelPurchaseFinanceResult">
+        <result property="purchaseOrderId"    column="purchase_order_id"    />
+        <result property="financeAgreementId"    column="finance_agreement_id"    />
+    </resultMap>
+
+    <sql id="selectRelPurchaseFinanceVo">
+        select purchase_order_id, finance_agreement_id from jiayuhua_rel_purchase_finance
+    </sql>
+
+    <select id="selectRelPurchaseFinanceListByPurchaseOrderIds" parameterType="String" resultMap="RelPurchaseFinanceResult">
+        <include refid="selectRelPurchaseFinanceVo"/>
+        where
+        purchase_order_id in
+        <foreach item="purchaseOrderId" collection="array" open="(" separator="," close=")">
+            #{purchaseOrderId}
+        </foreach>
+    </select>
+
+    <select id="selectRelPurchaseFinanceList" parameterType="RelPurchaseFinance" resultMap="RelPurchaseFinanceResult">
+        <include refid="selectRelPurchaseFinanceVo"/>
+        <where>  
+        </where>
+    </select>
+    
+    <select id="selectRelPurchaseFinanceByPurchaseOrderId" parameterType="Long" resultMap="RelPurchaseFinanceResult">
+        <include refid="selectRelPurchaseFinanceVo"/>
+        where purchase_order_id = #{purchaseOrderId}
+    </select>
+        
+    <insert id="insertRelPurchaseFinance" parameterType="RelPurchaseFinance">
+        insert into jiayuhua_rel_purchase_finance
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="purchaseOrderId != null">purchase_order_id,</if>
+            <if test="financeAgreementId != null">finance_agreement_id,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="purchaseOrderId != null">#{purchaseOrderId},</if>
+            <if test="financeAgreementId != null">#{financeAgreementId},</if>
+         </trim>
+    </insert>
+
+    <update id="updateRelPurchaseFinance" parameterType="RelPurchaseFinance">
+        update jiayuhua_rel_purchase_finance
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="financeAgreementId != null">finance_agreement_id = #{financeAgreementId},</if>
+        </trim>
+        where purchase_order_id = #{purchaseOrderId}
+    </update>
+
+
+
+    <delete id="deleteRelPurchaseFinanceByPurchaseOrderId" parameterType="Long">
+        delete from jiayuhua_rel_purchase_finance where purchase_order_id = #{purchaseOrderId}
+    </delete>
+
+    <delete id="deleteRelPurchaseFinanceByPurchaseOrderIds" parameterType="String">
+        delete from jiayuhua_rel_purchase_finance where purchase_order_id in 
+        <foreach item="purchaseOrderId" collection="array" open="(" separator="," close=")">
+            #{purchaseOrderId}
+        </foreach>
+    </delete>
+</mapper>
