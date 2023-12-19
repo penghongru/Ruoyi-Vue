@@ -1,5 +1,13 @@
 import request from '@/utils/request'
 
+// 获取推荐入库单
+export function findStorage(type,data) {
+  return request({
+    url: '/store/outbound/storage/' + type,
+    method: 'post',
+    data: data
+  })
+}
 // 查询出库列表
 export function listOutbound(query) {
   return request({

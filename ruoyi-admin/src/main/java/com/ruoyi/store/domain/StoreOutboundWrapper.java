@@ -23,8 +23,7 @@ public class StoreOutboundWrapper extends StoreOutbound implements AppendixWrapp
     private CompanyWrapper storeUnitInfo;
     private Product productInfo;
     private SysUser gibberellaPrincipalInfo;
-    private List<Long> relStorageIds;
-    private List<StoreStorageWrapper> relStorageList;
+    private List<RelOutboundStorageWrapper> relStorageList;
 
     public PurchaseOrderWrapper getPurchaseOrderInfo() {
         return purchaseOrderInfo;
@@ -74,19 +73,11 @@ public class StoreOutboundWrapper extends StoreOutbound implements AppendixWrapp
         this.gibberellaPrincipalInfo = gibberellaPrincipalInfo;
     }
 
-    public List<Long> getRelStorageIds() {
-        return relStorageIds;
-    }
-
-    public void setRelStorageIds(List<Long> relStorageIds) {
-        this.relStorageIds = relStorageIds;
-    }
-
-    public List<StoreStorageWrapper> getRelStorageList() {
+    public List<RelOutboundStorageWrapper> getRelStorageList() {
         return relStorageList;
     }
 
-    public void setRelStorageList(List<StoreStorageWrapper> relStorageList) {
+    public void setRelStorageList(List<RelOutboundStorageWrapper> relStorageList) {
         this.relStorageList = relStorageList;
     }
 }

@@ -65,4 +65,8 @@ public interface RelOutboundStorageMapper {
      * @return 结果
      */
      int deleteRelOutboundStorageByStorageIds(Long[] storageIds);
+
+    int deleteRelOutboundStorageByOutboundIds(Long[] storageIds);
+
+    int deleteRelOutboundStorageByOutboundId(Long storageId);
 }

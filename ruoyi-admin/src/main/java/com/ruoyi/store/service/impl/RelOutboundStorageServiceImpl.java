@@ -1,12 +1,14 @@
 package com.ruoyi.store.service.impl;
 
 import java.util.List;
-import org.springframework.beans.factory.annotation.Autowired;
+
+import com.ruoyi.store.domain.RelOutboundStorageWrapper;
+import com.ruoyi.store.service.IStoreOutboundService;
+import com.ruoyi.store.service.IStoreStorageService;
 import org.springframework.stereotype.Service;
 import com.ruoyi.store.mapper.RelOutboundStorageMapper;
 import com.ruoyi.store.domain.RelOutboundStorage;
 import com.ruoyi.store.service.IRelOutboundStorageService;
-import com.ruoyi.common.utils.RequestThreadLocalUtil;
 
 import javax.annotation.Resource;
 
@@ -20,6 +22,21 @@ import javax.annotation.Resource;
 public class RelOutboundStorageServiceImpl implements IRelOutboundStorageService {
     @Resource
     private RelOutboundStorageMapper relOutboundStorageMapper;
+
+    @Resource
+    private IStoreStorageService storeStorageService;
+    @Resource
+    private IStoreOutboundService storeOutboundService;
+
+
+    @Override
+    public RelOutboundStorageWrapper wrapper(RelOutboundStorage relOutboundStorage) {
+        RelOutboundStorageWrapper wrapper = new RelOutboundStorageWrapper();
+        wrapper.copySource(relOutboundStorage);
+        wrapper.setStoreStorageInfo(storeStorageService.wrapper(storeStorageService.selectStoreStorageById(wrapper.getStorageId())));
+        wrapper.setStoreOutboundInfo(storeOutboundService.selectStoreOutboundById(wrapper.getOutboundId()));
+        return wrapper;
+    }
 
     /**
      * 查询出入关系库
@@ -90,6 +107,11 @@ public class RelOutboundStorageServiceImpl implements IRelOutboundStorageService
         return relOutboundStorageMapper.deleteRelOutboundStorageByStorageIds(storageIds);
     }
 
+    @Override
+    public int deleteRelOutboundStorageByOutboundIds(Long[] storageIds) {
+        return relOutboundStorageMapper.deleteRelOutboundStorageByOutboundIds(storageIds);
+    }
+
     /**
      * 删除出入关系库信息
      * 
@@ -99,5 +121,10 @@ public class RelOutboundStorageServiceImpl implements IRelOutboundStorageService
     @Override
     public int deleteRelOutboundStorageByStorageId(Long storageId) {
         return relOutboundStorageMapper.deleteRelOutboundStorageByStorageId(storageId);
+    }
+
+    @Override
+    public int deleteRelOutboundStorageByOutboundId(Long storageId) {
+        return relOutboundStorageMapper.deleteRelOutboundStorageByOutboundId(storageId);
     }
 }

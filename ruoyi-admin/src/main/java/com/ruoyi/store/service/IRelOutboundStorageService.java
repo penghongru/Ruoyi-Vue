@@ -2,6 +2,7 @@ package com.ruoyi.store.service;
 
 import java.util.List;
 import com.ruoyi.store.domain.RelOutboundStorage;
+import com.ruoyi.store.domain.RelOutboundStorageWrapper;
 
 /**
  * 出入关系库Service接口
@@ -10,6 +11,8 @@ import com.ruoyi.store.domain.RelOutboundStorage;
  * @date 2023-12-19
  */
 public interface IRelOutboundStorageService {
+    RelOutboundStorageWrapper wrapper(RelOutboundStorage relOutboundStorage);
+
     /**
      * 查询出入关系库
      * 
@@ -57,6 +60,7 @@ public interface IRelOutboundStorageService {
      * @return 结果
      */
      int deleteRelOutboundStorageByStorageIds(Long[] storageIds);
+     int deleteRelOutboundStorageByOutboundIds(Long[] storageIds);
 
     /**
      * 删除出入关系库信息
@@ -65,4 +69,5 @@ public interface IRelOutboundStorageService {
      * @return 结果
      */
      int deleteRelOutboundStorageByStorageId(Long storageId);
+     int deleteRelOutboundStorageByOutboundId(Long storageId);
 }

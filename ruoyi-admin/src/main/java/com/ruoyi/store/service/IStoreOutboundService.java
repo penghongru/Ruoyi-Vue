@@ -1,8 +1,11 @@
 package com.ruoyi.store.service;
 
 import java.util.List;
+
+import com.ruoyi.store.domain.RelOutboundStorageWrapper;
 import com.ruoyi.store.domain.StoreOutbound;
 import com.ruoyi.store.domain.StoreOutboundWrapper;
+import com.ruoyi.store.domain.StoreStorageWrapper;
 
 /**
  * 出库Service接口
@@ -43,7 +46,7 @@ public interface IStoreOutboundService {
      * @param storeOutbound 出库
      * @return 结果
      */
-     StoreOutbound insertStoreOutbound(StoreOutbound storeOutbound);
+    StoreOutboundWrapper insertStoreOutbound(StoreOutboundWrapper storeOutbound);
 
     /**
      * 修改出库
@@ -51,7 +54,7 @@ public interface IStoreOutboundService {
      * @param storeOutbound 出库
      * @return 结果
      */
-     StoreOutbound updateStoreOutbound(StoreOutbound storeOutbound);
+    StoreOutboundWrapper updateStoreOutbound(StoreOutboundWrapper storeOutbound);
 
     /**
      * 批量删除出库
@@ -68,4 +71,7 @@ public interface IStoreOutboundService {
      * @return 结果
      */
      int deleteStoreOutboundById(Long id);
+
+
+    List<RelOutboundStorageWrapper> selectStorageOrder(StoreOutboundWrapper storeOutbound, String type);
 }

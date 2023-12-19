@@ -1,19 +1,25 @@
 package com.ruoyi.store.service.impl;
 
+import java.beans.Transient;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 import com.ruoyi.basic.service.ICompanyService;
 import com.ruoyi.basic.service.IProductService;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.purchase.service.IPurchaseOrderService;
 import com.ruoyi.sell.service.ISalesOrderService;
-import com.ruoyi.store.domain.StoreOutboundWrapper;
+import com.ruoyi.store.domain.*;
+import com.ruoyi.store.service.IRelOutboundStorageService;
+import com.ruoyi.store.service.IStoreStorageService;
 import com.ruoyi.store.service.IStoreUnitService;
 import com.ruoyi.system.service.ISysUserService;
 import org.springframework.stereotype.Service;
 import com.ruoyi.store.mapper.StoreOutboundMapper;
-import com.ruoyi.store.domain.StoreOutbound;
 import com.ruoyi.store.service.IStoreOutboundService;
 import com.ruoyi.common.utils.RequestThreadLocalUtil;
 
@@ -21,7 +27,7 @@ import javax.annotation.Resource;
 
 /**
  * 出库Service业务层处理
- * 
+ *
  * @author hongru
  * @date 2023-12-19
  */
@@ -45,6 +51,63 @@ public class StoreOutboundServiceImpl implements IStoreOutboundService {
     @Resource
     private IProductService productService;
 
+    @Resource
+    private IStoreStorageService storageService;
+
+    @Resource
+    private IRelOutboundStorageService relOutboundStorageService;
+
+    @Override
+    public List<RelOutboundStorageWrapper> selectStorageOrder(StoreOutboundWrapper storeOutbound, String type) {
+        StoreStorage storageQuery = new StoreStorage();
+        storageQuery.setProductId(storeOutbound.getProductId());
+        List<StoreStorageWrapper> storageList = StreamUtil.listStream(storageService.selectStoreStorageList(storageQuery))
+                .map(storeStorage -> storageService.wrapper(storeStorage))
+                .collect(Collectors.toList());
+        if ("first_in".equals(type)) {
+            storageList.sort(Comparator.comparing(StoreStorage::getStorageDate));
+        } else if ("price_first".equals(type)) {
+            storageList.sort(Comparator.comparingInt(o -> Integer.parseInt(o.getPurchaseInvoicePrice())));
+        }
+        int count = Integer.parseInt(storeOutbound.getProductCount());
+        List<RelOutboundStorageWrapper> result = new ArrayList<>();
+        for (int i = 0; i < storageList.size(); i++) {
+            if (count == 0) {
+                // 当前需求已完成
+                break;
+            }
+            StoreStorageWrapper storage = storageList.get(i);
+            Long stock = storage.getStock();
+            // 判断当入库单是否已配置到当前出库单, 若已配置, 测当前入库单的库存要加上当前出库单从该入库单出库的库存
+            if (storeOutbound.getId() != null && storeOutbound.getId() != 0) {
+                for (int j = 0; j < storeOutbound.getRelStorageList().size(); j++) {
+                    RelOutboundStorageWrapper rel = storeOutbound.getRelStorageList().get(i);
+                    if (rel.getStoreStorageInfo().getId().equals(storage.getId())) {
+                        stock += Long.parseLong(rel.getCount());
+                    }
+                }
+            }
+            if (stock >= count) {
+                // 当前入库单库存可以满足出库需求
+                RelOutboundStorageWrapper wrapper = new RelOutboundStorageWrapper();
+                wrapper.copySource(new RelOutboundStorage(storage.getId(),storeOutbound.getId(),String.valueOf(count)));
+                wrapper.setStoreStorageInfo(storage);
+                wrapper.setStoreOutboundInfo(storeOutbound);
+                result.add(wrapper);
+                break;
+            } else {
+                // 当前出库单库存只能满足部分需求
+                RelOutboundStorageWrapper wrapper = new RelOutboundStorageWrapper();
+                wrapper.copySource(new RelOutboundStorage(storage.getId(),storeOutbound.getId(),String.valueOf(stock)));
+                wrapper.setStoreStorageInfo(storage);
+                wrapper.setStoreOutboundInfo(storeOutbound);
+                result.add(wrapper);
+                count -= stock;
+            }
+        }
+        return result;
+    }
+
     @Override
     public StoreOutboundWrapper wrapper(StoreOutbound storeStorage) {
         StoreOutboundWrapper wrapper = new StoreOutboundWrapper();
@@ -67,12 +130,18 @@ public class StoreOutboundServiceImpl implements IStoreOutboundService {
         if (Objects.nonNull(wrapper.getGibberellaPrincipal())) {
             wrapper.setGibberellaPrincipalInfo(userService.selectUserById(wrapper.getGibberellaPrincipal()));
         }
+        RelOutboundStorage relQuery = new RelOutboundStorage();
+        relQuery.setOutboundId(wrapper.getId());
+        wrapper.setRelStorageList(StreamUtil.listStream(relOutboundStorageService.selectRelOutboundStorageList(relQuery))
+                .map(relOutboundStorageService::wrapper)
+                .collect(Collectors.toList()));
+
         return wrapper;
     }
 
     /**
      * 查询出库
-     * 
+     *
      * @param id 出库主键
      * @return 出库
      */
@@ -83,7 +152,7 @@ public class StoreOutboundServiceImpl implements IStoreOutboundService {
 
     /**
      * 查询出库列表
-     * 
+     *
      * @param storeOutbound 出库
      * @return 出库
      */
@@ -96,63 +165,83 @@ public class StoreOutboundServiceImpl implements IStoreOutboundService {
     /**
      * 查询出库列表
      *
-     * @param  ids
+     * @param ids
      * @return 出库集合
      */
     @Override
-    public List<StoreOutbound> selectStoreOutboundListByIds(Long[] ids){
+    public List<StoreOutbound> selectStoreOutboundListByIds(Long[] ids) {
         return storeOutboundMapper.selectStoreOutboundListByIds(ids);
     }
 
     /**
      * 新增出库
-     * 
+     *
      * @param storeOutbound 出库
      * @return 结果
      */
+    @Transient
     @Override
-    public StoreOutbound insertStoreOutbound(StoreOutbound storeOutbound) {
+    public StoreOutboundWrapper insertStoreOutbound(StoreOutboundWrapper storeOutbound) {
         storeOutbound.setCreateBy(RequestThreadLocalUtil.getLoginUser().getUsername());
         storeOutbound.setCreateTime(DateUtils.getNowDate());
         storeOutbound.setUpdateBy(RequestThreadLocalUtil.getLoginUser().getUsername());
         storeOutbound.setUpdateTime(DateUtils.getNowDate());
         storeOutboundMapper.insertStoreOutbound(storeOutbound);
+        RelOutboundStorage relOutboundStorage = new RelOutboundStorage();
+        relOutboundStorage.setOutboundId(storeOutbound.getId());
+        for (RelOutboundStorageWrapper wrapper : storeOutbound.getRelStorageList()) {
+            relOutboundStorage.setStorageId(wrapper.getId());
+            relOutboundStorage.setCount(wrapper.getCount());
+            relOutboundStorageService.insertRelOutboundStorage(relOutboundStorage);
+        }
         return storeOutbound;
     }
 
     /**
      * 修改出库
-     * 
+     *
      * @param storeOutbound 出库
      * @return 结果
      */
+    @Transient
     @Override
-    public StoreOutbound updateStoreOutbound(StoreOutbound storeOutbound) {
+    public StoreOutboundWrapper updateStoreOutbound(StoreOutboundWrapper storeOutbound) {
         storeOutbound.setUpdateBy(RequestThreadLocalUtil.getLoginUser().getUsername());
         storeOutbound.setUpdateTime(DateUtils.getNowDate());
         storeOutboundMapper.updateStoreOutbound(storeOutbound);
+        relOutboundStorageService.deleteRelOutboundStorageByOutboundId(storeOutbound.getId());
+        RelOutboundStorage relOutboundStorage = new RelOutboundStorage();
+        relOutboundStorage.setOutboundId(storeOutbound.getId());
+        for (RelOutboundStorageWrapper wrapper : storeOutbound.getRelStorageList()) {
+            relOutboundStorage.setStorageId(wrapper.getId());
+            relOutboundStorage.setCount(wrapper.getCount());
+            relOutboundStorageService.insertRelOutboundStorage(relOutboundStorage);
+        }
         return storeOutbound;
     }
 
     /**
      * 批量删除出库
-     * 
+     *
      * @param ids 需要删除的出库主键
      * @return 结果
      */
     @Override
     public int deleteStoreOutboundByIds(Long[] ids) {
+        relOutboundStorageService.deleteRelOutboundStorageByOutboundIds(ids);
         return storeOutboundMapper.deleteStoreOutboundByIds(ids);
     }
 
     /**
      * 删除出库信息
-     * 
+     *
      * @param id 出库主键
      * @return 结果
      */
     @Override
     public int deleteStoreOutboundById(Long id) {
+        relOutboundStorageService.deleteRelOutboundStorageByOutboundId(id);
         return storeOutboundMapper.deleteStoreOutboundById(id);
     }
+
 }

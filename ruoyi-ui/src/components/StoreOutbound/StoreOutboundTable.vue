@@ -198,6 +198,36 @@
         </el-descriptions-item>
       </el-descriptions>
 
+      <el-divider>商品入库单</el-divider>
+
+      <el-table :data="form.relStorageList">
+        <el-table-column label="采购单" align="center" prop="storeStorageInfo.purchaseOrderInfo.orderNum"
+                         v-if="!dialog || storeStorageInfo.purchaseOrderId != null"/>
+        <el-table-column label="销售单" align="center" prop="storeStorageInfo.salesOrderInfo.orderNum"
+                         v-if="!dialog || storeStorageInfo.salesOrderId != null"/>
+        <el-table-column label="入库单号" align="center" prop="storeStorageInfo.num"/>
+        <el-table-column label="入库日期" align="center" prop="storeStorageInfo.storageDate" width="180">
+          <template slot-scope="scope">
+            <span>{{ parseTime(scope.row.storeStorageInfo.storageDate, '{y}-{m}-{d}') }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="仓库" align="center" prop="storeStorageInfo.storeUnitInfo.name"/>
+        <el-table-column label="车队" align="center" prop="storeStorageInfo.fleetInfo.name"/>
+        <el-table-column label="负责人" align="center" prop="storeStorageInfo.principalInfo.userName"/>
+        <el-table-column label="商品" align="center" prop="storeStorageInfo.productInfo.name"/>
+        <el-table-column label="出库数量" align="center" prop="count">
+          <template slot-scope="scope">
+            <el-tag>{{ scope.row.count }}</el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column label="归属" align="center" prop="storeStorageInfo.belongs">
+          <template slot-scope="scope">
+            <dict-tag :options="dict.type.jiayuhua_belong" :value="scope.row.storeStorageInfo.belongs"/>
+          </template>
+        </el-table-column>
+        <el-table-column label="备注" align="center" prop="remark"/>
+      </el-table>
+
     </el-dialog>
 
     <!-- 添加或修改出库对话框 -->
@@ -332,6 +362,42 @@
           </el-col>
         </el-row>
       </el-form>
+      <el-divider>商品入库单</el-divider>
+      <el-row :gutter="20" style="margin-bottom: 20px">
+        <el-col :span="1.5">
+          <el-button type="primary" @click="findStorage('first_in')">按先进先出选择</el-button>
+        </el-col>
+        <el-col :span="1.5">
+          <el-button type="primary" @click="findStorage('price_first')">按单价高选择</el-button>
+        </el-col>
+      </el-row>
+      <el-table :data="form.relStorageList">
+        <el-table-column label="采购单" align="center" prop="storeStorageInfo.purchaseOrderInfo.orderNum"
+                         v-if="!dialog || storeStorageInfo.purchaseOrderId != null"/>
+        <el-table-column label="销售单" align="center" prop="storeStorageInfo.salesOrderInfo.orderNum"
+                         v-if="!dialog || storeStorageInfo.salesOrderId != null"/>
+        <el-table-column label="入库单号" align="center" prop="storeStorageInfo.num"/>
+        <el-table-column label="入库日期" align="center" prop="storeStorageInfo.storageDate" width="180">
+          <template slot-scope="scope">
+            <span>{{ parseTime(scope.row.storeStorageInfo.storageDate, '{y}-{m}-{d}') }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="仓库" align="center" prop="storeStorageInfo.storeUnitInfo.name"/>
+        <el-table-column label="车队" align="center" prop="storeStorageInfo.fleetInfo.name"/>
+        <el-table-column label="负责人" align="center" prop="storeStorageInfo.principalInfo.userName"/>
+        <el-table-column label="商品" align="center" prop="storeStorageInfo.productInfo.name"/>
+        <el-table-column label="出库数量" align="center" prop="count">
+          <template slot-scope="scope">
+            <el-tag>{{ scope.row.count }}</el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column label="归属" align="center" prop="storeStorageInfo.belongs">
+          <template slot-scope="scope">
+            <dict-tag :options="dict.type.jiayuhua_belong" :value="scope.row.storeStorageInfo.belongs"/>
+          </template>
+        </el-table-column>
+        <el-table-column label="备注" align="center" prop="remark"/>
+      </el-table>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
@@ -341,7 +407,7 @@
 </template>
 
 <script>
-import {listOutbound, getOutbound, delOutbound, addOutbound, updateOutbound} from "@/api/store/outbound";
+import {listOutbound, getOutbound, delOutbound, addOutbound, updateOutbound, findStorage} from "@/api/store/outbound";
 import PurchaseOrderSelect from "@/components/PurchaseOrder/PurchaseOrderSelect.vue";
 import SaleOrderSelect from "@/components/SaleOrder/SaleOrderSelect.vue";
 import StoreUnitSelect from "@/components/StoreUnit/StoreUnitSelect.vue";
@@ -411,7 +477,9 @@ export default {
         belongs: null,
       },
       // 表单参数
-      form: {},
+      form: {
+        relStorageList: [],
+      },
       // 表单校验
       rules: {}
     };
@@ -460,7 +528,8 @@ export default {
         createBy: null,
         createTime: null,
         updateBy: null,
-        updateTime: null
+        updateTime: null,
+        relStorageList: [],
       };
       this.resetForm("form");
     },
@@ -473,6 +542,27 @@ export default {
     resetQuery() {
       this.resetForm("queryForm");
       this.handleQuery();
+    },
+    findStorage(type) {
+      if (this.form.productId === undefined || this.form.productId === null) {
+        this.$modal.msgWarning("请先选择商品");
+        return;
+      }
+      if (this.form.productCount === undefined || this.form.productCount === null) {
+        this.$modal.msgWarning("请先设置商品数量");
+        return;
+      }
+      findStorage(type, this.form).then(res => {
+        if (this.form.relStorageList === undefined || this.form.relStorageList === null) {
+          this.form.relStorageList = [];
+        }
+        while (this.form.relStorageList.length > 0) {
+          this.form.relStorageList.shift();
+        }
+        res.data.forEach(data => {
+          this.form.relStorageList.push(data);
+        });
+      });
     },
     // 多选框选中数据
     handleSelectionChange(selection) {

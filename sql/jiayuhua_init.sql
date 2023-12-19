@@ -306,6 +306,7 @@ create table jiayuhua_rel_outbound_storage
 (
     storage_id  bigint(20) comment '入库单id',
     outbound_id bigint(20) comment '出库单id',
+    count varchar(16) default '0' comment '出库商品数量',
     primary key (storage_id, outbound_id)
 ) engine = innodb
   auto_increment = 1000000 comment = '出入关系库表';

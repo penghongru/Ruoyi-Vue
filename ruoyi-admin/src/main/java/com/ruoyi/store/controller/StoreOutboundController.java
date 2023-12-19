@@ -3,6 +3,10 @@ package com.ruoyi.store.controller;
 import java.util.List;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
+
+import com.ruoyi.store.domain.RelOutboundStorageWrapper;
+import com.ruoyi.store.domain.StoreOutboundWrapper;
+import com.ruoyi.store.domain.StoreStorageWrapper;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -33,6 +37,18 @@ import com.ruoyi.common.core.page.TableDataInfo;
 public class StoreOutboundController extends BaseController {
     @Resource
     private IStoreOutboundService storeOutboundService;
+
+
+    /**
+     * 跟据商品库存返回对应的入库单
+     */
+    @PreAuthorize("@ss.hasPermi('store:outbound:list')")
+    @PostMapping("/storage/{type}")
+    public AjaxResult list(@RequestBody StoreOutboundWrapper storeOutbound,@PathVariable("type") String type) {
+        List<RelOutboundStorageWrapper> result = storeOutboundService.selectStorageOrder(storeOutbound, type);
+        return AjaxResult.success(result);
+    }
+
 
     /**
      * 查询出库列表
@@ -72,7 +88,7 @@ public class StoreOutboundController extends BaseController {
     @PreAuthorize("@ss.hasPermi('store:outbound:add')")
     @Log(title = "出库", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@RequestBody StoreOutbound storeOutbound) {
+    public AjaxResult add(@RequestBody StoreOutboundWrapper storeOutbound) {
         return AjaxResult.success(storeOutboundService.insertStoreOutbound(storeOutbound));
     }
 
@@ -82,7 +98,7 @@ public class StoreOutboundController extends BaseController {
     @PreAuthorize("@ss.hasPermi('store:outbound:edit')")
     @Log(title = "出库", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@RequestBody StoreOutbound storeOutbound) {
+    public AjaxResult edit(@RequestBody StoreOutboundWrapper storeOutbound) {
         return AjaxResult.success(storeOutboundService.updateStoreOutbound(storeOutbound));
     }
 
