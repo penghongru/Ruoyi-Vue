@@ -135,9 +135,11 @@ public class StoreOutboundServiceImpl implements IStoreOutboundService {
                 .map(relOutboundStorageService::wrapper)
                 .collect(Collectors.toList()));
         wrapper.setStoreStorageList(StreamUtil.listStream(relList)
-                .map(RelOutboundStorage::getStorageId)
-                .map(storageService::selectStoreStorageById)
-                .map(storageService::wrapper)
+                        .map(rel -> {
+                            StoreStorageWrapper storageWrapper = storageService.wrapper(storageService.selectStoreStorageById(rel.getStorageId()));
+                            storageWrapper.setCount(Long.parseLong(rel.getCount()));
+                            return storageWrapper;
+                        })
                 .collect(Collectors.toList()));
         // 计算成本
         double cost = 0L;

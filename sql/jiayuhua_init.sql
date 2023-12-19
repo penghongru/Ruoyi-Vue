@@ -198,6 +198,7 @@ drop table if exists jiayuhua_rel_purchase_finance;
 create table jiayuhua_rel_purchase_finance
 (
     purchase_order_id  bigint(20) comment '采购单id',
+    count varchar(16) default '0' comment '融资采购商品数量',
     finance_agreement_id bigint(20) comment '融资协议id',
     primary key (purchase_order_id, finance_agreement_id)
 ) engine = innodb

@@ -12,6 +12,7 @@ import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.purchase.domain.*;
 import com.ruoyi.purchase.service.*;
 import com.ruoyi.system.service.ISysUserService;
+import com.ruoyi.utils.FeeUtil;
 import org.springframework.stereotype.Service;
 import com.ruoyi.purchase.mapper.PurchaseOrderMapper;
 import com.ruoyi.common.utils.RequestThreadLocalUtil;
@@ -59,11 +60,36 @@ public class PurchaseOrderServiceImpl implements IPurchaseOrderService {
         }
         RelPurchaseFinance relQuery = new RelPurchaseFinance();
         relQuery.setPurchaseOrderId(wrapper.getId());
-        wrapper.setFinanceAgreementList(StreamUtil.listStream(relPurchaseFinanceService.selectRelPurchaseFinanceList(relQuery))
-                .map(RelPurchaseFinance::getFinanceAgreementId)
-                .map(financeAgreementService::selectFinanceAgreementById)
-                .map(financeAgreementService::wrapper)
-                .collect(Collectors.toList()));
+        wrapper.setFinanceAgreementList(StreamUtil.listStream(relPurchaseFinanceService.selectRelPurchaseFinanceList(relQuery)).map(rel -> {
+            FinanceAgreementWrapper financeAgreementWrapper = financeAgreementService.wrapper(financeAgreementService.selectFinanceAgreementById(rel.getFinanceAgreementId()));
+            financeAgreementWrapper.setCount(Long.parseLong(rel.getCount()));
+            return financeAgreementWrapper;
+        }).collect(Collectors.toList()));
+        double productCost = 0L;
+        double interestCost = 0L;
+        double rentCost = 0L;
+        double profitCost = 0L;
+        double storeCost = 0L;
+        double cost = 0L;
+        productCost += Double.parseDouble(wrapper.getCount()) * Double.parseDouble(wrapper.getUnitPrice());
+        cost += productCost;
+        for (int i = 0; i < StreamUtil.listStream(wrapper.getFinanceAgreementList()).count(); i++) {
+            FinanceAgreementWrapper agree = wrapper.getFinanceAgreementList().get(i);
+            interestCost += FeeUtil.calculate(agree.getInterestType(), Double.parseDouble(agree.getInterest()), agree.getCount());
+            cost += interestCost;
+            rentCost += FeeUtil.calculate(agree.getRentType(), Double.parseDouble(agree.getRent()), agree.getCount());
+            cost += rentCost;
+            profitCost += FeeUtil.calculate(agree.getProfitType(), Double.parseDouble(agree.getProfit()), agree.getCount());
+            cost += profitCost;
+            storeCost += FeeUtil.calculate(agree.getStoreType(), Double.parseDouble(agree.getStore()), agree.getCount());
+            cost += storeCost;
+        }
+        wrapper.setProductCost(productCost);
+        wrapper.setInterestCost(interestCost);
+        wrapper.setRentCost(rentCost);
+        wrapper.setProfitCost(profitCost);
+        wrapper.setStoreCost(storeCost);
+        wrapper.setCost(cost);
         return wrapper;
     }
 
@@ -119,9 +145,9 @@ public class PurchaseOrderServiceImpl implements IPurchaseOrderService {
         RelPurchaseFinance obj = new RelPurchaseFinance();
         obj.setPurchaseOrderId(purchaseOrder.getId());
         StreamUtil.listStream(purchaseOrder.getFinanceAgreementList())
-                .map(FinanceAgreement::getId)
-                .forEach(agreementId -> {
-                    obj.setFinanceAgreementId(agreementId);
+                .forEach(agree -> {
+                    obj.setFinanceAgreementId(agree.getId());
+                    obj.setCount(String.valueOf(agree.getCount()));
                     relPurchaseFinanceService.insertRelPurchaseFinance(obj);
                 });
         return purchaseOrder;
@@ -143,9 +169,9 @@ public class PurchaseOrderServiceImpl implements IPurchaseOrderService {
         RelPurchaseFinance obj = new RelPurchaseFinance();
         obj.setPurchaseOrderId(purchaseOrder.getId());
         StreamUtil.listStream(purchaseOrder.getFinanceAgreementList())
-                .map(FinanceAgreement::getId)
-                .forEach(agreementId -> {
-                    obj.setFinanceAgreementId(agreementId);
+                .forEach(agree -> {
+                    obj.setFinanceAgreementId(agree.getId());
+                    obj.setCount(String.valueOf(agree.getCount()));
                     relPurchaseFinanceService.insertRelPurchaseFinance(obj);
                 });
         return purchaseOrder;

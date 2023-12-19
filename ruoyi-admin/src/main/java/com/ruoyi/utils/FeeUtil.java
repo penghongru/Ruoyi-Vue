@@ -1,7 +1,5 @@
 package com.ruoyi.utils;
 
-import com.ruoyi.common.utils.RequestThreadLocalUtil;
-
 public class FeeUtil {
 
     public static double calculate(String type, double unitPrice, double count) {

@@ -26,6 +26,7 @@ public class StoreStorageWrapper extends StoreStorage implements AppendixWrapper
     private SysUser principalInfo;
     private CompanyWrapper storeUnitInfo;
     private List<StoreOutbound> relStoreOutboundList;
+    private long count;
     private Long stock;
     private double poundFeeCost;
     private double sieveFeeCost;
@@ -125,5 +126,13 @@ public class StoreStorageWrapper extends StoreStorage implements AppendixWrapper
 
     public void setCost(double cost) {
         this.cost = cost;
+    }
+
+    public long getCount() {
+        return count;
+    }
+
+    public void setCount(long count) {
+        this.count = count;
     }
 }

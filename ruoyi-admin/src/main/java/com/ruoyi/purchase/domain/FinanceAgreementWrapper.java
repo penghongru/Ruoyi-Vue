@@ -14,30 +14,9 @@ public class FinanceAgreementWrapper extends FinanceAgreement implements Appendi
     public FinanceAgreementWrapper() {
     }
 
+    private long count;
+
     private CompanyWrapper financeUnitInfo;
-    private List<Appendix> imgList;
-    private List<Appendix> fileList;
-
-    public List<Appendix> getImgList() {
-        return imgList;
-    }
-
-    public void setImgList(List<Appendix> imgList) {
-        this.imgList = imgList;
-    }
-
-    public List<Appendix> getFileList() {
-        return fileList;
-    }
-
-    public void setFileList(List<Appendix> fileList) {
-        this.fileList = fileList;
-    }
-
-    @Override
-    public void copySource(AppendixSource source) {
-        BeanUtils.copyBeanProp(this, source);
-    }
 
     public CompanyWrapper getFinanceUnitInfo() {
         return financeUnitInfo;
@@ -45,5 +24,13 @@ public class FinanceAgreementWrapper extends FinanceAgreement implements Appendi
 
     public void setFinanceUnitInfo(CompanyWrapper financeUnitInfo) {
         this.financeUnitInfo = financeUnitInfo;
+    }
+
+    public long getCount() {
+        return count;
+    }
+
+    public void setCount(long count) {
+        this.count = count;
     }
 }

@@ -162,6 +162,11 @@
           <span>{{ parseTime(scope.row.paymentDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
+      <el-table-column label="采购成本" align="center" prop="cost" width="80">
+        <template slot-scope="scope">
+          <el-tag type="success">{{scope.row.cost}}</el-tag>
+        </template>
+      </el-table-column>
       <el-table-column label="归属" align="center" prop="belongs">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.jiayuhua_belong" :value="scope.row.belongs"/>
@@ -238,8 +243,29 @@
           {{ form.remark }}
         </el-descriptions-item>
       </el-descriptions>
+      <el-descriptions style="margin-top: 20px" title="成本信息" :column="4" border>
+        <el-descriptions-item label="商品采购成本">
+          {{ form.productCost }}
+        </el-descriptions-item>
+        <el-descriptions-item label="融资利息">
+          {{ form.interestCost }}
+        </el-descriptions-item>
+        <el-descriptions-item label="融资租金">
+          {{ form.rentCost }}
+        </el-descriptions-item>
+        <el-descriptions-item label="融资利润">
+          {{ form.profitCost }}
+        </el-descriptions-item>
+        <el-descriptions-item label="融资仓储">
+          {{ form.storeCost }}
+        </el-descriptions-item>
+        <el-descriptions-item label="总成本">
+          {{ form.cost }}
+        </el-descriptions-item>
+      </el-descriptions>
       <el-divider>融资协议</el-divider>
       <el-table ref="fromSelectedAgreementTable" :data="form.financeAgreementList" style="margin-top: 20px">
+        <el-table-column label="融资商品数量" align="center" prop="count"/>
         <el-table-column label="协议号" align="center" prop="protocolNum"/>
         <el-table-column label="合同号" align="center" prop="agreementNum"/>
         <el-table-column label="融资公司" align="center" prop="financeUnitInfo.name"/>
@@ -432,24 +458,14 @@
       </el-row>
       <el-table ref="fromSelectedAgreementTable" :data="form.financeAgreementList" style="margin-top: 20px">
         <el-table-column type="selection" width="55" align="center" />
+        <el-table-column label="融资商品数量" align="center" prop="count" width="100">
+          <template slot-scope="scope">
+            <el-input v-model="scope.row.count"  placeholder="请输入融资商品数量"/>
+          </template>
+        </el-table-column>
         <el-table-column label="协议号" align="center" prop="protocolNum"/>
         <el-table-column label="合同号" align="center" prop="agreementNum"/>
         <el-table-column label="融资公司" align="center" prop="financeUnitInfo.name"/>
-        <el-table-column label="付款委托到期时间" align="center" prop="paymentOrderExpires" width="180">
-          <template slot-scope="scope">
-            <span>{{ parseTime(scope.row.paymentOrderExpires, '{y}-{m}-{d}') }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="协议开始时间" align="center" prop="agreementStartDate" width="180">
-          <template slot-scope="scope">
-            <span>{{ parseTime(scope.row.agreementStartDate, '{y}-{m}-{d}') }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="协议结束时间" align="center" prop="agreementEndDate" width="180">
-          <template slot-scope="scope">
-            <span>{{ parseTime(scope.row.agreementEndDate, '{y}-{m}-{d}') }}</span>
-          </template>
-        </el-table-column>
         <el-table-column label="利息" align="center" prop="interest"/>
         <el-table-column label="利息类型" align="center" prop="interestType">
           <template slot-scope="scope">
@@ -715,6 +731,9 @@ export default {
             updateOrder(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");
               this.open = false;
+              getOrder(this.form.id).then(response => {
+                this.form = response.data;
+              });
               this.getList();
             });
           } else {
