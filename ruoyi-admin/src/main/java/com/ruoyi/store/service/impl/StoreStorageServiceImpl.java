@@ -2,13 +2,18 @@ package com.ruoyi.store.service.impl;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 import com.ruoyi.basic.service.ICompanyService;
 import com.ruoyi.basic.service.IProductService;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.purchase.service.IPurchaseOrderService;
 import com.ruoyi.sell.service.ISalesOrderService;
+import com.ruoyi.store.domain.RelOutboundStorage;
 import com.ruoyi.store.domain.StoreStorageWrapper;
+import com.ruoyi.store.service.IRelOutboundStorageService;
+import com.ruoyi.store.service.IStoreOutboundService;
 import com.ruoyi.store.service.IStoreUnitService;
 import com.ruoyi.system.service.ISysUserService;
 import com.ruoyi.transport.service.IFleetService;
@@ -22,7 +27,7 @@ import javax.annotation.Resource;
 
 /**
  * 入库Service业务层处理
- * 
+ *
  * @author hongru
  * @date 2023-12-19
  */
@@ -45,6 +50,12 @@ public class StoreStorageServiceImpl implements IStoreStorageService {
 
     @Resource
     private IProductService productService;
+
+    @Resource
+    private IRelOutboundStorageService relOutboundStorageService;
+
+    @Resource
+    private IStoreOutboundService storeOutboundService;
 
     @Override
     public StoreStorageWrapper wrapper(StoreStorage storeStorage) {
@@ -71,12 +82,19 @@ public class StoreStorageServiceImpl implements IStoreStorageService {
         if (Objects.nonNull(wrapper.getSalesOrderId())) {
             wrapper.setSalesOrderInfo(salesOrderService.wrapper(salesOrderService.selectSalesOrderById(wrapper.getSalesOrderId())));
         }
+        RelOutboundStorage relQuery = new RelOutboundStorage();
+        relQuery.setStorageId(wrapper.getId());
+        wrapper.setRelStoreOutboundList(StreamUtil.listStream(relOutboundStorageService.selectRelOutboundStorageList(relQuery))
+                .map(RelOutboundStorage::getOutboundId)
+                .map(storeOutboundService::selectStoreOutboundById)
+                .collect(Collectors.toList()));
+        wrapper.setStock(Long.parseLong(wrapper.getProductCount()) - wrapper.getRelStoreOutboundList().stream().mapToLong(outbound -> Long.parseLong(outbound.getProductCount())).sum());
         return wrapper;
     }
 
     /**
      * 查询入库
-     * 
+     *
      * @param id 入库主键
      * @return 入库
      */
@@ -87,7 +105,7 @@ public class StoreStorageServiceImpl implements IStoreStorageService {
 
     /**
      * 查询入库列表
-     * 
+     *
      * @param storeStorage 入库
      * @return 入库
      */
@@ -100,17 +118,17 @@ public class StoreStorageServiceImpl implements IStoreStorageService {
     /**
      * 查询入库列表
      *
-     * @param  ids
+     * @param ids
      * @return 入库集合
      */
     @Override
-    public List<StoreStorage> selectStoreStorageListByIds(Long[] ids){
+    public List<StoreStorage> selectStoreStorageListByIds(Long[] ids) {
         return storeStorageMapper.selectStoreStorageListByIds(ids);
     }
 
     /**
      * 新增入库
-     * 
+     *
      * @param storeStorage 入库
      * @return 结果
      */
@@ -126,7 +144,7 @@ public class StoreStorageServiceImpl implements IStoreStorageService {
 
     /**
      * 修改入库
-     * 
+     *
      * @param storeStorage 入库
      * @return 结果
      */
@@ -140,7 +158,7 @@ public class StoreStorageServiceImpl implements IStoreStorageService {
 
     /**
      * 批量删除入库
-     * 
+     *
      * @param ids 需要删除的入库主键
      * @return 结果
      */
@@ -151,7 +169,7 @@ public class StoreStorageServiceImpl implements IStoreStorageService {
 
     /**
      * 删除入库信息
-     * 
+     *
      * @param id 入库主键
      * @return 结果
      */

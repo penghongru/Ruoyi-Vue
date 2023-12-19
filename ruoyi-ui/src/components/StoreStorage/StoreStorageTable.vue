@@ -99,8 +99,8 @@
     <el-table v-loading="loading" :data="storageList" @row-click="handleInfoDisplay"
               @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center"/>
-      <el-table-column label="采购单" align="center" prop="purchaseOrderInfo.orderNum"/>
-      <el-table-column label="销售单" align="center" prop="salesOrderInfo.orderNum"/>
+      <el-table-column label="采购单" align="center" prop="purchaseOrderInfo.orderNum" v-if="!dialog || purchaseOrderId != null"/>
+      <el-table-column label="销售单" align="center" prop="salesOrderInfo.orderNum" v-if="!dialog || salesOrderId != null"/>
       <el-table-column label="入库单号" align="center" prop="num"/>
       <el-table-column label="入库日期" align="center" prop="storageDate" width="180">
         <template slot-scope="scope">
@@ -111,6 +111,11 @@
       <el-table-column label="车队" align="center" prop="fleetInfo.name"/>
       <el-table-column label="负责人" align="center" prop="principalInfo.userName"/>
       <el-table-column label="商品" align="center" prop="productInfo.name"/>
+      <el-table-column label="库存" align="center" prop="stock">
+        <template slot-scope="scope">
+          <el-tag>{{scope.row.stock}}</el-tag>
+        </template>
+      </el-table-column>
       <el-table-column label="归属" align="center" prop="belongs">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.jiayuhua_belong" :value="scope.row.belongs"/>
@@ -164,6 +169,9 @@
         </el-descriptions-item>
         <el-descriptions-item label="商品数量">
           {{ form.productCount }}
+        </el-descriptions-item>
+        <el-descriptions-item label="库存">
+          {{ form.stock }}
         </el-descriptions-item>
         <el-descriptions-item label="商品采购单价">
           {{ form.purchaseUnitPrice }}

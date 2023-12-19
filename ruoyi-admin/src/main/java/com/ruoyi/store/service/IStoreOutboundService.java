@@ -8,7 +8,7 @@ import com.ruoyi.store.domain.StoreOutboundWrapper;
  * 出库Service接口
  * 
  * @author hongru
- * @date 2023-12-08
+ * @date 2023-12-19
  */
 public interface IStoreOutboundService {
     StoreOutboundWrapper wrapper(StoreOutbound storeStorage);
@@ -20,6 +20,14 @@ public interface IStoreOutboundService {
      * @return 出库
      */
      StoreOutbound selectStoreOutboundById(Long id);
+
+    /**
+     * 查询出库列表
+     *
+     * @param  ids
+     * @return 出库集合
+     */
+    List<StoreOutbound> selectStoreOutboundListByIds(Long[] ids);
 
     /**
      * 查询出库列表

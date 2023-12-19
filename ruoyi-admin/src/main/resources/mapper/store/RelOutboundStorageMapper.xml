@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.store.mapper.RelOutboundStorageMapper">
+    
+    <resultMap type="RelOutboundStorage" id="RelOutboundStorageResult">
+        <result property="storageId"    column="storage_id"    />
+        <result property="outboundId"    column="outbound_id"    />
+    </resultMap>
+
+    <sql id="selectRelOutboundStorageVo">
+        select storage_id, outbound_id from jiayuhua_rel_outbound_storage
+    </sql>
+
+    <select id="selectRelOutboundStorageListByStorageIds" parameterType="String" resultMap="RelOutboundStorageResult">
+        <include refid="selectRelOutboundStorageVo"/>
+        where
+        storage_id in
+        <foreach item="storageId" collection="array" open="(" separator="," close=")">
+            #{storageId}
+        </foreach>
+    </select>
+
+    <select id="selectRelOutboundStorageList" parameterType="RelOutboundStorage" resultMap="RelOutboundStorageResult">
+        <include refid="selectRelOutboundStorageVo"/>
+        <where>  
+        </where>
+    </select>
+    
+    <select id="selectRelOutboundStorageByStorageId" parameterType="Long" resultMap="RelOutboundStorageResult">
+        <include refid="selectRelOutboundStorageVo"/>
+        where storage_id = #{storageId}
+    </select>
+        
+    <insert id="insertRelOutboundStorage" parameterType="RelOutboundStorage">
+        insert into jiayuhua_rel_outbound_storage
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="storageId != null">storage_id,</if>
+            <if test="outboundId != null">outbound_id,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="storageId != null">#{storageId},</if>
+            <if test="outboundId != null">#{outboundId},</if>
+         </trim>
+    </insert>
+
+    <update id="updateRelOutboundStorage" parameterType="RelOutboundStorage">
+        update jiayuhua_rel_outbound_storage
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="outboundId != null">outbound_id = #{outboundId},</if>
+        </trim>
+        where storage_id = #{storageId}
+    </update>
+
+
+
+    <delete id="deleteRelOutboundStorageByStorageId" parameterType="Long">
+        delete from jiayuhua_rel_outbound_storage where storage_id = #{storageId}
+    </delete>
+
+    <delete id="deleteRelOutboundStorageByStorageIds" parameterType="String">
+        delete from jiayuhua_rel_outbound_storage where storage_id in 
+        <foreach item="storageId" collection="array" open="(" separator="," close=")">
+            #{storageId}
+        </foreach>
+    </delete>
+</mapper>

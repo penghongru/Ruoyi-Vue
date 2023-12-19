@@ -7,7 +7,7 @@ import com.ruoyi.store.domain.StoreOutbound;
  * 出库Mapper接口
  * 
  * @author hongru
- * @date 2023-12-08
+ * @date 2023-12-19
  */
 public interface StoreOutboundMapper {
     /**
@@ -25,6 +25,14 @@ public interface StoreOutboundMapper {
      * @return 出库集合
      */
      List<StoreOutbound> selectStoreOutboundList(StoreOutbound storeOutbound);
+
+    /**
+     * 查询出库列表
+     *
+     * @param  ids
+     * @return 出库集合
+     */
+     List<StoreOutbound> selectStoreOutboundListByIds(Long[] ids);
 
     /**
      * 新增出库

@@ -25,6 +25,8 @@ public class StoreStorageWrapper extends StoreStorage implements AppendixWrapper
     private PurchaseOrderWrapper purchaseOrderInfo;
     private SysUser principalInfo;
     private CompanyWrapper storeUnitInfo;
+    private List<StoreOutbound> relStoreOutboundList;
+    private Long stock;
 
     public CompanyWrapper getStoreUnitInfo() {
         return storeUnitInfo;
@@ -80,5 +82,21 @@ public class StoreStorageWrapper extends StoreStorage implements AppendixWrapper
 
     public void setSalesOrderInfo(SalesOrderWrapper salesOrderInfo) {
         this.salesOrderInfo = salesOrderInfo;
+    }
+
+    public List<StoreOutbound> getRelStoreOutboundList() {
+        return relStoreOutboundList;
+    }
+
+    public void setRelStoreOutboundList(List<StoreOutbound> relStoreOutboundList) {
+        this.relStoreOutboundList = relStoreOutboundList;
+    }
+
+    public Long getStock() {
+        return stock;
+    }
+
+    public void setStock(Long stock) {
+        this.stock = stock;
     }
 }

@@ -264,17 +264,23 @@ create table jiayuhua_store_outbound
 (
     id                   bigint(20) not null auto_increment comment '主键id',
     purchase_order_id    bigint(20) comment '采购单id',
+    sales_order_id       bigint(20) comment '销售单id',
     store_unit_id        bigint(20) comment '仓库id',
     num                  varchar(32)  default '' comment '出库单号',
     outbound_date        datetime comment '出库日期',
     outbound_type        varchar(16)  default '' comment '出库形式',
     product_id           bigint(20) comment '商品id',
     product_count        varchar(32)  default '0' comment '商品数量',
+    drop_count           varchar(16)  default '0' comment '计提掉量',
+    land_transport_fee varchar(16) default '0' comment '仓库包到港陆运费',
+    sieve_fee_type       varchar(16)  default '' comment '过筛费用类型',
+    sieve_fee            varchar(16)  default '0' comment '过筛费用',
     principal            bigint(20) comment '我司负责人id',
     inspection_date      datetime comment '检测日期',
     vomit                varchar(32)  default '' comment '呕吐毒素检测',
     gibberella           varchar(32)  default '' comment '赤霉毒素检测',
     gibberella_principal bigint(20)   default 0 comment '赤霉毒素负责人id',
+    belongs              varchar(16)  default '' comment '归属',
     remark               varchar(255) default '' comment '备注',
     create_by            varchar(64)  default '' comment '创建者',
     create_time          datetime comment '创建时间',
@@ -284,7 +290,7 @@ create table jiayuhua_store_outbound
 ) engine = innodb
   auto_increment = 1000000 comment = '出库表';
 #----------------------------------------------------------------------------------------------------------------------
-#----------------------------------- 出入关系库表 ----------------------------------------------------------------------------
+#----------------------------------- 出入库关系表 ----------------------------------------------------------------------------
 drop table if exists jiayuhua_rel_outbound_storage;
 create table jiayuhua_rel_outbound_storage
 (

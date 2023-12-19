@@ -1,8 +1,13 @@
 package com.ruoyi.store.service.impl;
 
 import java.util.List;
+import java.util.Objects;
+
+import com.ruoyi.basic.service.ICompanyService;
+import com.ruoyi.basic.service.IProductService;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.purchase.service.IPurchaseOrderService;
+import com.ruoyi.sell.service.ISalesOrderService;
 import com.ruoyi.store.domain.StoreOutboundWrapper;
 import com.ruoyi.store.service.IStoreUnitService;
 import com.ruoyi.system.service.ISysUserService;
@@ -18,7 +23,7 @@ import javax.annotation.Resource;
  * 出库Service业务层处理
  * 
  * @author hongru
- * @date 2023-12-08
+ * @date 2023-12-19
  */
 @Service
 public class StoreOutboundServiceImpl implements IStoreOutboundService {
@@ -29,18 +34,39 @@ public class StoreOutboundServiceImpl implements IStoreOutboundService {
     private ISysUserService userService;
 
     @Resource
-    private IStoreUnitService storeUnitService;
+    private ISalesOrderService salesOrderService;
 
     @Resource
     private IPurchaseOrderService purchaseOrderService;
+
+    @Resource
+    private ICompanyService companyService;
+
+    @Resource
+    private IProductService productService;
 
     @Override
     public StoreOutboundWrapper wrapper(StoreOutbound storeStorage) {
         StoreOutboundWrapper wrapper = new StoreOutboundWrapper();
         wrapper.copySource(storeStorage);
-        wrapper.setPrincipalInfo(userService.selectUserById(wrapper.getPrincipal()));
-        wrapper.setStoreUnitInfo(storeUnitService.wrapper(storeUnitService.selectStoreUnitById(wrapper.getStoreUnitId())));
-        wrapper.setPurchaseOrderInfo(purchaseOrderService.wrapper(purchaseOrderService.selectPurchaseOrderById(wrapper.getPurchaseOrderId())));
+        if (Objects.nonNull(wrapper.getPrincipal())) {
+            wrapper.setPrincipalInfo(userService.selectUserById(wrapper.getPrincipal()));
+        }
+        if (Objects.nonNull(wrapper.getStoreUnitId())) {
+            wrapper.setStoreUnitInfo(companyService.wrapper(companyService.selectCompanyById(wrapper.getStoreUnitId())));
+        }
+        if (Objects.nonNull(wrapper.getPurchaseOrderId())) {
+            wrapper.setPurchaseOrderInfo(purchaseOrderService.wrapper(purchaseOrderService.selectPurchaseOrderById(wrapper.getPurchaseOrderId())));
+        }
+        if (Objects.nonNull(wrapper.getSalesOrderId())) {
+            wrapper.setSalesOrderInfo(salesOrderService.wrapper(salesOrderService.selectSalesOrderById(wrapper.getSalesOrderId())));
+        }
+        if (Objects.nonNull(wrapper.getProductId())) {
+            wrapper.setProductInfo(productService.selectProductById(wrapper.getProductId()));
+        }
+        if (Objects.nonNull(wrapper.getGibberellaPrincipal())) {
+            wrapper.setGibberellaPrincipalInfo(userService.selectUserById(wrapper.getGibberellaPrincipal()));
+        }
         return wrapper;
     }
 
@@ -64,6 +90,18 @@ public class StoreOutboundServiceImpl implements IStoreOutboundService {
     @Override
     public List<StoreOutbound> selectStoreOutboundList(StoreOutbound storeOutbound) {
         return storeOutboundMapper.selectStoreOutboundList(storeOutbound);
+    }
+
+
+    /**
+     * 查询出库列表
+     *
+     * @param  ids
+     * @return 出库集合
+     */
+    @Override
+    public List<StoreOutbound> selectStoreOutboundListByIds(Long[] ids){
+        return storeOutboundMapper.selectStoreOutboundListByIds(ids);
     }
 
     /**
