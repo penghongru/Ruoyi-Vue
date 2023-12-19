@@ -2,8 +2,6 @@ package com.ruoyi.finance.domain;
 
 import com.ruoyi.basic.domain.Appendix;
 import com.ruoyi.basic.service.impl.AppendixWrapper;
-import com.ruoyi.purchase.domain.PurchaseOrderCost;
-import com.ruoyi.purchase.domain.PurchaseOrderWrapper;
 import com.ruoyi.store.domain.StoreStorageWrapper;
 
 import java.util.List;
