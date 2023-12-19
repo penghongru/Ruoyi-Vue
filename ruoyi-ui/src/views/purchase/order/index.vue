@@ -184,6 +184,7 @@
       <el-descriptions style="margin-top: 20px" title="采购单信息" :column="4" border>
         <template slot="extra">
           <el-button type="primary" size="small" @click="handleStorage(form)">入库</el-button>
+          <el-button type="primary" size="small" @click="handleOutbound(form)">出库</el-button>
           <el-button type="primary" size="small" @click="handleRate(form)">采购评分</el-button>
           <el-button type="primary" size="small" @click="handleUpdate(form)">修改</el-button>
           <el-button type="primary" size="small" @click="handleDelete(form)">删除</el-button>
@@ -389,6 +390,10 @@
     <el-dialog title="入库单" :visible.sync="storageDisplay.open" width="60vw" append-to-body>
       <store-storage-table :purchase-order-id="storageDisplay.purchaseOrderId" :dialog="true"/>
     </el-dialog>
+    <!-- 出库单对话框 -->
+    <el-dialog title="出库单" :visible.sync="outboundDisplay.open" width="60vw" append-to-body>
+      <store-outbound-table :purchase-order-id="outboundDisplay.purchaseOrderId" :dialog="true"/>
+    </el-dialog>
   </div>
 </template>
 
@@ -399,10 +404,11 @@ import UserSelect from "@/components/SysUser/UserSelect.vue";
 import SupplierSelect from "@/components/supplier/SupplierSelect.vue";
 import PurchaseRateTable from "@/components/PurchaseRate/PurchaseRateTable.vue";
 import StoreStorageTable from "@/components/StoreStorage/StoreStorageTable.vue";
+import StoreOutboundTable from "@/components/StoreOutbound/StoreOutboundTable.vue";
 
 export default {
   name: "Order",
-  components: {StoreStorageTable, PurchaseRateTable, SupplierSelect, UserSelect, ProductSelect},
+  components: {StoreOutboundTable, StoreStorageTable, PurchaseRateTable, SupplierSelect, UserSelect, ProductSelect},
   dicts: ['jiayuhua_purchase_order_type', 'jiayuhua_settle_pound', 'jiayuhua_yes_no','jiayuhua_belong'],
   data() {
     return {
@@ -411,6 +417,10 @@ export default {
         purchaseOrderId: null,
       },
       storageDisplay: {
+        open: false,
+        purchaseOrderId: null,
+      },
+      outboundDisplay: {
         open: false,
         purchaseOrderId: null,
       },
@@ -546,10 +556,15 @@ export default {
       this.rateDisplay.open = true;
       this.rateDisplay.purchaseOrderId = row.id;
     },
-    /** 采购评分弹窗 */
+    /** 入库弹窗 */
     handleStorage(row) {
       this.storageDisplay.open = true;
       this.storageDisplay.purchaseOrderId = row.id;
+    },
+    /** 出库弹窗 */
+    handleOutbound(row) {
+      this.outboundDisplay.open = true;
+      this.outboundDisplay.purchaseOrderId = row.id;
     },
     /** 提交按钮 */
     submitForm() {

@@ -430,7 +430,8 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        purchaseOrderId: this.purchaseOrderId || this.salesOrderId,
+        purchaseOrderId: this.purchaseOrderId,
+        salesOrderId: this.salesOrderId,
         num: null,
         storageDate: null,
         storeUnitId: null,
@@ -480,7 +481,8 @@ export default {
     reset() {
       this.form = {
         id: null,
-        purchaseOrderId: this.purchaseOrderId || this.salesOrderId,
+        purchaseOrderId: this.purchaseOrderId,
+        salesOrderId: this.salesOrderId,
         num: null,
         storageDate: null,
         storeUnitId: null,

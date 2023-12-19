@@ -1,6 +1,15 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="120px">
+      <el-form-item label="采购单" prop="purchaseOrderId" v-if="!dialog">
+        <purchase-order-select v-model="queryParams.purchaseOrderId"/>
+      </el-form-item>
+      <el-form-item label="销售单" prop="salesOrderId" v-if="!dialog">
+        <sale-order-select v-model="queryParams.salesOrderId"/>
+      </el-form-item>
+      <el-form-item label="仓库" prop="storeUnitId">
+        <store-unit-select v-model="queryParams.storeUnitId"/>
+      </el-form-item>
       <el-form-item label="出库单号" prop="num">
         <el-input
           v-model="queryParams.num"
@@ -9,27 +18,19 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="仓库" prop="storeUnitId">
-        <store-unit-select v-model="queryParams.storeUnitId"/>
-      </el-form-item>
-      <el-form-item v-if="!dialog" label="采购单" prop="purchaseOrderId">
-        <purchase-order-select v-model="queryParams.purchaseOrderId"/>
+      <el-form-item label="商品" prop="productId">
+        <product-select v-model="queryParams.productId"/>
       </el-form-item>
       <el-form-item label="负责人" prop="principal">
         <user-select v-model="queryParams.principal"/>
       </el-form-item>
-      <el-form-item label="出库日期" prop="outboundDate">
-        <el-date-picker clearable
-                        v-model="queryParams.outboundDate"
-                        type="date"
-                        value-format="yyyy-MM-dd"
-                        placeholder="请选择出库日期">
-        </el-date-picker>
+      <el-form-item label="赤霉毒素负责人" prop="gibberellaPrincipal">
+        <user-select v-model="queryParams.gibberellaPrincipal"/>
       </el-form-item>
-      <el-form-item label="出库形式" prop="outboundType">
-        <el-select v-model="queryParams.outboundType" placeholder="请选择出库形式" clearable>
+      <el-form-item label="归属" prop="belongs">
+        <el-select v-model="queryParams.belongs" placeholder="请选择归属" clearable>
           <el-option
-            v-for="dict in dict.type.jiayuhua_outbound_type"
+            v-for="dict in dict.type.jiayuhua_belong"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
@@ -51,7 +52,8 @@
           size="mini"
           @click="handleAdd"
           v-hasPermi="['store:outbound:add']"
-        >新增</el-button>
+        >新增
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -62,7 +64,8 @@
           :disabled="single"
           @click="handleUpdate"
           v-hasPermi="['store:outbound:edit']"
-        >修改</el-button>
+        >修改
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -73,9 +76,10 @@
           :disabled="multiple"
           @click="handleDelete"
           v-hasPermi="['store:outbound:remove']"
-        >删除</el-button>
+        >删除
+        </el-button>
       </el-col>
-      <el-col :span="1.5" v-if="false">
+      <el-col :span="1.5">
         <el-button
           type="warning"
           plain
@@ -83,82 +87,37 @@
           size="mini"
           @click="handleExport"
           v-hasPermi="['store:outbound:export']"
-        >导出</el-button>
+        >导出
+        </el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="outboundList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="出库单号" align="center" prop="num" >
-        <template slot-scope="scope">
-          <div style="color: #4AB7BD;cursor: pointer" @click="displayStoreOutboundInfo(scope.row)">{{ scope.row.num }}
-          </div>
-        </template>
-      </el-table-column>
-      <el-table-column label="仓库" align="center" prop="storeUnitInfo.name" />
+    <el-table v-loading="loading" :data="outboundList" @row-click="handleInfoDisplay"
+              @selection-change="handleSelectionChange">
+      <el-table-column type="selection" width="55" align="center"/>
+      <el-table-column label="采购单" align="center" prop="purchaseOrderInfo.orderNum"/>
+      <el-table-column label="销售单" align="center" prop="salesOrderInfo.orderNum"/>
+      <el-table-column label="仓库" align="center" prop="storeUnitInfo.name"/>
+      <el-table-column label="出库单号" align="center" prop="num"/>
       <el-table-column label="出库日期" align="center" prop="outboundDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.outboundDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="采购单" align="center" prop="purchaseOrderInfo.orderNum" />
-      <el-table-column label="采购客户" align="center" prop="purchaseOrderInfo.supplierInfo.name" />
-      <el-table-column label="负责人" align="center" prop="principalInfo.userName" />
       <el-table-column label="出库形式" align="center" prop="outboundType">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.jiayuhua_outbound_type" :value="scope.row.outboundType"/>
         </template>
       </el-table-column>
-      <el-table-column label="备注" align="center" prop="remark" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" fixed="right">
+      <el-table-column label="商品" align="center" prop="productInfo.name"/>
+      <el-table-column label="负责人" align="center" prop="principalInfo.userName"/>
+      <el-table-column label="归属" align="center" prop="belongs">
         <template slot-scope="scope">
-          <el-row :gutter="20">
-            <el-col :span="12">
-              <el-button
-                size="mini"
-                type="text"
-                icon="el-icon-document"
-                @click="handleInspection(scope.row)"
-                v-hasPermi="['store:outbound:edit']"
-              >质检
-              </el-button>
-            </el-col>
-            <el-col :span="12">
-              <el-button
-                size="mini"
-                type="text"
-                icon="el-icon-s-order"
-                @click="handleDetail(scope.row)"
-                v-hasPermi="['store:outbound:edit']"
-              >详情
-              </el-button>
-            </el-col>
-          </el-row>
-          <el-row :gutter="20">
-            <el-col :span="12">
-              <el-button
-                size="mini"
-                type="text"
-                icon="el-icon-edit"
-                @click="handleUpdate(scope.row)"
-                v-hasPermi="['store:outbound:edit']"
-              >修改
-              </el-button>
-            </el-col>
-            <el-col :span="12">
-              <el-button
-                size="mini"
-                type="text"
-                icon="el-icon-delete"
-                @click="handleDelete(scope.row)"
-                v-hasPermi="['store:outbound:remove']"
-              >删除
-              </el-button>
-            </el-col>
-          </el-row>
+          <dict-tag :options="dict.type.jiayuhua_belong" :value="scope.row.belongs"/>
         </template>
       </el-table-column>
+      <el-table-column label="备注" align="center" prop="remark"/>
     </el-table>
 
     <pagination
@@ -169,77 +128,232 @@
       @pagination="getList"
     />
 
+
+    <!-- 出库信息对话框 -->
+    <el-dialog :visible.sync="infoDisplay.open" width="60vw"
+               append-to-body>
+      <el-descriptions style="margin-top: 20px" title="出库信息" :column="4" border>
+        <template slot="extra">
+          <el-button type="primary" size="small" @click="handleUpdate(form)">修改</el-button>
+          <el-button type="primary" size="small" @click="handleDelete(form)">删除</el-button>
+        </template>
+        <el-descriptions-item label="采购单" v-if="!dialog || purchaseOrderId !== undefined">
+          {{
+            form.purchaseOrderInfo !== undefined && form.purchaseOrderInfo !== null ? form.purchaseOrderInfo.orderNum : ''
+          }}
+        </el-descriptions-item>
+        <el-descriptions-item label="销售单" v-if="!dialog || salesOrderId !== undefined">
+          {{ form.salesOrderInfo !== undefined && form.salesOrderInfo !== null ? form.salesOrderInfo.orderNum : '' }}
+        </el-descriptions-item>
+        <el-descriptions-item label="仓库">
+          {{ form.storeUnitInfo === undefined ? '' : form.storeUnitInfo.name }}
+        </el-descriptions-item>
+        <el-descriptions-item label="出库单号">
+          {{ form.num }}
+        </el-descriptions-item>
+        <el-descriptions-item label="出库日期">
+          {{ parseTime(form.outboundDate, '{y}-{m}-{d}') }}
+        </el-descriptions-item>
+        <el-descriptions-item label="出库形式">
+          {{ form.outboundType }}
+        </el-descriptions-item>
+        <el-descriptions-item label="商品">
+          {{ form.productInfo === undefined ? '' : form.productInfo.name }}
+        </el-descriptions-item>
+        <el-descriptions-item label="商品数量">
+          {{ form.productCount }}
+        </el-descriptions-item>
+        <el-descriptions-item label="计提掉量">
+          {{ form.dropCount }}
+        </el-descriptions-item>
+        <el-descriptions-item label="仓库包到港陆运费">
+          {{ form.landTransportFee }}
+        </el-descriptions-item>
+        <el-descriptions-item label="过筛费用类型">
+          {{ form.sieveFeeType }}
+        </el-descriptions-item>
+        <el-descriptions-item label="过筛费用">
+          {{ form.sieveFee }}
+        </el-descriptions-item>
+        <el-descriptions-item label="负责人">
+          {{ form.principalInfo === undefined ? '' : form.principalInfo.userName }}
+        </el-descriptions-item>
+        <el-descriptions-item label="检测日期">
+          {{ parseTime(form.inspectionDate, '{y}-{m}-{d}') }}
+        </el-descriptions-item>
+        <el-descriptions-item label="呕吐毒素检测">
+          {{ form.vomit }}
+        </el-descriptions-item>
+        <el-descriptions-item label="赤霉毒素检测">
+          {{ form.gibberella }}
+        </el-descriptions-item>
+        <el-descriptions-item label="赤霉毒素负责人">
+          {{ form.gibberellaPrincipalInfo === undefined ? '' : form.gibberellaPrincipalInfo.userName }}
+        </el-descriptions-item>
+        <el-descriptions-item label="归属">
+          {{ form.belongs }}
+        </el-descriptions-item>
+        <el-descriptions-item label="备注">
+          {{ form.remark }}
+        </el-descriptions-item>
+      </el-descriptions>
+
+    </el-dialog>
+
     <!-- 添加或修改出库对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="出库单号" prop="num">
-          <el-input v-model="form.num" placeholder="请输入出库单号" :readonly="editStatus.disable"/>
-        </el-form-item>
-        <el-form-item label="仓库" prop="storeUnitId">
-          <store-unit-select v-model="form.storeUnitId" :disable="editStatus.disable"/>
-        </el-form-item>
-        <el-form-item label="出库日期" prop="outboundDate">
-          <el-date-picker clearable :disabled="editStatus.disable"
-                          v-model="form.outboundDate"
-                          type="date"
-                          value-format="yyyy-MM-dd"
-                          placeholder="请选择出库日期">
-          </el-date-picker>
-        </el-form-item>
-        <el-form-item label="采购单" prop="purchaseOrderId">
-          <purchase-order-select v-model="form.purchaseOrderId" :disable="dialog || editStatus.disable"/>
-        </el-form-item>
-        <el-form-item label="负责人" prop="principal">
-          <user-select v-model="form.principal" :disable="editStatus.disable"/>
-        </el-form-item>
-        <el-form-item label="出库形式" prop="outboundType">
-          <el-select v-model="form.outboundType" placeholder="请选择出库形式" :disabled="editStatus.disable">
-            <el-option
-              v-for="dict in dict.type.jiayuhua_outbound_type"
-              :key="dict.value"
-              :label="dict.label"
-              :value="dict.value"
-            ></el-option>
-          </el-select>
-        </el-form-item>
-        <el-form-item label="备注" prop="remark">
-          <el-input v-model="form.remark" placeholder="请输入备注" :readonly="editStatus.disable"/>
-        </el-form-item>
+    <el-dialog :title="title" :visible.sync="open" width="60vw" append-to-body>
+      <el-form ref="form" :model="form" :rules="rules" label-width="130px">
+        <el-row :gutter="20">
+          <el-col :span="6" v-if="!dialog ||purchaseOrderId !== undefined">
+            <el-form-item label="采购单" prop="purchaseOrderId">
+              <purchase-order-select v-model="form.purchaseOrderId" :disable="dialog"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6" v-if="!dialog ||salesOrderId !== undefined">
+            <el-form-item label="销售单" prop="salesOrderId">
+              <sale-order-select v-model="form.salesOrderId" :disable="dialog"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="仓库" prop="storeUnitId">
+              <store-unit-select v-model="form.storeUnitId"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="出库单号" prop="num">
+              <el-input v-model="form.num" placeholder="请输入出库单号"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="出库日期" prop="outboundDate">
+              <el-date-picker clearable
+                              v-model="form.outboundDate"
+                              type="date"
+                              value-format="yyyy-MM-dd"
+                              placeholder="请选择出库日期">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="出库形式" prop="outboundType">
+              <el-select v-model="form.outboundType" placeholder="请选择出库形式">
+                <el-option
+                  v-for="dict in dict.type.jiayuhua_outbound_type"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="商品" prop="productId">
+              <product-select v-model="form.productId"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="商品数量" prop="productCount">
+              <el-input v-model="form.productCount" placeholder="请输入商品数量"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="计提掉量" prop="dropCount">
+              <el-input v-model="form.dropCount" placeholder="请输入计提掉量"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="仓库包到港陆运费" prop="landTransportFee">
+              <el-input v-model="form.landTransportFee" placeholder="请输入仓库包到港陆运费"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="过筛费用类型" prop="sieveFeeType">
+              <el-select v-model="form.sieveFeeType" placeholder="请选择过筛费用类型">
+                <el-option
+                  v-for="dict in dict.type.jiayuhua_port_related_unit_fee"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="过筛费用" prop="sieveFee">
+              <el-input v-model="form.sieveFee" placeholder="请输入过筛费用"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="负责人" prop="principal">
+              <user-select v-model="form.principal"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="检测日期" prop="inspectionDate">
+              <el-date-picker clearable
+                              v-model="form.inspectionDate"
+                              type="date"
+                              value-format="yyyy-MM-dd"
+                              placeholder="请选择检测日期">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="呕吐毒素检测" prop="vomit">
+              <el-input v-model="form.vomit" placeholder="请输入呕吐毒素检测"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="赤霉毒素检测" prop="gibberella">
+              <el-input v-model="form.gibberella" placeholder="请输入赤霉毒素检测"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="赤霉毒素负责人" prop="gibberellaPrincipal">
+              <user-select v-model="form.gibberellaPrincipal"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="归属" prop="belongs">
+              <el-select v-model="form.belongs" placeholder="请选择归属">
+                <el-option
+                  v-for="dict in dict.type.jiayuhua_belong"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="备注" prop="remark">
+              <el-input v-model="form.remark" placeholder="请输入备注"/>
+            </el-form-item>
+          </el-col>
+        </el-row>
       </el-form>
-      <div v-if="!editStatus.disable" slot="footer" class="dialog-footer">
+      <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
-
-
-    <!-- 出库单详情对话框 -->
-    <el-dialog :title="detail.title" :visible.sync="detail.open" width="60vw" append-to-body>
-      <div style="width: 100%;height: 100%">
-        <store-outbound-detail-table v-model="detail.storeOutboundId" :dialog="true"/>
-      </div>
-    </el-dialog>
-    <!-- 出库单质检对话框 -->
-    <el-dialog :title="inspection.title" :visible.sync="inspection.open" width="60vw" append-to-body>
-      <div style="width: 100%;height: 100%">
-        <store-outbound-inspection-table v-model="inspection.storeOutboundId" :dialog="true"/>
-      </div>
-    </el-dialog>
-
   </div>
 </template>
 
 <script>
-import { listOutbound, getOutbound, delOutbound, addOutbound, updateOutbound } from "@/api/store/outbound";
-import StoreUnitSelect from "@/components/StoreUnit/StoreUnitSelect.vue";
+import {listOutbound, getOutbound, delOutbound, addOutbound, updateOutbound} from "@/api/store/outbound";
 import PurchaseOrderSelect from "@/components/PurchaseOrder/PurchaseOrderSelect.vue";
+import SaleOrderSelect from "@/components/SaleOrder/SaleOrderSelect.vue";
+import StoreUnitSelect from "@/components/StoreUnit/StoreUnitSelect.vue";
+import ProductSelect from "@/components/Product/ProductSelect.vue";
 import UserSelect from "@/components/SysUser/UserSelect.vue";
-import StoreOutboundDetailTable from "@/components/StoreOutboundDetail/StoreOutboundDetailTable.vue";
-import StoreOutboundInspectionTable from "@/components/StoreOutboundInspection/StoreOutboundInspectionTable.vue";
 
 export default {
   props: {
-    value: {
+    purchaseOrderId: {
+      type: Number
+    },
+    salesOrderId: {
       type: Number
     },
     dialog: {
@@ -247,22 +361,13 @@ export default {
       default: false,
     }
   },
-  components: {StoreOutboundDetailTable,StoreOutboundInspectionTable, UserSelect, PurchaseOrderSelect, StoreUnitSelect},
-  dicts: ['jiayuhua_outbound_type'],
+  components: {UserSelect, ProductSelect, StoreUnitSelect, SaleOrderSelect, PurchaseOrderSelect},
+  dicts: ['jiayuhua_belong', 'jiayuhua_outbound_type', 'jiayuhua_port_related_unit_fee'],
   data() {
     return {
-      inspection: {
+      // 信息弹窗
+      infoDisplay: {
         open: false,
-        storeOutboundId: '',
-        title: '',
-      },
-      detail: {
-        open: false,
-        storeOutboundId: '',
-        title: '',
-      },
-      editStatus: {
-        disable: false,
       },
       // 遮罩层
       loading: true,
@@ -286,30 +391,29 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        num: null,
+        purchaseOrderId: this.purchaseOrderId,
+        salesOrderId: this.salesOrderId,
         storeUnitId: null,
+        num: null,
         outboundDate: null,
-        purchaseOrderId: this.dialog ? this.value : null,
-        principal: null,
         outboundType: null,
+        productId: null,
+        productCount: null,
+        dropCount: null,
+        landTransportFee: null,
+        sieveFeeType: null,
+        sieveFee: null,
+        principal: null,
+        inspectionDate: null,
+        vomit: null,
+        gibberella: null,
+        gibberellaPrincipal: null,
+        belongs: null,
       },
       // 表单参数
       form: {},
       // 表单校验
-      rules: {
-        storeUnitId: [
-          { required: true, message: "仓库id不能为空", trigger: "blur" }
-        ],
-        purchaseOrderId: [
-          { required: true, message: "采购单id不能为空", trigger: "blur" }
-        ],
-        principal: [
-          { required: true, message: "我司负责人id不能为空", trigger: "blur" }
-        ],
-        outboundType: [
-          { required: true, message: "出库形式不能为空", trigger: "change" }
-        ],
-      }
+      rules: {}
     };
   },
   created() {
@@ -334,12 +438,24 @@ export default {
     reset() {
       this.form = {
         id: null,
-        num: null,
+        purchaseOrderId: this.purchaseOrderId,
+        salesOrderId: this.salesOrderId,
         storeUnitId: null,
+        num: null,
         outboundDate: null,
-        purchaseOrderId: this.dialog ? this.value : null,
-        principal: null,
         outboundType: null,
+        productId: null,
+        productCount: null,
+        dropCount: null,
+        landTransportFee: null,
+        sieveFeeType: null,
+        sieveFee: null,
+        principal: null,
+        inspectionDate: null,
+        vomit: null,
+        gibberella: null,
+        gibberellaPrincipal: null,
+        belongs: null,
         remark: null,
         createBy: null,
         createTime: null,
@@ -361,46 +477,28 @@ export default {
     // 多选框选中数据
     handleSelectionChange(selection) {
       this.ids = selection.map(item => item.id)
-      this.single = selection.length!==1
+      this.single = selection.length !== 1
       this.multiple = !selection.length
     },
-    /** 新增按钮操作 */
+    /** 行点击按钮操作 */
     handleAdd() {
       this.reset();
       this.open = true;
-      this.editStatus.disable = false;
       this.title = "添加出库";
     },
-    displayStoreOutboundInfo(row) {
+    /** 修改按钮操作 */
+    handleInfoDisplay(row) {
       this.reset();
       const id = row.id || this.ids
       getOutbound(id).then(response => {
         this.form = response.data;
-        this.open = true;
-        this.editStatus.disable = true;
-        this.title = "修改出库";
+        this.infoDisplay.open = true;
       });
-    },
-    handleInspection(row) {
-      this.inspection.open = true;
-      this.inspection.storeOutboundId = row.id;
-      this.inspection.title = row.num + "质检信息"
-    },
-    handleDetail(row) {
-      this.detail.open = true;
-      this.detail.storeOutboundId = row.id;
-      this.detail.title = row.num + "详情信息"
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
-      this.reset();
-      const id = row.id || this.ids
-      getOutbound(id).then(response => {
-        this.form = response.data;
-        this.open = true;
-        this.editStatus.disable = false;
-        this.title = "修改出库";
-      });
+      this.open = true;
+      this.title = "修改出库";
     },
     /** 提交按钮 */
     submitForm() {
@@ -425,12 +523,14 @@ export default {
     /** 删除按钮操作 */
     handleDelete(row) {
       const ids = row.id || this.ids;
-      this.$modal.confirm('是否确认删除出库编号为"' + ids + '"的数据项？').then(function() {
+      this.$modal.confirm('是否确认删除出库编号为"' + ids + '"的数据项？').then(function () {
         return delOutbound(ids);
       }).then(() => {
         this.getList();
         this.$modal.msgSuccess("删除成功");
-      }).catch(() => {});
+        this.infoDisplay.open = false;
+      }).catch(() => {
+      });
     },
     /** 导出按钮操作 */
     handleExport() {
