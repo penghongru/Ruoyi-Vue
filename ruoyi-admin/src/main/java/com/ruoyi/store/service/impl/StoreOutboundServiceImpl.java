@@ -65,7 +65,7 @@ public class StoreOutboundServiceImpl implements IStoreOutboundService {
         if ("first_in".equals(type)) {
             storageList.sort(Comparator.comparing(StoreStorage::getStorageDate));
         } else if ("price_first".equals(type)) {
-            storageList.sort(Comparator.comparingInt(o -> Integer.parseInt(o.getPurchaseInvoicePrice())));
+            storageList.sort((o1, o2) -> Integer.parseInt(o2.getPurchaseInvoicePrice())  - Integer.parseInt(o1.getPurchaseInvoicePrice()));
         }
         int count = Integer.parseInt(storeOutbound.getProductCount());
         List<StoreStorageWrapper> result = new ArrayList<>();
@@ -87,13 +87,17 @@ public class StoreOutboundServiceImpl implements IStoreOutboundService {
             }
             if (stock >= count) {
                 // 当前入库单库存可以满足出库需求
-                storage.setOutboundId(storeOutbound.getId());
+                if (storeOutbound.getId() != null) {
+                    storage.setOutboundId(storeOutbound.getId());
+                }
                 storage.setCount(count);
                 result.add(storage);
                 break;
             } else {
                 // 当前出库单库存只能满足部分需求
-                storage.setOutboundId(storeOutbound.getId());
+                if (storeOutbound.getId() != null) {
+                    storage.setOutboundId(storeOutbound.getId());
+                }
                 storage.setCount(stock);
                 result.add(storage);
                 count -= stock;

@@ -114,7 +114,7 @@
       <el-table-column label="负责人" align="center" prop="principalInfo.userName"/>
       <el-table-column label="成本" align="center" prop="cost">
         <template slot-scope="scope">
-          <el-tag type="success">{{scope.row.cost}}</el-tag>
+          <el-tag type="success">{{parseNum(scope.row.cost)}}</el-tag>
         </template>
       </el-table-column>
       <el-table-column label="归属" align="center" prop="belongs">
@@ -205,28 +205,28 @@
 
       <el-descriptions style="margin-top: 20px" title="成本信息" :column="4" border>
         <el-descriptions-item label="过筛费">
-          {{ form.sieveFeeCost }}
+          {{ parseNum(form.sieveFeeCost) }}
         </el-descriptions-item>
         <el-descriptions-item label="过磅费">
-          {{ form.weighingFeeCost }}
+          {{ parseNum(form.weighingFeeCost) }}
         </el-descriptions-item>
         <el-descriptions-item label="装箱费">
-          {{ form.packageFeeCost }}
+          {{ parseNum(form.packageFeeCost) }}
         </el-descriptions-item>
         <el-descriptions-item label="超期费">
-          {{ form.overFeeCost }}
+          {{ parseNum(form.overFeeCost) }}
         </el-descriptions-item>
         <el-descriptions-item label="租金">
-          {{ form.rentCost }}
+          {{ parseNum(form.rentCost) }}
         </el-descriptions-item>
         <el-descriptions-item label="仓库包到港陆运费">
-          {{ form.landTransportFee }}
+          {{ parseNum(form.landTransportFee) }}
         </el-descriptions-item>
         <el-descriptions-item label="仓库拖车费">
-          {{ form.trailerCost }}
+          {{ parseNum(form.trailerCost) }}
         </el-descriptions-item>
         <el-descriptions-item label="总成本">
-          {{ form.cost }}
+          {{ parseNum(form.cost) }}
         </el-descriptions-item>
       </el-descriptions>
 
@@ -247,6 +247,7 @@
         <el-table-column label="车队" align="center" prop="fleetInfo.name"/>
         <el-table-column label="负责人" align="center" prop="principalInfo.userName"/>
         <el-table-column label="商品" align="center" prop="productInfo.name"/>
+        <el-table-column label="开票单价" align="center" prop="purchaseInvoicePrice"/>
         <el-table-column label="出库数量" align="center" prop="count">
           <template slot-scope="scope">
             <el-tag>{{ scope.row.count }}</el-tag>
@@ -423,6 +424,7 @@
         <el-table-column label="车队" align="center" prop="fleetInfo.name"/>
         <el-table-column label="负责人" align="center" prop="principalInfo.userName"/>
         <el-table-column label="商品" align="center" prop="productInfo.name"/>
+        <el-table-column label="开票单价" align="center" prop="purchaseInvoicePrice"/>
         <el-table-column label="出库数量" align="center" prop="count">
           <template slot-scope="scope">
             <el-tag>{{ scope.row.count }}</el-tag>
@@ -451,6 +453,7 @@ import StoreUnitSelect from "@/components/StoreUnit/StoreUnitSelect.vue";
 import ProductSelect from "@/components/Product/ProductSelect.vue";
 import UserSelect from "@/components/SysUser/UserSelect.vue";
 import {getStorage} from "@/api/store/storage";
+import {parseNum} from "../../utils/ruoyi";
 
 export default {
   props: {
@@ -526,6 +529,7 @@ export default {
     this.getList();
   },
   methods: {
+    parseNum,
     /** 查询出库列表 */
     getList() {
       this.loading = true;

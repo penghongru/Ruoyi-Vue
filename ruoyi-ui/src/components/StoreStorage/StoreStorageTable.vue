@@ -118,7 +118,7 @@
       </el-table-column>
       <el-table-column label="成本" align="center" prop="cost">
         <template slot-scope="scope">
-          <el-tag type="success">{{scope.row.cost}}</el-tag>
+          <el-tag type="success">{{parseNum(scope.row.cost)}}</el-tag>
         </template>
       </el-table-column>
       <el-table-column label="归属" align="center" prop="belongs">
@@ -221,16 +221,16 @@
 
       <el-descriptions style="margin-top: 20px" title="成本信息" :column="4" border>
         <el-descriptions-item label="过磅费">
-          {{ form.poundFeeCost }}
+          {{ parseNum(form.poundFeeCost) }}
         </el-descriptions-item>
         <el-descriptions-item label="过筛费">
-          {{ form.sieveFeeCost }}
+          {{ parseNum(form.sieveFeeCost) }}
         </el-descriptions-item>
         <el-descriptions-item label="超掉量扣款">
-          {{ form.dropDeduction }}
+          {{ parseNum(form.dropDeduction) }}
         </el-descriptions-item>
         <el-descriptions-item label="总成本">
-          {{ form.cost }}
+          {{ parseNum(form.cost) }}
         </el-descriptions-item>
 
       </el-descriptions>
@@ -404,6 +404,7 @@ import FleetSelect from "@/components/Fleet/FleetSelect.vue";
 import ProductSelect from "@/components/Product/ProductSelect.vue";
 import UserSelect from "@/components/SysUser/UserSelect.vue";
 import SaleOrderSelect from "@/components/SaleOrder/SaleOrderSelect.vue";
+import {parseNum} from "../../utils/ruoyi";
 
 export default {
   props: {
@@ -481,6 +482,7 @@ export default {
     this.getList();
   },
   methods: {
+    parseNum,
     /** 查询入库列表 */
     getList() {
       this.loading = true;

@@ -5,6 +5,16 @@
  * Copyright (c) 2019 ruoyi
  */
 
+// 金额格式化
+export function parseNum(value) {
+  if(value!=null){
+    let data = Number(value);
+    return data.toFixed(2).replace(/\d{1,3}(?=(\d{3})+(\.\d*)?$)/g,'$&,');
+  }else{
+    return '';
+  }
+}
+
 // 日期格式化
 export function parseTime(time, pattern) {
   if (arguments.length === 0 || !time) {

@@ -147,24 +147,24 @@
           <dict-tag :options="dict.type.jiayuhua_yes_no" :value="scope.row.invoicing"/>
         </template>
       </el-table-column>
-      <el-table-column label="开始交货时间" align="center" prop="deliveryStartDate" width="180">
+      <el-table-column label="开始交货时间" align="center" prop="deliveryStartDate" width="100">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.deliveryStartDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="截止交货时间" align="center" prop="deliveryEndDate" width="180">
+      <el-table-column label="截止交货时间" align="center" prop="deliveryEndDate" width="100">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.deliveryEndDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="付款时间" align="center" prop="paymentDate" width="180">
+      <el-table-column label="付款时间" align="center" prop="paymentDate" width="100">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.paymentDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="采购成本" align="center" prop="cost" width="80">
+      <el-table-column label="采购成本" align="center" prop="cost" width="160">
         <template slot-scope="scope">
-          <el-tag type="success">{{scope.row.cost}}</el-tag>
+          <el-tag type="success">{{parseNum(scope.row.cost)}}</el-tag>
         </template>
       </el-table-column>
       <el-table-column label="归属" align="center" prop="belongs">
@@ -245,22 +245,22 @@
       </el-descriptions>
       <el-descriptions style="margin-top: 20px" title="成本信息" :column="4" border>
         <el-descriptions-item label="商品采购成本">
-          {{ form.productCost }}
+          {{ parseNum(form.productCost) }}
         </el-descriptions-item>
         <el-descriptions-item label="融资利息">
-          {{ form.interestCost }}
+          {{ parseNum(form.interestCost) }}
         </el-descriptions-item>
         <el-descriptions-item label="融资租金">
-          {{ form.rentCost }}
+          {{ parseNum(form.rentCost) }}
         </el-descriptions-item>
         <el-descriptions-item label="融资利润">
-          {{ form.profitCost }}
+          {{ parseNum(form.profitCost) }}
         </el-descriptions-item>
         <el-descriptions-item label="融资仓储">
-          {{ form.storeCost }}
+          {{ parseNum(form.storeCost) }}
         </el-descriptions-item>
         <el-descriptions-item label="总成本">
-          {{ form.cost }}
+          {{ parseNum(form.cost) }}
         </el-descriptions-item>
       </el-descriptions>
       <el-divider>融资协议</el-divider>
@@ -530,6 +530,7 @@ import StoreStorageTable from "@/components/StoreStorage/StoreStorageTable.vue";
 import StoreOutboundTable from "@/components/StoreOutbound/StoreOutboundTable.vue";
 import FinanceAgreementTable from "@/components/FinanceAgreement/FinanceAgreementTable.vue";
 import FinanceAgreementTableSelect from "@/components/FinanceAgreement/FinanceAgreementTableSelect.vue";
+import {parseNum} from "../../../utils/ruoyi";
 
 export default {
   name: "Order",
@@ -609,6 +610,7 @@ export default {
     this.getList();
   },
   methods: {
+    parseNum,
     /** 查询采购单列表 */
     getList() {
       this.loading = true;
