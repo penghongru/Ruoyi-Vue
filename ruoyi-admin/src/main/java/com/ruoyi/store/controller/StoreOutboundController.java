@@ -45,7 +45,7 @@ public class StoreOutboundController extends BaseController {
     @PreAuthorize("@ss.hasPermi('store:outbound:list')")
     @PostMapping("/storage/{type}")
     public AjaxResult list(@RequestBody StoreOutboundWrapper storeOutbound,@PathVariable("type") String type) {
-        List<RelOutboundStorageWrapper> result = storeOutboundService.selectStorageOrder(storeOutbound, type);
+        List<StoreStorageWrapper> result = storeOutboundService.selectStorageOrder(storeOutbound, type);
         return AjaxResult.success(result);
     }
 

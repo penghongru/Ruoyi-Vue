@@ -1,4 +1,4 @@
-#----------------------------------- 公司表 ----------------------------------------------------------------------------
+#----------------------------------- 公司表 -----------------------------------------------------------------------------
 drop table if exists jiayuhua_company;
 create table jiayuhua_company
 (
@@ -43,8 +43,8 @@ create table jiayuhua_company
     primary key (id)
 ) engine = innodb
   auto_increment = 1000000 comment = '公司表';
-#----------------------------------------------------------------------------------------------------------------------
-#----------------------------------- 附件表 ----------------------------------------------------------------------------
+#-----------------------------------------------------------------------------------------------------------------------
+#----------------------------------- 附件表 -----------------------------------------------------------------------------
 drop table if exists jiayuhua_appendix;
 create table jiayuhua_appendix
 (
@@ -59,8 +59,8 @@ create table jiayuhua_appendix
     primary key (id)
 ) engine = innodb
   auto_increment = 1000000 comment = '附件表';
-#----------------------------------------------------------------------------------------------------------------------
-#----------------------------------- 公司附件关联表 ----------------------------------------------------------------------
+#-----------------------------------------------------------------------------------------------------------------------
+#----------------------------------- 公司附件关联表 -----------------------------------------------------------------------
 drop table if exists jiayuhua_rel_company_appendix;
 create table jiayuhua_rel_company_appendix
 (
@@ -73,8 +73,8 @@ create table jiayuhua_rel_company_appendix
     primary key (company_id, appendix_id)
 ) engine = innodb
   auto_increment = 1000000 comment = '公司附件关联表';
-#----------------------------------------------------------------------------------------------------------------------
-#----------------------------------- 商品表 ----------------------------------------------------------------------------
+#-----------------------------------------------------------------------------------------------------------------------
+#----------------------------------- 商品表 -----------------------------------------------------------------------------
 drop table if exists jiayuhua_product;
 create table jiayuhua_product
 (
@@ -88,8 +88,8 @@ create table jiayuhua_product
     primary key (id)
 ) engine = innodb
   auto_increment = 1000000 comment = '商品表';
-#----------------------------------------------------------------------------------------------------------------------
-#----------------------------------- 销售区域表 -------------------------------------------------------------------------
+#-----------------------------------------------------------------------------------------------------------------------
+#----------------------------------- 销售区域表 --------------------------------------------------------------------------
 drop table if exists jiayuhua_sales_area;
 create table jiayuhua_sales_area
 (
@@ -104,8 +104,8 @@ create table jiayuhua_sales_area
     primary key (id)
 ) engine = innodb
   auto_increment = 1000000 comment = '销售区域表';
-#----------------------------------------------------------------------------------------------------------------------
-#----------------------------------- 拜访记录表 -------------------------------------------------------------------------
+#-----------------------------------------------------------------------------------------------------------------------
+#----------------------------------- 拜访记录表 --------------------------------------------------------------------------
 drop table if exists jiayuhua_company_visit_record;
 create table jiayuhua_company_visit_record
 (
@@ -123,8 +123,8 @@ create table jiayuhua_company_visit_record
     primary key (id)
 ) engine = innodb
   auto_increment = 1000000 comment = '拜访记录表';
-#----------------------------------------------------------------------------------------------------------------------
-#----------------------------------- 仓储协议表 -------------------------------------------------------------------------
+#-----------------------------------------------------------------------------------------------------------------------
+#----------------------------------- 仓储协议表 --------------------------------------------------------------------------
 drop table if exists jiayuhua_store_agreement;
 create table jiayuhua_store_agreement
 (
@@ -148,8 +148,8 @@ create table jiayuhua_store_agreement
     primary key (id)
 ) engine = innodb
   auto_increment = 1000000 comment = '仓储协议表';
-#----------------------------------------------------------------------------------------------------------------------
-#----------------------------------- 融资协议表 -------------------------------------------------------------------------
+#-----------------------------------------------------------------------------------------------------------------------
+#----------------------------------- 融资协议表 --------------------------------------------------------------------------
 drop table if exists jiayuhua_finance_agreement;
 create table jiayuhua_finance_agreement
 (
@@ -175,8 +175,8 @@ create table jiayuhua_finance_agreement
     primary key (id)
 ) engine = innodb
   auto_increment = 1000000 comment = '融资协议表';
-#----------------------------------------------------------------------------------------------------------------------
-#----------------------------------- 融资协议拓展费用表 -------------------------------------------------------------------
+#-----------------------------------------------------------------------------------------------------------------------
+#----------------------------------- 融资协议拓展费用表 --------------------------------------------------------------------
 drop table if exists jiayuhua_finance_agreement_ext;
 create table jiayuhua_finance_agreement_ext
 (
@@ -192,8 +192,8 @@ create table jiayuhua_finance_agreement_ext
     primary key (id)
 ) engine = innodb
   auto_increment = 1000000 comment = '融资协议拓展费用表';
-#----------------------------------------------------------------------------------------------------------------------
-#----------------------------------- 采购单融资协议关系表 -----------------------------------------------------------------
+#-----------------------------------------------------------------------------------------------------------------------
+#----------------------------------- 采购单融资协议关系表 ------------------------------------------------------------------
 drop table if exists jiayuhua_rel_purchase_finance;
 create table jiayuhua_rel_purchase_finance
 (
@@ -203,8 +203,8 @@ create table jiayuhua_rel_purchase_finance
     primary key (purchase_order_id, finance_agreement_id)
 ) engine = innodb
   auto_increment = 1000000 comment = '采购单融资协议关系表';
-#----------------------------------------------------------------------------------------------------------------------
-#----------------------------------- 采购单表 ---------------------------------------------------------------------------
+#-----------------------------------------------------------------------------------------------------------------------
+#----------------------------------- 采购单表 ----------------------------------------------------------------------------
 drop table if exists jiayuhua_purchase_order;
 create table jiayuhua_purchase_order
 (
@@ -232,8 +232,32 @@ create table jiayuhua_purchase_order
     primary key (id)
 ) engine = innodb
   auto_increment = 1000000 comment = '采购单表';
-#----------------------------------------------------------------------------------------------------------------------
-#----------------------------------- 入库表 ----------------------------------------------------------------------------
+#-----------------------------------------------------------------------------------------------------------------------
+#----------------------------------- 采购评分表 --------------------------------------------------------------------------
+drop table if exists jiayuhua_purchase_rate;
+create table jiayuhua_purchase_rate
+(
+    id                        bigint(20) not null auto_increment comment '主键id',
+    order_id                  bigint(20) not null comment '采购单id',
+    rate_date                 datetime     default current_timestamp() comment '评分日期',
+    evaluate                  varchar(255) default '' comment '评价',
+    evaluate_user_id          bigint(20)   default 0 comment '评价人id',
+    product_quality_rate      float        default 0.0 comment '货物质量评分',
+    package_device_rate       float        default 0.0 comment '装箱设备评分',
+    package_speed_rate        float        default 0.0 comment '装箱速度评分',
+    loader_coordinate_rate    float        default 0.0 comment '装货人员配合程度评分',
+    load_credit_rate          float        default 0.0 comment '装货诚信度评分',
+    monitor_remuneration_rate float        default 0.0 comment '监装业务人员食宿',
+    remark                    varchar(128) default '' comment '备注',
+    create_by                 varchar(64)  default '' comment '创建者',
+    create_time               datetime comment '创建时间',
+    update_by                 varchar(64)  default '' comment '更新者',
+    update_time               datetime comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 1000000 comment = '采购评分表';
+#-----------------------------------------------------------------------------------------------------------------------
+#----------------------------------- 入库表 -----------------------------------------------------------------------------
 drop table if exists jiayuhua_store_storage;
 create table jiayuhua_store_storage
 (
@@ -268,8 +292,8 @@ create table jiayuhua_store_storage
     primary key (id)
 ) engine = innodb
   auto_increment = 1000000 comment = '入库表';
-#----------------------------------------------------------------------------------------------------------------------
-#----------------------------------- 出库表 ----------------------------------------------------------------------------
+#-----------------------------------------------------------------------------------------------------------------------
+#----------------------------------- 出库表 -----------------------------------------------------------------------------
 drop table if exists jiayuhua_store_outbound;
 create table jiayuhua_store_outbound
 (
@@ -301,7 +325,7 @@ create table jiayuhua_store_outbound
     primary key (id)
 ) engine = innodb
   auto_increment = 1000000 comment = '出库表';
-#----------------------------------------------------------------------------------------------------------------------
+#-----------------------------------------------------------------------------------------------------------------------
 #----------------------------------- 出入库关系表 ------------------------------------------------------------------------
 drop table if exists jiayuhua_rel_outbound_storage;
 create table jiayuhua_rel_outbound_storage
@@ -312,7 +336,7 @@ create table jiayuhua_rel_outbound_storage
     primary key (storage_id, outbound_id)
 ) engine = innodb
   auto_increment = 1000000 comment = '出入关系库表';
-
+#-----------------------------------------------------------------------------------------------------------------------
 
 
 -- ----------------------------
@@ -376,7 +400,6 @@ drop table if exists jiayuhua_purchase_order_detail;
 -- 20、入库详情表
 -- ----------------------------
 drop table if exists jiayuhua_store_storage_detail;
-
 -- ----------------------------
 -- 21、入库质检表
 -- ----------------------------
@@ -421,40 +444,13 @@ create table jiayuhua_transport_panel
 -- 26、销售客户表
 -- ----------------------------
 drop table if exists jiayuhua_customer;
-
-
 -- ----------------------------
 -- 27、销售客户拜访记录表
 -- ----------------------------
 drop table if exists jiayuhua_customer_visit_record;
-
 -- ----------------------------
 -- 28、采购评分表
 -- ----------------------------
-drop table if exists jiayuhua_purchase_rate;
-create table jiayuhua_purchase_rate
-(
-    id                        bigint(20) not null auto_increment comment '主键id',
-    order_id                  bigint(20) not null comment '采购单id',
-    rate_date                 datetime     default current_timestamp() comment '评分日期',
-    evaluate                  varchar(255) default '' comment '评价',
-    evaluate_user_id          bigint(20)   default 0 comment '评价人id',
-    product_quality_rate      float        default 0.0 comment '货物质量评分',
-    package_device_rate       float        default 0.0 comment '装箱设备评分',
-    package_speed_rate        float        default 0.0 comment '装箱速度评分',
-    loader_coordinate_rate    float        default 0.0 comment '装货人员配合程度评分',
-    load_credit_rate          float        default 0.0 comment '装货诚信度评分',
-    monitor_remuneration_rate float        default 0.0 comment '监装业务人员食宿',
-    remark                    varchar(128) default '' comment '备注',
-    create_by                 varchar(64)  default '' comment '创建者',
-    create_time               datetime comment '创建时间',
-    update_by                 varchar(64)  default '' comment '更新者',
-    update_time               datetime comment '更新时间',
-    primary key (id)
-) engine = innodb
-  auto_increment = 1000000 comment = '采购评分表';
-
-
 -- ----------------------------
 -- 29、商船表
 -- ----------------------------

@@ -56,7 +56,7 @@ public class StoreOutboundServiceImpl implements IStoreOutboundService {
     private IStoreAgreementService agreementService;
 
     @Override
-    public List<RelOutboundStorageWrapper> selectStorageOrder(StoreOutboundWrapper storeOutbound, String type) {
+    public List<StoreStorageWrapper> selectStorageOrder(StoreOutboundWrapper storeOutbound, String type) {
         StoreStorage storageQuery = new StoreStorage();
         storageQuery.setProductId(storeOutbound.getProductId());
         List<StoreStorageWrapper> storageList = StreamUtil.listStream(storageService.selectStoreStorageList(storageQuery))
@@ -68,7 +68,7 @@ public class StoreOutboundServiceImpl implements IStoreOutboundService {
             storageList.sort(Comparator.comparingInt(o -> Integer.parseInt(o.getPurchaseInvoicePrice())));
         }
         int count = Integer.parseInt(storeOutbound.getProductCount());
-        List<RelOutboundStorageWrapper> result = new ArrayList<>();
+        List<StoreStorageWrapper> result = new ArrayList<>();
         for (int i = 0; i < storageList.size(); i++) {
             if (count == 0) {
                 // 当前需求已完成
@@ -78,28 +78,24 @@ public class StoreOutboundServiceImpl implements IStoreOutboundService {
             Long stock = storage.getStock();
             // 判断当入库单是否已配置到当前出库单, 若已配置, 测当前入库单的库存要加上当前出库单从该入库单出库的库存
             if (storeOutbound.getId() != null && storeOutbound.getId() != 0) {
-                for (int j = 0; j < storeOutbound.getRelStorageList().size(); j++) {
-                    RelOutboundStorageWrapper rel = storeOutbound.getRelStorageList().get(i);
-                    if (rel.getStoreStorageInfo().getId().equals(storage.getId())) {
-                        stock += Long.parseLong(rel.getCount());
+                for (int j = 0; j < storeOutbound.getStoreStorageList().size(); j++) {
+                    StoreStorageWrapper rel = storeOutbound.getStoreStorageList().get(i);
+                    if (rel.getId().equals(storage.getId())) {
+                        stock += rel.getCount();
                     }
                 }
             }
             if (stock >= count) {
                 // 当前入库单库存可以满足出库需求
-                RelOutboundStorageWrapper wrapper = new RelOutboundStorageWrapper();
-                wrapper.copySource(new RelOutboundStorage(storage.getId(), storeOutbound.getId(), String.valueOf(count)));
-                wrapper.setStoreStorageInfo(storage);
-                wrapper.setStoreOutboundInfo(storeOutbound);
-                result.add(wrapper);
+                storage.setOutboundId(storeOutbound.getId());
+                storage.setCount(count);
+                result.add(storage);
                 break;
             } else {
                 // 当前出库单库存只能满足部分需求
-                RelOutboundStorageWrapper wrapper = new RelOutboundStorageWrapper();
-                wrapper.copySource(new RelOutboundStorage(storage.getId(), storeOutbound.getId(), String.valueOf(stock)));
-                wrapper.setStoreStorageInfo(storage);
-                wrapper.setStoreOutboundInfo(storeOutbound);
-                result.add(wrapper);
+                storage.setOutboundId(storeOutbound.getId());
+                storage.setCount(stock);
+                result.add(storage);
                 count -= stock;
             }
         }
@@ -131,9 +127,6 @@ public class StoreOutboundServiceImpl implements IStoreOutboundService {
         RelOutboundStorage relQuery = new RelOutboundStorage();
         relQuery.setOutboundId(wrapper.getId());
         List<RelOutboundStorage> relList = relOutboundStorageService.selectRelOutboundStorageList(relQuery);
-        wrapper.setRelStorageList(StreamUtil.listStream(relList)
-                .map(relOutboundStorageService::wrapper)
-                .collect(Collectors.toList()));
         wrapper.setStoreStorageList(StreamUtil.listStream(relList)
                         .map(rel -> {
                             StoreStorageWrapper storageWrapper = storageService.wrapper(storageService.selectStoreStorageById(rel.getStorageId()));
@@ -167,11 +160,11 @@ public class StoreOutboundServiceImpl implements IStoreOutboundService {
             cost += trailerCost;
             // 计算超期费用
             if (agreement.getOverFee() != null && Double.parseDouble(agreement.getOverFee()) != 0) {
-                for (int i = 0; i < StreamUtil.listStream(wrapper.getRelStorageList()).count(); i++) {
-                    RelOutboundStorageWrapper rel = wrapper.getRelStorageList().get(i);
-                    int overDays = (int) (((wrapper.getOutboundDate().getTime() - rel.getStoreStorageInfo().getStorageDate().getTime()) / (24 * 60 * 60 * 1000)) - Integer.parseInt(agreement.getFreeDay()));
+                for (int i = 0; i < StreamUtil.listStream(wrapper.getStoreStorageList()).count(); i++) {
+                    StoreStorageWrapper rel = wrapper.getStoreStorageList().get(i);
+                    int overDays = (int) (((wrapper.getOutboundDate().getTime() - rel.getStorageDate().getTime()) / (24 * 60 * 60 * 1000)) - Integer.parseInt(agreement.getFreeDay()));
                     if (overDays > 0) {
-                        overFeeCost += FeeUtil.calculate(agreement.getOverFeeType(), Double.parseDouble(agreement.getOverFee()), Double.parseDouble(rel.getCount())) * overDays;
+                        overFeeCost += FeeUtil.calculate(agreement.getOverFeeType(), Double.parseDouble(agreement.getOverFee()), rel.getCount()) * overDays;
                     }
                     cost += overFeeCost;
                 }
@@ -248,9 +241,9 @@ public class StoreOutboundServiceImpl implements IStoreOutboundService {
         storeOutboundMapper.insertStoreOutbound(storeOutbound);
         RelOutboundStorage relOutboundStorage = new RelOutboundStorage();
         relOutboundStorage.setOutboundId(storeOutbound.getId());
-        for (RelOutboundStorageWrapper wrapper : storeOutbound.getRelStorageList()) {
+        for (StoreStorageWrapper wrapper : storeOutbound.getStoreStorageList()) {
             relOutboundStorage.setStorageId(wrapper.getId());
-            relOutboundStorage.setCount(wrapper.getCount());
+            relOutboundStorage.setCount(String.valueOf(wrapper.getCount()));
             relOutboundStorageService.insertRelOutboundStorage(relOutboundStorage);
         }
         return storeOutbound;
@@ -271,9 +264,9 @@ public class StoreOutboundServiceImpl implements IStoreOutboundService {
         relOutboundStorageService.deleteRelOutboundStorageByOutboundId(storeOutbound.getId());
         RelOutboundStorage relOutboundStorage = new RelOutboundStorage();
         relOutboundStorage.setOutboundId(storeOutbound.getId());
-        for (RelOutboundStorageWrapper wrapper : storeOutbound.getRelStorageList()) {
+        for (StoreStorageWrapper wrapper : storeOutbound.getStoreStorageList()) {
             relOutboundStorage.setStorageId(wrapper.getId());
-            relOutboundStorage.setCount(wrapper.getCount());
+            relOutboundStorage.setCount(String.valueOf(wrapper.getCount()));
             relOutboundStorageService.insertRelOutboundStorage(relOutboundStorage);
         }
         return storeOutbound;

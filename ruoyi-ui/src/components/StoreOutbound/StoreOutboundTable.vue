@@ -516,7 +516,7 @@ export default {
       },
       // 表单参数
       form: {
-        relStorageList: [],
+        storeStorageList: [],
       },
       // 表单校验
       rules: {}
@@ -567,7 +567,7 @@ export default {
         createTime: null,
         updateBy: null,
         updateTime: null,
-        relStorageList: [],
+        storeStorageList: [],
       };
       this.resetForm("form");
     },
@@ -591,14 +591,14 @@ export default {
         return;
       }
       findStorage(type, this.form).then(res => {
-        if (this.form.relStorageList === undefined || this.form.relStorageList === null) {
-          this.form.relStorageList = [];
+        if (this.form.storeStorageList === undefined || this.form.storeStorageList === null) {
+          this.form.storeStorageList = [];
         }
-        while (this.form.relStorageList.length > 0) {
-          this.form.relStorageList.shift();
+        while (this.form.storeStorageList.length > 0) {
+          this.form.storeStorageList.shift();
         }
         res.data.forEach(data => {
-          this.form.relStorageList.push(data);
+          this.form.storeStorageList.push(data);
         });
       });
     },

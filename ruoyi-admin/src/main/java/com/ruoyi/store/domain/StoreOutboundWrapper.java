@@ -20,7 +20,6 @@ public class StoreOutboundWrapper extends StoreOutbound implements AppendixWrapp
     private CompanyWrapper storeUnitInfo;
     private Product productInfo;
     private SysUser gibberellaPrincipalInfo;
-    private List<RelOutboundStorageWrapper> relStorageList;
     private List<StoreStorageWrapper> storeStorageList;
     private double sieveFeeCost;
     private double weighingFeeCost;
@@ -76,14 +75,6 @@ public class StoreOutboundWrapper extends StoreOutbound implements AppendixWrapp
 
     public void setGibberellaPrincipalInfo(SysUser gibberellaPrincipalInfo) {
         this.gibberellaPrincipalInfo = gibberellaPrincipalInfo;
-    }
-
-    public List<RelOutboundStorageWrapper> getRelStorageList() {
-        return relStorageList;
-    }
-
-    public void setRelStorageList(List<RelOutboundStorageWrapper> relStorageList) {
-        this.relStorageList = relStorageList;
     }
 
     public double getSieveFeeCost() {

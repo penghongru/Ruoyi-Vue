@@ -73,5 +73,5 @@ public interface IStoreOutboundService {
      int deleteStoreOutboundById(Long id);
 
 
-    List<RelOutboundStorageWrapper> selectStorageOrder(StoreOutboundWrapper storeOutbound, String type);
+    List<StoreStorageWrapper> selectStorageOrder(StoreOutboundWrapper storeOutbound, String type);
 }

@@ -265,7 +265,11 @@
       </el-descriptions>
       <el-divider>融资协议</el-divider>
       <el-table ref="fromSelectedAgreementTable" :data="form.financeAgreementList" style="margin-top: 20px">
-        <el-table-column label="融资商品数量" align="center" prop="count"/>
+        <el-table-column label="融资商品数量" align="center" prop="count">
+          <template slot-scope="scope">
+            <el-tag type="success">{{scope.row.count}}</el-tag>
+          </template>
+        </el-table-column>
         <el-table-column label="协议号" align="center" prop="protocolNum"/>
         <el-table-column label="合同号" align="center" prop="agreementNum"/>
         <el-table-column label="融资公司" align="center" prop="financeUnitInfo.name"/>
