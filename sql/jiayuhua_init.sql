@@ -337,6 +337,144 @@ create table jiayuhua_rel_outbound_storage
 ) engine = innodb
   auto_increment = 1000000 comment = '出入关系库表';
 #-----------------------------------------------------------------------------------------------------------------------
+#----------------------------------- 集装箱表 ---------------------------------------------------------------------------
+drop table if exists jiayuhua_package;
+create table jiayuhua_package
+(
+    id                              bigint(20) not null auto_increment comment '主键id',
+    parent_id                       bigint(20) comment '父箱id',
+    num                             varchar(32)  default '' comment '集装箱编号',
+    weather                         varchar(16) comment '天气',
+    status                          varchar(16) comment '集装箱状态',
+    sea_transport_id                bigint(20) comment '海运id',
+    product_id                      bigint(20) comment '商品id',
+    product_count                   varchar(16) comment '商品数量',
+    product_invoice_price           varchar(16) comment '商品开票价',
+    # 出库信息
+    outbound_id                     bigint(20) comment '出库单id',
+    # 装箱信息
+    package_date                    datetime comment '装箱日期',
+    package_address                 varchar(128) comment '装箱地址',
+    package_principal               bigint(20) comment '装箱负责人id',
+    package_remark                  varchar(128) comment '装箱备注',
+    # 质检信息
+    inspect_date                    datetime comment '质检日期',
+    inspect_seal_num                varchar(32) comment '质检封号',
+    inspect_package_capacity        varchar(16) comment '集装箱容量',
+    inspect_package_weight          varchar(16) comment '集装箱重量',
+    inspect_inbound_trumpet         varchar(32) comment '进港小号',
+    inspect_moisture_content        varchar(16) comment '水分含量',
+    inspect_damage_ratio            varchar(16) comment '霉变与坏死率%',
+    inspect_ext_quality_status      varchar(16) comment '其他粮质情况',
+    inspect_quality_type            varchar(16) comment '粮质分类',
+    inspect_origin                  varchar(128) comment '产地',
+    inspect_stick                   varchar(8) comment '是否粘贴',
+    inspect_foam                    varchar(8) comment '是否打发泡',
+    inspect_medic                   varchar(8) comment '是否投药',
+    inspect_vomitoxin               varchar(16) comment '呕吐毒素',
+    inspect_gibberellins            varchar(16) comment '赤霉毒素',
+    inspect_principal               bigint(20) comment '质检负责人id',
+    inspect_remark                  varchar(128) comment '质检备注',
+    # 启运港陆运
+    start_store_id                  bigint(20) comment '启运仓库id',
+    start_land_transport_id         bigint(20) comment '启运仓陆运id',
+    # 启运港磅信息
+    start_port_pound_date           datetime comment '启运磅重日期',
+    start_port_pound_num            varchar(32) comment '启运磅单编号',
+    start_port_pound_weight         varchar(16) comment '启运磅重',
+    start_port_pound_principal      bigint(20) comment '启运港磅负责人id',
+    start_port_pound_remark         varchar(128) comment '启运港磅备注',
+    # 启运港费用
+    start_port_id                   bigint(20) comment '启运港口id',
+    start_port_charge_fee           varchar(16) comment '启运港港杂费',
+    start_port_charge_fee_belongs   varchar(16) comment '启运港港杂费归属',
+    start_port_bill_fee             varchar(16) comment '启运港打单费',
+    start_port_bill_fee_belongs     varchar(16) comment '启运港打单费归属',
+    start_port_order_fee            varchar(16) comment '启运港办单费',
+    start_port_order_fee_belongs    varchar(16) comment '启运港办单费归属',
+    start_port_invoice_fee          varchar(16) comment '启运港开票费',
+    start_port_invoice_fee_belongs  varchar(16) comment '启运港开票费归属',
+    start_port_pound_fee            varchar(16) comment '启运港过磅费',
+    start_port_pound_fee_belongs    varchar(16) comment '启运港过磅费归属',
+    start_port_delay_fee            varchar(16) comment '启运港滞箱费',
+    start_port_delay_fee_belongs    varchar(16) comment '启运港滞箱费归属',
+    start_port_wash_fee             varchar(16) comment '启运港洗箱费',
+    start_port_wash_fee_belongs     varchar(16) comment '启运港洗箱费归属',
+    start_port_fix_fee              varchar(16) comment '启运港修箱费',
+    start_port_fix_fee_belongs      varchar(16) comment '启运港修箱费归属',
+    start_port_ext_fee              varchar(16) comment '启运港其他费',
+    start_port_ext_fee_belongs      varchar(16) comment '启运港其他费归属',
+    #目的港费用
+    target_port_id                  bigint(20) comment '目的港口id',
+    target_port_charge_fee          varchar(16) comment '目的港港杂费',
+    target_port_charge_fee_belongs  varchar(16) comment '目的港港杂费归属',
+    target_port_bill_fee            varchar(16) comment '目的港打单费',
+    target_port_bill_fee_belongs    varchar(16) comment '目的港打单费归属',
+    target_port_order_fee           varchar(16) comment '目的港办单费',
+    target_port_order_fee_belongs   varchar(16) comment '目的港办单费归属',
+    target_port_invoice_fee         varchar(16) comment '目的港开票费',
+    target_port_invoice_fee_belongs varchar(16) comment '目的港开票费归属',
+    target_port_pound_fee           varchar(16) comment '目的港过磅费',
+    target_port_pound_fee_belongs   varchar(16) comment '目的港过磅费归属',
+    target_port_delay_fee           varchar(16) comment '目的港滞箱费',
+    target_port_delay_fee_belongs   varchar(16) comment '目的港滞箱费归属',
+    target_port_wash_fee            varchar(16) comment '目的港洗箱费',
+    target_port_wash_fee_belongs    varchar(16) comment '目的港洗箱费归属',
+    target_port_fix_fee             varchar(16) comment '目的港修箱费',
+    target_port_fix_fee_belongs     varchar(16) comment '目的港修箱费归属',
+    target_port_return_fee          varchar(16) comment '目的港还柜费',
+    target_port_return_fee_belongs  varchar(16) comment '目的港还柜费归属',
+    target_port_thc_fee             varchar(16) comment '目的港thc费',
+    target_port_thc_fee_belongs     varchar(16) comment '目的港thc费归属',
+    target_port_info_fee            varchar(16) comment '目的港电子信息服务费',
+    target_port_info_fee_belongs    varchar(16) comment '目的港电子信息服务费归属',
+    target_port_ext_fee             varchar(16) comment '目的港其他费',
+    target_port_ext_fee_belongs     varchar(16) comment '目的港其他费归属',
+    # 目的港磅信息
+    target_port_pound_date          datetime comment '目的磅重日期',
+    target_port_pound_num           varchar(32) comment '目的磅单编号',
+    target_port_pound_weight        varchar(16) comment '目的磅重',
+    target_port_pound_principal     bigint(20) comment '目的港磅负责人id',
+    target_port_pound_remark        varchar(128) comment '目的港磅备注',
+    # 卸船信息
+    unload_date                     datetime comment '卸船日期',
+    unload_free_days                varchar(8) comment '免堆期(天)',
+    unload_principal                bigint(20) comment '卸船负责人id',
+    #目的港陆运
+    target_store_id                 bigint(20) comment '目的仓库id',
+    target_land_transport_id        bigint(20) comment '目的仓陆运id',
+    # 入库信息
+    storage_id                      bigint(20) comment '入库单id',
+    # 表基础信息
+    remark                          varchar(128) default '' comment '备注',
+    create_by                       varchar(64)  default '' comment '创建者',
+    create_time                     datetime comment '创建时间',
+    update_by                       varchar(64)  default '' comment '更新者',
+    update_time                     datetime comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 1000000 comment = '集装箱表';
+#-----------------------------------------------------------------------------------------------------------------------
+#----------------------------------- 集装箱异常表 ------------------------------------------------------------------------
+drop table if exists jiayuhua_package_exception;
+create table jiayuhua_package_exception
+(
+    id             bigint(20) not null auto_increment comment '主键id',
+    package_id     bigint(20) not null comment '集装箱id',
+    exception_type varchar(16)  default '' comment '异常类型',
+    title          varchar(32)  default '' comment '异常标题',
+    des            varchar(255) default '' comment '异常说明',
+    status         varchar(16)  default '' comment '状态',
+    result         varchar(255) default '' comment '处理结果',
+    deal_fee       varchar(16)  default '0' comment '异常处理费用',
+    create_by      varchar(64)  default '' comment '创建者',
+    create_time    datetime comment '创建时间',
+    update_by      varchar(64)  default '' comment '更新者',
+    update_time    datetime comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 1000000 comment = '集装箱异常表';
+#-----------------------------------------------------------------------------------------------------------------------
 #----------------------------------- 陆运表 -----------------------------------------------------------------------------
 drop table if exists jiayuhua_land_transport;
 create table jiayuhua_land_transport
@@ -373,48 +511,6 @@ create table jiayuhua_sea_transport
     primary key (id)
 ) engine = innodb
   auto_increment = 1000000 comment = '海运表';
-#-----------------------------------------------------------------------------------------------------------------------
-#----------------------------------- 集装箱表 ---------------------------------------------------------------------------
-drop table if exists jiayuhua_package;
-create table jiayuhua_package
-(
-    id             bigint(20) not null auto_increment comment '主键id',
-    package_id     bigint(20) not null comment '集装箱id',
-    order_date     datetime comment '订船日期',
-    local_area     varchar(32) comment '所在区域',
-    company_id     bigint(20) comment '船务公司id',
-    principal      bigint(20) not null default 0 comment '我司负责人id',
-    status         varchar(16)         default '' comment '状态',
-    ship_order_id  bigint(20) comment '商船预定单id',
-    start_port_id  bigint(20) comment '启运港口id',
-    target_port_id bigint(20) comment '目的港口id',
-    remark         varchar(128)        default '' comment '备注',
-    create_by      varchar(64)         default '' comment '创建者',
-    create_time    datetime comment '创建时间',
-    update_by      varchar(64)         default '' comment '更新者',
-    update_time    datetime comment '更新时间',
-    primary key (id)
-) engine = innodb
-  auto_increment = 1000000 comment = '海运表';
-#-----------------------------------------------------------------------------------------------------------------------
-#----------------------------------- 集装箱异常表 ------------------------------------------------------------------------
-drop table if exists jiayuhua_package_exception;
-create table jiayuhua_package_exception
-(
-    id             bigint(20) not null auto_increment comment '主键id',
-    package_id     bigint(20) not null comment '集装箱id',
-    exception_type varchar(16)  default '' comment '异常类型',
-    des            varchar(255) default '' comment '异常说明',
-    status         varchar(16)  default '' comment '状态',
-    result         varchar(255) default '' comment '处理结果',
-    deal_fee       varchar(16)  default '0' comment '异常处理费用',
-    create_by      varchar(64)  default '' comment '创建者',
-    create_time    datetime comment '创建时间',
-    update_by      varchar(64)  default '' comment '更新者',
-    update_time    datetime comment '更新时间',
-    primary key (id)
-) engine = innodb
-  auto_increment = 1000000 comment = '集装箱异常表';
 #-----------------------------------------------------------------------------------------------------------------------
 #----------------------------------- 销售订单表 --------------------------------------------------------------------------
 drop table if exists jiayuhua_sales_order;
