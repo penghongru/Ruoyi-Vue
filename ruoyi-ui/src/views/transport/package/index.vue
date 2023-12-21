@@ -1,0 +1,1792 @@
+<template>
+  <div class="app-container">
+    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="120px">
+      <el-form-item label="集装箱编号" prop="num">
+        <el-input
+          v-model="queryParams.num"
+          placeholder="请输入集装箱编号"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="集装箱状态" prop="status">
+        <el-select v-model="queryParams.status" placeholder="请选择集装箱状态" clearable>
+          <el-option
+            v-for="dict in dict.type.jiayuhua_package_status"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="海运id" prop="seaTransportId">
+        <el-input
+          v-model="queryParams.seaTransportId"
+          placeholder="请输入海运id"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="商品" prop="productId">
+        <product-select v-model="queryParams.productId"/>
+      </el-form-item>
+      <el-form-item label="出库单" prop="outboundId">
+        <store-outbound-select v-model="queryParams.outboundId"/>
+      </el-form-item>
+      <el-form-item label="装箱负责人" prop="packagePrincipal">
+        <user-select v-model="queryParams.packagePrincipal"/>
+      </el-form-item>
+      <el-form-item label="质检负责人" prop="inspectPrincipal">
+        <user-select v-model="queryParams.inspectPrincipal"/>
+      </el-form-item>
+      <el-form-item label="启运仓库" prop="startStoreId">
+        <store-unit-select v-model="queryParams.startStoreId"/>
+      </el-form-item>
+      <el-form-item label="启运仓陆运id" prop="startLandTransportId">
+        <el-input
+          v-model="queryParams.startLandTransportId"
+          placeholder="请输入启运仓陆运id"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="启运港磅负责人" prop="startPortPoundPrincipal">
+        <user-select v-model="queryParams.startPortPoundPrincipal"/>
+      </el-form-item>
+      <el-form-item label="启运港口" prop="startPortId">
+        <port-select v-model="queryParams.startPortId"/>
+      </el-form-item>
+      <el-form-item label="目的港口" prop="targetPortId">
+        <port-select v-model="queryParams.targetPortId"/>
+      </el-form-item>
+      <el-form-item label="目的港磅负责人" prop="targetPortPoundPrincipal">
+        <user-select v-model="queryParams.targetPortPoundPrincipal"/>
+      </el-form-item>
+      <el-form-item label="卸船负责人" prop="unloadPrincipal">
+        <user-select v-model="queryParams.unloadPrincipal"/>
+      </el-form-item>
+      <el-form-item label="目的仓库" prop="targetStoreId">
+        <store-unit-select v-model="queryParams.targetStoreId"/>
+      </el-form-item>
+      <el-form-item label="目的仓陆运id" prop="targetLandTransportId">
+        <el-input
+          v-model="queryParams.targetLandTransportId"
+          placeholder="请输入目的仓陆运id"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="入库单" prop="storageId">
+        <store-storage-select v-model="queryParams.storageId"/>
+      </el-form-item>
+      <el-form-item>
+        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
+        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+      </el-form-item>
+    </el-form>
+
+    <el-row :gutter="10" class="mb8">
+      <el-col :span="1.5">
+        <el-button
+          type="primary"
+          plain
+          icon="el-icon-plus"
+          size="mini"
+          @click="handleAdd"
+          v-hasPermi="['transport:package:add']"
+        >新增
+        </el-button>
+      </el-col>
+      <el-col :span="1.5">
+        <el-button
+          type="success"
+          plain
+          icon="el-icon-edit"
+          size="mini"
+          :disabled="single"
+          @click="handleUpdate"
+          v-hasPermi="['transport:package:edit']"
+        >修改
+        </el-button>
+      </el-col>
+      <el-col :span="1.5">
+        <el-button
+          type="danger"
+          plain
+          icon="el-icon-delete"
+          size="mini"
+          :disabled="multiple"
+          @click="handleDelete"
+          v-hasPermi="['transport:package:remove']"
+        >删除
+        </el-button>
+      </el-col>
+      <el-col :span="1.5">
+        <el-button
+          type="warning"
+          plain
+          icon="el-icon-download"
+          size="mini"
+          @click="handleExport"
+          v-hasPermi="['transport:package:export']"
+        >导出
+        </el-button>
+      </el-col>
+      <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
+    </el-row>
+
+    <el-table v-loading="loading" :data="packageList" @row-click="handleInfoDisplay"
+              @selection-change="handleSelectionChange">
+      <el-table-column type="selection" width="55" align="center"/>
+      <el-table-column label="集装箱编号" align="center" prop="num"/>
+      <el-table-column label="天气" align="center" prop="weather"/>
+      <el-table-column label="集装箱状态" align="center" prop="status">
+        <template slot-scope="scope">
+          <dict-tag :options="dict.type.jiayuhua_package_status" :value="scope.row.status"/>
+        </template>
+      </el-table-column>
+      <el-table-column label="商品" align="center" prop="productInfo.name"/>
+      <el-table-column label="商品数量" align="center" prop="productCount"/>
+      <el-table-column label="商品开票价" align="center" prop="productInvoicePrice"/>
+      <el-table-column label="出库单" align="center" prop="outboundInfo.num"/>
+      <el-table-column label="质检封号" align="center" prop="inspectSealNum"/>
+      <el-table-column label="启运仓库" align="center" prop="startStoreInfo.name"/>
+      <el-table-column label="启运仓陆运id" align="center" prop="startLandTransportId"/>
+      <el-table-column label="目的港口" align="center" prop="targetPortInfo.name"/>
+      <el-table-column label="目的仓库" align="center" prop="targetStoreInfo.name"/>
+      <el-table-column label="目的仓陆运id" align="center" prop="targetLandTransportId"/>
+      <el-table-column label="入库单" align="center" prop="storageInfo.num"/>
+      <el-table-column label="备注" align="center" prop="remark"/>
+    </el-table>
+
+    <pagination
+      v-show="total>0"
+      :total="total"
+      :page.sync="queryParams.pageNum"
+      :limit.sync="queryParams.pageSize"
+      @pagination="getList"
+    />
+
+
+    <!-- 集装箱信息对话框 -->
+    <el-dialog :visible.sync="infoDisplay.open" width="70vw"
+               append-to-body>
+      <el-descriptions style="margin-top: 20px" title="集装箱信息" :column="6" border>
+        <template slot="extra">
+          <el-button type="primary" size="small" @click="handleUpdate(form)">修改</el-button>
+          <el-button type="primary" size="small" @click="handleDelete(form)">删除</el-button>
+        </template>
+        <el-descriptions-item label="集装箱编号">
+          {{ form.num }}
+        </el-descriptions-item>
+        <el-descriptions-item label="天气">
+          {{ form.weather }}
+        </el-descriptions-item>
+        <el-descriptions-item label="集装箱状态">
+          {{ form.status }}
+        </el-descriptions-item>
+        <el-descriptions-item label="海运id">
+          {{ form.seaTransportId }}
+        </el-descriptions-item>
+        <el-descriptions-item label="商品id">
+          {{ form.productId }}
+        </el-descriptions-item>
+        <el-descriptions-item label="商品数量">
+          {{ form.productCount }}
+        </el-descriptions-item>
+        <el-descriptions-item label="商品开票价">
+          {{ form.productInvoicePrice }}
+        </el-descriptions-item>
+      </el-descriptions>
+      <el-tabs style="margin-top: 20px">
+        <el-tab-pane label="出库信息">
+          <el-descriptions :column="6" border>
+            <el-descriptions-item label="出库单">
+              {{ form.outboundInfo === undefined ? '' : form.outboundInfo.num }}
+            </el-descriptions-item>
+            <el-descriptions-item label="装箱日期">
+              {{ parseTime(form.packageDate, '{y}-{m}-{d}') }}
+            </el-descriptions-item>
+            <el-descriptions-item label="装箱地址">
+              {{ form.packageAddress }}
+            </el-descriptions-item>
+            <el-descriptions-item label="装箱负责人">
+              {{ form.packagePrincipalInfo === undefined ? '' : form.packagePrincipalInfo.userName }}
+            </el-descriptions-item>
+            <el-descriptions-item label="装箱备注">
+              {{ form.packageRemark }}
+            </el-descriptions-item>
+          </el-descriptions>
+        </el-tab-pane>
+        <el-tab-pane label="质检信息">
+          <el-descriptions :column="6" border>
+            <el-descriptions-item label="质检日期">
+              {{ parseTime(form.inspectDate, '{y}-{m}-{d}') }}
+            </el-descriptions-item>
+            <el-descriptions-item label="质检封号">
+              {{ form.inspectSealNum }}
+            </el-descriptions-item>
+            <el-descriptions-item label="集装箱容量">
+              {{ form.inspectPackageCapacity }}
+            </el-descriptions-item>
+            <el-descriptions-item label="集装箱重量">
+              {{ form.inspectPackageWeight }}
+            </el-descriptions-item>
+            <el-descriptions-item label="进港小号">
+              {{ form.inspectInboundTrumpet }}
+            </el-descriptions-item>
+            <el-descriptions-item label="水分含量">
+              {{ form.inspectMoistureContent }}
+            </el-descriptions-item>
+            <el-descriptions-item label="霉变与坏死率%">
+              {{ form.inspectDamageRatio }}
+            </el-descriptions-item>
+            <el-descriptions-item label="其他粮质情况">
+              {{ form.inspectExtQualityStatus }}
+            </el-descriptions-item>
+            <el-descriptions-item label="粮质分类">
+              {{ form.inspectQualityType }}
+            </el-descriptions-item>
+            <el-descriptions-item label="产地">
+              {{ form.inspectOrigin }}
+            </el-descriptions-item>
+            <el-descriptions-item label="是否粘贴">
+              {{ form.inspectStick }}
+            </el-descriptions-item>
+            <el-descriptions-item label="是否打发泡">
+              {{ form.inspectFoam }}
+            </el-descriptions-item>
+            <el-descriptions-item label="是否投药">
+              {{ form.inspectMedic }}
+            </el-descriptions-item>
+            <el-descriptions-item label="呕吐毒素">
+              {{ form.inspectVomitoxin }}
+            </el-descriptions-item>
+            <el-descriptions-item label="赤霉毒素">
+              {{ form.inspectGibberellins }}
+            </el-descriptions-item>
+            <el-descriptions-item label="质检负责人">
+              {{ form.inspectPrincipalInfo === undefined ? '' : form.inspectPrincipalInfo.userName }}
+            </el-descriptions-item>
+            <el-descriptions-item label="质检备注">
+              {{ form.inspectRemark }}
+            </el-descriptions-item>
+          </el-descriptions>
+        </el-tab-pane>
+        <el-tab-pane label="启运仓库信息">
+          <el-descriptions :column="6" border>
+            <el-descriptions-item label="启运仓库">
+              {{ form.startStoreInfo === undefined ? '' : form.startStoreInfo.name }}
+            </el-descriptions-item>
+            <el-descriptions-item label="启运仓陆运id">
+              {{ form.startLandTransportId }}
+            </el-descriptions-item>
+          </el-descriptions>
+        </el-tab-pane>
+        <el-tab-pane label="启运港磅信息">
+          <el-descriptions :column="6" border>
+            <el-descriptions-item label="磅重日期">
+              {{ parseTime(form.startPortPoundDate, '{y}-{m}-{d}') }}
+            </el-descriptions-item>
+            <el-descriptions-item label="磅单编号">
+              {{ form.startPortPoundNum }}
+            </el-descriptions-item>
+            <el-descriptions-item label="磅重">
+              {{ form.startPortPoundWeight }}
+            </el-descriptions-item>
+            <el-descriptions-item label="港磅负责人">
+              {{ form.startPortPoundPrincipalInfo === undefined ? '' : form.startPortPoundPrincipalInfo.userName }}
+            </el-descriptions-item>
+            <el-descriptions-item label="港磅备注">
+              {{ form.startPortPoundRemark }}
+            </el-descriptions-item>
+          </el-descriptions>
+        </el-tab-pane>
+        <el-tab-pane label="启运港信息/费用">
+          <el-descriptions :column="6" border>
+            <el-descriptions-item label="启运港口">
+              {{ form.startPortInfo === undefined ? '' : form.startPortInfo.name }}
+            </el-descriptions-item>
+            <el-descriptions-item label="港杂费">
+              {{ form.startPortChargeFee }}
+            </el-descriptions-item>
+            <el-descriptions-item label="港杂费类型">
+              {{ form.startPortChargeFeeType }}
+            </el-descriptions-item>
+            <el-descriptions-item label="港杂费归属">
+              {{ form.startPortChargeFeeBelongs }}
+            </el-descriptions-item>
+            <el-descriptions-item label="打单费">
+              {{ form.startPortBillFee }}
+            </el-descriptions-item>
+            <el-descriptions-item label="打单费类型">
+              {{ form.startPortBillFeeType }}
+            </el-descriptions-item>
+            <el-descriptions-item label="打单费归属">
+              {{ form.startPortBillFeeBelongs }}
+            </el-descriptions-item>
+            <el-descriptions-item label="办单费">
+              {{ form.startPortOrderFee }}
+            </el-descriptions-item>
+            <el-descriptions-item label="办单费类型">
+              {{ form.startPortOrderFeeType }}
+            </el-descriptions-item>
+            <el-descriptions-item label="办单费归属">
+              {{ form.startPortOrderFeeBelongs }}
+            </el-descriptions-item>
+            <el-descriptions-item label="开票费">
+              {{ form.startPortInvoiceFee }}
+            </el-descriptions-item>
+            <el-descriptions-item label="开票费类型">
+              {{ form.startPortInvoiceFeeType }}
+            </el-descriptions-item>
+            <el-descriptions-item label="开票费归属">
+              {{ form.startPortInvoiceFeeBelongs }}
+            </el-descriptions-item>
+            <el-descriptions-item label="过磅费">
+              {{ form.startPortPoundFee }}
+            </el-descriptions-item>
+            <el-descriptions-item label="过磅费类型">
+              {{ form.startPortPoundFeeType }}
+            </el-descriptions-item>
+            <el-descriptions-item label="过磅费归属">
+              {{ form.startPortPoundFeeBelongs }}
+            </el-descriptions-item>
+            <el-descriptions-item label="滞箱费">
+              {{ form.startPortDelayFee }}
+            </el-descriptions-item>
+            <el-descriptions-item label="滞箱费类型">
+              {{ form.startPortDelayFeeType }}
+            </el-descriptions-item>
+            <el-descriptions-item label="滞箱费归属">
+              {{ form.startPortDelayFeeBelongs }}
+            </el-descriptions-item>
+            <el-descriptions-item label="洗箱费">
+              {{ form.startPortWashFee }}
+            </el-descriptions-item>
+            <el-descriptions-item label="洗箱费类型">
+              {{ form.startPortWashFeeType }}
+            </el-descriptions-item>
+            <el-descriptions-item label="洗箱费归属">
+              {{ form.startPortWashFeeBelongs }}
+            </el-descriptions-item>
+            <el-descriptions-item label="修箱费">
+              {{ form.startPortFixFee }}
+            </el-descriptions-item>
+            <el-descriptions-item label="修箱费类型">
+              {{ form.startPortFixFeeType }}
+            </el-descriptions-item>
+            <el-descriptions-item label="修箱费归属">
+              {{ form.startPortFixFeeBelongs }}
+            </el-descriptions-item>
+            <el-descriptions-item label="其他费用">
+              {{ form.startPortExtFee }}
+            </el-descriptions-item>
+            <el-descriptions-item label="其他费用类型">
+              {{ form.startPortExtFeeType }}
+            </el-descriptions-item>
+            <el-descriptions-item label="其他费用归属">
+              {{ form.startPortExtFeeBelongs }}
+            </el-descriptions-item>
+          </el-descriptions>
+        </el-tab-pane>
+        <el-tab-pane label="目的港信息/费用">
+          <el-descriptions :column="6" border>
+            <el-descriptions-item label="目的港口">
+              {{ form.targetPortInfo === undefined ? '' : form.targetPortInfo.name }}
+            </el-descriptions-item>
+            <el-descriptions-item label="港杂费">
+              {{ form.targetPortChargeFee }}
+            </el-descriptions-item>
+            <el-descriptions-item label="港杂费类型">
+              {{ form.targetPortChargeFeeType }}
+            </el-descriptions-item>
+            <el-descriptions-item label="港杂费归属">
+              {{ form.targetPortChargeFeeBelongs }}
+            </el-descriptions-item>
+            <el-descriptions-item label="打单费">
+              {{ form.targetPortBillFee }}
+            </el-descriptions-item>
+            <el-descriptions-item label="打单费类型">
+              {{ form.targetPortBillFeeType }}
+            </el-descriptions-item>
+            <el-descriptions-item label="打单费归属">
+              {{ form.targetPortBillFeeBelongs }}
+            </el-descriptions-item>
+            <el-descriptions-item label="办单费">
+              {{ form.targetPortOrderFee }}
+            </el-descriptions-item>
+            <el-descriptions-item label="办单费类型">
+              {{ form.targetPortOrderFeeType }}
+            </el-descriptions-item>
+            <el-descriptions-item label="办单费归属">
+              {{ form.targetPortOrderFeeBelongs }}
+            </el-descriptions-item>
+            <el-descriptions-item label="开票费">
+              {{ form.targetPortInvoiceFee }}
+            </el-descriptions-item>
+            <el-descriptions-item label="开票费类型">
+              {{ form.targetPortInvoiceFeeType }}
+            </el-descriptions-item>
+            <el-descriptions-item label="开票费归属">
+              {{ form.targetPortInvoiceFeeBelongs }}
+            </el-descriptions-item>
+            <el-descriptions-item label="过磅费">
+              {{ form.targetPortPoundFee }}
+            </el-descriptions-item>
+            <el-descriptions-item label="过磅费类型">
+              {{ form.targetPortPoundFeeType }}
+            </el-descriptions-item>
+            <el-descriptions-item label="过磅费归属">
+              {{ form.targetPortPoundFeeBelongs }}
+            </el-descriptions-item>
+            <el-descriptions-item label="滞箱费">
+              {{ form.targetPortDelayFee }}
+            </el-descriptions-item>
+            <el-descriptions-item label="滞箱费类型">
+              {{ form.targetPortDelayFeeType }}
+            </el-descriptions-item>
+            <el-descriptions-item label="滞箱费归属">
+              {{ form.targetPortDelayFeeBelongs }}
+            </el-descriptions-item>
+            <el-descriptions-item label="洗箱费">
+              {{ form.targetPortWashFee }}
+            </el-descriptions-item>
+            <el-descriptions-item label="洗箱费类型">
+              {{ form.targetPortWashFeeType }}
+            </el-descriptions-item>
+            <el-descriptions-item label="洗箱费归属">
+              {{ form.targetPortWashFeeBelongs }}
+            </el-descriptions-item>
+            <el-descriptions-item label="修箱费">
+              {{ form.targetPortFixFee }}
+            </el-descriptions-item>
+            <el-descriptions-item label="修箱费类型">
+              {{ form.targetPortFixFeeType }}
+            </el-descriptions-item>
+            <el-descriptions-item label="修箱费归属">
+              {{ form.targetPortFixFeeBelongs }}
+            </el-descriptions-item>
+            <el-descriptions-item label="还柜费">
+              {{ form.targetPortReturnFee }}
+            </el-descriptions-item>
+            <el-descriptions-item label="还柜费类型">
+              {{ form.targetPortReturnFeeType }}
+            </el-descriptions-item>
+            <el-descriptions-item label="还柜费归属">
+              {{ form.targetPortReturnFeeBelongs }}
+            </el-descriptions-item>
+            <el-descriptions-item label="thc费">
+              {{ form.targetPortThcFee }}
+            </el-descriptions-item>
+            <el-descriptions-item label="thc费类型">
+              {{ form.targetPortThcFeeType }}
+            </el-descriptions-item>
+            <el-descriptions-item label="thc费归属">
+              {{ form.targetPortThcFeeBelongs }}
+            </el-descriptions-item>
+            <el-descriptions-item label="电子信息服务费">
+              {{ form.targetPortInfoFee }}
+            </el-descriptions-item>
+            <el-descriptions-item label="电子信息服务费类型">
+              {{ form.targetPortInfoFeeType }}
+            </el-descriptions-item>
+            <el-descriptions-item label="电子信息服务费归属">
+              {{ form.targetPortInfoFeeBelongs }}
+            </el-descriptions-item>
+            <el-descriptions-item label="其他费用">
+              {{ form.targetPortExtFee }}
+            </el-descriptions-item>
+            <el-descriptions-item label="其他费用类型">
+              {{ form.targetPortExtFeeType }}
+            </el-descriptions-item>
+            <el-descriptions-item label="其他费用归属">
+              {{ form.targetPortExtFeeBelongs }}
+            </el-descriptions-item>
+          </el-descriptions>
+        </el-tab-pane>
+        <el-tab-pane label="目的港磅信息">
+          <el-descriptions :column="6" border>
+            <el-descriptions-item label="磅重日期">
+              {{ parseTime(form.targetPortPoundDate, '{y}-{m}-{d}') }}
+            </el-descriptions-item>
+            <el-descriptions-item label="磅单编号">
+              {{ form.targetPortPoundNum }}
+            </el-descriptions-item>
+            <el-descriptions-item label="磅重">
+              {{ form.targetPortPoundWeight }}
+            </el-descriptions-item>
+            <el-descriptions-item label="港磅负责人">
+              {{ form.targetPortPoundPrincipalInfo === undefined ? '' : form.targetPortPoundPrincipalInfo.userName }}
+            </el-descriptions-item>
+            <el-descriptions-item label="港磅备注">
+              {{ form.targetPortPoundRemark }}
+            </el-descriptions-item>
+          </el-descriptions>
+        </el-tab-pane>
+        <el-tab-pane label="卸船信息">
+          <el-descriptions :column="6" border>
+            <el-descriptions-item label="卸船日期">
+              {{ parseTime(form.unloadDate, '{y}-{m}-{d}') }}
+            </el-descriptions-item>
+            <el-descriptions-item label="免堆期(天)">
+              {{ form.unloadFreeDays }}
+            </el-descriptions-item>
+            <el-descriptions-item label="卸船负责人">
+              {{ form.unloadPrincipalInfo === undefined ? '' : form.unloadPrincipalInfo.userName }}
+            </el-descriptions-item>
+          </el-descriptions>
+        </el-tab-pane>
+        <el-tab-pane label="目的仓库信息">
+          <el-descriptions :column="6" border>
+            <el-descriptions-item label="目的仓库">
+              {{ form.targetStoreInfo === undefined ? '' : form.targetStoreInfo.name }}
+            </el-descriptions-item>
+            <el-descriptions-item label="目的仓陆运id">
+              {{ form.targetLandTransportId }}
+            </el-descriptions-item>
+            <el-descriptions-item label="入库单">
+              {{ form.storageInfo === undefined ? '' : form.storageInfo.num }}
+            </el-descriptions-item>
+            <el-descriptions-item label="备注">
+              {{ form.remark }}
+            </el-descriptions-item>
+          </el-descriptions>
+        </el-tab-pane>
+      </el-tabs>
+    </el-dialog>
+
+    <!-- 添加或修改集装箱对话框 -->
+    <el-dialog :title="title" :visible.sync="open" width="90vw" append-to-body>
+      <el-form ref="form" :model="form" :rules="rules" label-width="140px">
+        <el-row :gutter="20">
+          <el-col :span="4">
+            <el-form-item label="集装箱编号" prop="num">
+              <el-input v-model="form.num" placeholder="请输入集装箱编号"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="4">
+            <el-form-item label="天气" prop="weather">
+              <el-input v-model="form.weather" placeholder="请输入天气"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="4">
+            <el-form-item label="集装箱状态" prop="status">
+              <el-select v-model="form.status" placeholder="请选择集装箱状态">
+                <el-option
+                  v-for="dict in dict.type.jiayuhua_package_status"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="4">
+            <el-form-item label="海运id" prop="seaTransportId">
+              <el-input v-model="form.seaTransportId" placeholder="请输入海运id"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="4">
+            <el-form-item label="商品" prop="productId">
+              <product-select v-model="form.productId"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="4">
+            <el-form-item label="商品数量" prop="productCount">
+              <el-input v-model="form.productCount" placeholder="请输入商品数量"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="4">
+            <el-form-item label="商品开票价" prop="productInvoicePrice">
+              <el-input v-model="form.productInvoicePrice" placeholder="请输入商品开票价"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-tabs>
+              <el-tab-pane label="出库信息">
+                <el-row :gutter="20">
+                  <el-col :span="4">
+                    <el-form-item label="出库单" prop="outboundId">
+                      <store-outbound-select v-model="form.outboundId"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="装箱日期" prop="packageDate">
+                      <el-date-picker clearable
+                                      v-model="form.packageDate"
+                                      type="date"
+                                      value-format="yyyy-MM-dd"
+                                      placeholder="请选择装箱日期">
+                      </el-date-picker>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="装箱地址" prop="packageAddress">
+                      <el-input v-model="form.packageAddress" placeholder="请输入装箱地址"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="装箱负责人" prop="packagePrincipal">
+                      <user-select v-model="form.packagePrincipal"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="24">
+                    <el-form-item label="装箱备注" prop="packageRemark">
+                      <el-input v-model="form.packageRemark" type="textarea" placeholder="请输入内容"/>
+                    </el-form-item>
+                  </el-col>
+                </el-row>
+              </el-tab-pane>
+              <el-tab-pane label="质检信息">
+                <el-row :gutter="20">
+                  <el-col :span="4">
+                    <el-form-item label="质检日期" prop="inspectDate">
+                      <el-date-picker clearable
+                                      v-model="form.inspectDate"
+                                      type="date"
+                                      value-format="yyyy-MM-dd"
+                                      placeholder="请选择质检日期">
+                      </el-date-picker>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="质检封号" prop="inspectSealNum">
+                      <el-input v-model="form.inspectSealNum" placeholder="请输入质检封号"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="集装箱容量" prop="inspectPackageCapacity">
+                      <el-input v-model="form.inspectPackageCapacity" placeholder="请输入集装箱容量"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="集装箱重量" prop="inspectPackageWeight">
+                      <el-input v-model="form.inspectPackageWeight" placeholder="请输入集装箱重量"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="进港小号" prop="inspectInboundTrumpet">
+                      <el-input v-model="form.inspectInboundTrumpet" placeholder="请输入进港小号"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="水分含量">
+                      <el-input v-model="form.inspectMoistureContent" placeholder="请输入水分含量"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="霉变与坏死率%" prop="inspectDamageRatio">
+                      <el-input v-model="form.inspectDamageRatio" placeholder="请输入霉变与坏死率%"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="其他粮质情况" prop="inspectExtQualityStatus">
+                      <el-input v-model="form.inspectExtQualityStatus" placeholder="请输入其他粮质情况"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="粮质分类" prop="inspectQualityType">
+                      <el-input v-model="form.inspectQualityType" placeholder="请输入粮质分类"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="产地" prop="inspectOrigin">
+                      <el-input v-model="form.inspectOrigin" placeholder="请输入产地"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="是否粘贴" prop="inspectStick">
+                      <el-select v-model="form.inspectStick" placeholder="请选择是否粘贴">
+                        <el-option
+                          v-for="dict in dict.type.jiayuhua_yes_no"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
+                        ></el-option>
+                      </el-select>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="是否打发泡" prop="inspectFoam">
+                      <el-select v-model="form.inspectFoam" placeholder="请选择是否打发泡">
+                        <el-option
+                          v-for="dict in dict.type.jiayuhua_yes_no"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
+                        ></el-option>
+                      </el-select>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="是否投药" prop="inspectMedic">
+                      <el-select v-model="form.inspectMedic" placeholder="请选择是否投药">
+                        <el-option
+                          v-for="dict in dict.type.jiayuhua_yes_no"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
+                        ></el-option>
+                      </el-select>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="呕吐毒素" prop="inspectVomitoxin">
+                      <el-input v-model="form.inspectVomitoxin" placeholder="请输入呕吐毒素"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="赤霉毒素" prop="inspectGibberellins">
+                      <el-input v-model="form.inspectGibberellins" placeholder="请输入赤霉毒素"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="质检负责人" prop="inspectPrincipal">
+                      <user-select v-model="form.inspectPrincipal"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="24">
+                    <el-form-item label="质检备注" prop="inspectRemark">
+                      <el-input v-model="form.inspectRemark" type="textarea" placeholder="请输入内容"/>
+                    </el-form-item>
+                  </el-col>
+                </el-row>
+              </el-tab-pane>
+              <el-tab-pane label="启运仓库信息">
+                <el-row :gutter="20">
+                  <el-col :span="4">
+                    <el-form-item label="启运仓库" prop="startStoreId">
+                      <store-unit-select v-model="form.startStoreId"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="启运仓陆运id" prop="startLandTransportId">
+                      <el-input v-model="form.startLandTransportId" placeholder="请输入启运仓陆运id"/>
+                    </el-form-item>
+                  </el-col>
+                </el-row>
+              </el-tab-pane>
+              <el-tab-pane label="启运港信息/费用">
+                <el-row :gutter="20">
+                  <el-col :span="4">
+                    <el-form-item label="启运港口" prop="startPortId">
+                      <port-select v-model="form.startPortId"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="24"/>
+                  <el-col :span="4">
+                    <el-form-item label="港杂费" prop="startPortChargeFee">
+                      <el-input v-model="form.startPortChargeFee" placeholder="请输入启运港港杂费"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="港杂费类型" prop="startPortChargeFeeType">
+                      <el-select v-model="form.startPortChargeFeeType" placeholder="请选择启运港港杂费类型">
+                        <el-option
+                          v-for="dict in dict.type.jiayuhua_package_fee_type"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
+                        ></el-option>
+                      </el-select>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="港杂费归属" prop="startPortChargeFeeBelongs">
+                      <el-select v-model="form.startPortChargeFeeBelongs" placeholder="请选择启运港港杂费归属">
+                        <el-option
+                          v-for="dict in dict.type.jiayuhua_belong"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
+                        ></el-option>
+                      </el-select>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="打单费" prop="startPortBillFee">
+                      <el-input v-model="form.startPortBillFee" placeholder="请输入启运港打单费"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="打单费类型" prop="startPortBillFeeType">
+                      <el-select v-model="form.startPortBillFeeType" placeholder="请选择启运港打单费类型">
+                        <el-option
+                          v-for="dict in dict.type.jiayuhua_package_fee_type"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
+                        ></el-option>
+                      </el-select>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="打单费归属" prop="startPortBillFeeBelongs">
+                      <el-input v-model="form.startPortBillFeeBelongs" placeholder="请输入启运港打单费归属"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="办单费" prop="startPortOrderFee">
+                      <el-input v-model="form.startPortOrderFee" placeholder="请输入启运港办单费"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="办单费类型" prop="startPortOrderFeeType">
+                      <el-select v-model="form.startPortOrderFeeType" placeholder="请选择启运港办单费类型">
+                        <el-option
+                          v-for="dict in dict.type.jiayuhua_package_fee_type"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
+                        ></el-option>
+                      </el-select>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="办单费归属" prop="startPortOrderFeeBelongs">
+                      <el-input v-model="form.startPortOrderFeeBelongs" placeholder="请输入启运港办单费归属"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="开票费" prop="startPortInvoiceFee">
+                      <el-input v-model="form.startPortInvoiceFee" placeholder="请输入启运港开票费"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="开票费类型" prop="startPortInvoiceFeeType">
+                      <el-select v-model="form.startPortInvoiceFeeType" placeholder="请选择启运港开票费类型">
+                        <el-option
+                          v-for="dict in dict.type.jiayuhua_package_fee_type"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
+                        ></el-option>
+                      </el-select>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="开票费归属" prop="startPortInvoiceFeeBelongs">
+                      <el-input v-model="form.startPortInvoiceFeeBelongs" placeholder="请输入启运港开票费归属"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="过磅费" prop="startPortPoundFee">
+                      <el-input v-model="form.startPortPoundFee" placeholder="请输入启运港过磅费"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="过磅费类型" prop="startPortPoundFeeType">
+                      <el-select v-model="form.startPortPoundFeeType" placeholder="请选择启运港过磅费类型">
+                        <el-option
+                          v-for="dict in dict.type.jiayuhua_package_fee_type"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
+                        ></el-option>
+                      </el-select>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="过磅费归属" prop="startPortPoundFeeBelongs">
+                      <el-input v-model="form.startPortPoundFeeBelongs" placeholder="请输入启运港过磅费归属"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="滞箱费" prop="startPortDelayFee">
+                      <el-input v-model="form.startPortDelayFee" placeholder="请输入启运港滞箱费"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="滞箱费类型" prop="startPortDelayFeeType">
+                      <el-select v-model="form.startPortDelayFeeType" placeholder="请选择启运港滞箱费类型">
+                        <el-option
+                          v-for="dict in dict.type.jiayuhua_package_fee_type"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
+                        ></el-option>
+                      </el-select>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="滞箱费归属" prop="startPortDelayFeeBelongs">
+                      <el-input v-model="form.startPortDelayFeeBelongs" placeholder="请输入启运港滞箱费归属"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="洗箱费" prop="startPortWashFee">
+                      <el-input v-model="form.startPortWashFee" placeholder="请输入启运港洗箱费"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="洗箱费类型" prop="startPortWashFeeType">
+                      <el-select v-model="form.startPortWashFeeType" placeholder="请选择启运港洗箱费类型">
+                        <el-option
+                          v-for="dict in dict.type.jiayuhua_package_fee_type"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
+                        ></el-option>
+                      </el-select>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="洗箱费归属" prop="startPortWashFeeBelongs">
+                      <el-input v-model="form.startPortWashFeeBelongs" placeholder="请输入启运港洗箱费归属"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="修箱费" prop="startPortFixFee">
+                      <el-input v-model="form.startPortFixFee" placeholder="请输入启运港修箱费"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="修箱费类型" prop="startPortFixFeeType">
+                      <el-select v-model="form.startPortFixFeeType" placeholder="请选择启运港修箱费类型">
+                        <el-option
+                          v-for="dict in dict.type.jiayuhua_package_fee_type"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
+                        ></el-option>
+                      </el-select>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="修箱费归属" prop="startPortFixFeeBelongs">
+                      <el-input v-model="form.startPortFixFeeBelongs" placeholder="请输入启运港修箱费归属"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="其他费用" prop="startPortExtFee">
+                      <el-input v-model="form.startPortExtFee" placeholder="请输入启运港其他费"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="其他费用类型" prop="startPortExtFeeType">
+                      <el-select v-model="form.startPortExtFeeType" placeholder="请选择启运港其他费类型">
+                        <el-option
+                          v-for="dict in dict.type.jiayuhua_package_fee_type"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
+                        ></el-option>
+                      </el-select>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="其他费用归属" prop="startPortExtFeeBelongs">
+                      <el-input v-model="form.startPortExtFeeBelongs" placeholder="请输入启运港其他费归属"/>
+                    </el-form-item>
+                  </el-col>
+                </el-row>
+              </el-tab-pane>
+              <el-tab-pane label="启运港磅信息">
+                <el-row :gutter="20">
+                  <el-col :span="4">
+                    <el-form-item label="磅重日期" prop="startPortPoundDate">
+                      <el-date-picker clearable
+                                      v-model="form.startPortPoundDate"
+                                      type="date"
+                                      value-format="yyyy-MM-dd"
+                                      placeholder="请选择启运磅重日期">
+                      </el-date-picker>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="磅单编号" prop="startPortPoundNum">
+                      <el-input v-model="form.startPortPoundNum" placeholder="请输入启运磅单编号"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="磅重" prop="startPortPoundWeight">
+                      <el-input v-model="form.startPortPoundWeight" placeholder="请输入启运磅重"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="港磅负责人" prop="startPortPoundPrincipal">
+                      <user-select v-model="form.startPortPoundPrincipal"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="24">
+                    <el-form-item label="港磅备注" prop="startPortPoundRemark">
+                      <el-input v-model="form.startPortPoundRemark" type="textarea" placeholder="请输入内容"/>
+                    </el-form-item>
+                  </el-col>
+                </el-row>
+              </el-tab-pane>
+              <el-tab-pane label="目的港信息/费用">
+                <el-row :gutter="20">
+                  <el-col :span="4">
+                    <el-form-item label="目的港口" prop="targetPortId">
+                      <port-select v-model="form.targetPortId"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="24"/>
+                  <el-col :span="4">
+                    <el-form-item label="港杂费" prop="targetPortChargeFee">
+                      <el-input v-model="form.targetPortChargeFee" placeholder="请输入目的港港杂费"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="港杂费类型" prop="targetPortChargeFeeType">
+                      <el-select v-model="form.targetPortChargeFeeType" placeholder="请选择目的港港杂费类型">
+                        <el-option
+                          v-for="dict in dict.type.jiayuhua_package_fee_type"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
+                        ></el-option>
+                      </el-select>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="港杂费归属" prop="targetPortChargeFeeBelongs">
+                      <el-input v-model="form.targetPortChargeFeeBelongs" placeholder="请输入目的港港杂费归属"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="打单费" prop="targetPortBillFee">
+                      <el-input v-model="form.targetPortBillFee" placeholder="请输入目的港打单费"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="打单费类型" prop="targetPortBillFeeType">
+                      <el-select v-model="form.targetPortBillFeeType" placeholder="请选择目的港打单费类型">
+                        <el-option
+                          v-for="dict in dict.type.jiayuhua_package_fee_type"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
+                        ></el-option>
+                      </el-select>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="打单费归属" prop="targetPortBillFeeBelongs">
+                      <el-input v-model="form.targetPortBillFeeBelongs" placeholder="请输入目的港打单费归属"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="办单费" prop="targetPortOrderFee">
+                      <el-input v-model="form.targetPortOrderFee" placeholder="请输入目的港办单费"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="办单费类型" prop="targetPortOrderFeeType">
+                      <el-select v-model="form.targetPortOrderFeeType" placeholder="请选择目的港办单费类型">
+                        <el-option
+                          v-for="dict in dict.type.jiayuhua_package_fee_type"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
+                        ></el-option>
+                      </el-select>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="办单费归属" prop="targetPortOrderFeeBelongs">
+                      <el-input v-model="form.targetPortOrderFeeBelongs" placeholder="请输入目的港办单费归属"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="开票费" prop="targetPortInvoiceFee">
+                      <el-input v-model="form.targetPortInvoiceFee" placeholder="请输入目的港开票费"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="开票费类型" prop="targetPortInvoiceFeeType">
+                      <el-select v-model="form.targetPortInvoiceFeeType" placeholder="请选择目的港开票费类型">
+                        <el-option
+                          v-for="dict in dict.type.jiayuhua_package_fee_type"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
+                        ></el-option>
+                      </el-select>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="开票费归属" prop="targetPortInvoiceFeeBelongs">
+                      <el-input v-model="form.targetPortInvoiceFeeBelongs" placeholder="请输入目的港开票费归属"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="过磅费" prop="targetPortPoundFee">
+                      <el-input v-model="form.targetPortPoundFee" placeholder="请输入目的港过磅费"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="过磅费类型" prop="targetPortPoundFeeType">
+                      <el-select v-model="form.targetPortPoundFeeType" placeholder="请选择目的港过磅费类型">
+                        <el-option
+                          v-for="dict in dict.type.jiayuhua_package_fee_type"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
+                        ></el-option>
+                      </el-select>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="过磅费归属" prop="targetPortPoundFeeBelongs">
+                      <el-input v-model="form.targetPortPoundFeeBelongs" placeholder="请输入目的港过磅费归属"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="滞箱费" prop="targetPortDelayFee">
+                      <el-input v-model="form.targetPortDelayFee" placeholder="请输入目的港滞箱费"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="滞箱费类型" prop="targetPortDelayFeeType">
+                      <el-select v-model="form.targetPortDelayFeeType" placeholder="请选择目的港滞箱费类型">
+                        <el-option
+                          v-for="dict in dict.type.jiayuhua_package_fee_type"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
+                        ></el-option>
+                      </el-select>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="滞箱费归属" prop="targetPortDelayFeeBelongs">
+                      <el-input v-model="form.targetPortDelayFeeBelongs" placeholder="请输入目的港滞箱费归属"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="洗箱费" prop="targetPortWashFee">
+                      <el-input v-model="form.targetPortWashFee" placeholder="请输入目的港洗箱费"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="洗箱费类型" prop="targetPortWashFeeType">
+                      <el-select v-model="form.targetPortWashFeeType" placeholder="请选择目的港洗箱费类型">
+                        <el-option
+                          v-for="dict in dict.type.jiayuhua_package_fee_type"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
+                        ></el-option>
+                      </el-select>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="洗箱费归属" prop="targetPortWashFeeBelongs">
+                      <el-input v-model="form.targetPortWashFeeBelongs" placeholder="请输入目的港洗箱费归属"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="修箱费" prop="targetPortFixFee">
+                      <el-input v-model="form.targetPortFixFee" placeholder="请输入目的港修箱费"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="修箱费类型" prop="targetPortFixFeeType">
+                      <el-select v-model="form.targetPortFixFeeType" placeholder="请选择目的港修箱费类型">
+                        <el-option
+                          v-for="dict in dict.type.jiayuhua_package_fee_type"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
+                        ></el-option>
+                      </el-select>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="修箱费归属" prop="targetPortFixFeeBelongs">
+                      <el-input v-model="form.targetPortFixFeeBelongs" placeholder="请输入目的港修箱费归属"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="还柜费" prop="targetPortReturnFee">
+                      <el-input v-model="form.targetPortReturnFee" placeholder="请输入目的港还柜费"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="还柜费类型" prop="targetPortReturnFeeType">
+                      <el-select v-model="form.targetPortReturnFeeType" placeholder="请选择目的港还柜费类型">
+                        <el-option
+                          v-for="dict in dict.type.jiayuhua_package_fee_type"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
+                        ></el-option>
+                      </el-select>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="还柜费归属" prop="targetPortReturnFeeBelongs">
+                      <el-input v-model="form.targetPortReturnFeeBelongs" placeholder="请输入目的港还柜费归属"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="thc费" prop="targetPortThcFee">
+                      <el-input v-model="form.targetPortThcFee" placeholder="请输入目的港thc费"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="thc费类型" prop="targetPortThcFeeType">
+                      <el-select v-model="form.targetPortThcFeeType" placeholder="请选择目的港thc费类型">
+                        <el-option
+                          v-for="dict in dict.type.jiayuhua_package_fee_type"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
+                        ></el-option>
+                      </el-select>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="thc费归属" prop="targetPortThcFeeBelongs">
+                      <el-input v-model="form.targetPortThcFeeBelongs" placeholder="请输入目的港thc费归属"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="电子信息服务费" prop="targetPortInfoFee">
+                      <el-input v-model="form.targetPortInfoFee" placeholder="请输入目的港电子信息服务费"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="电子信息服务费类型" prop="targetPortInfoFeeType">
+                      <el-select v-model="form.targetPortInfoFeeType" placeholder="请选择目的港电子信息服务费类型">
+                        <el-option
+                          v-for="dict in dict.type.jiayuhua_package_fee_type"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
+                        ></el-option>
+                      </el-select>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="电子信息服务费归属" prop="targetPortInfoFeeBelongs">
+                      <el-input v-model="form.targetPortInfoFeeBelongs" placeholder="请输入目的港电子信息服务费归属"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="其他费用" prop="targetPortExtFee">
+                      <el-input v-model="form.targetPortExtFee" placeholder="请输入目的港其他费"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="其他费用类型" prop="targetPortExtFeeType">
+                      <el-select v-model="form.targetPortExtFeeType" placeholder="请选择目的港其他费类型">
+                        <el-option
+                          v-for="dict in dict.type.jiayuhua_package_fee_type"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
+                        ></el-option>
+                      </el-select>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="其他费用归属" prop="targetPortExtFeeBelongs">
+                      <el-input v-model="form.targetPortExtFeeBelongs" placeholder="请输入目的港其他费归属"/>
+                    </el-form-item>
+                  </el-col>
+                </el-row>
+              </el-tab-pane>
+              <el-tab-pane label="目的港磅信息">
+                <el-row :gutter="20">
+                  <el-col :span="4">
+                    <el-form-item label="磅重日期" prop="targetPortPoundDate">
+                      <el-date-picker clearable
+                                      v-model="form.targetPortPoundDate"
+                                      type="date"
+                                      value-format="yyyy-MM-dd"
+                                      placeholder="请选择目的磅重日期">
+                      </el-date-picker>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="磅单编号" prop="targetPortPoundNum">
+                      <el-input v-model="form.targetPortPoundNum" placeholder="请输入目的磅单编号"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="磅重" prop="targetPortPoundWeight">
+                      <el-input v-model="form.targetPortPoundWeight" placeholder="请输入目的磅重"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="港磅负责人" prop="targetPortPoundPrincipal">
+                      <user-select v-model="form.targetPortPoundPrincipal"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="24">
+                    <el-form-item label="港磅备注" prop="targetPortPoundRemark">
+                      <el-input v-model="form.targetPortPoundRemark" type="textarea" placeholder="请输入内容"/>
+                    </el-form-item>
+                  </el-col>
+                </el-row>
+              </el-tab-pane>
+              <el-tab-pane label="卸船信息">
+                <el-row :gutter="20">
+                  <el-col :span="4">
+                    <el-form-item label="卸船日期" prop="unloadDate">
+                      <el-date-picker clearable
+                                      v-model="form.unloadDate"
+                                      type="date"
+                                      value-format="yyyy-MM-dd"
+                                      placeholder="请选择卸船日期">
+                      </el-date-picker>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="免堆期(天)" prop="unloadFreeDays">
+                      <el-input v-model="form.unloadFreeDays" placeholder="请输入免堆期(天)"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="卸船负责人" prop="unloadPrincipal">
+                      <user-select v-model="form.unloadPrincipal"/>
+                    </el-form-item>
+                  </el-col>
+                </el-row>
+              </el-tab-pane>
+              <el-tab-pane label="目的仓库信息">
+                <el-row :gutter="20">
+                  <el-col :span="4">
+                    <el-form-item label="目的仓库" prop="targetStoreId">
+                      <store-unit-select v-model="form.targetStoreId"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="目的仓陆运id" prop="targetLandTransportId">
+                      <el-input v-model="form.targetLandTransportId" placeholder="请输入目的仓陆运id"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="入库单" prop="storageId">
+                      <store-storage-select v-model="form.storageId"/>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="24">
+                    <el-form-item label="备注" prop="remark">
+                      <el-input v-model="form.remark" type="textarea" placeholder="请输入内容"/>
+                    </el-form-item>
+                  </el-col>
+                </el-row>
+              </el-tab-pane>
+            </el-tabs>
+          </el-col>
+        </el-row>
+      </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button type="primary" @click="submitForm">确 定</el-button>
+        <el-button @click="cancel">取 消</el-button>
+      </div>
+    </el-dialog>
+  </div>
+</template>
+
+<script>
+import {listPackage, getPackage, delPackage, addPackage, updatePackage} from "@/api/transport/package";
+import ProductSelect from "@/components/Product/ProductSelect.vue";
+import StoreOutboundSelect from "@/components/StoreOutbound/StoreOutboundSelect.vue";
+import UserSelect from "@/components/SysUser/UserSelect.vue";
+import StoreUnitSelect from "@/components/StoreUnit/StoreUnitSelect.vue";
+import PortSelect from "@/components/port/PortSelect.vue";
+import StoreStorageSelect from "@/components/StoreStorage/StoreStorageSelect.vue";
+
+export default {
+  name: "Package",
+  components: {StoreStorageSelect, PortSelect, StoreUnitSelect, UserSelect, StoreOutboundSelect, ProductSelect},
+  dicts: ['jiayuhua_belong', 'jiayuhua_package_fee_type', 'jiayuhua_package_status', 'jiayuhua_yes_no'],
+  data() {
+    return {
+      // 信息弹窗
+      infoDisplay: {
+        open: false,
+      },
+      // 遮罩层
+      loading: true,
+      // 选中数组
+      ids: [],
+      // 非单个禁用
+      single: true,
+      // 非多个禁用
+      multiple: true,
+      // 显示搜索条件
+      showSearch: true,
+      // 总条数
+      total: 0,
+      // 集装箱表格数据
+      packageList: [],
+      // 弹出层标题
+      title: "",
+      // 是否显示弹出层
+      open: false,
+      // 备注时间范围
+      daterangePackageDate: [],
+      // 备注时间范围
+      daterangeInspectDate: [],
+      // 备注时间范围
+      daterangeUnloadDate: [],
+      // 查询参数
+      queryParams: {
+        pageNum: 1,
+        pageSize: 10,
+        parentId: null,
+        num: null,
+        weather: null,
+        status: null,
+        seaTransportId: null,
+        productId: null,
+        productCount: null,
+        productInvoicePrice: null,
+        outboundId: null,
+        packageDate: null,
+        packageAddress: null,
+        packagePrincipal: null,
+        packageRemark: null,
+        inspectDate: null,
+        inspectSealNum: null,
+        inspectPackageCapacity: null,
+        inspectPackageWeight: null,
+        inspectInboundTrumpet: null,
+        inspectMoistureContent: null,
+        inspectDamageRatio: null,
+        inspectExtQualityStatus: null,
+        inspectQualityType: null,
+        inspectOrigin: null,
+        inspectStick: null,
+        inspectFoam: null,
+        inspectMedic: null,
+        inspectVomitoxin: null,
+        inspectGibberellins: null,
+        inspectPrincipal: null,
+        inspectRemark: null,
+        startStoreId: null,
+        startLandTransportId: null,
+        startPortPoundDate: null,
+        startPortPoundNum: null,
+        startPortPoundWeight: null,
+        startPortPoundPrincipal: null,
+        startPortPoundRemark: null,
+        startPortId: null,
+        startPortChargeFee: null,
+        startPortChargeFeeType: null,
+        startPortChargeFeeBelongs: null,
+        startPortBillFee: null,
+        startPortBillFeeType: null,
+        startPortBillFeeBelongs: null,
+        startPortOrderFee: null,
+        startPortOrderFeeType: null,
+        startPortOrderFeeBelongs: null,
+        startPortInvoiceFee: null,
+        startPortInvoiceFeeType: null,
+        startPortInvoiceFeeBelongs: null,
+        startPortPoundFee: null,
+        startPortPoundFeeType: null,
+        startPortPoundFeeBelongs: null,
+        startPortDelayFee: null,
+        startPortDelayFeeType: null,
+        startPortDelayFeeBelongs: null,
+        startPortWashFee: null,
+        startPortWashFeeType: null,
+        startPortWashFeeBelongs: null,
+        startPortFixFee: null,
+        startPortFixFeeType: null,
+        startPortFixFeeBelongs: null,
+        startPortExtFee: null,
+        startPortExtFeeType: null,
+        startPortExtFeeBelongs: null,
+        targetPortId: null,
+        targetPortChargeFee: null,
+        targetPortChargeFeeType: null,
+        targetPortChargeFeeBelongs: null,
+        targetPortBillFee: null,
+        targetPortBillFeeType: null,
+        targetPortBillFeeBelongs: null,
+        targetPortOrderFee: null,
+        targetPortOrderFeeType: null,
+        targetPortOrderFeeBelongs: null,
+        targetPortInvoiceFee: null,
+        targetPortInvoiceFeeType: null,
+        targetPortInvoiceFeeBelongs: null,
+        targetPortPoundFee: null,
+        targetPortPoundFeeType: null,
+        targetPortPoundFeeBelongs: null,
+        targetPortDelayFee: null,
+        targetPortDelayFeeType: null,
+        targetPortDelayFeeBelongs: null,
+        targetPortWashFee: null,
+        targetPortWashFeeType: null,
+        targetPortWashFeeBelongs: null,
+        targetPortFixFee: null,
+        targetPortFixFeeType: null,
+        targetPortFixFeeBelongs: null,
+        targetPortReturnFee: null,
+        targetPortReturnFeeType: null,
+        targetPortReturnFeeBelongs: null,
+        targetPortThcFee: null,
+        targetPortThcFeeType: null,
+        targetPortThcFeeBelongs: null,
+        targetPortInfoFee: null,
+        targetPortInfoFeeType: null,
+        targetPortInfoFeeBelongs: null,
+        targetPortExtFee: null,
+        targetPortExtFeeType: null,
+        targetPortExtFeeBelongs: null,
+        targetPortPoundDate: null,
+        targetPortPoundNum: null,
+        targetPortPoundWeight: null,
+        targetPortPoundPrincipal: null,
+        targetPortPoundRemark: null,
+        unloadDate: null,
+        unloadFreeDays: null,
+        unloadPrincipal: null,
+        targetStoreId: null,
+        targetLandTransportId: null,
+        storageId: null,
+      },
+      // 表单参数
+      form: {},
+      // 表单校验
+      rules: {}
+    };
+  },
+  created() {
+    this.getList();
+  },
+  methods: {
+    /** 查询集装箱列表 */
+    getList() {
+      this.loading = true;
+      this.queryParams.params = {};
+      if (null != this.daterangePackageDate && '' != this.daterangePackageDate) {
+        this.queryParams.params["beginPackageDate"] = this.daterangePackageDate[0];
+        this.queryParams.params["endPackageDate"] = this.daterangePackageDate[1];
+      }
+      if (null != this.daterangeInspectDate && '' != this.daterangeInspectDate) {
+        this.queryParams.params["beginInspectDate"] = this.daterangeInspectDate[0];
+        this.queryParams.params["endInspectDate"] = this.daterangeInspectDate[1];
+      }
+      if (null != this.daterangeUnloadDate && '' != this.daterangeUnloadDate) {
+        this.queryParams.params["beginUnloadDate"] = this.daterangeUnloadDate[0];
+        this.queryParams.params["endUnloadDate"] = this.daterangeUnloadDate[1];
+      }
+      listPackage(this.queryParams).then(response => {
+        this.packageList = response.rows;
+        this.total = response.total;
+        this.loading = false;
+      });
+    },
+    // 取消按钮
+    cancel() {
+      this.open = false;
+      this.reset();
+    },
+    // 表单重置
+    reset() {
+      this.form = {
+        id: null,
+        parentId: null,
+        num: null,
+        weather: null,
+        status: null,
+        seaTransportId: null,
+        productId: null,
+        productCount: null,
+        productInvoicePrice: null,
+        outboundId: null,
+        packageDate: null,
+        packageAddress: null,
+        packagePrincipal: null,
+        packageRemark: null,
+        inspectDate: null,
+        inspectSealNum: null,
+        inspectPackageCapacity: null,
+        inspectPackageWeight: null,
+        inspectInboundTrumpet: null,
+        inspectMoistureContent: null,
+        inspectDamageRatio: null,
+        inspectExtQualityStatus: null,
+        inspectQualityType: null,
+        inspectOrigin: null,
+        inspectStick: null,
+        inspectFoam: null,
+        inspectMedic: null,
+        inspectVomitoxin: null,
+        inspectGibberellins: null,
+        inspectPrincipal: null,
+        inspectRemark: null,
+        startStoreId: null,
+        startLandTransportId: null,
+        startPortPoundDate: null,
+        startPortPoundNum: null,
+        startPortPoundWeight: null,
+        startPortPoundPrincipal: null,
+        startPortPoundRemark: null,
+        startPortId: null,
+        startPortChargeFee: null,
+        startPortChargeFeeType: null,
+        startPortChargeFeeBelongs: null,
+        startPortBillFee: null,
+        startPortBillFeeType: null,
+        startPortBillFeeBelongs: null,
+        startPortOrderFee: null,
+        startPortOrderFeeType: null,
+        startPortOrderFeeBelongs: null,
+        startPortInvoiceFee: null,
+        startPortInvoiceFeeType: null,
+        startPortInvoiceFeeBelongs: null,
+        startPortPoundFee: null,
+        startPortPoundFeeType: null,
+        startPortPoundFeeBelongs: null,
+        startPortDelayFee: null,
+        startPortDelayFeeType: null,
+        startPortDelayFeeBelongs: null,
+        startPortWashFee: null,
+        startPortWashFeeType: null,
+        startPortWashFeeBelongs: null,
+        startPortFixFee: null,
+        startPortFixFeeType: null,
+        startPortFixFeeBelongs: null,
+        startPortExtFee: null,
+        startPortExtFeeType: null,
+        startPortExtFeeBelongs: null,
+        targetPortId: null,
+        targetPortChargeFee: null,
+        targetPortChargeFeeType: null,
+        targetPortChargeFeeBelongs: null,
+        targetPortBillFee: null,
+        targetPortBillFeeType: null,
+        targetPortBillFeeBelongs: null,
+        targetPortOrderFee: null,
+        targetPortOrderFeeType: null,
+        targetPortOrderFeeBelongs: null,
+        targetPortInvoiceFee: null,
+        targetPortInvoiceFeeType: null,
+        targetPortInvoiceFeeBelongs: null,
+        targetPortPoundFee: null,
+        targetPortPoundFeeType: null,
+        targetPortPoundFeeBelongs: null,
+        targetPortDelayFee: null,
+        targetPortDelayFeeType: null,
+        targetPortDelayFeeBelongs: null,
+        targetPortWashFee: null,
+        targetPortWashFeeType: null,
+        targetPortWashFeeBelongs: null,
+        targetPortFixFee: null,
+        targetPortFixFeeType: null,
+        targetPortFixFeeBelongs: null,
+        targetPortReturnFee: null,
+        targetPortReturnFeeType: null,
+        targetPortReturnFeeBelongs: null,
+        targetPortThcFee: null,
+        targetPortThcFeeType: null,
+        targetPortThcFeeBelongs: null,
+        targetPortInfoFee: null,
+        targetPortInfoFeeType: null,
+        targetPortInfoFeeBelongs: null,
+        targetPortExtFee: null,
+        targetPortExtFeeType: null,
+        targetPortExtFeeBelongs: null,
+        targetPortPoundDate: null,
+        targetPortPoundNum: null,
+        targetPortPoundWeight: null,
+        targetPortPoundPrincipal: null,
+        targetPortPoundRemark: null,
+        unloadDate: null,
+        unloadFreeDays: null,
+        unloadPrincipal: null,
+        targetStoreId: null,
+        targetLandTransportId: null,
+        storageId: null,
+        remark: null,
+        createBy: null,
+        createTime: null,
+        updateBy: null,
+        updateTime: null
+      };
+      this.resetForm("form");
+    },
+    /** 搜索按钮操作 */
+    handleQuery() {
+      this.queryParams.pageNum = 1;
+      this.getList();
+    },
+    /** 重置按钮操作 */
+    resetQuery() {
+      this.daterangePackageDate = [];
+      this.daterangeInspectDate = [];
+      this.daterangeUnloadDate = [];
+      this.resetForm("queryForm");
+      this.handleQuery();
+    },
+    // 多选框选中数据
+    handleSelectionChange(selection) {
+      this.ids = selection.map(item => item.id)
+      this.single = selection.length !== 1
+      this.multiple = !selection.length
+    },
+    /** 行点击按钮操作 */
+    handleAdd() {
+      this.reset();
+      this.open = true;
+      this.title = "添加集装箱";
+    },
+    /** 修改按钮操作 */
+    handleInfoDisplay(row) {
+      this.reset();
+      const id = row.id || this.ids
+      getPackage(id).then(response => {
+        this.form = response.data;
+        this.infoDisplay.open = true;
+      });
+    },
+    /** 修改按钮操作 */
+    handleUpdate(row) {
+      this.open = true;
+      this.title = "修改集装箱";
+    },
+    /** 提交按钮 */
+    submitForm() {
+      this.$refs["form"].validate(valid => {
+        if (valid) {
+          if (this.form.id != null) {
+            updatePackage(this.form).then(response => {
+              this.$modal.msgSuccess("修改成功");
+              this.open = false;
+              this.getList();
+              getPackage(this.form.id).then(response => {
+                this.form = response.data;
+              });
+            });
+          } else {
+            addPackage(this.form).then(response => {
+              this.$modal.msgSuccess("新增成功");
+              this.open = false;
+              this.getList();
+            });
+          }
+        }
+      });
+    },
+    /** 删除按钮操作 */
+    handleDelete(row) {
+      const ids = row.id || this.ids;
+      this.$modal.confirm('是否确认删除集装箱编号为"' + ids + '"的数据项？').then(function () {
+        return delPackage(ids);
+      }).then(() => {
+        this.getList();
+        this.$modal.msgSuccess("删除成功");
+        this.infoDisplay.open = false;
+      }).catch(() => {
+      });
+    },
+    /** 导出按钮操作 */
+    handleExport() {
+      this.download('transport/package/export', {
+        ...this.queryParams
+      }, `package_${new Date().getTime()}.xlsx`)
+    }
+  }
+};
+</script>

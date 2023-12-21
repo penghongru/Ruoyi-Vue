@@ -1,0 +1,649 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.transport.mapper.ContainerMapper">
+    
+    <resultMap type="Container" id="ContainerResult">
+        <result property="id"    column="id"    />
+        <result property="parentId"    column="parent_id"    />
+        <result property="num"    column="num"    />
+        <result property="weather"    column="weather"    />
+        <result property="status"    column="status"    />
+        <result property="seaTransportId"    column="sea_transport_id"    />
+        <result property="productId"    column="product_id"    />
+        <result property="productCount"    column="product_count"    />
+        <result property="productInvoicePrice"    column="product_invoice_price"    />
+        <result property="outboundId"    column="outbound_id"    />
+        <result property="packageDate"    column="package_date"    />
+        <result property="packageAddress"    column="package_address"    />
+        <result property="packagePrincipal"    column="package_principal"    />
+        <result property="packageRemark"    column="package_remark"    />
+        <result property="inspectDate"    column="inspect_date"    />
+        <result property="inspectSealNum"    column="inspect_seal_num"    />
+        <result property="inspectPackageCapacity"    column="inspect_package_capacity"    />
+        <result property="inspectPackageWeight"    column="inspect_package_weight"    />
+        <result property="inspectInboundTrumpet"    column="inspect_inbound_trumpet"    />
+        <result property="inspectMoistureContent"    column="inspect_moisture_content"    />
+        <result property="inspectDamageRatio"    column="inspect_damage_ratio"    />
+        <result property="inspectExtQualityStatus"    column="inspect_ext_quality_status"    />
+        <result property="inspectQualityType"    column="inspect_quality_type"    />
+        <result property="inspectOrigin"    column="inspect_origin"    />
+        <result property="inspectStick"    column="inspect_stick"    />
+        <result property="inspectFoam"    column="inspect_foam"    />
+        <result property="inspectMedic"    column="inspect_medic"    />
+        <result property="inspectVomitoxin"    column="inspect_vomitoxin"    />
+        <result property="inspectGibberellins"    column="inspect_gibberellins"    />
+        <result property="inspectPrincipal"    column="inspect_principal"    />
+        <result property="inspectRemark"    column="inspect_remark"    />
+        <result property="startStoreId"    column="start_store_id"    />
+        <result property="startLandTransportId"    column="start_land_transport_id"    />
+        <result property="startPortPoundDate"    column="start_port_pound_date"    />
+        <result property="startPortPoundNum"    column="start_port_pound_num"    />
+        <result property="startPortPoundWeight"    column="start_port_pound_weight"    />
+        <result property="startPortPoundPrincipal"    column="start_port_pound_principal"    />
+        <result property="startPortPoundRemark"    column="start_port_pound_remark"    />
+        <result property="startPortId"    column="start_port_id"    />
+        <result property="startPortChargeFee"    column="start_port_charge_fee"    />
+        <result property="startPortChargeFeeType"    column="start_port_charge_fee_type"    />
+        <result property="startPortChargeFeeBelongs"    column="start_port_charge_fee_belongs"    />
+        <result property="startPortBillFee"    column="start_port_bill_fee"    />
+        <result property="startPortBillFeeType"    column="start_port_bill_fee_type"    />
+        <result property="startPortBillFeeBelongs"    column="start_port_bill_fee_belongs"    />
+        <result property="startPortOrderFee"    column="start_port_order_fee"    />
+        <result property="startPortOrderFeeType"    column="start_port_order_fee_type"    />
+        <result property="startPortOrderFeeBelongs"    column="start_port_order_fee_belongs"    />
+        <result property="startPortInvoiceFee"    column="start_port_invoice_fee"    />
+        <result property="startPortInvoiceFeeType"    column="start_port_invoice_fee_type"    />
+        <result property="startPortInvoiceFeeBelongs"    column="start_port_invoice_fee_belongs"    />
+        <result property="startPortPoundFee"    column="start_port_pound_fee"    />
+        <result property="startPortPoundFeeType"    column="start_port_pound_fee_type"    />
+        <result property="startPortPoundFeeBelongs"    column="start_port_pound_fee_belongs"    />
+        <result property="startPortDelayFee"    column="start_port_delay_fee"    />
+        <result property="startPortDelayFeeType"    column="start_port_delay_fee_type"    />
+        <result property="startPortDelayFeeBelongs"    column="start_port_delay_fee_belongs"    />
+        <result property="startPortWashFee"    column="start_port_wash_fee"    />
+        <result property="startPortWashFeeType"    column="start_port_wash_fee_type"    />
+        <result property="startPortWashFeeBelongs"    column="start_port_wash_fee_belongs"    />
+        <result property="startPortFixFee"    column="start_port_fix_fee"    />
+        <result property="startPortFixFeeType"    column="start_port_fix_fee_type"    />
+        <result property="startPortFixFeeBelongs"    column="start_port_fix_fee_belongs"    />
+        <result property="startPortExtFee"    column="start_port_ext_fee"    />
+        <result property="startPortExtFeeType"    column="start_port_ext_fee_type"    />
+        <result property="startPortExtFeeBelongs"    column="start_port_ext_fee_belongs"    />
+        <result property="targetPortId"    column="target_port_id"    />
+        <result property="targetPortChargeFee"    column="target_port_charge_fee"    />
+        <result property="targetPortChargeFeeType"    column="target_port_charge_fee_type"    />
+        <result property="targetPortChargeFeeBelongs"    column="target_port_charge_fee_belongs"    />
+        <result property="targetPortBillFee"    column="target_port_bill_fee"    />
+        <result property="targetPortBillFeeType"    column="target_port_bill_fee_type"    />
+        <result property="targetPortBillFeeBelongs"    column="target_port_bill_fee_belongs"    />
+        <result property="targetPortOrderFee"    column="target_port_order_fee"    />
+        <result property="targetPortOrderFeeType"    column="target_port_order_fee_type"    />
+        <result property="targetPortOrderFeeBelongs"    column="target_port_order_fee_belongs"    />
+        <result property="targetPortInvoiceFee"    column="target_port_invoice_fee"    />
+        <result property="targetPortInvoiceFeeType"    column="target_port_invoice_fee_type"    />
+        <result property="targetPortInvoiceFeeBelongs"    column="target_port_invoice_fee_belongs"    />
+        <result property="targetPortPoundFee"    column="target_port_pound_fee"    />
+        <result property="targetPortPoundFeeType"    column="target_port_pound_fee_type"    />
+        <result property="targetPortPoundFeeBelongs"    column="target_port_pound_fee_belongs"    />
+        <result property="targetPortDelayFee"    column="target_port_delay_fee"    />
+        <result property="targetPortDelayFeeType"    column="target_port_delay_fee_type"    />
+        <result property="targetPortDelayFeeBelongs"    column="target_port_delay_fee_belongs"    />
+        <result property="targetPortWashFee"    column="target_port_wash_fee"    />
+        <result property="targetPortWashFeeType"    column="target_port_wash_fee_type"    />
+        <result property="targetPortWashFeeBelongs"    column="target_port_wash_fee_belongs"    />
+        <result property="targetPortFixFee"    column="target_port_fix_fee"    />
+        <result property="targetPortFixFeeType"    column="target_port_fix_fee_type"    />
+        <result property="targetPortFixFeeBelongs"    column="target_port_fix_fee_belongs"    />
+        <result property="targetPortReturnFee"    column="target_port_return_fee"    />
+        <result property="targetPortReturnFeeType"    column="target_port_return_fee_type"    />
+        <result property="targetPortReturnFeeBelongs"    column="target_port_return_fee_belongs"    />
+        <result property="targetPortThcFee"    column="target_port_thc_fee"    />
+        <result property="targetPortThcFeeType"    column="target_port_thc_fee_type"    />
+        <result property="targetPortThcFeeBelongs"    column="target_port_thc_fee_belongs"    />
+        <result property="targetPortInfoFee"    column="target_port_info_fee"    />
+        <result property="targetPortInfoFeeType"    column="target_port_info_fee_type"    />
+        <result property="targetPortInfoFeeBelongs"    column="target_port_info_fee_belongs"    />
+        <result property="targetPortExtFee"    column="target_port_ext_fee"    />
+        <result property="targetPortExtFeeType"    column="target_port_ext_fee_type"    />
+        <result property="targetPortExtFeeBelongs"    column="target_port_ext_fee_belongs"    />
+        <result property="targetPortPoundDate"    column="target_port_pound_date"    />
+        <result property="targetPortPoundNum"    column="target_port_pound_num"    />
+        <result property="targetPortPoundWeight"    column="target_port_pound_weight"    />
+        <result property="targetPortPoundPrincipal"    column="target_port_pound_principal"    />
+        <result property="targetPortPoundRemark"    column="target_port_pound_remark"    />
+        <result property="unloadDate"    column="unload_date"    />
+        <result property="unloadFreeDays"    column="unload_free_days"    />
+        <result property="unloadPrincipal"    column="unload_principal"    />
+        <result property="targetStoreId"    column="target_store_id"    />
+        <result property="targetLandTransportId"    column="target_land_transport_id"    />
+        <result property="storageId"    column="storage_id"    />
+        <result property="remark"    column="remark"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectContainerVo">
+        select id, parent_id, num, weather, status, sea_transport_id, product_id, product_count, product_invoice_price, outbound_id, package_date, package_address, package_principal, package_remark, inspect_date, inspect_seal_num, inspect_package_capacity, inspect_package_weight, inspect_inbound_trumpet, inspect_moisture_content, inspect_damage_ratio, inspect_ext_quality_status, inspect_quality_type, inspect_origin, inspect_stick, inspect_foam, inspect_medic, inspect_vomitoxin, inspect_gibberellins, inspect_principal, inspect_remark, start_store_id, start_land_transport_id, start_port_pound_date, start_port_pound_num, start_port_pound_weight, start_port_pound_principal, start_port_pound_remark, start_port_id, start_port_charge_fee, start_port_charge_fee_type, start_port_charge_fee_belongs, start_port_bill_fee, start_port_bill_fee_type, start_port_bill_fee_belongs, start_port_order_fee, start_port_order_fee_type, start_port_order_fee_belongs, start_port_invoice_fee, start_port_invoice_fee_type, start_port_invoice_fee_belongs, start_port_pound_fee, start_port_pound_fee_type, start_port_pound_fee_belongs, start_port_delay_fee, start_port_delay_fee_type, start_port_delay_fee_belongs, start_port_wash_fee, start_port_wash_fee_type, start_port_wash_fee_belongs, start_port_fix_fee, start_port_fix_fee_type, start_port_fix_fee_belongs, start_port_ext_fee, start_port_ext_fee_type, start_port_ext_fee_belongs, target_port_id, target_port_charge_fee, target_port_charge_fee_type, target_port_charge_fee_belongs, target_port_bill_fee, target_port_bill_fee_type, target_port_bill_fee_belongs, target_port_order_fee, target_port_order_fee_type, target_port_order_fee_belongs, target_port_invoice_fee, target_port_invoice_fee_type, target_port_invoice_fee_belongs, target_port_pound_fee, target_port_pound_fee_type, target_port_pound_fee_belongs, target_port_delay_fee, target_port_delay_fee_type, target_port_delay_fee_belongs, target_port_wash_fee, target_port_wash_fee_type, target_port_wash_fee_belongs, target_port_fix_fee, target_port_fix_fee_type, target_port_fix_fee_belongs, target_port_return_fee, target_port_return_fee_type, target_port_return_fee_belongs, target_port_thc_fee, target_port_thc_fee_type, target_port_thc_fee_belongs, target_port_info_fee, target_port_info_fee_type, target_port_info_fee_belongs, target_port_ext_fee, target_port_ext_fee_type, target_port_ext_fee_belongs, target_port_pound_date, target_port_pound_num, target_port_pound_weight, target_port_pound_principal, target_port_pound_remark, unload_date, unload_free_days, unload_principal, target_store_id, target_land_transport_id, storage_id, remark, create_by, create_time, update_by, update_time from jiayuhua_container
+    </sql>
+
+    <select id="selectContainerListByIds" parameterType="String" resultMap="ContainerResult">
+        <include refid="selectContainerVo"/>
+        where
+        id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        order by update_time desc
+    </select>
+
+    <select id="selectContainerList" parameterType="Container" resultMap="ContainerResult">
+        <include refid="selectContainerVo"/>
+        <where>  
+            <if test="parentId != null "> and parent_id = #{parentId}</if>
+            <if test="num != null  and num != ''"> and num like concat('%', #{num}, '%')</if>
+            <if test="weather != null  and weather != ''"> and weather = #{weather}</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+            <if test="seaTransportId != null "> and sea_transport_id = #{seaTransportId}</if>
+            <if test="productId != null "> and product_id = #{productId}</if>
+            <if test="productCount != null  and productCount != ''"> and product_count = #{productCount}</if>
+            <if test="productInvoicePrice != null  and productInvoicePrice != ''"> and product_invoice_price = #{productInvoicePrice}</if>
+            <if test="outboundId != null "> and outbound_id = #{outboundId}</if>
+            <if test="params.beginPackageDate != null and params.beginPackageDate != '' and params.endPackageDate != null and params.endPackageDate != ''"> and package_date between #{params.beginPackageDate} and #{params.endPackageDate}</if>
+            <if test="packageAddress != null  and packageAddress != ''"> and package_address = #{packageAddress}</if>
+            <if test="packagePrincipal != null "> and package_principal = #{packagePrincipal}</if>
+            <if test="packageRemark != null  and packageRemark != ''"> and package_remark = #{packageRemark}</if>
+            <if test="params.beginInspectDate != null and params.beginInspectDate != '' and params.endInspectDate != null and params.endInspectDate != ''"> and inspect_date between #{params.beginInspectDate} and #{params.endInspectDate}</if>
+            <if test="inspectSealNum != null  and inspectSealNum != ''"> and inspect_seal_num = #{inspectSealNum}</if>
+            <if test="inspectPackageCapacity != null  and inspectPackageCapacity != ''"> and inspect_package_capacity = #{inspectPackageCapacity}</if>
+            <if test="inspectPackageWeight != null  and inspectPackageWeight != ''"> and inspect_package_weight = #{inspectPackageWeight}</if>
+            <if test="inspectInboundTrumpet != null  and inspectInboundTrumpet != ''"> and inspect_inbound_trumpet = #{inspectInboundTrumpet}</if>
+            <if test="inspectMoistureContent != null  and inspectMoistureContent != ''"> and inspect_moisture_content = #{inspectMoistureContent}</if>
+            <if test="inspectDamageRatio != null  and inspectDamageRatio != ''"> and inspect_damage_ratio = #{inspectDamageRatio}</if>
+            <if test="inspectExtQualityStatus != null  and inspectExtQualityStatus != ''"> and inspect_ext_quality_status = #{inspectExtQualityStatus}</if>
+            <if test="inspectQualityType != null  and inspectQualityType != ''"> and inspect_quality_type = #{inspectQualityType}</if>
+            <if test="inspectOrigin != null  and inspectOrigin != ''"> and inspect_origin = #{inspectOrigin}</if>
+            <if test="inspectStick != null  and inspectStick != ''"> and inspect_stick = #{inspectStick}</if>
+            <if test="inspectFoam != null  and inspectFoam != ''"> and inspect_foam = #{inspectFoam}</if>
+            <if test="inspectMedic != null  and inspectMedic != ''"> and inspect_medic = #{inspectMedic}</if>
+            <if test="inspectVomitoxin != null  and inspectVomitoxin != ''"> and inspect_vomitoxin = #{inspectVomitoxin}</if>
+            <if test="inspectGibberellins != null  and inspectGibberellins != ''"> and inspect_gibberellins = #{inspectGibberellins}</if>
+            <if test="inspectPrincipal != null "> and inspect_principal = #{inspectPrincipal}</if>
+            <if test="inspectRemark != null  and inspectRemark != ''"> and inspect_remark = #{inspectRemark}</if>
+            <if test="startStoreId != null "> and start_store_id = #{startStoreId}</if>
+            <if test="startLandTransportId != null "> and start_land_transport_id = #{startLandTransportId}</if>
+            <if test="startPortPoundDate != null "> and start_port_pound_date = #{startPortPoundDate}</if>
+            <if test="startPortPoundNum != null  and startPortPoundNum != ''"> and start_port_pound_num = #{startPortPoundNum}</if>
+            <if test="startPortPoundWeight != null  and startPortPoundWeight != ''"> and start_port_pound_weight = #{startPortPoundWeight}</if>
+            <if test="startPortPoundPrincipal != null "> and start_port_pound_principal = #{startPortPoundPrincipal}</if>
+            <if test="startPortPoundRemark != null  and startPortPoundRemark != ''"> and start_port_pound_remark = #{startPortPoundRemark}</if>
+            <if test="startPortId != null "> and start_port_id = #{startPortId}</if>
+            <if test="startPortChargeFee != null  and startPortChargeFee != ''"> and start_port_charge_fee = #{startPortChargeFee}</if>
+            <if test="startPortChargeFeeType != null  and startPortChargeFeeType != ''"> and start_port_charge_fee_type = #{startPortChargeFeeType}</if>
+            <if test="startPortChargeFeeBelongs != null  and startPortChargeFeeBelongs != ''"> and start_port_charge_fee_belongs = #{startPortChargeFeeBelongs}</if>
+            <if test="startPortBillFee != null  and startPortBillFee != ''"> and start_port_bill_fee = #{startPortBillFee}</if>
+            <if test="startPortBillFeeType != null  and startPortBillFeeType != ''"> and start_port_bill_fee_type = #{startPortBillFeeType}</if>
+            <if test="startPortBillFeeBelongs != null  and startPortBillFeeBelongs != ''"> and start_port_bill_fee_belongs = #{startPortBillFeeBelongs}</if>
+            <if test="startPortOrderFee != null  and startPortOrderFee != ''"> and start_port_order_fee = #{startPortOrderFee}</if>
+            <if test="startPortOrderFeeType != null  and startPortOrderFeeType != ''"> and start_port_order_fee_type = #{startPortOrderFeeType}</if>
+            <if test="startPortOrderFeeBelongs != null  and startPortOrderFeeBelongs != ''"> and start_port_order_fee_belongs = #{startPortOrderFeeBelongs}</if>
+            <if test="startPortInvoiceFee != null  and startPortInvoiceFee != ''"> and start_port_invoice_fee = #{startPortInvoiceFee}</if>
+            <if test="startPortInvoiceFeeType != null  and startPortInvoiceFeeType != ''"> and start_port_invoice_fee_type = #{startPortInvoiceFeeType}</if>
+            <if test="startPortInvoiceFeeBelongs != null  and startPortInvoiceFeeBelongs != ''"> and start_port_invoice_fee_belongs = #{startPortInvoiceFeeBelongs}</if>
+            <if test="startPortPoundFee != null  and startPortPoundFee != ''"> and start_port_pound_fee = #{startPortPoundFee}</if>
+            <if test="startPortPoundFeeType != null  and startPortPoundFeeType != ''"> and start_port_pound_fee_type = #{startPortPoundFeeType}</if>
+            <if test="startPortPoundFeeBelongs != null  and startPortPoundFeeBelongs != ''"> and start_port_pound_fee_belongs = #{startPortPoundFeeBelongs}</if>
+            <if test="startPortDelayFee != null  and startPortDelayFee != ''"> and start_port_delay_fee = #{startPortDelayFee}</if>
+            <if test="startPortDelayFeeType != null  and startPortDelayFeeType != ''"> and start_port_delay_fee_type = #{startPortDelayFeeType}</if>
+            <if test="startPortDelayFeeBelongs != null  and startPortDelayFeeBelongs != ''"> and start_port_delay_fee_belongs = #{startPortDelayFeeBelongs}</if>
+            <if test="startPortWashFee != null  and startPortWashFee != ''"> and start_port_wash_fee = #{startPortWashFee}</if>
+            <if test="startPortWashFeeType != null  and startPortWashFeeType != ''"> and start_port_wash_fee_type = #{startPortWashFeeType}</if>
+            <if test="startPortWashFeeBelongs != null  and startPortWashFeeBelongs != ''"> and start_port_wash_fee_belongs = #{startPortWashFeeBelongs}</if>
+            <if test="startPortFixFee != null  and startPortFixFee != ''"> and start_port_fix_fee = #{startPortFixFee}</if>
+            <if test="startPortFixFeeType != null  and startPortFixFeeType != ''"> and start_port_fix_fee_type = #{startPortFixFeeType}</if>
+            <if test="startPortFixFeeBelongs != null  and startPortFixFeeBelongs != ''"> and start_port_fix_fee_belongs = #{startPortFixFeeBelongs}</if>
+            <if test="startPortExtFee != null  and startPortExtFee != ''"> and start_port_ext_fee = #{startPortExtFee}</if>
+            <if test="startPortExtFeeType != null  and startPortExtFeeType != ''"> and start_port_ext_fee_type = #{startPortExtFeeType}</if>
+            <if test="startPortExtFeeBelongs != null  and startPortExtFeeBelongs != ''"> and start_port_ext_fee_belongs = #{startPortExtFeeBelongs}</if>
+            <if test="targetPortId != null "> and target_port_id = #{targetPortId}</if>
+            <if test="targetPortChargeFee != null  and targetPortChargeFee != ''"> and target_port_charge_fee = #{targetPortChargeFee}</if>
+            <if test="targetPortChargeFeeType != null  and targetPortChargeFeeType != ''"> and target_port_charge_fee_type = #{targetPortChargeFeeType}</if>
+            <if test="targetPortChargeFeeBelongs != null  and targetPortChargeFeeBelongs != ''"> and target_port_charge_fee_belongs = #{targetPortChargeFeeBelongs}</if>
+            <if test="targetPortBillFee != null  and targetPortBillFee != ''"> and target_port_bill_fee = #{targetPortBillFee}</if>
+            <if test="targetPortBillFeeType != null  and targetPortBillFeeType != ''"> and target_port_bill_fee_type = #{targetPortBillFeeType}</if>
+            <if test="targetPortBillFeeBelongs != null  and targetPortBillFeeBelongs != ''"> and target_port_bill_fee_belongs = #{targetPortBillFeeBelongs}</if>
+            <if test="targetPortOrderFee != null  and targetPortOrderFee != ''"> and target_port_order_fee = #{targetPortOrderFee}</if>
+            <if test="targetPortOrderFeeType != null  and targetPortOrderFeeType != ''"> and target_port_order_fee_type = #{targetPortOrderFeeType}</if>
+            <if test="targetPortOrderFeeBelongs != null  and targetPortOrderFeeBelongs != ''"> and target_port_order_fee_belongs = #{targetPortOrderFeeBelongs}</if>
+            <if test="targetPortInvoiceFee != null  and targetPortInvoiceFee != ''"> and target_port_invoice_fee = #{targetPortInvoiceFee}</if>
+            <if test="targetPortInvoiceFeeType != null  and targetPortInvoiceFeeType != ''"> and target_port_invoice_fee_type = #{targetPortInvoiceFeeType}</if>
+            <if test="targetPortInvoiceFeeBelongs != null  and targetPortInvoiceFeeBelongs != ''"> and target_port_invoice_fee_belongs = #{targetPortInvoiceFeeBelongs}</if>
+            <if test="targetPortPoundFee != null  and targetPortPoundFee != ''"> and target_port_pound_fee = #{targetPortPoundFee}</if>
+            <if test="targetPortPoundFeeType != null  and targetPortPoundFeeType != ''"> and target_port_pound_fee_type = #{targetPortPoundFeeType}</if>
+            <if test="targetPortPoundFeeBelongs != null  and targetPortPoundFeeBelongs != ''"> and target_port_pound_fee_belongs = #{targetPortPoundFeeBelongs}</if>
+            <if test="targetPortDelayFee != null  and targetPortDelayFee != ''"> and target_port_delay_fee = #{targetPortDelayFee}</if>
+            <if test="targetPortDelayFeeType != null  and targetPortDelayFeeType != ''"> and target_port_delay_fee_type = #{targetPortDelayFeeType}</if>
+            <if test="targetPortDelayFeeBelongs != null  and targetPortDelayFeeBelongs != ''"> and target_port_delay_fee_belongs = #{targetPortDelayFeeBelongs}</if>
+            <if test="targetPortWashFee != null  and targetPortWashFee != ''"> and target_port_wash_fee = #{targetPortWashFee}</if>
+            <if test="targetPortWashFeeType != null  and targetPortWashFeeType != ''"> and target_port_wash_fee_type = #{targetPortWashFeeType}</if>
+            <if test="targetPortWashFeeBelongs != null  and targetPortWashFeeBelongs != ''"> and target_port_wash_fee_belongs = #{targetPortWashFeeBelongs}</if>
+            <if test="targetPortFixFee != null  and targetPortFixFee != ''"> and target_port_fix_fee = #{targetPortFixFee}</if>
+            <if test="targetPortFixFeeType != null  and targetPortFixFeeType != ''"> and target_port_fix_fee_type = #{targetPortFixFeeType}</if>
+            <if test="targetPortFixFeeBelongs != null  and targetPortFixFeeBelongs != ''"> and target_port_fix_fee_belongs = #{targetPortFixFeeBelongs}</if>
+            <if test="targetPortReturnFee != null  and targetPortReturnFee != ''"> and target_port_return_fee = #{targetPortReturnFee}</if>
+            <if test="targetPortReturnFeeType != null  and targetPortReturnFeeType != ''"> and target_port_return_fee_type = #{targetPortReturnFeeType}</if>
+            <if test="targetPortReturnFeeBelongs != null  and targetPortReturnFeeBelongs != ''"> and target_port_return_fee_belongs = #{targetPortReturnFeeBelongs}</if>
+            <if test="targetPortThcFee != null  and targetPortThcFee != ''"> and target_port_thc_fee = #{targetPortThcFee}</if>
+            <if test="targetPortThcFeeType != null  and targetPortThcFeeType != ''"> and target_port_thc_fee_type = #{targetPortThcFeeType}</if>
+            <if test="targetPortThcFeeBelongs != null  and targetPortThcFeeBelongs != ''"> and target_port_thc_fee_belongs = #{targetPortThcFeeBelongs}</if>
+            <if test="targetPortInfoFee != null  and targetPortInfoFee != ''"> and target_port_info_fee = #{targetPortInfoFee}</if>
+            <if test="targetPortInfoFeeType != null  and targetPortInfoFeeType != ''"> and target_port_info_fee_type = #{targetPortInfoFeeType}</if>
+            <if test="targetPortInfoFeeBelongs != null  and targetPortInfoFeeBelongs != ''"> and target_port_info_fee_belongs = #{targetPortInfoFeeBelongs}</if>
+            <if test="targetPortExtFee != null  and targetPortExtFee != ''"> and target_port_ext_fee = #{targetPortExtFee}</if>
+            <if test="targetPortExtFeeType != null  and targetPortExtFeeType != ''"> and target_port_ext_fee_type = #{targetPortExtFeeType}</if>
+            <if test="targetPortExtFeeBelongs != null  and targetPortExtFeeBelongs != ''"> and target_port_ext_fee_belongs = #{targetPortExtFeeBelongs}</if>
+            <if test="targetPortPoundDate != null "> and target_port_pound_date = #{targetPortPoundDate}</if>
+            <if test="targetPortPoundNum != null  and targetPortPoundNum != ''"> and target_port_pound_num = #{targetPortPoundNum}</if>
+            <if test="targetPortPoundWeight != null  and targetPortPoundWeight != ''"> and target_port_pound_weight = #{targetPortPoundWeight}</if>
+            <if test="targetPortPoundPrincipal != null "> and target_port_pound_principal = #{targetPortPoundPrincipal}</if>
+            <if test="targetPortPoundRemark != null  and targetPortPoundRemark != ''"> and target_port_pound_remark = #{targetPortPoundRemark}</if>
+            <if test="params.beginUnloadDate != null and params.beginUnloadDate != '' and params.endUnloadDate != null and params.endUnloadDate != ''"> and unload_date between #{params.beginUnloadDate} and #{params.endUnloadDate}</if>
+            <if test="unloadFreeDays != null  and unloadFreeDays != ''"> and unload_free_days = #{unloadFreeDays}</if>
+            <if test="unloadPrincipal != null "> and unload_principal = #{unloadPrincipal}</if>
+            <if test="targetStoreId != null "> and target_store_id = #{targetStoreId}</if>
+            <if test="targetLandTransportId != null "> and target_land_transport_id = #{targetLandTransportId}</if>
+            <if test="storageId != null "> and storage_id = #{storageId}</if>
+        </where>
+        order by update_time desc
+    </select>
+    
+    <select id="selectContainerById" parameterType="Long" resultMap="ContainerResult">
+        <include refid="selectContainerVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertContainer" parameterType="Container" useGeneratedKeys="true" keyProperty="id">
+        insert into jiayuhua_container
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="parentId != null">parent_id,</if>
+            <if test="num != null">num,</if>
+            <if test="weather != null">weather,</if>
+            <if test="status != null">status,</if>
+            <if test="seaTransportId != null">sea_transport_id,</if>
+            <if test="productId != null">product_id,</if>
+            <if test="productCount != null">product_count,</if>
+            <if test="productInvoicePrice != null">product_invoice_price,</if>
+            <if test="outboundId != null">outbound_id,</if>
+            <if test="packageDate != null">package_date,</if>
+            <if test="packageAddress != null">package_address,</if>
+            <if test="packagePrincipal != null">package_principal,</if>
+            <if test="packageRemark != null">package_remark,</if>
+            <if test="inspectDate != null">inspect_date,</if>
+            <if test="inspectSealNum != null">inspect_seal_num,</if>
+            <if test="inspectPackageCapacity != null">inspect_package_capacity,</if>
+            <if test="inspectPackageWeight != null">inspect_package_weight,</if>
+            <if test="inspectInboundTrumpet != null">inspect_inbound_trumpet,</if>
+            <if test="inspectMoistureContent != null">inspect_moisture_content,</if>
+            <if test="inspectDamageRatio != null">inspect_damage_ratio,</if>
+            <if test="inspectExtQualityStatus != null">inspect_ext_quality_status,</if>
+            <if test="inspectQualityType != null">inspect_quality_type,</if>
+            <if test="inspectOrigin != null">inspect_origin,</if>
+            <if test="inspectStick != null">inspect_stick,</if>
+            <if test="inspectFoam != null">inspect_foam,</if>
+            <if test="inspectMedic != null">inspect_medic,</if>
+            <if test="inspectVomitoxin != null">inspect_vomitoxin,</if>
+            <if test="inspectGibberellins != null">inspect_gibberellins,</if>
+            <if test="inspectPrincipal != null">inspect_principal,</if>
+            <if test="inspectRemark != null">inspect_remark,</if>
+            <if test="startStoreId != null">start_store_id,</if>
+            <if test="startLandTransportId != null">start_land_transport_id,</if>
+            <if test="startPortPoundDate != null">start_port_pound_date,</if>
+            <if test="startPortPoundNum != null">start_port_pound_num,</if>
+            <if test="startPortPoundWeight != null">start_port_pound_weight,</if>
+            <if test="startPortPoundPrincipal != null">start_port_pound_principal,</if>
+            <if test="startPortPoundRemark != null">start_port_pound_remark,</if>
+            <if test="startPortId != null">start_port_id,</if>
+            <if test="startPortChargeFee != null">start_port_charge_fee,</if>
+            <if test="startPortChargeFeeType != null">start_port_charge_fee_type,</if>
+            <if test="startPortChargeFeeBelongs != null">start_port_charge_fee_belongs,</if>
+            <if test="startPortBillFee != null">start_port_bill_fee,</if>
+            <if test="startPortBillFeeType != null">start_port_bill_fee_type,</if>
+            <if test="startPortBillFeeBelongs != null">start_port_bill_fee_belongs,</if>
+            <if test="startPortOrderFee != null">start_port_order_fee,</if>
+            <if test="startPortOrderFeeType != null">start_port_order_fee_type,</if>
+            <if test="startPortOrderFeeBelongs != null">start_port_order_fee_belongs,</if>
+            <if test="startPortInvoiceFee != null">start_port_invoice_fee,</if>
+            <if test="startPortInvoiceFeeType != null">start_port_invoice_fee_type,</if>
+            <if test="startPortInvoiceFeeBelongs != null">start_port_invoice_fee_belongs,</if>
+            <if test="startPortPoundFee != null">start_port_pound_fee,</if>
+            <if test="startPortPoundFeeType != null">start_port_pound_fee_type,</if>
+            <if test="startPortPoundFeeBelongs != null">start_port_pound_fee_belongs,</if>
+            <if test="startPortDelayFee != null">start_port_delay_fee,</if>
+            <if test="startPortDelayFeeType != null">start_port_delay_fee_type,</if>
+            <if test="startPortDelayFeeBelongs != null">start_port_delay_fee_belongs,</if>
+            <if test="startPortWashFee != null">start_port_wash_fee,</if>
+            <if test="startPortWashFeeType != null">start_port_wash_fee_type,</if>
+            <if test="startPortWashFeeBelongs != null">start_port_wash_fee_belongs,</if>
+            <if test="startPortFixFee != null">start_port_fix_fee,</if>
+            <if test="startPortFixFeeType != null">start_port_fix_fee_type,</if>
+            <if test="startPortFixFeeBelongs != null">start_port_fix_fee_belongs,</if>
+            <if test="startPortExtFee != null">start_port_ext_fee,</if>
+            <if test="startPortExtFeeType != null">start_port_ext_fee_type,</if>
+            <if test="startPortExtFeeBelongs != null">start_port_ext_fee_belongs,</if>
+            <if test="targetPortId != null">target_port_id,</if>
+            <if test="targetPortChargeFee != null">target_port_charge_fee,</if>
+            <if test="targetPortChargeFeeType != null">target_port_charge_fee_type,</if>
+            <if test="targetPortChargeFeeBelongs != null">target_port_charge_fee_belongs,</if>
+            <if test="targetPortBillFee != null">target_port_bill_fee,</if>
+            <if test="targetPortBillFeeType != null">target_port_bill_fee_type,</if>
+            <if test="targetPortBillFeeBelongs != null">target_port_bill_fee_belongs,</if>
+            <if test="targetPortOrderFee != null">target_port_order_fee,</if>
+            <if test="targetPortOrderFeeType != null">target_port_order_fee_type,</if>
+            <if test="targetPortOrderFeeBelongs != null">target_port_order_fee_belongs,</if>
+            <if test="targetPortInvoiceFee != null">target_port_invoice_fee,</if>
+            <if test="targetPortInvoiceFeeType != null">target_port_invoice_fee_type,</if>
+            <if test="targetPortInvoiceFeeBelongs != null">target_port_invoice_fee_belongs,</if>
+            <if test="targetPortPoundFee != null">target_port_pound_fee,</if>
+            <if test="targetPortPoundFeeType != null">target_port_pound_fee_type,</if>
+            <if test="targetPortPoundFeeBelongs != null">target_port_pound_fee_belongs,</if>
+            <if test="targetPortDelayFee != null">target_port_delay_fee,</if>
+            <if test="targetPortDelayFeeType != null">target_port_delay_fee_type,</if>
+            <if test="targetPortDelayFeeBelongs != null">target_port_delay_fee_belongs,</if>
+            <if test="targetPortWashFee != null">target_port_wash_fee,</if>
+            <if test="targetPortWashFeeType != null">target_port_wash_fee_type,</if>
+            <if test="targetPortWashFeeBelongs != null">target_port_wash_fee_belongs,</if>
+            <if test="targetPortFixFee != null">target_port_fix_fee,</if>
+            <if test="targetPortFixFeeType != null">target_port_fix_fee_type,</if>
+            <if test="targetPortFixFeeBelongs != null">target_port_fix_fee_belongs,</if>
+            <if test="targetPortReturnFee != null">target_port_return_fee,</if>
+            <if test="targetPortReturnFeeType != null">target_port_return_fee_type,</if>
+            <if test="targetPortReturnFeeBelongs != null">target_port_return_fee_belongs,</if>
+            <if test="targetPortThcFee != null">target_port_thc_fee,</if>
+            <if test="targetPortThcFeeType != null">target_port_thc_fee_type,</if>
+            <if test="targetPortThcFeeBelongs != null">target_port_thc_fee_belongs,</if>
+            <if test="targetPortInfoFee != null">target_port_info_fee,</if>
+            <if test="targetPortInfoFeeType != null">target_port_info_fee_type,</if>
+            <if test="targetPortInfoFeeBelongs != null">target_port_info_fee_belongs,</if>
+            <if test="targetPortExtFee != null">target_port_ext_fee,</if>
+            <if test="targetPortExtFeeType != null">target_port_ext_fee_type,</if>
+            <if test="targetPortExtFeeBelongs != null">target_port_ext_fee_belongs,</if>
+            <if test="targetPortPoundDate != null">target_port_pound_date,</if>
+            <if test="targetPortPoundNum != null">target_port_pound_num,</if>
+            <if test="targetPortPoundWeight != null">target_port_pound_weight,</if>
+            <if test="targetPortPoundPrincipal != null">target_port_pound_principal,</if>
+            <if test="targetPortPoundRemark != null">target_port_pound_remark,</if>
+            <if test="unloadDate != null">unload_date,</if>
+            <if test="unloadFreeDays != null">unload_free_days,</if>
+            <if test="unloadPrincipal != null">unload_principal,</if>
+            <if test="targetStoreId != null">target_store_id,</if>
+            <if test="targetLandTransportId != null">target_land_transport_id,</if>
+            <if test="storageId != null">storage_id,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="parentId != null">#{parentId},</if>
+            <if test="num != null">#{num},</if>
+            <if test="weather != null">#{weather},</if>
+            <if test="status != null">#{status},</if>
+            <if test="seaTransportId != null">#{seaTransportId},</if>
+            <if test="productId != null">#{productId},</if>
+            <if test="productCount != null">#{productCount},</if>
+            <if test="productInvoicePrice != null">#{productInvoicePrice},</if>
+            <if test="outboundId != null">#{outboundId},</if>
+            <if test="packageDate != null">#{packageDate},</if>
+            <if test="packageAddress != null">#{packageAddress},</if>
+            <if test="packagePrincipal != null">#{packagePrincipal},</if>
+            <if test="packageRemark != null">#{packageRemark},</if>
+            <if test="inspectDate != null">#{inspectDate},</if>
+            <if test="inspectSealNum != null">#{inspectSealNum},</if>
+            <if test="inspectPackageCapacity != null">#{inspectPackageCapacity},</if>
+            <if test="inspectPackageWeight != null">#{inspectPackageWeight},</if>
+            <if test="inspectInboundTrumpet != null">#{inspectInboundTrumpet},</if>
+            <if test="inspectMoistureContent != null">#{inspectMoistureContent},</if>
+            <if test="inspectDamageRatio != null">#{inspectDamageRatio},</if>
+            <if test="inspectExtQualityStatus != null">#{inspectExtQualityStatus},</if>
+            <if test="inspectQualityType != null">#{inspectQualityType},</if>
+            <if test="inspectOrigin != null">#{inspectOrigin},</if>
+            <if test="inspectStick != null">#{inspectStick},</if>
+            <if test="inspectFoam != null">#{inspectFoam},</if>
+            <if test="inspectMedic != null">#{inspectMedic},</if>
+            <if test="inspectVomitoxin != null">#{inspectVomitoxin},</if>
+            <if test="inspectGibberellins != null">#{inspectGibberellins},</if>
+            <if test="inspectPrincipal != null">#{inspectPrincipal},</if>
+            <if test="inspectRemark != null">#{inspectRemark},</if>
+            <if test="startStoreId != null">#{startStoreId},</if>
+            <if test="startLandTransportId != null">#{startLandTransportId},</if>
+            <if test="startPortPoundDate != null">#{startPortPoundDate},</if>
+            <if test="startPortPoundNum != null">#{startPortPoundNum},</if>
+            <if test="startPortPoundWeight != null">#{startPortPoundWeight},</if>
+            <if test="startPortPoundPrincipal != null">#{startPortPoundPrincipal},</if>
+            <if test="startPortPoundRemark != null">#{startPortPoundRemark},</if>
+            <if test="startPortId != null">#{startPortId},</if>
+            <if test="startPortChargeFee != null">#{startPortChargeFee},</if>
+            <if test="startPortChargeFeeType != null">#{startPortChargeFeeType},</if>
+            <if test="startPortChargeFeeBelongs != null">#{startPortChargeFeeBelongs},</if>
+            <if test="startPortBillFee != null">#{startPortBillFee},</if>
+            <if test="startPortBillFeeType != null">#{startPortBillFeeType},</if>
+            <if test="startPortBillFeeBelongs != null">#{startPortBillFeeBelongs},</if>
+            <if test="startPortOrderFee != null">#{startPortOrderFee},</if>
+            <if test="startPortOrderFeeType != null">#{startPortOrderFeeType},</if>
+            <if test="startPortOrderFeeBelongs != null">#{startPortOrderFeeBelongs},</if>
+            <if test="startPortInvoiceFee != null">#{startPortInvoiceFee},</if>
+            <if test="startPortInvoiceFeeType != null">#{startPortInvoiceFeeType},</if>
+            <if test="startPortInvoiceFeeBelongs != null">#{startPortInvoiceFeeBelongs},</if>
+            <if test="startPortPoundFee != null">#{startPortPoundFee},</if>
+            <if test="startPortPoundFeeType != null">#{startPortPoundFeeType},</if>
+            <if test="startPortPoundFeeBelongs != null">#{startPortPoundFeeBelongs},</if>
+            <if test="startPortDelayFee != null">#{startPortDelayFee},</if>
+            <if test="startPortDelayFeeType != null">#{startPortDelayFeeType},</if>
+            <if test="startPortDelayFeeBelongs != null">#{startPortDelayFeeBelongs},</if>
+            <if test="startPortWashFee != null">#{startPortWashFee},</if>
+            <if test="startPortWashFeeType != null">#{startPortWashFeeType},</if>
+            <if test="startPortWashFeeBelongs != null">#{startPortWashFeeBelongs},</if>
+            <if test="startPortFixFee != null">#{startPortFixFee},</if>
+            <if test="startPortFixFeeType != null">#{startPortFixFeeType},</if>
+            <if test="startPortFixFeeBelongs != null">#{startPortFixFeeBelongs},</if>
+            <if test="startPortExtFee != null">#{startPortExtFee},</if>
+            <if test="startPortExtFeeType != null">#{startPortExtFeeType},</if>
+            <if test="startPortExtFeeBelongs != null">#{startPortExtFeeBelongs},</if>
+            <if test="targetPortId != null">#{targetPortId},</if>
+            <if test="targetPortChargeFee != null">#{targetPortChargeFee},</if>
+            <if test="targetPortChargeFeeType != null">#{targetPortChargeFeeType},</if>
+            <if test="targetPortChargeFeeBelongs != null">#{targetPortChargeFeeBelongs},</if>
+            <if test="targetPortBillFee != null">#{targetPortBillFee},</if>
+            <if test="targetPortBillFeeType != null">#{targetPortBillFeeType},</if>
+            <if test="targetPortBillFeeBelongs != null">#{targetPortBillFeeBelongs},</if>
+            <if test="targetPortOrderFee != null">#{targetPortOrderFee},</if>
+            <if test="targetPortOrderFeeType != null">#{targetPortOrderFeeType},</if>
+            <if test="targetPortOrderFeeBelongs != null">#{targetPortOrderFeeBelongs},</if>
+            <if test="targetPortInvoiceFee != null">#{targetPortInvoiceFee},</if>
+            <if test="targetPortInvoiceFeeType != null">#{targetPortInvoiceFeeType},</if>
+            <if test="targetPortInvoiceFeeBelongs != null">#{targetPortInvoiceFeeBelongs},</if>
+            <if test="targetPortPoundFee != null">#{targetPortPoundFee},</if>
+            <if test="targetPortPoundFeeType != null">#{targetPortPoundFeeType},</if>
+            <if test="targetPortPoundFeeBelongs != null">#{targetPortPoundFeeBelongs},</if>
+            <if test="targetPortDelayFee != null">#{targetPortDelayFee},</if>
+            <if test="targetPortDelayFeeType != null">#{targetPortDelayFeeType},</if>
+            <if test="targetPortDelayFeeBelongs != null">#{targetPortDelayFeeBelongs},</if>
+            <if test="targetPortWashFee != null">#{targetPortWashFee},</if>
+            <if test="targetPortWashFeeType != null">#{targetPortWashFeeType},</if>
+            <if test="targetPortWashFeeBelongs != null">#{targetPortWashFeeBelongs},</if>
+            <if test="targetPortFixFee != null">#{targetPortFixFee},</if>
+            <if test="targetPortFixFeeType != null">#{targetPortFixFeeType},</if>
+            <if test="targetPortFixFeeBelongs != null">#{targetPortFixFeeBelongs},</if>
+            <if test="targetPortReturnFee != null">#{targetPortReturnFee},</if>
+            <if test="targetPortReturnFeeType != null">#{targetPortReturnFeeType},</if>
+            <if test="targetPortReturnFeeBelongs != null">#{targetPortReturnFeeBelongs},</if>
+            <if test="targetPortThcFee != null">#{targetPortThcFee},</if>
+            <if test="targetPortThcFeeType != null">#{targetPortThcFeeType},</if>
+            <if test="targetPortThcFeeBelongs != null">#{targetPortThcFeeBelongs},</if>
+            <if test="targetPortInfoFee != null">#{targetPortInfoFee},</if>
+            <if test="targetPortInfoFeeType != null">#{targetPortInfoFeeType},</if>
+            <if test="targetPortInfoFeeBelongs != null">#{targetPortInfoFeeBelongs},</if>
+            <if test="targetPortExtFee != null">#{targetPortExtFee},</if>
+            <if test="targetPortExtFeeType != null">#{targetPortExtFeeType},</if>
+            <if test="targetPortExtFeeBelongs != null">#{targetPortExtFeeBelongs},</if>
+            <if test="targetPortPoundDate != null">#{targetPortPoundDate},</if>
+            <if test="targetPortPoundNum != null">#{targetPortPoundNum},</if>
+            <if test="targetPortPoundWeight != null">#{targetPortPoundWeight},</if>
+            <if test="targetPortPoundPrincipal != null">#{targetPortPoundPrincipal},</if>
+            <if test="targetPortPoundRemark != null">#{targetPortPoundRemark},</if>
+            <if test="unloadDate != null">#{unloadDate},</if>
+            <if test="unloadFreeDays != null">#{unloadFreeDays},</if>
+            <if test="unloadPrincipal != null">#{unloadPrincipal},</if>
+            <if test="targetStoreId != null">#{targetStoreId},</if>
+            <if test="targetLandTransportId != null">#{targetLandTransportId},</if>
+            <if test="storageId != null">#{storageId},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateContainer" parameterType="Container">
+        update jiayuhua_container
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="parentId != null">parent_id = #{parentId},</if>
+            <if test="num != null">num = #{num},</if>
+            <if test="weather != null">weather = #{weather},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="seaTransportId != null">sea_transport_id = #{seaTransportId},</if>
+            <if test="productId != null">product_id = #{productId},</if>
+            <if test="productCount != null">product_count = #{productCount},</if>
+            <if test="productInvoicePrice != null">product_invoice_price = #{productInvoicePrice},</if>
+            <if test="outboundId != null">outbound_id = #{outboundId},</if>
+            <if test="packageDate != null">package_date = #{packageDate},</if>
+            <if test="packageAddress != null">package_address = #{packageAddress},</if>
+            <if test="packagePrincipal != null">package_principal = #{packagePrincipal},</if>
+            <if test="packageRemark != null">package_remark = #{packageRemark},</if>
+            <if test="inspectDate != null">inspect_date = #{inspectDate},</if>
+            <if test="inspectSealNum != null">inspect_seal_num = #{inspectSealNum},</if>
+            <if test="inspectPackageCapacity != null">inspect_package_capacity = #{inspectPackageCapacity},</if>
+            <if test="inspectPackageWeight != null">inspect_package_weight = #{inspectPackageWeight},</if>
+            <if test="inspectInboundTrumpet != null">inspect_inbound_trumpet = #{inspectInboundTrumpet},</if>
+            <if test="inspectMoistureContent != null">inspect_moisture_content = #{inspectMoistureContent},</if>
+            <if test="inspectDamageRatio != null">inspect_damage_ratio = #{inspectDamageRatio},</if>
+            <if test="inspectExtQualityStatus != null">inspect_ext_quality_status = #{inspectExtQualityStatus},</if>
+            <if test="inspectQualityType != null">inspect_quality_type = #{inspectQualityType},</if>
+            <if test="inspectOrigin != null">inspect_origin = #{inspectOrigin},</if>
+            <if test="inspectStick != null">inspect_stick = #{inspectStick},</if>
+            <if test="inspectFoam != null">inspect_foam = #{inspectFoam},</if>
+            <if test="inspectMedic != null">inspect_medic = #{inspectMedic},</if>
+            <if test="inspectVomitoxin != null">inspect_vomitoxin = #{inspectVomitoxin},</if>
+            <if test="inspectGibberellins != null">inspect_gibberellins = #{inspectGibberellins},</if>
+            <if test="inspectPrincipal != null">inspect_principal = #{inspectPrincipal},</if>
+            <if test="inspectRemark != null">inspect_remark = #{inspectRemark},</if>
+            <if test="startStoreId != null">start_store_id = #{startStoreId},</if>
+            <if test="startLandTransportId != null">start_land_transport_id = #{startLandTransportId},</if>
+            <if test="startPortPoundDate != null">start_port_pound_date = #{startPortPoundDate},</if>
+            <if test="startPortPoundNum != null">start_port_pound_num = #{startPortPoundNum},</if>
+            <if test="startPortPoundWeight != null">start_port_pound_weight = #{startPortPoundWeight},</if>
+            <if test="startPortPoundPrincipal != null">start_port_pound_principal = #{startPortPoundPrincipal},</if>
+            <if test="startPortPoundRemark != null">start_port_pound_remark = #{startPortPoundRemark},</if>
+            <if test="startPortId != null">start_port_id = #{startPortId},</if>
+            <if test="startPortChargeFee != null">start_port_charge_fee = #{startPortChargeFee},</if>
+            <if test="startPortChargeFeeType != null">start_port_charge_fee_type = #{startPortChargeFeeType},</if>
+            <if test="startPortChargeFeeBelongs != null">start_port_charge_fee_belongs = #{startPortChargeFeeBelongs},</if>
+            <if test="startPortBillFee != null">start_port_bill_fee = #{startPortBillFee},</if>
+            <if test="startPortBillFeeType != null">start_port_bill_fee_type = #{startPortBillFeeType},</if>
+            <if test="startPortBillFeeBelongs != null">start_port_bill_fee_belongs = #{startPortBillFeeBelongs},</if>
+            <if test="startPortOrderFee != null">start_port_order_fee = #{startPortOrderFee},</if>
+            <if test="startPortOrderFeeType != null">start_port_order_fee_type = #{startPortOrderFeeType},</if>
+            <if test="startPortOrderFeeBelongs != null">start_port_order_fee_belongs = #{startPortOrderFeeBelongs},</if>
+            <if test="startPortInvoiceFee != null">start_port_invoice_fee = #{startPortInvoiceFee},</if>
+            <if test="startPortInvoiceFeeType != null">start_port_invoice_fee_type = #{startPortInvoiceFeeType},</if>
+            <if test="startPortInvoiceFeeBelongs != null">start_port_invoice_fee_belongs = #{startPortInvoiceFeeBelongs},</if>
+            <if test="startPortPoundFee != null">start_port_pound_fee = #{startPortPoundFee},</if>
+            <if test="startPortPoundFeeType != null">start_port_pound_fee_type = #{startPortPoundFeeType},</if>
+            <if test="startPortPoundFeeBelongs != null">start_port_pound_fee_belongs = #{startPortPoundFeeBelongs},</if>
+            <if test="startPortDelayFee != null">start_port_delay_fee = #{startPortDelayFee},</if>
+            <if test="startPortDelayFeeType != null">start_port_delay_fee_type = #{startPortDelayFeeType},</if>
+            <if test="startPortDelayFeeBelongs != null">start_port_delay_fee_belongs = #{startPortDelayFeeBelongs},</if>
+            <if test="startPortWashFee != null">start_port_wash_fee = #{startPortWashFee},</if>
+            <if test="startPortWashFeeType != null">start_port_wash_fee_type = #{startPortWashFeeType},</if>
+            <if test="startPortWashFeeBelongs != null">start_port_wash_fee_belongs = #{startPortWashFeeBelongs},</if>
+            <if test="startPortFixFee != null">start_port_fix_fee = #{startPortFixFee},</if>
+            <if test="startPortFixFeeType != null">start_port_fix_fee_type = #{startPortFixFeeType},</if>
+            <if test="startPortFixFeeBelongs != null">start_port_fix_fee_belongs = #{startPortFixFeeBelongs},</if>
+            <if test="startPortExtFee != null">start_port_ext_fee = #{startPortExtFee},</if>
+            <if test="startPortExtFeeType != null">start_port_ext_fee_type = #{startPortExtFeeType},</if>
+            <if test="startPortExtFeeBelongs != null">start_port_ext_fee_belongs = #{startPortExtFeeBelongs},</if>
+            <if test="targetPortId != null">target_port_id = #{targetPortId},</if>
+            <if test="targetPortChargeFee != null">target_port_charge_fee = #{targetPortChargeFee},</if>
+            <if test="targetPortChargeFeeType != null">target_port_charge_fee_type = #{targetPortChargeFeeType},</if>
+            <if test="targetPortChargeFeeBelongs != null">target_port_charge_fee_belongs = #{targetPortChargeFeeBelongs},</if>
+            <if test="targetPortBillFee != null">target_port_bill_fee = #{targetPortBillFee},</if>
+            <if test="targetPortBillFeeType != null">target_port_bill_fee_type = #{targetPortBillFeeType},</if>
+            <if test="targetPortBillFeeBelongs != null">target_port_bill_fee_belongs = #{targetPortBillFeeBelongs},</if>
+            <if test="targetPortOrderFee != null">target_port_order_fee = #{targetPortOrderFee},</if>
+            <if test="targetPortOrderFeeType != null">target_port_order_fee_type = #{targetPortOrderFeeType},</if>
+            <if test="targetPortOrderFeeBelongs != null">target_port_order_fee_belongs = #{targetPortOrderFeeBelongs},</if>
+            <if test="targetPortInvoiceFee != null">target_port_invoice_fee = #{targetPortInvoiceFee},</if>
+            <if test="targetPortInvoiceFeeType != null">target_port_invoice_fee_type = #{targetPortInvoiceFeeType},</if>
+            <if test="targetPortInvoiceFeeBelongs != null">target_port_invoice_fee_belongs = #{targetPortInvoiceFeeBelongs},</if>
+            <if test="targetPortPoundFee != null">target_port_pound_fee = #{targetPortPoundFee},</if>
+            <if test="targetPortPoundFeeType != null">target_port_pound_fee_type = #{targetPortPoundFeeType},</if>
+            <if test="targetPortPoundFeeBelongs != null">target_port_pound_fee_belongs = #{targetPortPoundFeeBelongs},</if>
+            <if test="targetPortDelayFee != null">target_port_delay_fee = #{targetPortDelayFee},</if>
+            <if test="targetPortDelayFeeType != null">target_port_delay_fee_type = #{targetPortDelayFeeType},</if>
+            <if test="targetPortDelayFeeBelongs != null">target_port_delay_fee_belongs = #{targetPortDelayFeeBelongs},</if>
+            <if test="targetPortWashFee != null">target_port_wash_fee = #{targetPortWashFee},</if>
+            <if test="targetPortWashFeeType != null">target_port_wash_fee_type = #{targetPortWashFeeType},</if>
+            <if test="targetPortWashFeeBelongs != null">target_port_wash_fee_belongs = #{targetPortWashFeeBelongs},</if>
+            <if test="targetPortFixFee != null">target_port_fix_fee = #{targetPortFixFee},</if>
+            <if test="targetPortFixFeeType != null">target_port_fix_fee_type = #{targetPortFixFeeType},</if>
+            <if test="targetPortFixFeeBelongs != null">target_port_fix_fee_belongs = #{targetPortFixFeeBelongs},</if>
+            <if test="targetPortReturnFee != null">target_port_return_fee = #{targetPortReturnFee},</if>
+            <if test="targetPortReturnFeeType != null">target_port_return_fee_type = #{targetPortReturnFeeType},</if>
+            <if test="targetPortReturnFeeBelongs != null">target_port_return_fee_belongs = #{targetPortReturnFeeBelongs},</if>
+            <if test="targetPortThcFee != null">target_port_thc_fee = #{targetPortThcFee},</if>
+            <if test="targetPortThcFeeType != null">target_port_thc_fee_type = #{targetPortThcFeeType},</if>
+            <if test="targetPortThcFeeBelongs != null">target_port_thc_fee_belongs = #{targetPortThcFeeBelongs},</if>
+            <if test="targetPortInfoFee != null">target_port_info_fee = #{targetPortInfoFee},</if>
+            <if test="targetPortInfoFeeType != null">target_port_info_fee_type = #{targetPortInfoFeeType},</if>
+            <if test="targetPortInfoFeeBelongs != null">target_port_info_fee_belongs = #{targetPortInfoFeeBelongs},</if>
+            <if test="targetPortExtFee != null">target_port_ext_fee = #{targetPortExtFee},</if>
+            <if test="targetPortExtFeeType != null">target_port_ext_fee_type = #{targetPortExtFeeType},</if>
+            <if test="targetPortExtFeeBelongs != null">target_port_ext_fee_belongs = #{targetPortExtFeeBelongs},</if>
+            <if test="targetPortPoundDate != null">target_port_pound_date = #{targetPortPoundDate},</if>
+            <if test="targetPortPoundNum != null">target_port_pound_num = #{targetPortPoundNum},</if>
+            <if test="targetPortPoundWeight != null">target_port_pound_weight = #{targetPortPoundWeight},</if>
+            <if test="targetPortPoundPrincipal != null">target_port_pound_principal = #{targetPortPoundPrincipal},</if>
+            <if test="targetPortPoundRemark != null">target_port_pound_remark = #{targetPortPoundRemark},</if>
+            <if test="unloadDate != null">unload_date = #{unloadDate},</if>
+            <if test="unloadFreeDays != null">unload_free_days = #{unloadFreeDays},</if>
+            <if test="unloadPrincipal != null">unload_principal = #{unloadPrincipal},</if>
+            <if test="targetStoreId != null">target_store_id = #{targetStoreId},</if>
+            <if test="targetLandTransportId != null">target_land_transport_id = #{targetLandTransportId},</if>
+            <if test="storageId != null">storage_id = #{storageId},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+
+
+    <delete id="deleteContainerById" parameterType="Long">
+        delete from jiayuhua_container where id = #{id}
+    </delete>
+
+    <delete id="deleteContainerByIds" parameterType="String">
+        delete from jiayuhua_container where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
