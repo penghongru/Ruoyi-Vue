@@ -139,19 +139,18 @@
                append-to-body>
       <el-descriptions style="margin-top: 20px" title="出库信息" :column="4" border>
         <template slot="extra">
+          <el-button type="primary" size="small" @click="handleContainer(form)">集装箱</el-button>
           <el-button type="primary" size="small" @click="handleUpdate(form)">修改</el-button>
           <el-button type="primary" size="small" @click="handleDelete(form)">删除</el-button>
         </template>
         <el-descriptions-item label="采购单" v-if="!dialog || purchaseOrderId !== undefined">
-          {{
-            form.purchaseOrderInfo !== undefined && form.purchaseOrderInfo !== null ? form.purchaseOrderInfo.orderNum : ''
-          }}
+          {{ checkParam(form.purchaseOrderInfo) ? '' : form.purchaseOrderInfo.orderNum }}
         </el-descriptions-item>
         <el-descriptions-item label="销售单" v-if="!dialog || salesOrderId !== undefined">
-          {{ form.salesOrderInfo !== undefined && form.salesOrderInfo !== null ? form.salesOrderInfo.orderNum : '' }}
+          {{ checkParam(form.salesOrderInfo) ? '' :  form.salesOrderInfo.orderNum }}
         </el-descriptions-item>
         <el-descriptions-item label="仓库">
-          {{ form.storeUnitInfo === undefined ? '' : form.storeUnitInfo.name }}
+          {{ checkParam(form.storeUnitInfo) ? '' : form.storeUnitInfo.name }}
         </el-descriptions-item>
         <el-descriptions-item label="出库单号">
           {{ form.num }}
@@ -163,7 +162,7 @@
           {{ form.outboundType }}
         </el-descriptions-item>
         <el-descriptions-item label="商品">
-          {{ form.productInfo === undefined ? '' : form.productInfo.name }}
+          {{ checkParam(form.productInfo) ? '' : form.productInfo.name }}
         </el-descriptions-item>
         <el-descriptions-item label="商品数量">
           {{ form.productCount }}
@@ -181,7 +180,7 @@
           {{ form.sieveFee }}
         </el-descriptions-item>
         <el-descriptions-item label="负责人">
-          {{ form.principalInfo === undefined ? '' : form.principalInfo.userName }}
+          {{ checkParam(form.principalInfo) ? '' : form.principalInfo.userName }}
         </el-descriptions-item>
         <el-descriptions-item label="检测日期">
           {{ parseTime(form.inspectionDate, '{y}-{m}-{d}') }}
@@ -193,7 +192,7 @@
           {{ form.gibberella }}
         </el-descriptions-item>
         <el-descriptions-item label="赤霉毒素负责人">
-          {{ form.gibberellaPrincipalInfo === undefined ? '' : form.gibberellaPrincipalInfo.userName }}
+          {{ checkParam(form.gibberellaPrincipalInfo) ? '' : form.gibberellaPrincipalInfo.userName }}
         </el-descriptions-item>
         <el-descriptions-item label="归属">
           {{ form.belongs }}
@@ -442,6 +441,10 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
+
+    <el-dialog title="集装箱信息" :visible.sync="containerDisplay.open" width="60vw" append-to-body>
+      <container-table :dialog="true" :outbound-id="containerDisplay.outboundId"/>
+    </el-dialog>
   </div>
 </template>
 
@@ -453,7 +456,8 @@ import StoreUnitSelect from "@/components/StoreUnit/StoreUnitSelect.vue";
 import ProductSelect from "@/components/Product/ProductSelect.vue";
 import UserSelect from "@/components/SysUser/UserSelect.vue";
 import {getStorage} from "@/api/store/storage";
-import {parseNum} from "../../utils/ruoyi";
+import {checkParam, parseNum} from "../../utils/ruoyi";
+import ContainerTable from "@/components/Container/ContainerTable.vue";
 
 export default {
   props: {
@@ -468,10 +472,28 @@ export default {
       default: false,
     }
   },
-  components: {UserSelect, ProductSelect, StoreUnitSelect, SaleOrderSelect, PurchaseOrderSelect},
+  watch: {
+    purchaseOrderId: {
+      handler(newValue) {
+        this.queryParams.purchaseOrderId = newValue;
+        this.getList();
+      }
+    },
+    salesOrderId: {
+      handler(newValue) {
+        this.queryParams.salesOrderId = newValue;
+        this.getList();
+      }
+    },
+  },
+  components: {ContainerTable, UserSelect, ProductSelect, StoreUnitSelect, SaleOrderSelect, PurchaseOrderSelect},
   dicts: ['jiayuhua_belong', 'jiayuhua_outbound_type', 'jiayuhua_port_related_unit_fee'],
   data() {
     return {
+      containerDisplay: {
+        open: false,
+        outboundId: null,
+      },
       // 信息弹窗
       infoDisplay: {
         open: false,
@@ -529,6 +551,7 @@ export default {
     this.getList();
   },
   methods: {
+    checkParam,
     parseNum,
     /** 查询出库列表 */
     getList() {
@@ -626,6 +649,11 @@ export default {
         this.form = response.data;
         this.infoDisplay.open = true;
       });
+    },
+    handleContainer(form) {
+      this.containerDisplay.open = true;
+      console.log(form.id)
+      this.containerDisplay.outboundId = form.id;
     },
     /** 修改按钮操作 */
     handleUpdate(row) {

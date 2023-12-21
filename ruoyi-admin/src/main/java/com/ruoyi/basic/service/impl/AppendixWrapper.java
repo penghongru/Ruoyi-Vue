@@ -5,6 +5,7 @@ import com.ruoyi.common.utils.bean.BeanUtils;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 public interface AppendixWrapper  extends AppendixSource{
 
@@ -21,6 +22,8 @@ public interface AppendixWrapper  extends AppendixSource{
     default void setFileList(List<Appendix> fileList){}
 
     default void copySource(AppendixSource source){
-        BeanUtils.copyBeanProp(this, source);
+        if (Objects.nonNull(source)) {
+            BeanUtils.copyBeanProp(this, source);
+        }
     }
 }

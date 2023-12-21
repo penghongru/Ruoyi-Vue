@@ -84,10 +84,10 @@
           <el-button type="primary" size="small" @click="handleDelete(form)">删除</el-button>
         </template>
         <el-descriptions-item label="账户">
-          {{form.accountInfo === undefined ? '' : form.accountInfo.account}}
+          {{checkParam(form.accountInfo) ? '' : form.accountInfo.account}}
         </el-descriptions-item>
         <el-descriptions-item label="账户名称">
-          {{form.accountInfo === undefined ? '' : form.accountInfo.name}}
+          {{checkParam(form.accountInfo) ? '' : form.accountInfo.name}}
         </el-descriptions-item>
         <el-descriptions-item label="明细说明">
           {{form.receiveTitle}}
@@ -146,6 +146,7 @@
 <script>
 import { listAccount_detail, getAccount_detail, delAccount_detail, addAccount_detail, updateAccount_detail } from "@/api/finance/account_detail";
 import ReceiveAccountSelect from "@/components/ReceiveAccount/ReceiveAccountSelect.vue";
+import {checkParam} from "../../utils/ruoyi";
 
 export default {
   props: {
@@ -205,6 +206,7 @@ export default {
     this.getList();
   },
   methods: {
+    checkParam,
     /** 查询账户明细列表 */
     getList() {
       this.loading = true;

@@ -2,6 +2,7 @@ package com.ruoyi.transport.service;
 
 import java.util.List;
 import com.ruoyi.transport.domain.SeaTransport;
+import com.ruoyi.transport.domain.SeaTransportWrapper;
 
 /**
  * 海运Service接口
@@ -10,6 +11,8 @@ import com.ruoyi.transport.domain.SeaTransport;
  * @date 2023-12-21
  */
 public interface ISeaTransportService {
+    SeaTransportWrapper wrapper(SeaTransport seaTransport);
+
     /**
      * 查询海运
      * 

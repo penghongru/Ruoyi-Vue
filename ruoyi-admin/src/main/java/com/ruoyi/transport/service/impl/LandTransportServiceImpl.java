@@ -1,8 +1,15 @@
 package com.ruoyi.transport.service.impl;
 
 import java.util.List;
+import java.util.Objects;
+
+import com.ruoyi.basic.service.ICompanyService;
 import com.ruoyi.common.utils.DateUtils;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.ruoyi.purchase.service.IPurchaseOrderService;
+import com.ruoyi.sell.service.ISalesOrderService;
+import com.ruoyi.system.service.ISysUserService;
+import com.ruoyi.transport.domain.LandTransportWrapper;
+import com.ruoyi.transport.service.IContainerService;
 import org.springframework.stereotype.Service;
 import com.ruoyi.transport.mapper.LandTransportMapper;
 import com.ruoyi.transport.domain.LandTransport;
@@ -21,6 +28,55 @@ import javax.annotation.Resource;
 public class LandTransportServiceImpl implements ILandTransportService {
     @Resource
     private LandTransportMapper landTransportMapper;
+
+    @Resource
+    private IPurchaseOrderService purchaseOrderService;
+
+    @Resource
+    private ISalesOrderService salesOrderService;
+
+    @Resource
+    private ICompanyService companyService;
+
+    @Resource
+    private ISysUserService sysUserService;
+
+    @Resource
+    private IContainerService containerService;
+
+    @Override
+    public LandTransportWrapper wrapper(LandTransport landTransport) {
+        LandTransportWrapper wrapper = new LandTransportWrapper();
+        wrapper.copySource(landTransport);
+        if (Objects.nonNull(wrapper.getPurchaseOrderId())) {
+            wrapper.setPurchaseOrderInfo(purchaseOrderService.wrapper(purchaseOrderService.selectPurchaseOrderById(wrapper.getPurchaseOrderId())));
+        }
+        if (Objects.nonNull(wrapper.getSalesOrderId())) {
+            wrapper.setSalesOrderInfo(salesOrderService.wrapper(salesOrderService.selectSalesOrderById(wrapper.getSalesOrderId())));
+        }
+        if (Objects.nonNull(wrapper.getFleetId())) {
+            wrapper.setFleetInfo(companyService.wrapper(companyService.selectCompanyById(wrapper.getFleetId())));
+        }
+        if (Objects.nonNull(wrapper.getContainerId())) {
+            wrapper.setContainerInfo(containerService.selectContainerById(wrapper.getContainerId()));
+        }
+        if (Objects.nonNull(wrapper.getPrincipal())) {
+            wrapper.setPrincipalInfo(sysUserService.selectUserById(wrapper.getPrincipal()));
+        }
+        if (Objects.nonNull(wrapper.getStartStoreId())) {
+            wrapper.setStartStoreInfo(companyService.wrapper(companyService.selectCompanyById(wrapper.getStartStoreId())));
+        }
+        if (Objects.nonNull(wrapper.getStartPortId())) {
+            wrapper.setStartPortInfo(companyService.wrapper(companyService.selectCompanyById(wrapper.getStartPortId())));
+        }
+        if (Objects.nonNull(wrapper.getTargetStoreId())) {
+            wrapper.setTargetStoreInfo(companyService.wrapper(companyService.selectCompanyById(wrapper.getTargetStoreId())));
+        }
+        if (Objects.nonNull(wrapper.getTargetPortId())) {
+            wrapper.setTargetPortInfo(companyService.wrapper(companyService.selectCompanyById(wrapper.getTargetPortId())));
+        }
+        return wrapper;
+    }
 
     /**
      * 查询陆运

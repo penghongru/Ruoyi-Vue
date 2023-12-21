@@ -110,7 +110,7 @@
           <el-button type="primary" size="small" @click="handleDelete(form)">删除</el-button>
         </template>
         <el-descriptions-item label="仓库">
-          {{form.storeUnitInfo === undefined ? '' : form.storeUnitInfo.name}}
+          {{checkParam(form.storeUnitInfo) ? '' : form.storeUnitInfo.name}}
         </el-descriptions-item>
         <el-descriptions-item label="协议开始时间">
           {{parseTime(form.agreementStartDate, '{y}-{m}-{d}')}}
@@ -256,6 +256,7 @@
 <script>
 import { listStore_agreement, getStore_agreement, delStore_agreement, addStore_agreement, updateStore_agreement } from "@/api/store/store_agreement";
 import StoreUnitSelect from "@/components/StoreUnit/StoreUnitSelect.vue";
+import {checkParam} from "../../utils/ruoyi";
 
 export default {
   props: {
@@ -266,6 +267,14 @@ export default {
       type: Boolean,
       default: false,
     }
+  },
+  watch: {
+    value: {
+      handler(newValue) {
+        this.queryParams.storeId = newValue;
+        this.getList();
+      }
+    },
   },
   components: {StoreUnitSelect},
   dicts: ['jiayuhua_over_fee_type', 'jiayuhua_package_fee_type', 'jiayuhua_weighing_fee_type'],
@@ -330,6 +339,7 @@ export default {
     this.getList();
   },
   methods: {
+    checkParam,
     /** 查询仓储协议列表 */
     getList() {
       this.loading = true;

@@ -1,35 +1,54 @@
 package com.ruoyi.transport.domain;
 
-import com.ruoyi.basic.domain.Appendix;
 import com.ruoyi.basic.domain.CompanyWrapper;
 import com.ruoyi.basic.domain.Product;
-import com.ruoyi.basic.service.impl.AppendixSource;
 import com.ruoyi.basic.service.impl.AppendixWrapper;
 import com.ruoyi.common.core.domain.entity.SysUser;
-import com.ruoyi.common.utils.bean.BeanUtils;
 import com.ruoyi.store.domain.StoreOutboundWrapper;
 import com.ruoyi.store.domain.StoreStorageWrapper;
-
-import java.util.List;
 
 public class ContainerWrapper extends Container implements AppendixWrapper {
 
     private ContainerWrapper parentContainerInfo;
-    // todo 海运信息
+    private SeaTransportWrapper seaTransportInfo;
     private Product productInfo;
     private StoreOutboundWrapper outboundInfo;
     private SysUser packagePrincipalInfo;
     private SysUser inspectPrincipalInfo;
     private CompanyWrapper startStoreInfo;
-    // todo 启运仓库陆运
+    private LandTransportWrapper startLandTransportInfo;
     private SysUser startPortPoundPrincipalInfo;
     private CompanyWrapper startPortInfo;
     private CompanyWrapper targetPortInfo;
     private SysUser targetPortPoundPrincipalInfo;
     private SysUser unloadPrincipalInfo;
     private CompanyWrapper targetStoreInfo;
-    // todo 目的仓库陆运
+    private LandTransportWrapper targetLandTransportInfo;
     private StoreStorageWrapper storageInfo;
+
+    public SeaTransportWrapper getSeaTransportInfo() {
+        return seaTransportInfo;
+    }
+
+    public void setSeaTransportInfo(SeaTransportWrapper seaTransportInfo) {
+        this.seaTransportInfo = seaTransportInfo;
+    }
+
+    public LandTransportWrapper getStartLandTransportInfo() {
+        return startLandTransportInfo;
+    }
+
+    public void setStartLandTransportInfo(LandTransportWrapper startLandTransportInfo) {
+        this.startLandTransportInfo = startLandTransportInfo;
+    }
+
+    public LandTransportWrapper getTargetLandTransportInfo() {
+        return targetLandTransportInfo;
+    }
+
+    public void setTargetLandTransportInfo(LandTransportWrapper targetLandTransportInfo) {
+        this.targetLandTransportInfo = targetLandTransportInfo;
+    }
 
     public ContainerWrapper getParentContainerInfo() {
         return parentContainerInfo;

@@ -1,8 +1,13 @@
 package com.ruoyi.transport.service.impl;
 
 import java.util.List;
+import java.util.Objects;
+
+import com.ruoyi.basic.service.ICompanyService;
 import com.ruoyi.common.utils.DateUtils;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.ruoyi.purchase.service.IPurchaseOrderService;
+import com.ruoyi.system.service.ISysUserService;
+import com.ruoyi.transport.domain.SeaTransportWrapper;
 import org.springframework.stereotype.Service;
 import com.ruoyi.transport.mapper.SeaTransportMapper;
 import com.ruoyi.transport.domain.SeaTransport;
@@ -21,6 +26,37 @@ import javax.annotation.Resource;
 public class SeaTransportServiceImpl implements ISeaTransportService {
     @Resource
     private SeaTransportMapper seaTransportMapper;
+
+    @Resource
+    private IPurchaseOrderService purchaseOrderService;
+
+    @Resource
+    private ICompanyService companyService;
+
+    @Resource
+    private ISysUserService sysUserService;
+
+    @Override
+    public SeaTransportWrapper wrapper(SeaTransport seaTransport) {
+        SeaTransportWrapper wrapper = new SeaTransportWrapper();
+        wrapper.copySource(seaTransport);
+        if (Objects.nonNull(wrapper.getPurchaseOrderId())) {
+            wrapper.setPurchaseOrderInfo(purchaseOrderService.wrapper(purchaseOrderService.selectPurchaseOrderById(wrapper.getPurchaseOrderId())));
+        }
+        if (Objects.nonNull(wrapper.getShipCompanyId())) {
+            wrapper.setShipCompanyInfo(companyService.wrapper(companyService.selectCompanyById(wrapper.getShipCompanyId())));
+        }
+        if (Objects.nonNull(wrapper.getStartPortId())) {
+            wrapper.setStartPortInfo(companyService.wrapper(companyService.selectCompanyById(wrapper.getStartPortId())));
+        }
+        if (Objects.nonNull(wrapper.getTargetPortId())) {
+            wrapper.setTargetPortInfo(companyService.wrapper(companyService.selectCompanyById(wrapper.getTargetPortId())));
+        }
+        if (Objects.nonNull(wrapper.getPrincipal())) {
+            wrapper.setPrincipalInfo(sysUserService.selectUserById(wrapper.getPrincipal()));
+        }
+        return wrapper;
+    }
 
     /**
      * 查询海运

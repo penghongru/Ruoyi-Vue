@@ -2,7 +2,7 @@
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
       <el-form-item label="集装箱" prop="packageId" v-if="!dialog">
-        <ship-package-select v-model="queryParams.packageId"/>
+        <container-select v-model="queryParams.packageId"/>
       </el-form-item>
       <el-form-item label="异常类型" prop="exceptionType">
         <el-select v-model="queryParams.exceptionType" placeholder="请选择异常类型" clearable>
@@ -76,65 +76,23 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="package_exceptionList" @selection-change="handleSelectionChange">
+    <el-table v-loading="loading" :data="package_exceptionList" @row-click="handleInfoDisplay" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="集装箱" align="center" prop="shipPackageInfo.packageNum" />
+      <el-table-column label="集装箱" align="center" prop="shipPackageInfo.num" />
       <el-table-column label="异常类型" align="center" prop="exceptionType">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.jiayuhua_package_exception_type" :value="scope.row.exceptionType"/>
         </template>
       </el-table-column>
+      <el-table-column label="异常标题" align="center" prop="title" />
       <el-table-column label="异常说明" align="center" prop="des" />
       <el-table-column label="状态" align="center" prop="status">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.jiayuhua_package_exception_status" :value="scope.row.status"/>
         </template>
       </el-table-column>
-      <el-table-column label="处理结果" align="center" prop="result" >
-        <template slot-scope="scope">
-          <div v-html="scope.row.result"/>
-        </template>
-      </el-table-column>
+      <el-table-column label="处理结果" align="center" prop="result" />
       <el-table-column label="异常处理费用" align="center" prop="dealFee" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" fixed="right">
-        <template slot-scope="scope">
-
-          <el-row :gutter="20">
-            <el-col :span="12">
-              <el-button
-                size="mini"
-                type="text"
-                icon="el-icon-document"
-                @click="handleShipPackageSplit(scope.row)"
-                v-hasPermi="['store:storage:edit']"
-              >拆箱
-              </el-button>
-            </el-col>
-          </el-row>
-          <el-row :gutter="20">
-            <el-col :span="12">
-              <el-button
-                size="mini"
-                type="text"
-                icon="el-icon-edit"
-                @click="handleUpdate(scope.row)"
-                v-hasPermi="['store:storage:edit']"
-              >修改
-              </el-button>
-            </el-col>
-            <el-col :span="12">
-              <el-button
-                size="mini"
-                type="text"
-                icon="el-icon-delete"
-                @click="handleDelete(scope.row)"
-                v-hasPermi="['store:storage:remove']"
-              >删除
-              </el-button>
-            </el-col>
-          </el-row>
-        </template>
-      </el-table-column>
     </el-table>
 
     <pagination
@@ -145,41 +103,94 @@
       @pagination="getList"
     />
 
+
+    <!-- 集装箱异常信息对话框 -->
+    <el-dialog :visible.sync="infoDisplay.open" width="60vw"
+               append-to-body>
+      <el-descriptions style="margin-top: 20px" title="集装箱异常信息" :column="4"  border>
+        <template slot="extra">
+          <el-button type="primary" size="small" @click="handleShipPackageSplit(form)">拆箱</el-button>
+          <el-button type="primary" size="small" @click="handleUpdate(form)">修改</el-button>
+          <el-button type="primary" size="small" @click="handleDelete(form)">删除</el-button>
+        </template>
+        <el-descriptions-item label="集装箱">
+          {{checkParam(form.shipPackageInfo) ? '' : form.shipPackageInfo.num}}
+        </el-descriptions-item>
+        <el-descriptions-item label="异常类型">
+          {{form.exceptionType}}
+        </el-descriptions-item>
+        <el-descriptions-item label="异常标题">
+          {{form.title}}
+        </el-descriptions-item>
+        <el-descriptions-item label="异常说明">
+          {{form.des}}
+        </el-descriptions-item>
+        <el-descriptions-item label="状态">
+          {{form.status}}
+        </el-descriptions-item>
+        <el-descriptions-item label="处理结果">
+          {{form.result}}
+        </el-descriptions-item>
+        <el-descriptions-item label="异常处理费用">
+          {{form.dealFee}}
+        </el-descriptions-item>
+      </el-descriptions>
+    </el-dialog>
+
     <!-- 添加或修改集装箱异常对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="120px">
-        <el-form-item label="集装箱" prop="packageId">
-          <ship-package-select v-model="form.packageId" :disable="dialog"/>
-        </el-form-item>
-        <el-form-item label="异常类型" prop="exceptionType">
-          <el-select v-model="form.exceptionType" placeholder="请选择异常类型">
-            <el-option
-              v-for="dict in dict.type.jiayuhua_package_exception_type"
-              :key="dict.value"
-              :label="dict.label"
-              :value="dict.value"
-            ></el-option>
-          </el-select>
-        </el-form-item>
-        <el-form-item label="异常说明" prop="des">
-          <el-input v-model="form.des" type="textarea" placeholder="请输入内容" />
-        </el-form-item>
-        <el-form-item label="状态" prop="status">
-          <el-select v-model="form.status" placeholder="请选择状态">
-            <el-option
-              v-for="dict in dict.type.jiayuhua_package_exception_status"
-              :key="dict.value"
-              :label="dict.label"
-              :value="dict.value"
-            ></el-option>
-          </el-select>
-        </el-form-item>
-        <el-form-item label="处理结果">
-          <editor v-model="form.result" :min-height="192"/>
-        </el-form-item>
-        <el-form-item label="异常处理费用" prop="dealFee">
-          <el-input v-model="form.dealFee" placeholder="请输入异常处理费用" />
-        </el-form-item>
+    <el-dialog :title="title" :visible.sync="open" width="60vw" append-to-body>
+      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
+        <el-row :gutter="20">
+          <el-col :span="6">
+            <el-form-item label="集装箱" prop="packageId">
+              <container-select v-model="form.packageId"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="异常类型" prop="exceptionType">
+              <el-select v-model="form.exceptionType" placeholder="请选择异常类型">
+                <el-option
+                  v-for="dict in dict.type.jiayuhua_package_exception_type"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="异常标题" prop="title">
+              <el-input v-model="form.title" placeholder="请输入异常标题" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="异常说明" prop="des">
+              <el-input v-model="form.des" placeholder="请输入异常说明" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="状态" prop="status">
+              <el-select v-model="form.status" placeholder="请选择状态">
+                <el-option
+                  v-for="dict in dict.type.jiayuhua_package_exception_status"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="处理结果">
+              <editor v-model="form.result" :min-height="192"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="异常处理费用" prop="dealFee">
+              <el-input v-model="form.dealFee" placeholder="请输入异常处理费用" />
+            </el-form-item>
+          </el-col>
+        </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
@@ -200,6 +211,8 @@ import { listPackage_exception, getPackage_exception, delPackage_exception, addP
 import ShipPackageSelect from "@/components/ShipPackage/ShipPackageSelect.vue";
 import ShipPackageTable from "@/components/ShipPackage/ShipPackageTable.vue";
 import ShipPackageSplitView from "@/components/ShipPackageException/ShipPackageSplitView.vue";
+import ContainerSelect from "@/components/Container/ContainerSelect.vue";
+import {checkParam} from "../../utils/ruoyi";
 
 export default {
   props: {
@@ -211,7 +224,15 @@ export default {
       default: false,
     }
   },
-  components: {ShipPackageSplitView, ShipPackageTable, ShipPackageSelect},
+  watch: {
+    value: {
+      handler(newValue) {
+        this.queryParams.packageId = newValue;
+        this.getList();
+      }
+    },
+  },
+  components: {ContainerSelect, ShipPackageSplitView, ShipPackageTable, ShipPackageSelect},
   dicts: ['jiayuhua_package_exception_type', 'jiayuhua_package_exception_status'],
   data() {
     return {
@@ -219,6 +240,10 @@ export default {
         open: false,
         shipPackageId: '',
         title: '',
+      },
+      // 信息弹窗
+      infoDisplay: {
+        open: false,
       },
       // 遮罩层
       loading: true,
@@ -263,6 +288,7 @@ export default {
     this.getList();
   },
   methods: {
+    checkParam,
     handleChildCreateResponse() {
       this.shipPackageSplit.open = false;
     },
@@ -325,14 +351,18 @@ export default {
       this.title = "添加集装箱异常";
     },
     /** 修改按钮操作 */
-    handleUpdate(row) {
+    handleInfoDisplay(row) {
       this.reset();
       const id = row.id || this.ids
       getPackage_exception(id).then(response => {
         this.form = response.data;
-        this.open = true;
-        this.title = "修改集装箱异常";
+        this.infoDisplay.open = true;
       });
+    },
+    /** 修改按钮操作 */
+    handleUpdate(row) {
+      this.open = true;
+      this.title = "修改集装箱异常";
     },
     /** 提交按钮 */
     submitForm() {

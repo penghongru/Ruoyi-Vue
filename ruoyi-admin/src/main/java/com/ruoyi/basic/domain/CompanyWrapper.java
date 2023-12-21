@@ -38,11 +38,6 @@ public class CompanyWrapper  extends Company implements AppendixWrapper {
         this.fileList = fileList;
     }
 
-    @Override
-    public void copySource(AppendixSource source) {
-        BeanUtils.copyBeanProp(this,source);
-    }
-
     public CompanyWrapper getDeliveryPortInfo() {
         return deliveryPortInfo;
     }

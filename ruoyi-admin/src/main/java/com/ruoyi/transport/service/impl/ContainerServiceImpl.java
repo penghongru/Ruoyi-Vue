@@ -10,6 +10,8 @@ import com.ruoyi.store.service.IStoreOutboundService;
 import com.ruoyi.store.service.IStoreStorageService;
 import com.ruoyi.system.service.ISysUserService;
 import com.ruoyi.transport.domain.ContainerWrapper;
+import com.ruoyi.transport.service.ILandTransportService;
+import com.ruoyi.transport.service.ISeaTransportService;
 import org.springframework.stereotype.Service;
 import com.ruoyi.transport.mapper.ContainerMapper;
 import com.ruoyi.transport.domain.Container;
@@ -43,6 +45,12 @@ public class ContainerServiceImpl implements IContainerService {
 
     @Resource
     private IProductService productService;
+
+    @Resource
+    private ILandTransportService landTransportService;
+
+    @Resource
+    private ISeaTransportService seaTransportService;
 
     @Override
     public ContainerWrapper wrapper(Container container) {
@@ -83,6 +91,15 @@ public class ContainerServiceImpl implements IContainerService {
         }
         if (Objects.nonNull(wrapper.getStorageId())) {
             wrapper.setStorageInfo(storageService.wrapper(storageService.selectStoreStorageById(wrapper.getStorageId())));
+        }
+        if (Objects.nonNull(wrapper.getStartLandTransportId())) {
+            wrapper.setStartLandTransportInfo(landTransportService.wrapper(landTransportService.selectLandTransportById(wrapper.getStartLandTransportId())));
+        }
+        if (Objects.nonNull(wrapper.getTargetLandTransportId())) {
+            wrapper.setTargetLandTransportInfo(landTransportService.wrapper(landTransportService.selectLandTransportById(wrapper.getTargetLandTransportId())));
+        }
+        if (Objects.nonNull(wrapper.getSeaTransportId())) {
+            wrapper.setSeaTransportInfo(seaTransportService.wrapper(seaTransportService.selectSeaTransportById(wrapper.getSeaTransportId())));
         }
         return wrapper;
     }

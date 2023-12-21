@@ -304,6 +304,14 @@ export default {
       default: false,
     }
   },
+  watch: {
+    value: {
+      handler(newValue) {
+        this.queryParams.orderId = newValue;
+        this.getList();
+      }
+    },
+  },
   components: {UserSelect, PurchaseOrderSelect},
   data() {
     return {

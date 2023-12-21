@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.transport.domain.PackageExceptionWrapper;
+import com.ruoyi.transport.service.IContainerService;
 import com.ruoyi.transport.service.IShipPackageService;
 import org.springframework.stereotype.Service;
 import com.ruoyi.transport.mapper.PackageExceptionMapper;
@@ -25,13 +26,13 @@ public class PackageExceptionServiceImpl implements IPackageExceptionService {
     private PackageExceptionMapper packageExceptionMapper;
 
     @Resource
-    private IShipPackageService shipPackageService;
+    private IContainerService containerService;
 
     @Override
     public PackageExceptionWrapper wrapper(PackageException storeOutboundDetail) {
         PackageExceptionWrapper wrapper = new PackageExceptionWrapper();
         wrapper.copySource(storeOutboundDetail);
-        wrapper.setShipPackageInfo(shipPackageService.wrapper(shipPackageService.selectShipPackageById(wrapper.getPackageId())));
+        wrapper.setShipPackageInfo(containerService.wrapper(containerService.selectContainerById(wrapper.getPackageId())));
         return wrapper;
     }
 

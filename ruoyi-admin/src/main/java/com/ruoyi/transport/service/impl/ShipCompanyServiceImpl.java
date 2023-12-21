@@ -1,6 +1,7 @@
 package com.ruoyi.transport.service.impl;
 
 import java.util.List;
+import java.util.Objects;
 
 import com.ruoyi.basic.service.IAppendixService;
 import com.ruoyi.basic.service.IPortService;
@@ -38,8 +39,12 @@ public class ShipCompanyServiceImpl implements IShipCompanyService {
     @Override
     public ShipCompanyWrapper wrapper(ShipCompany shipCompany) {
         ShipCompanyWrapper wrapper = appendixService.wrapper(shipCompany, new ShipCompanyWrapper());
-        wrapper.setPrincipalInfo(sysUserService.selectUserById(wrapper.getPrincipal()));
-        wrapper.setPortInfo(portService.wrapper(portService.selectPortById(wrapper.getPort())));
+        if (Objects.nonNull(wrapper.getPrincipal())) {
+            wrapper.setPrincipalInfo(sysUserService.selectUserById(wrapper.getPrincipal()));
+        }
+        if (Objects.nonNull(wrapper.getPort())) {
+            wrapper.setPortInfo(portService.wrapper(portService.selectPortById(wrapper.getPort())));
+        }
         return wrapper;
     }
 

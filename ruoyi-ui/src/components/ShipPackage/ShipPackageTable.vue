@@ -652,25 +652,25 @@
           {{ form.packagePlaceType }}
         </el-descriptions-item>
         <el-descriptions-item label="装箱港口"  v-if="form.packagePlaceType === '港口'">
-          {{ form.packagePortInfo === undefined ? '' :  form.packagePortInfo.name }}
+          {{ checkParam(form.packagePortInfo) ? '' :  form.packagePortInfo.name }}
         </el-descriptions-item>
         <el-descriptions-item label="装箱仓库"  v-if="form.packagePlaceType === '仓库'">
-          {{ form.packageStoreUnitInfo === undefined ? '' :  form.packageStoreUnitInfo.name }}
+          {{ checkParam(form.packageStoreUnitInfo) ? '' :  form.packageStoreUnitInfo.name }}
         </el-descriptions-item>
         <el-descriptions-item label="装箱日期">
           {{parseTime(form.packageDate, '{y}-{m}-{d}')}}
         </el-descriptions-item>
         <el-descriptions-item label="装箱负责人">
-          {{ form.packagePrincipalInfo === undefined ? '' : form.packagePrincipalInfo.userName}}
+          {{ checkParam(form.packagePrincipalInfo) ? '' : form.packagePrincipalInfo.userName}}
         </el-descriptions-item>
         <el-descriptions-item label="集装箱状态">
           {{ form.status }}
         </el-descriptions-item>
         <el-descriptions-item label="商船预定">
-          {{form.shipOrderInfo === undefined ? '' :  form.shipOrderInfo.shipNum}}
+          {{checkParam(form.shipOrderInfo) ? '' :  form.shipOrderInfo.shipNum}}
         </el-descriptions-item>
         <el-descriptions-item label="车队">
-          {{form.fleetInfo === undefined ? '' :  form.fleetInfo.name}}
+          {{checkParam(form.fleetInfo) ? '' :  form.fleetInfo.name}}
         </el-descriptions-item>
         <el-descriptions-item label="装箱地点">
           {{ form.packagePlace}}
@@ -690,13 +690,13 @@
           {{ form.portPoundWeight}}
         </el-descriptions-item>
         <el-descriptions-item label="港磅负责人">
-          {{ form.portPoundPrincipalInfo === undefined ? '' : form.portPoundPrincipalInfo.userName}}
+          {{ checkParam(form.portPoundPrincipalInfo) ? '' : form.portPoundPrincipalInfo.userName}}
         </el-descriptions-item>
         <el-descriptions-item label="库磅重量">
           {{ form.storePoundWeight}}
         </el-descriptions-item>
         <el-descriptions-item label="库磅负责人">
-          {{ form.storePoundPrincipalInfo === undefined ? '' : form.storePoundPrincipalInfo.userName}}
+          {{ checkParam(form.storePoundPrincipalInfo) ? '' : form.storePoundPrincipalInfo.userName}}
         </el-descriptions-item>
       </el-descriptions>
       <el-descriptions style="margin-top: 20px" title="质检信息" :column="4"  border>
@@ -757,7 +757,7 @@
           {{ form.freeDay}}
         </el-descriptions-item>
         <el-descriptions-item label="卸船负责人">
-          {{ form.unLoadPrincipalInfo === undefined ? '' : form.unLoadPrincipalInfo.userName}}
+          {{ checkParam(form.unLoadPrincipalInfo) ? '' : form.unLoadPrincipalInfo.userName}}
         </el-descriptions-item>
       </el-descriptions>
       <el-descriptions style="margin-top: 20px" title="费用信息" :column="4"  border>
@@ -819,7 +819,7 @@ import ShipUnloadTable from "@/components/ShipUnload/ShipUnloadTable.vue";
 import ShipPackageSelect from "@/components/ShipPackage/ShipPackageSelect.vue";
 import ShipPackageFeeTable from "@/components/ShipPackageFee/ShipPackageFeeTable.vue";
 import UserSelect from "@/components/SysUser/UserSelect.vue";
-import {parseTime} from "../../utils/ruoyi";
+import {checkParam, parseTime} from "../../utils/ruoyi";
 
 export default {
   props: {
@@ -952,6 +952,7 @@ export default {
     this.getList();
   },
   methods: {
+    checkParam,
     handleShipPackageException(row) {
       this.shipPackageException.open = true;
       this.shipPackageException.shipPackageId = row.id;

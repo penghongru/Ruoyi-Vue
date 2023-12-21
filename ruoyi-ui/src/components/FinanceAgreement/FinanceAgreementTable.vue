@@ -134,7 +134,7 @@
           {{form.agreementNum}}
         </el-descriptions-item>
         <el-descriptions-item label="融资公司">
-          {{form.financeUnitInfo === undefined ? '' : form.financeUnitInfo.name}}
+          {{checkParam(form.financeUnitInfo) ? '' : form.financeUnitInfo.name}}
         </el-descriptions-item>
         <el-descriptions-item label="付款委托到期时间">
           {{parseTime(form.paymentOrderExpires, '{y}-{m}-{d}')}}
@@ -357,6 +357,7 @@
 <script>
 import { listFinance_agreement, getFinance_agreement, delFinance_agreement, addFinance_agreement, updateFinance_agreement } from "@/api/purchase/finance_agreement";
 import FinanceUnitSelect from "@/components/FinanceUnit/FinanceUnitSelect.vue";
+import {checkParam} from "../../utils/ruoyi";
 
 export default {
   props: {
@@ -367,6 +368,14 @@ export default {
       type: Boolean,
       default: false,
     }
+  },
+  watch: {
+    value: {
+      handler(newValue) {
+        this.queryParams.financeCompanyId = newValue;
+        this.getList();
+      }
+    },
   },
   components: {FinanceUnitSelect},
   dicts: ['jiayuhua_finance_fee_type'],
@@ -443,6 +452,7 @@ export default {
     this.getList();
   },
   methods: {
+    checkParam,
     /** 查询融资协议列表 */
     getList() {
       this.loading = true;

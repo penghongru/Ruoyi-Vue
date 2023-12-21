@@ -198,16 +198,16 @@
           {{ form.orderNum }}
         </el-descriptions-item>
         <el-descriptions-item label="供应商">
-          {{ form.supplierInfo === undefined ? '' : form.supplierInfo.name }}
+          {{ checkParam(form.supplierInfo) ? '' : form.supplierInfo.name }}
         </el-descriptions-item>
         <el-descriptions-item label="我司负责人">
-          {{ form.principalInfo === undefined ? '' : form.principalInfo.userName }}
+          {{ checkParam(form.principalInfo) ? '' : form.principalInfo.userName }}
         </el-descriptions-item>
         <el-descriptions-item label="类型">
           {{ form.type }}
         </el-descriptions-item>
         <el-descriptions-item label="商品">
-          {{ form.productInfo === undefined ? '' : form.productInfo.name }}
+          {{ checkParam(form.productInfo) ? '' : form.productInfo.name }}
         </el-descriptions-item>
         <el-descriptions-item label="单价">
           {{ form.unitPrice }}
@@ -530,7 +530,7 @@ import StoreStorageTable from "@/components/StoreStorage/StoreStorageTable.vue";
 import StoreOutboundTable from "@/components/StoreOutbound/StoreOutboundTable.vue";
 import FinanceAgreementTable from "@/components/FinanceAgreement/FinanceAgreementTable.vue";
 import FinanceAgreementTableSelect from "@/components/FinanceAgreement/FinanceAgreementTableSelect.vue";
-import {parseNum} from "../../../utils/ruoyi";
+import {checkParam, parseNum} from "../../../utils/ruoyi";
 
 export default {
   name: "Order",
@@ -610,6 +610,7 @@ export default {
     this.getList();
   },
   methods: {
+    checkParam,
     parseNum,
     /** 查询采购单列表 */
     getList() {

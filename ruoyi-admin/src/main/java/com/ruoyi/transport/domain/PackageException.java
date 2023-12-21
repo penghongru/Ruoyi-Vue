@@ -10,7 +10,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 集装箱异常对象 jiayuhua_package_exception
  *
  * @author hongru
- * @date 2023-12-16
+ * @date 2023-12-21
  */
 public class PackageException extends BaseEntity implements AppendixSource {
     private static final long serialVersionUID = 1L;
@@ -25,6 +25,10 @@ public class PackageException extends BaseEntity implements AppendixSource {
     /** 异常类型 */
     @Excel(name = "异常类型")
     private String exceptionType;
+
+    /** 异常标题 */
+    @Excel(name = "异常标题")
+    private String title;
 
     /** 异常说明 */
     @Excel(name = "异常说明")
@@ -63,6 +67,13 @@ public class PackageException extends BaseEntity implements AppendixSource {
     public String getExceptionType(){
         return exceptionType;
     }
+    public void setTitle(String title){
+        this.title = title;
+    }
+
+    public String getTitle(){
+        return title;
+    }
     public void setDes(String des){
         this.des = des;
     }
@@ -98,6 +109,7 @@ public class PackageException extends BaseEntity implements AppendixSource {
                 .append("id", getId())
                 .append("packageId", getPackageId())
                 .append("exceptionType", getExceptionType())
+                .append("title", getTitle())
                 .append("des", getDes())
                 .append("status", getStatus())
                 .append("result", getResult())

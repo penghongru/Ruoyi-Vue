@@ -1,9 +1,16 @@
-
-
 /**
  * 通用js方法封装处理
  * Copyright (c) 2019 ruoyi
  */
+
+export function checkParam(...par) {
+  for (let i = 0; i < par.length; i++) {
+    if (par[i] === undefined || par[i] === null) {
+      return true;
+    }
+  }
+  return false;
+}
 
 // 金额格式化
 export function parseNum(value) {

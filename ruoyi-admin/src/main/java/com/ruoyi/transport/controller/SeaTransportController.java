@@ -42,7 +42,7 @@ public class SeaTransportController extends BaseController {
     public TableDataInfo list(SeaTransport seaTransport) {
         startPage();
         List<SeaTransport> list = seaTransportService.selectSeaTransportList(seaTransport);
-        return getDataTable(list);
+        return getDataTableWrapper(list,v->seaTransportService.wrapper(v));
     }
 
     /**
@@ -63,7 +63,7 @@ public class SeaTransportController extends BaseController {
     @PreAuthorize("@ss.hasPermi('transport:sea_transport:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id) {
-        return success(seaTransportService.selectSeaTransportById(id));
+        return success(seaTransportService.wrapper(seaTransportService.selectSeaTransportById(id)));
     }
 
     /**

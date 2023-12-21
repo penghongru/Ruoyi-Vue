@@ -148,11 +148,11 @@
         </template>
         <el-descriptions-item label="采购单" v-if="!dialog || purchaseOrderId !== undefined">
           {{
-            form.purchaseOrderInfo !== undefined && form.purchaseOrderInfo !== null ? form.purchaseOrderInfo.orderNum : ''
+            checkParam(form.purchaseOrderInfo) ? '' :  form.purchaseOrderInfo.orderNum
           }}
         </el-descriptions-item>
         <el-descriptions-item label="销售单" v-if="!dialog || salesOrderId !== undefined">
-          {{ form.salesOrderInfo !== undefined && form.salesOrderInfo !== null ? form.salesOrderInfo.orderNum : '' }}
+          {{ checkParam(form.salesOrderInfo) ? '' : form.salesOrderInfo.orderNum }}
         </el-descriptions-item>
         <el-descriptions-item label="入库单号">
           {{ form.num }}
@@ -161,16 +161,16 @@
           {{ parseTime(form.storageDate, '{y}-{m}-{d}') }}
         </el-descriptions-item>
         <el-descriptions-item label="仓库">
-          {{ form.storeUnitInfo === undefined ? '' : form.storeUnitInfo.name }}
+          {{ checkParam(form.storeUnitInfo) ? '' : form.storeUnitInfo.name }}
         </el-descriptions-item>
         <el-descriptions-item label="车队">
-          {{ form.fleetInfo === undefined ? '' : form.fleetInfo.name }}
+          {{ checkParam(form.fleetInfo) ? '' : form.fleetInfo.name }}
         </el-descriptions-item>
         <el-descriptions-item label="负责人">
-          {{ form.principalInfo === undefined ? '' : form.principalInfo.userName }}
+          {{ checkParam(form.principalInfo) ? '' : form.principalInfo.userName }}
         </el-descriptions-item>
         <el-descriptions-item label="商品">
-          {{ form.productInfo === undefined ? '' : form.productInfo.name }}
+          {{ checkParam(form.productInfo) ? '' : form.productInfo.name }}
         </el-descriptions-item>
         <el-descriptions-item label="商品数量">
           {{ form.productCount }}
@@ -197,7 +197,7 @@
           {{ form.gibberella }}
         </el-descriptions-item>
         <el-descriptions-item label="赤霉毒素负责人">
-          {{ form.gibberellaPrincipalInfo === undefined ? '' : form.gibberellaPrincipalInfo.userName }}
+          {{ checkParam(form.gibberellaPrincipalInfo) ? '' : form.gibberellaPrincipalInfo.userName }}
         </el-descriptions-item>
         <el-descriptions-item label="过磅费用类型">
           {{ form.poundFeeType }}
@@ -404,7 +404,7 @@ import FleetSelect from "@/components/Fleet/FleetSelect.vue";
 import ProductSelect from "@/components/Product/ProductSelect.vue";
 import UserSelect from "@/components/SysUser/UserSelect.vue";
 import SaleOrderSelect from "@/components/SaleOrder/SaleOrderSelect.vue";
-import {parseNum} from "../../utils/ruoyi";
+import {checkParam, parseNum} from "../../utils/ruoyi";
 
 export default {
   props: {
@@ -418,6 +418,20 @@ export default {
       type: Boolean,
       default: false,
     }
+  },
+  watch: {
+    purchaseOrderId: {
+      handler(newValue) {
+        this.queryParams.purchaseOrderId = newValue;
+        this.getList();
+      }
+    },
+    salesOrderId: {
+      handler(newValue) {
+        this.queryParams.salesOrderId = newValue;
+        this.getList();
+      }
+    },
   },
   dicts: ['jiayuhua_belong', 'jiayuhua_port_related_unit_fee'],
   components: {SaleOrderSelect, UserSelect, ProductSelect, FleetSelect, StoreUnitSelect, PurchaseOrderSelect},
@@ -482,6 +496,7 @@ export default {
     this.getList();
   },
   methods: {
+    checkParam,
     parseNum,
     /** 查询入库列表 */
     getList() {

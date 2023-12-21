@@ -1,0 +1,61 @@
+package com.ruoyi.transport.domain;
+
+import com.ruoyi.basic.domain.Appendix;
+import com.ruoyi.basic.domain.CompanyWrapper;
+import com.ruoyi.basic.domain.PortWrapper;
+import com.ruoyi.basic.service.impl.AppendixSource;
+import com.ruoyi.basic.service.impl.AppendixWrapper;
+import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.utils.bean.BeanUtils;
+import com.ruoyi.purchase.domain.PurchaseOrderWrapper;
+
+import java.util.List;
+
+public class SeaTransportWrapper extends SeaTransport implements AppendixWrapper {
+
+    private PurchaseOrderWrapper purchaseOrderInfo;
+    private CompanyWrapper shipCompanyInfo;
+    private CompanyWrapper startPortInfo;
+    private CompanyWrapper targetPortInfo;
+    private SysUser principalInfo;
+
+    public PurchaseOrderWrapper getPurchaseOrderInfo() {
+        return purchaseOrderInfo;
+    }
+
+    public void setPurchaseOrderInfo(PurchaseOrderWrapper purchaseOrderInfo) {
+        this.purchaseOrderInfo = purchaseOrderInfo;
+    }
+
+    public CompanyWrapper getShipCompanyInfo() {
+        return shipCompanyInfo;
+    }
+
+    public void setShipCompanyInfo(CompanyWrapper shipCompanyInfo) {
+        this.shipCompanyInfo = shipCompanyInfo;
+    }
+
+    public CompanyWrapper getStartPortInfo() {
+        return startPortInfo;
+    }
+
+    public void setStartPortInfo(CompanyWrapper startPortInfo) {
+        this.startPortInfo = startPortInfo;
+    }
+
+    public CompanyWrapper getTargetPortInfo() {
+        return targetPortInfo;
+    }
+
+    public void setTargetPortInfo(CompanyWrapper targetPortInfo) {
+        this.targetPortInfo = targetPortInfo;
+    }
+
+    public SysUser getPrincipalInfo() {
+        return principalInfo;
+    }
+
+    public void setPrincipalInfo(SysUser principalInfo) {
+        this.principalInfo = principalInfo;
+    }
+}

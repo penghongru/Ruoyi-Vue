@@ -3,6 +3,7 @@ package com.ruoyi.transport.controller;
 import java.util.List;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
+
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,7 +25,7 @@ import com.ruoyi.common.core.page.TableDataInfo;
 
 /**
  * 陆运Controller
- * 
+ *
  * @author hongru
  * @date 2023-12-21
  */
@@ -42,7 +43,7 @@ public class LandTransportController extends BaseController {
     public TableDataInfo list(LandTransport landTransport) {
         startPage();
         List<LandTransport> list = landTransportService.selectLandTransportList(landTransport);
-        return getDataTable(list);
+        return getDataTableWrapper(list, v -> landTransportService.wrapper(v));
     }
 
     /**
@@ -63,7 +64,7 @@ public class LandTransportController extends BaseController {
     @PreAuthorize("@ss.hasPermi('transport:land_transport:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id) {
-        return success(landTransportService.selectLandTransportById(id));
+        return success(landTransportService.wrapper(landTransportService.selectLandTransportById(id)));
     }
 
     /**
@@ -91,7 +92,7 @@ public class LandTransportController extends BaseController {
      */
     @PreAuthorize("@ss.hasPermi('transport:land_transport:remove')")
     @Log(title = "陆运", businessType = BusinessType.DELETE)
-	@DeleteMapping("/{ids}")
+    @DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(landTransportService.deleteLandTransportByIds(ids));
     }

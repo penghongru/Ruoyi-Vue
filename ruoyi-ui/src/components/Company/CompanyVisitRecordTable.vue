@@ -108,13 +108,13 @@
           <el-button type="primary" size="small" @click="handleDelete(form)">删除</el-button>
         </template>
         <el-descriptions-item label="客户">
-          {{form.companyInfo === undefined ? '' : form.companyInfo.name}}
+          {{checkParam(form.companyInfo,) ? '' : form.companyInfo.name}}
         </el-descriptions-item>
         <el-descriptions-item label="状态">
           {{form.status}}
         </el-descriptions-item>
         <el-descriptions-item label="我司负责人">
-          {{form.principalInfo === undefined ? '': form.principalInfo.userName}}
+          {{checkParam(form.principalInfo) ? '': form.principalInfo.userName}}
         </el-descriptions-item>
         <el-descriptions-item label="拜访时间">
           {{parseTime(form.visitExpiry, '{y}-{m}-{d}')}}
@@ -186,6 +186,7 @@ import { listVisit_record, getVisit_record, delVisit_record, addVisit_record, up
 import UserSelect from "@/components/SysUser/UserSelect.vue";
 import CustomerSelect from "@/components/Customer/CustomerSelect.vue";
 import SupplierSelect from "@/components/supplier/SupplierSelect.vue";
+import {checkParam} from "../../utils/ruoyi";
 
 export default {
   components: {SupplierSelect, CustomerSelect, UserSelect},
@@ -201,6 +202,14 @@ export default {
       type: String,
       default: null,
     }
+  },
+  watch: {
+    value: {
+      handler(newValue) {
+        this.queryParams.companyId = newValue;
+        this.getList();
+      }
+    },
   },
   dicts: ['jiayuhua_visit_status'],
   data() {
@@ -252,6 +261,7 @@ export default {
     this.getList();
   },
   methods: {
+    checkParam,
     /** 查询拜访记录列表 */
     getList() {
       this.loading = true;

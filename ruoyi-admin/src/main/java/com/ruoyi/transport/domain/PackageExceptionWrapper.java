@@ -11,36 +11,13 @@ import java.util.List;
 
 public class PackageExceptionWrapper extends PackageException implements AppendixWrapper {
 
-    private ShipPackageWrapper shipPackageInfo;
-    private List<Appendix> imgList;
-    private List<Appendix> fileList;
+    private ContainerWrapper shipPackageInfo;
 
-    public List<Appendix> getImgList() {
-        return imgList;
-    }
-
-    public void setImgList(List<Appendix> imgList) {
-        this.imgList = imgList;
-    }
-
-    public List<Appendix> getFileList() {
-        return fileList;
-    }
-
-    public void setFileList(List<Appendix> fileList) {
-        this.fileList = fileList;
-    }
-
-    @Override
-    public void copySource(AppendixSource source) {
-        BeanUtils.copyBeanProp(this,source);
-    }
-
-    public ShipPackageWrapper getShipPackageInfo() {
+    public ContainerWrapper getShipPackageInfo() {
         return shipPackageInfo;
     }
 
-    public void setShipPackageInfo(ShipPackageWrapper shipPackageInfo) {
+    public void setShipPackageInfo(ContainerWrapper shipPackageInfo) {
         this.shipPackageInfo = shipPackageInfo;
     }
 }
