@@ -179,17 +179,14 @@
         <el-descriptions-item label="集装箱编号">
           {{ form.num }}
         </el-descriptions-item>
-        <el-descriptions-item label="天气">
-          {{ form.weather }}
-        </el-descriptions-item>
         <el-descriptions-item label="集装箱状态">
           {{ form.status }}
         </el-descriptions-item>
         <el-descriptions-item label="海运id">
           {{ form.seaTransportId }}
         </el-descriptions-item>
-        <el-descriptions-item label="商品id">
-          {{ form.productId }}
+        <el-descriptions-item label="商品">
+          {{ form.productInfo === undefined ? '' : form.productInfo.name }}
         </el-descriptions-item>
         <el-descriptions-item label="商品数量">
           {{ form.productCount }}
@@ -206,6 +203,9 @@
             </el-descriptions-item>
             <el-descriptions-item label="装箱日期">
               {{ parseTime(form.packageDate, '{y}-{m}-{d}') }}
+            </el-descriptions-item>
+            <el-descriptions-item label="天气">
+              {{ form.weather }}
             </el-descriptions-item>
             <el-descriptions-item label="装箱地址">
               {{ form.packageAddress }}
@@ -566,11 +566,6 @@
             </el-form-item>
           </el-col>
           <el-col :span="4">
-            <el-form-item label="天气" prop="weather">
-              <el-input v-model="form.weather" placeholder="请输入天气"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="4">
             <el-form-item label="集装箱状态" prop="status">
               <el-select v-model="form.status" placeholder="请选择集装箱状态">
                 <el-option
@@ -619,6 +614,11 @@
                                       value-format="yyyy-MM-dd"
                                       placeholder="请选择装箱日期">
                       </el-date-picker>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-form-item label="天气" prop="weather">
+                      <el-input v-model="form.weather" placeholder="请输入天气"/>
                     </el-form-item>
                   </el-col>
                   <el-col :span="4">

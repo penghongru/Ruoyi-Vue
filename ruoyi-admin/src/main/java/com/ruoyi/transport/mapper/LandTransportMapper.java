@@ -4,62 +4,62 @@ import java.util.List;
 import com.ruoyi.transport.domain.LandTransport;
 
 /**
- * 陆路运输Mapper接口
+ * 陆运Mapper接口
  * 
  * @author hongru
- * @date 2023-12-14
+ * @date 2023-12-21
  */
 public interface LandTransportMapper {
     /**
-     * 查询陆路运输
+     * 查询陆运
      * 
-     * @param id 陆路运输主键
-     * @return 陆路运输
+     * @param id 陆运主键
+     * @return 陆运
      */
      LandTransport selectLandTransportById(Long id);
 
     /**
-     * 查询陆路运输列表
+     * 查询陆运列表
      * 
-     * @param landTransport 陆路运输
-     * @return 陆路运输集合
+     * @param landTransport 陆运
+     * @return 陆运集合
      */
      List<LandTransport> selectLandTransportList(LandTransport landTransport);
 
     /**
-     * 查询陆路运输列表
+     * 查询陆运列表
      *
      * @param  ids
-     * @return 陆路运输集合
+     * @return 陆运集合
      */
      List<LandTransport> selectLandTransportListByIds(Long[] ids);
 
     /**
-     * 新增陆路运输
+     * 新增陆运
      * 
-     * @param landTransport 陆路运输
+     * @param landTransport 陆运
      * @return 结果
      */
      int insertLandTransport(LandTransport landTransport);
 
     /**
-     * 修改陆路运输
+     * 修改陆运
      * 
-     * @param landTransport 陆路运输
+     * @param landTransport 陆运
      * @return 结果
      */
      int updateLandTransport(LandTransport landTransport);
 
     /**
-     * 删除陆路运输
+     * 删除陆运
      * 
-     * @param id 陆路运输主键
+     * @param id 陆运主键
      * @return 结果
      */
      int deleteLandTransportById(Long id);
 
     /**
-     * 批量删除陆路运输
+     * 批量删除陆运
      * 
      * @param ids 需要删除的数据主键集合
      * @return 结果

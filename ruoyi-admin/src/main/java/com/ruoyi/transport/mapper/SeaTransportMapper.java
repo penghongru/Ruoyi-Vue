@@ -7,7 +7,7 @@ import com.ruoyi.transport.domain.SeaTransport;
  * 海运Mapper接口
  * 
  * @author hongru
- * @date 2023-12-13
+ * @date 2023-12-21
  */
 public interface SeaTransportMapper {
     /**

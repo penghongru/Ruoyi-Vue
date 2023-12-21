@@ -1,6 +1,6 @@
 import request from '@/utils/request'
 
-// 查询陆路运输列表
+// 查询陆运列表
 export function listLand_transport(query) {
   return request({
     url: '/transport/land_transport/list',
@@ -9,7 +9,7 @@ export function listLand_transport(query) {
   })
 }
 
-// 查询陆路运输详细
+// 查询陆运详细
 export function getLand_transport(id) {
   return request({
     url: '/transport/land_transport/' + id,
@@ -17,7 +17,7 @@ export function getLand_transport(id) {
   })
 }
 
-// 新增陆路运输
+// 新增陆运
 export function addLand_transport(data) {
   return request({
     url: '/transport/land_transport',
@@ -26,7 +26,7 @@ export function addLand_transport(data) {
   })
 }
 
-// 修改陆路运输
+// 修改陆运
 export function updateLand_transport(data) {
   return request({
     url: '/transport/land_transport',
@@ -35,7 +35,7 @@ export function updateLand_transport(data) {
   })
 }
 
-// 删除陆路运输
+// 删除陆运
 export function delLand_transport(id) {
   return request({
     url: '/transport/land_transport/' + id,

@@ -23,10 +23,10 @@ import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.common.core.page.TableDataInfo;
 
 /**
- * 陆路运输Controller
+ * 陆运Controller
  * 
  * @author hongru
- * @date 2023-12-14
+ * @date 2023-12-21
  */
 @RestController
 @RequestMapping("/transport/land_transport")
@@ -35,62 +35,62 @@ public class LandTransportController extends BaseController {
     private ILandTransportService landTransportService;
 
     /**
-     * 查询陆路运输列表
+     * 查询陆运列表
      */
     @PreAuthorize("@ss.hasPermi('transport:land_transport:list')")
     @GetMapping("/list")
     public TableDataInfo list(LandTransport landTransport) {
         startPage();
         List<LandTransport> list = landTransportService.selectLandTransportList(landTransport);
-        return getDataTableWrapper(list,v->landTransportService.wrapper(v));
+        return getDataTable(list);
     }
 
     /**
-     * 导出陆路运输列表
+     * 导出陆运列表
      */
     @PreAuthorize("@ss.hasPermi('transport:land_transport:export')")
-    @Log(title = "陆路运输", businessType = BusinessType.EXPORT)
+    @Log(title = "陆运", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, LandTransport landTransport) {
         List<LandTransport> list = landTransportService.selectLandTransportList(landTransport);
         ExcelUtil<LandTransport> util = new ExcelUtil<LandTransport>(LandTransport.class);
-        util.exportExcel(response, list, "陆路运输数据");
+        util.exportExcel(response, list, "陆运数据");
     }
 
     /**
-     * 获取陆路运输详细信息
+     * 获取陆运详细信息
      */
     @PreAuthorize("@ss.hasPermi('transport:land_transport:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id) {
-        return success(landTransportService.wrapper(landTransportService.selectLandTransportById(id)));
+        return success(landTransportService.selectLandTransportById(id));
     }
 
     /**
-     * 新增陆路运输
+     * 新增陆运
      */
     @PreAuthorize("@ss.hasPermi('transport:land_transport:add')")
-    @Log(title = "陆路运输", businessType = BusinessType.INSERT)
+    @Log(title = "陆运", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@RequestBody LandTransport landTransport) {
         return AjaxResult.success(landTransportService.insertLandTransport(landTransport));
     }
 
     /**
-     * 修改陆路运输
+     * 修改陆运
      */
     @PreAuthorize("@ss.hasPermi('transport:land_transport:edit')")
-    @Log(title = "陆路运输", businessType = BusinessType.UPDATE)
+    @Log(title = "陆运", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult edit(@RequestBody LandTransport landTransport) {
         return AjaxResult.success(landTransportService.updateLandTransport(landTransport));
     }
 
     /**
-     * 删除陆路运输
+     * 删除陆运
      */
     @PreAuthorize("@ss.hasPermi('transport:land_transport:remove')")
-    @Log(title = "陆路运输", businessType = BusinessType.DELETE)
+    @Log(title = "陆运", businessType = BusinessType.DELETE)
 	@DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(landTransportService.deleteLandTransportByIds(ids));

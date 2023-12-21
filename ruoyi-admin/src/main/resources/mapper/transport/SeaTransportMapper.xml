@@ -6,15 +6,21 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     
     <resultMap type="SeaTransport" id="SeaTransportResult">
         <result property="id"    column="id"    />
-        <result property="packageId"    column="package_id"    />
+        <result property="purchaseOrderId"    column="purchase_order_id"    />
+        <result property="voyage"    column="voyage"    />
+        <result property="shipCompanyId"    column="ship_company_id"    />
         <result property="orderDate"    column="order_date"    />
-        <result property="localArea"    column="local_area"    />
-        <result property="companyId"    column="company_id"    />
-        <result property="principal"    column="principal"    />
-        <result property="status"    column="status"    />
-        <result property="shipOrderId"    column="ship_order_id"    />
+        <result property="sailDate"    column="sail_date"    />
         <result property="startPortId"    column="start_port_id"    />
         <result property="targetPortId"    column="target_port_id"    />
+        <result property="principal"    column="principal"    />
+        <result property="proxy"    column="proxy"    />
+        <result property="freightFee"    column="freight_fee"    />
+        <result property="insuranceFee"    column="insurance_fee"    />
+        <result property="proxyFee"    column="proxy_fee"    />
+        <result property="freeDays"    column="free_days"    />
+        <result property="extFee"    column="ext_fee"    />
+        <result property="status"    column="status"    />
         <result property="remark"    column="remark"    />
         <result property="createBy"    column="create_by"    />
         <result property="createTime"    column="create_time"    />
@@ -23,7 +29,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectSeaTransportVo">
-        select id, package_id, order_date, local_area, company_id, principal, status, ship_order_id, start_port_id, target_port_id, remark, create_by, create_time, update_by, update_time from jiayuhua_sea_transport
+        select id, purchase_order_id, voyage, ship_company_id, order_date, sail_date, start_port_id, target_port_id, principal, proxy, freight_fee, insurance_fee, proxy_fee, free_days, ext_fee, status, remark, create_by, create_time, update_by, update_time from jiayuhua_sea_transport
     </sql>
 
     <select id="selectSeaTransportListByIds" parameterType="String" resultMap="SeaTransportResult">
@@ -39,15 +45,21 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <select id="selectSeaTransportList" parameterType="SeaTransport" resultMap="SeaTransportResult">
         <include refid="selectSeaTransportVo"/>
         <where>  
-            <if test="packageId != null "> and package_id = #{packageId}</if>
+            <if test="purchaseOrderId != null "> and purchase_order_id = #{purchaseOrderId}</if>
+            <if test="voyage != null  and voyage != ''"> and voyage = #{voyage}</if>
+            <if test="shipCompanyId != null "> and ship_company_id = #{shipCompanyId}</if>
             <if test="orderDate != null "> and order_date = #{orderDate}</if>
-            <if test="localArea != null  and localArea != ''"> and local_area = #{localArea}</if>
-            <if test="companyId != null "> and company_id = #{companyId}</if>
-            <if test="principal != null "> and principal = #{principal}</if>
-            <if test="status != null  and status != ''"> and status = #{status}</if>
-            <if test="shipOrderId != null "> and ship_order_id = #{shipOrderId}</if>
+            <if test="sailDate != null "> and sail_date = #{sailDate}</if>
             <if test="startPortId != null "> and start_port_id = #{startPortId}</if>
             <if test="targetPortId != null "> and target_port_id = #{targetPortId}</if>
+            <if test="principal != null "> and principal = #{principal}</if>
+            <if test="proxy != null  and proxy != ''"> and proxy = #{proxy}</if>
+            <if test="freightFee != null  and freightFee != ''"> and freight_fee = #{freightFee}</if>
+            <if test="insuranceFee != null  and insuranceFee != ''"> and insurance_fee = #{insuranceFee}</if>
+            <if test="proxyFee != null  and proxyFee != ''"> and proxy_fee = #{proxyFee}</if>
+            <if test="freeDays != null  and freeDays != ''"> and free_days = #{freeDays}</if>
+            <if test="extFee != null  and extFee != ''"> and ext_fee = #{extFee}</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
         </where>
         order by update_time desc
     </select>
@@ -60,15 +72,21 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <insert id="insertSeaTransport" parameterType="SeaTransport" useGeneratedKeys="true" keyProperty="id">
         insert into jiayuhua_sea_transport
         <trim prefix="(" suffix=")" suffixOverrides=",">
-            <if test="packageId != null">package_id,</if>
+            <if test="purchaseOrderId != null">purchase_order_id,</if>
+            <if test="voyage != null">voyage,</if>
+            <if test="shipCompanyId != null">ship_company_id,</if>
             <if test="orderDate != null">order_date,</if>
-            <if test="localArea != null">local_area,</if>
-            <if test="companyId != null">company_id,</if>
-            <if test="principal != null">principal,</if>
-            <if test="status != null">status,</if>
-            <if test="shipOrderId != null">ship_order_id,</if>
+            <if test="sailDate != null">sail_date,</if>
             <if test="startPortId != null">start_port_id,</if>
             <if test="targetPortId != null">target_port_id,</if>
+            <if test="principal != null">principal,</if>
+            <if test="proxy != null">proxy,</if>
+            <if test="freightFee != null">freight_fee,</if>
+            <if test="insuranceFee != null">insurance_fee,</if>
+            <if test="proxyFee != null">proxy_fee,</if>
+            <if test="freeDays != null">free_days,</if>
+            <if test="extFee != null">ext_fee,</if>
+            <if test="status != null">status,</if>
             <if test="remark != null">remark,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
@@ -76,15 +94,21 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="updateTime != null">update_time,</if>
          </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
-            <if test="packageId != null">#{packageId},</if>
+            <if test="purchaseOrderId != null">#{purchaseOrderId},</if>
+            <if test="voyage != null">#{voyage},</if>
+            <if test="shipCompanyId != null">#{shipCompanyId},</if>
             <if test="orderDate != null">#{orderDate},</if>
-            <if test="localArea != null">#{localArea},</if>
-            <if test="companyId != null">#{companyId},</if>
-            <if test="principal != null">#{principal},</if>
-            <if test="status != null">#{status},</if>
-            <if test="shipOrderId != null">#{shipOrderId},</if>
+            <if test="sailDate != null">#{sailDate},</if>
             <if test="startPortId != null">#{startPortId},</if>
             <if test="targetPortId != null">#{targetPortId},</if>
+            <if test="principal != null">#{principal},</if>
+            <if test="proxy != null">#{proxy},</if>
+            <if test="freightFee != null">#{freightFee},</if>
+            <if test="insuranceFee != null">#{insuranceFee},</if>
+            <if test="proxyFee != null">#{proxyFee},</if>
+            <if test="freeDays != null">#{freeDays},</if>
+            <if test="extFee != null">#{extFee},</if>
+            <if test="status != null">#{status},</if>
             <if test="remark != null">#{remark},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
@@ -96,15 +120,21 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <update id="updateSeaTransport" parameterType="SeaTransport">
         update jiayuhua_sea_transport
         <trim prefix="SET" suffixOverrides=",">
-            <if test="packageId != null">package_id = #{packageId},</if>
+            <if test="purchaseOrderId != null">purchase_order_id = #{purchaseOrderId},</if>
+            <if test="voyage != null">voyage = #{voyage},</if>
+            <if test="shipCompanyId != null">ship_company_id = #{shipCompanyId},</if>
             <if test="orderDate != null">order_date = #{orderDate},</if>
-            <if test="localArea != null">local_area = #{localArea},</if>
-            <if test="companyId != null">company_id = #{companyId},</if>
-            <if test="principal != null">principal = #{principal},</if>
-            <if test="status != null">status = #{status},</if>
-            <if test="shipOrderId != null">ship_order_id = #{shipOrderId},</if>
+            <if test="sailDate != null">sail_date = #{sailDate},</if>
             <if test="startPortId != null">start_port_id = #{startPortId},</if>
             <if test="targetPortId != null">target_port_id = #{targetPortId},</if>
+            <if test="principal != null">principal = #{principal},</if>
+            <if test="proxy != null">proxy = #{proxy},</if>
+            <if test="freightFee != null">freight_fee = #{freightFee},</if>
+            <if test="insuranceFee != null">insurance_fee = #{insuranceFee},</if>
+            <if test="proxyFee != null">proxy_fee = #{proxyFee},</if>
+            <if test="freeDays != null">free_days = #{freeDays},</if>
+            <if test="extFee != null">ext_fee = #{extFee},</if>
+            <if test="status != null">status = #{status},</if>
             <if test="remark != null">remark = #{remark},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>
