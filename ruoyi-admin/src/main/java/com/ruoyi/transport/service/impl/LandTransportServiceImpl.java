@@ -2,20 +2,22 @@ package com.ruoyi.transport.service.impl;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 import com.ruoyi.basic.service.ICompanyService;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.purchase.service.IPurchaseOrderService;
+import com.ruoyi.sell.domain.SalesOrderDetail;
+import com.ruoyi.sell.service.ISalesOrderDetailService;
 import com.ruoyi.sell.service.ISalesOrderService;
 import com.ruoyi.system.service.ISysUserService;
-import com.ruoyi.transport.domain.Container;
-import com.ruoyi.transport.domain.ContainerWrapper;
-import com.ruoyi.transport.domain.LandTransportWrapper;
+import com.ruoyi.transport.domain.*;
 import com.ruoyi.transport.service.IContainerService;
+import com.ruoyi.transport.service.ISeaTransportService;
 import org.springframework.stereotype.Service;
 import com.ruoyi.transport.mapper.LandTransportMapper;
-import com.ruoyi.transport.domain.LandTransport;
 import com.ruoyi.transport.service.ILandTransportService;
 import com.ruoyi.common.utils.RequestThreadLocalUtil;
 
@@ -46,6 +48,12 @@ public class LandTransportServiceImpl implements ILandTransportService {
 
     @Resource
     private IContainerService containerService;
+
+    @Resource
+    private ISalesOrderDetailService salesOrderDetailService;
+
+    @Resource
+    private ISeaTransportService seaTransportService;
 
     @Override
     public LandTransportWrapper wrapper(LandTransport landTransport) {
@@ -246,13 +254,26 @@ public class LandTransportServiceImpl implements ILandTransportService {
                 wrapper.getTargetPortExtFee(),
                 feeCost::setNorthTargetPortExtCost,
                 feeCost::setSouthTargetPortExtCost);
-        calculateFee(
-                initFee,
-                wrapper.getTargetPortDelayFeeBelongs(),
-                wrapper.getTargetPortDelayFeeType(),
-                wrapper.getTargetPortDelayFee(),
-                feeCost::setNorthTargetPortDelayCost,
-                feeCost::setSouthTargetPortDelayCost);
+        SalesOrderDetail salesOrderDetailQuery = new SalesOrderDetail();
+        salesOrderDetailQuery.setShipPackageId(wrapper.getId());
+        Optional<SalesOrderDetail> firstOpt = StreamUtil.listStream(salesOrderDetailService.selectSalesOrderDetailList(salesOrderDetailQuery)).findFirst();
+        if (firstOpt.isPresent()) {
+            long pickTime = firstOpt.get().getPickDate().getTime();
+            long unloadTime = wrapper.getContainerInfo().getUnloadDate().getTime();
+            SeaTransport seaTransport = seaTransportService.selectSeaTransportById(wrapper.getContainerInfo().getSeaTransportId());
+            if (seaTransport != null && seaTransport.getFreeDays() != null && Double.parseDouble(seaTransport.getFreeDays()) != 0.0) {
+                long overDays = ((pickTime - unloadTime) / (24 * 60 * 60 * 1000)) - Long.parseLong(seaTransport.getFreeDays()) ;
+                if (overDays > 0) {
+                    calculateFee(
+                            initFee,
+                            wrapper.getTargetPortDelayFeeBelongs(),
+                            wrapper.getTargetPortDelayFeeType(),
+                            wrapper.getTargetPortDelayFee(),
+                            feeCost::setNorthTargetPortDelayCost,
+                            feeCost::setSouthTargetPortDelayCost,(int) overDays);
+                }
+            }
+        }
         wrapper.setFeeCost(feeCost);
     }
 

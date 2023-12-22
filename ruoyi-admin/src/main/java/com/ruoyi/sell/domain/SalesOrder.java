@@ -12,7 +12,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 销售订单对象 jiayuhua_sales_order
  * 
  * @author hongru
- * @date 2023-12-17
+ * @date 2023-12-22
  */
 public class SalesOrder extends BaseEntity implements AppendixSource {
     private static final long serialVersionUID = 1L;

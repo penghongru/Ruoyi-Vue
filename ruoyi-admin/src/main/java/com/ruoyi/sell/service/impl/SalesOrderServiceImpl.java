@@ -1,6 +1,7 @@
 package com.ruoyi.sell.service.impl;
 
 import java.util.List;
+import java.util.Objects;
 
 import com.ruoyi.basic.service.ICompanyService;
 import com.ruoyi.basic.service.IPortService;
@@ -21,7 +22,7 @@ import javax.annotation.Resource;
  * 销售订单Service业务层处理
  * 
  * @author hongru
- * @date 2023-12-17
+ * @date 2023-12-22
  */
 @Service
 public class SalesOrderServiceImpl implements ISalesOrderService {
@@ -44,10 +45,18 @@ public class SalesOrderServiceImpl implements ISalesOrderService {
     public SalesOrderWrapper wrapper(SalesOrder salesOrder) {
         SalesOrderWrapper wrapper = new SalesOrderWrapper();
         wrapper.copySource(salesOrder);
-        wrapper.setCustomerInfo(companyService.wrapper(companyService.selectCompanyById(wrapper.getCustomerId())));
-        wrapper.setProductInfo(productService.selectProductById(wrapper.getProductId()));
-        wrapper.setDeliveryPortInfo(portService.wrapper(portService.selectPortById(wrapper.getDeliveryPortId())));
-        wrapper.setPrincipalInfo(userService.selectUserById(wrapper.getPrincipal()));
+        if (Objects.nonNull(wrapper.getCustomerId())) {
+            wrapper.setCustomerInfo(companyService.wrapper(companyService.selectCompanyById(wrapper.getCustomerId())));
+        }
+        if (Objects.nonNull(wrapper.getProductId())) {
+            wrapper.setProductInfo(productService.selectProductById(wrapper.getProductId()));
+        }
+        if (Objects.nonNull(wrapper.getDeliveryPortId())) {
+            wrapper.setDeliveryPortInfo(portService.wrapper(portService.selectPortById(wrapper.getDeliveryPortId())));
+        }
+        if (Objects.nonNull(wrapper.getPrincipal())) {
+            wrapper.setPrincipalInfo(userService.selectUserById(wrapper.getPrincipal()));
+        }
         return wrapper;
     }
 

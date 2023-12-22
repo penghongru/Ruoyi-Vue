@@ -7,7 +7,7 @@ import com.ruoyi.sell.domain.SalesOrderDetail;
  * 销售订单详情Mapper接口
  * 
  * @author hongru
- * @date 2023-12-17
+ * @date 2023-12-22
  */
 public interface SalesOrderDetailMapper {
     /**

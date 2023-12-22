@@ -512,6 +512,9 @@
             <el-descriptions-item label="目的港还柜费">
               {{ parseNum(checkParam(form.feeCost) ? '' : form.feeCost.northTargetPortReturnCost) }}
             </el-descriptions-item>
+            <el-descriptions-item label="目的港滞箱费">
+              {{ parseNum(checkParam(form.feeCost) ? '' : form.feeCost.northTargetPortDelayCost) }}
+            </el-descriptions-item>
             <el-descriptions-item label="目的港thc费">
               {{ parseNum(checkParam(form.feeCost) ? '' : form.feeCost.northTargetPortThcCost) }}
             </el-descriptions-item>
@@ -576,6 +579,9 @@
             </el-descriptions-item>
             <el-descriptions-item label="目的港还柜费">
               {{ parseNum(checkParam(form.feeCost) ? '' : form.feeCost.southTargetPortReturnCost) }}
+            </el-descriptions-item>
+            <el-descriptions-item label="目的港滞箱费">
+              {{ parseNum(checkParam(form.feeCost) ? '' : form.feeCost.southTargetPortDelayCost) }}
             </el-descriptions-item>
             <el-descriptions-item label="目的港thc费">
               {{ parseNum(checkParam(form.feeCost) ? '' : form.feeCost.southTargetPortThcCost) }}

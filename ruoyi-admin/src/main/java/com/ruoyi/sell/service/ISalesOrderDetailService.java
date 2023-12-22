@@ -8,7 +8,7 @@ import com.ruoyi.sell.domain.SalesOrderDetailWrapper;
  * 销售订单详情Service接口
  * 
  * @author hongru
- * @date 2023-12-17
+ * @date 2023-12-22
  */
 public interface ISalesOrderDetailService {
     SalesOrderDetailWrapper wrapper(SalesOrderDetail salesOrder);

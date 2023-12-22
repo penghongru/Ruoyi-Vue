@@ -7,6 +7,7 @@ import com.ruoyi.basic.service.impl.AppendixSource;
 import com.ruoyi.basic.service.impl.AppendixWrapper;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.utils.bean.BeanUtils;
+import com.ruoyi.transport.domain.ContainerWrapper;
 import com.ruoyi.transport.domain.ShipPackageWrapper;
 
 import java.util.List;
@@ -15,30 +16,7 @@ public class SalesOrderDetailWrapper extends SalesOrderDetail implements Appendi
 
 
     private SalesOrderWrapper salesOrderInfo;
-    private ShipPackageWrapper shipPackageInfo;
-    private List<Appendix> imgList;
-    private List<Appendix> fileList;
-
-    public List<Appendix> getImgList() {
-        return imgList;
-    }
-
-    public void setImgList(List<Appendix> imgList) {
-        this.imgList = imgList;
-    }
-
-    public List<Appendix> getFileList() {
-        return fileList;
-    }
-
-    public void setFileList(List<Appendix> fileList) {
-        this.fileList = fileList;
-    }
-
-    @Override
-    public void copySource(AppendixSource source) {
-        BeanUtils.copyBeanProp(this,source);
-    }
+    private ContainerWrapper shipPackageInfo;
 
     public SalesOrderWrapper getSalesOrderInfo() {
         return salesOrderInfo;
@@ -48,11 +26,11 @@ public class SalesOrderDetailWrapper extends SalesOrderDetail implements Appendi
         this.salesOrderInfo = salesOrderInfo;
     }
 
-    public ShipPackageWrapper getShipPackageInfo() {
+    public ContainerWrapper getShipPackageInfo() {
         return shipPackageInfo;
     }
 
-    public void setShipPackageInfo(ShipPackageWrapper shipPackageInfo) {
+    public void setShipPackageInfo(ContainerWrapper shipPackageInfo) {
         this.shipPackageInfo = shipPackageInfo;
     }
 }

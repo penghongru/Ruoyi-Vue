@@ -625,36 +625,33 @@ create table jiayuhua_sea_transport
 ) engine = innodb
   auto_increment = 1000000 comment = '海运表';
 #-----------------------------------------------------------------------------------------------------------------------
-#----------------------------------- 海运-销售订单关系表 -------------------------------------------------------------------
-
-#-----------------------------------------------------------------------------------------------------------------------
 #----------------------------------- 销售订单表 --------------------------------------------------------------------------
 drop table if exists jiayuhua_sales_order;
 create table jiayuhua_sales_order
 (
     id                bigint(20) not null auto_increment comment '主键id',
-    order_num         varchar(32)         default '' comment '合同编号',
+    order_num         varchar(32) comment '合同编号',
     order_date        datetime comment '订货日期',
-    customer_id       bigint(20)          default 1000000 comment '销售客户',
-    product_id        bigint(20)          default 1000000 comment '商品id',
-    package_count     varchar(16)         default '0' comment '箱数',
-    order_count       varchar(16)         default '0' comment '合同数量',
-    order_unit_price  varchar(16)         default '0' comment '合同单价',
+    customer_id       bigint(20) comment '销售客户',
+    product_id        bigint(20) comment '商品id',
+    package_count     varchar(16)  default '0' comment '箱数',
+    order_count       varchar(16)  default '0' comment '合同数量',
+    order_unit_price  varchar(16)  default '0' comment '合同单价',
     delivery_date     datetime comment '交货日期',
-    delivery_port_id  bigint(20)          default 0 comment '交货港口',
-    delivery_address  varchar(255)        default '' comment '交货地址',
-    pick_type         varchar(16)         default '' comment '提货方式',
-    settle_type       varchar(16)         default '' comment '结算方式',
-    pre_fund_interest varchar(16)         default '' comment '预提资金利息',
-    pre_quality_ris   varchar(16)         default '' comment '预提资粮风险金',
-    cover_port_price  varchar(16)         default '0' comment '折算码头价',
-    invoice           varchar(16)         default '' comment '开票',
-    principal         bigint(20) not null default 0 comment '我司负责人id',
-    status            varchar(16)         default '' comment '状态',
-    remark            varchar(255)        default '' comment '备注',
-    create_by         varchar(64)         default '' comment '创建者',
+    delivery_port_id  bigint(20)   default 0 comment '交货港口',
+    delivery_address  varchar(255) default '' comment '交货地址',
+    pick_type         varchar(16)  default '' comment '提货方式',
+    settle_type       varchar(16)  default '' comment '结算方式',
+    pre_fund_interest varchar(16)  default '' comment '预提资金利息',
+    pre_quality_ris   varchar(16)  default '' comment '预提资粮风险金',
+    cover_port_price  varchar(16)  default '0' comment '折算码头价',
+    invoice           varchar(16)  default '' comment '开票',
+    principal         bigint(20)   default 0 comment '我司负责人id',
+    status            varchar(16)  default '' comment '状态',
+    remark            varchar(255) default '' comment '备注',
+    create_by         varchar(64)  default '' comment '创建者',
     create_time       datetime comment '创建时间',
-    update_by         varchar(64)         default '' comment '更新者',
+    update_by         varchar(64)  default '' comment '更新者',
     update_time       datetime comment '更新时间',
     primary key (id)
 ) engine = innodb
@@ -664,32 +661,17 @@ create table jiayuhua_sales_order
 drop table if exists jiayuhua_sales_order_detail;
 create table jiayuhua_sales_order_detail
 (
-    id                 bigint(20) not null auto_increment comment '主键id',
-    sales_order_id     bigint(20)   default 0 comment '销售订单id',
-    ship_package_id    bigint(20)   default 0 comment '集装箱id',
-    pick_date          datetime comment '提货日期',
-    sales_count        varchar(16)  default '0' comment '销售数量',
-    sales_unit_price   varchar(16)  default '0' comment '销售单价',
-    transport_fee      varchar(16)  default '0' comment '运输费',
-    port_charge_fee    varchar(16)  default '0' comment '港杂费',
-    storage_fee        varchar(16)  default '0' comment '堆存费',
-    package_over_fee   varchar(16)  default '0' comment '滞箱费',
-    package_wash_fee   varchar(16)  default '0' comment '洗箱费',
-    package_fix_fee    varchar(16)  default '0' comment '修箱费',
-    out_pound_fee      varchar(16)  default '0' comment '过磅费',
-    tax_fee            varchar(16)  default '0' comment '税费',
-    bill_fee           varchar(16)  default '0' comment '办单费',
-    return_fee         varchar(16)  default '0' comment '还柜费',
-    thc_fee            varchar(16)  default '0' comment 'thc费用',
-    info_service_fee   varchar(16)  default '0' comment '电子信息服务费',
-    unbox_fee          varchar(16)  default '0' comment '拆箱费',
-    long_transport_fee varchar(16)  default '0' comment '长途运输费',
-    ext_fee            varchar(16)  default '0' comment '额外费用',
-    remark             varchar(255) default '' comment '备注',
-    create_by          varchar(64)  default '' comment '创建者',
-    create_time        datetime comment '创建时间',
-    update_by          varchar(64)  default '' comment '更新者',
-    update_time        datetime comment '更新时间',
+    id               bigint(20) not null auto_increment comment '主键id',
+    sales_order_id   bigint(20) comment '销售订单id',
+    ship_package_id  bigint(20) comment '集装箱id',
+    pick_date        datetime comment '提货日期',
+    sales_count      varchar(16)  default '0' comment '销售数量',
+    sales_unit_price varchar(16)  default '0' comment '销售单价',
+    remark           varchar(255) default '' comment '备注',
+    create_by        varchar(64)  default '' comment '创建者',
+    create_time      datetime comment '创建时间',
+    update_by        varchar(64)  default '' comment '更新者',
+    update_time      datetime comment '更新时间',
     primary key (id)
 ) engine = innodb
   auto_increment = 1000000 comment = '销售订单详情表';

@@ -1,6 +1,8 @@
 package com.ruoyi.sell.service.impl;
 
 import java.util.List;
+
+import com.ruoyi.basic.service.ICompanyService;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.sell.domain.SalesRateWrapper;
 import com.ruoyi.sell.service.ICustomerService;
@@ -29,7 +31,7 @@ public class SalesRateServiceImpl implements ISalesRateService {
     private ISalesOrderService salesOrderService;
 
     @Resource
-    private ICustomerService customerService;
+    private ICompanyService companyService;
 
     @Resource
     private ISysUserService sysUserService;
@@ -39,7 +41,7 @@ public class SalesRateServiceImpl implements ISalesRateService {
         SalesRateWrapper wrapper = new SalesRateWrapper();
         wrapper.copySource(salesOrder);
         wrapper.setSalesOrderInfo(salesOrderService.wrapper(salesOrderService.selectSalesOrderById(wrapper.getSalesId())));
-        wrapper.setCustomerInfo(customerService.wrapper(customerService.selectCustomerById(wrapper.getCustomerId())));
+        wrapper.setCustomerInfo(companyService.wrapper(companyService.selectCompanyById(wrapper.getCustomerId())));
         wrapper.setEvaluateInfo(sysUserService.selectUserById(wrapper.getEvaluateUserId()));
         return wrapper;
     }

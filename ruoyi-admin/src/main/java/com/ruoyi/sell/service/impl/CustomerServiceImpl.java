@@ -1,6 +1,7 @@
 package com.ruoyi.sell.service.impl;
 
 import java.util.List;
+import java.util.Objects;
 
 import com.ruoyi.basic.service.IAppendixService;
 import com.ruoyi.basic.service.IPortService;
@@ -38,8 +39,12 @@ public class CustomerServiceImpl implements ICustomerService {
     @Override
     public CustomerWrapper wrapper(Customer customer) {
         CustomerWrapper wrapper = appendixService.wrapper(customer, new CustomerWrapper());
-        wrapper.setPrincipalInfo(userService.selectUserById(wrapper.getPrincipal()));
-        wrapper.setPortInfo(portService.wrapper(portService.selectPortById(wrapper.getShipPortId())));
+        if (Objects.nonNull(wrapper.getPrincipal())) {
+            wrapper.setPrincipalInfo(userService.selectUserById(wrapper.getPrincipal()));
+        }
+        if (Objects.nonNull(wrapper.getShipPortId())) {
+            wrapper.setPortInfo(portService.wrapper(portService.selectPortById(wrapper.getShipPortId())));
+        }
         return wrapper;
     }
 

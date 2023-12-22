@@ -1,9 +1,12 @@
 package com.ruoyi.sell.service.impl;
 
 import java.util.List;
+import java.util.Objects;
+
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.sell.domain.SalesOrderDetailWrapper;
 import com.ruoyi.sell.service.ISalesOrderService;
+import com.ruoyi.transport.service.IContainerService;
 import com.ruoyi.transport.service.IShipPackageService;
 import org.springframework.stereotype.Service;
 import com.ruoyi.sell.mapper.SalesOrderDetailMapper;
@@ -17,7 +20,7 @@ import javax.annotation.Resource;
  * 销售订单详情Service业务层处理
  * 
  * @author hongru
- * @date 2023-12-17
+ * @date 2023-12-22
  */
 @Service
 public class SalesOrderDetailServiceImpl implements ISalesOrderDetailService {
@@ -28,14 +31,18 @@ public class SalesOrderDetailServiceImpl implements ISalesOrderDetailService {
     private ISalesOrderService salesOrderService;
 
     @Resource
-    private IShipPackageService shipPackageService;
+    private IContainerService containerService;
 
     @Override
     public SalesOrderDetailWrapper wrapper(SalesOrderDetail salesOrder) {
         SalesOrderDetailWrapper wrapper = new SalesOrderDetailWrapper();
         wrapper.copySource(salesOrder);
-        wrapper.setSalesOrderInfo(salesOrderService.wrapper(salesOrderService.selectSalesOrderById(wrapper.getSalesOrderId())));
-        wrapper.setShipPackageInfo(shipPackageService.wrapper(shipPackageService.selectShipPackageById(wrapper.getShipPackageId())));
+        if (Objects.nonNull(wrapper.getSalesOrderId())) {
+            wrapper.setSalesOrderInfo(salesOrderService.wrapper(salesOrderService.selectSalesOrderById(wrapper.getSalesOrderId())));
+        }
+        if (Objects.nonNull(wrapper.getShipPackageId())) {
+            wrapper.setShipPackageInfo(containerService.wrapper(containerService.selectContainerById(wrapper.getShipPackageId())));
+        }
         return wrapper;
     }
 
