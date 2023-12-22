@@ -13,6 +13,8 @@ import com.ruoyi.transport.domain.ContainerWrapper;
 public interface IContainerService {
     ContainerWrapper wrapper(Container container);
 
+    ContainerWrapper.ContainerFeeCost calculateCost(Container wrapper);
+
     /**
      * 查询集装箱
      * 

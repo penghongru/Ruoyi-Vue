@@ -42,6 +42,8 @@ public class CacheController
         caches.add(new SysCache(CacheConstants.REPEAT_SUBMIT_KEY, "防重提交"));
         caches.add(new SysCache(CacheConstants.RATE_LIMIT_KEY, "限流处理"));
         caches.add(new SysCache(CacheConstants.PWD_ERR_CNT_KEY, "密码错误次数"));
+        caches.add(new SysCache(CacheConstants.CACHE_DIR, "数据缓存"));
+        caches.add(new SysCache(CacheConstants.CACHE_LIST_DIR, "列表数据缓存"));
     }
 
     @PreAuthorize("@ss.hasPermi('monitor:cache:list')")

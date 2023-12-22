@@ -121,6 +121,11 @@
           <dict-tag :options="dict.type.jiayuhua_sea_tranport_status" :value="scope.row.status"/>
         </template>
       </el-table-column>
+      <el-table-column label="成本" align="center" prop="storageInfo.num">
+        <template slot-scope="scope">
+          <el-tag type="success">{{ parseNum(scope.row.cost)}}</el-tag>
+        </template>
+      </el-table-column>
       <el-table-column label="备注" align="center" prop="remark"/>
     </el-table>
 
@@ -190,6 +195,24 @@
         <el-descriptions-item label="备注">
           {{ form.remark }}
         </el-descriptions-item>
+      </el-descriptions>
+      <el-descriptions style="margin-top: 20px" title="成本" :column="4" border>
+        <el-descriptions-item label="运费">
+          {{ parseNum(form.freightFeeCost) }}
+        </el-descriptions-item>
+        <el-descriptions-item label="保险费">
+          {{ parseNum(form.insuranceFee) }}
+        </el-descriptions-item>
+        <el-descriptions-item label="代订操作费">
+          {{ parseNum(form.proxyFee) }}
+        </el-descriptions-item>
+        <el-descriptions-item label="集装箱费用">
+          {{ parseNum(form.packageFee) }}
+        </el-descriptions-item>
+        <el-descriptions-item label="总计">
+          {{ parseNum(form.cost) }}
+        </el-descriptions-item>
+
       </el-descriptions>
     </el-dialog>
 
@@ -327,7 +350,7 @@ import PurchaseOrderSelect from "@/components/PurchaseOrder/PurchaseOrderSelect.
 import ShipCompanyteSelect from "@/components/ShipCompany/ShipCompanyteSelect.vue";
 import PortSelect from "@/components/port/PortSelect.vue";
 import UserSelect from "@/components/SysUser/UserSelect.vue";
-import {checkParam} from "../../../utils/ruoyi";
+import {checkParam, parseNum} from "../../../utils/ruoyi";
 import ContainerTable from "@/components/Container/ContainerTable.vue";
 
 export default {
@@ -392,6 +415,7 @@ export default {
     this.getList();
   },
   methods: {
+    parseNum,
     checkParam,
     /** 查询海运列表 */
     getList() {

@@ -5,7 +5,10 @@ import java.util.Objects;
 
 import com.ruoyi.basic.service.ICompanyService;
 import com.ruoyi.basic.service.IProductService;
+import com.ruoyi.common.constant.CacheConstants;
+import com.ruoyi.common.core.redis.RedisCache;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.store.service.IStoreOutboundService;
 import com.ruoyi.store.service.IStoreStorageService;
 import com.ruoyi.system.service.ISysUserService;
@@ -22,7 +25,7 @@ import javax.annotation.Resource;
 
 /**
  * 集装箱Service业务层处理
- * 
+ *
  * @author hongru
  * @date 2023-12-21
  */
@@ -51,6 +54,9 @@ public class ContainerServiceImpl implements IContainerService {
 
     @Resource
     private ISeaTransportService seaTransportService;
+
+    @Resource
+    private RedisCache redisCache;
 
     @Override
     public ContainerWrapper wrapper(Container container) {
@@ -101,12 +107,319 @@ public class ContainerServiceImpl implements IContainerService {
         if (Objects.nonNull(wrapper.getSeaTransportId())) {
             wrapper.setSeaTransportInfo(seaTransportService.wrapper(seaTransportService.selectSeaTransportById(wrapper.getSeaTransportId())));
         }
+        Object cost = redisCache.getCacheObject(CacheConstants.CONTAINER_CACHE + wrapper.getId());
+        if (cost != null) {
+            wrapper.setFeeCost((ContainerWrapper.ContainerFeeCost) cost);
+        } else {
+            ContainerWrapper.ContainerFeeCost feeCost = calculateCost(wrapper);
+            wrapper.setFeeCost(feeCost);
+            redisCache.setCacheObject(CacheConstants.CONTAINER_CACHE + wrapper.getId(),feeCost);
+        }
         return wrapper;
     }
 
+    @Override
+    public ContainerWrapper.ContainerFeeCost calculateCost(Container wrapper) {
+        ContainerWrapper.ContainerFeeCost feeCost = new ContainerWrapper.ContainerFeeCost();
+        initFee initFee = new initFee();
+        initFee.unitCount = wrapper.getProductCount();
+        initFee.costGet = feeCost::getCost;
+        initFee.costSet = feeCost::setCost;
+        initFee.northCostGet = feeCost::getNorthCost;
+        initFee.northCostSet = feeCost::setNorthCost;
+        initFee.southCostGet = feeCost::getSouthCost;
+        initFee.southCostSet = feeCost::setSouthCost;
+        calculateFee(
+                initFee,
+                wrapper.getStartPortChargeFeeBelongs(),
+                wrapper.getStartPortChargeFeeType(),
+                wrapper.getStartPortChargeFee(),
+                feeCost::setNorthStartPortChargeCost,
+                feeCost::setSouthStartPortChargeCost);
+        calculateFee(
+                initFee,
+                wrapper.getStartPortBillFeeBelongs(),
+                wrapper.getStartPortBillFeeType(),
+                wrapper.getStartPortBillFee(),
+                feeCost::setNorthStartPortBillCost,
+                feeCost::setSouthStartPortBillCost);
+        calculateFee(
+                initFee,
+                wrapper.getStartPortOrderFeeBelongs(),
+                wrapper.getStartPortOrderFeeType(),
+                wrapper.getStartPortOrderFee(),
+                feeCost::setNorthStartPortOrderCost,
+                feeCost::setSouthStartPortOrderCost);
+        calculateFee(
+                initFee,
+                wrapper.getStartPortInvoiceFeeBelongs(),
+                wrapper.getStartPortInvoiceFeeType(),
+                wrapper.getStartPortInvoiceFee(),
+                feeCost::setNorthStartPortInvoiceCost,
+                feeCost::setSouthStartPortInvoiceCost);
+        calculateFee(
+                initFee,
+                wrapper.getStartPortPoundFeeBelongs(),
+                wrapper.getStartPortPoundFeeType(),
+                wrapper.getStartPortPoundFee(),
+                feeCost::setNorthStartPortPoundCost,
+                feeCost::setSouthStartPortPoundCost);
+        calculateFee(
+                initFee,
+                wrapper.getStartPortWashFeeBelongs(),
+                wrapper.getStartPortWashFeeType(),
+                wrapper.getStartPortWashFee(),
+                feeCost::setNorthStartPortWashCost,
+                feeCost::setSouthStartPortWashCost);
+        calculateFee(
+                initFee,
+                wrapper.getStartPortFixFeeBelongs(),
+                wrapper.getStartPortFixFeeType(),
+                wrapper.getStartPortFixFee(),
+                feeCost::setNorthStartPortFixCost,
+                feeCost::setSouthStartPortFixCost);
+        calculateFee(
+                initFee,
+                wrapper.getStartPortExtFeeBelongs(),
+                wrapper.getStartPortExtFeeType(),
+                wrapper.getStartPortExtFee(),
+                feeCost::setNorthStartPortExtCost,
+                feeCost::setSouthStartPortExtCost);
+        calculateFee(
+                initFee,
+                wrapper.getTargetPortChargeFeeBelongs(),
+                wrapper.getTargetPortChargeFeeType(),
+                wrapper.getTargetPortChargeFee(),
+                feeCost::setNorthTargetPortChargeCost,
+                feeCost::setSouthTargetPortChargeCost);
+        calculateFee(
+                initFee,
+                wrapper.getTargetPortBillFeeBelongs(),
+                wrapper.getTargetPortBillFeeType(),
+                wrapper.getTargetPortBillFee(),
+                feeCost::setNorthTargetPortBillCost,
+                feeCost::setSouthTargetPortBillCost);
+        calculateFee(
+                initFee,
+                wrapper.getTargetPortOrderFeeBelongs(),
+                wrapper.getTargetPortOrderFeeType(),
+                wrapper.getTargetPortOrderFee(),
+                feeCost::setNorthTargetPortOrderCost,
+                feeCost::setSouthTargetPortOrderCost);
+        calculateFee(
+                initFee,
+                wrapper.getTargetPortInvoiceFeeBelongs(),
+                wrapper.getTargetPortInvoiceFeeType(),
+                wrapper.getTargetPortInvoiceFee(),
+                feeCost::setNorthTargetPortInvoiceCost,
+                feeCost::setSouthTargetPortInvoiceCost);
+        calculateFee(
+                initFee,
+                wrapper.getTargetPortPoundFeeBelongs(),
+                wrapper.getTargetPortPoundFeeType(),
+                wrapper.getTargetPortPoundFee(),
+                feeCost::setNorthTargetPortPoundCost,
+                feeCost::setSouthTargetPortPoundCost);
+        calculateFee(
+                initFee,
+                wrapper.getTargetPortWashFeeBelongs(),
+                wrapper.getTargetPortWashFeeType(),
+                wrapper.getTargetPortWashFee(),
+                feeCost::setNorthTargetPortWashCost,
+                feeCost::setSouthTargetPortWashCost);
+        calculateFee(
+                initFee,
+                wrapper.getTargetPortFixFeeBelongs(),
+                wrapper.getTargetPortFixFeeType(),
+                wrapper.getTargetPortFixFee(),
+                feeCost::setNorthTargetPortFixCost,
+                feeCost::setSouthTargetPortFixCost);
+        calculateFee(
+                initFee,
+                wrapper.getTargetPortReturnFeeBelongs(),
+                wrapper.getTargetPortReturnFeeType(),
+                wrapper.getTargetPortReturnFee(),
+                feeCost::setNorthTargetPortReturnCost,
+                feeCost::setSouthTargetPortReturnCost);
+        calculateFee(
+                initFee,
+                wrapper.getTargetPortThcFeeBelongs(),
+                wrapper.getTargetPortThcFeeType(),
+                wrapper.getTargetPortThcFee(),
+                feeCost::setNorthTargetPortThcCost,
+                feeCost::setSouthTargetPortThcCost);
+        calculateFee(
+                initFee,
+                wrapper.getTargetPortInfoFeeBelongs(),
+                wrapper.getTargetPortInfoFeeType(),
+                wrapper.getTargetPortInfoFee(),
+                feeCost::setNorthTargetPortInfoCost,
+                feeCost::setSouthTargetPortInfoCost);
+        calculateFee(
+                initFee,
+                wrapper.getTargetPortExtFeeBelongs(),
+                wrapper.getTargetPortExtFeeType(),
+                wrapper.getTargetPortExtFee(),
+                feeCost::setNorthTargetPortExtCost,
+                feeCost::setSouthTargetPortExtCost);
+        calculateFee(
+                initFee,
+                wrapper.getTargetPortDelayFeeBelongs(),
+                wrapper.getTargetPortDelayFeeType(),
+                wrapper.getTargetPortDelayFee(),
+                feeCost::setNorthTargetPortDelayCost,
+                feeCost::setSouthTargetPortDelayCost);
+        return feeCost;
+    }
+
+    private void calculateFee(initFee initFee, String belongs, String type, String fee, FeeSet northSet, FeeSet southSet) {
+        calculateFee(initFee, belongs, type, fee, northSet, southSet, 1);
+    }
+
+    private void calculateFee(initFee initFee, String belongs, String type, String fee, FeeSet northSet, FeeSet southSet, int days) {
+        calculateFee(
+                belongs,
+                type,
+                fee,
+                initFee.unitCount,
+                initFee.costGet,
+                initFee.costSet,
+                initFee.northCostGet,
+                initFee.northCostSet,
+                initFee.southCostGet,
+                initFee.southCostSet,
+                northSet,
+                southSet, days);
+    }
+
+    private void calculateFee(String belongs,
+                              String type,
+                              String fee,
+                              String unitCount,
+                              FeeGet costGet,
+                              FeeSet costSet,
+                              FeeGet northCostGet,
+                              FeeSet northCostSet,
+                              FeeGet southCostGet,
+                              FeeSet southCostSet,
+                              FeeSet northSet,
+                              FeeSet southSet, int days) {
+        double result = 0.0;
+        if (StringUtils.isAnyEmpty(belongs,type,fee,unitCount)) {
+            return;
+        }
+        switch (belongs) {
+            case "南方":
+                result = calculateTypeFeeOrigin(type, fee, unitCount, days);
+                northSet.set(result);
+                costSet.set(costGet.get() + result);
+                northCostSet.set(northCostGet.get() + result);
+                break;
+            case "北方":
+                result = calculateTypeFeeOrigin(type, fee, unitCount, days);
+                southSet.set(result);
+                costSet.set(costGet.get() + result);
+                southCostSet.set(southCostGet.get() + result);
+                break;
+            default:
+                break;
+        }
+    }
+
+    private double calculateTypeFeeOrigin(String type, String fee, String count, int days) {
+        return calculateTypeFee(type, Double.parseDouble(fee), Double.parseDouble(count), days);
+    }
+
+    private double calculateTypeFee(String type, double fee, double count, int days) {
+        switch (type) {
+            case "每箱":
+            case "固定值":
+                return fee * days;
+            case "每吨":
+                return fee * count * days;
+            default:
+                return 0.0;
+        }
+    }
+
+    public interface FeeGet {
+        double get();
+    }
+
+    public interface FeeSet {
+        void set(double fee);
+    }
+
+    public static class initFee {
+        private String unitCount;
+        private FeeGet costGet;
+        private FeeSet costSet;
+        private FeeGet northCostGet;
+        private FeeSet northCostSet;
+        private FeeGet southCostGet;
+        private FeeSet southCostSet;
+
+        public String getUnitCount() {
+            return unitCount;
+        }
+
+        public void setUnitCount(String unitCount) {
+            this.unitCount = unitCount;
+        }
+
+        public FeeGet getCostGet() {
+            return costGet;
+        }
+
+        public void setCostGet(FeeGet costGet) {
+            this.costGet = costGet;
+        }
+
+        public FeeSet getCostSet() {
+            return costSet;
+        }
+
+        public void setCostSet(FeeSet costSet) {
+            this.costSet = costSet;
+        }
+
+        public FeeGet getNorthCostGet() {
+            return northCostGet;
+        }
+
+        public void setNorthCostGet(FeeGet northCostGet) {
+            this.northCostGet = northCostGet;
+        }
+
+        public FeeSet getNorthCostSet() {
+            return northCostSet;
+        }
+
+        public void setNorthCostSet(FeeSet northCostSet) {
+            this.northCostSet = northCostSet;
+        }
+
+        public FeeGet getSouthCostGet() {
+            return southCostGet;
+        }
+
+        public void setSouthCostGet(FeeGet southCostGet) {
+            this.southCostGet = southCostGet;
+        }
+
+        public FeeSet getSouthCostSet() {
+            return southCostSet;
+        }
+
+        public void setSouthCostSet(FeeSet southCostSet) {
+            this.southCostSet = southCostSet;
+        }
+    }
+
+
     /**
      * 查询集装箱
-     * 
+     *
      * @param id 集装箱主键
      * @return 集装箱
      */
@@ -117,7 +430,7 @@ public class ContainerServiceImpl implements IContainerService {
 
     /**
      * 查询集装箱列表
-     * 
+     *
      * @param container 集装箱
      * @return 集装箱
      */
@@ -130,17 +443,17 @@ public class ContainerServiceImpl implements IContainerService {
     /**
      * 查询集装箱列表
      *
-     * @param  ids
+     * @param ids
      * @return 集装箱集合
      */
     @Override
-    public List<Container> selectContainerListByIds(Long[] ids){
+    public List<Container> selectContainerListByIds(Long[] ids) {
         return containerMapper.selectContainerListByIds(ids);
     }
 
     /**
      * 新增集装箱
-     * 
+     *
      * @param container 集装箱
      * @return 结果
      */
@@ -156,7 +469,7 @@ public class ContainerServiceImpl implements IContainerService {
 
     /**
      * 修改集装箱
-     * 
+     *
      * @param container 集装箱
      * @return 结果
      */
@@ -165,28 +478,33 @@ public class ContainerServiceImpl implements IContainerService {
         container.setUpdateBy(RequestThreadLocalUtil.getLoginUser().getUsername());
         container.setUpdateTime(DateUtils.getNowDate());
         containerMapper.updateContainer(container);
+        redisCache.deleteObject(CacheConstants.CONTAINER_CACHE + container.getId());
         return container;
     }
 
     /**
      * 批量删除集装箱
-     * 
+     *
      * @param ids 需要删除的集装箱主键
      * @return 结果
      */
     @Override
     public int deleteContainerByIds(Long[] ids) {
+        for (Long id : ids) {
+            redisCache.deleteObject(CacheConstants.CONTAINER_CACHE + id);
+        }
         return containerMapper.deleteContainerByIds(ids);
     }
 
     /**
      * 删除集装箱信息
-     * 
+     *
      * @param id 集装箱主键
      * @return 结果
      */
     @Override
     public int deleteContainerById(Long id) {
+        redisCache.deleteObject(CacheConstants.CONTAINER_CACHE + id);
         return containerMapper.deleteContainerById(id);
     }
 }

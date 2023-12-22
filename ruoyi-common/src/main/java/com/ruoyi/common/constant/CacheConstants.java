@@ -41,4 +41,17 @@ public class CacheConstants
      * 登录账户密码错误次数 redis key
      */
     public static final String PWD_ERR_CNT_KEY = "pwd_err_cnt:";
+
+    /**
+     * 行数据缓存
+     */
+    public static final String CACHE_DIR = "domain:";
+    /**
+     * 列表数据缓存
+     */
+    public static final String CACHE_LIST_DIR = "domain_list:";
+    /**
+     * 集装箱成本缓存
+     */
+    public static final String CONTAINER_CACHE = "container_cost:";
 }

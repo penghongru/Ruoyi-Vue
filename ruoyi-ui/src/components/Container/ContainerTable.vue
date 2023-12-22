@@ -124,7 +124,6 @@
               @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center"/>
       <el-table-column label="集装箱编号" align="center" prop="num"/>
-      <el-table-column label="天气" align="center" prop="weather"/>
       <el-table-column label="集装箱状态" align="center" prop="status">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.jiayuhua_package_status" :value="scope.row.status"/>
@@ -136,12 +135,17 @@
       <el-table-column label="出库单" align="center" prop="outboundInfo.num"/>
       <el-table-column label="质检封号" align="center" prop="inspectSealNum.voyage"/>
       <el-table-column label="启运仓库" align="center" prop="startStoreInfo.name"/>
-      <el-table-column label="船名航次" align="center" prop="seaTransportInfo.name"/>
+      <el-table-column label="船名航次" align="center" prop="seaTransportInfo.voyage"/>
       <el-table-column label="启运仓陆运" align="center" prop="startLandTransportInfo.num"/>
       <el-table-column label="目的港口" align="center" prop="targetPortInfo.name"/>
       <el-table-column label="目的仓库" align="center" prop="targetStoreInfo.name"/>
       <el-table-column label="目的仓陆运" align="center" prop="targetLandTransportInfo.num"/>
       <el-table-column label="入库单" align="center" prop="storageInfo.num"/>
+      <el-table-column label="成本" align="center" prop="storageInfo.num">
+        <template slot-scope="scope">
+          <el-tag type="success">{{ parseNum(scope.row.feeCost.cost)}}</el-tag>
+        </template>
+      </el-table-column>
       <el-table-column label="备注" align="center" prop="remark"/>
     </el-table>
 
@@ -339,15 +343,6 @@
             <el-descriptions-item label="过磅费归属">
               {{ form.startPortPoundFeeBelongs }}
             </el-descriptions-item>
-            <el-descriptions-item label="滞箱费">
-              {{ form.startPortDelayFee }}
-            </el-descriptions-item>
-            <el-descriptions-item label="滞箱费类型">
-              {{ form.startPortDelayFeeType }}
-            </el-descriptions-item>
-            <el-descriptions-item label="滞箱费归属">
-              {{ form.startPortDelayFeeBelongs }}
-            </el-descriptions-item>
             <el-descriptions-item label="洗箱费">
               {{ form.startPortWashFee }}
             </el-descriptions-item>
@@ -540,6 +535,143 @@
             </el-descriptions-item>
           </el-descriptions>
         </el-tab-pane>
+        <el-tab-pane label="成本">
+          <el-descriptions title="北方成本" :column="6" border>
+            <el-descriptions-item label="启运港港杂费">
+              {{ parseNum(checkParam(form.feeCost) ? '' : form.feeCost.northStartPortChargeCost) }}
+            </el-descriptions-item>
+            <el-descriptions-item label="启运港打单费">
+              {{ parseNum(checkParam(form.feeCost) ? '' : form.feeCost.northStartPortBillCost) }}
+            </el-descriptions-item>
+            <el-descriptions-item label="启运港办单费">
+              {{ parseNum(checkParam(form.feeCost) ? '' : form.feeCost.northStartPortOrderCost) }}
+            </el-descriptions-item>
+            <el-descriptions-item label="启运港开票费">
+              {{ parseNum(checkParam(form.feeCost) ? '' : form.feeCost.northStartPortInvoiceCost) }}
+            </el-descriptions-item>
+            <el-descriptions-item label="启运港过磅费">
+              {{ parseNum(checkParam(form.feeCost) ? '' : form.feeCost.northStartPortPoundCost) }}
+            </el-descriptions-item>
+            <el-descriptions-item label="启运港洗箱费">
+              {{ parseNum(checkParam(form.feeCost) ? '' : form.feeCost.northStartPortWashCost) }}
+            </el-descriptions-item>
+            <el-descriptions-item label="启运港修箱费">
+              {{ parseNum(checkParam(form.feeCost) ? '' : form.feeCost.northStartPortFixCost) }}
+            </el-descriptions-item>
+            <el-descriptions-item label="启运港其他费">
+              {{ parseNum(checkParam(form.feeCost) ? '' : form.feeCost.northStartPortExtCost) }}
+            </el-descriptions-item>
+            <el-descriptions-item label="目的港港杂费">
+              {{ parseNum(checkParam(form.feeCost) ? '' : form.feeCost.northTargetPortChargeCost) }}
+            </el-descriptions-item>
+            <el-descriptions-item label="目的港打单费">
+              {{ parseNum(checkParam(form.feeCost) ? '' : form.feeCost.northTargetPortBillCost) }}
+            </el-descriptions-item>
+            <el-descriptions-item label="目的港办单费">
+              {{ parseNum(checkParam(form.feeCost) ? '' : form.feeCost.northTargetPortOrderCost) }}
+            </el-descriptions-item>
+            <el-descriptions-item label="目的港开票费">
+              {{ parseNum(checkParam(form.feeCost) ? '' : form.feeCost.northTargetPortInvoiceCost) }}
+            </el-descriptions-item>
+            <el-descriptions-item label="目的港过磅费">
+              {{ parseNum(checkParam(form.feeCost) ? '' : form.feeCost.northTargetPortPoundCost) }}
+            </el-descriptions-item>
+            <el-descriptions-item label="目的港滞箱费">
+              {{ parseNum(checkParam(form.feeCost) ? '' : form.feeCost.northTargetPortDelayCost) }}
+            </el-descriptions-item>
+            <el-descriptions-item label="目的港洗箱费">
+              {{ parseNum(checkParam(form.feeCost) ? '' : form.feeCost.northTargetPortWashCost) }}
+            </el-descriptions-item>
+            <el-descriptions-item label="目的港修箱费">
+              {{ parseNum(checkParam(form.feeCost) ? '' : form.feeCost.northTargetPortFixCost) }}
+            </el-descriptions-item>
+            <el-descriptions-item label="目的港还柜费">
+              {{ parseNum(checkParam(form.feeCost) ? '' : form.feeCost.northTargetPortReturnCost) }}
+            </el-descriptions-item>
+            <el-descriptions-item label="目的港thc费">
+              {{ parseNum(checkParam(form.feeCost) ? '' : form.feeCost.northTargetPortThcCost) }}
+            </el-descriptions-item>
+            <el-descriptions-item label="目的港电子信息服务费">
+              {{ parseNum(checkParam(form.feeCost) ? '' : form.feeCost.northTargetPortInfoCost) }}
+            </el-descriptions-item>
+            <el-descriptions-item label="目的港其他费">
+              {{ parseNum(checkParam(form.feeCost) ? '' : form.feeCost.northTargetPortExtCost) }}
+            </el-descriptions-item>
+            <el-descriptions-item label="总计">
+              {{ parseNum(checkParam(form.feeCost) ? '' : form.feeCost.northCost) }}
+            </el-descriptions-item>
+          </el-descriptions>
+          <el-descriptions style="margin-top: 20px" title="南方成本" :column="6" border>
+            <el-descriptions-item label="启运港港杂费">
+              {{ parseNum(checkParam(form.feeCost) ? '' : form.feeCost.southStartPortChargeCost) }}
+            </el-descriptions-item>
+            <el-descriptions-item label="启运港打单费">
+              {{ parseNum(checkParam(form.feeCost) ? '' : form.feeCost.southStartPortBillCost) }}
+            </el-descriptions-item>
+            <el-descriptions-item label="启运港办单费">
+              {{ parseNum(checkParam(form.feeCost) ? '' : form.feeCost.southStartPortOrderCost) }}
+            </el-descriptions-item>
+            <el-descriptions-item label="启运港开票费">
+              {{ parseNum(checkParam(form.feeCost) ? '' : form.feeCost.southStartPortInvoiceCost) }}
+            </el-descriptions-item>
+            <el-descriptions-item label="启运港过磅费">
+              {{ parseNum(checkParam(form.feeCost) ? '' : form.feeCost.southStartPortPoundCost) }}
+            </el-descriptions-item>
+            <el-descriptions-item label="启运港洗箱费">
+              {{ parseNum(checkParam(form.feeCost) ? '' : form.feeCost.southStartPortWashCost) }}
+            </el-descriptions-item>
+            <el-descriptions-item label="启运港修箱费">
+              {{ parseNum(checkParam(form.feeCost) ? '' : form.feeCost.southStartPortFixCost) }}
+            </el-descriptions-item>
+            <el-descriptions-item label="启运港其他费">
+              {{ parseNum(checkParam(form.feeCost) ? '' : form.feeCost.southStartPortExtCost) }}
+            </el-descriptions-item>
+            <el-descriptions-item label="目的港港杂费">
+              {{ parseNum(checkParam(form.feeCost) ? '' : form.feeCost.southTargetPortChargeCost) }}
+            </el-descriptions-item>
+            <el-descriptions-item label="目的港打单费">
+              {{ parseNum(checkParam(form.feeCost) ? '' : form.feeCost.southTargetPortBillCost) }}
+            </el-descriptions-item>
+            <el-descriptions-item label="目的港办单费">
+              {{ parseNum(checkParam(form.feeCost) ? '' : form.feeCost.southTargetPortOrderCost) }}
+            </el-descriptions-item>
+            <el-descriptions-item label="目的港开票费">
+              {{ parseNum(checkParam(form.feeCost) ? '' : form.feeCost.southTargetPortInvoiceCost) }}
+            </el-descriptions-item>
+            <el-descriptions-item label="目的港过磅费">
+              {{ parseNum(checkParam(form.feeCost) ? '' : form.feeCost.southTargetPortPoundCost) }}
+            </el-descriptions-item>
+            <el-descriptions-item label="目的港滞箱费">
+              {{ parseNum(checkParam(form.feeCost) ? '' : form.feeCost.southTargetPortDelayCost) }}
+            </el-descriptions-item>
+            <el-descriptions-item label="目的港洗箱费">
+              {{ parseNum(checkParam(form.feeCost) ? '' : form.feeCost.southTargetPortWashCost) }}
+            </el-descriptions-item>
+            <el-descriptions-item label="目的港修箱费">
+              {{ parseNum(checkParam(form.feeCost) ? '' : form.feeCost.southTargetPortFixCost) }}
+            </el-descriptions-item>
+            <el-descriptions-item label="目的港还柜费">
+              {{ parseNum(checkParam(form.feeCost) ? '' : form.feeCost.southTargetPortReturnCost) }}
+            </el-descriptions-item>
+            <el-descriptions-item label="目的港thc费">
+              {{ parseNum(checkParam(form.feeCost) ? '' : form.feeCost.southTargetPortThcCost) }}
+            </el-descriptions-item>
+            <el-descriptions-item label="目的港电子信息服务费">
+              {{ parseNum(checkParam(form.feeCost) ? '' : form.feeCost.southTargetPortInfoCost) }}
+            </el-descriptions-item>
+            <el-descriptions-item label="目的港其他费">
+              {{ parseNum(checkParam(form.feeCost) ? '' : form.feeCost.southTargetPortExtCost) }}
+            </el-descriptions-item>
+            <el-descriptions-item label="总计">
+              {{ parseNum(checkParam(form.feeCost) ? '' : form.feeCost.southCost) }}
+            </el-descriptions-item>
+          </el-descriptions>
+          <el-descriptions style="margin-top: 20px" title="总成本" :column="6" border>
+            <el-descriptions-item label="总计">
+              {{ parseNum(checkParam(form.feeCost) ? '' : form.feeCost.cost) }}
+            </el-descriptions-item>
+          </el-descriptions>
+        </el-tab-pane>
       </el-tabs>
     </el-dialog>
 
@@ -566,7 +698,7 @@
           </el-col>
           <el-col :span="4">
             <el-form-item label="海运" prop="seaTransportId">
-              <sea-transport-select v-model="form.seaTransportId" :disable="!checkParam(form.seaTransportId)"/>
+              <sea-transport-select v-model="form.seaTransportId" :disable="dialog && !checkParam(form.seaTransportId)"/>
             </el-form-item>
           </el-col>
           <el-col :span="4">
@@ -590,7 +722,7 @@
                 <el-row :gutter="20">
                   <el-col :span="4">
                     <el-form-item label="出库单" prop="outboundId">
-                      <store-outbound-select v-model="form.outboundId" :disable="!checkParam(form.outboundId)"/>
+                      <store-outbound-select v-model="form.outboundId" :disable="dialog && !checkParam(form.outboundId)"/>
                     </el-form-item>
                   </el-col>
                   <el-col :span="4">
@@ -750,7 +882,7 @@
                   <el-col :span="4">
                     <el-form-item label="启运仓陆运" prop="startLandTransportId">
                       <land-transport-select v-model="form.startLandTransportId"
-                                             :disable="!checkParam(form.startLandTransportId)"/>
+                                             :disable="dialog && !checkParam(form.startLandTransportId)"/>
                     </el-form-item>
                   </el-col>
                 </el-row>
@@ -878,28 +1010,6 @@
                   <el-col :span="4">
                     <el-form-item label="过磅费归属" prop="startPortPoundFeeBelongs">
                       <el-input v-model="form.startPortPoundFeeBelongs" placeholder="请输入启运港过磅费归属"/>
-                    </el-form-item>
-                  </el-col>
-                  <el-col :span="4">
-                    <el-form-item label="滞箱费" prop="startPortDelayFee">
-                      <el-input v-model="form.startPortDelayFee" placeholder="请输入启运港滞箱费"/>
-                    </el-form-item>
-                  </el-col>
-                  <el-col :span="4">
-                    <el-form-item label="滞箱费类型" prop="startPortDelayFeeType">
-                      <el-select v-model="form.startPortDelayFeeType" placeholder="请选择启运港滞箱费类型">
-                        <el-option
-                          v-for="dict in dict.type.jiayuhua_package_fee_type"
-                          :key="dict.value"
-                          :label="dict.label"
-                          :value="dict.value"
-                        ></el-option>
-                      </el-select>
-                    </el-form-item>
-                  </el-col>
-                  <el-col :span="4">
-                    <el-form-item label="滞箱费归属" prop="startPortDelayFeeBelongs">
-                      <el-input v-model="form.startPortDelayFeeBelongs" placeholder="请输入启运港滞箱费归属"/>
                     </el-form-item>
                   </el-col>
                   <el-col :span="4">
@@ -1387,7 +1497,7 @@ import PortSelect from "@/components/port/PortSelect.vue";
 import StoreStorageSelect from "@/components/StoreStorage/StoreStorageSelect.vue";
 import LandTransportSelect from "@/components/LandTransport/LandTransportSelect.vue";
 import SeaTransportSelect from "@/components/SeaTransport/SeaTransportSelect.vue";
-import {checkParam} from "../../utils/ruoyi";
+import {checkParam, parseNum} from "../../utils/ruoyi";
 import ShipPackageExceptionTable from "@/components/ShipPackageException/ShipPackageExceptionTable.vue";
 export default {
   props: {
@@ -1615,6 +1725,7 @@ export default {
     this.getList();
   },
   methods: {
+    parseNum,
     checkParam,
     /** 查询集装箱列表 */
     getList() {

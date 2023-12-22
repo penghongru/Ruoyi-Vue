@@ -18,7 +18,7 @@ export function parseNum(value) {
     let data = Number(value);
     return data.toFixed(2).replace(/\d{1,3}(?=(\d{3})+(\.\d*)?$)/g,'$&,');
   }else{
-    return '';
+    return '0.00';
   }
 }
 

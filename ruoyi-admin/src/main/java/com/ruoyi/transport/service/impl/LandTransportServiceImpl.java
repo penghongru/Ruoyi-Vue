@@ -5,9 +5,12 @@ import java.util.Objects;
 
 import com.ruoyi.basic.service.ICompanyService;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.purchase.service.IPurchaseOrderService;
 import com.ruoyi.sell.service.ISalesOrderService;
 import com.ruoyi.system.service.ISysUserService;
+import com.ruoyi.transport.domain.Container;
+import com.ruoyi.transport.domain.ContainerWrapper;
 import com.ruoyi.transport.domain.LandTransportWrapper;
 import com.ruoyi.transport.service.IContainerService;
 import org.springframework.stereotype.Service;
@@ -75,8 +78,329 @@ public class LandTransportServiceImpl implements ILandTransportService {
         if (Objects.nonNull(wrapper.getTargetPortId())) {
             wrapper.setTargetPortInfo(companyService.wrapper(companyService.selectCompanyById(wrapper.getTargetPortId())));
         }
+        calculateCost(wrapper);
         return wrapper;
     }
+
+    private void calculateCost(LandTransportWrapper wrapper) {
+        LandTransportWrapper.LandTransportFeeCost feeCost = new LandTransportWrapper.LandTransportFeeCost();
+        if (Objects.nonNull(wrapper.getFreightFee())) {
+            double freightFee = calculateTypeFee(wrapper.getFreightFeeType(), Double.parseDouble(wrapper.getFreightFee()), 1, 1);
+            feeCost.setFleetFeeCost(freightFee);
+            feeCost.setCost(feeCost.getCost() + feeCost.getFleetFeeCost());
+        }
+        if (Objects.nonNull(wrapper.getTrainLeather())) {
+            feeCost.setTrainLeatherCost(Double.parseDouble(wrapper.getTrainLeather()));
+            feeCost.setCost(feeCost.getCost() + feeCost.getTrainLeatherCost());
+        }
+        if (Objects.nonNull(wrapper.getPackageFee())) {
+            feeCost.setPackageFeeCost(Double.parseDouble(wrapper.getPackageFee()));
+            feeCost.setCost(feeCost.getCost() + feeCost.getPackageFeeCost());
+        }
+        if (Objects.nonNull(wrapper.getUnloadFee())) {
+            feeCost.setUnloadFeeCost(Double.parseDouble(wrapper.getUnloadFee()));
+            feeCost.setCost(feeCost.getCost() + feeCost.getUnloadFeeCost());
+        }
+        if (Objects.nonNull(wrapper.getExtFee())) {
+            feeCost.setExtFeeCost(Double.parseDouble(wrapper.getExtFee()));
+            feeCost.setCost(feeCost.getCost() + feeCost.getExtFeeCost());
+        }
+        LandTransportServiceImpl.initFee initFee = new LandTransportServiceImpl.initFee();
+        initFee.unitCount = wrapper.getContainerInfo().getProductCount();
+        initFee.costGet = feeCost::getCost;
+        initFee.costSet = feeCost::setCost;
+        initFee.northCostGet = feeCost::getNorthCost;
+        initFee.northCostSet = feeCost::setNorthCost;
+        initFee.southCostGet = feeCost::getSouthCost;
+        initFee.southCostSet = feeCost::setSouthCost;
+        calculateFee(
+                initFee,
+                wrapper.getStartPortChargeFeeBelongs(),
+                wrapper.getStartPortChargeFeeType(),
+                wrapper.getStartPortChargeFee(),
+                feeCost::setNorthStartPortChargeCost,
+                feeCost::setSouthStartPortChargeCost);
+        calculateFee(
+                initFee,
+                wrapper.getStartPortBillFeeBelongs(),
+                wrapper.getStartPortBillFeeType(),
+                wrapper.getStartPortBillFee(),
+                feeCost::setNorthStartPortBillCost,
+                feeCost::setSouthStartPortBillCost);
+        calculateFee(
+                initFee,
+                wrapper.getStartPortOrderFeeBelongs(),
+                wrapper.getStartPortOrderFeeType(),
+                wrapper.getStartPortOrderFee(),
+                feeCost::setNorthStartPortOrderCost,
+                feeCost::setSouthStartPortOrderCost);
+        calculateFee(
+                initFee,
+                wrapper.getStartPortInvoiceFeeBelongs(),
+                wrapper.getStartPortInvoiceFeeType(),
+                wrapper.getStartPortInvoiceFee(),
+                feeCost::setNorthStartPortInvoiceCost,
+                feeCost::setSouthStartPortInvoiceCost);
+        calculateFee(
+                initFee,
+                wrapper.getStartPortPoundFeeBelongs(),
+                wrapper.getStartPortPoundFeeType(),
+                wrapper.getStartPortPoundFee(),
+                feeCost::setNorthStartPortPoundCost,
+                feeCost::setSouthStartPortPoundCost);
+        calculateFee(
+                initFee,
+                wrapper.getStartPortWashFeeBelongs(),
+                wrapper.getStartPortWashFeeType(),
+                wrapper.getStartPortWashFee(),
+                feeCost::setNorthStartPortWashCost,
+                feeCost::setSouthStartPortWashCost);
+        calculateFee(
+                initFee,
+                wrapper.getStartPortFixFeeBelongs(),
+                wrapper.getStartPortFixFeeType(),
+                wrapper.getStartPortFixFee(),
+                feeCost::setNorthStartPortFixCost,
+                feeCost::setSouthStartPortFixCost);
+        calculateFee(
+                initFee,
+                wrapper.getStartPortExtFeeBelongs(),
+                wrapper.getStartPortExtFeeType(),
+                wrapper.getStartPortExtFee(),
+                feeCost::setNorthStartPortExtCost,
+                feeCost::setSouthStartPortExtCost);
+        calculateFee(
+                initFee,
+                wrapper.getTargetPortChargeFeeBelongs(),
+                wrapper.getTargetPortChargeFeeType(),
+                wrapper.getTargetPortChargeFee(),
+                feeCost::setNorthTargetPortChargeCost,
+                feeCost::setSouthTargetPortChargeCost);
+        calculateFee(
+                initFee,
+                wrapper.getTargetPortBillFeeBelongs(),
+                wrapper.getTargetPortBillFeeType(),
+                wrapper.getTargetPortBillFee(),
+                feeCost::setNorthTargetPortBillCost,
+                feeCost::setSouthTargetPortBillCost);
+        calculateFee(
+                initFee,
+                wrapper.getTargetPortOrderFeeBelongs(),
+                wrapper.getTargetPortOrderFeeType(),
+                wrapper.getTargetPortOrderFee(),
+                feeCost::setNorthTargetPortOrderCost,
+                feeCost::setSouthTargetPortOrderCost);
+        calculateFee(
+                initFee,
+                wrapper.getTargetPortInvoiceFeeBelongs(),
+                wrapper.getTargetPortInvoiceFeeType(),
+                wrapper.getTargetPortInvoiceFee(),
+                feeCost::setNorthTargetPortInvoiceCost,
+                feeCost::setSouthTargetPortInvoiceCost);
+        calculateFee(
+                initFee,
+                wrapper.getTargetPortPoundFeeBelongs(),
+                wrapper.getTargetPortPoundFeeType(),
+                wrapper.getTargetPortPoundFee(),
+                feeCost::setNorthTargetPortPoundCost,
+                feeCost::setSouthTargetPortPoundCost);
+        calculateFee(
+                initFee,
+                wrapper.getTargetPortWashFeeBelongs(),
+                wrapper.getTargetPortWashFeeType(),
+                wrapper.getTargetPortWashFee(),
+                feeCost::setNorthTargetPortWashCost,
+                feeCost::setSouthTargetPortWashCost);
+        calculateFee(
+                initFee,
+                wrapper.getTargetPortFixFeeBelongs(),
+                wrapper.getTargetPortFixFeeType(),
+                wrapper.getTargetPortFixFee(),
+                feeCost::setNorthTargetPortFixCost,
+                feeCost::setSouthTargetPortFixCost);
+        calculateFee(
+                initFee,
+                wrapper.getTargetPortReturnFeeBelongs(),
+                wrapper.getTargetPortReturnFeeType(),
+                wrapper.getTargetPortReturnFee(),
+                feeCost::setNorthTargetPortReturnCost,
+                feeCost::setSouthTargetPortReturnCost);
+        calculateFee(
+                initFee,
+                wrapper.getTargetPortThcFeeBelongs(),
+                wrapper.getTargetPortThcFeeType(),
+                wrapper.getTargetPortThcFee(),
+                feeCost::setNorthTargetPortThcCost,
+                feeCost::setSouthTargetPortThcCost);
+        calculateFee(
+                initFee,
+                wrapper.getTargetPortInfoFeeBelongs(),
+                wrapper.getTargetPortInfoFeeType(),
+                wrapper.getTargetPortInfoFee(),
+                feeCost::setNorthTargetPortInfoCost,
+                feeCost::setSouthTargetPortInfoCost);
+        calculateFee(
+                initFee,
+                wrapper.getTargetPortExtFeeBelongs(),
+                wrapper.getTargetPortExtFeeType(),
+                wrapper.getTargetPortExtFee(),
+                feeCost::setNorthTargetPortExtCost,
+                feeCost::setSouthTargetPortExtCost);
+        calculateFee(
+                initFee,
+                wrapper.getTargetPortDelayFeeBelongs(),
+                wrapper.getTargetPortDelayFeeType(),
+                wrapper.getTargetPortDelayFee(),
+                feeCost::setNorthTargetPortDelayCost,
+                feeCost::setSouthTargetPortDelayCost);
+        wrapper.setFeeCost(feeCost);
+    }
+
+    private void calculateFee(LandTransportServiceImpl.initFee initFee, String belongs, String type, String fee, ContainerServiceImpl.FeeSet northSet, ContainerServiceImpl.FeeSet southSet) {
+        calculateFee(initFee, belongs, type, fee, northSet, southSet, 1);
+    }
+
+    private void calculateFee(LandTransportServiceImpl.initFee initFee, String belongs, String type, String fee, ContainerServiceImpl.FeeSet northSet, ContainerServiceImpl.FeeSet southSet, int days) {
+        calculateFee(
+                belongs,
+                type,
+                fee,
+                initFee.unitCount,
+                initFee.costGet,
+                initFee.costSet,
+                initFee.northCostGet,
+                initFee.northCostSet,
+                initFee.southCostGet,
+                initFee.southCostSet,
+                northSet,
+                southSet, days);
+    }
+
+    private void calculateFee(String belongs,
+                              String type,
+                              String fee,
+                              String unitCount,
+                              ContainerServiceImpl.FeeGet costGet,
+                              ContainerServiceImpl.FeeSet costSet,
+                              ContainerServiceImpl.FeeGet northCostGet,
+                              ContainerServiceImpl.FeeSet northCostSet,
+                              ContainerServiceImpl.FeeGet southCostGet,
+                              ContainerServiceImpl.FeeSet southCostSet,
+                              ContainerServiceImpl.FeeSet northSet,
+                              ContainerServiceImpl.FeeSet southSet, int days) {
+        double result = 0.0;
+        if (StringUtils.isAnyEmpty(belongs,type,fee,unitCount)) {
+            return;
+        }
+        switch (belongs) {
+            case "南方":
+                result = calculateTypeFeeOrigin(type, fee, unitCount, days);
+                northSet.set(result);
+                costSet.set(costGet.get() + result);
+                northCostSet.set(northCostGet.get() + result);
+                break;
+            case "北方":
+                result = calculateTypeFeeOrigin(type, fee, unitCount, days);
+                southSet.set(result);
+                costSet.set(costGet.get() + result);
+                southCostSet.set(southCostGet.get() + result);
+                break;
+            default:
+                break;
+        }
+    }
+
+    private double calculateTypeFeeOrigin(String type, String fee, String count, int days) {
+        return calculateTypeFee(type, Double.parseDouble(fee), Double.parseDouble(count), days);
+    }
+
+    private double calculateTypeFee(String type, double fee, double count, int days) {
+        switch (type) {
+            case "每箱":
+            case "固定值":
+                return fee * days;
+            case "每吨":
+                return fee * count * days;
+            default:
+                return 0.0;
+        }
+    }
+
+    public interface FeeGet {
+        double get();
+    }
+
+    public interface FeeSet {
+        void set(double fee);
+    }
+
+    public static class initFee {
+        private String unitCount;
+        private ContainerServiceImpl.FeeGet costGet;
+        private ContainerServiceImpl.FeeSet costSet;
+        private ContainerServiceImpl.FeeGet northCostGet;
+        private ContainerServiceImpl.FeeSet northCostSet;
+        private ContainerServiceImpl.FeeGet southCostGet;
+        private ContainerServiceImpl.FeeSet southCostSet;
+
+        public String getUnitCount() {
+            return unitCount;
+        }
+
+        public void setUnitCount(String unitCount) {
+            this.unitCount = unitCount;
+        }
+
+        public ContainerServiceImpl.FeeGet getCostGet() {
+            return costGet;
+        }
+
+        public void setCostGet(ContainerServiceImpl.FeeGet costGet) {
+            this.costGet = costGet;
+        }
+
+        public ContainerServiceImpl.FeeSet getCostSet() {
+            return costSet;
+        }
+
+        public void setCostSet(ContainerServiceImpl.FeeSet costSet) {
+            this.costSet = costSet;
+        }
+
+        public ContainerServiceImpl.FeeGet getNorthCostGet() {
+            return northCostGet;
+        }
+
+        public void setNorthCostGet(ContainerServiceImpl.FeeGet northCostGet) {
+            this.northCostGet = northCostGet;
+        }
+
+        public ContainerServiceImpl.FeeSet getNorthCostSet() {
+            return northCostSet;
+        }
+
+        public void setNorthCostSet(ContainerServiceImpl.FeeSet northCostSet) {
+            this.northCostSet = northCostSet;
+        }
+
+        public ContainerServiceImpl.FeeGet getSouthCostGet() {
+            return southCostGet;
+        }
+
+        public void setSouthCostGet(ContainerServiceImpl.FeeGet southCostGet) {
+            this.southCostGet = southCostGet;
+        }
+
+        public ContainerServiceImpl.FeeSet getSouthCostSet() {
+            return southCostSet;
+        }
+
+        public void setSouthCostSet(ContainerServiceImpl.FeeSet southCostSet) {
+            this.southCostSet = southCostSet;
+        }
+    }
+
+
 
     /**
      * 查询陆运

@@ -485,7 +485,26 @@
 import { list${BusinessName}, get${BusinessName}, del${BusinessName}, add${BusinessName}, update${BusinessName} } from "@/api/${moduleName}/${businessName}";
 
 export default {
-  name: "${BusinessName}",
+  props: {
+#foreach ($column in $columns)
+    #if($column.query)
+    $column.javaField: null#if($foreach.count != $columns.size()),#end
+    #end
+#end
+  },
+  watch: {
+#foreach ($column in $columns)
+    #if($column.query)
+    $column.javaField: {
+        handler(newValue) {
+          this.queryParams.$column.javaField = newValue;
+          this.getList();
+        }
+      },
+    #end
+#end
+  },
+  name: "${BusinessName}-table",
 #if(${dicts} != '')
   dicts: [${dicts}],
 #end
@@ -534,7 +553,7 @@ export default {
         pageSize: 10,
 #foreach ($column in $columns)
 #if($column.query)
-        $column.javaField: null#if($foreach.count != $columns.size()),#end
+        $column.javaField: this.$column.javaField,
 #end
 #end
       },
@@ -598,7 +617,7 @@ export default {
 #if($column.htmlType == "checkbox")
         $column.javaField: []#if($foreach.count != $columns.size()),#end
 #else
-        $column.javaField: null#if($foreach.count != $columns.size()),#end
+        $column.javaField: this.$column.javaField,
 #end
 #end
       };
@@ -629,13 +648,13 @@ export default {
       this.single = selection.length!==1
       this.multiple = !selection.length
     },
-    /** 行点击按钮操作 */
+    /** 新增按钮操作 */
     handleAdd() {
       this.reset();
       this.open = true;
       this.title = "添加${functionName}";
     },
-    /** 修改按钮操作 */
+    /** 行点击按钮操作 */
     handleInfoDisplay(row) {
       this.reset();
       const ${pkColumn.javaField} = row.${pkColumn.javaField} || this.ids

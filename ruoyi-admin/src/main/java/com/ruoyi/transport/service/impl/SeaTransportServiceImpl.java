@@ -2,12 +2,17 @@ package com.ruoyi.transport.service.impl;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 import com.ruoyi.basic.service.ICompanyService;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.purchase.service.IPurchaseOrderService;
 import com.ruoyi.system.service.ISysUserService;
+import com.ruoyi.transport.domain.Container;
+import com.ruoyi.transport.domain.ContainerWrapper;
 import com.ruoyi.transport.domain.SeaTransportWrapper;
+import com.ruoyi.transport.service.IContainerService;
 import org.springframework.stereotype.Service;
 import com.ruoyi.transport.mapper.SeaTransportMapper;
 import com.ruoyi.transport.domain.SeaTransport;
@@ -36,6 +41,9 @@ public class SeaTransportServiceImpl implements ISeaTransportService {
     @Resource
     private ISysUserService sysUserService;
 
+    @Resource
+    private IContainerService containerService;
+
     @Override
     public SeaTransportWrapper wrapper(SeaTransport seaTransport) {
         SeaTransportWrapper wrapper = new SeaTransportWrapper();
@@ -55,6 +63,18 @@ public class SeaTransportServiceImpl implements ISeaTransportService {
         if (Objects.nonNull(wrapper.getPrincipal())) {
             wrapper.setPrincipalInfo(sysUserService.selectUserById(wrapper.getPrincipal()));
         }
+        Container query = new Container();
+        query.setSeaTransportId(wrapper.getId());
+        wrapper.setPackageList(StreamUtil.listStream(containerService.selectContainerList(query))
+                .collect(Collectors.toList()));
+        wrapper.setCost(wrapper.getCost() + Double.parseDouble(wrapper.getFreightFee()));
+        wrapper.setCost(wrapper.getCost() + Double.parseDouble(wrapper.getInsuranceFee()));
+        wrapper.setCost(wrapper.getCost() + Double.parseDouble(wrapper.getProxyFee()));
+        wrapper.setCost(wrapper.getCost() + Double.parseDouble(wrapper.getExtFee()));
+        wrapper.setCost(wrapper.getCost() + StreamUtil.listStream(wrapper.getPackageList())
+                .map(containerService::calculateCost)
+                .mapToDouble(ContainerWrapper.ContainerFeeCost::getCost)
+                .sum());
         return wrapper;
     }
 

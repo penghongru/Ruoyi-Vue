@@ -18,6 +18,10 @@ public class SeaTransportWrapper extends SeaTransport implements AppendixWrapper
     private CompanyWrapper startPortInfo;
     private CompanyWrapper targetPortInfo;
     private SysUser principalInfo;
+    private List<Container> packageList;
+    private double cost = 0.0;
+    private double packageCost = 0.0;
+
 
     public PurchaseOrderWrapper getPurchaseOrderInfo() {
         return purchaseOrderInfo;
@@ -57,5 +61,29 @@ public class SeaTransportWrapper extends SeaTransport implements AppendixWrapper
 
     public void setPrincipalInfo(SysUser principalInfo) {
         this.principalInfo = principalInfo;
+    }
+
+    public List<Container> getPackageList() {
+        return packageList;
+    }
+
+    public void setPackageList(List<Container> packageList) {
+        this.packageList = packageList;
+    }
+
+    public double getCost() {
+        return cost;
+    }
+
+    public void setCost(double cost) {
+        this.cost = cost;
+    }
+
+    public double getPackageCost() {
+        return packageCost;
+    }
+
+    public void setPackageCost(double packageCost) {
+        this.packageCost = packageCost;
     }
 }
