@@ -41,9 +41,6 @@ public class SeaTransportServiceImpl implements ISeaTransportService {
     @Resource
     private ISysUserService sysUserService;
 
-    @Resource
-    private IContainerService containerService;
-
     @Override
     public SeaTransportWrapper wrapper(SeaTransport seaTransport) {
         SeaTransportWrapper wrapper = new SeaTransportWrapper();
@@ -63,18 +60,6 @@ public class SeaTransportServiceImpl implements ISeaTransportService {
         if (Objects.nonNull(wrapper.getPrincipal())) {
             wrapper.setPrincipalInfo(sysUserService.selectUserById(wrapper.getPrincipal()));
         }
-        Container query = new Container();
-        query.setSeaTransportId(wrapper.getId());
-        wrapper.setPackageList(StreamUtil.listStream(containerService.selectContainerList(query))
-                .collect(Collectors.toList()));
-        wrapper.setCost(wrapper.getCost() + Double.parseDouble(wrapper.getFreightFee()));
-        wrapper.setCost(wrapper.getCost() + Double.parseDouble(wrapper.getInsuranceFee()));
-        wrapper.setCost(wrapper.getCost() + Double.parseDouble(wrapper.getProxyFee()));
-        wrapper.setCost(wrapper.getCost() + Double.parseDouble(wrapper.getExtFee()));
-        wrapper.setCost(wrapper.getCost() + StreamUtil.listStream(wrapper.getPackageList())
-                .map(containerService::calculateCost)
-                .mapToDouble(ContainerWrapper.ContainerFeeCost::getCost)
-                .sum());
         return wrapper;
     }
 

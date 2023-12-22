@@ -4,10 +4,21 @@ import java.util.List;
 import java.util.Objects;
 
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.purchase.domain.PurchaseOrder;
+import com.ruoyi.purchase.domain.PurchaseOrderWrapper;
+import com.ruoyi.purchase.service.IPurchaseOrderService;
+import com.ruoyi.sell.domain.SalesOrderDetailLedger;
 import com.ruoyi.sell.domain.SalesOrderDetailWrapper;
 import com.ruoyi.sell.service.ISalesOrderService;
+import com.ruoyi.store.domain.*;
+import com.ruoyi.store.service.IRelOutboundStorageService;
+import com.ruoyi.store.service.IStoreOutboundService;
+import com.ruoyi.store.service.IStoreStorageService;
+import com.ruoyi.transport.domain.*;
 import com.ruoyi.transport.service.IContainerService;
-import com.ruoyi.transport.service.IShipPackageService;
+import com.ruoyi.transport.service.ILandTransportService;
+import com.ruoyi.transport.service.ISeaTransportService;
 import org.springframework.stereotype.Service;
 import com.ruoyi.sell.mapper.SalesOrderDetailMapper;
 import com.ruoyi.sell.domain.SalesOrderDetail;
@@ -33,6 +44,24 @@ public class SalesOrderDetailServiceImpl implements ISalesOrderDetailService {
     @Resource
     private IContainerService containerService;
 
+    @Resource
+    private IStoreOutboundService outboundService;
+
+    @Resource
+    private IStoreStorageService storageService;
+
+    @Resource
+    private IPurchaseOrderService purchaseOrderService;
+
+    @Resource
+    private IRelOutboundStorageService relOutboundStorageService;
+
+    @Resource
+    private ISeaTransportService seaTransportService;
+
+    @Resource
+    private ILandTransportService landTransportService;
+
     @Override
     public SalesOrderDetailWrapper wrapper(SalesOrderDetail salesOrder) {
         SalesOrderDetailWrapper wrapper = new SalesOrderDetailWrapper();
@@ -45,6 +74,91 @@ public class SalesOrderDetailServiceImpl implements ISalesOrderDetailService {
         }
         return wrapper;
     }
+
+
+    @Override
+    public SalesOrderDetailLedger ledger(SalesOrderDetail salesOrderDetail) {
+        SalesOrderDetailLedger ledger = new SalesOrderDetailLedger();
+        // ------- 计算采购成本 -------------------------------------------------------------------------------------------
+        Container container = containerService.selectContainerById(salesOrderDetail.getShipPackageId());
+        StoreOutbound storeOutbound = outboundService.selectStoreOutboundById(container.getOutboundId());
+        PurchaseOrder purchaseOrder = purchaseOrderService.selectPurchaseOrderById(storeOutbound.getPurchaseOrderId());
+        PurchaseOrderWrapper purchaseOrderWrapper = purchaseOrderService.wrapper(purchaseOrder);
+        // 获取采购商品数量
+        String purchaseCount = purchaseOrderWrapper.getCount();
+        StoreOutbound purchaseOutboundQuery = new StoreOutbound();
+        purchaseOutboundQuery.setPurchaseOrderId(purchaseOrder.getId());
+        purchaseOutboundQuery.setProductId(container.getProductId());
+        // 获取出库损失商品数量
+        List<StoreOutbound> outboundList = outboundService.selectStoreOutboundList(purchaseOutboundQuery);
+        long dropCount = StreamUtil.listStream(outboundList)
+                .map(StoreOutbound::getDropCount)
+                .mapToLong(Long::parseLong)
+                .sum();
+        // 获取实际发货商品数量
+        long realCount = Long.parseLong(purchaseCount) - dropCount;
+        // 计算集装箱商品采购成本
+        ledger.setPurchaseCost((purchaseOrderWrapper.getCost() / realCount) * Double.parseDouble(salesOrderDetail.getSalesCount()));
+        // ------- 计算出库成本 -------------------------------------------------------------------------------------------
+        double outboundCountTotal = StreamUtil.listStream(outboundList)
+                .map(outboundService::wrapper)
+                .map(StoreOutbound::getProductCount)
+                .mapToDouble(Double::parseDouble)
+                .sum();
+        double outboundCostTotal = StreamUtil.listStream(outboundList)
+                .map(outboundService::wrapper)
+                .mapToDouble(StoreOutboundWrapper::getCost)
+                .sum();
+        // 计算集装箱商品出库成本
+        double containerOutboundCost = outboundCostTotal * (Double.parseDouble(salesOrderDetail.getSalesCount()) / outboundCountTotal);
+        ledger.setOutboundCost(containerOutboundCost);
+        // ------- 计算入库成本 -------------------------------------------------------------------------------------------
+        RelOutboundStorage relOutboundStorageQuery = new RelOutboundStorage();
+        List<RelOutboundStorage> relOutboundStorages = relOutboundStorageService.selectRelOutboundStorageList(relOutboundStorageQuery);
+        double storageCost = 0.0;
+        for (int i = 0; i < relOutboundStorages.size(); i++) {
+            RelOutboundStorage rel = relOutboundStorages.get(i);
+            StoreStorage storeStorage = storageService.selectStoreStorageById(rel.getStorageId());
+            StoreStorageWrapper storageWrapper = storageService.wrapper(storeStorage);
+            storageCost += storageWrapper.getCost() * (Double.parseDouble(rel.getCount()) / Double.parseDouble(storageWrapper.getProductCount()));
+        }
+        ledger.setStorageCost(storageCost);
+        // ------- 计算运输成本 -------------------------------------------------------------------------------------------
+        ContainerWrapper.ContainerFeeCost containerFeeCost = containerService.calculateCost(containerService.wrapper(container));
+        SeaTransport seaTransport = seaTransportService.selectSeaTransportById(container.getSeaTransportId());
+        double seaTransportCost = 0.0;
+        seaTransportCost += Double.parseDouble(seaTransport.getFreightFee());
+        seaTransportCost += Double.parseDouble(seaTransport.getInsuranceFee());
+        seaTransportCost += Double.parseDouble(seaTransport.getProxyFee());
+        seaTransportCost += Double.parseDouble(seaTransport.getExtFee());
+        Container containerCountQuery = new Container();
+        containerCountQuery.setSeaTransportId(seaTransport.getId());
+        long packageCount = StreamUtil.listStream(containerService.selectContainerList(containerCountQuery))
+                .count();
+        seaTransportCost = seaTransportCost / packageCount;
+        LandTransport landTransportQuery = new LandTransport();
+        landTransportQuery.setContainerId(container.getId());
+        double landTransportCost = StreamUtil.listStream(landTransportService.selectLandTransportList(landTransportQuery))
+                .map(landTransportService::wrapper)
+                .map(LandTransportWrapper::getFeeCost)
+                .mapToDouble(LandTransportWrapper.LandTransportFeeCost::getCost)
+                .sum();
+        ledger.setTransportCost(containerFeeCost.getNorthCost() + seaTransportCost + landTransportCost);
+        // ------- 计算销售成本 -------------------------------------------------------------------------------------------
+        ledger.setSalesCost(containerFeeCost.getSouthCost());
+        // ------- 计算销售货款 -------------------------------------------------------------------------------------------
+        ledger.setSales(Double.parseDouble(salesOrderDetail.getSalesCount()) * Double.parseDouble(salesOrderDetail.getSalesUnitPrice()));
+        ledger.setCost(
+                ledger.getPurchaseCost()
+                + ledger.getOutboundCost()
+                + ledger.getStorageCost()
+                + ledger.getTransportCost()
+                + ledger.getSalesCost()
+        );
+        ledger.setProfit(ledger.getSales() - ledger.getCost());
+        return ledger;
+    }
+
 
     /**
      * 查询销售订单详情

@@ -174,20 +174,8 @@
         <el-descriptions-item label="代订">
           {{ form.proxy }}
         </el-descriptions-item>
-        <el-descriptions-item label="运费">
-          {{ form.freightFee }}
-        </el-descriptions-item>
-        <el-descriptions-item label="保险费">
-          {{ form.insuranceFee }}
-        </el-descriptions-item>
-        <el-descriptions-item label="代订操作费">
-          {{ form.proxyFee }}
-        </el-descriptions-item>
         <el-descriptions-item label="滞箱天数">
           {{ form.freeDays }}
-        </el-descriptions-item>
-        <el-descriptions-item label="其他费用">
-          {{ form.extFee }}
         </el-descriptions-item>
         <el-descriptions-item label="运输状态">
           {{ form.status }}
@@ -198,7 +186,7 @@
       </el-descriptions>
       <el-descriptions style="margin-top: 20px" title="成本" :column="4" border>
         <el-descriptions-item label="运费">
-          {{ parseNum(form.freightFeeCost) }}
+          {{ parseNum(form.freightFee) }}
         </el-descriptions-item>
         <el-descriptions-item label="保险费">
           {{ parseNum(form.insuranceFee) }}
@@ -206,13 +194,9 @@
         <el-descriptions-item label="代订操作费">
           {{ parseNum(form.proxyFee) }}
         </el-descriptions-item>
-        <el-descriptions-item label="集装箱费用">
-          {{ parseNum(form.packageFee) }}
+        <el-descriptions-item label="其他费用">
+          {{ parseNum(form.extFee) }}
         </el-descriptions-item>
-        <el-descriptions-item label="总计">
-          {{ parseNum(form.cost) }}
-        </el-descriptions-item>
-
       </el-descriptions>
     </el-dialog>
 

@@ -8,9 +8,12 @@ import FleetSelect from "@/components/Fleet/FleetSelect.vue";
 import ShipPackageTableSelect from "@/components/ShipPackage/ShipPackageTableSelect.vue";
 import {pack} from "core-js/internals/ieee754";
 import {addPackage, getPackage, updatePackage} from "@/api/transport/package";
+import SeaTransportSelect from "@/components/SeaTransport/SeaTransportSelect.vue";
 
 export default {
-  components: {ShipPackageTableSelect, FleetSelect, ShipOrderSelect, ProductSelect, PortSelect, StoreUnitSelect},
+  components: {
+    SeaTransportSelect,
+    ShipPackageTableSelect, FleetSelect, ShipOrderSelect, ProductSelect, PortSelect, StoreUnitSelect},
   dicts: ['jiayuhua_package_status', 'jiayuhua_transport_panel_destination_type'],
   props: {
     value: {
@@ -98,7 +101,7 @@ export default {
       this.childCreateDialog.open = false;
     },
     saveCreateAction() {
-      this.packageInfo.productCount = this.packageInfo.productCount - this.packageInfo.destroyUnit;
+      this.packageInfo.productCount = this.packageInfo.productCount - this.packageInfo.dropCount;
       updatePackage(this.packageInfo).then(res => {
         this.childPackageList.forEach(child => {
           child.id = null;
@@ -121,7 +124,7 @@ export default {
       <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="集装箱编号" prop="packageNum">
-            <el-input v-model="packageInfo.packageNum" placeholder="请输入集装箱编号" :disabled="true"/>
+            <el-input v-model="packageInfo.num" placeholder="请输入集装箱编号" :disabled="true"/>
           </el-form-item>
         </el-col>
         <el-col :span="12">
@@ -186,12 +189,7 @@ export default {
       <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="商船预定" prop="shipOrderId">
-            <ship-order-select v-model="packageInfo.shipOrderId" :disable="true"/>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="车队" prop="fleetId">
-            <fleet-select v-model="packageInfo.fleetId" :disable="true"/>
+            <sea-transport-select v-model="packageInfo.seaTransportId" :disable="true"/>
           </el-form-item>
         </el-col>
       </el-row>
@@ -209,8 +207,8 @@ export default {
           </el-form-item>
         </el-col>
         <el-col :span="12">
-          <el-form-item label="损失商品数量" prop="destroyUnit">
-            <el-input-number v-model="packageInfo.destroyUnit" :max="Number(packageInfo.productCount)"/>
+          <el-form-item label="损失商品数量" prop="dropCount">
+            <el-input-number v-model="packageInfo.dropCount" :max="Number(packageInfo.productCount)"/>
           </el-form-item>
         </el-col>
       </el-row>
@@ -289,7 +287,7 @@ export default {
           <el-col :span="12">
             <el-form-item label="商品数量" prop="productCount">
               <el-input-number v-model="childCreateDialog.productCount"
-                               :max="Number(packageInfo.productCount) - Number(packageInfo.destroyUnit)" :min="0"/>
+                               :max="Number(packageInfo.productCount) - Number(packageInfo.dropCount)" :min="0"/>
             </el-form-item>
           </el-col>
         </el-row>

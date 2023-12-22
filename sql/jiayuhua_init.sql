@@ -344,6 +344,7 @@ create table jiayuhua_container
     id                              bigint(20) not null auto_increment comment '主键id',
     parent_id                       bigint(20) comment '父箱id',
     num                             varchar(32)  default '' comment '集装箱编号',
+    drop_count                      varchar(16)  default '0' comment '运输损失',
     weather                         varchar(16) comment '天气',
     status                          varchar(16) comment '集装箱状态',
     sea_transport_id                bigint(20) comment '海运id',

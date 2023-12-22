@@ -67,6 +67,15 @@ public class SalesOrderDetailController extends BaseController {
     }
 
     /**
+     * 获取销售订单详情详细账本
+     */
+    @PreAuthorize("@ss.hasPermi('sell:sales_order_detail:query')")
+    @GetMapping(value = "/ledger/{id}")
+    public AjaxResult getLedger(@PathVariable("id") Long id) {
+        return success(salesOrderDetailService.ledger(salesOrderDetailService.selectSalesOrderDetailById(id)));
+    }
+
+    /**
      * 新增销售订单详情
      */
     @PreAuthorize("@ss.hasPermi('sell:sales_order_detail:add')")

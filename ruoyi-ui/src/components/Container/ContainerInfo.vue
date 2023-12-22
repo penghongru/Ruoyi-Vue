@@ -19,6 +19,9 @@
       <el-descriptions-item label="商品开票价">
         {{ data.productInvoicePrice }}
       </el-descriptions-item>
+      <el-descriptions-item label="运输损失">
+        {{data.dropCount}}
+      </el-descriptions-item>
     </el-descriptions>
     <el-tabs style="margin-top: 20px">
       <el-tab-pane label="出库信息">

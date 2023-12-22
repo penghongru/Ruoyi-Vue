@@ -28,6 +28,10 @@ public class Container extends BaseEntity implements AppendixSource {
     @Excel(name = "集装箱编号")
     private String num;
 
+    /** 运输损失 */
+    @Excel(name = "运输损失")
+    private String dropCount;
+
     /** 天气 */
     @Excel(name = "天气")
     private String weather;
@@ -1399,5 +1403,13 @@ public class Container extends BaseEntity implements AppendixSource {
             .append("updateBy", getUpdateBy())
             .append("updateTime", getUpdateTime())
             .toString();
+    }
+
+    public String getDropCount() {
+        return dropCount;
+    }
+
+    public void setDropCount(String dropCount) {
+        this.dropCount = dropCount;
     }
 }

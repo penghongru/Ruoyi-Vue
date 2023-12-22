@@ -16,6 +16,13 @@ export function getSales_order_detail(id) {
     method: 'get'
   })
 }
+// 查询销售订单详情账本
+export function getSales_order_detail_ledger(id) {
+  return request({
+    url: '/sell/sales_order_detail/ledger/' + id,
+    method: 'get'
+  })
+}
 
 // 新增销售订单详情
 export function addSales_order_detail(data) {

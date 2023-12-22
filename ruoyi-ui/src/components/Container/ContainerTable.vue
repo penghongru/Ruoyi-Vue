@@ -185,6 +185,9 @@
         <el-descriptions-item label="商品开票价">
           {{ form.productInvoicePrice }}
         </el-descriptions-item>
+        <el-descriptions-item label="运输损失">
+          {{form.dropCount}}
+        </el-descriptions-item>
       </el-descriptions>
       <el-tabs style="margin-top: 20px">
         <el-tab-pane label="出库信息">
@@ -722,6 +725,11 @@
               <el-input v-model="form.productInvoicePrice" placeholder="请输入商品开票价"/>
             </el-form-item>
           </el-col>
+          <el-col :span="4">
+            <el-form-item label="运输损失" prop="productInvoicePrice">
+              <el-input v-model="form.dropCount" placeholder="请输入运输损失"/>
+            </el-form-item>
+          </el-col>
           <el-col :span="24">
             <el-tabs>
               <el-tab-pane label="出库信息">
@@ -949,7 +957,14 @@
                   </el-col>
                   <el-col :span="4">
                     <el-form-item label="打单费归属" prop="startPortBillFeeBelongs">
-                      <el-input v-model="form.startPortBillFeeBelongs" placeholder="请输入启运港打单费归属"/>
+                      <el-select v-model="form.startPortBillFeeBelongs" placeholder="请输入启运港打单费归属">
+                        <el-option
+                          v-for="dict in dict.type.jiayuhua_belong"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
+                        ></el-option>
+                      </el-select>
                     </el-form-item>
                   </el-col>
                   <el-col :span="4">
@@ -971,7 +986,14 @@
                   </el-col>
                   <el-col :span="4">
                     <el-form-item label="办单费归属" prop="startPortOrderFeeBelongs">
-                      <el-input v-model="form.startPortOrderFeeBelongs" placeholder="请输入启运港办单费归属"/>
+                      <el-select v-model="form.startPortOrderFeeBelongs" placeholder="请输入启运港办单费归属">
+                        <el-option
+                          v-for="dict in dict.type.jiayuhua_belong"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
+                        ></el-option>
+                      </el-select>
                     </el-form-item>
                   </el-col>
                   <el-col :span="4">
@@ -993,7 +1015,14 @@
                   </el-col>
                   <el-col :span="4">
                     <el-form-item label="开票费归属" prop="startPortInvoiceFeeBelongs">
-                      <el-input v-model="form.startPortInvoiceFeeBelongs" placeholder="请输入启运港开票费归属"/>
+                      <el-select v-model="form.startPortInvoiceFeeBelongs" placeholder="请输入启运港开票费归属">
+                        <el-option
+                          v-for="dict in dict.type.jiayuhua_belong"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
+                        ></el-option>
+                      </el-select>
                     </el-form-item>
                   </el-col>
                   <el-col :span="4">
@@ -1015,7 +1044,14 @@
                   </el-col>
                   <el-col :span="4">
                     <el-form-item label="过磅费归属" prop="startPortPoundFeeBelongs">
-                      <el-input v-model="form.startPortPoundFeeBelongs" placeholder="请输入启运港过磅费归属"/>
+                      <el-select v-model="form.startPortPoundFeeBelongs" placeholder="请输入启运港过磅费归属">
+                        <el-option
+                          v-for="dict in dict.type.jiayuhua_belong"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
+                        ></el-option>
+                      </el-select>
                     </el-form-item>
                   </el-col>
                   <el-col :span="4">
@@ -1037,7 +1073,14 @@
                   </el-col>
                   <el-col :span="4">
                     <el-form-item label="洗箱费归属" prop="startPortWashFeeBelongs">
-                      <el-input v-model="form.startPortWashFeeBelongs" placeholder="请输入启运港洗箱费归属"/>
+                      <el-select v-model="form.startPortWashFeeBelongs" placeholder="请输入启运港洗箱费归属">
+                        <el-option
+                          v-for="dict in dict.type.jiayuhua_belong"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
+                        ></el-option>
+                      </el-select>
                     </el-form-item>
                   </el-col>
                   <el-col :span="4">
@@ -1059,7 +1102,14 @@
                   </el-col>
                   <el-col :span="4">
                     <el-form-item label="修箱费归属" prop="startPortFixFeeBelongs">
-                      <el-input v-model="form.startPortFixFeeBelongs" placeholder="请输入启运港修箱费归属"/>
+                      <el-select v-model="form.startPortFixFeeBelongs" placeholder="请输入启运港修箱费归属">
+                        <el-option
+                          v-for="dict in dict.type.jiayuhua_belong"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
+                        ></el-option>
+                      </el-select>
                     </el-form-item>
                   </el-col>
                   <el-col :span="4">
@@ -1081,7 +1131,14 @@
                   </el-col>
                   <el-col :span="4">
                     <el-form-item label="其他费用归属" prop="startPortExtFeeBelongs">
-                      <el-input v-model="form.startPortExtFeeBelongs" placeholder="请输入启运港其他费归属"/>
+                      <el-select v-model="form.startPortExtFeeBelongs" placeholder="请输入启运港其他费归属">
+                        <el-option
+                          v-for="dict in dict.type.jiayuhua_belong"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
+                        ></el-option>
+                      </el-select>
                     </el-form-item>
                   </el-col>
                 </el-row>
@@ -1147,7 +1204,14 @@
                   </el-col>
                   <el-col :span="4">
                     <el-form-item label="港杂费归属" prop="targetPortChargeFeeBelongs">
-                      <el-input v-model="form.targetPortChargeFeeBelongs" placeholder="请输入目的港港杂费归属"/>
+                      <el-select v-model="form.targetPortChargeFeeBelongs" placeholder="请输入目的港港杂费归属">
+                        <el-option
+                          v-for="dict in dict.type.jiayuhua_belong"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
+                        ></el-option>
+                      </el-select>
                     </el-form-item>
                   </el-col>
                   <el-col :span="4">
@@ -1169,7 +1233,14 @@
                   </el-col>
                   <el-col :span="4">
                     <el-form-item label="打单费归属" prop="targetPortBillFeeBelongs">
-                      <el-input v-model="form.targetPortBillFeeBelongs" placeholder="请输入目的港打单费归属"/>
+                      <el-select v-model="form.targetPortBillFeeBelongs" placeholder="请输入目的港打单费归属">
+                        <el-option
+                          v-for="dict in dict.type.jiayuhua_belong"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
+                        ></el-option>
+                      </el-select>
                     </el-form-item>
                   </el-col>
                   <el-col :span="4">
@@ -1191,7 +1262,14 @@
                   </el-col>
                   <el-col :span="4">
                     <el-form-item label="办单费归属" prop="targetPortOrderFeeBelongs">
-                      <el-input v-model="form.targetPortOrderFeeBelongs" placeholder="请输入目的港办单费归属"/>
+                      <el-select v-model="form.targetPortOrderFeeBelongs" placeholder="请输入目的港办单费归属">
+                        <el-option
+                          v-for="dict in dict.type.jiayuhua_belong"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
+                        ></el-option>
+                      </el-select>
                     </el-form-item>
                   </el-col>
                   <el-col :span="4">
@@ -1213,7 +1291,14 @@
                   </el-col>
                   <el-col :span="4">
                     <el-form-item label="开票费归属" prop="targetPortInvoiceFeeBelongs">
-                      <el-input v-model="form.targetPortInvoiceFeeBelongs" placeholder="请输入目的港开票费归属"/>
+                      <el-select v-model="form.targetPortInvoiceFeeBelongs" placeholder="请输入目的港开票费归属">
+                        <el-option
+                          v-for="dict in dict.type.jiayuhua_belong"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
+                        ></el-option>
+                      </el-select>
                     </el-form-item>
                   </el-col>
                   <el-col :span="4">
@@ -1235,7 +1320,14 @@
                   </el-col>
                   <el-col :span="4">
                     <el-form-item label="过磅费归属" prop="targetPortPoundFeeBelongs">
-                      <el-input v-model="form.targetPortPoundFeeBelongs" placeholder="请输入目的港过磅费归属"/>
+                      <el-select v-model="form.targetPortPoundFeeBelongs" placeholder="请输入目的港过磅费归属">
+                        <el-option
+                          v-for="dict in dict.type.jiayuhua_belong"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
+                        ></el-option>
+                      </el-select>
                     </el-form-item>
                   </el-col>
                   <el-col :span="4">
@@ -1257,7 +1349,14 @@
                   </el-col>
                   <el-col :span="4">
                     <el-form-item label="滞箱费归属" prop="targetPortDelayFeeBelongs">
-                      <el-input v-model="form.targetPortDelayFeeBelongs" placeholder="请输入目的港滞箱费归属"/>
+                      <el-select v-model="form.targetPortDelayFeeBelongs" placeholder="请输入目的港滞箱费归属">
+                        <el-option
+                          v-for="dict in dict.type.jiayuhua_belong"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
+                        ></el-option>
+                      </el-select>
                     </el-form-item>
                   </el-col>
                   <el-col :span="4">
@@ -1279,7 +1378,14 @@
                   </el-col>
                   <el-col :span="4">
                     <el-form-item label="洗箱费归属" prop="targetPortWashFeeBelongs">
-                      <el-input v-model="form.targetPortWashFeeBelongs" placeholder="请输入目的港洗箱费归属"/>
+                      <el-select v-model="form.targetPortWashFeeBelongs" placeholder="请输入目的港洗箱费归属">
+                        <el-option
+                          v-for="dict in dict.type.jiayuhua_belong"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
+                        ></el-option>
+                      </el-select>
                     </el-form-item>
                   </el-col>
                   <el-col :span="4">
@@ -1301,7 +1407,14 @@
                   </el-col>
                   <el-col :span="4">
                     <el-form-item label="修箱费归属" prop="targetPortFixFeeBelongs">
-                      <el-input v-model="form.targetPortFixFeeBelongs" placeholder="请输入目的港修箱费归属"/>
+                      <el-select v-model="form.targetPortFixFeeBelongs" placeholder="请输入目的港修箱费归属">
+                        <el-option
+                          v-for="dict in dict.type.jiayuhua_belong"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
+                        ></el-option>
+                      </el-select>
                     </el-form-item>
                   </el-col>
                   <el-col :span="4">
@@ -1323,7 +1436,14 @@
                   </el-col>
                   <el-col :span="4">
                     <el-form-item label="还柜费归属" prop="targetPortReturnFeeBelongs">
-                      <el-input v-model="form.targetPortReturnFeeBelongs" placeholder="请输入目的港还柜费归属"/>
+                      <el-select v-model="form.targetPortReturnFeeBelongs" placeholder="请输入目的港还柜费归属">
+                        <el-option
+                          v-for="dict in dict.type.jiayuhua_belong"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
+                        ></el-option>
+                      </el-select>
                     </el-form-item>
                   </el-col>
                   <el-col :span="4">
@@ -1345,7 +1465,14 @@
                   </el-col>
                   <el-col :span="4">
                     <el-form-item label="thc费归属" prop="targetPortThcFeeBelongs">
-                      <el-input v-model="form.targetPortThcFeeBelongs" placeholder="请输入目的港thc费归属"/>
+                      <el-select v-model="form.targetPortThcFeeBelongs" placeholder="请输入目的港thc费归属">
+                        <el-option
+                          v-for="dict in dict.type.jiayuhua_belong"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
+                        ></el-option>
+                      </el-select>
                     </el-form-item>
                   </el-col>
                   <el-col :span="4">
@@ -1367,7 +1494,14 @@
                   </el-col>
                   <el-col :span="4">
                     <el-form-item label="电子信息服务费归属" prop="targetPortInfoFeeBelongs">
-                      <el-input v-model="form.targetPortInfoFeeBelongs" placeholder="请输入目的港电子信息服务费归属"/>
+                      <el-select v-model="form.targetPortInfoFeeBelongs" placeholder="请输入目的港电子信息服务费归属">
+                        <el-option
+                          v-for="dict in dict.type.jiayuhua_belong"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
+                        ></el-option>
+                      </el-select>
                     </el-form-item>
                   </el-col>
                   <el-col :span="4">
@@ -1389,7 +1523,14 @@
                   </el-col>
                   <el-col :span="4">
                     <el-form-item label="其他费用归属" prop="targetPortExtFeeBelongs">
-                      <el-input v-model="form.targetPortExtFeeBelongs" placeholder="请输入目的港其他费归属"/>
+                      <el-select v-model="form.targetPortExtFeeBelongs" placeholder="请输入目的港其他费归属">
+                        <el-option
+                          v-for="dict in dict.type.jiayuhua_belong"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
+                        ></el-option>
+                      </el-select>
                     </el-form-item>
                   </el-col>
                 </el-row>

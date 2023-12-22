@@ -14,7 +14,7 @@ export function checkParam(...par) {
 
 // 金额格式化
 export function parseNum(value) {
-  if(value!=null){
+  if(value!== null && value !== undefined && value !== 'NaN' && value !== 'Infinity'){
     let data = Number(value);
     return data.toFixed(2).replace(/\d{1,3}(?=(\d{3})+(\.\d*)?$)/g,'$&,');
   }else{

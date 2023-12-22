@@ -22,7 +22,8 @@
           size="mini"
           @click="handleAdd"
           v-hasPermi="['sell:sales_order_detail:add']"
-        >新增</el-button>
+        >新增
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -33,7 +34,8 @@
           :disabled="single"
           @click="handleUpdate"
           v-hasPermi="['sell:sales_order_detail:edit']"
-        >修改</el-button>
+        >修改
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -44,7 +46,8 @@
           :disabled="multiple"
           @click="handleDelete"
           v-hasPermi="['sell:sales_order_detail:remove']"
-        >删除</el-button>
+        >删除
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -54,23 +57,25 @@
           size="mini"
           @click="handleExport"
           v-hasPermi="['sell:sales_order_detail:export']"
-        >导出</el-button>
+        >导出
+        </el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="sales_order_detailList" @row-click="handleInfoDisplay" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="销售订单" align="center" prop="salesOrderInfo.orderNum" />
-      <el-table-column label="集装箱" align="center" prop="shipPackageInfo.num" />
+    <el-table v-loading="loading" :data="sales_order_detailList" @row-click="handleInfoDisplay"
+              @selection-change="handleSelectionChange">
+      <el-table-column type="selection" width="55" align="center"/>
+      <el-table-column label="销售订单" align="center" prop="salesOrderInfo.orderNum"/>
+      <el-table-column label="集装箱" align="center" prop="shipPackageInfo.num"/>
       <el-table-column label="提货日期" align="center" prop="pickDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.pickDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="销售数量" align="center" prop="salesCount" />
-      <el-table-column label="销售单价" align="center" prop="salesUnitPrice" />
-      <el-table-column label="备注" align="center" prop="remark" />
+      <el-table-column label="销售数量" align="center" prop="salesCount"/>
+      <el-table-column label="销售单价" align="center" prop="salesUnitPrice"/>
+      <el-table-column label="备注" align="center" prop="remark"/>
     </el-table>
 
     <pagination
@@ -85,30 +90,53 @@
     <!-- 销售订单详情信息对话框 -->
     <el-dialog :visible.sync="infoDisplay.open" width="60vw"
                append-to-body>
-      <el-descriptions style="margin-top: 20px" title="销售订单详情信息" :column="4"  border>
+      <el-descriptions style="margin-top: 20px" title="销售订单详情信息" :column="4" border>
         <template slot="extra">
           <el-button type="primary" size="small" @click="handleContainerInfo(form)">集装箱</el-button>
           <el-button type="primary" size="small" @click="handleUpdate(form)">修改</el-button>
           <el-button type="primary" size="small" @click="handleDelete(form)">删除</el-button>
         </template>
-                      <el-descriptions-item label="销售订单">
-                        {{checkParam(form.salesOrderInfo) ? '' : form.salesOrderInfo.orderNum}}
-                      </el-descriptions-item>
-                      <el-descriptions-item label="集装箱">
-                        {{checkParam(form.shipPackageInfo) ? '' : form.shipPackageInfo.num}}
-                      </el-descriptions-item>
-                        <el-descriptions-item label="提货日期">
-                          {{parseTime(form.pickDate, '{y}-{m}-{d}')}}
-                        </el-descriptions-item>
-                      <el-descriptions-item label="销售数量">
-                        {{form.salesCount}}
-                      </el-descriptions-item>
-                      <el-descriptions-item label="销售单价">
-                        {{form.salesUnitPrice}}
-                      </el-descriptions-item>
-                        <el-descriptions-item label="备注">
-                          {{form.remark}}
-                        </el-descriptions-item>
+        <el-descriptions-item label="销售订单">
+          {{ checkParam(form.salesOrderInfo) ? '' : form.salesOrderInfo.orderNum }}
+        </el-descriptions-item>
+        <el-descriptions-item label="集装箱">
+          {{ checkParam(form.shipPackageInfo) ? '' : form.shipPackageInfo.num }}
+        </el-descriptions-item>
+        <el-descriptions-item label="提货日期">
+          {{ parseTime(form.pickDate, '{y}-{m}-{d}') }}
+        </el-descriptions-item>
+        <el-descriptions-item label="销售数量">
+          {{ form.salesCount }}
+        </el-descriptions-item>
+        <el-descriptions-item label="销售单价">
+          {{ form.salesUnitPrice }}
+        </el-descriptions-item>
+        <el-descriptions-item label="备注">
+          {{ form.remark }}
+        </el-descriptions-item>
+      </el-descriptions>
+      <el-descriptions style="margin-top: 20px" title="详情账本" :column="4" border>
+        <el-descriptions-item label="采购成本">
+          {{ parseNum(ledger.purchaseCost) }}
+        </el-descriptions-item>
+        <el-descriptions-item label="出库成本">
+          {{ parseNum(ledger.outboundCost) }}
+        </el-descriptions-item>
+        <el-descriptions-item label="入库成本">
+          {{ parseNum(ledger.storageCost) }}
+        </el-descriptions-item>
+        <el-descriptions-item label="运输成本(海运/陆运)">
+          {{ parseNum(ledger.transportCost) }}
+        </el-descriptions-item>
+        <el-descriptions-item label="销售成本">
+          {{ parseNum(ledger.salesCost) }}
+        </el-descriptions-item>
+        <el-descriptions-item label="销售货款">
+          {{ parseNum(ledger.sales) }}
+        </el-descriptions-item>
+        <el-descriptions-item label="利润">
+          {{ parseNum(ledger.profit) }}
+        </el-descriptions-item>
       </el-descriptions>
     </el-dialog>
 
@@ -116,41 +144,41 @@
     <el-dialog :title="title" :visible.sync="open" width="60vw" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
-         <el-col :span="6">
-           <el-form-item label="销售订单" prop="salesOrderId">
-             <sale-order-select v-model="form.salesOrderId"/>
-           </el-form-item>
-         </el-col>
-         <el-col :span="6">
-           <el-form-item label="集装箱" prop="shipPackageId">
-             <container-select v-model="form.shipPackageId"/>
-           </el-form-item>
-         </el-col>
-         <el-col :span="6">
-           <el-form-item label="提货日期" prop="pickDate">
-             <el-date-picker clearable
-                             v-model="form.pickDate"
-                             type="date"
-                             value-format="yyyy-MM-dd"
-                             placeholder="请选择提货日期">
-             </el-date-picker>
-           </el-form-item>
-         </el-col>
-         <el-col :span="6">
-           <el-form-item label="销售数量" prop="salesCount">
-             <el-input v-model="form.salesCount" placeholder="请输入销售数量" />
-           </el-form-item>
-         </el-col>
-         <el-col :span="6">
-           <el-form-item label="销售单价" prop="salesUnitPrice">
-             <el-input v-model="form.salesUnitPrice" placeholder="请输入销售单价" />
-           </el-form-item>
-         </el-col>
-         <el-col :span="24">
-           <el-form-item label="备注" prop="remark">
-             <el-input v-model="form.remark" type="textarea" placeholder="请输入内容" />
-           </el-form-item>
-         </el-col>
+          <el-col :span="6">
+            <el-form-item label="销售订单" prop="salesOrderId">
+              <sale-order-select v-model="form.salesOrderId"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="集装箱" prop="shipPackageId">
+              <container-select v-model="form.shipPackageId"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="提货日期" prop="pickDate">
+              <el-date-picker clearable
+                              v-model="form.pickDate"
+                              type="date"
+                              value-format="yyyy-MM-dd"
+                              placeholder="请选择提货日期">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="销售数量" prop="salesCount">
+              <el-input v-model="form.salesCount" placeholder="请输入销售数量"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="销售单价" prop="salesUnitPrice">
+              <el-input v-model="form.salesUnitPrice" placeholder="请输入销售单价"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="备注" prop="remark">
+              <el-input v-model="form.remark" type="textarea" placeholder="请输入内容"/>
+            </el-form-item>
+          </el-col>
         </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -165,10 +193,16 @@
 </template>
 
 <script>
-import { listSales_order_detail, getSales_order_detail, delSales_order_detail, addSales_order_detail, updateSales_order_detail } from "@/api/sell/sales_order_detail";
+import {
+  listSales_order_detail,
+  getSales_order_detail,
+  delSales_order_detail,
+  addSales_order_detail,
+  updateSales_order_detail, getSales_order_detail_ledger
+} from "@/api/sell/sales_order_detail";
 import SaleOrderSelect from "@/components/SaleOrder/SaleOrderSelect.vue";
 import ContainerSelect from "@/components/Container/ContainerSelect.vue";
-import {checkParam} from "../../../utils/ruoyi";
+import {checkParam, parseNum} from "../../../utils/ruoyi";
 import ContainerInfo from "@/components/Container/ContainerInfo.vue";
 import ContainerTable from "@/components/Container/ContainerTable.vue";
 import {getPackage} from "@/api/transport/package";
@@ -184,39 +218,40 @@ export default {
   },
   watch: {
     salesOrderId: {
-        handler(newValue) {
-          this.queryParams.salesOrderId = newValue;
-          this.getList();
-        }
-      },
+      handler(newValue) {
+        this.queryParams.salesOrderId = newValue;
+        this.getList();
+      }
+    },
     shipPackageId: {
-        handler(newValue) {
-          this.queryParams.shipPackageId = newValue;
-          this.getList();
-        }
-      },
+      handler(newValue) {
+        this.queryParams.shipPackageId = newValue;
+        this.getList();
+      }
+    },
     pickDate: {
-        handler(newValue) {
-          this.queryParams.pickDate = newValue;
-          this.getList();
-        }
-      },
+      handler(newValue) {
+        this.queryParams.pickDate = newValue;
+        this.getList();
+      }
+    },
     salesCount: {
-        handler(newValue) {
-          this.queryParams.salesCount = newValue;
-          this.getList();
-        }
-      },
+      handler(newValue) {
+        this.queryParams.salesCount = newValue;
+        this.getList();
+      }
+    },
     salesUnitPrice: {
-        handler(newValue) {
-          this.queryParams.salesUnitPrice = newValue;
-          this.getList();
-        }
-      },
+      handler(newValue) {
+        this.queryParams.salesUnitPrice = newValue;
+        this.getList();
+      }
+    },
   },
   name: "Sales_order_detail_table",
   data() {
     return {
+      ledger: {},
       containerInfoDisplay: {
         open: false,
         data: null,
@@ -256,14 +291,14 @@ export default {
       // 表单参数
       form: {},
       // 表单校验
-      rules: {
-      }
+      rules: {}
     };
   },
   created() {
     this.getList();
   },
   methods: {
+    parseNum,
     checkParam,
     /** 查询销售订单详情列表 */
     getList() {
@@ -309,7 +344,7 @@ export default {
     // 多选框选中数据
     handleSelectionChange(selection) {
       this.ids = selection.map(item => item.id)
-      this.single = selection.length!==1
+      this.single = selection.length !== 1
       this.multiple = !selection.length
     },
     /** 新增按钮操作 */
@@ -326,6 +361,9 @@ export default {
         this.form = response.data;
         this.infoDisplay.open = true;
       });
+      getSales_order_detail_ledger(id).then(response => {
+        this.ledger = response.data;
+      })
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
@@ -364,13 +402,14 @@ export default {
     /** 删除按钮操作 */
     handleDelete(row) {
       const ids = row.id || this.ids;
-      this.$modal.confirm('是否确认删除销售订单详情编号为"' + ids + '"的数据项？').then(function() {
+      this.$modal.confirm('是否确认删除销售订单详情编号为"' + ids + '"的数据项？').then(function () {
         return delSales_order_detail(ids);
       }).then(() => {
         this.getList();
         this.$modal.msgSuccess("删除成功");
         this.infoDisplay.open = false;
-      }).catch(() => {});
+      }).catch(() => {
+      });
     },
     /** 导出按钮操作 */
     handleExport() {

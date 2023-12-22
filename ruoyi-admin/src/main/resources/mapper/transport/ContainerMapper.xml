@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
-PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ruoyi.transport.mapper.ContainerMapper">
-    
+
     <resultMap type="Container" id="ContainerResult">
         <result property="id"    column="id"    />
         <result property="parentId"    column="parent_id"    />
         <result property="num"    column="num"    />
+        <result property="dropCount"    column="drop_count"    />
         <result property="weather"    column="weather"    />
         <result property="status"    column="status"    />
         <result property="seaTransportId"    column="sea_transport_id"    />
@@ -127,7 +128,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectContainerVo">
-        select id, parent_id, num, weather, status, sea_transport_id, product_id, product_count, product_invoice_price, outbound_id, package_date, package_address, package_principal, package_remark, inspect_date, inspect_seal_num, inspect_package_capacity, inspect_package_weight, inspect_inbound_trumpet, inspect_moisture_content, inspect_damage_ratio, inspect_ext_quality_status, inspect_quality_type, inspect_origin, inspect_stick, inspect_foam, inspect_medic, inspect_vomitoxin, inspect_gibberellins, inspect_principal, inspect_remark, start_store_id, start_land_transport_id, start_port_pound_date, start_port_pound_num, start_port_pound_weight, start_port_pound_principal, start_port_pound_remark, start_port_id, start_port_charge_fee, start_port_charge_fee_type, start_port_charge_fee_belongs, start_port_bill_fee, start_port_bill_fee_type, start_port_bill_fee_belongs, start_port_order_fee, start_port_order_fee_type, start_port_order_fee_belongs, start_port_invoice_fee, start_port_invoice_fee_type, start_port_invoice_fee_belongs, start_port_pound_fee, start_port_pound_fee_type, start_port_pound_fee_belongs, start_port_delay_fee, start_port_delay_fee_type, start_port_delay_fee_belongs, start_port_wash_fee, start_port_wash_fee_type, start_port_wash_fee_belongs, start_port_fix_fee, start_port_fix_fee_type, start_port_fix_fee_belongs, start_port_ext_fee, start_port_ext_fee_type, start_port_ext_fee_belongs, target_port_id, target_port_charge_fee, target_port_charge_fee_type, target_port_charge_fee_belongs, target_port_bill_fee, target_port_bill_fee_type, target_port_bill_fee_belongs, target_port_order_fee, target_port_order_fee_type, target_port_order_fee_belongs, target_port_invoice_fee, target_port_invoice_fee_type, target_port_invoice_fee_belongs, target_port_pound_fee, target_port_pound_fee_type, target_port_pound_fee_belongs, target_port_delay_fee, target_port_delay_fee_type, target_port_delay_fee_belongs, target_port_wash_fee, target_port_wash_fee_type, target_port_wash_fee_belongs, target_port_fix_fee, target_port_fix_fee_type, target_port_fix_fee_belongs, target_port_return_fee, target_port_return_fee_type, target_port_return_fee_belongs, target_port_thc_fee, target_port_thc_fee_type, target_port_thc_fee_belongs, target_port_info_fee, target_port_info_fee_type, target_port_info_fee_belongs, target_port_ext_fee, target_port_ext_fee_type, target_port_ext_fee_belongs, target_port_pound_date, target_port_pound_num, target_port_pound_weight, target_port_pound_principal, target_port_pound_remark, unload_date, unload_free_days, unload_principal, target_store_id, target_land_transport_id, storage_id, remark, create_by, create_time, update_by, update_time from jiayuhua_container
+        select id, parent_id, num, drop_count, weather, status, sea_transport_id, product_id, product_count, product_invoice_price, outbound_id, package_date, package_address, package_principal, package_remark, inspect_date, inspect_seal_num, inspect_package_capacity, inspect_package_weight, inspect_inbound_trumpet, inspect_moisture_content, inspect_damage_ratio, inspect_ext_quality_status, inspect_quality_type, inspect_origin, inspect_stick, inspect_foam, inspect_medic, inspect_vomitoxin, inspect_gibberellins, inspect_principal, inspect_remark, start_store_id, start_land_transport_id, start_port_pound_date, start_port_pound_num, start_port_pound_weight, start_port_pound_principal, start_port_pound_remark, start_port_id, start_port_charge_fee, start_port_charge_fee_type, start_port_charge_fee_belongs, start_port_bill_fee, start_port_bill_fee_type, start_port_bill_fee_belongs, start_port_order_fee, start_port_order_fee_type, start_port_order_fee_belongs, start_port_invoice_fee, start_port_invoice_fee_type, start_port_invoice_fee_belongs, start_port_pound_fee, start_port_pound_fee_type, start_port_pound_fee_belongs, start_port_delay_fee, start_port_delay_fee_type, start_port_delay_fee_belongs, start_port_wash_fee, start_port_wash_fee_type, start_port_wash_fee_belongs, start_port_fix_fee, start_port_fix_fee_type, start_port_fix_fee_belongs, start_port_ext_fee, start_port_ext_fee_type, start_port_ext_fee_belongs, target_port_id, target_port_charge_fee, target_port_charge_fee_type, target_port_charge_fee_belongs, target_port_bill_fee, target_port_bill_fee_type, target_port_bill_fee_belongs, target_port_order_fee, target_port_order_fee_type, target_port_order_fee_belongs, target_port_invoice_fee, target_port_invoice_fee_type, target_port_invoice_fee_belongs, target_port_pound_fee, target_port_pound_fee_type, target_port_pound_fee_belongs, target_port_delay_fee, target_port_delay_fee_type, target_port_delay_fee_belongs, target_port_wash_fee, target_port_wash_fee_type, target_port_wash_fee_belongs, target_port_fix_fee, target_port_fix_fee_type, target_port_fix_fee_belongs, target_port_return_fee, target_port_return_fee_type, target_port_return_fee_belongs, target_port_thc_fee, target_port_thc_fee_type, target_port_thc_fee_belongs, target_port_info_fee, target_port_info_fee_type, target_port_info_fee_belongs, target_port_ext_fee, target_port_ext_fee_type, target_port_ext_fee_belongs, target_port_pound_date, target_port_pound_num, target_port_pound_weight, target_port_pound_principal, target_port_pound_remark, unload_date, unload_free_days, unload_principal, target_store_id, target_land_transport_id, storage_id, remark, create_by, create_time, update_by, update_time from jiayuhua_container
     </sql>
 
     <select id="selectContainerListByIds" parameterType="String" resultMap="ContainerResult">
@@ -142,9 +143,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     <select id="selectContainerList" parameterType="Container" resultMap="ContainerResult">
         <include refid="selectContainerVo"/>
-        <where>  
+        <where>
             <if test="parentId != null "> and parent_id = #{parentId}</if>
             <if test="num != null  and num != ''"> and num like concat('%', #{num}, '%')</if>
+            <if test="dropCount != null  and dropCount != ''"> and drop_count = #{dropCount}</if>
             <if test="weather != null  and weather != ''"> and weather = #{weather}</if>
             <if test="status != null  and status != ''"> and status = #{status}</if>
             <if test="seaTransportId != null "> and sea_transport_id = #{seaTransportId}</if>
@@ -259,17 +261,18 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         </where>
         order by update_time desc
     </select>
-    
+
     <select id="selectContainerById" parameterType="Long" resultMap="ContainerResult">
         <include refid="selectContainerVo"/>
         where id = #{id}
     </select>
-        
+
     <insert id="insertContainer" parameterType="Container" useGeneratedKeys="true" keyProperty="id">
         insert into jiayuhua_container
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="parentId != null">parent_id,</if>
             <if test="num != null">num,</if>
+            <if test="dropCount != null">drop_count,</if>
             <if test="weather != null">weather,</if>
             <if test="status != null">status,</if>
             <if test="seaTransportId != null">sea_transport_id,</if>
@@ -386,10 +389,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
             <if test="updateTime != null">update_time,</if>
-         </trim>
+        </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="parentId != null">#{parentId},</if>
             <if test="num != null">#{num},</if>
+            <if test="dropCount != null">#{dropCount},</if>
             <if test="weather != null">#{weather},</if>
             <if test="status != null">#{status},</if>
             <if test="seaTransportId != null">#{seaTransportId},</if>
@@ -506,7 +510,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
-         </trim>
+        </trim>
     </insert>
 
     <update id="updateContainer" parameterType="Container">
@@ -514,6 +518,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <trim prefix="SET" suffixOverrides=",">
             <if test="parentId != null">parent_id = #{parentId},</if>
             <if test="num != null">num = #{num},</if>
+            <if test="dropCount != null">drop_count = #{dropCount},</if>
             <if test="weather != null">weather = #{weather},</if>
             <if test="status != null">status = #{status},</if>
             <if test="seaTransportId != null">sea_transport_id = #{seaTransportId},</if>
@@ -641,7 +646,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </delete>
 
     <delete id="deleteContainerByIds" parameterType="String">
-        delete from jiayuhua_container where id in 
+        delete from jiayuhua_container where id in
         <foreach item="id" collection="array" open="(" separator="," close=")">
             #{id}
         </foreach>

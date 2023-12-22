@@ -2,6 +2,7 @@ package com.ruoyi.sell.service;
 
 import java.util.List;
 import com.ruoyi.sell.domain.SalesOrderDetail;
+import com.ruoyi.sell.domain.SalesOrderDetailLedger;
 import com.ruoyi.sell.domain.SalesOrderDetailWrapper;
 
 /**
@@ -12,6 +13,8 @@ import com.ruoyi.sell.domain.SalesOrderDetailWrapper;
  */
 public interface ISalesOrderDetailService {
     SalesOrderDetailWrapper wrapper(SalesOrderDetail salesOrder);
+
+    SalesOrderDetailLedger ledger(SalesOrderDetail salesOrderDetail);
 
     /**
      * 查询销售订单详情
