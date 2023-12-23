@@ -1,6 +1,7 @@
 package com.ruoyi.store.service.impl;
 
 import java.beans.Transient;
+import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -219,5 +220,10 @@ public class StoreStorageServiceImpl implements IStoreStorageService {
                 .toArray(Long[]::new);
         paymentBillService.deletePaymentBillByIds(paymentIds);
         return storeStorageMapper.deleteStoreStorageById(id);
+    }
+
+    @Override
+    public int countTotal(Date date) {
+        return storeStorageMapper.countTotal(date);
     }
 }

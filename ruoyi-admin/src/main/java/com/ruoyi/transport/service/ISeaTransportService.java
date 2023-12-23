@@ -1,5 +1,6 @@
 package com.ruoyi.transport.service;
 
+import java.util.Date;
 import java.util.List;
 import com.ruoyi.transport.domain.SeaTransport;
 import com.ruoyi.transport.domain.SeaTransportWrapper;
@@ -68,4 +69,6 @@ public interface ISeaTransportService {
      * @return 结果
      */
      int deleteSeaTransportById(Long id);
+
+    int countTotal(Date date);
 }

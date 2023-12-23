@@ -68,6 +68,12 @@
         <include refid="selectPurchaseOrderVo"/>
         where id = #{id}
     </select>
+    <select id="countTotal" resultType="java.lang.Integer">
+        select count(0) from jiayuhua_purchase_order
+        <if test="date != null">
+            where create_time &gt;= #{date}
+        </if>
+    </select>
 
     <insert id="insertPurchaseOrder" parameterType="PurchaseOrder" useGeneratedKeys="true" keyProperty="id">
         insert into jiayuhua_purchase_order

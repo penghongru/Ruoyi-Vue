@@ -1,5 +1,6 @@
 package com.ruoyi.transport.mapper;
 
+import java.util.Date;
 import java.util.List;
 import com.ruoyi.transport.domain.Container;
 
@@ -65,4 +66,6 @@ public interface ContainerMapper {
      * @return 结果
      */
      int deleteContainerByIds(Long[] ids);
+
+    int countTotal(Date date);
 }

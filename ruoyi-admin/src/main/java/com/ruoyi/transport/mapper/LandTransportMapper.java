@@ -1,5 +1,6 @@
 package com.ruoyi.transport.mapper;
 
+import java.util.Date;
 import java.util.List;
 import com.ruoyi.transport.domain.LandTransport;
 
@@ -65,4 +66,6 @@ public interface LandTransportMapper {
      * @return 结果
      */
      int deleteLandTransportByIds(Long[] ids);
+
+    int countTotal(Date date);
 }

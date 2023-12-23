@@ -1,6 +1,7 @@
 package com.ruoyi.sell.service.impl;
 
 import java.beans.Transient;
+import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Stream;
@@ -171,5 +172,10 @@ public class SalesOrderServiceImpl implements ISalesOrderService {
                 .toArray(Long[]::new);
         receiveBillService.deleteReceiveBillByIds(receiveBillIds);
         return salesOrderMapper.deleteSalesOrderById(id);
+    }
+
+    @Override
+    public int countTotal(Date date) {
+        return salesOrderMapper.countTotal(date);
     }
 }

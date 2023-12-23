@@ -1,11 +1,7 @@
 package com.ruoyi.purchase.service.impl;
 
 import java.beans.Transient;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-import java.util.Objects;
-import java.util.function.IntFunction;
+import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -229,5 +225,10 @@ public class PurchaseOrderServiceImpl implements IPurchaseOrderService {
         paymentBillService.deletePaymentBillByIds(paymentIds);
         relPurchaseFinanceService.deleteRelPurchaseFinanceByPurchaseOrderId(id);
         return purchaseOrderMapper.deletePurchaseOrderById(id);
+    }
+
+    @Override
+    public int countTotal(Date date) {
+        return purchaseOrderMapper.countTotal(date);
     }
 }

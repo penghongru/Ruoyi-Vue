@@ -82,6 +82,12 @@
         <include refid="selectStoreStorageVo"/>
         where id = #{id}
     </select>
+    <select id="countTotal" resultType="java.lang.Integer">
+        select count(0) from jiayuhua_store_storage
+        <if test="date != null">
+            where create_time &gt;= #{date}
+        </if>
+    </select>
 
     <insert id="insertStoreStorage" parameterType="StoreStorage" useGeneratedKeys="true" keyProperty="id">
         insert into jiayuhua_store_storage

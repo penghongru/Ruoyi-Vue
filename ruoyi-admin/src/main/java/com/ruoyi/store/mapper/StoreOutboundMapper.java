@@ -1,5 +1,6 @@
 package com.ruoyi.store.mapper;
 
+import java.util.Date;
 import java.util.List;
 import com.ruoyi.store.domain.StoreOutbound;
 
@@ -65,4 +66,6 @@ public interface StoreOutboundMapper {
      * @return 结果
      */
      int deleteStoreOutboundByIds(Long[] ids);
+
+    int countTotal(Date date);
 }

@@ -1,5 +1,6 @@
 package com.ruoyi.transport.mapper;
 
+import java.util.Date;
 import java.util.List;
 import com.ruoyi.transport.domain.SeaTransport;
 
@@ -65,4 +66,6 @@ public interface SeaTransportMapper {
      * @return 结果
      */
      int deleteSeaTransportByIds(Long[] ids);
+
+    int countTotal(Date date);
 }

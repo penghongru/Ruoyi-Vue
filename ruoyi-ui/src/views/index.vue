@@ -7,28 +7,28 @@
             <el-row :gutter="20">
               <el-col :span="24">
                 <div class="card-statistics-title">
-                  销售订单
+                  采购单
                 </div>
               </el-col>
             </el-row>
             <el-row :gutter="20">
               <el-col :span="24">
                 <div class="card-statistics-content">
-                  总量: 236
+                  总量: {{ consoleInfo.purchaseOrderCountTotal }}
                 </div>
               </el-col>
             </el-row>
             <el-row :gutter="20">
               <el-col :span="24">
                 <div class="card-statistics-content">
-                  本月新增: 57
+                  本月新增: {{ consoleInfo.purchaseOrderMonthCreate }}
                 </div>
               </el-col>
             </el-row>
             <el-row :gutter="20">
               <el-col :span="24">
                 <div class="card-statistics-content">
-                  今日新增: 2
+                  今日新增: {{ consoleInfo.purchaseOrderDayCreate }}
                 </div>
               </el-col>
             </el-row>
@@ -39,28 +39,28 @@
             <el-row :gutter="20">
               <el-col :span="24">
                 <div class="card-statistics-title">
-                  采购单
+                  入库单
                 </div>
               </el-col>
             </el-row>
             <el-row :gutter="20">
               <el-col :span="24">
                 <div class="card-statistics-content">
-                  总量: 236
+                  总量: {{ consoleInfo.StorageCountTotal }}
                 </div>
               </el-col>
             </el-row>
             <el-row :gutter="20">
               <el-col :span="24">
                 <div class="card-statistics-content">
-                  本月新增: 57
+                  本月新增: {{ consoleInfo.StorageMonthCreate }}
                 </div>
               </el-col>
             </el-row>
             <el-row :gutter="20">
               <el-col :span="24">
                 <div class="card-statistics-content">
-                  今日新增: 2
+                  今日新增: {{ consoleInfo.StorageDayCreate }}
                 </div>
               </el-col>
             </el-row>
@@ -71,28 +71,28 @@
             <el-row :gutter="20">
               <el-col :span="24">
                 <div class="card-statistics-title">
-                  陆运
+                  出库单
                 </div>
               </el-col>
             </el-row>
             <el-row :gutter="20">
               <el-col :span="24">
                 <div class="card-statistics-content">
-                  总量: 236
+                  总量: {{ consoleInfo.OutboundCountTotal }}
                 </div>
               </el-col>
             </el-row>
             <el-row :gutter="20">
               <el-col :span="24">
                 <div class="card-statistics-content">
-                  本月新增: 57
+                  本月新增: {{ consoleInfo.OutboundMonthCreate }}
                 </div>
               </el-col>
             </el-row>
             <el-row :gutter="20">
               <el-col :span="24">
                 <div class="card-statistics-content">
-                  今日新增: 2
+                  今日新增: {{ consoleInfo.OutboundDayCreate }}
                 </div>
               </el-col>
             </el-row>
@@ -103,28 +103,28 @@
             <el-row :gutter="20">
               <el-col :span="24">
                 <div class="card-statistics-title">
-                  海运
+                  陆运
                 </div>
               </el-col>
             </el-row>
             <el-row :gutter="20">
               <el-col :span="24">
                 <div class="card-statistics-content">
-                  总量: 236
+                  总量: {{ consoleInfo.LandTransportCountTotal }}
                 </div>
               </el-col>
             </el-row>
             <el-row :gutter="20">
               <el-col :span="24">
                 <div class="card-statistics-content">
-                  本月新增: 57
+                  本月新增: {{ consoleInfo.LandTransportMonthCreate }}
                 </div>
               </el-col>
             </el-row>
             <el-row :gutter="20">
               <el-col :span="24">
                 <div class="card-statistics-content">
-                  今日新增: 2
+                  今日新增: {{ consoleInfo.LandTransportDayCreate }}
                 </div>
               </el-col>
             </el-row>
@@ -142,21 +142,85 @@
             <el-row :gutter="20">
               <el-col :span="24">
                 <div class="card-statistics-content">
-                  总量: 236
+                  总量: {{ consoleInfo.ContainerCountTotal }}
                 </div>
               </el-col>
             </el-row>
             <el-row :gutter="20">
               <el-col :span="24">
                 <div class="card-statistics-content">
-                  本月新增: 57
+                  本月新增: {{ consoleInfo.ContainerMonthCreate }}
                 </div>
               </el-col>
             </el-row>
             <el-row :gutter="20">
               <el-col :span="24">
                 <div class="card-statistics-content">
-                  今日新增: 2
+                  今日新增: {{ consoleInfo.ContainerDayCreate }}
+                </div>
+              </el-col>
+            </el-row>
+          </el-card>
+        </el-col>
+        <el-col :span="3">
+          <el-card shadow="hover" class="card-statistics" style="background-color: #7ec0c4">
+            <el-row :gutter="20">
+              <el-col :span="24">
+                <div class="card-statistics-title">
+                  海运
+                </div>
+              </el-col>
+            </el-row>
+            <el-row :gutter="20">
+              <el-col :span="24">
+                <div class="card-statistics-content">
+                  总量: {{ consoleInfo.SeaTransportCountTotal }}
+                </div>
+              </el-col>
+            </el-row>
+            <el-row :gutter="20">
+              <el-col :span="24">
+                <div class="card-statistics-content">
+                  本月新增: {{ consoleInfo.SeaTransportMonthCreate }}
+                </div>
+              </el-col>
+            </el-row>
+            <el-row :gutter="20">
+              <el-col :span="24">
+                <div class="card-statistics-content">
+                  今日新增: {{ consoleInfo.SeaTransportDayCreate }}
+                </div>
+              </el-col>
+            </el-row>
+          </el-card>
+        </el-col>
+        <el-col :span="3">
+          <el-card shadow="hover" class="card-statistics" style="background-color: #72a0e1">
+            <el-row :gutter="20">
+              <el-col :span="24">
+                <div class="card-statistics-title">
+                  销售订单
+                </div>
+              </el-col>
+            </el-row>
+            <el-row :gutter="20">
+              <el-col :span="24">
+                <div class="card-statistics-content">
+                  总量: {{ consoleInfo.SalesOrderCountTotal }}
+                </div>
+              </el-col>
+            </el-row>
+            <el-row :gutter="20">
+              <el-col :span="24">
+                <div class="card-statistics-content">
+                  本月新增: {{ consoleInfo.SalesOrderMonthCreate }}
+                </div>
+              </el-col>
+            </el-row>
+            <el-row :gutter="20">
+              <el-col :span="24">
+                <div class="card-statistics-content">
+                  今日新增: {{ consoleInfo.SalesOrderDayCreate }}
                 </div>
               </el-col>
             </el-row>
@@ -190,19 +254,29 @@ import LineChart from "@/views/dashboard/LineChart.vue";
 import PanelGroup from "@/views/dashboard/PanelGroup.vue";
 import PieChart from "@/views/dashboard/PieChart.vue";
 import RaddarChart from "@/views/dashboard/RaddarChart.vue";
+import {consoleInfo} from "@/api/basic/console";
 
 export default {
   components: {RaddarChart, PieChart, PanelGroup, LineChart, ProfitBarChart},
 
   data() {
     return {
+      consoleInfo: {},
       selectYear: Number(new Date().getFullYear()),
     };
+  },
+  created() {
+    this.getConsoleInfo();
   },
   mounted() {
 
   },
   methods: {
+    getConsoleInfo() {
+      consoleInfo().then(res => {
+        this.consoleInfo = res.data;
+      })
+    },
     handleYearChange(value) {
       this.selectYear = Number(value);
       console.log(this.selectYear)

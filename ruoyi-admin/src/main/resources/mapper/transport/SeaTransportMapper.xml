@@ -68,7 +68,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <include refid="selectSeaTransportVo"/>
         where id = #{id}
     </select>
-        
+    <select id="countTotal" resultType="java.lang.Integer">
+        select count(0) from jiayuhua_sea_transport
+        <if test="date != null">
+            where create_time &gt;= #{date}
+        </if>
+    </select>
+
     <insert id="insertSeaTransport" parameterType="SeaTransport" useGeneratedKeys="true" keyProperty="id">
         insert into jiayuhua_sea_transport
         <trim prefix="(" suffix=")" suffixOverrides=",">

@@ -1,5 +1,6 @@
 package com.ruoyi.store.service;
 
+import java.util.Date;
 import java.util.List;
 
 import com.ruoyi.store.domain.RelOutboundStorageWrapper;
@@ -74,4 +75,6 @@ public interface IStoreOutboundService {
 
 
     List<StoreStorageWrapper> selectStorageOrder(StoreOutboundWrapper storeOutbound, String type);
+
+    int countTotal(Date date);
 }

@@ -206,7 +206,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <include refid="selectLandTransportVo"/>
         where id = #{id}
     </select>
-        
+    <select id="countTotal" resultType="java.lang.Integer">
+        select count(0) from jiayuhua_land_transport
+        <if test="date != null">
+            where create_time &gt;= #{date}
+        </if>
+    </select>
+
     <insert id="insertLandTransport" parameterType="LandTransport" useGeneratedKeys="true" keyProperty="id">
         insert into jiayuhua_land_transport
         <trim prefix="(" suffix=")" suffixOverrides=",">

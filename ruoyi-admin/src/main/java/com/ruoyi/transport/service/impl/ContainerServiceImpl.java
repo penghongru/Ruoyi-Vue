@@ -1,5 +1,6 @@
 package com.ruoyi.transport.service.impl;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -527,5 +528,10 @@ public class ContainerServiceImpl implements IContainerService {
     public int deleteContainerById(Long id) {
         redisCache.deleteObject(CacheConstants.CONTAINER_CACHE + id);
         return containerMapper.deleteContainerById(id);
+    }
+
+    @Override
+    public int countTotal(Date date) {
+        return containerMapper.countTotal(date);
     }
 }

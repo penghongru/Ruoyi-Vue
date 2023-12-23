@@ -1,5 +1,6 @@
 package com.ruoyi.store.service;
 
+import java.util.Date;
 import java.util.List;
 import com.ruoyi.store.domain.StoreStorage;
 import com.ruoyi.store.domain.StoreStorageWrapper;
@@ -68,4 +69,6 @@ public interface IStoreStorageService {
      * @return 结果
      */
      int deleteStoreStorageById(Long id);
+
+    int countTotal(Date date);
 }

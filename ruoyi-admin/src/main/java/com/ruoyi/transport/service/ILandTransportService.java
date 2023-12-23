@@ -1,5 +1,6 @@
 package com.ruoyi.transport.service;
 
+import java.util.Date;
 import java.util.List;
 import com.ruoyi.transport.domain.LandTransport;
 import com.ruoyi.transport.domain.LandTransportWrapper;
@@ -68,4 +69,6 @@ public interface ILandTransportService {
      * @return 结果
      */
      int deleteLandTransportById(Long id);
+
+    int countTotal(Date date);
 }

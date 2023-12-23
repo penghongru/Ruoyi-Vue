@@ -113,6 +113,11 @@ public class StoreOutboundServiceImpl implements IStoreOutboundService {
     }
 
     @Override
+    public int countTotal(Date date) {
+        return storeOutboundMapper.countTotal(date);
+    }
+
+    @Override
     public StoreOutboundWrapper wrapper(StoreOutbound storeOutbound) {
         StoreOutboundWrapper wrapper = new StoreOutboundWrapper();
         wrapper.copySource(storeOutbound);

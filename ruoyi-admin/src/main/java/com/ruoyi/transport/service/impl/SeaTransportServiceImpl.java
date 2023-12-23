@@ -1,6 +1,7 @@
 package com.ruoyi.transport.service.impl;
 
 import java.beans.Transient;
+import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -196,5 +197,10 @@ public class SeaTransportServiceImpl implements ISeaTransportService {
                 .toArray(Long[]::new);
         paymentBillService.deletePaymentBillByIds(paymentIds);
         return seaTransportMapper.deleteSeaTransportById(id);
+    }
+
+    @Override
+    public int countTotal(Date date) {
+        return seaTransportMapper.countTotal(date);
     }
 }

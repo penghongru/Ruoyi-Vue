@@ -1,6 +1,7 @@
 package com.ruoyi.transport.service.impl;
 
 import java.beans.Transient;
+import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -536,5 +537,10 @@ public class LandTransportServiceImpl implements ILandTransportService {
                 .toArray(Long[]::new);
         paymentBillService.deletePaymentBillByIds(paymentIds);
         return landTransportMapper.deleteLandTransportById(id);
+    }
+
+    @Override
+    public int countTotal(Date date) {
+        return landTransportMapper.countTotal(date);
     }
 }

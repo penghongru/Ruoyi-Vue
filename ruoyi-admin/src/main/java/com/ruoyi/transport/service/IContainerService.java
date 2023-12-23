@@ -1,5 +1,6 @@
 package com.ruoyi.transport.service;
 
+import java.util.Date;
 import java.util.List;
 import com.ruoyi.transport.domain.Container;
 import com.ruoyi.transport.domain.ContainerWrapper;
@@ -70,4 +71,6 @@ public interface IContainerService {
      * @return 结果
      */
      int deleteContainerById(Long id);
+
+    int countTotal(Date date);
 }

@@ -1,5 +1,6 @@
 package com.ruoyi.sell.mapper;
 
+import java.util.Date;
 import java.util.List;
 import com.ruoyi.sell.domain.SalesOrder;
 
@@ -65,4 +66,6 @@ public interface SalesOrderMapper {
      * @return 结果
      */
      int deleteSalesOrderByIds(Long[] ids);
+
+    int countTotal(Date date);
 }

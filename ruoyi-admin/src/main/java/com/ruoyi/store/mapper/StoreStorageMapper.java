@@ -1,5 +1,6 @@
 package com.ruoyi.store.mapper;
 
+import java.util.Date;
 import java.util.List;
 import com.ruoyi.store.domain.StoreStorage;
 
@@ -65,4 +66,6 @@ public interface StoreStorageMapper {
      * @return 结果
      */
      int deleteStoreStorageByIds(Long[] ids);
+
+    int countTotal(Date date);
 }

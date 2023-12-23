@@ -1,5 +1,6 @@
 package com.ruoyi.purchase.service;
 
+import java.util.Date;
 import java.util.List;
 import com.ruoyi.purchase.domain.PurchaseOrder;
 import com.ruoyi.purchase.domain.PurchaseOrderWrapper;
@@ -68,4 +69,6 @@ public interface IPurchaseOrderService {
      * @return 结果
      */
      int deletePurchaseOrderById(Long id);
+
+    int countTotal(Date date);
 }

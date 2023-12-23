@@ -1,5 +1,6 @@
 package com.ruoyi.sell.service;
 
+import java.util.Date;
 import java.util.List;
 import com.ruoyi.sell.domain.SalesOrder;
 import com.ruoyi.sell.domain.SalesOrderWrapper;
@@ -68,4 +69,6 @@ public interface ISalesOrderService {
      * @return 结果
      */
      int deleteSalesOrderById(Long id);
+
+    int countTotal(Date date);
 }
