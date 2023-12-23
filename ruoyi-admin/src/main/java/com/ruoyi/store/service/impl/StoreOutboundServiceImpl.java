@@ -192,6 +192,7 @@ public class StoreOutboundServiceImpl implements IStoreOutboundService {
         wrapper.setRentCost(rentCost);
         wrapper.setTrailerCost(trailerCost);
         wrapper.setCost(cost);
+        wrapper.setPayment(cost - rentCost);
         return wrapper;
     }
 

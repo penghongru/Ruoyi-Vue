@@ -28,6 +28,7 @@ public class StoreOutboundWrapper extends StoreOutbound implements AppendixWrapp
     private double rentCost;
     private double trailerCost;
     private double cost;
+    private double payment;
 
     public PurchaseOrderWrapper getPurchaseOrderInfo() {
         return purchaseOrderInfo;
@@ -139,5 +140,13 @@ public class StoreOutboundWrapper extends StoreOutbound implements AppendixWrapp
 
     public void setStoreStorageList(List<StoreStorageWrapper> storeStorageList) {
         this.storeStorageList = storeStorageList;
+    }
+
+    public double getPayment() {
+        return payment;
+    }
+
+    public void setPayment(double payment) {
+        this.payment = payment;
     }
 }
