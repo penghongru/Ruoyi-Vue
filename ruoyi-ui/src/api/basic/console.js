@@ -6,3 +6,9 @@ export function consoleInfo() {
     method: 'get',
   })
 }
+export function consoleProfit(year) {
+  return request({
+    url: '/basic/console/profit/' + year,
+    method: 'get',
+  })
+}

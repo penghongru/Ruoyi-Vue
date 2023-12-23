@@ -1,7 +1,9 @@
 package com.ruoyi.finance.mapper;
 
+import java.util.Date;
 import java.util.List;
 import com.ruoyi.finance.domain.ReceiveAccountDetail;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 账户明细Mapper接口
@@ -65,4 +67,6 @@ public interface ReceiveAccountDetailMapper {
      * @return 结果
      */
      int deleteReceiveAccountDetailByIds(Long[] ids);
+
+    List<ReceiveAccountDetail> selectReceiveAccountDetailBetween(@Param("startDate") Date startDate, @Param("endDate") Date endDate);
 }

@@ -37,5 +37,12 @@ public class ConsoleController extends BaseController {
     public AjaxResult info() {
         return AjaxResult.success(consoleService.info());
     }
+    /**
+     * 查询附件列表
+     */
+    @GetMapping("/profit/{year}")
+    public AjaxResult profit(@PathVariable("year") String year) {
+        return AjaxResult.success(consoleService.profit(year));
+    }
 
 }

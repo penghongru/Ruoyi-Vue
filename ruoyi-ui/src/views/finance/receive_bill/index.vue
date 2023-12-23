@@ -498,7 +498,7 @@ export default {
         accountId: this.receiveDisplay.receiveAccountId,
         receiveId: row.id,
         receive: this.receiveDisplay.payValue,
-        receiveTitle: '付款',
+        receiveTitle: '收款',
       }
       addAccount_detail(param).then(res => {
         this.$modal.msgSuccess("成功");

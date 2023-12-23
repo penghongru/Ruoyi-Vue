@@ -1,5 +1,6 @@
 package com.ruoyi.finance.service;
 
+import java.util.Date;
 import java.util.List;
 import com.ruoyi.finance.domain.ReceiveAccountDetail;
 import com.ruoyi.finance.domain.ReceiveAccountDetailWrapper;
@@ -68,4 +69,6 @@ public interface IReceiveAccountDetailService {
      * @return 结果
      */
      int deleteReceiveAccountDetailById(Long id);
+
+    List<ReceiveAccountDetail> selectReceiveAccountDetailBetween(Date startDate, Date endDate);
 }

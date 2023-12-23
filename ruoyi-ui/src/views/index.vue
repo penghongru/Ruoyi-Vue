@@ -254,10 +254,10 @@ import LineChart from "@/views/dashboard/LineChart.vue";
 import PanelGroup from "@/views/dashboard/PanelGroup.vue";
 import PieChart from "@/views/dashboard/PieChart.vue";
 import RaddarChart from "@/views/dashboard/RaddarChart.vue";
-import {consoleInfo} from "@/api/basic/console";
+import {consoleInfo, consoleProfit} from "@/api/basic/console";
 
 export default {
-  components: {RaddarChart, PieChart, PanelGroup, LineChart, ProfitBarChart},
+  components: {PieChart, PanelGroup, LineChart, ProfitBarChart},
 
   data() {
     return {
@@ -279,8 +279,6 @@ export default {
     },
     handleYearChange(value) {
       this.selectYear = Number(value);
-      console.log(this.selectYear)
-        // todo 根据选择年份查询该年份的利润数据
     },
   }
 };

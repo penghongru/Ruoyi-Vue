@@ -6,6 +6,7 @@
 import * as echarts from 'echarts'
 require('echarts/theme/macarons') // echarts theme
 import resize from '../mixins/resize'
+import {consoleProfit} from "@/api/basic/console";
 
 const animationDuration = 6000
 
@@ -31,25 +32,8 @@ export default {
   },
   data() {
     return {
-      chart: null
-    }
-  },
-  mounted() {
-    this.$nextTick(() => {
-      this.initChart()
-    })
-  },
-  beforeDestroy() {
-    if (!this.chart) {
-      return
-    }
-    this.chart.dispose()
-    this.chart = null
-  },
-  methods: {
-    initChart() {
-      this.chart = echarts.init(this.$el, 'macarons')
-      this.chart.setOption({
+      chart: null,
+      options: {
         tooltip: {
           trigger: 'axis',
           axisPointer: { // 坐标轴指示器，坐标轴触发有效
@@ -77,40 +61,65 @@ export default {
           }
         }],
         legend: {
-          data: ['销售货款','采购货款','销售费用','管理费用','利润'],
+          data: ['收款','付款','利润'],
         },
         series: [{
-          name: '销售货款',
+          name: '收款',
           type: 'bar',
           barWidth: '15%',
-          data: [70009, 50002, 20000, 33004, 30090, 30030, 22000, 6800, 5530, 8947, 13547, 25634],
+          data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
           animationDuration: 200
         },{
-          name: '采购货款',
+          name: '付款',
           type: 'bar',
           barWidth: '15%',
-          data: [30009, 30002, 10000, 3004, 10090, 20030, 12000, 800, 3530, 6947, 83547, 5634],
-          animationDuration: 200
-        },{
-          name: '销售费用',
-          type: 'bar',
-          barWidth: '15%',
-          data: [200, 600, 700, 800, 100, 1000, 600, 700, 800, 200, 600, 500],
-          animationDuration: 200
-        },{
-          name: '管理费用',
-          type: 'bar',
-          barWidth: '15%',
-          data: [100, 50, 60, 120, 220, 660, 330, 110, 140, 250, 360, 400],
+          data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
           animationDuration: 200
         },{
           name: '利润',
           type: 'bar',
           barWidth: '15%',
-          data: [20000, 10002, 8900, 15600, 17800, 19800, 12560, 4700, 3500, 6700, 8200, 20410],
+          data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
           animationDuration: 200
         }]
+      },
+    }
+  },
+  watch: {
+    year : {
+      handler(val) {
+        this.year = val;
+        this.getConsoleProfit();
+      }
+    }
+  },
+  created() {
+    this.getConsoleProfit()
+  },
+  mounted() {
+    this.$nextTick(() => {
+      this.initChart()
+    })
+  },
+  beforeDestroy() {
+    if (!this.chart) {
+      return
+    }
+    this.chart.dispose()
+    this.chart = null
+  },
+  methods: {
+    getConsoleProfit() {
+      consoleProfit(this.year).then(res => {
+        this.options.series[0].data = res.data.receive;
+        this.options.series[1].data = res.data.payment;
+        this.options.series[2].data = res.data.profit;
+        this.chart.setOption(this.options)
       })
+    },
+    initChart() {
+      this.chart = echarts.init(this.$el, 'macarons')
+      this.chart.setOption(this.options)
     }
   }
 }

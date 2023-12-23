@@ -41,6 +41,8 @@ public class ReceiveBillServiceImpl implements IReceiveBillService {
         if (Objects.nonNull(wrapper.getSalesOrderId())) {
             wrapper.setSalesOrderInfo(salesOrderService.wrapper(salesOrderService.selectSalesOrderById(wrapper.getSalesOrderId())));
             wrapper.setSalesTotal(Double.parseDouble(wrapper.getSalesOrderInfo().getOrderUnitPrice()) * Double.parseDouble(wrapper.getSalesOrderInfo().getOrderCount()));
+            wrapper.setSourceNum(wrapper.getSalesOrderInfo().getOrderNum());
+            wrapper.setSourceCompanyName(wrapper.getSalesOrderInfo().getCustomerInfo().getName());
         }
         ReceiveAccountDetail detailQuery = new ReceiveAccountDetail();
         detailQuery.setReceiveId(wrapper.getId());

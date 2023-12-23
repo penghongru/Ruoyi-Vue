@@ -3,6 +3,9 @@ package com.ruoyi.basic.service.impl;
 import com.ruoyi.basic.service.IConsoleService;
 import com.ruoyi.common.core.redis.RedisCache;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.finance.domain.ReceiveAccountDetail;
+import com.ruoyi.finance.service.IReceiveAccountDetailService;
 import com.ruoyi.purchase.service.IPurchaseOrderService;
 import com.ruoyi.sell.service.ISalesOrderService;
 import com.ruoyi.store.service.IStoreOutboundService;
@@ -13,9 +16,7 @@ import com.ruoyi.transport.service.ISeaTransportService;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
 @Service
 public class ConsoleServiceImpl implements IConsoleService {
@@ -42,6 +43,9 @@ public class ConsoleServiceImpl implements IConsoleService {
     private ISalesOrderService salesOrderService;
 
     @Resource
+    private IReceiveAccountDetailService accountDetailService;
+
+    @Resource
     private RedisCache redisCache;
 
     @Override
@@ -54,6 +58,38 @@ public class ConsoleServiceImpl implements IConsoleService {
         calculateContainer(result);
         calculateSeaTransport(result);
         calculateSalesOrder(result);
+        return result;
+    }
+
+    @Override
+    public Object profit(String year) {
+        Map<String, Object> result = new HashMap<>();
+        List<Double> payment = new ArrayList<>();
+        List<Double> receive = new ArrayList<>();
+        List<Double> profit = new ArrayList<>();
+        for (int i = 1; i <= 12; i++) {
+            Date startDate = DateUtils.parseDate(year + "-" + i + "-01 00:00:00");
+            Date endDate;
+            if (i == 12) {
+                endDate = DateUtils.parseDate((Long.parseLong(year) + 1) + "-01-01 00:00:00");
+            } else {
+                endDate = DateUtils.parseDate(year + "-" + (i + 1) + "-01 00:00:00");
+            }
+            List<ReceiveAccountDetail> details = accountDetailService.selectReceiveAccountDetailBetween(startDate, endDate);
+            double paymentTemp = 0;
+            double receiveTemp = 0;
+            double profitTemp = 0;
+            for (ReceiveAccountDetail detail : details) {
+                paymentTemp += Double.parseDouble(detail.getPayment());
+                receiveTemp += Double.parseDouble(detail.getReceive());
+            }
+            payment.add(paymentTemp);
+            receive.add(receiveTemp);
+            profit.add(receiveTemp - paymentTemp);
+        }
+        result.put("payment", payment);
+        result.put("receive", receive);
+        result.put("profit", profit);
         return result;
     }
 

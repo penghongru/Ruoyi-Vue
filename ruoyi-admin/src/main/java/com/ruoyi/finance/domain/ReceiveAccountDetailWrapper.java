@@ -1,9 +1,6 @@
 package com.ruoyi.finance.domain;
 
-import com.ruoyi.basic.domain.Appendix;
 import com.ruoyi.basic.service.impl.AppendixWrapper;
-
-import java.util.List;
 
 /**
  * 我司收款账户对象 jiayuhua_company_receive_account
@@ -16,6 +13,8 @@ public class ReceiveAccountDetailWrapper extends ReceiveAccountDetail implements
     private CompanyReceiveAccount accountInfo;
 
     private PaymentBillWrapper paymentBillInfo;
+
+    private ReceiveBillWrapper receiveBillInfo;
 
     public CompanyReceiveAccount getAccountInfo() {
         return accountInfo;
@@ -31,5 +30,13 @@ public class ReceiveAccountDetailWrapper extends ReceiveAccountDetail implements
 
     public void setPaymentBillInfo(PaymentBillWrapper paymentBillInfo) {
         this.paymentBillInfo = paymentBillInfo;
+    }
+
+    public ReceiveBillWrapper getReceiveBillInfo() {
+        return receiveBillInfo;
+    }
+
+    public void setReceiveBillInfo(ReceiveBillWrapper receiveBillInfo) {
+        this.receiveBillInfo = receiveBillInfo;
     }
 }

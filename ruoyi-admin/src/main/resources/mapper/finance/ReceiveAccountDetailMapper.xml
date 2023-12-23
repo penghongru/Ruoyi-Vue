@@ -50,6 +50,10 @@
         <include refid="selectReceiveAccountDetailVo"/>
         where id = #{id}
     </select>
+    <select id="selectReceiveAccountDetailBetween" resultType="com.ruoyi.finance.domain.ReceiveAccountDetail">
+        <include refid="selectReceiveAccountDetailVo"/>
+        where create_time &gt; #{startDate} and create_time &lt; #{endDate}
+    </select>
 
     <insert id="insertReceiveAccountDetail" parameterType="ReceiveAccountDetail" useGeneratedKeys="true" keyProperty="id">
         insert into jiayuhua_receive_account_detail

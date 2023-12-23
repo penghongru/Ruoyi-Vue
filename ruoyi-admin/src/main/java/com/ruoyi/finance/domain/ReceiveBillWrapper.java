@@ -19,7 +19,25 @@ public class ReceiveBillWrapper extends ReceiveBill implements AppendixWrapper {
     private SalesOrderWrapper salesOrderInfo;
     private CompanyReceiveAccount companyReceiveAccountInfo;
     private double salesTotal;
+    private String sourceNum;
+    private String sourceCompanyName;
 
+
+    public String getSourceNum() {
+        return sourceNum;
+    }
+
+    public void setSourceNum(String sourceNum) {
+        this.sourceNum = sourceNum;
+    }
+
+    public String getSourceCompanyName() {
+        return sourceCompanyName;
+    }
+
+    public void setSourceCompanyName(String sourceCompanyName) {
+        this.sourceCompanyName = sourceCompanyName;
+    }
 
     public SalesOrderWrapper getSalesOrderInfo() {
         return salesOrderInfo;
