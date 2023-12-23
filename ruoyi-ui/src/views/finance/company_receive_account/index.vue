@@ -64,7 +64,7 @@
           v-hasPermi="['finance:company_receive_account:remove']"
         >删除</el-button>
       </el-col>
-      <el-col :span="1.5" v-if="false">
+      <el-col :span="1.5">
         <el-button
           type="warning"
           plain
@@ -77,52 +77,18 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="company_receive_accountList" @selection-change="handleSelectionChange">
+    <el-table v-loading="loading" :data="company_receive_accountList" @row-click="handleInfoDisplay" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="名称" align="center" prop="name" />
       <el-table-column label="全称" align="center" prop="totalName" />
       <el-table-column label="账户" align="center" prop="account" />
       <el-table-column label="开户行" align="center" prop="openBank" />
-      <el-table-column label="收款金额" align="center" prop="receive" />
-      <el-table-column label="付款金额" align="center" prop="pay" />
-      <el-table-column label="余额" align="center" prop="balance" />
-      <el-table-column label="备注" align="center" prop="remark" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" fixed="right">
+      <el-table-column label="余额" align="center" prop="balance" >
         <template slot-scope="scope">
-          <el-row :gutter="20">
-            <el-col :span="12">
-              <el-button
-                size="mini"
-                type="text"
-                icon="el-icon-document"
-                @click="handleAccountDetail(scope.row)"
-                v-hasPermi="['purchase:supplier:edit']"
-              >明细
-              </el-button>
-            </el-col>
-            <el-col :span="12">
-              <el-button
-                size="mini"
-                type="text"
-                icon="el-icon-edit"
-                @click="handleUpdate(scope.row)"
-                v-hasPermi="['purchase:supplier:edit']"
-              >修改
-              </el-button>
-            </el-col>
-            <el-col :span="12">
-              <el-button
-                size="mini"
-                type="text"
-                icon="el-icon-delete"
-                @click="handleDelete(scope.row)"
-                v-hasPermi="['purchase:supplier:remove']"
-              >删除
-              </el-button>
-            </el-col>
-          </el-row>
+        <el-tag type="success">{{scope.row.balance}}</el-tag>
         </template>
       </el-table-column>
+      <el-table-column label="备注" align="center" prop="remark" />
     </el-table>
 
     <pagination
@@ -133,34 +99,92 @@
       @pagination="getList"
     />
 
+
+    <!-- 我司收款账户信息对话框 -->
+    <el-dialog :visible.sync="infoDisplay.open" width="60vw"
+               append-to-body>
+      <el-descriptions style="margin-top: 20px" title="我司收款账户信息" :column="4"  border>
+        <template slot="extra">
+          <el-button type="primary" size="small" @click="handleDetail(form)">流水</el-button>
+          <el-button type="primary" size="small" @click="handleUpdate(form)">修改</el-button>
+          <el-button type="primary" size="small" @click="handleDelete(form)">删除</el-button>
+        </template>
+        <el-descriptions-item label="名称">
+          {{form.name}}
+        </el-descriptions-item>
+        <el-descriptions-item label="全称">
+          {{form.totalName}}
+        </el-descriptions-item>
+        <el-descriptions-item label="账户">
+          {{form.account}}
+        </el-descriptions-item>
+        <el-descriptions-item label="开户行">
+          {{form.openBank}}
+        </el-descriptions-item>
+        <el-descriptions-item label="备注">
+          {{form.remark}}
+        </el-descriptions-item>
+      </el-descriptions>
+    </el-dialog>
+
     <!-- 添加或修改我司收款账户对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="名称" prop="name">
-          <el-input v-model="form.name" placeholder="请输入名称" />
-        </el-form-item>
-        <el-form-item label="全称" prop="totalName">
-          <el-input v-model="form.totalName" placeholder="请输入全称" />
-        </el-form-item>
-        <el-form-item label="账户" prop="account">
-          <el-input v-model="form.account" placeholder="请输入账户" />
-        </el-form-item>
-        <el-form-item label="开户行" prop="openBank">
-          <el-input v-model="form.openBank" placeholder="请输入开户行" />
-        </el-form-item>
-        <el-form-item label="备注" prop="remark">
-          <el-input v-model="form.remark" type="textarea" placeholder="请输入内容" />
-        </el-form-item>
+    <el-dialog :title="title" :visible.sync="open" width="60vw" append-to-body>
+      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
+        <el-row :gutter="20">
+          <el-col :span="6">
+            <el-form-item label="名称" prop="name">
+              <el-input v-model="form.name" placeholder="请输入名称" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="全称" prop="totalName">
+              <el-input v-model="form.totalName" placeholder="请输入全称" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="账户" prop="account">
+              <el-input v-model="form.account" placeholder="请输入账户" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="开户行" prop="openBank">
+              <el-input v-model="form.openBank" placeholder="请输入开户行" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="备注" prop="remark">
+              <el-input v-model="form.remark" type="textarea" placeholder="请输入内容" />
+            </el-form-item>
+          </el-col>
+        </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
-    <!-- 账户明细弹窗 -->
-    <el-dialog :title="accountDetail.title" :visible.sync="accountDetail.open" width="40vw" append-to-body>
-      <div style="width: 100%;height: 100%">
-        <receive-account-detail-table v-model="accountDetail.accountId" :dialog="true"/>
+    <el-dialog title="账户流水" :visible.sync="detailDisplay.open" width="30vw" append-to-body>
+      <div>
+        <el-timeline>
+          <template v-for="detail in detailDisplay.detailList">
+            <el-timeline-item :timestamp="detail.createTime" placement="top">
+              <el-card>
+                <h4 style="font-weight: bold">{{ detail.receiveTitle }}</h4>
+                <el-descriptions :column="2">
+                  <el-descriptions-item label="付款金额">
+                    <div style="color: #C03639">{{detail.payment}}</div>
+                  </el-descriptions-item>
+                  <el-descriptions-item label="收款金额">
+                    <div style="color: #1ab394">{{detail.receive}}</div>
+                  </el-descriptions-item>
+                  <el-descriptions-item label="备注">
+                    {{detail.remark}}
+                  </el-descriptions-item>
+                </el-descriptions>
+              </el-card>
+            </el-timeline-item>
+          </template>
+        </el-timeline>
       </div>
     </el-dialog>
   </div>
@@ -168,17 +192,51 @@
 
 <script>
 import { listCompany_receive_account, getCompany_receive_account, delCompany_receive_account, addCompany_receive_account, updateCompany_receive_account } from "@/api/finance/company_receive_account";
-import ReceiveAccountDetailTable from "@/components/ReceiverAcountDetail/ReceiveAccountDetailTable.vue";
+import {listAccount_detail} from "@/api/finance/account_detail";
 
 export default {
-  name: "Company_receive_account",
-  components: {ReceiveAccountDetailTable},
+  props: {
+    name: null,
+    totalName: null,
+    account: null,
+    openBank: null,
+  },
+  watch: {
+    name: {
+      handler(newValue) {
+        this.queryParams.name = newValue;
+        this.getList();
+      }
+    },
+    totalName: {
+      handler(newValue) {
+        this.queryParams.totalName = newValue;
+        this.getList();
+      }
+    },
+    account: {
+      handler(newValue) {
+        this.queryParams.account = newValue;
+        this.getList();
+      }
+    },
+    openBank: {
+      handler(newValue) {
+        this.queryParams.openBank = newValue;
+        this.getList();
+      }
+    },
+  },
+  name: "Company_receive_account-table",
   data() {
     return {
-      accountDetail: {
+      detailDisplay: {
         open: false,
-        title: '',
-        accountId: '',
+        detailList: [],
+      },
+      // 信息弹窗
+      infoDisplay: {
+        open: false,
       },
       // 遮罩层
       loading: true,
@@ -202,10 +260,10 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        name: null,
-        totalName: null,
-        account: null,
-        openBank: null,
+        name: this.name,
+        totalName: this.totalName,
+        account: this.account,
+        openBank: this.openBank,
       },
       // 表单参数
       form: {},
@@ -235,16 +293,16 @@ export default {
     // 表单重置
     reset() {
       this.form = {
-        id: null,
-        name: null,
-        totalName: null,
-        account: null,
-        openBank: null,
-        remark: null,
-        createBy: null,
-        createTime: null,
-        updateBy: null,
-        updateTime: null
+        id: this.id,
+        name: this.name,
+        totalName: this.totalName,
+        account: this.account,
+        openBank: this.openBank,
+        remark: this.remark,
+        createBy: this.createBy,
+        createTime: this.createTime,
+        updateBy: this.updateBy,
+        updateTime: this.updateTime,
       };
       this.resetForm("form");
     },
@@ -258,11 +316,6 @@ export default {
       this.resetForm("queryForm");
       this.handleQuery();
     },
-    handleAccountDetail(row) {
-      this.accountDetail.accountId = row.id;
-      this.accountDetail.title = "账户明细信息";
-      this.accountDetail.open = true;
-    },
     // 多选框选中数据
     handleSelectionChange(selection) {
       this.ids = selection.map(item => item.id)
@@ -275,15 +328,29 @@ export default {
       this.open = true;
       this.title = "添加我司收款账户";
     },
-    /** 修改按钮操作 */
-    handleUpdate(row) {
+    /** 行点击按钮操作 */
+    handleInfoDisplay(row) {
       this.reset();
       const id = row.id || this.ids
       getCompany_receive_account(id).then(response => {
         this.form = response.data;
-        this.open = true;
-        this.title = "修改我司收款账户";
+        this.infoDisplay.open = true;
       });
+    },
+    /** 修改按钮操作 */
+    handleUpdate(row) {
+      this.open = true;
+      this.title = "修改我司收款账户";
+    },
+    handleDetail(row) {
+      listAccount_detail({
+        pageNum: 1,
+        pageSize: 1000,
+        accountId:row.id
+      }).then(res => {
+        this.detailDisplay.detailList = res.rows;
+        this.detailDisplay.open = true;
+      })
     },
     /** 提交按钮 */
     submitForm() {
@@ -294,6 +361,9 @@ export default {
               this.$modal.msgSuccess("修改成功");
               this.open = false;
               this.getList();
+              getCompany_receive_account(this.form.id).then(response => {
+                this.form = response.data;
+              });
             });
           } else {
             addCompany_receive_account(this.form).then(response => {
@@ -313,6 +383,7 @@ export default {
       }).then(() => {
         this.getList();
         this.$modal.msgSuccess("删除成功");
+        this.infoDisplay.open = false;
       }).catch(() => {});
     },
     /** 导出按钮操作 */
