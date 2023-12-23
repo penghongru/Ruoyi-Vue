@@ -25,6 +25,8 @@ public class PaymentBillWrapper extends PaymentBill implements AppendixWrapper {
     private StoreOutboundWrapper storeOutboundInfo;
     private LandTransportWrapper landTransportInfo;
     private SeaTransportWrapper seaTransportInfo;
+    private String sourceNum;
+    private String sourceCompanyName;
 
 
     public PurchaseOrderWrapper getPurchaseOrderInfo() {
@@ -65,5 +67,21 @@ public class PaymentBillWrapper extends PaymentBill implements AppendixWrapper {
 
     public void setSeaTransportInfo(SeaTransportWrapper seaTransportInfo) {
         this.seaTransportInfo = seaTransportInfo;
+    }
+
+    public String getSourceNum() {
+        return sourceNum;
+    }
+
+    public void setSourceNum(String sourceNum) {
+        this.sourceNum = sourceNum;
+    }
+
+    public String getSourceCompanyName() {
+        return sourceCompanyName;
+    }
+
+    public void setSourceCompanyName(String sourceCompanyName) {
+        this.sourceCompanyName = sourceCompanyName;
     }
 }

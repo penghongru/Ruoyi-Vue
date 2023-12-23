@@ -1,9 +1,12 @@
 package com.ruoyi.finance.service.impl;
 
 import java.util.List;
+import java.util.Objects;
+
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.finance.domain.ReceiveAccountDetailWrapper;
 import com.ruoyi.finance.service.ICompanyReceiveAccountService;
+import com.ruoyi.finance.service.IPaymentBillService;
 import org.springframework.stereotype.Service;
 import com.ruoyi.finance.mapper.ReceiveAccountDetailMapper;
 import com.ruoyi.finance.domain.ReceiveAccountDetail;
@@ -26,11 +29,23 @@ public class ReceiveAccountDetailServiceImpl implements IReceiveAccountDetailSer
     @Resource
     private ICompanyReceiveAccountService companyReceiveAccountService;
 
+    @Resource
+    private IPaymentBillService paymentBillService;
+
     @Override
     public ReceiveAccountDetailWrapper wrapper(ReceiveAccountDetail receiveAccountDetail) {
         ReceiveAccountDetailWrapper wrapper = new ReceiveAccountDetailWrapper();
         wrapper.copySource(receiveAccountDetail);
-        wrapper.setAccountInfo(companyReceiveAccountService.selectCompanyReceiveAccountById(wrapper.getAccountId()));
+        if (Objects.nonNull(wrapper.getAccountId())) {
+            wrapper.setAccountInfo(companyReceiveAccountService.selectCompanyReceiveAccountById(wrapper.getAccountId()));
+        }
+        if (Objects.nonNull(wrapper.getPaymentId())) {
+            wrapper.setPaymentBillInfo(paymentBillService.wrapper(paymentBillService.selectPaymentBillById(wrapper.getPaymentId())));
+        }
+        if (Objects.nonNull(wrapper.getAccountId())) {
+
+        }
+
         return wrapper;
     }
 

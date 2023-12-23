@@ -2,7 +2,10 @@ package com.ruoyi.finance.service.impl;
 
 import java.util.List;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.finance.domain.PaymentBillWrapper;
+import com.ruoyi.finance.domain.ReceiveAccountDetail;
+import com.ruoyi.finance.service.IReceiveAccountDetailService;
 import com.ruoyi.purchase.service.IPurchaseOrderService;
 import com.ruoyi.store.service.IStoreOutboundService;
 import com.ruoyi.store.service.IStoreStorageService;
@@ -42,6 +45,9 @@ public class PaymentBillServiceImpl implements IPaymentBillService {
     @Resource
     private ISeaTransportService seaTransportService;
 
+    @Resource
+    private IReceiveAccountDetailService accountDetailService;
+
     @Override
     public PaymentBillWrapper wrapper(PaymentBill paymentBill) {
         PaymentBillWrapper wrapper = new PaymentBillWrapper();
@@ -49,22 +55,38 @@ public class PaymentBillServiceImpl implements IPaymentBillService {
         switch (wrapper.getPaymentType()) {
             case "采购费用":
                 wrapper.setPurchaseOrderInfo(purchaseOrderService.wrapper(purchaseOrderService.selectPurchaseOrderById(wrapper.getSourceId())));
+                wrapper.setSourceNum(wrapper.getPurchaseOrderInfo().getOrderNum());
+                wrapper.setSourceCompanyName(wrapper.getPurchaseOrderInfo().getSupplierInfo().getName());
                 break;
             case "入库费用":
                 wrapper.setStoreStorageInfo(storageService.wrapper(storageService.selectStoreStorageById(wrapper.getSourceId())));
+                wrapper.setSourceNum(wrapper.getStoreStorageInfo().getNum());
+                wrapper.setSourceCompanyName(wrapper.getStoreStorageInfo().getStoreUnitInfo().getName());
                 break;
             case "出库费用":
                 wrapper.setStoreOutboundInfo(outboundService.wrapper(outboundService.selectStoreOutboundById(wrapper.getSourceId())));
+                wrapper.setSourceNum(wrapper.getStoreOutboundInfo().getNum());
+                wrapper.setSourceCompanyName(wrapper.getStoreOutboundInfo().getStoreUnitInfo().getName());
                 break;
             case "陆运费用":
                 wrapper.setLandTransportInfo(landTransportService.wrapper(landTransportService.selectLandTransportById(wrapper.getSourceId())));
+                wrapper.setSourceNum(wrapper.getLandTransportInfo().getNum());
+                wrapper.setSourceCompanyName(wrapper.getLandTransportInfo().getFleetInfo().getName());
                 break;
             case "海运费用":
                 wrapper.setSeaTransportInfo(seaTransportService.wrapper(seaTransportService.selectSeaTransportById(wrapper.getSourceId())));
+                wrapper.setSourceNum(wrapper.getSeaTransportInfo().getVoyage());
+                wrapper.setSourceCompanyName(wrapper.getSeaTransportInfo().getShipCompanyInfo().getName());
                 break;
             default:
                 break;
         }
+        ReceiveAccountDetail detailQuery = new ReceiveAccountDetail();
+        detailQuery.setPaymentId(wrapper.getId());
+        wrapper.setPaymentValue(String.valueOf(StreamUtil.listStream(accountDetailService.selectReceiveAccountDetailList(detailQuery))
+                .map(ReceiveAccountDetail::getPayment)
+                .mapToDouble(Double::parseDouble)
+                .sum()));
         return wrapper;
     }
 

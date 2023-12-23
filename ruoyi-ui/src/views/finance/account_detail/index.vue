@@ -4,15 +4,10 @@
       <el-form-item label="账户" prop="accountId">
         <receive-account-select v-model="queryParams.accountId"/>
       </el-form-item>
-      <el-form-item label="付款单id" prop="paymentId">
-        <el-input
-          v-model="queryParams.paymentId"
-          placeholder="请输入付款单id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="付款单" prop="paymentId">
+        <payment-bill-select v-model="queryParams.paymentId"/>
       </el-form-item>
-      <el-form-item label="付款单id" prop="receiveId">
+      <el-form-item label="收款单id" prop="receiveId">
         <el-input
           v-model="queryParams.receiveId"
           placeholder="请输入付款单id"
@@ -98,9 +93,10 @@
 
     <el-table v-loading="loading" :data="account_detailList" @row-click="handleInfoDisplay" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="账户id" align="center" prop="accountId" />
-      <el-table-column label="付款单id" align="center" prop="paymentId" />
-      <el-table-column label="付款单id" align="center" prop="receiveId" />
+      <el-table-column label="账户" align="center" prop="accountInfo.name" />
+      <el-table-column label="账号" align="center" prop="accountInfo.account" />
+      <el-table-column label="付款单" align="center" prop="paymentBillInfo.sourceNum" />
+      <el-table-column label="收款单id" align="center" prop="receiveId" />
       <el-table-column label="明细说明" align="center" prop="receiveTitle" />
       <el-table-column label="收款金额" align="center" prop="receive" />
       <el-table-column label="付款金额" align="center" prop="payment" />
@@ -124,8 +120,11 @@
           <el-button type="primary" size="small" @click="handleUpdate(form)">修改</el-button>
           <el-button type="primary" size="small" @click="handleDelete(form)">删除</el-button>
         </template>
-        <el-descriptions-item label="账户id">
-          {{form.accountId}}
+        <el-descriptions-item label="账户名称">
+          {{checkParam(form.accountInfo) ? '' : form.accountInfo.name}}
+        </el-descriptions-item>
+        <el-descriptions-item label="账号">
+          {{checkParam(form.accountInfo) ? '' : form.accountInfo.account}}
         </el-descriptions-item>
         <el-descriptions-item label="付款单id">
           {{form.paymentId}}
@@ -158,8 +157,8 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="付款单id" prop="paymentId">
-              <el-input v-model="form.paymentId" placeholder="请输入付款单id" />
+            <el-form-item label="付款单" prop="paymentId">
+              <payment-bill-select v-model="form.paymentId"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -200,9 +199,11 @@
 <script>
 import { listAccount_detail, getAccount_detail, delAccount_detail, addAccount_detail, updateAccount_detail } from "@/api/finance/account_detail";
 import ReceiveAccountSelect from "@/components/ReceiveAccount/ReceiveAccountSelect.vue";
+import PaymentBillSelect from "@/components/PaymentBill/PaymentBillSelect.vue";
+import {checkParam} from "../../../utils/ruoyi";
 
 export default {
-  components: {ReceiveAccountSelect},
+  components: {PaymentBillSelect, ReceiveAccountSelect},
   props: {
     accountId: null,
     paymentId: null,
@@ -299,6 +300,7 @@ export default {
     this.getList();
   },
   methods: {
+    checkParam,
     /** 查询账户明细列表 */
     getList() {
       this.loading = true;

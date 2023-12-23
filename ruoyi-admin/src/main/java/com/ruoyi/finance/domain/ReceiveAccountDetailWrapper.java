@@ -15,11 +15,21 @@ public class ReceiveAccountDetailWrapper extends ReceiveAccountDetail implements
 
     private CompanyReceiveAccount accountInfo;
 
+    private PaymentBillWrapper paymentBillInfo;
+
     public CompanyReceiveAccount getAccountInfo() {
         return accountInfo;
     }
 
     public void setAccountInfo(CompanyReceiveAccount accountInfo) {
         this.accountInfo = accountInfo;
+    }
+
+    public PaymentBillWrapper getPaymentBillInfo() {
+        return paymentBillInfo;
+    }
+
+    public void setPaymentBillInfo(PaymentBillWrapper paymentBillInfo) {
+        this.paymentBillInfo = paymentBillInfo;
     }
 }
