@@ -18,6 +18,7 @@ public class ReceiveBillWrapper extends ReceiveBill implements AppendixWrapper {
 
     private SalesOrderWrapper salesOrderInfo;
     private CompanyReceiveAccount companyReceiveAccountInfo;
+    private double salesTotal;
 
 
     public SalesOrderWrapper getSalesOrderInfo() {
@@ -36,23 +37,11 @@ public class ReceiveBillWrapper extends ReceiveBill implements AppendixWrapper {
         this.companyReceiveAccountInfo = companyReceiveAccountInfo;
     }
 
-    @Override
-    public List<Appendix> getImgList() {
-        return null;
+    public double getSalesTotal() {
+        return salesTotal;
     }
 
-    @Override
-    public List<Appendix> getFileList() {
-        return null;
-    }
-
-    @Override
-    public void setImgList(List<Appendix> imgList) {
-
-    }
-
-    @Override
-    public void setFileList(List<Appendix> fileList) {
-
+    public void setSalesTotal(double salesTotal) {
+        this.salesTotal = salesTotal;
     }
 }

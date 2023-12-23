@@ -2,6 +2,7 @@ package com.ruoyi.finance.service;
 
 import java.util.List;
 import com.ruoyi.finance.domain.ReceiveBill;
+import com.ruoyi.finance.domain.ReceiveBillWrapper;
 
 /**
  * 收款单Service接口
@@ -10,6 +11,8 @@ import com.ruoyi.finance.domain.ReceiveBill;
  * @date 2023-12-23
  */
 public interface IReceiveBillService {
+    ReceiveBillWrapper wrapper(ReceiveBill receiveBill);
+
     /**
      * 查询收款单
      * 

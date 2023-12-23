@@ -12,13 +12,8 @@
           end-placeholder="结束日期"
         ></el-date-picker>
       </el-form-item>
-      <el-form-item label="销售订单id" prop="salesOrderId">
-        <el-input
-          v-model="queryParams.salesOrderId"
-          placeholder="请输入销售订单id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="销售订单" prop="salesOrderId">
+        <sale-order-select v-model="queryParams.salesOrderId"/>
       </el-form-item>
       <el-form-item label="已付金额" prop="paymentValue">
         <el-input
@@ -114,14 +109,24 @@
 
     <el-table v-loading="loading" :data="receive_billList" @row-click="handleInfoDisplay" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="主键id" align="center" prop="id" />
       <el-table-column label="日期" align="center" prop="paymentDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.paymentDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="销售订单id" align="center" prop="salesOrderId" />
-      <el-table-column label="已付金额" align="center" prop="paymentValue" />
+      <el-table-column label="销售订单" align="center" prop="salesOrderInfo.orderNum" />
+      <el-table-column label="应收金额" align="center" prop="paymentValue" >
+        <template slot-scope="scope">
+            <el-tag type="primary">
+              {{ parseNum(scope.row.salesTotal) }}
+            </el-tag>
+        </template>
+      </el-table-column>
+      <el-table-column label="已收金额" align="center" prop="paymentValue">
+        <template slot-scope="scope">
+          <el-tag type="danger"> {{ scope.row.paymentValue }}</el-tag>
+        </template>
+      </el-table-column>
       <el-table-column label="发票状态" align="center" prop="billStatus">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.jiayuhua_bill_status" :value="scope.row.billStatus"/>
@@ -154,14 +159,16 @@
                append-to-body>
       <el-descriptions style="margin-top: 20px" title="收款单信息" :column="4"  border>
         <template slot="extra">
+          <el-button type="primary" size="small" @click="handleReceive(form)">收款</el-button>
+          <el-button type="primary" size="small" @click="handleDetail(form)">流水</el-button>
           <el-button type="primary" size="small" @click="handleUpdate(form)">修改</el-button>
           <el-button type="primary" size="small" @click="handleDelete(form)">删除</el-button>
         </template>
                         <el-descriptions-item label="日期">
                           {{parseTime(form.paymentDate, '{y}-{m}-{d}')}}
                         </el-descriptions-item>
-                      <el-descriptions-item label="销售订单id">
-                        {{form.salesOrderId}}
+                      <el-descriptions-item label="销售订单">
+                        {{checkParam(form.salesOrderInfo) ? '' : form.salesOrderInfo.orderNum}}
                       </el-descriptions-item>
                       <el-descriptions-item label="已付金额">
                         {{form.paymentValue}}
@@ -196,13 +203,8 @@
            </el-form-item>
          </el-col>
          <el-col :span="6">
-           <el-form-item label="销售订单id" prop="salesOrderId">
-             <el-input v-model="form.salesOrderId" placeholder="请输入销售订单id" />
-           </el-form-item>
-         </el-col>
-         <el-col :span="6">
-           <el-form-item label="已付金额" prop="paymentValue">
-             <el-input v-model="form.paymentValue" placeholder="请输入已付金额" />
+           <el-form-item label="销售订单" prop="salesOrderId">
+             <sale-order-select v-model="form.salesOrderId"/>
            </el-form-item>
          </el-col>
          <el-col :span="6">
@@ -249,13 +251,55 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
+    <el-dialog title="账户流水" :visible.sync="detailDisplay.open" width="30vw" append-to-body>
+      <div>
+        <el-timeline>
+          <template v-for="detail in detailDisplay.detailList">
+            <el-timeline-item :timestamp="detail.createTime" placement="top">
+              <el-card>
+                <h4 style="font-weight: bold">{{ detail.receiveTitle }}</h4>
+                <el-descriptions :column="2">
+                  <el-descriptions-item label="收款金额">
+                    <div style="color: #1ab394">{{ detail.receive }}</div>
+                  </el-descriptions-item>
+                  <el-descriptions-item label="备注">
+                    {{ detail.remark }}
+                  </el-descriptions-item>
+                </el-descriptions>
+              </el-card>
+            </el-timeline-item>
+          </template>
+        </el-timeline>
+      </div>
+    </el-dialog>
+    <el-dialog title="支付" :visible.sync="receiveDisplay.open" width="20vw" append-to-body>
+      <el-form>
+        <el-form-item label="收款账户">
+          <receive-account-select v-model="receiveDisplay.receiveAccountId"/>
+        </el-form-item>
+        <el-form-item label="收款金额">
+          <el-input-number v-model="receiveDisplay.payValue"/>
+        </el-form-item>
+      </el-form>
+      <el-row :gutter="20">
+        <el-col :span="1.5" :offset="20">
+          <el-button type="primary" @click="sureReceive(form)">确定</el-button>
+        </el-col>
+      </el-row>
+    </el-dialog>
   </div>
 </template>
 
 <script>
 import { listReceive_bill, getReceive_bill, delReceive_bill, addReceive_bill, updateReceive_bill } from "@/api/finance/receive_bill";
+import SalesAreaSelect from "@/components/SalesArea/SalesAreaSelect.vue";
+import SaleOrderSelect from "@/components/SaleOrder/SaleOrderSelect.vue";
+import {checkParam, parseNum} from "../../../utils/ruoyi";
+import {addAccount_detail, listAccount_detail} from "@/api/finance/account_detail";
+import ReceiveAccountSelect from "@/components/ReceiveAccount/ReceiveAccountSelect.vue";
 
 export default {
+  components: {ReceiveAccountSelect, SaleOrderSelect, SalesAreaSelect},
   props: {
     paymentDate: null,
     salesOrderId: null,
@@ -306,6 +350,15 @@ export default {
   dicts: ['jiayuhua_bill_status'],
   data() {
     return {
+      detailDisplay: {
+        open: false,
+        detailList: [],
+      },
+      receiveDisplay: {
+        open: false,
+        receiveAccountId: null,
+        payValue: 0,
+      },
       // 信息弹窗
       infoDisplay: {
         open: false,
@@ -356,6 +409,8 @@ export default {
     this.getList();
   },
   methods: {
+    checkParam,
+    parseNum,
     /** 查询收款单列表 */
     getList() {
       this.loading = true;
@@ -434,6 +489,35 @@ export default {
         this.form = response.data;
         this.infoDisplay.open = true;
       });
+    },
+    handleReceive(row) {
+      this.receiveDisplay.open = true;
+    },
+    sureReceive(row) {
+      let param = {
+        accountId: this.receiveDisplay.receiveAccountId,
+        receiveId: row.id,
+        receive: this.receiveDisplay.payValue,
+        receiveTitle: '付款',
+      }
+      addAccount_detail(param).then(res => {
+        this.$modal.msgSuccess("成功");
+        this.receiveDisplay.open = false;
+        getReceive_bill(row.id).then(response => {
+          this.form = response.data;
+        });
+        this.getList()
+      })
+    },
+    handleDetail(row) {
+      listAccount_detail({
+        pageNum: 1,
+        pageSize: 1000,
+        receiveId: row.id
+      }).then(res => {
+        this.detailDisplay.detailList = res.rows;
+        this.detailDisplay.open = true;
+      })
     },
     /** 修改按钮操作 */
     handleUpdate(row) {

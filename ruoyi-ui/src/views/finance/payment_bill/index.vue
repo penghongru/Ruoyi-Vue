@@ -694,9 +694,6 @@
                   <el-descriptions-item label="付款金额">
                     <div style="color: #C03639">{{ detail.payment }}</div>
                   </el-descriptions-item>
-                  <el-descriptions-item label="收款金额">
-                    <div style="color: #1ab394">{{ detail.receive }}</div>
-                  </el-descriptions-item>
                   <el-descriptions-item label="备注">
                     {{ detail.remark }}
                   </el-descriptions-item>
@@ -741,6 +738,7 @@ import SeaTransportSelect from "@/components/SeaTransport/SeaTransportSelect.vue
 import {checkParam, parseNum, parseTime} from "../../../utils/ruoyi";
 import {addAccount_detail, listAccount_detail} from "@/api/finance/account_detail";
 import ReceiveAccountSelect from "@/components/ReceiveAccount/ReceiveAccountSelect.vue";
+import {getReceive_bill} from "@/api/finance/receive_bill";
 
 export default {
   components: {
@@ -964,6 +962,10 @@ export default {
       addAccount_detail(param).then(res => {
         this.$modal.msgSuccess("成功");
         this.payDisplay.open = false;
+        getReceive_bill(row.id).then(response => {
+          this.form = response.data;
+        });
+        this.getList()
       })
     },
     handleDetail(row) {

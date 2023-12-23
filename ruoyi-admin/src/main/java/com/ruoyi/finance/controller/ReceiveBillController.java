@@ -42,7 +42,7 @@ public class ReceiveBillController extends BaseController {
     public TableDataInfo list(ReceiveBill receiveBill) {
         startPage();
         List<ReceiveBill> list = receiveBillService.selectReceiveBillList(receiveBill);
-        return getDataTable(list);
+        return getDataTableWrapper(list,v-> receiveBillService.wrapper(v));
     }
 
     /**
@@ -63,7 +63,7 @@ public class ReceiveBillController extends BaseController {
     @PreAuthorize("@ss.hasPermi('finance:receive_bill:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id) {
-        return success(receiveBillService.selectReceiveBillById(id));
+        return success(receiveBillService.wrapper(receiveBillService.selectReceiveBillById(id)));
     }
 
     /**

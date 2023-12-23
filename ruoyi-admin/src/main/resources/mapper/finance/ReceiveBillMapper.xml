@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
-PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ruoyi.finance.mapper.ReceiveBillMapper">
-    
+
     <resultMap type="ReceiveBill" id="ReceiveBillResult">
         <result property="id"    column="id"    />
         <result property="paymentDate"    column="payment_date"    />
@@ -35,7 +35,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     <select id="selectReceiveBillList" parameterType="ReceiveBill" resultMap="ReceiveBillResult">
         <include refid="selectReceiveBillVo"/>
-        <where>  
+        <where>
             <if test="params.beginPaymentDate != null and params.beginPaymentDate != '' and params.endPaymentDate != null and params.endPaymentDate != ''"> and payment_date between #{params.beginPaymentDate} and #{params.endPaymentDate}</if>
             <if test="salesOrderId != null "> and sales_order_id = #{salesOrderId}</if>
             <if test="paymentValue != null  and paymentValue != ''"> and payment_value = #{paymentValue}</if>
@@ -45,12 +45,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         </where>
         order by update_time desc
     </select>
-    
+
     <select id="selectReceiveBillById" parameterType="Long" resultMap="ReceiveBillResult">
         <include refid="selectReceiveBillVo"/>
         where id = #{id}
     </select>
-        
+
     <insert id="insertReceiveBill" parameterType="ReceiveBill" useGeneratedKeys="true" keyProperty="id">
         insert into jiayuhua_receive_bill
         <trim prefix="(" suffix=")" suffixOverrides=",">
@@ -65,7 +65,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
             <if test="updateTime != null">update_time,</if>
-         </trim>
+        </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="paymentDate != null">#{paymentDate},</if>
             <if test="salesOrderId != null">#{salesOrderId},</if>
@@ -78,7 +78,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
-         </trim>
+        </trim>
     </insert>
 
     <update id="updateReceiveBill" parameterType="ReceiveBill">
@@ -106,7 +106,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </delete>
 
     <delete id="deleteReceiveBillByIds" parameterType="String">
-        delete from jiayuhua_receive_bill where id in 
+        delete from jiayuhua_receive_bill where id in
         <foreach item="id" collection="array" open="(" separator="," close=")">
             #{id}
         </foreach>

@@ -1,12 +1,17 @@
 package com.ruoyi.sell.service.impl;
 
+import java.beans.Transient;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Stream;
 
 import com.ruoyi.basic.service.ICompanyService;
 import com.ruoyi.basic.service.IPortService;
 import com.ruoyi.basic.service.IProductService;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.finance.domain.ReceiveBill;
+import com.ruoyi.finance.service.IReceiveBillService;
 import com.ruoyi.sell.domain.SalesOrderWrapper;
 import com.ruoyi.sell.service.ICustomerService;
 import com.ruoyi.system.service.ISysUserService;
@@ -40,6 +45,9 @@ public class SalesOrderServiceImpl implements ISalesOrderService {
 
     @Resource
     private IProductService productService;
+
+    @Resource
+    private IReceiveBillService receiveBillService;
 
     @Override
     public SalesOrderWrapper wrapper(SalesOrder salesOrder) {
@@ -100,6 +108,7 @@ public class SalesOrderServiceImpl implements ISalesOrderService {
      * @param salesOrder 销售订单
      * @return 结果
      */
+    @Transient
     @Override
     public SalesOrder insertSalesOrder(SalesOrder salesOrder) {
         salesOrder.setCreateBy(RequestThreadLocalUtil.getLoginUser().getUsername());
@@ -107,6 +116,9 @@ public class SalesOrderServiceImpl implements ISalesOrderService {
         salesOrder.setUpdateBy(RequestThreadLocalUtil.getLoginUser().getUsername());
         salesOrder.setUpdateTime(DateUtils.getNowDate());
         salesOrderMapper.insertSalesOrder(salesOrder);
+        ReceiveBill receiveBill = new ReceiveBill();
+        receiveBill.setSalesOrderId(salesOrder.getId());
+        receiveBillService.insertReceiveBill(receiveBill);
         return salesOrder;
     }
 
@@ -132,6 +144,15 @@ public class SalesOrderServiceImpl implements ISalesOrderService {
      */
     @Override
     public int deleteSalesOrderByIds(Long[] ids) {
+        Long[] receiveBillIds = Stream.of(ids)
+                .flatMap(id -> {
+                    ReceiveBill receiveBillQuery = new ReceiveBill();
+                    receiveBillQuery.setSalesOrderId(id);
+                    return StreamUtil.listStream(receiveBillService.selectReceiveBillList(receiveBillQuery));
+                })
+                .map(ReceiveBill::getId)
+                .toArray(Long[]::new);
+        receiveBillService.deleteReceiveBillByIds(receiveBillIds);
         return salesOrderMapper.deleteSalesOrderByIds(ids);
     }
 
@@ -143,6 +164,12 @@ public class SalesOrderServiceImpl implements ISalesOrderService {
      */
     @Override
     public int deleteSalesOrderById(Long id) {
+        ReceiveBill receiveBillQuery = new ReceiveBill();
+        receiveBillQuery.setSalesOrderId(id);
+        Long[] receiveBillIds = StreamUtil.listStream(receiveBillService.selectReceiveBillList(receiveBillQuery))
+                .map(ReceiveBill::getId)
+                .toArray(Long[]::new);
+        receiveBillService.deleteReceiveBillByIds(receiveBillIds);
         return salesOrderMapper.deleteSalesOrderById(id);
     }
 }
