@@ -9,6 +9,8 @@ import com.ruoyi.basic.service.ICompanyService;
 import com.ruoyi.basic.service.IProductService;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.finance.domain.PaymentBill;
+import com.ruoyi.finance.service.IPaymentBillService;
 import com.ruoyi.purchase.domain.*;
 import com.ruoyi.purchase.service.*;
 import com.ruoyi.system.service.ISysUserService;
@@ -44,6 +46,9 @@ public class PurchaseOrderServiceImpl implements IPurchaseOrderService {
 
     @Resource
     private IFinanceAgreementService financeAgreementService;
+
+    @Resource
+    private IPaymentBillService paymentBillService;
 
     @Override
     public PurchaseOrderWrapper wrapper(PurchaseOrder purchaseOrder) {
@@ -150,6 +155,10 @@ public class PurchaseOrderServiceImpl implements IPurchaseOrderService {
                     obj.setCount(String.valueOf(agree.getCount()));
                     relPurchaseFinanceService.insertRelPurchaseFinance(obj);
                 });
+        PaymentBill paymentBill = new PaymentBill();
+        paymentBill.setSourceId(purchaseOrder.getId());
+        paymentBill.setPaymentType("采购费用");
+        paymentBillService.insertPaymentBill(paymentBill);
         return purchaseOrder;
     }
 

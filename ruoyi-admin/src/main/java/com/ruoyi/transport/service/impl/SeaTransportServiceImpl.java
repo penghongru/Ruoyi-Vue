@@ -1,5 +1,6 @@
 package com.ruoyi.transport.service.impl;
 
+import java.beans.Transient;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -7,6 +8,8 @@ import java.util.stream.Collectors;
 import com.ruoyi.basic.service.ICompanyService;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.finance.domain.PaymentBill;
+import com.ruoyi.finance.service.IPaymentBillService;
 import com.ruoyi.purchase.service.IPurchaseOrderService;
 import com.ruoyi.system.service.ISysUserService;
 import com.ruoyi.transport.domain.Container;
@@ -43,6 +46,9 @@ public class SeaTransportServiceImpl implements ISeaTransportService {
 
     @Resource
     private IContainerService containerService;
+
+    @Resource
+    private IPaymentBillService paymentBillService;
 
     @Override
     public SeaTransportWrapper wrapper(SeaTransport seaTransport) {
@@ -123,6 +129,7 @@ public class SeaTransportServiceImpl implements ISeaTransportService {
      * @param seaTransport 海运
      * @return 结果
      */
+    @Transient
     @Override
     public SeaTransport insertSeaTransport(SeaTransport seaTransport) {
         seaTransport.setCreateBy(RequestThreadLocalUtil.getLoginUser().getUsername());
@@ -130,6 +137,10 @@ public class SeaTransportServiceImpl implements ISeaTransportService {
         seaTransport.setUpdateBy(RequestThreadLocalUtil.getLoginUser().getUsername());
         seaTransport.setUpdateTime(DateUtils.getNowDate());
         seaTransportMapper.insertSeaTransport(seaTransport);
+        PaymentBill paymentBill = new PaymentBill();
+        paymentBill.setSourceId(seaTransport.getId());
+        paymentBill.setPaymentType("海运费用");
+        paymentBillService.insertPaymentBill(paymentBill);
         return seaTransport;
     }
 

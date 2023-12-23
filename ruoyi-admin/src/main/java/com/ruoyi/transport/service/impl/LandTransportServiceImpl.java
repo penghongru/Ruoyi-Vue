@@ -1,5 +1,6 @@
 package com.ruoyi.transport.service.impl;
 
+import java.beans.Transient;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -8,6 +9,8 @@ import com.ruoyi.basic.service.ICompanyService;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.finance.domain.PaymentBill;
+import com.ruoyi.finance.service.IPaymentBillService;
 import com.ruoyi.purchase.service.IPurchaseOrderService;
 import com.ruoyi.sell.domain.SalesOrderDetail;
 import com.ruoyi.sell.service.ISalesOrderDetailService;
@@ -54,6 +57,9 @@ public class LandTransportServiceImpl implements ILandTransportService {
 
     @Resource
     private ISeaTransportService seaTransportService;
+
+    @Resource
+    private IPaymentBillService paymentBillService;
 
     @Override
     public LandTransportWrapper wrapper(LandTransport landTransport) {
@@ -463,6 +469,7 @@ public class LandTransportServiceImpl implements ILandTransportService {
      * @param landTransport 陆运
      * @return 结果
      */
+    @Transient
     @Override
     public LandTransport insertLandTransport(LandTransport landTransport) {
         landTransport.setCreateBy(RequestThreadLocalUtil.getLoginUser().getUsername());
@@ -470,6 +477,10 @@ public class LandTransportServiceImpl implements ILandTransportService {
         landTransport.setUpdateBy(RequestThreadLocalUtil.getLoginUser().getUsername());
         landTransport.setUpdateTime(DateUtils.getNowDate());
         landTransportMapper.insertLandTransport(landTransport);
+        PaymentBill paymentBill = new PaymentBill();
+        paymentBill.setSourceId(landTransport.getId());
+        paymentBill.setPaymentType("陆运费用");
+        paymentBillService.insertPaymentBill(paymentBill);
         return landTransport;
     }
 

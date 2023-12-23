@@ -1,5 +1,6 @@
 package com.ruoyi.store.service.impl;
 
+import java.beans.Transient;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -8,6 +9,8 @@ import com.ruoyi.basic.service.ICompanyService;
 import com.ruoyi.basic.service.IProductService;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.finance.domain.PaymentBill;
+import com.ruoyi.finance.service.IPaymentBillService;
 import com.ruoyi.purchase.service.IPurchaseOrderService;
 import com.ruoyi.sell.service.ISalesOrderService;
 import com.ruoyi.store.domain.RelOutboundStorage;
@@ -57,6 +60,9 @@ public class StoreStorageServiceImpl implements IStoreStorageService {
 
     @Resource
     private IStoreOutboundService storeOutboundService;
+
+    @Resource
+    private IPaymentBillService paymentBillService;
 
     @Override
     public StoreStorageWrapper wrapper(StoreStorage storeStorage) {
@@ -146,6 +152,7 @@ public class StoreStorageServiceImpl implements IStoreStorageService {
      * @param storeStorage 入库
      * @return 结果
      */
+    @Transient
     @Override
     public StoreStorage insertStoreStorage(StoreStorage storeStorage) {
         storeStorage.setCreateBy(RequestThreadLocalUtil.getLoginUser().getUsername());
@@ -153,6 +160,10 @@ public class StoreStorageServiceImpl implements IStoreStorageService {
         storeStorage.setUpdateBy(RequestThreadLocalUtil.getLoginUser().getUsername());
         storeStorage.setUpdateTime(DateUtils.getNowDate());
         storeStorageMapper.insertStoreStorage(storeStorage);
+        PaymentBill paymentBill = new PaymentBill();
+        paymentBill.setSourceId(storeStorage.getId());
+        paymentBill.setPaymentType("入库费用");
+        paymentBillService.insertPaymentBill(paymentBill);
         return storeStorage;
     }
 

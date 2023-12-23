@@ -8,6 +8,8 @@ import com.ruoyi.basic.service.ICompanyService;
 import com.ruoyi.basic.service.IProductService;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.finance.domain.PaymentBill;
+import com.ruoyi.finance.service.IPaymentBillService;
 import com.ruoyi.purchase.service.IPurchaseOrderService;
 import com.ruoyi.sell.service.ISalesOrderService;
 import com.ruoyi.store.domain.*;
@@ -54,6 +56,9 @@ public class StoreOutboundServiceImpl implements IStoreOutboundService {
 
     @Resource
     private IStoreAgreementService agreementService;
+
+    @Resource
+    private IPaymentBillService paymentBillService;
 
     @Override
     public List<StoreStorageWrapper> selectStorageOrder(StoreOutboundWrapper storeOutbound, String type) {
@@ -251,6 +256,10 @@ public class StoreOutboundServiceImpl implements IStoreOutboundService {
             relOutboundStorage.setCount(String.valueOf(wrapper.getCount()));
             relOutboundStorageService.insertRelOutboundStorage(relOutboundStorage);
         }
+        PaymentBill paymentBill = new PaymentBill();
+        paymentBill.setSourceId(storeOutbound.getId());
+        paymentBill.setPaymentType("出库费用");
+        paymentBillService.insertPaymentBill(paymentBill);
         return storeOutbound;
     }
 
