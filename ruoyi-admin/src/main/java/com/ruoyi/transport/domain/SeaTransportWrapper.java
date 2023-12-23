@@ -20,6 +20,7 @@ public class SeaTransportWrapper extends SeaTransport implements AppendixWrapper
     private SysUser principalInfo;
     private List<Container> packageList;
     private double cost = 0.0;
+    private double transportCost = 0.0;
     private double packageCost = 0.0;
 
 
@@ -85,5 +86,13 @@ public class SeaTransportWrapper extends SeaTransport implements AppendixWrapper
 
     public void setPackageCost(double packageCost) {
         this.packageCost = packageCost;
+    }
+
+    public double getTransportCost() {
+        return transportCost;
+    }
+
+    public void setTransportCost(double transportCost) {
+        this.transportCost = transportCost;
     }
 }

@@ -197,6 +197,12 @@
         <el-descriptions-item label="其他费用">
           {{ parseNum(form.extFee) }}
         </el-descriptions-item>
+        <el-descriptions-item label="集装箱费用">
+          {{ parseNum(form.packageCost) }}
+        </el-descriptions-item>
+        <el-descriptions-item label="总计">
+          {{ parseNum(form.cost) }}
+        </el-descriptions-item>
       </el-descriptions>
     </el-dialog>
 

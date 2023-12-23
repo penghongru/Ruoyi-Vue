@@ -131,7 +131,7 @@
               {{ checkParam(scope.row.landTransportInfo) ? '' : scope.row.landTransportInfo.num }}
           </div>
           <div v-if="scope.row.paymentType === '海运费用'">
-              {{ checkParam(scope.row.purchaseOrderInfo) ? '' : scope.row.purchaseOrderInfo.cost }}
+              {{ checkParam(scope.row.seaTransportInfo) ? '' : scope.row.seaTransportInfo.voyage }}
           </div>
         </template>
       </el-table-column>
@@ -178,7 +178,7 @@
           </div>
           <div v-if="scope.row.paymentType === '海运费用'">
             <el-tag type="primary">
-              {{ checkParam(scope.row.purchaseOrderInfo) ? '' : parseNum(scope.row.purchaseOrderInfo.cost) }}
+              {{ checkParam(scope.row.seaTransportInfo) ? '' :  parseNum(scope.row.seaTransportInfo.cost) }}
             </el-tag>
           </div>
         </template>
@@ -476,7 +476,24 @@
         </el-descriptions-item>
       </el-descriptions>
       <el-descriptions v-if="form.paymentType === '海运费用'" style="margin-top: 20px" title="海运费用" :column="4" border>
-
+          <el-descriptions-item label="运费">
+            {{checkParam(form.seaTransportInfo) ? '' :  parseNum(form.seaTransportInfo.freightFee) }}
+          </el-descriptions-item>
+          <el-descriptions-item label="保险费">
+            {{ checkParam(form.seaTransportInfo) ? '' :  parseNum(form.seaTransportInfo.insuranceFee) }}
+          </el-descriptions-item>
+          <el-descriptions-item label="代订操作费">
+            {{ checkParam(form.seaTransportInfo) ? '' :  parseNum(form.seaTransportInfo.proxyFee) }}
+          </el-descriptions-item>
+          <el-descriptions-item label="其他费用">
+            {{ checkParam(form.seaTransportInfo) ? '' :  parseNum(form.seaTransportInfo.extFee) }}
+          </el-descriptions-item>
+          <el-descriptions-item label="集装箱费用">
+            {{ checkParam(form.seaTransportInfo) ? '' :  parseNum(form.seaTransportInfo.packageCost) }}
+          </el-descriptions-item>
+          <el-descriptions-item label="总计">
+            {{ checkParam(form.seaTransportInfo) ? '' :  parseNum(form.seaTransportInfo.cost) }}
+          </el-descriptions-item>
       </el-descriptions>
 
 
@@ -529,7 +546,7 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item v-if="form.paymentType === '海运费用'" label="运" prop="sourceId">
+            <el-form-item v-if="form.paymentType === '海运费用'" label="海运" prop="sourceId">
               <sea-transport-select v-model="form.sourceId"/>
             </el-form-item>
           </el-col>
