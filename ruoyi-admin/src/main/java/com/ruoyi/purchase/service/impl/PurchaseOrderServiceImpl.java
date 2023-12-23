@@ -1,9 +1,13 @@
 package com.ruoyi.purchase.service.impl;
 
 import java.beans.Transient;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.IntFunction;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import com.ruoyi.basic.service.ICompanyService;
 import com.ruoyi.basic.service.IProductService;
@@ -192,8 +196,18 @@ public class PurchaseOrderServiceImpl implements IPurchaseOrderService {
      * @param ids 需要删除的采购单主键
      * @return 结果
      */
+    @Transient
     @Override
     public int deletePurchaseOrderByIds(Long[] ids) {
+        Long[] paymentIds = Stream.of(ids)
+                .flatMap(id -> {
+                    PaymentBill paymentQuery = new PaymentBill();
+                    paymentQuery.setSourceId(id);
+                    return StreamUtil.listStream(paymentBillService.selectPaymentBillList(paymentQuery));
+                })
+                .map(PaymentBill::getId)
+                .toArray(Long[]::new);
+        paymentBillService.deletePaymentBillByIds(paymentIds);
         relPurchaseFinanceService.deleteRelPurchaseFinanceByPurchaseOrderIds(ids);
         return purchaseOrderMapper.deletePurchaseOrderByIds(ids);
     }
@@ -204,8 +218,15 @@ public class PurchaseOrderServiceImpl implements IPurchaseOrderService {
      * @param id 采购单主键
      * @return 结果
      */
+    @Transient
     @Override
     public int deletePurchaseOrderById(Long id) {
+        PaymentBill paymentQuery = new PaymentBill();
+        paymentQuery.setSourceId(id);
+        Long[] paymentIds = StreamUtil.listStream(paymentBillService.selectPaymentBillList(paymentQuery))
+                .map(PaymentBill::getId)
+                .toArray(Long[]::new);
+        paymentBillService.deletePaymentBillByIds(paymentIds);
         relPurchaseFinanceService.deleteRelPurchaseFinanceByPurchaseOrderId(id);
         return purchaseOrderMapper.deletePurchaseOrderById(id);
     }

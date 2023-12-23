@@ -3,6 +3,7 @@ package com.ruoyi.store.service.impl;
 import java.beans.Transient;
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import com.ruoyi.basic.service.ICompanyService;
 import com.ruoyi.basic.service.IProductService;
@@ -292,8 +293,18 @@ public class StoreOutboundServiceImpl implements IStoreOutboundService {
      * @param ids 需要删除的出库主键
      * @return 结果
      */
+    @Transient
     @Override
     public int deleteStoreOutboundByIds(Long[] ids) {
+        Long[] paymentIds = Stream.of(ids)
+                .flatMap(id -> {
+                    PaymentBill paymentQuery = new PaymentBill();
+                    paymentQuery.setSourceId(id);
+                    return StreamUtil.listStream(paymentBillService.selectPaymentBillList(paymentQuery));
+                })
+                .map(PaymentBill::getId)
+                .toArray(Long[]::new);
+        paymentBillService.deletePaymentBillByIds(paymentIds);
         relOutboundStorageService.deleteRelOutboundStorageByOutboundIds(ids);
         return storeOutboundMapper.deleteStoreOutboundByIds(ids);
     }
@@ -304,8 +315,15 @@ public class StoreOutboundServiceImpl implements IStoreOutboundService {
      * @param id 出库主键
      * @return 结果
      */
+    @Transient
     @Override
     public int deleteStoreOutboundById(Long id) {
+        PaymentBill paymentQuery = new PaymentBill();
+        paymentQuery.setSourceId(id);
+        Long[] paymentIds = StreamUtil.listStream(paymentBillService.selectPaymentBillList(paymentQuery))
+                .map(PaymentBill::getId)
+                .toArray(Long[]::new);
+        paymentBillService.deletePaymentBillByIds(paymentIds);
         relOutboundStorageService.deleteRelOutboundStorageByOutboundId(id);
         return storeOutboundMapper.deleteStoreOutboundById(id);
     }

@@ -4,6 +4,7 @@ import java.beans.Transient;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import com.ruoyi.basic.service.ICompanyService;
 import com.ruoyi.common.utils.DateUtils;
@@ -164,8 +165,18 @@ public class SeaTransportServiceImpl implements ISeaTransportService {
      * @param ids 需要删除的海运主键
      * @return 结果
      */
+    @Transient
     @Override
     public int deleteSeaTransportByIds(Long[] ids) {
+        Long[] paymentIds = Stream.of(ids)
+                .flatMap(id -> {
+                    PaymentBill paymentQuery = new PaymentBill();
+                    paymentQuery.setSourceId(id);
+                    return StreamUtil.listStream(paymentBillService.selectPaymentBillList(paymentQuery));
+                })
+                .map(PaymentBill::getId)
+                .toArray(Long[]::new);
+        paymentBillService.deletePaymentBillByIds(paymentIds);
         return seaTransportMapper.deleteSeaTransportByIds(ids);
     }
 
@@ -175,8 +186,15 @@ public class SeaTransportServiceImpl implements ISeaTransportService {
      * @param id 海运主键
      * @return 结果
      */
+    @Transient
     @Override
     public int deleteSeaTransportById(Long id) {
+        PaymentBill paymentQuery = new PaymentBill();
+        paymentQuery.setSourceId(id);
+        Long[] paymentIds = StreamUtil.listStream(paymentBillService.selectPaymentBillList(paymentQuery))
+                .map(PaymentBill::getId)
+                .toArray(Long[]::new);
+        paymentBillService.deletePaymentBillByIds(paymentIds);
         return seaTransportMapper.deleteSeaTransportById(id);
     }
 }

@@ -4,6 +4,7 @@ import java.beans.Transient;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import com.ruoyi.basic.service.ICompanyService;
 import com.ruoyi.basic.service.IProductService;
@@ -187,8 +188,18 @@ public class StoreStorageServiceImpl implements IStoreStorageService {
      * @param ids 需要删除的入库主键
      * @return 结果
      */
+    @Transient
     @Override
     public int deleteStoreStorageByIds(Long[] ids) {
+        Long[] paymentIds = Stream.of(ids)
+                .flatMap(id -> {
+                    PaymentBill paymentQuery = new PaymentBill();
+                    paymentQuery.setSourceId(id);
+                    return StreamUtil.listStream(paymentBillService.selectPaymentBillList(paymentQuery));
+                })
+                .map(PaymentBill::getId)
+                .toArray(Long[]::new);
+        paymentBillService.deletePaymentBillByIds(paymentIds);
         return storeStorageMapper.deleteStoreStorageByIds(ids);
     }
 
@@ -198,8 +209,15 @@ public class StoreStorageServiceImpl implements IStoreStorageService {
      * @param id 入库主键
      * @return 结果
      */
+    @Transient
     @Override
     public int deleteStoreStorageById(Long id) {
+        PaymentBill paymentQuery = new PaymentBill();
+        paymentQuery.setSourceId(id);
+        Long[] paymentIds = StreamUtil.listStream(paymentBillService.selectPaymentBillList(paymentQuery))
+                .map(PaymentBill::getId)
+                .toArray(Long[]::new);
+        paymentBillService.deletePaymentBillByIds(paymentIds);
         return storeStorageMapper.deleteStoreStorageById(id);
     }
 }

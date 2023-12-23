@@ -4,6 +4,7 @@ import java.beans.Transient;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 import com.ruoyi.basic.service.ICompanyService;
 import com.ruoyi.common.utils.DateUtils;
@@ -504,8 +505,18 @@ public class LandTransportServiceImpl implements ILandTransportService {
      * @param ids 需要删除的陆运主键
      * @return 结果
      */
+    @Transient
     @Override
     public int deleteLandTransportByIds(Long[] ids) {
+        Long[] paymentIds = Stream.of(ids)
+                .flatMap(id -> {
+                    PaymentBill paymentQuery = new PaymentBill();
+                    paymentQuery.setSourceId(id);
+                    return StreamUtil.listStream(paymentBillService.selectPaymentBillList(paymentQuery));
+                })
+                .map(PaymentBill::getId)
+                .toArray(Long[]::new);
+        paymentBillService.deletePaymentBillByIds(paymentIds);
         return landTransportMapper.deleteLandTransportByIds(ids);
     }
 
@@ -515,8 +526,15 @@ public class LandTransportServiceImpl implements ILandTransportService {
      * @param id 陆运主键
      * @return 结果
      */
+    @Transient
     @Override
     public int deleteLandTransportById(Long id) {
+        PaymentBill paymentQuery = new PaymentBill();
+        paymentQuery.setSourceId(id);
+        Long[] paymentIds = StreamUtil.listStream(paymentBillService.selectPaymentBillList(paymentQuery))
+                .map(PaymentBill::getId)
+                .toArray(Long[]::new);
+        paymentBillService.deletePaymentBillByIds(paymentIds);
         return landTransportMapper.deleteLandTransportById(id);
     }
 }
