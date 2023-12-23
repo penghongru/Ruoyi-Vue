@@ -12,7 +12,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 付款单对象 jiayuhua_payment_bill
  * 
  * @author hongru
- * @date 2023-12-18
+ * @date 2023-12-23
  */
 public class PaymentBill extends BaseEntity implements AppendixSource {
     private static final long serialVersionUID = 1L;
@@ -25,28 +25,16 @@ public class PaymentBill extends BaseEntity implements AppendixSource {
     @Excel(name = "日期", width = 30, dateFormat = "yyyy-MM-dd")
     private Date paymentDate;
 
-    /** 采购单id */
-    @Excel(name = "采购单id")
-    private Long purchaseOrderId;
+    /** 付款单类型 */
+    @Excel(name = "付款单类型")
+    private String paymentType;
 
-    /** 商船订单id */
-    @Excel(name = "商船订单id")
-    private Long shipOrderId;
+    /** 付款来源id */
+    @Excel(name = "付款来源id")
+    private Long sourceId;
 
-    /** 我司账户id */
-    @Excel(name = "我司账户id")
-    private Long accountId;
-
-    /** 结算年 */
-    @Excel(name = "结算年")
-    private String settleYear;
-
-    /** 结算月 */
-    @Excel(name = "结算月")
-    private String settleMonth;
-
-    /** 付款金额 */
-    @Excel(name = "付款金额")
+    /** 已付金额 */
+    @Excel(name = "已付金额")
     private String paymentValue;
 
     /** 发票状态 */
@@ -77,40 +65,19 @@ public class PaymentBill extends BaseEntity implements AppendixSource {
     public Date getPaymentDate(){
         return paymentDate;
     }
-    public void setPurchaseOrderId(Long purchaseOrderId){
-        this.purchaseOrderId = purchaseOrderId;
+    public void setPaymentType(String paymentType){
+        this.paymentType = paymentType;
     }
 
-    public Long getPurchaseOrderId(){
-        return purchaseOrderId;
+    public String getPaymentType(){
+        return paymentType;
     }
-    public void setShipOrderId(Long shipOrderId){
-        this.shipOrderId = shipOrderId;
-    }
-
-    public Long getShipOrderId(){
-        return shipOrderId;
-    }
-    public void setAccountId(Long accountId){
-        this.accountId = accountId;
+    public void setSourceId(Long sourceId){
+        this.sourceId = sourceId;
     }
 
-    public Long getAccountId(){
-        return accountId;
-    }
-    public void setSettleYear(String settleYear){
-        this.settleYear = settleYear;
-    }
-
-    public String getSettleYear(){
-        return settleYear;
-    }
-    public void setSettleMonth(String settleMonth){
-        this.settleMonth = settleMonth;
-    }
-
-    public String getSettleMonth(){
-        return settleMonth;
+    public Long getSourceId(){
+        return sourceId;
     }
     public void setPaymentValue(String paymentValue){
         this.paymentValue = paymentValue;
@@ -146,11 +113,8 @@ public class PaymentBill extends BaseEntity implements AppendixSource {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
             .append("id", getId())
             .append("paymentDate", getPaymentDate())
-            .append("purchaseOrderId", getPurchaseOrderId())
-            .append("shipOrderId", getShipOrderId())
-            .append("accountId", getAccountId())
-            .append("settleYear", getSettleYear())
-            .append("settleMonth", getSettleMonth())
+            .append("paymentType", getPaymentType())
+            .append("sourceId", getSourceId())
             .append("paymentValue", getPaymentValue())
             .append("billStatus", getBillStatus())
             .append("billDate", getBillDate())

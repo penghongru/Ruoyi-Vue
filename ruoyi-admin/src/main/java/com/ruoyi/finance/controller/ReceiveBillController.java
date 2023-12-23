@@ -26,7 +26,7 @@ import com.ruoyi.common.core.page.TableDataInfo;
  * 收款单Controller
  * 
  * @author hongru
- * @date 2023-12-18
+ * @date 2023-12-23
  */
 @RestController
 @RequestMapping("/finance/receive_bill")
@@ -42,7 +42,7 @@ public class ReceiveBillController extends BaseController {
     public TableDataInfo list(ReceiveBill receiveBill) {
         startPage();
         List<ReceiveBill> list = receiveBillService.selectReceiveBillList(receiveBill);
-        return getDataTableWrapper(list,v->receiveBillService.wrapper(v));
+        return getDataTable(list);
     }
 
     /**
@@ -63,7 +63,7 @@ public class ReceiveBillController extends BaseController {
     @PreAuthorize("@ss.hasPermi('finance:receive_bill:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id) {
-        return success(receiveBillService.wrapper(receiveBillService.selectReceiveBillById(id)));
+        return success(receiveBillService.selectReceiveBillById(id));
     }
 
     /**

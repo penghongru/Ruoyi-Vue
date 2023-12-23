@@ -3,6 +3,11 @@ package com.ruoyi.finance.domain;
 import com.ruoyi.basic.domain.Appendix;
 import com.ruoyi.basic.service.impl.AppendixWrapper;
 import com.ruoyi.purchase.domain.PurchaseOrderWrapper;
+import com.ruoyi.sell.domain.SalesOrderWrapper;
+import com.ruoyi.store.domain.StoreOutboundWrapper;
+import com.ruoyi.store.domain.StoreStorageWrapper;
+import com.ruoyi.transport.domain.LandTransportWrapper;
+import com.ruoyi.transport.domain.SeaTransportWrapper;
 import com.ruoyi.transport.domain.ShipOrderWrapper;
 
 import java.util.List;
@@ -16,8 +21,10 @@ import java.util.List;
 public class PaymentBillWrapper extends PaymentBill implements AppendixWrapper {
 
     private PurchaseOrderWrapper purchaseOrderInfo;
-    private ShipOrderWrapper shipOrderInfo;
-    private CompanyReceiveAccount companyReceiveAccountInfo;
+    private StoreStorageWrapper storeStorageInfo;
+    private StoreOutboundWrapper storeOutboundInfo;
+    private LandTransportWrapper landTransportInfo;
+    private SeaTransportWrapper seaTransportInfo;
 
 
     public PurchaseOrderWrapper getPurchaseOrderInfo() {
@@ -28,39 +35,35 @@ public class PaymentBillWrapper extends PaymentBill implements AppendixWrapper {
         this.purchaseOrderInfo = purchaseOrderInfo;
     }
 
-    public ShipOrderWrapper getShipOrderInfo() {
-        return shipOrderInfo;
+    public StoreStorageWrapper getStoreStorageInfo() {
+        return storeStorageInfo;
     }
 
-    public void setShipOrderInfo(ShipOrderWrapper shipOrderInfo) {
-        this.shipOrderInfo = shipOrderInfo;
+    public void setStoreStorageInfo(StoreStorageWrapper storeStorageInfo) {
+        this.storeStorageInfo = storeStorageInfo;
     }
 
-    public CompanyReceiveAccount getCompanyReceiveAccountInfo() {
-        return companyReceiveAccountInfo;
+    public StoreOutboundWrapper getStoreOutboundInfo() {
+        return storeOutboundInfo;
     }
 
-    public void setCompanyReceiveAccountInfo(CompanyReceiveAccount companyReceiveAccountInfo) {
-        this.companyReceiveAccountInfo = companyReceiveAccountInfo;
+    public void setStoreOutboundInfo(StoreOutboundWrapper storeOutboundInfo) {
+        this.storeOutboundInfo = storeOutboundInfo;
     }
 
-    @Override
-    public List<Appendix> getImgList() {
-        return null;
+    public LandTransportWrapper getLandTransportInfo() {
+        return landTransportInfo;
     }
 
-    @Override
-    public List<Appendix> getFileList() {
-        return null;
+    public void setLandTransportInfo(LandTransportWrapper landTransportInfo) {
+        this.landTransportInfo = landTransportInfo;
     }
 
-    @Override
-    public void setImgList(List<Appendix> imgList) {
-
+    public SeaTransportWrapper getSeaTransportInfo() {
+        return seaTransportInfo;
     }
 
-    @Override
-    public void setFileList(List<Appendix> fileList) {
-
+    public void setSeaTransportInfo(SeaTransportWrapper seaTransportInfo) {
+        this.seaTransportInfo = seaTransportInfo;
     }
 }

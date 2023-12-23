@@ -15,26 +15,6 @@ public class ReceiveAccountDetailWrapper extends ReceiveAccountDetail implements
 
     private CompanyReceiveAccount accountInfo;
 
-    @Override
-    public List<Appendix> getImgList() {
-        return null;
-    }
-
-    @Override
-    public List<Appendix> getFileList() {
-        return null;
-    }
-
-    @Override
-    public void setImgList(List<Appendix> imgList) {
-
-    }
-
-    @Override
-    public void setFileList(List<Appendix> fileList) {
-
-    }
-
     public CompanyReceiveAccount getAccountInfo() {
         return accountInfo;
     }

@@ -26,7 +26,7 @@ import com.ruoyi.common.core.page.TableDataInfo;
  * 付款单Controller
  * 
  * @author hongru
- * @date 2023-12-18
+ * @date 2023-12-23
  */
 @RestController
 @RequestMapping("/finance/payment_bill")

@@ -8,7 +8,7 @@ import com.ruoyi.finance.domain.PaymentBillWrapper;
  * 付款单Service接口
  * 
  * @author hongru
- * @date 2023-12-18
+ * @date 2023-12-23
  */
 public interface IPaymentBillService {
     PaymentBillWrapper wrapper(PaymentBill paymentBill);

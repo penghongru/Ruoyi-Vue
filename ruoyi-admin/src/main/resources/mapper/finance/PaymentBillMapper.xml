@@ -7,11 +7,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <resultMap type="PaymentBill" id="PaymentBillResult">
         <result property="id"    column="id"    />
         <result property="paymentDate"    column="payment_date"    />
-        <result property="purchaseOrderId"    column="purchase_order_id"    />
-        <result property="shipOrderId"    column="ship_order_id"    />
-        <result property="accountId"    column="account_id"    />
-        <result property="settleYear"    column="settle_year"    />
-        <result property="settleMonth"    column="settle_month"    />
+        <result property="paymentType"    column="payment_type"    />
+        <result property="sourceId"    column="source_id"    />
         <result property="paymentValue"    column="payment_value"    />
         <result property="billStatus"    column="bill_status"    />
         <result property="billDate"    column="bill_date"    />
@@ -24,7 +21,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectPaymentBillVo">
-        select id, payment_date, purchase_order_id, ship_order_id, account_id, settle_year, settle_month, payment_value, bill_status, bill_date, fee_date, remark, create_by, create_time, update_by, update_time from jiayuhua_payment_bill
+        select id, payment_date, payment_type, source_id, payment_value, bill_status, bill_date, fee_date, remark, create_by, create_time, update_by, update_time from jiayuhua_payment_bill
     </sql>
 
     <select id="selectPaymentBillListByIds" parameterType="String" resultMap="PaymentBillResult">
@@ -41,11 +38,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <include refid="selectPaymentBillVo"/>
         <where>  
             <if test="params.beginPaymentDate != null and params.beginPaymentDate != '' and params.endPaymentDate != null and params.endPaymentDate != ''"> and payment_date between #{params.beginPaymentDate} and #{params.endPaymentDate}</if>
-            <if test="purchaseOrderId != null "> and purchase_order_id = #{purchaseOrderId}</if>
-            <if test="shipOrderId != null "> and ship_order_id = #{shipOrderId}</if>
-            <if test="accountId != null "> and account_id = #{accountId}</if>
-            <if test="settleYear != null  and settleYear != ''"> and settle_year = #{settleYear}</if>
-            <if test="settleMonth != null  and settleMonth != ''"> and settle_month = #{settleMonth}</if>
+            <if test="paymentType != null  and paymentType != ''"> and payment_type = #{paymentType}</if>
+            <if test="sourceId != null "> and source_id = #{sourceId}</if>
             <if test="paymentValue != null  and paymentValue != ''"> and payment_value = #{paymentValue}</if>
             <if test="billStatus != null  and billStatus != ''"> and bill_status = #{billStatus}</if>
             <if test="params.beginBillDate != null and params.beginBillDate != '' and params.endBillDate != null and params.endBillDate != ''"> and bill_date between #{params.beginBillDate} and #{params.endBillDate}</if>
@@ -63,11 +57,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         insert into jiayuhua_payment_bill
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="paymentDate != null">payment_date,</if>
-            <if test="purchaseOrderId != null">purchase_order_id,</if>
-            <if test="shipOrderId != null">ship_order_id,</if>
-            <if test="accountId != null">account_id,</if>
-            <if test="settleYear != null">settle_year,</if>
-            <if test="settleMonth != null">settle_month,</if>
+            <if test="paymentType != null">payment_type,</if>
+            <if test="sourceId != null">source_id,</if>
             <if test="paymentValue != null">payment_value,</if>
             <if test="billStatus != null">bill_status,</if>
             <if test="billDate != null">bill_date,</if>
@@ -80,11 +71,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
          </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="paymentDate != null">#{paymentDate},</if>
-            <if test="purchaseOrderId != null">#{purchaseOrderId},</if>
-            <if test="shipOrderId != null">#{shipOrderId},</if>
-            <if test="accountId != null">#{accountId},</if>
-            <if test="settleYear != null">#{settleYear},</if>
-            <if test="settleMonth != null">#{settleMonth},</if>
+            <if test="paymentType != null">#{paymentType},</if>
+            <if test="sourceId != null">#{sourceId},</if>
             <if test="paymentValue != null">#{paymentValue},</if>
             <if test="billStatus != null">#{billStatus},</if>
             <if test="billDate != null">#{billDate},</if>
@@ -101,11 +89,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         update jiayuhua_payment_bill
         <trim prefix="SET" suffixOverrides=",">
             <if test="paymentDate != null">payment_date = #{paymentDate},</if>
-            <if test="purchaseOrderId != null">purchase_order_id = #{purchaseOrderId},</if>
-            <if test="shipOrderId != null">ship_order_id = #{shipOrderId},</if>
-            <if test="accountId != null">account_id = #{accountId},</if>
-            <if test="settleYear != null">settle_year = #{settleYear},</if>
-            <if test="settleMonth != null">settle_month = #{settleMonth},</if>
+            <if test="paymentType != null">payment_type = #{paymentType},</if>
+            <if test="sourceId != null">source_id = #{sourceId},</if>
             <if test="paymentValue != null">payment_value = #{paymentValue},</if>
             <if test="billStatus != null">bill_status = #{billStatus},</if>
             <if test="billDate != null">bill_date = #{billDate},</if>

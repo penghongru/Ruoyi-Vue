@@ -725,6 +725,8 @@ create table jiayuhua_receive_account_detail
 (
     id            bigint(20) not null auto_increment comment '主键id',
     account_id    bigint(20) not null comment '账户id',
+    payment_id    bigint(20) comment '付款单id',
+    receive_id    bigint(20) comment '付款单id',
     receive_title varchar(64)  default '' comment '明细说明',
     receive       varchar(32)  default '0' comment '收款金额',
     payment       varchar(32)  default '0' comment '付款金额',
@@ -741,22 +743,19 @@ create table jiayuhua_receive_account_detail
 drop table if exists jiayuhua_payment_bill;
 create table jiayuhua_payment_bill
 (
-    id                bigint(20) not null auto_increment comment '主键id',
-    payment_date      datetime comment '日期',
-    purchase_order_id bigint(20) comment '采购单id',
-    ship_order_id     bigint(20) comment '商船订单id',
-    account_id        bigint(20) comment '我司账户id',
-    settle_year       varchar(8)   default '' comment '结算年',
-    settle_month      varchar(4)   default '' comment '结算月',
-    payment_value     varchar(32)  default '0' comment '付款金额',
-    bill_status       varchar(16)  default '' comment '发票状态',
-    bill_date         datetime comment '发票日期',
-    fee_date          datetime comment '费用日期',
-    remark            varchar(128) default '' comment '备注',
-    create_by         varchar(64)  default '' comment '创建者',
-    create_time       datetime comment '创建时间',
-    update_by         varchar(64)  default '' comment '更新者',
-    update_time       datetime comment '更新时间',
+    id            bigint(20) not null auto_increment comment '主键id',
+    payment_date  datetime comment '日期',
+    payment_type  varchar(16) comment '付款单类型',
+    source_id     bigint(20) comment '付款来源id',
+    payment_value varchar(32)  default '0' comment '已付金额',
+    bill_status   varchar(16)  default '' comment '发票状态',
+    bill_date     datetime comment '发票日期',
+    fee_date      datetime comment '费用日期',
+    remark        varchar(128) default '' comment '备注',
+    create_by     varchar(64)  default '' comment '创建者',
+    create_time   datetime comment '创建时间',
+    update_by     varchar(64)  default '' comment '更新者',
+    update_time   datetime comment '更新时间',
     primary key (id)
 ) engine = innodb
   auto_increment = 1000000 comment = '付款单表';
@@ -765,19 +764,18 @@ create table jiayuhua_payment_bill
 drop table if exists jiayuhua_receive_bill;
 create table jiayuhua_receive_bill
 (
-    id             bigint(20) not null auto_increment comment '主键id',
-    payment_date   datetime comment '日期',
-    sales_order_id bigint(20) comment '销售订单id',
-    account_id     bigint(20) comment '我司账户id',
-    payment_value  varchar(32)  default '0' comment '付款金额',
-    bill_status    varchar(16)  default '' comment '发票状态',
-    bill_date      datetime comment '发票日期',
-    fee_date       datetime comment '费用日期',
-    remark         varchar(128) default '' comment '备注',
-    create_by      varchar(64)  default '' comment '创建者',
-    create_time    datetime comment '创建时间',
-    update_by      varchar(64)  default '' comment '更新者',
-    update_time    datetime comment '更新时间',
+    id            bigint(20) not null auto_increment comment '主键id',
+    payment_date  datetime comment '日期',
+    sales_order_id     bigint(20) comment '销售订单id',
+    payment_value varchar(32)  default '0' comment '已付金额',
+    bill_status   varchar(16)  default '' comment '发票状态',
+    bill_date     datetime comment '发票日期',
+    fee_date      datetime comment '费用日期',
+    remark        varchar(128) default '' comment '备注',
+    create_by     varchar(64)  default '' comment '创建者',
+    create_time   datetime comment '创建时间',
+    update_by     varchar(64)  default '' comment '更新者',
+    update_time   datetime comment '更新时间',
     primary key (id)
 ) engine = innodb
   auto_increment = 1000000 comment = '收款单表';

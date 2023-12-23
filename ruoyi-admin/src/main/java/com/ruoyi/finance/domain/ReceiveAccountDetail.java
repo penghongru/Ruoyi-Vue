@@ -8,9 +8,9 @@ import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
  * 账户明细对象 jiayuhua_receive_account_detail
- * 
+ *
  * @author hongru
- * @date 2023-12-18
+ * @date 2023-12-23
  */
 public class ReceiveAccountDetail extends BaseEntity implements AppendixSource {
     private static final long serialVersionUID = 1L;
@@ -21,6 +21,14 @@ public class ReceiveAccountDetail extends BaseEntity implements AppendixSource {
     /** 账户id */
     @Excel(name = "账户id")
     private Long accountId;
+
+    /** 付款单id */
+    @Excel(name = "付款单id")
+    private Long paymentId;
+
+    /** 付款单id */
+    @Excel(name = "付款单id")
+    private Long receiveId;
 
     /** 明细说明 */
     @Excel(name = "明细说明")
@@ -48,6 +56,20 @@ public class ReceiveAccountDetail extends BaseEntity implements AppendixSource {
     public Long getAccountId(){
         return accountId;
     }
+    public void setPaymentId(Long paymentId){
+        this.paymentId = paymentId;
+    }
+
+    public Long getPaymentId(){
+        return paymentId;
+    }
+    public void setReceiveId(Long receiveId){
+        this.receiveId = receiveId;
+    }
+
+    public Long getReceiveId(){
+        return receiveId;
+    }
     public void setReceiveTitle(String receiveTitle){
         this.receiveTitle = receiveTitle;
     }
@@ -73,16 +95,18 @@ public class ReceiveAccountDetail extends BaseEntity implements AppendixSource {
     @Override
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
-            .append("id", getId())
-            .append("accountId", getAccountId())
-            .append("receiveTitle", getReceiveTitle())
-            .append("receive", getReceive())
-            .append("payment", getPayment())
-            .append("remark", getRemark())
-            .append("createBy", getCreateBy())
-            .append("createTime", getCreateTime())
-            .append("updateBy", getUpdateBy())
-            .append("updateTime", getUpdateTime())
-            .toString();
+                .append("id", getId())
+                .append("accountId", getAccountId())
+                .append("paymentId", getPaymentId())
+                .append("receiveId", getReceiveId())
+                .append("receiveTitle", getReceiveTitle())
+                .append("receive", getReceive())
+                .append("payment", getPayment())
+                .append("remark", getRemark())
+                .append("createBy", getCreateBy())
+                .append("createTime", getCreateTime())
+                .append("updateBy", getUpdateBy())
+                .append("updateTime", getUpdateTime())
+                .toString();
     }
 }

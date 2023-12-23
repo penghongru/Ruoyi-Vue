@@ -2,7 +2,6 @@ package com.ruoyi.finance.domain;
 
 import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.ruoyi.basic.service.impl.AppendixSource;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import com.ruoyi.common.annotation.Excel;
@@ -12,9 +11,9 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 收款单对象 jiayuhua_receive_bill
  * 
  * @author hongru
- * @date 2023-12-18
+ * @date 2023-12-23
  */
-public class ReceiveBill extends BaseEntity implements AppendixSource {
+public class ReceiveBill extends BaseEntity{
     private static final long serialVersionUID = 1L;
 
     /** 主键id */
@@ -29,12 +28,8 @@ public class ReceiveBill extends BaseEntity implements AppendixSource {
     @Excel(name = "销售订单id")
     private Long salesOrderId;
 
-    /** 我司账户id */
-    @Excel(name = "我司账户id")
-    private Long accountId;
-
-    /** 付款金额 */
-    @Excel(name = "付款金额")
+    /** 已付金额 */
+    @Excel(name = "已付金额")
     private String paymentValue;
 
     /** 发票状态 */
@@ -72,13 +67,6 @@ public class ReceiveBill extends BaseEntity implements AppendixSource {
     public Long getSalesOrderId(){
         return salesOrderId;
     }
-    public void setAccountId(Long accountId){
-        this.accountId = accountId;
-    }
-
-    public Long getAccountId(){
-        return accountId;
-    }
     public void setPaymentValue(String paymentValue){
         this.paymentValue = paymentValue;
     }
@@ -114,7 +102,6 @@ public class ReceiveBill extends BaseEntity implements AppendixSource {
             .append("id", getId())
             .append("paymentDate", getPaymentDate())
             .append("salesOrderId", getSalesOrderId())
-            .append("accountId", getAccountId())
             .append("paymentValue", getPaymentValue())
             .append("billStatus", getBillStatus())
             .append("billDate", getBillDate())

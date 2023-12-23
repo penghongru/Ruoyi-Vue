@@ -12,11 +12,53 @@
           end-placeholder="结束日期"
         ></el-date-picker>
       </el-form-item>
-      <el-form-item label="销售订单" prop="salesOrderId">
-        <sale-order-select v-model="queryParams.salesOrderId"/>
+      <el-form-item label="销售订单id" prop="salesOrderId">
+        <el-input
+          v-model="queryParams.salesOrderId"
+          placeholder="请输入销售订单id"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
       </el-form-item>
-      <el-form-item label="我司账户" prop="accountId">
-        <receive-account-select v-model="queryParams.accountId"/>
+      <el-form-item label="已付金额" prop="paymentValue">
+        <el-input
+          v-model="queryParams.paymentValue"
+          placeholder="请输入已付金额"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="发票状态" prop="billStatus">
+        <el-select v-model="queryParams.billStatus" placeholder="请选择发票状态" clearable>
+          <el-option
+            v-for="dict in dict.type.jiayuhua_bill_status"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="发票日期">
+        <el-date-picker
+          v-model="daterangeBillDate"
+          style="width: 240px"
+          value-format="yyyy-MM-dd"
+          type="daterange"
+          range-separator="-"
+          start-placeholder="开始日期"
+          end-placeholder="结束日期"
+        ></el-date-picker>
+      </el-form-item>
+      <el-form-item label="费用日期">
+        <el-date-picker
+          v-model="daterangeFeeDate"
+          style="width: 240px"
+          value-format="yyyy-MM-dd"
+          type="daterange"
+          range-separator="-"
+          start-placeholder="开始日期"
+          end-placeholder="结束日期"
+        ></el-date-picker>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -70,17 +112,16 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="receive_billList" @selection-change="handleSelectionChange">
+    <el-table v-loading="loading" :data="receive_billList" @row-click="handleInfoDisplay" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
+      <el-table-column label="主键id" align="center" prop="id" />
       <el-table-column label="日期" align="center" prop="paymentDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.paymentDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="销售订单" align="center" prop="salesOrderInfo.orderNum" />
-      <el-table-column label="我司账户" align="center" prop="companyReceiveAccountInfo.account" />
-      <el-table-column label="我司账户名称" align="center" prop="companyReceiveAccountInfo.name" />
-      <el-table-column label="付款金额" align="center" prop="paymentValue" />
+      <el-table-column label="销售订单id" align="center" prop="salesOrderId" />
+      <el-table-column label="已付金额" align="center" prop="paymentValue" />
       <el-table-column label="发票状态" align="center" prop="billStatus">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.jiayuhua_bill_status" :value="scope.row.billStatus"/>
@@ -97,24 +138,6 @@
         </template>
       </el-table-column>
       <el-table-column label="备注" align="center" prop="remark" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" fixed="right">
-        <template slot-scope="scope">
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-edit"
-            @click="handleUpdate(scope.row)"
-            v-hasPermi="['finance:receive_bill:edit']"
-          >修改</el-button>
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-delete"
-            @click="handleDelete(scope.row)"
-            v-hasPermi="['finance:receive_bill:remove']"
-          >删除</el-button>
-        </template>
-      </el-table-column>
     </el-table>
 
     <pagination
@@ -125,55 +148,101 @@
       @pagination="getList"
     />
 
+
+    <!-- 收款单信息对话框 -->
+    <el-dialog :visible.sync="infoDisplay.open" width="60vw"
+               append-to-body>
+      <el-descriptions style="margin-top: 20px" title="收款单信息" :column="4"  border>
+        <template slot="extra">
+          <el-button type="primary" size="small" @click="handleUpdate(form)">修改</el-button>
+          <el-button type="primary" size="small" @click="handleDelete(form)">删除</el-button>
+        </template>
+                        <el-descriptions-item label="日期">
+                          {{parseTime(form.paymentDate, '{y}-{m}-{d}')}}
+                        </el-descriptions-item>
+                      <el-descriptions-item label="销售订单id">
+                        {{form.salesOrderId}}
+                      </el-descriptions-item>
+                      <el-descriptions-item label="已付金额">
+                        {{form.paymentValue}}
+                      </el-descriptions-item>
+                        <el-descriptions-item label="发票状态">
+                          {{form.billStatus}}
+                        </el-descriptions-item>
+                        <el-descriptions-item label="发票日期">
+                          {{parseTime(form.billDate, '{y}-{m}-{d}')}}
+                        </el-descriptions-item>
+                        <el-descriptions-item label="费用日期">
+                          {{parseTime(form.feeDate, '{y}-{m}-{d}')}}
+                        </el-descriptions-item>
+                      <el-descriptions-item label="备注">
+                        {{form.remark}}
+                      </el-descriptions-item>
+      </el-descriptions>
+    </el-dialog>
+
     <!-- 添加或修改收款单对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="日期" prop="paymentDate">
-          <el-date-picker clearable
-                          v-model="form.paymentDate"
-                          type="date"
-                          value-format="yyyy-MM-dd"
-                          placeholder="请选择日期">
-          </el-date-picker>
-        </el-form-item>
-        <el-form-item label="销售订单" prop="salesOrderId">
-          <sale-order-select v-model="form.salesOrderId"/>
-        </el-form-item>
-        <el-form-item label="我司账户" prop="accountId">
-          <receive-account-select v-model="form.accountId"/>
-        </el-form-item>
-        <el-form-item label="付款金额" prop="paymentValue">
-          <el-input v-model="form.paymentValue" placeholder="请输入付款金额" />
-        </el-form-item>
-        <el-form-item label="发票状态" prop="billStatus">
-          <el-select v-model="form.billStatus" placeholder="请选择发票状态">
-            <el-option
-              v-for="dict in dict.type.jiayuhua_bill_status"
-              :key="dict.value"
-              :label="dict.label"
-              :value="dict.value"
-            ></el-option>
-          </el-select>
-        </el-form-item>
-        <el-form-item label="发票日期" prop="billDate">
-          <el-date-picker clearable
-                          v-model="form.billDate"
-                          type="date"
-                          value-format="yyyy-MM-dd"
-                          placeholder="请选择发票日期">
-          </el-date-picker>
-        </el-form-item>
-        <el-form-item label="费用日期" prop="feeDate">
-          <el-date-picker clearable
-                          v-model="form.feeDate"
-                          type="date"
-                          value-format="yyyy-MM-dd"
-                          placeholder="请选择费用日期">
-          </el-date-picker>
-        </el-form-item>
-        <el-form-item label="备注" prop="remark">
-          <el-input v-model="form.remark" type="textarea" placeholder="请输入内容" />
-        </el-form-item>
+    <el-dialog :title="title" :visible.sync="open" width="60vw" append-to-body>
+      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
+        <el-row :gutter="20">
+         <el-col :span="6">
+           <el-form-item label="日期" prop="paymentDate">
+             <el-date-picker clearable
+                             v-model="form.paymentDate"
+                             type="date"
+                             value-format="yyyy-MM-dd"
+                             placeholder="请选择日期">
+             </el-date-picker>
+           </el-form-item>
+         </el-col>
+         <el-col :span="6">
+           <el-form-item label="销售订单id" prop="salesOrderId">
+             <el-input v-model="form.salesOrderId" placeholder="请输入销售订单id" />
+           </el-form-item>
+         </el-col>
+         <el-col :span="6">
+           <el-form-item label="已付金额" prop="paymentValue">
+             <el-input v-model="form.paymentValue" placeholder="请输入已付金额" />
+           </el-form-item>
+         </el-col>
+         <el-col :span="6">
+           <el-form-item label="发票状态" prop="billStatus">
+             <el-select v-model="form.billStatus" placeholder="请选择发票状态">
+               <el-option
+                   v-for="dict in dict.type.jiayuhua_bill_status"
+                   :key="dict.value"
+                   :label="dict.label"
+                   :value="dict.value"
+               ></el-option>
+             </el-select>
+           </el-form-item>
+         </el-col>
+         <el-col :span="6">
+           <el-form-item label="发票日期" prop="billDate">
+             <el-date-picker clearable
+                             v-model="form.billDate"
+                             type="date"
+                             value-format="yyyy-MM-dd"
+                             placeholder="请选择发票日期">
+             </el-date-picker>
+           </el-form-item>
+         </el-col>
+         <el-col :span="6">
+           <el-form-item label="费用日期" prop="feeDate">
+             <el-date-picker clearable
+                             v-model="form.feeDate"
+                             type="date"
+                             value-format="yyyy-MM-dd"
+                             placeholder="请选择费用日期">
+             </el-date-picker>
+           </el-form-item>
+         </el-col>
+         <el-col :span="6">
+           <el-form-item label="备注" prop="remark">
+             <el-input v-model="form.remark" placeholder="请输入备注" />
+           </el-form-item>
+         </el-col>
+        </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
@@ -185,15 +254,62 @@
 
 <script>
 import { listReceive_bill, getReceive_bill, delReceive_bill, addReceive_bill, updateReceive_bill } from "@/api/finance/receive_bill";
-import SaleOrderSelect from "@/components/SaleOrder/SaleOrderSelect.vue";
-import ReceiveAccountSelect from "@/components/ReceiveAccount/ReceiveAccountSelect.vue";
 
 export default {
-  name: "Receive_bill",
-  components: {ReceiveAccountSelect, SaleOrderSelect},
+  props: {
+    paymentDate: null,
+    salesOrderId: null,
+    paymentValue: null,
+    billStatus: null,
+    billDate: null,
+    feeDate: null,
+  },
+  watch: {
+    paymentDate: {
+        handler(newValue) {
+          this.queryParams.paymentDate = newValue;
+          this.getList();
+        }
+      },
+    salesOrderId: {
+        handler(newValue) {
+          this.queryParams.salesOrderId = newValue;
+          this.getList();
+        }
+      },
+    paymentValue: {
+        handler(newValue) {
+          this.queryParams.paymentValue = newValue;
+          this.getList();
+        }
+      },
+    billStatus: {
+        handler(newValue) {
+          this.queryParams.billStatus = newValue;
+          this.getList();
+        }
+      },
+    billDate: {
+        handler(newValue) {
+          this.queryParams.billDate = newValue;
+          this.getList();
+        }
+      },
+    feeDate: {
+        handler(newValue) {
+          this.queryParams.feeDate = newValue;
+          this.getList();
+        }
+      },
+  },
+  name: "Receive_bill-table",
   dicts: ['jiayuhua_bill_status'],
   data() {
     return {
+      // 信息弹窗
+      infoDisplay: {
+        open: false,
+      },
       // 遮罩层
       loading: true,
       // 选中数组
@@ -222,13 +338,12 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        paymentDate: null,
-        salesOrderId: null,
-        accountId: null,
-        paymentValue: null,
-        billStatus: null,
-        billDate: null,
-        feeDate: null,
+        paymentDate: this.paymentDate,
+        salesOrderId: this.salesOrderId,
+        paymentValue: this.paymentValue,
+        billStatus: this.billStatus,
+        billDate: this.billDate,
+        feeDate: this.feeDate,
       },
       // 表单参数
       form: {},
@@ -271,19 +386,18 @@ export default {
     // 表单重置
     reset() {
       this.form = {
-        id: null,
-        paymentDate: null,
-        salesOrderId: null,
-        accountId: null,
-        paymentValue: null,
-        billStatus: null,
-        billDate: null,
-        feeDate: null,
-        remark: null,
-        createBy: null,
-        createTime: null,
-        updateBy: null,
-        updateTime: null
+        id: this.id,
+        paymentDate: this.paymentDate,
+        salesOrderId: this.salesOrderId,
+        paymentValue: this.paymentValue,
+        billStatus: this.billStatus,
+        billDate: this.billDate,
+        feeDate: this.feeDate,
+        remark: this.remark,
+        createBy: this.createBy,
+        createTime: this.createTime,
+        updateBy: this.updateBy,
+        updateTime: this.updateTime,
       };
       this.resetForm("form");
     },
@@ -312,15 +426,19 @@ export default {
       this.open = true;
       this.title = "添加收款单";
     },
-    /** 修改按钮操作 */
-    handleUpdate(row) {
+    /** 行点击按钮操作 */
+    handleInfoDisplay(row) {
       this.reset();
       const id = row.id || this.ids
       getReceive_bill(id).then(response => {
         this.form = response.data;
-        this.open = true;
-        this.title = "修改收款单";
+        this.infoDisplay.open = true;
       });
+    },
+    /** 修改按钮操作 */
+    handleUpdate(row) {
+      this.open = true;
+      this.title = "修改收款单";
     },
     /** 提交按钮 */
     submitForm() {
@@ -331,6 +449,9 @@ export default {
               this.$modal.msgSuccess("修改成功");
               this.open = false;
               this.getList();
+              getReceive_bill(this.form.id).then(response => {
+                this.form = response.data;
+              });
             });
           } else {
             addReceive_bill(this.form).then(response => {
@@ -350,6 +471,7 @@ export default {
       }).then(() => {
         this.getList();
         this.$modal.msgSuccess("删除成功");
+        this.infoDisplay.open = false;
       }).catch(() => {});
     },
     /** 导出按钮操作 */

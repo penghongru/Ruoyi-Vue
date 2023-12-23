@@ -3,9 +3,11 @@ package com.ruoyi.finance.service.impl;
 import java.util.List;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.finance.domain.PaymentBillWrapper;
-import com.ruoyi.finance.service.ICompanyReceiveAccountService;
 import com.ruoyi.purchase.service.IPurchaseOrderService;
-import com.ruoyi.transport.service.IShipOrderService;
+import com.ruoyi.store.service.IStoreOutboundService;
+import com.ruoyi.store.service.IStoreStorageService;
+import com.ruoyi.transport.service.ILandTransportService;
+import com.ruoyi.transport.service.ISeaTransportService;
 import org.springframework.stereotype.Service;
 import com.ruoyi.finance.mapper.PaymentBillMapper;
 import com.ruoyi.finance.domain.PaymentBill;
@@ -18,7 +20,7 @@ import javax.annotation.Resource;
  * 付款单Service业务层处理
  * 
  * @author hongru
- * @date 2023-12-18
+ * @date 2023-12-23
  */
 @Service
 public class PaymentBillServiceImpl implements IPaymentBillService {
@@ -29,18 +31,40 @@ public class PaymentBillServiceImpl implements IPaymentBillService {
     private IPurchaseOrderService purchaseOrderService;
 
     @Resource
-    private IShipOrderService shipOrderService;
+    private IStoreStorageService storageService;
 
     @Resource
-    private ICompanyReceiveAccountService companyReceiveAccountService;
+    private IStoreOutboundService outboundService;
+
+    @Resource
+    private ILandTransportService landTransportService;
+
+    @Resource
+    private ISeaTransportService seaTransportService;
 
     @Override
     public PaymentBillWrapper wrapper(PaymentBill paymentBill) {
         PaymentBillWrapper wrapper = new PaymentBillWrapper();
         wrapper.copySource(paymentBill);
-        wrapper.setCompanyReceiveAccountInfo(companyReceiveAccountService.selectCompanyReceiveAccountById(wrapper.getAccountId()));
-        wrapper.setPurchaseOrderInfo(purchaseOrderService.wrapper(purchaseOrderService.selectPurchaseOrderById(wrapper.getPurchaseOrderId())));
-        wrapper.setShipOrderInfo(shipOrderService.wrapper(shipOrderService.selectShipOrderById(wrapper.getShipOrderId())));
+        switch (wrapper.getPaymentType()) {
+            case "采购费用":
+                wrapper.setPurchaseOrderInfo(purchaseOrderService.wrapper(purchaseOrderService.selectPurchaseOrderById(wrapper.getSourceId())));
+                break;
+            case "入库费用":
+                wrapper.setStoreStorageInfo(storageService.wrapper(storageService.selectStoreStorageById(wrapper.getSourceId())));
+                break;
+            case "出库费用":
+                wrapper.setStoreOutboundInfo(outboundService.wrapper(outboundService.selectStoreOutboundById(wrapper.getSourceId())));
+                break;
+            case "陆运费用":
+                wrapper.setLandTransportInfo(landTransportService.wrapper(landTransportService.selectLandTransportById(wrapper.getSourceId())));
+                break;
+            case "海运费用":
+                wrapper.setSeaTransportInfo(seaTransportService.wrapper(seaTransportService.selectSeaTransportById(wrapper.getSourceId())));
+                break;
+            default:
+                break;
+        }
         return wrapper;
     }
 
