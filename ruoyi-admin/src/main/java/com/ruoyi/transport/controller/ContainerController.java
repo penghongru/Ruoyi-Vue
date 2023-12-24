@@ -5,8 +5,11 @@ import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
+import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.common.utils.bean.BeanUtils;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.transport.domain.Container;
+import com.ruoyi.transport.domain.ContainerExport;
 import com.ruoyi.transport.service.IContainerService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -15,6 +18,8 @@ import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 /**
  * 集装箱Controller
@@ -46,9 +51,63 @@ public class ContainerController extends BaseController {
     @Log(title = "集装箱", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, Container container) {
-        List<Container> list = containerService.selectContainerList(container);
-        ExcelUtil<Container> util = new ExcelUtil<Container>(Container.class);
-        util.exportExcel(response, list, "集装箱数据");
+        List<ContainerExport> exports = StreamUtil.listStream(containerService.selectContainerList(container))
+                .map(containerService::wrapper)
+                .map(wrapper -> {
+                    ContainerExport export = new ContainerExport();
+                    BeanUtils.copyBeanProp(export,wrapper);
+                    if (Objects.nonNull(wrapper.getParentContainerInfo())) {
+                        export.setParent(wrapper.getParentContainerInfo().getNum());
+                    }
+                    if (Objects.nonNull(wrapper.getSeaTransportInfo())) {
+                        export.setSeatTransport(wrapper.getSeaTransportInfo().getVoyage());
+                    }
+                    if (Objects.nonNull(wrapper.getProductInfo())) {
+                        export.setProduct(wrapper.getProductInfo().getName());
+                    }
+                    if (Objects.nonNull(wrapper.getOutboundInfo())) {
+                        export.setOutbound(wrapper.getOutboundInfo().getNum());
+                    }
+                    if (Objects.nonNull(wrapper.getPackagePrincipalInfo())) {
+                        export.setPackagePrincipalName(wrapper.getPackagePrincipalInfo().getUserName());
+                    }
+                    if (Objects.nonNull(wrapper.getInspectPrincipalInfo())) {
+                        export.setInspectPrincipalName(wrapper.getInspectPrincipalInfo().getUserName());
+                    }
+                    if (Objects.nonNull(wrapper.getStartStoreInfo())) {
+                        export.setStartStore(wrapper.getStartStoreInfo().getName());
+                    }
+                    if (Objects.nonNull(wrapper.getStartLandTransportInfo())) {
+                        export.setStartLandTransport(wrapper.getStartLandTransportInfo().getNum());
+                    }
+                    if (Objects.nonNull(wrapper.getStartPortPoundPrincipalInfo())) {
+                        export.setStartPortPoundPrincipalName(wrapper.getStartPortPoundPrincipalInfo().getUserName());
+                    }
+                    if (Objects.nonNull(wrapper.getStartPortInfo())) {
+                        export.setStartPort(wrapper.getStartPortInfo().getName());
+                    }
+                    if (Objects.nonNull(wrapper.getTargetPortInfo())) {
+                        export.setTargetPort(wrapper.getTargetPortInfo().getName());
+                    }
+                    if (Objects.nonNull(wrapper.getTargetPortPoundPrincipalInfo())) {
+                        export.setTargetPortPoundPrincipalName(wrapper.getTargetPortPoundPrincipalInfo().getUserName());
+                    }
+                    if (Objects.nonNull(wrapper.getUnloadPrincipalInfo())) {
+                        export.setUnloadPrincipalName(wrapper.getUnloadPrincipalInfo().getUserName());
+                    }
+                    if (Objects.nonNull(wrapper.getTargetStoreInfo())) {
+                        export.setTargetStore(wrapper.getTargetStoreInfo().getName());
+                    }
+                    if (Objects.nonNull(wrapper.getTargetLandTransportInfo())) {
+                        export.setTargetLandTransport(wrapper.getTargetLandTransportInfo().getNum());
+                    }
+                    if (Objects.nonNull(wrapper.getStorageInfo())) {
+                        export.setStorage(wrapper.getStorageInfo().getNum());
+                    }
+                    return export;
+                }).collect(Collectors.toList());
+        ExcelUtil<ContainerExport> util = new ExcelUtil<>(ContainerExport.class);
+        util.exportExcel(response, exports, "集装箱数据");
     }
 
     /**

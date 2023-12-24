@@ -1,12 +1,13 @@
 package com.ruoyi.transport.domain;
 
-import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ruoyi.basic.service.impl.AppendixSource;
-import org.apache.commons.lang3.builder.ToStringBuilder;
-import org.apache.commons.lang3.builder.ToStringStyle;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
+import org.apache.commons.lang3.builder.ToStringBuilder;
+import org.apache.commons.lang3.builder.ToStringStyle;
+
+import java.util.Date;
 
 /**
  * 集装箱对象 jiayuhua_container
@@ -21,464 +22,448 @@ public class Container extends BaseEntity implements AppendixSource {
     private Long id;
 
     /** 父箱id */
-    @Excel(name = "父箱id")
     private Long parentId;
 
     /** 集装箱编号 */
-    @Excel(name = "集装箱编号")
+    @Excel(name = "集装箱编号", sort = 2)
     private String num;
 
     /** 运输损失 */
-    @Excel(name = "运输损失")
+    @Excel(name = "运输损失",sort = 3)
     private String dropCount;
 
     /** 天气 */
-    @Excel(name = "天气")
+    @Excel(name = "天气",sort = 13)
     private String weather;
 
     /** 集装箱状态 */
-    @Excel(name = "集装箱状态")
+    @Excel(name = "集装箱状态",sort = 4)
     private String status;
 
     /** 海运id */
-    @Excel(name = "海运id")
     private Long seaTransportId;
 
     /** 商品id */
-    @Excel(name = "商品id")
     private Long productId;
 
     /** 商品数量 */
-    @Excel(name = "商品数量")
+    @Excel(name = "商品数量",sort = 7)
     private String productCount;
 
     /** 商品开票价 */
-    @Excel(name = "商品开票价")
+    @Excel(name = "商品开票价",sort = 8)
     private String productInvoicePrice;
 
     /** 出库单id */
-    @Excel(name = "出库单id")
     private Long outboundId;
 
     /** 装箱日期 */
     @JsonFormat(pattern = "yyyy-MM-dd")
-    @Excel(name = "装箱日期", width = 30, dateFormat = "yyyy-MM-dd")
+    @Excel(name = "装箱日期", width = 30, dateFormat = "yyyy-MM-dd",sort = 10)
     private Date packageDate;
 
     /** 装箱地址 */
-    @Excel(name = "装箱地址")
+    @Excel(name = "装箱地址",sort = 11)
     private String packageAddress;
 
     /** 装箱负责人id */
-    @Excel(name = "装箱负责人id")
     private Long packagePrincipal;
 
     /** 装箱备注 */
-    @Excel(name = "装箱备注")
+    @Excel(name = "装箱备注",sort = 14)
     private String packageRemark;
 
     /** 质检日期 */
     @JsonFormat(pattern = "yyyy-MM-dd")
-    @Excel(name = "质检日期", width = 30, dateFormat = "yyyy-MM-dd")
+    @Excel(name = "质检日期", width = 30, dateFormat = "yyyy-MM-dd",sort = 15)
     private Date inspectDate;
 
     /** 质检封号 */
-    @Excel(name = "质检封号")
+    @Excel(name = "质检封号",sort = 16)
     private String inspectSealNum;
 
     /** 集装箱容量 */
-    @Excel(name = "集装箱容量")
+    @Excel(name = "集装箱容量",sort = 17)
     private String inspectPackageCapacity;
 
     /** 集装箱重量 */
-    @Excel(name = "集装箱重量")
+    @Excel(name = "集装箱重量",sort = 18)
     private String inspectPackageWeight;
 
     /** 进港小号 */
-    @Excel(name = "进港小号")
+    @Excel(name = "进港小号",sort = 19)
     private String inspectInboundTrumpet;
 
     /** 水分含量 */
-    @Excel(name = "水分含量")
+    @Excel(name = "水分含量",sort = 20)
     private String inspectMoistureContent;
 
     /** 霉变与坏死率% */
-    @Excel(name = "霉变与坏死率%")
+    @Excel(name = "霉变与坏死率%",sort = 21)
     private String inspectDamageRatio;
 
     /** 其他粮质情况 */
-    @Excel(name = "其他粮质情况")
+    @Excel(name = "其他粮质情况",sort = 22)
     private String inspectExtQualityStatus;
 
     /** 粮质分类 */
-    @Excel(name = "粮质分类")
+    @Excel(name = "粮质分类",sort = 23)
     private String inspectQualityType;
 
     /** 产地 */
-    @Excel(name = "产地")
+    @Excel(name = "产地",sort = 24)
     private String inspectOrigin;
 
     /** 是否粘贴 */
-    @Excel(name = "是否粘贴")
+    @Excel(name = "是否粘贴",sort = 25)
     private String inspectStick;
 
     /** 是否打发泡 */
-    @Excel(name = "是否打发泡")
+    @Excel(name = "是否打发泡",sort = 26)
     private String inspectFoam;
 
     /** 是否投药 */
-    @Excel(name = "是否投药")
+    @Excel(name = "是否投药",sort = 27)
     private String inspectMedic;
 
     /** 呕吐毒素 */
-    @Excel(name = "呕吐毒素")
+    @Excel(name = "呕吐毒素",sort = 28)
     private String inspectVomitoxin;
 
     /** 赤霉毒素 */
-    @Excel(name = "赤霉毒素")
+    @Excel(name = "赤霉毒素",sort = 29)
     private String inspectGibberellins;
 
     /** 质检负责人id */
-    @Excel(name = "质检负责人id")
     private Long inspectPrincipal;
 
     /** 质检备注 */
-    @Excel(name = "质检备注")
+    @Excel(name = "质检备注",sort = 31)
     private String inspectRemark;
 
     /** 启运仓库id */
-    @Excel(name = "启运仓库id")
     private Long startStoreId;
 
     /** 启运仓陆运id */
-    @Excel(name = "启运仓陆运id")
     private Long startLandTransportId;
 
     /** 启运磅重日期 */
     @JsonFormat(pattern = "yyyy-MM-dd")
-    @Excel(name = "启运磅重日期", width = 30, dateFormat = "yyyy-MM-dd")
+    @Excel(name = "启运磅重日期", width = 30, dateFormat = "yyyy-MM-dd",sort = 34)
     private Date startPortPoundDate;
 
     /** 启运磅单编号 */
-    @Excel(name = "启运磅单编号")
+    @Excel(name = "启运磅单编号",sort = 35)
     private String startPortPoundNum;
 
     /** 启运磅重 */
-    @Excel(name = "启运磅重")
+    @Excel(name = "启运磅重",sort = 36)
     private String startPortPoundWeight;
 
     /** 启运港磅负责人id */
-    @Excel(name = "启运港磅负责人id")
     private Long startPortPoundPrincipal;
 
     /** 启运港磅备注 */
-    @Excel(name = "启运港磅备注")
+    @Excel(name = "启运港磅备注",sort = 38)
     private String startPortPoundRemark;
 
     /** 启运港口id */
-    @Excel(name = "启运港口id")
     private Long startPortId;
 
     /** 启运港港杂费 */
-    @Excel(name = "启运港港杂费")
+    @Excel(name = "启运港港杂费",sort = 40)
     private String startPortChargeFee;
 
     /** 启运港港杂费类型 */
-    @Excel(name = "启运港港杂费类型")
+    @Excel(name = "启运港港杂费类型",sort = 41)
     private String startPortChargeFeeType;
 
     /** 启运港港杂费归属 */
-    @Excel(name = "启运港港杂费归属")
+    @Excel(name = "启运港港杂费归属",sort = 42)
     private String startPortChargeFeeBelongs;
 
     /** 启运港打单费 */
-    @Excel(name = "启运港打单费")
+    @Excel(name = "启运港打单费",sort = 43)
     private String startPortBillFee;
 
     /** 启运港打单费类型 */
-    @Excel(name = "启运港打单费类型")
+    @Excel(name = "启运港打单费类型",sort = 44)
     private String startPortBillFeeType;
 
     /** 启运港打单费归属 */
-    @Excel(name = "启运港打单费归属")
+    @Excel(name = "启运港打单费归属",sort = 45)
     private String startPortBillFeeBelongs;
 
     /** 启运港办单费 */
-    @Excel(name = "启运港办单费")
+    @Excel(name = "启运港办单费",sort = 46)
     private String startPortOrderFee;
 
     /** 启运港办单费类型 */
-    @Excel(name = "启运港办单费类型")
+    @Excel(name = "启运港办单费类型",sort = 47)
     private String startPortOrderFeeType;
 
     /** 启运港办单费归属 */
-    @Excel(name = "启运港办单费归属")
+    @Excel(name = "启运港办单费归属",sort = 48)
     private String startPortOrderFeeBelongs;
 
     /** 启运港开票费 */
-    @Excel(name = "启运港开票费")
+    @Excel(name = "启运港开票费",sort = 49)
     private String startPortInvoiceFee;
 
     /** 启运港开票费类型 */
-    @Excel(name = "启运港开票费类型")
+    @Excel(name = "启运港开票费类型",sort = 50)
     private String startPortInvoiceFeeType;
 
     /** 启运港开票费归属 */
-    @Excel(name = "启运港开票费归属")
+    @Excel(name = "启运港开票费归属",sort = 51)
     private String startPortInvoiceFeeBelongs;
 
     /** 启运港过磅费 */
-    @Excel(name = "启运港过磅费")
+    @Excel(name = "启运港过磅费",sort = 52)
     private String startPortPoundFee;
 
     /** 启运港过磅费类型 */
-    @Excel(name = "启运港过磅费类型")
+    @Excel(name = "启运港过磅费类型",sort = 53)
     private String startPortPoundFeeType;
 
     /** 启运港过磅费归属 */
-    @Excel(name = "启运港过磅费归属")
+    @Excel(name = "启运港过磅费归属",sort = 54)
     private String startPortPoundFeeBelongs;
 
     /** 启运港滞箱费 */
-    @Excel(name = "启运港滞箱费")
+    @Excel(name = "启运港滞箱费",sort = 55)
     private String startPortDelayFee;
 
     /** 启运港滞箱费类型 */
-    @Excel(name = "启运港滞箱费类型")
+    @Excel(name = "启运港滞箱费类型",sort = 56)
     private String startPortDelayFeeType;
 
     /** 启运港滞箱费归属 */
-    @Excel(name = "启运港滞箱费归属")
+    @Excel(name = "启运港滞箱费归属",sort = 57)
     private String startPortDelayFeeBelongs;
 
     /** 启运港洗箱费 */
-    @Excel(name = "启运港洗箱费")
+    @Excel(name = "启运港洗箱费",sort = 58)
     private String startPortWashFee;
 
     /** 启运港洗箱费类型 */
-    @Excel(name = "启运港洗箱费类型")
+    @Excel(name = "启运港洗箱费类型",sort = 59)
     private String startPortWashFeeType;
 
     /** 启运港洗箱费归属 */
-    @Excel(name = "启运港洗箱费归属")
+    @Excel(name = "启运港洗箱费归属",sort = 60)
     private String startPortWashFeeBelongs;
 
     /** 启运港修箱费 */
-    @Excel(name = "启运港修箱费")
+    @Excel(name = "启运港修箱费",sort = 61)
     private String startPortFixFee;
 
     /** 启运港修箱费类型 */
-    @Excel(name = "启运港修箱费类型")
+    @Excel(name = "启运港修箱费类型",sort = 62)
     private String startPortFixFeeType;
 
     /** 启运港修箱费归属 */
-    @Excel(name = "启运港修箱费归属")
+    @Excel(name = "启运港修箱费归属",sort = 63)
     private String startPortFixFeeBelongs;
 
     /** 启运港其他费 */
-    @Excel(name = "启运港其他费")
+    @Excel(name = "启运港其他费",sort = 64)
     private String startPortExtFee;
 
     /** 启运港其他费类型 */
-    @Excel(name = "启运港其他费类型")
+    @Excel(name = "启运港其他费类型",sort = 65)
     private String startPortExtFeeType;
 
     /** 启运港其他费归属 */
-    @Excel(name = "启运港其他费归属")
+    @Excel(name = "启运港其他费归属",sort = 66)
     private String startPortExtFeeBelongs;
 
     /** 目的港口id */
-    @Excel(name = "目的港口id")
     private Long targetPortId;
 
     /** 目的港港杂费 */
-    @Excel(name = "目的港港杂费")
+    @Excel(name = "目的港港杂费",sort = 68)
     private String targetPortChargeFee;
 
     /** 目的港港杂费类型 */
-    @Excel(name = "目的港港杂费类型")
+    @Excel(name = "目的港港杂费类型",sort = 69)
     private String targetPortChargeFeeType;
 
     /** 目的港港杂费归属 */
-    @Excel(name = "目的港港杂费归属")
+    @Excel(name = "目的港港杂费归属",sort = 70)
     private String targetPortChargeFeeBelongs;
 
     /** 目的港打单费 */
-    @Excel(name = "目的港打单费")
+    @Excel(name = "目的港打单费",sort = 71)
     private String targetPortBillFee;
 
     /** 目的港打单费类型 */
-    @Excel(name = "目的港打单费类型")
+    @Excel(name = "目的港打单费类型",sort = 72)
     private String targetPortBillFeeType;
 
     /** 目的港打单费归属 */
-    @Excel(name = "目的港打单费归属")
+    @Excel(name = "目的港打单费归属",sort = 73)
     private String targetPortBillFeeBelongs;
 
     /** 目的港办单费 */
-    @Excel(name = "目的港办单费")
+    @Excel(name = "目的港办单费",sort = 74)
     private String targetPortOrderFee;
 
     /** 目的港办单费类型 */
-    @Excel(name = "目的港办单费类型")
+    @Excel(name = "目的港办单费类型",sort = 75)
     private String targetPortOrderFeeType;
 
     /** 目的港办单费归属 */
-    @Excel(name = "目的港办单费归属")
+    @Excel(name = "目的港办单费归属",sort = 76)
     private String targetPortOrderFeeBelongs;
 
     /** 目的港开票费 */
-    @Excel(name = "目的港开票费")
+    @Excel(name = "目的港开票费",sort = 77)
     private String targetPortInvoiceFee;
 
     /** 目的港开票费类型 */
-    @Excel(name = "目的港开票费类型")
+    @Excel(name = "目的港开票费类型",sort = 78)
     private String targetPortInvoiceFeeType;
 
     /** 目的港开票费归属 */
-    @Excel(name = "目的港开票费归属")
+    @Excel(name = "目的港开票费归属",sort = 79)
     private String targetPortInvoiceFeeBelongs;
 
     /** 目的港过磅费 */
-    @Excel(name = "目的港过磅费")
+    @Excel(name = "目的港过磅费",sort = 80)
     private String targetPortPoundFee;
 
     /** 目的港过磅费类型 */
-    @Excel(name = "目的港过磅费类型")
+    @Excel(name = "目的港过磅费类型",sort = 81)
     private String targetPortPoundFeeType;
 
     /** 目的港过磅费归属 */
-    @Excel(name = "目的港过磅费归属")
+    @Excel(name = "目的港过磅费归属",sort = 82)
     private String targetPortPoundFeeBelongs;
 
     /** 目的港滞箱费 */
-    @Excel(name = "目的港滞箱费")
+    @Excel(name = "目的港滞箱费",sort = 83)
     private String targetPortDelayFee;
 
     /** 目的港滞箱费类型 */
-    @Excel(name = "目的港滞箱费类型")
+    @Excel(name = "目的港滞箱费类型",sort = 84)
     private String targetPortDelayFeeType;
 
     /** 目的港滞箱费归属 */
-    @Excel(name = "目的港滞箱费归属")
+    @Excel(name = "目的港滞箱费归属",sort = 85)
     private String targetPortDelayFeeBelongs;
 
     /** 目的港洗箱费 */
-    @Excel(name = "目的港洗箱费")
+    @Excel(name = "目的港洗箱费",sort = 86)
     private String targetPortWashFee;
 
     /** 目的港洗箱费类型 */
-    @Excel(name = "目的港洗箱费类型")
+    @Excel(name = "目的港洗箱费类型",sort = 87)
     private String targetPortWashFeeType;
 
     /** 目的港洗箱费归属 */
-    @Excel(name = "目的港洗箱费归属")
+    @Excel(name = "目的港洗箱费归属",sort = 88)
     private String targetPortWashFeeBelongs;
 
     /** 目的港修箱费 */
-    @Excel(name = "目的港修箱费")
+    @Excel(name = "目的港修箱费",sort = 89)
     private String targetPortFixFee;
 
     /** 目的港修箱费类型 */
-    @Excel(name = "目的港修箱费类型")
+    @Excel(name = "目的港修箱费类型",sort = 90)
     private String targetPortFixFeeType;
 
     /** 目的港修箱费归属 */
-    @Excel(name = "目的港修箱费归属")
+    @Excel(name = "目的港修箱费归属",sort = 91)
     private String targetPortFixFeeBelongs;
 
     /** 目的港还柜费 */
-    @Excel(name = "目的港还柜费")
+    @Excel(name = "目的港还柜费",sort = 92)
     private String targetPortReturnFee;
 
     /** 目的港还柜费类型 */
-    @Excel(name = "目的港还柜费类型")
+    @Excel(name = "目的港还柜费类型",sort = 93)
     private String targetPortReturnFeeType;
 
     /** 目的港还柜费归属 */
-    @Excel(name = "目的港还柜费归属")
+    @Excel(name = "目的港还柜费归属",sort = 94)
     private String targetPortReturnFeeBelongs;
 
     /** 目的港thc费 */
-    @Excel(name = "目的港thc费")
+    @Excel(name = "目的港thc费",sort = 95)
     private String targetPortThcFee;
 
     /** 目的港thc费类型 */
-    @Excel(name = "目的港thc费类型")
+    @Excel(name = "目的港thc费类型",sort = 96)
     private String targetPortThcFeeType;
 
     /** 目的港thc费归属 */
-    @Excel(name = "目的港thc费归属")
+    @Excel(name = "目的港thc费归属",sort = 97)
     private String targetPortThcFeeBelongs;
 
     /** 目的港电子信息服务费 */
-    @Excel(name = "目的港电子信息服务费")
+    @Excel(name = "目的港电子信息服务费",sort = 98)
     private String targetPortInfoFee;
 
     /** 目的港电子信息服务费类型 */
-    @Excel(name = "目的港电子信息服务费类型")
+    @Excel(name = "目的港电子信息服务费类型",sort = 99)
     private String targetPortInfoFeeType;
 
     /** 目的港电子信息服务费归属 */
-    @Excel(name = "目的港电子信息服务费归属")
+    @Excel(name = "目的港电子信息服务费归属",sort = 100)
     private String targetPortInfoFeeBelongs;
 
     /** 目的港其他费 */
-    @Excel(name = "目的港其他费")
+    @Excel(name = "目的港其他费",sort = 101)
     private String targetPortExtFee;
 
     /** 目的港其他费类型 */
-    @Excel(name = "目的港其他费类型")
+    @Excel(name = "目的港其他费类型",sort = 102)
     private String targetPortExtFeeType;
 
     /** 目的港其他费归属 */
-    @Excel(name = "目的港其他费归属")
+    @Excel(name = "目的港其他费归属",sort = 103)
     private String targetPortExtFeeBelongs;
 
     /** 目的磅重日期 */
     @JsonFormat(pattern = "yyyy-MM-dd")
-    @Excel(name = "目的磅重日期", width = 30, dateFormat = "yyyy-MM-dd")
+    @Excel(name = "目的磅重日期", width = 30, dateFormat = "yyyy-MM-dd",sort = 104)
     private Date targetPortPoundDate;
 
     /** 目的磅单编号 */
-    @Excel(name = "目的磅单编号")
+    @Excel(name = "目的磅单编号",sort = 105)
     private String targetPortPoundNum;
 
     /** 目的磅重 */
-    @Excel(name = "目的磅重")
+    @Excel(name = "目的磅重",sort = 106)
     private String targetPortPoundWeight;
 
     /** 目的港磅负责人id */
-    @Excel(name = "目的港磅负责人id")
     private Long targetPortPoundPrincipal;
 
     /** 目的港磅备注 */
-    @Excel(name = "目的港磅备注")
+    @Excel(name = "目的港磅备注",sort = 108)
     private String targetPortPoundRemark;
 
     /** 卸船日期 */
     @JsonFormat(pattern = "yyyy-MM-dd")
-    @Excel(name = "卸船日期", width = 30, dateFormat = "yyyy-MM-dd")
+    @Excel(name = "卸船日期", width = 30, dateFormat = "yyyy-MM-dd",sort = 109)
     private Date unloadDate;
 
     /** 免堆期(天) */
-    @Excel(name = "免堆期(天)")
+    @Excel(name = "免堆期(天)",sort = 110)
     private String unloadFreeDays;
 
     /** 卸船负责人id */
-    @Excel(name = "卸船负责人id")
     private Long unloadPrincipal;
 
     /** 目的仓库id */
-    @Excel(name = "目的仓库id")
     private Long targetStoreId;
 
     /** 目的仓陆运id */
-    @Excel(name = "目的仓陆运id")
     private Long targetLandTransportId;
 
     /** 入库单id */
-    @Excel(name = "入库单id")
     private Long storageId;
 
     public void setId(Long id){
