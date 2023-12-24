@@ -24,6 +24,7 @@ import java.beans.Transient;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 /**
@@ -76,10 +77,10 @@ public class SeaTransportServiceImpl implements ISeaTransportService {
         }
         double cost = 0.0;
         double transportCost = 0.0;
-        transportCost += Double.parseDouble(wrapper.getFreightFee());
-        transportCost += Double.parseDouble(wrapper.getInsuranceFee());
-        transportCost += Double.parseDouble(wrapper.getProxyFee());
-        transportCost += Double.parseDouble(wrapper.getExtFee());
+        transportCost += Optional.of(wrapper).map(SeaTransport::getFreightFee).map(Double::parseDouble).orElse(0.0);
+        transportCost += Optional.of(wrapper).map(SeaTransport::getInsuranceFee).map(Double::parseDouble).orElse(0.0);
+        transportCost += Optional.of(wrapper).map(SeaTransport::getProxyFee).map(Double::parseDouble).orElse(0.0);
+        transportCost += Optional.of(wrapper).map(SeaTransport::getExtFee).map(Double::parseDouble).orElse(0.0);
         wrapper.setTransportCost(transportCost);
         cost += transportCost;
         Container containerQuery = new Container();
@@ -99,9 +100,8 @@ public class SeaTransportServiceImpl implements ISeaTransportService {
                     salesOrderDetailQuery.setShipPackageId(containerId);
                     return StreamUtil.listStream(salesOrderDetailService.selectSalesOrderDetailList(salesOrderDetailQuery));
                 })
-                .mapToDouble(detail -> {
-                    return Double.parseDouble(detail.getSalesUnitPrice()) * Double.parseDouble(detail.getSalesCount());
-                })
+                .mapToDouble(detail -> Optional.of(detail).map(SalesOrderDetail::getSalesUnitPrice).map(Double::parseDouble).orElse(0.0)
+                        * Optional.of(detail).map(SalesOrderDetail::getSalesCount).map(Double::parseDouble).orElse(0.0))
                 .sum());
         wrapper.setProfit(wrapper.getSales() - wrapper.getCost());
         return wrapper;

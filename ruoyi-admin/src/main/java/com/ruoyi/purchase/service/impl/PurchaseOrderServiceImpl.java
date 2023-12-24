@@ -24,6 +24,7 @@ import java.beans.Transient;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -73,7 +74,7 @@ public class PurchaseOrderServiceImpl implements IPurchaseOrderService {
         relQuery.setPurchaseOrderId(wrapper.getId());
         wrapper.setFinanceAgreementList(StreamUtil.listStream(relPurchaseFinanceService.selectRelPurchaseFinanceList(relQuery)).map(rel -> {
             FinanceAgreementWrapper financeAgreementWrapper = financeAgreementService.wrapper(financeAgreementService.selectFinanceAgreementById(rel.getFinanceAgreementId()));
-            financeAgreementWrapper.setCount(Long.parseLong(rel.getCount()));
+            financeAgreementWrapper.setCount(Optional.of(rel).map(RelPurchaseFinance::getCount).map(Long::parseLong).orElse(0L));
             return financeAgreementWrapper;
         }).collect(Collectors.toList()));
         double productCost = 0L;
@@ -82,17 +83,25 @@ public class PurchaseOrderServiceImpl implements IPurchaseOrderService {
         double profitCost = 0L;
         double storeCost = 0L;
         double cost = 0L;
-        productCost += Double.parseDouble(wrapper.getCount()) * Double.parseDouble(wrapper.getUnitPrice());
+        productCost += Optional.of(wrapper)
+                .map(PurchaseOrder::getCount)
+                .map(Double::parseDouble)
+                .orElse(0.0)
+                *
+                Optional.of(wrapper)
+                        .map(PurchaseOrder::getUnitPrice)
+                        .map(Double::parseDouble)
+                        .orElse(0.0);
         cost += productCost;
         for (int i = 0; i < StreamUtil.listStream(wrapper.getFinanceAgreementList()).count(); i++) {
             FinanceAgreementWrapper agree = wrapper.getFinanceAgreementList().get(i);
-            interestCost += FeeUtil.calculate(agree.getInterestType(), Double.parseDouble(agree.getInterest()), agree.getCount());
+            interestCost += FeeUtil.calculate(agree.getInterestType(), Optional.of(agree).map(FinanceAgreementWrapper::getInterest).map(Double::parseDouble).orElse(0.0), agree.getCount());
             cost += interestCost;
-            rentCost += FeeUtil.calculate(agree.getRentType(), Double.parseDouble(agree.getRent()), agree.getCount());
+            rentCost += FeeUtil.calculate(agree.getRentType(), Optional.of(agree).map(FinanceAgreementWrapper::getRent).map(Double::parseDouble).orElse(0.0), agree.getCount());
             cost += rentCost;
-            profitCost += FeeUtil.calculate(agree.getProfitType(), Double.parseDouble(agree.getProfit()), agree.getCount());
+            profitCost += FeeUtil.calculate(agree.getProfitType(), Optional.of(agree).map(FinanceAgreementWrapper::getProfit).map(Double::parseDouble).orElse(0.0), agree.getCount());
             cost += profitCost;
-            storeCost += FeeUtil.calculate(agree.getStoreType(), Double.parseDouble(agree.getStore()), agree.getCount());
+            storeCost += FeeUtil.calculate(agree.getStoreType(), Optional.of(agree).map(FinanceAgreementWrapper::getStore).map(Double::parseDouble).orElse(0.0), agree.getCount());
             cost += storeCost;
         }
         wrapper.setProductCost(productCost);

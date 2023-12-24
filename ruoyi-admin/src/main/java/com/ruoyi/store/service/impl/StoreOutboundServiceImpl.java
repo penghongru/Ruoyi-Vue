@@ -177,7 +177,7 @@ public class StoreOutboundServiceImpl implements IStoreOutboundService {
             relMap.forEach(rel -> {
                 StoreStorageWrapper storageWrapper = new StoreStorageWrapper();
                 storageWrapper.setId(storageService.selectStoreStorageByNum(String.valueOf(rel.get("storage"))));
-                storageWrapper.setCount(Long.parseLong(String.valueOf(rel.get("count"))));
+                storageWrapper.setCount(Optional.of(rel).map(v-> v.get("count")).map(String::valueOf).map(Long::parseLong).orElse(0L));
                 storeStorageWrappers.add(storageWrapper);
             });
             if (storeOutbound.getId() == null) {
@@ -226,7 +226,7 @@ public class StoreOutboundServiceImpl implements IStoreOutboundService {
         wrapper.setStoreStorageList(StreamUtil.listStream(relList)
                         .map(rel -> {
                             StoreStorageWrapper storageWrapper = storageService.wrapper(storageService.selectStoreStorageById(rel.getStorageId()));
-                            storageWrapper.setCount(Long.parseLong(rel.getCount()));
+                            storageWrapper.setCount(Optional.of(rel).map(RelOutboundStorage::getCount).map(Long::parseLong).orElse(0L));
                             return storageWrapper;
                         })
                 .collect(Collectors.toList()));
@@ -238,9 +238,11 @@ public class StoreOutboundServiceImpl implements IStoreOutboundService {
         double overFeeCost = 0L;
         double rentCost = 0L;
         double trailerCost = 0L;
-        sieveFeeCost += FeeUtil.calculate(wrapper.getSieveFeeType(), Double.parseDouble(wrapper.getSieveFee()), Double.parseDouble(wrapper.getProductCount()));
+        sieveFeeCost += FeeUtil.calculate(wrapper.getSieveFeeType(),
+                Optional.of(wrapper).map(StoreOutboundWrapper::getSieveFee).map(Double::parseDouble).orElse(0.0),
+                Optional.of(wrapper).map(StoreOutboundWrapper::getProductCount).map(Double::parseDouble).orElse(0.0));
         cost += sieveFeeCost;
-        cost += Double.parseDouble(wrapper.getLandTransportFee());
+        cost += Optional.of(wrapper).map(StoreOutboundWrapper::getLandTransportFee).map(Double::parseDouble).orElse(0.0);
         StoreAgreement agreementQuery = new StoreAgreement();
         agreementQuery.setStoreId(storeOutbound.getStoreUnitId());
         agreementQuery.setAgreementEndDate(storeOutbound.getOutboundDate());
@@ -248,32 +250,44 @@ public class StoreOutboundServiceImpl implements IStoreOutboundService {
         Optional<StoreAgreement> agreementOpt = StreamUtil.listStream(agreementService.selectStoreAgreementList(agreementQuery)).findFirst();
         if (agreementOpt.isPresent()) {
             StoreAgreement agreement = agreementOpt.get();
-            weighingFeeCost += FeeUtil.calculate(agreement.getWeighingFeeType(), Double.parseDouble(agreement.getWeighingFee()), Double.parseDouble(wrapper.getProductCount()));
+            weighingFeeCost += FeeUtil.calculate(
+                    agreement.getWeighingFeeType(),
+                    Optional.of(agreement).map(StoreAgreement::getWeighingFee).map(Double::parseDouble).orElse(0.0),
+                    Optional.of(wrapper).map(StoreOutboundWrapper::getProductCount).map(Double::parseDouble).orElse(0.0));
             cost += weighingFeeCost;
-            packageFeeCost += FeeUtil.calculate(agreement.getPackageFeeType(), Double.parseDouble(agreement.getPackageFee()), Double.parseDouble(wrapper.getProductCount()), Double.parseDouble(storeOutbound.getPackageCount()));
+            packageFeeCost += FeeUtil.calculate(
+                    agreement.getPackageFeeType(),
+                    Optional.of(agreement).map(StoreAgreement::getPackageFee).map(Double::parseDouble).orElse(0.0),
+                    Optional.of(wrapper).map(StoreOutboundWrapper::getProductCount).map(Double::parseDouble).orElse(0.0),
+                    Optional.of(wrapper).map(StoreOutboundWrapper::getPackageCount).map(Double::parseDouble).orElse(0.0));
             cost += packageFeeCost;
-            trailerCost += Double.parseDouble(agreement.getTrailerFee());
+            trailerCost += Optional.of(wrapper).map(StoreOutboundWrapper::getSieveFee).map(Double::parseDouble).orElse(0.0);
             cost += trailerCost;
             // 计算超期费用
-            if (agreement.getOverFee() != null && Double.parseDouble(agreement.getOverFee()) != 0) {
+            if (agreement.getOverFee() != null && Optional.of(agreement).map(StoreAgreement::getOverFee).map(Double::parseDouble).orElse(0.0) != 0) {
                 for (int i = 0; i < StreamUtil.listStream(wrapper.getStoreStorageList()).count(); i++) {
                     StoreStorageWrapper rel = wrapper.getStoreStorageList().get(i);
                     int overDays = (int) (((wrapper.getOutboundDate().getTime() - rel.getStorageDate().getTime()) / (24 * 60 * 60 * 1000)) - Integer.parseInt(agreement.getFreeDay()));
                     if (overDays > 0) {
-                        overFeeCost += FeeUtil.calculate(agreement.getOverFeeType(), Double.parseDouble(agreement.getOverFee()), rel.getCount()) * overDays;
+                        overFeeCost += FeeUtil.calculate(
+                                agreement.getOverFeeType(),
+                                Optional.of(agreement).map(StoreAgreement::getOverFee).map(Double::parseDouble).orElse(0.0),
+                                rel.getCount()) * overDays;
                     }
                     cost += overFeeCost;
                 }
             }
             // 计算租金
-            if (agreement.getRent() != null && Double.parseDouble(agreement.getRent()) != 0) {
+            if (agreement.getRent() != null && Optional.of(agreement).map(StoreAgreement::getRent).map(Double::parseDouble).orElse(0.0) != 0) {
                 StoreOutbound outboundQuery = new StoreOutbound();
                 outboundQuery.setStoreUnitId(storeOutbound.getStoreUnitId());
                 double outboundTotal = StreamUtil.listStream(selectStoreOutboundList(outboundQuery))
                         .map(StoreOutbound::getProductCount)
                         .mapToDouble(Double::parseDouble)
                         .sum();
-                rentCost += (Double.parseDouble(agreement.getRent()) / outboundTotal) * Double.parseDouble(storeOutbound.getProductCount());
+                rentCost += (Optional.of(agreement).map(StoreAgreement::getRent).map(Double::parseDouble).orElse(0.0) / outboundTotal)
+                        *
+                        Optional.of(storeOutbound).map(StoreOutbound::getProductCount).map(Double::parseDouble).orElse(0.0);
                 cost += rentCost;
             }
         }

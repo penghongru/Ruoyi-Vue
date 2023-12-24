@@ -14,6 +14,7 @@ import com.ruoyi.finance.service.IPaymentBillService;
 import com.ruoyi.purchase.service.IPurchaseOrderService;
 import com.ruoyi.sell.service.ISalesOrderService;
 import com.ruoyi.store.domain.RelOutboundStorage;
+import com.ruoyi.store.domain.StoreOutbound;
 import com.ruoyi.store.domain.StoreStorage;
 import com.ruoyi.store.domain.StoreStorageWrapper;
 import com.ruoyi.store.mapper.StoreStorageMapper;
@@ -96,20 +97,22 @@ public class StoreStorageServiceImpl implements IStoreStorageService {
         // 计算库存
         RelOutboundStorage relQuery = new RelOutboundStorage();
         relQuery.setStorageId(wrapper.getId());
+        long productCount = Optional.of(wrapper).map(StoreStorage::getProductCount).map(Long::parseLong).orElse(0L);
         wrapper.setRelStoreOutboundList(StreamUtil.listStream(relOutboundStorageService.selectRelOutboundStorageList(relQuery))
                 .map(RelOutboundStorage::getOutboundId)
                 .map(storeOutboundService::selectStoreOutboundById)
                 .collect(Collectors.toList()));
-        wrapper.setStock(Long.parseLong(wrapper.getProductCount()) - wrapper.getRelStoreOutboundList().stream().mapToLong(outbound -> Long.parseLong(outbound.getProductCount())).sum());
+        wrapper.setStock(productCount - wrapper.getRelStoreOutboundList().stream()
+                .mapToLong(outbound -> Optional.of(outbound).map(StoreOutbound::getProductCount).map(Long::parseLong).orElse(0L)).sum());
         // 计算成本
         double cost = 0L;
         double poundFeeCost = 0L;
         double sieveFeeCost = 0L;
-        poundFeeCost += FeeUtil.calculate(wrapper.getPoundFeeType(), Double.parseDouble(wrapper.getPoundFee()), Double.parseDouble(wrapper.getProductCount()));
-        sieveFeeCost += FeeUtil.calculate(wrapper.getSieveFeeType(), Double.parseDouble(wrapper.getSieveFee()), Double.parseDouble(wrapper.getProductCount()));
+        poundFeeCost += FeeUtil.calculate(wrapper.getPoundFeeType(), Optional.of(wrapper).map(StoreStorage::getPoundFee).map(Double::parseDouble).orElse(0.0), productCount);
+        sieveFeeCost += FeeUtil.calculate(wrapper.getSieveFeeType(),  Optional.of(wrapper).map(StoreStorage::getSieveFee).map(Double::parseDouble).orElse(0.0), productCount);
         cost += poundFeeCost;
         cost += sieveFeeCost;
-        cost -= Double.parseDouble(wrapper.getDropDeduction());
+        cost -= Optional.of(wrapper).map(StoreStorage::getDropDeduction).map(Double::parseDouble).orElse(0.0);
         wrapper.setPoundFeeCost(poundFeeCost);
         wrapper.setSieveFeeCost(sieveFeeCost);
         wrapper.setCost(cost);

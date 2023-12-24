@@ -29,10 +29,11 @@ import javax.annotation.Resource;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * 销售订单详情Service业务层处理
- * 
+ *
  * @author hongru
  * @date 2023-12-22
  */
@@ -102,9 +103,9 @@ public class SalesOrderDetailServiceImpl implements ISalesOrderDetailService {
                 .mapToLong(Long::parseLong)
                 .sum();
         // 获取实际发货商品数量
-        long realCount = Long.parseLong(purchaseCount) - dropCount;
+        long realCount = Optional.of(purchaseCount).map(Long::parseLong).orElse(0L) - dropCount;
         // 计算集装箱商品采购成本
-        ledger.setPurchaseCost((purchaseOrderWrapper.getCost() / realCount) * Double.parseDouble(salesOrderDetail.getSalesCount()));
+        ledger.setPurchaseCost((purchaseOrderWrapper.getCost() / realCount) * Optional.of(salesOrderDetail).map(SalesOrderDetail::getSalesCount).map(Double::parseDouble).orElse(0.0));
         // ------- 计算出库成本 -------------------------------------------------------------------------------------------
         double outboundCountTotal = StreamUtil.listStream(outboundList)
                 .map(outboundService::wrapper)
@@ -116,7 +117,7 @@ public class SalesOrderDetailServiceImpl implements ISalesOrderDetailService {
                 .mapToDouble(StoreOutboundWrapper::getCost)
                 .sum();
         // 计算集装箱商品出库成本
-        double containerOutboundCost = outboundCostTotal * (Double.parseDouble(salesOrderDetail.getSalesCount()) / outboundCountTotal);
+        double containerOutboundCost = outboundCostTotal * (Optional.of(salesOrderDetail).map(SalesOrderDetail::getSalesCount).map(Double::parseDouble).orElse(0.0) / outboundCountTotal);
         ledger.setOutboundCost(containerOutboundCost);
         // ------- 计算入库成本 -------------------------------------------------------------------------------------------
         RelOutboundStorage relOutboundStorageQuery = new RelOutboundStorage();
@@ -126,17 +127,20 @@ public class SalesOrderDetailServiceImpl implements ISalesOrderDetailService {
             RelOutboundStorage rel = relOutboundStorages.get(i);
             StoreStorage storeStorage = storageService.selectStoreStorageById(rel.getStorageId());
             StoreStorageWrapper storageWrapper = storageService.wrapper(storeStorage);
-            storageCost += storageWrapper.getCost() * (Double.parseDouble(rel.getCount()) / Double.parseDouble(storageWrapper.getProductCount()));
+            storageCost += storageWrapper.getCost() *
+                    (Optional.of(rel).map(RelOutboundStorage::getCount).map(Double::parseDouble).orElse(0.0)
+                            /
+                            Optional.of(storageWrapper).map(StoreStorage::getProductCount).map(Double::parseDouble).orElse(0.0));
         }
         ledger.setStorageCost(storageCost);
         // ------- 计算运输成本 -------------------------------------------------------------------------------------------
         ContainerWrapper.ContainerFeeCost containerFeeCost = containerService.calculateCost(containerService.wrapper(container));
         SeaTransport seaTransport = seaTransportService.selectSeaTransportById(container.getSeaTransportId());
         double seaTransportCost = 0.0;
-        seaTransportCost += Double.parseDouble(seaTransport.getFreightFee());
-        seaTransportCost += Double.parseDouble(seaTransport.getInsuranceFee());
-        seaTransportCost += Double.parseDouble(seaTransport.getProxyFee());
-        seaTransportCost += Double.parseDouble(seaTransport.getExtFee());
+        seaTransportCost += Optional.of(seaTransport).map(SeaTransport::getFreightFee).map(Double::parseDouble).orElse(0.0);
+        seaTransportCost += Optional.of(seaTransport).map(SeaTransport::getInsuranceFee).map(Double::parseDouble).orElse(0.0);
+        seaTransportCost += Optional.of(seaTransport).map(SeaTransport::getProxyFee).map(Double::parseDouble).orElse(0.0);
+        seaTransportCost += Optional.of(seaTransport).map(SeaTransport::getExtFee).map(Double::parseDouble).orElse(0.0);
         Container containerCountQuery = new Container();
         containerCountQuery.setSeaTransportId(seaTransport.getId());
         long packageCount = StreamUtil.listStream(containerService.selectContainerList(containerCountQuery))
@@ -153,13 +157,16 @@ public class SalesOrderDetailServiceImpl implements ISalesOrderDetailService {
         // ------- 计算销售成本 -------------------------------------------------------------------------------------------
         ledger.setSalesCost(containerFeeCost.getSouthCost());
         // ------- 计算销售货款 -------------------------------------------------------------------------------------------
-        ledger.setSales(Double.parseDouble(salesOrderDetail.getSalesCount()) * Double.parseDouble(salesOrderDetail.getSalesUnitPrice()));
+        ledger.setSales(
+                Optional.of(salesOrderDetail).map(SalesOrderDetail::getSalesCount).map(Double::parseDouble).orElse(0.0)
+                        *
+                        Optional.of(salesOrderDetail).map(SalesOrderDetail::getSalesUnitPrice).map(Double::parseDouble).orElse(0.0));
         ledger.setCost(
                 ledger.getPurchaseCost()
-                + ledger.getOutboundCost()
-                + ledger.getStorageCost()
-                + ledger.getTransportCost()
-                + ledger.getSalesCost()
+                        + ledger.getOutboundCost()
+                        + ledger.getStorageCost()
+                        + ledger.getTransportCost()
+                        + ledger.getSalesCost()
         );
         ledger.setProfit(ledger.getSales() - ledger.getCost());
         return ledger;
@@ -168,7 +175,7 @@ public class SalesOrderDetailServiceImpl implements ISalesOrderDetailService {
 
     /**
      * 查询销售订单详情
-     * 
+     *
      * @param id 销售订单详情主键
      * @return 销售订单详情
      */
@@ -179,7 +186,7 @@ public class SalesOrderDetailServiceImpl implements ISalesOrderDetailService {
 
     /**
      * 查询销售订单详情列表
-     * 
+     *
      * @param salesOrderDetail 销售订单详情
      * @return 销售订单详情
      */
@@ -192,17 +199,17 @@ public class SalesOrderDetailServiceImpl implements ISalesOrderDetailService {
     /**
      * 查询销售订单详情列表
      *
-     * @param  ids
+     * @param ids
      * @return 销售订单详情集合
      */
     @Override
-    public List<SalesOrderDetail> selectSalesOrderDetailListByIds(Long[] ids){
+    public List<SalesOrderDetail> selectSalesOrderDetailListByIds(Long[] ids) {
         return salesOrderDetailMapper.selectSalesOrderDetailListByIds(ids);
     }
 
     /**
      * 新增销售订单详情
-     * 
+     *
      * @param salesOrderDetail 销售订单详情
      * @return 结果
      */
@@ -218,7 +225,7 @@ public class SalesOrderDetailServiceImpl implements ISalesOrderDetailService {
 
     /**
      * 修改销售订单详情
-     * 
+     *
      * @param salesOrderDetail 销售订单详情
      * @return 结果
      */
@@ -232,7 +239,7 @@ public class SalesOrderDetailServiceImpl implements ISalesOrderDetailService {
 
     /**
      * 批量删除销售订单详情
-     * 
+     *
      * @param ids 需要删除的销售订单详情主键
      * @return 结果
      */
@@ -243,7 +250,7 @@ public class SalesOrderDetailServiceImpl implements ISalesOrderDetailService {
 
     /**
      * 删除销售订单详情信息
-     * 
+     *
      * @param id 销售订单详情主键
      * @return 结果
      */
@@ -263,10 +270,10 @@ public class SalesOrderDetailServiceImpl implements ISalesOrderDetailService {
                     salesOrderDetail.setId(id);
                 }
             }
-            salesOrderDetail.setShipPackageId(containerService.selectContainerByNum(item.getOrDefault("shipPackageId","").trim()));
-            salesOrderDetail.setSalesCount(item.getOrDefault("salesCount","").trim());
-            salesOrderDetail.setSalesUnitPrice(item.getOrDefault("salesUnitPrice","").trim());
-            salesOrderDetail.setSalesOrderId(salesOrderService.selectSalesOrderListByOrderNum(item.getOrDefault("salesOrderId","").trim()));
+            salesOrderDetail.setShipPackageId(containerService.selectContainerByNum(item.getOrDefault("shipPackageId", "").trim()));
+            salesOrderDetail.setSalesCount(item.getOrDefault("salesCount", "").trim());
+            salesOrderDetail.setSalesUnitPrice(item.getOrDefault("salesUnitPrice", "").trim());
+            salesOrderDetail.setSalesOrderId(salesOrderService.selectSalesOrderListByOrderNum(item.getOrDefault("salesOrderId", "").trim()));
             if (StringUtils.isNotBlank(item.get("pickDate"))) {
                 salesOrderDetail.setPickDate(DateUtils.parseDate(item.get("pickDate").trim()));
             }

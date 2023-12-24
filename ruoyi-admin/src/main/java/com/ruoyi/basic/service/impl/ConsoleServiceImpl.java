@@ -3,7 +3,6 @@ package com.ruoyi.basic.service.impl;
 import com.ruoyi.basic.service.IConsoleService;
 import com.ruoyi.common.core.redis.RedisCache;
 import com.ruoyi.common.utils.DateUtils;
-import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.finance.domain.ReceiveAccountDetail;
 import com.ruoyi.finance.service.IReceiveAccountDetailService;
 import com.ruoyi.purchase.service.IPurchaseOrderService;
@@ -80,8 +79,8 @@ public class ConsoleServiceImpl implements IConsoleService {
             double receiveTemp = 0;
             double profitTemp = 0;
             for (ReceiveAccountDetail detail : details) {
-                paymentTemp += Double.parseDouble(detail.getPayment());
-                receiveTemp += Double.parseDouble(detail.getReceive());
+                paymentTemp += Optional.ofNullable(detail).map(ReceiveAccountDetail::getPayment).map(Double::parseDouble).orElse(0.0);
+                receiveTemp += Optional.ofNullable(detail).map(ReceiveAccountDetail::getReceive).map(Double::parseDouble).orElse(0.0);
             }
             payment.add(paymentTemp);
             receive.add(receiveTemp);

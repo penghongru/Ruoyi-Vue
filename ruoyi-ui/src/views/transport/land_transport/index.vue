@@ -29,7 +29,7 @@
       <el-form-item v-if="queryParams.startType === '港口'" label="启运港口" prop="startPortId">
         <port-select v-model="queryParams.startPortId"/>
       </el-form-item>
-      <el-form-item v-if="queryParams.startType === '港口'" label="启运仓库" prop="startStoreId">
+      <el-form-item v-if="queryParams.startType === '仓库'" label="启运仓库" prop="startStoreId">
         <store-unit-select v-model="queryParams.startStoreId"/>
       </el-form-item>
       <el-form-item label="目的地类型" prop="targetType">
@@ -1386,10 +1386,10 @@
 
 <script>
 import {
-  listLand_transport,
-  getLand_transport,
-  delLand_transport,
   addLand_transport,
+  delLand_transport,
+  getLand_transport,
+  listLand_transport,
   updateLand_transport
 } from "@/api/transport/land_transport";
 import PurchaseOrderSelect from "@/components/PurchaseOrder/PurchaseOrderSelect.vue";

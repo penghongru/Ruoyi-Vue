@@ -1,5 +1,7 @@
 package com.ruoyi.utils;
 
+import java.util.Optional;
+
 public class FeeUtil {
 
     public static double calculate(String type, double unitPrice, double count) {
@@ -7,7 +9,7 @@ public class FeeUtil {
     }
 
     public static double calculate(String type, double unitPrice, double count,double packageCount) {
-        switch (type) {
+        switch (Optional.ofNullable(type).orElse("")) {
             case "固定值":
                 return unitPrice;
             case "每箱":
@@ -17,7 +19,7 @@ public class FeeUtil {
             case "每单位计费":
                 return unitPrice * count;
             default:
-                return 0L;
+                return 0.0;
         }
     }
 

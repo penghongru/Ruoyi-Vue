@@ -275,8 +275,8 @@ public class ContainerServiceImpl implements IContainerService {
             long pickTime = firstOpt.get().getPickDate().getTime();
             long unloadTime = wrapper.getUnloadDate().getTime();
             SeaTransport seaTransport = seaTransportService.selectSeaTransportById(wrapper.getSeaTransportId());
-            if (seaTransport != null && seaTransport.getFreeDays() != null && Double.parseDouble(seaTransport.getFreeDays()) != 0.0) {
-                long overDays = ((pickTime - unloadTime) / (24 * 60 * 60 * 1000)) - Long.parseLong(seaTransport.getFreeDays()) ;
+            if (seaTransport != null && seaTransport.getFreeDays() != null && Optional.of(seaTransport).map(SeaTransport::getFreeDays).map(Double::parseDouble).orElse(0.0) != 0.0) {
+                long overDays = ((pickTime - unloadTime) / (24 * 60 * 60 * 1000)) - Optional.of(seaTransport).map(SeaTransport::getFreeDays).map(Long::parseLong).orElse(0L) ;
                 if (overDays > 0) {
                     calculateFee(
                             initFee,
@@ -346,7 +346,7 @@ public class ContainerServiceImpl implements IContainerService {
     }
 
     private double calculateTypeFeeOrigin(String type, String fee, String count, int days) {
-        return calculateTypeFee(type, Double.parseDouble(fee), Double.parseDouble(count), days);
+        return calculateTypeFee(type, Optional.of(fee).map(Double::parseDouble).orElse(0.0), Optional.of(count).map(Double::parseDouble).orElse(0.0), days);
     }
 
     private double calculateTypeFee(String type, double fee, double count, int days) {

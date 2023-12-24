@@ -1,21 +1,22 @@
 package com.ruoyi.finance.service.impl;
 
-import java.util.List;
-import java.util.Objects;
-
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.RequestThreadLocalUtil;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.finance.domain.ReceiveAccountDetail;
+import com.ruoyi.finance.domain.ReceiveBill;
 import com.ruoyi.finance.domain.ReceiveBillWrapper;
+import com.ruoyi.finance.mapper.ReceiveBillMapper;
 import com.ruoyi.finance.service.IReceiveAccountDetailService;
+import com.ruoyi.finance.service.IReceiveBillService;
+import com.ruoyi.sell.domain.SalesOrder;
 import com.ruoyi.sell.service.ISalesOrderService;
 import org.springframework.stereotype.Service;
-import com.ruoyi.finance.mapper.ReceiveBillMapper;
-import com.ruoyi.finance.domain.ReceiveBill;
-import com.ruoyi.finance.service.IReceiveBillService;
-import com.ruoyi.common.utils.RequestThreadLocalUtil;
 
 import javax.annotation.Resource;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
 /**
  * 收款单Service业务层处理
@@ -40,7 +41,18 @@ public class ReceiveBillServiceImpl implements IReceiveBillService {
         wrapper.copySource(receiveBill);
         if (Objects.nonNull(wrapper.getSalesOrderId())) {
             wrapper.setSalesOrderInfo(salesOrderService.wrapper(salesOrderService.selectSalesOrderById(wrapper.getSalesOrderId())));
-            wrapper.setSalesTotal(Double.parseDouble(wrapper.getSalesOrderInfo().getOrderUnitPrice()) * Double.parseDouble(wrapper.getSalesOrderInfo().getOrderCount()));
+            wrapper.setSalesTotal(
+                    Optional.of(wrapper)
+                            .map(ReceiveBillWrapper::getSalesOrderInfo)
+                            .map(SalesOrder::getOrderUnitPrice)
+                            .map(Double::parseDouble)
+                            .orElse(0.0)
+                            *
+                            Optional.of(wrapper)
+                                    .map(ReceiveBillWrapper::getSalesOrderInfo)
+                                    .map(SalesOrder::getOrderCount)
+                                    .map(Double::parseDouble)
+                                    .orElse(0.0));
             wrapper.setSourceNum(wrapper.getSalesOrderInfo().getOrderNum());
             wrapper.setSourceCompanyName(wrapper.getSalesOrderInfo().getCustomerInfo().getName());
         }

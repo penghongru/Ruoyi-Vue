@@ -102,24 +102,24 @@ public class LandTransportServiceImpl implements ILandTransportService {
     private void calculateCost(LandTransportWrapper wrapper) {
         LandTransportWrapper.LandTransportFeeCost feeCost = new LandTransportWrapper.LandTransportFeeCost();
         if (Objects.nonNull(wrapper.getFreightFee())) {
-            double freightFee = calculateTypeFee(wrapper.getFreightFeeType(), Double.parseDouble(wrapper.getFreightFee()), 1, 1);
+            double freightFee = calculateTypeFee(wrapper.getFreightFeeType(), Optional.of(wrapper).map(LandTransport::getFreightFee).map(Double::parseDouble).orElse(0.0), 1, 1);
             feeCost.setFleetFeeCost(freightFee);
             feeCost.setCost(feeCost.getCost() + feeCost.getFleetFeeCost());
         }
         if (Objects.nonNull(wrapper.getTrainLeather())) {
-            feeCost.setTrainLeatherCost(Double.parseDouble(wrapper.getTrainLeather()));
+            feeCost.setTrainLeatherCost(Optional.of(wrapper).map(LandTransport::getTrainLeather).map(Double::parseDouble).orElse(0.0));
             feeCost.setCost(feeCost.getCost() + feeCost.getTrainLeatherCost());
         }
         if (Objects.nonNull(wrapper.getPackageFee())) {
-            feeCost.setPackageFeeCost(Double.parseDouble(wrapper.getPackageFee()));
+            feeCost.setPackageFeeCost(Optional.of(wrapper).map(LandTransport::getPackageFee).map(Double::parseDouble).orElse(0.0));
             feeCost.setCost(feeCost.getCost() + feeCost.getPackageFeeCost());
         }
         if (Objects.nonNull(wrapper.getUnloadFee())) {
-            feeCost.setUnloadFeeCost(Double.parseDouble(wrapper.getUnloadFee()));
+            feeCost.setUnloadFeeCost(Optional.of(wrapper).map(LandTransport::getUnloadFee).map(Double::parseDouble).orElse(0.0));
             feeCost.setCost(feeCost.getCost() + feeCost.getUnloadFeeCost());
         }
         if (Objects.nonNull(wrapper.getExtFee())) {
-            feeCost.setExtFeeCost(Double.parseDouble(wrapper.getExtFee()));
+            feeCost.setExtFeeCost(Optional.of(wrapper).map(LandTransport::getExtFee).map(Double::parseDouble).orElse(0.0));
             feeCost.setCost(feeCost.getCost() + feeCost.getExtFeeCost());
         }
         LandTransportServiceImpl.initFee initFee = new LandTransportServiceImpl.initFee();
@@ -270,8 +270,8 @@ public class LandTransportServiceImpl implements ILandTransportService {
             long pickTime = firstOpt.get().getPickDate().getTime();
             long unloadTime = wrapper.getContainerInfo().getUnloadDate().getTime();
             SeaTransport seaTransport = seaTransportService.selectSeaTransportById(wrapper.getContainerInfo().getSeaTransportId());
-            if (seaTransport != null && seaTransport.getFreeDays() != null && Double.parseDouble(seaTransport.getFreeDays()) != 0.0) {
-                long overDays = ((pickTime - unloadTime) / (24 * 60 * 60 * 1000)) - Long.parseLong(seaTransport.getFreeDays()) ;
+            if (seaTransport != null && seaTransport.getFreeDays() != null && Optional.of(seaTransport).map(SeaTransport::getFreeDays).map(Double::parseDouble).orElse(0.0) != 0.0) {
+                long overDays = ((pickTime - unloadTime) / (24 * 60 * 60 * 1000)) - Optional.of(seaTransport).map(SeaTransport::getFreeDays).map(Long::parseLong).orElse(0L) ;
                 if (overDays > 0) {
                     calculateFee(
                             initFee,
@@ -341,7 +341,7 @@ public class LandTransportServiceImpl implements ILandTransportService {
     }
 
     private double calculateTypeFeeOrigin(String type, String fee, String count, int days) {
-        return calculateTypeFee(type, Double.parseDouble(fee), Double.parseDouble(count), days);
+        return calculateTypeFee(type, Optional.of(fee).map(Double::parseDouble).orElse(0.0), Optional.of(count).map(Double::parseDouble).orElse(0.0), days);
     }
 
     private double calculateTypeFee(String type, double fee, double count, int days) {

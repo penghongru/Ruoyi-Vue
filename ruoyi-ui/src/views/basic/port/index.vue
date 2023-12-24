@@ -3,9 +3,10 @@
 </template>
 
 <script>
-import { listPort, getPort, delPort, addPort, updatePort } from "@/api/basic/port";
+import {addPort, delPort, getPort, updatePort} from "@/api/basic/port";
 import UserSelect from "@/components/SysUser/UserSelect.vue";
 import CompanyTable from "@/components/Company/CompanyTable.vue";
+import {listCompany} from "@/api/basic/company";
 
 export default {
   name: "Port",
@@ -57,7 +58,8 @@ export default {
     /** 查询港口列表 */
     getList() {
       this.loading = true;
-      listPort(this.queryParams).then(response => {
+      this.queryParams.type='港口'
+      listCompany(this.queryParams).then(response => {
         this.portList = response.rows;
         this.total = response.total;
         this.loading = false;

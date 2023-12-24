@@ -1,23 +1,35 @@
 package com.ruoyi.finance.service.impl;
 
-import java.util.List;
+import com.ruoyi.basic.domain.Company;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.RequestThreadLocalUtil;
 import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.finance.domain.PaymentBill;
 import com.ruoyi.finance.domain.PaymentBillWrapper;
 import com.ruoyi.finance.domain.ReceiveAccountDetail;
+import com.ruoyi.finance.mapper.PaymentBillMapper;
+import com.ruoyi.finance.service.IPaymentBillService;
 import com.ruoyi.finance.service.IReceiveAccountDetailService;
+import com.ruoyi.purchase.domain.PurchaseOrder;
+import com.ruoyi.purchase.domain.PurchaseOrderWrapper;
 import com.ruoyi.purchase.service.IPurchaseOrderService;
+import com.ruoyi.store.domain.StoreOutbound;
+import com.ruoyi.store.domain.StoreOutboundWrapper;
+import com.ruoyi.store.domain.StoreStorage;
+import com.ruoyi.store.domain.StoreStorageWrapper;
 import com.ruoyi.store.service.IStoreOutboundService;
 import com.ruoyi.store.service.IStoreStorageService;
+import com.ruoyi.transport.domain.LandTransport;
+import com.ruoyi.transport.domain.LandTransportWrapper;
+import com.ruoyi.transport.domain.SeaTransport;
+import com.ruoyi.transport.domain.SeaTransportWrapper;
 import com.ruoyi.transport.service.ILandTransportService;
 import com.ruoyi.transport.service.ISeaTransportService;
 import org.springframework.stereotype.Service;
-import com.ruoyi.finance.mapper.PaymentBillMapper;
-import com.ruoyi.finance.domain.PaymentBill;
-import com.ruoyi.finance.service.IPaymentBillService;
-import com.ruoyi.common.utils.RequestThreadLocalUtil;
 
 import javax.annotation.Resource;
+import java.util.List;
+import java.util.Optional;
 
 /**
  * 付款单Service业务层处理
@@ -55,28 +67,28 @@ public class PaymentBillServiceImpl implements IPaymentBillService {
         switch (wrapper.getPaymentType()) {
             case "采购费用":
                 wrapper.setPurchaseOrderInfo(purchaseOrderService.wrapper(purchaseOrderService.selectPurchaseOrderById(wrapper.getSourceId())));
-                wrapper.setSourceNum(wrapper.getPurchaseOrderInfo().getOrderNum());
-                wrapper.setSourceCompanyName(wrapper.getPurchaseOrderInfo().getSupplierInfo().getName());
+                wrapper.setSourceNum(Optional.of(wrapper).map(PaymentBillWrapper::getPurchaseOrderInfo).map(PurchaseOrder::getOrderNum).orElse(""));
+                wrapper.setSourceCompanyName(Optional.of(wrapper).map(PaymentBillWrapper::getPurchaseOrderInfo).map(PurchaseOrderWrapper::getSupplierInfo).map(Company::getName).orElse(""));
                 break;
             case "入库费用":
                 wrapper.setStoreStorageInfo(storageService.wrapper(storageService.selectStoreStorageById(wrapper.getSourceId())));
-                wrapper.setSourceNum(wrapper.getStoreStorageInfo().getNum());
-                wrapper.setSourceCompanyName(wrapper.getStoreStorageInfo().getStoreUnitInfo().getName());
+                wrapper.setSourceNum(Optional.of(wrapper).map(PaymentBillWrapper::getStoreStorageInfo).map(StoreStorage::getNum).orElse(""));
+                wrapper.setSourceCompanyName(Optional.of(wrapper).map(PaymentBillWrapper::getStoreStorageInfo).map(StoreStorageWrapper::getStoreUnitInfo).map(Company::getName).orElse(""));
                 break;
             case "出库费用":
                 wrapper.setStoreOutboundInfo(outboundService.wrapper(outboundService.selectStoreOutboundById(wrapper.getSourceId())));
-                wrapper.setSourceNum(wrapper.getStoreOutboundInfo().getNum());
-                wrapper.setSourceCompanyName(wrapper.getStoreOutboundInfo().getStoreUnitInfo().getName());
+                wrapper.setSourceNum(Optional.of(wrapper).map(PaymentBillWrapper::getStoreOutboundInfo).map(StoreOutbound::getNum).orElse(""));
+                wrapper.setSourceCompanyName(Optional.of(wrapper).map(PaymentBillWrapper::getStoreOutboundInfo).map(StoreOutboundWrapper::getStoreUnitInfo).map(Company::getName).orElse(""));
                 break;
             case "陆运费用":
                 wrapper.setLandTransportInfo(landTransportService.wrapper(landTransportService.selectLandTransportById(wrapper.getSourceId())));
-                wrapper.setSourceNum(wrapper.getLandTransportInfo().getNum());
-                wrapper.setSourceCompanyName(wrapper.getLandTransportInfo().getFleetInfo().getName());
+                wrapper.setSourceNum(Optional.of(wrapper).map(PaymentBillWrapper::getLandTransportInfo).map(LandTransport::getNum).orElse(""));
+                wrapper.setSourceCompanyName(Optional.of(wrapper).map(PaymentBillWrapper::getLandTransportInfo).map(LandTransportWrapper::getFleetInfo).map(Company::getName).orElse(""));
                 break;
             case "海运费用":
                 wrapper.setSeaTransportInfo(seaTransportService.wrapper(seaTransportService.selectSeaTransportById(wrapper.getSourceId())));
-                wrapper.setSourceNum(wrapper.getSeaTransportInfo().getVoyage());
-                wrapper.setSourceCompanyName(wrapper.getSeaTransportInfo().getShipCompanyInfo().getName());
+                wrapper.setSourceNum(Optional.of(wrapper).map(PaymentBillWrapper::getSeaTransportInfo).map(SeaTransport::getVoyage).orElse(""));
+                wrapper.setSourceCompanyName(Optional.of(wrapper).map(PaymentBillWrapper::getSeaTransportInfo).map(SeaTransportWrapper::getShipCompanyInfo).map(Company::getName).orElse(""));
                 break;
             default:
                 break;
