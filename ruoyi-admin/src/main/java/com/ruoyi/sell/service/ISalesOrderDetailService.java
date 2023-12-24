@@ -1,9 +1,11 @@
 package com.ruoyi.sell.service;
 
-import java.util.List;
 import com.ruoyi.sell.domain.SalesOrderDetail;
 import com.ruoyi.sell.domain.SalesOrderDetailLedger;
 import com.ruoyi.sell.domain.SalesOrderDetailWrapper;
+
+import java.util.List;
+import java.util.Map;
 
 /**
  * 销售订单详情Service接口
@@ -71,4 +73,6 @@ public interface ISalesOrderDetailService {
      * @return 结果
      */
      int deleteSalesOrderDetailById(Long id);
+
+    int importSalesOrderDetail(List<Map<String, String>> importInfo);
 }

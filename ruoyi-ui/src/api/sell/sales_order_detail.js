@@ -24,6 +24,14 @@ export function getSales_order_detail_ledger(id) {
   })
 }
 
+// 导入
+export function importInfo(data) {
+  return request({
+    url: '/sell/sales_order_detail/import',
+    method: 'post',
+    data: data
+  })
+}
 // 新增销售订单详情
 export function addSales_order_detail(data) {
   return request({

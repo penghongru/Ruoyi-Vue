@@ -48,7 +48,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <include refid="selectSalesOrderDetailVo"/>
         where id = #{id}
     </select>
-        
+    <select id="selectSalesOrderDetailByContainerId" resultType="java.lang.Long">
+        select id from jiayuhua_sales_order_detail where ship_package_id = #{containerId} order by create_time desc limit 1
+    </select>
+
     <insert id="insertSalesOrderDetail" parameterType="SalesOrderDetail" useGeneratedKeys="true" keyProperty="id">
         insert into jiayuhua_sales_order_detail
         <trim prefix="(" suffix=")" suffixOverrides=",">

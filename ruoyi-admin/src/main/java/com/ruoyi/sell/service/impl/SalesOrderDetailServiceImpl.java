@@ -1,15 +1,19 @@
 package com.ruoyi.sell.service.impl;
 
-import java.util.List;
-import java.util.Objects;
-
+import com.ruoyi.common.constant.CacheConstants;
+import com.ruoyi.common.core.redis.RedisCache;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.RequestThreadLocalUtil;
 import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.purchase.domain.PurchaseOrder;
 import com.ruoyi.purchase.domain.PurchaseOrderWrapper;
 import com.ruoyi.purchase.service.IPurchaseOrderService;
+import com.ruoyi.sell.domain.SalesOrderDetail;
 import com.ruoyi.sell.domain.SalesOrderDetailLedger;
 import com.ruoyi.sell.domain.SalesOrderDetailWrapper;
+import com.ruoyi.sell.mapper.SalesOrderDetailMapper;
+import com.ruoyi.sell.service.ISalesOrderDetailService;
 import com.ruoyi.sell.service.ISalesOrderService;
 import com.ruoyi.store.domain.*;
 import com.ruoyi.store.service.IRelOutboundStorageService;
@@ -20,12 +24,11 @@ import com.ruoyi.transport.service.IContainerService;
 import com.ruoyi.transport.service.ILandTransportService;
 import com.ruoyi.transport.service.ISeaTransportService;
 import org.springframework.stereotype.Service;
-import com.ruoyi.sell.mapper.SalesOrderDetailMapper;
-import com.ruoyi.sell.domain.SalesOrderDetail;
-import com.ruoyi.sell.service.ISalesOrderDetailService;
-import com.ruoyi.common.utils.RequestThreadLocalUtil;
 
 import javax.annotation.Resource;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 
 /**
  * 销售订单详情Service业务层处理
@@ -61,6 +64,9 @@ public class SalesOrderDetailServiceImpl implements ISalesOrderDetailService {
 
     @Resource
     private ILandTransportService landTransportService;
+
+    @Resource
+    private RedisCache redisCache;
 
     @Override
     public SalesOrderDetailWrapper wrapper(SalesOrderDetail salesOrder) {
@@ -244,5 +250,40 @@ public class SalesOrderDetailServiceImpl implements ISalesOrderDetailService {
     @Override
     public int deleteSalesOrderDetailById(Long id) {
         return salesOrderDetailMapper.deleteSalesOrderDetailById(id);
+    }
+
+    @Override
+    public int importSalesOrderDetail(List<Map<String, String>> importInfo) {
+        importInfo.forEach(item -> {
+            SalesOrderDetail salesOrderDetail = new SalesOrderDetail();
+            if (StringUtils.isNotBlank(item.get("shipPackageId"))) {
+                Long containerId = containerService.selectContainerByNum(item.get("shipPackageId").trim());
+                Long id = selectSalesOrderDetailByContainerId(containerId);
+                if (id != null) {
+                    salesOrderDetail.setId(id);
+                }
+            }
+            salesOrderDetail.setShipPackageId(containerService.selectContainerByNum(item.getOrDefault("shipPackageId","").trim()));
+            salesOrderDetail.setSalesCount(item.getOrDefault("salesCount","").trim());
+            salesOrderDetail.setSalesUnitPrice(item.getOrDefault("salesUnitPrice","").trim());
+            salesOrderDetail.setSalesOrderId(salesOrderService.selectSalesOrderListByOrderNum(item.getOrDefault("salesOrderId","").trim()));
+            if (StringUtils.isNotBlank(item.get("pickDate"))) {
+                salesOrderDetail.setPickDate(DateUtils.parseDate(item.get("pickDate").trim()));
+            }
+            if (salesOrderDetail.getId() == null) {
+                insertSalesOrderDetail(salesOrderDetail);
+            } else {
+                updateSalesOrderDetail(salesOrderDetail);
+                String cacheKey = CacheConstants.CACHE_DIR + String.format("%s_%s", "SalesOrderDetail", salesOrderDetail.getId());
+                redisCache.deleteObject(cacheKey);
+            }
+        });
+        StreamUtil.listStream(redisCache.keys(CacheConstants.CACHE_LIST_DIR + String.format("list_%s_*", "SalesOrderDetail")))
+                .forEach(redisCache::deleteObject);
+        return importInfo.size();
+    }
+
+    private Long selectSalesOrderDetailByContainerId(Long containerId) {
+        return salesOrderDetailMapper.selectSalesOrderDetailByContainerId(containerId);
     }
 }

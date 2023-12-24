@@ -1,7 +1,9 @@
 package com.ruoyi.sell.mapper;
 
-import java.util.List;
 import com.ruoyi.sell.domain.SalesOrderDetail;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
 
 /**
  * 销售订单详情Mapper接口
@@ -65,4 +67,6 @@ public interface SalesOrderDetailMapper {
      * @return 结果
      */
      int deleteSalesOrderDetailByIds(Long[] ids);
+
+    Long selectSalesOrderDetailByContainerId(@Param("containerId") Long containerId);
 }

@@ -60,6 +60,17 @@
         >导出
         </el-button>
       </el-col>
+      <el-col :span="1.5">
+        <el-button
+          type="warning"
+          plain
+          icon="el-icon-download"
+          size="mini"
+          @click="handleImport"
+          v-hasPermi="['store:storage:add']"
+        >导入
+        </el-button>
+      </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
@@ -189,16 +200,49 @@
     <el-dialog title="集装箱信息" :visible.sync="containerInfoDisplay.open" width="70vw" append-to-body>
       <container-info :data="containerInfoDisplay.data"/>
     </el-dialog>
+    <!-- 导入对话框 -->
+    <el-dialog title="入库单批量导入" :visible.sync="importDisplay.open" width="80vw" append-to-body>
+      <div class="app-container">
+        <el-row :gutter="20">
+          <el-col :span="1.5">
+            <el-button type="primary" plain @click="downloadTemplate">模版下载</el-button>
+          </el-col>
+          <el-col :span="6" :offset="0.5">
+            <file-upload
+              :is-import="true"
+              @importFileAdd="analysisImport"
+              v-model="importDisplay.importFile"
+              :limit="1"
+              :file-type="['xlsx']"
+            />
+          </el-col>
+          <el-col :span="2" :offset="14">
+            <el-button @click="handleImportToService">导入</el-button>
+          </el-col>
+          <el-col :span="24">
+            <el-table :data="importDisplay.importStorageList">
+              <el-table-column label="销售订单" align="center" prop="salesOrderId"/>
+              <el-table-column label="集装箱" align="center" prop="shipPackageId"/>
+              <el-table-column label="提货日期" align="center" prop="pickDate"/>
+              <el-table-column label="销售数量" align="center" prop="salesCount"/>
+              <el-table-column label="销售单价" align="center" prop="salesUnitPrice"/>
+            </el-table>
+          </el-col>
+        </el-row>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
 <script>
 import {
-  listSales_order_detail,
-  getSales_order_detail,
-  delSales_order_detail,
   addSales_order_detail,
-  updateSales_order_detail, getSales_order_detail_ledger
+  delSales_order_detail,
+  getSales_order_detail,
+  getSales_order_detail_ledger,
+  importInfo,
+  listSales_order_detail,
+  updateSales_order_detail
 } from "@/api/sell/sales_order_detail";
 import SaleOrderSelect from "@/components/SaleOrder/SaleOrderSelect.vue";
 import ContainerSelect from "@/components/Container/ContainerSelect.vue";
@@ -206,6 +250,7 @@ import {checkParam, parseNum} from "../../../utils/ruoyi";
 import ContainerInfo from "@/components/Container/ContainerInfo.vue";
 import ContainerTable from "@/components/Container/ContainerTable.vue";
 import {getPackage} from "@/api/transport/package";
+import * as XLSX from "xlsx";
 
 export default {
   components: {ContainerTable, ContainerInfo, ContainerSelect, SaleOrderSelect},
@@ -251,6 +296,11 @@ export default {
   name: "Sales_order_detail_table",
   data() {
     return {
+      importDisplay: {
+        open: false,
+        importFile: "",
+        importStorageList: [],
+      },
       ledger: {},
       containerInfoDisplay: {
         open: false,
@@ -416,6 +466,45 @@ export default {
       this.download('sell/sales_order_detail/export', {
         ...this.queryParams
       }, `sales_order_detail_${new Date().getTime()}.xlsx`)
+    },
+    handleImport() {
+      this.importDisplay.open = true;
+    },
+    analysisImport(file) {
+      console.log(file)
+      let fileReader = new FileReader();
+      fileReader.onload = ev => {
+        let data = ev.target.result;
+        let workbook = XLSX.read(data, {
+          type: "binary"
+        });
+        let datas = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]]);
+        console.log(datas);
+        while (this.importDisplay.importStorageList.length > 0) {
+          this.importDisplay.importStorageList.shift();
+        }
+        datas.forEach(item => {
+          this.importDisplay.importStorageList.push({
+            salesOrderId: item["销售订单"],
+            shipPackageId: item["集装箱"],
+            pickDate: item["提货日期"],
+            salesCount: item["销售数量"],
+            salesUnitPrice: item["销售单价"],
+          })
+        })
+      }
+      fileReader.readAsBinaryString(file)
+      this.importDisplay.importFile = file.name
+    },
+    handleImportToService(){
+      importInfo(this.importDisplay.importStorageList).then(res => {
+        this.$modal.msgSuccess("导入成功");
+        this.importDisplay.open=false;
+        this.getList();
+      })
+    },
+    downloadTemplate() {
+      this.download('basic/template/download/sales', {}, `销售详情导入模版.xlsx`)
     }
   }
 };
