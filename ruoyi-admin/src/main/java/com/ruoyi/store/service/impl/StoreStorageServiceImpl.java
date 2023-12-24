@@ -2,9 +2,13 @@ package com.ruoyi.store.service.impl;
 
 import com.ruoyi.basic.service.ICompanyService;
 import com.ruoyi.basic.service.IProductService;
+import com.ruoyi.common.constant.CacheConstants;
+import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.core.redis.RedisCache;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.RequestThreadLocalUtil;
 import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.finance.domain.PaymentBill;
 import com.ruoyi.finance.service.IPaymentBillService;
 import com.ruoyi.purchase.service.IPurchaseOrderService;
@@ -22,9 +26,7 @@ import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import java.beans.Transient;
-import java.util.Date;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -62,6 +64,9 @@ public class StoreStorageServiceImpl implements IStoreStorageService {
 
     @Resource
     private IPaymentBillService paymentBillService;
+
+    @Resource
+    private RedisCache redisCache;
 
     @Override
     public StoreStorageWrapper wrapper(StoreStorage storeStorage) {
@@ -222,5 +227,73 @@ public class StoreStorageServiceImpl implements IStoreStorageService {
     @Override
     public int countTotal(Date date) {
         return storeStorageMapper.countTotal(date);
+    }
+
+    @Transient
+    @Override
+    public int importStorage(List<Map<String, String>> importInfo) {
+        importInfo.forEach(item -> {
+            StoreStorage storeStorage = new StoreStorage();
+            if (StringUtils.isNotBlank(item.get("num"))) {
+                Long id = selectStoreStorageByNum(item.get("num").trim());
+                if (id != null) {
+                    storeStorage.setId(id);
+                }
+            }
+            storeStorage.setNum(item.getOrDefault("num",""));
+            storeStorage.setProductCount(item.getOrDefault("productCount","").trim());
+            storeStorage.setPurchaseUnitPrice(item.getOrDefault("purchaseUnitPrice","").trim());
+            storeStorage.setPurchaseInvoicePrice(item.getOrDefault("purchaseInvoicePrice","").trim());
+            storeStorage.setInvoiceInfo(item.getOrDefault("invoiceInfo","").trim());
+            storeStorage.setVomit(item.getOrDefault("vomit","").trim());
+            storeStorage.setGibberella(item.getOrDefault("gibberella","").trim());
+            storeStorage.setPoundFeeType(item.getOrDefault("poundFeeType","").trim());
+            storeStorage.setPoundFee(item.getOrDefault("poundFee","").trim());
+            storeStorage.setSieveFeeType(item.getOrDefault("sieveFeeType","").trim());
+            storeStorage.setSieveFee(item.getOrDefault("sieveFee","").trim());
+            storeStorage.setBelongs(item.getOrDefault("belongs","").trim());
+            if (StringUtils.isNotBlank(item.get("storageDate"))) {
+                storeStorage.setStorageDate(DateUtils.parseDate(item.get("storageDate").trim()));
+            }
+            if (StringUtils.isNotBlank(item.get("inspectionDate"))) {
+                storeStorage.setInspectionDate(DateUtils.parseDate(item.get("inspectionDate").trim()));
+            }
+            if (StringUtils.isNotBlank(item.get("principal"))) {
+                storeStorage.setPrincipal(Optional.of(userService.selectUserByUserName(item.get("principal").trim())).map(SysUser::getUserId).orElse(0L));
+            }
+            if (StringUtils.isNotBlank(item.get("gibberellaPrincipalInfo"))) {
+                storeStorage.setGibberellaPrincipal(Optional.of(userService.selectUserByUserName(item.get("gibberellaPrincipalInfo").trim())).map(SysUser::getUserId).orElse(0L));
+            }
+            if (StringUtils.isNotBlank(item.get("purchaseOrderId"))) {
+                storeStorage.setPurchaseOrderId(purchaseOrderService.selectPurchaseOrderByOrderNum(item.get("purchaseOrderId").trim()));
+            }
+            if (StringUtils.isNotBlank(item.get("salesOrderId"))) {
+                storeStorage.setSalesOrderId(salesOrderService.selectSalesOrderListByOrderNum(item.get("salesOrderId").trim()));
+            }
+            if (StringUtils.isNotBlank(item.get("storeUnit"))) {
+                storeStorage.setStoreUnitId(companyService.selectCompanyByName(item.get("storeUnit").trim()));
+            }
+            if (StringUtils.isNotBlank(item.get("fleet"))) {
+                storeStorage.setFleetId(companyService.selectCompanyByName(item.get("fleet").trim()));
+            }
+            if (StringUtils.isNotBlank(item.get("product"))) {
+                storeStorage.setProductId(productService.selectProductByName(item.get("product").trim()));
+            }
+            if (storeStorage.getId() == null) {
+                insertStoreStorage(storeStorage);
+            } else {
+                updateStoreStorage(storeStorage);
+                String cacheKey = CacheConstants.CACHE_DIR + String.format("%s_%s", "StoreStorage", storeStorage.getId());
+                redisCache.deleteObject(cacheKey);
+            }
+        });
+        StreamUtil.listStream(redisCache.keys(CacheConstants.CACHE_LIST_DIR + String.format("list_%s_*", "StoreStorage")))
+                .forEach(redisCache::deleteObject);
+        return importInfo.size();
+    }
+
+    @Override
+    public Long selectStoreStorageByNum(String num) {
+        return storeStorageMapper.selectStoreStorageByNum(num);
     }
 }

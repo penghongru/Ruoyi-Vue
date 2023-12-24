@@ -1,8 +1,10 @@
 package com.ruoyi.sell.mapper;
 
+import com.ruoyi.sell.domain.SalesOrder;
+import org.apache.ibatis.annotations.Param;
+
 import java.util.Date;
 import java.util.List;
-import com.ruoyi.sell.domain.SalesOrder;
 
 /**
  * 销售订单Mapper接口
@@ -68,4 +70,6 @@ public interface SalesOrderMapper {
      int deleteSalesOrderByIds(Long[] ids);
 
     int countTotal(Date date);
+
+    Long selectSalesOrderListByOrderNum(@Param("orderNum") String orderNum);
 }

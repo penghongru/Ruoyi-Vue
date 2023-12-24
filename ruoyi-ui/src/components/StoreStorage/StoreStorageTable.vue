@@ -82,7 +82,7 @@
         >删除
         </el-button>
       </el-col>
-      <el-col :span="1.5" v-if="false">
+      <el-col :span="1.5" v-if="true">
         <el-button
           type="warning"
           plain
@@ -93,14 +93,27 @@
         >导出
         </el-button>
       </el-col>
+      <el-col :span="1.5">
+        <el-button
+          type="warning"
+          plain
+          icon="el-icon-download"
+          size="mini"
+          @click="handleImport"
+          v-hasPermi="['store:storage:add']"
+        >导入
+        </el-button>
+      </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
     <el-table v-loading="loading" :data="storageList" @row-click="handleInfoDisplay"
               @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center"/>
-      <el-table-column label="采购单" align="center" prop="purchaseOrderInfo.orderNum" v-if="!dialog || purchaseOrderId != null"/>
-      <el-table-column label="销售单" align="center" prop="salesOrderInfo.orderNum" v-if="!dialog || salesOrderId != null"/>
+      <el-table-column label="采购单" align="center" prop="purchaseOrderInfo.orderNum"
+                       v-if="!dialog || purchaseOrderId != null"/>
+      <el-table-column label="销售单" align="center" prop="salesOrderInfo.orderNum"
+                       v-if="!dialog || salesOrderId != null"/>
       <el-table-column label="入库单号" align="center" prop="num"/>
       <el-table-column label="入库日期" align="center" prop="storageDate" width="180">
         <template slot-scope="scope">
@@ -113,12 +126,12 @@
       <el-table-column label="商品" align="center" prop="productInfo.name"/>
       <el-table-column label="库存" align="center" prop="stock">
         <template slot-scope="scope">
-          <el-tag>{{scope.row.stock}}</el-tag>
+          <el-tag>{{ scope.row.stock }}</el-tag>
         </template>
       </el-table-column>
       <el-table-column label="成本" align="center" prop="cost">
         <template slot-scope="scope">
-          <el-tag type="success">{{parseNum(scope.row.cost)}}</el-tag>
+          <el-tag type="success">{{ parseNum(scope.row.cost) }}</el-tag>
         </template>
       </el-table-column>
       <el-table-column label="归属" align="center" prop="belongs">
@@ -128,7 +141,6 @@
       </el-table-column>
       <el-table-column label="备注" align="center" prop="remark"/>
     </el-table>
-
     <pagination
       v-show="total>0"
       :total="total"
@@ -148,7 +160,7 @@
         </template>
         <el-descriptions-item label="采购单" v-if="!dialog || purchaseOrderId !== undefined">
           {{
-            checkParam(form.purchaseOrderInfo) ? '' :  form.purchaseOrderInfo.orderNum
+            checkParam(form.purchaseOrderInfo) ? '' : form.purchaseOrderInfo.orderNum
           }}
         </el-descriptions-item>
         <el-descriptions-item label="销售单" v-if="!dialog || salesOrderId !== undefined">
@@ -393,11 +405,58 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
+    <!-- 导入对话框 -->
+    <el-dialog title="入库单批量导入" :visible.sync="importDisplay.open" width="80vw" append-to-body>
+      <div class="app-container">
+        <el-row :gutter="20">
+          <el-col :span="1.5">
+            <el-button type="primary" plain @click="downloadTemplate">模版下载</el-button>
+          </el-col>
+          <el-col :span="6" :offset="0.5">
+            <file-upload
+              :is-import="true"
+              @importFileAdd="analysisImport"
+              v-model="importDisplay.importFile"
+              :limit="1"
+              :file-type="['xlsx']"
+            />
+          </el-col>
+          <el-col :span="2" :offset="14">
+            <el-button @click="handleImportToService">导入</el-button>
+          </el-col>
+          <el-col :span="24">
+            <el-table :data="importDisplay.importStorageList">
+              <el-table-column label="采购单号" align="center" prop="purchaseOrderId"/>
+              <el-table-column label="销售单号" align="center" prop="purchaseOrderId"/>
+              <el-table-column label="入库单号" align="center" prop="num"/>
+              <el-table-column label="入库日期" align="center" prop="storageDate"/>
+              <el-table-column label="仓库" align="center" prop="storeUnit"/>
+              <el-table-column label="车队" align="center" prop="fleet"/>
+              <el-table-column label="负责人" align="center" prop="principal"/>
+              <el-table-column label="商品" align="center" prop="product"/>
+              <el-table-column label="商品数量" align="center" prop="productCount"/>
+              <el-table-column label="商品采购单价" align="center" prop="purchaseUnitPrice"/>
+              <el-table-column label="商品开票单价" align="center" prop="purchaseInvoicePrice"/>
+              <el-table-column label="开票信息" align="center" prop="invoiceInfo"/>
+              <el-table-column label="检测日期" align="center" prop="inspectionDate"/>
+              <el-table-column label="呕吐毒素检测" align="center" prop="vomit"/>
+              <el-table-column label="赤霉毒素检测" align="center" prop="gibberella"/>
+              <el-table-column label="赤霉毒素负责人" align="center" prop="gibberellaPrincipalInfo"/>
+              <el-table-column label="过磅费用类型" align="center" prop="poundFeeType"/>
+              <el-table-column label="过磅费用" align="center" prop="poundFee"/>
+              <el-table-column label="过筛费用类型" align="center" prop="sieveFeeType"/>
+              <el-table-column label="过筛费用" align="center" prop="sieveFee"/>
+              <el-table-column label="归属" align="center" prop="belongs"/>
+            </el-table>
+          </el-col>
+        </el-row>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
 <script>
-import {listStorage, getStorage, delStorage, addStorage, updateStorage} from "@/api/store/storage";
+import {addStorage, delStorage, getStorage, importInfo, listStorage, updateStorage} from "@/api/store/storage";
 import PurchaseOrderSelect from "@/components/PurchaseOrder/PurchaseOrderSelect.vue";
 import StoreUnitSelect from "@/components/StoreUnit/StoreUnitSelect.vue";
 import FleetSelect from "@/components/Fleet/FleetSelect.vue";
@@ -405,6 +464,7 @@ import ProductSelect from "@/components/Product/ProductSelect.vue";
 import UserSelect from "@/components/SysUser/UserSelect.vue";
 import SaleOrderSelect from "@/components/SaleOrder/SaleOrderSelect.vue";
 import {checkParam, parseNum} from "../../utils/ruoyi";
+import * as XLSX from "xlsx";
 
 export default {
   props: {
@@ -437,6 +497,11 @@ export default {
   components: {SaleOrderSelect, UserSelect, ProductSelect, FleetSelect, StoreUnitSelect, PurchaseOrderSelect},
   data() {
     return {
+      importDisplay: {
+        open: false,
+        importFile: "",
+        importStorageList: [],
+      },
       // 信息弹窗
       infoDisplay: {
         open: false,
@@ -617,11 +682,63 @@ export default {
       }).catch(() => {
       });
     },
+    handleImport() {
+      this.importDisplay.open = true;
+    },
     /** 导出按钮操作 */
     handleExport() {
       this.download('store/storage/export', {
         ...this.queryParams
       }, `storage_${new Date().getTime()}.xlsx`)
+    },
+    analysisImport(file) {
+      console.log(file)
+      let fileReader = new FileReader();
+      fileReader.onload = ev => {
+        let data = ev.target.result;
+        let workbook = XLSX.read(data, {
+          type: "binary"
+        });
+        let datas = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]]);
+        console.log(datas);
+        datas.forEach(item => {
+          this.importDisplay.importStorageList.push({
+            purchaseOrderId: item["采购单号"],
+            salesOrderId: item["销售单号"],
+            num: item["入库单号"],
+            storageDate: item["入库日期"],
+            storeUnit: item["仓库"],
+            fleet: item["车队"],
+            principal: item["负责人"],
+            product: item["商品"],
+            productCount: item["商品数量"],
+            purchaseUnitPrice: item["商品采购单价"],
+            purchaseInvoicePrice: item["商品开票单价"],
+            invoiceInfo: item["开票信息"],
+            inspectionDate: item["检测日期"],
+            vomit: item["呕吐毒素检测"],
+            gibberella: item["赤霉毒素检测"],
+            gibberellaPrincipalInfo: item["赤霉毒素负责人"],
+            poundFeeType: item["过磅费用类型"],
+            poundFee: item["过磅费用"],
+            sieveFeeType: item["过筛费用类型"],
+            sieveFee: item["过筛费用"],
+            belongs: item["归属"],
+          })
+        })
+      }
+      fileReader.readAsBinaryString(file)
+      this.importDisplay.importFile = file.name
+    },
+    handleImportToService(){
+      importInfo(this.importDisplay.importStorageList).then(res => {
+        this.$modal.msgSuccess("导入成功");
+        this.importDisplay.open=false;
+        this.getList();
+      })
+    },
+    downloadTemplate() {
+      this.download('basic/template/download/storage', {}, `入库单导入模版.xlsx`)
     }
   }
 };

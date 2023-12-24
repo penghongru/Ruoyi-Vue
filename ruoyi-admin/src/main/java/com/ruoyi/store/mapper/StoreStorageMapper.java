@@ -1,8 +1,10 @@
 package com.ruoyi.store.mapper;
 
+import com.ruoyi.store.domain.StoreStorage;
+import org.apache.ibatis.annotations.Param;
+
 import java.util.Date;
 import java.util.List;
-import com.ruoyi.store.domain.StoreStorage;
 
 /**
  * 入库Mapper接口
@@ -68,4 +70,6 @@ public interface StoreStorageMapper {
      int deleteStoreStorageByIds(Long[] ids);
 
     int countTotal(Date date);
+
+    Long selectStoreStorageByNum(@Param("num") String num);
 }

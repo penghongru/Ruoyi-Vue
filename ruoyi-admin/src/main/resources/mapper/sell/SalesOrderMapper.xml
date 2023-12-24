@@ -80,6 +80,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             where create_time &gt;= #{date}
         </if>
     </select>
+    <select id="selectSalesOrderListByOrderNum" resultType="java.lang.Long">
+        select id from jiayuhua_sales_order where order_num = #{orderNum} order by create_time desc limit 1
+    </select>
 
     <insert id="insertSalesOrder" parameterType="SalesOrder" useGeneratedKeys="true" keyProperty="id">
         insert into jiayuhua_sales_order

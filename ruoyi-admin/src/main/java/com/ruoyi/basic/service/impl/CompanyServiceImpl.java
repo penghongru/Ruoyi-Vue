@@ -1,24 +1,19 @@
 package com.ruoyi.basic.service.impl;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
-
-import com.ruoyi.basic.domain.*;
-import com.ruoyi.basic.mapper.AppendixMapper;
-import com.ruoyi.basic.mapper.RelCompanyAppendixMapper;
+import com.ruoyi.basic.domain.Company;
+import com.ruoyi.basic.domain.CompanyWrapper;
+import com.ruoyi.basic.mapper.CompanyMapper;
 import com.ruoyi.basic.service.IAppendixService;
+import com.ruoyi.basic.service.ICompanyService;
 import com.ruoyi.basic.service.ISalesAreaService;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.RequestThreadLocalUtil;
 import com.ruoyi.system.service.ISysUserService;
 import org.springframework.stereotype.Service;
-import com.ruoyi.basic.mapper.CompanyMapper;
-import com.ruoyi.basic.service.ICompanyService;
-import com.ruoyi.common.utils.RequestThreadLocalUtil;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.util.List;
 
 /**
  * 公司Service业务层处理
@@ -142,5 +137,10 @@ public class CompanyServiceImpl implements ICompanyService {
     public int deleteCompanyById(Long id) {
         appendixService.deleteAppendixList(wrapper(selectCompanyById(id)));
         return companyMapper.deleteCompanyById(id);
+    }
+
+    @Override
+    public Long selectCompanyByName(String name) {
+        return companyMapper.selectCompanyByName(name);
     }
 }

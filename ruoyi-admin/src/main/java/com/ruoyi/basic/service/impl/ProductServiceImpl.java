@@ -1,15 +1,14 @@
 package com.ruoyi.basic.service.impl;
 
-import java.util.List;
-import com.ruoyi.common.utils.DateUtils;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import com.ruoyi.basic.mapper.ProductMapper;
 import com.ruoyi.basic.domain.Product;
+import com.ruoyi.basic.mapper.ProductMapper;
 import com.ruoyi.basic.service.IProductService;
+import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.RequestThreadLocalUtil;
+import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.List;
 
 /**
  * 商品Service业务层处理
@@ -106,5 +105,10 @@ public class ProductServiceImpl implements IProductService {
     @Override
     public int deleteProductById(Long id) {
         return productMapper.deleteProductById(id);
+    }
+
+    @Override
+    public Long selectProductByName(String name) {
+        return productMapper.selectProductByName(name);
     }
 }

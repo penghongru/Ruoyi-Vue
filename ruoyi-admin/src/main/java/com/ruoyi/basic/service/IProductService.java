@@ -1,7 +1,8 @@
 package com.ruoyi.basic.service;
 
-import java.util.List;
 import com.ruoyi.basic.domain.Product;
+
+import java.util.List;
 
 /**
  * 商品Service接口
@@ -65,4 +66,6 @@ public interface IProductService {
      * @return 结果
      */
      int deleteProductById(Long id);
+
+    Long selectProductByName(String name);
 }

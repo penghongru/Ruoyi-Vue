@@ -172,4 +172,9 @@ public class SalesOrderServiceImpl implements ISalesOrderService {
     public int countTotal(Date date) {
         return salesOrderMapper.countTotal(date);
     }
+
+    @Override
+    public Long selectSalesOrderListByOrderNum(String orderNum) {
+        return salesOrderMapper.selectSalesOrderListByOrderNum(orderNum);
+    }
 }

@@ -1,9 +1,11 @@
 package com.ruoyi.store.service;
 
-import java.util.Date;
-import java.util.List;
 import com.ruoyi.store.domain.StoreStorage;
 import com.ruoyi.store.domain.StoreStorageWrapper;
+
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
 
 /**
  * 入库Service接口
@@ -71,4 +73,8 @@ public interface IStoreStorageService {
      int deleteStoreStorageById(Long id);
 
     int countTotal(Date date);
+
+    int importStorage(List<Map<String, String>> importInfo);
+
+    Long selectStoreStorageByNum(String num);
 }

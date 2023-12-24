@@ -43,7 +43,7 @@
 </template>
 
 <script>
-import { getToken } from "@/utils/auth";
+import {getToken} from "@/utils/auth";
 
 export default {
   name: "FileUpload",
@@ -69,6 +69,11 @@ export default {
     isShowTip: {
       type: Boolean,
       default: true
+    },
+    // 导入解析
+    isImport: {
+      type: Boolean,
+      default: false
     }
   },
   data() {
@@ -125,6 +130,10 @@ export default {
           this.$modal.msgError(`文件格式不正确, 请上传${this.fileType.join("/")}格式文件!`);
           return false;
         }
+      }
+      if (this.isImport) {
+        this.$emit("importFileAdd",file);
+        return false;
       }
       // 校检文件大小
       if (this.fileSize) {

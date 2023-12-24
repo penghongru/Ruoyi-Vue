@@ -1,25 +1,31 @@
 package com.ruoyi.purchase.service.impl;
 
-import java.beans.Transient;
-import java.util.*;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
-
 import com.ruoyi.basic.service.ICompanyService;
 import com.ruoyi.basic.service.IProductService;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.RequestThreadLocalUtil;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.finance.domain.PaymentBill;
 import com.ruoyi.finance.service.IPaymentBillService;
-import com.ruoyi.purchase.domain.*;
-import com.ruoyi.purchase.service.*;
+import com.ruoyi.purchase.domain.FinanceAgreementWrapper;
+import com.ruoyi.purchase.domain.PurchaseOrder;
+import com.ruoyi.purchase.domain.PurchaseOrderWrapper;
+import com.ruoyi.purchase.domain.RelPurchaseFinance;
+import com.ruoyi.purchase.mapper.PurchaseOrderMapper;
+import com.ruoyi.purchase.service.IFinanceAgreementService;
+import com.ruoyi.purchase.service.IPurchaseOrderService;
+import com.ruoyi.purchase.service.IRelPurchaseFinanceService;
 import com.ruoyi.system.service.ISysUserService;
 import com.ruoyi.utils.FeeUtil;
 import org.springframework.stereotype.Service;
-import com.ruoyi.purchase.mapper.PurchaseOrderMapper;
-import com.ruoyi.common.utils.RequestThreadLocalUtil;
 
 import javax.annotation.Resource;
+import java.beans.Transient;
+import java.util.Date;
+import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * 采购单Service业务层处理
@@ -230,5 +236,10 @@ public class PurchaseOrderServiceImpl implements IPurchaseOrderService {
     @Override
     public int countTotal(Date date) {
         return purchaseOrderMapper.countTotal(date);
+    }
+
+    @Override
+    public Long selectPurchaseOrderByOrderNum(String orderNum) {
+        return purchaseOrderMapper.selectPurchaseOrderByOrderNum(orderNum);
     }
 }

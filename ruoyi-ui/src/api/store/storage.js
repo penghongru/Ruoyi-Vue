@@ -17,6 +17,14 @@ export function getStorage(id) {
   })
 }
 
+// 导入
+export function importInfo(data) {
+  return request({
+    url: '/store/storage/import',
+    method: 'post',
+    data: data
+  })
+}
 // 新增入库
 export function addStorage(data) {
   return request({

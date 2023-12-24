@@ -1,7 +1,9 @@
 package com.ruoyi.basic.mapper;
 
-import java.util.List;
 import com.ruoyi.basic.domain.Company;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
 
 /**
  * 公司Mapper接口
@@ -65,4 +67,6 @@ public interface CompanyMapper {
      * @return 结果
      */
      int deleteCompanyByIds(Long[] ids);
+
+    Long selectCompanyByName(@Param("name") String name);
 }

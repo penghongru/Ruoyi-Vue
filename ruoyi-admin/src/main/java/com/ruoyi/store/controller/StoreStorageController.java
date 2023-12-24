@@ -1,26 +1,20 @@
 package com.ruoyi.store.controller;
 
-import java.util.List;
-import javax.annotation.Resource;
-import javax.servlet.http.HttpServletResponse;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
+import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
+import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.store.domain.StoreStorage;
 import com.ruoyi.store.service.IStoreStorageService;
-import com.ruoyi.common.utils.poi.ExcelUtil;
-import com.ruoyi.common.core.page.TableDataInfo;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
+import javax.annotation.Resource;
+import javax.servlet.http.HttpServletResponse;
+import java.util.List;
+import java.util.Map;
 
 /**
  * 入库Controller
@@ -55,6 +49,16 @@ public class StoreStorageController extends BaseController {
         List<StoreStorage> list = storeStorageService.selectStoreStorageList(storeStorage);
         ExcelUtil<StoreStorage> util = new ExcelUtil<StoreStorage>(StoreStorage.class);
         util.exportExcel(response, list, "入库数据");
+    }
+
+    /**
+     * 导入
+     */
+    @PreAuthorize("@ss.hasPermi('store:storage:add')")
+    @Log(title = "导入", businessType = BusinessType.INSERT)
+    @PostMapping("/import")
+    public AjaxResult importInfo(@RequestBody List<Map<String,String>> importInfo) {
+        return AjaxResult.success(storeStorageService.importStorage(importInfo));
     }
 
     /**

@@ -1,8 +1,9 @@
 package com.ruoyi.basic.service;
 
-import java.util.List;
 import com.ruoyi.basic.domain.Company;
 import com.ruoyi.basic.domain.CompanyWrapper;
+
+import java.util.List;
 
 /**
  * 公司Service接口
@@ -60,4 +61,6 @@ public interface ICompanyService {
      * @return 结果
      */
      int deleteCompanyById(Long id);
+
+    Long selectCompanyByName(String name);
 }

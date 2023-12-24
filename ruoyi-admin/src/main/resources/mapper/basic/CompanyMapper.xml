@@ -103,6 +103,9 @@
         <include refid="selectCompanyVo"/>
         where id = #{id}
     </select>
+    <select id="selectCompanyByName" resultType="java.lang.Long">
+        select id from jiayuhua_company where name = #{name} order by create_time desc limit 1
+    </select>
 
     <insert id="insertCompany" parameterType="Company" useGeneratedKeys="true" keyProperty="id">
         insert into jiayuhua_company

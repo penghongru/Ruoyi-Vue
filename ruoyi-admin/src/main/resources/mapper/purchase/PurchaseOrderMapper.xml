@@ -74,6 +74,9 @@
             where create_time &gt;= #{date}
         </if>
     </select>
+    <select id="selectPurchaseOrderByOrderNum" resultType="java.lang.Long">
+        select id from jiayuhua_purchase_order where order_num = #{orderNum} order by create_time desc limit 1
+    </select>
 
     <insert id="insertPurchaseOrder" parameterType="PurchaseOrder" useGeneratedKeys="true" keyProperty="id">
         insert into jiayuhua_purchase_order

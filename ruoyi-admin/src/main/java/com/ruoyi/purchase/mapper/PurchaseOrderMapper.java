@@ -1,9 +1,10 @@
 package com.ruoyi.purchase.mapper;
 
-import java.util.Date;
-import java.util.List;
 import com.ruoyi.purchase.domain.PurchaseOrder;
 import org.apache.ibatis.annotations.Param;
+
+import java.util.Date;
+import java.util.List;
 
 /**
  * 采购单Mapper接口
@@ -69,4 +70,6 @@ public interface PurchaseOrderMapper {
      int deletePurchaseOrderByIds(Long[] ids);
 
     int countTotal(@Param("date") Date date);
+
+    Long selectPurchaseOrderByOrderNum(@Param("orderNum") String orderNum);
 }

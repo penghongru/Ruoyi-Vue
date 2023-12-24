@@ -1,7 +1,9 @@
 package com.ruoyi.basic.mapper;
 
-import java.util.List;
 import com.ruoyi.basic.domain.Product;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
 
 /**
  * 商品Mapper接口
@@ -65,4 +67,6 @@ public interface ProductMapper {
      * @return 结果
      */
      int deleteProductByIds(Long[] ids);
+
+    Long selectProductByName(@Param("name") String name);
 }
