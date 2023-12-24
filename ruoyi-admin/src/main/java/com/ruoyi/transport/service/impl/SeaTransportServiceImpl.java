@@ -219,4 +219,9 @@ public class SeaTransportServiceImpl implements ISeaTransportService {
     public int countTotal(Date date) {
         return seaTransportMapper.countTotal(date);
     }
+
+    @Override
+    public Long selectSeaTransportByVoyage(String voyage) {
+        return seaTransportMapper.selectSeaTransportByVoyage(voyage);
+    }
 }

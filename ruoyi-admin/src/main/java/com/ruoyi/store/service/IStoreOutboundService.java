@@ -79,4 +79,6 @@ public interface IStoreOutboundService {
     int countTotal(Date date);
 
     int importOutbound(List<Map<String, Object>> importInfo);
+
+    Long selectStoreOutboundByNum(String num);
 }

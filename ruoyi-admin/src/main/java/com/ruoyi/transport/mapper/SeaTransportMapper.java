@@ -1,8 +1,10 @@
 package com.ruoyi.transport.mapper;
 
+import com.ruoyi.transport.domain.SeaTransport;
+import org.apache.ibatis.annotations.Param;
+
 import java.util.Date;
 import java.util.List;
-import com.ruoyi.transport.domain.SeaTransport;
 
 /**
  * 海运Mapper接口
@@ -68,4 +70,6 @@ public interface SeaTransportMapper {
      int deleteSeaTransportByIds(Long[] ids);
 
     int countTotal(Date date);
+
+    Long selectSeaTransportByVoyage(@Param("voyage") String voyage);
 }

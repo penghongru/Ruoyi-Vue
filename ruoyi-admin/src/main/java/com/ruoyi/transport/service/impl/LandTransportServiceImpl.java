@@ -1,14 +1,8 @@
 package com.ruoyi.transport.service.impl;
 
-import java.beans.Transient;
-import java.util.Date;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.stream.Stream;
-
 import com.ruoyi.basic.service.ICompanyService;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.RequestThreadLocalUtil;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.finance.domain.PaymentBill;
@@ -18,15 +12,22 @@ import com.ruoyi.sell.domain.SalesOrderDetail;
 import com.ruoyi.sell.service.ISalesOrderDetailService;
 import com.ruoyi.sell.service.ISalesOrderService;
 import com.ruoyi.system.service.ISysUserService;
-import com.ruoyi.transport.domain.*;
+import com.ruoyi.transport.domain.LandTransport;
+import com.ruoyi.transport.domain.LandTransportWrapper;
+import com.ruoyi.transport.domain.SeaTransport;
+import com.ruoyi.transport.mapper.LandTransportMapper;
 import com.ruoyi.transport.service.IContainerService;
+import com.ruoyi.transport.service.ILandTransportService;
 import com.ruoyi.transport.service.ISeaTransportService;
 import org.springframework.stereotype.Service;
-import com.ruoyi.transport.mapper.LandTransportMapper;
-import com.ruoyi.transport.service.ILandTransportService;
-import com.ruoyi.common.utils.RequestThreadLocalUtil;
 
 import javax.annotation.Resource;
+import java.beans.Transient;
+import java.util.Date;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.stream.Stream;
 
 /**
  * 陆运Service业务层处理
@@ -542,5 +543,10 @@ public class LandTransportServiceImpl implements ILandTransportService {
     @Override
     public int countTotal(Date date) {
         return landTransportMapper.countTotal(date);
+    }
+
+    @Override
+    public Long selectLandTransportByNum(String num) {
+        return landTransportMapper.selectLandTransportByNum(num);
     }
 }

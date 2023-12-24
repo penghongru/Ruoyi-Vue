@@ -1,9 +1,11 @@
 package com.ruoyi.transport.service;
 
-import java.util.Date;
-import java.util.List;
 import com.ruoyi.transport.domain.Container;
 import com.ruoyi.transport.domain.ContainerWrapper;
+
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
 
 /**
  * 集装箱Service接口
@@ -73,4 +75,8 @@ public interface IContainerService {
      int deleteContainerById(Long id);
 
     int countTotal(Date date);
+
+    int importContainer(List<Map<String, String>> importInfo);
+
+    Long selectContainerByNum(String num);
 }

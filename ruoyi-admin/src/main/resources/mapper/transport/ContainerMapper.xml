@@ -272,6 +272,9 @@
             where create_time &gt;= #{date}
         </if>
     </select>
+    <select id="selectContainerByNum" resultType="java.lang.Long">
+        select id from jiayuhua_container where num = #{num} order by create_time desc limit 1
+    </select>
 
     <insert id="insertContainer" parameterType="Container" useGeneratedKeys="true" keyProperty="id">
         insert into jiayuhua_container

@@ -1,8 +1,10 @@
 package com.ruoyi.transport.mapper;
 
+import com.ruoyi.transport.domain.Container;
+import org.apache.ibatis.annotations.Param;
+
 import java.util.Date;
 import java.util.List;
-import com.ruoyi.transport.domain.Container;
 
 /**
  * 集装箱Mapper接口
@@ -68,4 +70,6 @@ public interface ContainerMapper {
      int deleteContainerByIds(Long[] ids);
 
     int countTotal(Date date);
+
+    Long selectContainerByNum(@Param("num") String num);
 }

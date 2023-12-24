@@ -17,6 +17,14 @@ export function getPackage(id) {
   })
 }
 
+// 导入
+export function importInfo(data) {
+  return request({
+    url: '/transport/package/import',
+    method: 'post',
+    data: data
+  })
+}
 // 新增集装箱
 export function addPackage(data) {
   return request({

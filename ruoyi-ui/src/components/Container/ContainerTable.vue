@@ -117,6 +117,17 @@
         >导出
         </el-button>
       </el-col>
+      <el-col :span="1.5">
+        <el-button
+          type="warning"
+          plain
+          icon="el-icon-download"
+          size="mini"
+          @click="handleImport"
+          v-hasPermi="['store:storage:add']"
+        >导入
+        </el-button>
+      </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
@@ -1631,11 +1642,56 @@
     <el-dialog title="异常信息" :visible.sync="exceptionDisplay.open" width="60vw" append-to-body>
       <ship-package-exception-table v-model="exceptionDisplay.packageId"/>
     </el-dialog>
+    <!-- 导入对话框 -->
+    <el-dialog title="入库单批量导入" :visible.sync="importDisplay.open" width="80vw" append-to-body>
+      <div class="app-container">
+        <el-row :gutter="20">
+          <el-col :span="1.5">
+            <el-button type="primary" plain @click="downloadTemplate">模版下载</el-button>
+          </el-col>
+          <el-col :span="6" :offset="0.5">
+            <file-upload
+              :is-import="true"
+              @importFileAdd="analysisImport"
+              v-model="importDisplay.importFile"
+              :limit="1"
+              :file-type="['xlsx']"
+            />
+          </el-col>
+          <el-col :span="2" :offset="14">
+            <el-button @click="handleImportToService">导入</el-button>
+          </el-col>
+          <el-col :span="24">
+            <el-table :data="importDisplay.importStorageList">
+              <el-table-column label="集装箱编号" align="center" prop="num"/>
+              <el-table-column label="集装箱状态" align="center" prop="status"/>
+              <el-table-column label="海运" align="center" prop="seaTransport"/>
+              <el-table-column label="商品" align="center" prop="product"/>
+              <el-table-column label="商品数量" align="center" prop="productCount"/>
+              <el-table-column label="商品开票价" align="center" prop="productInvoicePrice"/>
+              <el-table-column label="出库单" align="center" prop="outbound"/>
+              <el-table-column label="装箱日期" align="center" prop="packageDate"/>
+              <el-table-column label="质检日期" align="center" prop="inspectDate"/>
+              <el-table-column label="启运仓库" align="center" prop="startStore"/>
+              <el-table-column label="启运港启运仓陆运" align="center" prop="startLandTransport"/>
+              <el-table-column label="启运港磅重" align="center" prop="startPortPoundWeight"/>
+              <el-table-column label="启运港口" align="center" prop="startPort"/>
+              <el-table-column label="目的港口" align="center" prop="targetPort"/>
+              <el-table-column label="目的港磅重" align="center" prop="targetPortPoundWeight"/>
+              <el-table-column label="卸船日期" align="center" prop="unloadDate"/>
+              <el-table-column label="目的仓库" align="center" prop="targetStore"/>
+              <el-table-column label="目的仓陆运" align="center" prop="targetLandTransport"/>
+              <el-table-column label="入库单" align="center" prop="storage"/>
+            </el-table>
+          </el-col>
+        </el-row>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
 <script>
-import {listPackage, getPackage, delPackage, addPackage, updatePackage} from "@/api/transport/package";
+import {addPackage, delPackage, getPackage, importInfo, listPackage, updatePackage} from "@/api/transport/package";
 import ProductSelect from "@/components/Product/ProductSelect.vue";
 import StoreOutboundSelect from "@/components/StoreOutbound/StoreOutboundSelect.vue";
 import UserSelect from "@/components/SysUser/UserSelect.vue";
@@ -1646,6 +1702,8 @@ import LandTransportSelect from "@/components/LandTransport/LandTransportSelect.
 import SeaTransportSelect from "@/components/SeaTransport/SeaTransportSelect.vue";
 import {checkParam, parseNum} from "../../utils/ruoyi";
 import ShipPackageExceptionTable from "@/components/ShipPackageException/ShipPackageExceptionTable.vue";
+import * as XLSX from "xlsx";
+
 export default {
   props: {
     value: {
@@ -1715,6 +1773,11 @@ export default {
       exceptionDisplay: {
         open: false,
         packageId: null,
+      },
+      importDisplay: {
+        open: false,
+        importFile: "",
+        importStorageList: [],
       },
       // 信息弹窗
       infoDisplay: {
@@ -2109,6 +2172,146 @@ export default {
       this.download('transport/package/export', {
         ...this.queryParams
       }, `package_${new Date().getTime()}.xlsx`)
+    },
+    handleImport() {
+      this.importDisplay.open = true;
+    },
+    analysisImport(file) {
+      console.log(file)
+      let fileReader = new FileReader();
+      fileReader.onload = ev => {
+        let data = ev.target.result;
+        let workbook = XLSX.read(data, {
+          type: "binary"
+        });
+        let datas = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]]);
+        console.log(datas);
+        while (this.importDisplay.importStorageList.length > 0) {
+          this.importDisplay.importStorageList.shift();
+        }
+        datas.forEach(item => {
+          this.importDisplay.importStorageList.push({
+            num: item["集装箱编号"],
+            status: item["集装箱状态"],
+            seaTransport: item["海运"],
+            product: item["商品"],
+            productCount: item["商品数量"],
+            productInvoicePrice: item["商品开票价"],
+            dropCount: item["运输损失"],
+            outbound: item["出库单"],
+            packageDate: item["装箱日期"],
+            weather: item["天气"],
+            packageAddress: item["装箱地址"],
+            packagePrincipal: item["装箱负责人"],
+            inspectDate: item["质检日期"],
+            inspectSealNum: item["质检封号"],
+            inspectPackageCapacity: item["集装箱容量"],
+            inspectPackageWeight: item["集装箱重量"],
+            inspectInboundTrumpet: item["进港小号"],
+            inspectMoistureContent: item["水分含量"],
+            inspectDamageRatio: item["霉变与坏死率%"],
+            inspectExtQualityStatus: item["其他粮质情况"],
+            inspectQualityType: item["粮质分类"],
+            inspectOrigin: item["产地"],
+            inspectStick: item["是否粘贴"],
+            inspectFoam: item["是否打发泡"],
+            inspectMedic: item["是否投药"],
+            inspectVomitoxin: item["呕吐毒素"],
+            inspectGibberellins: item["赤霉毒素"],
+            inspectPrincipal: item["质检负责人"],
+            startStore: item["启运仓库"],
+            startLandTransport: item["启运港启运仓陆运"],
+            startPortPoundDate: item["启运港磅重日期"],
+            startPortPoundNum: item["启运港磅单编号"],
+            startPortPoundWeight: item["启运港磅重"],
+            startPortPoundPrincipal: item["启运港港磅负责人"],
+            startPort: item["启运港口"],
+            startPortChargeFee: item["启运港港杂费"],
+            startPortChargeFeeType: item["启运港港杂费类型"],
+            startPortChargeFeeBelongs: item["启运港港杂费归属"],
+            startPortBillFee: item["启运港打单费"],
+            startPortBillFeeType: item["启运港打单费类型"],
+            startPortBillFeeBelongs: item["启运港打单费归属"],
+            startPortOrderFee: item["启运港办单费"],
+            startPortOrderFeeType: item["启运港办单费类型"],
+            startPortOrderFeeBelongs: item["启运港办单费归属"],
+            startPortInvoiceFee: item["启运港开票费"],
+            startPortInvoiceFeeType: item["启运港开票费类型"],
+            startPortInvoiceFeeBelongs: item["启运港开票费归属"],
+            startPortPoundFee: item["启运港过磅费"],
+            startPortPoundFeeType: item["启运港过磅费类型"],
+            startPortPoundFeeBelongs: item["启运港过磅费归属"],
+            startPortWashFee: item["启运港洗箱费"],
+            startPortWashFeeType: item["启运港洗箱费类型"],
+            startPortWashFeeBelongs: item["启运港洗箱费归属"],
+            startPortFixFee: item["启运港修箱费"],
+            startPortFixFeeType: item["启运港修箱费类型"],
+            startPortFixFeeBelongs: item["启运港修箱费归属"],
+            startPortExtFee: item["启运港其他费用"],
+            startPortExtFeeType: item["启运港其他费用类型"],
+            startPortExtFeeBelongs: item["启运港其他费用归属"],
+            targetPort: item["目的港口"],
+            targetPortChargeFee: item["目的港港杂费"],
+            targetPortChargeFeeType: item["目的港港杂费类型"],
+            targetPortChargeFeeBelongs: item["目的港港杂费归属"],
+            targetPortBillFee: item["目的港打单费"],
+            targetPortBillFeeType: item["目的港打单费类型"],
+            targetPortBillFeeBelongs: item["目的港打单费归属"],
+            targetPortOrderFee: item["目的港办单费"],
+            targetPortOrderFeeType: item["目的港办单费类型"],
+            targetPortOrderFeeBelongs: item["目的港办单费归属"],
+            targetPortInvoiceFee: item["目的港开票费"],
+            targetPortInvoiceFeeType: item["目的港开票费类型"],
+            targetPortInvoiceFeeBelongs: item["目的港开票费归属"],
+            targetPortPoundFee: item["目的港过磅费"],
+            targetPortPoundFeeType: item["目的港过磅费类型"],
+            targetPortPoundFeeBelongs: item["目的港过磅费归属"],
+            targetPortDelayFee: item["目的港滞箱费"],
+            targetPortDelayFeeType: item["目的港滞箱费类型"],
+            targetPortDelayFeeBelongs: item["目的港滞箱费归属"],
+            targetPortWashFee: item["目的港洗箱费"],
+            targetPortWashFeeType: item["目的港洗箱费类型"],
+            targetPortWashFeeBelongs: item["目的港洗箱费归属"],
+            targetPortFixFee: item["目的港修箱费"],
+            targetPortFixFeeType: item["目的港修箱费类型"],
+            targetPortFixFeeBelongs: item["目的港修箱费归属"],
+            targetPortReturnFee: item["目的港还柜费"],
+            targetPortReturnFeeType: item["目的港还柜费类型"],
+            targetPortReturnFeeBelongs: item["目的港还柜费归属"],
+            targetPortThcFee: item["目的港thc费"],
+            targetPortThcFeeType: item["目的港thc费类型"],
+            targetPortThcFeeBelongs: item["目的港thc费归属"],
+            targetPortInfoFee: item["目的港电子信息服务费"],
+            targetPortInfoFeeType: item["目的港电子信息服务费类型"],
+            targetPortInfoFeeBelongs: item["目的港电子信息服务费归属"],
+            targetPortExtFee: item["目的港其他费用"],
+            targetPortExtFeeType: item["目的港其他费用类型"],
+            targetPortExtFeeBelongs: item["目的港其他费用归属"],
+            targetPortPoundDate: item["目的港磅重日期"],
+            targetPortPoundNum: item["目的港磅单编号"],
+            targetPortPoundWeight: item["目的港磅重"],
+            targetPortPoundPrincipal: item["目的港港磅负责人"],
+            unloadDate: item["卸船日期"],
+            unloadFreeDays: item["免堆期(天)"],
+            unloadPrincipal: item["卸船负责人"],
+            targetStore: item["目的仓库"],
+            targetLandTransport: item["目的仓陆运"],
+            storage: item["入库单"],
+          })
+        })
+      }
+      fileReader.readAsBinaryString(file)
+      this.importDisplay.importFile = file.name
+    },
+    handleImportToService(){
+      importInfo(this.importDisplay.importStorageList).then(res => {
+        this.$modal.msgSuccess("导入成功");
+        this.importDisplay.open=false;
+        this.getList();
+      })
+    },
+    downloadTemplate() {
+      this.download('basic/template/download/container', {}, `集装箱导入模版.xlsx`)
     }
   }
 };

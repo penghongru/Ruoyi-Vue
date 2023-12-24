@@ -1,9 +1,10 @@
 package com.ruoyi.transport.service;
 
-import java.util.Date;
-import java.util.List;
 import com.ruoyi.transport.domain.LandTransport;
 import com.ruoyi.transport.domain.LandTransportWrapper;
+
+import java.util.Date;
+import java.util.List;
 
 /**
  * 陆运Service接口
@@ -71,4 +72,6 @@ public interface ILandTransportService {
      int deleteLandTransportById(Long id);
 
     int countTotal(Date date);
+
+    Long selectLandTransportByNum(String num);
 }

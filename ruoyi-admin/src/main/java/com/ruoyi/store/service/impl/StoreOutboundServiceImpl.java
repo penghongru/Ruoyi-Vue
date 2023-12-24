@@ -193,7 +193,8 @@ public class StoreOutboundServiceImpl implements IStoreOutboundService {
         return importInfo.size();
     }
 
-    private Long selectStoreOutboundByNum(String num) {
+    @Override
+    public  Long selectStoreOutboundByNum(String num) {
         return storeOutboundMapper.selectStoreOutboundByNum(num);
     }
 

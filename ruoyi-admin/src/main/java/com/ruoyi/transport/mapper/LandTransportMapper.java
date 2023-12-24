@@ -1,8 +1,10 @@
 package com.ruoyi.transport.mapper;
 
+import com.ruoyi.transport.domain.LandTransport;
+import org.apache.ibatis.annotations.Param;
+
 import java.util.Date;
 import java.util.List;
-import com.ruoyi.transport.domain.LandTransport;
 
 /**
  * 陆运Mapper接口
@@ -68,4 +70,6 @@ public interface LandTransportMapper {
      int deleteLandTransportByIds(Long[] ids);
 
     int countTotal(Date date);
+
+    Long selectLandTransportByNum(@Param("num") String num);
 }

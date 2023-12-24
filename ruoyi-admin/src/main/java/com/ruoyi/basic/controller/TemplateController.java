@@ -58,7 +58,7 @@ public class TemplateController extends BaseController {
                     break;
                 case "sales":
                     filename = "销售提货模版.xlsx";
-                    path = "template/销售提货模版.xlsx";
+                    path = "template/销售提货模板.xlsx";
                     break;
                 default:
                     return;
