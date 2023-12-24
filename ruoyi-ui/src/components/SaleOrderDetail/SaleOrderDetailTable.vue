@@ -49,7 +49,7 @@
           v-hasPermi="['sell:sales_order_detail:remove']"
         >删除</el-button>
       </el-col>
-      <el-col :span="1.5">
+      <el-col :span="1.5" v-if="false">
         <el-button
           type="warning"
           plain
@@ -64,7 +64,6 @@
 
     <el-table v-loading="loading" :data="sales_order_detailList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="运单面板编号" align="center" prop="shipPackageInfo.shipOrderInfo.transportPanelId" />
       <el-table-column label="销售订单" align="center" prop="salesOrderInfo.orderNum" />
       <el-table-column label="销售客户" align="center" prop="salesOrderInfo.customerInfo.name" />
       <el-table-column label="合同单价" align="center" prop="salesOrderInfo.orderUnitPrice" />
