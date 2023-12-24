@@ -1,28 +1,25 @@
 package com.ruoyi.sell.service.impl;
 
+import com.ruoyi.basic.service.ICompanyService;
+import com.ruoyi.basic.service.IProductService;
+import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.RequestThreadLocalUtil;
+import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.finance.domain.ReceiveBill;
+import com.ruoyi.finance.service.IReceiveBillService;
+import com.ruoyi.sell.domain.SalesOrder;
+import com.ruoyi.sell.domain.SalesOrderWrapper;
+import com.ruoyi.sell.mapper.SalesOrderMapper;
+import com.ruoyi.sell.service.ISalesOrderService;
+import com.ruoyi.system.service.ISysUserService;
+import org.springframework.stereotype.Service;
+
+import javax.annotation.Resource;
 import java.beans.Transient;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Stream;
-
-import com.ruoyi.basic.service.ICompanyService;
-import com.ruoyi.basic.service.IPortService;
-import com.ruoyi.basic.service.IProductService;
-import com.ruoyi.common.utils.DateUtils;
-import com.ruoyi.common.utils.StreamUtil;
-import com.ruoyi.finance.domain.ReceiveBill;
-import com.ruoyi.finance.service.IReceiveBillService;
-import com.ruoyi.sell.domain.SalesOrderWrapper;
-import com.ruoyi.sell.service.ICustomerService;
-import com.ruoyi.system.service.ISysUserService;
-import org.springframework.stereotype.Service;
-import com.ruoyi.sell.mapper.SalesOrderMapper;
-import com.ruoyi.sell.domain.SalesOrder;
-import com.ruoyi.sell.service.ISalesOrderService;
-import com.ruoyi.common.utils.RequestThreadLocalUtil;
-
-import javax.annotation.Resource;
 
 /**
  * 销售订单Service业务层处理
@@ -37,9 +34,6 @@ public class SalesOrderServiceImpl implements ISalesOrderService {
 
     @Resource
     private ISysUserService userService;
-
-    @Resource
-    private IPortService portService;
 
     @Resource
     private ICompanyService companyService;
@@ -61,7 +55,7 @@ public class SalesOrderServiceImpl implements ISalesOrderService {
             wrapper.setProductInfo(productService.selectProductById(wrapper.getProductId()));
         }
         if (Objects.nonNull(wrapper.getDeliveryPortId())) {
-            wrapper.setDeliveryPortInfo(portService.wrapper(portService.selectPortById(wrapper.getDeliveryPortId())));
+            wrapper.setDeliveryPortInfo(companyService.wrapper(companyService.selectCompanyById(wrapper.getDeliveryPortId())));
         }
         if (Objects.nonNull(wrapper.getPrincipal())) {
             wrapper.setPrincipalInfo(userService.selectUserById(wrapper.getPrincipal()));

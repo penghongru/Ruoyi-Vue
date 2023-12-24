@@ -4,7 +4,6 @@ import com.ruoyi.basic.service.impl.AppendixSource;
 import com.ruoyi.basic.service.impl.AppendixWrapper;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.utils.bean.BeanUtils;
-import com.ruoyi.transport.domain.ShipCompany;
 
 import java.util.List;
 

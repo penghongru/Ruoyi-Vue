@@ -1,20 +1,18 @@
 package com.ruoyi.sell.service.impl;
 
-import java.util.List;
-
 import com.ruoyi.basic.service.ICompanyService;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.RequestThreadLocalUtil;
+import com.ruoyi.sell.domain.SalesRate;
 import com.ruoyi.sell.domain.SalesRateWrapper;
-import com.ruoyi.sell.service.ICustomerService;
+import com.ruoyi.sell.mapper.SalesRateMapper;
 import com.ruoyi.sell.service.ISalesOrderService;
+import com.ruoyi.sell.service.ISalesRateService;
 import com.ruoyi.system.service.ISysUserService;
 import org.springframework.stereotype.Service;
-import com.ruoyi.sell.mapper.SalesRateMapper;
-import com.ruoyi.sell.domain.SalesRate;
-import com.ruoyi.sell.service.ISalesRateService;
-import com.ruoyi.common.utils.RequestThreadLocalUtil;
 
 import javax.annotation.Resource;
+import java.util.List;
 
 /**
  * 销售评分Service业务层处理

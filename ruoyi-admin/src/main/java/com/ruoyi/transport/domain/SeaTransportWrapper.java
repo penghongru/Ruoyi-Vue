@@ -1,12 +1,8 @@
 package com.ruoyi.transport.domain;
 
-import com.ruoyi.basic.domain.Appendix;
 import com.ruoyi.basic.domain.CompanyWrapper;
-import com.ruoyi.basic.domain.PortWrapper;
-import com.ruoyi.basic.service.impl.AppendixSource;
 import com.ruoyi.basic.service.impl.AppendixWrapper;
 import com.ruoyi.common.core.domain.entity.SysUser;
-import com.ruoyi.common.utils.bean.BeanUtils;
 import com.ruoyi.purchase.domain.PurchaseOrderWrapper;
 
 import java.util.List;

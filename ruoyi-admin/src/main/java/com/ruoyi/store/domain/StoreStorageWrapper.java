@@ -1,15 +1,11 @@
 package com.ruoyi.store.domain;
 
-import com.ruoyi.basic.domain.Appendix;
 import com.ruoyi.basic.domain.CompanyWrapper;
 import com.ruoyi.basic.domain.Product;
-import com.ruoyi.basic.service.impl.AppendixSource;
 import com.ruoyi.basic.service.impl.AppendixWrapper;
 import com.ruoyi.common.core.domain.entity.SysUser;
-import com.ruoyi.common.utils.bean.BeanUtils;
 import com.ruoyi.purchase.domain.PurchaseOrderWrapper;
 import com.ruoyi.sell.domain.SalesOrderWrapper;
-import com.ruoyi.transport.domain.FleetWrapper;
 
 import java.util.List;
 

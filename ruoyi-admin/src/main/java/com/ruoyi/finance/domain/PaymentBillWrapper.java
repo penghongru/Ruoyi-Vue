@@ -1,16 +1,11 @@
 package com.ruoyi.finance.domain;
 
-import com.ruoyi.basic.domain.Appendix;
 import com.ruoyi.basic.service.impl.AppendixWrapper;
 import com.ruoyi.purchase.domain.PurchaseOrderWrapper;
-import com.ruoyi.sell.domain.SalesOrderWrapper;
 import com.ruoyi.store.domain.StoreOutboundWrapper;
 import com.ruoyi.store.domain.StoreStorageWrapper;
 import com.ruoyi.transport.domain.LandTransportWrapper;
 import com.ruoyi.transport.domain.SeaTransportWrapper;
-import com.ruoyi.transport.domain.ShipOrderWrapper;
-
-import java.util.List;
 
 /**
  * 我司收款账户对象 jiayuhua_company_receive_account

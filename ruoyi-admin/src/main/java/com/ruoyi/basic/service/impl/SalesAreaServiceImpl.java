@@ -1,20 +1,17 @@
 package com.ruoyi.basic.service.impl;
 
-import java.util.List;
-
-import com.ruoyi.basic.domain.CompanyWrapper;
+import com.ruoyi.basic.domain.SalesArea;
 import com.ruoyi.basic.domain.SalesAreaWrapper;
+import com.ruoyi.basic.mapper.SalesAreaMapper;
 import com.ruoyi.basic.service.ICompanyService;
-import com.ruoyi.basic.service.IPortService;
+import com.ruoyi.basic.service.ISalesAreaService;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.RequestThreadLocalUtil;
 import com.ruoyi.system.service.ISysUserService;
 import org.springframework.stereotype.Service;
-import com.ruoyi.basic.mapper.SalesAreaMapper;
-import com.ruoyi.basic.domain.SalesArea;
-import com.ruoyi.basic.service.ISalesAreaService;
-import com.ruoyi.common.utils.RequestThreadLocalUtil;
 
 import javax.annotation.Resource;
+import java.util.List;
 
 /**
  * 销售区域Service业务层处理

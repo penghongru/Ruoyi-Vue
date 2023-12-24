@@ -1,23 +1,15 @@
 package com.ruoyi.sell.domain;
 
-import com.ruoyi.basic.domain.Appendix;
 import com.ruoyi.basic.domain.CompanyWrapper;
-import com.ruoyi.basic.domain.PortWrapper;
 import com.ruoyi.basic.domain.Product;
-import com.ruoyi.basic.service.impl.AppendixSource;
 import com.ruoyi.basic.service.impl.AppendixWrapper;
 import com.ruoyi.common.core.domain.entity.SysUser;
-import com.ruoyi.common.utils.bean.BeanUtils;
-import com.ruoyi.transport.domain.ShipCompanyWrapper;
-import com.ruoyi.transport.domain.ShipOrder;
-
-import java.util.List;
 
 public class SalesOrderWrapper extends SalesOrder implements AppendixWrapper {
 
     private CompanyWrapper customerInfo;
     private Product productInfo;
-    private PortWrapper deliveryPortInfo;
+    private CompanyWrapper deliveryPortInfo;
     private SysUser principalInfo;
 
     public SysUser getPrincipalInfo() {
@@ -44,11 +36,11 @@ public class SalesOrderWrapper extends SalesOrder implements AppendixWrapper {
         this.productInfo = productInfo;
     }
 
-    public PortWrapper getDeliveryPortInfo() {
+    public CompanyWrapper getDeliveryPortInfo() {
         return deliveryPortInfo;
     }
 
-    public void setDeliveryPortInfo(PortWrapper deliveryPortInfo) {
+    public void setDeliveryPortInfo(CompanyWrapper deliveryPortInfo) {
         this.deliveryPortInfo = deliveryPortInfo;
     }
 }
