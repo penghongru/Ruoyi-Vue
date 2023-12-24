@@ -1,27 +1,33 @@
 package com.ruoyi.store.service.impl;
 
-import java.beans.Transient;
-import java.util.*;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
-
 import com.ruoyi.basic.service.ICompanyService;
 import com.ruoyi.basic.service.IProductService;
+import com.ruoyi.common.constant.CacheConstants;
+import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.core.redis.RedisCache;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.RequestThreadLocalUtil;
 import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.finance.domain.PaymentBill;
 import com.ruoyi.finance.service.IPaymentBillService;
 import com.ruoyi.purchase.service.IPurchaseOrderService;
 import com.ruoyi.sell.service.ISalesOrderService;
 import com.ruoyi.store.domain.*;
-import com.ruoyi.store.service.*;
+import com.ruoyi.store.mapper.StoreOutboundMapper;
+import com.ruoyi.store.service.IRelOutboundStorageService;
+import com.ruoyi.store.service.IStoreAgreementService;
+import com.ruoyi.store.service.IStoreOutboundService;
+import com.ruoyi.store.service.IStoreStorageService;
 import com.ruoyi.system.service.ISysUserService;
 import com.ruoyi.utils.FeeUtil;
 import org.springframework.stereotype.Service;
-import com.ruoyi.store.mapper.StoreOutboundMapper;
-import com.ruoyi.common.utils.RequestThreadLocalUtil;
 
 import javax.annotation.Resource;
+import java.beans.Transient;
+import java.util.*;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * 出库Service业务层处理
@@ -60,6 +66,9 @@ public class StoreOutboundServiceImpl implements IStoreOutboundService {
 
     @Resource
     private IPaymentBillService paymentBillService;
+
+    @Resource
+    private RedisCache redisCache;
 
     @Override
     public List<StoreStorageWrapper> selectStorageOrder(StoreOutboundWrapper storeOutbound, String type) {
@@ -115,6 +124,77 @@ public class StoreOutboundServiceImpl implements IStoreOutboundService {
     @Override
     public int countTotal(Date date) {
         return storeOutboundMapper.countTotal(date);
+    }
+
+    @Override
+    public int importOutbound(List<Map<String, Object>> importInfo) {
+        importInfo.forEach(item -> {
+            StoreOutboundWrapper storeOutbound = new StoreOutboundWrapper();
+            if (StringUtils.isNotBlank(String.valueOf(item.get("num")))) {
+                Long id = selectStoreOutboundByNum(String.valueOf(item.get("num")).trim());
+                if (id != null) {
+                    storeOutbound.setId(id);
+                }
+            }
+            storeOutbound.setNum(String.valueOf(item.getOrDefault("num","")));
+            storeOutbound.setProductCount(String.valueOf(item.getOrDefault("productCount","")).trim());
+            storeOutbound.setVomit(String.valueOf(item.getOrDefault("vomit","")).trim());
+            storeOutbound.setGibberella(String.valueOf(item.getOrDefault("gibberella","")).trim());
+            storeOutbound.setSieveFeeType(String.valueOf(item.getOrDefault("sieveFeeType","")).trim());
+            storeOutbound.setSieveFee(String.valueOf(item.getOrDefault("sieveFee","")).trim());
+            storeOutbound.setPackageCount(String.valueOf(item.getOrDefault("packageCount","")).trim());
+            storeOutbound.setDropCount(String.valueOf(item.getOrDefault("dropCount","")).trim());
+            storeOutbound.setLandTransportFee(String.valueOf(item.getOrDefault("landTransportFee","")).trim());
+            storeOutbound.setBelongs(String.valueOf(item.getOrDefault("belongs","")).trim());
+            storeOutbound.setOutboundType(String.valueOf(item.getOrDefault("outboundType","")).trim());
+            if (StringUtils.isNotBlank(String.valueOf(item.get("outboundDate")))) {
+                storeOutbound.setOutboundDate(DateUtils.parseDate(String.valueOf(item.get("outboundDate")).trim()));
+            }
+            if (StringUtils.isNotBlank(String.valueOf(item.get("inspectionDate")))) {
+                storeOutbound.setInspectionDate(DateUtils.parseDate(String.valueOf(item.get("inspectionDate")).trim()));
+            }
+            if (StringUtils.isNotBlank(String.valueOf(item.get("principal")))) {
+                storeOutbound.setPrincipal(Optional.of(userService.selectUserByUserName(String.valueOf(item.get("principal")).trim())).map(SysUser::getUserId).orElse(0L));
+            }
+            if (StringUtils.isNotBlank(String.valueOf(item.get("gibberellaPrincipal")))) {
+                storeOutbound.setGibberellaPrincipal(Optional.of(userService.selectUserByUserName(String.valueOf(item.get("gibberellaPrincipal")).trim())).map(SysUser::getUserId).orElse(0L));
+            }
+            if (StringUtils.isNotBlank(String.valueOf(item.get("purchaseOrderId")))) {
+                storeOutbound.setPurchaseOrderId(purchaseOrderService.selectPurchaseOrderByOrderNum(String.valueOf(item.get("purchaseOrderId")).trim()));
+            }
+            if (StringUtils.isNotBlank(String.valueOf(item.get("salesOrderId")))) {
+                storeOutbound.setSalesOrderId(salesOrderService.selectSalesOrderListByOrderNum(String.valueOf(item.get("salesOrderId")).trim()));
+            }
+            if (StringUtils.isNotBlank(String.valueOf(item.get("storeUnit")))) {
+                storeOutbound.setStoreUnitId(companyService.selectCompanyByName(String.valueOf(item.get("storeUnit")).trim()));
+            }
+            if (StringUtils.isNotBlank(String.valueOf(item.get("product")))) {
+                storeOutbound.setProductId(productService.selectProductByName(String.valueOf(item.get("product")).trim()));
+            }
+            List<Map<String, String>> relMap = (List<Map<String, String>>) item.get("rel");
+            List<StoreStorageWrapper> storeStorageWrappers = new ArrayList<>();
+            storeOutbound.setStoreStorageList(storeStorageWrappers);
+            relMap.forEach(rel -> {
+                StoreStorageWrapper storageWrapper = new StoreStorageWrapper();
+                storageWrapper.setId(storageService.selectStoreStorageByNum(String.valueOf(rel.get("storage"))));
+                storageWrapper.setCount(Long.parseLong(String.valueOf(rel.get("count"))));
+                storeStorageWrappers.add(storageWrapper);
+            });
+            if (storeOutbound.getId() == null) {
+                insertStoreOutbound(storeOutbound);
+            } else {
+                updateStoreOutbound(storeOutbound);
+                String cacheKey = CacheConstants.CACHE_DIR + String.format("%s_%s", "StoreOutbound", storeOutbound.getId());
+                redisCache.deleteObject(cacheKey);
+            }
+        });
+        StreamUtil.listStream(redisCache.keys(CacheConstants.CACHE_LIST_DIR + String.format("list_%s_*", "StoreOutbound")))
+                .forEach(redisCache::deleteObject);
+        return importInfo.size();
+    }
+
+    private Long selectStoreOutboundByNum(String num) {
+        return storeOutboundMapper.selectStoreOutboundByNum(num);
     }
 
     @Override

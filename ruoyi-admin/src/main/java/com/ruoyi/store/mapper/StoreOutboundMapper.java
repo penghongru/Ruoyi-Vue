@@ -1,8 +1,10 @@
 package com.ruoyi.store.mapper;
 
+import com.ruoyi.store.domain.StoreOutbound;
+import org.apache.ibatis.annotations.Param;
+
 import java.util.Date;
 import java.util.List;
-import com.ruoyi.store.domain.StoreOutbound;
 
 /**
  * 出库Mapper接口
@@ -68,4 +70,6 @@ public interface StoreOutboundMapper {
      int deleteStoreOutboundByIds(Long[] ids);
 
     int countTotal(Date date);
+
+    Long selectStoreOutboundByNum(@Param("num") String num);
 }

@@ -25,6 +25,14 @@ export function getOutbound(id) {
   })
 }
 
+// 导入
+export function importInfo(data) {
+  return request({
+    url: '/store/outbound/import',
+    method: 'post',
+    data: data
+  })
+}
 // 新增出库
 export function addOutbound(data) {
   return request({

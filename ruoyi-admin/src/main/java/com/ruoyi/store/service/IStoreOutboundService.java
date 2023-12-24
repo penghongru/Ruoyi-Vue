@@ -1,12 +1,12 @@
 package com.ruoyi.store.service;
 
-import java.util.Date;
-import java.util.List;
-
-import com.ruoyi.store.domain.RelOutboundStorageWrapper;
 import com.ruoyi.store.domain.StoreOutbound;
 import com.ruoyi.store.domain.StoreOutboundWrapper;
 import com.ruoyi.store.domain.StoreStorageWrapper;
+
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
 
 /**
  * 出库Service接口
@@ -77,4 +77,6 @@ public interface IStoreOutboundService {
     List<StoreStorageWrapper> selectStorageOrder(StoreOutboundWrapper storeOutbound, String type);
 
     int countTotal(Date date);
+
+    int importOutbound(List<Map<String, Object>> importInfo);
 }

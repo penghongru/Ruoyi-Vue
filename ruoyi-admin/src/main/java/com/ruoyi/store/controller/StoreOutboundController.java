@@ -1,30 +1,22 @@
 package com.ruoyi.store.controller;
 
-import java.util.List;
-import javax.annotation.Resource;
-import javax.servlet.http.HttpServletResponse;
-
-import com.ruoyi.store.domain.RelOutboundStorageWrapper;
-import com.ruoyi.store.domain.StoreOutboundWrapper;
-import com.ruoyi.store.domain.StoreStorageWrapper;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
-import com.ruoyi.common.enums.BusinessType;
-import com.ruoyi.store.domain.StoreOutbound;
-import com.ruoyi.store.service.IStoreOutboundService;
-import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.common.enums.BusinessType;
+import com.ruoyi.common.utils.poi.ExcelUtil;
+import com.ruoyi.store.domain.StoreOutbound;
+import com.ruoyi.store.domain.StoreOutboundWrapper;
+import com.ruoyi.store.domain.StoreStorageWrapper;
+import com.ruoyi.store.service.IStoreOutboundService;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
+import javax.annotation.Resource;
+import javax.servlet.http.HttpServletResponse;
+import java.util.List;
+import java.util.Map;
 
 /**
  * 出库Controller
@@ -80,6 +72,16 @@ public class StoreOutboundController extends BaseController {
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id) {
         return success(storeOutboundService.wrapper(storeOutboundService.selectStoreOutboundById(id)));
+    }
+
+    /**
+     * 导入
+     */
+    @PreAuthorize("@ss.hasPermi('store:outbound:add')")
+    @Log(title = "导入", businessType = BusinessType.INSERT)
+    @PostMapping("/import")
+    public AjaxResult importInfo(@RequestBody List<Map<String,Object>> importInfo) {
+        return AjaxResult.success(storeOutboundService.importOutbound(importInfo));
     }
 
     /**

@@ -79,7 +79,7 @@
         >删除
         </el-button>
       </el-col>
-      <el-col :span="1.5" v-if="false">
+      <el-col :span="1.5" v-if="true">
         <el-button
           type="warning"
           plain
@@ -88,6 +88,17 @@
           @click="handleExport"
           v-hasPermi="['store:outbound:export']"
         >导出
+        </el-button>
+      </el-col>
+      <el-col :span="1.5">
+        <el-button
+          type="warning"
+          plain
+          icon="el-icon-download"
+          size="mini"
+          @click="handleImport"
+          v-hasPermi="['store:storage:add']"
+        >导入
         </el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
@@ -445,19 +456,72 @@
     <el-dialog title="集装箱信息" :visible.sync="containerDisplay.open" width="60vw" append-to-body>
       <container-table :dialog="true" :outbound-id="containerDisplay.outboundId"/>
     </el-dialog>
+    <!-- 导入对话框 -->
+    <el-dialog title="入库单批量导入" :visible.sync="importDisplay.open" width="80vw" append-to-body>
+      <div class="app-container">
+        <el-row :gutter="20">
+          <el-col :span="1.5">
+            <el-button type="primary" plain @click="downloadTemplate">模版下载</el-button>
+          </el-col>
+          <el-col :span="6" :offset="0.5">
+            <file-upload
+              :is-import="true"
+              @importFileAdd="analysisImport"
+              v-model="importDisplay.importFile"
+              :limit="1"
+              :file-type="['xlsx']"
+            />
+          </el-col>
+          <el-col :span="2" :offset="14">
+            <el-button @click="handleImportToService">导入</el-button>
+          </el-col>
+          <el-col :span="24">
+            <el-table :data="importDisplay.importOutboundList">
+              <el-table-column label="采购单号" align="center" prop="purchaseOrderId"/>
+              <el-table-column label="销售单号" align="center" prop="salesOrderId"/>
+              <el-table-column label="出库单号" align="center" prop="num"/>
+              <el-table-column label="出库日期" align="center" prop="outboundDate"/>
+              <el-table-column label="仓库" align="center" prop="storeUnit"/>
+              <el-table-column label="出库形式" align="center" prop="outboundType"/>
+              <el-table-column label="商品" align="center" prop="product"/>
+              <el-table-column label="商品数量" align="center" prop="productCount"/>
+              <el-table-column label="出库集装箱数量" align="center" prop="packageCount"/>
+              <el-table-column label="计提掉量" align="center" prop="dropCount"/>
+              <el-table-column label="过筛费用类型" align="center" prop="sieveFeeType"/>
+              <el-table-column label="过筛费用" align="center" prop="sieveFee"/>
+              <el-table-column label="负责人" align="center" prop="principal"/>
+              <el-table-column label="检测日期" align="center" prop="inspectionDate"/>
+              <el-table-column label="呕吐毒素检测" align="center" prop="vomit"/>
+              <el-table-column label="赤霉毒素检测" align="center" prop="gibberella"/>
+              <el-table-column label="赤霉毒素负责人" align="center" prop="gibberellaPrincipal"/>
+              <el-table-column label="仓库包到港陆运费" align="center" prop="landTransportFee"/>
+              <el-table-column label="归属" align="center" prop="belongs"/>
+            </el-table>
+          </el-col>
+        </el-row>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
 <script>
-import {listOutbound, getOutbound, delOutbound, addOutbound, updateOutbound, findStorage} from "@/api/store/outbound";
+import {
+  addOutbound,
+  delOutbound,
+  findStorage,
+  getOutbound,
+  importInfo,
+  listOutbound,
+  updateOutbound
+} from "@/api/store/outbound";
 import PurchaseOrderSelect from "@/components/PurchaseOrder/PurchaseOrderSelect.vue";
 import SaleOrderSelect from "@/components/SaleOrder/SaleOrderSelect.vue";
 import StoreUnitSelect from "@/components/StoreUnit/StoreUnitSelect.vue";
 import ProductSelect from "@/components/Product/ProductSelect.vue";
 import UserSelect from "@/components/SysUser/UserSelect.vue";
-import {getStorage} from "@/api/store/storage";
 import {checkParam, parseNum} from "../../utils/ruoyi";
 import ContainerTable from "@/components/Container/ContainerTable.vue";
+import * as XLSX from "xlsx";
 
 export default {
   props: {
@@ -493,6 +557,11 @@ export default {
       containerDisplay: {
         open: false,
         outboundId: null,
+      },
+      importDisplay: {
+        open: false,
+        importFile: "",
+        importOutboundList: [],
       },
       // 信息弹窗
       infoDisplay: {
@@ -695,11 +764,80 @@ export default {
       }).catch(() => {
       });
     },
+    handleImport() {
+      this.importDisplay.open = true;
+    },
     /** 导出按钮操作 */
     handleExport() {
       this.download('store/outbound/export', {
         ...this.queryParams
       }, `outbound_${new Date().getTime()}.xlsx`)
+    },
+    analysisImport(file) {
+      console.log(file)
+      let fileReader = new FileReader();
+      fileReader.onload = ev => {
+        let data = ev.target.result;
+        let workbook = XLSX.read(data, {
+          type: "binary"
+        });
+
+        let relDatas = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[1]]);
+        let relMap = new Map();
+        relDatas.forEach(item => {
+          let relList = relMap.get(item["出库单号"])
+          if (relList === undefined || relList === null) {
+            relList = [];
+            relMap.set(item["出库单号"],relList);
+          }
+          relList.push({
+            outbound: item["出库单号"],
+            storage: item["入库单号"],
+            count: item["商品数量"]
+          })
+        })
+        let datas = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]]);
+        console.log(datas);
+        while (this.importDisplay.importOutboundList.length > 0) {
+          this.importDisplay.importOutboundList.shift();
+        }
+        datas.forEach(item => {
+          this.importDisplay.importOutboundList.push({
+            purchaseOrderId: item["采购单号"],
+            salesOrderId: item["销售单号"],
+            num: item["出库单号"],
+            outboundDate: item["出库日期"],
+            storeUnit: item["仓库"],
+            outboundType: item["出库形式"],
+            product: item["商品"],
+            productCount: item["商品数量"],
+            packageCount: item["出库集装箱数量"],
+            dropCount: item["计提掉量"],
+            sieveFeeType: item["过筛费用类型"],
+            sieveFee: item["过筛费用"],
+            principal: item["负责人"],
+            inspectionDate: item["检测日期"],
+            vomit: item["呕吐毒素检测"],
+            gibberella: item["赤霉毒素检测"],
+            gibberellaPrincipal: item["赤霉毒素负责人"],
+            belongs: item["归属"],
+            landTransportFee: item["仓库包到港陆运费"],
+            rel: relMap.get(item["出库单号"])
+          })
+        });
+      }
+      fileReader.readAsBinaryString(file)
+      this.importDisplay.importFile = file.name
+    },
+    handleImportToService(){
+      importInfo(this.importDisplay.importOutboundList).then(res => {
+        this.$modal.msgSuccess("导入成功");
+        this.importDisplay.open=false;
+        this.getList();
+      })
+    },
+    downloadTemplate() {
+      this.download('basic/template/download/outbound', {}, `出库单导入模版.xlsx`)
     }
   }
 };

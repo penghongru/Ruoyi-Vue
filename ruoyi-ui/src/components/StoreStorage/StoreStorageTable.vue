@@ -82,7 +82,7 @@
         >删除
         </el-button>
       </el-col>
-      <el-col :span="1.5" v-if="true">
+      <el-col :span="1.5" v-if="false">
         <el-button
           type="warning"
           plain
@@ -701,6 +701,9 @@ export default {
         });
         let datas = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]]);
         console.log(datas);
+        while (this.importDisplay.importStorageList.length > 0) {
+          this.importDisplay.importStorageList.shift();
+        }
         datas.forEach(item => {
           this.importDisplay.importStorageList.push({
             purchaseOrderId: item["采购单号"],
