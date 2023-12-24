@@ -23,9 +23,9 @@ import java.util.concurrent.TimeUnit;
 public class CacheAspect {
     private static final Logger LOGGER = LoggerFactory.getLogger(CacheAspect.class);
 
-    private static final int CACHE_TIME = 10;
+    private static final int CACHE_TIME = 3;
 
-    private static final TimeUnit CACHE_TIME_UNIT = TimeUnit.MINUTES;
+    private static final TimeUnit CACHE_TIME_UNIT = TimeUnit.DAYS;
 
     @Resource
     private RedisCache redisCache;

@@ -123,7 +123,17 @@
       </el-table-column>
       <el-table-column label="成本" align="center" prop="storageInfo.num">
         <template slot-scope="scope">
-          <el-tag type="success">{{ parseNum(scope.row.cost)}}</el-tag>
+          <el-tag type="warning">{{ parseNum(scope.row.cost)}}</el-tag>
+        </template>
+      </el-table-column>
+      <el-table-column label="销售额" align="center" prop="storageInfo.num">
+        <template slot-scope="scope">
+          <el-tag type="primary">{{ parseNum(scope.row.sales)}}</el-tag>
+        </template>
+      </el-table-column>
+      <el-table-column label="利润" align="center" prop="storageInfo.num">
+        <template slot-scope="scope">
+          <el-tag type="success">{{ parseNum(scope.row.profit)}}</el-tag>
         </template>
       </el-table-column>
       <el-table-column label="备注" align="center" prop="remark"/>
@@ -202,6 +212,12 @@
         </el-descriptions-item>
         <el-descriptions-item label="总计">
           {{ parseNum(form.cost) }}
+        </el-descriptions-item>
+        <el-descriptions-item label="销售额">
+          {{ parseNum(form.sales) }}
+        </el-descriptions-item>
+        <el-descriptions-item label="利润">
+          {{ parseNum(form.profit) }}
         </el-descriptions-item>
       </el-descriptions>
     </el-dialog>
@@ -330,10 +346,10 @@
 
 <script>
 import {
-  listSea_transport,
-  getSea_transport,
-  delSea_transport,
   addSea_transport,
+  delSea_transport,
+  getSea_transport,
+  listSea_transport,
   updateSea_transport
 } from "@/api/transport/sea_transport";
 import PurchaseOrderSelect from "@/components/PurchaseOrder/PurchaseOrderSelect.vue";

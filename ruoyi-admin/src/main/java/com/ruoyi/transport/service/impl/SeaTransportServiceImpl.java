@@ -1,30 +1,30 @@
 package com.ruoyi.transport.service.impl;
 
-import java.beans.Transient;
-import java.util.Date;
-import java.util.List;
-import java.util.Objects;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
-
 import com.ruoyi.basic.service.ICompanyService;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.RequestThreadLocalUtil;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.finance.domain.PaymentBill;
 import com.ruoyi.finance.service.IPaymentBillService;
 import com.ruoyi.purchase.service.IPurchaseOrderService;
+import com.ruoyi.sell.domain.SalesOrderDetail;
+import com.ruoyi.sell.service.ISalesOrderDetailService;
 import com.ruoyi.system.service.ISysUserService;
 import com.ruoyi.transport.domain.Container;
 import com.ruoyi.transport.domain.ContainerWrapper;
-import com.ruoyi.transport.domain.SeaTransportWrapper;
-import com.ruoyi.transport.service.IContainerService;
-import org.springframework.stereotype.Service;
-import com.ruoyi.transport.mapper.SeaTransportMapper;
 import com.ruoyi.transport.domain.SeaTransport;
+import com.ruoyi.transport.domain.SeaTransportWrapper;
+import com.ruoyi.transport.mapper.SeaTransportMapper;
+import com.ruoyi.transport.service.IContainerService;
 import com.ruoyi.transport.service.ISeaTransportService;
-import com.ruoyi.common.utils.RequestThreadLocalUtil;
+import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.beans.Transient;
+import java.util.Date;
+import java.util.List;
+import java.util.Objects;
+import java.util.stream.Stream;
 
 /**
  * 海运Service业务层处理
@@ -51,6 +51,9 @@ public class SeaTransportServiceImpl implements ISeaTransportService {
 
     @Resource
     private IPaymentBillService paymentBillService;
+
+    @Resource
+    private ISalesOrderDetailService salesOrderDetailService;
 
     @Override
     public SeaTransportWrapper wrapper(SeaTransport seaTransport) {
@@ -81,13 +84,26 @@ public class SeaTransportServiceImpl implements ISeaTransportService {
         cost += transportCost;
         Container containerQuery = new Container();
         containerQuery.setSeaTransportId(wrapper.getId());
-        double packageCost = StreamUtil.listStream(containerService.selectContainerList(containerQuery))
+        List<Container> containerList = containerService.selectContainerList(containerQuery);
+        double packageCost = StreamUtil.listStream(containerList)
                         .map(containerService::calculateCost)
                                 .mapToDouble(ContainerWrapper.ContainerFeeCost::getCost)
                                         .sum();
         wrapper.setPackageCost(packageCost);
         cost += packageCost;
         wrapper.setCost(cost);
+        wrapper.setSales(StreamUtil.listStream(containerList)
+                .map(Container::getId)
+                .flatMap(containerId -> {
+                    SalesOrderDetail salesOrderDetailQuery = new SalesOrderDetail();
+                    salesOrderDetailQuery.setShipPackageId(containerId);
+                    return StreamUtil.listStream(salesOrderDetailService.selectSalesOrderDetailList(salesOrderDetailQuery));
+                })
+                .mapToDouble(detail -> {
+                    return Double.parseDouble(detail.getSalesUnitPrice()) * Double.parseDouble(detail.getSalesCount());
+                })
+                .sum());
+        wrapper.setProfit(wrapper.getSales() - wrapper.getCost());
         return wrapper;
     }
 

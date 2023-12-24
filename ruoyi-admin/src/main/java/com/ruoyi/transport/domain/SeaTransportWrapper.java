@@ -18,7 +18,25 @@ public class SeaTransportWrapper extends SeaTransport implements AppendixWrapper
     private double cost = 0.0;
     private double transportCost = 0.0;
     private double packageCost = 0.0;
+    private double sales = 0.0;
+    private double profit = 0.0;
 
+
+    public double getSales() {
+        return sales;
+    }
+
+    public void setSales(double sales) {
+        this.sales = sales;
+    }
+
+    public double getProfit() {
+        return profit;
+    }
+
+    public void setProfit(double profit) {
+        this.profit = profit;
+    }
 
     public PurchaseOrderWrapper getPurchaseOrderInfo() {
         return purchaseOrderInfo;
