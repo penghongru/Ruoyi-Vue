@@ -1,0 +1,442 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.business.mapper.PolicyMapper">
+    
+    <resultMap type="Policy" id="PolicyResult">
+        <result property="policyId"    column="policy_id"    />
+        <result property="policyBrand"    column="policy_brand"    />
+        <result property="policyType"    column="policy_type"    />
+        <result property="policyNumber"    column="policy_number"    />
+        <result property="policyName"    column="policy_name"    />
+        <result property="policyLicenceType"    column="policy_licence_type"    />
+        <result property="policyLicence"    column="policy_licence"    />
+        <result property="policyPhone"    column="policy_phone"    />
+        <result property="insuredName"    column="insured_name"    />
+        <result property="insuredAddress"    column="insured_address"    />
+        <result property="insuredContract"    column="insured_contract"    />
+        <result property="insuredContractPhone"    column="insured_contract_phone"    />
+        <result property="insuredLicenceType"    column="insured_licence_type"    />
+        <result property="insuredLicence"    column="insured_licence"    />
+        <result property="schemeName"    column="scheme_name"    />
+        <result property="buyCopies"    column="buy_copies"    />
+        <result property="brandModel"    column="brand_model"    />
+        <result property="plateNumber"    column="plate_number"    />
+        <result property="frameNumber"    column="frame_number"    />
+        <result property="engineNumber"    column="engine_number"    />
+        <result property="seatsNumber"    column="seats_number"    />
+        <result property="loadQuality"    column="load_quality"    />
+        <result property="displacement"    column="displacement"    />
+        <result property="power"    column="power"    />
+        <result property="drivingLicenseOwner"    column="driving_license_owner"    />
+        <result property="registrationDate"    column="registration_date"    />
+        <result property="vehicleUsageNature"    column="vehicle_usage_nature"    />
+        <result property="properties"    column="properties"    />
+        <result property="motorVehicleType"    column="motor_vehicle_type"    />
+        <result property="driveArea"    column="drive_area"    />
+        <result property="newCarPurchasePrice"    column="new_car_purchase_price"    />
+        <result property="driver1"    column="driver_1"    />
+        <result property="driver1Licence"    column="driver_1_licence"    />
+        <result property="driver1RegisterDate"    column="driver_1_register_date"    />
+        <result property="driver1AllowType"    column="driver_1_allow_type"    />
+        <result property="driver1Gender"    column="driver_1_gender"    />
+        <result property="driver1Birthday"    column="driver_1_birthday"    />
+        <result property="driver2"    column="driver_2"    />
+        <result property="driver2Licence"    column="driver_2_licence"    />
+        <result property="driver2RegisterDate"    column="driver_2_register_date"    />
+        <result property="driver2AllowType"    column="driver_2_allow_type"    />
+        <result property="driver2Gender"    column="driver_2_gender"    />
+        <result property="driver2Birthday"    column="driver_2_birthday"    />
+        <result property="socialSecurity"    column="social_security"    />
+        <result property="beneficiaryType"    column="beneficiary_type"    />
+        <result property="policyStartTime"    column="policy_start_time"    />
+        <result property="policyEndTime"    column="policy_end_time"    />
+        <result property="absoluteDeductible"    column="absolute_deductible"    />
+        <result property="insuranceFee"    column="insurance_fee"    />
+        <result property="tax"    column="tax"    />
+        <result property="reliefFund"    column="relief_fund"    />
+        <result property="disputeResolution"    column="dispute_resolution"    />
+        <result property="chargeConfirmTime"    column="charge_confirm_time"    />
+        <result property="insuranceTime"    column="insurance_time"    />
+        <result property="policyPrintingTime"    column="policy_printing_time"    />
+        <result property="bankSerialNumber"    column="bank_serial_number"    />
+        <result property="salesman"    column="salesman"    />
+        <result property="salesmanLicence"    column="salesman_licence"    />
+        <result property="signCompany"    column="sign_company"    />
+        <result property="signCompanyPostCode"    column="sign_company_post_code"    />
+        <result property="signCompanyTel"    column="sign_company_tel"    />
+        <result property="signCompanyAddress"    column="sign_company_address"    />
+        <result property="confirmName"    column="confirm_name"    />
+        <result property="confirmDate"    column="confirm_date"    />
+        <result property="billName"    column="bill_name"    />
+        <result property="billDate"    column="bill_date"    />
+        <result property="handleName"    column="handle_name"    />
+        <result property="signDate"    column="sign_date"    />
+        <result property="curbWeight"    column="curb_weight"    />
+        <result property="taxNumber"    column="tax_number"    />
+        <result property="payableCurrent"    column="payable_current"    />
+        <result property="payablePass"    column="payable_pass"    />
+        <result property="latePayment"    column="late_payment"    />
+        <result property="travelTax"    column="travel_tax"    />
+        <result property="taxCertificate"    column="tax_certificate"    />
+        <result property="taxAuthorities"    column="tax_authorities"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectPolicyVo">
+        select policy_id, policy_brand, policy_type, policy_number, policy_name, policy_licence_type, policy_licence, policy_phone, insured_name, insured_address, insured_contract, insured_contract_phone, insured_licence_type, insured_licence, scheme_name, buy_copies, brand_model, plate_number, frame_number, engine_number, seats_number, load_quality, displacement, power, driving_license_owner, registration_date, vehicle_usage_nature, properties, motor_vehicle_type, drive_area, new_car_purchase_price, driver_1, driver_1_licence, driver_1_register_date, driver_1_allow_type, driver_1_gender, driver_1_birthday, driver_2, driver_2_licence, driver_2_register_date, driver_2_allow_type, driver_2_gender, driver_2_birthday, social_security, beneficiary_type, policy_start_time, policy_end_time, absolute_deductible, insurance_fee, tax, relief_fund, dispute_resolution, charge_confirm_time, insurance_time, policy_printing_time, bank_serial_number, salesman, salesman_licence, sign_company, sign_company_post_code, sign_company_tel, sign_company_address, confirm_name, confirm_date, bill_name, bill_date, handle_name, sign_date, curb_weight, tax_number, payable_current, payable_pass, late_payment, travel_tax, tax_certificate, tax_authorities, create_by, create_time, update_by, update_time from hki_policy
+    </sql>
+
+    <select id="selectPolicyList" parameterType="Policy" resultMap="PolicyResult">
+        <include refid="selectPolicyVo"/>
+        <where>  
+            <if test="policyBrand != null  and policyBrand != ''"> and policy_brand = #{policyBrand}</if>
+            <if test="policyType != null  and policyType != ''"> and policy_type = #{policyType}</if>
+            <if test="policyNumber != null  and policyNumber != ''"> and policy_number = #{policyNumber}</if>
+            <if test="policyName != null  and policyName != ''"> and policy_name like concat('%', #{policyName}, '%')</if>
+            <if test="policyLicenceType != null  and policyLicenceType != ''"> and policy_licence_type = #{policyLicenceType}</if>
+            <if test="policyLicence != null  and policyLicence != ''"> and policy_licence = #{policyLicence}</if>
+            <if test="policyPhone != null  and policyPhone != ''"> and policy_phone = #{policyPhone}</if>
+            <if test="insuredName != null  and insuredName != ''"> and insured_name like concat('%', #{insuredName}, '%')</if>
+            <if test="insuredAddress != null  and insuredAddress != ''"> and insured_address = #{insuredAddress}</if>
+            <if test="insuredContract != null  and insuredContract != ''"> and insured_contract = #{insuredContract}</if>
+            <if test="insuredContractPhone != null  and insuredContractPhone != ''"> and insured_contract_phone = #{insuredContractPhone}</if>
+            <if test="insuredLicenceType != null  and insuredLicenceType != ''"> and insured_licence_type = #{insuredLicenceType}</if>
+            <if test="insuredLicence != null  and insuredLicence != ''"> and insured_licence = #{insuredLicence}</if>
+            <if test="schemeName != null  and schemeName != ''"> and scheme_name like concat('%', #{schemeName}, '%')</if>
+            <if test="buyCopies != null "> and buy_copies = #{buyCopies}</if>
+            <if test="brandModel != null  and brandModel != ''"> and brand_model = #{brandModel}</if>
+            <if test="plateNumber != null  and plateNumber != ''"> and plate_number = #{plateNumber}</if>
+            <if test="frameNumber != null  and frameNumber != ''"> and frame_number = #{frameNumber}</if>
+            <if test="engineNumber != null  and engineNumber != ''"> and engine_number = #{engineNumber}</if>
+            <if test="seatsNumber != null "> and seats_number = #{seatsNumber}</if>
+            <if test="loadQuality != null  and loadQuality != ''"> and load_quality = #{loadQuality}</if>
+            <if test="displacement != null  and displacement != ''"> and displacement = #{displacement}</if>
+            <if test="power != null  and power != ''"> and power = #{power}</if>
+            <if test="drivingLicenseOwner != null  and drivingLicenseOwner != ''"> and driving_license_owner = #{drivingLicenseOwner}</if>
+            <if test="registrationDate != null "> and registration_date = #{registrationDate}</if>
+            <if test="vehicleUsageNature != null  and vehicleUsageNature != ''"> and vehicle_usage_nature = #{vehicleUsageNature}</if>
+            <if test="properties != null  and properties != ''"> and properties = #{properties}</if>
+            <if test="motorVehicleType != null  and motorVehicleType != ''"> and motor_vehicle_type = #{motorVehicleType}</if>
+            <if test="driveArea != null  and driveArea != ''"> and drive_area = #{driveArea}</if>
+            <if test="newCarPurchasePrice != null  and newCarPurchasePrice != ''"> and new_car_purchase_price = #{newCarPurchasePrice}</if>
+            <if test="driver1 != null  and driver1 != ''"> and driver_1 = #{driver1}</if>
+            <if test="driver1Licence != null  and driver1Licence != ''"> and driver_1_licence = #{driver1Licence}</if>
+            <if test="driver1RegisterDate != null "> and driver_1_register_date = #{driver1RegisterDate}</if>
+            <if test="driver1AllowType != null  and driver1AllowType != ''"> and driver_1_allow_type = #{driver1AllowType}</if>
+            <if test="driver1Gender != null  and driver1Gender != ''"> and driver_1_gender = #{driver1Gender}</if>
+            <if test="driver1Birthday != null "> and driver_1_birthday = #{driver1Birthday}</if>
+            <if test="driver2 != null  and driver2 != ''"> and driver_2 = #{driver2}</if>
+            <if test="driver2Licence != null  and driver2Licence != ''"> and driver_2_licence = #{driver2Licence}</if>
+            <if test="driver2RegisterDate != null "> and driver_2_register_date = #{driver2RegisterDate}</if>
+            <if test="driver2AllowType != null  and driver2AllowType != ''"> and driver_2_allow_type = #{driver2AllowType}</if>
+            <if test="driver2Gender != null  and driver2Gender != ''"> and driver_2_gender = #{driver2Gender}</if>
+            <if test="driver2Birthday != null "> and driver_2_birthday = #{driver2Birthday}</if>
+            <if test="socialSecurity != null  and socialSecurity != ''"> and social_security = #{socialSecurity}</if>
+            <if test="beneficiaryType != null  and beneficiaryType != ''"> and beneficiary_type = #{beneficiaryType}</if>
+            <if test="policyStartTime != null "> and policy_start_time = #{policyStartTime}</if>
+            <if test="policyEndTime != null "> and policy_end_time = #{policyEndTime}</if>
+            <if test="absoluteDeductible != null  and absoluteDeductible != ''"> and absolute_deductible = #{absoluteDeductible}</if>
+            <if test="insuranceFee != null  and insuranceFee != ''"> and insurance_fee = #{insuranceFee}</if>
+            <if test="tax != null  and tax != ''"> and tax = #{tax}</if>
+            <if test="reliefFund != null  and reliefFund != ''"> and relief_fund = #{reliefFund}</if>
+            <if test="disputeResolution != null  and disputeResolution != ''"> and dispute_resolution = #{disputeResolution}</if>
+            <if test="chargeConfirmTime != null "> and charge_confirm_time = #{chargeConfirmTime}</if>
+            <if test="insuranceTime != null "> and insurance_time = #{insuranceTime}</if>
+            <if test="policyPrintingTime != null "> and policy_printing_time = #{policyPrintingTime}</if>
+            <if test="bankSerialNumber != null  and bankSerialNumber != ''"> and bank_serial_number = #{bankSerialNumber}</if>
+            <if test="salesman != null  and salesman != ''"> and salesman = #{salesman}</if>
+            <if test="salesmanLicence != null  and salesmanLicence != ''"> and salesman_licence = #{salesmanLicence}</if>
+            <if test="signCompany != null  and signCompany != ''"> and sign_company = #{signCompany}</if>
+            <if test="signCompanyPostCode != null  and signCompanyPostCode != ''"> and sign_company_post_code = #{signCompanyPostCode}</if>
+            <if test="signCompanyTel != null  and signCompanyTel != ''"> and sign_company_tel = #{signCompanyTel}</if>
+            <if test="signCompanyAddress != null  and signCompanyAddress != ''"> and sign_company_address = #{signCompanyAddress}</if>
+            <if test="confirmName != null  and confirmName != ''"> and confirm_name like concat('%', #{confirmName}, '%')</if>
+            <if test="confirmDate != null "> and confirm_date = #{confirmDate}</if>
+            <if test="billName != null  and billName != ''"> and bill_name like concat('%', #{billName}, '%')</if>
+            <if test="billDate != null "> and bill_date = #{billDate}</if>
+            <if test="handleName != null  and handleName != ''"> and handle_name like concat('%', #{handleName}, '%')</if>
+            <if test="signDate != null "> and sign_date = #{signDate}</if>
+            <if test="curbWeight != null  and curbWeight != ''"> and curb_weight = #{curbWeight}</if>
+            <if test="taxNumber != null  and taxNumber != ''"> and tax_number = #{taxNumber}</if>
+            <if test="payableCurrent != null  and payableCurrent != ''"> and payable_current = #{payableCurrent}</if>
+            <if test="payablePass != null  and payablePass != ''"> and payable_pass = #{payablePass}</if>
+            <if test="latePayment != null  and latePayment != ''"> and late_payment = #{latePayment}</if>
+            <if test="travelTax != null  and travelTax != ''"> and travel_tax = #{travelTax}</if>
+            <if test="taxCertificate != null  and taxCertificate != ''"> and tax_certificate = #{taxCertificate}</if>
+            <if test="taxAuthorities != null  and taxAuthorities != ''"> and tax_authorities = #{taxAuthorities}</if>
+        </where>
+    </select>
+    
+    <select id="selectPolicyByPolicyId" parameterType="Long" resultMap="PolicyResult">
+        <include refid="selectPolicyVo"/>
+        where policy_id = #{policyId}
+    </select>
+        
+    <insert id="insertPolicy" parameterType="Policy" useGeneratedKeys="true" keyProperty="policyId">
+        insert into hki_policy
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="policyBrand != null">policy_brand,</if>
+            <if test="policyType != null">policy_type,</if>
+            <if test="policyNumber != null">policy_number,</if>
+            <if test="policyName != null">policy_name,</if>
+            <if test="policyLicenceType != null">policy_licence_type,</if>
+            <if test="policyLicence != null">policy_licence,</if>
+            <if test="policyPhone != null">policy_phone,</if>
+            <if test="insuredName != null">insured_name,</if>
+            <if test="insuredAddress != null">insured_address,</if>
+            <if test="insuredContract != null">insured_contract,</if>
+            <if test="insuredContractPhone != null">insured_contract_phone,</if>
+            <if test="insuredLicenceType != null">insured_licence_type,</if>
+            <if test="insuredLicence != null">insured_licence,</if>
+            <if test="schemeName != null">scheme_name,</if>
+            <if test="buyCopies != null">buy_copies,</if>
+            <if test="brandModel != null">brand_model,</if>
+            <if test="plateNumber != null">plate_number,</if>
+            <if test="frameNumber != null">frame_number,</if>
+            <if test="engineNumber != null">engine_number,</if>
+            <if test="seatsNumber != null">seats_number,</if>
+            <if test="loadQuality != null">load_quality,</if>
+            <if test="displacement != null">displacement,</if>
+            <if test="power != null">power,</if>
+            <if test="drivingLicenseOwner != null">driving_license_owner,</if>
+            <if test="registrationDate != null">registration_date,</if>
+            <if test="vehicleUsageNature != null">vehicle_usage_nature,</if>
+            <if test="properties != null">properties,</if>
+            <if test="motorVehicleType != null">motor_vehicle_type,</if>
+            <if test="driveArea != null">drive_area,</if>
+            <if test="newCarPurchasePrice != null">new_car_purchase_price,</if>
+            <if test="driver1 != null">driver_1,</if>
+            <if test="driver1Licence != null">driver_1_licence,</if>
+            <if test="driver1RegisterDate != null">driver_1_register_date,</if>
+            <if test="driver1AllowType != null">driver_1_allow_type,</if>
+            <if test="driver1Gender != null">driver_1_gender,</if>
+            <if test="driver1Birthday != null">driver_1_birthday,</if>
+            <if test="driver2 != null">driver_2,</if>
+            <if test="driver2Licence != null">driver_2_licence,</if>
+            <if test="driver2RegisterDate != null">driver_2_register_date,</if>
+            <if test="driver2AllowType != null">driver_2_allow_type,</if>
+            <if test="driver2Gender != null">driver_2_gender,</if>
+            <if test="driver2Birthday != null">driver_2_birthday,</if>
+            <if test="socialSecurity != null">social_security,</if>
+            <if test="beneficiaryType != null">beneficiary_type,</if>
+            <if test="policyStartTime != null">policy_start_time,</if>
+            <if test="policyEndTime != null">policy_end_time,</if>
+            <if test="absoluteDeductible != null">absolute_deductible,</if>
+            <if test="insuranceFee != null">insurance_fee,</if>
+            <if test="tax != null">tax,</if>
+            <if test="reliefFund != null">relief_fund,</if>
+            <if test="disputeResolution != null">dispute_resolution,</if>
+            <if test="chargeConfirmTime != null">charge_confirm_time,</if>
+            <if test="insuranceTime != null">insurance_time,</if>
+            <if test="policyPrintingTime != null">policy_printing_time,</if>
+            <if test="bankSerialNumber != null">bank_serial_number,</if>
+            <if test="salesman != null">salesman,</if>
+            <if test="salesmanLicence != null">salesman_licence,</if>
+            <if test="signCompany != null">sign_company,</if>
+            <if test="signCompanyPostCode != null">sign_company_post_code,</if>
+            <if test="signCompanyTel != null">sign_company_tel,</if>
+            <if test="signCompanyAddress != null">sign_company_address,</if>
+            <if test="confirmName != null">confirm_name,</if>
+            <if test="confirmDate != null">confirm_date,</if>
+            <if test="billName != null">bill_name,</if>
+            <if test="billDate != null">bill_date,</if>
+            <if test="handleName != null">handle_name,</if>
+            <if test="signDate != null">sign_date,</if>
+            <if test="curbWeight != null">curb_weight,</if>
+            <if test="taxNumber != null">tax_number,</if>
+            <if test="payableCurrent != null">payable_current,</if>
+            <if test="payablePass != null">payable_pass,</if>
+            <if test="latePayment != null">late_payment,</if>
+            <if test="travelTax != null">travel_tax,</if>
+            <if test="taxCertificate != null">tax_certificate,</if>
+            <if test="taxAuthorities != null">tax_authorities,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="policyBrand != null">#{policyBrand},</if>
+            <if test="policyType != null">#{policyType},</if>
+            <if test="policyNumber != null">#{policyNumber},</if>
+            <if test="policyName != null">#{policyName},</if>
+            <if test="policyLicenceType != null">#{policyLicenceType},</if>
+            <if test="policyLicence != null">#{policyLicence},</if>
+            <if test="policyPhone != null">#{policyPhone},</if>
+            <if test="insuredName != null">#{insuredName},</if>
+            <if test="insuredAddress != null">#{insuredAddress},</if>
+            <if test="insuredContract != null">#{insuredContract},</if>
+            <if test="insuredContractPhone != null">#{insuredContractPhone},</if>
+            <if test="insuredLicenceType != null">#{insuredLicenceType},</if>
+            <if test="insuredLicence != null">#{insuredLicence},</if>
+            <if test="schemeName != null">#{schemeName},</if>
+            <if test="buyCopies != null">#{buyCopies},</if>
+            <if test="brandModel != null">#{brandModel},</if>
+            <if test="plateNumber != null">#{plateNumber},</if>
+            <if test="frameNumber != null">#{frameNumber},</if>
+            <if test="engineNumber != null">#{engineNumber},</if>
+            <if test="seatsNumber != null">#{seatsNumber},</if>
+            <if test="loadQuality != null">#{loadQuality},</if>
+            <if test="displacement != null">#{displacement},</if>
+            <if test="power != null">#{power},</if>
+            <if test="drivingLicenseOwner != null">#{drivingLicenseOwner},</if>
+            <if test="registrationDate != null">#{registrationDate},</if>
+            <if test="vehicleUsageNature != null">#{vehicleUsageNature},</if>
+            <if test="properties != null">#{properties},</if>
+            <if test="motorVehicleType != null">#{motorVehicleType},</if>
+            <if test="driveArea != null">#{driveArea},</if>
+            <if test="newCarPurchasePrice != null">#{newCarPurchasePrice},</if>
+            <if test="driver1 != null">#{driver1},</if>
+            <if test="driver1Licence != null">#{driver1Licence},</if>
+            <if test="driver1RegisterDate != null">#{driver1RegisterDate},</if>
+            <if test="driver1AllowType != null">#{driver1AllowType},</if>
+            <if test="driver1Gender != null">#{driver1Gender},</if>
+            <if test="driver1Birthday != null">#{driver1Birthday},</if>
+            <if test="driver2 != null">#{driver2},</if>
+            <if test="driver2Licence != null">#{driver2Licence},</if>
+            <if test="driver2RegisterDate != null">#{driver2RegisterDate},</if>
+            <if test="driver2AllowType != null">#{driver2AllowType},</if>
+            <if test="driver2Gender != null">#{driver2Gender},</if>
+            <if test="driver2Birthday != null">#{driver2Birthday},</if>
+            <if test="socialSecurity != null">#{socialSecurity},</if>
+            <if test="beneficiaryType != null">#{beneficiaryType},</if>
+            <if test="policyStartTime != null">#{policyStartTime},</if>
+            <if test="policyEndTime != null">#{policyEndTime},</if>
+            <if test="absoluteDeductible != null">#{absoluteDeductible},</if>
+            <if test="insuranceFee != null">#{insuranceFee},</if>
+            <if test="tax != null">#{tax},</if>
+            <if test="reliefFund != null">#{reliefFund},</if>
+            <if test="disputeResolution != null">#{disputeResolution},</if>
+            <if test="chargeConfirmTime != null">#{chargeConfirmTime},</if>
+            <if test="insuranceTime != null">#{insuranceTime},</if>
+            <if test="policyPrintingTime != null">#{policyPrintingTime},</if>
+            <if test="bankSerialNumber != null">#{bankSerialNumber},</if>
+            <if test="salesman != null">#{salesman},</if>
+            <if test="salesmanLicence != null">#{salesmanLicence},</if>
+            <if test="signCompany != null">#{signCompany},</if>
+            <if test="signCompanyPostCode != null">#{signCompanyPostCode},</if>
+            <if test="signCompanyTel != null">#{signCompanyTel},</if>
+            <if test="signCompanyAddress != null">#{signCompanyAddress},</if>
+            <if test="confirmName != null">#{confirmName},</if>
+            <if test="confirmDate != null">#{confirmDate},</if>
+            <if test="billName != null">#{billName},</if>
+            <if test="billDate != null">#{billDate},</if>
+            <if test="handleName != null">#{handleName},</if>
+            <if test="signDate != null">#{signDate},</if>
+            <if test="curbWeight != null">#{curbWeight},</if>
+            <if test="taxNumber != null">#{taxNumber},</if>
+            <if test="payableCurrent != null">#{payableCurrent},</if>
+            <if test="payablePass != null">#{payablePass},</if>
+            <if test="latePayment != null">#{latePayment},</if>
+            <if test="travelTax != null">#{travelTax},</if>
+            <if test="taxCertificate != null">#{taxCertificate},</if>
+            <if test="taxAuthorities != null">#{taxAuthorities},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updatePolicy" parameterType="Policy">
+        update hki_policy
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="policyBrand != null">policy_brand = #{policyBrand},</if>
+            <if test="policyType != null">policy_type = #{policyType},</if>
+            <if test="policyNumber != null">policy_number = #{policyNumber},</if>
+            <if test="policyName != null">policy_name = #{policyName},</if>
+            <if test="policyLicenceType != null">policy_licence_type = #{policyLicenceType},</if>
+            <if test="policyLicence != null">policy_licence = #{policyLicence},</if>
+            <if test="policyPhone != null">policy_phone = #{policyPhone},</if>
+            <if test="insuredName != null">insured_name = #{insuredName},</if>
+            <if test="insuredAddress != null">insured_address = #{insuredAddress},</if>
+            <if test="insuredContract != null">insured_contract = #{insuredContract},</if>
+            <if test="insuredContractPhone != null">insured_contract_phone = #{insuredContractPhone},</if>
+            <if test="insuredLicenceType != null">insured_licence_type = #{insuredLicenceType},</if>
+            <if test="insuredLicence != null">insured_licence = #{insuredLicence},</if>
+            <if test="schemeName != null">scheme_name = #{schemeName},</if>
+            <if test="buyCopies != null">buy_copies = #{buyCopies},</if>
+            <if test="brandModel != null">brand_model = #{brandModel},</if>
+            <if test="plateNumber != null">plate_number = #{plateNumber},</if>
+            <if test="frameNumber != null">frame_number = #{frameNumber},</if>
+            <if test="engineNumber != null">engine_number = #{engineNumber},</if>
+            <if test="seatsNumber != null">seats_number = #{seatsNumber},</if>
+            <if test="loadQuality != null">load_quality = #{loadQuality},</if>
+            <if test="displacement != null">displacement = #{displacement},</if>
+            <if test="power != null">power = #{power},</if>
+            <if test="drivingLicenseOwner != null">driving_license_owner = #{drivingLicenseOwner},</if>
+            <if test="registrationDate != null">registration_date = #{registrationDate},</if>
+            <if test="vehicleUsageNature != null">vehicle_usage_nature = #{vehicleUsageNature},</if>
+            <if test="properties != null">properties = #{properties},</if>
+            <if test="motorVehicleType != null">motor_vehicle_type = #{motorVehicleType},</if>
+            <if test="driveArea != null">drive_area = #{driveArea},</if>
+            <if test="newCarPurchasePrice != null">new_car_purchase_price = #{newCarPurchasePrice},</if>
+            <if test="driver1 != null">driver_1 = #{driver1},</if>
+            <if test="driver1Licence != null">driver_1_licence = #{driver1Licence},</if>
+            <if test="driver1RegisterDate != null">driver_1_register_date = #{driver1RegisterDate},</if>
+            <if test="driver1AllowType != null">driver_1_allow_type = #{driver1AllowType},</if>
+            <if test="driver1Gender != null">driver_1_gender = #{driver1Gender},</if>
+            <if test="driver1Birthday != null">driver_1_birthday = #{driver1Birthday},</if>
+            <if test="driver2 != null">driver_2 = #{driver2},</if>
+            <if test="driver2Licence != null">driver_2_licence = #{driver2Licence},</if>
+            <if test="driver2RegisterDate != null">driver_2_register_date = #{driver2RegisterDate},</if>
+            <if test="driver2AllowType != null">driver_2_allow_type = #{driver2AllowType},</if>
+            <if test="driver2Gender != null">driver_2_gender = #{driver2Gender},</if>
+            <if test="driver2Birthday != null">driver_2_birthday = #{driver2Birthday},</if>
+            <if test="socialSecurity != null">social_security = #{socialSecurity},</if>
+            <if test="beneficiaryType != null">beneficiary_type = #{beneficiaryType},</if>
+            <if test="policyStartTime != null">policy_start_time = #{policyStartTime},</if>
+            <if test="policyEndTime != null">policy_end_time = #{policyEndTime},</if>
+            <if test="absoluteDeductible != null">absolute_deductible = #{absoluteDeductible},</if>
+            <if test="insuranceFee != null">insurance_fee = #{insuranceFee},</if>
+            <if test="tax != null">tax = #{tax},</if>
+            <if test="reliefFund != null">relief_fund = #{reliefFund},</if>
+            <if test="disputeResolution != null">dispute_resolution = #{disputeResolution},</if>
+            <if test="chargeConfirmTime != null">charge_confirm_time = #{chargeConfirmTime},</if>
+            <if test="insuranceTime != null">insurance_time = #{insuranceTime},</if>
+            <if test="policyPrintingTime != null">policy_printing_time = #{policyPrintingTime},</if>
+            <if test="bankSerialNumber != null">bank_serial_number = #{bankSerialNumber},</if>
+            <if test="salesman != null">salesman = #{salesman},</if>
+            <if test="salesmanLicence != null">salesman_licence = #{salesmanLicence},</if>
+            <if test="signCompany != null">sign_company = #{signCompany},</if>
+            <if test="signCompanyPostCode != null">sign_company_post_code = #{signCompanyPostCode},</if>
+            <if test="signCompanyTel != null">sign_company_tel = #{signCompanyTel},</if>
+            <if test="signCompanyAddress != null">sign_company_address = #{signCompanyAddress},</if>
+            <if test="confirmName != null">confirm_name = #{confirmName},</if>
+            <if test="confirmDate != null">confirm_date = #{confirmDate},</if>
+            <if test="billName != null">bill_name = #{billName},</if>
+            <if test="billDate != null">bill_date = #{billDate},</if>
+            <if test="handleName != null">handle_name = #{handleName},</if>
+            <if test="signDate != null">sign_date = #{signDate},</if>
+            <if test="curbWeight != null">curb_weight = #{curbWeight},</if>
+            <if test="taxNumber != null">tax_number = #{taxNumber},</if>
+            <if test="payableCurrent != null">payable_current = #{payableCurrent},</if>
+            <if test="payablePass != null">payable_pass = #{payablePass},</if>
+            <if test="latePayment != null">late_payment = #{latePayment},</if>
+            <if test="travelTax != null">travel_tax = #{travelTax},</if>
+            <if test="taxCertificate != null">tax_certificate = #{taxCertificate},</if>
+            <if test="taxAuthorities != null">tax_authorities = #{taxAuthorities},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where policy_id = #{policyId}
+    </update>
+
+    <delete id="deletePolicyByPolicyId" parameterType="Long">
+        delete from hki_policy where policy_id = #{policyId}
+    </delete>
+
+    <delete id="deletePolicyByPolicyIds" parameterType="String">
+        delete from hki_policy where policy_id in 
+        <foreach item="policyId" collection="array" open="(" separator="," close=")">
+            #{policyId}
+        </foreach>
+    </delete>
+</mapper>
