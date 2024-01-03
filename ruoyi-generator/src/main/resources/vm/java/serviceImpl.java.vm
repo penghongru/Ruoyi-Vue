@@ -18,6 +18,9 @@ import ${packageName}.domain.${subClassName};
 import ${packageName}.mapper.${ClassName}Mapper;
 import ${packageName}.domain.${ClassName};
 import ${packageName}.service.I${ClassName}Service;
+import com.ruoyi.common.utils.RequestThreadLocalUtil;
+
+import javax.annotation.Resource;
 
 /**
  * ${functionName}Service业务层处理
@@ -26,9 +29,8 @@ import ${packageName}.service.I${ClassName}Service;
  * @date ${datetime}
  */
 @Service
-public class ${ClassName}ServiceImpl implements I${ClassName}Service 
-{
-    @Autowired
+public class ${ClassName}ServiceImpl implements I${ClassName}Service {
+    @Resource
     private ${ClassName}Mapper ${className}Mapper;
 
     /**
@@ -38,8 +40,7 @@ public class ${ClassName}ServiceImpl implements I${ClassName}Service
      * @return ${functionName}
      */
     @Override
-    public ${ClassName} select${ClassName}By${pkColumn.capJavaField}(${pkColumn.javaType} ${pkColumn.javaField})
-    {
+    public ${ClassName} select${ClassName}By${pkColumn.capJavaField}(${pkColumn.javaType} ${pkColumn.javaField}) {
         return ${className}Mapper.select${ClassName}By${pkColumn.capJavaField}(${pkColumn.javaField});
     }
 
@@ -50,9 +51,20 @@ public class ${ClassName}ServiceImpl implements I${ClassName}Service
      * @return ${functionName}
      */
     @Override
-    public List<${ClassName}> select${ClassName}List(${ClassName} ${className})
-    {
+    public List<${ClassName}> select${ClassName}List(${ClassName} ${className}) {
         return ${className}Mapper.select${ClassName}List(${className});
+    }
+
+
+    /**
+     * 查询${functionName}列表
+     *
+     * @param  ${pkColumn.javaField}s
+     * @return ${functionName}集合
+     */
+    @Override
+    public List<${ClassName}> select${ClassName}ListBy${pkColumn.capJavaField}s(${pkColumn.javaType}[] ${pkColumn.javaField}s){
+        return ${className}Mapper.select${ClassName}ListBy${pkColumn.capJavaField}s(${pkColumn.javaField}s);
     }
 
     /**
@@ -65,19 +77,28 @@ public class ${ClassName}ServiceImpl implements I${ClassName}Service
     @Transactional
 #end
     @Override
-    public int insert${ClassName}(${ClassName} ${className})
-    {
+    public ${ClassName} insert${ClassName}(${ClassName} ${className}) {
 #foreach ($column in $columns)
-#if($column.javaField == 'createTime')
+    #if($column.javaField == 'createTime')
         ${className}.setCreateTime(DateUtils.getNowDate());
-#end
+    #end
+    #if($column.javaField == 'createBy')
+        ${className}.setCreateBy(RequestThreadLocalUtil.getLoginUser().getUsername());
+    #end
+    #if($column.javaField == 'updateTime')
+        ${className}.setUpdateTime(DateUtils.getNowDate());
+    #end
+    #if($column.javaField == 'updateBy')
+        ${className}.setUpdateBy(RequestThreadLocalUtil.getLoginUser().getUsername());
+    #end
 #end
 #if($table.sub)
         int rows = ${className}Mapper.insert${ClassName}(${className});
         insert${subClassName}(${className});
         return rows;
 #else
-        return ${className}Mapper.insert${ClassName}(${className});
+        ${className}Mapper.insert${ClassName}(${className});
+        return ${className};
 #end
     }
 
@@ -91,18 +112,21 @@ public class ${ClassName}ServiceImpl implements I${ClassName}Service
     @Transactional
 #end
     @Override
-    public int update${ClassName}(${ClassName} ${className})
-    {
+    public ${ClassName} update${ClassName}(${ClassName} ${className}) {
 #foreach ($column in $columns)
-#if($column.javaField == 'updateTime')
+    #if($column.javaField == 'updateTime')
         ${className}.setUpdateTime(DateUtils.getNowDate());
-#end
+    #end
+    #if($column.javaField == 'updateBy')
+        ${className}.setUpdateBy(RequestThreadLocalUtil.getLoginUser().getUsername());
+    #end
 #end
 #if($table.sub)
         ${className}Mapper.delete${subClassName}By${subTableFkClassName}(${className}.get${pkColumn.capJavaField}());
         insert${subClassName}(${className});
 #end
-        return ${className}Mapper.update${ClassName}(${className});
+        ${className}Mapper.update${ClassName}(${className});
+        return ${className};
     }
 
     /**
@@ -115,8 +139,7 @@ public class ${ClassName}ServiceImpl implements I${ClassName}Service
     @Transactional
 #end
     @Override
-    public int delete${ClassName}By${pkColumn.capJavaField}s(${pkColumn.javaType}[] ${pkColumn.javaField}s)
-    {
+    public int delete${ClassName}By${pkColumn.capJavaField}s(${pkColumn.javaType}[] ${pkColumn.javaField}s) {
 #if($table.sub)
         ${className}Mapper.delete${subClassName}By${subTableFkClassName}s(${pkColumn.javaField}s);
 #end
@@ -133,8 +156,7 @@ public class ${ClassName}ServiceImpl implements I${ClassName}Service
     @Transactional
 #end
     @Override
-    public int delete${ClassName}By${pkColumn.capJavaField}(${pkColumn.javaType} ${pkColumn.javaField})
-    {
+    public int delete${ClassName}By${pkColumn.capJavaField}(${pkColumn.javaType} ${pkColumn.javaField}) {
 #if($table.sub)
         ${className}Mapper.delete${subClassName}By${subTableFkClassName}(${pkColumn.javaField});
 #end
@@ -147,20 +169,16 @@ public class ${ClassName}ServiceImpl implements I${ClassName}Service
      * 
      * @param ${className} ${functionName}对象
      */
-    public void insert${subClassName}(${ClassName} ${className})
-    {
+    public void insert${subClassName}(${ClassName} ${className}) {
         List<${subClassName}> ${subclassName}List = ${className}.get${subClassName}List();
         ${pkColumn.javaType} ${pkColumn.javaField} = ${className}.get${pkColumn.capJavaField}();
-        if (StringUtils.isNotNull(${subclassName}List))
-        {
+        if (StringUtils.isNotNull(${subclassName}List)) {
             List<${subClassName}> list = new ArrayList<${subClassName}>();
-            for (${subClassName} ${subclassName} : ${subclassName}List)
-            {
+            for (${subClassName} ${subclassName} : ${subclassName}List){
                 ${subclassName}.set${subTableFkClassName}(${pkColumn.javaField});
                 list.add(${subclassName});
             }
-            if (list.size() > 0)
-            {
+            if (list.size() > 0) {
                 ${className}Mapper.batch${subClassName}(list);
             }
         }
