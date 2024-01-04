@@ -21,7 +21,10 @@
         请上传
         <template v-if="fileSize"> 大小不超过 <b style="color: #f56c6c">{{ fileSize }}MB</b> </template>
         <template v-if="fileType"> 格式为 <b style="color: #f56c6c">{{ fileType.join("/") }}</b> </template>
-        的文件
+        的文件,
+        文件上限
+        <template v-if="limit">  <b style="color: #f56c6c">{{ limit }}</b> </template>
+        个
       </div>
     </el-upload>
 
@@ -40,7 +43,7 @@
 </template>
 
 <script>
-import { getToken } from "@/utils/auth";
+import {getToken} from "@/utils/auth";
 
 export default {
   name: "FileUpload",

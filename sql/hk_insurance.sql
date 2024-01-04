@@ -101,7 +101,7 @@ create table hki_policy
     policy_printing_time   datetime comment '保单打印时间',
     bank_serial_number     varchar(32)  default '' comment '银行流水号',
     salesman               varchar(16)  default '' comment '业务员姓名',
-    salesman_licence       varchar(32)  default '' comment '业务员执业证编码',
+    salesman_licence       varchar(128)  default '' comment '业务员执业证编码',
     sign_company           varchar(64)  default '' comment '中介机构名称/代理人/签单公司名称',
     sign_company_post_code varchar(32)  default '' comment '公司邮编',
     sign_company_tel       varchar(32)  default '' comment '公司电话/服务电话',
