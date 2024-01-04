@@ -191,6 +191,169 @@ public class PolicyServiceImpl implements IPolicyService {
     }
 
     private void setChinaSafeCommercialInsurance(String content, Policy policy) {
+        setPolicyProperty(content, "保险单号：[0-9]{0,}", "保险单号：", policy::setPolicyNumber);
+        setPolicyProperty(content, "行驶证车主：[一-龥]{0,}", "行驶证车主：", policy::setDrivingLicenseOwner);
+        setPolicyProperty(content, "被保险人  联系地址   [一-龥]{0,}", "被保险人  联系地址   ", policy::setInsuredName);
+        setPolicyProperty(content,
+                "被保险人  联系地址   [一-龥]{0,}   [一-龥]{0,}",
+                "被保险人  联系地址   [一-龥]{0,}   ",
+                policy::setInsuredAddress
+        );
+        setPolicyProperty(content,
+                "被保险人  联系地址   [一-龥]{0,}   [一-龥]{0,}   [一-龥]{0,}",
+                "被保险人  联系地址   [一-龥]{0,}   [一-龥]{0,}   ",
+                policy::setInsuredContract
+        );
+        setPolicyProperty(
+                content,
+                "被保险人  联系地址   [一-龥]{0,}   [一-龥]{0,}   [一-龥]{0,}",
+                "被保险人  联系地址   [一-龥]{0,}   [一-龥]{0,}   ",
+                policy::setInsuredContract
+        );
+        setPolicyProperty(
+                content,
+                "被保险人  联系地址   [一-龥]{0,}   [一-龥]{0,}   [一-龥]{0,}   [0-9]{0,}",
+                "被保险人  联系地址   [一-龥]{0,}   [一-龥]{0,}   [一-龥]{0,}   ",
+                policy::setInsuredContractPhone
+        );
+        setPolicyProperty(
+                content,
+                "被保险人  联系地址   [一-龥]{0,}   [一-龥]{0,}   [一-龥]{0,}   [0-9]{0,}      [a-zA-Z0-9]{0,}",
+                "被保险人  联系地址   [一-龥]{0,}   [一-龥]{0,}   [一-龥]{0,}   [0-9]{0,}      ",
+                policy::setInsuredContractPhone
+        );
+        setPolicyProperty(
+                content,
+                "新车购置价  [a-zA-Z0-9]{0,}",
+                "新车购置价  ",
+                policy::setEngineNumber
+        );
+        setPolicyProperty(
+                content,
+                "新车购置价  [a-zA-Z0-9]{0,}  [一-龥]{0,}",
+                "新车购置价  [a-zA-Z0-9]{0,}  ",
+                policy::setVehicleUsageNature
+        );
+        setPolicyProperty(
+                content,
+                "所属性质 [一-龥]{0,}",
+                "新车购置价  [a-zA-Z0-9]{0,}  ",
+                policy::setProperties
+        );
+        setPolicyProperty(
+                content,
+                "所属性质 [一-龥]{0,}  [一-龥]{0,}",
+                "所属性质 [一-龥]{0,}  ",
+                policy::setMotorVehicleType
+        );
+        setPolicyProperty(
+                content,
+                "平均年行驶里程  [ (a-zA-Z0-9.]{0,}[)]{0,}",
+                "平均年行驶里程  [一-龥]{0,}  ",
+                policy::setBrandModel
+        );
+        setPolicyProperty(
+                content,
+                "平均年行驶里程  [ (a-zA-Z0-9.]{0,}[)]{0,}  [a-zA-Z0-9]{0,}",
+                "平均年行驶里程  [ (a-zA-Z0-9.]{0,}[)]{0,}  ",
+                policy::setFrameNumber
+        );
+        setPolicyProperty(
+                content,
+                "平均年行驶里程  [ (a-zA-Z0-9.]{0,}[)]{0,}  [a-zA-Z0-9]{0,} [0-9/ ]{0,}",
+                "平均年行驶里程  [ (a-zA-Z0-9.]{0,}[)]{0,}  [a-zA-Z0-9]{0,} ",
+                value -> policy.setRegistrationDate(DateUtils.parseDate(value))
+        );
+        setPolicyProperty(
+                content,
+                "核定载客/核定载质量 [0-9]{0,}",
+                "核定载客/核定载质量 ",
+                value -> policy.setSeatsNumber(Long.parseLong(value))
+        );
+        setPolicyProperty(
+                content,
+                "核定载客/核定载质量 [0-9]{0,}/[0-9]{0,}",
+                "核定载客/核定载质量 [0-9]{0,}/",
+                policy::setLoadQuality
+        );
+        setPolicyProperty(
+                content,
+                "核定载客/核定载质量 [0-9]{0,}/[0-9]{0,}  [一-龥]{0,}",
+                "核定载客/核定载质量 [0-9]{0,}/[0-9]{0,}  ",
+                policy::setDriveArea
+        );
+        setPolicyProperty(
+                content,
+                "争议解决方式  [一-龥]{0,}",
+                "争议解决方式  ",
+                policy::setDisputeResolution
+        );
+        setPolicyProperty(
+                content,
+                "保险期间：自[0-9年月日]{0,}",
+                "保险期间：自",
+                value -> policy.setPolicyStartTime(DateUtils.parseDate(value + "00时00分00秒"))
+        );
+        setPolicyProperty(
+                content,
+                "起至[0-9年月日]{0,}",
+                "起至",
+                value -> policy.setPolicyEndTime(DateUtils.parseDate(value + "24时00分00秒"))
+        );
+        setPolicyProperty(
+                content,
+                "保 险 费 合 计:RMB  [0-9.]{0,}",
+                "保 险 费 合 计:RMB  ",
+                policy::setInsuranceFee
+        );
+        setPolicyProperty(
+                content,
+                "保险人：  [一-龥]{0,}",
+                "保险人：  ",
+                policy::setSignCompany
+        );
+        setPolicyProperty(
+                content,
+                "地址：  [一-龥0-9]{0,}",
+                "地址：  ",
+                policy::setSignCompanyAddress
+        );
+        setPolicyProperty(
+                content,
+                "邮政编码 [0-9]{0,}",
+                "邮政编码 ",
+                policy::setSignCompanyPostCode
+        );
+        setPolicyProperty(
+                content,
+                "报案及服务电话：[0-9]{0,}",
+                "报案及服务电话：",
+                policy::setSignCompanyTel
+        );
+        setPolicyProperty(
+                content,
+                "签单日期：[0-9/]{0,}",
+                "签单日期：",
+                value -> policy.setSignDate(DateUtils.parseDate(value))
+        );
+        setPolicyProperty(
+                content,
+                "核保:[一-龥0-9a-zA-Z]{0,}",
+                "核保:",
+                policy::setConfirmName
+        );
+        setPolicyProperty(
+                content,
+                "制单：[一-龥0-9a-zA-Z]{0,}",
+                "制单：",
+                policy::setBillName
+        );
+        setPolicyProperty(
+                content,
+                "经办：[一-龥0-9a-zA-Z]{0,}",
+                "经办：",
+                policy::setHandleName
+        );
 
     }
 
@@ -284,7 +447,7 @@ public class PolicyServiceImpl implements IPolicyService {
     private static void setChinaSafeCompulsoryTrafficInsurance(String content, Policy policy) {
         setPolicyProperty(content, "保险单号：[0-9]{0,}", "保险单号：", policy::setPolicyNumber);
         setPolicyProperty(content, "投保人： [一-龥a-zA-Z]{0,}", "投保人： ", policy::setPolicyName);
-        setPolicyProperty(content, "[\\u4e00-\\u9fa5]{0,}行驶证车主： ", "行驶证车主： ", policy::setDrivingLicenseOwner);
+        setPolicyProperty(content, "[一-龥]{0,}行驶证车主： ", "行驶证车主： ", policy::setDrivingLicenseOwner);
         setPolicyProperty(content, "被保险人 [一-龥a-zA-Z]{0,}", "被保险人 ", policy::setInsuredName);
         setPolicyProperty(content, "被保险人身份证号码[(]组织机构代码[)] [0-9a-zA-Z]{0,}", "被保险人身份证号码[(]组织机构代码[)] ", policy::setInsuredLicence);
         setPolicyProperty(content, "地[ ]{0,}址 [一-龥]{0,}", "地[ ]{0,}址 ", policy::setInsuredAddress);
