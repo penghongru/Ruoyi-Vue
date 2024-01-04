@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.business.mapper.EntryMapper">
+    
+    <resultMap type="Entry" id="EntryResult">
+        <result property="entryId"    column="entry_id"    />
+        <result property="customerId"    column="customer_id"    />
+        <result property="numberPlate"    column="number_plate"    />
+        <result property="entryDate"    column="entry_date"    />
+        <result property="leaveDate"    column="leave_date"    />
+        <result property="checkStatus"    column="check_status"    />
+        <result property="policyStatus"    column="policy_status"    />
+        <result property="policyNumber"    column="policy_number"    />
+        <result property="policyEndDate"    column="policy_end_date"    />
+        <result property="nextCheckDate"    column="next_check_date"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectEntryVo">
+        select entry_id, customer_id, number_plate, entry_date, leave_date, check_status, policy_status, policy_number, policy_end_date, next_check_date, create_by, create_time, update_by, update_time from hki_entry
+    </sql>
+
+    <select id="selectEntryList" parameterType="Entry" resultMap="EntryResult">
+        <include refid="selectEntryVo"/>
+        <where>  
+            <if test="customerId != null "> and customer_id = #{customerId}</if>
+            <if test="numberPlate != null  and numberPlate != ''"> and number_plate like concat('%', #{numberPlate}, '%')</if>
+            <if test="entryDate != null "> and entry_date = #{entryDate}</if>
+            <if test="leaveDate != null "> and leave_date = #{leaveDate}</if>
+            <if test="checkStatus != null  and checkStatus != ''"> and check_status = #{checkStatus}</if>
+            <if test="policyStatus != null  and policyStatus != ''"> and policy_status = #{policyStatus}</if>
+            <if test="policyNumber != null  and policyNumber != ''"> and policy_number like concat('%', #{policyNumber}, '%')</if>
+            <if test="policyEndDate != null "> and policy_end_date = #{policyEndDate}</if>
+            <if test="nextCheckDate != null "> and next_check_date = #{nextCheckDate}</if>
+        </where>
+    </select>
+    
+    <select id="selectEntryByEntryId" parameterType="Long" resultMap="EntryResult">
+        <include refid="selectEntryVo"/>
+        where entry_id = #{entryId}
+    </select>
+        
+    <insert id="insertEntry" parameterType="Entry" useGeneratedKeys="true" keyProperty="entryId">
+        insert into hki_entry
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="customerId != null">customer_id,</if>
+            <if test="numberPlate != null">number_plate,</if>
+            <if test="entryDate != null">entry_date,</if>
+            <if test="leaveDate != null">leave_date,</if>
+            <if test="checkStatus != null">check_status,</if>
+            <if test="policyStatus != null">policy_status,</if>
+            <if test="policyNumber != null">policy_number,</if>
+            <if test="policyEndDate != null">policy_end_date,</if>
+            <if test="nextCheckDate != null">next_check_date,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="customerId != null">#{customerId},</if>
+            <if test="numberPlate != null">#{numberPlate},</if>
+            <if test="entryDate != null">#{entryDate},</if>
+            <if test="leaveDate != null">#{leaveDate},</if>
+            <if test="checkStatus != null">#{checkStatus},</if>
+            <if test="policyStatus != null">#{policyStatus},</if>
+            <if test="policyNumber != null">#{policyNumber},</if>
+            <if test="policyEndDate != null">#{policyEndDate},</if>
+            <if test="nextCheckDate != null">#{nextCheckDate},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateEntry" parameterType="Entry">
+        update hki_entry
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="customerId != null">customer_id = #{customerId},</if>
+            <if test="numberPlate != null">number_plate = #{numberPlate},</if>
+            <if test="entryDate != null">entry_date = #{entryDate},</if>
+            <if test="leaveDate != null">leave_date = #{leaveDate},</if>
+            <if test="checkStatus != null">check_status = #{checkStatus},</if>
+            <if test="policyStatus != null">policy_status = #{policyStatus},</if>
+            <if test="policyNumber != null">policy_number = #{policyNumber},</if>
+            <if test="policyEndDate != null">policy_end_date = #{policyEndDate},</if>
+            <if test="nextCheckDate != null">next_check_date = #{nextCheckDate},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where entry_id = #{entryId}
+    </update>
+
+    <delete id="deleteEntryByEntryId" parameterType="Long">
+        delete from hki_entry where entry_id = #{entryId}
+    </delete>
+
+    <delete id="deleteEntryByEntryIds" parameterType="String">
+        delete from hki_entry where entry_id in 
+        <foreach item="entryId" collection="array" open="(" separator="," close=")">
+            #{entryId}
+        </foreach>
+    </delete>
+</mapper>

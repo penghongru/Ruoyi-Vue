@@ -101,7 +101,7 @@ create table hki_policy
     policy_printing_time   datetime comment '保单打印时间',
     bank_serial_number     varchar(32)  default '' comment '银行流水号',
     salesman               varchar(16)  default '' comment '业务员姓名',
-    salesman_licence       varchar(128)  default '' comment '业务员执业证编码',
+    salesman_licence       varchar(128) default '' comment '业务员执业证编码',
     sign_company           varchar(64)  default '' comment '中介机构名称/代理人/签单公司名称',
     sign_company_post_code varchar(32)  default '' comment '公司邮编',
     sign_company_tel       varchar(32)  default '' comment '公司电话/服务电话',
@@ -127,4 +127,26 @@ create table hki_policy
     primary key (policy_id)
 ) engine = innodb
   auto_increment = 1000000 comment = '保单表';
+# ----------------------------------------------------------------------------------------------------------------------
+# 入境表 ----------------------------------------------------------------------------------------------------------------
+drop table if exists hki_entry;
+create table hki_entry
+(
+    entry_id        bigint(20) not null auto_increment comment '入境id',
+    customer_id     bigint(20) not null comment '客户id',
+    number_plate    varchar(32) default '' comment '车牌号',
+    entry_date      datetime comment '入境日期',
+    leave_date      datetime comment '离境日期',
+    check_status    varchar(16) default '' comment '验车状态',
+    policy_status   varchar(16) default '' comment '保险状态',
+    policy_number   varchar(64) default '' comment '保单号',
+    policy_end_date datetime comment '保险截止日期',
+    next_check_date datetime comment '下次验单日期',
+    create_by       varchar(64) default '' comment '创建者',
+    create_time     datetime comment '创建时间',
+    update_by       varchar(64) default '' comment '更新者',
+    update_time     datetime comment '更新时间',
+    primary key (entry_id)
+) engine = innodb
+  auto_increment = 1000000 comment = '入境表';
 # ----------------------------------------------------------------------------------------------------------------------
