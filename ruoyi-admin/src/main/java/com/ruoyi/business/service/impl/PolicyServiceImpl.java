@@ -79,9 +79,7 @@ public class PolicyServiceImpl implements IPolicyService {
      */
     @Override
     public Policy insertPolicy(Policy policy) {
-        policy.setCreateBy(RequestThreadLocalUtil.getLoginUser().getUsername());
         policy.setCreateTime(DateUtils.getNowDate());
-        policy.setUpdateBy(RequestThreadLocalUtil.getLoginUser().getUsername());
         policy.setUpdateTime(DateUtils.getNowDate());
         policyMapper.insertPolicy(policy);
         return policy;
@@ -135,7 +133,7 @@ public class PolicyServiceImpl implements IPolicyService {
                         PDDocument document = PDDocument.load(pdfFile);
                         PDFTextStripper stripper = new PDFTextStripper();
                         String content = stripper.getText(document);
-                        analysisPdf(content.replaceAll("[\r\n]"," "));
+                        analysisPdf(content.replaceAll("[\r\n]"," ").replace("\u00a0"," "));
                         document.close();
                         pdfFile.deleteOnExit();
                     } catch (IOException exception) {
@@ -175,14 +173,130 @@ public class PolicyServiceImpl implements IPolicyService {
             setPacificOceanCommercialInsurance(content, policy);
         }
         LOGGER.info(JSONObject.toJSONString(policy));
-//        insertPolicy(policy);
+        insertPolicy(policy);
     }
 
     private void setPacificOceanCommercialInsurance(String content, Policy policy) {
+        setPolicyProperty(content, "保险单号：[0-9a-zA-Z]{0,}", "保险单号：", policy::setPolicyNumber);
+        setPolicyProperty(content, "被保险人：[\u4e00-\u9fa5]{0,}", "被保险人：", policy::setInsuredName);
+        setPolicyProperty(content, "手机号：[0-9*]{0,}", "手机号：", policy::setInsuredContractPhone);
+        setPolicyProperty(content, "证件类型：[\u4e00-\u9fa5]{0,}", "证件类型：", value -> {
+            if (value.contains("港澳")) {
+                policy.setInsuredLicenceType("0");
+            } else if (value.contains("身份证")) {
+                policy.setInsuredLicenceType("1");
+            }
+        });
+        setPolicyProperty(content, "证件号：[a-zA-Z0-9]{0,}", "证件号：", policy::setInsuredLicence);
+        setPolicyProperty(content, "地址：[\u4e00-\u9fa5]{0,}", "地址：", policy::setInsuredAddress);
+        setPolicyProperty(content, "车主：[\u4e00-\u9fa5]{0,}", "车主：", policy::setDrivingLicenseOwner);
+        setPolicyProperty(content, "投保人：[\u4e00-\u9fa5]{0,}", "投保人：", policy::setPolicyName);
+        setPolicyProperty(content, "号牌号码：[\u4e00-\u9fa5a-zA-Z0-9]{0,}", "号牌号码：", policy::setPlateNumber);
+        setPolicyProperty(content, "本保单厂牌型号为:[\u4e00-\u9fa5a-zA-Z0-9]{0,}", "本保单厂牌型号为:", policy::setBrandModel);
+        setPolicyProperty(content, "发动机号：[a-zA-Z0-9-]{0,}", "发动机号：", policy::setEngineNumber);
+        setPolicyProperty(content, "初次登记日期：[0-9/]{0,}", "初次登记日期：", value -> policy.setRegistrationDate(DateUtils.parseDate(value)));
+        setPolicyProperty(content, "车架号：[a-zA-Z0-9]{0,}", "车架号：", policy::setFrameNumber);
+        setPolicyProperty(content, "机动车种类：[a-zA-Z0-9\u4e00-\u9fa5]{0,}", "机动车种类：", policy::setMotorVehicleType);
+        setPolicyProperty(content, "使用性质：[a-zA-Z0-9\u4e00-\u9fa5]{0,}", "使用性质：", policy::setVehicleUsageNature);
+        setPolicyProperty(content, "核定载质量：[0-9.]{0,}", "核定载质量：", policy::setLoadQuality);
+        setPolicyProperty(content, "核定载客：[0-9]{0,}", "核定载客：", value -> policy.setSeatsNumber(Long.parseLong(value)));
+        setPolicyProperty(content, "保险费合计（人民币大写）：[\u4e00-\u9fa5]{0,}       （￥：[0-9.]{0,}", "保险费合计（人民币大写）：[\u4e00-\u9fa5]{0,}       （￥：", policy::setInsuranceFee);
+        setPolicyProperty(content, "保险期间：[0-9年月日  :]{0,}", "保险期间：", value ->  policy.setPolicyStartTime(DateUtils.parseDate(value)));
+        setPolicyProperty(content, "起至 [0-9年月日  :]{0,}", "起至 ", value ->  policy.setPolicyEndTime(DateUtils.parseDate(value)));
+        setPolicyProperty(content, "公司名称：[\u4e00-\u9fa5]{0,}", "公司名称：", policy::setSignCompany);
+        setPolicyProperty(content, "公司地址：[\u4e00-\u9fa5]{0,}", "公司地址：", policy::setSignCompanyAddress);
+        setPolicyProperty(content, "收费确认时间：[0-9/ :]{0,}", "收费确认时间：", value -> policy.setConfirmDate(DateUtils.parseDate(value)));
+        setPolicyProperty(content, "保单生成时间：[0-9/ :]{0,}", "保单生成时间：", value -> policy.setBillDate(DateUtils.parseDate(value)));
+        setPolicyProperty(content, "邮政编码：[0-9]{0,}", "邮政编码：", policy::setSignCompanyPostCode);
+        setPolicyProperty(content, "联系电话：[0-9]{0,}", "联系电话：", policy::setSignCompanyTel);
+        setPolicyProperty(content, "保险合同争议解决方式：[\u4e00-\u9fa5()]{0,}", "保险合同争议解决方式：", policy::setDisputeResolution);
+        setPolicyProperty(content, "核保：[\u4e00-\u9fa5()]{0,}", "核保：", policy::setConfirmName);
+        setPolicyProperty(content, "制单：[\u4e00-\u9fa5()]{0,}", "制单：", policy::setBillName);
+        setPolicyProperty(content, "经办：[\u4e00-\u9fa5()]{0,}", "经办：", policy::setHandleName);
+        setPolicyProperty(content, "签单日期：[0-9/]{0,}", "签单日期：", value -> policy.setSignDate(DateUtils.parseDate(value)));
+
 
     }
 
     private void setPacificOceanAccidentInsurance(String content, Policy policy) {
+        setPolicyProperty(content, "保险单号:[a-zA-Z0-9]{0,}", "保险单号:", policy::setPolicyNumber);
+        setPolicyProperty(content, "投保人名称：[\u4e00-\u9fa5]{0,}", "投保人名称：", policy::setPolicyName);
+        setPolicyProperty(content, "投保人证件类型： [\u4e00-\u9fa5]{0,}", "投保人证件类型： ：", value -> {
+            if (value.contains("港澳")) {
+                policy.setPolicyLicenceType("0");
+            } else if (value.contains("身份证")) {
+                policy.setPolicyLicenceType("1");
+            }
+        });
+        setPolicyProperty(content, "投保人手机号码： [0-9*]{0,}", "投保人手机号码： ", policy::setPolicyPhone);
+        setPolicyProperty(content, "受益人：[\u4e00-\u9fa5]{0,}", "受益人：", policy::setBeneficiaryType);
+        setPolicyProperty(content, "购买份数：[0-9]{0,}", "购买份数：", value -> policy.setBuyCopies(Long.parseLong(value)));
+        setPolicyProperty(content, "车牌号: [a-zA-Z0-9]{0,}", "车牌号: ", policy::setPlateNumber);
+        setPolicyProperty(content, "车架号: [a-zA-Z0-9]{0,}", "车架号: ", policy::setFrameNumber);
+        setPolicyProperty(content, "发动机号: [a-zA-Z0-9-]{0,}", "发动机号: ", policy::setEngineNumber);
+        setPolicyProperty(content, "核定座位数: [0-9]{0,}", "核定座位数: ", value -> policy.setSeatsNumber(Long.parseLong(value)));
+        setPolicyProperty(content, "车辆使用性质: [\u4e00-\u9fa5]{0,}", "车辆使用性质: ", policy::setVehicleUsageNature);
+        setPolicyProperty(content, "保险费合计（大写）：人民币 [\u4e00-\u9fa5]{0,}（RMB: ￥[0-9.]{0,}", "保险费合计（大写）：人民币 [\u4e00-\u9fa5]{0,}（RMB: ￥", policy::setInsuranceFee);
+        setPolicyProperty(
+                content,
+                "自（From）[0-9年月日]{0,}",
+                "自（From）",
+                value -> policy.setPolicyStartTime(DateUtils.parseDate(value))
+        );
+        setPolicyProperty(
+                content,
+                "至（To）[0-9年月日]{0,}",
+                "至（To）",
+                value -> policy.setPolicyEndTime(DateUtils.parseDate(value))
+        );
+        setPolicyProperty(
+                content,
+                "签单公司信息:  地址：  邮编：  电话： 传真：  [\u4e00-\u9fa5]{0,}",
+                "签单公司信息:  地址：  邮编：  电话： 传真：  ",
+                policy::setSignCompany
+        );
+        setPolicyProperty(
+                content,
+                "签单公司信息:  地址：  邮编：  电话： 传真：  中国太平洋财产保险股份有限公司  （公司签章）  核保 制单 经办 签单日期  [\u4e00-\u9fa50-9-、 ]{0,}房",
+                "签单公司信息:  地址：  邮编：  电话： 传真：  中国太平洋财产保险股份有限公司  （公司签章）  核保 制单 经办 签单日期  ",
+                policy::setSignCompanyAddress
+        );
+        setPolicyProperty(
+                content,
+                "签单公司信息:  地址：  邮编：  电话： 传真：  中国太平洋财产保险股份有限公司  （公司签章）  核保 制单 经办 签单日期  [一-龥0-9-、 ]{0,}房  [0-9]{0,}",
+                "签单公司信息:  地址：  邮编：  电话： 传真：  中国太平洋财产保险股份有限公司  （公司签章）  核保 制单 经办 签单日期  [一-龥0-9-、 ]{0,}房  ",
+                policy::setSignCompanyPostCode
+        );
+        setPolicyProperty(
+                content,
+                "签单公司信息:  地址：  邮编：  电话： 传真：  中国太平洋财产保险股份有限公司  （公司签章）  核保 制单 经办 签单日期  [一-龥0-9-、 ]{0,}房  [0-9]{0,}  [0-9]{0,}",
+                "签单公司信息:  地址：  邮编：  电话： 传真：  中国太平洋财产保险股份有限公司  （公司签章）  核保 制单 经办 签单日期  [一-龥0-9-、 ]{0,}房  [0-9]{0,}  ",
+                policy::setSignCompanyTel
+        );
+        setPolicyProperty(
+                content,
+                "签单公司信息:  地址：  邮编：  电话： 传真：  中国太平洋财产保险股份有限公司  （公司签章）  核保 制单 经办 签单日期  [一-龥0-9-、 ]{0,}房  [0-9]{0,}  [0-9]{0,}  [a-zA-Z\u4e00-\u9fa5]{0,}",
+                "签单公司信息:  地址：  邮编：  电话： 传真：  中国太平洋财产保险股份有限公司  （公司签章）  核保 制单 经办 签单日期  [一-龥0-9-、 ]{0,}房  [0-9]{0,}  [0-9]{0,}  ",
+                policy::setConfirmName
+        );
+        setPolicyProperty(
+                content,
+                "签单公司信息:  地址：  邮编：  电话： 传真：  中国太平洋财产保险股份有限公司  （公司签章）  核保 制单 经办 签单日期  [一-龥0-9-、 ]{0,}房  [0-9]{0,}  [0-9]{0,}  [a-zA-Z一-龥]{0,} [a-zA-Z一-龥]{0,}",
+                "签单公司信息:  地址：  邮编：  电话： 传真：  中国太平洋财产保险股份有限公司  （公司签章）  核保 制单 经办 签单日期  [一-龥0-9-、 ]{0,}房  [0-9]{0,}  [0-9]{0,}  [a-zA-Z\u4e00-\u9fa5]{0,}",
+                policy::setBillName
+        );
+        setPolicyProperty(
+                content,
+                "签单公司信息:  地址：  邮编：  电话： 传真：  中国太平洋财产保险股份有限公司  （公司签章）  核保 制单 经办 签单日期  [一-龥0-9-、 ]{0,}房  [0-9]{0,}  [0-9]{0,}  [a-zA-Z一-龥]{0,} [a-zA-Z一-龥]{0,} [a-zA-Z一-龥]{0,}",
+                "签单公司信息:  地址：  邮编：  电话： 传真：  中国太平洋财产保险股份有限公司  （公司签章）  核保 制单 经办 签单日期  [一-龥0-9-、 ]{0,}房  [0-9]{0,}  [0-9]{0,}  [a-zA-Z一-龥]{0,} [a-zA-Z一-龥]{0,}",
+                policy::setHandleName
+        );
+        setPolicyProperty(
+                content,
+                "签单公司信息:  地址：  邮编：  电话： 传真：  中国太平洋财产保险股份有限公司  （公司签章）  核保 制单 经办 签单日期  [一-龥0-9-、 ]{0,}房  [0-9]{0,}  [0-9]{0,}  [a-zA-Z一-龥]{0,} [a-zA-Z一-龥]{0,} [a-zA-Z一-龥]{0,} [0-9-]{0,}",
+                "签单公司信息:  地址：  邮编：  电话： 传真：  中国太平洋财产保险股份有限公司  （公司签章）  核保 制单 经办 签单日期  [一-龥0-9-、 ]{0,}房  [0-9]{0,}  [0-9]{0,}  [a-zA-Z一-龥]{0,} [a-zA-Z一-龥]{0,} [a-zA-Z一-龥]{0,} ",
+                value -> policy.setSignDate(DateUtils.parseDate(value))
+        );
 
     }
 

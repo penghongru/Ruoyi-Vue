@@ -1040,7 +1040,13 @@ export default {
     uploadPdf() {
       console.log(this.importInfo)
       importPolicy(this.importInfo).then(res => {
-        console.log('导入成功')
+        if (res.code === 200) {
+          this.$modal.msgSuccess("导入成功");
+          this.importInfo.open = false;
+          this.getList();
+        } else {
+          this.$modal.msgError("导入失败,请联系系统管理员");
+        }
       })
     }
   }
