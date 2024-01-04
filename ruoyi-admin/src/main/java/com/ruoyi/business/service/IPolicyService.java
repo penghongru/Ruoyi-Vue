@@ -1,6 +1,7 @@
 package com.ruoyi.business.service;
 
 import com.ruoyi.business.domain.Policy;
+import com.ruoyi.business.domain.PolicyPdfImport;
 
 import java.util.List;
 
@@ -66,4 +67,11 @@ public interface IPolicyService {
      * @return 结果
      */
      int deletePolicyByPolicyId(Long policyId);
+
+    /**
+     * pdf 导入
+     * @param pdfImport 导入信息
+     * @return 导入条数
+     */
+    int importPdf(PolicyPdfImport pdfImport);
 }

@@ -1,6 +1,7 @@
 package com.ruoyi.business.controller;
 
 import com.ruoyi.business.domain.Policy;
+import com.ruoyi.business.domain.PolicyPdfImport;
 import com.ruoyi.business.service.IPolicyService;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
@@ -26,6 +27,16 @@ import java.util.List;
 public class PolicyController extends BaseController {
     @Resource
     private IPolicyService policyService;
+
+    /**
+     * pdf 导入
+     */
+    @PreAuthorize("@ss.hasPermi('business:policy:add')")
+    @PostMapping("/pdf/import")
+    public AjaxResult importPdf(@RequestBody PolicyPdfImport pdfImport) {
+        return AjaxResult.success(policyService.importPdf(pdfImport));
+    }
+
 
     /**
      * 查询保单列表

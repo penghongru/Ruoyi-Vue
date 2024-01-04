@@ -25,6 +25,14 @@ export function addPolicy(data) {
     data: data
   })
 }
+// pdf 导入
+export function importPolicy(data) {
+  return request({
+    url: '/business/policy/pdf/import',
+    method: 'post',
+    data: data
+  })
+}
 
 // 修改保单
 export function updatePolicy(data) {
