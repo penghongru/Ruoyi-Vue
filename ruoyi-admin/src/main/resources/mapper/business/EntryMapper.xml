@@ -38,6 +38,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="policyEndDate != null "> and policy_end_date = #{policyEndDate}</if>
             <if test="nextCheckDate != null "> and next_check_date = #{nextCheckDate}</if>
         </where>
+        order by update_time desc
     </select>
     
     <select id="selectEntryByEntryId" parameterType="Long" resultMap="EntryResult">

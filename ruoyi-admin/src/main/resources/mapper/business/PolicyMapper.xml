@@ -170,6 +170,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="taxCertificate != null  and taxCertificate != ''"> and tax_certificate = #{taxCertificate}</if>
             <if test="taxAuthorities != null  and taxAuthorities != ''"> and tax_authorities = #{taxAuthorities}</if>
         </where>
+        order by update_time desc
     </select>
     
     <select id="selectPolicyByPolicyId" parameterType="Long" resultMap="PolicyResult">

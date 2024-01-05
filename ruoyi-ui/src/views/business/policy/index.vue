@@ -753,7 +753,7 @@ export default {
         open: false,
         policyBrand: null,
         policyType: null,
-        fileList: [],
+        fileList: '',
       },
       // 遮罩层
       loading: true,
@@ -1034,6 +1034,7 @@ export default {
     },
     /** 导入pdf **/
     handleImport() {
+      this.importInfo.fileList = '';
       this.importInfo.open = true;
     },
     /** pdf 文件上传 **/

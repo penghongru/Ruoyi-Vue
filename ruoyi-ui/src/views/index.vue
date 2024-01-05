@@ -1,5 +1,12 @@
 <template>
-  <div class="app-container home">
+  <div class="app-container home" style="height: 100vh">
+    <div style="display: flex; flex-direction: row;justify-content: center;height: 100vh">
+      <div style="display: flex;flex-direction: column;justify-content: center;height: 100vh;">
+        <div style="font-weight: bold;font-size: 88px;margin-bottom: 400px">
+          港车北上管理系统
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 

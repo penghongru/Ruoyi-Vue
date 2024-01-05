@@ -10,6 +10,7 @@ public class ChinaSafeIPdfParseService implements IPdfParseService {
     @Override
     public void parseCommercialInsurance(String content, Policy policy) {
         setPolicyProperty(content, "保险单号：[0-9]{0,}", "保险单号：", policy::setPolicyNumber);
+        setPolicyProperty(content, "[0-9a-zA-Z]{0,}  使用性质  号牌号码", "  使用性质  号牌号码", policy::setPlateNumber);
         setPolicyProperty(content, "行驶证车主：[一-龥]{0,}", "行驶证车主：", policy::setDrivingLicenseOwner);
         setPolicyProperty(content, "被保险人  联系地址   [一-龥]{0,}", "被保险人  联系地址   ", policy::setInsuredName);
         setPolicyProperty(content,
