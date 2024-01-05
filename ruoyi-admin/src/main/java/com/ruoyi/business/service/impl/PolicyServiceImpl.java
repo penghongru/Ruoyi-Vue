@@ -203,7 +203,7 @@ public class PolicyServiceImpl implements IPolicyService {
             sunshinePdfParseService.parseCommercialInsurance(content,policy);
         }
         LOGGER.info(JSONObject.toJSONString(policy));
-//        insertPolicy(policy);
+        insertPolicy(policy);
     }
 
 }
