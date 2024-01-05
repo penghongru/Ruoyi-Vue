@@ -14,6 +14,104 @@ public class SunshinePdfParseService implements IPdfParseService {
 
     @Override
     public void parseAccidentInsurance(String content, Policy policy) {
+        setPolicyProperty(content, "保险单号：  [0-9a-zA-Z]{0,}", "保险单号：  ", policy::setPolicyNumber);
+        setPolicyProperty(content, "投保人姓名 [\u4e00-\u9fa5]{0,}", "投保人姓名 ", policy::setPolicyName);
+        setPolicyProperty(content, "证件类型 [\u4e00-\u9fa5]{0,}", "证件类型  ", value -> {
+            if (value.contains("港澳")) {
+                policy.setPolicyLicenceType("0");
+            } else if (value.contains("身份证")) {
+                policy.setPolicyLicenceType("1");
+            }
+        });
+        setPolicyProperty(content, "证件号码 [0-9A-Za-z]{0,}", "证件号码 ", policy::setPolicyLicence);
+        setPolicyProperty(content, "手机号码 [0-9]{0,}", "手机号码 ", policy::setPolicyPhone);
+        setPolicyProperty(content, "车牌号 [a-zA-Z0-9]{0,}", "车牌号 ", policy::setPlateNumber);
+        setPolicyProperty(content, "车架号 [a-zA-Z0-9]{0,}", "车架号 ", policy::setFrameNumber);
+        setPolicyProperty(content, "发动机号 [a-zA-Z0-9*]{0,}", "发动机号 ", policy::setEngineNumber);
+        setPolicyProperty(
+                content,
+                "核定载人数 [0-9]{0,}",
+                "核定载人数 ",
+                value -> policy.setSeatsNumber(Long.parseLong(value))
+        );
+        setPolicyProperty(
+                content,
+                "受益人信息  [\u4e00-\u9fa5]{0,}",
+                "受益人信息  ",
+                policy::setBeneficiaryType
+        );
+        setPolicyProperty(
+                content,
+                "保险期间 [0-9年月日 :]{0,}",
+                "保险期间 ",
+                value -> policy.setPolicyStartTime(DateUtils.parseDate(value))
+        );
+        setPolicyProperty(
+                content,
+                "至 [0-9年月日 :]{0,}",
+                "至 ",
+                value -> policy.setPolicyEndTime(DateUtils.parseDate(value))
+        );
+        setPolicyProperty(
+                content,
+                "保险费合计 人民币（大写）:[\u4e00-\u9fa5]{0,}        ￥[0-9.]{0,}",
+                "保险费合计 人民币（大写）:[\u4e00-\u9fa5]{0,}        ￥",
+                policy::setInsuranceFee
+        );
+        setPolicyProperty(
+                content,
+                "增值税:[0-9.]{0,}",
+                "增值税:",
+                policy::setTax
+        );
+        setPolicyProperty(
+                content,
+                " 签单公司信息：[^电子保单\u4e00-\u9fa5]{0,}[^电子保单]{0,}",
+                "签单公司信息：",
+                policy::setSignCompany
+        );
+        setPolicyProperty(
+                content,
+                "地址：[\u4e00-\u9fa5]{0,}",
+                "地址：",
+                policy::setSignCompanyAddress
+        );
+        setPolicyProperty(
+                content,
+                "邮政编码：[0-9]{0,}",
+                "邮政编码：",
+                policy::setSignCompanyPostCode
+        );
+        setPolicyProperty(
+                content,
+                "维权电话：[0-9-]{0,}",
+                "维权电话：",
+                policy::setSignCompanyTel
+        );
+        setPolicyProperty(
+                content,
+                "签单日期：[0-9-]{0,}",
+                "签单日期：",
+                value -> policy.setSignDate(DateUtils.parseDate(value))
+        );
+        setPolicyProperty(
+                content,
+                "核保：[\u4e00-\u9fa5]{0,}",
+                "核保：",
+                policy::setConfirmName
+        );
+        setPolicyProperty(
+                content,
+                "制单：[\u4e00-\u9fa5]{0,}",
+                "制单：",
+                policy::setBillName
+        );
+        setPolicyProperty(
+                content,
+                "经办：[\u4e00-\u9fa5]{0,}",
+                "经办：",
+                policy::setHandleName
+        );
 
     }
 
