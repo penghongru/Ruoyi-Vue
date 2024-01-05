@@ -170,7 +170,7 @@ public class PolicyServiceImpl implements IPolicyService {
             policy.setPolicyBrand("4");
         }
         // 设置保险类型
-        if (content.contains("机动车交通事故责任强制保险单")) {
+        if (content.contains("机动车交通事故责任强制保险单") || content.contains("机动车交通事故责任强制保险电子保单")) {
             policy.setPolicyType("0");
         } else if (content.contains("平安港澳车驾乘险") || content.contains("驾乘人员人身意外伤害保险") || content.contains("驾乘无忧")) {
             policy.setPolicyType("1");
