@@ -27,8 +27,8 @@ public class DateUtils extends org.apache.commons.lang3.time.DateUtils {
     private static String[] parsePatterns = {
             "yyyy 年 MM 月", "yyyy 年 MM 月 dd 日 HH:mm", "yyyy年MM月dd日HH时mm分ss秒",
             "yyyy年MM月dd日 HH时mm分ss秒", "yyyy年MM月dd", "yyyy年MM月dd日HH:mm",
-            "yyyy年MM月dd日","dd/MM/YYYY","yyyy年MM月dd日HH","yyyy 年  MM 月  dd 日  HH:mm",
-            "yyyy年MM月dd日HH时mm分",
+            "yyyy年MM月dd日","dd/MM/yyyy","yyyy年MM月dd日HH","yyyy 年  MM 月  dd 日  HH:mm",
+            "yyyy年MM月dd日HH时mm分","yyyy年MM月",
             "yyyy-MM-dd", "yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd HH:mm", "yyyy-MM",
             "yyyy/MM/dd", "yyyy/MM/dd HH:mm:ss", "yyyy/MM/dd HH:mm", "yyyy/MM",
             "yyyy.MM.dd", "yyyy.MM.dd HH:mm:ss", "yyyy.MM.dd HH:mm", "yyyy.MM"};

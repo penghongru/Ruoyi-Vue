@@ -723,7 +723,7 @@
             <el-form-item label="上传文件" prop="file">
               <file-upload
                 multiple="true"
-                :limit="6"
+                :limit="10"
                 :file-size="10"
                 :file-type="['pdf']"
                 v-model="importInfo.fileList"

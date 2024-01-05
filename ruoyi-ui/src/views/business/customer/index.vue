@@ -98,6 +98,7 @@
 
     <el-table v-loading="loading" :data="customerList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
+      <el-table-column label="客户id" align="center" prop="customerId" />
       <el-table-column label="客户名称" align="center" prop="customerName" />
       <el-table-column label="证件类型" align="center" prop="licenceType">
         <template slot-scope="scope">
