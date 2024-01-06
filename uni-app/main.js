@@ -1,15 +1,16 @@
 import App from './App'
-// #ifndef VUE3
-// #ifdef VUE3
-import Vue, {createSSRApp as create, createSSRApp} from 'vue'
-import './uni.promisify.adaptor'
 
+import {createSSRApp} from 'vue'
 export function createApp() {
-  const app = create(App)
+  const app = createSSRApp(App)
   return {
     app
   }
 }
+// #ifndef VUE3
+// #ifdef VUE3
+import Vue, {createSSRApp} from 'vue'
+import './uni.promisify.adaptor'
 
 Vue.config.productionTip = false
 App.mpType = 'app'

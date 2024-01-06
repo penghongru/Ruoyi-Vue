@@ -110,13 +110,23 @@
 					upload: false,
 					customerService: false,
 				},
+				isLogin: false,
 			}
 		},
 		onLoad() {
-
+			let loginCheck = uni.getStorageSync('isLogin');
+			if(loginCheck !== null && loginCheck !== undefined){
+				this.isLogin = loginCheck;
+			}
 		},
 		methods: {
 			onPolicyListClick() {
+				if(!this.isLogin){
+					uni.navigateTo({
+						url: '/pages/login/login'
+					})
+					return;
+				}
 				uni.navigateTo({
 					url: '/pages/polic_list/polic_list'
 				})
