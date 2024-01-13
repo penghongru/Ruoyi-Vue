@@ -1,5 +1,6 @@
 package ${packageName}.controller;
 
+import java.util.Date;
 import java.util.List;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
@@ -16,6 +17,8 @@ import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.enums.BusinessType;
+import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.StreamUtil;
 import ${packageName}.domain.${ClassName};
 import ${packageName}.service.I${ClassName}Service;
 import com.ruoyi.common.utils.poi.ExcelUtil;
@@ -82,7 +85,31 @@ public class ${ClassName}Controller extends BaseController {
     @Log(title = "${functionName}", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@RequestBody ${ClassName} ${className}) {
+        String username = getUsername();
+        Date nowDate = DateUtils.getNowDate();
+        ${className}.setCreateBy(username);
+        ${className}.setCreateTime(nowDate);
+        ${className}.setUpdateBy(username);
+        ${className}.setUpdateTime(nowDate);
         return toAjax(${className}Service.insert${ClassName}(${className}));
+    }
+
+    /**
+     * 批量新增${functionName}
+     */
+    @PreAuthorize("@ss.hasPermi('${permissionPrefix}:add')")
+    @Log(title = "${functionName}", businessType = BusinessType.INSERT)
+    @PostMapping("/batch")
+    public AjaxResult addBatch(@RequestBody List<${ClassName}> ${className}List) {
+        String username = getUsername();
+        Date nowDate = DateUtils.getNowDate();
+        StreamUtil.of(${className}List).forEach(${className} -> {
+            ${className}.setCreateBy(username);
+            ${className}.setCreateTime(nowDate);
+            ${className}.setUpdateBy(username);
+            ${className}.setUpdateTime(nowDate);
+        });
+        return toAjax(${className}Service.insert${ClassName}Batch(${className}List));
     }
 
     /**
@@ -92,7 +119,27 @@ public class ${ClassName}Controller extends BaseController {
     @Log(title = "${functionName}", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult edit(@RequestBody ${ClassName} ${className}) {
+        String username = getUsername();
+        Date nowDate = DateUtils.getNowDate();
+        ${className}.setUpdateBy(username);
+        ${className}.setUpdateTime(nowDate);
         return toAjax(${className}Service.update${ClassName}(${className}));
+    }
+
+    /**
+     * 批量修改${functionName}
+     */
+    @PreAuthorize("@ss.hasPermi('${permissionPrefix}:edit')")
+    @Log(title = "${functionName}", businessType = BusinessType.UPDATE)
+    @PutMapping("/batch")
+    public AjaxResult editBatch(@RequestBody List<${ClassName}> ${className}List) {
+        String username = getUsername();
+        Date nowDate = DateUtils.getNowDate();
+        StreamUtil.of(${className}List).forEach(${className} -> {
+            ${className}.setUpdateBy(username);
+            ${className}.setUpdateTime(nowDate);
+        });
+        return toAjax(${className}Service.update${ClassName}Batch(${className}List));
     }
 
     /**

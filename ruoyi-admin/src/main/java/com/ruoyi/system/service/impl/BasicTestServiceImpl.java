@@ -8,7 +8,6 @@ import com.ruoyi.system.mapper.BasicTestMapper;
 import com.ruoyi.system.domain.BasicTest;
 import com.ruoyi.system.service.IBasicTestService;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.StreamUtils;
 
 import javax.annotation.Resource;
 
@@ -45,14 +44,6 @@ public class BasicTestServiceImpl implements IBasicTestService {
         return basicTestMapper.selectBasicTestList(basicTest);
     }
 
-    @Transactional
-    @Override
-    public int insertBasicTestBatch(List<BasicTest> basicTestList) {
-        return StreamUtil.of(basicTestList)
-                .mapToInt(this::insertBasicTest)
-                .sum();
-    }
-
     /**
      * 新增测试
      * 
@@ -62,6 +53,14 @@ public class BasicTestServiceImpl implements IBasicTestService {
     @Override
     public int insertBasicTest(BasicTest basicTest) {
         return basicTestMapper.insertBasicTest(basicTest);
+    }
+
+    @Transactional
+    @Override
+    public int insertBasicTestBatch(List<BasicTest> basicTestList) {
+        return StreamUtil.of(basicTestList)
+                .mapToInt(this::insertBasicTest)
+                .sum();
     }
 
     /**

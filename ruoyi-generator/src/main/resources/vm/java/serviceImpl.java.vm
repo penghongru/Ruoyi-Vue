@@ -1,13 +1,8 @@
 package ${packageName}.service.impl;
 
 import java.util.List;
-#foreach ($column in $columns)
-#if($column.javaField == 'createTime' || $column.javaField == 'updateTime')
-import com.ruoyi.common.utils.DateUtils;
-#break
-#end
-#end
 import org.springframework.stereotype.Service;
+import com.ruoyi.common.utils.StreamUtil;
 #if($table.sub)
 import java.util.ArrayList;
 import com.ruoyi.common.utils.StringUtils;
@@ -19,6 +14,7 @@ import ${packageName}.domain.${ClassName};
 import ${packageName}.service.I${ClassName}Service;
 
 import javax.annotation.Resource;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * ${functionName}Service业务层处理
@@ -64,11 +60,6 @@ public class ${ClassName}ServiceImpl implements I${ClassName}Service {
 #end
     @Override
     public int insert${ClassName}(${ClassName} ${className}) {
-#foreach ($column in $columns)
-#if($column.javaField == 'createTime')
-        ${className}.setCreateTime(DateUtils.getNowDate());
-#end
-#end
 #if($table.sub)
         int rows = ${className}Mapper.insert${ClassName}(${className});
         insert${subClassName}(${className});
@@ -76,6 +67,14 @@ public class ${ClassName}ServiceImpl implements I${ClassName}Service {
 #else
         return ${className}Mapper.insert${ClassName}(${className});
 #end
+    }
+
+    @Transactional
+    @Override
+    public int insert${ClassName}Batch(List<${ClassName}> ${className}List) {
+        return StreamUtil.of(${className}List)
+                .mapToInt(this::insert${ClassName})
+                .sum();
     }
 
     /**
@@ -89,16 +88,19 @@ public class ${ClassName}ServiceImpl implements I${ClassName}Service {
 #end
     @Override
     public int update${ClassName}(${ClassName} ${className}) {
-#foreach ($column in $columns)
-#if($column.javaField == 'updateTime')
-        ${className}.setUpdateTime(DateUtils.getNowDate());
-#end
-#end
 #if($table.sub)
         ${className}Mapper.delete${subClassName}By${subTableFkClassName}(${className}.get${pkColumn.capJavaField}());
         insert${subClassName}(${className});
 #end
         return ${className}Mapper.update${ClassName}(${className});
+    }
+
+    @Transactional
+    @Override
+    public int update${ClassName}Batch(List<${ClassName}> ${className}List) {
+        return StreamUtil.of(${className}List)
+                .mapToInt(this::update${ClassName})
+                .sum();
     }
 
     /**

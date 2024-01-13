@@ -27,19 +27,20 @@ public interface IBasicTestService {
     List<BasicTest> selectBasicTestList(BasicTest basicTest);
 
     /**
-     * 批量新增测试
-     * @param basicTestList 测试集合
-     * @return 结果
-     */
-    int insertBasicTestBatch(List<BasicTest> basicTestList);
-
-    /**
      * 新增测试
      * 
      * @param basicTest 测试
      * @return 结果
      */
     int insertBasicTest(BasicTest basicTest);
+
+    /**
+     * 批量新增测试
+     *
+     * @param basicTestList 测试集合
+     * @return 结果
+     */
+    int insertBasicTestBatch(List<BasicTest> basicTestList);
 
     /**
      * 修改测试
@@ -50,8 +51,8 @@ public interface IBasicTestService {
     int updateBasicTest(BasicTest basicTest);
 
     /**
-     * 修改测试
-     *
+     * 批量修改测试
+     * 
      * @param basicTestList 测试集合
      * @return 结果
      */

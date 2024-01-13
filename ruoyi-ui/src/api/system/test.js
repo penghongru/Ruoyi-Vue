@@ -25,6 +25,7 @@ export function addTest(data) {
     data: data
   })
 }
+
 // 批量新增测试
 export function addTestBatch(data) {
   return request({
@@ -43,7 +44,7 @@ export function updateTest(data) {
   })
 }
 
-// 修改测试
+// 批量修改测试
 export function updateTestBatch(data) {
   return request({
     url: '/system/test/batch',

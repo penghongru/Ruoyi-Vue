@@ -26,10 +26,28 @@ export function add${BusinessName}(data) {
   })
 }
 
+// 批量新增${functionName}
+export function add${BusinessName}Batch(data) {
+  return request({
+    url: '/${moduleName}/${businessName}/batch',
+    method: 'post',
+    data: data
+  })
+}
+
 // 修改${functionName}
 export function update${BusinessName}(data) {
   return request({
     url: '/${moduleName}/${businessName}',
+    method: 'put',
+    data: data
+  })
+}
+
+// 批量修改${functionName}
+export function update${BusinessName}Batch(data) {
+  return request({
+    url: '/${moduleName}/${businessName}/batch',
     method: 'put',
     data: data
   })
