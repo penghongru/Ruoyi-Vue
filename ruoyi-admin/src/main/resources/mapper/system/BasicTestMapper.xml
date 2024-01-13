@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.BasicTestMapper">
+    
+    <resultMap type="BasicTest" id="BasicTestResult">
+        <result property="testId"    column="test_id"    />
+        <result property="valueChar"    column="value_char"    />
+        <result property="valueBlob"    column="value_blob"    />
+        <result property="valueInt"    column="value_int"    />
+        <result property="remark"    column="remark"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectBasicTestVo">
+        select test_id, value_char, value_blob, value_int, remark, create_by, create_time, update_by, update_time from basic_test
+    </sql>
+
+    <select id="selectBasicTestList" parameterType="BasicTest" resultMap="BasicTestResult">
+        <include refid="selectBasicTestVo"/>
+        <where>  
+            <if test="valueChar != null  and valueChar != ''"> and value_char = #{valueChar}</if>
+            <if test="valueBlob != null  and valueBlob != ''"> and value_blob = #{valueBlob}</if>
+            <if test="params.beginValueInt != null and params.beginValueInt != '' and params.endValueInt != null and params.endValueInt != ''"> and value_int between #{params.beginValueInt} and #{params.endValueInt}</if>
+        </where>
+        order by create_time,update_time desc
+    </select>
+    
+    <select id="selectBasicTestByTestId" parameterType="Long" resultMap="BasicTestResult">
+        <include refid="selectBasicTestVo"/>
+        where test_id = #{testId}
+    </select>
+        
+    <insert id="insertBasicTest" parameterType="BasicTest" useGeneratedKeys="true" keyProperty="testId">
+        insert into basic_test
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="valueChar != null">value_char,</if>
+            <if test="valueBlob != null">value_blob,</if>
+            <if test="valueInt != null">value_int,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="valueChar != null">#{valueChar},</if>
+            <if test="valueBlob != null">#{valueBlob},</if>
+            <if test="valueInt != null">#{valueInt},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBasicTest" parameterType="BasicTest">
+        update basic_test
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="valueChar != null">value_char = #{valueChar},</if>
+            <if test="valueBlob != null">value_blob = #{valueBlob},</if>
+            <if test="valueInt != null">value_int = #{valueInt},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where test_id = #{testId}
+    </update>
+
+    <delete id="deleteBasicTestByTestId" parameterType="Long">
+        delete from basic_test where test_id = #{testId}
+    </delete>
+
+    <delete id="deleteBasicTestByTestIds" parameterType="String">
+        delete from basic_test where test_id in 
+        <foreach item="testId" collection="array" open="(" separator="," close=")">
+            #{testId}
+        </foreach>
+    </delete>
+</mapper>
