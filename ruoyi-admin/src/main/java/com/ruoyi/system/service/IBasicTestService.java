@@ -1,18 +1,19 @@
 package com.ruoyi.system.service;
 
-import java.util.List;
 import com.ruoyi.system.domain.BasicTest;
+
+import java.util.List;
 
 /**
  * 测试Service接口
- * 
+ *
  * @author hongru
  * @date 2024-01-13
  */
 public interface IBasicTestService {
     /**
      * 查询测试
-     * 
+     *
      * @param testId 测试主键
      * @return 测试
      */
@@ -20,7 +21,7 @@ public interface IBasicTestService {
 
     /**
      * 查询测试列表
-     * 
+     *
      * @param basicTest 测试
      * @return 测试集合
      */
@@ -28,7 +29,7 @@ public interface IBasicTestService {
 
     /**
      * 新增测试
-     * 
+     *
      * @param basicTest 测试
      * @return 结果
      */
@@ -44,7 +45,7 @@ public interface IBasicTestService {
 
     /**
      * 修改测试
-     * 
+     *
      * @param basicTest 测试
      * @return 结果
      */
@@ -52,7 +53,7 @@ public interface IBasicTestService {
 
     /**
      * 批量修改测试
-     * 
+     *
      * @param basicTestList 测试集合
      * @return 结果
      */
@@ -60,7 +61,7 @@ public interface IBasicTestService {
 
     /**
      * 批量删除测试
-     * 
+     *
      * @param testIds 需要删除的测试主键集合
      * @return 结果
      */
@@ -68,7 +69,7 @@ public interface IBasicTestService {
 
     /**
      * 删除测试信息
-     * 
+     *
      * @param testId 测试主键
      * @return 结果
      */

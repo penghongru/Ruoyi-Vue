@@ -1,19 +1,18 @@
 package com.ruoyi.system.service.impl;
 
-import java.util.List;
-import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
-import org.springframework.stereotype.Service;
-import com.ruoyi.system.mapper.BasicTestMapper;
 import com.ruoyi.system.domain.BasicTest;
+import com.ruoyi.system.mapper.BasicTestMapper;
 import com.ruoyi.system.service.IBasicTestService;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.util.List;
 
 /**
  * 测试Service业务层处理
- * 
+ *
  * @author hongru
  * @date 2024-01-13
  */
@@ -24,7 +23,7 @@ public class BasicTestServiceImpl implements IBasicTestService {
 
     /**
      * 查询测试
-     * 
+     *
      * @param testId 测试主键
      * @return 测试
      */
@@ -35,7 +34,7 @@ public class BasicTestServiceImpl implements IBasicTestService {
 
     /**
      * 查询测试列表
-     * 
+     *
      * @param basicTest 测试
      * @return 测试
      */
@@ -46,7 +45,7 @@ public class BasicTestServiceImpl implements IBasicTestService {
 
     /**
      * 新增测试
-     * 
+     *
      * @param basicTest 测试
      * @return 结果
      */
@@ -65,7 +64,7 @@ public class BasicTestServiceImpl implements IBasicTestService {
 
     /**
      * 修改测试
-     * 
+     *
      * @param basicTest 测试
      * @return 结果
      */
@@ -84,7 +83,7 @@ public class BasicTestServiceImpl implements IBasicTestService {
 
     /**
      * 批量删除测试
-     * 
+     *
      * @param testIds 需要删除的测试主键
      * @return 结果
      */
@@ -95,7 +94,7 @@ public class BasicTestServiceImpl implements IBasicTestService {
 
     /**
      * 删除测试信息
-     * 
+     *
      * @param testId 测试主键
      * @return 结果
      */
