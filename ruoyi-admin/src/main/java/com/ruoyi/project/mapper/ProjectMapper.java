@@ -110,4 +110,10 @@ public interface ProjectMapper {
      * @return 结果
      */
     int deletePartnerByProjectId(Long projectId);
+
+    int sumTotalAmount();
+
+    int sumTotalReceive();
+
+    int sumTotalUnReceive();
 }

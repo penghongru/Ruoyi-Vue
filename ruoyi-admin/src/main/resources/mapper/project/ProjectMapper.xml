@@ -131,6 +131,15 @@
                  left join bm_partner c on c.project_id = a.project_id
         where a.project_id = #{projectId}
     </select>
+    <select id="sumTotalAmount" resultType="java.lang.Integer">
+        select sum(budget) from bm_project;
+    </select>
+    <select id="sumTotalReceive" resultType="java.lang.Integer">
+        select sum(amount) from bm_payment where payment_status = '1';
+    </select>
+    <select id="sumTotalUnReceive" resultType="java.lang.Integer">
+        select sum(amount) from bm_payment where payment_status = '0';
+    </select>
 
     <insert id="insertProject" parameterType="Project" useGeneratedKeys="true" keyProperty="projectId">
         insert into bm_project
