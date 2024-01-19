@@ -9,17 +9,6 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="更新时间">
-        <el-date-picker
-          v-model="daterangeUpdateTime"
-          style="width: 240px"
-          value-format="yyyy-MM-dd"
-          type="daterange"
-          range-separator="-"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-        ></el-date-picker>
-      </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -74,10 +63,12 @@
 
     <el-table v-loading="loading" :data="channelList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="渠道ID" align="center" prop="channelId" />
       <el-table-column label="渠道名称" align="center" prop="channelName" />
-      <el-table-column label="渠道联系人" align="center" prop="channelOwner" />
-      <el-table-column label="渠道联系方式" align="center" prop="channelContract" />
+      <el-table-column label="渠道联系人" align="center" prop="channelOwner" >
+        <template slot-scope="scope">
+          <el-card v-html="scope.row.channelOwner"/>
+        </template>
+      </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -97,7 +88,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -107,19 +98,13 @@
     />
 
     <!-- 添加或修改渠道对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="80px">
+    <el-dialog :title="title" :visible.sync="open" width="60vw" append-to-body>
+      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-form-item label="渠道名称" prop="channelName">
           <el-input v-model="form.channelName" placeholder="请输入渠道名称" />
         </el-form-item>
         <el-form-item label="渠道联系人">
           <editor v-model="form.channelOwner" :min-height="192"/>
-        </el-form-item>
-        <el-form-item label="渠道联系方式">
-          <editor v-model="form.channelContract" :min-height="192"/>
-        </el-form-item>
-        <el-form-item label="备注">
-          <editor v-model="form.remark" :min-height="192"/>
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
