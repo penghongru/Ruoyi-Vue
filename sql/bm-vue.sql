@@ -19,7 +19,9 @@ create table bm_channel
 drop table if exists bm_project;
 create table bm_project
 (
-    project_id     bigint(20) not null auto_increment comment '项目ID',
+    project_id     bigint(20)  not null auto_increment comment '项目ID',
+    channel_id     bigint(20)  not null comment '渠道ID',
+    channel_name   varchar(64) not null comment '渠道名称',
     project_name   varchar(128) default '' comment '项目名称',
     project_type   varchar(64)  default '0' comment '项目类型',
     project_status varchar(64)  default '0' comment '项目状态',
@@ -58,9 +60,10 @@ create table bm_payment
 drop table if exists bm_partner;
 create table bm_partner
 (
-    partner_id    bigint(20) not null auto_increment comment '参与者ID',
-    project_id    bigint(20) not null comment '项目ID',
-    user_id       bigint(20) not null comment '用户ID',
+    partner_id    bigint(20)  not null auto_increment comment '参与者ID',
+    project_id    bigint(20)  not null comment '项目ID',
+    user_id       bigint(20)  not null comment '用户ID',
+    user_name     varchar(64) not null comment '用户名称',
     partner_type  varchar(64) default '0' comment '参与者类型',
     allocate_type varchar(64) default '0' comment '分成方式',
     allocate      varchar(64) default '0' comment '分配值',

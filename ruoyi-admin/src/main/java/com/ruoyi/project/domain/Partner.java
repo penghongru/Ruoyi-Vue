@@ -22,8 +22,10 @@ public class Partner extends BaseEntity {
     private Long projectId;
 
     /** 用户ID */
-    @Excel(name = "用户ID")
     private Long userId;
+
+    @Excel(name = "参与人")
+    private String userName;
 
     /** 参与者类型 */
     @Excel(name = "参与者类型")
@@ -62,6 +64,14 @@ public class Partner extends BaseEntity {
         this.partnerType = partnerType;
     }
 
+    public String getUserName() {
+        return userName;
+    }
+
+    public void setUserName(String userName) {
+        this.userName = userName;
+    }
+
     public String getPartnerType() {
         return partnerType;
     }
@@ -86,6 +96,7 @@ public class Partner extends BaseEntity {
             .append("partnerId", getPartnerId())
             .append("projectId", getProjectId())
             .append("userId", getUserId())
+            .append("userName", getUserName())
             .append("partnerType", getPartnerType())
             .append("allocateType", getAllocateType())
             .append("allocate", getAllocate())

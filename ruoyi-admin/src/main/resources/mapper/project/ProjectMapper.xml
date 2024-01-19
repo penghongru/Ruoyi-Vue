@@ -6,6 +6,8 @@
 
     <resultMap type="Project" id="ProjectResult">
         <result property="projectId"    column="project_id"    />
+        <result property="channelId"    column="channel_id"    />
+        <result property="channelName"    column="channel_name"    />
         <result property="projectName"    column="project_name"    />
         <result property="projectType"    column="project_type"    />
         <result property="projectStatus"    column="project_status"    />
@@ -52,12 +54,29 @@
     </resultMap>
 
     <sql id="selectProjectVo">
-        select project_id, project_name, project_type, project_status, budget, work_day, start_date, deliver_date, end_date, remark, create_by, create_time, update_by, update_time from bm_project
+        select project_id,
+               channel_id,
+               channel_name,
+               project_name,
+               project_type,
+               project_status,
+               budget,
+               work_day,
+               start_date,
+               deliver_date,
+               end_date,
+               remark,
+               create_by,
+               create_time,
+               update_by,
+               update_time
+        from bm_project
     </sql>
 
     <select id="selectProjectList" parameterType="Project" resultMap="ProjectResult">
         <include refid="selectProjectVo"/>
         <where>
+            <if test="channelName != null  and channelName != ''"> and channel_name like concat('%', #{channelName}, '%')</if>
             <if test="projectName != null  and projectName != ''"> and project_name like concat('%', #{projectName}, '%')</if>
             <if test="projectType != null  and projectType != ''"> and project_type = #{projectType}</if>
             <if test="projectStatus != null  and projectStatus != ''"> and project_status = #{projectStatus}</if>
@@ -71,6 +90,8 @@
 
     <select id="selectProjectByProjectId" parameterType="Long" resultMap="ProjectContentResult">
         select a.project_id,
+               a.channel_id,
+               a.channel_name,
                a.project_name,
                a.project_type,
                a.project_status,
@@ -112,6 +133,8 @@
     <insert id="insertProject" parameterType="Project" useGeneratedKeys="true" keyProperty="projectId">
         insert into bm_project
         <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="channelId != null">channel_id,</if>
+            <if test="channelName != null and channelName != ''">channel_name,</if>
             <if test="projectName != null">project_name,</if>
             <if test="projectType != null">project_type,</if>
             <if test="projectStatus != null">project_status,</if>
@@ -127,6 +150,8 @@
             <if test="updateTime != null">update_time,</if>
         </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="channelId != null">#{channelId},</if>
+            <if test="channelName != null and channelName != ''">#{channelName},</if>
             <if test="projectName != null">#{projectName},</if>
             <if test="projectType != null">#{projectType},</if>
             <if test="projectStatus != null">#{projectStatus},</if>
@@ -146,6 +171,8 @@
     <update id="updateProject" parameterType="Project">
         update bm_project
         <trim prefix="SET" suffixOverrides=",">
+            <if test="channelId != null">channel_id = #{channelId},</if>
+            <if test="channelName != null and channelName != ''">channel_name = #{channelName},</if>
             <if test="projectName != null">project_name = #{projectName},</if>
             <if test="projectType != null">project_type = #{projectType},</if>
             <if test="projectStatus != null">project_status = #{projectStatus},</if>
@@ -204,9 +231,9 @@
     </delete>
 
     <insert id="batchPartner">
-        insert into bm_partner( partner_id, project_id, user_id, partner_type, allocate_type, allocate, create_by, create_time, update_by, update_time) values
+        insert into bm_partner( partner_id, project_id, user_id,user_name, partner_type, allocate_type, allocate, create_by, create_time, update_by, update_time) values
         <foreach item="item" index="index" collection="list" separator=",">
-            ( #{item.partnerId}, #{item.projectId}, #{item.userId}, #{item.partnerType}, #{item.allocateType}, #{item.allocate}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime})
+            ( #{item.partnerId}, #{item.projectId}, #{item.userId}, #{item.userName}, #{item.partnerType}, #{item.allocateType}, #{item.allocate}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime})
         </foreach>
     </insert>
 </mapper>
