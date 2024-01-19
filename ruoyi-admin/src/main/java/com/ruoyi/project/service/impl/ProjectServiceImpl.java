@@ -3,6 +3,10 @@ package com.ruoyi.project.service.impl;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
+import java.util.ArrayList;
+import com.ruoyi.common.utils.StringUtils;
+import org.springframework.transaction.annotation.Transactional;
+import com.ruoyi.project.domain.Payment;
 import com.ruoyi.project.mapper.ProjectMapper;
 import com.ruoyi.project.domain.Project;
 import com.ruoyi.project.service.IProjectService;
@@ -12,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 项目Service业务层处理
- * 
+ *
  * @author hongru
  * @date 2024-01-19
  */
@@ -23,7 +27,7 @@ public class ProjectServiceImpl implements IProjectService {
 
     /**
      * 查询项目
-     * 
+     *
      * @param projectId 项目主键
      * @return 项目
      */
@@ -34,7 +38,7 @@ public class ProjectServiceImpl implements IProjectService {
 
     /**
      * 查询项目列表
-     * 
+     *
      * @param project 项目
      * @return 项目
      */
@@ -45,13 +49,16 @@ public class ProjectServiceImpl implements IProjectService {
 
     /**
      * 新增项目
-     * 
+     *
      * @param project 项目
      * @return 结果
      */
+    @Transactional
     @Override
     public int insertProject(Project project) {
-        return projectMapper.insertProject(project);
+        int rows = projectMapper.insertProject(project);
+        insertPayment(project);
+        return rows;
     }
 
     @Transactional
@@ -64,12 +71,15 @@ public class ProjectServiceImpl implements IProjectService {
 
     /**
      * 修改项目
-     * 
+     *
      * @param project 项目
      * @return 结果
      */
+    @Transactional
     @Override
     public int updateProject(Project project) {
+        projectMapper.deletePaymentByProjectId(project.getProjectId());
+        insertPayment(project);
         return projectMapper.updateProject(project);
     }
 
@@ -83,23 +93,47 @@ public class ProjectServiceImpl implements IProjectService {
 
     /**
      * 批量删除项目
-     * 
+     *
      * @param projectIds 需要删除的项目主键
      * @return 结果
      */
+    @Transactional
     @Override
     public int deleteProjectByProjectIds(Long[] projectIds) {
+        projectMapper.deletePaymentByProjectIds(projectIds);
         return projectMapper.deleteProjectByProjectIds(projectIds);
     }
 
     /**
      * 删除项目信息
-     * 
+     *
      * @param projectId 项目主键
      * @return 结果
      */
+    @Transactional
     @Override
     public int deleteProjectByProjectId(Long projectId) {
+        projectMapper.deletePaymentByProjectId(projectId);
         return projectMapper.deleteProjectByProjectId(projectId);
+    }
+
+    /**
+     * 新增款项信息
+     *
+     * @param project 项目对象
+     */
+    public void insertPayment(Project project) {
+        List<Payment> paymentList = project.getPaymentList();
+        Long projectId = project.getProjectId();
+        if (StringUtils.isNotNull(paymentList)) {
+            List<Payment> list = new ArrayList<Payment>();
+            for (Payment payment : paymentList) {
+                payment.setProjectId(projectId);
+                list.add(payment);
+            }
+            if (!list.isEmpty()) {
+                projectMapper.batchPayment(list);
+            }
+        }
     }
 }

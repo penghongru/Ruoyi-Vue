@@ -29,6 +29,22 @@
           />
         </el-select>
       </el-form-item>
+      <el-form-item label="预算" prop="budget">
+        <el-input
+          v-model="queryParams.budget"
+          placeholder="请输入预算"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="项目期限" prop="workDay">
+        <el-input
+          v-model="queryParams.workDay"
+          placeholder="请输入项目期限"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
       <el-form-item label="开始时间">
         <el-date-picker
           v-model="daterangeStartDate"
@@ -42,10 +58,10 @@
       </el-form-item>
       <el-form-item label="更新时间" prop="updateTime">
         <el-date-picker clearable
-          v-model="queryParams.updateTime"
-          type="date"
-          value-format="yyyy-MM-dd"
-          placeholder="请选择更新时间">
+                        v-model="queryParams.updateTime"
+                        type="date"
+                        value-format="yyyy-MM-dd"
+                        placeholder="请选择更新时间">
         </el-date-picker>
       </el-form-item>
       <el-form-item>
@@ -102,6 +118,7 @@
 
     <el-table v-loading="loading" :data="projectList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
+      <el-table-column label="项目ID" align="center" prop="projectId" />
       <el-table-column label="项目名称" align="center" prop="projectName" />
       <el-table-column label="项目类型" align="center" prop="projectType">
         <template slot-scope="scope">
@@ -149,84 +166,106 @@
     />
 
     <!-- 添加或修改项目对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="60vw" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
-        <el-row :gutter="20">
-          <el-col :span="6">
-            <el-form-item label="项目名称" prop="projectName">
-              <el-input v-model="form.projectName" placeholder="请输入项目名称" />
-            </el-form-item>
+    <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
+      <el-form ref="form" :model="form" :rules="rules" label-width="80px">
+        <el-form-item label="项目名称" prop="projectName">
+          <el-input v-model="form.projectName" placeholder="请输入项目名称" />
+        </el-form-item>
+        <el-form-item label="项目类型" prop="projectType">
+          <el-select v-model="form.projectType" placeholder="请选择项目类型">
+            <el-option
+              v-for="dict in dict.type.bm_project_type"
+              :key="dict.value"
+              :label="dict.label"
+              :value="dict.value"
+            ></el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="项目状态" prop="projectStatus">
+          <el-select v-model="form.projectStatus" placeholder="请选择项目状态">
+            <el-option
+              v-for="dict in dict.type.bm_project_status"
+              :key="dict.value"
+              :label="dict.label"
+              :value="dict.value"
+            ></el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="预算" prop="budget">
+          <el-input v-model="form.budget" placeholder="请输入预算" />
+        </el-form-item>
+        <el-form-item label="项目期限" prop="workDay">
+          <el-input v-model="form.workDay" placeholder="请输入项目期限" />
+        </el-form-item>
+        <el-form-item label="开始时间" prop="startDate">
+          <el-date-picker clearable
+                          v-model="form.startDate"
+                          type="date"
+                          value-format="yyyy-MM-dd"
+                          placeholder="请选择开始时间">
+          </el-date-picker>
+        </el-form-item>
+        <el-form-item label="交付时间" prop="deliverDate">
+          <el-date-picker clearable
+                          v-model="form.deliverDate"
+                          type="date"
+                          value-format="yyyy-MM-dd"
+                          placeholder="请选择交付时间">
+          </el-date-picker>
+        </el-form-item>
+        <el-form-item label="实际结束时间" prop="endDate">
+          <el-date-picker clearable
+                          v-model="form.endDate"
+                          type="date"
+                          value-format="yyyy-MM-dd"
+                          placeholder="请选择实际结束时间">
+          </el-date-picker>
+        </el-form-item>
+        <el-form-item label="备注">
+          <editor v-model="form.remark" :min-height="192"/>
+        </el-form-item>
+        <el-divider content-position="center">款项信息</el-divider>
+        <el-row :gutter="10" class="mb8">
+          <el-col :span="1.5">
+            <el-button type="primary" icon="el-icon-plus" size="mini" @click="handleAddPayment">添加</el-button>
           </el-col>
-          <el-col :span="6">
-            <el-form-item label="项目类型" prop="projectType">
-              <el-select v-model="form.projectType" placeholder="请选择项目类型">
-                <el-option
-                  v-for="dict in dict.type.bm_project_type"
-                  :key="dict.value"
-                  :label="dict.label"
-                  :value="dict.value"
-                ></el-option>
-              </el-select>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="项目状态" prop="projectStatus">
-              <el-select v-model="form.projectStatus" placeholder="请选择项目状态">
-                <el-option
-                  v-for="dict in dict.type.bm_project_status"
-                  :key="dict.value"
-                  :label="dict.label"
-                  :value="dict.value"
-                ></el-option>
-              </el-select>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="预算" prop="budget">
-              <el-input v-model="form.budget" placeholder="请输入预算" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="项目期限" prop="workDay">
-              <el-input v-model="form.workDay" placeholder="请输入项目期限" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="开始时间" prop="startDate">
-              <el-date-picker clearable
-                              v-model="form.startDate"
-                              type="date"
-                              value-format="yyyy-MM-dd"
-                              placeholder="请选择开始时间">
-              </el-date-picker>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="交付时间" prop="deliverDate">
-              <el-date-picker clearable
-                              v-model="form.deliverDate"
-                              type="date"
-                              value-format="yyyy-MM-dd"
-                              placeholder="请选择交付时间">
-              </el-date-picker>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="实际结束时间" prop="endDate">
-              <el-date-picker clearable
-                              v-model="form.endDate"
-                              type="date"
-                              value-format="yyyy-MM-dd"
-                              placeholder="请选择实际结束时间">
-              </el-date-picker>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="备注">
-              <editor v-model="form.remark" :min-height="192"/>
-            </el-form-item>
+          <el-col :span="1.5">
+            <el-button type="danger" icon="el-icon-delete" size="mini" @click="handleDeletePayment">删除</el-button>
           </el-col>
         </el-row>
+        <el-table :data="paymentList" :row-class-name="rowPaymentIndex" @selection-change="handlePaymentSelectionChange" ref="payment">
+          <el-table-column type="selection" width="50" align="center" />
+          <el-table-column label="序号" align="center" prop="index" width="50"/>
+          <el-table-column label="款项类型" prop="paymentType" width="150">
+            <template slot-scope="scope">
+              <el-select v-model="scope.row.paymentType" placeholder="请选择款项类型">
+                <el-option
+                  v-for="dict in dict.type.bm_payment_type"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
+            </template>
+          </el-table-column>
+          <el-table-column label="款项金额" prop="amount" width="150">
+            <template slot-scope="scope">
+              <el-input v-model="scope.row.amount" placeholder="请输入款项金额" />
+            </template>
+          </el-table-column>
+          <el-table-column label="款项状态" prop="paymentStatus" width="150">
+            <template slot-scope="scope">
+              <el-select v-model="scope.row.paymentStatus" placeholder="请选择款项状态">
+                <el-option
+                  v-for="dict in dict.type.bm_payment_status"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
+            </template>
+          </el-table-column>
+        </el-table>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
@@ -241,13 +280,15 @@ import { listProject, getProject, delProject, addProject, updateProject } from "
 
 export default {
   name: "Project",
-  dicts: ['bm_project_status', 'bm_project_type'],
+  dicts: ['bm_project_status', 'bm_payment_type', 'bm_project_type', 'bm_payment_status'],
   data() {
     return {
       // 遮罩层
       loading: true,
       // 选中数组
       ids: [],
+      // 子表选中数据
+      checkedPayment: [],
       // 非单个禁用
       single: true,
       // 非多个禁用
@@ -258,11 +299,13 @@ export default {
       total: 0,
       // 项目表格数据
       projectList: [],
+      // 款项表格数据
+      paymentList: [],
       // 弹出层标题
       title: "",
       // 是否显示弹出层
       open: false,
-      // 备注时间范围
+      // 更新时间时间范围
       daterangeStartDate: [],
       // 查询参数
       queryParams: {
@@ -324,6 +367,7 @@ export default {
         updateBy: null,
         updateTime: null
       };
+      this.paymentList = [];
       this.resetForm("form");
     },
     /** 搜索按钮操作 */
@@ -355,6 +399,7 @@ export default {
       const projectId = row.projectId || this.ids
       getProject(projectId).then(response => {
         this.form = response.data;
+        this.paymentList = response.data.paymentList;
         this.open = true;
         this.title = "修改项目";
       });
@@ -363,6 +408,7 @@ export default {
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
+          this.form.paymentList = this.paymentList;
           if (this.form.projectId != null) {
             updateProject(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");
@@ -388,6 +434,34 @@ export default {
         this.getList();
         this.$modal.msgSuccess("删除成功");
       }).catch(() => {});
+    },
+    /** 款项序号 */
+    rowPaymentIndex({ row, rowIndex }) {
+      row.index = rowIndex + 1;
+    },
+    /** 款项添加按钮操作 */
+    handleAddPayment() {
+      let obj = {};
+      obj.paymentType = "";
+      obj.amount = "";
+      obj.paymentStatus = "";
+      this.paymentList.push(obj);
+    },
+    /** 款项删除按钮操作 */
+    handleDeletePayment() {
+      if (this.checkedPayment.length == 0) {
+        this.$modal.msgError("请先选择要删除的款项数据");
+      } else {
+        const paymentList = this.paymentList;
+        const checkedPayment = this.checkedPayment;
+        this.paymentList = paymentList.filter(function(item) {
+          return checkedPayment.indexOf(item.index) == -1
+        });
+      }
+    },
+    /** 复选框选中数据 */
+    handlePaymentSelectionChange(selection) {
+      this.checkedPayment = selection.map(item => item.index)
     },
     /** 导出按钮操作 */
     handleExport() {
