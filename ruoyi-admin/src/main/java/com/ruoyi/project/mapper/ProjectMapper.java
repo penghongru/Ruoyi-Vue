@@ -1,8 +1,10 @@
 package com.ruoyi.project.mapper;
 
 import java.util.List;
-import com.ruoyi.project.domain.Project;
+
 import com.ruoyi.project.domain.Payment;
+import com.ruoyi.project.domain.Project;
+import com.ruoyi.project.domain.Partner;
 
 /**
  * 项目Mapper接口
@@ -83,4 +85,29 @@ public interface ProjectMapper {
      * @return 结果
      */
     int deletePaymentByProjectId(Long projectId);
+
+    /**
+     * 批量删除参与者
+     *
+     * @param projectIds 需要删除的数据主键集合
+     * @return 结果
+     */
+    int deletePartnerByProjectIds(Long[] projectIds);
+
+    /**
+     * 批量新增参与者
+     *
+     * @param partnerList 参与者列表
+     * @return 结果
+     */
+    int batchPartner(List<Partner> partnerList);
+
+
+    /**
+     * 通过项目主键删除参与者信息
+     *
+     * @param projectId 项目ID
+     * @return 结果
+     */
+    int deletePartnerByProjectId(Long projectId);
 }

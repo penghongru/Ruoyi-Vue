@@ -266,6 +266,53 @@
             </template>
           </el-table-column>
         </el-table>
+        <el-divider content-position="center">参与者信息</el-divider>
+        <el-row :gutter="10" class="mb8">
+          <el-col :span="1.5">
+            <el-button type="primary" icon="el-icon-plus" size="mini" @click="handleAddPartner">添加</el-button>
+          </el-col>
+          <el-col :span="1.5">
+            <el-button type="danger" icon="el-icon-delete" size="mini" @click="handleDeletePartner">删除</el-button>
+          </el-col>
+        </el-row>
+        <el-table :data="partnerList" :row-class-name="rowPartnerIndex" @selection-change="handlePartnerSelectionChange" ref="partner">
+          <el-table-column type="selection" width="50" align="center" />
+          <el-table-column label="序号" align="center" prop="index" width="50"/>
+          <el-table-column label="用户ID" prop="userId" width="150">
+            <template slot-scope="scope">
+              <el-input v-model="scope.row.userId" placeholder="请输入用户ID" />
+            </template>
+          </el-table-column>
+          <el-table-column label="参与者类型" prop="partnerType" width="150">
+            <template slot-scope="scope">
+              <el-select v-model="scope.row.partnerType" placeholder="请选择参与者类型">
+                <el-option
+                  v-for="dict in dict.type.bm_partner_type"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
+            </template>
+          </el-table-column>
+          <el-table-column label="分成方式" prop="allocateType" width="150">
+            <template slot-scope="scope">
+              <el-select v-model="scope.row.allocateType" placeholder="请选择分成方式">
+                <el-option
+                  v-for="dict in dict.type.bm_partner_allocate"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
+            </template>
+          </el-table-column>
+          <el-table-column label="分配值" prop="allocate" width="150">
+            <template slot-scope="scope">
+              <el-input v-model="scope.row.allocate" placeholder="请输入分配值" />
+            </template>
+          </el-table-column>
+        </el-table>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
@@ -280,15 +327,17 @@ import { listProject, getProject, delProject, addProject, updateProject } from "
 
 export default {
   name: "Project",
-  dicts: ['bm_project_status', 'bm_payment_type', 'bm_project_type', 'bm_payment_status'],
+  dicts: ['bm_project_status', 'bm_payment_type', 'bm_project_type', 'bm_payment_status', 'bm_partner_type', 'bm_partner_allocate'],
   data() {
     return {
       // 遮罩层
       loading: true,
       // 选中数组
       ids: [],
-      // 子表选中数据
+      // 款项选中数据
       checkedPayment: [],
+      // 参与者选中数据
+      checkedPartner: [],
       // 非单个禁用
       single: true,
       // 非多个禁用
@@ -301,6 +350,8 @@ export default {
       projectList: [],
       // 款项表格数据
       paymentList: [],
+      // 参与者表格数据
+      partnerList: [],
       // 弹出层标题
       title: "",
       // 是否显示弹出层
@@ -368,6 +419,7 @@ export default {
         updateTime: null
       };
       this.paymentList = [];
+      this.partnerList = [];
       this.resetForm("form");
     },
     /** 搜索按钮操作 */
@@ -400,6 +452,7 @@ export default {
       getProject(projectId).then(response => {
         this.form = response.data;
         this.paymentList = response.data.paymentList;
+        this.partnerList = response.data.partnerList;
         this.open = true;
         this.title = "修改项目";
       });
@@ -409,6 +462,7 @@ export default {
       this.$refs["form"].validate(valid => {
         if (valid) {
           this.form.paymentList = this.paymentList;
+          this.form.partnerList = this.partnerList;
           if (this.form.projectId != null) {
             updateProject(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");
@@ -462,6 +516,35 @@ export default {
     /** 复选框选中数据 */
     handlePaymentSelectionChange(selection) {
       this.checkedPayment = selection.map(item => item.index)
+    },
+    /** 参与者序号 */
+    rowPartnerIndex({ row, rowIndex }) {
+      row.index = rowIndex + 1;
+    },
+    /** 参与者添加按钮操作 */
+    handleAddPartner() {
+      let obj = {};
+      obj.userId = "";
+      obj.partnerType = "";
+      obj.allocateType = "";
+      obj.allocate = "";
+      this.partnerList.push(obj);
+    },
+    /** 参与者删除按钮操作 */
+    handleDeletePartner() {
+      if (this.checkedPartner.length == 0) {
+        this.$modal.msgError("请先选择要删除的参与者数据");
+      } else {
+        const partnerList = this.partnerList;
+        const checkedPartner = this.checkedPartner;
+        this.partnerList = partnerList.filter(function(item) {
+          return checkedPartner.indexOf(item.index) == -1
+        });
+      }
+    },
+    /** 复选框选中数据 */
+    handlePartnerSelectionChange(selection) {
+      this.checkedPartner = selection.map(item => item.index)
     },
     /** 导出按钮操作 */
     handleExport() {

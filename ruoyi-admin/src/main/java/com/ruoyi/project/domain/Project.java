@@ -54,6 +54,9 @@ public class Project extends BaseEntity {
     /** 款项信息 */
     private List<Payment> paymentList;
 
+    /** 参与者信息 */
+    private List<Partner> partnerList;
+
     public void setProjectId(Long projectId) {
         this.projectId = projectId;
     }
@@ -126,6 +129,14 @@ public class Project extends BaseEntity {
         this.paymentList = paymentList;
     }
 
+    public List<Partner> getPartnerList() {
+        return partnerList;
+    }
+
+    public void setPartnerList(List<Partner> partnerList) {
+        this.partnerList = partnerList;
+    }
+
     @Override
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
@@ -144,6 +155,7 @@ public class Project extends BaseEntity {
                 .append("updateBy", getUpdateBy())
                 .append("updateTime", getUpdateTime())
                 .append("paymentList", getPaymentList())
+                .append("partnerList", getPartnerList())
                 .toString();
     }
 }
