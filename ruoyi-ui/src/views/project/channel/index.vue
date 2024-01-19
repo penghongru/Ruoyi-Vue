@@ -15,7 +15,7 @@
       </el-form-item>
     </el-form>
 
-    <el-row :gutter="10" class="mb8">
+    <el-row :gutter="10" class="mb8" v-if="!singleSelect">
       <el-col :span="1.5">
         <el-button
           type="primary"
@@ -61,15 +61,15 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="channelList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />
+    <el-table v-loading="loading" :data="channelList" @selection-change="handleSelectionChange" @row-click="onRowClick">
+      <el-table-column v-if="!singleSelect" type="selection" width="55" align="center" />
       <el-table-column label="渠道名称" align="center" prop="channelName" />
       <el-table-column label="渠道联系人" align="center" prop="channelOwner" >
         <template slot-scope="scope">
           <el-card v-html="scope.row.channelOwner"/>
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column v-if="!singleSelect" label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
             size="mini"
@@ -120,6 +120,13 @@ import { listChannel, getChannel, delChannel, addChannel, updateChannel } from "
 
 export default {
   name: "Channel",
+  props: {
+    // 数量限制
+    singleSelect: {
+      type: Boolean,
+      default: false,
+    },
+  },
   data() {
     return {
       // 遮罩层
@@ -206,6 +213,12 @@ export default {
       this.daterangeUpdateTime = [];
       this.resetForm("queryForm");
       this.handleQuery();
+    },
+    onRowClick(row){
+      if (!this.singleSelect) {
+        return;
+      }
+      this.$emit('onSingleSelect',row)
     },
     // 多选框选中数据
     handleSelectionChange(selection) {

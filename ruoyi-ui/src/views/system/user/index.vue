@@ -80,7 +80,7 @@
           </el-form-item>
         </el-form>
 
-        <el-row :gutter="10" class="mb8">
+        <el-row :gutter="10" class="mb8" v-if="!singleSelect">
           <el-col :span="1.5">
             <el-button
               type="primary"
@@ -136,7 +136,7 @@
           <right-toolbar :showSearch.sync="showSearch" @queryTable="getList" :columns="columns"></right-toolbar>
         </el-row>
 
-        <el-table v-loading="loading" :data="userList" @selection-change="handleSelectionChange">
+        <el-table v-loading="loading" :data="userList" @selection-change="handleSelectionChange" @row-click="onRowClick">
           <el-table-column type="selection" width="50" align="center" />
           <el-table-column label="用户编号" align="center" key="userId" prop="userId" v-if="columns[0].visible" />
           <el-table-column label="用户名称" align="center" key="userName" prop="userName" v-if="columns[1].visible" :show-overflow-tooltip="true" />
@@ -159,6 +159,7 @@
             </template>
           </el-table-column>
           <el-table-column
+            v-if="!singleSelect"
             label="操作"
             align="center"
             width="160"
@@ -348,6 +349,13 @@ import "@riophae/vue-treeselect/dist/vue-treeselect.css";
 
 export default {
   name: "User",
+  props: {
+    // 数量限制
+    singleSelect: {
+      type: Boolean,
+      default: false,
+    },
+  },
   dicts: ['sys_normal_disable', 'sys_user_sex'],
   components: { Treeselect },
   data() {
@@ -525,6 +533,12 @@ export default {
         roleIds: []
       };
       this.resetForm("form");
+    },
+    onRowClick(row){
+      if (!this.singleSelect) {
+        return;
+      }
+      this.$emit('onSingleSelect',row)
     },
     /** 搜索按钮操作 */
     handleQuery() {

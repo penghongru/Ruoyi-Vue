@@ -81,6 +81,18 @@ public class ProjectController extends BaseController {
         project.setCreateTime(nowDate);
         project.setUpdateBy(username);
         project.setUpdateTime(nowDate);
+        StreamUtil.of(project.getPartnerList()).forEach(partner -> {
+            partner.setCreateBy(username);
+            partner.setCreateTime(nowDate);
+            partner.setUpdateBy(username);
+            partner.setUpdateTime(nowDate);
+        });
+        StreamUtil.of(project.getPaymentList()).forEach(payment -> {
+            payment.setCreateBy(username);
+            payment.setCreateTime(nowDate);
+            payment.setUpdateBy(username);
+            payment.setUpdateTime(nowDate);
+        });
         return toAjax(projectService.insertProject(project));
     }
 
@@ -98,6 +110,18 @@ public class ProjectController extends BaseController {
             project.setCreateTime(nowDate);
             project.setUpdateBy(username);
             project.setUpdateTime(nowDate);
+            StreamUtil.of(project.getPartnerList()).forEach(partner -> {
+                partner.setCreateBy(username);
+                partner.setCreateTime(nowDate);
+                partner.setUpdateBy(username);
+                partner.setUpdateTime(nowDate);
+            });
+            StreamUtil.of(project.getPaymentList()).forEach(payment -> {
+                payment.setCreateBy(username);
+                payment.setCreateTime(nowDate);
+                payment.setUpdateBy(username);
+                payment.setUpdateTime(nowDate);
+            });
         });
         return toAjax(projectService.insertProjectBatch(projectList));
     }
@@ -113,6 +137,14 @@ public class ProjectController extends BaseController {
         Date nowDate = DateUtils.getNowDate();
         project.setUpdateBy(username);
         project.setUpdateTime(nowDate);
+        StreamUtil.of(project.getPartnerList()).forEach(partner -> {
+            partner.setUpdateBy(username);
+            partner.setUpdateTime(nowDate);
+        });
+        StreamUtil.of(project.getPaymentList()).forEach(payment -> {
+            payment.setUpdateBy(username);
+            payment.setUpdateTime(nowDate);
+        });
         return toAjax(projectService.updateProject(project));
     }
 
@@ -128,6 +160,14 @@ public class ProjectController extends BaseController {
         StreamUtil.of(projectList).forEach(project -> {
             project.setUpdateBy(username);
             project.setUpdateTime(nowDate);
+            StreamUtil.of(project.getPartnerList()).forEach(partner -> {
+                partner.setUpdateBy(username);
+                partner.setUpdateTime(nowDate);
+            });
+            StreamUtil.of(project.getPaymentList()).forEach(payment -> {
+                payment.setUpdateBy(username);
+                payment.setUpdateTime(nowDate);
+            });
         });
         return toAjax(projectService.updateProjectBatch(projectList));
     }

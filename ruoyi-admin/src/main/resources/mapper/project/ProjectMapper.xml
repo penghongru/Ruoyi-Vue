@@ -24,8 +24,8 @@
     </resultMap>
 
     <resultMap id="ProjectContentResult" type="Project" extends="ProjectResult">
-        <collection property="paymentList" notNullColumn="sub_payment_id" javaType="java.util.List" resultMap="PaymentResult" />
-        <collection property="partnerList" notNullColumn="sub_partner_id" javaType="java.util.List" resultMap="PartnerResult" />
+        <collection property="paymentList" notNullColumn="payment_id" javaType="java.util.List" resultMap="PaymentResult" />
+        <collection property="partnerList" notNullColumn="partner_id" javaType="java.util.List" resultMap="PartnerResult" />
     </resultMap>
 
     <resultMap type="Payment" id="PaymentResult">
@@ -44,6 +44,7 @@
         <result property="partnerId"    column="partner_id"    />
         <result property="projectId"    column="partner_project_id"    />
         <result property="userId"    column="partner_user_id"    />
+        <result property="userName"    column="partner_user_name"    />
         <result property="partnerType"    column="partner_partner_type"    />
         <result property="allocateType"    column="partner_allocate_type"    />
         <result property="allocate"    column="partner_allocate"    />
@@ -117,6 +118,7 @@
                c.partner_id     as partner_id,
                c.project_id     as partner_project_id,
                c.user_id        as partner_user_id,
+               c.user_name      as partner_user_name,
                c.partner_type   as partner_partner_type,
                c.allocate_type  as partner_allocate_type,
                c.allocate       as partner_allocate,

@@ -1,6 +1,8 @@
 package com.ruoyi.project.service.impl;
 
 import java.util.List;
+
+import com.ruoyi.project.domain.Partner;
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
 import java.util.ArrayList;
@@ -58,6 +60,7 @@ public class ProjectServiceImpl implements IProjectService {
     public int insertProject(Project project) {
         int rows = projectMapper.insertProject(project);
         insertPayment(project);
+        insertPartner(project);
         return rows;
     }
 
@@ -78,6 +81,8 @@ public class ProjectServiceImpl implements IProjectService {
     @Transactional
     @Override
     public int updateProject(Project project) {
+        projectMapper.deletePartnerByProjectId(project.getProjectId());
+        insertPartner(project);
         projectMapper.deletePaymentByProjectId(project.getProjectId());
         insertPayment(project);
         return projectMapper.updateProject(project);
@@ -100,6 +105,7 @@ public class ProjectServiceImpl implements IProjectService {
     @Transactional
     @Override
     public int deleteProjectByProjectIds(Long[] projectIds) {
+        projectMapper.deletePartnerByProjectIds(projectIds);
         projectMapper.deletePaymentByProjectIds(projectIds);
         return projectMapper.deleteProjectByProjectIds(projectIds);
     }
@@ -113,8 +119,29 @@ public class ProjectServiceImpl implements IProjectService {
     @Transactional
     @Override
     public int deleteProjectByProjectId(Long projectId) {
+        projectMapper.deletePartnerByProjectId(projectId);
         projectMapper.deletePaymentByProjectId(projectId);
         return projectMapper.deleteProjectByProjectId(projectId);
+    }
+
+    /**
+     * 新增参与者信息
+     *
+     * @param project 项目对象
+     */
+    public void insertPartner(Project project) {
+        List<Partner> partnerList = project.getPartnerList();
+        Long projectId = project.getProjectId();
+        if (StringUtils.isNotNull(partnerList)) {
+            List<Partner> list = new ArrayList<Partner>();
+            for (Partner partner : partnerList) {
+                partner.setProjectId(projectId);
+                list.add(partner);
+            }
+            if (!list.isEmpty()) {
+                projectMapper.batchPartner(list);
+            }
+        }
     }
 
     /**
