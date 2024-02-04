@@ -52,7 +52,8 @@
           size="mini"
           @click="handleAdd"
           v-hasPermi="['business:entry:add']"
-        >新增</el-button>
+        >新增
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -63,7 +64,8 @@
           :disabled="single"
           @click="handleUpdate"
           v-hasPermi="['business:entry:edit']"
-        >修改</el-button>
+        >修改
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -74,7 +76,8 @@
           :disabled="multiple"
           @click="handleDelete"
           v-hasPermi="['business:entry:remove']"
-        >删除</el-button>
+        >删除
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -84,14 +87,15 @@
           size="mini"
           @click="handleExport"
           v-hasPermi="['business:entry:export']"
-        >导出</el-button>
+        >导出
+        </el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
     <el-table v-loading="loading" :data="entryList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="车牌号" align="center" prop="numberPlate" />
+      <el-table-column type="selection" width="55" align="center"/>
+      <el-table-column label="车牌号" align="center" prop="numberPlate"/>
       <el-table-column label="入境日期" align="center" prop="entryDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.entryDate, '{y}-{m}-{d}') }}</span>
@@ -112,7 +116,7 @@
           <dict-tag :options="dict.type.hki_policy_status" :value="scope.row.policyStatus"/>
         </template>
       </el-table-column>
-      <el-table-column label="保单号" align="center" prop="policyNumber" />
+      <el-table-column label="保单号" align="center" prop="policyNumber"/>
       <el-table-column label="保险截止日期" align="center" prop="policyEndDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.policyEndDate, '{y}-{m}-{d}') }}</span>
@@ -131,14 +135,16 @@
             icon="el-icon-edit"
             @click="handleUpdate(scope.row)"
             v-hasPermi="['business:entry:edit']"
-          >修改</el-button>
+          >修改
+          </el-button>
           <el-button
             size="mini"
             type="text"
             icon="el-icon-delete"
             @click="handleDelete(scope.row)"
             v-hasPermi="['business:entry:remove']"
-          >删除</el-button>
+          >删除
+          </el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -154,26 +160,28 @@
     <!-- 添加或修改入境信息对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
-        <el-form-item label="客户id" prop="customerId">
-          <el-input v-model="form.customerId" placeholder="请输入客户id" />
+        <el-form-item label="客户" prop="customerId">
+          <div @click="selectCustomer">
+            <el-input v-model="form.customerName" placeholder="请选择客户" readonly/>
+          </div>
         </el-form-item>
         <el-form-item label="车牌号" prop="numberPlate">
-          <el-input v-model="form.numberPlate" placeholder="请输入车牌号" />
+          <el-input v-model="form.numberPlate" placeholder="请输入车牌号"/>
         </el-form-item>
         <el-form-item label="入境日期" prop="entryDate">
           <el-date-picker clearable
-            v-model="form.entryDate"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择入境日期">
+                          v-model="form.entryDate"
+                          type="date"
+                          value-format="yyyy-MM-dd"
+                          placeholder="请选择入境日期">
           </el-date-picker>
         </el-form-item>
         <el-form-item label="离境日期" prop="leaveDate">
           <el-date-picker clearable
-            v-model="form.leaveDate"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择离境日期">
+                          v-model="form.leaveDate"
+                          type="date"
+                          value-format="yyyy-MM-dd"
+                          placeholder="请选择离境日期">
           </el-date-picker>
         </el-form-item>
         <el-form-item label="验车状态" prop="checkStatus">
@@ -197,22 +205,22 @@
           </el-select>
         </el-form-item>
         <el-form-item label="保单号" prop="policyNumber">
-          <el-input v-model="form.policyNumber" placeholder="请输入保单号" />
+          <el-input v-model="form.policyNumber" placeholder="请输入保单号"/>
         </el-form-item>
         <el-form-item label="保险截止日期" prop="policyEndDate">
           <el-date-picker clearable
-            v-model="form.policyEndDate"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择保险截止日期">
+                          v-model="form.policyEndDate"
+                          type="date"
+                          value-format="yyyy-MM-dd"
+                          placeholder="请选择保险截止日期">
           </el-date-picker>
         </el-form-item>
         <el-form-item label="下次验单日期" prop="nextCheckDate">
           <el-date-picker clearable
-            v-model="form.nextCheckDate"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择下次验单日期">
+                          v-model="form.nextCheckDate"
+                          type="date"
+                          value-format="yyyy-MM-dd"
+                          placeholder="请选择下次验单日期">
           </el-date-picker>
         </el-form-item>
       </el-form>
@@ -221,17 +229,26 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
+
+    <el-dialog title="选择客户" :visible.sync="customerSelect.open" width="60vw" append-to-body>
+      <customer :single-select="true" @onSingleSelect="customerSelected"/>
+    </el-dialog>
   </div>
 </template>
 
 <script>
 import {addEntry, delEntry, getEntry, listEntry, updateEntry} from "@/api/business/entry";
+import Customer from "@/views/business/customer/index.vue";
 
 export default {
   name: "Entry",
+  components: {Customer},
   dicts: ['hki_policy_status', 'hki_car_check_status'],
   data() {
     return {
+      customerSelect: {
+        open: false,
+      },
       // 遮罩层
       loading: true,
       // 选中数组
@@ -269,7 +286,7 @@ export default {
       // 表单校验
       rules: {
         customerId: [
-          { required: true, message: "客户id不能为空", trigger: "blur" }
+          {required: true, message: "客户不能为空", trigger: "blur"}
         ],
       }
     };
@@ -317,6 +334,14 @@ export default {
       this.queryParams.pageNum = 1;
       this.getList();
     },
+    selectCustomer() {
+      this.customerSelect.open = true;
+    },
+    customerSelected(row) {
+      this.form.customerId = row.customerId;
+      this.form.customerName = row.customerName;
+      this.customerSelect.open = false;
+    },
     /** 重置按钮操作 */
     resetQuery() {
       this.resetForm("queryForm");
@@ -325,7 +350,7 @@ export default {
     // 多选框选中数据
     handleSelectionChange(selection) {
       this.ids = selection.map(item => item.entryId)
-      this.single = selection.length!==1
+      this.single = selection.length !== 1
       this.multiple = !selection.length
     },
     /** 新增按钮操作 */
@@ -367,12 +392,13 @@ export default {
     /** 删除按钮操作 */
     handleDelete(row) {
       const entryIds = row.entryId || this.ids;
-      this.$modal.confirm('是否确认删除入境信息编号为"' + entryIds + '"的数据项？').then(function() {
+      this.$modal.confirm('是否确认删除入境信息编号为"' + entryIds + '"的数据项？').then(function () {
         return delEntry(entryIds);
       }).then(() => {
         this.getList();
         this.$modal.msgSuccess("删除成功");
-      }).catch(() => {});
+      }).catch(() => {
+      });
     },
     /** 导出按钮操作 */
     handleExport() {

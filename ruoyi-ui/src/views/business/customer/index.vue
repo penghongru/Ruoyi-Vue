@@ -50,7 +50,7 @@
       </el-form-item>
     </el-form>
 
-    <el-row :gutter="10" class="mb8">
+    <el-row :gutter="10" class="mb8" v-if="!singleSelect">
       <el-col :span="1.5">
         <el-button
           type="primary"
@@ -96,9 +96,8 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="customerList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="客户id" align="center" prop="customerId" />
+    <el-table v-loading="loading" :data="customerList" @selection-change="handleSelectionChange" @row-click="onRowClick">
+      <el-table-column v-if="!singleSelect" type="selection" width="55" align="center" />
       <el-table-column label="客户名称" align="center" prop="customerName" />
       <el-table-column label="证件类型" align="center" prop="licenceType">
         <template slot-scope="scope">
@@ -108,7 +107,7 @@
       <el-table-column label="证件号码" align="center" prop="licence" />
       <el-table-column label="手机号码" align="center" prop="phone" />
       <el-table-column label="电子邮箱" align="center" prop="email" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column v-if="!singleSelect" label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
             size="mini"
@@ -240,6 +239,13 @@ import {addCustomer, delCustomer, getCustomer, listCustomer, updateCustomer} fro
 
 export default {
   name: "Customer",
+  props: {
+    // 数量限制
+    singleSelect: {
+      type: Boolean,
+      default: false,
+    },
+  },
   dicts: ['hki_licence_type'],
   data() {
     return {
@@ -336,6 +342,12 @@ export default {
       this.ids = selection.map(item => item.customerId)
       this.single = selection.length!==1
       this.multiple = !selection.length
+    },
+    onRowClick(row){
+      if (!this.singleSelect) {
+        return;
+      }
+      this.$emit('onSingleSelect',row)
     },
     /** 新增按钮操作 */
     handleAdd() {
