@@ -191,8 +191,6 @@
       <el-table-column label="保险单号" align="center" prop="policyNumber"/>
       <el-table-column label="投保人姓名" align="center" prop="policyName"/>
       <el-table-column label="被保险人姓名" align="center" prop="insuredName"/>
-      <el-table-column label="方案名称" align="center" prop="schemeName"/>
-      <el-table-column label="购买份数" align="center" prop="buyCopies"/>
       <el-table-column label="车牌号" align="center" prop="plateNumber"/>
       <el-table-column label="车架号" align="center" prop="frameNumber"/>
       <el-table-column label="保险开始时间" align="center" prop="policyStartTime" width="180">
@@ -206,7 +204,6 @@
         </template>
       </el-table-column>
       <el-table-column label="保险费用(合计)" align="center" prop="insuranceFee"/>
-      <el-table-column label="业务员姓名" align="center" prop="salesman"/>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button

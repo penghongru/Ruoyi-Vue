@@ -150,6 +150,12 @@ public class SunshinePdfParseService implements IPdfParseService {
         );
         setPolicyProperty(
                 content,
+                "保险费合计 [(]人民币大写[)]：[一-龥]{0,}[(]￥：[0-9.]*",
+                "保险费合计 [(]人民币大写[)]：[一-龥]{0,}[(]￥：",
+                policy::setInsuranceFee
+        );
+        setPolicyProperty(
+                content,
                 "销售人员：[^职业证一-龥]{0,}[^职业证]{0,}",
                 "销售人员：",
                 policy::setSalesman
