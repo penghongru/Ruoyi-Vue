@@ -14,10 +14,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -142,17 +144,39 @@ public class PolicyServiceImpl implements IPolicyService {
                 .forEach(file -> {
                     try {
                         File pdfFile = new File(uploadPath + file.replace("/profile/upload", ""));
-                        PDDocument document = PDDocument.load(pdfFile);
-                        PDFTextStripper stripper = new PDFTextStripper();
-                        String content = stripper.getText(document);
-                        analysisPdf(content.replaceAll("[\r\n]"," ").replace("\u00a0"," "));
-                        document.close();
-                        pdfFile.deleteOnExit();
+                        importPdf(pdfFile);
                     } catch (IOException exception) {
                         LOGGER.error("file not found", exception);
                     }
                 });
         return fileList.length;
+    }
+
+    @Override
+    public boolean importPdf(List<MultipartFile> multipartFiles) throws IOException {
+        int successCount = 0;
+        for (MultipartFile multipartFile : multipartFiles) {
+            importPdf(multipartFile.getInputStream());
+            successCount++;
+        }
+        return multipartFiles.size() == successCount;
+    }
+
+    public void importPdf(InputStream pdfFile) throws IOException {
+        PDDocument document = PDDocument.load(pdfFile);
+        PDFTextStripper stripper = new PDFTextStripper();
+        String content = stripper.getText(document);
+        analysisPdf(content.replaceAll("[\r\n]"," ").replace("\u00a0"," "));
+        document.close();
+    }
+
+    public void importPdf(File pdfFile) throws IOException {
+        PDDocument document = PDDocument.load(pdfFile);
+        PDFTextStripper stripper = new PDFTextStripper();
+        String content = stripper.getText(document);
+        analysisPdf(content.replaceAll("[\r\n]"," ").replace("\u00a0"," "));
+        document.close();
+        pdfFile.deleteOnExit();
     }
 
     private void analysisPdf(String content) {

@@ -2,7 +2,9 @@ package com.ruoyi.business.service;
 
 import com.ruoyi.business.domain.Policy;
 import com.ruoyi.business.domain.PolicyPdfImport;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.List;
 
 /**
@@ -74,4 +76,6 @@ public interface IPolicyService {
      * @return 导入条数
      */
     int importPdf(PolicyPdfImport pdfImport);
+
+    boolean importPdf(List<MultipartFile> multipartFiles) throws IOException;
 }

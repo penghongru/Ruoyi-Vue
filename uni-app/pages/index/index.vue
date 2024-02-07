@@ -88,12 +88,14 @@
 			<view style="width: 72vw;height: 42vh;display: flex;flex-direction: column;padding: 4vw;">
 				<uni-section title="选择保单文件" type="line">
 					<view>
-						<uni-file-picker limit="3" file-mediatype="all" title="最多选择3个pdf文件"></uni-file-picker>
+						<uni-file-picker limit="3" file-mediatype="all" title="最多选择3个pdf文件"
+							@select="onPolicySelect"></uni-file-picker>
 					</view>
 				</uni-section>
 			</view>
 			<view style="display: flex;flex-direction: row;align-items: center;">
-				<button type="primary" style="background-color: mediumseagreen;width: 30vw;">导入</button>
+				<button type="primary" style="background-color: mediumseagreen;width: 30vw;"
+					@click="uploadPolicyPdf">导入</button>
 				<button type="primary" style="background-color: slategray;width: 30vw;"
 					@click="popup.upload=false">取消</button>
 			</view>
@@ -121,9 +123,12 @@
 		getInfo
 	} from "../../api";
 	import {
+		getToken
+	} from "../../utils/auth";
+	import {
 		getDistanceDays
 	} from "../../utils/time_util";
-
+  import baseUrl from "../../utils/env"
 	export default {
 		data() {
 			return {
@@ -146,6 +151,9 @@
 					stayDays: "",
 					freeDays: "",
 				},
+				policyUpload: {
+					fileList: [],
+				}
 			}
 		},
 		onLoad() {
@@ -207,6 +215,23 @@
 					return;
 				}
 				this.popup.upload = true
+			},
+			onPolicySelect(file) {
+				console.log(file)
+				this.policyUpload.fileList = file;
+			},
+			uploadPolicyPdf() {
+				uni.uploadFile({
+					url: baseUrl + '/index/pdf/import',
+					files: this.policyUpload.fileList,
+          filePath: '',
+					header: {
+						'authorization': getToken(),
+					},
+					success: (res) => {
+						console.log(res)
+					}
+				})
 			},
 			onPolicyServicePhoneClick() {
 				this.popup.customerService = true

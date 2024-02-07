@@ -8,9 +8,12 @@ import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.framework.web.service.TokenService;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
+import java.io.IOException;
+import java.util.List;
 
 @RestController
 @RequestMapping("/app/index")
@@ -31,8 +34,8 @@ public class IndexController extends BaseController {
 
 
     @PostMapping("/pdf/import")
-    public AjaxResult importPdf(@RequestBody PolicyPdfImport pdfImport) {
-        return AjaxResult.success(policyService.importPdf(pdfImport));
+    public AjaxResult importPdf(List<MultipartFile> files) throws IOException {
+        return AjaxResult.success(policyService.importPdf(files));
     }
 
 }

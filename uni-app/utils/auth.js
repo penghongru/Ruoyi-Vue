@@ -1,4 +1,4 @@
-const TokenKey = 'token';
+const TokenKey = 'authroization';
 
 // 认证令牌
 export function getToken() {
