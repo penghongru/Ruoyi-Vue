@@ -5,6 +5,7 @@ import com.ruoyi.common.core.domain.entity.SysUser;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import java.util.Collection;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -123,13 +124,13 @@ public class LoginUser implements UserDetails
     @Override
     public String getPassword()
     {
-        return user.getPassword();
+        return Optional.ofNullable(user).map(SysUser::getPassword).orElse("");
     }
 
     @Override
     public String getUsername()
     {
-        return user.getUserName();
+        return Optional.ofNullable(user).map(SysUser::getUserName).orElse("");
     }
 
     /**

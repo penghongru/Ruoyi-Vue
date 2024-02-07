@@ -48,6 +48,8 @@ public class TokenService
     protected static final long MILLIS_SECOND = 1000;
 
     protected static final long MILLIS_MINUTE = 60 * MILLIS_SECOND;
+    protected static final long MILLIS_HOUR = 60 * MILLIS_MINUTE;
+    protected static final long MILLIS_DAY = 60 * MILLIS_HOUR;
 
     private static final Long MILLIS_MINUTE_TEN = 20 * 60 * 1000L;
 
@@ -123,6 +125,7 @@ public class TokenService
         return createToken(claims);
     }
 
+
     /**
      * 验证令牌有效期，相差不足20分钟，自动刷新缓存
      *
@@ -147,7 +150,7 @@ public class TokenService
     public void refreshToken(LoginUser loginUser)
     {
         loginUser.setLoginTime(System.currentTimeMillis());
-        loginUser.setExpireTime(loginUser.getLoginTime() + expireTime * MILLIS_MINUTE);
+        loginUser.setExpireTime(loginUser.getLoginTime() + expireTime * MILLIS_DAY);
         // 根据uuid将loginUser缓存
         String userKey = getTokenKey(loginUser.getToken());
         redisCache.setCacheObject(userKey, loginUser, expireTime, TimeUnit.MINUTES);

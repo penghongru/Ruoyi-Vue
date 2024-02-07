@@ -7,7 +7,10 @@
 </template>
 
 <script>
-	export default {
+	import {wxLogin} from "../../api/user";
+  import {setToken} from "../../utils/auth";
+
+  export default {
 		data() {
 			return {
 				
@@ -16,6 +19,14 @@
 		methods: {
 			onGetPhoneNumber(data) {
 				console.log(data);
+        wxLogin("15388888888").then(res => {
+          setToken(res.msg);
+          uni.setStorageSync('isLogin',true)
+          uni.$emit('refresh', { refresh: true });
+          uni.navigateBack({
+            delta: 1
+          });
+        })
 			},
 		},
 		

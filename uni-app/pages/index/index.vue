@@ -134,13 +134,16 @@
 			}
 		},
 		onLoad() {
-			let loginCheck = uni.getStorageSync('isLogin');
-			if (loginCheck !== null && loginCheck !== undefined) {
-				this.isLogin = loginCheck;
-			}
-			this.getIndexInfo();
+      this.refresh();
 		},
 		methods: {
+      refresh() {
+        let loginCheck = uni.getStorageSync('isLogin');
+        if (loginCheck !== null && loginCheck !== undefined) {
+          this.isLogin = loginCheck;
+        }
+        this.getIndexInfo();
+      },
 			getIndexInfo() {
 				getInfo().then(res => {
 					console.log(res);
@@ -158,7 +161,8 @@
 				})
 			},
 			onPolicyListClick() {
-				if (!this.isLogin) {
+        console.log(uni.getStorageSync('isLogin'))
+				if (uni.getStorageSync('isLogin') !== true) {
 					uni.navigateTo({
 						url: '/pages/login/login'
 					})
@@ -169,6 +173,12 @@
 				})
 			},
 			onPolicyUploadClick() {
+        if (uni.getStorageSync('isLogin') !== true) {
+          uni.navigateTo({
+            url: '/pages/login/login'
+          })
+          return;
+        }
 				this.popup.upload = true
 			},
 			onPolicyServicePhoneClick() {
