@@ -45,7 +45,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <include refid="selectEntryVo"/>
         where entry_id = #{entryId}
     </select>
-        
+    <select id="selectEntryByCustomerId" parameterType="Long" resultMap="EntryResult">
+        <include refid="selectEntryVo"/>
+        where customer_id = #{customerId}
+    </select>
+
     <insert id="insertEntry" parameterType="Entry" useGeneratedKeys="true" keyProperty="entryId">
         insert into hki_entry
         <trim prefix="(" suffix=")" suffixOverrides=",">

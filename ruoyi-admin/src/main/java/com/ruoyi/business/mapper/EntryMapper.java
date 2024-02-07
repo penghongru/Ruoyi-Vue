@@ -66,4 +66,6 @@ public interface EntryMapper {
      * @return 结果
      */
      int deleteEntryByEntryIds(Long[] entryIds);
+
+    Entry selectEntryByCustomerId(Long customerId);
 }

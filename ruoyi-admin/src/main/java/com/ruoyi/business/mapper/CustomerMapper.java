@@ -92,4 +92,6 @@ public interface CustomerMapper {
      * @return 结果
      */
      int deleteCarByCustomerId(Long customerId);
+
+    Customer selectCustomerByPhone(String phone);
 }

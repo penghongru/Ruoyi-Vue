@@ -65,7 +65,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         left join hki_car b on b.customer_id = a.customer_id
         where a.customer_id = #{customerId}
     </select>
-        
+    <select id="selectCustomerByPhone" resultMap="CustomerResult">
+        <include refid="selectCustomerVo"/>
+        where phone = #{phone}
+
+    </select>
+
     <insert id="insertCustomer" parameterType="Customer" useGeneratedKeys="true" keyProperty="customerId">
         insert into hki_customer
         <trim prefix="(" suffix=")" suffixOverrides=",">
