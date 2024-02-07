@@ -25,10 +25,10 @@ public class IndexServiceImpl implements IIndexService {
     private EntryMapper entryMapper;
 
     @Override
-    public Map<String, Object> info() {
+    public Map<String, Object> info(Long userId) {
         Map<String, Object> result = new HashMap<>();
         result.put("servicePhone", sysConfigService.selectConfigByKey("hki_customer_phone"));
-        Customer customer = customerMapper.selectCustomerByPhone("15388888888");
+        Customer customer = customerMapper.selectCustomerByCustomerId(userId);
         if (customer != null) {
             Entry entry = entryMapper.selectEntryByCustomerId(customer.getCustomerId());
             result.put("entry", entry);

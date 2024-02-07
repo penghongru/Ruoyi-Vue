@@ -3,7 +3,8 @@
 		{
 			"path": "pages/index/index",
 			"style": {
-				"navigationBarTitleText": "保险服务"
+				"navigationBarTitleText": "保险服务",
+				"enablePullDownRefresh" : true
 			}
 		},
 		{

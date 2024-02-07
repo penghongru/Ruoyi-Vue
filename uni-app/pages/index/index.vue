@@ -12,45 +12,56 @@
 					<view style="font-weight: bold;margin-top: 1vw;color: #404040;">{{indexInfo.numberPlate}}</view>
 					<view style="margin-top: 2vw;margin-top: 5vw;color: #9e9e9e;font-size: 14px;">当年已停留天数</view>
 					<view style="font-weight: bold;margin-top: 1vw;display: flex;flex-direction: row;color: #404040;">
-						<view style="color: skyblue;margin-right: 2vw;">{{ indexInfo.stayDays.toFixed(0) }}</view>天
+						<view style="color: skyblue;margin-right: 2vw;">{{ indexInfo.stayDays }}</view>天
 					</view>
 					<view style="margin-top: 2vw;margin-top: 5vw;color: #9e9e9e;font-size: 14px;">当年可停留天数</view>
 					<view style="font-weight: bold;margin-top: 1vw;display: flex;flex-direction: row;color: #404040;">
-						<view style="color: skyblue;margin-right: 2vw;">{{ indexInfo.freeDays.toFixed(0) }}</view>天
+						<view style="color: skyblue;margin-right: 2vw;">{{ indexInfo.freeDays }}</view>天
 					</view>
 				</view>
 				<view
 					style="background-color: white;border-radius: 10px;width: 45vw;margin: 2vw 2vw 2vw 2vw;padding: 2vw;display: flex;flex-direction: column;">
 					<view style="color: skyblue;font-size: 16px;margin-top: 2vw;">入境申请信息</view>
 					<view style="font-size: 12px;display: flex;flex-direction: row;margin-top: 3vw;color: #9e9e9e">车牌:
-						<view style="font-size: 12px;font-weight: bold;margin-left: 2vw;color: #404040;">{{indexInfo.numberPlate}}</view>
+						<view style="font-size: 12px;font-weight: bold;margin-left: 2vw;color: #404040;">
+							{{indexInfo.numberPlate}}
+						</view>
 					</view>
 					<view style="font-size: 12px;display: flex;flex-direction: row;margin-top: 3vw;color: #9e9e9e">入境日期:
-						<view style="font-size: 12px;font-weight: bold;margin-left: 2vw;color: #404040;">{{ indexInfo.entryDate }}
+						<view style="font-size: 12px;font-weight: bold;margin-left: 2vw;color: #404040;">
+							{{ indexInfo.entryDate }}
 						</view>
 					</view>
 					<view style="font-size: 12px;display: flex;flex-direction: row;margin-top: 3vw;color: #9e9e9e">离境日期:
-						<view style="font-size: 12px;font-weight: bold;margin-left: 2vw;color: #404040;">{{ indexInfo.leaveDate }}
+						<view style="font-size: 12px;font-weight: bold;margin-left: 2vw;color: #404040;">
+							{{ indexInfo.leaveDate }}
 						</view>
 					</view>
 					<view style="font-size: 12px;display: flex;flex-direction: row;margin-top: 3vw;color: #9e9e9e">验车状态:
-						<view style="font-size: 12px;font-weight: bold;margin-left: 2vw;color: #404040;">{{ indexInfo.checkStatus === '0' ? '未验车' : '已验车' }}</view>
+						<view style="font-size: 12px;font-weight: bold;margin-left: 2vw;color: #404040;">
+							{{ indexInfo.checkStatus }}
+						</view>
 					</view>
 					<view style="font-size: 12px;display: flex;flex-direction: row;margin-top: 3vw;color: #9e9e9e">保险状态:
-						<view style="font-size: 12px;font-weight: bold;margin-left: 2vw;color: #404040;">{{ indexInfo.policyStatus === '0' ? '未投保' : '已投保' }}</view>
+						<view style="font-size: 12px;font-weight: bold;margin-left: 2vw;color: #404040;">
+							{{ indexInfo.policyStatus }}
+						</view>
 					</view>
 					<view style="font-size: 12px;display: flex;flex-direction: row;margin-top: 3vw;color: #9e9e9e">保单号:
-						<view style="font-size: 12px;font-weight: bold;margin-left: 2vw;color: #404040;">{{ indexInfo.policyNumber }}
+						<view style="font-size: 12px;font-weight: bold;margin-left: 2vw;color: #404040;">
+							{{ indexInfo.policyNumber }}
 						</view>
 					</view>
 					<view style="font-size: 12px;display: flex;flex-direction: row;margin-top: 3vw;color: #9e9e9e">
 						保险截止日期:
-						<view style="font-size: 12px;font-weight: bold;margin-left: 2vw;color: #404040;">{{ indexInfo.policyEndDate }}
+						<view style="font-size: 12px;font-weight: bold;margin-left: 2vw;color: #404040;">
+							{{ indexInfo.policyEndDate }}
 						</view>
 					</view>
 					<view style="font-size: 12px;display: flex;flex-direction: row;margin-top: 3vw;color: #9e9e9e">
 						下次验单日期:
-						<view style="font-size: 12px;font-weight: bold;margin-left: 2vw;color: #404040;">{{ indexInfo.nextCheckDate }}
+						<view style="font-size: 12px;font-weight: bold;margin-left: 2vw;color: #404040;">
+							{{ indexInfo.nextCheckDate }}
 						</view>
 					</view>
 				</view>
@@ -91,7 +102,9 @@
 			<view
 				style="width: 72vw;height: 12vh;display: flex;flex-direction: row;padding: 4vw;justify-content: center;align-items: center;">
 				<view style="font-size: 18px;">客服电话:</view>
-				<view style="font-size: 18px;font-weight: bold;color: skyblue;margin-left: 2vw;">{{ indexInfo.servicePhone }}</view>
+				<view style="font-size: 18px;font-weight: bold;color: skyblue;margin-left: 2vw;">
+					{{ indexInfo.servicePhone }}
+				</view>
 			</view>
 			<view style="display: flex;flex-direction: row;align-items: center;">
 				<button type="primary" style="background-color: mediumseagreen;width: 30vw;"
@@ -107,7 +120,9 @@
 	import {
 		getInfo
 	} from "../../api";
-  import {getDistanceDays} from "../../utils/time_util";
+	import {
+		getDistanceDays
+	} from "../../utils/time_util";
 
 	export default {
 		data() {
@@ -120,48 +135,60 @@
 				isLogin: false,
 				indexInfo: {
 					numberPlate: "",
-          entryDate: "",
-          leaveDate: "",
-          checkStatus: "",
-          policyStatus: "",
-          policyNumber: "",
-          policyEndDate: "",
-          nextCheckDate: "",
-          servicePhone: "",
-          stayDays: "",
-          freeDays: "",
+					entryDate: "",
+					leaveDate: "",
+					checkStatus: "",
+					policyStatus: "",
+					policyNumber: "",
+					policyEndDate: "",
+					nextCheckDate: "",
+					servicePhone: "",
+					stayDays: "",
+					freeDays: "",
 				},
 			}
 		},
 		onLoad() {
-      this.refresh();
+			this.refresh();
+		},
+		onPullDownRefresh() {
+			this.getIndexInfo();
+			setTimeout(function() {
+				uni.stopPullDownRefresh();
+			}, 1000);
 		},
 		methods: {
-      refresh() {
-        let loginCheck = uni.getStorageSync('isLogin');
-        if (loginCheck !== null && loginCheck !== undefined) {
-          this.isLogin = loginCheck;
-        }
-        this.getIndexInfo();
-      },
+			refresh() {
+				let loginCheck = uni.getStorageSync('isLogin');
+				if (loginCheck !== null && loginCheck !== undefined) {
+					this.isLogin = loginCheck;
+				}
+				this.getIndexInfo();
+			},
 			getIndexInfo() {
+				if (uni.getStorageSync('isLogin') !== true) {
+					uni.showToast({
+						icon: 'error',
+						title: '当前未登录'
+					})
+					return;
+				}
 				getInfo().then(res => {
-					console.log(res);
 					this.indexInfo.numberPlate = res.entry.numberPlate;
-          this.indexInfo.entryDate = res.entry.entryDate;
-          this.indexInfo.leaveDate = res.entry.leaveDate;
-          this.indexInfo.checkStatus = res.entry.checkStatus;
-          this.indexInfo.policyStatus = res.entry.policyStatus;
-          this.indexInfo.policyNumber = res.entry.policyNumber;
-          this.indexInfo.policyEndDate = res.entry.policyEndDate;
-          this.indexInfo.nextCheckDate = res.entry.nextCheckDate;
-          this.indexInfo.servicePhone = res.servicePhone;
-          this.indexInfo.stayDays = getDistanceDays(this.indexInfo.entryDate,new Date())
-          this.indexInfo.freeDays = getDistanceDays(this.indexInfo.leaveDate,new Date())
+					this.indexInfo.entryDate = res.entry.entryDate;
+					this.indexInfo.leaveDate = res.entry.leaveDate;
+					this.indexInfo.checkStatus = res.entry.checkStatus === '0' ? '未验车' : '已验车';
+					this.indexInfo.policyStatus = res.entry.policyStatus === '0' ? '未投保' : '已投保';
+					this.indexInfo.policyNumber = res.entry.policyNumber;
+					this.indexInfo.policyEndDate = res.entry.policyEndDate;
+					this.indexInfo.nextCheckDate = res.entry.nextCheckDate;
+					this.indexInfo.servicePhone = res.servicePhone;
+					this.indexInfo.stayDays = getDistanceDays(this.indexInfo.entryDate, new Date()).toFixed(0)
+					this.indexInfo.freeDays = getDistanceDays(this.indexInfo.leaveDate, new Date()).toFixed(0)
 				})
 			},
 			onPolicyListClick() {
-        console.log(uni.getStorageSync('isLogin'))
+				console.log(uni.getStorageSync('isLogin'))
 				if (uni.getStorageSync('isLogin') !== true) {
 					uni.navigateTo({
 						url: '/pages/login/login'
@@ -173,12 +200,12 @@
 				})
 			},
 			onPolicyUploadClick() {
-        if (uni.getStorageSync('isLogin') !== true) {
-          uni.navigateTo({
-            url: '/pages/login/login'
-          })
-          return;
-        }
+				if (uni.getStorageSync('isLogin') !== true) {
+					uni.navigateTo({
+						url: '/pages/login/login'
+					})
+					return;
+				}
 				this.popup.upload = true
 			},
 			onPolicyServicePhoneClick() {

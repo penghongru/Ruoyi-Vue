@@ -7,6 +7,7 @@ export function createApp() {
     app
   }
 }
+
 // #ifndef VUE3
 // #ifdef VUE3
 import Vue, {createSSRApp} from 'vue'
