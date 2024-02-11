@@ -78,4 +78,6 @@ public interface IPolicyService {
     int importPdf(PolicyPdfImport pdfImport);
 
     boolean importPdf(List<MultipartFile> multipartFiles) throws IOException;
+
+    List<Policy> customerPolicyList(Long customerId);
 }

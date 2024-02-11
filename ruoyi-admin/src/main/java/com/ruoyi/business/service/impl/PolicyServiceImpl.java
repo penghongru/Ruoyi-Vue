@@ -1,8 +1,11 @@
 package com.ruoyi.business.service.impl;
 
 import com.alibaba.fastjson2.JSONObject;
+import com.ruoyi.business.domain.Car;
+import com.ruoyi.business.domain.Customer;
 import com.ruoyi.business.domain.Policy;
 import com.ruoyi.business.domain.PolicyPdfImport;
+import com.ruoyi.business.mapper.CustomerMapper;
 import com.ruoyi.business.mapper.PolicyMapper;
 import com.ruoyi.business.service.IPolicyService;
 import com.ruoyi.common.config.RuoYiConfig;
@@ -20,7 +23,10 @@ import javax.annotation.Resource;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -35,6 +41,9 @@ public class PolicyServiceImpl implements IPolicyService {
 
     @Resource
     private PolicyMapper policyMapper;
+
+    @Resource
+    private CustomerMapper customerMapper;
 
     @Resource
     private ChinaSafeIPdfParseService chinaSafePdfParseService;
@@ -162,11 +171,24 @@ public class PolicyServiceImpl implements IPolicyService {
         return multipartFiles.size() == successCount;
     }
 
+    @Override
+    public List<Policy> customerPolicyList(Long customerId) {
+        Customer customer = customerMapper.selectCustomerByCustomerId(customerId);
+        String phone = customer.getPhone();
+        List<String> plateList = Optional.of(customer)
+                .map(Customer::getCarList)
+                .orElse(Collections.emptyList())
+                .stream()
+                .map(Car::getNumberPlate)
+                .collect(Collectors.toList());
+        return policyMapper.selectCustomerPolicyList(phone, plateList);
+    }
+
     public void importPdf(InputStream pdfFile) throws IOException {
         PDDocument document = PDDocument.load(pdfFile);
         PDFTextStripper stripper = new PDFTextStripper();
         String content = stripper.getText(document);
-        analysisPdf(content.replaceAll("[\r\n]"," ").replace("\u00a0"," "));
+        analysisPdf(content.replaceAll("[\r\n]", " ").replace("\u00a0", " "));
         document.close();
     }
 
@@ -174,7 +196,7 @@ public class PolicyServiceImpl implements IPolicyService {
         PDDocument document = PDDocument.load(pdfFile);
         PDFTextStripper stripper = new PDFTextStripper();
         String content = stripper.getText(document);
-        analysisPdf(content.replaceAll("[\r\n]"," ").replace("\u00a0"," "));
+        analysisPdf(content.replaceAll("[\r\n]", " ").replace("\u00a0", " "));
         document.close();
         pdfFile.deleteOnExit();
     }
@@ -186,11 +208,11 @@ public class PolicyServiceImpl implements IPolicyService {
             policy.setPolicyBrand("0");
         } else if (content.contains("中国太平洋财产保险股份有限公司")) {
             policy.setPolicyBrand("1");
-        }else if (content.contains("中国人民财产保险股份有限公司")) {
+        } else if (content.contains("中国人民财产保险股份有限公司")) {
             policy.setPolicyBrand("2");
-        }else if (content.contains("亚太财险")) {
+        } else if (content.contains("亚太财险")) {
             policy.setPolicyBrand("3");
-        }else if (content.contains("阳光财产保险股份有限公司")) {
+        } else if (content.contains("阳光财产保险股份有限公司")) {
             policy.setPolicyBrand("4");
         }
         // 设置保险类型
@@ -214,17 +236,17 @@ public class PolicyServiceImpl implements IPolicyService {
         } else if ("1".equals(policy.getPolicyBrand()) && "2".equals(policy.getPolicyType())) {
             pacificOceanPdfParseService.parseCommercialInsurance(content, policy);
         } else if ("2".equals(policy.getPolicyBrand()) && "0".equals(policy.getPolicyType())) {
-            chinaPeoplePdfParseService.parseCompulsoryTrafficInsurance(content,policy);
+            chinaPeoplePdfParseService.parseCompulsoryTrafficInsurance(content, policy);
         } else if ("2".equals(policy.getPolicyBrand()) && "2".equals(policy.getPolicyType())) {
             chinaPeoplePdfParseService.parseCommercialInsurance(content, policy);
         } else if ("3".equals(policy.getPolicyBrand()) && "0".equals(policy.getPolicyType())) {
-            asiaPacificPdfParseService.parseCompulsoryTrafficInsurance(content,policy);
-        }else if ("4".equals(policy.getPolicyBrand()) && "0".equals(policy.getPolicyType())) {
-            sunshinePdfParseService.parseCompulsoryTrafficInsurance(content,policy);
-        }else if ("4".equals(policy.getPolicyBrand()) && "1".equals(policy.getPolicyType())) {
-            sunshinePdfParseService.parseAccidentInsurance(content,policy);
-        }else if ("4".equals(policy.getPolicyBrand()) && "2".equals(policy.getPolicyType())) {
-            sunshinePdfParseService.parseCommercialInsurance(content,policy);
+            asiaPacificPdfParseService.parseCompulsoryTrafficInsurance(content, policy);
+        } else if ("4".equals(policy.getPolicyBrand()) && "0".equals(policy.getPolicyType())) {
+            sunshinePdfParseService.parseCompulsoryTrafficInsurance(content, policy);
+        } else if ("4".equals(policy.getPolicyBrand()) && "1".equals(policy.getPolicyType())) {
+            sunshinePdfParseService.parseAccidentInsurance(content, policy);
+        } else if ("4".equals(policy.getPolicyBrand()) && "2".equals(policy.getPolicyType())) {
+            sunshinePdfParseService.parseCommercialInsurance(content, policy);
         }
         LOGGER.info(JSONObject.toJSONString(policy));
         insertPolicy(policy);

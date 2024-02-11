@@ -38,4 +38,11 @@ public class IndexController extends BaseController {
         return AjaxResult.success(policyService.importPdf(files));
     }
 
+    @GetMapping("/policy/list")
+    public AjaxResult policyList(HttpServletRequest request) {
+        LoginUser loginUser = tokenService.getLoginUser(request);
+        return AjaxResult.success(policyService.customerPolicyList(loginUser.getUserId()));
+    }
+
+
 }

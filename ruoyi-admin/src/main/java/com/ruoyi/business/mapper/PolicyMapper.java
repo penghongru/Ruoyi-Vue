@@ -1,6 +1,7 @@
 package com.ruoyi.business.mapper;
 
 import com.ruoyi.business.domain.Policy;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -66,4 +67,8 @@ public interface PolicyMapper {
      * @return 结果
      */
      int deletePolicyByPolicyIds(Long[] policyIds);
+
+    List<Policy> selectCustomerPolicyList(
+            @Param("phone") String phone,
+            @Param("plateList") List<String> plateList);
 }

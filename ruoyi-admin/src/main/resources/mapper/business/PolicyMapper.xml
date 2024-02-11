@@ -177,7 +177,22 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <include refid="selectPolicyVo"/>
         where policy_id = #{policyId}
     </select>
-        
+    <select id="selectCustomerPolicyList" resultMap="PolicyResult">
+        <include refid="selectPolicyVo"/>
+        <where>
+            <if test="phone != null and phone != ''">
+                policy_phone = #{phone} or insured_contract_phone = #{phone}
+            </if>
+            <if test="plateList != null">
+                and plate_number in
+                <foreach collection="plateList" item="plate" open="(" separator="," close=")">
+                    #{plate}
+                </foreach>
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+
     <insert id="insertPolicy" parameterType="Policy" useGeneratedKeys="true" keyProperty="policyId">
         insert into hki_policy
         <trim prefix="(" suffix=")" suffixOverrides=",">

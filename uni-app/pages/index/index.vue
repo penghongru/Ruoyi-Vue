@@ -128,7 +128,7 @@
 	import {
 		getDistanceDays
 	} from "../../utils/time_util";
-  import baseUrl from "../../utils/env"
+	import baseUrl from "../../utils/env"
 	export default {
 		data() {
 			return {
@@ -224,7 +224,7 @@
 				uni.uploadFile({
 					url: baseUrl + '/index/pdf/import',
 					files: this.policyUpload.fileList,
-          filePath: '',
+					filePath: '',
 					header: {
 						'authorization': getToken(),
 					},
