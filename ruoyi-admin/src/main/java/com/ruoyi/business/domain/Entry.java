@@ -24,6 +24,9 @@ public class Entry extends BaseEntity{
     @Excel(name = "客户id")
     private Long customerId;
 
+    @Excel(name = "客户名称")
+    private String customerName;
+
     /** 车牌号 */
     @Excel(name = "车牌号")
     private String numberPlate;
@@ -149,5 +152,13 @@ public class Entry extends BaseEntity{
             .append("updateBy", getUpdateBy())
             .append("updateTime", getUpdateTime())
             .toString();
+    }
+
+    public String getCustomerName() {
+        return customerName;
+    }
+
+    public void setCustomerName(String customerName) {
+        this.customerName = customerName;
     }
 }

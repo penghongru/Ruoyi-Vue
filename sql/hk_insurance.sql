@@ -134,6 +134,7 @@ create table hki_entry
 (
     entry_id        bigint(20) not null auto_increment comment '入境id',
     customer_id     bigint(20) not null comment '客户id',
+    customer_name   varchar(64) comment '客户名称',
     number_plate    varchar(32) default '' comment '车牌号',
     entry_date      datetime comment '入境日期',
     leave_date      datetime comment '离境日期',
