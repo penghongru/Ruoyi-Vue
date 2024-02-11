@@ -34,7 +34,7 @@ public class IndexController extends BaseController {
 
 
     @PostMapping("/pdf/import")
-    public AjaxResult importPdf(List<MultipartFile> files) throws IOException {
+    public AjaxResult importPdf(@RequestParam("pdfFile")List<MultipartFile> files) throws IOException {
         return AjaxResult.success(policyService.importPdf(files));
     }
 

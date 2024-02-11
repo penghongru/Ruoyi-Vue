@@ -128,7 +128,7 @@
 	import {
 		getDistanceDays
 	} from "../../utils/time_util";
-	import baseUrl from "../../utils/env"
+	import env from '../../utils/env.js';
 	export default {
 		data() {
 			return {
@@ -221,17 +221,46 @@
 				this.policyUpload.fileList = file;
 			},
 			uploadPolicyPdf() {
-				uni.uploadFile({
-					url: baseUrl + '/index/pdf/import',
-					files: this.policyUpload.fileList,
-					filePath: '',
-					header: {
-						'authorization': getToken(),
-					},
-					success: (res) => {
-						console.log(res)
-					}
-				})
+				console.log("点击导入")
+				var success = 0;
+				var error = 0;
+				for (var i = 0; i < this.policyUpload.fileList.tempFilePaths.length; i++) {
+					new Promise((resolve, reject) => {
+						uni.uploadFile({
+							url: env.baseUrl + '/index/pdf/import',
+							filePath: this.policyUpload.fileList.tempFilePaths[i],
+							name: 'pdfFile',
+							header: {
+								'authorization': getToken(),
+							},
+							success: (res) => {
+								console.log(res)
+								success++;
+								if (success + error === this.policyUpload.fileList.tempFilePaths
+									.length) {
+									this.popup.upload = false;
+									uni.showToast({
+										icon: 'success',
+										title: '导入完成'
+									})
+								}
+								resolve(res)
+							},
+							fail: (error) => {
+								reject(error)
+								error++;
+								if (success + error === this.policyUpload.fileList.tempFilePaths
+									.length) {
+									this.popup.upload = false;
+									uni.showToast({
+										icon: 'success',
+										title: '导入完成'
+									})
+								}
+							}
+						})
+					})
+				}
 			},
 			onPolicyServicePhoneClick() {
 				this.popup.customerService = true
