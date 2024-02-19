@@ -1,0 +1,291 @@
+# 商品-------------------------------------------------------------------------------------------------------------------
+drop table if exists jiayuhua_product;
+create table jiayuhua_product
+(
+    product_id   bigint(20) not null auto_increment comment '商品ID',
+    product_name varchar(128) comment '商品名称',
+    remark       blob comment '备注',
+    create_by    varchar(64) default '' comment '创建者',
+    create_time  datetime comment '创建时间',
+    update_by    varchar(64) default '' comment '更新者',
+    update_time  datetime comment '更新时间',
+    primary key (product_id)
+) engine = innodb
+  auto_increment = 1000000 comment = '商品表';
+#-----------------------------------------------------------------------------------------------------------------------
+# 销售区域----------------------------------------------------------------------------------------------------------------
+drop table if exists jiayuhua_sale_area;
+create table jiayuhua_sale_area
+(
+    sale_area_id   bigint(20) not null auto_increment comment '销售区域ID',
+    sale_area_name varchar(128) comment '销售区域名称',
+    remark         blob comment '备注',
+    create_by      varchar(64) default '' comment '创建者',
+    create_time    datetime comment '创建时间',
+    update_by      varchar(64) default '' comment '更新者',
+    update_time    datetime comment '更新时间',
+    primary key (sale_area_id)
+) engine = innodb
+  auto_increment = 1000000 comment = '销售区域表';
+#-----------------------------------------------------------------------------------------------------------------------
+# 公司表-----------------------------------------------------------------------------------------------------------------
+drop table if exists jiayuhua_company;
+create table jiayuhua_company
+(
+    company_id                 bigint(20) not null auto_increment comment '公司ID',
+    company_type               varchar(4) comment '公司类型: 0-供应商;1-融资单位;2-车队;3-船务公司;4-订舱代理公司;5-衡重公司;6-仓储公司;7-保险公司;8-港口',
+    company_nature             varchar(4) comment '公司性质: 0-民办;1-国企;2-个人',
+    # 收款账户
+    bank_account               varchar(256) comment '收款账户',
+    bank_name                  varchar(256) comment '收款账户名称',
+    bank_create                varchar(256) comment '收款账户开户行',
+    # 统一社会信用代码/税号
+    tax_id                     varchar(128) comment '税号',
+    # 注册信息
+    company_name               varchar(128) comment '公司名称',
+    available_type             varchar(2) comment '有效期类型: 0-到期失效;1-长期',
+    available_date             datetime comment '到期时间',
+    register_capital           varchar(32) comment '注册资金',
+    legal_person               varchar(32) comment '法人',
+    register_address           varchar(512) comment '注册地址',
+    register_time              datetime comment '注册时间',
+    # 对方联系方式
+    business_contract          varchar(32) comment '业务联系人',
+    business_phone             varchar(32) comment '业务联系电话',
+    finance_contract           varchar(32) comment '财务联系人',
+    finance_phone              varchar(32) comment '财务联系电话',
+    email                      varchar(128) comment '邮箱',
+    main_address               varchar(512) comment '邮寄地址',
+    fax                        varchar(32) comment '传真',
+    response_person_id         bigint(20) comment '我司负责人id',
+    response_person_name       varchar(64) comment '我司负责人名称',
+    # 公司所属
+    belong                     varchar(2) comment '所属: 0-北方;1-南方',
+    sale_area_id               bigint(20) comment '所属销售片区id',
+    sale_area_name             varchar(64) comment '所属销售片区名称',
+    # 合同/协议
+    agreement_available_date   datetime comment '协议有效期',
+    payment_available_date     datetime comment '付款委托有效期',
+    # 车队信息
+    road_transport_permit      varchar(256) comment '道路运输许可',
+    # 粮食收购
+    grain_purchase_permit      varchar(256) comment '粮食收购许可',
+    grain_purchase_permit_date datetime comment '粮食收购许可有效期',
+    # 附件信息
+    extra                      text comment '附件信息',
+    remark                     blob comment '备注',
+    create_by                  varchar(64) default '' comment '创建者',
+    create_time                datetime comment '创建时间',
+    update_by                  varchar(64) default '' comment '更新者',
+    update_time                datetime comment '更新时间',
+    primary key (company_id)
+) engine = innodb
+  auto_increment = 1000000 comment = '公司表';
+#-----------------------------------------------------------------------------------------------------------------------
+# 拜访记录----------------------------------------------------------------------------------------------------------------
+drop table if exists jiayuhua_visit;
+create table jiayuhua_visit
+(
+    storage_agreement_id bigint(20) not null auto_increment comment '拜访记录ID',
+    company_id           bigint(20) comment '客户id',
+    company_name         varchar(128) comment '客户名称',
+    visit_status         varchar(2) comment '拜访状态: 0-未拜访;1-已拜访',
+    response_person_id   bigint(20) comment '我司负责人id',
+    response_person_name varchar(64) comment '我司负责人名称',
+    visit_date           datetime comment '拜访时间',
+    remark               blob comment '备注',
+    create_by            varchar(64) default '' comment '创建者',
+    create_time          datetime comment '创建时间',
+    update_by            varchar(64) default '' comment '更新者',
+    update_time          datetime comment '更新时间',
+    primary key (storage_agreement_id)
+) engine = innodb
+  auto_increment = 1000000 comment = '拜访记录表';
+#-----------------------------------------------------------------------------------------------------------------------
+# 仓储协议----------------------------------------------------------------------------------------------------------------
+drop table if exists jiayuhua_storage_agreement;
+create table jiayuhua_storage_agreement
+(
+    storage_agreement_id bigint(20) not null auto_increment comment '协议ID',
+    company_id           bigint(20) comment '仓库公司id',
+    company_name         varchar(64) comment '仓库名称',
+    agreement_type       varchar(2) comment '协议类型: 0-租赁;1-周转',
+    rent_fee             double      default 0.0 comment '租金',
+    free_days            double      default 0.0 comment '免费周转天数',
+    over_fee_type        varchar(2) comment '超期收费类型: 0-固定收费;1-阶梯收费',
+    over_fee_unit        varchar(64) comment '超期收费规则',
+    package_fee_type     varchar(2) comment '装箱收费类型: 0-按箱收费;1-按吨收费',
+    package_fee_unit     double      default 0.0 comment '装箱收费单位费用',
+    pound_fee_type       varchar(2) comment '库磅收费类型: 0-按箱收费;1-按吨收费',
+    pound_fee_unit       double      default 0.0 comment '库磅收费单位费用',
+    filter_fee_type      varchar(2) comment '过筛收费类型: 0-按箱收费;1-按吨收费',
+    filter_fee_unit      double      default 0.0 comment '过筛收费单位费用',
+    cover_to_port        varchar(2) comment '包到港: 0-否;1-是',
+    remark               blob comment '备注',
+    create_by            varchar(64) default '' comment '创建者',
+    create_time          datetime comment '创建时间',
+    update_by            varchar(64) default '' comment '更新者',
+    update_time          datetime comment '更新时间',
+    primary key (storage_agreement_id)
+) engine = innodb
+  auto_increment = 1000000 comment = '仓储协议表';
+#-----------------------------------------------------------------------------------------------------------------------
+# 融资协议----------------------------------------------------------------------------------------------------------------
+drop table if exists jiayuhua_finance_agreement;
+create table jiayuhua_finance_agreement
+(
+    finance_agreement_id bigint(20) not null auto_increment comment '协议ID',
+    company_id           bigint(20) comment '融资公司id',
+    company_name         varchar(64) comment '融资公司名称',
+    agreement_start_date datetime comment '协议开始时间',
+    agreement_end_date   datetime comment '协议结束时间',
+    fee_detail           varchar(256) comment '融资费用信息',
+    remark               blob comment '备注',
+    create_by            varchar(64) default '' comment '创建者',
+    create_time          datetime comment '创建时间',
+    update_by            varchar(64) default '' comment '更新者',
+    update_time          datetime comment '更新时间',
+    primary key (finance_agreement_id)
+) engine = innodb
+  auto_increment = 1000000 comment = '融资协议表';
+#-----------------------------------------------------------------------------------------------------------------------
+# 入库单-----------------------------------------------------------------------------------------------------------------
+#-----------------------------------------------------------------------------------------------------------------------
+# 出库单-----------------------------------------------------------------------------------------------------------------
+#-----------------------------------------------------------------------------------------------------------------------
+# 采购单-----------------------------------------------------------------------------------------------------------------
+#-----------------------------------------------------------------------------------------------------------------------
+# 陆运-------------------------------------------------------------------------------------------------------------------
+#-----------------------------------------------------------------------------------------------------------------------
+# 海运-------------------------------------------------------------------------------------------------------------------
+#-----------------------------------------------------------------------------------------------------------------------
+# 集装箱-----------------------------------------------------------------------------------------------------------------
+#-----------------------------------------------------------------------------------------------------------------------
+# 集装箱异常--------------------------------------------------------------------------------------------------------------
+#-----------------------------------------------------------------------------------------------------------------------
+# 销售订单----------------------------------------------------------------------------------------------------------------
+#-----------------------------------------------------------------------------------------------------------------------
+# 销售订单详情-------------------------------------------------------------------------------------------------------------
+#-----------------------------------------------------------------------------------------------------------------------
+# 我司收款账户-------------------------------------------------------------------------------------------------------------
+drop table if exists jiayuhua_receive_account;
+create table jiayuhua_receive_account
+(
+    receive_account_id bigint(20) not null auto_increment comment '收款账户ID',
+    account            varchar(64) comment '收款账户',
+    account_name       varchar(64) comment '账户名称',
+    full_name          varchar(128) comment '账户全称',
+    open_bank          varchar(128) comment '开户行',
+    remark             blob comment '备注',
+    create_by          varchar(64) default '' comment '创建者',
+    create_time        datetime comment '创建时间',
+    update_by          varchar(64) default '' comment '更新者',
+    update_time        datetime comment '更新时间',
+    primary key (receive_account_id)
+) engine = innodb
+  auto_increment = 1000000 comment = '我司收款账户表';
+#-----------------------------------------------------------------------------------------------------------------------
+# 账户明细----------------------------------------------------------------------------------------------------------------
+drop table if exists jiayuhua_account_detail;
+create table jiayuhua_account_detail
+(
+    account_detail_id bigint(20) not null auto_increment comment '账户明细ID',
+    payment_account   varchar(64) comment '付款账户',
+    payment_name      varchar(64) comment '付款账户名称',
+    receive_account   varchar(64) comment '收款账户',
+    receive_name      varchar(64) comment '收款账户名称',
+    amount            double      default 0.0 comment '金额',
+    remark            blob comment '备注',
+    create_by         varchar(64) default '' comment '创建者',
+    create_time       datetime comment '创建时间',
+    update_by         varchar(64) default '' comment '更新者',
+    update_time       datetime comment '更新时间',
+    primary key (account_detail_id)
+) engine = innodb
+  auto_increment = 1000000 comment = '账户明细表';
+#-----------------------------------------------------------------------------------------------------------------------
+# 收款单-----------------------------------------------------------------------------------------------------------------
+drop table if exists jiayuhua_receive_bill;
+create table jiayuhua_receive_bill
+(
+    receive_bill_id bigint(20) not null auto_increment comment '收款单ID',
+    company_id      bigint(20) comment '收款公司id',
+    company_name    varchar(64) comment '收款公司名称',
+    total_amount    double      default 0.0 comment '总金额',
+    receive_amount  double      default 0.0 comment '已收款金额',
+    bill_status     varchar(2) comment '发票状态: 0-未开票;1-已开票',
+    bill_date       datetime comment '开票日期',
+    end_date        datetime comment '收款截止日期',
+    remark          blob comment '备注',
+    create_by       varchar(64) default '' comment '创建者',
+    create_time     datetime comment '创建时间',
+    update_by       varchar(64) default '' comment '更新者',
+    update_time     datetime comment '更新时间',
+    primary key (receive_bill_id)
+) engine = innodb
+  auto_increment = 1000000 comment = '收款单表';
+#-----------------------------------------------------------------------------------------------------------------------
+# 付款单-----------------------------------------------------------------------------------------------------------------
+drop table if exists jiayuhua_payment_bill;
+create table jiayuhua_payment_bill
+(
+    payment_bill_id bigint(20) not null auto_increment comment '收款单ID',
+    company_id      bigint(20) comment '付款公司id',
+    company_name    varchar(64) comment '付款公司名称',
+    payment_type    varchar(2) comment '付款类型: 0-采购费用;1-仓库租金;2-入库费用;3-出库费用;4-陆运费用;5-海运费用;6-代订费用;7-港口费用',
+    origin_id       bigint(20) comment '来源id',
+    origin_name     varchar(64) comment '来源名称',
+    total_amount    double      default 0.0 comment '总金额',
+    receive_amount  double      default 0.0 comment '已付款金额',
+    bill_status     varchar(2) comment '发票状态: 0-未开票;1-已开票',
+    bill_date       datetime comment '开票日期',
+    end_date        datetime comment '付款截止日期',
+    remark          blob comment '备注',
+    create_by       varchar(64) default '' comment '创建者',
+    create_time     datetime comment '创建时间',
+    update_by       varchar(64) default '' comment '更新者',
+    update_time     datetime comment '更新时间',
+    primary key (payment_bill_id)
+) engine = innodb
+  auto_increment = 1000000 comment = '付款单表';
+#-----------------------------------------------------------------------------------------------------------------------
+# 管理费用----------------------------------------------------------------------------------------------------------------
+drop table if exists jiayuhua_manage_fee;
+create table jiayuhua_manage_fee
+(
+    manage_fee_id   bigint(20) not null auto_increment comment '管理费用ID',
+    title           varchar(64) comment '费用名称',
+    manage_fee_type varchar(2) comment '费用类型: 0-工资;1-报销',
+    total_amount    double      default 0.0 comment '总金额',
+    payment_amount  double      default 0.0 comment '实付金额',
+    fee_date        datetime comment '费用日期',
+    remark          blob comment '备注',
+    create_by       varchar(64) default '' comment '创建者',
+    create_time     datetime comment '创建时间',
+    update_by       varchar(64) default '' comment '更新者',
+    update_time     datetime comment '更新时间',
+    primary key (manage_fee_id)
+) engine = innodb
+  auto_increment = 1000000 comment = '管理费用表';
+#-----------------------------------------------------------------------------------------------------------------------
+# 财务费用----------------------------------------------------------------------------------------------------------------
+drop table if exists jiayuhua_finance_fee;
+create table jiayuhua_finance_fee
+(
+    finance_fee_id   bigint(20) not null auto_increment comment '财务费用ID',
+    title            varchar(64) comment '费用名称',
+    finance_fee_type varchar(2) comment '费用类型: 0-利息;1-手续费;2-其他',
+    account          varchar(64) comment '我司账户',
+    account_name     varchar(64) comment '我司账户名称',
+    total_amount     double      default 0.0 comment '总金额',
+    payment_amount   double      default 0.0 comment '实付金额',
+    fee_date         datetime comment '费用日期',
+    remark           blob comment '备注',
+    create_by        varchar(64) default '' comment '创建者',
+    create_time      datetime comment '创建时间',
+    update_by        varchar(64) default '' comment '更新者',
+    update_time      datetime comment '更新时间',
+    primary key (finance_fee_id)
+) engine = innodb
+  auto_increment = 1000000 comment = '财务费用表';
+#-----------------------------------------------------------------------------------------------------------------------
