@@ -8,6 +8,7 @@
         <result property="entryId"    column="entry_id"    />
         <result property="customerId"    column="customer_id"    />
         <result property="customerName"    column="customer_name"    />
+        <result property="customerPhone"    column="customer_phone"    />
         <result property="numberPlate"    column="number_plate"    />
         <result property="entryDate"    column="entry_date"    />
         <result property="leaveDate"    column="leave_date"    />
@@ -23,7 +24,7 @@
     </resultMap>
 
     <sql id="selectEntryVo">
-        select entry_id, customer_id, customer_name, number_plate, entry_date, leave_date, check_status, policy_status, policy_number, policy_end_date, next_check_date, create_by, create_time, update_by, update_time from hki_entry
+        select entry_id, customer_id, customer_name, customer_phone, number_plate, entry_date, leave_date, check_status, policy_status, policy_number, policy_end_date, next_check_date, create_by, create_time, update_by, update_time from hki_entry
     </sql>
 
     <select id="selectEntryList" parameterType="Entry" resultMap="EntryResult">
@@ -31,6 +32,7 @@
         <where>
             <if test="customerId != null "> and customer_id = #{customerId}</if>
             <if test="customerName != null  and customerName != ''"> and customer_name like concat('%', #{customerName}, '%')</if>
+            <if test="customerPhone != null  and customerPhone != ''"> and customer_phone like concat('%', #{customerPhone}, '%')</if>
             <if test="numberPlate != null  and numberPlate != ''"> and number_plate like concat('%', #{numberPlate}, '%')</if>
             <if test="entryDate != null "> and entry_date = #{entryDate}</if>
             <if test="leaveDate != null "> and leave_date = #{leaveDate}</if>
@@ -40,7 +42,6 @@
             <if test="policyEndDate != null "> and policy_end_date = #{policyEndDate}</if>
             <if test="nextCheckDate != null "> and next_check_date = #{nextCheckDate}</if>
         </where>
-        order by update_time desc
     </select>
 
     <select id="selectEntryByEntryId" parameterType="Long" resultMap="EntryResult">
@@ -57,6 +58,7 @@
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="customerId != null">customer_id,</if>
             <if test="customerName != null">customer_name,</if>
+            <if test="customerPhone != null">customer_phone,</if>
             <if test="numberPlate != null">number_plate,</if>
             <if test="entryDate != null">entry_date,</if>
             <if test="leaveDate != null">leave_date,</if>
@@ -73,6 +75,7 @@
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="customerId != null">#{customerId},</if>
             <if test="customerName != null">#{customerName},</if>
+            <if test="customerPhone != null">#{customerPhone},</if>
             <if test="numberPlate != null">#{numberPlate},</if>
             <if test="entryDate != null">#{entryDate},</if>
             <if test="leaveDate != null">#{leaveDate},</if>
@@ -93,6 +96,7 @@
         <trim prefix="SET" suffixOverrides=",">
             <if test="customerId != null">customer_id = #{customerId},</if>
             <if test="customerName != null">customer_name = #{customerName},</if>
+            <if test="customerPhone != null">customer_phone = #{customerPhone},</if>
             <if test="numberPlate != null">number_plate = #{numberPlate},</if>
             <if test="entryDate != null">entry_date = #{entryDate},</if>
             <if test="leaveDate != null">leave_date = #{leaveDate},</if>

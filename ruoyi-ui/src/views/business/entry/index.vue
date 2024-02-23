@@ -9,6 +9,14 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
+      <el-form-item label="手机号码" prop="customerPhone">
+        <el-input
+          v-model="queryParams.customerPhone"
+          placeholder="请输入手机号码"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
       <el-form-item label="车牌号" prop="numberPlate">
         <el-input
           v-model="queryParams.numberPlate"
@@ -104,6 +112,7 @@
     <el-table v-loading="loading" :data="entryList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center"/>
       <el-table-column label="客户名称" align="center" prop="customerName"/>
+      <el-table-column label="手机号码" align="center" prop="customerPhone" />
       <el-table-column label="车牌号" align="center" prop="numberPlate"/>
       <el-table-column label="入境日期" align="center" prop="entryDate" width="180">
         <template slot-scope="scope">
@@ -173,6 +182,9 @@
           <div @click="selectCustomer">
             <el-input v-model="form.customerName" placeholder="请选择客户" readonly/>
           </div>
+        </el-form-item>
+        <el-form-item label="手机号码" prop="customerPhone">
+          <el-input v-model="form.customerPhone" placeholder="请输入手机号码" disabled />
         </el-form-item>
         <el-form-item label="车牌号" prop="numberPlate">
           <el-input v-model="form.numberPlate" placeholder="请输入车牌号"/>
@@ -281,6 +293,7 @@ export default {
         pageNum: 1,
         pageSize: 10,
         customerId: null,
+        customerPhone: null,
         numberPlate: null,
         entryDate: null,
         leaveDate: null,
@@ -349,6 +362,7 @@ export default {
     customerSelected(row) {
       this.form.customerId = row.customerId;
       this.form.customerName = row.customerName;
+      this.form.customerPhone = row.phone;
       this.customerSelect.open = false;
     },
     /** 重置按钮操作 */

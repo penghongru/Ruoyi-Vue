@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * 入境信息Controller
@@ -45,7 +46,7 @@ public class EntryController extends BaseController {
     @Log(title = "入境信息", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, Entry entry) {
-        List<Entry> list = entryService.selectEntryList(entry);
+        List<Entry> list = entryService.selectEntryList(entry).stream().map(Entry::convert).collect(Collectors.toList());
         ExcelUtil<Entry> util = new ExcelUtil<Entry>(Entry.class);
         util.exportExcel(response, list, "入境信息数据");
     }
