@@ -1,6 +1,6 @@
 <template>
 	<view v-for="policy in policyList"
-		style="margin: 3vw;background-color: white;width: 86vw;height: 15vh;border-radius: 10px;padding: 4vw;display: flex;flex-direction: column">
+		style="margin: 3vw;background-color: #f1f1f1;width: 86vw;height: 15vh;border-radius: 10px;padding: 4vw;display: flex;flex-direction: column">
 		<view style="display: flex;flex-direction: row;">
 			<view style="color: #959595;font-size: 12px;">保险品牌:</view>
 			<view style="color: #004a70;font-size: 12px;margin-left: 1vw;">{{policyBrand[policy.policyBrand]}}</view>

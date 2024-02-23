@@ -25,7 +25,7 @@
 		methods: {
 			onGetPhoneNumber(data) {
 				console.log(data);
-				wxLogin("15388888888").then(res => {
+				wxLogin(data.detail.code).then(res => {
 					setToken(res);
 					uni.setStorageSync('isLogin', true)
 					uni.navigateBack({

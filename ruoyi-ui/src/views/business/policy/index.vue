@@ -178,12 +178,12 @@
 
     <el-table v-loading="loading" :data="policyList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center"/>
-      <el-table-column label="保险品牌" align="center" prop="policyBrand">
+      <el-table-column label="保险品牌" align="center" prop="policyBrand" min-width="50">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.hki_insurance_brand" :value="scope.row.policyBrand"/>
         </template>
       </el-table-column>
-      <el-table-column label="保险类型" align="center" prop="policyType">
+      <el-table-column label="保险类型" align="center" prop="policyType" min-width="50">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.hki_insurance_type" :value="scope.row.policyType"/>
         </template>
