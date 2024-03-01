@@ -1,0 +1,87 @@
+package com.ruoyi.business.domain;
+
+import com.ruoyi.common.annotation.Excel;
+import com.ruoyi.common.core.domain.BaseEntity;
+import org.apache.commons.lang3.builder.ToStringBuilder;
+import org.apache.commons.lang3.builder.ToStringStyle;
+
+/**
+ * 我司收款账户对象 jiayuhua_receive_account
+ * 
+ * @author hongru
+ * @date 2024-03-01
+ */
+public class ReceiveAccount extends BaseEntity {
+    private static final long serialVersionUID = 1L;
+
+    /** 收款账户ID */
+    private Long receiveAccountId;
+
+    /** 收款账户 */
+    @Excel(name = "收款账户")
+    private String account;
+
+    /** 账户名称 */
+    @Excel(name = "账户名称")
+    private String accountName;
+
+    /** 账户全称 */
+    @Excel(name = "账户全称")
+    private String fullName;
+
+    /** 开户行 */
+    @Excel(name = "开户行")
+    private String openBank;
+
+    public void setReceiveAccountId(Long receiveAccountId) {
+        this.receiveAccountId = receiveAccountId;
+    }
+
+    public Long getReceiveAccountId() {
+        return receiveAccountId;
+    }
+    public void setAccount(String account) {
+        this.account = account;
+    }
+
+    public String getAccount() {
+        return account;
+    }
+    public void setAccountName(String accountName) {
+        this.accountName = accountName;
+    }
+
+    public String getAccountName() {
+        return accountName;
+    }
+    public void setFullName(String fullName) {
+        this.fullName = fullName;
+    }
+
+    public String getFullName() {
+        return fullName;
+    }
+    public void setOpenBank(String openBank) {
+        this.openBank = openBank;
+    }
+
+    public String getOpenBank() {
+        return openBank;
+    }
+
+    @Override
+    public String toString() {
+        return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
+            .append("receiveAccountId", getReceiveAccountId())
+            .append("account", getAccount())
+            .append("accountName", getAccountName())
+            .append("fullName", getFullName())
+            .append("openBank", getOpenBank())
+            .append("remark", getRemark())
+            .append("createBy", getCreateBy())
+            .append("createTime", getCreateTime())
+            .append("updateBy", getUpdateBy())
+            .append("updateTime", getUpdateTime())
+            .toString();
+    }
+}

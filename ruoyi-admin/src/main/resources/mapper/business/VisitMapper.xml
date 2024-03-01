@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.business.mapper.VisitMapper">
+    
+    <resultMap type="Visit" id="VisitResult">
+        <result property="storageAgreementId"    column="storage_agreement_id"    />
+        <result property="companyId"    column="company_id"    />
+        <result property="companyName"    column="company_name"    />
+        <result property="visitStatus"    column="visit_status"    />
+        <result property="responsePersonId"    column="response_person_id"    />
+        <result property="responsePersonName"    column="response_person_name"    />
+        <result property="visitDate"    column="visit_date"    />
+        <result property="remark"    column="remark"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectVisitVo">
+        select storage_agreement_id, company_id, company_name, visit_status, response_person_id, response_person_name, visit_date, remark, create_by, create_time, update_by, update_time from jiayuhua_visit
+    </sql>
+
+    <select id="selectVisitList" parameterType="Visit" resultMap="VisitResult">
+        <include refid="selectVisitVo"/>
+        <where>  
+            <if test="companyId != null "> and company_id = #{companyId}</if>
+            <if test="companyName != null  and companyName != ''"> and company_name like concat('%', #{companyName}, '%')</if>
+            <if test="visitStatus != null  and visitStatus != ''"> and visit_status = #{visitStatus}</if>
+            <if test="responsePersonId != null "> and response_person_id = #{responsePersonId}</if>
+            <if test="responsePersonName != null  and responsePersonName != ''"> and response_person_name like concat('%', #{responsePersonName}, '%')</if>
+            <if test="params.beginVisitDate != null and params.beginVisitDate != '' and params.endVisitDate != null and params.endVisitDate != ''"> and visit_date between #{params.beginVisitDate} and #{params.endVisitDate}</if>
+        </where>
+        order by create_time,update_time desc
+    </select>
+    
+    <select id="selectVisitByStorageAgreementId" parameterType="Long" resultMap="VisitResult">
+        <include refid="selectVisitVo"/>
+        where storage_agreement_id = #{storageAgreementId}
+    </select>
+        
+    <insert id="insertVisit" parameterType="Visit" useGeneratedKeys="true" keyProperty="storageAgreementId">
+        insert into jiayuhua_visit
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="companyId != null">company_id,</if>
+            <if test="companyName != null">company_name,</if>
+            <if test="visitStatus != null">visit_status,</if>
+            <if test="responsePersonId != null">response_person_id,</if>
+            <if test="responsePersonName != null">response_person_name,</if>
+            <if test="visitDate != null">visit_date,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="companyId != null">#{companyId},</if>
+            <if test="companyName != null">#{companyName},</if>
+            <if test="visitStatus != null">#{visitStatus},</if>
+            <if test="responsePersonId != null">#{responsePersonId},</if>
+            <if test="responsePersonName != null">#{responsePersonName},</if>
+            <if test="visitDate != null">#{visitDate},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateVisit" parameterType="Visit">
+        update jiayuhua_visit
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="companyId != null">company_id = #{companyId},</if>
+            <if test="companyName != null">company_name = #{companyName},</if>
+            <if test="visitStatus != null">visit_status = #{visitStatus},</if>
+            <if test="responsePersonId != null">response_person_id = #{responsePersonId},</if>
+            <if test="responsePersonName != null">response_person_name = #{responsePersonName},</if>
+            <if test="visitDate != null">visit_date = #{visitDate},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where storage_agreement_id = #{storageAgreementId}
+    </update>
+
+    <delete id="deleteVisitByStorageAgreementId" parameterType="Long">
+        delete from jiayuhua_visit where storage_agreement_id = #{storageAgreementId}
+    </delete>
+
+    <delete id="deleteVisitByStorageAgreementIds" parameterType="String">
+        delete from jiayuhua_visit where storage_agreement_id in 
+        <foreach item="storageAgreementId" collection="array" open="(" separator="," close=")">
+            #{storageAgreementId}
+        </foreach>
+    </delete>
+</mapper>

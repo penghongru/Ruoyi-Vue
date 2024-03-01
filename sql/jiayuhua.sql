@@ -33,7 +33,7 @@ drop table if exists jiayuhua_company;
 create table jiayuhua_company
 (
     company_id                 bigint(20) not null auto_increment comment '公司ID',
-    company_type               varchar(4) comment '公司类型: 0-供应商;1-融资单位;2-车队;3-船务公司;4-订舱代理公司;5-衡重公司;6-仓储公司;7-保险公司;8-港口',
+    company_type               varchar(4) comment '公司类型: 0-供应商;1-融资单位;2-车队;3-船务公司;4-订舱代理公司;5-衡重公司;6-仓储公司;7-保险公司;8-港口;9-销售客户',
     company_nature             varchar(4) comment '公司性质: 0-民办;1-国企;2-个人',
     # 收款账户
     bank_account               varchar(256) comment '收款账户',
@@ -71,6 +71,10 @@ create table jiayuhua_company
     # 粮食收购
     grain_purchase_permit      varchar(256) comment '粮食收购许可',
     grain_purchase_permit_date datetime comment '粮食收购许可有效期',
+    # 销售客户信息
+    credits_amount             double comment '销售客户授信额度',
+    port_id                    bigint(20) comment '销售客户所属区域港口id',
+    port_name                  varchar(64) comment '销售客户所属区域港口名称',
     # 附件信息
     extra                      text comment '附件信息',
     remark                     blob comment '备注',
@@ -111,6 +115,8 @@ create table jiayuhua_storage_agreement
     company_name         varchar(64) comment '仓库名称',
     agreement_type       varchar(2) comment '协议类型: 0-租赁;1-周转',
     rent_fee             double      default 0.0 comment '租金',
+    agreement_start_date datetime comment '协议开始时间',
+    agreement_end_date   datetime comment '协议结束时间',
     free_days            double      default 0.0 comment '免费周转天数',
     over_fee_type        varchar(2) comment '超期收费类型: 0-固定收费;1-阶梯收费',
     over_fee_unit        varchar(64) comment '超期收费规则',

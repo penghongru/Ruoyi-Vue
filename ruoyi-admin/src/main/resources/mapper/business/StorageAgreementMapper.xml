@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.business.mapper.StorageAgreementMapper">
+    
+    <resultMap type="StorageAgreement" id="StorageAgreementResult">
+        <result property="storageAgreementId"    column="storage_agreement_id"    />
+        <result property="companyId"    column="company_id"    />
+        <result property="companyName"    column="company_name"    />
+        <result property="agreementType"    column="agreement_type"    />
+        <result property="rentFee"    column="rent_fee"    />
+        <result property="agreementStartDate"    column="agreement_start_date"    />
+        <result property="agreementEndDate"    column="agreement_end_date"    />
+        <result property="freeDays"    column="free_days"    />
+        <result property="overFeeType"    column="over_fee_type"    />
+        <result property="overFeeUnit"    column="over_fee_unit"    />
+        <result property="packageFeeType"    column="package_fee_type"    />
+        <result property="packageFeeUnit"    column="package_fee_unit"    />
+        <result property="poundFeeType"    column="pound_fee_type"    />
+        <result property="poundFeeUnit"    column="pound_fee_unit"    />
+        <result property="filterFeeType"    column="filter_fee_type"    />
+        <result property="filterFeeUnit"    column="filter_fee_unit"    />
+        <result property="coverToPort"    column="cover_to_port"    />
+        <result property="remark"    column="remark"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectStorageAgreementVo">
+        select storage_agreement_id, company_id, company_name, agreement_type, rent_fee, agreement_start_date, agreement_end_date, free_days, over_fee_type, over_fee_unit, package_fee_type, package_fee_unit, pound_fee_type, pound_fee_unit, filter_fee_type, filter_fee_unit, cover_to_port, remark, create_by, create_time, update_by, update_time from jiayuhua_storage_agreement
+    </sql>
+
+    <select id="selectStorageAgreementList" parameterType="StorageAgreement" resultMap="StorageAgreementResult">
+        <include refid="selectStorageAgreementVo"/>
+        <where>  
+            <if test="companyId != null "> and company_id = #{companyId}</if>
+            <if test="companyName != null  and companyName != ''"> and company_name like concat('%', #{companyName}, '%')</if>
+            <if test="agreementType != null  and agreementType != ''"> and agreement_type = #{agreementType}</if>
+            <if test="rentFee != null "> and rent_fee = #{rentFee}</if>
+            <if test="params.beginAgreementStartDate != null and params.beginAgreementStartDate != '' and params.endAgreementStartDate != null and params.endAgreementStartDate != ''"> and agreement_start_date between #{params.beginAgreementStartDate} and #{params.endAgreementStartDate}</if>
+            <if test="params.beginAgreementEndDate != null and params.beginAgreementEndDate != '' and params.endAgreementEndDate != null and params.endAgreementEndDate != ''"> and agreement_end_date between #{params.beginAgreementEndDate} and #{params.endAgreementEndDate}</if>
+            <if test="freeDays != null "> and free_days = #{freeDays}</if>
+            <if test="overFeeType != null  and overFeeType != ''"> and over_fee_type = #{overFeeType}</if>
+            <if test="overFeeUnit != null  and overFeeUnit != ''"> and over_fee_unit = #{overFeeUnit}</if>
+            <if test="packageFeeType != null  and packageFeeType != ''"> and package_fee_type = #{packageFeeType}</if>
+            <if test="packageFeeUnit != null "> and package_fee_unit = #{packageFeeUnit}</if>
+            <if test="poundFeeType != null  and poundFeeType != ''"> and pound_fee_type = #{poundFeeType}</if>
+            <if test="poundFeeUnit != null "> and pound_fee_unit = #{poundFeeUnit}</if>
+            <if test="filterFeeType != null  and filterFeeType != ''"> and filter_fee_type = #{filterFeeType}</if>
+            <if test="filterFeeUnit != null "> and filter_fee_unit = #{filterFeeUnit}</if>
+            <if test="coverToPort != null  and coverToPort != ''"> and cover_to_port = #{coverToPort}</if>
+        </where>
+        order by create_time,update_time desc
+    </select>
+    
+    <select id="selectStorageAgreementByStorageAgreementId" parameterType="Long" resultMap="StorageAgreementResult">
+        <include refid="selectStorageAgreementVo"/>
+        where storage_agreement_id = #{storageAgreementId}
+    </select>
+        
+    <insert id="insertStorageAgreement" parameterType="StorageAgreement" useGeneratedKeys="true" keyProperty="storageAgreementId">
+        insert into jiayuhua_storage_agreement
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="companyId != null">company_id,</if>
+            <if test="companyName != null">company_name,</if>
+            <if test="agreementType != null">agreement_type,</if>
+            <if test="rentFee != null">rent_fee,</if>
+            <if test="agreementStartDate != null">agreement_start_date,</if>
+            <if test="agreementEndDate != null">agreement_end_date,</if>
+            <if test="freeDays != null">free_days,</if>
+            <if test="overFeeType != null">over_fee_type,</if>
+            <if test="overFeeUnit != null">over_fee_unit,</if>
+            <if test="packageFeeType != null">package_fee_type,</if>
+            <if test="packageFeeUnit != null">package_fee_unit,</if>
+            <if test="poundFeeType != null">pound_fee_type,</if>
+            <if test="poundFeeUnit != null">pound_fee_unit,</if>
+            <if test="filterFeeType != null">filter_fee_type,</if>
+            <if test="filterFeeUnit != null">filter_fee_unit,</if>
+            <if test="coverToPort != null">cover_to_port,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="companyId != null">#{companyId},</if>
+            <if test="companyName != null">#{companyName},</if>
+            <if test="agreementType != null">#{agreementType},</if>
+            <if test="rentFee != null">#{rentFee},</if>
+            <if test="agreementStartDate != null">#{agreementStartDate},</if>
+            <if test="agreementEndDate != null">#{agreementEndDate},</if>
+            <if test="freeDays != null">#{freeDays},</if>
+            <if test="overFeeType != null">#{overFeeType},</if>
+            <if test="overFeeUnit != null">#{overFeeUnit},</if>
+            <if test="packageFeeType != null">#{packageFeeType},</if>
+            <if test="packageFeeUnit != null">#{packageFeeUnit},</if>
+            <if test="poundFeeType != null">#{poundFeeType},</if>
+            <if test="poundFeeUnit != null">#{poundFeeUnit},</if>
+            <if test="filterFeeType != null">#{filterFeeType},</if>
+            <if test="filterFeeUnit != null">#{filterFeeUnit},</if>
+            <if test="coverToPort != null">#{coverToPort},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateStorageAgreement" parameterType="StorageAgreement">
+        update jiayuhua_storage_agreement
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="companyId != null">company_id = #{companyId},</if>
+            <if test="companyName != null">company_name = #{companyName},</if>
+            <if test="agreementType != null">agreement_type = #{agreementType},</if>
+            <if test="rentFee != null">rent_fee = #{rentFee},</if>
+            <if test="agreementStartDate != null">agreement_start_date = #{agreementStartDate},</if>
+            <if test="agreementEndDate != null">agreement_end_date = #{agreementEndDate},</if>
+            <if test="freeDays != null">free_days = #{freeDays},</if>
+            <if test="overFeeType != null">over_fee_type = #{overFeeType},</if>
+            <if test="overFeeUnit != null">over_fee_unit = #{overFeeUnit},</if>
+            <if test="packageFeeType != null">package_fee_type = #{packageFeeType},</if>
+            <if test="packageFeeUnit != null">package_fee_unit = #{packageFeeUnit},</if>
+            <if test="poundFeeType != null">pound_fee_type = #{poundFeeType},</if>
+            <if test="poundFeeUnit != null">pound_fee_unit = #{poundFeeUnit},</if>
+            <if test="filterFeeType != null">filter_fee_type = #{filterFeeType},</if>
+            <if test="filterFeeUnit != null">filter_fee_unit = #{filterFeeUnit},</if>
+            <if test="coverToPort != null">cover_to_port = #{coverToPort},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where storage_agreement_id = #{storageAgreementId}
+    </update>
+
+    <delete id="deleteStorageAgreementByStorageAgreementId" parameterType="Long">
+        delete from jiayuhua_storage_agreement where storage_agreement_id = #{storageAgreementId}
+    </delete>
+
+    <delete id="deleteStorageAgreementByStorageAgreementIds" parameterType="String">
+        delete from jiayuhua_storage_agreement where storage_agreement_id in 
+        <foreach item="storageAgreementId" collection="array" open="(" separator="," close=")">
+            #{storageAgreementId}
+        </foreach>
+    </delete>
+</mapper>

@@ -1,0 +1,138 @@
+package com.ruoyi.business.controller;
+
+import com.ruoyi.business.domain.ReceiveAccount;
+import com.ruoyi.business.service.IReceiveAccountService;
+import com.ruoyi.common.annotation.Log;
+import com.ruoyi.common.core.controller.BaseController;
+import com.ruoyi.common.core.domain.AjaxResult;
+import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.common.enums.BusinessType;
+import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.common.utils.poi.ExcelUtil;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
+import javax.annotation.Resource;
+import javax.servlet.http.HttpServletResponse;
+import java.util.Date;
+import java.util.List;
+
+/**
+ * 我司收款账户Controller
+ * 
+ * @author hongru
+ * @date 2024-03-01
+ */
+@RestController
+@RequestMapping("/business/receive_account")
+public class ReceiveAccountController extends BaseController {
+    @Resource
+    private IReceiveAccountService receiveAccountService;
+
+    /**
+     * 查询我司收款账户列表
+     */
+    @PreAuthorize("@ss.hasPermi('business:receive_account:list')")
+    @GetMapping("/list")
+    public TableDataInfo list(ReceiveAccount receiveAccount) {
+        startPage();
+        List<ReceiveAccount> list = receiveAccountService.selectReceiveAccountList(receiveAccount);
+        return getDataTable(list);
+    }
+
+    /**
+     * 导出我司收款账户列表
+     */
+    @PreAuthorize("@ss.hasPermi('business:receive_account:export')")
+    @Log(title = "我司收款账户", businessType = BusinessType.EXPORT)
+    @PostMapping("/export")
+    public void export(HttpServletResponse response, ReceiveAccount receiveAccount) {
+        List<ReceiveAccount> list = receiveAccountService.selectReceiveAccountList(receiveAccount);
+        ExcelUtil<ReceiveAccount> util = new ExcelUtil<ReceiveAccount>(ReceiveAccount.class);
+        util.exportExcel(response, list, "我司收款账户数据");
+    }
+
+    /**
+     * 获取我司收款账户详细信息
+     */
+    @PreAuthorize("@ss.hasPermi('business:receive_account:query')")
+    @GetMapping(value = "/{receiveAccountId}")
+    public AjaxResult getInfo(@PathVariable("receiveAccountId") Long receiveAccountId) {
+        return success(receiveAccountService.selectReceiveAccountByReceiveAccountId(receiveAccountId));
+    }
+
+    /**
+     * 新增我司收款账户
+     */
+    @PreAuthorize("@ss.hasPermi('business:receive_account:add')")
+    @Log(title = "我司收款账户", businessType = BusinessType.INSERT)
+    @PostMapping
+    public AjaxResult add(@RequestBody ReceiveAccount receiveAccount) {
+        String username = getUsername();
+        Date nowDate = DateUtils.getNowDate();
+        receiveAccount.setCreateBy(username);
+        receiveAccount.setCreateTime(nowDate);
+        receiveAccount.setUpdateBy(username);
+        receiveAccount.setUpdateTime(nowDate);
+        return toAjax(receiveAccountService.insertReceiveAccount(receiveAccount));
+    }
+
+    /**
+     * 批量新增我司收款账户
+     */
+    @PreAuthorize("@ss.hasPermi('business:receive_account:add')")
+    @Log(title = "我司收款账户", businessType = BusinessType.INSERT)
+    @PostMapping("/batch")
+    public AjaxResult addBatch(@RequestBody List<ReceiveAccount> receiveAccountList) {
+        String username = getUsername();
+        Date nowDate = DateUtils.getNowDate();
+        StreamUtil.of(receiveAccountList).forEach(receiveAccount -> {
+            receiveAccount.setCreateBy(username);
+            receiveAccount.setCreateTime(nowDate);
+            receiveAccount.setUpdateBy(username);
+            receiveAccount.setUpdateTime(nowDate);
+        });
+        return toAjax(receiveAccountService.insertReceiveAccountBatch(receiveAccountList));
+    }
+
+    /**
+     * 修改我司收款账户
+     */
+    @PreAuthorize("@ss.hasPermi('business:receive_account:edit')")
+    @Log(title = "我司收款账户", businessType = BusinessType.UPDATE)
+    @PutMapping
+    public AjaxResult edit(@RequestBody ReceiveAccount receiveAccount) {
+        String username = getUsername();
+        Date nowDate = DateUtils.getNowDate();
+        receiveAccount.setUpdateBy(username);
+        receiveAccount.setUpdateTime(nowDate);
+        return toAjax(receiveAccountService.updateReceiveAccount(receiveAccount));
+    }
+
+    /**
+     * 批量修改我司收款账户
+     */
+    @PreAuthorize("@ss.hasPermi('business:receive_account:edit')")
+    @Log(title = "我司收款账户", businessType = BusinessType.UPDATE)
+    @PutMapping("/batch")
+    public AjaxResult editBatch(@RequestBody List<ReceiveAccount> receiveAccountList) {
+        String username = getUsername();
+        Date nowDate = DateUtils.getNowDate();
+        StreamUtil.of(receiveAccountList).forEach(receiveAccount -> {
+            receiveAccount.setUpdateBy(username);
+            receiveAccount.setUpdateTime(nowDate);
+        });
+        return toAjax(receiveAccountService.updateReceiveAccountBatch(receiveAccountList));
+    }
+
+    /**
+     * 删除我司收款账户
+     */
+    @PreAuthorize("@ss.hasPermi('business:receive_account:remove')")
+    @Log(title = "我司收款账户", businessType = BusinessType.DELETE)
+	@DeleteMapping("/{receiveAccountIds}")
+    public AjaxResult remove(@PathVariable Long[] receiveAccountIds) {
+        return toAjax(receiveAccountService.deleteReceiveAccountByReceiveAccountIds(receiveAccountIds));
+    }
+}

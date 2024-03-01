@@ -1,0 +1,138 @@
+package com.ruoyi.business.controller;
+
+import com.ruoyi.business.domain.FinanceAgreement;
+import com.ruoyi.business.service.IFinanceAgreementService;
+import com.ruoyi.common.annotation.Log;
+import com.ruoyi.common.core.controller.BaseController;
+import com.ruoyi.common.core.domain.AjaxResult;
+import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.common.enums.BusinessType;
+import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.common.utils.poi.ExcelUtil;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
+import javax.annotation.Resource;
+import javax.servlet.http.HttpServletResponse;
+import java.util.Date;
+import java.util.List;
+
+/**
+ * 融资协议Controller
+ * 
+ * @author hongru
+ * @date 2024-03-01
+ */
+@RestController
+@RequestMapping("/business/finance_agreement")
+public class FinanceAgreementController extends BaseController {
+    @Resource
+    private IFinanceAgreementService financeAgreementService;
+
+    /**
+     * 查询融资协议列表
+     */
+    @PreAuthorize("@ss.hasPermi('business:finance_agreement:list')")
+    @GetMapping("/list")
+    public TableDataInfo list(FinanceAgreement financeAgreement) {
+        startPage();
+        List<FinanceAgreement> list = financeAgreementService.selectFinanceAgreementList(financeAgreement);
+        return getDataTable(list);
+    }
+
+    /**
+     * 导出融资协议列表
+     */
+    @PreAuthorize("@ss.hasPermi('business:finance_agreement:export')")
+    @Log(title = "融资协议", businessType = BusinessType.EXPORT)
+    @PostMapping("/export")
+    public void export(HttpServletResponse response, FinanceAgreement financeAgreement) {
+        List<FinanceAgreement> list = financeAgreementService.selectFinanceAgreementList(financeAgreement);
+        ExcelUtil<FinanceAgreement> util = new ExcelUtil<FinanceAgreement>(FinanceAgreement.class);
+        util.exportExcel(response, list, "融资协议数据");
+    }
+
+    /**
+     * 获取融资协议详细信息
+     */
+    @PreAuthorize("@ss.hasPermi('business:finance_agreement:query')")
+    @GetMapping(value = "/{financeAgreementId}")
+    public AjaxResult getInfo(@PathVariable("financeAgreementId") Long financeAgreementId) {
+        return success(financeAgreementService.selectFinanceAgreementByFinanceAgreementId(financeAgreementId));
+    }
+
+    /**
+     * 新增融资协议
+     */
+    @PreAuthorize("@ss.hasPermi('business:finance_agreement:add')")
+    @Log(title = "融资协议", businessType = BusinessType.INSERT)
+    @PostMapping
+    public AjaxResult add(@RequestBody FinanceAgreement financeAgreement) {
+        String username = getUsername();
+        Date nowDate = DateUtils.getNowDate();
+        financeAgreement.setCreateBy(username);
+        financeAgreement.setCreateTime(nowDate);
+        financeAgreement.setUpdateBy(username);
+        financeAgreement.setUpdateTime(nowDate);
+        return toAjax(financeAgreementService.insertFinanceAgreement(financeAgreement));
+    }
+
+    /**
+     * 批量新增融资协议
+     */
+    @PreAuthorize("@ss.hasPermi('business:finance_agreement:add')")
+    @Log(title = "融资协议", businessType = BusinessType.INSERT)
+    @PostMapping("/batch")
+    public AjaxResult addBatch(@RequestBody List<FinanceAgreement> financeAgreementList) {
+        String username = getUsername();
+        Date nowDate = DateUtils.getNowDate();
+        StreamUtil.of(financeAgreementList).forEach(financeAgreement -> {
+            financeAgreement.setCreateBy(username);
+            financeAgreement.setCreateTime(nowDate);
+            financeAgreement.setUpdateBy(username);
+            financeAgreement.setUpdateTime(nowDate);
+        });
+        return toAjax(financeAgreementService.insertFinanceAgreementBatch(financeAgreementList));
+    }
+
+    /**
+     * 修改融资协议
+     */
+    @PreAuthorize("@ss.hasPermi('business:finance_agreement:edit')")
+    @Log(title = "融资协议", businessType = BusinessType.UPDATE)
+    @PutMapping
+    public AjaxResult edit(@RequestBody FinanceAgreement financeAgreement) {
+        String username = getUsername();
+        Date nowDate = DateUtils.getNowDate();
+        financeAgreement.setUpdateBy(username);
+        financeAgreement.setUpdateTime(nowDate);
+        return toAjax(financeAgreementService.updateFinanceAgreement(financeAgreement));
+    }
+
+    /**
+     * 批量修改融资协议
+     */
+    @PreAuthorize("@ss.hasPermi('business:finance_agreement:edit')")
+    @Log(title = "融资协议", businessType = BusinessType.UPDATE)
+    @PutMapping("/batch")
+    public AjaxResult editBatch(@RequestBody List<FinanceAgreement> financeAgreementList) {
+        String username = getUsername();
+        Date nowDate = DateUtils.getNowDate();
+        StreamUtil.of(financeAgreementList).forEach(financeAgreement -> {
+            financeAgreement.setUpdateBy(username);
+            financeAgreement.setUpdateTime(nowDate);
+        });
+        return toAjax(financeAgreementService.updateFinanceAgreementBatch(financeAgreementList));
+    }
+
+    /**
+     * 删除融资协议
+     */
+    @PreAuthorize("@ss.hasPermi('business:finance_agreement:remove')")
+    @Log(title = "融资协议", businessType = BusinessType.DELETE)
+	@DeleteMapping("/{financeAgreementIds}")
+    public AjaxResult remove(@PathVariable Long[] financeAgreementIds) {
+        return toAjax(financeAgreementService.deleteFinanceAgreementByFinanceAgreementIds(financeAgreementIds));
+    }
+}

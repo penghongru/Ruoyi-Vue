@@ -1,0 +1,99 @@
+package com.ruoyi.business.domain;
+
+import com.ruoyi.common.annotation.Excel;
+import com.ruoyi.common.core.domain.BaseEntity;
+import org.apache.commons.lang3.builder.ToStringBuilder;
+import org.apache.commons.lang3.builder.ToStringStyle;
+
+/**
+ * 账户明细对象 jiayuhua_account_detail
+ * 
+ * @author hongru
+ * @date 2024-03-01
+ */
+public class AccountDetail extends BaseEntity {
+    private static final long serialVersionUID = 1L;
+
+    /** 账户明细ID */
+    private Long accountDetailId;
+
+    /** 付款账户 */
+    @Excel(name = "付款账户")
+    private String paymentAccount;
+
+    /** 付款账户名称 */
+    @Excel(name = "付款账户名称")
+    private String paymentName;
+
+    /** 收款账户 */
+    @Excel(name = "收款账户")
+    private String receiveAccount;
+
+    /** 收款账户名称 */
+    @Excel(name = "收款账户名称")
+    private String receiveName;
+
+    /** 金额 */
+    @Excel(name = "金额")
+    private Long amount;
+
+    public void setAccountDetailId(Long accountDetailId) {
+        this.accountDetailId = accountDetailId;
+    }
+
+    public Long getAccountDetailId() {
+        return accountDetailId;
+    }
+    public void setPaymentAccount(String paymentAccount) {
+        this.paymentAccount = paymentAccount;
+    }
+
+    public String getPaymentAccount() {
+        return paymentAccount;
+    }
+    public void setPaymentName(String paymentName) {
+        this.paymentName = paymentName;
+    }
+
+    public String getPaymentName() {
+        return paymentName;
+    }
+    public void setReceiveAccount(String receiveAccount) {
+        this.receiveAccount = receiveAccount;
+    }
+
+    public String getReceiveAccount() {
+        return receiveAccount;
+    }
+    public void setReceiveName(String receiveName) {
+        this.receiveName = receiveName;
+    }
+
+    public String getReceiveName() {
+        return receiveName;
+    }
+    public void setAmount(Long amount) {
+        this.amount = amount;
+    }
+
+    public Long getAmount() {
+        return amount;
+    }
+
+    @Override
+    public String toString() {
+        return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
+            .append("accountDetailId", getAccountDetailId())
+            .append("paymentAccount", getPaymentAccount())
+            .append("paymentName", getPaymentName())
+            .append("receiveAccount", getReceiveAccount())
+            .append("receiveName", getReceiveName())
+            .append("amount", getAmount())
+            .append("remark", getRemark())
+            .append("createBy", getCreateBy())
+            .append("createTime", getCreateTime())
+            .append("updateBy", getUpdateBy())
+            .append("updateTime", getUpdateTime())
+            .toString();
+    }
+}

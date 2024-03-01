@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.business.mapper.ReceiveBillMapper">
+    
+    <resultMap type="ReceiveBill" id="ReceiveBillResult">
+        <result property="receiveBillId"    column="receive_bill_id"    />
+        <result property="companyId"    column="company_id"    />
+        <result property="companyName"    column="company_name"    />
+        <result property="totalAmount"    column="total_amount"    />
+        <result property="receiveAmount"    column="receive_amount"    />
+        <result property="billStatus"    column="bill_status"    />
+        <result property="billDate"    column="bill_date"    />
+        <result property="endDate"    column="end_date"    />
+        <result property="remark"    column="remark"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectReceiveBillVo">
+        select receive_bill_id, company_id, company_name, total_amount, receive_amount, bill_status, bill_date, end_date, remark, create_by, create_time, update_by, update_time from jiayuhua_receive_bill
+    </sql>
+
+    <select id="selectReceiveBillList" parameterType="ReceiveBill" resultMap="ReceiveBillResult">
+        <include refid="selectReceiveBillVo"/>
+        <where>  
+            <if test="companyId != null "> and company_id = #{companyId}</if>
+            <if test="companyName != null  and companyName != ''"> and company_name like concat('%', #{companyName}, '%')</if>
+            <if test="totalAmount != null "> and total_amount = #{totalAmount}</if>
+            <if test="receiveAmount != null "> and receive_amount = #{receiveAmount}</if>
+            <if test="billStatus != null  and billStatus != ''"> and bill_status = #{billStatus}</if>
+            <if test="params.beginBillDate != null and params.beginBillDate != '' and params.endBillDate != null and params.endBillDate != ''"> and bill_date between #{params.beginBillDate} and #{params.endBillDate}</if>
+            <if test="params.beginEndDate != null and params.beginEndDate != '' and params.endEndDate != null and params.endEndDate != ''"> and end_date between #{params.beginEndDate} and #{params.endEndDate}</if>
+        </where>
+        order by create_time,update_time desc
+    </select>
+    
+    <select id="selectReceiveBillByReceiveBillId" parameterType="Long" resultMap="ReceiveBillResult">
+        <include refid="selectReceiveBillVo"/>
+        where receive_bill_id = #{receiveBillId}
+    </select>
+        
+    <insert id="insertReceiveBill" parameterType="ReceiveBill" useGeneratedKeys="true" keyProperty="receiveBillId">
+        insert into jiayuhua_receive_bill
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="companyId != null">company_id,</if>
+            <if test="companyName != null">company_name,</if>
+            <if test="totalAmount != null">total_amount,</if>
+            <if test="receiveAmount != null">receive_amount,</if>
+            <if test="billStatus != null">bill_status,</if>
+            <if test="billDate != null">bill_date,</if>
+            <if test="endDate != null">end_date,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="companyId != null">#{companyId},</if>
+            <if test="companyName != null">#{companyName},</if>
+            <if test="totalAmount != null">#{totalAmount},</if>
+            <if test="receiveAmount != null">#{receiveAmount},</if>
+            <if test="billStatus != null">#{billStatus},</if>
+            <if test="billDate != null">#{billDate},</if>
+            <if test="endDate != null">#{endDate},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateReceiveBill" parameterType="ReceiveBill">
+        update jiayuhua_receive_bill
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="companyId != null">company_id = #{companyId},</if>
+            <if test="companyName != null">company_name = #{companyName},</if>
+            <if test="totalAmount != null">total_amount = #{totalAmount},</if>
+            <if test="receiveAmount != null">receive_amount = #{receiveAmount},</if>
+            <if test="billStatus != null">bill_status = #{billStatus},</if>
+            <if test="billDate != null">bill_date = #{billDate},</if>
+            <if test="endDate != null">end_date = #{endDate},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where receive_bill_id = #{receiveBillId}
+    </update>
+
+    <delete id="deleteReceiveBillByReceiveBillId" parameterType="Long">
+        delete from jiayuhua_receive_bill where receive_bill_id = #{receiveBillId}
+    </delete>
+
+    <delete id="deleteReceiveBillByReceiveBillIds" parameterType="String">
+        delete from jiayuhua_receive_bill where receive_bill_id in 
+        <foreach item="receiveBillId" collection="array" open="(" separator="," close=")">
+            #{receiveBillId}
+        </foreach>
+    </delete>
+</mapper>

@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.business.mapper.ReceiveAccountMapper">
+    
+    <resultMap type="ReceiveAccount" id="ReceiveAccountResult">
+        <result property="receiveAccountId"    column="receive_account_id"    />
+        <result property="account"    column="account"    />
+        <result property="accountName"    column="account_name"    />
+        <result property="fullName"    column="full_name"    />
+        <result property="openBank"    column="open_bank"    />
+        <result property="remark"    column="remark"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectReceiveAccountVo">
+        select receive_account_id, account, account_name, full_name, open_bank, remark, create_by, create_time, update_by, update_time from jiayuhua_receive_account
+    </sql>
+
+    <select id="selectReceiveAccountList" parameterType="ReceiveAccount" resultMap="ReceiveAccountResult">
+        <include refid="selectReceiveAccountVo"/>
+        <where>  
+            <if test="account != null  and account != ''"> and account like concat('%', #{account}, '%')</if>
+            <if test="accountName != null  and accountName != ''"> and account_name like concat('%', #{accountName}, '%')</if>
+            <if test="fullName != null  and fullName != ''"> and full_name like concat('%', #{fullName}, '%')</if>
+            <if test="openBank != null  and openBank != ''"> and open_bank = #{openBank}</if>
+        </where>
+        order by create_time,update_time desc
+    </select>
+    
+    <select id="selectReceiveAccountByReceiveAccountId" parameterType="Long" resultMap="ReceiveAccountResult">
+        <include refid="selectReceiveAccountVo"/>
+        where receive_account_id = #{receiveAccountId}
+    </select>
+        
+    <insert id="insertReceiveAccount" parameterType="ReceiveAccount" useGeneratedKeys="true" keyProperty="receiveAccountId">
+        insert into jiayuhua_receive_account
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="account != null">account,</if>
+            <if test="accountName != null">account_name,</if>
+            <if test="fullName != null">full_name,</if>
+            <if test="openBank != null">open_bank,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="account != null">#{account},</if>
+            <if test="accountName != null">#{accountName},</if>
+            <if test="fullName != null">#{fullName},</if>
+            <if test="openBank != null">#{openBank},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateReceiveAccount" parameterType="ReceiveAccount">
+        update jiayuhua_receive_account
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="account != null">account = #{account},</if>
+            <if test="accountName != null">account_name = #{accountName},</if>
+            <if test="fullName != null">full_name = #{fullName},</if>
+            <if test="openBank != null">open_bank = #{openBank},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where receive_account_id = #{receiveAccountId}
+    </update>
+
+    <delete id="deleteReceiveAccountByReceiveAccountId" parameterType="Long">
+        delete from jiayuhua_receive_account where receive_account_id = #{receiveAccountId}
+    </delete>
+
+    <delete id="deleteReceiveAccountByReceiveAccountIds" parameterType="String">
+        delete from jiayuhua_receive_account where receive_account_id in 
+        <foreach item="receiveAccountId" collection="array" open="(" separator="," close=")">
+            #{receiveAccountId}
+        </foreach>
+    </delete>
+</mapper>

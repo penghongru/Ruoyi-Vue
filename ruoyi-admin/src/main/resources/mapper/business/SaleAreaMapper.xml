@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.business.mapper.SaleAreaMapper">
+    
+    <resultMap type="SaleArea" id="SaleAreaResult">
+        <result property="saleAreaId"    column="sale_area_id"    />
+        <result property="saleAreaName"    column="sale_area_name"    />
+        <result property="remark"    column="remark"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectSaleAreaVo">
+        select sale_area_id, sale_area_name, remark, create_by, create_time, update_by, update_time from jiayuhua_sale_area
+    </sql>
+
+    <select id="selectSaleAreaList" parameterType="SaleArea" resultMap="SaleAreaResult">
+        <include refid="selectSaleAreaVo"/>
+        <where>  
+            <if test="saleAreaName != null  and saleAreaName != ''"> and sale_area_name like concat('%', #{saleAreaName}, '%')</if>
+        </where>
+        order by create_time,update_time desc
+    </select>
+    
+    <select id="selectSaleAreaBySaleAreaId" parameterType="Long" resultMap="SaleAreaResult">
+        <include refid="selectSaleAreaVo"/>
+        where sale_area_id = #{saleAreaId}
+    </select>
+        
+    <insert id="insertSaleArea" parameterType="SaleArea" useGeneratedKeys="true" keyProperty="saleAreaId">
+        insert into jiayuhua_sale_area
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="saleAreaName != null">sale_area_name,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="saleAreaName != null">#{saleAreaName},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateSaleArea" parameterType="SaleArea">
+        update jiayuhua_sale_area
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="saleAreaName != null">sale_area_name = #{saleAreaName},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where sale_area_id = #{saleAreaId}
+    </update>
+
+    <delete id="deleteSaleAreaBySaleAreaId" parameterType="Long">
+        delete from jiayuhua_sale_area where sale_area_id = #{saleAreaId}
+    </delete>
+
+    <delete id="deleteSaleAreaBySaleAreaIds" parameterType="String">
+        delete from jiayuhua_sale_area where sale_area_id in 
+        <foreach item="saleAreaId" collection="array" open="(" separator="," close=")">
+            #{saleAreaId}
+        </foreach>
+    </delete>
+</mapper>
