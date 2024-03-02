@@ -160,6 +160,86 @@ create table jiayuhua_finance_agreement
 # 出库单-----------------------------------------------------------------------------------------------------------------
 #-----------------------------------------------------------------------------------------------------------------------
 # 采购单-----------------------------------------------------------------------------------------------------------------
+drop table if exists jiayuhua_purchase_order;
+create table jiayuhua_purchase_order
+(
+    purchase_order_id      bigint(20) not null auto_increment comment '采购单ID',
+    purchase_order_no      varchar(64) comment '采购单号',
+    delivery_type          varchar(8) comment '交付类型:0-装箱;1-散粮入库',
+    purchase_fee           varchar(512) comment '采购费用信息',
+    # 供应商信息
+    supplier_id            bigint(20) comment '供应商ID',
+    supplier_name          varchar(64) comment '供应商名称',
+    # 商品信息
+    product_id             bigint(20) comment '商品ID',
+    product_name           varchar(64) comment '商品名称',
+    product_location       varchar(64) comment '商品产地',
+    product_date           datetime comment '商品生产日期',
+    air_dry                varchar(8) comment '吹风: 0-否;1-是',
+    filter_pass            varchar(8) comment '过筛: 0-否;1-是',
+    # 商品重量信息
+    supplier_pound         double comment '供应商出库磅',
+    storage_pound          double comment '入库磅',
+    port_pound             double comment '港磅',
+    settle_pound           varchar(8) comment '结算磅: 0-供应商出库磅;1-入库磅;2-港磅;',
+    # 时间信息
+    sign_date              datetime comment '签约时间',
+    delivery_date          datetime comment '交货时间',
+    bill_date              datetime comment '开票时间',
+    payment_date           datetime comment '付款时间',
+    settle_date            datetime comment '结算时间',
+    supplier_outbound_date datetime comment '供应商出库时间',
+    storage_date           datetime comment '我司入库时间',
+    # 质量信息
+    #   质量标准
+    limit_quality          varchar(512) comment '质量标准',
+    #   质检结果
+    result_quality         varchar(512) comment '质检结果',
+    deduction              double comment '不符合质量标准扣费',
+    # 采购评分
+    rank_info              double comment '评分信息',
+    rank_person_id         bigint(20) comment '评价人ID',
+    rank_person_name       varchar(64) comment '评价人名称',
+    # 关联信息
+    storage_pound_id       bigint(20) comment '入库磅单id',
+    storage_pound_no       bigint(20) comment '入库磅单编号',
+    storage_pound_weight   double comment '入库磅单结果',
+    port_pound_id          bigint(20) comment '港磅单id',
+    port_pound_no          bigint(20) comment '港磅单编号',
+    port_pound_weight      double comment '港磅单结果',
+    # 基础信息
+    remark                 blob comment '备注',
+    create_by              varchar(64) default '' comment '创建者',
+    create_time            datetime comment '创建时间',
+    update_by              varchar(64) default '' comment '更新者',
+    update_time            datetime comment '更新时间',
+    primary key (purchase_order_id)
+) engine = innodb
+  auto_increment = 1000000 comment = '采购单表';
+#-----------------------------------------------------------------------------------------------------------------------
+# 磅单-------------------------------------------------------------------------------------------------------------------
+drop table if exists jiayuhua_pound;
+create table jiayuhua_pound
+(
+    pound_id         bigint(20) not null auto_increment comment '磅单ID',
+    pound_no         varchar(64) comment '磅单编号',
+    pound_date       datetime comment '称重时间',
+    pound_weight     double comment '磅重数量',
+    car_no           varchar(64) comment '车号',
+    pound_exception  varchar(64) comment '磅重异常',
+    exception_status varchar(8) comment '异常状态: 0-未处理;1-已处理',
+    package_ids      varchar(64) comment '集装箱ID, ","分隔',
+    package_nos      varchar(128) comment '集装箱箱号,","分隔',
+    principal_id     bigint(20) comment '负责人id',
+    principle_name   varchar(64) comment '负责人名称',
+    remark           blob comment '备注',
+    create_by        varchar(64) default '' comment '创建者',
+    create_time      datetime comment '创建时间',
+    update_by        varchar(64) default '' comment '更新者',
+    update_time      datetime comment '更新时间',
+    primary key (pound_id)
+) engine = innodb
+  auto_increment = 1000000 comment = '磅单表';
 #-----------------------------------------------------------------------------------------------------------------------
 # 陆运-------------------------------------------------------------------------------------------------------------------
 #-----------------------------------------------------------------------------------------------------------------------
