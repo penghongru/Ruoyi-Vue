@@ -156,6 +156,48 @@ create table jiayuhua_finance_agreement
   auto_increment = 1000000 comment = '融资协议表';
 #-----------------------------------------------------------------------------------------------------------------------
 # 入库单-----------------------------------------------------------------------------------------------------------------
+drop table if exists jiayuhua_storage_order;
+create table jiayuhua_storage_order
+(
+    storage_order_id   bigint(20) not null auto_increment comment '协议ID',
+    company_id         bigint(20) comment '仓库id',
+    company_name       varchar(64) comment '仓库名称',
+    storage_date       datetime comment '入库日期',
+    pound_id           bigint(20) comment '磅单id',
+    pound_no           varchar(64) comment '磅单编号',
+    pound_weight       double comment '磅单结果',
+    product_id         bigint(20) comment '商品id',
+    product_name       varchar(64) comment '商品名称',
+    purchase_order_id  bigint(20) comment '采购单id',
+    purchase_order_no  varchar(64) comment '采购单号',
+    unbox_company_id   bigint(20) comment '拆箱公司id',
+    unbox_company_name varchar(64) comment '拆箱公司名称',
+    unbox_fee          varchar(512) comment '拆箱费用信息',
+    fleet_id           bigint(20) comment '车队id',
+    fleet_name         varchar(64) comment '车队名称',
+    car_no             varchar(64) comment '车号',
+    order_status       varchar(8) comment '入库单状态:0-待入库;1-已入库;2-已出清',
+    fee_info           varchar(512) comment '费用信息',
+    loss               double comment '损耗',
+    remark             blob comment '备注',
+    create_by          varchar(64) default '' comment '创建者',
+    create_time        datetime comment '创建时间',
+    update_by          varchar(64) default '' comment '更新者',
+    update_time        datetime comment '更新时间',
+    primary key (storage_order_id)
+) engine = innodb
+  auto_increment = 1000000 comment = '入库单表';
+#-----------------------------------------------------------------------------------------------------------------------
+# 出库单_入库单关系表-----------------------------------------------------------------------------------------------------
+drop table if exists jiayuhua_rel_outbound_storage;
+create table jiayuhua_rel_outbound_storage
+(
+    storage_order_id  bigint(20) comment '入库单id',
+    outbound_order_id bigint(20) comment '出库单id',
+    create_time       datetime comment '创建时间',
+    primary key (storage_order_id, outbound_order_id)
+) engine = innodb
+  auto_increment = 1000000 comment = '出库单_入库单关系表';
 #-----------------------------------------------------------------------------------------------------------------------
 # 出库单-----------------------------------------------------------------------------------------------------------------
 #-----------------------------------------------------------------------------------------------------------------------
@@ -172,6 +214,7 @@ create table jiayuhua_purchase_order
     supplier_name          varchar(64) comment '供应商名称',
     # 商品信息
     product_id             bigint(20) comment '商品ID',
+    product_price          double comment '商品采购价',
     product_name           varchar(64) comment '商品名称',
     product_location       varchar(64) comment '商品产地',
     product_date           datetime comment '商品生产日期',
@@ -190,11 +233,6 @@ create table jiayuhua_purchase_order
     settle_date            datetime comment '结算时间',
     supplier_outbound_date datetime comment '供应商出库时间',
     storage_date           datetime comment '我司入库时间',
-    # 质量信息
-    #   质量标准
-    limit_quality          varchar(512) comment '质量标准',
-    #   质检结果
-    result_quality         varchar(512) comment '质检结果',
     deduction              double comment '不符合质量标准扣费',
     # 采购评分
     rank_info              double comment '评分信息',
@@ -217,19 +255,31 @@ create table jiayuhua_purchase_order
 ) engine = innodb
   auto_increment = 1000000 comment = '采购单表';
 #-----------------------------------------------------------------------------------------------------------------------
+# 采购单_融资协议关系表-----------------------------------------------------------------------------------------------------
+drop table if exists jiayuhua_rel_purchase_finance;
+create table jiayuhua_rel_purchase_finance
+(
+    purchase_order_id    bigint(20) comment '采购单ID',
+    finance_agreement_id bigint(20) comment '融资协议id',
+    create_time          datetime comment '创建时间',
+    primary key (purchase_order_id, finance_agreement_id)
+) engine = innodb
+  auto_increment = 1000000 comment = '采购单_融资协议关系表';
+#-----------------------------------------------------------------------------------------------------------------------
 # 磅单-------------------------------------------------------------------------------------------------------------------
 drop table if exists jiayuhua_pound;
 create table jiayuhua_pound
 (
     pound_id         bigint(20) not null auto_increment comment '磅单ID',
+    package_id       bigint(20) comment '集装箱ID',
+    package_no       varchar(64) comment '集装箱箱号',
     pound_no         varchar(64) comment '磅单编号',
     pound_date       datetime comment '称重时间',
     pound_weight     double comment '磅重数量',
     car_no           varchar(64) comment '车号',
     pound_exception  varchar(64) comment '磅重异常',
+    pound_type varchar(8) comment '磅单类型: 0-库磅;1-港磅;',
     exception_status varchar(8) comment '异常状态: 0-未处理;1-已处理',
-    package_ids      varchar(64) comment '集装箱ID, ","分隔',
-    package_nos      varchar(128) comment '集装箱箱号,","分隔',
     principal_id     bigint(20) comment '负责人id',
     principle_name   varchar(64) comment '负责人名称',
     remark           blob comment '备注',
@@ -241,13 +291,88 @@ create table jiayuhua_pound
 ) engine = innodb
   auto_increment = 1000000 comment = '磅单表';
 #-----------------------------------------------------------------------------------------------------------------------
+# 质量-------------------------------------------------------------------------------------------------------------------
+drop table if exists jiayuhua_quality;
+create table jiayuhua_quality
+(
+    quality_id  bigint(20) not null auto_increment comment '质量ID',
+    package_id  bigint(20) comment '集装箱id',
+    package_no  varchar(64) comment '集装箱编号',
+    moisture    double comment '水分',
+    test_weight double comment '容重',
+    mildew      double comment '霉变',
+    toxin       varchar(512) comment '毒素',
+    remark      blob comment '备注',
+    create_by   varchar(64) default '' comment '创建者',
+    create_time datetime comment '创建时间',
+    update_by   varchar(64) default '' comment '更新者',
+    update_time datetime comment '更新时间',
+    primary key (quality_id)
+) engine = innodb
+  auto_increment = 1000000 comment = '质量表';
+#-----------------------------------------------------------------------------------------------------------------------
 # 陆运-------------------------------------------------------------------------------------------------------------------
+drop table if exists jiayuhua_land_transport;
+create table jiayuhua_land_transport
+(
+    land_transport_id  bigint(20) not null auto_increment comment '陆运ID',
+    land_transport_no  varchar(64) comment '陆运编号',
+    remark      blob comment '备注',
+    create_by   varchar(64) default '' comment '创建者',
+    create_time datetime comment '创建时间',
+    update_by   varchar(64) default '' comment '更新者',
+    update_time datetime comment '更新时间',
+    primary key (land_transport_id)
+) engine = innodb
+  auto_increment = 1000000 comment = '陆运表';
 #-----------------------------------------------------------------------------------------------------------------------
 # 海运-------------------------------------------------------------------------------------------------------------------
+drop table if exists jiayuhua_sea_transport;
+create table jiayuhua_sea_transport
+(
+    sea_transport_id  bigint(20) not null auto_increment comment '海运ID',
+    sea_transport_no  varchar(64) comment '海运编号',
+    remark      blob comment '备注',
+    create_by   varchar(64) default '' comment '创建者',
+    create_time datetime comment '创建时间',
+    update_by   varchar(64) default '' comment '更新者',
+    update_time datetime comment '更新时间',
+    primary key (sea_transport_id)
+) engine = innodb
+  auto_increment = 1000000 comment = '海运表';
 #-----------------------------------------------------------------------------------------------------------------------
 # 集装箱-----------------------------------------------------------------------------------------------------------------
+drop table if exists jiayuhua_package;
+create table jiayuhua_package
+(
+    package_id  bigint(20) not null auto_increment comment '集装箱ID',
+    package_no  varchar(64) comment '集装箱编号',
+    remark      blob comment '备注',
+    create_by   varchar(64) default '' comment '创建者',
+    create_time datetime comment '创建时间',
+    update_by   varchar(64) default '' comment '更新者',
+    update_time datetime comment '更新时间',
+    primary key (package_id)
+) engine = innodb
+  auto_increment = 1000000 comment = '集装箱表';
 #-----------------------------------------------------------------------------------------------------------------------
 # 集装箱异常--------------------------------------------------------------------------------------------------------------
+drop table if exists jiayuhua_package_exception;
+create table jiayuhua_package_exception
+(
+    package_exception_id bigint(20) not null auto_increment comment '集装箱异常ID',
+    package_id           bigint(20) comment '集装箱id',
+    package_no           varchar(64) comment '集装箱编号',
+    exception_title      varchar(64) comment '异常说明',
+    exception_status     varchar(8) comment '异常状态: 0-未处理;1-已处理;',
+    remark               blob comment '备注',
+    create_by            varchar(64) default '' comment '创建者',
+    create_time          datetime comment '创建时间',
+    update_by            varchar(64) default '' comment '更新者',
+    update_time          datetime comment '更新时间',
+    primary key (package_exception_id)
+) engine = innodb
+  auto_increment = 1000000 comment = '集装箱异常表';
 #-----------------------------------------------------------------------------------------------------------------------
 # 销售订单----------------------------------------------------------------------------------------------------------------
 #-----------------------------------------------------------------------------------------------------------------------
