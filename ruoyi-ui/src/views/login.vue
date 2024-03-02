@@ -56,7 +56,12 @@
     </el-form>
     <!--  底部  -->
     <div class="el-login-footer">
-      <span>Copyright © 2018-2023 ruoyi.vip All Rights Reserved.</span>
+      <el-row :gutter="20">
+        <el-col :span="24">
+          <span>版权所有 ICP证: <el-link href="https://beian.miit.gov.cn/" target="_blank"  type="primary">粤ICP备2024190109号
+工信部网站（https://beian.miit.gov.cn/）</el-link></span>
+        </el-col>
+      </el-row>
     </div>
   </div>
 </template>
