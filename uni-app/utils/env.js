@@ -2,7 +2,7 @@
 // 变量可自行添加修改
 export default { //存放变量的容器
     appid: '****',
-    baseUrl: 'http://127.0.0.1:8080/app'
+    baseUrl: 'https://www.hkcartocn.com/prod-api/app'
 }
 /**
  * 	appid : 		小程序appid
