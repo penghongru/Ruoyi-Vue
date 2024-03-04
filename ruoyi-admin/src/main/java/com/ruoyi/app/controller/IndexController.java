@@ -1,6 +1,7 @@
 package com.ruoyi.app.controller;
 
 import com.ruoyi.app.service.IIndexService;
+import com.ruoyi.business.domain.Entry;
 import com.ruoyi.business.domain.PolicyPdfImport;
 import com.ruoyi.business.service.IPolicyService;
 import com.ruoyi.common.core.controller.BaseController;
@@ -42,6 +43,13 @@ public class IndexController extends BaseController {
     public AjaxResult policyList(HttpServletRequest request) {
         LoginUser loginUser = tokenService.getLoginUser(request);
         return AjaxResult.success(policyService.customerPolicyList(loginUser.getUserId()));
+    }
+
+    @PostMapping("/entry/save")
+    public AjaxResult saveEntryInfo(HttpServletRequest request, @RequestBody Entry entry) {
+        LoginUser loginUser = tokenService.getLoginUser(request);
+        entry.setCustomerId(loginUser.getUserId());
+        return AjaxResult.success(indexService.saveEntry(entry));
     }
 
 

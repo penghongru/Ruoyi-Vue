@@ -9,6 +9,7 @@ import com.ruoyi.system.service.impl.SysConfigServiceImpl;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -34,5 +35,15 @@ public class IndexServiceImpl implements IIndexService {
             result.put("entry", entry);
         }
         return result;
+    }
+
+    @Override
+    public int saveEntry(Entry entry) {
+        Customer customer = customerMapper.selectCustomerByCustomerId(entry.getCustomerId());
+        entry.setCustomerName(customer.getCustomerName());
+        entry.setCustomerPhone(customer.getPhone());
+        entry.setCreateBy(customer.getCustomerName());
+        entry.setCreateTime(new Date());
+        return entryMapper.insertEntry(entry);
     }
 }

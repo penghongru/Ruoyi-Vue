@@ -42,6 +42,7 @@
             <if test="policyEndDate != null "> and policy_end_date = #{policyEndDate}</if>
             <if test="nextCheckDate != null "> and next_check_date = #{nextCheckDate}</if>
         </where>
+        order by create_time desc
     </select>
 
     <select id="selectEntryByEntryId" parameterType="Long" resultMap="EntryResult">
@@ -51,6 +52,8 @@
     <select id="selectEntryByCustomerId" parameterType="Long" resultMap="EntryResult">
         <include refid="selectEntryVo"/>
         where customer_id = #{customerId}
+        order by create_time desc
+        limit 1
     </select>
 
     <insert id="insertEntry" parameterType="Entry" useGeneratedKeys="true" keyProperty="entryId">

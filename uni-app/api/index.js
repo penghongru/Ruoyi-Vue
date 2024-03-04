@@ -7,3 +7,10 @@ export function getInfo() {
         method: 'get',
     })
 }
+export function saveEntry(entry) {
+    return request({
+        url: '/index/entry/save',
+        method: 'post',
+		data: entry
+    })
+}

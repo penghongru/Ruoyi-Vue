@@ -2,7 +2,7 @@
 	<view class="content" style="background-color: ghostwhite;height: 100vh;justify-content: start;">
 		<view style="display: flex;flex-direction: column;">
 			<view style="height: 50vh;display: flex;flex-direction: row;">
-				<view
+				<view @click="onEntryInfoClick()"
 					style="background-color: white;border-radius: 10px;width: 35vw;margin: 2vw 2vw 2vw 2vw;padding: 3vw;display: flex;flex-direction: column;">
 					<view style="display: flex;flex-direction: row;align-items: center;margin-top: 2vw;">
 						<image src="../../static/_保险订单.png" style="width: 7vw;height: 7vw;" />
@@ -19,7 +19,7 @@
 						<view style="color: skyblue;margin-right: 2vw;">{{ indexInfo.freeDays }}</view>天
 					</view>
 				</view>
-				<view
+				<view @click="onEntryInfoClick()"
 					style="background-color: white;border-radius: 10px;width: 45vw;margin: 2vw 2vw 2vw 2vw;padding: 2vw;display: flex;flex-direction: column;">
 					<view style="color: skyblue;font-size: 16px;margin-top: 2vw;">入境申请信息</view>
 					<view style="font-size: 12px;display: flex;flex-direction: row;margin-top: 3vw;color: #9e9e9e">车牌:
@@ -115,12 +115,36 @@
 					@click="popup.customerService=false">取消</button>
 			</view>
 		</zwy-popup>
+		<zwy-popup :ishide="popup.entryInfo" radius="16rpx" width="80vw" height="40vh">
+			<view
+				style="width: 72vw;height: 6vh;display: flex;flex-direction: row;padding: 4vw;justify-content: center;align-items: center;">
+				<view style="font-size: 18px;margin-right: 2vw;font-weight: bold;">入境信息录入</view>
+			</view>
+			<view
+				style="width: 72vw;height: 2vh;display: flex;flex-direction: row;padding: 4vw;justify-content: left;align-items: center;">
+				<view style="font-size: 12px;margin-right: 2vw;">入境车牌号:</view>
+				<input class="uni-input" style="font-size: 12px;" @input="onPlateInput" focus placeholder="请输入车牌号码" />
+			</view>
+			<view
+				style="width: 72vw;height: 5vh;display: flex;flex-direction: row;padding: 4vw;justify-content: left;align-items: center;">
+				<view style="font-size: 12px;margin-right: 2vw;">入离境时间:</view>
+				<uni-datetime-picker v-model="submit.entryInfo.entryTimeRange" type="datetimerange"
+					rangeSeparator="-" />
+			</view>
+			<view style="display: flex;flex-direction: row;align-items: center;">
+				<button type="primary" style="background-color: mediumseagreen;width: 30vw;"
+					@click="subimeEntryInfo()">提交</button>
+				<button type="primary" style="background-color: slategray;width: 30vw;"
+					@click="popup.entryInfo=false">取消</button>
+			</view>
+		</zwy-popup>
 	</view>
 </template>
 
 <script>
 	import {
-		getInfo
+		getInfo,
+		saveEntry
 	} from "../../api";
 	import {
 		getToken
@@ -136,6 +160,15 @@
 				popup: {
 					upload: false,
 					customerService: false,
+					entryInfo: false,
+				},
+				submit: {
+					entryInfo: {
+						numberPlate: "",
+						entryDate: null,
+						leaveDate: null,
+						entryTimeRange: "",
+					}
 				},
 				isLogin: false,
 				indexInfo: {
@@ -261,6 +294,28 @@
 						})
 					})
 				}
+			},
+			onPlateInput(event) {
+				this.submit.entryInfo.numberPlate = event.target.value
+			},
+			onEntryInfoClick() {
+				if (uni.getStorageSync('isLogin') !== true) {
+					uni.navigateTo({
+						url: '/pages/login/login'
+					})
+					return;
+				}
+				this.popup.entryInfo = true;
+			},
+			subimeEntryInfo() {
+				this.submit.entryInfo.entryDate = this.submit.entryInfo.entryTimeRange[0]
+				this.submit.entryInfo.leaveDate = this.submit.entryInfo.entryTimeRange[1]
+				console.log('提交入境信息', this.submit.entryInfo)
+				saveEntry(this.submit.entryInfo).then(res => {
+					console.log('提交入境信息结果', res);
+						this.popup.entryInfo = false;
+						this.refresh();
+				})
 			},
 			onPolicyServicePhoneClick() {
 				this.popup.customerService = true
