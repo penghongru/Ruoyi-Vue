@@ -20,6 +20,12 @@
 						</view>
 					</view>
 					<view style="font-size: 12px;display: flex;flex-direction: row;margin-top: 3vw;color: #9e9e9e">
+						保险生效日期:
+						<view style="font-size: 12px;font-weight: bold;margin-left: 2vw;color: #404040;">
+							{{ indexInfo.compulsory.policyStartTime }}
+						</view>
+					</view>
+					<view style="font-size: 12px;display: flex;flex-direction: row;margin-top: 3vw;color: #9e9e9e">
 						保险截止日期:
 						<view style="font-size: 12px;font-weight: bold;margin-left: 2vw;color: #404040;">
 							{{ indexInfo.compulsory.policyEndTime }}
@@ -37,6 +43,12 @@
 						</view>
 					</view>
 					<view style="font-size: 12px;display: flex;flex-direction: row;margin-top: 3vw;color: #9e9e9e">
+						保险生效日期:
+						<view style="font-size: 12px;font-weight: bold;margin-left: 2vw;color: #404040;">
+							{{ indexInfo.accident.policyStartTime }}
+						</view>
+					</view>
+					<view style="font-size: 12px;display: flex;flex-direction: row;margin-top: 3vw;color: #9e9e9e">
 						保险截止日期:
 						<view style="font-size: 12px;font-weight: bold;margin-left: 2vw;color: #404040;">
 							{{ indexInfo.accident.policyEndTime }}
@@ -49,6 +61,12 @@
 					<view style="font-size: 12px;display: flex;flex-direction: row;margin-top: 3vw;color: #9e9e9e">保单号:
 						<view style="font-size: 10px;font-weight: bold;margin-left: 2vw;color: #404040;">
 							{{ indexInfo.commercial.policyNumber }}
+						</view>
+					</view>
+					<view style="font-size: 12px;display: flex;flex-direction: row;margin-top: 3vw;color: #9e9e9e">
+						保险生效日期:
+						<view style="font-size: 12px;font-weight: bold;margin-left: 2vw;color: #404040;">
+							{{ indexInfo.commercial.policyStartTime }}
 						</view>
 					</view>
 					<view style="font-size: 12px;display: flex;flex-direction: row;margin-top: 3vw;color: #9e9e9e">
@@ -161,14 +179,17 @@
 					},
 					compulsory: {
 						policyNumber: "无",
+						policyStartTime: "无",
 						policyEndTime: "无",
 					},
 					accident: {
 						policyNumber: "无",
+						policyStartTime: "无",
 						policyEndTime: "无",
 					},
 					commercial: {
 						policyNumber: "无",
+						policyStartTime: "无",
 						policyEndTime: "无",
 					},
 				},
