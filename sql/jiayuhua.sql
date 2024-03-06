@@ -200,6 +200,37 @@ create table jiayuhua_rel_outbound_storage
   auto_increment = 1000000 comment = '出库单_入库单关系表';
 #-----------------------------------------------------------------------------------------------------------------------
 # 出库单-----------------------------------------------------------------------------------------------------------------
+drop table if exists jiayuhua_outbound_order;
+create table jiayuhua_outbound_order
+(
+    outbound_order_id   bigint(20) not null auto_increment comment '出库单ID',
+    company_id         bigint(20) comment '仓库id',
+    company_name       varchar(64) comment '仓库名称',
+    outbound_date       datetime comment '出库日期',
+    pound_id           bigint(20) comment '磅单id',
+    pound_no           varchar(64) comment '磅单编号',
+    pound_weight       double comment '磅单结果',
+    product_id         bigint(20) comment '商品id',
+    product_name       varchar(64) comment '商品名称',
+    purchase_order_id  bigint(20) comment '采购单id',
+    purchase_order_no  varchar(64) comment '采购单号',
+    unbox_company_id   bigint(20) comment '拆箱公司id',
+    unbox_company_name varchar(64) comment '拆箱公司名称',
+    unbox_fee          varchar(512) comment '拆箱费用信息',
+    fleet_id           bigint(20) comment '车队id',
+    fleet_name         varchar(64) comment '车队名称',
+    car_no             varchar(64) comment '车号',
+    order_status       varchar(8) comment '入库单状态:0-待入库;1-已入库;2-已出清',
+    fee_info           varchar(512) comment '费用信息',
+    loss               double comment '损耗',
+    remark             blob comment '备注',
+    create_by          varchar(64) default '' comment '创建者',
+    create_time        datetime comment '创建时间',
+    update_by          varchar(64) default '' comment '更新者',
+    update_time        datetime comment '更新时间',
+    primary key (outbound_order_id)
+) engine = innodb
+  auto_increment = 1000000 comment = '出库单表';
 #-----------------------------------------------------------------------------------------------------------------------
 # 采购单-----------------------------------------------------------------------------------------------------------------
 drop table if exists jiayuhua_purchase_order;
@@ -278,7 +309,7 @@ create table jiayuhua_pound
     pound_weight     double comment '磅重数量',
     car_no           varchar(64) comment '车号',
     pound_exception  varchar(64) comment '磅重异常',
-    pound_type varchar(8) comment '磅单类型: 0-库磅;1-港磅;',
+    pound_type       varchar(8) comment '磅单类型: 0-库磅;1-港磅;',
     exception_status varchar(8) comment '异常状态: 0-未处理;1-已处理',
     principal_id     bigint(20) comment '负责人id',
     principle_name   varchar(64) comment '负责人名称',
@@ -315,13 +346,13 @@ create table jiayuhua_quality
 drop table if exists jiayuhua_land_transport;
 create table jiayuhua_land_transport
 (
-    land_transport_id  bigint(20) not null auto_increment comment '陆运ID',
-    land_transport_no  varchar(64) comment '陆运编号',
-    remark      blob comment '备注',
-    create_by   varchar(64) default '' comment '创建者',
-    create_time datetime comment '创建时间',
-    update_by   varchar(64) default '' comment '更新者',
-    update_time datetime comment '更新时间',
+    land_transport_id bigint(20) not null auto_increment comment '陆运ID',
+    land_transport_no varchar(64) comment '陆运编号',
+    remark            blob comment '备注',
+    create_by         varchar(64) default '' comment '创建者',
+    create_time       datetime comment '创建时间',
+    update_by         varchar(64) default '' comment '更新者',
+    update_time       datetime comment '更新时间',
     primary key (land_transport_id)
 ) engine = innodb
   auto_increment = 1000000 comment = '陆运表';
@@ -330,13 +361,13 @@ create table jiayuhua_land_transport
 drop table if exists jiayuhua_sea_transport;
 create table jiayuhua_sea_transport
 (
-    sea_transport_id  bigint(20) not null auto_increment comment '海运ID',
-    sea_transport_no  varchar(64) comment '海运编号',
-    remark      blob comment '备注',
-    create_by   varchar(64) default '' comment '创建者',
-    create_time datetime comment '创建时间',
-    update_by   varchar(64) default '' comment '更新者',
-    update_time datetime comment '更新时间',
+    sea_transport_id bigint(20) not null auto_increment comment '海运ID',
+    sea_transport_no varchar(64) comment '海运编号',
+    remark           blob comment '备注',
+    create_by        varchar(64) default '' comment '创建者',
+    create_time      datetime comment '创建时间',
+    update_by        varchar(64) default '' comment '更新者',
+    update_time      datetime comment '更新时间',
     primary key (sea_transport_id)
 ) engine = innodb
   auto_increment = 1000000 comment = '海运表';

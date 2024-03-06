@@ -1,18 +1,8 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="公司类型: 0-供应商;1-融资单位;2-车队;3-船务公司;4-订舱代理公司;5-衡重公司;6-仓储公司;7-保险公司;8-港口;9-销售客户" prop="companyType">
-        <el-select v-model="queryParams.companyType" placeholder="请选择公司类型: 0-供应商;1-融资单位;2-车队;3-船务公司;4-订舱代理公司;5-衡重公司;6-仓储公司;7-保险公司;8-港口;9-销售客户" clearable>
-          <el-option
-            v-for="dict in dict.type.jiayuhua_company_type"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="公司性质: 0-民办;1-国企;2-个人" prop="companyNature">
-        <el-select v-model="queryParams.companyNature" placeholder="请选择公司性质: 0-民办;1-国企;2-个人" clearable>
+      <el-form-item label="公司性质" prop="companyNature">
+        <el-select v-model="queryParams.companyNature" placeholder="请选择公司性质" clearable>
           <el-option
             v-for="dict in dict.type.jiayuhua_company_nature"
             :key="dict.value"
@@ -326,13 +316,7 @@
 
     <el-table v-loading="loading" :data="companyList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="公司ID" align="center" prop="companyId" />
-      <el-table-column label="公司类型: 0-供应商;1-融资单位;2-车队;3-船务公司;4-订舱代理公司;5-衡重公司;6-仓储公司;7-保险公司;8-港口;9-销售客户" align="center" prop="companyType">
-        <template slot-scope="scope">
-          <dict-tag :options="dict.type.jiayuhua_company_type" :value="scope.row.companyType"/>
-        </template>
-      </el-table-column>
-      <el-table-column label="公司性质: 0-民办;1-国企;2-个人" align="center" prop="companyNature">
+      <el-table-column label="公司性质" align="center" prop="companyNature">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.jiayuhua_company_nature" :value="scope.row.companyNature"/>
         </template>
@@ -599,6 +583,12 @@ import {addCompany, delCompany, getCompany, listCompany, updateCompany} from "@/
 
 export default {
   name: "Company",
+  props: {
+    type: {
+      type: String,
+      default: null,
+    }
+  },
   dicts: ['jiayuhua_company_nature', 'jiayuhua_company_type', 'jiayuhua_company_belong', 'jiayuhua_licence_available_type'],
   data() {
     return {
@@ -634,7 +624,7 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        companyType: null,
+        companyType: this.type,
         companyNature: null,
         bankAccount: null,
         bankName: null,
@@ -718,7 +708,7 @@ export default {
     reset() {
       this.form = {
         companyId: null,
-        companyType: null,
+        companyType: this.type,
         companyNature: null,
         bankAccount: null,
         bankName: null,
