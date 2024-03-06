@@ -70,5 +70,5 @@ public interface PolicyMapper {
 
     List<Policy> selectCustomerPolicyList(
             @Param("phone") String phone,
-            @Param("plateList") List<String> plateList);
+            @Param("plate") String plate);
 }

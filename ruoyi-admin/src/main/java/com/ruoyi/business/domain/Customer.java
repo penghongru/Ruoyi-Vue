@@ -1,17 +1,15 @@
 package com.ruoyi.business.domain;
 
-import com.ruoyi.common.annotation.Excel;
-import com.ruoyi.common.core.domain.BaseEntity;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
-
-import java.util.List;
+import com.ruoyi.common.annotation.Excel;
+import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
  * 客户对象 hki_customer
- * 
+ *
  * @author hongru
- * @date 2024-01-04
+ * @date 2024-03-06
  */
 public class Customer extends BaseEntity{
     private static final long serialVersionUID = 1L;
@@ -39,6 +37,10 @@ public class Customer extends BaseEntity{
     @Excel(name = "证件号码")
     private String licence;
 
+    /** 车牌号 */
+    @Excel(name = "车牌号")
+    private String numberPlate;
+
     /** 手机号码 */
     @Excel(name = "手机号码")
     private String phone;
@@ -46,9 +48,6 @@ public class Customer extends BaseEntity{
     /** 电子邮箱 */
     @Excel(name = "电子邮箱")
     private String email;
-
-    /** 车辆信息 */
-    private List<Car> carList;
 
     public void setCustomerId(Long customerId){
         this.customerId = customerId;
@@ -92,6 +91,13 @@ public class Customer extends BaseEntity{
     public String getLicence(){
         return licence;
     }
+    public void setNumberPlate(String numberPlate){
+        this.numberPlate = numberPlate;
+    }
+
+    public String getNumberPlate(){
+        return numberPlate;
+    }
     public void setPhone(String phone){
         this.phone = phone;
     }
@@ -107,30 +113,22 @@ public class Customer extends BaseEntity{
         return email;
     }
 
-    public List<Car> getCarList(){
-        return carList;
-    }
-
-    public void setCarList(List<Car> carList){
-        this.carList = carList;
-    }
-
     @Override
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
-            .append("customerId", getCustomerId())
-            .append("openId", getOpenId())
-            .append("unionId", getUnionId())
-            .append("customerName", getCustomerName())
-            .append("licenceType", getLicenceType())
-            .append("licence", getLicence())
-            .append("phone", getPhone())
-            .append("email", getEmail())
-            .append("createBy", getCreateBy())
-            .append("createTime", getCreateTime())
-            .append("updateBy", getUpdateBy())
-            .append("updateTime", getUpdateTime())
-            .append("carList", getCarList())
-            .toString();
+                .append("customerId", getCustomerId())
+                .append("openId", getOpenId())
+                .append("unionId", getUnionId())
+                .append("customerName", getCustomerName())
+                .append("licenceType", getLicenceType())
+                .append("licence", getLicence())
+                .append("numberPlate", getNumberPlate())
+                .append("phone", getPhone())
+                .append("email", getEmail())
+                .append("createBy", getCreateBy())
+                .append("createTime", getCreateTime())
+                .append("updateBy", getUpdateBy())
+                .append("updateTime", getUpdateTime())
+                .toString();
     }
 }

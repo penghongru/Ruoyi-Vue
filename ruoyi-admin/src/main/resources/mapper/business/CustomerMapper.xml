@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
-PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ruoyi.business.mapper.CustomerMapper">
-    
+
     <resultMap type="Customer" id="CustomerResult">
         <result property="customerId"    column="customer_id"    />
         <result property="openId"    column="open_id"    />
@@ -11,6 +11,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="customerName"    column="customer_name"    />
         <result property="licenceType"    column="licence_type"    />
         <result property="licence"    column="licence"    />
+        <result property="numberPlate"    column="number_plate"    />
         <result property="phone"    column="phone"    />
         <result property="email"    column="email"    />
         <result property="createBy"    column="create_by"    />
@@ -19,51 +20,27 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="updateTime"    column="update_time"    />
     </resultMap>
 
-    <resultMap id="CustomerCarResult" type="Customer" extends="CustomerResult">
-        <collection property="carList" notNullColumn="sub_car_id" javaType="java.util.List" resultMap="CarResult" />
-    </resultMap>
-
-    <resultMap type="Car" id="CarResult">
-        <result property="carId"    column="sub_car_id"    />
-        <result property="customerId"    column="sub_customer_id"    />
-        <result property="numberPlate"    column="sub_number_plate"    />
-        <result property="frameNumber"    column="sub_frame_number"    />
-        <result property="engineNumber"    column="sub_engine_number"    />
-        <result property="seatsNumber"    column="sub_seats_number"    />
-        <result property="loadQuality"    column="sub_load_quality"    />
-        <result property="displacement"    column="sub_displacement"    />
-        <result property="power"    column="sub_power"    />
-        <result property="drivingLicenseOwner"    column="sub_driving_license_owner"    />
-        <result property="createBy"    column="sub_create_by"    />
-        <result property="createTime"    column="sub_create_time"    />
-        <result property="updateBy"    column="sub_update_by"    />
-        <result property="updateTime"    column="sub_update_time"    />
-    </resultMap>
-
     <sql id="selectCustomerVo">
-        select customer_id, open_id, union_id, customer_name, licence_type, licence, phone, email, create_by, create_time, update_by, update_time from hki_customer
+        select customer_id, open_id, union_id, customer_name, licence_type, licence, number_plate, phone, email, create_by, create_time, update_by, update_time from hki_customer
     </sql>
 
     <select id="selectCustomerList" parameterType="Customer" resultMap="CustomerResult">
         <include refid="selectCustomerVo"/>
-        <where>  
+        <where>
             <if test="openId != null  and openId != ''"> and open_id = #{openId}</if>
             <if test="unionId != null  and unionId != ''"> and union_id = #{unionId}</if>
             <if test="customerName != null  and customerName != ''"> and customer_name like concat('%', #{customerName}, '%')</if>
             <if test="licenceType != null  and licenceType != ''"> and licence_type = #{licenceType}</if>
             <if test="licence != null  and licence != ''"> and licence like concat('%', #{licence}, '%')</if>
+            <if test="numberPlate != null  and numberPlate != ''"> and number_plate like concat('%', #{numberPlate}, '%')</if>
             <if test="phone != null  and phone != ''"> and phone like concat('%', #{phone}, '%')</if>
             <if test="email != null  and email != ''"> and email like concat('%', #{email}, '%')</if>
         </where>
-        order by update_time desc
     </select>
-    
-    <select id="selectCustomerByCustomerId" parameterType="Long" resultMap="CustomerCarResult">
-        select a.customer_id, a.open_id, a.union_id, a.customer_name, a.licence_type, a.licence, a.phone, a.email, a.create_by, a.create_time, a.update_by, a.update_time,
- b.car_id as sub_car_id, b.customer_id as sub_customer_id, b.number_plate as sub_number_plate, b.frame_number as sub_frame_number, b.engine_number as sub_engine_number, b.seats_number as sub_seats_number, b.load_quality as sub_load_quality, b.displacement as sub_displacement, b.power as sub_power, b.driving_license_owner as sub_driving_license_owner, b.create_by as sub_create_by, b.create_time as sub_create_time, b.update_by as sub_update_by, b.update_time as sub_update_time
-        from hki_customer a
-        left join hki_car b on b.customer_id = a.customer_id
-        where a.customer_id = #{customerId}
+
+    <select id="selectCustomerByCustomerId" parameterType="Long" resultMap="CustomerResult">
+        <include refid="selectCustomerVo"/>
+        where customer_id = #{customerId}
     </select>
     <select id="selectCustomerByPhone" resultMap="CustomerResult">
         <include refid="selectCustomerVo"/>
@@ -79,26 +56,28 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="customerName != null">customer_name,</if>
             <if test="licenceType != null">licence_type,</if>
             <if test="licence != null">licence,</if>
+            <if test="numberPlate != null">number_plate,</if>
             <if test="phone != null">phone,</if>
             <if test="email != null">email,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
             <if test="updateTime != null">update_time,</if>
-         </trim>
+        </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="openId != null">#{openId},</if>
             <if test="unionId != null">#{unionId},</if>
             <if test="customerName != null">#{customerName},</if>
             <if test="licenceType != null">#{licenceType},</if>
             <if test="licence != null">#{licence},</if>
+            <if test="numberPlate != null">#{numberPlate},</if>
             <if test="phone != null">#{phone},</if>
             <if test="email != null">#{email},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
-         </trim>
+        </trim>
     </insert>
 
     <update id="updateCustomer" parameterType="Customer">
@@ -109,6 +88,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="customerName != null">customer_name = #{customerName},</if>
             <if test="licenceType != null">licence_type = #{licenceType},</if>
             <if test="licence != null">licence = #{licence},</if>
+            <if test="numberPlate != null">number_plate = #{numberPlate},</if>
             <if test="phone != null">phone = #{phone},</if>
             <if test="email != null">email = #{email},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
@@ -124,27 +104,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </delete>
 
     <delete id="deleteCustomerByCustomerIds" parameterType="String">
-        delete from hki_customer where customer_id in 
+        delete from hki_customer where customer_id in
         <foreach item="customerId" collection="array" open="(" separator="," close=")">
             #{customerId}
         </foreach>
     </delete>
-    
-    <delete id="deleteCarByCustomerIds" parameterType="String">
-        delete from hki_car where customer_id in 
-        <foreach item="customerId" collection="array" open="(" separator="," close=")">
-            #{customerId}
-        </foreach>
-    </delete>
-
-    <delete id="deleteCarByCustomerId" parameterType="Long">
-        delete from hki_car where customer_id = #{customerId}
-    </delete>
-
-    <insert id="batchCar">
-        insert into hki_car( car_id, customer_id, number_plate, frame_number, engine_number, seats_number, load_quality, displacement, power, driving_license_owner, create_by, create_time, update_by, update_time) values
-		<foreach item="item" index="index" collection="list" separator=",">
-            ( #{item.carId}, #{item.customerId}, #{item.numberPlate}, #{item.frameNumber}, #{item.engineNumber}, #{item.seatsNumber}, #{item.loadQuality}, #{item.displacement}, #{item.power}, #{item.drivingLicenseOwner}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime})
-        </foreach>
-    </insert>
 </mapper>

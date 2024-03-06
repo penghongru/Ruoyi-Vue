@@ -21,7 +21,7 @@
 				</view>
 				<view @click="onEntryInfoClick()"
 					style="background-color: white;border-radius: 10px;width: 45vw;margin: 2vw 2vw 2vw 2vw;padding: 2vw;display: flex;flex-direction: column;">
-					<view style="color: skyblue;font-size: 16px;margin-top: 2vw;">入境申请信息</view>
+					<view style="color: skyblue;font-size: 16px;margin-top: 2vw;">保单信息</view>
 					<view style="font-size: 12px;display: flex;flex-direction: row;margin-top: 3vw;color: #9e9e9e">车牌:
 						<view style="font-size: 12px;font-weight: bold;margin-left: 2vw;color: #404040;">
 							{{indexInfo.numberPlate}}

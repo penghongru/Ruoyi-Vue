@@ -175,13 +175,7 @@ public class PolicyServiceImpl implements IPolicyService {
     public List<Policy> customerPolicyList(Long customerId) {
         Customer customer = customerMapper.selectCustomerByCustomerId(customerId);
         String phone = customer.getPhone();
-        List<String> plateList = Optional.of(customer)
-                .map(Customer::getCarList)
-                .orElse(Collections.emptyList())
-                .stream()
-                .map(Car::getNumberPlate)
-                .collect(Collectors.toList());
-        return policyMapper.selectCustomerPolicyList(phone, plateList);
+        return policyMapper.selectCustomerPolicyList(phone, customer.getNumberPlate());
     }
 
     public void importPdf(InputStream pdfFile) throws IOException {

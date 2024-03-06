@@ -183,11 +183,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="phone != null and phone != ''">
                 policy_phone = #{phone} or insured_contract_phone = #{phone}
             </if>
-            <if test="plateList != null and plateList.size() != 0">
-                and plate_number in
-                <foreach collection="plateList" item="plate" open="(" separator="," close=")">
-                    #{plate}
-                </foreach>
+            <if test="plate != null and plate != ''">
+                and plate_number = #{plate}
             </if>
         </where>
         order by create_time desc

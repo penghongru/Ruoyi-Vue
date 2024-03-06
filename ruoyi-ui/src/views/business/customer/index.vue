@@ -28,6 +28,14 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
+      <el-form-item label="车牌号" prop="numberPlate">
+        <el-input
+          v-model="queryParams.numberPlate"
+          placeholder="请输入车牌号"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
       <el-form-item label="手机号码" prop="phone">
         <el-input
           v-model="queryParams.phone"
@@ -105,6 +113,7 @@
         </template>
       </el-table-column>
       <el-table-column label="证件号码" align="center" prop="licence" />
+      <el-table-column label="车牌号" align="center" prop="numberPlate" />
       <el-table-column label="手机号码" align="center" prop="phone" />
       <el-table-column label="电子邮箱" align="center" prop="email" />
       <el-table-column v-if="!singleSelect" label="操作" align="center" class-name="small-padding fixed-width">
@@ -136,95 +145,33 @@
     />
 
     <!-- 添加或修改客户对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="60vw" append-to-body>
+    <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-row :gutter="20">
-          <el-col :span="6">
-            <el-form-item label="客户名称" prop="customerName">
-              <el-input v-model="form.customerName" placeholder="请输入客户名称" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="证件类型" prop="licenceType">
-              <el-select v-model="form.licenceType" placeholder="请选择证件类型">
-                <el-option
-                  v-for="dict in dict.type.hki_licence_type"
-                  :key="dict.value"
-                  :label="dict.label"
-                  :value="dict.value"
-                ></el-option>
-              </el-select>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="证件号码" prop="licence">
-              <el-input v-model="form.licence" placeholder="请输入证件号码" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="手机号码" prop="phone">
-              <el-input v-model="form.phone" placeholder="请输入手机号码" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="电子邮箱" prop="email">
-              <el-input v-model="form.email" placeholder="请输入电子邮箱" />
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-divider content-position="center">车辆信息</el-divider>
-        <el-row :gutter="10" class="mb8">
-          <el-col :span="1.5">
-            <el-button type="primary" icon="el-icon-plus" size="mini" @click="handleAddCar">添加</el-button>
-          </el-col>
-          <el-col :span="1.5">
-            <el-button type="danger" icon="el-icon-delete" size="mini" @click="handleDeleteCar">删除</el-button>
-          </el-col>
-        </el-row>
-        <el-table :data="carList" :row-class-name="rowCarIndex" @selection-change="handleCarSelectionChange" ref="car">
-          <el-table-column type="selection" width="50" align="center" />
-          <el-table-column label="序号" align="center" prop="index" min-width="50"/>
-          <el-table-column label="车牌号" prop="numberPlate" min-width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.numberPlate" placeholder="请输入车牌号" />
-            </template>
-          </el-table-column>
-          <el-table-column label="车架号" prop="frameNumber" min-width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.frameNumber" placeholder="请输入车架号" />
-            </template>
-          </el-table-column>
-          <el-table-column label="发动机号" prop="engineNumber" min-width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.engineNumber" placeholder="请输入发动机号" />
-            </template>
-          </el-table-column>
-          <el-table-column label="核定座位数" prop="seatsNumber" min-width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.seatsNumber" placeholder="请输入核定座位数" />
-            </template>
-          </el-table-column>
-          <el-table-column label="核定载质量" prop="loadQuality" min-width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.loadQuality" placeholder="请输入核定载质量" />
-            </template>
-          </el-table-column>
-          <el-table-column label="排量" prop="displacement" min-width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.displacement" placeholder="请输入排量" />
-            </template>
-          </el-table-column>
-          <el-table-column label="功率" prop="power" min-width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.power" placeholder="请输入功率" />
-            </template>
-          </el-table-column>
-          <el-table-column label="行驶证车主" prop="drivingLicenseOwner" min-width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.drivingLicenseOwner" placeholder="请输入行驶证车主" />
-            </template>
-          </el-table-column>
-        </el-table>
+        <el-form-item label="客户名称" prop="customerName">
+          <el-input v-model="form.customerName" placeholder="请输入客户名称" />
+        </el-form-item>
+        <el-form-item label="证件类型" prop="licenceType">
+          <el-select v-model="form.licenceType" placeholder="请选择证件类型">
+            <el-option
+              v-for="dict in dict.type.hki_licence_type"
+              :key="dict.value"
+              :label="dict.label"
+              :value="dict.value"
+            ></el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="证件号码" prop="licence">
+          <el-input v-model="form.licence" placeholder="请输入证件号码" />
+        </el-form-item>
+        <el-form-item label="车牌号" prop="numberPlate">
+          <el-input v-model="form.numberPlate" placeholder="请输入车牌号" />
+        </el-form-item>
+        <el-form-item label="手机号码" prop="phone">
+          <el-input v-model="form.phone" placeholder="请输入手机号码" />
+        </el-form-item>
+        <el-form-item label="电子邮箱" prop="email">
+          <el-input v-model="form.email" placeholder="请输入电子邮箱" />
+        </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
@@ -235,7 +182,7 @@
 </template>
 
 <script>
-import {addCustomer, delCustomer, getCustomer, listCustomer, updateCustomer} from "@/api/business/customer";
+import { listCustomer, getCustomer, delCustomer, addCustomer, updateCustomer } from "@/api/business/customer";
 
 export default {
   name: "Customer",
@@ -253,8 +200,6 @@ export default {
       loading: true,
       // 选中数组
       ids: [],
-      // 子表选中数据
-      checkedCar: [],
       // 非单个禁用
       single: true,
       // 非多个禁用
@@ -265,8 +210,6 @@ export default {
       total: 0,
       // 客户表格数据
       customerList: [],
-      // 车辆表格数据
-      carList: [],
       // 弹出层标题
       title: "",
       // 是否显示弹出层
@@ -280,6 +223,7 @@ export default {
         customerName: null,
         licenceType: null,
         licence: null,
+        numberPlate: null,
         phone: null,
         email: null,
       },
@@ -317,6 +261,7 @@ export default {
         customerName: null,
         licenceType: null,
         licence: null,
+        numberPlate: null,
         phone: null,
         email: null,
         createBy: null,
@@ -324,7 +269,6 @@ export default {
         updateBy: null,
         updateTime: null
       };
-      this.carList = [];
       this.resetForm("form");
     },
     /** 搜索按钮操作 */
@@ -361,7 +305,6 @@ export default {
       const customerId = row.customerId || this.ids
       getCustomer(customerId).then(response => {
         this.form = response.data;
-        this.carList = response.data.carList;
         this.open = true;
         this.title = "修改客户";
       });
@@ -370,7 +313,6 @@ export default {
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
-          this.form.carList = this.carList;
           if (this.form.customerId != null) {
             updateCustomer(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");
@@ -396,39 +338,6 @@ export default {
         this.getList();
         this.$modal.msgSuccess("删除成功");
       }).catch(() => {});
-    },
-    /** 车辆序号 */
-    rowCarIndex({ row, rowIndex }) {
-      row.index = rowIndex + 1;
-    },
-    /** 车辆添加按钮操作 */
-    handleAddCar() {
-      let obj = {};
-      obj.numberPlate = "";
-      obj.frameNumber = "";
-      obj.engineNumber = "";
-      obj.seatsNumber = "";
-      obj.loadQuality = "";
-      obj.displacement = "";
-      obj.power = "";
-      obj.drivingLicenseOwner = "";
-      this.carList.push(obj);
-    },
-    /** 车辆删除按钮操作 */
-    handleDeleteCar() {
-      if (this.checkedCar.length == 0) {
-        this.$modal.msgError("请先选择要删除的车辆数据");
-      } else {
-        const carList = this.carList;
-        const checkedCar = this.checkedCar;
-        this.carList = carList.filter(function(item) {
-          return checkedCar.indexOf(item.index) == -1
-        });
-      }
-    },
-    /** 复选框选中数据 */
-    handleCarSelectionChange(selection) {
-      this.checkedCar = selection.map(item => item.index)
     },
     /** 导出按钮操作 */
     handleExport() {

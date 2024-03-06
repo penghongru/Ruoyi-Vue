@@ -10,6 +10,7 @@ create table hki_customer
     licence       varchar(64) default '' comment '证件号码',
     phone         varchar(32) default '' comment '手机号码',
     email         varchar(64) default '' comment '电子邮箱',
+    number_plate  varchar(32) default '' comment '车牌号',
     create_by     varchar(64) default '' comment '创建者',
     create_time   datetime comment '创建时间',
     update_by     varchar(64) default '' comment '更新者',
@@ -17,28 +18,6 @@ create table hki_customer
     primary key (customer_id)
 ) engine = innodb
   auto_increment = 1000000 comment = '客户表';
-# ----------------------------------------------------------------------------------------------------------------------
-# 车辆表 ----------------------------------------------------------------------------------------------------------------
-drop table if exists hki_car;
-create table hki_car
-(
-    car_id                bigint(20) not null auto_increment comment '车辆id',
-    customer_id           bigint(20) not null comment '客户id',
-    number_plate          varchar(32) default '' comment '车牌号',
-    frame_number          varchar(32) default '' comment '车架号',
-    engine_number         varchar(32) default '' comment '发动机号',
-    seats_number          int(16)     default 0 comment '核定座位数',
-    load_quality          varchar(32) default '0.0' comment '核定载质量',
-    displacement          varchar(32) default '0.0' comment '排量',
-    power                 varchar(32) default '0' comment '功率',
-    driving_license_owner varchar(16) default '' comment '行驶证车主',
-    create_by             varchar(64) default '' comment '创建者',
-    create_time           datetime comment '创建时间',
-    update_by             varchar(64) default '' comment '更新者',
-    update_time           datetime comment '更新时间',
-    primary key (car_id)
-) engine = innodb
-  auto_increment = 1000000 comment = '车辆表';
 # ----------------------------------------------------------------------------------------------------------------------
 # 保单表 ----------------------------------------------------------------------------------------------------------------
 drop table if exists hki_policy;
