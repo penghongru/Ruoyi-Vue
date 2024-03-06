@@ -1,7 +1,7 @@
 <template>
 	<view class="content" style="background-color: ghostwhite;height: 100vh;justify-content: start;">
 		<view style="display: flex;flex-direction: column;">
-			<view style="height: 22vh;display: flex;flex-direction: row;">
+			<view style="display: flex;flex-direction: row;">
 				<view @click="onEntryInfoClick()"
 					style="background-color: white;border-radius: 10px;width: 35vw;margin: 2vw 2vw 2vw 2vw;padding: 3vw;display: flex;flex-direction: column;">
 					<view style="display: flex;flex-direction: row;align-items: center;margin-top: 2vw;">
@@ -13,7 +13,7 @@
 				</view>
 				<view
 					style="background-color: white;border-radius: 10px;width: 45vw;margin: 2vw 2vw 2vw 2vw;padding: 2vw;display: flex;flex-direction: column;">
-					<view style="color: skyblue;font-size: 16px;margin-top: 2vw;">交强险</view>
+					<view style="color: palevioletred;font-size: 16px;margin-top: 2vw;">交强险</view>
 					<view style="font-size: 12px;display: flex;flex-direction: row;margin-top: 3vw;color: #9e9e9e">保单号:
 						<view style="font-size: 10px;font-weight: bold;margin-left: 2vw;color: #404040;">
 							{{ indexInfo.compulsory.policyNumber }}
@@ -27,7 +27,7 @@
 					</view>
 				</view>
 			</view>
-			<view style="height: 22vh;display: flex;flex-direction: row;">
+			<view style="display: flex;flex-direction: row;">
 				<view
 					style="background-color: white;border-radius: 10px;width: 35vw;margin: 2vw 2vw 2vw 2vw;padding: 3vw;display: flex;flex-direction: column;">
 					<view style="color: skyblue;font-size: 16px;margin-top: 2vw;">驾意险</view>
@@ -45,7 +45,7 @@
 				</view>
 				<view
 					style="background-color: white;border-radius: 10px;width: 45vw;margin: 2vw 2vw 2vw 2vw;padding: 2vw;display: flex;flex-direction: column;">
-					<view style="color: skyblue;font-size: 16px;margin-top: 2vw;">商业险</view>
+					<view style="color: mediumspringgreen;font-size: 16px;margin-top: 2vw;">商业险</view>
 					<view style="font-size: 12px;display: flex;flex-direction: row;margin-top: 3vw;color: #9e9e9e">保单号:
 						<view style="font-size: 10px;font-weight: bold;margin-left: 2vw;color: #404040;">
 							{{ indexInfo.commercial.policyNumber }}
