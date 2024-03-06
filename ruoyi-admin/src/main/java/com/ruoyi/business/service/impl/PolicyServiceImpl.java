@@ -165,7 +165,17 @@ public class PolicyServiceImpl implements IPolicyService {
     public boolean importPdf(List<MultipartFile> multipartFiles) throws IOException {
         int successCount = 0;
         for (MultipartFile multipartFile : multipartFiles) {
-            importPdf(multipartFile.getInputStream());
+            //判断文件类型是否正确
+            if (Optional.ofNullable(multipartFile)
+                    .map(MultipartFile::getOriginalFilename)
+                    .map(fileName -> fileName.substring(fileName.lastIndexOf(".")))
+                    .map(fileType -> !".pdf".equalsIgnoreCase(fileType))
+                    .orElse(false)) {
+                continue;
+            }
+            if (multipartFile != null) {
+                importPdf(multipartFile.getInputStream());
+            }
             successCount++;
         }
         return multipartFiles.size() == successCount;
