@@ -226,6 +226,12 @@
 					this.indexInfo.servicePhone = res.servicePhone;
 					this.indexInfo.stayDays = getDistanceDays(this.indexInfo.entryDate, new Date()).toFixed(0)
 					this.indexInfo.freeDays = getDistanceDays(this.indexInfo.leaveDate, new Date()).toFixed(0)
+				}).catch(e => {
+					uni.setStorageSync('isLogin', false)
+					uni.showToast({
+						icon: 'error',
+						title: '登录信息过期'
+					})
 				})
 			},
 			onPolicyListClick() {
@@ -313,8 +319,8 @@
 				console.log('提交入境信息', this.submit.entryInfo)
 				saveEntry(this.submit.entryInfo).then(res => {
 					console.log('提交入境信息结果', res);
-						this.popup.entryInfo = false;
-						this.refresh();
+					this.popup.entryInfo = false;
+					this.refresh();
 				})
 			},
 			onPolicyServicePhoneClick() {
