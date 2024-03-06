@@ -1,67 +1,60 @@
 <template>
 	<view class="content" style="background-color: ghostwhite;height: 100vh;justify-content: start;">
 		<view style="display: flex;flex-direction: column;">
-			<view style="height: 50vh;display: flex;flex-direction: row;">
+			<view style="height: 22vh;display: flex;flex-direction: row;">
 				<view @click="onEntryInfoClick()"
 					style="background-color: white;border-radius: 10px;width: 35vw;margin: 2vw 2vw 2vw 2vw;padding: 3vw;display: flex;flex-direction: column;">
 					<view style="display: flex;flex-direction: row;align-items: center;margin-top: 2vw;">
 						<image src="../../static/_保险订单.png" style="width: 7vw;height: 7vw;" />
-						<view style="margin-left: 5px;font-weight: bold;">为您保障</view>
+						<view style="margin-left: 5px;font-weight: bold;">车辆信息</view>
 					</view>
 					<view style="margin-top: 2vw;margin-top: 5vw;color: #9e9e9e;font-size: 14px;">车牌:</view>
-					<view style="font-weight: bold;margin-top: 1vw;color: #404040;">{{indexInfo.numberPlate}}</view>
-					<view style="margin-top: 2vw;margin-top: 5vw;color: #9e9e9e;font-size: 14px;">当年已停留天数</view>
-					<view style="font-weight: bold;margin-top: 1vw;display: flex;flex-direction: row;color: #404040;">
-						<view style="color: skyblue;margin-right: 2vw;">{{ indexInfo.stayDays }}</view>天
-					</view>
-					<view style="margin-top: 2vw;margin-top: 5vw;color: #9e9e9e;font-size: 14px;">当年可停留天数</view>
-					<view style="font-weight: bold;margin-top: 1vw;display: flex;flex-direction: row;color: #404040;">
-						<view style="color: skyblue;margin-right: 2vw;">{{ indexInfo.freeDays }}</view>天
-					</view>
+					<view style="font-weight: bold;margin-top: 1vw;color: #404040;">{{indexInfo.customer.numberPlate}}</view>
 				</view>
-				<view @click="onEntryInfoClick()"
+				<view
 					style="background-color: white;border-radius: 10px;width: 45vw;margin: 2vw 2vw 2vw 2vw;padding: 2vw;display: flex;flex-direction: column;">
-					<view style="color: skyblue;font-size: 16px;margin-top: 2vw;">保单信息</view>
-					<view style="font-size: 12px;display: flex;flex-direction: row;margin-top: 3vw;color: #9e9e9e">车牌:
-						<view style="font-size: 12px;font-weight: bold;margin-left: 2vw;color: #404040;">
-							{{indexInfo.numberPlate}}
-						</view>
-					</view>
-					<view style="font-size: 12px;display: flex;flex-direction: row;margin-top: 3vw;color: #9e9e9e">入境日期:
-						<view style="font-size: 12px;font-weight: bold;margin-left: 2vw;color: #404040;">
-							{{ indexInfo.entryDate }}
-						</view>
-					</view>
-					<view style="font-size: 12px;display: flex;flex-direction: row;margin-top: 3vw;color: #9e9e9e">离境日期:
-						<view style="font-size: 12px;font-weight: bold;margin-left: 2vw;color: #404040;">
-							{{ indexInfo.leaveDate }}
-						</view>
-					</view>
-					<view style="font-size: 12px;display: flex;flex-direction: row;margin-top: 3vw;color: #9e9e9e">验车状态:
-						<view style="font-size: 12px;font-weight: bold;margin-left: 2vw;color: #404040;">
-							{{ indexInfo.checkStatus }}
-						</view>
-					</view>
-					<view style="font-size: 12px;display: flex;flex-direction: row;margin-top: 3vw;color: #9e9e9e">保险状态:
-						<view style="font-size: 12px;font-weight: bold;margin-left: 2vw;color: #404040;">
-							{{ indexInfo.policyStatus }}
-						</view>
-					</view>
+					<view style="color: skyblue;font-size: 16px;margin-top: 2vw;">交强险</view>
 					<view style="font-size: 12px;display: flex;flex-direction: row;margin-top: 3vw;color: #9e9e9e">保单号:
-						<view style="font-size: 12px;font-weight: bold;margin-left: 2vw;color: #404040;">
-							{{ indexInfo.policyNumber }}
+						<view style="font-size: 10px;font-weight: bold;margin-left: 2vw;color: #404040;">
+							{{ indexInfo.compulsory.policyNumber }}
 						</view>
 					</view>
 					<view style="font-size: 12px;display: flex;flex-direction: row;margin-top: 3vw;color: #9e9e9e">
 						保险截止日期:
 						<view style="font-size: 12px;font-weight: bold;margin-left: 2vw;color: #404040;">
-							{{ indexInfo.policyEndDate }}
+							{{ indexInfo.compulsory.policyEndTime }}
+						</view>
+					</view>
+				</view>
+			</view>
+			<view style="height: 22vh;display: flex;flex-direction: row;">
+				<view
+					style="background-color: white;border-radius: 10px;width: 35vw;margin: 2vw 2vw 2vw 2vw;padding: 3vw;display: flex;flex-direction: column;">
+					<view style="color: skyblue;font-size: 16px;margin-top: 2vw;">驾意险</view>
+					<view style="font-size: 12px;display: flex;flex-direction: row;margin-top: 3vw;color: #9e9e9e">保单号:
+						<view style="font-size: 10px;font-weight: bold;margin-left: 2vw;color: #404040;">
+							{{ indexInfo.accident.policyNumber }}
 						</view>
 					</view>
 					<view style="font-size: 12px;display: flex;flex-direction: row;margin-top: 3vw;color: #9e9e9e">
-						下次验单日期:
+						保险截止日期:
 						<view style="font-size: 12px;font-weight: bold;margin-left: 2vw;color: #404040;">
-							{{ indexInfo.nextCheckDate }}
+							{{ indexInfo.accident.policyEndTime }}
+						</view>
+					</view>
+				</view>
+				<view
+					style="background-color: white;border-radius: 10px;width: 45vw;margin: 2vw 2vw 2vw 2vw;padding: 2vw;display: flex;flex-direction: column;">
+					<view style="color: skyblue;font-size: 16px;margin-top: 2vw;">商业险</view>
+					<view style="font-size: 12px;display: flex;flex-direction: row;margin-top: 3vw;color: #9e9e9e">保单号:
+						<view style="font-size: 10px;font-weight: bold;margin-left: 2vw;color: #404040;">
+							{{ indexInfo.commercial.policyNumber }}
+						</view>
+					</view>
+					<view style="font-size: 12px;display: flex;flex-direction: row;margin-top: 3vw;color: #9e9e9e">
+						保险截止日期:
+						<view style="font-size: 12px;font-weight: bold;margin-left: 2vw;color: #404040;">
+							{{ indexInfo.commercial.policyEndTime }}
 						</view>
 					</view>
 				</view>
@@ -115,21 +108,15 @@
 					@click="popup.customerService=false">取消</button>
 			</view>
 		</zwy-popup>
-		<zwy-popup :ishide="popup.entryInfo" radius="16rpx" width="80vw" height="40vh">
+		<zwy-popup :ishide="popup.entryInfo" radius="16rpx" width="80vw" height="30vh">
 			<view
 				style="width: 72vw;height: 6vh;display: flex;flex-direction: row;padding: 4vw;justify-content: center;align-items: center;">
-				<view style="font-size: 18px;margin-right: 2vw;font-weight: bold;">入境信息录入</view>
+				<view style="font-size: 18px;margin-right: 2vw;font-weight: bold;">车牌设置</view>
 			</view>
 			<view
-				style="width: 72vw;height: 2vh;display: flex;flex-direction: row;padding: 4vw;justify-content: left;align-items: center;">
-				<view style="font-size: 12px;margin-right: 2vw;">入境车牌号:</view>
+				style="width: 72vw;height: 4vh;display: flex;flex-direction: row;padding: 4vw;justify-content: left;align-items: center;">
+				<view style="font-size: 12px;margin-right: 2vw;">车牌号:</view>
 				<input class="uni-input" style="font-size: 12px;" @input="onPlateInput" focus placeholder="请输入车牌号码" />
-			</view>
-			<view
-				style="width: 72vw;height: 5vh;display: flex;flex-direction: row;padding: 4vw;justify-content: left;align-items: center;">
-				<view style="font-size: 12px;margin-right: 2vw;">入离境时间:</view>
-				<uni-datetime-picker v-model="submit.entryInfo.entryTimeRange" type="datetimerange"
-					rangeSeparator="-" />
 			</view>
 			<view style="display: flex;flex-direction: row;align-items: center;">
 				<button type="primary" style="background-color: mediumseagreen;width: 30vw;"
@@ -165,24 +152,25 @@
 				submit: {
 					entryInfo: {
 						numberPlate: "",
-						entryDate: null,
-						leaveDate: null,
-						entryTimeRange: "",
 					}
 				},
 				isLogin: false,
 				indexInfo: {
-					numberPlate: "",
-					entryDate: "",
-					leaveDate: "",
-					checkStatus: "",
-					policyStatus: "",
-					policyNumber: "",
-					policyEndDate: "",
-					nextCheckDate: "",
-					servicePhone: "",
-					stayDays: "",
-					freeDays: "",
+					customer: {
+						numberPlate: "未设置",
+					},
+					compulsory: {
+						policyNumber: "无",
+						policyEndTime: "无",
+					},
+					accident: {
+						policyNumber: "无",
+						policyEndTime: "无",
+					},
+					commercial: {
+						policyNumber: "无",
+						policyEndTime: "无",
+					},
 				},
 				policyUpload: {
 					fileList: [],
@@ -216,30 +204,20 @@
 				}
 				getInfo().then(res => {
 					if (res.entry !== null) {
-						this.indexInfo.numberPlate = res.entry.numberPlate;
-						this.indexInfo.entryDate = res.entry.entryDate;
-						this.indexInfo.leaveDate = res.entry.leaveDate;
-						this.indexInfo.checkStatus = res.entry.checkStatus === '0' ? '未验车' : '已验车';
-						this.indexInfo.policyStatus = res.entry.policyStatus === '0' ? '未投保' : '已投保';
-						this.indexInfo.policyNumber = res.entry.policyNumber;
-						this.indexInfo.policyEndDate = res.entry.policyEndDate;
-						this.indexInfo.nextCheckDate = res.entry.nextCheckDate;
 						this.indexInfo.servicePhone = res.servicePhone;
-						this.indexInfo.stayDays = getDistanceDays(this.indexInfo.entryDate, new Date()).toFixed(0)
-						this.indexInfo.freeDays = getDistanceDays(this.indexInfo.leaveDate, new Date()).toFixed(0)
-					} else {
-						this.indexInfo.numberPlate = '待录入入境信息';
-						this.indexInfo.entryDate = '空';
-						this.indexInfo.leaveDate = '空';
-						this.indexInfo.checkStatus = '空';
-						this.indexInfo.policyStatus = '空';
-						this.indexInfo.policyNumber = '点击录入入境信息';
-						this.indexInfo.policyEndDate = '空';
-						this.indexInfo.nextCheckDate = '空';
-						this.indexInfo.servicePhone = res.servicePhone;
-						this.indexInfo.stayDays = '0'
-						this.indexInfo.freeDays = '0'
-					}
+						if (res.customer !== undefined && res.customer !== null) {
+							this.indexInfo.customer = res.customer;
+						}
+						if (res.compulsory !== undefined && res.compulsory !== null) {
+							this.indexInfo.compulsory = res.compulsory;
+						}
+						if (res.accident !== undefined && res.accident !== null) {
+							this.indexInfo.accident = res.accident;
+						}
+						if (res.commercial !== undefined && res.commercial !== null) {
+							this.indexInfo.commercial = res.commercial;
+						}
+					} else {}
 				}).catch(e => {
 					console.log('获取信息异常', e)
 					uni.setStorageSync('isLogin', false)
@@ -329,8 +307,6 @@
 				this.popup.entryInfo = true;
 			},
 			subimeEntryInfo() {
-				this.submit.entryInfo.entryDate = this.submit.entryInfo.entryTimeRange[0]
-				this.submit.entryInfo.leaveDate = this.submit.entryInfo.entryTimeRange[1]
 				console.log('提交入境信息', this.submit.entryInfo)
 				saveEntry(this.submit.entryInfo).then(res => {
 					console.log('提交入境信息结果', res);
