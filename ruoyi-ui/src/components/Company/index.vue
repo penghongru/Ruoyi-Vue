@@ -326,7 +326,7 @@
       <el-table-column label="收款账户开户行" align="center" prop="bankCreate" />
       <el-table-column label="税号" align="center" prop="taxId" />
       <el-table-column label="公司名称" align="center" prop="companyName" />
-      <el-table-column label="有效期类型: 0-到期失效;1-长期" align="center" prop="availableType">
+      <el-table-column label="有效期类型" align="center" prop="availableType">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.jiayuhua_licence_available_type" :value="scope.row.availableType"/>
         </template>
@@ -353,7 +353,7 @@
       <el-table-column label="传真" align="center" prop="fax" />
       <el-table-column label="我司负责人id" align="center" prop="responsePersonId" />
       <el-table-column label="我司负责人名称" align="center" prop="responsePersonName" />
-      <el-table-column label="所属: 0-北方;1-南方" align="center" prop="belong">
+      <el-table-column label="所属" align="center" prop="belong">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.jiayuhua_company_belong" :value="scope.row.belong"/>
         </template>
@@ -411,18 +411,8 @@
     <!-- 添加或修改公司对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="公司类型: 0-供应商;1-融资单位;2-车队;3-船务公司;4-订舱代理公司;5-衡重公司;6-仓储公司;7-保险公司;8-港口;9-销售客户" prop="companyType">
-          <el-select v-model="form.companyType" placeholder="请选择公司类型: 0-供应商;1-融资单位;2-车队;3-船务公司;4-订舱代理公司;5-衡重公司;6-仓储公司;7-保险公司;8-港口;9-销售客户">
-            <el-option
-              v-for="dict in dict.type.jiayuhua_company_type"
-              :key="dict.value"
-              :label="dict.label"
-              :value="dict.value"
-            ></el-option>
-          </el-select>
-        </el-form-item>
-        <el-form-item label="公司性质: 0-民办;1-国企;2-个人" prop="companyNature">
-          <el-select v-model="form.companyNature" placeholder="请选择公司性质: 0-民办;1-国企;2-个人">
+        <el-form-item label="公司性质" prop="companyNature">
+          <el-select v-model="form.companyNature" placeholder="请选择公司性质">
             <el-option
               v-for="dict in dict.type.jiayuhua_company_nature"
               :key="dict.value"
@@ -446,8 +436,8 @@
         <el-form-item label="公司名称" prop="companyName">
           <el-input v-model="form.companyName" placeholder="请输入公司名称" />
         </el-form-item>
-        <el-form-item label="有效期类型: 0-到期失效;1-长期" prop="availableType">
-          <el-select v-model="form.availableType" placeholder="请选择有效期类型: 0-到期失效;1-长期">
+        <el-form-item label="有效期类型" prop="availableType">
+          <el-select v-model="form.availableType" placeholder="请选择有效期类型">
             <el-option
               v-for="dict in dict.type.jiayuhua_licence_available_type"
               :key="dict.value"
@@ -508,8 +498,8 @@
         <el-form-item label="我司负责人名称" prop="responsePersonName">
           <el-input v-model="form.responsePersonName" placeholder="请输入我司负责人名称" />
         </el-form-item>
-        <el-form-item label="所属: 0-北方;1-南方" prop="belong">
-          <el-select v-model="form.belong" placeholder="请选择所属: 0-北方;1-南方">
+        <el-form-item label="所属" prop="belong">
+          <el-select v-model="form.belong" placeholder="请选择所属">
             <el-option
               v-for="dict in dict.type.jiayuhua_company_belong"
               :key="dict.value"
@@ -518,51 +508,61 @@
             ></el-option>
           </el-select>
         </el-form-item>
-        <el-form-item label="所属销售片区id" prop="saleAreaId">
-          <el-input v-model="form.saleAreaId" placeholder="请输入所属销售片区id" />
-        </el-form-item>
-        <el-form-item label="所属销售片区名称" prop="saleAreaName">
-          <el-input v-model="form.saleAreaName" placeholder="请输入所属销售片区名称" />
-        </el-form-item>
-        <el-form-item label="协议有效期" prop="agreementAvailableDate">
-          <el-date-picker clearable
-            v-model="form.agreementAvailableDate"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择协议有效期">
-          </el-date-picker>
-        </el-form-item>
-        <el-form-item label="付款委托有效期" prop="paymentAvailableDate">
-          <el-date-picker clearable
-            v-model="form.paymentAvailableDate"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择付款委托有效期">
-          </el-date-picker>
-        </el-form-item>
-        <el-form-item label="道路运输许可" prop="roadTransportPermit">
-          <el-input v-model="form.roadTransportPermit" placeholder="请输入道路运输许可" />
-        </el-form-item>
-        <el-form-item label="粮食收购许可" prop="grainPurchasePermit">
-          <el-input v-model="form.grainPurchasePermit" placeholder="请输入粮食收购许可" />
-        </el-form-item>
-        <el-form-item label="粮食收购许可有效期" prop="grainPurchasePermitDate">
-          <el-date-picker clearable
-            v-model="form.grainPurchasePermitDate"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择粮食收购许可有效期">
-          </el-date-picker>
-        </el-form-item>
-        <el-form-item label="销售客户授信额度" prop="creditsAmount">
-          <el-input v-model="form.creditsAmount" placeholder="请输入销售客户授信额度" />
-        </el-form-item>
-        <el-form-item label="销售客户所属区域港口id" prop="portId">
-          <el-input v-model="form.portId" placeholder="请输入销售客户所属区域港口id" />
-        </el-form-item>
-        <el-form-item label="销售客户所属区域港口名称" prop="portName">
-          <el-input v-model="form.portName" placeholder="请输入销售客户所属区域港口名称" />
-        </el-form-item>
+        <template v-if="9">
+          <el-form-item label="所属销售片区id" prop="saleAreaId">
+            <el-input v-model="form.saleAreaId" placeholder="请输入所属销售片区id" />
+          </el-form-item>
+          <el-form-item label="所属销售片区名称" prop="saleAreaName">
+            <el-input v-model="form.saleAreaName" placeholder="请输入所属销售片区名称" />
+          </el-form-item>
+        </template>
+        <template v-if="type === '1'">
+          <el-form-item label="协议有效期" prop="agreementAvailableDate">
+            <el-date-picker clearable
+                            v-model="form.agreementAvailableDate"
+                            type="date"
+                            value-format="yyyy-MM-dd"
+                            placeholder="请选择协议有效期">
+            </el-date-picker>
+          </el-form-item>
+          <el-form-item label="付款委托有效期" prop="paymentAvailableDate">
+            <el-date-picker clearable
+                            v-model="form.paymentAvailableDate"
+                            type="date"
+                            value-format="yyyy-MM-dd"
+                            placeholder="请选择付款委托有效期">
+            </el-date-picker>
+          </el-form-item>
+        </template>
+        <template v-if="2">
+          <el-form-item label="道路运输许可" prop="roadTransportPermit">
+            <el-input v-model="form.roadTransportPermit" placeholder="请输入道路运输许可" />
+          </el-form-item>
+        </template>
+        <template v-if="type === '0'">
+          <el-form-item label="粮食收购许可" prop="grainPurchasePermit">
+            <el-input v-model="form.grainPurchasePermit" placeholder="请输入粮食收购许可" />
+          </el-form-item>
+          <el-form-item label="粮食收购许可有效期" prop="grainPurchasePermitDate">
+            <el-date-picker clearable
+                            v-model="form.grainPurchasePermitDate"
+                            type="date"
+                            value-format="yyyy-MM-dd"
+                            placeholder="请选择粮食收购许可有效期">
+            </el-date-picker>
+          </el-form-item>
+        </template>
+        <template v-if="type === '9'">
+          <el-form-item label="销售客户授信额度" prop="creditsAmount">
+            <el-input v-model="form.creditsAmount" placeholder="请输入销售客户授信额度" />
+          </el-form-item>
+          <el-form-item label="销售客户所属区域港口id" prop="portId">
+            <el-input v-model="form.portId" placeholder="请输入销售客户所属区域港口id" />
+          </el-form-item>
+          <el-form-item label="销售客户所属区域港口名称" prop="portName">
+            <el-input v-model="form.portName" placeholder="请输入销售客户所属区域港口名称" />
+          </el-form-item>
+        </template>
         <el-form-item label="附件信息" prop="extra">
           <el-input v-model="form.extra" type="textarea" placeholder="请输入内容" />
         </el-form-item>
