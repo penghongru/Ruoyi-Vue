@@ -215,17 +215,38 @@
 					return;
 				}
 				getInfo().then(res => {
-					this.indexInfo.numberPlate = res.entry.numberPlate;
-					this.indexInfo.entryDate = res.entry.entryDate;
-					this.indexInfo.leaveDate = res.entry.leaveDate;
-					this.indexInfo.checkStatus = res.entry.checkStatus === '0' ? '未验车' : '已验车';
-					this.indexInfo.policyStatus = res.entry.policyStatus === '0' ? '未投保' : '已投保';
-					this.indexInfo.policyNumber = res.entry.policyNumber;
-					this.indexInfo.policyEndDate = res.entry.policyEndDate;
-					this.indexInfo.nextCheckDate = res.entry.nextCheckDate;
-					this.indexInfo.servicePhone = res.servicePhone;
-					this.indexInfo.stayDays = getDistanceDays(this.indexInfo.entryDate, new Date()).toFixed(0)
-					this.indexInfo.freeDays = getDistanceDays(this.indexInfo.leaveDate, new Date()).toFixed(0)
+					if (res.entry !== null) {
+						this.indexInfo.numberPlate = res.entry.numberPlate;
+						this.indexInfo.entryDate = res.entry.entryDate;
+						this.indexInfo.leaveDate = res.entry.leaveDate;
+						this.indexInfo.checkStatus = res.entry.checkStatus === '0' ? '未验车' : '已验车';
+						this.indexInfo.policyStatus = res.entry.policyStatus === '0' ? '未投保' : '已投保';
+						this.indexInfo.policyNumber = res.entry.policyNumber;
+						this.indexInfo.policyEndDate = res.entry.policyEndDate;
+						this.indexInfo.nextCheckDate = res.entry.nextCheckDate;
+						this.indexInfo.servicePhone = res.servicePhone;
+						this.indexInfo.stayDays = getDistanceDays(this.indexInfo.entryDate, new Date()).toFixed(0)
+						this.indexInfo.freeDays = getDistanceDays(this.indexInfo.leaveDate, new Date()).toFixed(0)
+					} else {
+						this.indexInfo.numberPlate = '待录入入境信息';
+						this.indexInfo.entryDate = '空';
+						this.indexInfo.leaveDate = '空';
+						this.indexInfo.checkStatus = '空';
+						this.indexInfo.policyStatus = '空';
+						this.indexInfo.policyNumber = '点击录入入境信息';
+						this.indexInfo.policyEndDate = '空';
+						this.indexInfo.nextCheckDate = '空';
+						this.indexInfo.servicePhone = res.servicePhone;
+						this.indexInfo.stayDays = '0'
+						this.indexInfo.freeDays = '0'
+					}
+				}).catch(e => {
+					console.log('获取信息异常', e)
+					uni.setStorageSync('isLogin', false)
+					uni.showToast({
+						icon: 'error',
+						title: '登录信息过期'
+					})
 				})
 			},
 			onPolicyListClick() {
@@ -313,8 +334,8 @@
 				console.log('提交入境信息', this.submit.entryInfo)
 				saveEntry(this.submit.entryInfo).then(res => {
 					console.log('提交入境信息结果', res);
-						this.popup.entryInfo = false;
-						this.refresh();
+					this.popup.entryInfo = false;
+					this.refresh();
 				})
 			},
 			onPolicyServicePhoneClick() {
