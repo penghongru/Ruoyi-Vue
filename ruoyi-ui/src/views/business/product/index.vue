@@ -15,7 +15,7 @@
       </el-form-item>
     </el-form>
 
-    <el-row :gutter="10" class="mb8">
+    <el-row :gutter="10" class="mb8" v-if="!singleSelect">
       <el-col :span="1.5">
         <el-button
           type="primary"
@@ -61,19 +61,11 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="productList" @selection-change="handleSelectionChange">
+    <el-table v-loading="loading" :data="productList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column fixed label="No." type="index" width="55" align="center" />
-<!--      <el-table-column label="商品ID" align="center" prop="productId" />-->
-
       <el-table-column label="商品名称" align="center" prop="productName" />
-      <el-table-column label="备注" align="center" >
-        <template v-slot="scope">
-          <p v-html="scope.row.remark"></p>
-        </template>
-
-      </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="备注" align="center" prop="remark" />
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width"  v-if="!singleSelect">
         <template slot-scope="scope">
           <el-button
             size="mini"
@@ -124,6 +116,13 @@ import {addProduct, delProduct, getProduct, listProduct, updateProduct} from "@/
 
 export default {
   name: "Product",
+  props: {
+    // 数量限制
+    singleSelect: {
+      type: Boolean,
+      default: false,
+    },
+  },
   data() {
     return {
       // 遮罩层
@@ -203,6 +202,12 @@ export default {
       this.ids = selection.map(item => item.productId)
       this.single = selection.length!==1
       this.multiple = !selection.length
+    },
+    onRowClick(row){
+      if (!this.singleSelect) {
+        return;
+      }
+      this.$emit('onSingleSelect',row)
     },
     /** 新增按钮操作 */
     handleAdd() {

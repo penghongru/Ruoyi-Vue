@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="100px">
       <el-form-item label="销售区域名称" prop="saleAreaName">
         <el-input
           v-model="queryParams.saleAreaName"
@@ -15,7 +15,7 @@
       </el-form-item>
     </el-form>
 
-    <el-row :gutter="10" class="mb8">
+    <el-row :gutter="10" class="mb8" v-if="!singleSelect">
       <el-col :span="1.5">
         <el-button
           type="primary"
@@ -48,25 +48,24 @@
           v-hasPermi="['business:sales_area:remove']"
         >删除</el-button>
       </el-col>
-      <el-col :span="1.5">
-        <el-button
-          type="warning"
-          plain
-          icon="el-icon-download"
-          size="mini"
-          @click="handleExport"
-          v-hasPermi="['business:sales_area:export']"
-        >导出</el-button>
-      </el-col>
+<!--      <el-col :span="1.5">-->
+<!--        <el-button-->
+<!--          type="warning"-->
+<!--          plain-->
+<!--          icon="el-icon-download"-->
+<!--          size="mini"-->
+<!--          @click="handleExport"-->
+<!--          v-hasPermi="['business:sales_area:export']"-->
+<!--        >导出</el-button>-->
+<!--      </el-col>-->
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="sales_areaList" @selection-change="handleSelectionChange">
+    <el-table v-loading="loading" :data="sales_areaList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="销售区域ID" align="center" prop="saleAreaId" />
       <el-table-column label="销售区域名称" align="center" prop="saleAreaName" />
       <el-table-column label="备注" align="center" prop="remark" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width"  v-if="!singleSelect">
         <template slot-scope="scope">
           <el-button
             size="mini"
@@ -96,7 +95,7 @@
 
     <!-- 添加或修改销售区域对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="80px">
+      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-form-item label="销售区域名称" prop="saleAreaName">
           <el-input v-model="form.saleAreaName" placeholder="请输入销售区域名称" />
         </el-form-item>
@@ -117,6 +116,13 @@ import {addSales_area, delSales_area, getSales_area, listSales_area, updateSales
 
 export default {
   name: "Sales_area",
+  props: {
+    // 数量限制
+    singleSelect: {
+      type: Boolean,
+      default: false,
+    },
+  },
   data() {
     return {
       // 遮罩层
@@ -197,6 +203,12 @@ export default {
       this.single = selection.length!==1
       this.multiple = !selection.length
     },
+    onRowClick(row){
+      if (!this.singleSelect) {
+        return;
+      }
+      this.$emit('onSingleSelect',row)
+    },
     /** 新增按钮操作 */
     handleAdd() {
       this.reset();
@@ -236,12 +248,13 @@ export default {
     /** 删除按钮操作 */
     handleDelete(row) {
       const saleAreaIds = row.saleAreaId || this.ids;
-      this.$modal.confirm('是否确认删除销售区域编号为"' + saleAreaIds + '"的数据项？').then(function() {
+      this.$modal.confirm('是否确认删除销售区域编号为"' + saleAreaIds + '"的数据项？').then(function () {
         return delSales_area(saleAreaIds);
       }).then(() => {
         this.getList();
         this.$modal.msgSuccess("删除成功");
-      }).catch(() => {});
+      }).catch(() => {
+      });
     },
     /** 导出按钮操作 */
     handleExport() {
