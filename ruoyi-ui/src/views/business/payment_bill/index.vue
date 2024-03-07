@@ -1,14 +1,6 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="付款公司id" prop="companyId">
-        <el-input
-          v-model="queryParams.companyId"
-          placeholder="请输入付款公司id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
+    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="100px">
       <el-form-item label="付款公司名称" prop="companyName">
         <el-input
           v-model="queryParams.companyName"
@@ -17,8 +9,8 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="付款类型: 0-采购费用;1-仓库租金;2-入库费用;3-出库费用;4-陆运费用;5-海运费用;6-代订费用;7-港口费用" prop="paymentType">
-        <el-select v-model="queryParams.paymentType" placeholder="请选择付款类型: 0-采购费用;1-仓库租金;2-入库费用;3-出库费用;4-陆运费用;5-海运费用;6-代订费用;7-港口费用" clearable>
+      <el-form-item label="付款类型" prop="paymentType">
+        <el-select v-model="queryParams.paymentType" placeholder="请选择付款类型" clearable>
           <el-option
             v-for="dict in dict.type.jiayuhua_payment_type"
             :key="dict.value"
@@ -26,14 +18,6 @@
             :value="dict.value"
           />
         </el-select>
-      </el-form-item>
-      <el-form-item label="来源id" prop="originId">
-        <el-input
-          v-model="queryParams.originId"
-          placeholder="请输入来源id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
       </el-form-item>
       <el-form-item label="来源名称" prop="originName">
         <el-input
@@ -59,8 +43,8 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="发票状态: 0-未开票;1-已开票" prop="billStatus">
-        <el-select v-model="queryParams.billStatus" placeholder="请选择发票状态: 0-未开票;1-已开票" clearable>
+      <el-form-item label="发票状态" prop="billStatus">
+        <el-select v-model="queryParams.billStatus" placeholder="请选择发票状态" clearable>
           <el-option
             v-for="dict in dict.type.jiayuhua_bill_status"
             :key="dict.value"
@@ -97,7 +81,7 @@
       </el-form-item>
     </el-form>
 
-    <el-row :gutter="10" class="mb8">
+    <el-row :gutter="10" class="mb8" >
       <el-col :span="1.5">
         <el-button
           type="primary"
@@ -130,34 +114,31 @@
           v-hasPermi="['business:payment_bill:remove']"
         >删除</el-button>
       </el-col>
-      <el-col :span="1.5">
-        <el-button
-          type="warning"
-          plain
-          icon="el-icon-download"
-          size="mini"
-          @click="handleExport"
-          v-hasPermi="['business:payment_bill:export']"
-        >导出</el-button>
-      </el-col>
+<!--      <el-col :span="1.5">-->
+<!--        <el-button-->
+<!--          type="warning"-->
+<!--          plain-->
+<!--          icon="el-icon-download"-->
+<!--          size="mini"-->
+<!--          @click="handleExport"-->
+<!--          v-hasPermi="['business:payment_bill:export']"-->
+<!--        >导出</el-button>-->
+<!--      </el-col>-->
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="payment_billList" @selection-change="handleSelectionChange">
+    <el-table v-loading="loading" :data="payment_billList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="收款单ID" align="center" prop="paymentBillId" />
-      <el-table-column label="付款公司id" align="center" prop="companyId" />
       <el-table-column label="付款公司名称" align="center" prop="companyName" />
-      <el-table-column label="付款类型: 0-采购费用;1-仓库租金;2-入库费用;3-出库费用;4-陆运费用;5-海运费用;6-代订费用;7-港口费用" align="center" prop="paymentType">
+      <el-table-column label="付款类型" align="center" prop="paymentType">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.jiayuhua_payment_type" :value="scope.row.paymentType"/>
         </template>
       </el-table-column>
-      <el-table-column label="来源id" align="center" prop="originId" />
       <el-table-column label="来源名称" align="center" prop="originName" />
       <el-table-column label="总金额" align="center" prop="totalAmount" />
       <el-table-column label="已付款金额" align="center" prop="receiveAmount" />
-      <el-table-column label="发票状态: 0-未开票;1-已开票" align="center" prop="billStatus">
+      <el-table-column label="发票状态" align="center" prop="billStatus">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.jiayuhua_bill_status" :value="scope.row.billStatus"/>
         </template>
@@ -172,7 +153,7 @@
           <span>{{ parseTime(scope.row.endDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" >
         <template slot-scope="scope">
           <el-button
             size="mini"
@@ -203,14 +184,11 @@
     <!-- 添加或修改付款单对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="付款公司id" prop="companyId">
-          <el-input v-model="form.companyId" placeholder="请输入付款公司id" />
-        </el-form-item>
         <el-form-item label="付款公司名称" prop="companyName">
           <el-input v-model="form.companyName" placeholder="请输入付款公司名称" />
         </el-form-item>
-        <el-form-item label="付款类型: 0-采购费用;1-仓库租金;2-入库费用;3-出库费用;4-陆运费用;5-海运费用;6-代订费用;7-港口费用" prop="paymentType">
-          <el-select v-model="form.paymentType" placeholder="请选择付款类型: 0-采购费用;1-仓库租金;2-入库费用;3-出库费用;4-陆运费用;5-海运费用;6-代订费用;7-港口费用">
+        <el-form-item label="付款类型" prop="paymentType">
+          <el-select v-model="form.paymentType" placeholder="请选择付款类型">
             <el-option
               v-for="dict in dict.type.jiayuhua_payment_type"
               :key="dict.value"
@@ -218,9 +196,6 @@
               :value="dict.value"
             ></el-option>
           </el-select>
-        </el-form-item>
-        <el-form-item label="来源id" prop="originId">
-          <el-input v-model="form.originId" placeholder="请输入来源id" />
         </el-form-item>
         <el-form-item label="来源名称" prop="originName">
           <el-input v-model="form.originName" placeholder="请输入来源名称" />
@@ -231,7 +206,7 @@
         <el-form-item label="已付款金额" prop="receiveAmount">
           <el-input v-model="form.receiveAmount" placeholder="请输入已付款金额" />
         </el-form-item>
-        <el-form-item label="发票状态: 0-未开票;1-已开票" prop="billStatus">
+        <el-form-item label="发票状态" prop="billStatus">
           <el-radio-group v-model="form.billStatus">
             <el-radio
               v-for="dict in dict.type.jiayuhua_bill_status"
@@ -242,18 +217,18 @@
         </el-form-item>
         <el-form-item label="开票日期" prop="billDate">
           <el-date-picker clearable
-            v-model="form.billDate"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择开票日期">
+                          v-model="form.billDate"
+                          type="date"
+                          value-format="yyyy-MM-dd"
+                          placeholder="请选择开票日期">
           </el-date-picker>
         </el-form-item>
         <el-form-item label="付款截止日期" prop="endDate">
           <el-date-picker clearable
-            v-model="form.endDate"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择付款截止日期">
+                          v-model="form.endDate"
+                          type="date"
+                          value-format="yyyy-MM-dd"
+                          placeholder="请选择付款截止日期">
           </el-date-picker>
         </el-form-item>
         <el-form-item label="备注">
@@ -269,16 +244,17 @@
 </template>
 
 <script>
-import {
-  addPayment_bill,
-  delPayment_bill,
-  getPayment_bill,
-  listPayment_bill,
-  updatePayment_bill
-} from "@/api/business/payment_bill";
+import { listPayment_bill, getPayment_bill, delPayment_bill, addPayment_bill, updatePayment_bill } from "@/api/business/payment_bill";
 
 export default {
   name: "Payment_bill",
+  props: {
+    // 数量限制
+    singleSelect: {
+      type: Boolean,
+      default: false,
+    },
+  },
   dicts: ['jiayuhua_payment_type', 'jiayuhua_bill_status'],
   data() {
     return {
@@ -392,6 +368,12 @@ export default {
       this.ids = selection.map(item => item.paymentBillId)
       this.single = selection.length!==1
       this.multiple = !selection.length
+    },
+    onRowClick(row){
+      if (!this.singleSelect) {
+        return;
+      }
+      this.$emit('onSingleSelect',row)
     },
     /** 新增按钮操作 */
     handleAdd() {

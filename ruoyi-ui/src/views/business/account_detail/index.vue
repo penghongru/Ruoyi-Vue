@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="100px">
       <el-form-item label="付款账户" prop="paymentAccount">
         <el-input
           v-model="queryParams.paymentAccount"
@@ -39,7 +39,7 @@
       </el-form-item>
     </el-form>
 
-    <el-row :gutter="10" class="mb8">
+    <el-row :gutter="10" class="mb8" >
       <el-col :span="1.5">
         <el-button
           type="primary"
@@ -72,22 +72,21 @@
           v-hasPermi="['business:account_detail:remove']"
         >删除</el-button>
       </el-col>
-      <el-col :span="1.5">
-        <el-button
-          type="warning"
-          plain
-          icon="el-icon-download"
-          size="mini"
-          @click="handleExport"
-          v-hasPermi="['business:account_detail:export']"
-        >导出</el-button>
-      </el-col>
+<!--      <el-col :span="1.5">-->
+<!--        <el-button-->
+<!--          type="warning"-->
+<!--          plain-->
+<!--          icon="el-icon-download"-->
+<!--          size="mini"-->
+<!--          @click="handleExport"-->
+<!--          v-hasPermi="['business:account_detail:export']"-->
+<!--        >导出</el-button>-->
+<!--      </el-col>-->
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="account_detailList" @selection-change="handleSelectionChange">
+    <el-table v-loading="loading" :data="account_detailList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="账户明细ID" align="center" prop="accountDetailId" />
       <el-table-column label="付款账户" align="center" prop="paymentAccount" />
       <el-table-column label="付款账户名称" align="center" prop="paymentName" />
       <el-table-column label="收款账户" align="center" prop="receiveAccount" />
@@ -123,7 +122,7 @@
 
     <!-- 添加或修改账户明细对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="80px">
+      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-form-item label="付款账户" prop="paymentAccount">
           <el-input v-model="form.paymentAccount" placeholder="请输入付款账户" />
         </el-form-item>
@@ -152,16 +151,17 @@
 </template>
 
 <script>
-import {
-  addAccount_detail,
-  delAccount_detail,
-  getAccount_detail,
-  listAccount_detail,
-  updateAccount_detail
-} from "@/api/business/account_detail";
+import { listAccount_detail, getAccount_detail, delAccount_detail, addAccount_detail, updateAccount_detail } from "@/api/business/account_detail";
 
 export default {
   name: "Account_detail",
+  props: {
+    // 数量限制
+    singleSelect: {
+      type: Boolean,
+      default: false,
+    },
+  },
   data() {
     return {
       // 遮罩层
@@ -248,6 +248,12 @@ export default {
       this.ids = selection.map(item => item.accountDetailId)
       this.single = selection.length!==1
       this.multiple = !selection.length
+    },
+    onRowClick(row){
+      if (!this.singleSelect) {
+        return;
+      }
+      this.$emit('onSingleSelect',row)
     },
     /** 新增按钮操作 */
     handleAdd() {

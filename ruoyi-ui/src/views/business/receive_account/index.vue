@@ -72,22 +72,21 @@
           v-hasPermi="['business:receive_account:remove']"
         >删除</el-button>
       </el-col>
-      <el-col :span="1.5">
-        <el-button
-          type="warning"
-          plain
-          icon="el-icon-download"
-          size="mini"
-          @click="handleExport"
-          v-hasPermi="['business:receive_account:export']"
-        >导出</el-button>
-      </el-col>
+<!--      <el-col :span="1.5">-->
+<!--        <el-button-->
+<!--          type="warning"-->
+<!--          plain-->
+<!--          icon="el-icon-download"-->
+<!--          size="mini"-->
+<!--          @click="handleExport"-->
+<!--          v-hasPermi="['business:receive_account:export']"-->
+<!--        >导出</el-button>-->
+<!--      </el-col>-->
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="receive_accountList" @selection-change="handleSelectionChange">
+    <el-table v-loading="loading" :data="receive_accountList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="收款账户ID" align="center" prop="receiveAccountId" />
       <el-table-column label="收款账户" align="center" prop="account" />
       <el-table-column label="账户名称" align="center" prop="accountName" />
       <el-table-column label="账户全称" align="center" prop="fullName" />
@@ -148,16 +147,17 @@
 </template>
 
 <script>
-import {
-  addReceive_account,
-  delReceive_account,
-  getReceive_account,
-  listReceive_account,
-  updateReceive_account
-} from "@/api/business/receive_account";
+import { listReceive_account, getReceive_account, delReceive_account, addReceive_account, updateReceive_account } from "@/api/business/receive_account";
 
 export default {
   name: "Receive_account",
+  props: {
+    // 数量限制
+    singleSelect: {
+      type: Boolean,
+      default: false,
+    },
+  },
   data() {
     return {
       // 遮罩层
@@ -243,6 +243,12 @@ export default {
       this.ids = selection.map(item => item.receiveAccountId)
       this.single = selection.length!==1
       this.multiple = !selection.length
+    },
+    onRowClick(row){
+      if (!this.singleSelect) {
+        return;
+      }
+      this.$emit('onSingleSelect',row)
     },
     /** 新增按钮操作 */
     handleAdd() {
