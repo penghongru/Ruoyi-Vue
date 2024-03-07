@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="100px">
       <el-form-item label="公司性质" prop="companyNature">
         <el-select v-model="queryParams.companyNature" placeholder="请选择公司性质" clearable>
           <el-option
@@ -51,8 +51,8 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="有效期类型: 0-到期失效;1-长期" prop="availableType">
-        <el-select v-model="queryParams.availableType" placeholder="请选择有效期类型: 0-到期失效;1-长期" clearable>
+      <el-form-item label="有效期类型" prop="availableType">
+        <el-select v-model="queryParams.availableType" placeholder="请选择有效期类型" clearable>
           <el-option
             v-for="dict in dict.type.jiayuhua_licence_available_type"
             :key="dict.value"
@@ -163,8 +163,8 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="所属: 0-北方;1-南方" prop="belong">
-        <el-select v-model="queryParams.belong" placeholder="请选择所属: 0-北方;1-南方" clearable>
+      <el-form-item label="所属" prop="belong">
+        <el-select v-model="queryParams.belong" placeholder="请选择所属" clearable>
           <el-option
             v-for="dict in dict.type.jiayuhua_company_belong"
             :key="dict.value"
@@ -172,14 +172,6 @@
             :value="dict.value"
           />
         </el-select>
-      </el-form-item>
-      <el-form-item label="所属销售片区id" prop="saleAreaId">
-        <el-input
-          v-model="queryParams.saleAreaId"
-          placeholder="请输入所属销售片区id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
       </el-form-item>
       <el-form-item label="所属销售片区名称" prop="saleAreaName">
         <el-input
@@ -246,14 +238,6 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="销售客户所属区域港口id" prop="portId">
-        <el-input
-          v-model="queryParams.portId"
-          placeholder="请输入销售客户所属区域港口id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
       <el-form-item label="销售客户所属区域港口名称" prop="portName">
         <el-input
           v-model="queryParams.portName"
@@ -301,16 +285,16 @@
           v-hasPermi="['business:company:remove']"
         >删除</el-button>
       </el-col>
-      <el-col :span="1.5">
-        <el-button
-          type="warning"
-          plain
-          icon="el-icon-download"
-          size="mini"
-          @click="handleExport"
-          v-hasPermi="['business:company:export']"
-        >导出</el-button>
-      </el-col>
+<!--      <el-col :span="1.5">-->
+<!--        <el-button-->
+<!--          type="warning"-->
+<!--          plain-->
+<!--          icon="el-icon-download"-->
+<!--          size="mini"-->
+<!--          @click="handleExport"-->
+<!--          v-hasPermi="['business:company:export']"-->
+<!--        >导出</el-button>-->
+<!--      </el-col>-->
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
@@ -351,14 +335,12 @@
       <el-table-column label="邮箱" align="center" prop="email" />
       <el-table-column label="邮寄地址" align="center" prop="mainAddress" />
       <el-table-column label="传真" align="center" prop="fax" />
-      <el-table-column label="我司负责人id" align="center" prop="responsePersonId" />
       <el-table-column label="我司负责人名称" align="center" prop="responsePersonName" />
       <el-table-column label="所属" align="center" prop="belong">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.jiayuhua_company_belong" :value="scope.row.belong"/>
         </template>
       </el-table-column>
-      <el-table-column label="所属销售片区id" align="center" prop="saleAreaId" />
       <el-table-column label="所属销售片区名称" align="center" prop="saleAreaName" />
       <el-table-column label="协议有效期" align="center" prop="agreementAvailableDate" width="180">
         <template slot-scope="scope">
@@ -378,7 +360,6 @@
         </template>
       </el-table-column>
       <el-table-column label="销售客户授信额度" align="center" prop="creditsAmount" />
-      <el-table-column label="销售客户所属区域港口id" align="center" prop="portId" />
       <el-table-column label="销售客户所属区域港口名称" align="center" prop="portName" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
@@ -410,7 +391,7 @@
 
     <!-- 添加或修改公司对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="80px">
+      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-form-item label="公司性质" prop="companyNature">
           <el-select v-model="form.companyNature" placeholder="请选择公司性质">
             <el-option
