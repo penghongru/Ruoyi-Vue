@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
-PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ruoyi.business.mapper.FinanceAgreementMapper">
-    
+
     <resultMap type="FinanceAgreement" id="FinanceAgreementResult">
         <result property="financeAgreementId"    column="finance_agreement_id"    />
+        <result property="agreementNo"    column="agreement_no"    />
         <result property="companyId"    column="company_id"    />
         <result property="companyName"    column="company_name"    />
         <result property="agreementStartDate"    column="agreement_start_date"    />
@@ -19,28 +20,31 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectFinanceAgreementVo">
-        select finance_agreement_id, company_id, company_name, agreement_start_date, agreement_end_date, fee_detail, remark, create_by, create_time, update_by, update_time from jiayuhua_finance_agreement
+        select finance_agreement_id, agreement_no, company_id, company_name, agreement_start_date, agreement_end_date, fee_detail, remark, create_by, create_time, update_by, update_time from jiayuhua_finance_agreement
     </sql>
 
     <select id="selectFinanceAgreementList" parameterType="FinanceAgreement" resultMap="FinanceAgreementResult">
         <include refid="selectFinanceAgreementVo"/>
-        <where>  
+        <where>
+            <if test="agreementNo != null  and agreementNo != ''"> and agreement_no like concat('%', #{agreementNo}, '%')</if>
             <if test="companyId != null "> and company_id = #{companyId}</if>
             <if test="companyName != null  and companyName != ''"> and company_name like concat('%', #{companyName}, '%')</if>
             <if test="params.beginAgreementStartDate != null and params.beginAgreementStartDate != '' and params.endAgreementStartDate != null and params.endAgreementStartDate != ''"> and agreement_start_date between #{params.beginAgreementStartDate} and #{params.endAgreementStartDate}</if>
             <if test="params.beginAgreementEndDate != null and params.beginAgreementEndDate != '' and params.endAgreementEndDate != null and params.endAgreementEndDate != ''"> and agreement_end_date between #{params.beginAgreementEndDate} and #{params.endAgreementEndDate}</if>
+            <if test="feeDetail != null  and feeDetail != ''"> and fee_detail = #{feeDetail}</if>
         </where>
         order by create_time,update_time desc
     </select>
-    
+
     <select id="selectFinanceAgreementByFinanceAgreementId" parameterType="Long" resultMap="FinanceAgreementResult">
         <include refid="selectFinanceAgreementVo"/>
         where finance_agreement_id = #{financeAgreementId}
     </select>
-        
+
     <insert id="insertFinanceAgreement" parameterType="FinanceAgreement" useGeneratedKeys="true" keyProperty="financeAgreementId">
         insert into jiayuhua_finance_agreement
         <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="agreementNo != null">agreement_no,</if>
             <if test="companyId != null">company_id,</if>
             <if test="companyName != null">company_name,</if>
             <if test="agreementStartDate != null">agreement_start_date,</if>
@@ -51,8 +55,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
             <if test="updateTime != null">update_time,</if>
-         </trim>
+        </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="agreementNo != null">#{agreementNo},</if>
             <if test="companyId != null">#{companyId},</if>
             <if test="companyName != null">#{companyName},</if>
             <if test="agreementStartDate != null">#{agreementStartDate},</if>
@@ -63,12 +68,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
-         </trim>
+        </trim>
     </insert>
 
     <update id="updateFinanceAgreement" parameterType="FinanceAgreement">
         update jiayuhua_finance_agreement
         <trim prefix="SET" suffixOverrides=",">
+            <if test="agreementNo != null">agreement_no = #{agreementNo},</if>
             <if test="companyId != null">company_id = #{companyId},</if>
             <if test="companyName != null">company_name = #{companyName},</if>
             <if test="agreementStartDate != null">agreement_start_date = #{agreementStartDate},</if>
@@ -88,7 +94,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </delete>
 
     <delete id="deleteFinanceAgreementByFinanceAgreementIds" parameterType="String">
-        delete from jiayuhua_finance_agreement where finance_agreement_id in 
+        delete from jiayuhua_finance_agreement where finance_agreement_id in
         <foreach item="financeAgreementId" collection="array" open="(" separator="," close=")">
             #{financeAgreementId}
         </foreach>

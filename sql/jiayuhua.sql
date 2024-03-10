@@ -230,6 +230,7 @@ drop table if exists jiayuhua_finance_agreement;
 create table jiayuhua_finance_agreement
 (
     finance_agreement_id bigint(20) not null auto_increment comment '协议ID',
+    agreement_no         varchar(64) comment '融资协议号',
     company_id           bigint(20) comment '融资公司id',
     company_name         varchar(64) comment '融资公司名称',
     agreement_start_date datetime comment '协议开始时间',

@@ -1,21 +1,25 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="融资公司id" prop="companyId">
+      <el-form-item label="协议号" prop="agreementNo">
         <el-input
-          v-model="queryParams.companyId"
-          placeholder="请输入融资公司id"
+          v-model="queryParams.agreementNo"
+          placeholder="请输入协议号"
           clearable
+          readonly
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="融资公司名称" prop="companyName">
-        <el-input
-          v-model="queryParams.companyName"
-          placeholder="请输入融资公司名称"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="融资公司" prop="companyName">
+        <div @click="selectCompanyClick('0')">
+          <el-input
+            v-model="queryParams.companyName"
+            placeholder="请选择融资公司"
+            clearable
+            readonly
+            @keyup.enter.native="handleQuery"
+          />
+        </div>
       </el-form-item>
       <el-form-item label="协议开始时间">
         <el-date-picker
@@ -54,7 +58,8 @@
           size="mini"
           @click="handleAdd"
           v-hasPermi="['business:finance_agreement:add']"
-        >新增</el-button>
+        >新增
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -65,7 +70,8 @@
           :disabled="single"
           @click="handleUpdate"
           v-hasPermi="['business:finance_agreement:edit']"
-        >修改</el-button>
+        >修改
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -76,7 +82,8 @@
           :disabled="multiple"
           @click="handleDelete"
           v-hasPermi="['business:finance_agreement:remove']"
-        >删除</el-button>
+        >删除
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -86,16 +93,17 @@
           size="mini"
           @click="handleExport"
           v-hasPermi="['business:finance_agreement:export']"
-        >导出</el-button>
+        >导出
+        </el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="finance_agreementList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="协议ID" align="center" prop="financeAgreementId" />
-      <el-table-column label="融资公司id" align="center" prop="companyId" />
-      <el-table-column label="融资公司名称" align="center" prop="companyName" />
+    <el-table v-loading="loading" :data="finance_agreementList" @selection-change="handleSelectionChange"
+              @row-click="onRowClick">
+      <el-table-column type="selection" width="55" align="center"/>
+      <el-table-column label="融资协议号" align="center" prop="agreementNo"/>
+      <el-table-column label="融资公司名称" align="center" prop="companyName"/>
       <el-table-column label="协议开始时间" align="center" prop="agreementStartDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.agreementStartDate, '{y}-{m}-{d}') }}</span>
@@ -114,14 +122,16 @@
             icon="el-icon-edit"
             @click="handleUpdate(scope.row)"
             v-hasPermi="['business:finance_agreement:edit']"
-          >修改</el-button>
+          >修改
+          </el-button>
           <el-button
             size="mini"
             type="text"
             icon="el-icon-delete"
             @click="handleDelete(scope.row)"
             v-hasPermi="['business:finance_agreement:remove']"
-          >删除</el-button>
+          >删除
+          </el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -136,37 +146,42 @@
 
     <!-- 添加或修改融资协议对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="融资公司id" prop="companyId">
-          <el-input v-model="form.companyId" placeholder="请输入融资公司id" />
+      <el-form ref="form" :model="form" :rules="rules" label-width="120px">
+        <el-form-item label="融资协议号" prop="feeDetail">
+          <el-input v-model="form.agreementNo" placeholder="请输入融资协议号"/>
         </el-form-item>
-        <el-form-item label="融资公司名称" prop="companyName">
-          <el-input v-model="form.companyName" placeholder="请输入融资公司名称" />
+        <el-form-item label="融资公司" prop="companyName">
+          <div @click="selectCompanyClick('0')">
+            <el-input v-model="form.companyName" placeholder="请选择融资公司" readonly/>
+          </div>
         </el-form-item>
         <el-form-item label="协议开始时间" prop="agreementStartDate">
           <el-date-picker clearable
-            v-model="form.agreementStartDate"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择协议开始时间">
+                          v-model="form.agreementStartDate"
+                          type="date"
+                          value-format="yyyy-MM-dd"
+                          placeholder="请选择协议开始时间">
           </el-date-picker>
         </el-form-item>
         <el-form-item label="协议结束时间" prop="agreementEndDate">
           <el-date-picker clearable
-            v-model="form.agreementEndDate"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择协议结束时间">
+                          v-model="form.agreementEndDate"
+                          type="date"
+                          value-format="yyyy-MM-dd"
+                          placeholder="请选择协议结束时间">
           </el-date-picker>
         </el-form-item>
         <el-form-item label="融资费用信息" prop="feeDetail">
-          <el-input v-model="form.feeDetail" placeholder="请输入融资费用信息" />
+          <el-input v-model="form.feeDetail" placeholder="请输入融资费用信息"/>
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
+    </el-dialog>
+    <el-dialog title="选择融资公司" :visible.sync="dialog.selectCompany" width="60vw" append-to-body>
+      <company :single-select="true" @onSingleSelect="onCompanySelect"/>
     </el-dialog>
   </div>
 </template>
@@ -179,11 +194,27 @@ import {
   listFinance_agreement,
   updateFinance_agreement
 } from "@/api/business/finance_agreement";
+import Company from "@/components/Company/index.vue";
 
 export default {
   name: "Finance_agreement",
+  components: {Company},
+  props: {
+    // 数量限制
+    singleSelect: {
+      type: Boolean,
+      default: false,
+    },
+  },
   data() {
     return {
+      dialog: {
+        selectCompany: false,
+      },
+      select: {
+        input: false,
+        query: false,
+      },
       // 遮罩层
       loading: true,
       // 选中数组
@@ -210,6 +241,7 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
+        agreementNo: null,
         companyId: null,
         companyName: null,
         agreementStartDate: null,
@@ -218,14 +250,34 @@ export default {
       // 表单参数
       form: {},
       // 表单校验
-      rules: {
-      }
+      rules: {}
     };
   },
   created() {
     this.getList();
   },
   methods: {
+    selectCompanyClick(type) {
+      if (type === '0') {
+        this.select.input = true;
+      } else if (type === '1') {
+        this.select.query = true;
+      }
+      this.dialog.selectCompany = true;
+    },
+    onCompanySelect(row) {
+      if (this.select.input) {
+        this.form.companyId = row.companyId;
+        this.form.companyName = row.companyName;
+      }
+      if (this.select.query) {
+        this.queryParams.companyId = row.companyId;
+        this.queryParams.companyName = row.companyName;
+      }
+      this.dialog.selectCompany = false;
+      this.select.input = false;
+      this.select.query = false;
+    },
     /** 查询融资协议列表 */
     getList() {
       this.loading = true;
@@ -281,8 +333,14 @@ export default {
     // 多选框选中数据
     handleSelectionChange(selection) {
       this.ids = selection.map(item => item.financeAgreementId)
-      this.single = selection.length!==1
+      this.single = selection.length !== 1
       this.multiple = !selection.length
+    },
+    onRowClick(row) {
+      if (!this.singleSelect) {
+        return;
+      }
+      this.$emit('onSingleSelect', row)
     },
     /** 新增按钮操作 */
     handleAdd() {
@@ -323,12 +381,13 @@ export default {
     /** 删除按钮操作 */
     handleDelete(row) {
       const financeAgreementIds = row.financeAgreementId || this.ids;
-      this.$modal.confirm('是否确认删除融资协议编号为"' + financeAgreementIds + '"的数据项？').then(function() {
+      this.$modal.confirm('是否确认删除融资协议编号为"' + financeAgreementIds + '"的数据项？').then(function () {
         return delFinance_agreement(financeAgreementIds);
       }).then(() => {
         this.getList();
         this.$modal.msgSuccess("删除成功");
-      }).catch(() => {});
+      }).catch(() => {
+      });
     },
     /** 导出按钮操作 */
     handleExport() {
