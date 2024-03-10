@@ -51,6 +51,39 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
+      <template v-if="type === '0'">
+
+      </template>
+      <template v-if="type === '1'">
+
+      </template>
+      <template v-if="type === '2'">
+
+      </template>
+      <template v-if="type === '3'">
+
+      </template>
+      <template v-if="type === '4'">
+
+      </template>
+      <template v-if="type === '5'">
+
+      </template>
+      <template v-if="type === '6'">
+
+      </template>
+      <template v-if="type === '7'">
+
+      </template>
+      <template v-if="type === '8'">
+
+      </template>
+      <template v-if="type === '9'">
+
+      </template>
+      <template v-if="type === '10'">
+
+      </template>
       <el-form-item label="有效期类型" prop="availableType">
         <el-select v-model="queryParams.availableType" placeholder="请选择有效期类型" clearable>
           <el-option
@@ -147,21 +180,16 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="我司负责人id" prop="responsePersonId">
-        <el-input
-          v-model="queryParams.responsePersonId"
-          placeholder="请输入我司负责人id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
       <el-form-item label="我司负责人名称" prop="responsePersonName">
-        <el-input
-          v-model="queryParams.responsePersonName"
-          placeholder="请输入我司负责人名称"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+        <div @click="selectUserClick('1')">
+          <el-input
+            v-model="queryParams.responsePersonName"
+            placeholder="请输入我司负责人名称"
+            clearable
+            readonly
+            @keyup.enter.native="handleQuery"
+          />
+        </div>
       </el-form-item>
       <el-form-item label="所属" prop="belong">
         <el-select v-model="queryParams.belong" placeholder="请选择所属" clearable>
@@ -261,7 +289,8 @@
           size="mini"
           @click="handleAdd"
           v-hasPermi="['business:company:add']"
-        >新增</el-button>
+        >新增
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -272,7 +301,8 @@
           :disabled="single"
           @click="handleUpdate"
           v-hasPermi="['business:company:edit']"
-        >修改</el-button>
+        >修改
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -283,33 +313,67 @@
           :disabled="multiple"
           @click="handleDelete"
           v-hasPermi="['business:company:remove']"
-        >删除</el-button>
+        >删除
+        </el-button>
       </el-col>
-<!--      <el-col :span="1.5">-->
-<!--        <el-button-->
-<!--          type="warning"-->
-<!--          plain-->
-<!--          icon="el-icon-download"-->
-<!--          size="mini"-->
-<!--          @click="handleExport"-->
-<!--          v-hasPermi="['business:company:export']"-->
-<!--        >导出</el-button>-->
-<!--      </el-col>-->
+      <!--      <el-col :span="1.5">-->
+      <!--        <el-button-->
+      <!--          type="warning"-->
+      <!--          plain-->
+      <!--          icon="el-icon-download"-->
+      <!--          size="mini"-->
+      <!--          @click="handleExport"-->
+      <!--          v-hasPermi="['business:company:export']"-->
+      <!--        >导出</el-button>-->
+      <!--      </el-col>-->
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="companyList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />
+    <el-table v-loading="loading" :data="companyList" @selection-change="handleSelectionChange" @row-click="onRowClick">
+      <el-table-column type="selection" width="55" align="center"/>
       <el-table-column label="公司性质" align="center" prop="companyNature">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.jiayuhua_company_nature" :value="scope.row.companyNature"/>
         </template>
       </el-table-column>
-      <el-table-column label="收款账户" align="center" prop="bankAccount" />
-      <el-table-column label="收款账户名称" align="center" prop="bankName" />
-      <el-table-column label="收款账户开户行" align="center" prop="bankCreate" />
-      <el-table-column label="税号" align="center" prop="taxId" />
-      <el-table-column label="公司名称" align="center" prop="companyName" />
+      <el-table-column label="收款账户" align="center" prop="bankAccount"/>
+      <el-table-column label="收款账户名称" align="center" prop="bankName"/>
+      <el-table-column label="收款账户开户行" align="center" prop="bankCreate"/>
+      <el-table-column label="税号" align="center" prop="taxId"/>
+      <el-table-column label="公司名称" align="center" prop="companyName"/>
+      <template v-if="type === '0'">
+
+      </template>
+      <template v-if="type === '1'">
+
+      </template>
+      <template v-if="type === '2'">
+
+      </template>
+      <template v-if="type === '3'">
+
+      </template>
+      <template v-if="type === '4'">
+
+      </template>
+      <template v-if="type === '5'">
+
+      </template>
+      <template v-if="type === '6'">
+
+      </template>
+      <template v-if="type === '7'">
+
+      </template>
+      <template v-if="type === '8'">
+
+      </template>
+      <template v-if="type === '9'">
+
+      </template>
+      <template v-if="type === '10'">
+
+      </template>
       <el-table-column label="有效期类型" align="center" prop="availableType">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.jiayuhua_licence_available_type" :value="scope.row.availableType"/>
@@ -320,28 +384,28 @@
           <span>{{ parseTime(scope.row.availableDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="注册资金" align="center" prop="registerCapital" />
-      <el-table-column label="法人" align="center" prop="legalPerson" />
-      <el-table-column label="注册地址" align="center" prop="registerAddress" />
+      <el-table-column label="注册资金" align="center" prop="registerCapital"/>
+      <el-table-column label="法人" align="center" prop="legalPerson"/>
+      <el-table-column label="注册地址" align="center" prop="registerAddress"/>
       <el-table-column label="注册时间" align="center" prop="registerTime" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.registerTime, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="业务联系人" align="center" prop="businessContract" />
-      <el-table-column label="业务联系电话" align="center" prop="businessPhone" />
-      <el-table-column label="财务联系人" align="center" prop="financeContract" />
-      <el-table-column label="财务联系电话" align="center" prop="financePhone" />
-      <el-table-column label="邮箱" align="center" prop="email" />
-      <el-table-column label="邮寄地址" align="center" prop="mainAddress" />
-      <el-table-column label="传真" align="center" prop="fax" />
-      <el-table-column label="我司负责人名称" align="center" prop="responsePersonName" />
+      <el-table-column label="业务联系人" align="center" prop="businessContract"/>
+      <el-table-column label="业务联系电话" align="center" prop="businessPhone"/>
+      <el-table-column label="财务联系人" align="center" prop="financeContract"/>
+      <el-table-column label="财务联系电话" align="center" prop="financePhone"/>
+      <el-table-column label="邮箱" align="center" prop="email"/>
+      <el-table-column label="邮寄地址" align="center" prop="mainAddress"/>
+      <el-table-column label="传真" align="center" prop="fax"/>
+      <el-table-column label="我司负责人名称" align="center" prop="responsePersonName"/>
       <el-table-column label="所属" align="center" prop="belong">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.jiayuhua_company_belong" :value="scope.row.belong"/>
         </template>
       </el-table-column>
-      <el-table-column label="所属销售片区名称" align="center" prop="saleAreaName" />
+      <el-table-column label="所属销售片区名称" align="center" prop="saleAreaName"/>
       <el-table-column label="协议有效期" align="center" prop="agreementAvailableDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.agreementAvailableDate, '{y}-{m}-{d}') }}</span>
@@ -352,15 +416,15 @@
           <span>{{ parseTime(scope.row.paymentAvailableDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="道路运输许可" align="center" prop="roadTransportPermit" />
-      <el-table-column label="粮食收购许可" align="center" prop="grainPurchasePermit" />
+      <el-table-column label="道路运输许可" align="center" prop="roadTransportPermit"/>
+      <el-table-column label="粮食收购许可" align="center" prop="grainPurchasePermit"/>
       <el-table-column label="粮食收购许可有效期" align="center" prop="grainPurchasePermitDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.grainPurchasePermitDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="销售客户授信额度" align="center" prop="creditsAmount" />
-      <el-table-column label="销售客户所属区域港口名称" align="center" prop="portName" />
+      <el-table-column label="销售客户授信额度" align="center" prop="creditsAmount"/>
+      <el-table-column label="销售客户所属区域港口名称" align="center" prop="portName"/>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -369,14 +433,16 @@
             icon="el-icon-edit"
             @click="handleUpdate(scope.row)"
             v-hasPermi="['business:company:edit']"
-          >修改</el-button>
+          >修改
+          </el-button>
           <el-button
             size="mini"
             type="text"
             icon="el-icon-delete"
             @click="handleDelete(scope.row)"
             v-hasPermi="['business:company:remove']"
-          >删除</el-button>
+          >删除
+          </el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -390,33 +456,120 @@
     />
 
     <!-- 添加或修改公司对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
-        <el-form-item label="公司性质" prop="companyNature">
-          <el-select v-model="form.companyNature" placeholder="请选择公司性质">
-            <el-option
-              v-for="dict in dict.type.jiayuhua_company_nature"
-              :key="dict.value"
-              :label="dict.label"
-              :value="dict.value"
-            ></el-option>
-          </el-select>
-        </el-form-item>
-        <el-form-item label="收款账户" prop="bankAccount">
-          <el-input v-model="form.bankAccount" placeholder="请输入收款账户" />
-        </el-form-item>
-        <el-form-item label="收款账户名称" prop="bankName">
-          <el-input v-model="form.bankName" placeholder="请输入收款账户名称" />
-        </el-form-item>
-        <el-form-item label="收款账户开户行" prop="bankCreate">
-          <el-input v-model="form.bankCreate" placeholder="请输入收款账户开户行" />
-        </el-form-item>
-        <el-form-item label="税号" prop="taxId">
-          <el-input v-model="form.taxId" placeholder="请输入税号" />
-        </el-form-item>
-        <el-form-item label="公司名称" prop="companyName">
-          <el-input v-model="form.companyName" placeholder="请输入公司名称" />
-        </el-form-item>
+    <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
+      <el-form ref="form" :model="form" :rules="rules" label-width="120px">
+        <el-row :gutter="20">
+          <el-col :span="6">
+            <el-form-item label="公司名称" prop="companyName">
+              <el-input v-model="form.companyName" placeholder="请输入公司名称"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="公司性质" prop="companyNature">
+              <el-select v-model="form.companyNature" placeholder="请选择公司性质">
+                <el-option
+                  v-for="dict in dict.type.jiayuhua_company_nature"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="收款账户" prop="bankAccount">
+              <el-input v-model="form.bankAccount" placeholder="请输入收款账户"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="收款账户名称" prop="bankName">
+              <el-input v-model="form.bankName" placeholder="请输入收款账户名称"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="收款账户开户行" prop="bankCreate">
+              <el-input v-model="form.bankCreate" placeholder="请输入收款账户开户行"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="税号" prop="taxId">
+              <el-input v-model="form.taxId" placeholder="请输入税号"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="注册资金" prop="registerCapital">
+              <el-input v-model="form.registerCapital" placeholder="请输入注册资金"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="法人" prop="legalPerson">
+              <el-input v-model="form.legalPerson" placeholder="请输入法人"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="注册地址" prop="registerAddress">
+              <el-input v-model="form.registerAddress" type="textarea" placeholder="请输入内容"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="注册时间" prop="registerTime">
+              <el-date-picker clearable
+                              v-model="form.registerTime"
+                              type="date"
+                              value-format="yyyy-MM-dd"
+                              placeholder="请选择注册时间">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="业务联系人" prop="businessContract">
+              <el-input v-model="form.businessContract" placeholder="请输入业务联系人"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="业务联系电话" prop="businessPhone">
+              <el-input v-model="form.businessPhone" placeholder="请输入业务联系电话"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="财务联系人" prop="financeContract">
+              <el-input v-model="form.financeContract" placeholder="请输入财务联系人"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="财务联系电话" prop="financePhone">
+              <el-input v-model="form.financePhone" placeholder="请输入财务联系电话"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="邮箱" prop="email">
+              <el-input v-model="form.email" placeholder="请输入邮箱"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="邮寄地址" prop="mainAddress">
+              <el-input v-model="form.mainAddress" type="textarea" placeholder="请输入内容"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="传真" prop="fax">
+              <el-input v-model="form.fax" placeholder="请输入传真"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <div @click="selectUserClick('0')">
+              <el-form-item label="我司负责人名称" prop="responsePersonName">
+                <el-input v-model="form.responsePersonName" placeholder="请输入我司负责人名称" readonly/>
+              </el-form-item>
+            </div>
+          </el-col>
+          <el-col :span="6">
+          </el-col>
+          <el-col :span="6">
+          </el-col>
+          <el-col :span="6">
+          </el-col>
+        </el-row>
         <el-form-item label="有效期类型" prop="availableType">
           <el-select v-model="form.availableType" placeholder="请选择有效期类型">
             <el-option
@@ -429,55 +582,11 @@
         </el-form-item>
         <el-form-item label="到期时间" prop="availableDate">
           <el-date-picker clearable
-            v-model="form.availableDate"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择到期时间">
+                          v-model="form.availableDate"
+                          type="date"
+                          value-format="yyyy-MM-dd"
+                          placeholder="请选择到期时间">
           </el-date-picker>
-        </el-form-item>
-        <el-form-item label="注册资金" prop="registerCapital">
-          <el-input v-model="form.registerCapital" placeholder="请输入注册资金" />
-        </el-form-item>
-        <el-form-item label="法人" prop="legalPerson">
-          <el-input v-model="form.legalPerson" placeholder="请输入法人" />
-        </el-form-item>
-        <el-form-item label="注册地址" prop="registerAddress">
-          <el-input v-model="form.registerAddress" type="textarea" placeholder="请输入内容" />
-        </el-form-item>
-        <el-form-item label="注册时间" prop="registerTime">
-          <el-date-picker clearable
-            v-model="form.registerTime"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择注册时间">
-          </el-date-picker>
-        </el-form-item>
-        <el-form-item label="业务联系人" prop="businessContract">
-          <el-input v-model="form.businessContract" placeholder="请输入业务联系人" />
-        </el-form-item>
-        <el-form-item label="业务联系电话" prop="businessPhone">
-          <el-input v-model="form.businessPhone" placeholder="请输入业务联系电话" />
-        </el-form-item>
-        <el-form-item label="财务联系人" prop="financeContract">
-          <el-input v-model="form.financeContract" placeholder="请输入财务联系人" />
-        </el-form-item>
-        <el-form-item label="财务联系电话" prop="financePhone">
-          <el-input v-model="form.financePhone" placeholder="请输入财务联系电话" />
-        </el-form-item>
-        <el-form-item label="邮箱" prop="email">
-          <el-input v-model="form.email" placeholder="请输入邮箱" />
-        </el-form-item>
-        <el-form-item label="邮寄地址" prop="mainAddress">
-          <el-input v-model="form.mainAddress" type="textarea" placeholder="请输入内容" />
-        </el-form-item>
-        <el-form-item label="传真" prop="fax">
-          <el-input v-model="form.fax" placeholder="请输入传真" />
-        </el-form-item>
-        <el-form-item label="我司负责人id" prop="responsePersonId">
-          <el-input v-model="form.responsePersonId" placeholder="请输入我司负责人id" />
-        </el-form-item>
-        <el-form-item label="我司负责人名称" prop="responsePersonName">
-          <el-input v-model="form.responsePersonName" placeholder="请输入我司负责人名称" />
         </el-form-item>
         <el-form-item label="所属" prop="belong">
           <el-select v-model="form.belong" placeholder="请选择所属">
@@ -489,12 +598,17 @@
             ></el-option>
           </el-select>
         </el-form-item>
-        <template v-if="9">
-          <el-form-item label="所属销售片区id" prop="saleAreaId">
-            <el-input v-model="form.saleAreaId" placeholder="请输入所属销售片区id" />
+        <template v-if="type === '0'">
+          <el-form-item label="粮食收购许可" prop="grainPurchasePermit">
+            <el-input v-model="form.grainPurchasePermit" placeholder="请输入粮食收购许可"/>
           </el-form-item>
-          <el-form-item label="所属销售片区名称" prop="saleAreaName">
-            <el-input v-model="form.saleAreaName" placeholder="请输入所属销售片区名称" />
+          <el-form-item label="粮食收购许可有效期" prop="grainPurchasePermitDate">
+            <el-date-picker clearable
+                            v-model="form.grainPurchasePermitDate"
+                            type="date"
+                            value-format="yyyy-MM-dd"
+                            placeholder="请选择粮食收购许可有效期">
+            </el-date-picker>
           </el-form-item>
         </template>
         <template v-if="type === '1'">
@@ -515,40 +629,56 @@
             </el-date-picker>
           </el-form-item>
         </template>
-        <template v-if="2">
+        <template v-if="type === '2'">
           <el-form-item label="道路运输许可" prop="roadTransportPermit">
-            <el-input v-model="form.roadTransportPermit" placeholder="请输入道路运输许可" />
+            <el-input v-model="form.roadTransportPermit" placeholder="请输入道路运输许可"/>
           </el-form-item>
+
         </template>
-        <template v-if="type === '0'">
-          <el-form-item label="粮食收购许可" prop="grainPurchasePermit">
-            <el-input v-model="form.grainPurchasePermit" placeholder="请输入粮食收购许可" />
-          </el-form-item>
-          <el-form-item label="粮食收购许可有效期" prop="grainPurchasePermitDate">
-            <el-date-picker clearable
-                            v-model="form.grainPurchasePermitDate"
-                            type="date"
-                            value-format="yyyy-MM-dd"
-                            placeholder="请选择粮食收购许可有效期">
-            </el-date-picker>
-          </el-form-item>
+        <template v-if="type === '3'">
+
+        </template>
+        <template v-if="type === '4'">
+
+        </template>
+        <template v-if="type === '5'">
+
+        </template>
+        <template v-if="type === '6'">
+
+        </template>
+        <template v-if="type === '7'">
+
+        </template>
+        <template v-if="type === '8'">
+
         </template>
         <template v-if="type === '9'">
+          <el-form-item label="所属销售片区id" prop="saleAreaId">
+            <el-input v-model="form.saleAreaId" placeholder="请输入所属销售片区id"/>
+          </el-form-item>
+          <el-form-item label="所属销售片区名称" prop="saleAreaName">
+            <el-input v-model="form.saleAreaName" placeholder="请输入所属销售片区名称"/>
+          </el-form-item>
           <el-form-item label="销售客户授信额度" prop="creditsAmount">
-            <el-input v-model="form.creditsAmount" placeholder="请输入销售客户授信额度" />
+            <el-input v-model="form.creditsAmount" placeholder="请输入销售客户授信额度"/>
           </el-form-item>
           <el-form-item label="销售客户所属区域港口id" prop="portId">
-            <el-input v-model="form.portId" placeholder="请输入销售客户所属区域港口id" />
+            <el-input v-model="form.portId" placeholder="请输入销售客户所属区域港口id"/>
           </el-form-item>
           <el-form-item label="销售客户所属区域港口名称" prop="portName">
-            <el-input v-model="form.portName" placeholder="请输入销售客户所属区域港口名称" />
+            <el-input v-model="form.portName" placeholder="请输入销售客户所属区域港口名称"/>
           </el-form-item>
         </template>
+        <template v-if="type === '10'">
+
+        </template>
+
         <el-form-item label="附件信息" prop="extra">
-          <el-input v-model="form.extra" type="textarea" placeholder="请输入内容" />
+          <el-input v-model="form.extra" type="textarea" placeholder="请输入内容"/>
         </el-form-item>
         <el-form-item label="备注" prop="remark">
-          <el-input v-model="form.remark" placeholder="请输入备注" />
+          <el-input v-model="form.remark" placeholder="请输入备注"/>
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -556,15 +686,25 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
+
+    <el-dialog title="选择参与人" :visible.sync="dialog.selectUser" width="60vw" append-to-body>
+      <user :single-select="true" @onSingleSelect="onUserSelect"/>
+    </el-dialog>
   </div>
 </template>
 
 <script>
 import {addCompany, delCompany, getCompany, listCompany, updateCompany} from "@/api/business/company";
+import User from "@/views/system/user/index.vue";
 
 export default {
   name: "Company",
+  components: {User},
   props: {
+    singleSelect: {
+      type: Boolean,
+      default: false,
+    },
     type: {
       type: String,
       default: null,
@@ -573,6 +713,13 @@ export default {
   dicts: ['jiayuhua_company_nature', 'jiayuhua_company_type', 'jiayuhua_company_belong', 'jiayuhua_licence_available_type'],
   data() {
     return {
+      dialog: {
+        selectUser: false,
+      },
+      select:{
+        input: false,
+        query: false,
+      },
       // 遮罩层
       loading: true,
       // 选中数组
@@ -642,14 +789,41 @@ export default {
       // 表单参数
       form: {},
       // 表单校验
-      rules: {
-      }
+      rules: {}
     };
   },
   created() {
     this.getList();
   },
   methods: {
+    onUserSelect(row) {
+      console.log(row)
+      if (this.select.input) {
+        this.form.responsePersonId = row.userId;
+        this.form.responsePersonName = row.nickName;
+      }
+      if(this.select.query) {
+        this.queryParams.responsePersonId = row.userId;
+        this.queryParams.responsePersonName = row.nickName;
+      }
+      this.dialog.selectUser = false;
+      this.select.input = false;
+      this.select.query = false;
+    },
+    selectUserClick(type) {
+      if (type === '0') {
+        this.select.input = true;
+      } else if (type === '1') {
+        this.select.query = true;
+      }
+      this.dialog.selectUser = true;
+    },
+    onRowClick(row) {
+      if (!this.singleSelect) {
+        return;
+      }
+      this.$emit('onSingleSelect', row)
+    },
     /** 查询公司列表 */
     getList() {
       this.loading = true;
@@ -749,7 +923,7 @@ export default {
     // 多选框选中数据
     handleSelectionChange(selection) {
       this.ids = selection.map(item => item.companyId)
-      this.single = selection.length!==1
+      this.single = selection.length !== 1
       this.multiple = !selection.length
     },
     /** 新增按钮操作 */
@@ -791,12 +965,13 @@ export default {
     /** 删除按钮操作 */
     handleDelete(row) {
       const companyIds = row.companyId || this.ids;
-      this.$modal.confirm('是否确认删除公司编号为"' + companyIds + '"的数据项？').then(function() {
+      this.$modal.confirm('是否确认删除公司编号为"' + companyIds + '"的数据项？').then(function () {
         return delCompany(companyIds);
       }).then(() => {
         this.getList();
         this.$modal.msgSuccess("删除成功");
-      }).catch(() => {});
+      }).catch(() => {
+      });
     },
     /** 导出按钮操作 */
     handleExport() {
