@@ -11,7 +11,7 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="收款账户" prop="bankAccount">
+      <el-form-item label="账户" prop="bankAccount">
         <el-input
           v-model="queryParams.bankAccount"
           placeholder="请输入收款账户"
@@ -19,7 +19,7 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="收款账户名称" prop="bankName">
+      <el-form-item label="账户名称" prop="bankName">
         <el-input
           v-model="queryParams.bankName"
           placeholder="请输入收款账户名称"
@@ -27,7 +27,7 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="收款账户开户行" prop="bankCreate">
+      <el-form-item label="账户开户行" prop="bankCreate">
         <el-input
           v-model="queryParams.bankCreate"
           placeholder="请输入收款账户开户行"
@@ -52,10 +52,41 @@
         />
       </el-form-item>
       <template v-if="type === '0'">
-
+        <el-form-item label="许可有效期">
+          <el-date-picker
+            v-model="daterangeGrainPurchasePermitDate"
+            style="width: 240px"
+            value-format="yyyy-MM-dd"
+            type="daterange"
+            range-separator="-"
+            start-placeholder="开始日期"
+            end-placeholder="结束日期"
+          ></el-date-picker>
+        </el-form-item>
       </template>
       <template v-if="type === '1'">
-
+        <el-form-item label="协议有效期">
+          <el-date-picker
+            v-model="daterangeAgreementAvailableDate"
+            style="width: 240px"
+            value-format="yyyy-MM-dd"
+            type="daterange"
+            range-separator="-"
+            start-placeholder="开始日期"
+            end-placeholder="结束日期"
+          ></el-date-picker>
+        </el-form-item>
+        <el-form-item label="付款委托有效期">
+          <el-date-picker
+            v-model="daterangePaymentAvailableDate"
+            style="width: 240px"
+            value-format="yyyy-MM-dd"
+            type="daterange"
+            range-separator="-"
+            start-placeholder="开始日期"
+            end-placeholder="结束日期"
+          ></el-date-picker>
+        </el-form-item>
       </template>
       <template v-if="type === '2'">
 
@@ -79,40 +110,34 @@
 
       </template>
       <template v-if="type === '9'">
-
+        <el-form-item label="所属销售片区名称" prop="saleAreaName">
+          <el-input
+            v-model="queryParams.saleAreaName"
+            placeholder="请输入所属销售片区名称"
+            clearable
+            @keyup.enter.native="handleQuery"
+          />
+        </el-form-item>
+        <el-form-item label="销售客户授信额度" prop="creditsAmount">
+          <el-input
+            v-model="queryParams.creditsAmount"
+            placeholder="请输入销售客户授信额度"
+            clearable
+            @keyup.enter.native="handleQuery"
+          />
+        </el-form-item>
+        <el-form-item label="销售客户所属区域港口名称" prop="portName">
+          <el-input
+            v-model="queryParams.portName"
+            placeholder="请输入销售客户所属区域港口名称"
+            clearable
+            @keyup.enter.native="handleQuery"
+          />
+        </el-form-item>
       </template>
       <template v-if="type === '10'">
 
       </template>
-      <el-form-item label="有效期类型" prop="availableType">
-        <el-select v-model="queryParams.availableType" placeholder="请选择有效期类型" clearable>
-          <el-option
-            v-for="dict in dict.type.jiayuhua_licence_available_type"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="到期时间">
-        <el-date-picker
-          v-model="daterangeAvailableDate"
-          style="width: 240px"
-          value-format="yyyy-MM-dd"
-          type="daterange"
-          range-separator="-"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-        ></el-date-picker>
-      </el-form-item>
-      <el-form-item label="注册资金" prop="registerCapital">
-        <el-input
-          v-model="queryParams.registerCapital"
-          placeholder="请输入注册资金"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
       <el-form-item label="法人" prop="legalPerson">
         <el-input
           v-model="queryParams.legalPerson"
@@ -120,17 +145,6 @@
           clearable
           @keyup.enter.native="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="注册时间">
-        <el-date-picker
-          v-model="daterangeRegisterTime"
-          style="width: 240px"
-          value-format="yyyy-MM-dd"
-          type="daterange"
-          range-separator="-"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-        ></el-date-picker>
       </el-form-item>
       <el-form-item label="业务联系人" prop="businessContract">
         <el-input
@@ -172,6 +186,17 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
+      <el-form-item label="注册时间">
+        <el-date-picker
+          v-model="daterangeRegisterTime"
+          style="width: 240px"
+          value-format="yyyy-MM-dd"
+          type="daterange"
+          range-separator="-"
+          start-placeholder="开始日期"
+          end-placeholder="结束日期"
+        ></el-date-picker>
+      </el-form-item>
       <el-form-item label="传真" prop="fax">
         <el-input
           v-model="queryParams.fax"
@@ -180,7 +205,7 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="我司负责人名称" prop="responsePersonName">
+      <el-form-item label="负责人名称" prop="responsePersonName">
         <div @click="selectUserClick('1')">
           <el-input
             v-model="queryParams.responsePersonName"
@@ -200,79 +225,6 @@
             :value="dict.value"
           />
         </el-select>
-      </el-form-item>
-      <el-form-item label="所属销售片区名称" prop="saleAreaName">
-        <el-input
-          v-model="queryParams.saleAreaName"
-          placeholder="请输入所属销售片区名称"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="协议有效期">
-        <el-date-picker
-          v-model="daterangeAgreementAvailableDate"
-          style="width: 240px"
-          value-format="yyyy-MM-dd"
-          type="daterange"
-          range-separator="-"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-        ></el-date-picker>
-      </el-form-item>
-      <el-form-item label="付款委托有效期">
-        <el-date-picker
-          v-model="daterangePaymentAvailableDate"
-          style="width: 240px"
-          value-format="yyyy-MM-dd"
-          type="daterange"
-          range-separator="-"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-        ></el-date-picker>
-      </el-form-item>
-      <el-form-item label="道路运输许可" prop="roadTransportPermit">
-        <el-input
-          v-model="queryParams.roadTransportPermit"
-          placeholder="请输入道路运输许可"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="粮食收购许可" prop="grainPurchasePermit">
-        <el-input
-          v-model="queryParams.grainPurchasePermit"
-          placeholder="请输入粮食收购许可"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="粮食收购许可有效期">
-        <el-date-picker
-          v-model="daterangeGrainPurchasePermitDate"
-          style="width: 240px"
-          value-format="yyyy-MM-dd"
-          type="daterange"
-          range-separator="-"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-        ></el-date-picker>
-      </el-form-item>
-      <el-form-item label="销售客户授信额度" prop="creditsAmount">
-        <el-input
-          v-model="queryParams.creditsAmount"
-          placeholder="请输入销售客户授信额度"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="销售客户所属区域港口名称" prop="portName">
-        <el-input
-          v-model="queryParams.portName"
-          placeholder="请输入销售客户所属区域港口名称"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -331,18 +283,20 @@
 
     <el-table v-loading="loading" :data="companyList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center"/>
+      <el-table-column label="公司名称" align="center" prop="companyName"/>
       <el-table-column label="公司性质" align="center" prop="companyNature">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.jiayuhua_company_nature" :value="scope.row.companyNature"/>
         </template>
       </el-table-column>
       <el-table-column label="收款账户" align="center" prop="bankAccount"/>
-      <el-table-column label="收款账户名称" align="center" prop="bankName"/>
-      <el-table-column label="收款账户开户行" align="center" prop="bankCreate"/>
       <el-table-column label="税号" align="center" prop="taxId"/>
-      <el-table-column label="公司名称" align="center" prop="companyName"/>
       <template v-if="type === '0'">
-
+        <el-table-column label="到期时间" align="center" prop="availableDate" width="180">
+          <template slot-scope="scope">
+            <span>{{ parseTime(scope.row.availableDate, '{y}-{m}-{d}') }}</span>
+          </template>
+        </el-table-column>
       </template>
       <template v-if="type === '1'">
 
@@ -374,57 +328,17 @@
       <template v-if="type === '10'">
 
       </template>
-      <el-table-column label="有效期类型" align="center" prop="availableType">
-        <template slot-scope="scope">
-          <dict-tag :options="dict.type.jiayuhua_licence_available_type" :value="scope.row.availableType"/>
-        </template>
-      </el-table-column>
-      <el-table-column label="到期时间" align="center" prop="availableDate" width="180">
-        <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.availableDate, '{y}-{m}-{d}') }}</span>
-        </template>
-      </el-table-column>
       <el-table-column label="注册资金" align="center" prop="registerCapital"/>
-      <el-table-column label="法人" align="center" prop="legalPerson"/>
-      <el-table-column label="注册地址" align="center" prop="registerAddress"/>
-      <el-table-column label="注册时间" align="center" prop="registerTime" width="180">
-        <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.registerTime, '{y}-{m}-{d}') }}</span>
-        </template>
-      </el-table-column>
       <el-table-column label="业务联系人" align="center" prop="businessContract"/>
-      <el-table-column label="业务联系电话" align="center" prop="businessPhone"/>
       <el-table-column label="财务联系人" align="center" prop="financeContract"/>
-      <el-table-column label="财务联系电话" align="center" prop="financePhone"/>
       <el-table-column label="邮箱" align="center" prop="email"/>
-      <el-table-column label="邮寄地址" align="center" prop="mainAddress"/>
       <el-table-column label="传真" align="center" prop="fax"/>
-      <el-table-column label="我司负责人名称" align="center" prop="responsePersonName"/>
+      <el-table-column label="负责人" align="center" prop="responsePersonName"/>
       <el-table-column label="所属" align="center" prop="belong">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.jiayuhua_company_belong" :value="scope.row.belong"/>
         </template>
       </el-table-column>
-      <el-table-column label="所属销售片区名称" align="center" prop="saleAreaName"/>
-      <el-table-column label="协议有效期" align="center" prop="agreementAvailableDate" width="180">
-        <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.agreementAvailableDate, '{y}-{m}-{d}') }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="付款委托有效期" align="center" prop="paymentAvailableDate" width="180">
-        <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.paymentAvailableDate, '{y}-{m}-{d}') }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="道路运输许可" align="center" prop="roadTransportPermit"/>
-      <el-table-column label="粮食收购许可" align="center" prop="grainPurchasePermit"/>
-      <el-table-column label="粮食收购许可有效期" align="center" prop="grainPurchasePermitDate" width="180">
-        <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.grainPurchasePermitDate, '{y}-{m}-{d}') }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="销售客户授信额度" align="center" prop="creditsAmount"/>
-      <el-table-column label="销售客户所属区域港口名称" align="center" prop="portName"/>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -547,88 +461,96 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="邮寄地址" prop="mainAddress">
-              <el-input v-model="form.mainAddress" type="textarea" placeholder="请输入内容"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
             <el-form-item label="传真" prop="fax">
               <el-input v-model="form.fax" placeholder="请输入传真"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <div @click="selectUserClick('0')">
-              <el-form-item label="我司负责人名称" prop="responsePersonName">
-                <el-input v-model="form.responsePersonName" placeholder="请输入我司负责人名称" readonly/>
+              <el-form-item label="负责人" prop="responsePersonName">
+                <el-input v-model="form.responsePersonName" placeholder="请选择我司负责人名称" readonly/>
               </el-form-item>
             </div>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="24">
+            <el-form-item label="邮寄地址" prop="mainAddress">
+              <el-input v-model="form.mainAddress" type="textarea" placeholder="请输入内容"/>
+            </el-form-item>
           </el-col>
           <el-col :span="6">
+            <el-form-item label="有效期类型" prop="availableType">
+              <el-select v-model="form.availableType" placeholder="请选择有效期类型">
+                <el-option
+                  v-for="dict in dict.type.jiayuhua_licence_available_type"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
+            </el-form-item>
           </el-col>
+          <el-col :span="6" v-if="form.availableType === '0'">
+            <el-form-item label="到期时间" prop="availableDate">
+              <el-date-picker clearable
+                              v-model="form.availableDate"
+                              type="date"
+                              value-format="yyyy-MM-dd"
+                              placeholder="请选择到期时间">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+          <template v-if="type === '0'">
+            <el-col :span="6">
+              <el-form-item label="粮食收购许可" prop="grainPurchasePermit">
+                <el-input v-model="form.grainPurchasePermit" placeholder="请输入粮食收购许可"/>
+              </el-form-item>
+            </el-col>
+            <el-col :span="6">
+              <el-form-item label="许可有效期" prop="grainPurchasePermitDate">
+                <el-date-picker clearable
+                                v-model="form.grainPurchasePermitDate"
+                                type="date"
+                                value-format="yyyy-MM-dd"
+                                placeholder="请选择粮食收购许可有效期">
+                </el-date-picker>
+              </el-form-item>
+            </el-col>
+          </template>
           <el-col :span="6">
+            <el-form-item label="所属" prop="belong">
+              <el-select v-model="form.belong" placeholder="请选择所属">
+                <el-option
+                  v-for="dict in dict.type.jiayuhua_company_belong"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
+            </el-form-item>
           </el-col>
+          <template v-if="type === '1'">
+            <el-col :span="6">
+              <el-form-item label="协议有效期" prop="agreementAvailableDate">
+                <el-date-picker clearable
+                                v-model="form.agreementAvailableDate"
+                                type="date"
+                                value-format="yyyy-MM-dd"
+                                placeholder="请选择协议有效期">
+                </el-date-picker>
+              </el-form-item>
+            </el-col>
+            <el-col :span="6">
+              <el-form-item label="付款委托有效期" prop="paymentAvailableDate">
+                <el-date-picker clearable
+                                v-model="form.paymentAvailableDate"
+                                type="date"
+                                value-format="yyyy-MM-dd"
+                                placeholder="请选择付款委托有效期">
+                </el-date-picker>
+              </el-form-item>
+            </el-col>
+          </template>
         </el-row>
-        <el-form-item label="有效期类型" prop="availableType">
-          <el-select v-model="form.availableType" placeholder="请选择有效期类型">
-            <el-option
-              v-for="dict in dict.type.jiayuhua_licence_available_type"
-              :key="dict.value"
-              :label="dict.label"
-              :value="dict.value"
-            ></el-option>
-          </el-select>
-        </el-form-item>
-        <el-form-item label="到期时间" prop="availableDate">
-          <el-date-picker clearable
-                          v-model="form.availableDate"
-                          type="date"
-                          value-format="yyyy-MM-dd"
-                          placeholder="请选择到期时间">
-          </el-date-picker>
-        </el-form-item>
-        <el-form-item label="所属" prop="belong">
-          <el-select v-model="form.belong" placeholder="请选择所属">
-            <el-option
-              v-for="dict in dict.type.jiayuhua_company_belong"
-              :key="dict.value"
-              :label="dict.label"
-              :value="dict.value"
-            ></el-option>
-          </el-select>
-        </el-form-item>
-        <template v-if="type === '0'">
-          <el-form-item label="粮食收购许可" prop="grainPurchasePermit">
-            <el-input v-model="form.grainPurchasePermit" placeholder="请输入粮食收购许可"/>
-          </el-form-item>
-          <el-form-item label="粮食收购许可有效期" prop="grainPurchasePermitDate">
-            <el-date-picker clearable
-                            v-model="form.grainPurchasePermitDate"
-                            type="date"
-                            value-format="yyyy-MM-dd"
-                            placeholder="请选择粮食收购许可有效期">
-            </el-date-picker>
-          </el-form-item>
-        </template>
-        <template v-if="type === '1'">
-          <el-form-item label="协议有效期" prop="agreementAvailableDate">
-            <el-date-picker clearable
-                            v-model="form.agreementAvailableDate"
-                            type="date"
-                            value-format="yyyy-MM-dd"
-                            placeholder="请选择协议有效期">
-            </el-date-picker>
-          </el-form-item>
-          <el-form-item label="付款委托有效期" prop="paymentAvailableDate">
-            <el-date-picker clearable
-                            v-model="form.paymentAvailableDate"
-                            type="date"
-                            value-format="yyyy-MM-dd"
-                            placeholder="请选择付款委托有效期">
-            </el-date-picker>
-          </el-form-item>
-        </template>
         <template v-if="type === '2'">
           <el-form-item label="道路运输许可" prop="roadTransportPermit">
             <el-input v-model="form.roadTransportPermit" placeholder="请输入道路运输许可"/>
@@ -673,13 +595,27 @@
         <template v-if="type === '10'">
 
         </template>
+        <el-col :span="24">
+          <el-form-item label="备注" prop="remark">
+            <el-input v-model="form.remark" type="textarea" placeholder="请输入备注"/>
+          </el-form-item>
+        </el-col>
+        <el-col :span="24">
+          <el-divider>附件</el-divider>
+        </el-col>
+        <el-col :span="24">
+          <el-row :gutter="20">
+            <el-col :span="12">
 
-        <el-form-item label="附件信息" prop="extra">
-          <el-input v-model="form.extra" type="textarea" placeholder="请输入内容"/>
-        </el-form-item>
-        <el-form-item label="备注" prop="remark">
-          <el-input v-model="form.remark" placeholder="请输入备注"/>
-        </el-form-item>
+            </el-col>
+            <el-col :span="12">
+
+            </el-col>
+          </el-row>
+          <el-form-item label="附件信息" prop="extra">
+            <el-input v-model="form.extra" type="textarea" placeholder="请输入内容"/>
+          </el-form-item>
+        </el-col>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
@@ -716,7 +652,7 @@ export default {
       dialog: {
         selectUser: false,
       },
-      select:{
+      select: {
         input: false,
         query: false,
       },
@@ -802,7 +738,7 @@ export default {
         this.form.responsePersonId = row.userId;
         this.form.responsePersonName = row.nickName;
       }
-      if(this.select.query) {
+      if (this.select.query) {
         this.queryParams.responsePersonId = row.userId;
         this.queryParams.responsePersonName = row.nickName;
       }
