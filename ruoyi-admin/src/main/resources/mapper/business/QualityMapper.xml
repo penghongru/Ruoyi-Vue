@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.business.mapper.QualityMapper">
+    
+    <resultMap type="Quality" id="QualityResult">
+        <result property="qualityId"    column="quality_id"    />
+        <result property="containerId"    column="container_id"    />
+        <result property="containerNo"    column="container_no"    />
+        <result property="moisture"    column="moisture"    />
+        <result property="testWeight"    column="test_weight"    />
+        <result property="mildew"    column="mildew"    />
+        <result property="toxin"    column="toxin"    />
+        <result property="feeInfo"    column="fee_info"    />
+        <result property="remark"    column="remark"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectQualityVo">
+        select quality_id, container_id, container_no, moisture, test_weight, mildew, toxin, fee_info, remark, create_by, create_time, update_by, update_time from jiayuhua_quality
+    </sql>
+
+    <select id="selectQualityList" parameterType="Quality" resultMap="QualityResult">
+        <include refid="selectQualityVo"/>
+        <where>  
+            <if test="containerId != null "> and container_id = #{containerId}</if>
+            <if test="containerNo != null  and containerNo != ''"> and container_no = #{containerNo}</if>
+            <if test="moisture != null "> and moisture = #{moisture}</if>
+            <if test="testWeight != null "> and test_weight = #{testWeight}</if>
+            <if test="mildew != null "> and mildew = #{mildew}</if>
+            <if test="toxin != null  and toxin != ''"> and toxin = #{toxin}</if>
+            <if test="feeInfo != null  and feeInfo != ''"> and fee_info = #{feeInfo}</if>
+        </where>
+        order by create_time,update_time desc
+    </select>
+    
+    <select id="selectQualityByQualityId" parameterType="Long" resultMap="QualityResult">
+        <include refid="selectQualityVo"/>
+        where quality_id = #{qualityId}
+    </select>
+        
+    <insert id="insertQuality" parameterType="Quality" useGeneratedKeys="true" keyProperty="qualityId">
+        insert into jiayuhua_quality
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="containerId != null">container_id,</if>
+            <if test="containerNo != null">container_no,</if>
+            <if test="moisture != null">moisture,</if>
+            <if test="testWeight != null">test_weight,</if>
+            <if test="mildew != null">mildew,</if>
+            <if test="toxin != null">toxin,</if>
+            <if test="feeInfo != null">fee_info,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="containerId != null">#{containerId},</if>
+            <if test="containerNo != null">#{containerNo},</if>
+            <if test="moisture != null">#{moisture},</if>
+            <if test="testWeight != null">#{testWeight},</if>
+            <if test="mildew != null">#{mildew},</if>
+            <if test="toxin != null">#{toxin},</if>
+            <if test="feeInfo != null">#{feeInfo},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateQuality" parameterType="Quality">
+        update jiayuhua_quality
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="containerId != null">container_id = #{containerId},</if>
+            <if test="containerNo != null">container_no = #{containerNo},</if>
+            <if test="moisture != null">moisture = #{moisture},</if>
+            <if test="testWeight != null">test_weight = #{testWeight},</if>
+            <if test="mildew != null">mildew = #{mildew},</if>
+            <if test="toxin != null">toxin = #{toxin},</if>
+            <if test="feeInfo != null">fee_info = #{feeInfo},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where quality_id = #{qualityId}
+    </update>
+
+    <delete id="deleteQualityByQualityId" parameterType="Long">
+        delete from jiayuhua_quality where quality_id = #{qualityId}
+    </delete>
+
+    <delete id="deleteQualityByQualityIds" parameterType="String">
+        delete from jiayuhua_quality where quality_id in 
+        <foreach item="qualityId" collection="array" open="(" separator="," close=")">
+            #{qualityId}
+        </foreach>
+    </delete>
+</mapper>

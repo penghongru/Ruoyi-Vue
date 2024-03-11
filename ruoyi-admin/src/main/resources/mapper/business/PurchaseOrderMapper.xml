@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.business.mapper.PurchaseOrderMapper">
+    
+    <resultMap type="PurchaseOrder" id="PurchaseOrderResult">
+        <result property="purchaseOrderId"    column="purchase_order_id"    />
+        <result property="purchaseOrderNo"    column="purchase_order_no"    />
+        <result property="deliveryType"    column="delivery_type"    />
+        <result property="purchaseFee"    column="purchase_fee"    />
+        <result property="supplierId"    column="supplier_id"    />
+        <result property="supplierName"    column="supplier_name"    />
+        <result property="productId"    column="product_id"    />
+        <result property="productPrice"    column="product_price"    />
+        <result property="productName"    column="product_name"    />
+        <result property="productLocation"    column="product_location"    />
+        <result property="productDate"    column="product_date"    />
+        <result property="airDry"    column="air_dry"    />
+        <result property="filterPass"    column="filter_pass"    />
+        <result property="signDate"    column="sign_date"    />
+        <result property="deliveryDate"    column="delivery_date"    />
+        <result property="billDate"    column="bill_date"    />
+        <result property="paymentDate"    column="payment_date"    />
+        <result property="settleDate"    column="settle_date"    />
+        <result property="supplierOutboundDate"    column="supplier_outbound_date"    />
+        <result property="storageDate"    column="storage_date"    />
+        <result property="deduction"    column="deduction"    />
+        <result property="rankInfo"    column="rank_info"    />
+        <result property="rankPersonId"    column="rank_person_id"    />
+        <result property="rankPersonName"    column="rank_person_name"    />
+        <result property="feeInfo"    column="fee_info"    />
+        <result property="remark"    column="remark"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectPurchaseOrderVo">
+        select purchase_order_id, purchase_order_no, delivery_type, purchase_fee, supplier_id, supplier_name, product_id, product_price, product_name, product_location, product_date, air_dry, filter_pass, sign_date, delivery_date, bill_date, payment_date, settle_date, supplier_outbound_date, storage_date, deduction, rank_info, rank_person_id, rank_person_name, fee_info, remark, create_by, create_time, update_by, update_time from jiayuhua_purchase_order
+    </sql>
+
+    <select id="selectPurchaseOrderList" parameterType="PurchaseOrder" resultMap="PurchaseOrderResult">
+        <include refid="selectPurchaseOrderVo"/>
+        <where>  
+            <if test="purchaseOrderNo != null  and purchaseOrderNo != ''"> and purchase_order_no = #{purchaseOrderNo}</if>
+            <if test="deliveryType != null  and deliveryType != ''"> and delivery_type = #{deliveryType}</if>
+            <if test="purchaseFee != null  and purchaseFee != ''"> and purchase_fee = #{purchaseFee}</if>
+            <if test="supplierId != null "> and supplier_id = #{supplierId}</if>
+            <if test="supplierName != null  and supplierName != ''"> and supplier_name like concat('%', #{supplierName}, '%')</if>
+            <if test="productId != null "> and product_id = #{productId}</if>
+            <if test="productPrice != null "> and product_price = #{productPrice}</if>
+            <if test="productName != null  and productName != ''"> and product_name like concat('%', #{productName}, '%')</if>
+            <if test="productLocation != null  and productLocation != ''"> and product_location = #{productLocation}</if>
+            <if test="productDate != null "> and product_date = #{productDate}</if>
+            <if test="airDry != null  and airDry != ''"> and air_dry = #{airDry}</if>
+            <if test="filterPass != null  and filterPass != ''"> and filter_pass = #{filterPass}</if>
+            <if test="signDate != null "> and sign_date = #{signDate}</if>
+            <if test="deliveryDate != null "> and delivery_date = #{deliveryDate}</if>
+            <if test="billDate != null "> and bill_date = #{billDate}</if>
+            <if test="paymentDate != null "> and payment_date = #{paymentDate}</if>
+            <if test="settleDate != null "> and settle_date = #{settleDate}</if>
+            <if test="supplierOutboundDate != null "> and supplier_outbound_date = #{supplierOutboundDate}</if>
+            <if test="storageDate != null "> and storage_date = #{storageDate}</if>
+            <if test="deduction != null "> and deduction = #{deduction}</if>
+            <if test="rankInfo != null "> and rank_info = #{rankInfo}</if>
+            <if test="rankPersonId != null "> and rank_person_id = #{rankPersonId}</if>
+            <if test="rankPersonName != null  and rankPersonName != ''"> and rank_person_name like concat('%', #{rankPersonName}, '%')</if>
+            <if test="feeInfo != null  and feeInfo != ''"> and fee_info = #{feeInfo}</if>
+        </where>
+        order by create_time,update_time desc
+    </select>
+    
+    <select id="selectPurchaseOrderByPurchaseOrderId" parameterType="Long" resultMap="PurchaseOrderResult">
+        <include refid="selectPurchaseOrderVo"/>
+        where purchase_order_id = #{purchaseOrderId}
+    </select>
+        
+    <insert id="insertPurchaseOrder" parameterType="PurchaseOrder" useGeneratedKeys="true" keyProperty="purchaseOrderId">
+        insert into jiayuhua_purchase_order
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="purchaseOrderNo != null">purchase_order_no,</if>
+            <if test="deliveryType != null">delivery_type,</if>
+            <if test="purchaseFee != null">purchase_fee,</if>
+            <if test="supplierId != null">supplier_id,</if>
+            <if test="supplierName != null">supplier_name,</if>
+            <if test="productId != null">product_id,</if>
+            <if test="productPrice != null">product_price,</if>
+            <if test="productName != null">product_name,</if>
+            <if test="productLocation != null">product_location,</if>
+            <if test="productDate != null">product_date,</if>
+            <if test="airDry != null">air_dry,</if>
+            <if test="filterPass != null">filter_pass,</if>
+            <if test="signDate != null">sign_date,</if>
+            <if test="deliveryDate != null">delivery_date,</if>
+            <if test="billDate != null">bill_date,</if>
+            <if test="paymentDate != null">payment_date,</if>
+            <if test="settleDate != null">settle_date,</if>
+            <if test="supplierOutboundDate != null">supplier_outbound_date,</if>
+            <if test="storageDate != null">storage_date,</if>
+            <if test="deduction != null">deduction,</if>
+            <if test="rankInfo != null">rank_info,</if>
+            <if test="rankPersonId != null">rank_person_id,</if>
+            <if test="rankPersonName != null">rank_person_name,</if>
+            <if test="feeInfo != null">fee_info,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="purchaseOrderNo != null">#{purchaseOrderNo},</if>
+            <if test="deliveryType != null">#{deliveryType},</if>
+            <if test="purchaseFee != null">#{purchaseFee},</if>
+            <if test="supplierId != null">#{supplierId},</if>
+            <if test="supplierName != null">#{supplierName},</if>
+            <if test="productId != null">#{productId},</if>
+            <if test="productPrice != null">#{productPrice},</if>
+            <if test="productName != null">#{productName},</if>
+            <if test="productLocation != null">#{productLocation},</if>
+            <if test="productDate != null">#{productDate},</if>
+            <if test="airDry != null">#{airDry},</if>
+            <if test="filterPass != null">#{filterPass},</if>
+            <if test="signDate != null">#{signDate},</if>
+            <if test="deliveryDate != null">#{deliveryDate},</if>
+            <if test="billDate != null">#{billDate},</if>
+            <if test="paymentDate != null">#{paymentDate},</if>
+            <if test="settleDate != null">#{settleDate},</if>
+            <if test="supplierOutboundDate != null">#{supplierOutboundDate},</if>
+            <if test="storageDate != null">#{storageDate},</if>
+            <if test="deduction != null">#{deduction},</if>
+            <if test="rankInfo != null">#{rankInfo},</if>
+            <if test="rankPersonId != null">#{rankPersonId},</if>
+            <if test="rankPersonName != null">#{rankPersonName},</if>
+            <if test="feeInfo != null">#{feeInfo},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updatePurchaseOrder" parameterType="PurchaseOrder">
+        update jiayuhua_purchase_order
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="purchaseOrderNo != null">purchase_order_no = #{purchaseOrderNo},</if>
+            <if test="deliveryType != null">delivery_type = #{deliveryType},</if>
+            <if test="purchaseFee != null">purchase_fee = #{purchaseFee},</if>
+            <if test="supplierId != null">supplier_id = #{supplierId},</if>
+            <if test="supplierName != null">supplier_name = #{supplierName},</if>
+            <if test="productId != null">product_id = #{productId},</if>
+            <if test="productPrice != null">product_price = #{productPrice},</if>
+            <if test="productName != null">product_name = #{productName},</if>
+            <if test="productLocation != null">product_location = #{productLocation},</if>
+            <if test="productDate != null">product_date = #{productDate},</if>
+            <if test="airDry != null">air_dry = #{airDry},</if>
+            <if test="filterPass != null">filter_pass = #{filterPass},</if>
+            <if test="signDate != null">sign_date = #{signDate},</if>
+            <if test="deliveryDate != null">delivery_date = #{deliveryDate},</if>
+            <if test="billDate != null">bill_date = #{billDate},</if>
+            <if test="paymentDate != null">payment_date = #{paymentDate},</if>
+            <if test="settleDate != null">settle_date = #{settleDate},</if>
+            <if test="supplierOutboundDate != null">supplier_outbound_date = #{supplierOutboundDate},</if>
+            <if test="storageDate != null">storage_date = #{storageDate},</if>
+            <if test="deduction != null">deduction = #{deduction},</if>
+            <if test="rankInfo != null">rank_info = #{rankInfo},</if>
+            <if test="rankPersonId != null">rank_person_id = #{rankPersonId},</if>
+            <if test="rankPersonName != null">rank_person_name = #{rankPersonName},</if>
+            <if test="feeInfo != null">fee_info = #{feeInfo},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where purchase_order_id = #{purchaseOrderId}
+    </update>
+
+    <delete id="deletePurchaseOrderByPurchaseOrderId" parameterType="Long">
+        delete from jiayuhua_purchase_order where purchase_order_id = #{purchaseOrderId}
+    </delete>
+
+    <delete id="deletePurchaseOrderByPurchaseOrderIds" parameterType="String">
+        delete from jiayuhua_purchase_order where purchase_order_id in 
+        <foreach item="purchaseOrderId" collection="array" open="(" separator="," close=")">
+            #{purchaseOrderId}
+        </foreach>
+    </delete>
+</mapper>

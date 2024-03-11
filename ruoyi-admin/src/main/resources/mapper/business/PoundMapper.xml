@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.business.mapper.PoundMapper">
+    
+    <resultMap type="Pound" id="PoundResult">
+        <result property="poundId"    column="pound_id"    />
+        <result property="containerId"    column="container_id"    />
+        <result property="containerNo"    column="container_no"    />
+        <result property="poundNo"    column="pound_no"    />
+        <result property="poundContainerCount"    column="pound_container_count"    />
+        <result property="poundDate"    column="pound_date"    />
+        <result property="poundWeight"    column="pound_weight"    />
+        <result property="poundException"    column="pound_exception"    />
+        <result property="poundType"    column="pound_type"    />
+        <result property="exceptionStatus"    column="exception_status"    />
+        <result property="principalId"    column="principal_id"    />
+        <result property="principleName"    column="principle_name"    />
+        <result property="remark"    column="remark"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectPoundVo">
+        select pound_id, container_id, container_no, pound_no, pound_container_count, pound_date, pound_weight, pound_exception, pound_type, exception_status, principal_id, principle_name, remark, create_by, create_time, update_by, update_time from jiayuhua_pound
+    </sql>
+
+    <select id="selectPoundList" parameterType="Pound" resultMap="PoundResult">
+        <include refid="selectPoundVo"/>
+        <where>  
+            <if test="containerId != null "> and container_id = #{containerId}</if>
+            <if test="containerNo != null  and containerNo != ''"> and container_no = #{containerNo}</if>
+            <if test="poundNo != null  and poundNo != ''"> and pound_no = #{poundNo}</if>
+            <if test="poundContainerCount != null "> and pound_container_count = #{poundContainerCount}</if>
+            <if test="poundDate != null "> and pound_date = #{poundDate}</if>
+            <if test="poundWeight != null "> and pound_weight = #{poundWeight}</if>
+            <if test="poundException != null  and poundException != ''"> and pound_exception = #{poundException}</if>
+            <if test="poundType != null  and poundType != ''"> and pound_type = #{poundType}</if>
+            <if test="exceptionStatus != null  and exceptionStatus != ''"> and exception_status = #{exceptionStatus}</if>
+            <if test="principalId != null "> and principal_id = #{principalId}</if>
+            <if test="principleName != null  and principleName != ''"> and principle_name like concat('%', #{principleName}, '%')</if>
+        </where>
+        order by create_time,update_time desc
+    </select>
+    
+    <select id="selectPoundByPoundId" parameterType="Long" resultMap="PoundResult">
+        <include refid="selectPoundVo"/>
+        where pound_id = #{poundId}
+    </select>
+        
+    <insert id="insertPound" parameterType="Pound" useGeneratedKeys="true" keyProperty="poundId">
+        insert into jiayuhua_pound
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="containerId != null">container_id,</if>
+            <if test="containerNo != null">container_no,</if>
+            <if test="poundNo != null">pound_no,</if>
+            <if test="poundContainerCount != null">pound_container_count,</if>
+            <if test="poundDate != null">pound_date,</if>
+            <if test="poundWeight != null">pound_weight,</if>
+            <if test="poundException != null">pound_exception,</if>
+            <if test="poundType != null">pound_type,</if>
+            <if test="exceptionStatus != null">exception_status,</if>
+            <if test="principalId != null">principal_id,</if>
+            <if test="principleName != null">principle_name,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="containerId != null">#{containerId},</if>
+            <if test="containerNo != null">#{containerNo},</if>
+            <if test="poundNo != null">#{poundNo},</if>
+            <if test="poundContainerCount != null">#{poundContainerCount},</if>
+            <if test="poundDate != null">#{poundDate},</if>
+            <if test="poundWeight != null">#{poundWeight},</if>
+            <if test="poundException != null">#{poundException},</if>
+            <if test="poundType != null">#{poundType},</if>
+            <if test="exceptionStatus != null">#{exceptionStatus},</if>
+            <if test="principalId != null">#{principalId},</if>
+            <if test="principleName != null">#{principleName},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updatePound" parameterType="Pound">
+        update jiayuhua_pound
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="containerId != null">container_id = #{containerId},</if>
+            <if test="containerNo != null">container_no = #{containerNo},</if>
+            <if test="poundNo != null">pound_no = #{poundNo},</if>
+            <if test="poundContainerCount != null">pound_container_count = #{poundContainerCount},</if>
+            <if test="poundDate != null">pound_date = #{poundDate},</if>
+            <if test="poundWeight != null">pound_weight = #{poundWeight},</if>
+            <if test="poundException != null">pound_exception = #{poundException},</if>
+            <if test="poundType != null">pound_type = #{poundType},</if>
+            <if test="exceptionStatus != null">exception_status = #{exceptionStatus},</if>
+            <if test="principalId != null">principal_id = #{principalId},</if>
+            <if test="principleName != null">principle_name = #{principleName},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where pound_id = #{poundId}
+    </update>
+
+    <delete id="deletePoundByPoundId" parameterType="Long">
+        delete from jiayuhua_pound where pound_id = #{poundId}
+    </delete>
+
+    <delete id="deletePoundByPoundIds" parameterType="String">
+        delete from jiayuhua_pound where pound_id in 
+        <foreach item="poundId" collection="array" open="(" separator="," close=")">
+            #{poundId}
+        </foreach>
+    </delete>
+</mapper>

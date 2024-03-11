@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.business.mapper.ContainerExceptionMapper">
+    
+    <resultMap type="ContainerException" id="ContainerExceptionResult">
+        <result property="containerExceptionId"    column="container_exception_id"    />
+        <result property="containerId"    column="container_id"    />
+        <result property="containerNo"    column="container_no"    />
+        <result property="exceptionTitle"    column="exception_title"    />
+        <result property="exceptionStatus"    column="exception_status"    />
+        <result property="remark"    column="remark"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectContainerExceptionVo">
+        select container_exception_id, container_id, container_no, exception_title, exception_status, remark, create_by, create_time, update_by, update_time from jiayuhua_container_exception
+    </sql>
+
+    <select id="selectContainerExceptionList" parameterType="ContainerException" resultMap="ContainerExceptionResult">
+        <include refid="selectContainerExceptionVo"/>
+        <where>  
+            <if test="containerId != null "> and container_id = #{containerId}</if>
+            <if test="containerNo != null  and containerNo != ''"> and container_no = #{containerNo}</if>
+            <if test="exceptionTitle != null  and exceptionTitle != ''"> and exception_title = #{exceptionTitle}</if>
+            <if test="exceptionStatus != null  and exceptionStatus != ''"> and exception_status = #{exceptionStatus}</if>
+        </where>
+        order by create_time,update_time desc
+    </select>
+    
+    <select id="selectContainerExceptionByContainerExceptionId" parameterType="Long" resultMap="ContainerExceptionResult">
+        <include refid="selectContainerExceptionVo"/>
+        where container_exception_id = #{containerExceptionId}
+    </select>
+        
+    <insert id="insertContainerException" parameterType="ContainerException" useGeneratedKeys="true" keyProperty="containerExceptionId">
+        insert into jiayuhua_container_exception
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="containerId != null">container_id,</if>
+            <if test="containerNo != null">container_no,</if>
+            <if test="exceptionTitle != null">exception_title,</if>
+            <if test="exceptionStatus != null">exception_status,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="containerId != null">#{containerId},</if>
+            <if test="containerNo != null">#{containerNo},</if>
+            <if test="exceptionTitle != null">#{exceptionTitle},</if>
+            <if test="exceptionStatus != null">#{exceptionStatus},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateContainerException" parameterType="ContainerException">
+        update jiayuhua_container_exception
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="containerId != null">container_id = #{containerId},</if>
+            <if test="containerNo != null">container_no = #{containerNo},</if>
+            <if test="exceptionTitle != null">exception_title = #{exceptionTitle},</if>
+            <if test="exceptionStatus != null">exception_status = #{exceptionStatus},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where container_exception_id = #{containerExceptionId}
+    </update>
+
+    <delete id="deleteContainerExceptionByContainerExceptionId" parameterType="Long">
+        delete from jiayuhua_container_exception where container_exception_id = #{containerExceptionId}
+    </delete>
+
+    <delete id="deleteContainerExceptionByContainerExceptionIds" parameterType="String">
+        delete from jiayuhua_container_exception where container_exception_id in 
+        <foreach item="containerExceptionId" collection="array" open="(" separator="," close=")">
+            #{containerExceptionId}
+        </foreach>
+    </delete>
+</mapper>

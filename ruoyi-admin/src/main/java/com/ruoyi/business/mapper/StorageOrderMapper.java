@@ -1,0 +1,60 @@
+package com.ruoyi.business.mapper;
+
+import java.util.List;
+import com.ruoyi.business.domain.StorageOrder;
+
+/**
+ * 入库单Mapper接口
+ * 
+ * @author hongru
+ * @date 2024-03-12
+ */
+public interface StorageOrderMapper {
+    /**
+     * 查询入库单
+     * 
+     * @param storageOrderId 入库单主键
+     * @return 入库单
+     */
+    StorageOrder selectStorageOrderByStorageOrderId(Long storageOrderId);
+
+    /**
+     * 查询入库单列表
+     * 
+     * @param storageOrder 入库单
+     * @return 入库单集合
+     */
+    List<StorageOrder> selectStorageOrderList(StorageOrder storageOrder);
+
+    /**
+     * 新增入库单
+     * 
+     * @param storageOrder 入库单
+     * @return 结果
+     */
+    int insertStorageOrder(StorageOrder storageOrder);
+
+    /**
+     * 修改入库单
+     * 
+     * @param storageOrder 入库单
+     * @return 结果
+     */
+    int updateStorageOrder(StorageOrder storageOrder);
+
+    /**
+     * 删除入库单
+     * 
+     * @param storageOrderId 入库单主键
+     * @return 结果
+     */
+    int deleteStorageOrderByStorageOrderId(Long storageOrderId);
+
+    /**
+     * 批量删除入库单
+     * 
+     * @param storageOrderIds 需要删除的数据主键集合
+     * @return 结果
+     */
+    int deleteStorageOrderByStorageOrderIds(Long[] storageOrderIds);
+}

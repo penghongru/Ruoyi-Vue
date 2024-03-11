@@ -1,0 +1,174 @@
+package com.ruoyi.business.domain;
+
+import java.util.Date;
+import com.fasterxml.jackson.annotation.JsonFormat;
+import org.apache.commons.lang3.builder.ToStringBuilder;
+import org.apache.commons.lang3.builder.ToStringStyle;
+import com.ruoyi.common.annotation.Excel;
+import com.ruoyi.common.core.domain.BaseEntity;
+
+/**
+ * 磅单对象 jiayuhua_pound
+ * 
+ * @author hongru
+ * @date 2024-03-12
+ */
+public class Pound extends BaseEntity {
+    private static final long serialVersionUID = 1L;
+
+    /** 磅单ID */
+    private Long poundId;
+
+    /** 集装箱ID */
+    @Excel(name = "集装箱ID")
+    private Long containerId;
+
+    /** 集装箱箱号 */
+    @Excel(name = "集装箱箱号")
+    private String containerNo;
+
+    /** 磅单编号 */
+    @Excel(name = "磅单编号")
+    private String poundNo;
+
+    /** 磅重集装箱数量 */
+    @Excel(name = "磅重集装箱数量")
+    private Long poundContainerCount;
+
+    /** 称重时间 */
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    @Excel(name = "称重时间", width = 30, dateFormat = "yyyy-MM-dd")
+    private Date poundDate;
+
+    /** 磅重数量 */
+    @Excel(name = "磅重数量")
+    private Long poundWeight;
+
+    /** 磅重异常 */
+    @Excel(name = "磅重异常")
+    private String poundException;
+
+    /** 磅单类型: 0-库磅;1-港磅; */
+    @Excel(name = "磅单类型: 0-库磅;1-港磅;")
+    private String poundType;
+
+    /** 异常状态: 0-未处理;1-已处理 */
+    @Excel(name = "异常状态: 0-未处理;1-已处理")
+    private String exceptionStatus;
+
+    /** 负责人id */
+    @Excel(name = "负责人id")
+    private Long principalId;
+
+    /** 负责人名称 */
+    @Excel(name = "负责人名称")
+    private String principleName;
+
+    public void setPoundId(Long poundId) {
+        this.poundId = poundId;
+    }
+
+    public Long getPoundId() {
+        return poundId;
+    }
+    public void setContainerId(Long containerId) {
+        this.containerId = containerId;
+    }
+
+    public Long getContainerId() {
+        return containerId;
+    }
+    public void setContainerNo(String containerNo) {
+        this.containerNo = containerNo;
+    }
+
+    public String getContainerNo() {
+        return containerNo;
+    }
+    public void setPoundNo(String poundNo) {
+        this.poundNo = poundNo;
+    }
+
+    public String getPoundNo() {
+        return poundNo;
+    }
+    public void setPoundContainerCount(Long poundContainerCount) {
+        this.poundContainerCount = poundContainerCount;
+    }
+
+    public Long getPoundContainerCount() {
+        return poundContainerCount;
+    }
+    public void setPoundDate(Date poundDate) {
+        this.poundDate = poundDate;
+    }
+
+    public Date getPoundDate() {
+        return poundDate;
+    }
+    public void setPoundWeight(Long poundWeight) {
+        this.poundWeight = poundWeight;
+    }
+
+    public Long getPoundWeight() {
+        return poundWeight;
+    }
+    public void setPoundException(String poundException) {
+        this.poundException = poundException;
+    }
+
+    public String getPoundException() {
+        return poundException;
+    }
+    public void setPoundType(String poundType) {
+        this.poundType = poundType;
+    }
+
+    public String getPoundType() {
+        return poundType;
+    }
+    public void setExceptionStatus(String exceptionStatus) {
+        this.exceptionStatus = exceptionStatus;
+    }
+
+    public String getExceptionStatus() {
+        return exceptionStatus;
+    }
+    public void setPrincipalId(Long principalId) {
+        this.principalId = principalId;
+    }
+
+    public Long getPrincipalId() {
+        return principalId;
+    }
+    public void setPrincipleName(String principleName) {
+        this.principleName = principleName;
+    }
+
+    public String getPrincipleName() {
+        return principleName;
+    }
+
+    @Override
+    public String toString() {
+        return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
+            .append("poundId", getPoundId())
+            .append("containerId", getContainerId())
+            .append("containerNo", getContainerNo())
+            .append("poundNo", getPoundNo())
+            .append("poundContainerCount", getPoundContainerCount())
+            .append("poundDate", getPoundDate())
+            .append("poundWeight", getPoundWeight())
+            .append("poundException", getPoundException())
+            .append("poundType", getPoundType())
+            .append("exceptionStatus", getExceptionStatus())
+            .append("principalId", getPrincipalId())
+            .append("principleName", getPrincipleName())
+            .append("remark", getRemark())
+            .append("createBy", getCreateBy())
+            .append("createTime", getCreateTime())
+            .append("updateBy", getUpdateBy())
+            .append("updateTime", getUpdateTime())
+            .toString();
+    }
+}
