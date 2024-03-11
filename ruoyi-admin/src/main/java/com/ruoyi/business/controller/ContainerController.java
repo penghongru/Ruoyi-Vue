@@ -10,6 +10,8 @@ import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.poi.ExcelUtil;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -24,11 +26,61 @@ import java.util.List;
  * @author hongru
  * @date 2024-03-12
  */
+@Api("集装箱")
 @RestController
 @RequestMapping("/business/container")
 public class ContainerController extends BaseController {
     @Resource
     private IContainerService containerService;
+
+    @ApiOperation("获取集装箱关联的采购单信息")
+    @PreAuthorize("@ss.hasPermi('business:container:query')")
+    @GetMapping(value = "/purchase/{containerId}")
+    public AjaxResult getPurchase(@PathVariable("containerId") Long containerId) {
+        return success(containerService.selectPurchaseOrderByContainerId(containerId));
+    }
+
+    @ApiOperation("获取集装箱关联的运输信息")
+    @PreAuthorize("@ss.hasPermi('business:container:query')")
+    @GetMapping(value = "/transport/{containerId}")
+    public AjaxResult getTransport(@PathVariable("containerId") Long containerId) {
+        return success(containerService.selectTransportByContainerId(containerId));
+    }
+
+    @ApiOperation("获取集装箱关联的质量信息")
+    @PreAuthorize("@ss.hasPermi('business:container:query')")
+    @GetMapping(value = "/quality/{containerId}")
+    public AjaxResult getQuality(@PathVariable("containerId") Long containerId) {
+        return success(containerService.selectQualityByContainerId(containerId));
+    }
+
+    @ApiOperation("获取集装箱关联的磅重信息")
+    @PreAuthorize("@ss.hasPermi('business:container:query')")
+    @GetMapping(value = "/pound/{containerId}")
+    public AjaxResult getPound(@PathVariable("containerId") Long containerId) {
+        return success(containerService.selectPoundByContainerId(containerId));
+    }
+
+    @ApiOperation("获取集装箱关联的入库单信息")
+    @PreAuthorize("@ss.hasPermi('business:container:query')")
+    @GetMapping(value = "/storage/{containerId}")
+    public AjaxResult getStorageOrder(@PathVariable("containerId") Long containerId) {
+        return success(containerService.selectStorageOrderByContainerId(containerId));
+    }
+
+    @ApiOperation("获取集装箱关联的出库单信息")
+    @PreAuthorize("@ss.hasPermi('business:container:query')")
+    @GetMapping(value = "/outbound/{containerId}")
+    public AjaxResult getOutbound(@PathVariable("containerId") Long containerId) {
+        return success(containerService.selectOutboundOrderByContainerId(containerId));
+    }
+
+    @ApiOperation("获取集装箱关联的销售订单信息")
+    @PreAuthorize("@ss.hasPermi('business:container:query')")
+    @GetMapping(value = "/sales/{containerId}")
+    public AjaxResult getSalesOrder(@PathVariable("containerId") Long containerId) {
+        return success(containerService.selectSalesOrderByContainerId(containerId));
+    }
 
     /**
      * 查询集装箱列表

@@ -1,6 +1,7 @@
 package com.ruoyi.business.mapper;
 
 import com.ruoyi.business.domain.StorageOrder;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -58,4 +59,6 @@ public interface StorageOrderMapper {
      * @return 结果
      */
     int deleteStorageOrderByStorageOrderIds(Long[] storageOrderIds);
+
+    List<StorageOrder> selectStorageOrderByContainerId(@Param("containerId") Long containerId);
 }

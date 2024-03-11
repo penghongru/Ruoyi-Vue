@@ -40,7 +40,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <include refid="selectStorageOrderVo"/>
         where storage_order_id = #{storageOrderId}
     </select>
-        
+    <select id="selectStorageOrderByContainerId" parameterType="Long" resultMap="StorageOrderResult">
+        <include refid="selectStorageOrderVo"/>
+        where storage_order_id in (select storage_order_id from jiayuhua_rel_container_storage where container_id = #{containerId})
+    </select>
+
     <insert id="insertStorageOrder" parameterType="StorageOrder" useGeneratedKeys="true" keyProperty="storageOrderId">
         insert into jiayuhua_storage_order
         <trim prefix="(" suffix=")" suffixOverrides=",">

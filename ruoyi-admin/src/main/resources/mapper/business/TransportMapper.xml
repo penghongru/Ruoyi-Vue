@@ -42,7 +42,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <include refid="selectTransportVo"/>
         where transport_id = #{transportId}
     </select>
-        
+    <select id="selectTransportByContainerId" parameterType="Long" resultMap="TransportResult">
+        <include refid="selectTransportVo"/>
+        where transport_id in (select transport_id from jiayuhua_rel_container_transport where container_id = #{containerId})
+    </select>
+
     <insert id="insertTransport" parameterType="Transport" useGeneratedKeys="true" keyProperty="transportId">
         insert into jiayuhua_transport
         <trim prefix="(" suffix=")" suffixOverrides=",">

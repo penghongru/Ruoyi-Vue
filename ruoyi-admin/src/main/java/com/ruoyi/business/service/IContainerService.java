@@ -1,6 +1,6 @@
 package com.ruoyi.business.service;
 
-import com.ruoyi.business.domain.Container;
+import com.ruoyi.business.domain.*;
 
 import java.util.List;
 
@@ -11,6 +11,20 @@ import java.util.List;
  * @date 2024-03-12
  */
 public interface IContainerService {
+    List<PurchaseOrder> selectPurchaseOrderByContainerId(Long containerId);
+
+    List<Transport> selectTransportByContainerId(Long containerId);
+
+    List<Quality> selectQualityByContainerId(Long containerId);
+
+    List<Pound> selectPoundByContainerId(Long containerId);
+
+    List<StorageOrder> selectStorageOrderByContainerId(Long containerId);
+
+    List<OutboundOrder> selectOutboundOrderByContainerId(Long containerId);
+
+    List<SalesOrder> selectSalesOrderByContainerId(Long containerId);
+
     /**
      * 查询集装箱
      *

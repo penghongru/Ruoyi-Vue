@@ -1,6 +1,7 @@
 package com.ruoyi.business.mapper;
 
 import com.ruoyi.business.domain.Transport;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -58,4 +59,6 @@ public interface TransportMapper {
      * @return 结果
      */
     int deleteTransportByTransportIds(Long[] transportIds);
+
+    List<Transport> selectTransportByContainerId(@Param("containerId") Long containerId);
 }

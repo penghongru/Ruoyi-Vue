@@ -1,6 +1,7 @@
 package com.ruoyi.business.mapper;
 
 import com.ruoyi.business.domain.Quality;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -58,4 +59,6 @@ public interface QualityMapper {
      * @return 结果
      */
     int deleteQualityByQualityIds(Long[] qualityIds);
+
+    List<Quality> selectQualityByContainerId(@Param("containerId") Long containerId);
 }

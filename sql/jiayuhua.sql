@@ -175,8 +175,8 @@ create table jiayuhua_rel_container_outbound
   auto_increment = 1000000 comment = '集装箱-出库关系表';
 #-----------------------------------------------------------------------------------------------------------------------
 # 集装箱-销售关系表--------------------------------------------------------------------------------------------------------
-drop table if exists jiayuhua_rel_container_outbound;
-create table jiayuhua_rel_container_outbound
+drop table if exists jiayuhua_rel_container_sales;
+create table jiayuhua_rel_container_sales
 (
     container_id bigint(20) comment '集装箱id',
     sales_id     bigint(20) comment '销售id',

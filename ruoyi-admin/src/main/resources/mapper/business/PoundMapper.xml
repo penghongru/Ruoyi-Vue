@@ -50,7 +50,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <include refid="selectPoundVo"/>
         where pound_id = #{poundId}
     </select>
-        
+    <select id="selectPoundByContainerId" parameterType="Long" resultMap="PoundResult">
+        <include refid="selectPoundVo"/>
+        where pound_id in (select pound_id from jiayuhua_rel_container_pound where container_id = #{containerId})
+    </select>
+
     <insert id="insertPound" parameterType="Pound" useGeneratedKeys="true" keyProperty="poundId">
         insert into jiayuhua_pound
         <trim prefix="(" suffix=")" suffixOverrides=",">

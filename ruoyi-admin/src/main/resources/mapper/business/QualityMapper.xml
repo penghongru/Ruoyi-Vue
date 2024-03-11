@@ -42,7 +42,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <include refid="selectQualityVo"/>
         where quality_id = #{qualityId}
     </select>
-        
+    <select id="selectQualityByContainerId" parameterType="Long" resultMap="QualityResult">
+        <include refid="selectQualityVo"/>
+        where quality_id in (select quality_id from jiayuhua_rel_container_quality where container_id = #{containerId})
+    </select>
+
     <insert id="insertQuality" parameterType="Quality" useGeneratedKeys="true" keyProperty="qualityId">
         insert into jiayuhua_quality
         <trim prefix="(" suffix=")" suffixOverrides=",">

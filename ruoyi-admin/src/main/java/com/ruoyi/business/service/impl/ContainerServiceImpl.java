@@ -1,7 +1,7 @@
 package com.ruoyi.business.service.impl;
 
-import com.ruoyi.business.domain.Container;
-import com.ruoyi.business.mapper.ContainerMapper;
+import com.ruoyi.business.domain.*;
+import com.ruoyi.business.mapper.*;
 import com.ruoyi.business.service.IContainerService;
 import com.ruoyi.common.utils.StreamUtil;
 import org.springframework.stereotype.Service;
@@ -20,6 +20,62 @@ import java.util.List;
 public class ContainerServiceImpl implements IContainerService {
     @Resource
     private ContainerMapper containerMapper;
+
+    @Resource
+    private PurchaseOrderMapper purchaseOrderMapper;
+
+    @Resource
+    private TransportMapper transportMapper;
+
+    @Resource
+    private QualityMapper qualityMapper;
+
+    @Resource
+    private PoundMapper poundMapper;
+
+    @Resource
+    private StorageOrderMapper storageOrderMapper;
+
+    @Resource
+    private OutboundOrderMapper outboundOrderMapper;
+
+    @Resource
+    private SalesOrderMapper salesOrderMapper;
+
+    @Override
+    public List<PurchaseOrder> selectPurchaseOrderByContainerId(Long containerId) {
+        return purchaseOrderMapper.selectPurchaseByContainerId(containerId);
+    }
+
+    @Override
+    public List<Transport> selectTransportByContainerId(Long containerId) {
+        return transportMapper.selectTransportByContainerId(containerId);
+    }
+
+    @Override
+    public List<Quality> selectQualityByContainerId(Long containerId) {
+        return qualityMapper.selectQualityByContainerId(containerId);
+    }
+
+    @Override
+    public List<Pound> selectPoundByContainerId(Long containerId) {
+        return poundMapper.selectPoundByContainerId(containerId);
+    }
+
+    @Override
+    public List<StorageOrder> selectStorageOrderByContainerId(Long containerId) {
+        return storageOrderMapper.selectStorageOrderByContainerId(containerId);
+    }
+
+    @Override
+    public List<OutboundOrder> selectOutboundOrderByContainerId(Long containerId) {
+        return outboundOrderMapper.selectOutboundOrderByContainerId(containerId);
+    }
+
+    @Override
+    public List<SalesOrder> selectSalesOrderByContainerId(Long containerId) {
+        return salesOrderMapper.selectSalesOrderByContainerId(containerId);
+    }
 
     /**
      * 查询集装箱

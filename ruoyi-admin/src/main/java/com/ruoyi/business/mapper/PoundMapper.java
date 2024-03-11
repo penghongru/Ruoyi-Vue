@@ -1,6 +1,7 @@
 package com.ruoyi.business.mapper;
 
 import com.ruoyi.business.domain.Pound;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -58,4 +59,6 @@ public interface PoundMapper {
      * @return 结果
      */
     int deletePoundByPoundIds(Long[] poundIds);
+
+    List<Pound> selectPoundByContainerId(@Param("containerId") Long containerId);
 }

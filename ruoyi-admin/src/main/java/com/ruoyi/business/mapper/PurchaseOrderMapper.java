@@ -62,4 +62,6 @@ public interface PurchaseOrderMapper {
 
     int addContainer(@Param("purchaseOrderId") String purchaseOrderId,@Param("containerIds") List<String> containerIds);
     int deleteContainer(@Param("purchaseOrderId") String purchaseOrderId,@Param("containerIds") List<String> containerIds);
+
+    List<PurchaseOrder> selectPurchaseByContainerId(@Param("containerId") Long containerId);
 }
