@@ -20,7 +20,7 @@ import java.util.List;
 
 /**
  * 付款单Controller
- * 
+ *
  * @author hongru
  * @date 2024-03-01
  */
@@ -131,7 +131,7 @@ public class PaymentBillController extends BaseController {
      */
     @PreAuthorize("@ss.hasPermi('business:payment_bill:remove')")
     @Log(title = "付款单", businessType = BusinessType.DELETE)
-	@DeleteMapping("/{paymentBillIds}")
+    @DeleteMapping("/{paymentBillIds}")
     public AjaxResult remove(@PathVariable Long[] paymentBillIds) {
         return toAjax(paymentBillService.deletePaymentBillByPaymentBillIds(paymentBillIds));
     }

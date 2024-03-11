@@ -20,7 +20,7 @@ import java.util.List;
 
 /**
  * 财务费用Controller
- * 
+ *
  * @author hongru
  * @date 2024-03-01
  */
@@ -131,7 +131,7 @@ public class FinanceFeeController extends BaseController {
      */
     @PreAuthorize("@ss.hasPermi('business:finance_fee:remove')")
     @Log(title = "财务费用", businessType = BusinessType.DELETE)
-	@DeleteMapping("/{financeFeeIds}")
+    @DeleteMapping("/{financeFeeIds}")
     public AjaxResult remove(@PathVariable Long[] financeFeeIds) {
         return toAjax(financeFeeService.deleteFinanceFeeByFinanceFeeIds(financeFeeIds));
     }

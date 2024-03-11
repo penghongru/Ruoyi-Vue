@@ -1,18 +1,19 @@
 package com.ruoyi.business.mapper;
 
-import java.util.List;
 import com.ruoyi.business.domain.Transport;
+
+import java.util.List;
 
 /**
  * 运输Mapper接口
- * 
+ *
  * @author hongru
  * @date 2024-03-12
  */
 public interface TransportMapper {
     /**
      * 查询运输
-     * 
+     *
      * @param transportId 运输主键
      * @return 运输
      */
@@ -20,7 +21,7 @@ public interface TransportMapper {
 
     /**
      * 查询运输列表
-     * 
+     *
      * @param transport 运输
      * @return 运输集合
      */
@@ -28,7 +29,7 @@ public interface TransportMapper {
 
     /**
      * 新增运输
-     * 
+     *
      * @param transport 运输
      * @return 结果
      */
@@ -36,7 +37,7 @@ public interface TransportMapper {
 
     /**
      * 修改运输
-     * 
+     *
      * @param transport 运输
      * @return 结果
      */
@@ -44,7 +45,7 @@ public interface TransportMapper {
 
     /**
      * 删除运输
-     * 
+     *
      * @param transportId 运输主键
      * @return 结果
      */
@@ -52,7 +53,7 @@ public interface TransportMapper {
 
     /**
      * 批量删除运输
-     * 
+     *
      * @param transportIds 需要删除的数据主键集合
      * @return 结果
      */

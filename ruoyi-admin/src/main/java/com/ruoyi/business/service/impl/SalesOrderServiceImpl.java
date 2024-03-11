@@ -1,18 +1,18 @@
 package com.ruoyi.business.service.impl;
 
-import java.util.List;
-import org.springframework.stereotype.Service;
-import com.ruoyi.common.utils.StreamUtil;
-import com.ruoyi.business.mapper.SalesOrderMapper;
 import com.ruoyi.business.domain.SalesOrder;
+import com.ruoyi.business.mapper.SalesOrderMapper;
 import com.ruoyi.business.service.ISalesOrderService;
+import com.ruoyi.common.utils.StreamUtil;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
 
 /**
  * 销售订单Service业务层处理
- * 
+ *
  * @author hongru
  * @date 2024-03-12
  */
@@ -23,7 +23,7 @@ public class SalesOrderServiceImpl implements ISalesOrderService {
 
     /**
      * 查询销售订单
-     * 
+     *
      * @param salesOrderId 销售订单主键
      * @return 销售订单
      */
@@ -34,7 +34,7 @@ public class SalesOrderServiceImpl implements ISalesOrderService {
 
     /**
      * 查询销售订单列表
-     * 
+     *
      * @param salesOrder 销售订单
      * @return 销售订单
      */
@@ -45,7 +45,7 @@ public class SalesOrderServiceImpl implements ISalesOrderService {
 
     /**
      * 新增销售订单
-     * 
+     *
      * @param salesOrder 销售订单
      * @return 结果
      */
@@ -64,7 +64,7 @@ public class SalesOrderServiceImpl implements ISalesOrderService {
 
     /**
      * 修改销售订单
-     * 
+     *
      * @param salesOrder 销售订单
      * @return 结果
      */
@@ -83,7 +83,7 @@ public class SalesOrderServiceImpl implements ISalesOrderService {
 
     /**
      * 批量删除销售订单
-     * 
+     *
      * @param salesOrderIds 需要删除的销售订单主键
      * @return 结果
      */
@@ -94,7 +94,7 @@ public class SalesOrderServiceImpl implements ISalesOrderService {
 
     /**
      * 删除销售订单信息
-     * 
+     *
      * @param salesOrderId 销售订单主键
      * @return 结果
      */

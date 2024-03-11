@@ -6,14 +6,14 @@ import java.util.List;
 
 /**
  * 管理费用Mapper接口
- * 
+ *
  * @author hongru
  * @date 2024-03-01
  */
 public interface ManageFeeMapper {
     /**
      * 查询管理费用
-     * 
+     *
      * @param manageFeeId 管理费用主键
      * @return 管理费用
      */
@@ -21,7 +21,7 @@ public interface ManageFeeMapper {
 
     /**
      * 查询管理费用列表
-     * 
+     *
      * @param manageFee 管理费用
      * @return 管理费用集合
      */
@@ -29,7 +29,7 @@ public interface ManageFeeMapper {
 
     /**
      * 新增管理费用
-     * 
+     *
      * @param manageFee 管理费用
      * @return 结果
      */
@@ -37,7 +37,7 @@ public interface ManageFeeMapper {
 
     /**
      * 修改管理费用
-     * 
+     *
      * @param manageFee 管理费用
      * @return 结果
      */
@@ -45,7 +45,7 @@ public interface ManageFeeMapper {
 
     /**
      * 删除管理费用
-     * 
+     *
      * @param manageFeeId 管理费用主键
      * @return 结果
      */
@@ -53,7 +53,7 @@ public interface ManageFeeMapper {
 
     /**
      * 批量删除管理费用
-     * 
+     *
      * @param manageFeeIds 需要删除的数据主键集合
      * @return 结果
      */

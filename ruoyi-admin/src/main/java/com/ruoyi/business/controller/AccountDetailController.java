@@ -20,7 +20,7 @@ import java.util.List;
 
 /**
  * 账户明细Controller
- * 
+ *
  * @author hongru
  * @date 2024-03-01
  */
@@ -131,7 +131,7 @@ public class AccountDetailController extends BaseController {
      */
     @PreAuthorize("@ss.hasPermi('business:account_detail:remove')")
     @Log(title = "账户明细", businessType = BusinessType.DELETE)
-	@DeleteMapping("/{accountDetailIds}")
+    @DeleteMapping("/{accountDetailIds}")
     public AjaxResult remove(@PathVariable Long[] accountDetailIds) {
         return toAjax(accountDetailService.deleteAccountDetailByAccountDetailIds(accountDetailIds));
     }

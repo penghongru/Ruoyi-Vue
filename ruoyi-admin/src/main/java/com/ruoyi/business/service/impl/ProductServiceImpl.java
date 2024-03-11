@@ -12,7 +12,7 @@ import java.util.List;
 
 /**
  * 商品Service业务层处理
- * 
+ *
  * @author hongru
  * @date 2024-03-01
  */
@@ -23,7 +23,7 @@ public class ProductServiceImpl implements IProductService {
 
     /**
      * 查询商品
-     * 
+     *
      * @param productId 商品主键
      * @return 商品
      */
@@ -34,7 +34,7 @@ public class ProductServiceImpl implements IProductService {
 
     /**
      * 查询商品列表
-     * 
+     *
      * @param product 商品
      * @return 商品
      */
@@ -45,7 +45,7 @@ public class ProductServiceImpl implements IProductService {
 
     /**
      * 新增商品
-     * 
+     *
      * @param product 商品
      * @return 结果
      */
@@ -64,7 +64,7 @@ public class ProductServiceImpl implements IProductService {
 
     /**
      * 修改商品
-     * 
+     *
      * @param product 商品
      * @return 结果
      */
@@ -83,7 +83,7 @@ public class ProductServiceImpl implements IProductService {
 
     /**
      * 批量删除商品
-     * 
+     *
      * @param productIds 需要删除的商品主键
      * @return 结果
      */
@@ -94,7 +94,7 @@ public class ProductServiceImpl implements IProductService {
 
     /**
      * 删除商品信息
-     * 
+     *
      * @param productId 商品主键
      * @return 结果
      */

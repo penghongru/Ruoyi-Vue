@@ -1,18 +1,19 @@
 package com.ruoyi.business.service;
 
-import java.util.List;
 import com.ruoyi.business.domain.Pound;
+
+import java.util.List;
 
 /**
  * 磅单Service接口
- * 
+ *
  * @author hongru
  * @date 2024-03-12
  */
 public interface IPoundService {
     /**
      * 查询磅单
-     * 
+     *
      * @param poundId 磅单主键
      * @return 磅单
      */
@@ -20,7 +21,7 @@ public interface IPoundService {
 
     /**
      * 查询磅单列表
-     * 
+     *
      * @param pound 磅单
      * @return 磅单集合
      */
@@ -28,7 +29,7 @@ public interface IPoundService {
 
     /**
      * 新增磅单
-     * 
+     *
      * @param pound 磅单
      * @return 结果
      */
@@ -44,7 +45,7 @@ public interface IPoundService {
 
     /**
      * 修改磅单
-     * 
+     *
      * @param pound 磅单
      * @return 结果
      */
@@ -52,7 +53,7 @@ public interface IPoundService {
 
     /**
      * 批量修改磅单
-     * 
+     *
      * @param poundList 磅单集合
      * @return 结果
      */
@@ -60,7 +61,7 @@ public interface IPoundService {
 
     /**
      * 批量删除磅单
-     * 
+     *
      * @param poundIds 需要删除的磅单主键集合
      * @return 结果
      */
@@ -68,7 +69,7 @@ public interface IPoundService {
 
     /**
      * 删除磅单信息
-     * 
+     *
      * @param poundId 磅单主键
      * @return 结果
      */

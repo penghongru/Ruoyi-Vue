@@ -20,7 +20,7 @@ import java.util.List;
 
 /**
  * 融资协议Controller
- * 
+ *
  * @author hongru
  * @date 2024-03-01
  */
@@ -131,7 +131,7 @@ public class FinanceAgreementController extends BaseController {
      */
     @PreAuthorize("@ss.hasPermi('business:finance_agreement:remove')")
     @Log(title = "融资协议", businessType = BusinessType.DELETE)
-	@DeleteMapping("/{financeAgreementIds}")
+    @DeleteMapping("/{financeAgreementIds}")
     public AjaxResult remove(@PathVariable Long[] financeAgreementIds) {
         return toAjax(financeAgreementService.deleteFinanceAgreementByFinanceAgreementIds(financeAgreementIds));
     }

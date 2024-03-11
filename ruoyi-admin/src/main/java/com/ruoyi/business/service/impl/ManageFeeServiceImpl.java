@@ -12,7 +12,7 @@ import java.util.List;
 
 /**
  * 管理费用Service业务层处理
- * 
+ *
  * @author hongru
  * @date 2024-03-01
  */
@@ -23,7 +23,7 @@ public class ManageFeeServiceImpl implements IManageFeeService {
 
     /**
      * 查询管理费用
-     * 
+     *
      * @param manageFeeId 管理费用主键
      * @return 管理费用
      */
@@ -34,7 +34,7 @@ public class ManageFeeServiceImpl implements IManageFeeService {
 
     /**
      * 查询管理费用列表
-     * 
+     *
      * @param manageFee 管理费用
      * @return 管理费用
      */
@@ -45,7 +45,7 @@ public class ManageFeeServiceImpl implements IManageFeeService {
 
     /**
      * 新增管理费用
-     * 
+     *
      * @param manageFee 管理费用
      * @return 结果
      */
@@ -64,7 +64,7 @@ public class ManageFeeServiceImpl implements IManageFeeService {
 
     /**
      * 修改管理费用
-     * 
+     *
      * @param manageFee 管理费用
      * @return 结果
      */
@@ -83,7 +83,7 @@ public class ManageFeeServiceImpl implements IManageFeeService {
 
     /**
      * 批量删除管理费用
-     * 
+     *
      * @param manageFeeIds 需要删除的管理费用主键
      * @return 结果
      */
@@ -94,7 +94,7 @@ public class ManageFeeServiceImpl implements IManageFeeService {
 
     /**
      * 删除管理费用信息
-     * 
+     *
      * @param manageFeeId 管理费用主键
      * @return 结果
      */

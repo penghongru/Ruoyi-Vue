@@ -1,18 +1,18 @@
 package com.ruoyi.business.service.impl;
 
-import java.util.List;
-import org.springframework.stereotype.Service;
-import com.ruoyi.common.utils.StreamUtil;
-import com.ruoyi.business.mapper.QualityMapper;
 import com.ruoyi.business.domain.Quality;
+import com.ruoyi.business.mapper.QualityMapper;
 import com.ruoyi.business.service.IQualityService;
+import com.ruoyi.common.utils.StreamUtil;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
 
 /**
  * 质量Service业务层处理
- * 
+ *
  * @author hongru
  * @date 2024-03-12
  */
@@ -23,7 +23,7 @@ public class QualityServiceImpl implements IQualityService {
 
     /**
      * 查询质量
-     * 
+     *
      * @param qualityId 质量主键
      * @return 质量
      */
@@ -34,7 +34,7 @@ public class QualityServiceImpl implements IQualityService {
 
     /**
      * 查询质量列表
-     * 
+     *
      * @param quality 质量
      * @return 质量
      */
@@ -45,7 +45,7 @@ public class QualityServiceImpl implements IQualityService {
 
     /**
      * 新增质量
-     * 
+     *
      * @param quality 质量
      * @return 结果
      */
@@ -64,7 +64,7 @@ public class QualityServiceImpl implements IQualityService {
 
     /**
      * 修改质量
-     * 
+     *
      * @param quality 质量
      * @return 结果
      */
@@ -83,7 +83,7 @@ public class QualityServiceImpl implements IQualityService {
 
     /**
      * 批量删除质量
-     * 
+     *
      * @param qualityIds 需要删除的质量主键
      * @return 结果
      */
@@ -94,7 +94,7 @@ public class QualityServiceImpl implements IQualityService {
 
     /**
      * 删除质量信息
-     * 
+     *
      * @param qualityId 质量主键
      * @return 结果
      */

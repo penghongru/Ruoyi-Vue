@@ -20,7 +20,7 @@ import java.util.List;
 
 /**
  * 商品Controller
- * 
+ *
  * @author hongru
  * @date 2024-03-01
  */
@@ -131,7 +131,7 @@ public class ProductController extends BaseController {
      */
     @PreAuthorize("@ss.hasPermi('business:product:remove')")
     @Log(title = "商品", businessType = BusinessType.DELETE)
-	@DeleteMapping("/{productIds}")
+    @DeleteMapping("/{productIds}")
     public AjaxResult remove(@PathVariable Long[] productIds) {
         return toAjax(productService.deleteProductByProductIds(productIds));
     }

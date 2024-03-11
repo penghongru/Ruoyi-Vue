@@ -7,81 +7,95 @@ import org.apache.commons.lang3.builder.ToStringStyle;
 
 /**
  * 我司收款账户对象 jiayuhua_receive_account
- * 
+ *
  * @author hongru
  * @date 2024-03-01
  */
 public class ReceiveAccount extends BaseEntity {
     private static final long serialVersionUID = 1L;
 
-    /** 收款账户ID */
+    /**
+     * 收款账户ID
+     */
     private Long receiveAccountId;
 
-    /** 收款账户 */
+    /**
+     * 收款账户
+     */
     @Excel(name = "收款账户")
     private String account;
 
-    /** 账户名称 */
+    /**
+     * 账户名称
+     */
     @Excel(name = "账户名称")
     private String accountName;
 
-    /** 账户全称 */
+    /**
+     * 账户全称
+     */
     @Excel(name = "账户全称")
     private String fullName;
 
-    /** 开户行 */
+    /**
+     * 开户行
+     */
     @Excel(name = "开户行")
     private String openBank;
+
+    public Long getReceiveAccountId() {
+        return receiveAccountId;
+    }
 
     public void setReceiveAccountId(Long receiveAccountId) {
         this.receiveAccountId = receiveAccountId;
     }
 
-    public Long getReceiveAccountId() {
-        return receiveAccountId;
-    }
-    public void setAccount(String account) {
-        this.account = account;
-    }
-
     public String getAccount() {
         return account;
     }
-    public void setAccountName(String accountName) {
-        this.accountName = accountName;
+
+    public void setAccount(String account) {
+        this.account = account;
     }
 
     public String getAccountName() {
         return accountName;
     }
-    public void setFullName(String fullName) {
-        this.fullName = fullName;
+
+    public void setAccountName(String accountName) {
+        this.accountName = accountName;
     }
 
     public String getFullName() {
         return fullName;
     }
-    public void setOpenBank(String openBank) {
-        this.openBank = openBank;
+
+    public void setFullName(String fullName) {
+        this.fullName = fullName;
     }
 
     public String getOpenBank() {
         return openBank;
     }
 
+    public void setOpenBank(String openBank) {
+        this.openBank = openBank;
+    }
+
     @Override
     public String toString() {
-        return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
-            .append("receiveAccountId", getReceiveAccountId())
-            .append("account", getAccount())
-            .append("accountName", getAccountName())
-            .append("fullName", getFullName())
-            .append("openBank", getOpenBank())
-            .append("remark", getRemark())
-            .append("createBy", getCreateBy())
-            .append("createTime", getCreateTime())
-            .append("updateBy", getUpdateBy())
-            .append("updateTime", getUpdateTime())
-            .toString();
+        return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
+                .append("receiveAccountId", getReceiveAccountId())
+                .append("account", getAccount())
+                .append("accountName", getAccountName())
+                .append("fullName", getFullName())
+                .append("openBank", getOpenBank())
+                .append("remark", getRemark())
+                .append("createBy", getCreateBy())
+                .append("createTime", getCreateTime())
+                .append("updateBy", getUpdateBy())
+                .append("updateTime", getUpdateTime())
+                .toString();
     }
 }

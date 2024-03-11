@@ -10,118 +10,141 @@ import java.util.Date;
 
 /**
  * 财务费用对象 jiayuhua_finance_fee
- * 
+ *
  * @author hongru
  * @date 2024-03-01
  */
 public class FinanceFee extends BaseEntity {
     private static final long serialVersionUID = 1L;
 
-    /** 财务费用ID */
+    /**
+     * 财务费用ID
+     */
     private Long financeFeeId;
 
-    /** 费用名称 */
+    /**
+     * 费用名称
+     */
     @Excel(name = "费用名称")
     private String title;
 
-    /** 费用类型: 0-利息;1-手续费;2-其他 */
+    /**
+     * 费用类型: 0-利息;1-手续费;2-其他
+     */
     @Excel(name = "费用类型: 0-利息;1-手续费;2-其他")
     private String financeFeeType;
 
-    /** 我司账户 */
+    /**
+     * 我司账户
+     */
     @Excel(name = "我司账户")
     private String account;
 
-    /** 我司账户名称 */
+    /**
+     * 我司账户名称
+     */
     @Excel(name = "我司账户名称")
     private String accountName;
 
-    /** 总金额 */
+    /**
+     * 总金额
+     */
     @Excel(name = "总金额")
     private Long totalAmount;
 
-    /** 实付金额 */
+    /**
+     * 实付金额
+     */
     @Excel(name = "实付金额")
     private Long paymentAmount;
 
-    /** 费用日期 */
+    /**
+     * 费用日期
+     */
     @JsonFormat(pattern = "yyyy-MM-dd")
     @Excel(name = "费用日期", width = 30, dateFormat = "yyyy-MM-dd")
     private Date feeDate;
+
+    public Long getFinanceFeeId() {
+        return financeFeeId;
+    }
 
     public void setFinanceFeeId(Long financeFeeId) {
         this.financeFeeId = financeFeeId;
     }
 
-    public Long getFinanceFeeId() {
-        return financeFeeId;
-    }
-    public void setTitle(String title) {
-        this.title = title;
-    }
-
     public String getTitle() {
         return title;
     }
-    public void setFinanceFeeType(String financeFeeType) {
-        this.financeFeeType = financeFeeType;
+
+    public void setTitle(String title) {
+        this.title = title;
     }
 
     public String getFinanceFeeType() {
         return financeFeeType;
     }
-    public void setAccount(String account) {
-        this.account = account;
+
+    public void setFinanceFeeType(String financeFeeType) {
+        this.financeFeeType = financeFeeType;
     }
 
     public String getAccount() {
         return account;
     }
-    public void setAccountName(String accountName) {
-        this.accountName = accountName;
+
+    public void setAccount(String account) {
+        this.account = account;
     }
 
     public String getAccountName() {
         return accountName;
     }
-    public void setTotalAmount(Long totalAmount) {
-        this.totalAmount = totalAmount;
+
+    public void setAccountName(String accountName) {
+        this.accountName = accountName;
     }
 
     public Long getTotalAmount() {
         return totalAmount;
     }
-    public void setPaymentAmount(Long paymentAmount) {
-        this.paymentAmount = paymentAmount;
+
+    public void setTotalAmount(Long totalAmount) {
+        this.totalAmount = totalAmount;
     }
 
     public Long getPaymentAmount() {
         return paymentAmount;
     }
-    public void setFeeDate(Date feeDate) {
-        this.feeDate = feeDate;
+
+    public void setPaymentAmount(Long paymentAmount) {
+        this.paymentAmount = paymentAmount;
     }
 
     public Date getFeeDate() {
         return feeDate;
     }
 
+    public void setFeeDate(Date feeDate) {
+        this.feeDate = feeDate;
+    }
+
     @Override
     public String toString() {
-        return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
-            .append("financeFeeId", getFinanceFeeId())
-            .append("title", getTitle())
-            .append("financeFeeType", getFinanceFeeType())
-            .append("account", getAccount())
-            .append("accountName", getAccountName())
-            .append("totalAmount", getTotalAmount())
-            .append("paymentAmount", getPaymentAmount())
-            .append("feeDate", getFeeDate())
-            .append("remark", getRemark())
-            .append("createBy", getCreateBy())
-            .append("createTime", getCreateTime())
-            .append("updateBy", getUpdateBy())
-            .append("updateTime", getUpdateTime())
-            .toString();
+        return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
+                .append("financeFeeId", getFinanceFeeId())
+                .append("title", getTitle())
+                .append("financeFeeType", getFinanceFeeType())
+                .append("account", getAccount())
+                .append("accountName", getAccountName())
+                .append("totalAmount", getTotalAmount())
+                .append("paymentAmount", getPaymentAmount())
+                .append("feeDate", getFeeDate())
+                .append("remark", getRemark())
+                .append("createBy", getCreateBy())
+                .append("createTime", getCreateTime())
+                .append("updateBy", getUpdateBy())
+                .append("updateTime", getUpdateTime())
+                .toString();
     }
 }

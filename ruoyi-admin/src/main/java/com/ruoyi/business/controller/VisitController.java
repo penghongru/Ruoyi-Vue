@@ -20,7 +20,7 @@ import java.util.List;
 
 /**
  * 拜访记录Controller
- * 
+ *
  * @author hongru
  * @date 2024-03-01
  */
@@ -131,7 +131,7 @@ public class VisitController extends BaseController {
      */
     @PreAuthorize("@ss.hasPermi('business:visit_record:remove')")
     @Log(title = "拜访记录", businessType = BusinessType.DELETE)
-	@DeleteMapping("/{storageAgreementIds}")
+    @DeleteMapping("/{storageAgreementIds}")
     public AjaxResult remove(@PathVariable Long[] storageAgreementIds) {
         return toAjax(visitService.deleteVisitByStorageAgreementIds(storageAgreementIds));
     }

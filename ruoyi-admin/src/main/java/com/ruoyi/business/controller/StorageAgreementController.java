@@ -20,7 +20,7 @@ import java.util.List;
 
 /**
  * 仓储协议Controller
- * 
+ *
  * @author hongru
  * @date 2024-03-01
  */
@@ -131,7 +131,7 @@ public class StorageAgreementController extends BaseController {
      */
     @PreAuthorize("@ss.hasPermi('business:storage_agreement:remove')")
     @Log(title = "仓储协议", businessType = BusinessType.DELETE)
-	@DeleteMapping("/{storageAgreementIds}")
+    @DeleteMapping("/{storageAgreementIds}")
     public AjaxResult remove(@PathVariable Long[] storageAgreementIds) {
         return toAjax(storageAgreementService.deleteStorageAgreementByStorageAgreementIds(storageAgreementIds));
     }

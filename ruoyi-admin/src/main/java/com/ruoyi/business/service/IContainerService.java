@@ -1,18 +1,19 @@
 package com.ruoyi.business.service;
 
-import java.util.List;
 import com.ruoyi.business.domain.Container;
+
+import java.util.List;
 
 /**
  * 集装箱Service接口
- * 
+ *
  * @author hongru
  * @date 2024-03-12
  */
 public interface IContainerService {
     /**
      * 查询集装箱
-     * 
+     *
      * @param containerId 集装箱主键
      * @return 集装箱
      */
@@ -20,7 +21,7 @@ public interface IContainerService {
 
     /**
      * 查询集装箱列表
-     * 
+     *
      * @param container 集装箱
      * @return 集装箱集合
      */
@@ -28,7 +29,7 @@ public interface IContainerService {
 
     /**
      * 新增集装箱
-     * 
+     *
      * @param container 集装箱
      * @return 结果
      */
@@ -44,7 +45,7 @@ public interface IContainerService {
 
     /**
      * 修改集装箱
-     * 
+     *
      * @param container 集装箱
      * @return 结果
      */
@@ -52,7 +53,7 @@ public interface IContainerService {
 
     /**
      * 批量修改集装箱
-     * 
+     *
      * @param containerList 集装箱集合
      * @return 结果
      */
@@ -60,7 +61,7 @@ public interface IContainerService {
 
     /**
      * 批量删除集装箱
-     * 
+     *
      * @param containerIds 需要删除的集装箱主键集合
      * @return 结果
      */
@@ -68,7 +69,7 @@ public interface IContainerService {
 
     /**
      * 删除集装箱信息
-     * 
+     *
      * @param containerId 集装箱主键
      * @return 结果
      */

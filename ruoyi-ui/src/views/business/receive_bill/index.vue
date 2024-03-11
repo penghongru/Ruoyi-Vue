@@ -1,32 +1,32 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="100px">
+    <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="100px" size="small">
       <el-form-item label="收款公司名称" prop="companyName">
         <el-input
           v-model="queryParams.companyName"
-          placeholder="请输入收款公司名称"
           clearable
+          placeholder="请输入收款公司名称"
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
       <el-form-item label="总金额" prop="totalAmount">
         <el-input
           v-model="queryParams.totalAmount"
-          placeholder="请输入总金额"
           clearable
+          placeholder="请输入总金额"
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
       <el-form-item label="已收款金额" prop="receiveAmount">
         <el-input
           v-model="queryParams.receiveAmount"
-          placeholder="请输入已收款金额"
           clearable
+          placeholder="请输入已收款金额"
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
       <el-form-item label="发票状态" prop="billStatus">
-        <el-select v-model="queryParams.billStatus" placeholder="请选择发票状态" clearable>
+        <el-select v-model="queryParams.billStatus" clearable placeholder="请选择发票状态">
           <el-option
             v-for="dict in dict.type.jiayuhua_bill_status"
             :key="dict.value"
@@ -38,136 +38,142 @@
       <el-form-item label="开票日期">
         <el-date-picker
           v-model="daterangeBillDate"
-          style="width: 240px"
-          value-format="yyyy-MM-dd"
-          type="daterange"
+          end-placeholder="结束日期"
           range-separator="-"
           start-placeholder="开始日期"
-          end-placeholder="结束日期"
+          style="width: 240px"
+          type="daterange"
+          value-format="yyyy-MM-dd"
         ></el-date-picker>
       </el-form-item>
       <el-form-item label="收款截止日期">
         <el-date-picker
           v-model="daterangeEndDate"
-          style="width: 240px"
-          value-format="yyyy-MM-dd"
-          type="daterange"
+          end-placeholder="结束日期"
           range-separator="-"
           start-placeholder="开始日期"
-          end-placeholder="结束日期"
+          style="width: 240px"
+          type="daterange"
+          value-format="yyyy-MM-dd"
         ></el-date-picker>
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
+        <el-button icon="el-icon-search" size="mini" type="primary" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
       </el-form-item>
     </el-form>
 
-    <el-row :gutter="10" class="mb8" >
+    <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
         <el-button
-          type="primary"
-          plain
-          icon="el-icon-plus"
-          size="mini"
-          @click="handleAdd"
           v-hasPermi="['business:receive_bill:add']"
-        >新增</el-button>
+          icon="el-icon-plus"
+          plain
+          size="mini"
+          type="primary"
+          @click="handleAdd"
+        >新增
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
-          type="success"
-          plain
-          icon="el-icon-edit"
-          size="mini"
-          :disabled="single"
-          @click="handleUpdate"
           v-hasPermi="['business:receive_bill:edit']"
-        >修改</el-button>
+          :disabled="single"
+          icon="el-icon-edit"
+          plain
+          size="mini"
+          type="success"
+          @click="handleUpdate"
+        >修改
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
-          type="danger"
-          plain
-          icon="el-icon-delete"
-          size="mini"
-          :disabled="multiple"
-          @click="handleDelete"
           v-hasPermi="['business:receive_bill:remove']"
-        >删除</el-button>
+          :disabled="multiple"
+          icon="el-icon-delete"
+          plain
+          size="mini"
+          type="danger"
+          @click="handleDelete"
+        >删除
+        </el-button>
       </el-col>
-<!--      <el-col :span="1.5">-->
-<!--        <el-button-->
-<!--          type="warning"-->
-<!--          plain-->
-<!--          icon="el-icon-download"-->
-<!--          size="mini"-->
-<!--          @click="handleExport"-->
-<!--          v-hasPermi="['business:receive_bill:export']"-->
-<!--        >导出</el-button>-->
-<!--      </el-col>-->
+      <!--      <el-col :span="1.5">-->
+      <!--        <el-button-->
+      <!--          type="warning"-->
+      <!--          plain-->
+      <!--          icon="el-icon-download"-->
+      <!--          size="mini"-->
+      <!--          @click="handleExport"-->
+      <!--          v-hasPermi="['business:receive_bill:export']"-->
+      <!--        >导出</el-button>-->
+      <!--      </el-col>-->
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="receive_billList" @selection-change="handleSelectionChange" @row-click="onRowClick">
-      <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="收款公司名称" align="center" prop="companyName" />
-      <el-table-column label="总金额" align="center" prop="totalAmount" />
-      <el-table-column label="已收款金额" align="center" prop="receiveAmount" />
-      <el-table-column label="发票状态" align="center" prop="billStatus">
+    <el-table v-loading="loading" :data="receive_billList" @selection-change="handleSelectionChange"
+              @row-click="onRowClick">
+      <el-table-column align="center" type="selection" width="55"/>
+      <el-table-column align="center" label="收款公司名称" prop="companyName"/>
+      <el-table-column align="center" label="总金额" prop="totalAmount"/>
+      <el-table-column align="center" label="已收款金额" prop="receiveAmount"/>
+      <el-table-column align="center" label="发票状态" prop="billStatus">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.jiayuhua_bill_status" :value="scope.row.billStatus"/>
         </template>
       </el-table-column>
-      <el-table-column label="开票日期" align="center" prop="billDate" width="180">
+      <el-table-column align="center" label="开票日期" prop="billDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.billDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="收款截止日期" align="center" prop="endDate" width="180">
+      <el-table-column align="center" label="收款截止日期" prop="endDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.endDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" >
+      <el-table-column align="center" class-name="small-padding fixed-width" label="操作">
         <template slot-scope="scope">
           <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-edit"
-            @click="handleUpdate(scope.row)"
             v-hasPermi="['business:receive_bill:edit']"
-          >修改</el-button>
-          <el-button
+            icon="el-icon-edit"
             size="mini"
             type="text"
-            icon="el-icon-delete"
-            @click="handleDelete(scope.row)"
+            @click="handleUpdate(scope.row)"
+          >修改
+          </el-button>
+          <el-button
             v-hasPermi="['business:receive_bill:remove']"
-          >删除</el-button>
+            icon="el-icon-delete"
+            size="mini"
+            type="text"
+            @click="handleDelete(scope.row)"
+          >删除
+          </el-button>
         </template>
       </el-table-column>
     </el-table>
 
     <pagination
       v-show="total>0"
-      :total="total"
-      :page.sync="queryParams.pageNum"
       :limit.sync="queryParams.pageSize"
+      :page.sync="queryParams.pageNum"
+      :total="total"
       @pagination="getList"
     />
 
     <!-- 添加或修改收款单对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
+    <el-dialog :title="title" :visible.sync="open" append-to-body width="500px">
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-form-item label="收款公司名称" prop="companyName">
-          <el-input v-model="form.companyName" placeholder="请输入收款公司名称" />
+          <el-input v-model="form.companyName" placeholder="请输入收款公司名称"/>
         </el-form-item>
         <el-form-item label="总金额" prop="totalAmount">
-          <el-input v-model="form.totalAmount" placeholder="请输入总金额" />
+          <el-input v-model="form.totalAmount" placeholder="请输入总金额"/>
         </el-form-item>
         <el-form-item label="已收款金额" prop="receiveAmount">
-          <el-input v-model="form.receiveAmount" placeholder="请输入已收款金额" />
+          <el-input v-model="form.receiveAmount" placeholder="请输入已收款金额"/>
         </el-form-item>
         <el-form-item label="发票状态" prop="billStatus">
           <el-radio-group v-model="form.billStatus">
@@ -175,23 +181,24 @@
               v-for="dict in dict.type.jiayuhua_bill_status"
               :key="dict.value"
               :label="dict.value"
-            >{{dict.label}}</el-radio>
+            >{{ dict.label }}
+            </el-radio>
           </el-radio-group>
         </el-form-item>
         <el-form-item label="开票日期" prop="billDate">
-          <el-date-picker clearable
-                          v-model="form.billDate"
+          <el-date-picker v-model="form.billDate"
+                          clearable
+                          placeholder="请选择开票日期"
                           type="date"
-                          value-format="yyyy-MM-dd"
-                          placeholder="请选择开票日期">
+                          value-format="yyyy-MM-dd">
           </el-date-picker>
         </el-form-item>
         <el-form-item label="收款截止日期" prop="endDate">
-          <el-date-picker clearable
-                          v-model="form.endDate"
+          <el-date-picker v-model="form.endDate"
+                          clearable
+                          placeholder="请选择收款截止日期"
                           type="date"
-                          value-format="yyyy-MM-dd"
-                          placeholder="请选择收款截止日期">
+                          value-format="yyyy-MM-dd">
           </el-date-picker>
         </el-form-item>
         <el-form-item label="备注">
@@ -207,7 +214,13 @@
 </template>
 
 <script>
-import { listReceive_bill, getReceive_bill, delReceive_bill, addReceive_bill, updateReceive_bill } from "@/api/business/receive_bill";
+import {
+  addReceive_bill,
+  delReceive_bill,
+  getReceive_bill,
+  listReceive_bill,
+  updateReceive_bill
+} from "@/api/business/receive_bill";
 
 export default {
   name: "Receive_bill",
@@ -258,8 +271,7 @@ export default {
       // 表单参数
       form: {},
       // 表单校验
-      rules: {
-      }
+      rules: {}
     };
   },
   created() {
@@ -323,14 +335,14 @@ export default {
     // 多选框选中数据
     handleSelectionChange(selection) {
       this.ids = selection.map(item => item.receiveBillId)
-      this.single = selection.length!==1
+      this.single = selection.length !== 1
       this.multiple = !selection.length
     },
-    onRowClick(row){
+    onRowClick(row) {
       if (!this.singleSelect) {
         return;
       }
-      this.$emit('onSingleSelect',row)
+      this.$emit('onSingleSelect', row)
     },
     /** 新增按钮操作 */
     handleAdd() {
@@ -371,12 +383,13 @@ export default {
     /** 删除按钮操作 */
     handleDelete(row) {
       const receiveBillIds = row.receiveBillId || this.ids;
-      this.$modal.confirm('是否确认删除收款单编号为"' + receiveBillIds + '"的数据项？').then(function() {
+      this.$modal.confirm('是否确认删除收款单编号为"' + receiveBillIds + '"的数据项？').then(function () {
         return delReceive_bill(receiveBillIds);
       }).then(() => {
         this.getList();
         this.$modal.msgSuccess("删除成功");
-      }).catch(() => {});
+      }).catch(() => {
+      });
     },
     /** 导出按钮操作 */
     handleExport() {

@@ -12,7 +12,7 @@ import java.util.List;
 
 /**
  * 账户明细Service业务层处理
- * 
+ *
  * @author hongru
  * @date 2024-03-01
  */
@@ -23,7 +23,7 @@ public class AccountDetailServiceImpl implements IAccountDetailService {
 
     /**
      * 查询账户明细
-     * 
+     *
      * @param accountDetailId 账户明细主键
      * @return 账户明细
      */
@@ -34,7 +34,7 @@ public class AccountDetailServiceImpl implements IAccountDetailService {
 
     /**
      * 查询账户明细列表
-     * 
+     *
      * @param accountDetail 账户明细
      * @return 账户明细
      */
@@ -45,7 +45,7 @@ public class AccountDetailServiceImpl implements IAccountDetailService {
 
     /**
      * 新增账户明细
-     * 
+     *
      * @param accountDetail 账户明细
      * @return 结果
      */
@@ -64,7 +64,7 @@ public class AccountDetailServiceImpl implements IAccountDetailService {
 
     /**
      * 修改账户明细
-     * 
+     *
      * @param accountDetail 账户明细
      * @return 结果
      */
@@ -83,7 +83,7 @@ public class AccountDetailServiceImpl implements IAccountDetailService {
 
     /**
      * 批量删除账户明细
-     * 
+     *
      * @param accountDetailIds 需要删除的账户明细主键
      * @return 结果
      */
@@ -94,7 +94,7 @@ public class AccountDetailServiceImpl implements IAccountDetailService {
 
     /**
      * 删除账户明细信息
-     * 
+     *
      * @param accountDetailId 账户明细主键
      * @return 结果
      */

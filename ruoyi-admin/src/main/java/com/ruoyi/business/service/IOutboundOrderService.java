@@ -1,18 +1,19 @@
 package com.ruoyi.business.service;
 
-import java.util.List;
 import com.ruoyi.business.domain.OutboundOrder;
+
+import java.util.List;
 
 /**
  * 出库单Service接口
- * 
+ *
  * @author hongru
  * @date 2024-03-12
  */
 public interface IOutboundOrderService {
     /**
      * 查询出库单
-     * 
+     *
      * @param outboundOrderId 出库单主键
      * @return 出库单
      */
@@ -20,7 +21,7 @@ public interface IOutboundOrderService {
 
     /**
      * 查询出库单列表
-     * 
+     *
      * @param outboundOrder 出库单
      * @return 出库单集合
      */
@@ -28,7 +29,7 @@ public interface IOutboundOrderService {
 
     /**
      * 新增出库单
-     * 
+     *
      * @param outboundOrder 出库单
      * @return 结果
      */
@@ -44,7 +45,7 @@ public interface IOutboundOrderService {
 
     /**
      * 修改出库单
-     * 
+     *
      * @param outboundOrder 出库单
      * @return 结果
      */
@@ -52,7 +53,7 @@ public interface IOutboundOrderService {
 
     /**
      * 批量修改出库单
-     * 
+     *
      * @param outboundOrderList 出库单集合
      * @return 结果
      */
@@ -60,7 +61,7 @@ public interface IOutboundOrderService {
 
     /**
      * 批量删除出库单
-     * 
+     *
      * @param outboundOrderIds 需要删除的出库单主键集合
      * @return 结果
      */
@@ -68,7 +69,7 @@ public interface IOutboundOrderService {
 
     /**
      * 删除出库单信息
-     * 
+     *
      * @param outboundOrderId 出库单主键
      * @return 结果
      */

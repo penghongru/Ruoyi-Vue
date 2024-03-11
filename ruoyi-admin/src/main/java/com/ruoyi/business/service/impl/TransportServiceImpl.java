@@ -1,18 +1,18 @@
 package com.ruoyi.business.service.impl;
 
-import java.util.List;
-import org.springframework.stereotype.Service;
-import com.ruoyi.common.utils.StreamUtil;
-import com.ruoyi.business.mapper.TransportMapper;
 import com.ruoyi.business.domain.Transport;
+import com.ruoyi.business.mapper.TransportMapper;
 import com.ruoyi.business.service.ITransportService;
+import com.ruoyi.common.utils.StreamUtil;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
 
 /**
  * 运输Service业务层处理
- * 
+ *
  * @author hongru
  * @date 2024-03-12
  */
@@ -23,7 +23,7 @@ public class TransportServiceImpl implements ITransportService {
 
     /**
      * 查询运输
-     * 
+     *
      * @param transportId 运输主键
      * @return 运输
      */
@@ -34,7 +34,7 @@ public class TransportServiceImpl implements ITransportService {
 
     /**
      * 查询运输列表
-     * 
+     *
      * @param transport 运输
      * @return 运输
      */
@@ -45,7 +45,7 @@ public class TransportServiceImpl implements ITransportService {
 
     /**
      * 新增运输
-     * 
+     *
      * @param transport 运输
      * @return 结果
      */
@@ -64,7 +64,7 @@ public class TransportServiceImpl implements ITransportService {
 
     /**
      * 修改运输
-     * 
+     *
      * @param transport 运输
      * @return 结果
      */
@@ -83,7 +83,7 @@ public class TransportServiceImpl implements ITransportService {
 
     /**
      * 批量删除运输
-     * 
+     *
      * @param transportIds 需要删除的运输主键
      * @return 结果
      */
@@ -94,7 +94,7 @@ public class TransportServiceImpl implements ITransportService {
 
     /**
      * 删除运输信息
-     * 
+     *
      * @param transportId 运输主键
      * @return 结果
      */

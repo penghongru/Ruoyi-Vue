@@ -6,14 +6,14 @@ import java.util.List;
 
 /**
  * 付款单Mapper接口
- * 
+ *
  * @author hongru
  * @date 2024-03-01
  */
 public interface PaymentBillMapper {
     /**
      * 查询付款单
-     * 
+     *
      * @param paymentBillId 付款单主键
      * @return 付款单
      */
@@ -21,7 +21,7 @@ public interface PaymentBillMapper {
 
     /**
      * 查询付款单列表
-     * 
+     *
      * @param paymentBill 付款单
      * @return 付款单集合
      */
@@ -29,7 +29,7 @@ public interface PaymentBillMapper {
 
     /**
      * 新增付款单
-     * 
+     *
      * @param paymentBill 付款单
      * @return 结果
      */
@@ -37,7 +37,7 @@ public interface PaymentBillMapper {
 
     /**
      * 修改付款单
-     * 
+     *
      * @param paymentBill 付款单
      * @return 结果
      */
@@ -45,7 +45,7 @@ public interface PaymentBillMapper {
 
     /**
      * 删除付款单
-     * 
+     *
      * @param paymentBillId 付款单主键
      * @return 结果
      */
@@ -53,7 +53,7 @@ public interface PaymentBillMapper {
 
     /**
      * 批量删除付款单
-     * 
+     *
      * @param paymentBillIds 需要删除的数据主键集合
      * @return 结果
      */

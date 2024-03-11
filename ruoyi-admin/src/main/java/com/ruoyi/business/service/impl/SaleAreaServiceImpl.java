@@ -12,7 +12,7 @@ import java.util.List;
 
 /**
  * 销售区域Service业务层处理
- * 
+ *
  * @author hongru
  * @date 2024-03-01
  */
@@ -23,7 +23,7 @@ public class SaleAreaServiceImpl implements ISaleAreaService {
 
     /**
      * 查询销售区域
-     * 
+     *
      * @param saleAreaId 销售区域主键
      * @return 销售区域
      */
@@ -34,7 +34,7 @@ public class SaleAreaServiceImpl implements ISaleAreaService {
 
     /**
      * 查询销售区域列表
-     * 
+     *
      * @param saleArea 销售区域
      * @return 销售区域
      */
@@ -45,7 +45,7 @@ public class SaleAreaServiceImpl implements ISaleAreaService {
 
     /**
      * 新增销售区域
-     * 
+     *
      * @param saleArea 销售区域
      * @return 结果
      */
@@ -64,7 +64,7 @@ public class SaleAreaServiceImpl implements ISaleAreaService {
 
     /**
      * 修改销售区域
-     * 
+     *
      * @param saleArea 销售区域
      * @return 结果
      */
@@ -83,7 +83,7 @@ public class SaleAreaServiceImpl implements ISaleAreaService {
 
     /**
      * 批量删除销售区域
-     * 
+     *
      * @param saleAreaIds 需要删除的销售区域主键
      * @return 结果
      */
@@ -94,7 +94,7 @@ public class SaleAreaServiceImpl implements ISaleAreaService {
 
     /**
      * 删除销售区域信息
-     * 
+     *
      * @param saleAreaId 销售区域主键
      * @return 结果
      */

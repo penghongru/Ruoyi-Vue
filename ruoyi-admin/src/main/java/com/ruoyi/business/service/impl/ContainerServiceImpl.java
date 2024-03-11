@@ -1,18 +1,18 @@
 package com.ruoyi.business.service.impl;
 
-import java.util.List;
-import org.springframework.stereotype.Service;
-import com.ruoyi.common.utils.StreamUtil;
-import com.ruoyi.business.mapper.ContainerMapper;
 import com.ruoyi.business.domain.Container;
+import com.ruoyi.business.mapper.ContainerMapper;
 import com.ruoyi.business.service.IContainerService;
+import com.ruoyi.common.utils.StreamUtil;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
 
 /**
  * 集装箱Service业务层处理
- * 
+ *
  * @author hongru
  * @date 2024-03-12
  */
@@ -23,7 +23,7 @@ public class ContainerServiceImpl implements IContainerService {
 
     /**
      * 查询集装箱
-     * 
+     *
      * @param containerId 集装箱主键
      * @return 集装箱
      */
@@ -34,7 +34,7 @@ public class ContainerServiceImpl implements IContainerService {
 
     /**
      * 查询集装箱列表
-     * 
+     *
      * @param container 集装箱
      * @return 集装箱
      */
@@ -45,7 +45,7 @@ public class ContainerServiceImpl implements IContainerService {
 
     /**
      * 新增集装箱
-     * 
+     *
      * @param container 集装箱
      * @return 结果
      */
@@ -64,7 +64,7 @@ public class ContainerServiceImpl implements IContainerService {
 
     /**
      * 修改集装箱
-     * 
+     *
      * @param container 集装箱
      * @return 结果
      */
@@ -83,7 +83,7 @@ public class ContainerServiceImpl implements IContainerService {
 
     /**
      * 批量删除集装箱
-     * 
+     *
      * @param containerIds 需要删除的集装箱主键
      * @return 结果
      */
@@ -94,7 +94,7 @@ public class ContainerServiceImpl implements IContainerService {
 
     /**
      * 删除集装箱信息
-     * 
+     *
      * @param containerId 集装箱主键
      * @return 结果
      */

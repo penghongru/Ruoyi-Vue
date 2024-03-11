@@ -20,7 +20,7 @@ import java.util.List;
 
 /**
  * 销售区域Controller
- * 
+ *
  * @author hongru
  * @date 2024-03-01
  */
@@ -131,7 +131,7 @@ public class SaleAreaController extends BaseController {
      */
     @PreAuthorize("@ss.hasPermi('business:sales_area:remove')")
     @Log(title = "销售区域", businessType = BusinessType.DELETE)
-	@DeleteMapping("/{saleAreaIds}")
+    @DeleteMapping("/{saleAreaIds}")
     public AjaxResult remove(@PathVariable Long[] saleAreaIds) {
         return toAjax(saleAreaService.deleteSaleAreaBySaleAreaIds(saleAreaIds));
     }

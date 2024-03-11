@@ -1,18 +1,19 @@
 package com.ruoyi.business.service;
 
-import java.util.List;
 import com.ruoyi.business.domain.StorageOrder;
+
+import java.util.List;
 
 /**
  * 入库单Service接口
- * 
+ *
  * @author hongru
  * @date 2024-03-12
  */
 public interface IStorageOrderService {
     /**
      * 查询入库单
-     * 
+     *
      * @param storageOrderId 入库单主键
      * @return 入库单
      */
@@ -20,7 +21,7 @@ public interface IStorageOrderService {
 
     /**
      * 查询入库单列表
-     * 
+     *
      * @param storageOrder 入库单
      * @return 入库单集合
      */
@@ -28,7 +29,7 @@ public interface IStorageOrderService {
 
     /**
      * 新增入库单
-     * 
+     *
      * @param storageOrder 入库单
      * @return 结果
      */
@@ -44,7 +45,7 @@ public interface IStorageOrderService {
 
     /**
      * 修改入库单
-     * 
+     *
      * @param storageOrder 入库单
      * @return 结果
      */
@@ -52,7 +53,7 @@ public interface IStorageOrderService {
 
     /**
      * 批量修改入库单
-     * 
+     *
      * @param storageOrderList 入库单集合
      * @return 结果
      */
@@ -60,7 +61,7 @@ public interface IStorageOrderService {
 
     /**
      * 批量删除入库单
-     * 
+     *
      * @param storageOrderIds 需要删除的入库单主键集合
      * @return 结果
      */
@@ -68,7 +69,7 @@ public interface IStorageOrderService {
 
     /**
      * 删除入库单信息
-     * 
+     *
      * @param storageOrderId 入库单主键
      * @return 结果
      */

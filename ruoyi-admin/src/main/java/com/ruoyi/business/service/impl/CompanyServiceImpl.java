@@ -12,7 +12,7 @@ import java.util.List;
 
 /**
  * 公司Service业务层处理
- * 
+ *
  * @author hongru
  * @date 2024-03-01
  */
@@ -23,7 +23,7 @@ public class CompanyServiceImpl implements ICompanyService {
 
     /**
      * 查询公司
-     * 
+     *
      * @param companyId 公司主键
      * @return 公司
      */
@@ -34,7 +34,7 @@ public class CompanyServiceImpl implements ICompanyService {
 
     /**
      * 查询公司列表
-     * 
+     *
      * @param company 公司
      * @return 公司
      */
@@ -45,7 +45,7 @@ public class CompanyServiceImpl implements ICompanyService {
 
     /**
      * 新增公司
-     * 
+     *
      * @param company 公司
      * @return 结果
      */
@@ -64,7 +64,7 @@ public class CompanyServiceImpl implements ICompanyService {
 
     /**
      * 修改公司
-     * 
+     *
      * @param company 公司
      * @return 结果
      */
@@ -83,7 +83,7 @@ public class CompanyServiceImpl implements ICompanyService {
 
     /**
      * 批量删除公司
-     * 
+     *
      * @param companyIds 需要删除的公司主键
      * @return 结果
      */
@@ -94,7 +94,7 @@ public class CompanyServiceImpl implements ICompanyService {
 
     /**
      * 删除公司信息
-     * 
+     *
      * @param companyId 公司主键
      * @return 结果
      */

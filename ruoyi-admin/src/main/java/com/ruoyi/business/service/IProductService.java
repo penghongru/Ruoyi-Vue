@@ -6,14 +6,14 @@ import java.util.List;
 
 /**
  * 商品Service接口
- * 
+ *
  * @author hongru
  * @date 2024-03-01
  */
 public interface IProductService {
     /**
      * 查询商品
-     * 
+     *
      * @param productId 商品主键
      * @return 商品
      */
@@ -21,7 +21,7 @@ public interface IProductService {
 
     /**
      * 查询商品列表
-     * 
+     *
      * @param product 商品
      * @return 商品集合
      */
@@ -29,7 +29,7 @@ public interface IProductService {
 
     /**
      * 新增商品
-     * 
+     *
      * @param product 商品
      * @return 结果
      */
@@ -45,7 +45,7 @@ public interface IProductService {
 
     /**
      * 修改商品
-     * 
+     *
      * @param product 商品
      * @return 结果
      */
@@ -53,7 +53,7 @@ public interface IProductService {
 
     /**
      * 批量修改商品
-     * 
+     *
      * @param productList 商品集合
      * @return 结果
      */
@@ -61,7 +61,7 @@ public interface IProductService {
 
     /**
      * 批量删除商品
-     * 
+     *
      * @param productIds 需要删除的商品主键集合
      * @return 结果
      */
@@ -69,7 +69,7 @@ public interface IProductService {
 
     /**
      * 删除商品信息
-     * 
+     *
      * @param productId 商品主键
      * @return 结果
      */

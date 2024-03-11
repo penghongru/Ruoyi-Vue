@@ -10,94 +10,111 @@ import java.util.Date;
 
 /**
  * 管理费用对象 jiayuhua_manage_fee
- * 
+ *
  * @author hongru
  * @date 2024-03-01
  */
 public class ManageFee extends BaseEntity {
     private static final long serialVersionUID = 1L;
 
-    /** 管理费用ID */
+    /**
+     * 管理费用ID
+     */
     private Long manageFeeId;
 
-    /** 费用名称 */
+    /**
+     * 费用名称
+     */
     @Excel(name = "费用名称")
     private String title;
 
-    /** 费用类型: 0-工资;1-报销 */
+    /**
+     * 费用类型: 0-工资;1-报销
+     */
     @Excel(name = "费用类型: 0-工资;1-报销")
     private String manageFeeType;
 
-    /** 总金额 */
+    /**
+     * 总金额
+     */
     @Excel(name = "总金额")
     private Long totalAmount;
 
-    /** 实付金额 */
+    /**
+     * 实付金额
+     */
     @Excel(name = "实付金额")
     private Long paymentAmount;
 
-    /** 费用日期 */
+    /**
+     * 费用日期
+     */
     @JsonFormat(pattern = "yyyy-MM-dd")
     @Excel(name = "费用日期", width = 30, dateFormat = "yyyy-MM-dd")
     private Date feeDate;
+
+    public Long getManageFeeId() {
+        return manageFeeId;
+    }
 
     public void setManageFeeId(Long manageFeeId) {
         this.manageFeeId = manageFeeId;
     }
 
-    public Long getManageFeeId() {
-        return manageFeeId;
-    }
-    public void setTitle(String title) {
-        this.title = title;
-    }
-
     public String getTitle() {
         return title;
     }
-    public void setManageFeeType(String manageFeeType) {
-        this.manageFeeType = manageFeeType;
+
+    public void setTitle(String title) {
+        this.title = title;
     }
 
     public String getManageFeeType() {
         return manageFeeType;
     }
-    public void setTotalAmount(Long totalAmount) {
-        this.totalAmount = totalAmount;
+
+    public void setManageFeeType(String manageFeeType) {
+        this.manageFeeType = manageFeeType;
     }
 
     public Long getTotalAmount() {
         return totalAmount;
     }
-    public void setPaymentAmount(Long paymentAmount) {
-        this.paymentAmount = paymentAmount;
+
+    public void setTotalAmount(Long totalAmount) {
+        this.totalAmount = totalAmount;
     }
 
     public Long getPaymentAmount() {
         return paymentAmount;
     }
-    public void setFeeDate(Date feeDate) {
-        this.feeDate = feeDate;
+
+    public void setPaymentAmount(Long paymentAmount) {
+        this.paymentAmount = paymentAmount;
     }
 
     public Date getFeeDate() {
         return feeDate;
     }
 
+    public void setFeeDate(Date feeDate) {
+        this.feeDate = feeDate;
+    }
+
     @Override
     public String toString() {
-        return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
-            .append("manageFeeId", getManageFeeId())
-            .append("title", getTitle())
-            .append("manageFeeType", getManageFeeType())
-            .append("totalAmount", getTotalAmount())
-            .append("paymentAmount", getPaymentAmount())
-            .append("feeDate", getFeeDate())
-            .append("remark", getRemark())
-            .append("createBy", getCreateBy())
-            .append("createTime", getCreateTime())
-            .append("updateBy", getUpdateBy())
-            .append("updateTime", getUpdateTime())
-            .toString();
+        return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
+                .append("manageFeeId", getManageFeeId())
+                .append("title", getTitle())
+                .append("manageFeeType", getManageFeeType())
+                .append("totalAmount", getTotalAmount())
+                .append("paymentAmount", getPaymentAmount())
+                .append("feeDate", getFeeDate())
+                .append("remark", getRemark())
+                .append("createBy", getCreateBy())
+                .append("createTime", getCreateTime())
+                .append("updateBy", getUpdateBy())
+                .append("updateTime", getUpdateTime())
+                .toString();
     }
 }

@@ -1,18 +1,18 @@
 package com.ruoyi.business.service.impl;
 
-import java.util.List;
-import org.springframework.stereotype.Service;
-import com.ruoyi.common.utils.StreamUtil;
-import com.ruoyi.business.mapper.StorageOrderMapper;
 import com.ruoyi.business.domain.StorageOrder;
+import com.ruoyi.business.mapper.StorageOrderMapper;
 import com.ruoyi.business.service.IStorageOrderService;
+import com.ruoyi.common.utils.StreamUtil;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
 
 /**
  * 入库单Service业务层处理
- * 
+ *
  * @author hongru
  * @date 2024-03-12
  */
@@ -23,7 +23,7 @@ public class StorageOrderServiceImpl implements IStorageOrderService {
 
     /**
      * 查询入库单
-     * 
+     *
      * @param storageOrderId 入库单主键
      * @return 入库单
      */
@@ -34,7 +34,7 @@ public class StorageOrderServiceImpl implements IStorageOrderService {
 
     /**
      * 查询入库单列表
-     * 
+     *
      * @param storageOrder 入库单
      * @return 入库单
      */
@@ -45,7 +45,7 @@ public class StorageOrderServiceImpl implements IStorageOrderService {
 
     /**
      * 新增入库单
-     * 
+     *
      * @param storageOrder 入库单
      * @return 结果
      */
@@ -64,7 +64,7 @@ public class StorageOrderServiceImpl implements IStorageOrderService {
 
     /**
      * 修改入库单
-     * 
+     *
      * @param storageOrder 入库单
      * @return 结果
      */
@@ -83,7 +83,7 @@ public class StorageOrderServiceImpl implements IStorageOrderService {
 
     /**
      * 批量删除入库单
-     * 
+     *
      * @param storageOrderIds 需要删除的入库单主键
      * @return 结果
      */
@@ -94,7 +94,7 @@ public class StorageOrderServiceImpl implements IStorageOrderService {
 
     /**
      * 删除入库单信息
-     * 
+     *
      * @param storageOrderId 入库单主键
      * @return 结果
      */

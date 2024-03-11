@@ -12,7 +12,7 @@ import java.util.List;
 
 /**
  * 财务费用Service业务层处理
- * 
+ *
  * @author hongru
  * @date 2024-03-01
  */
@@ -23,7 +23,7 @@ public class FinanceFeeServiceImpl implements IFinanceFeeService {
 
     /**
      * 查询财务费用
-     * 
+     *
      * @param financeFeeId 财务费用主键
      * @return 财务费用
      */
@@ -34,7 +34,7 @@ public class FinanceFeeServiceImpl implements IFinanceFeeService {
 
     /**
      * 查询财务费用列表
-     * 
+     *
      * @param financeFee 财务费用
      * @return 财务费用
      */
@@ -45,7 +45,7 @@ public class FinanceFeeServiceImpl implements IFinanceFeeService {
 
     /**
      * 新增财务费用
-     * 
+     *
      * @param financeFee 财务费用
      * @return 结果
      */
@@ -64,7 +64,7 @@ public class FinanceFeeServiceImpl implements IFinanceFeeService {
 
     /**
      * 修改财务费用
-     * 
+     *
      * @param financeFee 财务费用
      * @return 结果
      */
@@ -83,7 +83,7 @@ public class FinanceFeeServiceImpl implements IFinanceFeeService {
 
     /**
      * 批量删除财务费用
-     * 
+     *
      * @param financeFeeIds 需要删除的财务费用主键
      * @return 结果
      */
@@ -94,7 +94,7 @@ public class FinanceFeeServiceImpl implements IFinanceFeeService {
 
     /**
      * 删除财务费用信息
-     * 
+     *
      * @param financeFeeId 财务费用主键
      * @return 结果
      */

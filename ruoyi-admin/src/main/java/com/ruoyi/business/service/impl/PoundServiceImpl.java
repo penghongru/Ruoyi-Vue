@@ -1,18 +1,18 @@
 package com.ruoyi.business.service.impl;
 
-import java.util.List;
-import org.springframework.stereotype.Service;
-import com.ruoyi.common.utils.StreamUtil;
-import com.ruoyi.business.mapper.PoundMapper;
 import com.ruoyi.business.domain.Pound;
+import com.ruoyi.business.mapper.PoundMapper;
 import com.ruoyi.business.service.IPoundService;
+import com.ruoyi.common.utils.StreamUtil;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
 
 /**
  * 磅单Service业务层处理
- * 
+ *
  * @author hongru
  * @date 2024-03-12
  */
@@ -23,7 +23,7 @@ public class PoundServiceImpl implements IPoundService {
 
     /**
      * 查询磅单
-     * 
+     *
      * @param poundId 磅单主键
      * @return 磅单
      */
@@ -34,7 +34,7 @@ public class PoundServiceImpl implements IPoundService {
 
     /**
      * 查询磅单列表
-     * 
+     *
      * @param pound 磅单
      * @return 磅单
      */
@@ -45,7 +45,7 @@ public class PoundServiceImpl implements IPoundService {
 
     /**
      * 新增磅单
-     * 
+     *
      * @param pound 磅单
      * @return 结果
      */
@@ -64,7 +64,7 @@ public class PoundServiceImpl implements IPoundService {
 
     /**
      * 修改磅单
-     * 
+     *
      * @param pound 磅单
      * @return 结果
      */
@@ -83,7 +83,7 @@ public class PoundServiceImpl implements IPoundService {
 
     /**
      * 批量删除磅单
-     * 
+     *
      * @param poundIds 需要删除的磅单主键
      * @return 结果
      */
@@ -94,7 +94,7 @@ public class PoundServiceImpl implements IPoundService {
 
     /**
      * 删除磅单信息
-     * 
+     *
      * @param poundId 磅单主键
      * @return 结果
      */

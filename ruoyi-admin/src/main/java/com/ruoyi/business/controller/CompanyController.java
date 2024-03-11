@@ -20,7 +20,7 @@ import java.util.List;
 
 /**
  * 公司Controller
- * 
+ *
  * @author hongru
  * @date 2024-03-01
  */
@@ -131,7 +131,7 @@ public class CompanyController extends BaseController {
      */
     @PreAuthorize("@ss.hasPermi('business:company:remove')")
     @Log(title = "公司", businessType = BusinessType.DELETE)
-	@DeleteMapping("/{companyIds}")
+    @DeleteMapping("/{companyIds}")
     public AjaxResult remove(@PathVariable Long[] companyIds) {
         return toAjax(companyService.deleteCompanyByCompanyIds(companyIds));
     }

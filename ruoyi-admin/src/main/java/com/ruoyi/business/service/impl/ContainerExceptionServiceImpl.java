@@ -1,18 +1,18 @@
 package com.ruoyi.business.service.impl;
 
-import java.util.List;
-import org.springframework.stereotype.Service;
-import com.ruoyi.common.utils.StreamUtil;
-import com.ruoyi.business.mapper.ContainerExceptionMapper;
 import com.ruoyi.business.domain.ContainerException;
+import com.ruoyi.business.mapper.ContainerExceptionMapper;
 import com.ruoyi.business.service.IContainerExceptionService;
+import com.ruoyi.common.utils.StreamUtil;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
 
 /**
  * 集装箱异常Service业务层处理
- * 
+ *
  * @author hongru
  * @date 2024-03-12
  */
@@ -23,7 +23,7 @@ public class ContainerExceptionServiceImpl implements IContainerExceptionService
 
     /**
      * 查询集装箱异常
-     * 
+     *
      * @param containerExceptionId 集装箱异常主键
      * @return 集装箱异常
      */
@@ -34,7 +34,7 @@ public class ContainerExceptionServiceImpl implements IContainerExceptionService
 
     /**
      * 查询集装箱异常列表
-     * 
+     *
      * @param containerException 集装箱异常
      * @return 集装箱异常
      */
@@ -45,7 +45,7 @@ public class ContainerExceptionServiceImpl implements IContainerExceptionService
 
     /**
      * 新增集装箱异常
-     * 
+     *
      * @param containerException 集装箱异常
      * @return 结果
      */
@@ -64,7 +64,7 @@ public class ContainerExceptionServiceImpl implements IContainerExceptionService
 
     /**
      * 修改集装箱异常
-     * 
+     *
      * @param containerException 集装箱异常
      * @return 结果
      */
@@ -83,7 +83,7 @@ public class ContainerExceptionServiceImpl implements IContainerExceptionService
 
     /**
      * 批量删除集装箱异常
-     * 
+     *
      * @param containerExceptionIds 需要删除的集装箱异常主键
      * @return 结果
      */
@@ -94,7 +94,7 @@ public class ContainerExceptionServiceImpl implements IContainerExceptionService
 
     /**
      * 删除集装箱异常信息
-     * 
+     *
      * @param containerExceptionId 集装箱异常主键
      * @return 结果
      */

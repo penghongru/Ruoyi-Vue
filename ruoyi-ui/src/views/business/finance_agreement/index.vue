@@ -1,11 +1,11 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+    <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small">
       <el-form-item label="协议号" prop="agreementNo">
         <el-input
           v-model="queryParams.agreementNo"
-          placeholder="请输入协议号"
           clearable
+          placeholder="请输入协议号"
           readonly
           @keyup.enter.native="handleQuery"
         />
@@ -14,8 +14,8 @@
         <div @click="selectCompanyClick('0')">
           <el-input
             v-model="queryParams.companyName"
-            placeholder="请选择融资公司"
             clearable
+            placeholder="请选择融资公司"
             readonly
             @keyup.enter.native="handleQuery"
           />
@@ -24,27 +24,27 @@
       <el-form-item label="协议开始时间">
         <el-date-picker
           v-model="daterangeAgreementStartDate"
-          style="width: 240px"
-          value-format="yyyy-MM-dd"
-          type="daterange"
+          end-placeholder="结束日期"
           range-separator="-"
           start-placeholder="开始日期"
-          end-placeholder="结束日期"
+          style="width: 240px"
+          type="daterange"
+          value-format="yyyy-MM-dd"
         ></el-date-picker>
       </el-form-item>
       <el-form-item label="协议结束时间">
         <el-date-picker
           v-model="daterangeAgreementEndDate"
-          style="width: 240px"
-          value-format="yyyy-MM-dd"
-          type="daterange"
+          end-placeholder="结束日期"
           range-separator="-"
           start-placeholder="开始日期"
-          end-placeholder="结束日期"
+          style="width: 240px"
+          type="daterange"
+          value-format="yyyy-MM-dd"
         ></el-date-picker>
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
+        <el-button icon="el-icon-search" size="mini" type="primary" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
       </el-form-item>
     </el-form>
@@ -52,47 +52,47 @@
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
         <el-button
-          type="primary"
-          plain
-          icon="el-icon-plus"
-          size="mini"
-          @click="handleAdd"
           v-hasPermi="['business:finance_agreement:add']"
+          icon="el-icon-plus"
+          plain
+          size="mini"
+          type="primary"
+          @click="handleAdd"
         >新增
         </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
-          type="success"
-          plain
-          icon="el-icon-edit"
-          size="mini"
-          :disabled="single"
-          @click="handleUpdate"
           v-hasPermi="['business:finance_agreement:edit']"
+          :disabled="single"
+          icon="el-icon-edit"
+          plain
+          size="mini"
+          type="success"
+          @click="handleUpdate"
         >修改
         </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
-          type="danger"
-          plain
-          icon="el-icon-delete"
-          size="mini"
-          :disabled="multiple"
-          @click="handleDelete"
           v-hasPermi="['business:finance_agreement:remove']"
+          :disabled="multiple"
+          icon="el-icon-delete"
+          plain
+          size="mini"
+          type="danger"
+          @click="handleDelete"
         >删除
         </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
-          type="warning"
-          plain
-          icon="el-icon-download"
-          size="mini"
-          @click="handleExport"
           v-hasPermi="['business:finance_agreement:export']"
+          icon="el-icon-download"
+          plain
+          size="mini"
+          type="warning"
+          @click="handleExport"
         >导出
         </el-button>
       </el-col>
@@ -101,35 +101,35 @@
 
     <el-table v-loading="loading" :data="finance_agreementList" @selection-change="handleSelectionChange"
               @row-click="onRowClick">
-      <el-table-column type="selection" width="55" align="center"/>
-      <el-table-column label="融资协议号" align="center" prop="agreementNo"/>
-      <el-table-column label="融资公司名称" align="center" prop="companyName"/>
-      <el-table-column label="协议开始时间" align="center" prop="agreementStartDate" width="180">
+      <el-table-column align="center" type="selection" width="55"/>
+      <el-table-column align="center" label="融资协议号" prop="agreementNo"/>
+      <el-table-column align="center" label="融资公司名称" prop="companyName"/>
+      <el-table-column align="center" label="协议开始时间" prop="agreementStartDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.agreementStartDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="协议结束时间" align="center" prop="agreementEndDate" width="180">
+      <el-table-column align="center" label="协议结束时间" prop="agreementEndDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.agreementEndDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column align="center" class-name="small-padding fixed-width" label="操作">
         <template slot-scope="scope">
           <el-button
+            v-hasPermi="['business:finance_agreement:edit']"
+            icon="el-icon-edit"
             size="mini"
             type="text"
-            icon="el-icon-edit"
             @click="handleUpdate(scope.row)"
-            v-hasPermi="['business:finance_agreement:edit']"
           >修改
           </el-button>
           <el-button
+            v-hasPermi="['business:finance_agreement:remove']"
+            icon="el-icon-delete"
             size="mini"
             type="text"
-            icon="el-icon-delete"
             @click="handleDelete(scope.row)"
-            v-hasPermi="['business:finance_agreement:remove']"
           >删除
           </el-button>
         </template>
@@ -138,14 +138,14 @@
 
     <pagination
       v-show="total>0"
-      :total="total"
-      :page.sync="queryParams.pageNum"
       :limit.sync="queryParams.pageSize"
+      :page.sync="queryParams.pageNum"
+      :total="total"
       @pagination="getList"
     />
 
     <!-- 添加或修改融资协议对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
+    <el-dialog :title="title" :visible.sync="open" append-to-body width="500px">
       <el-form ref="form" :model="form" :rules="rules" label-width="120px">
         <el-form-item label="融资协议号" prop="feeDetail">
           <el-input v-model="form.agreementNo" placeholder="请输入融资协议号"/>
@@ -156,19 +156,19 @@
           </div>
         </el-form-item>
         <el-form-item label="协议开始时间" prop="agreementStartDate">
-          <el-date-picker clearable
-                          v-model="form.agreementStartDate"
+          <el-date-picker v-model="form.agreementStartDate"
+                          clearable
+                          placeholder="请选择协议开始时间"
                           type="date"
-                          value-format="yyyy-MM-dd"
-                          placeholder="请选择协议开始时间">
+                          value-format="yyyy-MM-dd">
           </el-date-picker>
         </el-form-item>
         <el-form-item label="协议结束时间" prop="agreementEndDate">
-          <el-date-picker clearable
-                          v-model="form.agreementEndDate"
+          <el-date-picker v-model="form.agreementEndDate"
+                          clearable
+                          placeholder="请选择协议结束时间"
                           type="date"
-                          value-format="yyyy-MM-dd"
-                          placeholder="请选择协议结束时间">
+                          value-format="yyyy-MM-dd">
           </el-date-picker>
         </el-form-item>
         <el-form-item label="融资费用信息" prop="feeDetail">
@@ -180,8 +180,8 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
-    <el-dialog title="选择融资公司" :visible.sync="dialog.selectCompany" width="60vw" append-to-body>
-      <company :single-select="true" @onSingleSelect="onCompanySelect" :type="'1'"/>
+    <el-dialog :visible.sync="dialog.selectCompany" append-to-body title="选择融资公司" width="60vw">
+      <company :single-select="true" :type="'1'" @onSingleSelect="onCompanySelect"/>
     </el-dialog>
   </div>
 </template>

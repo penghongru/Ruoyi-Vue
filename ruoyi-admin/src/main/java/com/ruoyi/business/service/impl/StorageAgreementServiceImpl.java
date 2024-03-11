@@ -12,7 +12,7 @@ import java.util.List;
 
 /**
  * 仓储协议Service业务层处理
- * 
+ *
  * @author hongru
  * @date 2024-03-01
  */
@@ -23,7 +23,7 @@ public class StorageAgreementServiceImpl implements IStorageAgreementService {
 
     /**
      * 查询仓储协议
-     * 
+     *
      * @param storageAgreementId 仓储协议主键
      * @return 仓储协议
      */
@@ -34,7 +34,7 @@ public class StorageAgreementServiceImpl implements IStorageAgreementService {
 
     /**
      * 查询仓储协议列表
-     * 
+     *
      * @param storageAgreement 仓储协议
      * @return 仓储协议
      */
@@ -45,7 +45,7 @@ public class StorageAgreementServiceImpl implements IStorageAgreementService {
 
     /**
      * 新增仓储协议
-     * 
+     *
      * @param storageAgreement 仓储协议
      * @return 结果
      */
@@ -64,7 +64,7 @@ public class StorageAgreementServiceImpl implements IStorageAgreementService {
 
     /**
      * 修改仓储协议
-     * 
+     *
      * @param storageAgreement 仓储协议
      * @return 结果
      */
@@ -83,7 +83,7 @@ public class StorageAgreementServiceImpl implements IStorageAgreementService {
 
     /**
      * 批量删除仓储协议
-     * 
+     *
      * @param storageAgreementIds 需要删除的仓储协议主键
      * @return 结果
      */
@@ -94,7 +94,7 @@ public class StorageAgreementServiceImpl implements IStorageAgreementService {
 
     /**
      * 删除仓储协议信息
-     * 
+     *
      * @param storageAgreementId 仓储协议主键
      * @return 结果
      */

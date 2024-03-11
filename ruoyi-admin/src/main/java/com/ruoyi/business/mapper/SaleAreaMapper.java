@@ -6,14 +6,14 @@ import java.util.List;
 
 /**
  * 销售区域Mapper接口
- * 
+ *
  * @author hongru
  * @date 2024-03-01
  */
 public interface SaleAreaMapper {
     /**
      * 查询销售区域
-     * 
+     *
      * @param saleAreaId 销售区域主键
      * @return 销售区域
      */
@@ -21,7 +21,7 @@ public interface SaleAreaMapper {
 
     /**
      * 查询销售区域列表
-     * 
+     *
      * @param saleArea 销售区域
      * @return 销售区域集合
      */
@@ -29,7 +29,7 @@ public interface SaleAreaMapper {
 
     /**
      * 新增销售区域
-     * 
+     *
      * @param saleArea 销售区域
      * @return 结果
      */
@@ -37,7 +37,7 @@ public interface SaleAreaMapper {
 
     /**
      * 修改销售区域
-     * 
+     *
      * @param saleArea 销售区域
      * @return 结果
      */
@@ -45,7 +45,7 @@ public interface SaleAreaMapper {
 
     /**
      * 删除销售区域
-     * 
+     *
      * @param saleAreaId 销售区域主键
      * @return 结果
      */
@@ -53,7 +53,7 @@ public interface SaleAreaMapper {
 
     /**
      * 批量删除销售区域
-     * 
+     *
      * @param saleAreaIds 需要删除的数据主键集合
      * @return 结果
      */

@@ -6,14 +6,14 @@ import java.util.List;
 
 /**
  * 我司收款账户Mapper接口
- * 
+ *
  * @author hongru
  * @date 2024-03-01
  */
 public interface ReceiveAccountMapper {
     /**
      * 查询我司收款账户
-     * 
+     *
      * @param receiveAccountId 我司收款账户主键
      * @return 我司收款账户
      */
@@ -21,7 +21,7 @@ public interface ReceiveAccountMapper {
 
     /**
      * 查询我司收款账户列表
-     * 
+     *
      * @param receiveAccount 我司收款账户
      * @return 我司收款账户集合
      */
@@ -29,7 +29,7 @@ public interface ReceiveAccountMapper {
 
     /**
      * 新增我司收款账户
-     * 
+     *
      * @param receiveAccount 我司收款账户
      * @return 结果
      */
@@ -37,7 +37,7 @@ public interface ReceiveAccountMapper {
 
     /**
      * 修改我司收款账户
-     * 
+     *
      * @param receiveAccount 我司收款账户
      * @return 结果
      */
@@ -45,7 +45,7 @@ public interface ReceiveAccountMapper {
 
     /**
      * 删除我司收款账户
-     * 
+     *
      * @param receiveAccountId 我司收款账户主键
      * @return 结果
      */
@@ -53,7 +53,7 @@ public interface ReceiveAccountMapper {
 
     /**
      * 批量删除我司收款账户
-     * 
+     *
      * @param receiveAccountIds 需要删除的数据主键集合
      * @return 结果
      */

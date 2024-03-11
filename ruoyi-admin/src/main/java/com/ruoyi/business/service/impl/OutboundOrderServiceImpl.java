@@ -1,18 +1,18 @@
 package com.ruoyi.business.service.impl;
 
-import java.util.List;
-import org.springframework.stereotype.Service;
-import com.ruoyi.common.utils.StreamUtil;
-import com.ruoyi.business.mapper.OutboundOrderMapper;
 import com.ruoyi.business.domain.OutboundOrder;
+import com.ruoyi.business.mapper.OutboundOrderMapper;
 import com.ruoyi.business.service.IOutboundOrderService;
+import com.ruoyi.common.utils.StreamUtil;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
 
 /**
  * 出库单Service业务层处理
- * 
+ *
  * @author hongru
  * @date 2024-03-12
  */
@@ -23,7 +23,7 @@ public class OutboundOrderServiceImpl implements IOutboundOrderService {
 
     /**
      * 查询出库单
-     * 
+     *
      * @param outboundOrderId 出库单主键
      * @return 出库单
      */
@@ -34,7 +34,7 @@ public class OutboundOrderServiceImpl implements IOutboundOrderService {
 
     /**
      * 查询出库单列表
-     * 
+     *
      * @param outboundOrder 出库单
      * @return 出库单
      */
@@ -45,7 +45,7 @@ public class OutboundOrderServiceImpl implements IOutboundOrderService {
 
     /**
      * 新增出库单
-     * 
+     *
      * @param outboundOrder 出库单
      * @return 结果
      */
@@ -64,7 +64,7 @@ public class OutboundOrderServiceImpl implements IOutboundOrderService {
 
     /**
      * 修改出库单
-     * 
+     *
      * @param outboundOrder 出库单
      * @return 结果
      */
@@ -83,7 +83,7 @@ public class OutboundOrderServiceImpl implements IOutboundOrderService {
 
     /**
      * 批量删除出库单
-     * 
+     *
      * @param outboundOrderIds 需要删除的出库单主键
      * @return 结果
      */
@@ -94,7 +94,7 @@ public class OutboundOrderServiceImpl implements IOutboundOrderService {
 
     /**
      * 删除出库单信息
-     * 
+     *
      * @param outboundOrderId 出库单主键
      * @return 结果
      */

@@ -12,7 +12,7 @@ import java.util.List;
 
 /**
  * 我司收款账户Service业务层处理
- * 
+ *
  * @author hongru
  * @date 2024-03-01
  */
@@ -23,7 +23,7 @@ public class ReceiveAccountServiceImpl implements IReceiveAccountService {
 
     /**
      * 查询我司收款账户
-     * 
+     *
      * @param receiveAccountId 我司收款账户主键
      * @return 我司收款账户
      */
@@ -34,7 +34,7 @@ public class ReceiveAccountServiceImpl implements IReceiveAccountService {
 
     /**
      * 查询我司收款账户列表
-     * 
+     *
      * @param receiveAccount 我司收款账户
      * @return 我司收款账户
      */
@@ -45,7 +45,7 @@ public class ReceiveAccountServiceImpl implements IReceiveAccountService {
 
     /**
      * 新增我司收款账户
-     * 
+     *
      * @param receiveAccount 我司收款账户
      * @return 结果
      */
@@ -64,7 +64,7 @@ public class ReceiveAccountServiceImpl implements IReceiveAccountService {
 
     /**
      * 修改我司收款账户
-     * 
+     *
      * @param receiveAccount 我司收款账户
      * @return 结果
      */
@@ -83,7 +83,7 @@ public class ReceiveAccountServiceImpl implements IReceiveAccountService {
 
     /**
      * 批量删除我司收款账户
-     * 
+     *
      * @param receiveAccountIds 需要删除的我司收款账户主键
      * @return 结果
      */
@@ -94,7 +94,7 @@ public class ReceiveAccountServiceImpl implements IReceiveAccountService {
 
     /**
      * 删除我司收款账户信息
-     * 
+     *
      * @param receiveAccountId 我司收款账户主键
      * @return 结果
      */

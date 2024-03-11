@@ -12,7 +12,7 @@ import java.util.List;
 
 /**
  * 收款单Service业务层处理
- * 
+ *
  * @author hongru
  * @date 2024-03-01
  */
@@ -23,7 +23,7 @@ public class ReceiveBillServiceImpl implements IReceiveBillService {
 
     /**
      * 查询收款单
-     * 
+     *
      * @param receiveBillId 收款单主键
      * @return 收款单
      */
@@ -34,7 +34,7 @@ public class ReceiveBillServiceImpl implements IReceiveBillService {
 
     /**
      * 查询收款单列表
-     * 
+     *
      * @param receiveBill 收款单
      * @return 收款单
      */
@@ -45,7 +45,7 @@ public class ReceiveBillServiceImpl implements IReceiveBillService {
 
     /**
      * 新增收款单
-     * 
+     *
      * @param receiveBill 收款单
      * @return 结果
      */
@@ -64,7 +64,7 @@ public class ReceiveBillServiceImpl implements IReceiveBillService {
 
     /**
      * 修改收款单
-     * 
+     *
      * @param receiveBill 收款单
      * @return 结果
      */
@@ -83,7 +83,7 @@ public class ReceiveBillServiceImpl implements IReceiveBillService {
 
     /**
      * 批量删除收款单
-     * 
+     *
      * @param receiveBillIds 需要删除的收款单主键
      * @return 结果
      */
@@ -94,7 +94,7 @@ public class ReceiveBillServiceImpl implements IReceiveBillService {
 
     /**
      * 删除收款单信息
-     * 
+     *
      * @param receiveBillId 收款单主键
      * @return 结果
      */

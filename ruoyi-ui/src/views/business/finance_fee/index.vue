@@ -1,16 +1,16 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="100px">
+    <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="100px" size="small">
       <el-form-item label="费用名称" prop="title">
         <el-input
           v-model="queryParams.title"
-          placeholder="请输入费用名称"
           clearable
+          placeholder="请输入费用名称"
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
       <el-form-item label="费用类型" prop="financeFeeType">
-        <el-select v-model="queryParams.financeFeeType" placeholder="请选择费用类型" clearable>
+        <el-select v-model="queryParams.financeFeeType" clearable placeholder="请选择费用类型">
           <el-option
             v-for="dict in dict.type.jiayuhua_finance_fee_type"
             :key="dict.value"
@@ -22,69 +22,69 @@
       <el-form-item label="我司账户" prop="account">
         <el-input
           v-model="queryParams.account"
-          placeholder="请输入我司账户"
           clearable
+          placeholder="请输入我司账户"
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
       <el-form-item label="我司账户名称" prop="accountName">
         <el-input
           v-model="queryParams.accountName"
-          placeholder="请输入我司账户名称"
           clearable
+          placeholder="请输入我司账户名称"
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
       <el-form-item label="费用日期">
         <el-date-picker
           v-model="daterangeFeeDate"
-          style="width: 240px"
-          value-format="yyyy-MM-dd"
-          type="daterange"
+          end-placeholder="结束日期"
           range-separator="-"
           start-placeholder="开始日期"
-          end-placeholder="结束日期"
+          style="width: 240px"
+          type="daterange"
+          value-format="yyyy-MM-dd"
         ></el-date-picker>
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
+        <el-button icon="el-icon-search" size="mini" type="primary" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
       </el-form-item>
     </el-form>
 
-    <el-row :gutter="10" class="mb8" v-if="!singleSelect">
+    <el-row v-if="!singleSelect" :gutter="10" class="mb8">
       <el-col :span="1.5">
         <el-button
-          type="primary"
-          plain
-          icon="el-icon-plus"
-          size="mini"
-          @click="handleAdd"
           v-hasPermi="['business:finance_fee:add']"
+          icon="el-icon-plus"
+          plain
+          size="mini"
+          type="primary"
+          @click="handleAdd"
         >新增
         </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
-          type="success"
-          plain
-          icon="el-icon-edit"
-          size="mini"
-          :disabled="single"
-          @click="handleUpdate"
           v-hasPermi="['business:finance_fee:edit']"
+          :disabled="single"
+          icon="el-icon-edit"
+          plain
+          size="mini"
+          type="success"
+          @click="handleUpdate"
         >修改
         </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
-          type="danger"
-          plain
-          icon="el-icon-delete"
-          size="mini"
-          :disabled="multiple"
-          @click="handleDelete"
           v-hasPermi="['business:finance_fee:remove']"
+          :disabled="multiple"
+          icon="el-icon-delete"
+          plain
+          size="mini"
+          type="danger"
+          @click="handleDelete"
         >删除
         </el-button>
       </el-col>
@@ -103,38 +103,38 @@
 
     <el-table v-loading="loading" :data="finance_feeList" @selection-change="handleSelectionChange"
               @row-click="onRowClick">
-      <el-table-column type="selection" width="55" align="center"/>
-      <el-table-column label="费用名称" align="center" prop="title"/>
-      <el-table-column label="费用类型" align="center" prop="financeFeeType">
+      <el-table-column align="center" type="selection" width="55"/>
+      <el-table-column align="center" label="费用名称" prop="title"/>
+      <el-table-column align="center" label="费用类型" prop="financeFeeType">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.jiayuhua_finance_fee_type" :value="scope.row.financeFeeType"/>
         </template>
       </el-table-column>
-      <el-table-column label="我司账户" align="center" prop="account"/>
-      <el-table-column label="我司账户名称" align="center" prop="accountName"/>
-      <el-table-column label="总金额" align="center" prop="totalAmount"/>
-      <el-table-column label="实付金额" align="center" prop="paymentAmount"/>
-      <el-table-column label="费用日期" align="center" prop="feeDate" width="180">
+      <el-table-column align="center" label="我司账户" prop="account"/>
+      <el-table-column align="center" label="我司账户名称" prop="accountName"/>
+      <el-table-column align="center" label="总金额" prop="totalAmount"/>
+      <el-table-column align="center" label="实付金额" prop="paymentAmount"/>
+      <el-table-column align="center" label="费用日期" prop="feeDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.feeDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" v-if="!singleSelect">
+      <el-table-column v-if="!singleSelect" align="center" class-name="small-padding fixed-width" label="操作">
         <template slot-scope="scope">
           <el-button
+            v-hasPermi="['business:finance_fee:edit']"
+            icon="el-icon-edit"
             size="mini"
             type="text"
-            icon="el-icon-edit"
             @click="handleUpdate(scope.row)"
-            v-hasPermi="['business:finance_fee:edit']"
           >修改
           </el-button>
           <el-button
+            v-hasPermi="['business:finance_fee:remove']"
+            icon="el-icon-delete"
             size="mini"
             type="text"
-            icon="el-icon-delete"
             @click="handleDelete(scope.row)"
-            v-hasPermi="['business:finance_fee:remove']"
           >删除
           </el-button>
         </template>
@@ -143,14 +143,14 @@
 
     <pagination
       v-show="total>0"
-      :total="total"
-      :page.sync="queryParams.pageNum"
       :limit.sync="queryParams.pageSize"
+      :page.sync="queryParams.pageNum"
+      :total="total"
       @pagination="getList"
     />
 
     <!-- 添加或修改财务费用对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
+    <el-dialog :title="title" :visible.sync="open" append-to-body width="500px">
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-form-item label="费用名称" prop="title">
           <el-input v-model="form.title" placeholder="请输入费用名称"/>
@@ -166,12 +166,12 @@
           </el-select>
         </el-form-item>
         <el-form-item label="我司账户" prop="account">
-          <div  @click="selectAccount">
+          <div @click="selectAccount">
             <el-input v-model="form.account" placeholder="请选择我司账户" readonly/>
           </div>
         </el-form-item>
         <el-form-item label="我司账户名称" prop="accountName" @click="selectAccount">
-          <div  @click="selectAccount">
+          <div @click="selectAccount">
             <el-input v-model="form.accountName" placeholder="请选择我司账户" readonly/>
           </div>
         </el-form-item>
@@ -182,11 +182,11 @@
           <el-input v-model="form.paymentAmount" placeholder="请输入实付金额"/>
         </el-form-item>
         <el-form-item label="费用日期" prop="feeDate">
-          <el-date-picker clearable
-                          v-model="form.feeDate"
+          <el-date-picker v-model="form.feeDate"
+                          clearable
+                          placeholder="请选择费用日期"
                           type="date"
-                          value-format="yyyy-MM-dd"
-                          placeholder="请选择费用日期">
+                          value-format="yyyy-MM-dd">
           </el-date-picker>
         </el-form-item>
         <el-form-item label="备注">
@@ -200,7 +200,7 @@
     </el-dialog>
 
     <!-- 我司收款账户选择对话框 -->
-    <el-dialog title="选择我司收款账户" :visible.sync="accountSelect.open" width="60vw" append-to-body>
+    <el-dialog :visible.sync="accountSelect.open" append-to-body title="选择我司收款账户" width="60vw">
       <receive_account :single-select="true" @onSingleSelect="onAccountSelect"/>
     </el-dialog>
   </div>
