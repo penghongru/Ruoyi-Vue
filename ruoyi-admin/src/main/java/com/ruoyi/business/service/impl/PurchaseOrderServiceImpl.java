@@ -123,4 +123,22 @@ public class PurchaseOrderServiceImpl implements IPurchaseOrderService {
         }
         return purchaseOrderMapper.deleteContainer(purchaseOrderId, containerIdList);
     }
+
+    @Override
+    public int addFinance(String purchaseOrderId, String financeIds) {
+        List<String> financeIdList = Optional.of(financeIds).map(ids -> ids.split(",")).map(Arrays::asList).orElse(Collections.emptyList());
+        if (financeIdList.isEmpty()) {
+            return 0;
+        }
+        return purchaseOrderMapper.addFinance(purchaseOrderId,financeIdList);
+    }
+
+    @Override
+    public int deleteFinance(String purchaseOrderId, String financeIds) {
+        List<String> financeIdList = Optional.of(financeIds).map(ids -> ids.split(",")).map(Arrays::asList).orElse(Collections.emptyList());
+        if (financeIdList.isEmpty()) {
+            return 0;
+        }
+        return purchaseOrderMapper.deleteFinance(purchaseOrderId,financeIdList);
+    }
 }

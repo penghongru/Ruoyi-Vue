@@ -78,4 +78,8 @@ public interface IPurchaseOrderService {
     int addContainer(String purchaseOrderId, String containerIds);
 
     int deleteContainer(String purchaseOrderId, String containerIds);
+
+    int addFinance(String purchaseOrderId, String financeIds);
+
+    int deleteFinance(String purchaseOrderId, String financeIds);
 }

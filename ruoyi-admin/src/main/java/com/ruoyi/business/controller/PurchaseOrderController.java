@@ -33,6 +33,18 @@ public class PurchaseOrderController extends BaseController {
     @Resource
     private IPurchaseOrderService purchaseOrderService;
 
+    @ApiOperation(value = "关联采购单相关融资协议")
+    @PostMapping("/container/delete/{purchaseOrderId}/{financeIds}")
+    public AjaxResult deleteFinance(@PathVariable("purchaseOrderId") String purchaseOrderId, @PathVariable("financeIds") String financeIds) {
+        return AjaxResult.success(purchaseOrderService.deleteFinance(purchaseOrderId, financeIds));
+    }
+
+    @ApiOperation(value = "解除采购单相关融资协议关联")
+    @PostMapping("/container/add/{purchaseOrderId}/{financeIds}")
+    public AjaxResult addFinance(@PathVariable("purchaseOrderId") String purchaseOrderId, @PathVariable("financeIds") String financeIds) {
+        return AjaxResult.success(purchaseOrderService.addFinance(purchaseOrderId, financeIds));
+    }
+
     @ApiOperation(value = "关联采购单相关集装箱")
     @PostMapping("/container/delete/{purchaseOrderId}/{containerIds}")
     public AjaxResult deleteContainer(@PathVariable("purchaseOrderId") String purchaseOrderId, @PathVariable("containerIds") String containerIds) {
