@@ -556,6 +556,7 @@
             <el-input v-model="form.roadTransportPermit" placeholder="请输入道路运输许可"/>
           </el-form-item>
 
+
         </template>
         <template v-if="type === '3'">
 
