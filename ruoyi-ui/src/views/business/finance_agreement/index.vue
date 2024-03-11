@@ -181,7 +181,7 @@
       </div>
     </el-dialog>
     <el-dialog title="选择融资公司" :visible.sync="dialog.selectCompany" width="60vw" append-to-body>
-      <company :single-select="true" @onSingleSelect="onCompanySelect"/>
+      <company :single-select="true" @onSingleSelect="onCompanySelect" :type="'1'"/>
     </el-dialog>
   </div>
 </template>
