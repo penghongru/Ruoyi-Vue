@@ -74,4 +74,8 @@ public interface IPurchaseOrderService {
      * @return 结果
      */
     int deletePurchaseOrderByPurchaseOrderId(Long purchaseOrderId);
+
+    int addContainer(String purchaseOrderId, String containerIds);
+
+    int deleteContainer(String purchaseOrderId, String containerIds);
 }

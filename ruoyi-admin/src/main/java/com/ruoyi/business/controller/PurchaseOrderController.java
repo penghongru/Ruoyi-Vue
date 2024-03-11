@@ -10,6 +10,8 @@ import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.poi.ExcelUtil;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -24,11 +26,24 @@ import java.util.List;
  * @author hongru
  * @date 2024-03-12
  */
+@Api("采购单")
 @RestController
 @RequestMapping("/business/purchase_order")
 public class PurchaseOrderController extends BaseController {
     @Resource
     private IPurchaseOrderService purchaseOrderService;
+
+    @ApiOperation(value = "关联采购单相关集装箱")
+    @PostMapping("/container/delete/{purchaseOrderId}/{containerIds}")
+    public AjaxResult deleteContainer(@PathVariable("purchaseOrderId") String purchaseOrderId, @PathVariable("containerIds") String containerIds) {
+        return AjaxResult.success(purchaseOrderService.deleteContainer(purchaseOrderId, containerIds));
+    }
+
+    @ApiOperation(value = "解除采购单相关集装箱关联")
+    @PostMapping("/container/add/{purchaseOrderId}/{containerIds}")
+    public AjaxResult addContainer(@PathVariable("purchaseOrderId") String purchaseOrderId, @PathVariable("containerIds") String containerIds) {
+        return AjaxResult.success(purchaseOrderService.addContainer(purchaseOrderId, containerIds));
+    }
 
     /**
      * 查询采购单列表

@@ -8,7 +8,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * 采购单Service业务层处理
@@ -101,5 +104,23 @@ public class PurchaseOrderServiceImpl implements IPurchaseOrderService {
     @Override
     public int deletePurchaseOrderByPurchaseOrderId(Long purchaseOrderId) {
         return purchaseOrderMapper.deletePurchaseOrderByPurchaseOrderId(purchaseOrderId);
+    }
+
+    @Override
+    public int addContainer(String purchaseOrderId, String containerIds) {
+        List<String> containerIdList = Optional.of(containerIds).map(ids -> ids.split(",")).map(Arrays::asList).orElse(Collections.emptyList());
+        if (containerIdList.isEmpty()) {
+            return 0;
+        }
+        return purchaseOrderMapper.addContainer(purchaseOrderId, containerIdList);
+    }
+
+    @Override
+    public int deleteContainer(String purchaseOrderId, String containerIds) {
+        List<String> containerIdList = Optional.of(containerIds).map(ids -> ids.split(",")).map(Arrays::asList).orElse(Collections.emptyList());
+        if (containerIdList.isEmpty()) {
+            return 0;
+        }
+        return purchaseOrderMapper.deleteContainer(purchaseOrderId, containerIdList);
     }
 }

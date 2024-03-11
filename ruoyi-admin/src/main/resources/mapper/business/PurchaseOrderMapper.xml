@@ -142,6 +142,22 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="updateTime != null">#{updateTime},</if>
          </trim>
     </insert>
+    <insert id="addContainer">
+        insert into jiayuhua_rel_container_purchase (purchase_id,container_id,create_time)
+        values
+        <foreach collection="containerIds" open="" close="" separator="," item="containerId">
+            (#{purchaseOrderId},#{containerId},now())
+        </foreach>
+    </insert>
+    <insert id="deleteContainer">
+        delete from jiayuhua_rel_container_purchase
+        where
+        purchase_id = #{purchaseOrderId}
+        and container_id in
+        <foreach collection="containerIds" open="(" close=")" separator="," item="containerId">
+            #{containerId}
+        </foreach>
+    </insert>
 
     <update id="updatePurchaseOrder" parameterType="PurchaseOrder">
         update jiayuhua_purchase_order
