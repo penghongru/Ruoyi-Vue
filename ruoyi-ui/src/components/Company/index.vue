@@ -601,20 +601,20 @@
           </el-form-item>
         </el-col>
         <el-col :span="24">
-          <el-divider>附件</el-divider>
+          <el-divider>图片附件</el-divider>
         </el-col>
         <el-col :span="24">
           <el-row :gutter="20">
-            <el-col :span="12">
-
+            <el-col :span="24">
+              <image-upload v-model="form.imgUrlList" :limit="6"></image-upload>
             </el-col>
-            <el-col :span="12">
-
+            <el-col :span="24">
+              <el-divider>图片附件</el-divider>
+            </el-col>
+            <el-col :span="24">
+              <file-upload v-model="form.fileUrlList"></file-upload>
             </el-col>
           </el-row>
-          <el-form-item label="附件信息" prop="extra">
-            <el-input v-model="form.extra" type="textarea" placeholder="请输入内容"/>
-          </el-form-item>
         </el-col>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -758,6 +758,7 @@ export default {
       if (!this.singleSelect) {
         return;
       }
+
       this.$emit('onSingleSelect', row)
     },
     /** 查询公司列表 */
@@ -874,6 +875,9 @@ export default {
       const companyId = row.companyId || this.ids
       getCompany(companyId).then(response => {
         this.form = response.data;
+        let Url = response.data.extra.split('$$')
+        this.form.imgUrlList = Url[0]
+        this.form.fileUrlList = Url[1]
         this.open = true;
         this.title = "修改公司";
       });
@@ -882,6 +886,48 @@ export default {
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
+          if (this.form.imgUrlList !== undefined && this.form.imgUrlList !== null && this.form.imgUrlList !== '') {
+            let imgUrlList = this.form.imgUrlList.split(',')
+            if (imgUrlList === null) {
+              imgUrlList = [];
+            }
+            this.form.imgList = [];
+            imgUrlList.forEach(imgUrl => {
+              let uploadFileName = imgUrl.replace(/(.*\/)*([^.]+).*/ig, "$2");
+              let imgType = imgUrl.replace(/.+\./, "");
+              let split = uploadFileName.split('_');
+              let imgName = split.slice(0, split.length - 1).join('_')
+              // console.log('imageName', imgName)
+              // console.log('imgType', imgType)
+              this.form.imgList.push({
+                name: imgName,
+                type: imgType,
+                url: imgUrl
+              })
+            })
+          }
+          if (this.form.fileUrlList !== undefined && this.form.fileUrlList !== null && this.form.fileUrlList !== '') {
+            let fileUrlList = this.form.fileUrlList.split(',');
+            if (fileUrlList === null) {
+              fileUrlList = [];
+            }
+            this.form.fileList = [];
+            fileUrlList.forEach(fileUrl => {
+              let uploadFileName = fileUrl.replace(/(.*\/)*([^.]+).*/ig, "$2");
+              let fileType = fileUrl.replace(/.+\./, "");
+              let split = uploadFileName.split('_');
+              let fileName = split.slice(0, split.length - 1).join('_')
+              this.form.fileList.push({
+                name: fileName,
+                type: fileType,
+                url: fileUrl
+              })
+            })
+          }
+
+
+          let IUrlList =  this.form.imgUrlList.concat("$$")
+          this.form.extra = IUrlList.concat(this.form.fileUrlList)
           if (this.form.companyId != null) {
             updateCompany(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");
