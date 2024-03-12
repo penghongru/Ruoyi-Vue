@@ -12,6 +12,7 @@ import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import org.apache.ibatis.annotations.Param;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -33,27 +34,39 @@ public class PurchaseOrderController extends BaseController {
     @Resource
     private IPurchaseOrderService purchaseOrderService;
 
+    @ApiOperation("获取采购单关联的融资协议列表")
+    @GetMapping("/finance/agreement/{purchaseOrderId}")
+    public AjaxResult getFinanceAgreementByPurchaseOrderId(@PathVariable("purchaseOrderId") Long purchaseOrderId) {
+        return AjaxResult.success(purchaseOrderService.selectFinanceAgreementByPurchaseOrderId(purchaseOrderId));
+    }
+
     @ApiOperation(value = "关联采购单相关融资协议")
     @PostMapping("/container/delete/{purchaseOrderId}/{financeIds}")
-    public AjaxResult deleteFinance(@PathVariable("purchaseOrderId") String purchaseOrderId, @PathVariable("financeIds") String financeIds) {
+    public AjaxResult deleteFinance(@PathVariable("purchaseOrderId") Long purchaseOrderId, @PathVariable("financeIds") String financeIds) {
         return AjaxResult.success(purchaseOrderService.deleteFinance(purchaseOrderId, financeIds));
     }
 
     @ApiOperation(value = "解除采购单相关融资协议关联")
     @PostMapping("/container/add/{purchaseOrderId}/{financeIds}")
-    public AjaxResult addFinance(@PathVariable("purchaseOrderId") String purchaseOrderId, @PathVariable("financeIds") String financeIds) {
+    public AjaxResult addFinance(@PathVariable("purchaseOrderId") Long purchaseOrderId, @PathVariable("financeIds") String financeIds) {
         return AjaxResult.success(purchaseOrderService.addFinance(purchaseOrderId, financeIds));
+    }
+
+    @ApiOperation("获取采购单关联的集装箱列表")
+    @GetMapping("/container/{purchaseOrderId}")
+    public AjaxResult getContainerByPurchaseOrderId(@PathVariable("purchaseOrderId") Long purchaseOrderId) {
+        return AjaxResult.success(purchaseOrderService.selectContainerByPurchaseOrderId(purchaseOrderId));
     }
 
     @ApiOperation(value = "关联采购单相关集装箱")
     @PostMapping("/container/delete/{purchaseOrderId}/{containerIds}")
-    public AjaxResult deleteContainer(@PathVariable("purchaseOrderId") String purchaseOrderId, @PathVariable("containerIds") String containerIds) {
+    public AjaxResult deleteContainer(@PathVariable("purchaseOrderId") Long purchaseOrderId, @PathVariable("containerIds") String containerIds) {
         return AjaxResult.success(purchaseOrderService.deleteContainer(purchaseOrderId, containerIds));
     }
 
     @ApiOperation(value = "解除采购单相关集装箱关联")
     @PostMapping("/container/add/{purchaseOrderId}/{containerIds}")
-    public AjaxResult addContainer(@PathVariable("purchaseOrderId") String purchaseOrderId, @PathVariable("containerIds") String containerIds) {
+    public AjaxResult addContainer(@PathVariable("purchaseOrderId") Long purchaseOrderId, @PathVariable("containerIds") String containerIds) {
         return AjaxResult.success(purchaseOrderService.addContainer(purchaseOrderId, containerIds));
     }
 

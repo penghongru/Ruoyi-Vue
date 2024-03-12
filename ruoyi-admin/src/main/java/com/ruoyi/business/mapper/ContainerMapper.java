@@ -1,6 +1,7 @@
 package com.ruoyi.business.mapper;
 
 import com.ruoyi.business.domain.Container;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -58,4 +59,6 @@ public interface ContainerMapper {
      * @return 结果
      */
     int deleteContainerByContainerIds(Long[] containerIds);
+
+    List<Container> selectContainerByPurchaseOrderId(@Param("purchaseOrderId") Long purchaseOrderId);
 }

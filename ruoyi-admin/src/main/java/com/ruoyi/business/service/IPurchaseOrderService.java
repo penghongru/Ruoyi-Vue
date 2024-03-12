@@ -1,5 +1,7 @@
 package com.ruoyi.business.service;
 
+import com.ruoyi.business.domain.Container;
+import com.ruoyi.business.domain.FinanceAgreement;
 import com.ruoyi.business.domain.PurchaseOrder;
 
 import java.util.List;
@@ -75,11 +77,15 @@ public interface IPurchaseOrderService {
      */
     int deletePurchaseOrderByPurchaseOrderId(Long purchaseOrderId);
 
-    int addContainer(String purchaseOrderId, String containerIds);
+    int addContainer(Long purchaseOrderId, String containerIds);
 
-    int deleteContainer(String purchaseOrderId, String containerIds);
+    int deleteContainer(Long purchaseOrderId, String containerIds);
 
-    int addFinance(String purchaseOrderId, String financeIds);
+    int addFinance(Long purchaseOrderId, String financeIds);
 
-    int deleteFinance(String purchaseOrderId, String financeIds);
+    int deleteFinance(Long purchaseOrderId, String financeIds);
+
+    List<Container> selectContainerByPurchaseOrderId(Long purchaseOrderId);
+
+    List<FinanceAgreement> selectFinanceAgreementByPurchaseOrderId(Long purchaseOrderId);
 }

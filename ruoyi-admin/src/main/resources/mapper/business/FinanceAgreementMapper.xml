@@ -40,6 +40,10 @@
         <include refid="selectFinanceAgreementVo"/>
         where finance_agreement_id = #{financeAgreementId}
     </select>
+    <select id="selectFinanceAgreementByPurchaseOrderId" parameterType="Long" resultMap="FinanceAgreementResult">
+        <include refid="selectFinanceAgreementVo"/>
+        where finance_agreement_id in (select finance_agreement_id from jiayuhua_rel_purchase_finance where purchase_order_id = #{purchaseOrderId})
+    </select>
 
     <insert id="insertFinanceAgreement" parameterType="FinanceAgreement" useGeneratedKeys="true" keyProperty="financeAgreementId">
         insert into jiayuhua_finance_agreement

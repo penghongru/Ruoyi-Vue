@@ -1,6 +1,7 @@
 package com.ruoyi.business.mapper;
 
 import com.ruoyi.business.domain.FinanceAgreement;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -58,4 +59,6 @@ public interface FinanceAgreementMapper {
      * @return 结果
      */
     int deleteFinanceAgreementByFinanceAgreementIds(Long[] financeAgreementIds);
+
+    List<FinanceAgreement> selectFinanceAgreementByPurchaseOrderId(@Param("purchaseOrderId") Long purchaseOrderId);
 }

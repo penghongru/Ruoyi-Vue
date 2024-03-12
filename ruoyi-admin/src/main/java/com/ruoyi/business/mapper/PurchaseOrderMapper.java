@@ -60,12 +60,12 @@ public interface PurchaseOrderMapper {
      */
     int deletePurchaseOrderByPurchaseOrderIds(Long[] purchaseOrderIds);
 
-    int addContainer(@Param("purchaseOrderId") String purchaseOrderId,@Param("containerIds") List<String> containerIds);
-    int deleteContainer(@Param("purchaseOrderId") String purchaseOrderId,@Param("containerIds") List<String> containerIds);
+    int addContainer(@Param("purchaseOrderId") Long purchaseOrderId,@Param("containerIds") List<Long> containerIds);
+    int deleteContainer(@Param("purchaseOrderId") Long purchaseOrderId,@Param("containerIds") List<Long> containerIds);
 
     List<PurchaseOrder> selectPurchaseByContainerId(@Param("containerId") Long containerId);
 
-    int addFinance(@Param("purchaseOrderId") String purchaseOrderId, @Param("financeIds") List<String> financeIdList);
+    int addFinance(@Param("purchaseOrderId") Long purchaseOrderId, @Param("financeIds") List<Long> financeIdList);
 
-    int deleteFinance(@Param("purchaseOrderId") String purchaseOrderId, @Param("financeIds") List<String> financeIdList);
+    int deleteFinance(@Param("purchaseOrderId") Long purchaseOrderId, @Param("financeIds") List<Long> financeIdList);
 }

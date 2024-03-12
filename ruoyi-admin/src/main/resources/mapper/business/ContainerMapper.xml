@@ -40,7 +40,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <include refid="selectContainerVo"/>
         where container_id = #{containerId}
     </select>
-        
+    <select id="selectContainerByPurchaseOrderId" parameterType="Long" resultMap="ContainerResult">
+        <include refid="selectContainerVo"/>
+        where container_id in (select container_id from jiayuhua_rel_container_purchase where purchase_id = #{purchaseOrderId})
+    </select>
+
     <insert id="insertContainer" parameterType="Container" useGeneratedKeys="true" keyProperty="containerId">
         insert into jiayuhua_container
         <trim prefix="(" suffix=")" suffixOverrides=",">

@@ -1,9 +1,14 @@
 package com.ruoyi.business.service.impl;
 
+import com.ruoyi.business.domain.Container;
+import com.ruoyi.business.domain.FinanceAgreement;
 import com.ruoyi.business.domain.PurchaseOrder;
+import com.ruoyi.business.mapper.ContainerMapper;
+import com.ruoyi.business.mapper.FinanceAgreementMapper;
 import com.ruoyi.business.mapper.PurchaseOrderMapper;
 import com.ruoyi.business.service.IPurchaseOrderService;
 import com.ruoyi.common.utils.StreamUtil;
+import org.apache.ibatis.annotations.Param;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -12,6 +17,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 /**
  * 采购单Service业务层处理
@@ -23,6 +29,12 @@ import java.util.Optional;
 public class PurchaseOrderServiceImpl implements IPurchaseOrderService {
     @Resource
     private PurchaseOrderMapper purchaseOrderMapper;
+
+    @Resource
+    private ContainerMapper containerMapper;
+
+    @Resource
+    private FinanceAgreementMapper financeAgreementMapper;
 
     /**
      * 查询采购单
@@ -107,8 +119,14 @@ public class PurchaseOrderServiceImpl implements IPurchaseOrderService {
     }
 
     @Override
-    public int addContainer(String purchaseOrderId, String containerIds) {
-        List<String> containerIdList = Optional.of(containerIds).map(ids -> ids.split(",")).map(Arrays::asList).orElse(Collections.emptyList());
+    public int addContainer(Long purchaseOrderId, String containerIds) {
+        List<Long> containerIdList = Optional.of(containerIds)
+                .map(ids -> ids.split(","))
+                .map(Arrays::asList)
+                .orElse(Collections.emptyList())
+                .stream()
+                .map(Long::parseLong)
+                .collect(Collectors.toList());
         if (containerIdList.isEmpty()) {
             return 0;
         }
@@ -116,8 +134,14 @@ public class PurchaseOrderServiceImpl implements IPurchaseOrderService {
     }
 
     @Override
-    public int deleteContainer(String purchaseOrderId, String containerIds) {
-        List<String> containerIdList = Optional.of(containerIds).map(ids -> ids.split(",")).map(Arrays::asList).orElse(Collections.emptyList());
+    public int deleteContainer(Long purchaseOrderId, String containerIds) {
+        List<Long> containerIdList = Optional.of(containerIds)
+                .map(ids -> ids.split(","))
+                .map(Arrays::asList)
+                .orElse(Collections.emptyList())
+                .stream()
+                .map(Long::parseLong)
+                .collect(Collectors.toList());
         if (containerIdList.isEmpty()) {
             return 0;
         }
@@ -125,8 +149,14 @@ public class PurchaseOrderServiceImpl implements IPurchaseOrderService {
     }
 
     @Override
-    public int addFinance(String purchaseOrderId, String financeIds) {
-        List<String> financeIdList = Optional.of(financeIds).map(ids -> ids.split(",")).map(Arrays::asList).orElse(Collections.emptyList());
+    public int addFinance(Long purchaseOrderId, String financeIds) {
+        List<Long> financeIdList = Optional.of(financeIds)
+                .map(ids -> ids.split(","))
+                .map(Arrays::asList)
+                .orElse(Collections.emptyList())
+                .stream()
+                .map(Long::parseLong)
+                .collect(Collectors.toList());
         if (financeIdList.isEmpty()) {
             return 0;
         }
@@ -134,11 +164,27 @@ public class PurchaseOrderServiceImpl implements IPurchaseOrderService {
     }
 
     @Override
-    public int deleteFinance(String purchaseOrderId, String financeIds) {
-        List<String> financeIdList = Optional.of(financeIds).map(ids -> ids.split(",")).map(Arrays::asList).orElse(Collections.emptyList());
+    public int deleteFinance(Long purchaseOrderId, String financeIds) {
+        List<Long> financeIdList = Optional.of(financeIds)
+                .map(ids -> ids.split(","))
+                .map(Arrays::asList)
+                .orElse(Collections.emptyList())
+                .stream()
+                .map(Long::parseLong)
+                .collect(Collectors.toList());
         if (financeIdList.isEmpty()) {
             return 0;
         }
         return purchaseOrderMapper.deleteFinance(purchaseOrderId,financeIdList);
+    }
+
+    @Override
+    public List<Container> selectContainerByPurchaseOrderId(Long purchaseOrderId) {
+        return containerMapper.selectContainerByPurchaseOrderId(purchaseOrderId);
+    }
+
+    @Override
+    public List<FinanceAgreement> selectFinanceAgreementByPurchaseOrderId(Long purchaseOrderId) {
+        return financeAgreementMapper.selectFinanceAgreementByPurchaseOrderId(purchaseOrderId);
     }
 }
