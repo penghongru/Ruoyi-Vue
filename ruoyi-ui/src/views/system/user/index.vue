@@ -473,7 +473,7 @@ export default {
   },
   methods: {
     onRowClick(row){
-      console.log('点击用户')
+
       if (!this.singleSelect) {
         return;
       }

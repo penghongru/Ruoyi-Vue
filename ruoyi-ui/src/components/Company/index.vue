@@ -340,7 +340,7 @@
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <el-button
             size="mini"
             type="text"
@@ -358,6 +358,12 @@
           >删除
           </el-button>
         </template>
+      </el-table-column>
+      <el-table-column v-if="type === '0'" label="拜访记录" align="center">
+        <template v-slot="scope">
+          <el-button type="primary" icon="Search" @click="VisitLogAdd(scope.row)">拜访</el-button>
+        </template>
+
       </el-table-column>
     </el-table>
 
@@ -624,8 +630,13 @@
       </div>
     </el-dialog>
 
+    <!-- 添加或修改拜访记录对话框 -->
+    <el-dialog  :title="UniversalState.VisitLogState.title" :visible.sync="UniversalState.VisitLogState.VisitLogOpen" width="70%" append-to-body>
+      <VisitRecord ref="visit" ></VisitRecord>
+    </el-dialog>
+
     <el-dialog title="选择参与人" :visible.sync="dialog.selectUser" width="60vw" append-to-body>
-      <user :single-select="true" @onSingleSelect="onUserSelect"/>
+      <user :single-select="true"  @onSingleSelect="onUserSelect"/>
     </el-dialog>
   </div>
 </template>
@@ -633,10 +644,11 @@
 <script>
 import {addCompany, delCompany, getCompany, listCompany, updateCompany} from "@/api/business/company";
 import User from "@/views/system/user/index.vue";
+import VisitRecord from "@/components/VisitLog/index.vue";
 
 export default {
   name: "Company",
-  components: {User},
+  components: {User,VisitRecord},
   props: {
     singleSelect: {
       type: Boolean,
@@ -657,6 +669,7 @@ export default {
         input: false,
         query: false,
       },
+
       // 遮罩层
       loading: true,
       // 选中数组
@@ -675,6 +688,15 @@ export default {
       title: "",
       // 是否显示弹出层
       open: false,
+      //通用状态
+      UniversalState:{
+        VisitLogState:{
+          VisitLogOpen:false,
+          title:"拜访记录",
+        },
+
+      },
+
       // 备注时间范围
       daterangeAvailableDate: [],
       // 备注时间范围
@@ -761,6 +783,16 @@ export default {
       }
 
       this.$emit('onSingleSelect', row)
+    },
+
+    /**添加拜访记录*/
+    VisitLogAdd(row){
+      this.UniversalState.VisitLogState.VisitLogOpen = true
+
+      setTimeout(()=>{
+        this.$refs.visit.ziSublime(row)
+      },20)
+
     },
     /** 查询公司列表 */
     getList() {
