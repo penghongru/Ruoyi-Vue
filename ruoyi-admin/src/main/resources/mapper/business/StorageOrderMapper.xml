@@ -74,6 +74,23 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="updateTime != null">#{updateTime},</if>
          </trim>
     </insert>
+    <insert id="addContainer">
+        insert into jiayuhua_rel_container_storage (storage_id,container_id,create_time)
+        values
+        <foreach collection="containerIds" open="" close="" separator="," item="containerId">
+            (#{storageOrderId},#{containerId},now())
+        </foreach>
+    </insert>
+    <delete id="deleteContainer">
+        delete from jiayuhua_rel_container_storage
+        where
+        storage_id = #{storageOrderId}
+        and container_id in
+        <foreach collection="containerIds" open="(" close=")" separator="," item="containerId">
+            #{containerId}
+        </foreach>
+    </delete>
+
 
     <update id="updateStorageOrder" parameterType="StorageOrder">
         update jiayuhua_storage_order

@@ -68,4 +68,7 @@ public interface PurchaseOrderMapper {
     int addFinance(@Param("purchaseOrderId") Long purchaseOrderId, @Param("financeIds") List<Long> financeIdList);
 
     int deleteFinance(@Param("purchaseOrderId") Long purchaseOrderId, @Param("financeIds") List<Long> financeIdList);
+
+    List<PurchaseOrder> selectPurchaseByStorageOrderId(@Param("storageOrderId") Long storageOrderId);
+
 }

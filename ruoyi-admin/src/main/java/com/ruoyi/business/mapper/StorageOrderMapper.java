@@ -61,4 +61,9 @@ public interface StorageOrderMapper {
     int deleteStorageOrderByStorageOrderIds(Long[] storageOrderIds);
 
     List<StorageOrder> selectStorageOrderByContainerId(@Param("containerId") Long containerId);
+
+    int addContainer(@Param("storageOrderId") Long storageOrderId, @Param("containerIds") List<Long> containerIdList);
+
+    int deleteContainer(@Param("storageOrderId") Long storageOrderId, @Param("containerIds") List<Long> containerIdList);
+
 }

@@ -1,5 +1,6 @@
 package com.ruoyi.business.service;
 
+import com.ruoyi.business.domain.PurchaseOrder;
 import com.ruoyi.business.domain.StorageOrder;
 
 import java.util.List;
@@ -74,4 +75,10 @@ public interface IStorageOrderService {
      * @return 结果
      */
     int deleteStorageOrderByStorageOrderId(Long storageOrderId);
+
+    int addContainer(Long storageOrderId, String containerIds);
+
+    int deleteContainer(Long storageOrderId, String containerIds);
+
+    List<PurchaseOrder> selectPurchaseOrderByStorageOrderId(Long storageOrderId);
 }

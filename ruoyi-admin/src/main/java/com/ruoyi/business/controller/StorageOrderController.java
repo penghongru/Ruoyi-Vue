@@ -10,6 +10,8 @@ import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.poi.ExcelUtil;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -24,11 +26,30 @@ import java.util.List;
  * @author hongru
  * @date 2024-03-12
  */
+@Api("入库单")
 @RestController
 @RequestMapping("/business/storage_order")
 public class StorageOrderController extends BaseController {
     @Resource
     private IStorageOrderService storageOrderService;
+
+    @ApiOperation("获取入库单相关的采购单,该数据由入库单关联的集装箱信息中获取")
+    @GetMapping("/purchase/{storageOrderId}")
+    public AjaxResult getPurchase(@PathVariable("storageOrderId") Long storageOrderId) {
+        return AjaxResult.success(storageOrderService.selectPurchaseOrderByStorageOrderId(storageOrderId));
+    }
+
+    @ApiOperation("添加入库单关联的集装箱")
+    @PostMapping("/container/add/{storageOrderId}/{containerIds}")
+    public AjaxResult addContainer(@PathVariable("storageOrderId") Long storageOrderId,@PathVariable("containerIds") String containerIds) {
+        return AjaxResult.success(storageOrderService.addContainer(storageOrderId, containerIds));
+    }
+
+    @ApiOperation("删除入库单关联的集装箱")
+    @PostMapping("/container/delete/{storageOrderId}/{containerIds}")
+    public AjaxResult deleteContainer(@PathVariable("storageOrderId") Long storageOrderId,@PathVariable("containerIds") String containerIds) {
+        return AjaxResult.success(storageOrderService.deleteContainer(storageOrderId, containerIds));
+    }
 
     /**
      * 查询入库单列表

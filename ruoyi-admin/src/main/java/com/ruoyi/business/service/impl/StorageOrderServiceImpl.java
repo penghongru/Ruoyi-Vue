@@ -1,6 +1,8 @@
 package com.ruoyi.business.service.impl;
 
+import com.ruoyi.business.domain.PurchaseOrder;
 import com.ruoyi.business.domain.StorageOrder;
+import com.ruoyi.business.mapper.PurchaseOrderMapper;
 import com.ruoyi.business.mapper.StorageOrderMapper;
 import com.ruoyi.business.service.IStorageOrderService;
 import com.ruoyi.common.utils.StreamUtil;
@@ -9,6 +11,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * 入库单Service业务层处理
@@ -20,6 +25,9 @@ import java.util.List;
 public class StorageOrderServiceImpl implements IStorageOrderService {
     @Resource
     private StorageOrderMapper storageOrderMapper;
+
+    @Resource
+    private PurchaseOrderMapper purchaseOrderMapper;
 
     /**
      * 查询入库单
@@ -101,5 +109,32 @@ public class StorageOrderServiceImpl implements IStorageOrderService {
     @Override
     public int deleteStorageOrderByStorageOrderId(Long storageOrderId) {
         return storageOrderMapper.deleteStorageOrderByStorageOrderId(storageOrderId);
+    }
+
+    @Override
+    public int addContainer(Long storageOrderId, String containerIds) {
+        List<Long> containerIdList = Optional.of(containerIds)
+                .map(ids -> ids.split(","))
+                .map(ids -> Stream.of(ids))
+                .orElse(Stream.empty())
+                .map(Long::parseLong)
+                .collect(Collectors.toList());
+        return storageOrderMapper.addContainer(storageOrderId,containerIdList);
+    }
+
+    @Override
+    public int deleteContainer(Long storageOrderId, String containerIds) {
+        List<Long> containerIdList = Optional.of(containerIds)
+                .map(ids -> ids.split(","))
+                .map(ids -> Stream.of(ids))
+                .orElse(Stream.empty())
+                .map(Long::parseLong)
+                .collect(Collectors.toList());
+        return storageOrderMapper.deleteContainer(storageOrderId,containerIdList);
+    }
+
+    @Override
+    public List<PurchaseOrder> selectPurchaseOrderByStorageOrderId(Long storageOrderId) {
+        return purchaseOrderMapper.selectPurchaseByStorageOrderId(storageOrderId);
     }
 }
