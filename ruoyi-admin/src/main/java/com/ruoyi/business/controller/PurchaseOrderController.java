@@ -27,7 +27,7 @@ import java.util.List;
  * @author hongru
  * @date 2024-03-12
  */
-@Api("采购单")
+@Api(tags = "采购单")
 @RestController
 @RequestMapping("/business/purchase_order")
 public class PurchaseOrderController extends BaseController {

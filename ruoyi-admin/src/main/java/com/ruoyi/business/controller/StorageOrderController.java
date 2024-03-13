@@ -26,7 +26,7 @@ import java.util.List;
  * @author hongru
  * @date 2024-03-12
  */
-@Api("入库单")
+@Api(tags = "入库单")
 @RestController
 @RequestMapping("/business/storage_order")
 public class StorageOrderController extends BaseController {

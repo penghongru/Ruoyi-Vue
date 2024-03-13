@@ -26,7 +26,7 @@ import java.util.List;
  * @author hongru
  * @date 2024-03-12
  */
-@Api("运输")
+@Api(tags = "运输")
 @RestController
 @RequestMapping("/business/transport")
 public class TransportController extends BaseController {

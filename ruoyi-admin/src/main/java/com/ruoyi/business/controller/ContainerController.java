@@ -27,7 +27,7 @@ import java.util.List;
  * @author hongru
  * @date 2024-03-12
  */
-@Api("集装箱")
+@Api(tags = "集装箱")
 @RestController
 @RequestMapping("/business/container")
 public class ContainerController extends BaseController {
