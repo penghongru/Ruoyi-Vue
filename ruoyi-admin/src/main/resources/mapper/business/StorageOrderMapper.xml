@@ -44,6 +44,35 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <include refid="selectStorageOrderVo"/>
         where storage_order_id in (select storage_order_id from jiayuhua_rel_container_storage where container_id = #{containerId})
     </select>
+    <select id="selectUseableStorageOrderByProductId" resultType="com.ruoyi.business.domain.StorageOrder"> parameterType="Long" resultMap="StorageOrderResult">
+        <include refid="selectStorageOrderVo"/>
+        where storage_order_id
+            in (
+                select storage_order_id from jiayuhua_rel_container_storage where container_id
+                in (select container_id from jiayuhua_container where product_id = #{productId})
+            )
+        and order_status = '1'
+        and company_id = #{companyId}
+    </select>
+    <select id="sumStorageOrderStack" resultType="java.lang.Float">
+        select sum(product_count)
+        from jiayuhua_container
+        where container_id in (
+            select container_id from jiayuhua_rel_container_outbound where outbound_id
+                in (select outbound_order_id from jiayuhua_rel_outbound_storage where storage_order_id = #{storageOrderId})
+            )
+    </select>
+    <select id="selectStorageOrderProductPrice" resultType="java.lang.Double">
+        select product_purchase_price from jiayuhua_container
+        where container_id in (
+                select container_id from jiayuhua_rel_container_storage where storage_id = #{storageOrderId}
+            )
+        limit 1
+    </select>
+    <select id="sumStorageOrderOutbound" resultType="java.lang.Float">
+        select sum(product_count)
+        from jiayuhua_rel_outbound_storage where storage_order_id = #{storageOrderId}
+    </select>
 
     <insert id="insertStorageOrder" parameterType="StorageOrder" useGeneratedKeys="true" keyProperty="storageOrderId">
         insert into jiayuhua_storage_order

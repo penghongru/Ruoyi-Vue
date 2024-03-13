@@ -66,4 +66,11 @@ public interface StorageOrderMapper {
 
     int deleteContainer(@Param("storageOrderId") Long storageOrderId, @Param("containerIds") List<Long> containerIdList);
 
+    List<StorageOrder> selectUseableStorageOrderByProductId(@Param("companyId") Long companyId, @Param("productId") Long productId);
+
+    Float sumStorageOrderStack(@Param("storageOrderId") Long storageOrderId);
+
+    Float sumStorageOrderOutbound(@Param("storageOrderId") Long storageOrderId);
+
+    Double selectStorageOrderProductPrice(@Param("storageOrderId") Long storageOrderId);
 }

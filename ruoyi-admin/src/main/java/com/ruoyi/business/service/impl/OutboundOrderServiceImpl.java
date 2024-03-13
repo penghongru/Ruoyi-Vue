@@ -2,16 +2,18 @@ package com.ruoyi.business.service.impl;
 
 import com.ruoyi.business.domain.OutboundOrder;
 import com.ruoyi.business.domain.PurchaseOrder;
+import com.ruoyi.business.domain.StorageOrder;
+import com.ruoyi.business.domain.StorageOrderWrapper;
 import com.ruoyi.business.mapper.OutboundOrderMapper;
 import com.ruoyi.business.mapper.PurchaseOrderMapper;
+import com.ruoyi.business.mapper.StorageOrderMapper;
 import com.ruoyi.business.service.IOutboundOrderService;
 import com.ruoyi.common.utils.StreamUtil;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -28,6 +30,9 @@ public class OutboundOrderServiceImpl implements IOutboundOrderService {
 
     @Resource
     private PurchaseOrderMapper purchaseOrderMapper;
+
+    @Resource
+    private StorageOrderMapper storageOrderMapper;
 
     /**
      * 查询出库单
@@ -110,6 +115,7 @@ public class OutboundOrderServiceImpl implements IOutboundOrderService {
     public int deleteOutboundOrderByOutboundOrderId(Long outboundOrderId) {
         return outboundOrderMapper.deleteOutboundOrderByOutboundOrderId(outboundOrderId);
     }
+
     @Override
     public int addContainer(Long outboundOrderId, String containerIds) {
         List<Long> containerIdList = Optional.of(containerIds)
@@ -118,7 +124,7 @@ public class OutboundOrderServiceImpl implements IOutboundOrderService {
                 .orElse(Stream.empty())
                 .map(Long::parseLong)
                 .collect(Collectors.toList());
-        return outboundOrderMapper.addContainer(outboundOrderId,containerIdList);
+        return outboundOrderMapper.addContainer(outboundOrderId, containerIdList);
     }
 
     @Override
@@ -129,11 +135,51 @@ public class OutboundOrderServiceImpl implements IOutboundOrderService {
                 .orElse(Stream.empty())
                 .map(Long::parseLong)
                 .collect(Collectors.toList());
-        return outboundOrderMapper.deleteContainer(outboundOrderId,containerIdList);
+        return outboundOrderMapper.deleteContainer(outboundOrderId, containerIdList);
     }
 
     @Override
     public List<PurchaseOrder> selectPurchaseOrderByOutboundOrderId(Long outboundOrderId) {
         return purchaseOrderMapper.selectPurchaseByOutboundOrderId(outboundOrderId);
+    }
+
+    @Override
+    public List<StorageOrderWrapper> selectSuggestStorageOrderByProductId(Long companyId,String suggestType, Long productId, Double productCount) {
+        List<StorageOrderWrapper> storageOrders = Optional.ofNullable(storageOrderMapper.selectUseableStorageOrderByProductId(companyId, productId))
+                .orElse(Collections.emptyList()).stream()
+                .map(StorageOrderWrapper::new)
+                .peek(storageOrder -> {
+                    storageOrder.setStack(
+                            storageOrderMapper.sumStorageOrderStack(storageOrder.getStorageOrderId())
+                            - storageOrderMapper.sumStorageOrderOutbound(storageOrder.getStorageOrderId())
+                    );
+                    storageOrder.setProductPrice(storageOrderMapper.selectStorageOrderProductPrice(storageOrder.getStorageOrderId()));
+                })
+                .collect(Collectors.toList());
+        switch (suggestType) {
+            case "0":
+                storageOrders.sort(Comparator.comparing(StorageOrderWrapper::getStorageDate));
+                break;
+            case "1":
+                storageOrders.sort(Comparator.comparing(StorageOrderWrapper::getProductPrice));
+                break;
+            default:
+                break;
+        }
+        float stack = productCount.floatValue();
+        List<StorageOrderWrapper> result = new ArrayList<>();
+        while (stack > 0 && !storageOrders.isEmpty()) {
+            StorageOrderWrapper storageOrder = storageOrders.get(0);
+            if (storageOrder.getStack() >= stack) {
+                storageOrder.setStack(stack);
+                result.add(storageOrder);
+                stack = 0;
+            } else {
+                result.add(storageOrder);
+                stack -= storageOrder.getStack();
+            }
+            storageOrders.remove(0);
+        }
+        return result;
     }
 }

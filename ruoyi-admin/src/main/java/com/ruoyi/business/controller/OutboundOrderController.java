@@ -11,6 +11,7 @@ import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -30,6 +31,18 @@ import java.util.List;
 public class OutboundOrderController extends BaseController {
     @Resource
     private IOutboundOrderService outboundOrderService;
+
+    @ApiOperation("获取出库单商品推荐的入库单列表")
+    @GetMapping("/suggest/storage/{companyId}/{suggestType}/{productId}/{productCount}")
+    public AjaxResult getSuggestStorageOrder(
+            @ApiParam(name = "companyId",type = "Long",value = "仓库id")
+            @PathVariable("companyId") Long companyId,
+            @ApiParam(name = "suggestType",type = "String",value = "0-先进先出,1-采购价高有限")
+            @PathVariable("suggestType") String suggestType,
+            @PathVariable("productId") Long productId,
+            @PathVariable("productCount") Double productCount) {
+        return AjaxResult.success(outboundOrderService.selectSuggestStorageOrderByProductId(companyId,suggestType, productId,productCount));
+    }
 
     @ApiOperation("获取入库单相关的采购单,该数据由入库单关联的集装箱信息中获取")
     @GetMapping("/purchase/{outboundOrderId}")
