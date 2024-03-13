@@ -10,6 +10,7 @@ import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.poi.ExcelUtil;
+import io.swagger.annotations.ApiOperation;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -29,6 +30,24 @@ import java.util.List;
 public class OutboundOrderController extends BaseController {
     @Resource
     private IOutboundOrderService outboundOrderService;
+
+    @ApiOperation("获取入库单相关的采购单,该数据由入库单关联的集装箱信息中获取")
+    @GetMapping("/purchase/{outboundOrderId}")
+    public AjaxResult getPurchase(@PathVariable("outboundOrderId") Long outboundOrderId) {
+        return AjaxResult.success(outboundOrderService.selectPurchaseOrderByOutboundOrderId(outboundOrderId));
+    }
+
+    @ApiOperation("添加入库单关联的集装箱")
+    @PostMapping("/container/add/{outboundOrderId}/{containerIds}")
+    public AjaxResult addContainer(@PathVariable("outboundOrderId") Long outboundOrderId,@PathVariable("containerIds") String containerIds) {
+        return AjaxResult.success(outboundOrderService.addContainer(outboundOrderId, containerIds));
+    }
+
+    @ApiOperation("删除入库单关联的集装箱")
+    @PostMapping("/container/delete/{outboundOrderId}/{containerIds}")
+    public AjaxResult deleteContainer(@PathVariable("outboundOrderId") Long outboundOrderId,@PathVariable("containerIds") String containerIds) {
+        return AjaxResult.success(outboundOrderService.deleteContainer(outboundOrderId, containerIds));
+    }
 
     /**
      * 查询出库单列表

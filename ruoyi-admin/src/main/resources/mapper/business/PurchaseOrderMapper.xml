@@ -88,6 +88,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             in (select container_id from jiayuhua_rel_container_storage where storage_id = #{storageOrderId})
             )
     </select>
+    <select id="selectPurchaseByOutboundOrderId" parameterType="Long" resultMap="PurchaseOrderResult">
+        <include refid="selectPurchaseOrderVo"/>
+        where purchase_order_id
+        in (
+        select purchase_id from jiayuhua_rel_container_purchase where container_id
+        in (select container_id from jiayuhua_rel_container_outbound where outbound_id = #{outboundOrderId})
+        )
+    </select>
 
     <insert id="insertPurchaseOrder" parameterType="PurchaseOrder" useGeneratedKeys="true" keyProperty="purchaseOrderId">
         insert into jiayuhua_purchase_order

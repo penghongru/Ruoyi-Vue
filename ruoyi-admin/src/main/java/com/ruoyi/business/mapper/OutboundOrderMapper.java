@@ -61,4 +61,8 @@ public interface OutboundOrderMapper {
     int deleteOutboundOrderByOutboundOrderIds(Long[] outboundOrderIds);
 
     List<OutboundOrder> selectOutboundOrderByContainerId(@Param("containerId") Long containerId);
+
+    int addContainer(@Param("outboundOrderId") Long outboundOrderId, @Param("containerIds") List<Long> containerIdList);
+
+    int deleteContainer(@Param("outboundOrderId") Long outboundOrderId, @Param("containerIds") List<Long> containerIdList);
 }

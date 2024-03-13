@@ -1,7 +1,9 @@
 package com.ruoyi.business.service.impl;
 
 import com.ruoyi.business.domain.OutboundOrder;
+import com.ruoyi.business.domain.PurchaseOrder;
 import com.ruoyi.business.mapper.OutboundOrderMapper;
+import com.ruoyi.business.mapper.PurchaseOrderMapper;
 import com.ruoyi.business.service.IOutboundOrderService;
 import com.ruoyi.common.utils.StreamUtil;
 import org.springframework.stereotype.Service;
@@ -9,6 +11,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * 出库单Service业务层处理
@@ -20,6 +25,9 @@ import java.util.List;
 public class OutboundOrderServiceImpl implements IOutboundOrderService {
     @Resource
     private OutboundOrderMapper outboundOrderMapper;
+
+    @Resource
+    private PurchaseOrderMapper purchaseOrderMapper;
 
     /**
      * 查询出库单
@@ -101,5 +109,31 @@ public class OutboundOrderServiceImpl implements IOutboundOrderService {
     @Override
     public int deleteOutboundOrderByOutboundOrderId(Long outboundOrderId) {
         return outboundOrderMapper.deleteOutboundOrderByOutboundOrderId(outboundOrderId);
+    }
+    @Override
+    public int addContainer(Long outboundOrderId, String containerIds) {
+        List<Long> containerIdList = Optional.of(containerIds)
+                .map(ids -> ids.split(","))
+                .map(ids -> Stream.of(ids))
+                .orElse(Stream.empty())
+                .map(Long::parseLong)
+                .collect(Collectors.toList());
+        return outboundOrderMapper.addContainer(outboundOrderId,containerIdList);
+    }
+
+    @Override
+    public int deleteContainer(Long outboundOrderId, String containerIds) {
+        List<Long> containerIdList = Optional.of(containerIds)
+                .map(ids -> ids.split(","))
+                .map(ids -> Stream.of(ids))
+                .orElse(Stream.empty())
+                .map(Long::parseLong)
+                .collect(Collectors.toList());
+        return outboundOrderMapper.deleteContainer(outboundOrderId,containerIdList);
+    }
+
+    @Override
+    public List<PurchaseOrder> selectPurchaseOrderByOutboundOrderId(Long outboundOrderId) {
+        return purchaseOrderMapper.selectPurchaseByOutboundOrderId(outboundOrderId);
     }
 }

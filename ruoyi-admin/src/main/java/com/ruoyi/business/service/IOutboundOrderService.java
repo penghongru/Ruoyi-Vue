@@ -1,6 +1,7 @@
 package com.ruoyi.business.service;
 
 import com.ruoyi.business.domain.OutboundOrder;
+import com.ruoyi.business.domain.PurchaseOrder;
 
 import java.util.List;
 
@@ -74,4 +75,10 @@ public interface IOutboundOrderService {
      * @return 结果
      */
     int deleteOutboundOrderByOutboundOrderId(Long outboundOrderId);
+
+    int addContainer(Long outboundOrderId, String containerIds);
+
+    int deleteContainer(Long outboundOrderId, String containerIds);
+
+    List<PurchaseOrder> selectPurchaseOrderByOutboundOrderId(Long outboundOrderId);
 }
