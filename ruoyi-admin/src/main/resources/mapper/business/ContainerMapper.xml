@@ -23,15 +23,38 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         select container_id, container_no, product_id, product_name, product_count, product_purchase_price, product_sales_price, remark, create_by, create_time, update_by, update_time from jiayuhua_container
     </sql>
 
-    <select id="selectContainerList" parameterType="Container" resultMap="ContainerResult">
+    <select id="selectContainerList" parameterType="com.ruoyi.business.domain.request.body.ContainerQuery" resultMap="ContainerResult">
         <include refid="selectContainerVo"/>
-        <where>  
+        <where>
             <if test="containerNo != null  and containerNo != ''"> and container_no = #{containerNo}</if>
             <if test="productId != null "> and product_id = #{productId}</if>
             <if test="productName != null  and productName != ''"> and product_name like concat('%', #{productName}, '%')</if>
             <if test="productCount != null "> and product_count = #{productCount}</if>
             <if test="productPurchasePrice != null "> and product_purchase_price = #{productPurchasePrice}</if>
             <if test="productSalesPrice != null "> and product_sales_price = #{productSalesPrice}</if>
+            <if test="purchaseOrderId != null || storageOrderId != null  || outboundOrderId != null || transportOrderId != null ||salesOrderId != null ">
+                and container_id in (
+                <if test="purchaseOrderId != null ">
+                    select container_id from jiayuhua_rel_container_purchase where purchase_id = #{purchaseOrderId}
+                </if>
+                <if test="storageOrderId != null ">
+                    <if test="purchaseOrderId != null">union</if>
+                    select container_id from jiayuhua_rel_container_storage where storage_id = #{storageOrderId}
+                </if>
+                <if test="outboundOrderId != null ">
+                    <if test="purchaseOrderId != null || storageOrderId != null">union</if>
+                    union select container_id from jiayuhua_rel_container_outbound where outbound_id = #{outboundOrderId}
+                </if>
+                <if test="transportOrderId != null ">
+                    <if test="purchaseOrderId != null || storageOrderId != null  || outboundOrderId != null">union</if>
+                    union select container_id from jiayuhua_rel_container_transport where transport_id = #{transportOrderId}
+                </if>
+                <if test="salesOrderId != null ">
+                    <if test="purchaseOrderId != null || storageOrderId != null  || outboundOrderId != null || transportOrderId != null">union</if>
+                    union select container_id from jiayuhua_rel_container_sales where sales_id = #{salesOrderId}
+                </if>
+                )
+            </if>
         </where>
         order by create_time,update_time desc
     </select>

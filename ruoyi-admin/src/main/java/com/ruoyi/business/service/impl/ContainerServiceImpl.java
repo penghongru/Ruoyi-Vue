@@ -1,6 +1,7 @@
 package com.ruoyi.business.service.impl;
 
 import com.ruoyi.business.domain.*;
+import com.ruoyi.business.domain.request.body.ContainerQuery;
 import com.ruoyi.business.mapper.*;
 import com.ruoyi.business.service.IContainerService;
 import com.ruoyi.common.utils.StreamUtil;
@@ -95,7 +96,7 @@ public class ContainerServiceImpl implements IContainerService {
      * @return 集装箱
      */
     @Override
-    public List<Container> selectContainerList(Container container) {
+    public List<Container> selectContainerList(ContainerQuery container) {
         return containerMapper.selectContainerList(container);
     }
 

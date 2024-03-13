@@ -1,6 +1,7 @@
 package com.ruoyi.business.service;
 
 import com.ruoyi.business.domain.*;
+import com.ruoyi.business.domain.request.body.ContainerQuery;
 
 import java.util.List;
 
@@ -39,7 +40,7 @@ public interface IContainerService {
      * @param container 集装箱
      * @return 集装箱集合
      */
-    List<Container> selectContainerList(Container container);
+    List<Container> selectContainerList(ContainerQuery container);
 
     /**
      * 新增集装箱

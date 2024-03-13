@@ -1,6 +1,7 @@
 package com.ruoyi.business.controller;
 
 import com.ruoyi.business.domain.Container;
+import com.ruoyi.business.domain.request.body.ContainerQuery;
 import com.ruoyi.business.service.IContainerService;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
@@ -85,9 +86,10 @@ public class ContainerController extends BaseController {
     /**
      * 查询集装箱列表
      */
+    @ApiOperation("查询集装箱列表")
     @PreAuthorize("@ss.hasPermi('business:container:list')")
     @GetMapping("/list")
-    public TableDataInfo list(Container container) {
+    public TableDataInfo list(ContainerQuery container) {
         startPage();
         List<Container> list = containerService.selectContainerList(container);
         return getDataTable(list);
@@ -99,7 +101,7 @@ public class ContainerController extends BaseController {
     @PreAuthorize("@ss.hasPermi('business:container:export')")
     @Log(title = "集装箱", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
-    public void export(HttpServletResponse response, Container container) {
+    public void export(HttpServletResponse response, ContainerQuery container) {
         List<Container> list = containerService.selectContainerList(container);
         ExcelUtil<Container> util = new ExcelUtil<Container>(Container.class);
         util.exportExcel(response, list, "集装箱数据");
