@@ -52,12 +52,6 @@ public class PurchaseOrderController extends BaseController {
         return AjaxResult.success(purchaseOrderService.addFinance(purchaseOrderId, financeIds));
     }
 
-    @ApiOperation("获取采购单关联的集装箱列表")
-    @GetMapping("/container/{purchaseOrderId}")
-    public AjaxResult getContainerByPurchaseOrderId(@PathVariable("purchaseOrderId") Long purchaseOrderId) {
-        return AjaxResult.success(purchaseOrderService.selectContainerByPurchaseOrderId(purchaseOrderId));
-    }
-
     @ApiOperation(value = "关联采购单相关集装箱")
     @PostMapping("/container/delete/{purchaseOrderId}/{containerIds}")
     public AjaxResult deleteContainer(@PathVariable("purchaseOrderId") Long purchaseOrderId, @PathVariable("containerIds") String containerIds) {

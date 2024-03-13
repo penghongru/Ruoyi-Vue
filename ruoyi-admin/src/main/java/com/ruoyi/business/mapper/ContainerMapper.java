@@ -60,5 +60,4 @@ public interface ContainerMapper {
      */
     int deleteContainerByContainerIds(Long[] containerIds);
 
-    List<Container> selectContainerByPurchaseOrderId(@Param("purchaseOrderId") Long purchaseOrderId);
 }

@@ -26,12 +26,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <select id="selectContainerList" parameterType="com.ruoyi.business.domain.request.body.ContainerQuery" resultMap="ContainerResult">
         <include refid="selectContainerVo"/>
         <where>
-            <if test="containerNo != null  and containerNo != ''"> and container_no = #{containerNo}</if>
-            <if test="productId != null "> and product_id = #{productId}</if>
-            <if test="productName != null  and productName != ''"> and product_name like concat('%', #{productName}, '%')</if>
-            <if test="productCount != null "> and product_count = #{productCount}</if>
-            <if test="productPurchasePrice != null "> and product_purchase_price = #{productPurchasePrice}</if>
-            <if test="productSalesPrice != null "> and product_sales_price = #{productSalesPrice}</if>
             <if test="purchaseOrderId != null || storageOrderId != null  || outboundOrderId != null || transportOrderId != null ||salesOrderId != null ">
                 and container_id in (
                 <if test="purchaseOrderId != null ">
@@ -55,6 +49,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                 </if>
                 )
             </if>
+            <if test="containerNo != null  and containerNo != ''"> and container_no = #{containerNo}</if>
+            <if test="productId != null "> and product_id = #{productId}</if>
+            <if test="productName != null  and productName != ''"> and product_name like concat('%', #{productName}, '%')</if>
+            <if test="productCount != null "> and product_count = #{productCount}</if>
+            <if test="productPurchasePrice != null "> and product_purchase_price = #{productPurchasePrice}</if>
+            <if test="productSalesPrice != null "> and product_sales_price = #{productSalesPrice}</if>
         </where>
         order by create_time,update_time desc
     </select>
@@ -62,10 +62,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <select id="selectContainerByContainerId" parameterType="Long" resultMap="ContainerResult">
         <include refid="selectContainerVo"/>
         where container_id = #{containerId}
-    </select>
-    <select id="selectContainerByPurchaseOrderId" parameterType="Long" resultMap="ContainerResult">
-        <include refid="selectContainerVo"/>
-        where container_id in (select container_id from jiayuhua_rel_container_purchase where purchase_id = #{purchaseOrderId})
     </select>
 
     <insert id="insertContainer" parameterType="Container" useGeneratedKeys="true" keyProperty="containerId">

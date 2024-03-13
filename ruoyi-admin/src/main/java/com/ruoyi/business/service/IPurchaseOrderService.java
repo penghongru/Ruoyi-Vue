@@ -85,7 +85,5 @@ public interface IPurchaseOrderService {
 
     int deleteFinance(Long purchaseOrderId, String financeIds);
 
-    List<Container> selectContainerByPurchaseOrderId(Long purchaseOrderId);
-
     List<FinanceAgreement> selectFinanceAgreementByPurchaseOrderId(Long purchaseOrderId);
 }

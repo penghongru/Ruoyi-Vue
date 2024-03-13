@@ -179,11 +179,6 @@ public class PurchaseOrderServiceImpl implements IPurchaseOrderService {
     }
 
     @Override
-    public List<Container> selectContainerByPurchaseOrderId(Long purchaseOrderId) {
-        return containerMapper.selectContainerByPurchaseOrderId(purchaseOrderId);
-    }
-
-    @Override
     public List<FinanceAgreement> selectFinanceAgreementByPurchaseOrderId(Long purchaseOrderId) {
         return financeAgreementMapper.selectFinanceAgreementByPurchaseOrderId(purchaseOrderId);
     }
