@@ -70,31 +70,18 @@
           v-hasPermi="['business:visit_record:remove']"
         >删除</el-button>
       </el-col>
-<!--      <el-col :span="1.5">-->
-<!--        <el-button-->
-<!--          type="warning"-->
-<!--          plain-->
-<!--          icon="el-icon-download"-->
-<!--          size="mini"-->
-<!--          @click="handleExport"-->
-<!--          v-hasPermi="['business:visit_record:export']"-->
-<!--        >导出</el-button>-->
-<!--      </el-col>-->
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
     <el-table v-loading="loading" :data="visit_recordList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column label="No." type="index"  width="50"></el-table-column>
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="拜访记录id" align="center" prop="storageAgreementId" />
-<!--      <el-table-column label="客户id" align="center" prop="companyId" />-->
       <el-table-column label="客户名称" align="center" prop="companyName" />
       <el-table-column label="拜访状态" align="center" prop="visitStatus">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.jiayuhua_company_visit_status" :value="scope.row.visitStatus"/>
         </template>
       </el-table-column>
-<!--      <el-table-column label="我司负责人id" align="center" prop="responsePersonId" />-->
       <el-table-column label="我司负责人名称" align="center" prop="responsePersonName" />
       <el-table-column label="拜访时间" align="center" prop="visitDate" width="180">
         <template slot-scope="scope">
@@ -133,16 +120,6 @@
     <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
-<!--          <el-col :span="6">-->
-<!--            <el-form-item label="客户id" prop="companyId">-->
-<!--              <el-input v-model="form.companyId" placeholder="请输入客户id" />-->
-<!--            </el-form-item>-->
-<!--          </el-col>-->
-          <el-col :span="6">
-<!--            <el-form-item label="客户名称" prop="companyName">-->
-<!--              <el-input v-model="form.companyName" placeholder="请输入客户名称" />-->
-<!--            </el-form-item>-->
-          </el-col>
           <el-col :span="6">
             <el-form-item label="拜访状态" prop="visitStatus">
               <el-select v-model="form.visitStatus" placeholder="请选择拜访状态">
@@ -155,11 +132,6 @@
               </el-select>
             </el-form-item>
           </el-col>
-<!--          <el-col :span="6">-->
-<!--            <el-form-item label="我司负责人id" prop="responsePersonId">-->
-<!--              <el-input v-model="form.responsePersonId" placeholder="请输入我司负责人id" />-->
-<!--            </el-form-item>-->
-<!--          </el-col>-->
           <el-col :span="6">
 
             <div @click="selectUserClick('0')">
@@ -168,11 +140,6 @@
               </el-form-item>
             </div>
 
-
-
-
-
-<!--              <User></User>-->
 
           </el-col>
           <el-col :span="6">
@@ -296,8 +263,8 @@ export default {
       let _that = this
       _that.loading = true;
       _that.queryParams.params = {};
-      //this.queryParams.companyId = row.companyId
-      // this.queryParams.companyName = row.companyName
+      this.queryParams.companyId = _that.userRow.companyId
+      this.queryParams.companyName = _that.userRow.companyName
 
       if (null != _that.daterangeVisitDate && '' != _that.daterangeVisitDate) {
         _that.queryParams.params["beginVisitDate"] = _that.daterangeVisitDate[0];
@@ -305,13 +272,13 @@ export default {
       }
       listVisit_record(_that.queryParams).then(response => {
         _that.visit_recordList = response.rows;
-          for (let i = 0; i <_that.visit_recordList.length ; i++) {
-            _that.visit_recordList[i].companyName = _that.userRow.companyName
-            _that.visit_recordList[i].companyId = _that.userRow.companyId
-          }
-        //this.visit_recordList.companyName = this.passValue.companyName
         _that.total = response.total;
         _that.loading = false;
+      }).then(()=>{
+        _that.queryParams.visitStatus = null
+        _that.queryParams.responsePersonId = null
+        _that.queryParams.companyId = null
+        _that.queryParams.companyName = null
       });
     },
     // 取消按钮

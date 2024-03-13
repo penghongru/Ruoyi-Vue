@@ -363,7 +363,12 @@
         <template v-slot="scope">
           <el-button type="primary" icon="Search" @click="VisitLogAdd(scope.row)">拜访</el-button>
         </template>
+      </el-table-column>
 
+      <el-table-column v-if="type === '9'" label="拜访记录" align="center">
+        <template v-slot="scope">
+          <el-button type="primary" icon="Search" @click="VisitLogAdd(scope.row)">拜访</el-button>
+        </template>
       </el-table-column>
     </el-table>
 
