@@ -74,4 +74,8 @@ public interface ITransportService {
      * @return 结果
      */
     int deleteTransportByTransportId(Long transportId);
+
+    int addContainer(Long transportId, String containerIds);
+
+    int deleteContainer(Long transportId, String containerIds);
 }

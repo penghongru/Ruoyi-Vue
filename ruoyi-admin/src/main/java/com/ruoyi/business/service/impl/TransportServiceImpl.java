@@ -9,6 +9,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * 运输Service业务层处理
@@ -101,5 +104,27 @@ public class TransportServiceImpl implements ITransportService {
     @Override
     public int deleteTransportByTransportId(Long transportId) {
         return transportMapper.deleteTransportByTransportId(transportId);
+    }
+
+    @Override
+    public int addContainer(Long transportId, String containerIds) {
+        List<Long> containerIdList = Optional.of(containerIds)
+                .map(ids -> ids.split(","))
+                .map(Stream::of)
+                .orElse(Stream.empty())
+                .map(Long::parseLong)
+                .collect(Collectors.toList());
+        return transportMapper.addContainer(transportId, containerIdList);
+    }
+
+    @Override
+    public int deleteContainer(Long transportId, String containerIds) {
+        List<Long> containerIdList = Optional.of(containerIds)
+                .map(ids -> ids.split(","))
+                .map(Stream::of)
+                .orElse(Stream.empty())
+                .map(Long::parseLong)
+                .collect(Collectors.toList());
+        return transportMapper.deleteContainer(transportId, containerIdList);
     }
 }

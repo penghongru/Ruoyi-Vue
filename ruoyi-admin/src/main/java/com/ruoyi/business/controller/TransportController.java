@@ -10,6 +10,8 @@ import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.poi.ExcelUtil;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -24,11 +26,24 @@ import java.util.List;
  * @author hongru
  * @date 2024-03-12
  */
+@Api("运输")
 @RestController
 @RequestMapping("/business/transport")
 public class TransportController extends BaseController {
     @Resource
     private ITransportService transportService;
+
+    @ApiOperation("删除运输关联的集装箱")
+    @PostMapping("/container/delete/{transportId}/{containerIds}")
+    public AjaxResult deleteContainer(@PathVariable("transportId") Long transportId, @PathVariable("containerIds") String containerIds) {
+        return AjaxResult.success(transportService.deleteContainer(transportId, containerIds));
+    }
+
+    @ApiOperation("添加运输关联的集装箱")
+    @PostMapping("/container/add/{transportId}/{containerIds}")
+    public AjaxResult addContainer(@PathVariable("transportId") Long transportId, @PathVariable("containerIds") String containerIds) {
+        return AjaxResult.success(transportService.addContainer(transportId, containerIds));
+    }
 
     /**
      * 查询运输列表

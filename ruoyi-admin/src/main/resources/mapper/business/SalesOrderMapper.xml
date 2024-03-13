@@ -40,6 +40,23 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <include refid="selectSalesOrderVo"/>
         where sales_order_id in (select sales_order_id from jiayuhua_rel_container_sales where container_id = #{containerId})
     </select>
+    <insert id="addContainer">
+        insert into jiayuhua_rel_container_sales (sales_id,container_id,create_time)
+        values
+        <foreach collection="containerIds" open="" close="" separator="," item="containerId">
+            (#{salesOrderId},#{containerId},now())
+        </foreach>
+    </insert>
+    <delete id="deleteContainer">
+        delete from jiayuhua_rel_container_sales
+        where
+        sales_id = #{salesOrderId}
+        and container_id in
+        <foreach collection="containerIds" open="(" close=")" separator="," item="containerId">
+            #{containerId}
+        </foreach>
+    </delete>
+
 
     <insert id="insertSalesOrder" parameterType="SalesOrder" useGeneratedKeys="true" keyProperty="salesOrderId">
         insert into jiayuhua_sales_order

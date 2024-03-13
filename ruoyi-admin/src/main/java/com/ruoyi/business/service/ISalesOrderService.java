@@ -74,4 +74,8 @@ public interface ISalesOrderService {
      * @return 结果
      */
     int deleteSalesOrderBySalesOrderId(Long salesOrderId);
+
+    int deleteContainer(Long salesOrderId, String containerIds);
+
+    int addContainer(Long salesOrderId, String containerIds);
 }

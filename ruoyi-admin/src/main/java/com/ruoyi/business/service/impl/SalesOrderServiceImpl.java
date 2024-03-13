@@ -9,6 +9,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * 销售订单Service业务层处理
@@ -101,5 +104,27 @@ public class SalesOrderServiceImpl implements ISalesOrderService {
     @Override
     public int deleteSalesOrderBySalesOrderId(Long salesOrderId) {
         return salesOrderMapper.deleteSalesOrderBySalesOrderId(salesOrderId);
+    }
+
+    @Override
+    public int deleteContainer(Long salesOrderId, String containerIds) {
+        List<Long> containerIdList = Optional.of(containerIds)
+                .map(ids -> ids.split(","))
+                .map(Stream::of)
+                .orElse(Stream.empty())
+                .map(Long::parseLong)
+                .collect(Collectors.toList());
+        return salesOrderMapper.deleteContainer(salesOrderId, containerIdList);
+    }
+
+    @Override
+    public int addContainer(Long salesOrderId, String containerIds) {
+        List<Long> containerIdList = Optional.of(containerIds)
+                .map(ids -> ids.split(","))
+                .map(Stream::of)
+                .orElse(Stream.empty())
+                .map(Long::parseLong)
+                .collect(Collectors.toList());
+        return salesOrderMapper.addContainer(salesOrderId, containerIdList);
     }
 }

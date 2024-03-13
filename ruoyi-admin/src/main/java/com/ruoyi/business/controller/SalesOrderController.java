@@ -10,6 +10,8 @@ import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.poi.ExcelUtil;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -24,11 +26,24 @@ import java.util.List;
  * @author hongru
  * @date 2024-03-12
  */
+@Api("销售单")
 @RestController
 @RequestMapping("/business/sales_order")
 public class SalesOrderController extends BaseController {
     @Resource
     private ISalesOrderService salesOrderService;
+
+    @ApiOperation("删除销售单关联的集装箱")
+    @PostMapping("/container/delete/{salesOrderId}/{containerIds}")
+    public AjaxResult deleteContainer(@PathVariable("salesOrderId") Long salesOrderId, @PathVariable("containerIds") String containerIds) {
+        return AjaxResult.success(salesOrderService.deleteContainer(salesOrderId, containerIds));
+    }
+
+    @ApiOperation("添加销售单关联的集装箱")
+    @PostMapping("/container/add/{salesOrderId}/{containerIds}")
+    public AjaxResult addContainer(@PathVariable("salesOrderId") Long salesOrderId, @PathVariable("containerIds") String containerIds) {
+        return AjaxResult.success(salesOrderService.addContainer(salesOrderId, containerIds));
+    }
 
     /**
      * 查询销售订单列表
