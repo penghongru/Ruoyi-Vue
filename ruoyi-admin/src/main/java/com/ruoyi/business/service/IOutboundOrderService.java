@@ -4,6 +4,7 @@ import com.ruoyi.business.domain.OutboundOrder;
 import com.ruoyi.business.domain.PurchaseOrder;
 import com.ruoyi.business.domain.StorageOrder;
 import com.ruoyi.business.domain.StorageOrderWrapper;
+import com.ruoyi.business.domain.request.body.RelOutboundStorage;
 
 import java.util.List;
 import java.util.Map;
@@ -86,4 +87,10 @@ public interface IOutboundOrderService {
     List<PurchaseOrder> selectPurchaseOrderByOutboundOrderId(Long outboundOrderId);
 
     List<StorageOrderWrapper> selectSuggestStorageOrderByProductId(Long companyId, String suggestType, Long productId, Double productCount);
+
+    int addStorage(Long outboundOrderId, Long storageOrderId, Double productCount);
+
+    int deleteStorage(Long outboundOrderId);
+
+    int addStorageBatch(List<RelOutboundStorage> relOutboundStorages);
 }

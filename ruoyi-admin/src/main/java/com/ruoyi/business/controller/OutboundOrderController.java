@@ -1,6 +1,7 @@
 package com.ruoyi.business.controller;
 
 import com.ruoyi.business.domain.OutboundOrder;
+import com.ruoyi.business.domain.request.body.RelOutboundStorage;
 import com.ruoyi.business.service.IOutboundOrderService;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
@@ -31,6 +32,24 @@ import java.util.List;
 public class OutboundOrderController extends BaseController {
     @Resource
     private IOutboundOrderService outboundOrderService;
+
+    @ApiOperation("批量添加出库单关联的入库单")
+    @PostMapping("/storage/add/batch")
+    public AjaxResult addStorageBatch(@RequestBody List<RelOutboundStorage> relOutboundStorages) {
+        return AjaxResult.success(outboundOrderService.addStorageBatch(relOutboundStorages));
+    }
+
+    @ApiOperation("删除出库单关联的入库单")
+    @PostMapping("/storage/delete/{outboundOrderId}")
+    public AjaxResult deleteStorage(@PathVariable("outboundOrderId") Long outboundOrderId) {
+        return AjaxResult.success(outboundOrderService.deleteStorage(outboundOrderId));
+    }
+
+    @ApiOperation("添加出库单关联的入库单")
+    @PostMapping("/storage/add/{outboundOrderId}/{storageOrderId}/{productCount}")
+    public AjaxResult addStorage(@PathVariable("outboundOrderId") Long outboundOrderId, @PathVariable("storageOrderId") Long storageOrderId, @PathVariable("productCount") Double productCount) {
+        return AjaxResult.success(outboundOrderService.addStorage(outboundOrderId, storageOrderId, productCount));
+    }
 
     @ApiOperation("获取出库单商品推荐的入库单列表")
     @GetMapping("/suggest/storage/{companyId}/{suggestType}/{productId}/{productCount}")

@@ -4,6 +4,7 @@ import com.ruoyi.business.domain.OutboundOrder;
 import com.ruoyi.business.domain.PurchaseOrder;
 import com.ruoyi.business.domain.StorageOrder;
 import com.ruoyi.business.domain.StorageOrderWrapper;
+import com.ruoyi.business.domain.request.body.RelOutboundStorage;
 import com.ruoyi.business.mapper.OutboundOrderMapper;
 import com.ruoyi.business.mapper.PurchaseOrderMapper;
 import com.ruoyi.business.mapper.StorageOrderMapper;
@@ -181,5 +182,20 @@ public class OutboundOrderServiceImpl implements IOutboundOrderService {
             storageOrders.remove(0);
         }
         return result;
+    }
+
+    @Override
+    public int addStorage(Long outboundOrderId, Long storageOrderId, Double productCount) {
+        return outboundOrderMapper.addStorage(outboundOrderId, storageOrderId, productCount);
+    }
+
+    @Override
+    public int deleteStorage(Long outboundOrderId) {
+        return outboundOrderMapper.deleteStorage(outboundOrderId);
+    }
+
+    @Override
+    public int addStorageBatch(List<RelOutboundStorage> relOutboundStorages) {
+        return outboundOrderMapper.addStorageBatch(relOutboundStorages);
     }
 }

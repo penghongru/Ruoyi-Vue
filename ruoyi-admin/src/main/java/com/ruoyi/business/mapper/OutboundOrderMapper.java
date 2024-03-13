@@ -1,6 +1,7 @@
 package com.ruoyi.business.mapper;
 
 import com.ruoyi.business.domain.OutboundOrder;
+import com.ruoyi.business.domain.request.body.RelOutboundStorage;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
@@ -65,4 +66,10 @@ public interface OutboundOrderMapper {
     int addContainer(@Param("outboundOrderId") Long outboundOrderId, @Param("containerIds") List<Long> containerIdList);
 
     int deleteContainer(@Param("outboundOrderId") Long outboundOrderId, @Param("containerIds") List<Long> containerIdList);
+
+    int addStorage(@Param("outboundOrderId") Long outboundOrderId,@Param("storageOrderId") Long storageOrderId,@Param("productCount") Double productCount);
+
+    int deleteStorage(@Param("outboundOrderId") Long outboundOrderId);
+
+    int addStorageBatch(@Param("relList") List<RelOutboundStorage> relOutboundStorages);
 }
