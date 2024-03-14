@@ -1,5 +1,6 @@
 package com.ruoyi.business.service.impl;
 
+import com.google.common.collect.ImmutableMap;
 import com.ruoyi.business.domain.Policy;
 import com.ruoyi.business.service.IPdfParseService;
 import com.ruoyi.common.utils.DateUtils;
@@ -134,10 +135,10 @@ public class PacificOceanIPdfParseService implements IPdfParseService {
     }
     @Override
     public void parseCompulsoryTrafficInsurance(String content, Policy policy) {
-        setPolicyProperty(content, "[a-zA-Z0-9(一-龥)]{0,}保险单号：  ", "保险单号：  ", policy::setPolicyNumber);
-        if (policy.getPolicyNumber() == null || policy.getPolicyNumber().isEmpty()) {
-            setPolicyProperty(content, "[a-zA-Z0-9(一-龥)]{0,}保险单号：", "保险单号：", policy::setPolicyNumber);
-        }
+        setPolicyProperty(content, ImmutableMap.of(
+                "[a-zA-Z0-9(一-龥)]{0,}保险单号：  ", "保险单号：  ",
+                "[a-zA-Z0-9(一-龥)]{0,}保险单号：", "保险单号："
+        ), policy::setPolicyNumber);
         setPolicyProperty(content, "车牌为:[a-zA-Z0-9(]{0,}", "车牌为:", policy::setPlateNumber);
         setPolicyProperty(
                 content,
