@@ -1,15 +1,15 @@
 package com.ruoyi.business.domain;
 
-import org.apache.commons.lang3.builder.ToStringBuilder;
-import org.apache.commons.lang3.builder.ToStringStyle;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import org.apache.commons.lang3.builder.ToStringBuilder;
+import org.apache.commons.lang3.builder.ToStringStyle;
 
 /**
  * 账户明细对象 jiayuhua_account_detail
- * 
+ *
  * @author hongru
  * @date 2024-03-14
  */
@@ -40,63 +40,68 @@ public class AccountDetail extends BaseEntity {
     @ApiModelProperty(value = "金额")
     private Long amount;
 
-    public void setAccountDetailId(Long accountDetailId) {
-        this.accountDetailId = accountDetailId;
-    }
-
     public Long getAccountDetailId() {
         return accountDetailId;
     }
-    public void setPaymentAccount(String paymentAccount) {
-        this.paymentAccount = paymentAccount;
+
+    public void setAccountDetailId(Long accountDetailId) {
+        this.accountDetailId = accountDetailId;
     }
 
     public String getPaymentAccount() {
         return paymentAccount;
     }
-    public void setPaymentName(String paymentName) {
-        this.paymentName = paymentName;
+
+    public void setPaymentAccount(String paymentAccount) {
+        this.paymentAccount = paymentAccount;
     }
 
     public String getPaymentName() {
         return paymentName;
     }
-    public void setReceiveAccount(String receiveAccount) {
-        this.receiveAccount = receiveAccount;
+
+    public void setPaymentName(String paymentName) {
+        this.paymentName = paymentName;
     }
 
     public String getReceiveAccount() {
         return receiveAccount;
     }
-    public void setReceiveName(String receiveName) {
-        this.receiveName = receiveName;
+
+    public void setReceiveAccount(String receiveAccount) {
+        this.receiveAccount = receiveAccount;
     }
 
     public String getReceiveName() {
         return receiveName;
     }
-    public void setAmount(Long amount) {
-        this.amount = amount;
+
+    public void setReceiveName(String receiveName) {
+        this.receiveName = receiveName;
     }
 
     public Long getAmount() {
         return amount;
     }
 
+    public void setAmount(Long amount) {
+        this.amount = amount;
+    }
+
     @Override
     public String toString() {
-        return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
-            .append("accountDetailId", getAccountDetailId())
-            .append("paymentAccount", getPaymentAccount())
-            .append("paymentName", getPaymentName())
-            .append("receiveAccount", getReceiveAccount())
-            .append("receiveName", getReceiveName())
-            .append("amount", getAmount())
-            .append("remark", getRemark())
-            .append("createBy", getCreateBy())
-            .append("createTime", getCreateTime())
-            .append("updateBy", getUpdateBy())
-            .append("updateTime", getUpdateTime())
-            .toString();
+        return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
+                .append("accountDetailId", getAccountDetailId())
+                .append("paymentAccount", getPaymentAccount())
+                .append("paymentName", getPaymentName())
+                .append("receiveAccount", getReceiveAccount())
+                .append("receiveName", getReceiveName())
+                .append("amount", getAmount())
+                .append("remark", getRemark())
+                .append("createBy", getCreateBy())
+                .append("createTime", getCreateTime())
+                .append("updateBy", getUpdateBy())
+                .append("updateTime", getUpdateTime())
+                .toString();
     }
 }

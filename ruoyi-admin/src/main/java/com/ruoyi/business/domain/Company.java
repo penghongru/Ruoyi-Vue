@@ -1,17 +1,18 @@
 package com.ruoyi.business.domain;
 
-import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import org.apache.commons.lang3.builder.ToStringBuilder;
-import org.apache.commons.lang3.builder.ToStringStyle;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import org.apache.commons.lang3.builder.ToStringBuilder;
+import org.apache.commons.lang3.builder.ToStringStyle;
+
+import java.util.Date;
 
 /**
  * 仓储公司对象 jiayuhua_company
- * 
+ *
  * @author hongru
  * @date 2024-03-14
  */
@@ -162,295 +163,329 @@ public class Company extends BaseEntity {
     @ApiModelProperty(value = "附件信息")
     private String extra;
 
-    public void setCompanyId(Long companyId) {
-        this.companyId = companyId;
-    }
-
     public Long getCompanyId() {
         return companyId;
     }
-    public void setCompanyType(String companyType) {
-        this.companyType = companyType;
+
+    public void setCompanyId(Long companyId) {
+        this.companyId = companyId;
     }
 
     public String getCompanyType() {
         return companyType;
     }
-    public void setCompanyNature(String companyNature) {
-        this.companyNature = companyNature;
+
+    public void setCompanyType(String companyType) {
+        this.companyType = companyType;
     }
 
     public String getCompanyNature() {
         return companyNature;
     }
-    public void setBankAccount(String bankAccount) {
-        this.bankAccount = bankAccount;
+
+    public void setCompanyNature(String companyNature) {
+        this.companyNature = companyNature;
     }
 
     public String getBankAccount() {
         return bankAccount;
     }
-    public void setBankName(String bankName) {
-        this.bankName = bankName;
+
+    public void setBankAccount(String bankAccount) {
+        this.bankAccount = bankAccount;
     }
 
     public String getBankName() {
         return bankName;
     }
-    public void setBankCreate(String bankCreate) {
-        this.bankCreate = bankCreate;
+
+    public void setBankName(String bankName) {
+        this.bankName = bankName;
     }
 
     public String getBankCreate() {
         return bankCreate;
     }
-    public void setTaxId(String taxId) {
-        this.taxId = taxId;
+
+    public void setBankCreate(String bankCreate) {
+        this.bankCreate = bankCreate;
     }
 
     public String getTaxId() {
         return taxId;
     }
-    public void setCompanyName(String companyName) {
-        this.companyName = companyName;
+
+    public void setTaxId(String taxId) {
+        this.taxId = taxId;
     }
 
     public String getCompanyName() {
         return companyName;
     }
-    public void setAvailableType(String availableType) {
-        this.availableType = availableType;
+
+    public void setCompanyName(String companyName) {
+        this.companyName = companyName;
     }
 
     public String getAvailableType() {
         return availableType;
     }
-    public void setAvailableDate(Date availableDate) {
-        this.availableDate = availableDate;
+
+    public void setAvailableType(String availableType) {
+        this.availableType = availableType;
     }
 
     public Date getAvailableDate() {
         return availableDate;
     }
-    public void setRegisterCapital(String registerCapital) {
-        this.registerCapital = registerCapital;
+
+    public void setAvailableDate(Date availableDate) {
+        this.availableDate = availableDate;
     }
 
     public String getRegisterCapital() {
         return registerCapital;
     }
-    public void setLegalPerson(String legalPerson) {
-        this.legalPerson = legalPerson;
+
+    public void setRegisterCapital(String registerCapital) {
+        this.registerCapital = registerCapital;
     }
 
     public String getLegalPerson() {
         return legalPerson;
     }
-    public void setRegisterAddress(String registerAddress) {
-        this.registerAddress = registerAddress;
+
+    public void setLegalPerson(String legalPerson) {
+        this.legalPerson = legalPerson;
     }
 
     public String getRegisterAddress() {
         return registerAddress;
     }
-    public void setRegisterTime(Date registerTime) {
-        this.registerTime = registerTime;
+
+    public void setRegisterAddress(String registerAddress) {
+        this.registerAddress = registerAddress;
     }
 
     public Date getRegisterTime() {
         return registerTime;
     }
-    public void setBusinessContract(String businessContract) {
-        this.businessContract = businessContract;
+
+    public void setRegisterTime(Date registerTime) {
+        this.registerTime = registerTime;
     }
 
     public String getBusinessContract() {
         return businessContract;
     }
-    public void setBusinessPhone(String businessPhone) {
-        this.businessPhone = businessPhone;
+
+    public void setBusinessContract(String businessContract) {
+        this.businessContract = businessContract;
     }
 
     public String getBusinessPhone() {
         return businessPhone;
     }
-    public void setFinanceContract(String financeContract) {
-        this.financeContract = financeContract;
+
+    public void setBusinessPhone(String businessPhone) {
+        this.businessPhone = businessPhone;
     }
 
     public String getFinanceContract() {
         return financeContract;
     }
-    public void setFinancePhone(String financePhone) {
-        this.financePhone = financePhone;
+
+    public void setFinanceContract(String financeContract) {
+        this.financeContract = financeContract;
     }
 
     public String getFinancePhone() {
         return financePhone;
     }
-    public void setEmail(String email) {
-        this.email = email;
+
+    public void setFinancePhone(String financePhone) {
+        this.financePhone = financePhone;
     }
 
     public String getEmail() {
         return email;
     }
-    public void setMainAddress(String mainAddress) {
-        this.mainAddress = mainAddress;
+
+    public void setEmail(String email) {
+        this.email = email;
     }
 
     public String getMainAddress() {
         return mainAddress;
     }
-    public void setFax(String fax) {
-        this.fax = fax;
+
+    public void setMainAddress(String mainAddress) {
+        this.mainAddress = mainAddress;
     }
 
     public String getFax() {
         return fax;
     }
-    public void setResponsePersonId(Long responsePersonId) {
-        this.responsePersonId = responsePersonId;
+
+    public void setFax(String fax) {
+        this.fax = fax;
     }
 
     public Long getResponsePersonId() {
         return responsePersonId;
     }
-    public void setResponsePersonName(String responsePersonName) {
-        this.responsePersonName = responsePersonName;
+
+    public void setResponsePersonId(Long responsePersonId) {
+        this.responsePersonId = responsePersonId;
     }
 
     public String getResponsePersonName() {
         return responsePersonName;
     }
-    public void setBelong(String belong) {
-        this.belong = belong;
+
+    public void setResponsePersonName(String responsePersonName) {
+        this.responsePersonName = responsePersonName;
     }
 
     public String getBelong() {
         return belong;
     }
-    public void setSaleAreaId(Long saleAreaId) {
-        this.saleAreaId = saleAreaId;
+
+    public void setBelong(String belong) {
+        this.belong = belong;
     }
 
     public Long getSaleAreaId() {
         return saleAreaId;
     }
-    public void setSaleAreaName(String saleAreaName) {
-        this.saleAreaName = saleAreaName;
+
+    public void setSaleAreaId(Long saleAreaId) {
+        this.saleAreaId = saleAreaId;
     }
 
     public String getSaleAreaName() {
         return saleAreaName;
     }
-    public void setAgreementAvailableDate(Date agreementAvailableDate) {
-        this.agreementAvailableDate = agreementAvailableDate;
+
+    public void setSaleAreaName(String saleAreaName) {
+        this.saleAreaName = saleAreaName;
     }
 
     public Date getAgreementAvailableDate() {
         return agreementAvailableDate;
     }
-    public void setPaymentAvailableDate(Date paymentAvailableDate) {
-        this.paymentAvailableDate = paymentAvailableDate;
+
+    public void setAgreementAvailableDate(Date agreementAvailableDate) {
+        this.agreementAvailableDate = agreementAvailableDate;
     }
 
     public Date getPaymentAvailableDate() {
         return paymentAvailableDate;
     }
-    public void setRoadTransportPermit(String roadTransportPermit) {
-        this.roadTransportPermit = roadTransportPermit;
+
+    public void setPaymentAvailableDate(Date paymentAvailableDate) {
+        this.paymentAvailableDate = paymentAvailableDate;
     }
 
     public String getRoadTransportPermit() {
         return roadTransportPermit;
     }
-    public void setGrainPurchasePermit(String grainPurchasePermit) {
-        this.grainPurchasePermit = grainPurchasePermit;
+
+    public void setRoadTransportPermit(String roadTransportPermit) {
+        this.roadTransportPermit = roadTransportPermit;
     }
 
     public String getGrainPurchasePermit() {
         return grainPurchasePermit;
     }
-    public void setGrainPurchasePermitDate(Date grainPurchasePermitDate) {
-        this.grainPurchasePermitDate = grainPurchasePermitDate;
+
+    public void setGrainPurchasePermit(String grainPurchasePermit) {
+        this.grainPurchasePermit = grainPurchasePermit;
     }
 
     public Date getGrainPurchasePermitDate() {
         return grainPurchasePermitDate;
     }
-    public void setCreditsAmount(Long creditsAmount) {
-        this.creditsAmount = creditsAmount;
+
+    public void setGrainPurchasePermitDate(Date grainPurchasePermitDate) {
+        this.grainPurchasePermitDate = grainPurchasePermitDate;
     }
 
     public Long getCreditsAmount() {
         return creditsAmount;
     }
-    public void setPortId(Long portId) {
-        this.portId = portId;
+
+    public void setCreditsAmount(Long creditsAmount) {
+        this.creditsAmount = creditsAmount;
     }
 
     public Long getPortId() {
         return portId;
     }
-    public void setPortName(String portName) {
-        this.portName = portName;
+
+    public void setPortId(Long portId) {
+        this.portId = portId;
     }
 
     public String getPortName() {
         return portName;
     }
-    public void setExtra(String extra) {
-        this.extra = extra;
+
+    public void setPortName(String portName) {
+        this.portName = portName;
     }
 
     public String getExtra() {
         return extra;
     }
 
+    public void setExtra(String extra) {
+        this.extra = extra;
+    }
+
     @Override
     public String toString() {
-        return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
-            .append("companyId", getCompanyId())
-            .append("companyType", getCompanyType())
-            .append("companyNature", getCompanyNature())
-            .append("bankAccount", getBankAccount())
-            .append("bankName", getBankName())
-            .append("bankCreate", getBankCreate())
-            .append("taxId", getTaxId())
-            .append("companyName", getCompanyName())
-            .append("availableType", getAvailableType())
-            .append("availableDate", getAvailableDate())
-            .append("registerCapital", getRegisterCapital())
-            .append("legalPerson", getLegalPerson())
-            .append("registerAddress", getRegisterAddress())
-            .append("registerTime", getRegisterTime())
-            .append("businessContract", getBusinessContract())
-            .append("businessPhone", getBusinessPhone())
-            .append("financeContract", getFinanceContract())
-            .append("financePhone", getFinancePhone())
-            .append("email", getEmail())
-            .append("mainAddress", getMainAddress())
-            .append("fax", getFax())
-            .append("responsePersonId", getResponsePersonId())
-            .append("responsePersonName", getResponsePersonName())
-            .append("belong", getBelong())
-            .append("saleAreaId", getSaleAreaId())
-            .append("saleAreaName", getSaleAreaName())
-            .append("agreementAvailableDate", getAgreementAvailableDate())
-            .append("paymentAvailableDate", getPaymentAvailableDate())
-            .append("roadTransportPermit", getRoadTransportPermit())
-            .append("grainPurchasePermit", getGrainPurchasePermit())
-            .append("grainPurchasePermitDate", getGrainPurchasePermitDate())
-            .append("creditsAmount", getCreditsAmount())
-            .append("portId", getPortId())
-            .append("portName", getPortName())
-            .append("extra", getExtra())
-            .append("remark", getRemark())
-            .append("createBy", getCreateBy())
-            .append("createTime", getCreateTime())
-            .append("updateBy", getUpdateBy())
-            .append("updateTime", getUpdateTime())
-            .toString();
+        return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
+                .append("companyId", getCompanyId())
+                .append("companyType", getCompanyType())
+                .append("companyNature", getCompanyNature())
+                .append("bankAccount", getBankAccount())
+                .append("bankName", getBankName())
+                .append("bankCreate", getBankCreate())
+                .append("taxId", getTaxId())
+                .append("companyName", getCompanyName())
+                .append("availableType", getAvailableType())
+                .append("availableDate", getAvailableDate())
+                .append("registerCapital", getRegisterCapital())
+                .append("legalPerson", getLegalPerson())
+                .append("registerAddress", getRegisterAddress())
+                .append("registerTime", getRegisterTime())
+                .append("businessContract", getBusinessContract())
+                .append("businessPhone", getBusinessPhone())
+                .append("financeContract", getFinanceContract())
+                .append("financePhone", getFinancePhone())
+                .append("email", getEmail())
+                .append("mainAddress", getMainAddress())
+                .append("fax", getFax())
+                .append("responsePersonId", getResponsePersonId())
+                .append("responsePersonName", getResponsePersonName())
+                .append("belong", getBelong())
+                .append("saleAreaId", getSaleAreaId())
+                .append("saleAreaName", getSaleAreaName())
+                .append("agreementAvailableDate", getAgreementAvailableDate())
+                .append("paymentAvailableDate", getPaymentAvailableDate())
+                .append("roadTransportPermit", getRoadTransportPermit())
+                .append("grainPurchasePermit", getGrainPurchasePermit())
+                .append("grainPurchasePermitDate", getGrainPurchasePermitDate())
+                .append("creditsAmount", getCreditsAmount())
+                .append("portId", getPortId())
+                .append("portName", getPortName())
+                .append("extra", getExtra())
+                .append("remark", getRemark())
+                .append("createBy", getCreateBy())
+                .append("createTime", getCreateTime())
+                .append("updateBy", getUpdateBy())
+                .append("updateTime", getUpdateTime())
+                .toString();
     }
 }

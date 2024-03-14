@@ -1,17 +1,18 @@
 package com.ruoyi.business.domain;
 
-import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import org.apache.commons.lang3.builder.ToStringBuilder;
-import org.apache.commons.lang3.builder.ToStringStyle;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import org.apache.commons.lang3.builder.ToStringBuilder;
+import org.apache.commons.lang3.builder.ToStringStyle;
+
+import java.util.Date;
 
 /**
  * 仓储协议对象 jiayuhua_storage_agreement
- * 
+ *
  * @author hongru
  * @date 2024-03-14
  */
@@ -88,151 +89,167 @@ public class StorageAgreement extends BaseEntity {
     @ApiModelProperty(value = "包到港: 0-否;1-是")
     private String coverToPort;
 
-    public void setStorageAgreementId(Long storageAgreementId) {
-        this.storageAgreementId = storageAgreementId;
-    }
-
     public Long getStorageAgreementId() {
         return storageAgreementId;
     }
-    public void setCompanyId(Long companyId) {
-        this.companyId = companyId;
+
+    public void setStorageAgreementId(Long storageAgreementId) {
+        this.storageAgreementId = storageAgreementId;
     }
 
     public Long getCompanyId() {
         return companyId;
     }
-    public void setCompanyName(String companyName) {
-        this.companyName = companyName;
+
+    public void setCompanyId(Long companyId) {
+        this.companyId = companyId;
     }
 
     public String getCompanyName() {
         return companyName;
     }
-    public void setAgreementType(String agreementType) {
-        this.agreementType = agreementType;
+
+    public void setCompanyName(String companyName) {
+        this.companyName = companyName;
     }
 
     public String getAgreementType() {
         return agreementType;
     }
-    public void setRentFee(Long rentFee) {
-        this.rentFee = rentFee;
+
+    public void setAgreementType(String agreementType) {
+        this.agreementType = agreementType;
     }
 
     public Long getRentFee() {
         return rentFee;
     }
-    public void setAgreementStartDate(Date agreementStartDate) {
-        this.agreementStartDate = agreementStartDate;
+
+    public void setRentFee(Long rentFee) {
+        this.rentFee = rentFee;
     }
 
     public Date getAgreementStartDate() {
         return agreementStartDate;
     }
-    public void setAgreementEndDate(Date agreementEndDate) {
-        this.agreementEndDate = agreementEndDate;
+
+    public void setAgreementStartDate(Date agreementStartDate) {
+        this.agreementStartDate = agreementStartDate;
     }
 
     public Date getAgreementEndDate() {
         return agreementEndDate;
     }
-    public void setFreeDays(Long freeDays) {
-        this.freeDays = freeDays;
+
+    public void setAgreementEndDate(Date agreementEndDate) {
+        this.agreementEndDate = agreementEndDate;
     }
 
     public Long getFreeDays() {
         return freeDays;
     }
-    public void setOverFeeType(String overFeeType) {
-        this.overFeeType = overFeeType;
+
+    public void setFreeDays(Long freeDays) {
+        this.freeDays = freeDays;
     }
 
     public String getOverFeeType() {
         return overFeeType;
     }
-    public void setOverFeeUnit(String overFeeUnit) {
-        this.overFeeUnit = overFeeUnit;
+
+    public void setOverFeeType(String overFeeType) {
+        this.overFeeType = overFeeType;
     }
 
     public String getOverFeeUnit() {
         return overFeeUnit;
     }
-    public void setPackageFeeType(String packageFeeType) {
-        this.packageFeeType = packageFeeType;
+
+    public void setOverFeeUnit(String overFeeUnit) {
+        this.overFeeUnit = overFeeUnit;
     }
 
     public String getPackageFeeType() {
         return packageFeeType;
     }
-    public void setPackageFeeUnit(Long packageFeeUnit) {
-        this.packageFeeUnit = packageFeeUnit;
+
+    public void setPackageFeeType(String packageFeeType) {
+        this.packageFeeType = packageFeeType;
     }
 
     public Long getPackageFeeUnit() {
         return packageFeeUnit;
     }
-    public void setPoundFeeType(String poundFeeType) {
-        this.poundFeeType = poundFeeType;
+
+    public void setPackageFeeUnit(Long packageFeeUnit) {
+        this.packageFeeUnit = packageFeeUnit;
     }
 
     public String getPoundFeeType() {
         return poundFeeType;
     }
-    public void setPoundFeeUnit(Long poundFeeUnit) {
-        this.poundFeeUnit = poundFeeUnit;
+
+    public void setPoundFeeType(String poundFeeType) {
+        this.poundFeeType = poundFeeType;
     }
 
     public Long getPoundFeeUnit() {
         return poundFeeUnit;
     }
-    public void setFilterFeeType(String filterFeeType) {
-        this.filterFeeType = filterFeeType;
+
+    public void setPoundFeeUnit(Long poundFeeUnit) {
+        this.poundFeeUnit = poundFeeUnit;
     }
 
     public String getFilterFeeType() {
         return filterFeeType;
     }
-    public void setFilterFeeUnit(Long filterFeeUnit) {
-        this.filterFeeUnit = filterFeeUnit;
+
+    public void setFilterFeeType(String filterFeeType) {
+        this.filterFeeType = filterFeeType;
     }
 
     public Long getFilterFeeUnit() {
         return filterFeeUnit;
     }
-    public void setCoverToPort(String coverToPort) {
-        this.coverToPort = coverToPort;
+
+    public void setFilterFeeUnit(Long filterFeeUnit) {
+        this.filterFeeUnit = filterFeeUnit;
     }
 
     public String getCoverToPort() {
         return coverToPort;
     }
 
+    public void setCoverToPort(String coverToPort) {
+        this.coverToPort = coverToPort;
+    }
+
     @Override
     public String toString() {
-        return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
-            .append("storageAgreementId", getStorageAgreementId())
-            .append("companyId", getCompanyId())
-            .append("companyName", getCompanyName())
-            .append("agreementType", getAgreementType())
-            .append("rentFee", getRentFee())
-            .append("agreementStartDate", getAgreementStartDate())
-            .append("agreementEndDate", getAgreementEndDate())
-            .append("freeDays", getFreeDays())
-            .append("overFeeType", getOverFeeType())
-            .append("overFeeUnit", getOverFeeUnit())
-            .append("packageFeeType", getPackageFeeType())
-            .append("packageFeeUnit", getPackageFeeUnit())
-            .append("poundFeeType", getPoundFeeType())
-            .append("poundFeeUnit", getPoundFeeUnit())
-            .append("filterFeeType", getFilterFeeType())
-            .append("filterFeeUnit", getFilterFeeUnit())
-            .append("coverToPort", getCoverToPort())
-            .append("remark", getRemark())
-            .append("createBy", getCreateBy())
-            .append("createTime", getCreateTime())
-            .append("updateBy", getUpdateBy())
-            .append("updateTime", getUpdateTime())
-            .toString();
+        return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
+                .append("storageAgreementId", getStorageAgreementId())
+                .append("companyId", getCompanyId())
+                .append("companyName", getCompanyName())
+                .append("agreementType", getAgreementType())
+                .append("rentFee", getRentFee())
+                .append("agreementStartDate", getAgreementStartDate())
+                .append("agreementEndDate", getAgreementEndDate())
+                .append("freeDays", getFreeDays())
+                .append("overFeeType", getOverFeeType())
+                .append("overFeeUnit", getOverFeeUnit())
+                .append("packageFeeType", getPackageFeeType())
+                .append("packageFeeUnit", getPackageFeeUnit())
+                .append("poundFeeType", getPoundFeeType())
+                .append("poundFeeUnit", getPoundFeeUnit())
+                .append("filterFeeType", getFilterFeeType())
+                .append("filterFeeUnit", getFilterFeeUnit())
+                .append("coverToPort", getCoverToPort())
+                .append("remark", getRemark())
+                .append("createBy", getCreateBy())
+                .append("createTime", getCreateTime())
+                .append("updateBy", getUpdateBy())
+                .append("updateTime", getUpdateTime())
+                .toString();
     }
 }

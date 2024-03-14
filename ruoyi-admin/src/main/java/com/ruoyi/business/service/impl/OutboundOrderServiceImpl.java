@@ -2,7 +2,6 @@ package com.ruoyi.business.service.impl;
 
 import com.ruoyi.business.domain.OutboundOrder;
 import com.ruoyi.business.domain.PurchaseOrder;
-import com.ruoyi.business.domain.StorageOrder;
 import com.ruoyi.business.domain.StorageOrderWrapper;
 import com.ruoyi.business.domain.request.body.RelOutboundStorage;
 import com.ruoyi.business.mapper.OutboundOrderMapper;
@@ -145,14 +144,14 @@ public class OutboundOrderServiceImpl implements IOutboundOrderService {
     }
 
     @Override
-    public List<StorageOrderWrapper> selectSuggestStorageOrderByProductId(Long companyId,String suggestType, Long productId, Double productCount) {
+    public List<StorageOrderWrapper> selectSuggestStorageOrderByProductId(Long companyId, String suggestType, Long productId, Double productCount) {
         List<StorageOrderWrapper> storageOrders = Optional.ofNullable(storageOrderMapper.selectUseableStorageOrderByProductId(companyId, productId))
                 .orElse(Collections.emptyList()).stream()
                 .map(StorageOrderWrapper::new)
                 .peek(storageOrder -> {
                     storageOrder.setStack(
                             storageOrderMapper.sumStorageOrderStack(storageOrder.getStorageOrderId())
-                            - storageOrderMapper.sumStorageOrderOutbound(storageOrder.getStorageOrderId())
+                                    - storageOrderMapper.sumStorageOrderOutbound(storageOrder.getStorageOrderId())
                     );
                     storageOrder.setProductPrice(storageOrderMapper.selectStorageOrderProductPrice(storageOrder.getStorageOrderId()));
                 })

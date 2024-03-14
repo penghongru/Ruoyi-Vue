@@ -1,17 +1,18 @@
 package com.ruoyi.business.domain;
 
-import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import org.apache.commons.lang3.builder.ToStringBuilder;
-import org.apache.commons.lang3.builder.ToStringStyle;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import org.apache.commons.lang3.builder.ToStringBuilder;
+import org.apache.commons.lang3.builder.ToStringStyle;
+
+import java.util.Date;
 
 /**
  * 入库单对象 jiayuhua_storage_order
- * 
+ *
  * @author hongru
  * @date 2024-03-14
  */
@@ -47,71 +48,77 @@ public class StorageOrder extends BaseEntity {
     @ApiModelProperty(value = "损耗")
     private Long loss;
 
-    public void setStorageOrderId(Long storageOrderId) {
-        this.storageOrderId = storageOrderId;
-    }
-
     public Long getStorageOrderId() {
         return storageOrderId;
     }
-    public void setCompanyId(Long companyId) {
-        this.companyId = companyId;
+
+    public void setStorageOrderId(Long storageOrderId) {
+        this.storageOrderId = storageOrderId;
     }
 
     public Long getCompanyId() {
         return companyId;
     }
-    public void setCompanyName(String companyName) {
-        this.companyName = companyName;
+
+    public void setCompanyId(Long companyId) {
+        this.companyId = companyId;
     }
 
     public String getCompanyName() {
         return companyName;
     }
-    public void setStorageDate(Date storageDate) {
-        this.storageDate = storageDate;
+
+    public void setCompanyName(String companyName) {
+        this.companyName = companyName;
     }
 
     public Date getStorageDate() {
         return storageDate;
     }
-    public void setOrderStatus(String orderStatus) {
-        this.orderStatus = orderStatus;
+
+    public void setStorageDate(Date storageDate) {
+        this.storageDate = storageDate;
     }
 
     public String getOrderStatus() {
         return orderStatus;
     }
-    public void setFeeInfo(String feeInfo) {
-        this.feeInfo = feeInfo;
+
+    public void setOrderStatus(String orderStatus) {
+        this.orderStatus = orderStatus;
     }
 
     public String getFeeInfo() {
         return feeInfo;
     }
-    public void setLoss(Long loss) {
-        this.loss = loss;
+
+    public void setFeeInfo(String feeInfo) {
+        this.feeInfo = feeInfo;
     }
 
     public Long getLoss() {
         return loss;
     }
 
+    public void setLoss(Long loss) {
+        this.loss = loss;
+    }
+
     @Override
     public String toString() {
-        return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
-            .append("storageOrderId", getStorageOrderId())
-            .append("companyId", getCompanyId())
-            .append("companyName", getCompanyName())
-            .append("storageDate", getStorageDate())
-            .append("orderStatus", getOrderStatus())
-            .append("feeInfo", getFeeInfo())
-            .append("loss", getLoss())
-            .append("remark", getRemark())
-            .append("createBy", getCreateBy())
-            .append("createTime", getCreateTime())
-            .append("updateBy", getUpdateBy())
-            .append("updateTime", getUpdateTime())
-            .toString();
+        return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
+                .append("storageOrderId", getStorageOrderId())
+                .append("companyId", getCompanyId())
+                .append("companyName", getCompanyName())
+                .append("storageDate", getStorageDate())
+                .append("orderStatus", getOrderStatus())
+                .append("feeInfo", getFeeInfo())
+                .append("loss", getLoss())
+                .append("remark", getRemark())
+                .append("createBy", getCreateBy())
+                .append("createTime", getCreateTime())
+                .append("updateBy", getUpdateBy())
+                .append("updateTime", getUpdateTime())
+                .toString();
     }
 }

@@ -24,7 +24,7 @@ import java.util.List;
 
 /**
  * 出库单Controller
- * 
+ *
  * @author hongru
  * @date 2024-03-14
  */
@@ -56,13 +56,13 @@ public class OutboundOrderController extends BaseController {
     @ApiOperation("获取出库单商品推荐的入库单列表")
     @GetMapping("/suggest/storage/{companyId}/{suggestType}/{productId}/{productCount}")
     public AjaxResult getSuggestStorageOrder(
-            @ApiParam(name = "companyId",type = "Long",value = "仓库id")
+            @ApiParam(name = "companyId", type = "Long", value = "仓库id")
             @PathVariable("companyId") Long companyId,
-            @ApiParam(name = "suggestType",type = "String",value = "0-先进先出,1-采购价高有限")
+            @ApiParam(name = "suggestType", type = "String", value = "0-先进先出,1-采购价高有限")
             @PathVariable("suggestType") String suggestType,
             @PathVariable("productId") Long productId,
             @PathVariable("productCount") Double productCount) {
-        return AjaxResult.success(outboundOrderService.selectSuggestStorageOrderByProductId(companyId,suggestType, productId,productCount));
+        return AjaxResult.success(outboundOrderService.selectSuggestStorageOrderByProductId(companyId, suggestType, productId, productCount));
     }
 
     @ApiOperation("获取入库单相关的采购单,该数据由入库单关联的集装箱信息中获取")
@@ -73,13 +73,13 @@ public class OutboundOrderController extends BaseController {
 
     @ApiOperation("添加入库单关联的集装箱")
     @PostMapping("/container/add/{outboundOrderId}/{containerIds}")
-    public AjaxResult addContainer(@PathVariable("outboundOrderId") Long outboundOrderId,@PathVariable("containerIds") String containerIds) {
+    public AjaxResult addContainer(@PathVariable("outboundOrderId") Long outboundOrderId, @PathVariable("containerIds") String containerIds) {
         return AjaxResult.success(outboundOrderService.addContainer(outboundOrderId, containerIds));
     }
 
     @ApiOperation("删除入库单关联的集装箱")
     @PostMapping("/container/delete/{outboundOrderId}/{containerIds}")
-    public AjaxResult deleteContainer(@PathVariable("outboundOrderId") Long outboundOrderId,@PathVariable("containerIds") String containerIds) {
+    public AjaxResult deleteContainer(@PathVariable("outboundOrderId") Long outboundOrderId, @PathVariable("containerIds") String containerIds) {
         return AjaxResult.success(outboundOrderService.deleteContainer(outboundOrderId, containerIds));
     }
 
@@ -170,7 +170,7 @@ public class OutboundOrderController extends BaseController {
     @ApiOperation("删除出库单")
     @PreAuthorize("@ss.hasPermi('business:outbound_order:remove')")
     @Log(title = "出库单", businessType = BusinessType.DELETE)
-	@DeleteMapping("/{outboundOrderIds}")
+    @DeleteMapping("/{outboundOrderIds}")
     public AjaxResult remove(@PathVariable Long[] outboundOrderIds) {
         return toAjax(outboundOrderService.deleteOutboundOrderByOutboundOrderIds(outboundOrderIds));
     }

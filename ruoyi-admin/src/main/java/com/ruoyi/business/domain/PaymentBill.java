@@ -1,17 +1,18 @@
 package com.ruoyi.business.domain;
 
-import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import org.apache.commons.lang3.builder.ToStringBuilder;
-import org.apache.commons.lang3.builder.ToStringStyle;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import org.apache.commons.lang3.builder.ToStringBuilder;
+import org.apache.commons.lang3.builder.ToStringStyle;
+
+import java.util.Date;
 
 /**
  * 付款单对象 jiayuhua_payment_bill
- * 
+ *
  * @author hongru
  * @date 2024-03-14
  */
@@ -64,103 +65,113 @@ public class PaymentBill extends BaseEntity {
     @ApiModelProperty(value = "付款截止日期")
     private Date endDate;
 
-    public void setPaymentBillId(Long paymentBillId) {
-        this.paymentBillId = paymentBillId;
-    }
-
     public Long getPaymentBillId() {
         return paymentBillId;
     }
-    public void setCompanyId(Long companyId) {
-        this.companyId = companyId;
+
+    public void setPaymentBillId(Long paymentBillId) {
+        this.paymentBillId = paymentBillId;
     }
 
     public Long getCompanyId() {
         return companyId;
     }
-    public void setCompanyName(String companyName) {
-        this.companyName = companyName;
+
+    public void setCompanyId(Long companyId) {
+        this.companyId = companyId;
     }
 
     public String getCompanyName() {
         return companyName;
     }
-    public void setPaymentType(String paymentType) {
-        this.paymentType = paymentType;
+
+    public void setCompanyName(String companyName) {
+        this.companyName = companyName;
     }
 
     public String getPaymentType() {
         return paymentType;
     }
-    public void setOriginId(Long originId) {
-        this.originId = originId;
+
+    public void setPaymentType(String paymentType) {
+        this.paymentType = paymentType;
     }
 
     public Long getOriginId() {
         return originId;
     }
-    public void setOriginName(String originName) {
-        this.originName = originName;
+
+    public void setOriginId(Long originId) {
+        this.originId = originId;
     }
 
     public String getOriginName() {
         return originName;
     }
-    public void setTotalAmount(Long totalAmount) {
-        this.totalAmount = totalAmount;
+
+    public void setOriginName(String originName) {
+        this.originName = originName;
     }
 
     public Long getTotalAmount() {
         return totalAmount;
     }
-    public void setReceiveAmount(Long receiveAmount) {
-        this.receiveAmount = receiveAmount;
+
+    public void setTotalAmount(Long totalAmount) {
+        this.totalAmount = totalAmount;
     }
 
     public Long getReceiveAmount() {
         return receiveAmount;
     }
-    public void setBillStatus(String billStatus) {
-        this.billStatus = billStatus;
+
+    public void setReceiveAmount(Long receiveAmount) {
+        this.receiveAmount = receiveAmount;
     }
 
     public String getBillStatus() {
         return billStatus;
     }
-    public void setBillDate(Date billDate) {
-        this.billDate = billDate;
+
+    public void setBillStatus(String billStatus) {
+        this.billStatus = billStatus;
     }
 
     public Date getBillDate() {
         return billDate;
     }
-    public void setEndDate(Date endDate) {
-        this.endDate = endDate;
+
+    public void setBillDate(Date billDate) {
+        this.billDate = billDate;
     }
 
     public Date getEndDate() {
         return endDate;
     }
 
+    public void setEndDate(Date endDate) {
+        this.endDate = endDate;
+    }
+
     @Override
     public String toString() {
-        return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
-            .append("paymentBillId", getPaymentBillId())
-            .append("companyId", getCompanyId())
-            .append("companyName", getCompanyName())
-            .append("paymentType", getPaymentType())
-            .append("originId", getOriginId())
-            .append("originName", getOriginName())
-            .append("totalAmount", getTotalAmount())
-            .append("receiveAmount", getReceiveAmount())
-            .append("billStatus", getBillStatus())
-            .append("billDate", getBillDate())
-            .append("endDate", getEndDate())
-            .append("remark", getRemark())
-            .append("createBy", getCreateBy())
-            .append("createTime", getCreateTime())
-            .append("updateBy", getUpdateBy())
-            .append("updateTime", getUpdateTime())
-            .toString();
+        return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
+                .append("paymentBillId", getPaymentBillId())
+                .append("companyId", getCompanyId())
+                .append("companyName", getCompanyName())
+                .append("paymentType", getPaymentType())
+                .append("originId", getOriginId())
+                .append("originName", getOriginName())
+                .append("totalAmount", getTotalAmount())
+                .append("receiveAmount", getReceiveAmount())
+                .append("billStatus", getBillStatus())
+                .append("billDate", getBillDate())
+                .append("endDate", getEndDate())
+                .append("remark", getRemark())
+                .append("createBy", getCreateBy())
+                .append("createTime", getCreateTime())
+                .append("updateBy", getUpdateBy())
+                .append("updateTime", getUpdateTime())
+                .toString();
     }
 }

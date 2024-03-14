@@ -67,7 +67,7 @@ public interface OutboundOrderMapper {
 
     int deleteContainer(@Param("outboundOrderId") Long outboundOrderId, @Param("containerIds") List<Long> containerIdList);
 
-    int addStorage(@Param("outboundOrderId") Long outboundOrderId,@Param("storageOrderId") Long storageOrderId,@Param("productCount") Double productCount);
+    int addStorage(@Param("outboundOrderId") Long outboundOrderId, @Param("storageOrderId") Long storageOrderId, @Param("productCount") Double productCount);
 
     int deleteStorage(@Param("outboundOrderId") Long outboundOrderId);
 

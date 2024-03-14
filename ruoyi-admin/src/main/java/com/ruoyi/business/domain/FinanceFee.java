@@ -1,17 +1,18 @@
 package com.ruoyi.business.domain;
 
-import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import org.apache.commons.lang3.builder.ToStringBuilder;
-import org.apache.commons.lang3.builder.ToStringStyle;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import org.apache.commons.lang3.builder.ToStringBuilder;
+import org.apache.commons.lang3.builder.ToStringStyle;
+
+import java.util.Date;
 
 /**
  * 财务费用对象 jiayuhua_finance_fee
- * 
+ *
  * @author hongru
  * @date 2024-03-14
  */
@@ -51,79 +52,86 @@ public class FinanceFee extends BaseEntity {
     @ApiModelProperty(value = "费用日期")
     private Date feeDate;
 
-    public void setFinanceFeeId(Long financeFeeId) {
-        this.financeFeeId = financeFeeId;
-    }
-
     public Long getFinanceFeeId() {
         return financeFeeId;
     }
-    public void setTitle(String title) {
-        this.title = title;
+
+    public void setFinanceFeeId(Long financeFeeId) {
+        this.financeFeeId = financeFeeId;
     }
 
     public String getTitle() {
         return title;
     }
-    public void setFinanceFeeType(String financeFeeType) {
-        this.financeFeeType = financeFeeType;
+
+    public void setTitle(String title) {
+        this.title = title;
     }
 
     public String getFinanceFeeType() {
         return financeFeeType;
     }
-    public void setAccount(String account) {
-        this.account = account;
+
+    public void setFinanceFeeType(String financeFeeType) {
+        this.financeFeeType = financeFeeType;
     }
 
     public String getAccount() {
         return account;
     }
-    public void setAccountName(String accountName) {
-        this.accountName = accountName;
+
+    public void setAccount(String account) {
+        this.account = account;
     }
 
     public String getAccountName() {
         return accountName;
     }
-    public void setTotalAmount(Long totalAmount) {
-        this.totalAmount = totalAmount;
+
+    public void setAccountName(String accountName) {
+        this.accountName = accountName;
     }
 
     public Long getTotalAmount() {
         return totalAmount;
     }
-    public void setPaymentAmount(Long paymentAmount) {
-        this.paymentAmount = paymentAmount;
+
+    public void setTotalAmount(Long totalAmount) {
+        this.totalAmount = totalAmount;
     }
 
     public Long getPaymentAmount() {
         return paymentAmount;
     }
-    public void setFeeDate(Date feeDate) {
-        this.feeDate = feeDate;
+
+    public void setPaymentAmount(Long paymentAmount) {
+        this.paymentAmount = paymentAmount;
     }
 
     public Date getFeeDate() {
         return feeDate;
     }
 
+    public void setFeeDate(Date feeDate) {
+        this.feeDate = feeDate;
+    }
+
     @Override
     public String toString() {
-        return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
-            .append("financeFeeId", getFinanceFeeId())
-            .append("title", getTitle())
-            .append("financeFeeType", getFinanceFeeType())
-            .append("account", getAccount())
-            .append("accountName", getAccountName())
-            .append("totalAmount", getTotalAmount())
-            .append("paymentAmount", getPaymentAmount())
-            .append("feeDate", getFeeDate())
-            .append("remark", getRemark())
-            .append("createBy", getCreateBy())
-            .append("createTime", getCreateTime())
-            .append("updateBy", getUpdateBy())
-            .append("updateTime", getUpdateTime())
-            .toString();
+        return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
+                .append("financeFeeId", getFinanceFeeId())
+                .append("title", getTitle())
+                .append("financeFeeType", getFinanceFeeType())
+                .append("account", getAccount())
+                .append("accountName", getAccountName())
+                .append("totalAmount", getTotalAmount())
+                .append("paymentAmount", getPaymentAmount())
+                .append("feeDate", getFeeDate())
+                .append("remark", getRemark())
+                .append("createBy", getCreateBy())
+                .append("createTime", getCreateTime())
+                .append("updateBy", getUpdateBy())
+                .append("updateTime", getUpdateTime())
+                .toString();
     }
 }

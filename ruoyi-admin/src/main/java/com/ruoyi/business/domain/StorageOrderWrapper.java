@@ -4,12 +4,11 @@ import com.ruoyi.business.utils.impl.IWrapper;
 
 public class StorageOrderWrapper extends StorageOrder implements IWrapper<StorageOrder> {
 
+    private Float stack;
+    private Double productPrice;
     public StorageOrderWrapper(StorageOrder storageOrder) {
         copySource(storageOrder);
     }
-
-    private Float stack;
-    private Double productPrice;
 
     public Float getStack() {
         return stack;

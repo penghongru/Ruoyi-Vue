@@ -1,15 +1,15 @@
 package com.ruoyi.business.domain;
 
-import org.apache.commons.lang3.builder.ToStringBuilder;
-import org.apache.commons.lang3.builder.ToStringStyle;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import org.apache.commons.lang3.builder.ToStringBuilder;
+import org.apache.commons.lang3.builder.ToStringStyle;
 
 /**
  * 运输对象 jiayuhua_transport
- * 
+ *
  * @author hongru
  * @date 2024-03-14
  */
@@ -48,79 +48,86 @@ public class Transport extends BaseEntity {
     @ApiModelProperty(value = "运输公司名称")
     private String companyName;
 
-    public void setTransportId(Long transportId) {
-        this.transportId = transportId;
-    }
-
     public Long getTransportId() {
         return transportId;
     }
-    public void setTransportType(String transportType) {
-        this.transportType = transportType;
+
+    public void setTransportId(Long transportId) {
+        this.transportId = transportId;
     }
 
     public String getTransportType() {
         return transportType;
     }
-    public void setTransportStatus(String transportStatus) {
-        this.transportStatus = transportStatus;
+
+    public void setTransportType(String transportType) {
+        this.transportType = transportType;
     }
 
     public String getTransportStatus() {
         return transportStatus;
     }
-    public void setTransportNo(String transportNo) {
-        this.transportNo = transportNo;
+
+    public void setTransportStatus(String transportStatus) {
+        this.transportStatus = transportStatus;
     }
 
     public String getTransportNo() {
         return transportNo;
     }
-    public void setStartPoint(String startPoint) {
-        this.startPoint = startPoint;
+
+    public void setTransportNo(String transportNo) {
+        this.transportNo = transportNo;
     }
 
     public String getStartPoint() {
         return startPoint;
     }
-    public void setEndPoint(String endPoint) {
-        this.endPoint = endPoint;
+
+    public void setStartPoint(String startPoint) {
+        this.startPoint = startPoint;
     }
 
     public String getEndPoint() {
         return endPoint;
     }
-    public void setCompanyId(Long companyId) {
-        this.companyId = companyId;
+
+    public void setEndPoint(String endPoint) {
+        this.endPoint = endPoint;
     }
 
     public Long getCompanyId() {
         return companyId;
     }
-    public void setCompanyName(String companyName) {
-        this.companyName = companyName;
+
+    public void setCompanyId(Long companyId) {
+        this.companyId = companyId;
     }
 
     public String getCompanyName() {
         return companyName;
     }
 
+    public void setCompanyName(String companyName) {
+        this.companyName = companyName;
+    }
+
     @Override
     public String toString() {
-        return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
-            .append("transportId", getTransportId())
-            .append("transportType", getTransportType())
-            .append("transportStatus", getTransportStatus())
-            .append("transportNo", getTransportNo())
-            .append("startPoint", getStartPoint())
-            .append("endPoint", getEndPoint())
-            .append("companyId", getCompanyId())
-            .append("companyName", getCompanyName())
-            .append("remark", getRemark())
-            .append("createBy", getCreateBy())
-            .append("createTime", getCreateTime())
-            .append("updateBy", getUpdateBy())
-            .append("updateTime", getUpdateTime())
-            .toString();
+        return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
+                .append("transportId", getTransportId())
+                .append("transportType", getTransportType())
+                .append("transportStatus", getTransportStatus())
+                .append("transportNo", getTransportNo())
+                .append("startPoint", getStartPoint())
+                .append("endPoint", getEndPoint())
+                .append("companyId", getCompanyId())
+                .append("companyName", getCompanyName())
+                .append("remark", getRemark())
+                .append("createBy", getCreateBy())
+                .append("createTime", getCreateTime())
+                .append("updateBy", getUpdateBy())
+                .append("updateTime", getUpdateTime())
+                .toString();
     }
 }

@@ -23,7 +23,7 @@ import java.util.List;
 
 /**
  * 集装箱Controller
- * 
+ *
  * @author hongru
  * @date 2024-03-14
  */
@@ -171,7 +171,7 @@ public class ContainerController extends BaseController {
     @ApiOperation("删除集装箱")
     @PreAuthorize("@ss.hasPermi('business:container:remove')")
     @Log(title = "集装箱", businessType = BusinessType.DELETE)
-	@DeleteMapping("/{containerIds}")
+    @DeleteMapping("/{containerIds}")
     public AjaxResult remove(@PathVariable Long[] containerIds) {
         return toAjax(containerService.deleteContainerByContainerIds(containerIds));
     }

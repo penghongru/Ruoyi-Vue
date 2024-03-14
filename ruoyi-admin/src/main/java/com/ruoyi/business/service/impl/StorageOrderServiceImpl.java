@@ -119,7 +119,7 @@ public class StorageOrderServiceImpl implements IStorageOrderService {
                 .orElse(Stream.empty())
                 .map(Long::parseLong)
                 .collect(Collectors.toList());
-        return storageOrderMapper.addContainer(storageOrderId,containerIdList);
+        return storageOrderMapper.addContainer(storageOrderId, containerIdList);
     }
 
     @Override
@@ -130,7 +130,7 @@ public class StorageOrderServiceImpl implements IStorageOrderService {
                 .orElse(Stream.empty())
                 .map(Long::parseLong)
                 .collect(Collectors.toList());
-        return storageOrderMapper.deleteContainer(storageOrderId,containerIdList);
+        return storageOrderMapper.deleteContainer(storageOrderId, containerIdList);
     }
 
     @Override

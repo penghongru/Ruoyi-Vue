@@ -1,6 +1,5 @@
 package com.ruoyi.business.service.impl;
 
-import com.ruoyi.business.domain.Container;
 import com.ruoyi.business.domain.FinanceAgreement;
 import com.ruoyi.business.domain.PurchaseOrder;
 import com.ruoyi.business.mapper.ContainerMapper;
@@ -8,7 +7,6 @@ import com.ruoyi.business.mapper.FinanceAgreementMapper;
 import com.ruoyi.business.mapper.PurchaseOrderMapper;
 import com.ruoyi.business.service.IPurchaseOrderService;
 import com.ruoyi.common.utils.StreamUtil;
-import org.apache.ibatis.annotations.Param;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -160,7 +158,7 @@ public class PurchaseOrderServiceImpl implements IPurchaseOrderService {
         if (financeIdList.isEmpty()) {
             return 0;
         }
-        return purchaseOrderMapper.addFinance(purchaseOrderId,financeIdList);
+        return purchaseOrderMapper.addFinance(purchaseOrderId, financeIdList);
     }
 
     @Override
@@ -175,7 +173,7 @@ public class PurchaseOrderServiceImpl implements IPurchaseOrderService {
         if (financeIdList.isEmpty()) {
             return 0;
         }
-        return purchaseOrderMapper.deleteFinance(purchaseOrderId,financeIdList);
+        return purchaseOrderMapper.deleteFinance(purchaseOrderId, financeIdList);
     }
 
     @Override
