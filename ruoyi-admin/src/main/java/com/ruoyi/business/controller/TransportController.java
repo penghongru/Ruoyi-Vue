@@ -1,30 +1,36 @@
 package com.ruoyi.business.controller;
 
-import com.ruoyi.business.domain.Transport;
-import com.ruoyi.business.service.ITransportService;
+import java.util.Date;
+import java.util.List;
+import javax.annotation.Resource;
+import javax.servlet.http.HttpServletResponse;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
-import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
-import com.ruoyi.common.utils.poi.ExcelUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.*;
-
-import javax.annotation.Resource;
-import javax.servlet.http.HttpServletResponse;
-import java.util.Date;
-import java.util.List;
+import com.ruoyi.business.domain.Transport;
+import com.ruoyi.business.service.ITransportService;
+import com.ruoyi.common.utils.poi.ExcelUtil;
+import com.ruoyi.common.core.page.TableDataInfo;
 
 /**
  * 运输Controller
- *
+ * 
  * @author hongru
- * @date 2024-03-12
+ * @date 2024-03-14
  */
 @Api(tags = "运输")
 @RestController
@@ -56,9 +62,7 @@ public class TransportController extends BaseController {
         return getDataTable(list);
     }
 
-    /**
-     * 导出运输列表
-     */
+    @ApiOperation("导出运输列表")
     @PreAuthorize("@ss.hasPermi('business:transport:export')")
     @Log(title = "运输", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
@@ -68,18 +72,14 @@ public class TransportController extends BaseController {
         util.exportExcel(response, list, "运输数据");
     }
 
-    /**
-     * 获取运输详细信息
-     */
+    @ApiOperation("获取运输详细信息")
     @PreAuthorize("@ss.hasPermi('business:transport:query')")
     @GetMapping(value = "/{transportId}")
     public AjaxResult getInfo(@PathVariable("transportId") Long transportId) {
         return success(transportService.selectTransportByTransportId(transportId));
     }
 
-    /**
-     * 新增运输
-     */
+    @ApiOperation("新增运输")
     @PreAuthorize("@ss.hasPermi('business:transport:add')")
     @Log(title = "运输", businessType = BusinessType.INSERT)
     @PostMapping
@@ -93,9 +93,7 @@ public class TransportController extends BaseController {
         return toAjax(transportService.insertTransport(transport));
     }
 
-    /**
-     * 批量新增运输
-     */
+    @ApiOperation("批量新增运输")
     @PreAuthorize("@ss.hasPermi('business:transport:add')")
     @Log(title = "运输", businessType = BusinessType.INSERT)
     @PostMapping("/batch")
@@ -111,9 +109,7 @@ public class TransportController extends BaseController {
         return toAjax(transportService.insertTransportBatch(transportList));
     }
 
-    /**
-     * 修改运输
-     */
+    @ApiOperation("修改运输")
     @PreAuthorize("@ss.hasPermi('business:transport:edit')")
     @Log(title = "运输", businessType = BusinessType.UPDATE)
     @PutMapping
@@ -125,9 +121,7 @@ public class TransportController extends BaseController {
         return toAjax(transportService.updateTransport(transport));
     }
 
-    /**
-     * 批量修改运输
-     */
+    @ApiOperation("批量修改运输")
     @PreAuthorize("@ss.hasPermi('business:transport:edit')")
     @Log(title = "运输", businessType = BusinessType.UPDATE)
     @PutMapping("/batch")
@@ -141,12 +135,10 @@ public class TransportController extends BaseController {
         return toAjax(transportService.updateTransportBatch(transportList));
     }
 
-    /**
-     * 删除运输
-     */
+    @ApiOperation("删除运输")
     @PreAuthorize("@ss.hasPermi('business:transport:remove')")
     @Log(title = "运输", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{transportIds}")
+	@DeleteMapping("/{transportIds}")
     public AjaxResult remove(@PathVariable Long[] transportIds) {
         return toAjax(transportService.deleteTransportByTransportIds(transportIds));
     }

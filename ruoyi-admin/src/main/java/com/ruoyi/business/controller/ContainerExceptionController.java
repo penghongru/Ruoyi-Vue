@@ -1,38 +1,45 @@
 package com.ruoyi.business.controller;
 
-import com.ruoyi.business.domain.ContainerException;
-import com.ruoyi.business.service.IContainerExceptionService;
+import java.util.Date;
+import java.util.List;
+import javax.annotation.Resource;
+import javax.servlet.http.HttpServletResponse;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
-import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import com.ruoyi.business.domain.ContainerException;
+import com.ruoyi.business.service.IContainerExceptionService;
 import com.ruoyi.common.utils.poi.ExcelUtil;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.*;
-
-import javax.annotation.Resource;
-import javax.servlet.http.HttpServletResponse;
-import java.util.Date;
-import java.util.List;
+import com.ruoyi.common.core.page.TableDataInfo;
 
 /**
  * 集装箱异常Controller
- *
+ * 
  * @author hongru
- * @date 2024-03-12
+ * @date 2024-03-14
  */
+@Api(tags = "集装箱异常")
 @RestController
 @RequestMapping("/business/container_exception")
 public class ContainerExceptionController extends BaseController {
     @Resource
     private IContainerExceptionService containerExceptionService;
 
-    /**
-     * 查询集装箱异常列表
-     */
+    @ApiOperation("查询集装箱异常列表")
     @PreAuthorize("@ss.hasPermi('business:container_exception:list')")
     @GetMapping("/list")
     public TableDataInfo list(ContainerException containerException) {
@@ -41,9 +48,7 @@ public class ContainerExceptionController extends BaseController {
         return getDataTable(list);
     }
 
-    /**
-     * 导出集装箱异常列表
-     */
+    @ApiOperation("导出集装箱异常列表")
     @PreAuthorize("@ss.hasPermi('business:container_exception:export')")
     @Log(title = "集装箱异常", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
@@ -53,18 +58,14 @@ public class ContainerExceptionController extends BaseController {
         util.exportExcel(response, list, "集装箱异常数据");
     }
 
-    /**
-     * 获取集装箱异常详细信息
-     */
+    @ApiOperation("获取集装箱异常详细信息")
     @PreAuthorize("@ss.hasPermi('business:container_exception:query')")
     @GetMapping(value = "/{containerExceptionId}")
     public AjaxResult getInfo(@PathVariable("containerExceptionId") Long containerExceptionId) {
         return success(containerExceptionService.selectContainerExceptionByContainerExceptionId(containerExceptionId));
     }
 
-    /**
-     * 新增集装箱异常
-     */
+    @ApiOperation("新增集装箱异常")
     @PreAuthorize("@ss.hasPermi('business:container_exception:add')")
     @Log(title = "集装箱异常", businessType = BusinessType.INSERT)
     @PostMapping
@@ -78,9 +79,7 @@ public class ContainerExceptionController extends BaseController {
         return toAjax(containerExceptionService.insertContainerException(containerException));
     }
 
-    /**
-     * 批量新增集装箱异常
-     */
+    @ApiOperation("批量新增集装箱异常")
     @PreAuthorize("@ss.hasPermi('business:container_exception:add')")
     @Log(title = "集装箱异常", businessType = BusinessType.INSERT)
     @PostMapping("/batch")
@@ -96,9 +95,7 @@ public class ContainerExceptionController extends BaseController {
         return toAjax(containerExceptionService.insertContainerExceptionBatch(containerExceptionList));
     }
 
-    /**
-     * 修改集装箱异常
-     */
+    @ApiOperation("修改集装箱异常")
     @PreAuthorize("@ss.hasPermi('business:container_exception:edit')")
     @Log(title = "集装箱异常", businessType = BusinessType.UPDATE)
     @PutMapping
@@ -110,9 +107,7 @@ public class ContainerExceptionController extends BaseController {
         return toAjax(containerExceptionService.updateContainerException(containerException));
     }
 
-    /**
-     * 批量修改集装箱异常
-     */
+    @ApiOperation("批量修改集装箱异常")
     @PreAuthorize("@ss.hasPermi('business:container_exception:edit')")
     @Log(title = "集装箱异常", businessType = BusinessType.UPDATE)
     @PutMapping("/batch")
@@ -126,12 +121,10 @@ public class ContainerExceptionController extends BaseController {
         return toAjax(containerExceptionService.updateContainerExceptionBatch(containerExceptionList));
     }
 
-    /**
-     * 删除集装箱异常
-     */
+    @ApiOperation("删除集装箱异常")
     @PreAuthorize("@ss.hasPermi('business:container_exception:remove')")
     @Log(title = "集装箱异常", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{containerExceptionIds}")
+	@DeleteMapping("/{containerExceptionIds}")
     public AjaxResult remove(@PathVariable Long[] containerExceptionIds) {
         return toAjax(containerExceptionService.deleteContainerExceptionByContainerExceptionIds(containerExceptionIds));
     }

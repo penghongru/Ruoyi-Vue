@@ -1,38 +1,45 @@
 package com.ruoyi.business.controller;
 
-import com.ruoyi.business.domain.ManageFee;
-import com.ruoyi.business.service.IManageFeeService;
+import java.util.Date;
+import java.util.List;
+import javax.annotation.Resource;
+import javax.servlet.http.HttpServletResponse;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
-import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import com.ruoyi.business.domain.ManageFee;
+import com.ruoyi.business.service.IManageFeeService;
 import com.ruoyi.common.utils.poi.ExcelUtil;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.*;
-
-import javax.annotation.Resource;
-import javax.servlet.http.HttpServletResponse;
-import java.util.Date;
-import java.util.List;
+import com.ruoyi.common.core.page.TableDataInfo;
 
 /**
  * 管理费用Controller
- *
+ * 
  * @author hongru
- * @date 2024-03-01
+ * @date 2024-03-14
  */
+@Api(tags = "管理费用")
 @RestController
 @RequestMapping("/business/manage_fee")
 public class ManageFeeController extends BaseController {
     @Resource
     private IManageFeeService manageFeeService;
 
-    /**
-     * 查询管理费用列表
-     */
+    @ApiOperation("查询管理费用列表")
     @PreAuthorize("@ss.hasPermi('business:manage_fee:list')")
     @GetMapping("/list")
     public TableDataInfo list(ManageFee manageFee) {
@@ -41,9 +48,7 @@ public class ManageFeeController extends BaseController {
         return getDataTable(list);
     }
 
-    /**
-     * 导出管理费用列表
-     */
+    @ApiOperation("导出管理费用列表")
     @PreAuthorize("@ss.hasPermi('business:manage_fee:export')")
     @Log(title = "管理费用", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
@@ -53,18 +58,14 @@ public class ManageFeeController extends BaseController {
         util.exportExcel(response, list, "管理费用数据");
     }
 
-    /**
-     * 获取管理费用详细信息
-     */
+    @ApiOperation("获取管理费用详细信息")
     @PreAuthorize("@ss.hasPermi('business:manage_fee:query')")
     @GetMapping(value = "/{manageFeeId}")
     public AjaxResult getInfo(@PathVariable("manageFeeId") Long manageFeeId) {
         return success(manageFeeService.selectManageFeeByManageFeeId(manageFeeId));
     }
 
-    /**
-     * 新增管理费用
-     */
+    @ApiOperation("新增管理费用")
     @PreAuthorize("@ss.hasPermi('business:manage_fee:add')")
     @Log(title = "管理费用", businessType = BusinessType.INSERT)
     @PostMapping
@@ -78,9 +79,7 @@ public class ManageFeeController extends BaseController {
         return toAjax(manageFeeService.insertManageFee(manageFee));
     }
 
-    /**
-     * 批量新增管理费用
-     */
+    @ApiOperation("批量新增管理费用")
     @PreAuthorize("@ss.hasPermi('business:manage_fee:add')")
     @Log(title = "管理费用", businessType = BusinessType.INSERT)
     @PostMapping("/batch")
@@ -96,9 +95,7 @@ public class ManageFeeController extends BaseController {
         return toAjax(manageFeeService.insertManageFeeBatch(manageFeeList));
     }
 
-    /**
-     * 修改管理费用
-     */
+    @ApiOperation("修改管理费用")
     @PreAuthorize("@ss.hasPermi('business:manage_fee:edit')")
     @Log(title = "管理费用", businessType = BusinessType.UPDATE)
     @PutMapping
@@ -110,9 +107,7 @@ public class ManageFeeController extends BaseController {
         return toAjax(manageFeeService.updateManageFee(manageFee));
     }
 
-    /**
-     * 批量修改管理费用
-     */
+    @ApiOperation("批量修改管理费用")
     @PreAuthorize("@ss.hasPermi('business:manage_fee:edit')")
     @Log(title = "管理费用", businessType = BusinessType.UPDATE)
     @PutMapping("/batch")
@@ -126,12 +121,10 @@ public class ManageFeeController extends BaseController {
         return toAjax(manageFeeService.updateManageFeeBatch(manageFeeList));
     }
 
-    /**
-     * 删除管理费用
-     */
+    @ApiOperation("删除管理费用")
     @PreAuthorize("@ss.hasPermi('business:manage_fee:remove')")
     @Log(title = "管理费用", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{manageFeeIds}")
+	@DeleteMapping("/{manageFeeIds}")
     public AjaxResult remove(@PathVariable Long[] manageFeeIds) {
         return toAjax(manageFeeService.deleteManageFeeByManageFeeIds(manageFeeIds));
     }

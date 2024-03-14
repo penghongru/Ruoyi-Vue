@@ -1,38 +1,45 @@
 package com.ruoyi.business.controller;
 
-import com.ruoyi.business.domain.Quality;
-import com.ruoyi.business.service.IQualityService;
+import java.util.Date;
+import java.util.List;
+import javax.annotation.Resource;
+import javax.servlet.http.HttpServletResponse;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
-import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import com.ruoyi.business.domain.Quality;
+import com.ruoyi.business.service.IQualityService;
 import com.ruoyi.common.utils.poi.ExcelUtil;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.*;
-
-import javax.annotation.Resource;
-import javax.servlet.http.HttpServletResponse;
-import java.util.Date;
-import java.util.List;
+import com.ruoyi.common.core.page.TableDataInfo;
 
 /**
  * 质量Controller
- *
+ * 
  * @author hongru
- * @date 2024-03-12
+ * @date 2024-03-14
  */
+@Api(tags = "质量")
 @RestController
 @RequestMapping("/business/quality")
 public class QualityController extends BaseController {
     @Resource
     private IQualityService qualityService;
 
-    /**
-     * 查询质量列表
-     */
+    @ApiOperation("查询质量列表")
     @PreAuthorize("@ss.hasPermi('business:quality:list')")
     @GetMapping("/list")
     public TableDataInfo list(Quality quality) {
@@ -41,9 +48,7 @@ public class QualityController extends BaseController {
         return getDataTable(list);
     }
 
-    /**
-     * 导出质量列表
-     */
+    @ApiOperation("导出质量列表")
     @PreAuthorize("@ss.hasPermi('business:quality:export')")
     @Log(title = "质量", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
@@ -53,18 +58,14 @@ public class QualityController extends BaseController {
         util.exportExcel(response, list, "质量数据");
     }
 
-    /**
-     * 获取质量详细信息
-     */
+    @ApiOperation("获取质量详细信息")
     @PreAuthorize("@ss.hasPermi('business:quality:query')")
     @GetMapping(value = "/{qualityId}")
     public AjaxResult getInfo(@PathVariable("qualityId") Long qualityId) {
         return success(qualityService.selectQualityByQualityId(qualityId));
     }
 
-    /**
-     * 新增质量
-     */
+    @ApiOperation("新增质量")
     @PreAuthorize("@ss.hasPermi('business:quality:add')")
     @Log(title = "质量", businessType = BusinessType.INSERT)
     @PostMapping
@@ -78,9 +79,7 @@ public class QualityController extends BaseController {
         return toAjax(qualityService.insertQuality(quality));
     }
 
-    /**
-     * 批量新增质量
-     */
+    @ApiOperation("批量新增质量")
     @PreAuthorize("@ss.hasPermi('business:quality:add')")
     @Log(title = "质量", businessType = BusinessType.INSERT)
     @PostMapping("/batch")
@@ -96,9 +95,7 @@ public class QualityController extends BaseController {
         return toAjax(qualityService.insertQualityBatch(qualityList));
     }
 
-    /**
-     * 修改质量
-     */
+    @ApiOperation("修改质量")
     @PreAuthorize("@ss.hasPermi('business:quality:edit')")
     @Log(title = "质量", businessType = BusinessType.UPDATE)
     @PutMapping
@@ -110,9 +107,7 @@ public class QualityController extends BaseController {
         return toAjax(qualityService.updateQuality(quality));
     }
 
-    /**
-     * 批量修改质量
-     */
+    @ApiOperation("批量修改质量")
     @PreAuthorize("@ss.hasPermi('business:quality:edit')")
     @Log(title = "质量", businessType = BusinessType.UPDATE)
     @PutMapping("/batch")
@@ -126,12 +121,10 @@ public class QualityController extends BaseController {
         return toAjax(qualityService.updateQualityBatch(qualityList));
     }
 
-    /**
-     * 删除质量
-     */
+    @ApiOperation("删除质量")
     @PreAuthorize("@ss.hasPermi('business:quality:remove')")
     @Log(title = "质量", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{qualityIds}")
+	@DeleteMapping("/{qualityIds}")
     public AjaxResult remove(@PathVariable Long[] qualityIds) {
         return toAjax(qualityService.deleteQualityByQualityIds(qualityIds));
     }

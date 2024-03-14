@@ -23,9 +23,9 @@ import java.util.List;
 
 /**
  * 集装箱Controller
- *
+ * 
  * @author hongru
- * @date 2024-03-12
+ * @date 2024-03-14
  */
 @Api(tags = "集装箱")
 @RestController
@@ -95,9 +95,7 @@ public class ContainerController extends BaseController {
         return getDataTable(list);
     }
 
-    /**
-     * 导出集装箱列表
-     */
+    @ApiOperation("导出集装箱列表")
     @PreAuthorize("@ss.hasPermi('business:container:export')")
     @Log(title = "集装箱", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
@@ -107,18 +105,14 @@ public class ContainerController extends BaseController {
         util.exportExcel(response, list, "集装箱数据");
     }
 
-    /**
-     * 获取集装箱详细信息
-     */
+    @ApiOperation("获取集装箱详细信息")
     @PreAuthorize("@ss.hasPermi('business:container:query')")
     @GetMapping(value = "/{containerId}")
     public AjaxResult getInfo(@PathVariable("containerId") Long containerId) {
         return success(containerService.selectContainerByContainerId(containerId));
     }
 
-    /**
-     * 新增集装箱
-     */
+    @ApiOperation("新增集装箱")
     @PreAuthorize("@ss.hasPermi('business:container:add')")
     @Log(title = "集装箱", businessType = BusinessType.INSERT)
     @PostMapping
@@ -132,9 +126,7 @@ public class ContainerController extends BaseController {
         return toAjax(containerService.insertContainer(container));
     }
 
-    /**
-     * 批量新增集装箱
-     */
+    @ApiOperation("批量新增集装箱")
     @PreAuthorize("@ss.hasPermi('business:container:add')")
     @Log(title = "集装箱", businessType = BusinessType.INSERT)
     @PostMapping("/batch")
@@ -150,9 +142,7 @@ public class ContainerController extends BaseController {
         return toAjax(containerService.insertContainerBatch(containerList));
     }
 
-    /**
-     * 修改集装箱
-     */
+    @ApiOperation("修改集装箱")
     @PreAuthorize("@ss.hasPermi('business:container:edit')")
     @Log(title = "集装箱", businessType = BusinessType.UPDATE)
     @PutMapping
@@ -164,9 +154,7 @@ public class ContainerController extends BaseController {
         return toAjax(containerService.updateContainer(container));
     }
 
-    /**
-     * 批量修改集装箱
-     */
+    @ApiOperation("批量修改集装箱")
     @PreAuthorize("@ss.hasPermi('business:container:edit')")
     @Log(title = "集装箱", businessType = BusinessType.UPDATE)
     @PutMapping("/batch")
@@ -180,12 +168,10 @@ public class ContainerController extends BaseController {
         return toAjax(containerService.updateContainerBatch(containerList));
     }
 
-    /**
-     * 删除集装箱
-     */
+    @ApiOperation("删除集装箱")
     @PreAuthorize("@ss.hasPermi('business:container:remove')")
     @Log(title = "集装箱", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{containerIds}")
+	@DeleteMapping("/{containerIds}")
     public AjaxResult remove(@PathVariable Long[] containerIds) {
         return toAjax(containerService.deleteContainerByContainerIds(containerIds));
     }

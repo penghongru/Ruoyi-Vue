@@ -24,9 +24,9 @@ import java.util.List;
 
 /**
  * 出库单Controller
- *
+ * 
  * @author hongru
- * @date 2024-03-12
+ * @date 2024-03-14
  */
 @Api(tags = "出库单")
 @RestController
@@ -94,9 +94,7 @@ public class OutboundOrderController extends BaseController {
         return getDataTable(list);
     }
 
-    /**
-     * 导出出库单列表
-     */
+    @ApiOperation("导出出库单列表")
     @PreAuthorize("@ss.hasPermi('business:outbound_order:export')")
     @Log(title = "出库单", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
@@ -106,18 +104,14 @@ public class OutboundOrderController extends BaseController {
         util.exportExcel(response, list, "出库单数据");
     }
 
-    /**
-     * 获取出库单详细信息
-     */
+    @ApiOperation("获取出库单详细信息")
     @PreAuthorize("@ss.hasPermi('business:outbound_order:query')")
     @GetMapping(value = "/{outboundOrderId}")
     public AjaxResult getInfo(@PathVariable("outboundOrderId") Long outboundOrderId) {
         return success(outboundOrderService.selectOutboundOrderByOutboundOrderId(outboundOrderId));
     }
 
-    /**
-     * 新增出库单
-     */
+    @ApiOperation("新增出库单")
     @PreAuthorize("@ss.hasPermi('business:outbound_order:add')")
     @Log(title = "出库单", businessType = BusinessType.INSERT)
     @PostMapping
@@ -131,9 +125,7 @@ public class OutboundOrderController extends BaseController {
         return toAjax(outboundOrderService.insertOutboundOrder(outboundOrder));
     }
 
-    /**
-     * 批量新增出库单
-     */
+    @ApiOperation("批量新增出库单")
     @PreAuthorize("@ss.hasPermi('business:outbound_order:add')")
     @Log(title = "出库单", businessType = BusinessType.INSERT)
     @PostMapping("/batch")
@@ -149,9 +141,7 @@ public class OutboundOrderController extends BaseController {
         return toAjax(outboundOrderService.insertOutboundOrderBatch(outboundOrderList));
     }
 
-    /**
-     * 修改出库单
-     */
+    @ApiOperation("修改出库单")
     @PreAuthorize("@ss.hasPermi('business:outbound_order:edit')")
     @Log(title = "出库单", businessType = BusinessType.UPDATE)
     @PutMapping
@@ -163,9 +153,7 @@ public class OutboundOrderController extends BaseController {
         return toAjax(outboundOrderService.updateOutboundOrder(outboundOrder));
     }
 
-    /**
-     * 批量修改出库单
-     */
+    @ApiOperation("批量修改出库单")
     @PreAuthorize("@ss.hasPermi('business:outbound_order:edit')")
     @Log(title = "出库单", businessType = BusinessType.UPDATE)
     @PutMapping("/batch")
@@ -179,12 +167,10 @@ public class OutboundOrderController extends BaseController {
         return toAjax(outboundOrderService.updateOutboundOrderBatch(outboundOrderList));
     }
 
-    /**
-     * 删除出库单
-     */
+    @ApiOperation("删除出库单")
     @PreAuthorize("@ss.hasPermi('business:outbound_order:remove')")
     @Log(title = "出库单", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{outboundOrderIds}")
+	@DeleteMapping("/{outboundOrderIds}")
     public AjaxResult remove(@PathVariable Long[] outboundOrderIds) {
         return toAjax(outboundOrderService.deleteOutboundOrderByOutboundOrderIds(outboundOrderIds));
     }

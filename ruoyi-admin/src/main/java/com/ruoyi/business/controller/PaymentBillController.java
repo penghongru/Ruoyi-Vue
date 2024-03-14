@@ -1,38 +1,45 @@
 package com.ruoyi.business.controller;
 
-import com.ruoyi.business.domain.PaymentBill;
-import com.ruoyi.business.service.IPaymentBillService;
+import java.util.Date;
+import java.util.List;
+import javax.annotation.Resource;
+import javax.servlet.http.HttpServletResponse;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
-import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import com.ruoyi.business.domain.PaymentBill;
+import com.ruoyi.business.service.IPaymentBillService;
 import com.ruoyi.common.utils.poi.ExcelUtil;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.*;
-
-import javax.annotation.Resource;
-import javax.servlet.http.HttpServletResponse;
-import java.util.Date;
-import java.util.List;
+import com.ruoyi.common.core.page.TableDataInfo;
 
 /**
  * 付款单Controller
- *
+ * 
  * @author hongru
- * @date 2024-03-01
+ * @date 2024-03-14
  */
+@Api(tags = "付款单")
 @RestController
 @RequestMapping("/business/payment_bill")
 public class PaymentBillController extends BaseController {
     @Resource
     private IPaymentBillService paymentBillService;
 
-    /**
-     * 查询付款单列表
-     */
+    @ApiOperation("查询付款单列表")
     @PreAuthorize("@ss.hasPermi('business:payment_bill:list')")
     @GetMapping("/list")
     public TableDataInfo list(PaymentBill paymentBill) {
@@ -41,9 +48,7 @@ public class PaymentBillController extends BaseController {
         return getDataTable(list);
     }
 
-    /**
-     * 导出付款单列表
-     */
+    @ApiOperation("导出付款单列表")
     @PreAuthorize("@ss.hasPermi('business:payment_bill:export')")
     @Log(title = "付款单", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
@@ -53,18 +58,14 @@ public class PaymentBillController extends BaseController {
         util.exportExcel(response, list, "付款单数据");
     }
 
-    /**
-     * 获取付款单详细信息
-     */
+    @ApiOperation("获取付款单详细信息")
     @PreAuthorize("@ss.hasPermi('business:payment_bill:query')")
     @GetMapping(value = "/{paymentBillId}")
     public AjaxResult getInfo(@PathVariable("paymentBillId") Long paymentBillId) {
         return success(paymentBillService.selectPaymentBillByPaymentBillId(paymentBillId));
     }
 
-    /**
-     * 新增付款单
-     */
+    @ApiOperation("新增付款单")
     @PreAuthorize("@ss.hasPermi('business:payment_bill:add')")
     @Log(title = "付款单", businessType = BusinessType.INSERT)
     @PostMapping
@@ -78,9 +79,7 @@ public class PaymentBillController extends BaseController {
         return toAjax(paymentBillService.insertPaymentBill(paymentBill));
     }
 
-    /**
-     * 批量新增付款单
-     */
+    @ApiOperation("批量新增付款单")
     @PreAuthorize("@ss.hasPermi('business:payment_bill:add')")
     @Log(title = "付款单", businessType = BusinessType.INSERT)
     @PostMapping("/batch")
@@ -96,9 +95,7 @@ public class PaymentBillController extends BaseController {
         return toAjax(paymentBillService.insertPaymentBillBatch(paymentBillList));
     }
 
-    /**
-     * 修改付款单
-     */
+    @ApiOperation("修改付款单")
     @PreAuthorize("@ss.hasPermi('business:payment_bill:edit')")
     @Log(title = "付款单", businessType = BusinessType.UPDATE)
     @PutMapping
@@ -110,9 +107,7 @@ public class PaymentBillController extends BaseController {
         return toAjax(paymentBillService.updatePaymentBill(paymentBill));
     }
 
-    /**
-     * 批量修改付款单
-     */
+    @ApiOperation("批量修改付款单")
     @PreAuthorize("@ss.hasPermi('business:payment_bill:edit')")
     @Log(title = "付款单", businessType = BusinessType.UPDATE)
     @PutMapping("/batch")
@@ -126,12 +121,10 @@ public class PaymentBillController extends BaseController {
         return toAjax(paymentBillService.updatePaymentBillBatch(paymentBillList));
     }
 
-    /**
-     * 删除付款单
-     */
+    @ApiOperation("删除付款单")
     @PreAuthorize("@ss.hasPermi('business:payment_bill:remove')")
     @Log(title = "付款单", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{paymentBillIds}")
+	@DeleteMapping("/{paymentBillIds}")
     public AjaxResult remove(@PathVariable Long[] paymentBillIds) {
         return toAjax(paymentBillService.deletePaymentBillByPaymentBillIds(paymentBillIds));
     }

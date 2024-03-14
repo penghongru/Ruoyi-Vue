@@ -1,38 +1,45 @@
 package com.ruoyi.business.controller;
 
-import com.ruoyi.business.domain.Pound;
-import com.ruoyi.business.service.IPoundService;
+import java.util.Date;
+import java.util.List;
+import javax.annotation.Resource;
+import javax.servlet.http.HttpServletResponse;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
-import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import com.ruoyi.business.domain.Pound;
+import com.ruoyi.business.service.IPoundService;
 import com.ruoyi.common.utils.poi.ExcelUtil;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.*;
-
-import javax.annotation.Resource;
-import javax.servlet.http.HttpServletResponse;
-import java.util.Date;
-import java.util.List;
+import com.ruoyi.common.core.page.TableDataInfo;
 
 /**
  * 磅单Controller
- *
+ * 
  * @author hongru
- * @date 2024-03-12
+ * @date 2024-03-14
  */
+@Api(tags = "磅单")
 @RestController
 @RequestMapping("/business/pound")
 public class PoundController extends BaseController {
     @Resource
     private IPoundService poundService;
 
-    /**
-     * 查询磅单列表
-     */
+    @ApiOperation("查询磅单列表")
     @PreAuthorize("@ss.hasPermi('business:pound:list')")
     @GetMapping("/list")
     public TableDataInfo list(Pound pound) {
@@ -41,9 +48,7 @@ public class PoundController extends BaseController {
         return getDataTable(list);
     }
 
-    /**
-     * 导出磅单列表
-     */
+    @ApiOperation("导出磅单列表")
     @PreAuthorize("@ss.hasPermi('business:pound:export')")
     @Log(title = "磅单", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
@@ -53,18 +58,14 @@ public class PoundController extends BaseController {
         util.exportExcel(response, list, "磅单数据");
     }
 
-    /**
-     * 获取磅单详细信息
-     */
+    @ApiOperation("获取磅单详细信息")
     @PreAuthorize("@ss.hasPermi('business:pound:query')")
     @GetMapping(value = "/{poundId}")
     public AjaxResult getInfo(@PathVariable("poundId") Long poundId) {
         return success(poundService.selectPoundByPoundId(poundId));
     }
 
-    /**
-     * 新增磅单
-     */
+    @ApiOperation("新增磅单")
     @PreAuthorize("@ss.hasPermi('business:pound:add')")
     @Log(title = "磅单", businessType = BusinessType.INSERT)
     @PostMapping
@@ -78,9 +79,7 @@ public class PoundController extends BaseController {
         return toAjax(poundService.insertPound(pound));
     }
 
-    /**
-     * 批量新增磅单
-     */
+    @ApiOperation("批量新增磅单")
     @PreAuthorize("@ss.hasPermi('business:pound:add')")
     @Log(title = "磅单", businessType = BusinessType.INSERT)
     @PostMapping("/batch")
@@ -96,9 +95,7 @@ public class PoundController extends BaseController {
         return toAjax(poundService.insertPoundBatch(poundList));
     }
 
-    /**
-     * 修改磅单
-     */
+    @ApiOperation("修改磅单")
     @PreAuthorize("@ss.hasPermi('business:pound:edit')")
     @Log(title = "磅单", businessType = BusinessType.UPDATE)
     @PutMapping
@@ -110,9 +107,7 @@ public class PoundController extends BaseController {
         return toAjax(poundService.updatePound(pound));
     }
 
-    /**
-     * 批量修改磅单
-     */
+    @ApiOperation("批量修改磅单")
     @PreAuthorize("@ss.hasPermi('business:pound:edit')")
     @Log(title = "磅单", businessType = BusinessType.UPDATE)
     @PutMapping("/batch")
@@ -126,12 +121,10 @@ public class PoundController extends BaseController {
         return toAjax(poundService.updatePoundBatch(poundList));
     }
 
-    /**
-     * 删除磅单
-     */
+    @ApiOperation("删除磅单")
     @PreAuthorize("@ss.hasPermi('business:pound:remove')")
     @Log(title = "磅单", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{poundIds}")
+	@DeleteMapping("/{poundIds}")
     public AjaxResult remove(@PathVariable Long[] poundIds) {
         return toAjax(poundService.deletePoundByPoundIds(poundIds));
     }
