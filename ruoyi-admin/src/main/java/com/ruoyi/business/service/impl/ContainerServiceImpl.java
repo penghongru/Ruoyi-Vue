@@ -1,8 +1,8 @@
 package com.ruoyi.business.service.impl;
 
 import com.ruoyi.business.domain.*;
-import com.ruoyi.business.domain.request.body.ContainerWrapper;
 import com.ruoyi.business.domain.request.body.ContainerQuery;
+import com.ruoyi.business.domain.request.body.ContainerWrapper;
 import com.ruoyi.business.mapper.*;
 import com.ruoyi.business.service.IContainerService;
 import com.ruoyi.common.utils.StreamUtil;
@@ -89,8 +89,16 @@ public class ContainerServiceImpl implements IContainerService {
      * @return 集装箱
      */
     @Override
-    public Container selectContainerByContainerId(Long containerId) {
-        return containerMapper.selectContainerByContainerId(containerId);
+    public ContainerWrapper selectContainerByContainerId(Long containerId) {
+        Container container = containerMapper.selectContainerByContainerId(containerId);
+        ContainerWrapper containerWrapper = new ContainerWrapper();
+        containerWrapper.copySource(container);
+        containerWrapper.setPurchaseOrders(selectPurchaseOrderByContainerId(containerId));
+        containerWrapper.setStorageOrders(selectStorageOrderByContainerId(containerId));
+        containerWrapper.setOutboundOrders(selectOutboundOrderByContainerId(containerId));
+        containerWrapper.setTransports(selectTransportByContainerId(containerId));
+        containerWrapper.setSalesOrders(selectSalesOrderByContainerId(containerId));
+        return containerWrapper;
     }
 
     /**

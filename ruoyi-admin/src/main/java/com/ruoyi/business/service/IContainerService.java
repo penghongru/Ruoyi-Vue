@@ -33,7 +33,7 @@ public interface IContainerService {
      * @param containerId 集装箱主键
      * @return 集装箱
      */
-    Container selectContainerByContainerId(Long containerId);
+    ContainerWrapper selectContainerByContainerId(Long containerId);
 
     /**
      * 查询集装箱列表
