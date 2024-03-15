@@ -7,7 +7,7 @@ import io.swagger.annotations.ApiModelProperty;
 import java.util.List;
 
 @ApiModel("集装箱新增模版")
-public class ContainerEdit extends Container {
+public class ContainerWrapper extends Container {
     @ApiModelProperty("采购单集合")
     private List<PurchaseOrder> purchaseOrders;
     @ApiModelProperty("入库单集合")

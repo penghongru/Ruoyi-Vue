@@ -1,7 +1,7 @@
 package com.ruoyi.business.service.impl;
 
 import com.ruoyi.business.domain.*;
-import com.ruoyi.business.domain.request.body.ContainerEdit;
+import com.ruoyi.business.domain.request.body.ContainerWrapper;
 import com.ruoyi.business.domain.request.body.ContainerQuery;
 import com.ruoyi.business.mapper.*;
 import com.ruoyi.business.service.IContainerService;
@@ -112,13 +112,13 @@ public class ContainerServiceImpl implements IContainerService {
      */
     @Transactional
     @Override
-    public int insertContainer(ContainerEdit container) {
+    public int insertContainer(ContainerWrapper container) {
         int result = containerMapper.insertContainer(container);
         addContainerRel(container);
         return result;
     }
 
-    private void addContainerRel(ContainerEdit container) {
+    private void addContainerRel(ContainerWrapper container) {
         Long containerId = container.getContainerId();
         if (CollectionUtils.isNotEmpty(container.getPurchaseOrders())) {
             containerMapper.addPurchase(containerId, container.getPurchaseOrders().stream().map(PurchaseOrder::getPurchaseOrderId).collect(Collectors.toList()));
@@ -147,7 +147,7 @@ public class ContainerServiceImpl implements IContainerService {
 
     @Transactional
     @Override
-    public int insertContainerBatch(List<ContainerEdit> containerList) {
+    public int insertContainerBatch(List<ContainerWrapper> containerList) {
         return StreamUtil.of(containerList)
                 .mapToInt(this::insertContainer)
                 .sum();
@@ -160,7 +160,7 @@ public class ContainerServiceImpl implements IContainerService {
      * @return 结果
      */
     @Override
-    public int updateContainer(ContainerEdit container) {
+    public int updateContainer(ContainerWrapper container) {
         int result = containerMapper.updateContainer(container);
         deleteContainerRel(container.getContainerId());
         addContainerRel(container);
@@ -169,7 +169,7 @@ public class ContainerServiceImpl implements IContainerService {
 
     @Transactional
     @Override
-    public int updateContainerBatch(List<ContainerEdit> containerList) {
+    public int updateContainerBatch(List<ContainerWrapper> containerList) {
         return StreamUtil.of(containerList)
                 .mapToInt(this::updateContainer)
                 .sum();

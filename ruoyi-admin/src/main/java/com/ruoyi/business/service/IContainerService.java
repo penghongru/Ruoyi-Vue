@@ -1,7 +1,7 @@
 package com.ruoyi.business.service;
 
 import com.ruoyi.business.domain.*;
-import com.ruoyi.business.domain.request.body.ContainerEdit;
+import com.ruoyi.business.domain.request.body.ContainerWrapper;
 import com.ruoyi.business.domain.request.body.ContainerQuery;
 
 import java.util.List;
@@ -49,7 +49,7 @@ public interface IContainerService {
      * @param container 集装箱
      * @return 结果
      */
-    int insertContainer(ContainerEdit container);
+    int insertContainer(ContainerWrapper container);
 
     /**
      * 批量新增集装箱
@@ -57,7 +57,7 @@ public interface IContainerService {
      * @param containerList 集装箱集合
      * @return 结果
      */
-    int insertContainerBatch(List<ContainerEdit> containerList);
+    int insertContainerBatch(List<ContainerWrapper> containerList);
 
     /**
      * 修改集装箱
@@ -65,7 +65,7 @@ public interface IContainerService {
      * @param container 集装箱
      * @return 结果
      */
-    int updateContainer(ContainerEdit container);
+    int updateContainer(ContainerWrapper container);
 
     /**
      * 批量修改集装箱
@@ -73,7 +73,7 @@ public interface IContainerService {
      * @param containerList 集装箱集合
      * @return 结果
      */
-    int updateContainerBatch(List<ContainerEdit> containerList);
+    int updateContainerBatch(List<ContainerWrapper> containerList);
 
     /**
      * 批量删除集装箱
