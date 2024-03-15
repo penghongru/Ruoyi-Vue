@@ -1,6 +1,6 @@
 package com.ruoyi.business.controller;
 
-import com.ruoyi.business.domain.Container;
+import com.ruoyi.business.domain.*;
 import com.ruoyi.business.domain.request.body.ContainerEdit;
 import com.ruoyi.business.domain.request.body.ContainerQuery;
 import com.ruoyi.business.service.IContainerService;
@@ -38,50 +38,64 @@ public class ContainerController extends BaseController {
     @ApiOperation("获取集装箱关联的采购单信息")
     @PreAuthorize("@ss.hasPermi('business:container:query')")
     @GetMapping(value = "/purchase/{containerId}")
-    public AjaxResult getPurchase(@PathVariable("containerId") Long containerId) {
-        return success(containerService.selectPurchaseOrderByContainerId(containerId));
+    public TableDataInfo getPurchase(@PathVariable("containerId") Long containerId) {
+        startPage();
+        List<PurchaseOrder> list = containerService.selectPurchaseOrderByContainerId(containerId);
+        return getDataTable(list);
     }
 
     @ApiOperation("获取集装箱关联的运输信息")
     @PreAuthorize("@ss.hasPermi('business:container:query')")
     @GetMapping(value = "/transport/{containerId}")
-    public AjaxResult getTransport(@PathVariable("containerId") Long containerId) {
-        return success(containerService.selectTransportByContainerId(containerId));
+    public TableDataInfo getTransport(@PathVariable("containerId") Long containerId) {
+        startPage();
+        List<Transport> list = containerService.selectTransportByContainerId(containerId);
+        return getDataTable(list);
     }
 
     @ApiOperation("获取集装箱关联的质量信息")
     @PreAuthorize("@ss.hasPermi('business:container:query')")
     @GetMapping(value = "/quality/{containerId}")
-    public AjaxResult getQuality(@PathVariable("containerId") Long containerId) {
-        return success(containerService.selectQualityByContainerId(containerId));
+    public TableDataInfo getQuality(@PathVariable("containerId") Long containerId) {
+        startPage();
+        List<Quality> list = containerService.selectQualityByContainerId(containerId);
+        return getDataTable(list);
     }
 
     @ApiOperation("获取集装箱关联的磅重信息")
     @PreAuthorize("@ss.hasPermi('business:container:query')")
     @GetMapping(value = "/pound/{containerId}")
-    public AjaxResult getPound(@PathVariable("containerId") Long containerId) {
-        return success(containerService.selectPoundByContainerId(containerId));
+    public TableDataInfo getPound(@PathVariable("containerId") Long containerId) {
+        startPage();
+        List<Pound> list = containerService.selectPoundByContainerId(containerId);
+        return getDataTable(list);
     }
 
     @ApiOperation("获取集装箱关联的入库单信息")
     @PreAuthorize("@ss.hasPermi('business:container:query')")
     @GetMapping(value = "/storage/{containerId}")
-    public AjaxResult getStorageOrder(@PathVariable("containerId") Long containerId) {
-        return success(containerService.selectStorageOrderByContainerId(containerId));
+    public TableDataInfo getStorageOrder(@PathVariable("containerId") Long containerId) {
+        startPage();
+        List<StorageOrder> list = containerService.selectStorageOrderByContainerId(containerId);
+        return getDataTable(list);
     }
 
     @ApiOperation("获取集装箱关联的出库单信息")
     @PreAuthorize("@ss.hasPermi('business:container:query')")
     @GetMapping(value = "/outbound/{containerId}")
-    public AjaxResult getOutbound(@PathVariable("containerId") Long containerId) {
-        return success(containerService.selectOutboundOrderByContainerId(containerId));
+    public TableDataInfo getOutbound(@PathVariable("containerId") Long containerId) {
+        startPage();
+        List<OutboundOrder> list = containerService.selectOutboundOrderByContainerId(containerId);
+        return getDataTable(list);
     }
 
     @ApiOperation("获取集装箱关联的销售订单信息")
     @PreAuthorize("@ss.hasPermi('business:container:query')")
     @GetMapping(value = "/sales/{containerId}")
-    public AjaxResult getSalesOrder(@PathVariable("containerId") Long containerId) {
-        return success(containerService.selectSalesOrderByContainerId(containerId));
+    public TableDataInfo getSalesOrder(@PathVariable("containerId") Long containerId) {
+        startPage();
+        List<SalesOrder> list = containerService.selectSalesOrderByContainerId(containerId);
+        return getDataTable(list);
     }
 
     /**
