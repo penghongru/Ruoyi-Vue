@@ -6,6 +6,7 @@ import com.ruoyi.business.domain.request.body.ContainerQuery;
 import com.ruoyi.business.mapper.*;
 import com.ruoyi.business.service.IContainerService;
 import com.ruoyi.common.utils.StreamUtil;
+import org.apache.commons.collections.CollectionUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -118,11 +119,21 @@ public class ContainerServiceImpl implements IContainerService {
 
     private void addContainerRel(ContainerEdit container) {
         Long containerId = container.getContainerId();
-        containerMapper.addPurchase(containerId, container.getPurchaseOrderIds());
-        containerMapper.addStorage(containerId, container.getStorageOrderIds());
-        containerMapper.addOutbound(containerId, container.getOutboundOrderIds());
-        containerMapper.addTransport(containerId, container.getTransportIds());
-        containerMapper.addSales(containerId, container.getSalesOrderIds());
+        if (CollectionUtils.isNotEmpty(container.getPurchaseOrderIds())) {
+            containerMapper.addPurchase(containerId, container.getPurchaseOrderIds());
+        }
+        if (CollectionUtils.isNotEmpty(container.getStorageOrderIds())) {
+            containerMapper.addStorage(containerId, container.getStorageOrderIds());
+        }
+        if (CollectionUtils.isNotEmpty(container.getOutboundOrderIds())) {
+            containerMapper.addOutbound(containerId, container.getOutboundOrderIds());
+        }
+        if (CollectionUtils.isNotEmpty(container.getTransportIds())) {
+            containerMapper.addTransport(containerId, container.getTransportIds());
+        }
+        if (CollectionUtils.isNotEmpty(container.getSalesOrderIds())) {
+            containerMapper.addSales(containerId, container.getSalesOrderIds());
+        }
     }
 
     private void deleteContainerRel(Long containerId) {
