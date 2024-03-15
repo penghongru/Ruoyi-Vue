@@ -15,7 +15,7 @@
       </el-form-item>
     </el-form>
 
-    <el-row :gutter="10" class="mb8">
+    <el-row :gutter="10" class="mb8" v-show="!singleSelect">
       <el-col :span="1.5">
         <el-button
           v-hasPermi="['business:product:add']"
@@ -66,10 +66,11 @@
 
     <el-table v-loading="loading" :data="productList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
+      <el-table-column align="center" type="index" label="No."></el-table-column>
       <el-table-column align="center" label="商品名称" prop="productName"/>
       <el-table-column align="center" label="备注" prop="remark"/>
-      <el-table-column align="center" class-name="small-padding fixed-width" label="操作">
-        <template slot-scope="scope">
+      <el-table-column align="center" class-name="small-padding fixed-width" label="操作" v-if="!singleSelect" >
+        <template slot-scope="scope" >
           <el-button
             v-hasPermi="['business:product:edit']"
             icon="el-icon-edit"

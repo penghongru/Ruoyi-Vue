@@ -764,11 +764,11 @@ export default {
       console.log(row)
       if (this.select.input) {
         this.form.responsePersonId = row.userId;
-        this.form.responsePersonName = row.nickName;
+        this.form.productName = row.productName;
       }
       if (this.select.query) {
         this.queryParams.responsePersonId = row.userId;
-        this.queryParams.responsePersonName = row.nickName;
+        this.queryParams.productName = row.productName;
       }
       this.dialog.selectUser = false;
       this.select.input = false;
@@ -793,7 +793,6 @@ export default {
     /**添加拜访记录*/
     VisitLogAdd(row){
       this.UniversalState.VisitLogState.VisitLogOpen = true
-
       setTimeout(()=>{
         this.$refs.visit.ziSublime(row)
       },20)

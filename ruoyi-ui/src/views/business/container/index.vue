@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small">
+    <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams"  label-width="85px" size="small">
       <el-form-item label="集装箱编号" prop="containerNo">
         <el-input
           v-model="queryParams.containerNo"
@@ -9,21 +9,18 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="商品id" prop="productId">
-        <el-input
-          v-model="queryParams.productId"
-          clearable
-          placeholder="请输入商品id"
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
+
       <el-form-item label="商品名称" prop="productName">
-        <el-input
-          v-model="queryParams.productName"
-          clearable
-          placeholder="请输入商品名称"
-          @keyup.enter.native="handleQuery"
-        />
+
+        <div @click="selectUserClick('1')">
+          <el-input
+            v-model="queryParams.productName"
+            placeholder="请输入商品名称"
+            clearable
+            readonly
+            @keyup.enter.native="handleQuery"
+          />
+        </div>
       </el-form-item>
       <el-form-item label="商品数量" prop="productCount">
         <el-input
@@ -108,9 +105,8 @@
     <el-table v-loading="loading" :data="containerList" @selection-change="handleSelectionChange"
               @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
-      <el-table-column align="center" label="集装箱ID" prop="containerId"/>
+      <el-table-column align="center" type=index" label="No." />
       <el-table-column align="center" label="集装箱编号" prop="containerNo"/>
-      <el-table-column align="center" label="商品id" prop="productId"/>
       <el-table-column align="center" label="商品名称" prop="productName"/>
       <el-table-column align="center" label="商品数量" prop="productCount"/>
       <el-table-column align="center" label="商品采购价" prop="productPurchasePrice"/>
@@ -156,36 +152,72 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="商品id" prop="productId">
-              <el-input v-model="form.productId" placeholder="请输入商品id"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
             <el-form-item label="商品名称" prop="productName">
-              <el-input v-model="form.productName" placeholder="请输入商品名称"/>
+              <div @click="selectUserClick('0')">
+                <el-input
+                  v-model="form.productName"
+                  placeholder="请输入商品名称"
+                  clearable
+                  readonly
+                  @keyup.enter.native="handleQuery"
+                />
+              </div>
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="商品数量" prop="productCount">
-              <el-input v-model="form.productCount" placeholder="请输入商品数量"/>
+              <el-input-number v-model="form.productCount"  :min="0" :precision="0" placeholder="请输入商品数量"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="商品采购价" prop="productPurchasePrice">
-              <el-input v-model="form.productPurchasePrice" placeholder="请输入商品采购价"/>
+              <el-input-number v-model="form.productPurchasePrice" :precision="2" :min="0"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="商品销售价" prop="productSalesPrice">
-              <el-input v-model="form.productSalesPrice" placeholder="请输入商品销售价"/>
+              <el-input-number v-model="form.productSalesPrice" :precision="2" :min="0"/>
             </el-form-item>
           </el-col>
         </el-row>
+        <el-row :gutter="20">
+          <el-col :span="20">
+            <el-form-item label="备注" prop="remark">
+              <el-input
+                v-model="form.remark"
+                :rows="3"
+                type="textarea"
+                placeholder="Please input"
+              ></el-input>
+            </el-form-item>
+
+          </el-col>
+
+        </el-row>
+        <template>
+          <el-tabs v-model="activeName" class="demo-tabs" @tab-click="handleClick">
+            <el-tab-pane label="采购" name="purchase">
+              <containerPurchase :singleSelect="true" :purchaseOrders = 'purchaseOrdersList' v-on:selectPurchaseData = 'SelectPurchaseList'></containerPurchase>
+            </el-tab-pane>
+            <el-tab-pane label="入库" name="putStorage">Config</el-tab-pane>
+            <el-tab-pane label="出库" name="fromStorage">Role</el-tab-pane>
+            <el-tab-pane label="运输" name="transport">Task</el-tab-pane>
+            <el-tab-pane label="销售" name="sell">Task</el-tab-pane>
+            <el-tab-pane label="质量" name="Quality">Task</el-tab-pane>
+            <el-tab-pane label="磅重" name="PoundWeight">Task</el-tab-pane>
+            <el-tab-pane label="成本" name="cost">Task</el-tab-pane>
+            <el-tab-pane label="异常" name="abnormal">Task</el-tab-pane>
+          </el-tabs>
+        </template>
+
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
+    </el-dialog>
+    <el-dialog title="选择商品" :visible.sync="dialog.selectProduct" width="60vw" append-to-body>
+      <product :singleSelect="true"  @onSingleSelect="onProductSelect"/>
     </el-dialog>
   </div>
 </template>
@@ -193,8 +225,14 @@
 <script>
 import {addContainer, delContainer, getContainer, listContainer, updateContainer} from "@/api/business/container";
 
+import product from "@/views/business/product/index.vue";
+
+import containerPurchase from "@/components/Company/container-purchase.vue";
+
+
 export default {
   name: "Container",
+  components: {product,containerPurchase},
   props: {
     // 数量限制
     singleSelect: {
@@ -204,6 +242,16 @@ export default {
   },
   data() {
     return {
+      dialog: {
+        selectProduct: false,
+      },
+      select: {
+        input: false,
+        query: false,
+      },
+      purchaseOrdersList:[],
+
+      activeName: 'purchase',
       // 遮罩层
       loading: true,
       // 选中数组
@@ -250,6 +298,17 @@ export default {
         this.containerList = response.rows;
         this.total = response.total;
         this.loading = false;
+      }).then(()=>{
+        this.queryParams = {
+          pageNum: 1,
+          pageSize: 10,
+          containerNo: null,
+          productId: null,
+          productName: null,
+          productCount: null,
+          productPurchasePrice: null,
+          productSalesPrice: null,
+        }
       });
     },
     // 取消按钮
@@ -309,6 +368,8 @@ export default {
       const containerId = row.containerId || this.ids
       getContainer(containerId).then(response => {
         this.form = response.data;
+        this.purchaseOrdersList = response.data.purchaseOrders
+
         this.open = true;
         this.title = "修改集装箱";
       });
@@ -349,7 +410,39 @@ export default {
       this.download('business/container/export', {
         ...this.queryParams
       }, `container_${new Date().getTime()}.xlsx`)
-    }
+    },
+
+    selectUserClick(type) {
+      if (type === '0') {
+        this.select.input = true;
+      } else if (type === '1') {
+        this.select.query = true;
+      }
+      this.dialog.selectProduct = true;
+    },
+
+    onProductSelect(row) {
+      // console.log(row)
+      if (this.select.input) {
+        this.form.productId = row.productId;
+        this.form.productName = row.productName;
+      }
+      if (this.select.query) {
+        this.queryParams.productId = row.productId;
+        this.queryParams.productName = row.productName;
+      }
+      this.dialog.selectProduct = false;
+      this.select.input = false;
+      this.select.query = false;
+    },
+    handleClick(tab, event) {
+      console.log(tab, event);
+    },
+
+    SelectPurchaseList(data){
+      this.form.purchaseOrders = data
+    },
+
   }
 };
 </script>

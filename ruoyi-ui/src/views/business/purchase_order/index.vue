@@ -286,7 +286,7 @@
       <el-table-column align="center" label="评价人名称" prop="rankPersonName"/>
       <el-table-column align="center" label="费用信息" prop="feeInfo"/>
       <el-table-column align="center" label="备注" prop="remark"/>
-      <el-table-column align="center" class-name="small-padding fixed-width" label="操作">
+      <el-table-column align="center" class-name="small-padding fixed-width" label="操作" v-if="!singleSelect">
         <template slot-scope="scope">
           <el-button
             v-hasPermi="['business:purchase_order:edit']"
@@ -627,6 +627,7 @@ export default {
       this.ids = selection.map(item => item.purchaseOrderId)
       this.single = selection.length !== 1
       this.multiple = !selection.length
+      this.$emit('listePurchase',selection)
     },
     onRowClick(row) {
       if (!this.singleSelect) {
