@@ -1,6 +1,7 @@
 package com.ruoyi.business.mapper;
 
 import com.ruoyi.business.domain.Container;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -59,4 +60,13 @@ public interface ContainerMapper {
      */
     int deleteContainerByContainerIds(Long[] containerIds);
 
+    int addPurchase(@Param("containerId") Long containerId,@Param("purchaseOrderIds") List<Long> purchaseOrderIds);
+
+    int addStorage(@Param("containerId") Long containerId,@Param("storageOrderIds")  List<Long> storageOrderIds);
+
+    int addOutbound(@Param("containerId") Long containerId, @Param("outboundOrderIds") List<Long> outboundOrderIds);
+
+    int addTransport(@Param("containerId") Long containerId,@Param("transportIds")  List<Long> transportIds);
+
+    int addSales(@Param("containerId") Long containerId, @Param("salesOrderIds") List<Long> salesOrderIds);
 }

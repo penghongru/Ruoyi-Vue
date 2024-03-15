@@ -93,6 +93,41 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="updateTime != null">#{updateTime},</if>
          </trim>
     </insert>
+    <insert id="addPurchase">
+        insert into jiayuhua_rel_container_purchase (container_id, purchase_id, create_time)
+        values
+        <foreach collection="purchaseOrderIds" item="purchaseOrderId" separator=",">
+            (#{containerId},#{purchaseOrderId},now())
+        </foreach>
+    </insert>
+    <insert id="addStorage">
+        insert into jiayuhua_rel_container_storage (container_id, storage_id, create_time)
+        values
+        <foreach collection="storageOrderIds" item="storageOrderId" separator=",">
+            (#{containerId},#{storageOrderId},now())
+        </foreach>
+    </insert>
+    <insert id="addOutbound">
+        insert into jiayuhua_rel_container_outbound (container_id, outbound_id, create_time)
+        values
+        <foreach collection="outboundOrderIds" item="outboundOrderId" separator=",">
+            (#{containerId},#{outboundOrderId},now())
+        </foreach>
+    </insert>
+    <insert id="addTransport">
+        insert into jiayuhua_rel_container_transport (container_id, transport_id, create_time)
+        values
+        <foreach collection="transportIds" item="transportId" separator=",">
+            (#{containerId},#{transportId},now())
+        </foreach>
+    </insert>
+    <insert id="addSales">
+        insert into jiayuhua_rel_container_sales (container_id, sales_id, create_time)
+        values
+        <foreach collection="salesOrderIds" item="salesOrderId" separator=",">
+            (#{containerId},#{salesOrderId},now())
+        </foreach>
+    </insert>
 
     <update id="updateContainer" parameterType="Container">
         update jiayuhua_container

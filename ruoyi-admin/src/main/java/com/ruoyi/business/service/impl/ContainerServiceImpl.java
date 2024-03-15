@@ -1,6 +1,7 @@
 package com.ruoyi.business.service.impl;
 
 import com.ruoyi.business.domain.*;
+import com.ruoyi.business.domain.request.body.ContainerInsert;
 import com.ruoyi.business.domain.request.body.ContainerQuery;
 import com.ruoyi.business.mapper.*;
 import com.ruoyi.business.service.IContainerService;
@@ -106,14 +107,22 @@ public class ContainerServiceImpl implements IContainerService {
      * @param container 集装箱
      * @return 结果
      */
+    @Transactional
     @Override
-    public int insertContainer(Container container) {
-        return containerMapper.insertContainer(container);
+    public int insertContainer(ContainerInsert container) {
+        int result = containerMapper.insertContainer(container);
+        Long containerId = container.getContainerId();
+        containerMapper.addPurchase(containerId, container.getPurchaseOrderIds());
+        containerMapper.addStorage(containerId, container.getStorageOrderIds());
+        containerMapper.addOutbound(containerId, container.getOutboundOrderIds());
+        containerMapper.addTransport(containerId, container.getTransportIds());
+        containerMapper.addSales(containerId, container.getSalesOrderIds());
+        return result;
     }
 
     @Transactional
     @Override
-    public int insertContainerBatch(List<Container> containerList) {
+    public int insertContainerBatch(List<ContainerInsert> containerList) {
         return StreamUtil.of(containerList)
                 .mapToInt(this::insertContainer)
                 .sum();
