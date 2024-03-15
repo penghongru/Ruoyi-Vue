@@ -1,6 +1,6 @@
 package com.ruoyi.business.domain.request.body;
 
-import com.ruoyi.business.domain.Container;
+import com.ruoyi.business.domain.*;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 
@@ -8,54 +8,54 @@ import java.util.List;
 
 @ApiModel("集装箱新增模版")
 public class ContainerEdit extends Container {
-    @ApiModelProperty("采购单id集合")
-    private List<Long> purchaseOrderIds;
-    @ApiModelProperty("入库单id集合")
-    private List<Long> storageOrderIds;
-    @ApiModelProperty("出库单id集合")
-    private List<Long> outboundOrderIds;
-    @ApiModelProperty("运输单id集合")
-    private List<Long> transportIds;
-    @ApiModelProperty("销售单id集合")
-    private List<Long> salesOrderIds;
+    @ApiModelProperty("采购单集合")
+    private List<PurchaseOrder> purchaseOrders;
+    @ApiModelProperty("入库单集合")
+    private List<StorageOrder> storageOrders;
+    @ApiModelProperty("出库单集合")
+    private List<OutboundOrder> outboundOrders;
+    @ApiModelProperty("运输单集合")
+    private List<Transport> transports;
+    @ApiModelProperty("销售单集合")
+    private List<SalesOrder> salesOrders;
 
-    public List<Long> getPurchaseOrderIds() {
-        return purchaseOrderIds;
+    public List<PurchaseOrder> getPurchaseOrders() {
+        return purchaseOrders;
     }
 
-    public void setPurchaseOrderIds(List<Long> purchaseOrderIds) {
-        this.purchaseOrderIds = purchaseOrderIds;
+    public void setPurchaseOrders(List<PurchaseOrder> purchaseOrders) {
+        this.purchaseOrders = purchaseOrders;
     }
 
-    public List<Long> getStorageOrderIds() {
-        return storageOrderIds;
+    public List<StorageOrder> getStorageOrders() {
+        return storageOrders;
     }
 
-    public void setStorageOrderIds(List<Long> storageOrderIds) {
-        this.storageOrderIds = storageOrderIds;
+    public void setStorageOrders(List<StorageOrder> storageOrders) {
+        this.storageOrders = storageOrders;
     }
 
-    public List<Long> getOutboundOrderIds() {
-        return outboundOrderIds;
+    public List<OutboundOrder> getOutboundOrders() {
+        return outboundOrders;
     }
 
-    public void setOutboundOrderIds(List<Long> outboundOrderIds) {
-        this.outboundOrderIds = outboundOrderIds;
+    public void setOutboundOrders(List<OutboundOrder> outboundOrders) {
+        this.outboundOrders = outboundOrders;
     }
 
-    public List<Long> getTransportIds() {
-        return transportIds;
+    public List<Transport> getTransports() {
+        return transports;
     }
 
-    public void setTransportIds(List<Long> transportIds) {
-        this.transportIds = transportIds;
+    public void setTransports(List<Transport> transports) {
+        this.transports = transports;
     }
 
-    public List<Long> getSalesOrderIds() {
-        return salesOrderIds;
+    public List<SalesOrder> getSalesOrders() {
+        return salesOrders;
     }
 
-    public void setSalesOrderIds(List<Long> salesOrderIds) {
-        this.salesOrderIds = salesOrderIds;
+    public void setSalesOrders(List<SalesOrder> salesOrders) {
+        this.salesOrders = salesOrders;
     }
 }

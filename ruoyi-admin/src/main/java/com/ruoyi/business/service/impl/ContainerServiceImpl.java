@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.Resource;
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * 集装箱Service业务层处理
@@ -119,20 +120,20 @@ public class ContainerServiceImpl implements IContainerService {
 
     private void addContainerRel(ContainerEdit container) {
         Long containerId = container.getContainerId();
-        if (CollectionUtils.isNotEmpty(container.getPurchaseOrderIds())) {
-            containerMapper.addPurchase(containerId, container.getPurchaseOrderIds());
+        if (CollectionUtils.isNotEmpty(container.getPurchaseOrders())) {
+            containerMapper.addPurchase(containerId, container.getPurchaseOrders().stream().map(PurchaseOrder::getPurchaseOrderId).collect(Collectors.toList()));
         }
-        if (CollectionUtils.isNotEmpty(container.getStorageOrderIds())) {
-            containerMapper.addStorage(containerId, container.getStorageOrderIds());
+        if (CollectionUtils.isNotEmpty(container.getStorageOrders())) {
+            containerMapper.addStorage(containerId, container.getStorageOrders().stream().map(StorageOrder::getStorageOrderId).collect(Collectors.toList()));
         }
-        if (CollectionUtils.isNotEmpty(container.getOutboundOrderIds())) {
-            containerMapper.addOutbound(containerId, container.getOutboundOrderIds());
+        if (CollectionUtils.isNotEmpty(container.getOutboundOrders())) {
+            containerMapper.addOutbound(containerId, container.getOutboundOrders().stream().map(OutboundOrder::getOutboundOrderId).collect(Collectors.toList()));
         }
-        if (CollectionUtils.isNotEmpty(container.getTransportIds())) {
-            containerMapper.addTransport(containerId, container.getTransportIds());
+        if (CollectionUtils.isNotEmpty(container.getTransports())) {
+            containerMapper.addTransport(containerId, container.getTransports().stream().map(Transport::getTransportId).collect(Collectors.toList()));
         }
-        if (CollectionUtils.isNotEmpty(container.getSalesOrderIds())) {
-            containerMapper.addSales(containerId, container.getSalesOrderIds());
+        if (CollectionUtils.isNotEmpty(container.getSalesOrders())) {
+            containerMapper.addSales(containerId, container.getSalesOrders().stream().map(SalesOrder::getSalesOrderId).collect(Collectors.toList()));
         }
     }
 
