@@ -41,6 +41,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <select id="selectOutboundOrderByContainerId" parameterType="Long" resultMap="OutboundOrderResult">
         <include refid="selectOutboundOrderVo"/>
         where outbound_order_id in (select outbound_order_id from jiayuhua_rel_container_outbound where container_id = #{containerId})
+        order by create_time desc
     </select>
 
     <insert id="insertOutboundOrder" parameterType="OutboundOrder" useGeneratedKeys="true" keyProperty="outboundOrderId">

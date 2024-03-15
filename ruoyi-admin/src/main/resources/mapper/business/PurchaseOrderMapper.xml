@@ -79,6 +79,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <select id="selectPurchaseByContainerId" parameterType="Long" resultMap="PurchaseOrderResult">
         <include refid="selectPurchaseOrderVo"/>
         where purchase_order_id in (select purchase_id from jiayuhua_rel_container_purchase where container_id = #{containerId})
+        order by create_time desc
     </select>
     <select id="selectPurchaseByStorageOrderId" parameterType="Long" resultMap="PurchaseOrderResult">
         <include refid="selectPurchaseOrderVo"/>

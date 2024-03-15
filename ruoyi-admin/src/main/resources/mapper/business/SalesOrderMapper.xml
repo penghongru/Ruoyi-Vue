@@ -39,6 +39,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <select id="selectSalesOrderByContainerId" parameterType="Long" resultMap="SalesOrderResult">
         <include refid="selectSalesOrderVo"/>
         where sales_order_id in (select sales_order_id from jiayuhua_rel_container_sales where container_id = #{containerId})
+        order by create_time desc
     </select>
     <insert id="addContainer">
         insert into jiayuhua_rel_container_sales (sales_id,container_id,create_time)
