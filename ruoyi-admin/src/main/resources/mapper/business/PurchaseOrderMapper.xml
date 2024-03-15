@@ -174,10 +174,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         delete from jiayuhua_rel_container_purchase
         where
         purchase_id = #{purchaseOrderId}
-        and container_id in
-        <foreach collection="containerIds" open="(" close=")" separator="," item="containerId">
-            #{containerId}
-        </foreach>
+        <if test="containerIds != null">
+            and container_id in
+            <foreach collection="containerIds" open="(" close=")" separator="," item="containerId">
+                #{containerId}
+            </foreach>
+        </if>
     </delete>
     <insert id="addFinance">
         insert into jiayuhua_rel_purchase_finance (purchase_order_id,finance_agreement_id,create_time)
@@ -190,11 +192,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         delete from jiayuhua_rel_purchase_finance
         where
         purchase_order_id = #{purchaseOrderId}
-        and finance_agreement_id in
-        <foreach collection="financeIds" open="(" close=")" separator="," item="containerId">
-            #{financeId}
-        </foreach>
-
+        <if test="financeIds != null">
+            and finance_agreement_id in
+            <foreach collection="containerIds" open="(" close=")" separator="," item="containerId">
+                #{financeId}
+            </foreach>
+        </if>
     </delete>
 
     <update id="updatePurchaseOrder" parameterType="PurchaseOrder">

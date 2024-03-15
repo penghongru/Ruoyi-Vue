@@ -2,6 +2,7 @@ package com.ruoyi.business.service;
 
 import com.ruoyi.business.domain.FinanceAgreement;
 import com.ruoyi.business.domain.PurchaseOrder;
+import com.ruoyi.business.domain.request.body.PurchaseOrderWrapper;
 
 import java.util.List;
 
@@ -18,7 +19,7 @@ public interface IPurchaseOrderService {
      * @param purchaseOrderId 采购单主键
      * @return 采购单
      */
-    PurchaseOrder selectPurchaseOrderByPurchaseOrderId(Long purchaseOrderId);
+    PurchaseOrderWrapper selectPurchaseOrderByPurchaseOrderId(Long purchaseOrderId);
 
     /**
      * 查询采购单列表
@@ -34,7 +35,7 @@ public interface IPurchaseOrderService {
      * @param purchaseOrder 采购单
      * @return 结果
      */
-    int insertPurchaseOrder(PurchaseOrder purchaseOrder);
+    int insertPurchaseOrder(PurchaseOrderWrapper purchaseOrder);
 
     /**
      * 批量新增采购单
@@ -42,7 +43,7 @@ public interface IPurchaseOrderService {
      * @param purchaseOrderList 采购单集合
      * @return 结果
      */
-    int insertPurchaseOrderBatch(List<PurchaseOrder> purchaseOrderList);
+    int insertPurchaseOrderBatch(List<PurchaseOrderWrapper> purchaseOrderList);
 
     /**
      * 修改采购单
@@ -50,7 +51,7 @@ public interface IPurchaseOrderService {
      * @param purchaseOrder 采购单
      * @return 结果
      */
-    int updatePurchaseOrder(PurchaseOrder purchaseOrder);
+    int updatePurchaseOrder(PurchaseOrderWrapper purchaseOrder);
 
     /**
      * 批量修改采购单
@@ -58,7 +59,7 @@ public interface IPurchaseOrderService {
      * @param purchaseOrderList 采购单集合
      * @return 结果
      */
-    int updatePurchaseOrderBatch(List<PurchaseOrder> purchaseOrderList);
+    int updatePurchaseOrderBatch(List<PurchaseOrderWrapper> purchaseOrderList);
 
     /**
      * 批量删除采购单

@@ -1,0 +1,35 @@
+package com.ruoyi.business.domain.request.body;
+
+import com.ruoyi.business.domain.Container;
+import com.ruoyi.business.domain.FinanceAgreement;
+import com.ruoyi.business.domain.PurchaseOrder;
+import com.ruoyi.business.utils.impl.IWrapper;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+
+import java.util.List;
+
+@ApiModel("采购单模型")
+public class PurchaseOrderWrapper extends PurchaseOrder implements IWrapper<PurchaseOrder> {
+
+    @ApiModelProperty("采购单关联的集装箱列表")
+    private List<Container> containers;
+    @ApiModelProperty("采购单关联的融资协议列表")
+    private List<FinanceAgreement> financeAgreements;
+
+    public List<Container> getContainers() {
+        return containers;
+    }
+
+    public void setContainers(List<Container> containers) {
+        this.containers = containers;
+    }
+
+    public List<FinanceAgreement> getFinanceAgreements() {
+        return financeAgreements;
+    }
+
+    public void setFinanceAgreements(List<FinanceAgreement> financeAgreements) {
+        this.financeAgreements = financeAgreements;
+    }
+}

@@ -1,6 +1,7 @@
 package com.ruoyi.business.controller;
 
 import com.ruoyi.business.domain.PurchaseOrder;
+import com.ruoyi.business.domain.request.body.PurchaseOrderWrapper;
 import com.ruoyi.business.service.IPurchaseOrderService;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
@@ -95,7 +96,7 @@ public class PurchaseOrderController extends BaseController {
     @PreAuthorize("@ss.hasPermi('business:purchase_order:add')")
     @Log(title = "采购单", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@RequestBody PurchaseOrder purchaseOrder) {
+    public AjaxResult add(@RequestBody PurchaseOrderWrapper purchaseOrder) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
         purchaseOrder.setCreateBy(username);
@@ -109,7 +110,7 @@ public class PurchaseOrderController extends BaseController {
     @PreAuthorize("@ss.hasPermi('business:purchase_order:add')")
     @Log(title = "采购单", businessType = BusinessType.INSERT)
     @PostMapping("/batch")
-    public AjaxResult addBatch(@RequestBody List<PurchaseOrder> purchaseOrderList) {
+    public AjaxResult addBatch(@RequestBody List<PurchaseOrderWrapper> purchaseOrderList) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
         StreamUtil.of(purchaseOrderList).forEach(purchaseOrder -> {
@@ -125,7 +126,7 @@ public class PurchaseOrderController extends BaseController {
     @PreAuthorize("@ss.hasPermi('business:purchase_order:edit')")
     @Log(title = "采购单", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@RequestBody PurchaseOrder purchaseOrder) {
+    public AjaxResult edit(@RequestBody PurchaseOrderWrapper purchaseOrder) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
         purchaseOrder.setUpdateBy(username);
@@ -137,7 +138,7 @@ public class PurchaseOrderController extends BaseController {
     @PreAuthorize("@ss.hasPermi('business:purchase_order:edit')")
     @Log(title = "采购单", businessType = BusinessType.UPDATE)
     @PutMapping("/batch")
-    public AjaxResult editBatch(@RequestBody List<PurchaseOrder> purchaseOrderList) {
+    public AjaxResult editBatch(@RequestBody List<PurchaseOrderWrapper> purchaseOrderList) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
         StreamUtil.of(purchaseOrderList).forEach(purchaseOrder -> {

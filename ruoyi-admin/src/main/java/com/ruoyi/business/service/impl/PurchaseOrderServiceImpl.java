@@ -1,7 +1,9 @@
 package com.ruoyi.business.service.impl;
 
+import com.ruoyi.business.domain.Container;
 import com.ruoyi.business.domain.FinanceAgreement;
 import com.ruoyi.business.domain.PurchaseOrder;
+import com.ruoyi.business.domain.request.body.PurchaseOrderWrapper;
 import com.ruoyi.business.mapper.ContainerMapper;
 import com.ruoyi.business.mapper.FinanceAgreementMapper;
 import com.ruoyi.business.mapper.PurchaseOrderMapper;
@@ -41,8 +43,13 @@ public class PurchaseOrderServiceImpl implements IPurchaseOrderService {
      * @return 采购单
      */
     @Override
-    public PurchaseOrder selectPurchaseOrderByPurchaseOrderId(Long purchaseOrderId) {
-        return purchaseOrderMapper.selectPurchaseOrderByPurchaseOrderId(purchaseOrderId);
+    public PurchaseOrderWrapper selectPurchaseOrderByPurchaseOrderId(Long purchaseOrderId) {
+        PurchaseOrder purchaseOrder = purchaseOrderMapper.selectPurchaseOrderByPurchaseOrderId(purchaseOrderId);
+        PurchaseOrderWrapper purchaseOrderWrapper = new PurchaseOrderWrapper();
+        purchaseOrderWrapper.copySource(purchaseOrder);
+        purchaseOrderWrapper.setContainers(containerMapper.selectContainerByPurchaseOrderId(purchaseOrderId));
+        purchaseOrderWrapper.setFinanceAgreements(financeAgreementMapper.selectFinanceAgreementByPurchaseOrderId(purchaseOrderId));
+        return purchaseOrderWrapper;
     }
 
     /**
@@ -62,17 +69,31 @@ public class PurchaseOrderServiceImpl implements IPurchaseOrderService {
      * @param purchaseOrder 采购单
      * @return 结果
      */
+    @Transactional
     @Override
-    public int insertPurchaseOrder(PurchaseOrder purchaseOrder) {
-        return purchaseOrderMapper.insertPurchaseOrder(purchaseOrder);
+    public int insertPurchaseOrder(PurchaseOrderWrapper purchaseOrder) {
+        int result = purchaseOrderMapper.insertPurchaseOrder(purchaseOrder);
+        addRel(purchaseOrder);
+        return result;
     }
 
     @Transactional
     @Override
-    public int insertPurchaseOrderBatch(List<PurchaseOrder> purchaseOrderList) {
+    public int insertPurchaseOrderBatch(List<PurchaseOrderWrapper> purchaseOrderList) {
         return StreamUtil.of(purchaseOrderList)
                 .mapToInt(this::insertPurchaseOrder)
                 .sum();
+    }
+
+    private void addRel(PurchaseOrderWrapper purchaseOrder) {
+        purchaseOrderMapper.addContainer(purchaseOrder.getPurchaseOrderId(), purchaseOrder.getContainers().stream().map(Container::getContainerId).collect(Collectors.toList()));
+        purchaseOrderMapper.addFinance(purchaseOrder.getPurchaseOrderId(), purchaseOrder.getFinanceAgreements().stream().map(FinanceAgreement::getFinanceAgreementId).collect(Collectors.toList()));
+    }
+
+
+    private void deleteRel(Long purchaseOrderId) {
+        purchaseOrderMapper.deleteContainer(purchaseOrderId, null);
+        purchaseOrderMapper.deleteFinance(purchaseOrderId, null);
     }
 
     /**
@@ -82,13 +103,16 @@ public class PurchaseOrderServiceImpl implements IPurchaseOrderService {
      * @return 结果
      */
     @Override
-    public int updatePurchaseOrder(PurchaseOrder purchaseOrder) {
-        return purchaseOrderMapper.updatePurchaseOrder(purchaseOrder);
+    public int updatePurchaseOrder(PurchaseOrderWrapper purchaseOrder) {
+        int result = purchaseOrderMapper.updatePurchaseOrder(purchaseOrder);
+        deleteRel(purchaseOrder.getPurchaseOrderId());
+        addRel(purchaseOrder);
+        return result;
     }
 
     @Transactional
     @Override
-    public int updatePurchaseOrderBatch(List<PurchaseOrder> purchaseOrderList) {
+    public int updatePurchaseOrderBatch(List<PurchaseOrderWrapper> purchaseOrderList) {
         return StreamUtil.of(purchaseOrderList)
                 .mapToInt(this::updatePurchaseOrder)
                 .sum();
@@ -102,6 +126,9 @@ public class PurchaseOrderServiceImpl implements IPurchaseOrderService {
      */
     @Override
     public int deletePurchaseOrderByPurchaseOrderIds(Long[] purchaseOrderIds) {
+        for (Long purchaseOrderId : purchaseOrderIds) {
+            deleteRel(purchaseOrderId);
+        }
         return purchaseOrderMapper.deletePurchaseOrderByPurchaseOrderIds(purchaseOrderIds);
     }
 
@@ -113,6 +140,7 @@ public class PurchaseOrderServiceImpl implements IPurchaseOrderService {
      */
     @Override
     public int deletePurchaseOrderByPurchaseOrderId(Long purchaseOrderId) {
+        deleteRel(purchaseOrderId);
         return purchaseOrderMapper.deletePurchaseOrderByPurchaseOrderId(purchaseOrderId);
     }
 

@@ -79,4 +79,6 @@ public interface ContainerMapper {
     int deleteTransport(@Param("containerId") Long containerId);
 
     int deleteSales(@Param("containerId") Long containerId);
+
+    List<Container> selectContainerByPurchaseOrderId(@Param("purchaseOrderId") Long purchaseOrderId);
 }
