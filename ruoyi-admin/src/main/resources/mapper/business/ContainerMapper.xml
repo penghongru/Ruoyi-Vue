@@ -157,4 +157,19 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             #{containerId}
         </foreach>
     </delete>
+    <delete id="deletePurchase">
+        delete from jiayuhua_rel_container_purchase where container_id = #{containerId}
+    </delete>
+    <delete id="deleteStorage">
+        delete from jiayuhua_rel_container_storage where container_id = #{containerId}
+    </delete>
+    <delete id="deleteOutbound">
+        delete from jiayuhua_rel_container_outbound where container_id = #{containerId}
+    </delete>
+    <delete id="deleteTransport">
+        delete from jiayuhua_rel_container_transport where container_id = #{containerId}
+    </delete>
+    <delete id="deleteSales">
+        delete from jiayuhua_rel_container_sales where container_id = #{containerId}
+    </delete>
 </mapper>

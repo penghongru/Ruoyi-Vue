@@ -1,7 +1,7 @@
 package com.ruoyi.business.service.impl;
 
 import com.ruoyi.business.domain.*;
-import com.ruoyi.business.domain.request.body.ContainerInsert;
+import com.ruoyi.business.domain.request.body.ContainerEdit;
 import com.ruoyi.business.domain.request.body.ContainerQuery;
 import com.ruoyi.business.mapper.*;
 import com.ruoyi.business.service.IContainerService;
@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -109,20 +110,32 @@ public class ContainerServiceImpl implements IContainerService {
      */
     @Transactional
     @Override
-    public int insertContainer(ContainerInsert container) {
+    public int insertContainer(ContainerEdit container) {
         int result = containerMapper.insertContainer(container);
+        addContainerRel(container);
+        return result;
+    }
+
+    private void addContainerRel(ContainerEdit container) {
         Long containerId = container.getContainerId();
         containerMapper.addPurchase(containerId, container.getPurchaseOrderIds());
         containerMapper.addStorage(containerId, container.getStorageOrderIds());
         containerMapper.addOutbound(containerId, container.getOutboundOrderIds());
         containerMapper.addTransport(containerId, container.getTransportIds());
         containerMapper.addSales(containerId, container.getSalesOrderIds());
-        return result;
+    }
+
+    private void deleteContainerRel(Long containerId) {
+        containerMapper.deletePurchase(containerId);
+        containerMapper.deleteStorage(containerId);
+        containerMapper.deleteOutbound(containerId);
+        containerMapper.deleteTransport(containerId);
+        containerMapper.deleteSales(containerId);
     }
 
     @Transactional
     @Override
-    public int insertContainerBatch(List<ContainerInsert> containerList) {
+    public int insertContainerBatch(List<ContainerEdit> containerList) {
         return StreamUtil.of(containerList)
                 .mapToInt(this::insertContainer)
                 .sum();
@@ -135,13 +148,16 @@ public class ContainerServiceImpl implements IContainerService {
      * @return 结果
      */
     @Override
-    public int updateContainer(Container container) {
-        return containerMapper.updateContainer(container);
+    public int updateContainer(ContainerEdit container) {
+        int result = containerMapper.updateContainer(container);
+        deleteContainerRel(container.getContainerId());
+        addContainerRel(container);
+        return result;
     }
 
     @Transactional
     @Override
-    public int updateContainerBatch(List<Container> containerList) {
+    public int updateContainerBatch(List<ContainerEdit> containerList) {
         return StreamUtil.of(containerList)
                 .mapToInt(this::updateContainer)
                 .sum();
@@ -155,6 +171,7 @@ public class ContainerServiceImpl implements IContainerService {
      */
     @Override
     public int deleteContainerByContainerIds(Long[] containerIds) {
+        Arrays.stream(containerIds).forEach(this::deleteContainerRel);
         return containerMapper.deleteContainerByContainerIds(containerIds);
     }
 
@@ -166,6 +183,7 @@ public class ContainerServiceImpl implements IContainerService {
      */
     @Override
     public int deleteContainerByContainerId(Long containerId) {
+        deleteContainerRel(containerId);
         return containerMapper.deleteContainerByContainerId(containerId);
     }
 }
