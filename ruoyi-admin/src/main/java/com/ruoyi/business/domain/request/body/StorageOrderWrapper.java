@@ -1,0 +1,66 @@
+package com.ruoyi.business.domain.request.body;
+
+import com.ruoyi.business.domain.*;
+import com.ruoyi.business.utils.impl.IWrapper;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+
+import java.util.List;
+
+@ApiModel("入库单模型")
+public class StorageOrderWrapper extends StorageOrder implements IWrapper<StorageOrder> {
+
+    public StorageOrderWrapper(StorageOrder storageOrder) {
+        copySource(storageOrder);
+    }
+
+    private Float stack;
+    private Double productPrice;
+    
+    @ApiModelProperty("入库单关联的集装箱")
+    private List<Container> containers;
+    @ApiModelProperty("入库单关联的集装箱采购单信息,仅展示用")
+    private List<PurchaseOrder> purchaseOrders;
+    @ApiModelProperty("入库单关联的出库单信息,仅展示用")
+    private List<RelOutboundWrapper> outboundOrders;
+
+    public Float getStack() {
+        return stack;
+    }
+
+    public void setStack(Float stack) {
+        this.stack = stack;
+    }
+
+    public Double getProductPrice() {
+        return productPrice;
+    }
+
+    public void setProductPrice(Double productPrice) {
+        this.productPrice = productPrice;
+    }
+
+    public List<Container> getContainers() {
+        return containers;
+    }
+
+    public void setContainers(List<Container> containers) {
+        this.containers = containers;
+    }
+
+    public List<PurchaseOrder> getPurchaseOrders() {
+        return purchaseOrders;
+    }
+
+    public void setPurchaseOrders(List<PurchaseOrder> purchaseOrders) {
+        this.purchaseOrders = purchaseOrders;
+    }
+
+    public List<RelOutboundWrapper> getOutboundOrders() {
+        return outboundOrders;
+    }
+
+    public void setOutboundOrders(List<RelOutboundWrapper> outboundOrders) {
+        this.outboundOrders = outboundOrders;
+    }
+}

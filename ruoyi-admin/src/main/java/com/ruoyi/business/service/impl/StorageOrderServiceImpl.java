@@ -1,7 +1,12 @@
 package com.ruoyi.business.service.impl;
 
+import com.ruoyi.business.domain.Container;
 import com.ruoyi.business.domain.PurchaseOrder;
 import com.ruoyi.business.domain.StorageOrder;
+import com.ruoyi.business.domain.request.body.ContainerQuery;
+import com.ruoyi.business.domain.request.body.StorageOrderWrapper;
+import com.ruoyi.business.mapper.ContainerMapper;
+import com.ruoyi.business.mapper.OutboundOrderMapper;
 import com.ruoyi.business.mapper.PurchaseOrderMapper;
 import com.ruoyi.business.mapper.StorageOrderMapper;
 import com.ruoyi.business.service.IStorageOrderService;
@@ -29,6 +34,12 @@ public class StorageOrderServiceImpl implements IStorageOrderService {
     @Resource
     private PurchaseOrderMapper purchaseOrderMapper;
 
+    @Resource
+    private ContainerMapper containerMapper;
+
+    @Resource
+    private OutboundOrderMapper outboundOrderMapper;
+
     /**
      * 查询入库单
      *
@@ -36,8 +47,15 @@ public class StorageOrderServiceImpl implements IStorageOrderService {
      * @return 入库单
      */
     @Override
-    public StorageOrder selectStorageOrderByStorageOrderId(Long storageOrderId) {
-        return storageOrderMapper.selectStorageOrderByStorageOrderId(storageOrderId);
+    public StorageOrderWrapper selectStorageOrderByStorageOrderId(Long storageOrderId) {
+        StorageOrder storageOrder = storageOrderMapper.selectStorageOrderByStorageOrderId(storageOrderId);
+        StorageOrderWrapper storageOrderWrapper = new StorageOrderWrapper(storageOrder);
+        ContainerQuery containerQuery = new ContainerQuery();
+        containerQuery.setStorageOrderId(storageOrderId);
+        storageOrderWrapper.setContainers(containerMapper.selectContainerList(containerQuery));
+        storageOrderWrapper.setPurchaseOrders(selectPurchaseOrderByStorageOrderId(storageOrderId));
+        storageOrderWrapper.setOutboundOrders(outboundOrderMapper.selectRelOutboundOrderByStorageOrderId(storageOrderId));
+        return storageOrderWrapper;
     }
 
     /**
@@ -57,14 +75,27 @@ public class StorageOrderServiceImpl implements IStorageOrderService {
      * @param storageOrder 入库单
      * @return 结果
      */
+    @Transactional
     @Override
-    public int insertStorageOrder(StorageOrder storageOrder) {
-        return storageOrderMapper.insertStorageOrder(storageOrder);
+    public int insertStorageOrder(StorageOrderWrapper storageOrder) {
+        int result = storageOrderMapper.insertStorageOrder(storageOrder);
+        addRel(storageOrder);
+        return result;
+    }
+
+    private void addRel(StorageOrderWrapper storageOrderWrapper) {
+        storageOrderMapper.addContainer(storageOrderWrapper.getStorageOrderId(), storageOrderWrapper.getContainers().stream().map(Container::getContainerId).collect(Collectors.toList()));
+        storageOrderMapper.addOutbound(storageOrderWrapper.getStorageOrderId(), storageOrderWrapper.getOutboundOrders());
+    }
+
+    private void deleteRel(Long storageOrderId) {
+        storageOrderMapper.deleteContainer(storageOrderId,null);
+        storageOrderMapper.deleteOutbound(storageOrderId);
     }
 
     @Transactional
     @Override
-    public int insertStorageOrderBatch(List<StorageOrder> storageOrderList) {
+    public int insertStorageOrderBatch(List<StorageOrderWrapper> storageOrderList) {
         return StreamUtil.of(storageOrderList)
                 .mapToInt(this::insertStorageOrder)
                 .sum();
@@ -76,14 +107,18 @@ public class StorageOrderServiceImpl implements IStorageOrderService {
      * @param storageOrder 入库单
      * @return 结果
      */
+    @Transactional
     @Override
-    public int updateStorageOrder(StorageOrder storageOrder) {
-        return storageOrderMapper.updateStorageOrder(storageOrder);
+    public int updateStorageOrder(StorageOrderWrapper storageOrder) {
+        int result = storageOrderMapper.updateStorageOrder(storageOrder);
+        deleteRel(storageOrder.getStorageOrderId());
+        addRel(storageOrder);
+        return result;
     }
 
     @Transactional
     @Override
-    public int updateStorageOrderBatch(List<StorageOrder> storageOrderList) {
+    public int updateStorageOrderBatch(List<StorageOrderWrapper> storageOrderList) {
         return StreamUtil.of(storageOrderList)
                 .mapToInt(this::updateStorageOrder)
                 .sum();
@@ -97,6 +132,9 @@ public class StorageOrderServiceImpl implements IStorageOrderService {
      */
     @Override
     public int deleteStorageOrderByStorageOrderIds(Long[] storageOrderIds) {
+        for (Long storageOrderId : storageOrderIds) {
+            deleteRel(storageOrderId);
+        }
         return storageOrderMapper.deleteStorageOrderByStorageOrderIds(storageOrderIds);
     }
 
@@ -108,6 +146,7 @@ public class StorageOrderServiceImpl implements IStorageOrderService {
      */
     @Override
     public int deleteStorageOrderByStorageOrderId(Long storageOrderId) {
+        deleteRel(storageOrderId);
         return storageOrderMapper.deleteStorageOrderByStorageOrderId(storageOrderId);
     }
 

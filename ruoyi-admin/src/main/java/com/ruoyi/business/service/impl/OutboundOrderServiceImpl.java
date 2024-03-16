@@ -2,8 +2,8 @@ package com.ruoyi.business.service.impl;
 
 import com.ruoyi.business.domain.OutboundOrder;
 import com.ruoyi.business.domain.PurchaseOrder;
-import com.ruoyi.business.domain.StorageOrderWrapper;
 import com.ruoyi.business.domain.request.body.RelOutboundStorage;
+import com.ruoyi.business.domain.request.body.StorageOrderWrapper;
 import com.ruoyi.business.mapper.OutboundOrderMapper;
 import com.ruoyi.business.mapper.PurchaseOrderMapper;
 import com.ruoyi.business.mapper.StorageOrderMapper;

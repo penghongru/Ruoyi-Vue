@@ -1,6 +1,7 @@
 package com.ruoyi.business.controller;
 
 import com.ruoyi.business.domain.StorageOrder;
+import com.ruoyi.business.domain.request.body.StorageOrderWrapper;
 import com.ruoyi.business.service.IStorageOrderService;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
@@ -83,7 +84,7 @@ public class StorageOrderController extends BaseController {
     @PreAuthorize("@ss.hasPermi('business:storage_order:add')")
     @Log(title = "入库单", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@RequestBody StorageOrder storageOrder) {
+    public AjaxResult add(@RequestBody StorageOrderWrapper storageOrder) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
         storageOrder.setCreateBy(username);
@@ -97,7 +98,7 @@ public class StorageOrderController extends BaseController {
     @PreAuthorize("@ss.hasPermi('business:storage_order:add')")
     @Log(title = "入库单", businessType = BusinessType.INSERT)
     @PostMapping("/batch")
-    public AjaxResult addBatch(@RequestBody List<StorageOrder> storageOrderList) {
+    public AjaxResult addBatch(@RequestBody List<StorageOrderWrapper> storageOrderList) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
         StreamUtil.of(storageOrderList).forEach(storageOrder -> {
@@ -113,7 +114,7 @@ public class StorageOrderController extends BaseController {
     @PreAuthorize("@ss.hasPermi('business:storage_order:edit')")
     @Log(title = "入库单", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@RequestBody StorageOrder storageOrder) {
+    public AjaxResult edit(@RequestBody StorageOrderWrapper storageOrder) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
         storageOrder.setUpdateBy(username);
@@ -125,7 +126,7 @@ public class StorageOrderController extends BaseController {
     @PreAuthorize("@ss.hasPermi('business:storage_order:edit')")
     @Log(title = "入库单", businessType = BusinessType.UPDATE)
     @PutMapping("/batch")
-    public AjaxResult editBatch(@RequestBody List<StorageOrder> storageOrderList) {
+    public AjaxResult editBatch(@RequestBody List<StorageOrderWrapper> storageOrderList) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
         StreamUtil.of(storageOrderList).forEach(storageOrder -> {

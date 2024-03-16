@@ -1,0 +1,23 @@
+package com.ruoyi.business.domain.request.body;
+
+import com.ruoyi.business.domain.*;
+import com.ruoyi.business.utils.impl.IWrapper;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+
+import java.util.List;
+
+@ApiModel("出库单模型")
+public class OutboundOrderWrapper extends OutboundOrder implements IWrapper<OutboundOrder> {
+
+
+    @ApiModelProperty("出库单关联的集装箱")
+    private List<Container> containers;
+    @ApiModelProperty("出库单关联的集装箱采购单信息,仅展示用")
+    private List<PurchaseOrder> purchaseOrders;
+    @ApiModelProperty("出库单关联的入库单信息")
+    private List<RelStorageWrapper> storageWrappers;
+
+
+
+}

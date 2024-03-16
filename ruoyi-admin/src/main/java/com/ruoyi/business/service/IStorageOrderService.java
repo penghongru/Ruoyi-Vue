@@ -2,6 +2,7 @@ package com.ruoyi.business.service;
 
 import com.ruoyi.business.domain.PurchaseOrder;
 import com.ruoyi.business.domain.StorageOrder;
+import com.ruoyi.business.domain.request.body.StorageOrderWrapper;
 
 import java.util.List;
 
@@ -18,7 +19,7 @@ public interface IStorageOrderService {
      * @param storageOrderId 入库单主键
      * @return 入库单
      */
-    StorageOrder selectStorageOrderByStorageOrderId(Long storageOrderId);
+    StorageOrderWrapper selectStorageOrderByStorageOrderId(Long storageOrderId);
 
     /**
      * 查询入库单列表
@@ -34,7 +35,7 @@ public interface IStorageOrderService {
      * @param storageOrder 入库单
      * @return 结果
      */
-    int insertStorageOrder(StorageOrder storageOrder);
+    int insertStorageOrder(StorageOrderWrapper storageOrder);
 
     /**
      * 批量新增入库单
@@ -42,7 +43,7 @@ public interface IStorageOrderService {
      * @param storageOrderList 入库单集合
      * @return 结果
      */
-    int insertStorageOrderBatch(List<StorageOrder> storageOrderList);
+    int insertStorageOrderBatch(List<StorageOrderWrapper> storageOrderList);
 
     /**
      * 修改入库单
@@ -50,7 +51,7 @@ public interface IStorageOrderService {
      * @param storageOrder 入库单
      * @return 结果
      */
-    int updateStorageOrder(StorageOrder storageOrder);
+    int updateStorageOrder(StorageOrderWrapper storageOrder);
 
     /**
      * 批量修改入库单
@@ -58,7 +59,7 @@ public interface IStorageOrderService {
      * @param storageOrderList 入库单集合
      * @return 结果
      */
-    int updateStorageOrderBatch(List<StorageOrder> storageOrderList);
+    int updateStorageOrderBatch(List<StorageOrderWrapper> storageOrderList);
 
     /**
      * 批量删除入库单

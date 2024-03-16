@@ -111,14 +111,23 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             (#{storageOrderId},#{containerId},now())
         </foreach>
     </insert>
+    <insert id="addOutbound">
+        insert into jiayuhua_rel_outbound_storage (storage_order_id, outbound_order_id, product_count, create_time)
+        values
+        <foreach collection="outboundOrders" item="outboundOrder" separator=",">
+            (#{storageOrderId},#{outboundOrder.outboundOrderId},#{outboundOrder.productCount},now())
+        </foreach>
+    </insert>
     <delete id="deleteContainer">
         delete from jiayuhua_rel_container_storage
         where
         storage_id = #{storageOrderId}
+        <if test="containerIds != null">
         and container_id in
-        <foreach collection="containerIds" open="(" close=")" separator="," item="containerId">
-            #{containerId}
-        </foreach>
+            <foreach collection="containerIds" open="(" close=")" separator="," item="containerId">
+                #{containerId}
+            </foreach>
+        </if>
     </delete>
 
 
@@ -149,5 +158,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <foreach item="storageOrderId" collection="array" open="(" separator="," close=")">
             #{storageOrderId}
         </foreach>
+    </delete>
+    <delete id="deleteOutbound">
+        delete from jiayuhua_rel_outbound_storage where storage_order_id = #{storageOrderId}
     </delete>
 </mapper>

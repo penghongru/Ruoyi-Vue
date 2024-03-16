@@ -1,6 +1,7 @@
 package com.ruoyi.business.mapper;
 
 import com.ruoyi.business.domain.StorageOrder;
+import com.ruoyi.business.domain.request.body.RelOutboundWrapper;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
@@ -73,4 +74,8 @@ public interface StorageOrderMapper {
     Float sumStorageOrderOutbound(@Param("storageOrderId") Long storageOrderId);
 
     Double selectStorageOrderProductPrice(@Param("storageOrderId") Long storageOrderId);
+
+    int addOutbound(@Param("storageOrderId") Long storageOrderId, @Param("outboundOrders") List<RelOutboundWrapper> outboundOrders);
+
+    int deleteOutbound(@Param("storageOrderId") Long storageOrderId);
 }

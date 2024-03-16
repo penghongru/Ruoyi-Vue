@@ -17,10 +17,46 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="updateBy"    column="update_by"    />
         <result property="updateTime"    column="update_time"    />
     </resultMap>
+    
+    <resultMap id="RelOutboundOrder" type="com.ruoyi.business.domain.request.body.RelOutboundWrapper">
+        <result property="outboundOrderId"    column="outbound_order_id"    />
+        <result property="companyId"    column="company_id"    />
+        <result property="companyName"    column="company_name"    />
+        <result property="outboundDate"    column="outbound_date"    />
+        <result property="orderStatus"    column="order_status"    />
+        <result property="feeInfo"    column="fee_info"    />
+        <result property="remark"    column="remark"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="productCount"    column="product_count"    />
+
+    </resultMap>
 
     <sql id="selectOutboundOrderVo">
         select outbound_order_id, company_id, company_name, outbound_date, order_status, fee_info, remark, create_by, create_time, update_by, update_time from jiayuhua_outbound_order
     </sql>
+
+    <select id="selectRelOutboundOrderByStorageOrderId" resultType="com.ruoyi.business.domain.request.body.RelOutboundWrapper">
+        select
+            outbount.outbound_order_id as outbound_order_id,
+            outbount.company_id as company_id,
+            outbount.company_name as company_name,
+            outbount.outbound_date as outbound_date,
+            outbount.order_status as order_status,
+            outbount.fee_info as fee_info,
+            outbount.remark as remark,
+            outbount.create_by as create_by,
+            outbount.create_time as create_time,
+            outbount.update_by as update_by,
+            outbount.update_time as update_time,
+            rel.product_count as product_count
+        from jiayuhua_rel_outbound_storage rel
+            left join jiayuhua_outbound_order outbount
+                on rel.outbound_order_id = outbount.outbound_order_id
+        where rel.storage_order_id = #{storageOrderId}
+    </select>
 
     <select id="selectOutboundOrderList" parameterType="OutboundOrder" resultMap="OutboundOrderResult">
         <include refid="selectOutboundOrderVo"/>

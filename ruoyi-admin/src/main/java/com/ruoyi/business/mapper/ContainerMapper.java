@@ -1,6 +1,7 @@
 package com.ruoyi.business.mapper;
 
 import com.ruoyi.business.domain.Container;
+import com.ruoyi.business.domain.request.body.ContainerQuery;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
@@ -26,7 +27,7 @@ public interface ContainerMapper {
      * @param container 集装箱
      * @return 集装箱集合
      */
-    List<Container> selectContainerList(Container container);
+    List<Container> selectContainerList(ContainerQuery container);
 
     /**
      * 新增集装箱
