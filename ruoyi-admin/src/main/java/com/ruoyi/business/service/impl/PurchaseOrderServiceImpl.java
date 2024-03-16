@@ -158,9 +158,8 @@ public class PurchaseOrderServiceImpl implements IPurchaseOrderService {
     public int addContainer(Long purchaseOrderId, String containerIds) {
         List<Long> containerIdList = Optional.of(containerIds)
                 .map(ids -> ids.split(","))
-                .map(Arrays::asList)
-                .orElse(Collections.emptyList())
-                .stream()
+                .map(Stream::of)
+                .orElse(Stream.empty())
                 .map(Long::parseLong)
                 .collect(Collectors.toList());
         if (containerIdList.isEmpty()) {
@@ -173,9 +172,8 @@ public class PurchaseOrderServiceImpl implements IPurchaseOrderService {
     public int deleteContainer(Long purchaseOrderId, String containerIds) {
         List<Long> containerIdList = Optional.of(containerIds)
                 .map(ids -> ids.split(","))
-                .map(Arrays::asList)
-                .orElse(Collections.emptyList())
-                .stream()
+                .map(Stream::of)
+                .orElse(Stream.empty())
                 .map(Long::parseLong)
                 .collect(Collectors.toList());
         if (containerIdList.isEmpty()) {
@@ -188,9 +186,8 @@ public class PurchaseOrderServiceImpl implements IPurchaseOrderService {
     public int addFinance(Long purchaseOrderId, String financeIds) {
         List<Long> financeIdList = Optional.of(financeIds)
                 .map(ids -> ids.split(","))
-                .map(Arrays::asList)
-                .orElse(Collections.emptyList())
-                .stream()
+                .map(Stream::of)
+                .orElse(Stream.empty())
                 .map(Long::parseLong)
                 .collect(Collectors.toList());
         if (financeIdList.isEmpty()) {
@@ -203,9 +200,8 @@ public class PurchaseOrderServiceImpl implements IPurchaseOrderService {
     public int deleteFinance(Long purchaseOrderId, String financeIds) {
         List<Long> financeIdList = Optional.of(financeIds)
                 .map(ids -> ids.split(","))
-                .map(Arrays::asList)
-                .orElse(Collections.emptyList())
-                .stream()
+                .map(Stream::of)
+                .orElse(Stream.empty())
                 .map(Long::parseLong)
                 .collect(Collectors.toList());
         if (financeIdList.isEmpty()) {
