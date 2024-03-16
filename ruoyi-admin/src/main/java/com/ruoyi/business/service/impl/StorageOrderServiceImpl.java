@@ -15,6 +15,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -84,12 +86,19 @@ public class StorageOrderServiceImpl implements IStorageOrderService {
     }
 
     private void addRel(StorageOrderWrapper storageOrderWrapper) {
-        storageOrderMapper.addContainer(storageOrderWrapper.getStorageOrderId(), storageOrderWrapper.getContainers().stream().map(Container::getContainerId).collect(Collectors.toList()));
-        storageOrderMapper.addOutbound(storageOrderWrapper.getStorageOrderId(), storageOrderWrapper.getOutboundOrders());
+        storageOrderMapper.addContainer(storageOrderWrapper.getStorageOrderId(),
+                Optional.of(storageOrderWrapper).map(StorageOrderWrapper::getContainers)
+                        .map(Collection::stream)
+                        .orElse(Stream.empty())
+                        .map(Container::getContainerId).collect(Collectors.toList()));
+        storageOrderMapper.addOutbound(storageOrderWrapper.getStorageOrderId(),
+                Optional.of(storageOrderWrapper)
+                        .map(StorageOrderWrapper::getOutboundOrders)
+                        .orElse(Collections.emptyList()));
     }
 
     private void deleteRel(Long storageOrderId) {
-        storageOrderMapper.deleteContainer(storageOrderId,null);
+        storageOrderMapper.deleteContainer(storageOrderId, null);
         storageOrderMapper.deleteOutbound(storageOrderId);
     }
 

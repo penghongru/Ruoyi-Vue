@@ -13,11 +13,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * 采购单Service业务层处理
@@ -86,8 +84,20 @@ public class PurchaseOrderServiceImpl implements IPurchaseOrderService {
     }
 
     private void addRel(PurchaseOrderWrapper purchaseOrder) {
-        purchaseOrderMapper.addContainer(purchaseOrder.getPurchaseOrderId(), purchaseOrder.getContainers().stream().map(Container::getContainerId).collect(Collectors.toList()));
-        purchaseOrderMapper.addFinance(purchaseOrder.getPurchaseOrderId(), purchaseOrder.getFinanceAgreements().stream().map(FinanceAgreement::getFinanceAgreementId).collect(Collectors.toList()));
+        purchaseOrderMapper.addContainer(purchaseOrder.getPurchaseOrderId(),
+                Optional.of(purchaseOrder)
+                        .map(PurchaseOrderWrapper::getContainers)
+                        .map(Collection::stream)
+                        .orElse(Stream.empty())
+                        .map(Container::getContainerId)
+                        .collect(Collectors.toList()));
+        purchaseOrderMapper.addFinance(purchaseOrder.getPurchaseOrderId(),
+                Optional.of(purchaseOrder)
+                        .map(PurchaseOrderWrapper::getFinanceAgreements)
+                        .map(Collection::stream)
+                        .orElse(Stream.empty())
+                        .map(FinanceAgreement::getFinanceAgreementId)
+                        .collect(Collectors.toList()));
     }
 
 

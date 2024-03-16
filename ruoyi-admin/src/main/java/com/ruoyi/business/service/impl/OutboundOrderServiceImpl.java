@@ -83,7 +83,13 @@ public class OutboundOrderServiceImpl implements IOutboundOrderService {
     }
 
     private void addRel(OutboundOrderWrapper outboundOrderWrapper) {
-        outboundOrderMapper.addContainer(outboundOrderWrapper.getOutboundOrderId(), outboundOrderWrapper.getContainers().stream().map(Container::getContainerId).collect(Collectors.toList()));
+        outboundOrderMapper.addContainer(outboundOrderWrapper.getOutboundOrderId(),
+                Optional.of(outboundOrderWrapper)
+                        .map(OutboundOrderWrapper::getContainers)
+                        .map(Collection::stream)
+                        .orElse(Stream.empty())
+                        .map(Container::getContainerId)
+                        .collect(Collectors.toList()));
         List<RelOutboundStorage> relBatch = new ArrayList<>();
         for (RelStorageWrapper storageWrapper : outboundOrderWrapper.getStorageWrappers()) {
             relBatch.add(new RelOutboundStorage(storageWrapper.getStorageOrderId(), outboundOrderWrapper.getOutboundOrderId(), storageWrapper.getProductCount()));
