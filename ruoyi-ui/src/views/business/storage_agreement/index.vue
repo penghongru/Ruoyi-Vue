@@ -1,21 +1,33 @@
 <template>
   <div class="app-container">
     <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small">
-      <el-form-item label="仓库公司id" prop="companyId">
-        <el-input
-          v-model="queryParams.companyId"
-          clearable
-          placeholder="请输入仓库公司id"
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
+<!--      <el-form-item label="仓库公司id" prop="companyId">-->
+
+
+<!--        <el-input-->
+<!--          v-model="queryParams.companyId"-->
+<!--          clearable-->
+<!--          placeholder="请输入仓库公司id"-->
+<!--          @keyup.enter.native="handleQuery"-->
+<!--        />-->
+<!--      </el-form-item>-->
+
       <el-form-item label="仓库名称" prop="companyName">
-        <el-input
-          v-model="queryParams.companyName"
-          clearable
-          placeholder="请输入仓库名称"
-          @keyup.enter.native="handleQuery"
-        />
+        <div @click="selectUserClick('1')">
+          <el-input
+            v-model="queryParams.companyName"
+            placeholder="请输入仓库名称"
+            clearable
+            readonly
+            @keyup.enter.native="handleQuery"
+          />
+        </div>
+<!--        <el-input-->
+<!--          v-model="queryParams.companyName"-->
+<!--          clearable-->
+<!--          placeholder="请输入仓库名称"-->
+<!--          @keyup.enter.native="handleQuery"-->
+<!--        />-->
       </el-form-item>
       <el-form-item label="协议类型: 0-租赁;1-周转" prop="agreementType">
         <el-select v-model="queryParams.agreementType" clearable placeholder="请选择协议类型: 0-租赁;1-周转">
@@ -287,108 +299,178 @@
     />
 
     <!-- 添加或修改仓储协议对话框 -->
-    <el-dialog :title="title" :visible.sync="open" append-to-body width="500px">
-      <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="仓库公司id" prop="companyId">
-          <el-input v-model="form.companyId" placeholder="请输入仓库公司id"/>
-        </el-form-item>
-        <el-form-item label="仓库名称" prop="companyName">
-          <el-input v-model="form.companyName" placeholder="请输入仓库名称"/>
-        </el-form-item>
-        <el-form-item label="协议类型: 0-租赁;1-周转" prop="agreementType">
-          <el-select v-model="form.agreementType" placeholder="请选择协议类型: 0-租赁;1-周转">
-            <el-option
-              v-for="dict in dict.type.jiayuhua_storage_agreement_type"
-              :key="dict.value"
-              :label="dict.label"
-              :value="dict.value"
-            ></el-option>
-          </el-select>
-        </el-form-item>
-        <el-form-item label="租金" prop="rentFee">
-          <el-input v-model="form.rentFee" placeholder="请输入租金"/>
-        </el-form-item>
-        <el-form-item label="协议开始时间" prop="agreementStartDate">
-          <el-date-picker v-model="form.agreementStartDate"
-                          clearable
-                          placeholder="请选择协议开始时间"
-                          type="date"
-                          value-format="yyyy-MM-dd">
-          </el-date-picker>
-        </el-form-item>
-        <el-form-item label="协议结束时间" prop="agreementEndDate">
-          <el-date-picker v-model="form.agreementEndDate"
-                          clearable
-                          placeholder="请选择协议结束时间"
-                          type="date"
-                          value-format="yyyy-MM-dd">
-          </el-date-picker>
-        </el-form-item>
-        <el-form-item label="免费周转天数" prop="freeDays">
-          <el-input v-model="form.freeDays" placeholder="请输入免费周转天数"/>
-        </el-form-item>
-        <el-form-item label="超期收费类型: 0-固定收费;1-阶梯收费" prop="overFeeType">
-          <el-select v-model="form.overFeeType" placeholder="请选择超期收费类型: 0-固定收费;1-阶梯收费">
-            <el-option
-              v-for="dict in dict.type.jiayuhua_product_action_fee_type"
-              :key="dict.value"
-              :label="dict.label"
-              :value="dict.value"
-            ></el-option>
-          </el-select>
-        </el-form-item>
-        <el-form-item label="超期收费规则" prop="overFeeUnit">
-          <el-input v-model="form.overFeeUnit" placeholder="请输入超期收费规则"/>
-        </el-form-item>
-        <el-form-item label="装箱收费类型: 0-按箱收费;1-按吨收费" prop="packageFeeType">
-          <el-select v-model="form.packageFeeType" placeholder="请选择装箱收费类型: 0-按箱收费;1-按吨收费">
-            <el-option
-              v-for="dict in dict.type.jiayuhua_product_action_fee_type"
-              :key="dict.value"
-              :label="dict.label"
-              :value="dict.value"
-            ></el-option>
-          </el-select>
-        </el-form-item>
-        <el-form-item label="装箱收费单位费用" prop="packageFeeUnit">
-          <el-input v-model="form.packageFeeUnit" placeholder="请输入装箱收费单位费用"/>
-        </el-form-item>
-        <el-form-item label="库磅收费类型: 0-按箱收费;1-按吨收费" prop="poundFeeType">
-          <el-select v-model="form.poundFeeType" placeholder="请选择库磅收费类型: 0-按箱收费;1-按吨收费">
-            <el-option
-              v-for="dict in dict.type.jiayuhua_product_action_fee_type"
-              :key="dict.value"
-              :label="dict.label"
-              :value="dict.value"
-            ></el-option>
-          </el-select>
-        </el-form-item>
-        <el-form-item label="库磅收费单位费用" prop="poundFeeUnit">
-          <el-input v-model="form.poundFeeUnit" placeholder="请输入库磅收费单位费用"/>
-        </el-form-item>
-        <el-form-item label="过筛收费类型: 0-按箱收费;1-按吨收费" prop="filterFeeType">
-          <el-select v-model="form.filterFeeType" placeholder="请选择过筛收费类型: 0-按箱收费;1-按吨收费">
-            <el-option
-              v-for="dict in dict.type.jiayuhua_product_action_fee_type"
-              :key="dict.value"
-              :label="dict.label"
-              :value="dict.value"
-            ></el-option>
-          </el-select>
-        </el-form-item>
-        <el-form-item label="过筛收费单位费用" prop="filterFeeUnit">
-          <el-input v-model="form.filterFeeUnit" placeholder="请输入过筛收费单位费用"/>
-        </el-form-item>
-        <el-form-item label="包到港: 0-否;1-是" prop="coverToPort">
-          <el-select v-model="form.coverToPort" placeholder="请选择包到港: 0-否;1-是">
-            <el-option
-              v-for="dict in dict.type.sys_yes_no"
-              :key="dict.value"
-              :label="dict.label"
-              :value="dict.value"
-            ></el-option>
-          </el-select>
-        </el-form-item>
+    <el-dialog :title="title" :visible.sync="open" append-to-body width="60%">
+      <el-form ref="form" :model="form" :rules="rules" label-width="80px" label-position="top">
+
+        <el-row :gutter="20">
+          <el-col :span="6">
+            <el-form-item label="仓库名称" prop="companyName">
+              <div style="width: 220px"  @click="selectUserClick('0')" >
+                <el-input
+                  v-model="form.companyName"
+                  placeholder="请输入仓库名称"
+                  clearable
+                  readonly
+                  @keyup.enter.native="handleQuery"
+                />
+              </div>
+
+            </el-form-item>
+          </el-col>
+          <el-col :span="6" >
+            <el-form-item label="协议类型" prop="agreementType"  >
+                <el-select v-model="form.agreementType" placeholder="请选择协议类型" >
+                  <el-option
+                    v-for="dict in dict.type.jiayuhua_storage_agreement_type"
+                    :key="dict.value"
+                    :label="dict.label"
+                    :value="dict.value"
+                  ></el-option>
+                </el-select>
+
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="租金" prop="rentFee">
+                <el-input-number v-model="form.rentFee" :precision="2" :min="0"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="免费周转天数" prop="freeDays" >
+                <el-input-number v-model="form.freeDays"  :min="0" :precision="0" placeholder="请输入免费周转天数"/>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="6">
+            <el-form-item label="协议开始时间" prop="agreementStartDate" >
+
+                <el-date-picker v-model="form.agreementStartDate"
+                                clearable
+                                placeholder="请选择协议开始时间"
+                                type="date"
+                                value-format="yyyy-MM-dd">
+                </el-date-picker>
+
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+
+            <el-form-item label="协议结束时间" prop="agreementEndDate" >
+
+                <el-date-picker v-model="form.agreementEndDate"
+                                clearable
+                                placeholder="请选择协议结束时间"
+                                type="date"
+                                value-format="yyyy-MM-dd">
+                </el-date-picker>
+
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="超期收费类型" prop="overFeeType">
+
+                <el-select v-model="form.overFeeType" placeholder="请选择超期收费类型">
+                  <el-option
+                    v-for="dict in dict.type.jiayuhua_product_action_fee_type"
+                    :key="dict.value"
+                    :label="dict.label"
+                    :value="dict.value"
+                  ></el-option>
+                </el-select>
+
+
+
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="超期收费规则" prop="overFeeUnit" >
+              <div style="width: 220px">
+                <el-input v-model="form.overFeeUnit" placeholder="请输入超期收费规则"/>
+              </div>
+            </el-form-item>
+          </el-col>
+        </el-row>
+
+        <el-row :gutter="20">
+          <el-col :span="6">
+            <el-form-item label="装箱收费类型" prop="packageFeeType">
+              <el-select v-model="form.packageFeeType" placeholder="请选择装箱收费类型: 0-按箱收费;1-按吨收费">
+                <el-option
+                  v-for="dict in dict.type.jiayuhua_product_action_fee_type"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="装箱收费单位费用" prop="packageFeeUnit">
+                <el-input-number v-model="form.packageFeeUnit" :precision="2" :min="0"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="库磅收费类型" prop="poundFeeType">
+              <el-select v-model="form.poundFeeType" placeholder="请选择库磅收费类型: 0-按箱收费;1-按吨收费">
+                <el-option
+                  v-for="dict in dict.type.jiayuhua_product_action_fee_type"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="库磅收费单位费用" prop="poundFeeUnit">
+
+              <el-input-number v-model="form.poundFeeUnit" :precision="2" :min="0"/>
+            </el-form-item>
+          </el-col>
+        </el-row>
+
+        <el-row :gutter="20">
+          <el-col :span="6">
+            <el-form-item label="过筛收费类型" prop="filterFeeType">
+              <el-select v-model="form.filterFeeType" placeholder="请选择过筛收费类型: 0-按箱收费;1-按吨收费">
+                <el-option
+                  v-for="dict in dict.type.jiayuhua_product_action_fee_type"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="过筛收费单位费用" prop="filterFeeUnit">
+
+              <el-input-number v-model="form.filterFeeUnit" :precision="2" :min="0"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="包到港" prop="coverToPort">
+              <el-select v-model="form.coverToPort" placeholder="请选择包到港: 0-否;1-是">
+                <el-option
+                  v-for="dict in dict.type.sys_yes_no"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6"><div class="grid-content ep-bg-purple" /></el-col>
+        </el-row>
+
+
+
+
+
+
+
+
         <el-form-item label="备注">
           <editor v-model="form.remark" :min-height="192"/>
         </el-form-item>
@@ -397,6 +479,9 @@
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
+    </el-dialog>
+    <el-dialog title="选择仓储" :visible.sync="dialog.selectStorage" width="60vw" append-to-body>
+      <storageCompany :single-select="true" :operatingState="true" v-on:StorageCompany = 'showStorageCompany'  />
     </el-dialog>
   </div>
 </template>
@@ -410,11 +495,22 @@ import {
   updateStorage_agreement
 } from "@/api/business/storage_agreement";
 
+import storageCompany from "@/views/business/storage_company/index.vue";
+
 export default {
   name: "Storage_agreement",
+  components: {storageCompany},
   dicts: ['jiayuhua_storage_agreement_type', 'jiayuhua_product_action_fee_type', 'sys_yes_no'],
   data() {
     return {
+      dialog: {
+        selectStorage: false,
+      },
+
+      select: {
+        input: false,
+        query: false,
+      },
       // 遮罩层
       loading: true,
       // 选中数组
@@ -589,7 +685,31 @@ export default {
       this.download('business/storage_agreement/export', {
         ...this.queryParams
       }, `storage_agreement_${new Date().getTime()}.xlsx`)
-    }
+    },
+    selectUserClick(type) {
+      if (type === '0') {
+        this.select.input = true;
+      } else if (type === '1') {
+        this.select.query = true;
+      }
+      this.dialog.selectStorage = true;
+    },
+    showStorageCompany(row){
+      if (this.select.input) {
+        this.form.companyId = row.companyId;
+        this.form.companyName = row.companyName;
+      }
+      if (this.select.query) {
+        this.queryParams.companyId = row.companyId;
+        this.queryParams.companyName = row.companyName;
+      }
+      this.dialog.selectStorage = false;
+      this.select.input = false;
+      this.select.query = false;
+    },
   }
 };
 </script>
+<style scoped>
+
+</style>

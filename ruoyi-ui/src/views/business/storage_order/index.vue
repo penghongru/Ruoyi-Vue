@@ -1,21 +1,16 @@
 <template>
   <div class="app-container">
     <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small">
-      <el-form-item label="仓库id" prop="companyId">
-        <el-input
-          v-model="queryParams.companyId"
-          clearable
-          placeholder="请输入仓库id"
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
       <el-form-item label="仓库名称" prop="companyName">
-        <el-input
-          v-model="queryParams.companyName"
-          clearable
-          placeholder="请输入仓库名称"
-          @keyup.enter.native="handleQuery"
-        />
+        <div @click="selectUserClick('1')">
+          <el-input
+            v-model="queryParams.companyName"
+            placeholder="请输入仓库名称"
+            clearable
+            readonly
+            @keyup.enter.native="handleQuery"
+          />
+        </div>
       </el-form-item>
       <el-form-item label="入库日期" prop="storageDate">
         <el-date-picker v-model="queryParams.storageDate"
@@ -139,13 +134,21 @@
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
           <el-col :span="6">
-            <el-form-item label="仓库id" prop="companyId">
-              <el-input v-model="form.companyId" placeholder="请输入仓库id"/>
+            <el-form-item label="协议" prop="companyId">
+              <el-input v-model="form.storageOrderId" placeholder="请输入协议"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="仓库名称" prop="companyName">
-              <el-input v-model="form.companyName" placeholder="请输入仓库名称"/>
+              <div @click="selectUserClick('0')">
+                <el-input
+                  v-model="form.companyName"
+                  placeholder="请输入仓库名称"
+                  clearable
+                  readonly
+                  @keyup.enter.native="handleQuery"
+                />
+              </div>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -175,6 +178,9 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
+    <el-dialog title="选择仓储" :visible.sync="dialog.selectStorage" width="60vw" append-to-body>
+      <storageCompany :single-select="true" :operatingState="true" v-on:StorageCompany = 'showStorageCompany'  />
+    </el-dialog>
   </div>
 </template>
 
@@ -187,7 +193,12 @@ import {
   updateStorage_order
 } from "@/api/business/storage_order";
 
+import storageCompany from "@/views/business/storage_company/index.vue";
+
+
+
 export default {
+  components: {storageCompany},
   name: "Storage_order",
   props: {
     // 数量限制
@@ -198,6 +209,15 @@ export default {
   },
   data() {
     return {
+
+      dialog: {
+        selectStorage: false,
+      },
+
+      select: {
+        input: false,
+        query: false,
+      },
       // 遮罩层
       loading: true,
       // 选中数组
@@ -311,6 +331,7 @@ export default {
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
+          console.log('提交数据',this.form)
           if (this.form.storageOrderId != null) {
             updateStorage_order(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");
@@ -343,7 +364,51 @@ export default {
       this.download('business/storage_order/export', {
         ...this.queryParams
       }, `storage_order_${new Date().getTime()}.xlsx`)
-    }
+    },
+    selectUserClick(type) {
+      if (type === '0') {
+        this.select.input = true;
+      } else if (type === '1') {
+        this.select.query = true;
+      }
+      this.dialog.selectStorage = true;
+    },
+    // onRowClick(row) {
+    //   if (!this.singleSelect) {
+    //     return;
+    //   }
+    //
+    //   this.$emit('onSingleSelect', row)
+    // },
+    // onUserSelect(row) {
+    //   console.log('222222',row)
+    //   if (this.select.input) {
+    //     this.form.companyId = row.companyId;
+    //     this.form.companyName = row.companyName;
+    //   }
+    //   if (this.select.query) {
+    //     this.queryParams.companyId = row.companyId;
+    //     this.queryParams.companyName = row.companyName;
+    //   }
+    //   this.dialog.selectStorage = false;
+    //   this.select.input = false;
+    //   this.select.query = false;
+    // },
+
+    showStorageCompany(row){
+      if (this.select.input) {
+        this.form.companyId = row.companyId;
+        this.form.companyName = row.companyName;
+      }
+      if (this.select.query) {
+        this.queryParams.companyId = row.companyId;
+        this.queryParams.companyName = row.companyName;
+      }
+      this.dialog.selectStorage = false;
+      this.select.input = false;
+      this.select.query = false;
+    },
+
   }
 };
 </script>

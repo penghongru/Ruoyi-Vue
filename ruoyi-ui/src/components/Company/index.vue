@@ -232,7 +232,7 @@
       </el-form-item>
     </el-form>
 
-    <el-row :gutter="10" class="mb8">
+    <el-row :gutter="10" class="mb8" >
       <el-col :span="1.5">
         <el-button
           type="primary"
@@ -339,7 +339,7 @@
           <dict-tag :options="dict.type.jiayuhua_company_belong" :value="scope.row.belong"/>
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" v-if="!operatingState">
         <template v-slot="scope">
           <el-button
             size="mini"
@@ -366,7 +366,7 @@
       </el-table-column>
 
       <el-table-column v-if="type === '9'" label="拜访记录" align="center">
-        <template v-slot="scope">
+        <template v-slot="scope" >
           <el-button type="primary" icon="Search" @click="VisitLogAdd(scope.row)">拜访</el-button>
         </template>
       </el-table-column>
@@ -659,6 +659,10 @@ export default {
       type: Boolean,
       default: false,
     },
+    operatingState: {
+      type: Boolean,
+      default: false,
+    },
     type: {
       type: String,
       default: null,
@@ -783,6 +787,7 @@ export default {
       this.dialog.selectUser = true;
     },
     onRowClick(row) {
+
       if (!this.singleSelect) {
         return;
       }
