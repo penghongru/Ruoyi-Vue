@@ -1,6 +1,7 @@
 package com.ruoyi.business.controller;
 
 import com.ruoyi.business.domain.Transport;
+import com.ruoyi.business.domain.request.body.TransportWrapper;
 import com.ruoyi.business.service.ITransportService;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
@@ -62,7 +63,7 @@ public class TransportController extends BaseController {
     @PostMapping("/export")
     public void export(HttpServletResponse response, Transport transport) {
         List<Transport> list = transportService.selectTransportList(transport);
-        ExcelUtil<Transport> util = new ExcelUtil<Transport>(Transport.class);
+        ExcelUtil<Transport> util = new ExcelUtil<>(Transport.class);
         util.exportExcel(response, list, "运输数据");
     }
 
@@ -77,7 +78,7 @@ public class TransportController extends BaseController {
     @PreAuthorize("@ss.hasPermi('business:transport:add')")
     @Log(title = "运输", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@RequestBody Transport transport) {
+    public AjaxResult add(@RequestBody TransportWrapper transport) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
         transport.setCreateBy(username);
@@ -91,7 +92,7 @@ public class TransportController extends BaseController {
     @PreAuthorize("@ss.hasPermi('business:transport:add')")
     @Log(title = "运输", businessType = BusinessType.INSERT)
     @PostMapping("/batch")
-    public AjaxResult addBatch(@RequestBody List<Transport> transportList) {
+    public AjaxResult addBatch(@RequestBody List<TransportWrapper> transportList) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
         StreamUtil.of(transportList).forEach(transport -> {
@@ -107,7 +108,7 @@ public class TransportController extends BaseController {
     @PreAuthorize("@ss.hasPermi('business:transport:edit')")
     @Log(title = "运输", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@RequestBody Transport transport) {
+    public AjaxResult edit(@RequestBody TransportWrapper transport) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
         transport.setUpdateBy(username);
@@ -119,7 +120,7 @@ public class TransportController extends BaseController {
     @PreAuthorize("@ss.hasPermi('business:transport:edit')")
     @Log(title = "运输", businessType = BusinessType.UPDATE)
     @PutMapping("/batch")
-    public AjaxResult editBatch(@RequestBody List<Transport> transportList) {
+    public AjaxResult editBatch(@RequestBody List<TransportWrapper> transportList) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
         StreamUtil.of(transportList).forEach(transport -> {

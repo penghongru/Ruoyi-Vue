@@ -1,8 +1,8 @@
 package com.ruoyi.business.controller;
 
 import com.ruoyi.business.domain.*;
-import com.ruoyi.business.domain.request.body.ContainerWrapper;
 import com.ruoyi.business.domain.request.body.ContainerQuery;
+import com.ruoyi.business.domain.request.body.ContainerWrapper;
 import com.ruoyi.business.service.IContainerService;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
@@ -116,7 +116,7 @@ public class ContainerController extends BaseController {
     @PostMapping("/export")
     public void export(HttpServletResponse response, ContainerQuery container) {
         List<Container> list = containerService.selectContainerList(container);
-        ExcelUtil<Container> util = new ExcelUtil<Container>(Container.class);
+        ExcelUtil<Container> util = new ExcelUtil<>(Container.class);
         util.exportExcel(response, list, "集装箱数据");
     }
 

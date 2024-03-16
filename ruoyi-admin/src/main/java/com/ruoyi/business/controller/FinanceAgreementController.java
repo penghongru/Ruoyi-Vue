@@ -48,7 +48,7 @@ public class FinanceAgreementController extends BaseController {
     @PostMapping("/export")
     public void export(HttpServletResponse response, FinanceAgreement financeAgreement) {
         List<FinanceAgreement> list = financeAgreementService.selectFinanceAgreementList(financeAgreement);
-        ExcelUtil<FinanceAgreement> util = new ExcelUtil<FinanceAgreement>(FinanceAgreement.class);
+        ExcelUtil<FinanceAgreement> util = new ExcelUtil<>(FinanceAgreement.class);
         util.exportExcel(response, list, "融资协议数据");
     }
 

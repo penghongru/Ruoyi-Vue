@@ -66,7 +66,6 @@ public class TemplateController extends BaseController {
             response.flushBuffer();
         } catch (Exception e) {
             LOGGER.error(e.getLocalizedMessage());
-            e.printStackTrace();
         } finally {
             try {
                 if (servletOutputStream != null) {

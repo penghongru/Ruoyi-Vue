@@ -101,7 +101,7 @@ public class OutboundOrderController extends BaseController {
     @PostMapping("/export")
     public void export(HttpServletResponse response, OutboundOrder outboundOrder) {
         List<OutboundOrder> list = outboundOrderService.selectOutboundOrderList(outboundOrder);
-        ExcelUtil<OutboundOrder> util = new ExcelUtil<OutboundOrder>(OutboundOrder.class);
+        ExcelUtil<OutboundOrder> util = new ExcelUtil<>(OutboundOrder.class);
         util.exportExcel(response, list, "出库单数据");
     }
 

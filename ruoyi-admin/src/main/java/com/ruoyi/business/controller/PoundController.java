@@ -48,7 +48,7 @@ public class PoundController extends BaseController {
     @PostMapping("/export")
     public void export(HttpServletResponse response, Pound pound) {
         List<Pound> list = poundService.selectPoundList(pound);
-        ExcelUtil<Pound> util = new ExcelUtil<Pound>(Pound.class);
+        ExcelUtil<Pound> util = new ExcelUtil<>(Pound.class);
         util.exportExcel(response, list, "磅单数据");
     }
 

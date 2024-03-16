@@ -62,7 +62,7 @@ public class SalesOrderController extends BaseController {
     @PostMapping("/export")
     public void export(HttpServletResponse response, SalesOrder salesOrder) {
         List<SalesOrder> list = salesOrderService.selectSalesOrderList(salesOrder);
-        ExcelUtil<SalesOrder> util = new ExcelUtil<SalesOrder>(SalesOrder.class);
+        ExcelUtil<SalesOrder> util = new ExcelUtil<>(SalesOrder.class);
         util.exportExcel(response, list, "销售订单数据");
     }
 

@@ -48,7 +48,7 @@ public class VisitController extends BaseController {
     @PostMapping("/export")
     public void export(HttpServletResponse response, Visit visit) {
         List<Visit> list = visitService.selectVisitList(visit);
-        ExcelUtil<Visit> util = new ExcelUtil<Visit>(Visit.class);
+        ExcelUtil<Visit> util = new ExcelUtil<>(Visit.class);
         util.exportExcel(response, list, "拜访记录数据");
     }
 

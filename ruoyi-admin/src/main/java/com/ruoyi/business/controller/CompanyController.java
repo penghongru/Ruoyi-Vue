@@ -48,7 +48,7 @@ public class CompanyController extends BaseController {
     @PostMapping("/export")
     public void export(HttpServletResponse response, Company company) {
         List<Company> list = companyService.selectCompanyList(company);
-        ExcelUtil<Company> util = new ExcelUtil<Company>(Company.class);
+        ExcelUtil<Company> util = new ExcelUtil<>(Company.class);
         util.exportExcel(response, list, "仓储公司数据");
     }
 

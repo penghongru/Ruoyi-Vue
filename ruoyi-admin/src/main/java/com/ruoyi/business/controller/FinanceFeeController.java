@@ -48,7 +48,7 @@ public class FinanceFeeController extends BaseController {
     @PostMapping("/export")
     public void export(HttpServletResponse response, FinanceFee financeFee) {
         List<FinanceFee> list = financeFeeService.selectFinanceFeeList(financeFee);
-        ExcelUtil<FinanceFee> util = new ExcelUtil<FinanceFee>(FinanceFee.class);
+        ExcelUtil<FinanceFee> util = new ExcelUtil<>(FinanceFee.class);
         util.exportExcel(response, list, "财务费用数据");
     }
 

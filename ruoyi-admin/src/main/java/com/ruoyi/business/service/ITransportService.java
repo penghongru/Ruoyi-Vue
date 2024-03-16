@@ -1,6 +1,7 @@
 package com.ruoyi.business.service;
 
 import com.ruoyi.business.domain.Transport;
+import com.ruoyi.business.domain.request.body.TransportWrapper;
 
 import java.util.List;
 
@@ -17,7 +18,7 @@ public interface ITransportService {
      * @param transportId 运输主键
      * @return 运输
      */
-    Transport selectTransportByTransportId(Long transportId);
+    TransportWrapper selectTransportByTransportId(Long transportId);
 
     /**
      * 查询运输列表
@@ -33,7 +34,7 @@ public interface ITransportService {
      * @param transport 运输
      * @return 结果
      */
-    int insertTransport(Transport transport);
+    int insertTransport(TransportWrapper transport);
 
     /**
      * 批量新增运输
@@ -41,7 +42,7 @@ public interface ITransportService {
      * @param transportList 运输集合
      * @return 结果
      */
-    int insertTransportBatch(List<Transport> transportList);
+    int insertTransportBatch(List<TransportWrapper> transportList);
 
     /**
      * 修改运输
@@ -49,7 +50,7 @@ public interface ITransportService {
      * @param transport 运输
      * @return 结果
      */
-    int updateTransport(Transport transport);
+    int updateTransport(TransportWrapper transport);
 
     /**
      * 批量修改运输
@@ -57,7 +58,7 @@ public interface ITransportService {
      * @param transportList 运输集合
      * @return 结果
      */
-    int updateTransportBatch(List<Transport> transportList);
+    int updateTransportBatch(List<TransportWrapper> transportList);
 
     /**
      * 批量删除运输

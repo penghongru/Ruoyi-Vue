@@ -48,7 +48,7 @@ public class StorageAgreementController extends BaseController {
     @PostMapping("/export")
     public void export(HttpServletResponse response, StorageAgreement storageAgreement) {
         List<StorageAgreement> list = storageAgreementService.selectStorageAgreementList(storageAgreement);
-        ExcelUtil<StorageAgreement> util = new ExcelUtil<StorageAgreement>(StorageAgreement.class);
+        ExcelUtil<StorageAgreement> util = new ExcelUtil<>(StorageAgreement.class);
         util.exportExcel(response, list, "仓储协议数据");
     }
 

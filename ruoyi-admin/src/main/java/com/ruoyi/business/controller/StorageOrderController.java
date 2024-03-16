@@ -69,7 +69,7 @@ public class StorageOrderController extends BaseController {
     @PostMapping("/export")
     public void export(HttpServletResponse response, StorageOrder storageOrder) {
         List<StorageOrder> list = storageOrderService.selectStorageOrderList(storageOrder);
-        ExcelUtil<StorageOrder> util = new ExcelUtil<StorageOrder>(StorageOrder.class);
+        ExcelUtil<StorageOrder> util = new ExcelUtil<>(StorageOrder.class);
         util.exportExcel(response, list, "入库单数据");
     }
 

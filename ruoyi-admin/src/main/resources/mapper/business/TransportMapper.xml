@@ -90,10 +90,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         delete from jiayuhua_rel_container_transport
         where
         transport_id = #{transportId}
-        and container_id in
-        <foreach collection="containerIds" open="(" close=")" separator="," item="containerId">
-            #{containerId}
-        </foreach>
+        <if test="containerIds != null">
+            and container_id in
+            <foreach collection="containerIds" open="(" close=")" separator="," item="containerId">
+                #{containerId}
+            </foreach>
+        </if>
     </delete>
 
     <update id="updateTransport" parameterType="Transport">

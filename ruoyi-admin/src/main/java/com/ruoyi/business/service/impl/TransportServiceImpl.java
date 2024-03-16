@@ -1,6 +1,12 @@
 package com.ruoyi.business.service.impl;
 
+import com.ruoyi.business.domain.Container;
 import com.ruoyi.business.domain.Transport;
+import com.ruoyi.business.domain.request.body.ContainerQuery;
+import com.ruoyi.business.domain.request.body.TransportWrapper;
+import com.ruoyi.business.mapper.ContainerMapper;
+import com.ruoyi.business.mapper.PurchaseOrderMapper;
+import com.ruoyi.business.mapper.SalesOrderMapper;
 import com.ruoyi.business.mapper.TransportMapper;
 import com.ruoyi.business.service.ITransportService;
 import com.ruoyi.common.utils.StreamUtil;
@@ -8,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -23,6 +30,12 @@ import java.util.stream.Stream;
 public class TransportServiceImpl implements ITransportService {
     @Resource
     private TransportMapper transportMapper;
+    @Resource
+    private ContainerMapper containerMapper;
+    @Resource
+    private PurchaseOrderMapper purchaseOrderMapper;
+    @Resource
+    private SalesOrderMapper salesOrderMapper;
 
     /**
      * 查询运输
@@ -31,8 +44,16 @@ public class TransportServiceImpl implements ITransportService {
      * @return 运输
      */
     @Override
-    public Transport selectTransportByTransportId(Long transportId) {
-        return transportMapper.selectTransportByTransportId(transportId);
+    public TransportWrapper selectTransportByTransportId(Long transportId) {
+        Transport transport = transportMapper.selectTransportByTransportId(transportId);
+        TransportWrapper transportWrapper = new TransportWrapper();
+        transportWrapper.copySource(transport);
+        ContainerQuery containerQuery = new ContainerQuery();
+        containerQuery.setTransportOrderId(transportId);
+        transportWrapper.setContainers(containerMapper.selectContainerList(containerQuery));
+        transportWrapper.setPurchaseOrders(purchaseOrderMapper.selectPurchaseByTransportId(transportId));
+        transportWrapper.setSalesOrders(salesOrderMapper.selectSalesOrderByTransportId(transportId));
+        return transportWrapper;
     }
 
     /**
@@ -53,13 +74,32 @@ public class TransportServiceImpl implements ITransportService {
      * @return 结果
      */
     @Override
-    public int insertTransport(Transport transport) {
-        return transportMapper.insertTransport(transport);
+    public int insertTransport(TransportWrapper transport) {
+        int result = transportMapper.insertTransport(transport);
+        addRel(transport);
+        return result;
+    }
+
+    private void addRel(TransportWrapper transportWrapper) {
+        List<Long> containerIds = Optional.ofNullable(transportWrapper)
+                .map(TransportWrapper::getContainers)
+                .orElse(Collections.emptyList())
+                .stream()
+                .map(Container::getContainerId)
+                .collect(Collectors.toList());
+        if (transportWrapper == null || containerIds.isEmpty()) {
+            return;
+        }
+        transportMapper.addContainer(transportWrapper.getTransportId(), containerIds);
+    }
+
+    private void deleteRel(Long transportId) {
+        transportMapper.deleteContainer(transportId, null);
     }
 
     @Transactional
     @Override
-    public int insertTransportBatch(List<Transport> transportList) {
+    public int insertTransportBatch(List<TransportWrapper> transportList) {
         return StreamUtil.of(transportList)
                 .mapToInt(this::insertTransport)
                 .sum();
@@ -72,13 +112,16 @@ public class TransportServiceImpl implements ITransportService {
      * @return 结果
      */
     @Override
-    public int updateTransport(Transport transport) {
-        return transportMapper.updateTransport(transport);
+    public int updateTransport(TransportWrapper transport) {
+        int result = transportMapper.updateTransport(transport);
+        deleteRel(transport.getTransportId());
+        addRel(transport);
+        return result;
     }
 
     @Transactional
     @Override
-    public int updateTransportBatch(List<Transport> transportList) {
+    public int updateTransportBatch(List<TransportWrapper> transportList) {
         return StreamUtil.of(transportList)
                 .mapToInt(this::updateTransport)
                 .sum();
@@ -92,6 +135,9 @@ public class TransportServiceImpl implements ITransportService {
      */
     @Override
     public int deleteTransportByTransportIds(Long[] transportIds) {
+        for (Long transportId : transportIds) {
+            deleteRel(transportId);
+        }
         return transportMapper.deleteTransportByTransportIds(transportIds);
     }
 
@@ -103,6 +149,7 @@ public class TransportServiceImpl implements ITransportService {
      */
     @Override
     public int deleteTransportByTransportId(Long transportId) {
+        deleteRel(transportId);
         return transportMapper.deleteTransportByTransportId(transportId);
     }
 

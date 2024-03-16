@@ -48,7 +48,7 @@ public class ContainerExceptionController extends BaseController {
     @PostMapping("/export")
     public void export(HttpServletResponse response, ContainerException containerException) {
         List<ContainerException> list = containerExceptionService.selectContainerExceptionList(containerException);
-        ExcelUtil<ContainerException> util = new ExcelUtil<ContainerException>(ContainerException.class);
+        ExcelUtil<ContainerException> util = new ExcelUtil<>(ContainerException.class);
         util.exportExcel(response, list, "集装箱异常数据");
     }
 

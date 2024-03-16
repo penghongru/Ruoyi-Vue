@@ -48,7 +48,7 @@ public class QualityController extends BaseController {
     @PostMapping("/export")
     public void export(HttpServletResponse response, Quality quality) {
         List<Quality> list = qualityService.selectQualityList(quality);
-        ExcelUtil<Quality> util = new ExcelUtil<Quality>(Quality.class);
+        ExcelUtil<Quality> util = new ExcelUtil<>(Quality.class);
         util.exportExcel(response, list, "质量数据");
     }
 

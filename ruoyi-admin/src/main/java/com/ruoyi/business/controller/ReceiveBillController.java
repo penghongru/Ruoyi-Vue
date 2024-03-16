@@ -48,7 +48,7 @@ public class ReceiveBillController extends BaseController {
     @PostMapping("/export")
     public void export(HttpServletResponse response, ReceiveBill receiveBill) {
         List<ReceiveBill> list = receiveBillService.selectReceiveBillList(receiveBill);
-        ExcelUtil<ReceiveBill> util = new ExcelUtil<ReceiveBill>(ReceiveBill.class);
+        ExcelUtil<ReceiveBill> util = new ExcelUtil<>(ReceiveBill.class);
         util.exportExcel(response, list, "收款单数据");
     }
 

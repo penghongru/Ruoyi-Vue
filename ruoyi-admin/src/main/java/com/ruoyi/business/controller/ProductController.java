@@ -48,7 +48,7 @@ public class ProductController extends BaseController {
     @PostMapping("/export")
     public void export(HttpServletResponse response, Product product) {
         List<Product> list = productService.selectProductList(product);
-        ExcelUtil<Product> util = new ExcelUtil<Product>(Product.class);
+        ExcelUtil<Product> util = new ExcelUtil<>(Product.class);
         util.exportExcel(response, list, "商品数据");
     }
 

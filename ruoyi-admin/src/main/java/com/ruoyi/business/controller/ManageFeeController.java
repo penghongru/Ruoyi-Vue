@@ -48,7 +48,7 @@ public class ManageFeeController extends BaseController {
     @PostMapping("/export")
     public void export(HttpServletResponse response, ManageFee manageFee) {
         List<ManageFee> list = manageFeeService.selectManageFeeList(manageFee);
-        ExcelUtil<ManageFee> util = new ExcelUtil<ManageFee>(ManageFee.class);
+        ExcelUtil<ManageFee> util = new ExcelUtil<>(ManageFee.class);
         util.exportExcel(response, list, "管理费用数据");
     }
 

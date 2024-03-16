@@ -48,7 +48,7 @@ public class AccountDetailController extends BaseController {
     @PostMapping("/export")
     public void export(HttpServletResponse response, AccountDetail accountDetail) {
         List<AccountDetail> list = accountDetailService.selectAccountDetailList(accountDetail);
-        ExcelUtil<AccountDetail> util = new ExcelUtil<AccountDetail>(AccountDetail.class);
+        ExcelUtil<AccountDetail> util = new ExcelUtil<>(AccountDetail.class);
         util.exportExcel(response, list, "账户明细数据");
     }
 

@@ -1,6 +1,8 @@
 package com.ruoyi.business.domain.request.body;
 
-import com.ruoyi.business.domain.*;
+import com.ruoyi.business.domain.Container;
+import com.ruoyi.business.domain.PurchaseOrder;
+import com.ruoyi.business.domain.StorageOrder;
 import com.ruoyi.business.utils.impl.IWrapper;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;

@@ -4,7 +4,6 @@ import com.ruoyi.business.domain.OutboundOrder;
 import com.ruoyi.business.domain.PurchaseOrder;
 import com.ruoyi.business.domain.request.body.OutboundOrderWrapper;
 import com.ruoyi.business.domain.request.body.RelOutboundStorage;
-import com.ruoyi.business.domain.request.body.RelStorageWrapper;
 import com.ruoyi.business.domain.request.body.StorageOrderWrapper;
 
 import java.util.List;

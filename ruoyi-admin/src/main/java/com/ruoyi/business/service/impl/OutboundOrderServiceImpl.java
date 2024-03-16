@@ -163,7 +163,7 @@ public class OutboundOrderServiceImpl implements IOutboundOrderService {
     public int addContainer(Long outboundOrderId, String containerIds) {
         List<Long> containerIdList = Optional.of(containerIds)
                 .map(ids -> ids.split(","))
-                .map(ids -> Stream.of(ids))
+                .map(Stream::of)
                 .orElse(Stream.empty())
                 .map(Long::parseLong)
                 .collect(Collectors.toList());
@@ -174,7 +174,7 @@ public class OutboundOrderServiceImpl implements IOutboundOrderService {
     public int deleteContainer(Long outboundOrderId, String containerIds) {
         List<Long> containerIdList = Optional.of(containerIds)
                 .map(ids -> ids.split(","))
-                .map(ids -> Stream.of(ids))
+                .map(Stream::of)
                 .orElse(Stream.empty())
                 .map(Long::parseLong)
                 .collect(Collectors.toList());

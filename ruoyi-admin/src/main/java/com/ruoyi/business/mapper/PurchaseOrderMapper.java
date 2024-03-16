@@ -73,4 +73,6 @@ public interface PurchaseOrderMapper {
     List<PurchaseOrder> selectPurchaseByStorageOrderId(@Param("storageOrderId") Long storageOrderId);
 
     List<PurchaseOrder> selectPurchaseByOutboundOrderId(@Param("outboundOrderId") Long outboundOrderId);
+
+    List<PurchaseOrder> selectPurchaseByTransportId(@Param("transportId") Long transportId);
 }

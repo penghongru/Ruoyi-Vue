@@ -48,7 +48,7 @@ public class ReceiveAccountController extends BaseController {
     @PostMapping("/export")
     public void export(HttpServletResponse response, ReceiveAccount receiveAccount) {
         List<ReceiveAccount> list = receiveAccountService.selectReceiveAccountList(receiveAccount);
-        ExcelUtil<ReceiveAccount> util = new ExcelUtil<ReceiveAccount>(ReceiveAccount.class);
+        ExcelUtil<ReceiveAccount> util = new ExcelUtil<>(ReceiveAccount.class);
         util.exportExcel(response, list, "我司收款账户数据");
     }
 

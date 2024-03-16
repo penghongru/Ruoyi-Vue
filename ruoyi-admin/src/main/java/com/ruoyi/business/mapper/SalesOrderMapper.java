@@ -65,4 +65,6 @@ public interface SalesOrderMapper {
     int deleteContainer(@Param("salesOrderId") Long salesOrderId, @Param("containerIdList") List<Long> containerIdList);
 
     int addContainer(@Param("salesOrderId") Long salesOrderId, @Param("containerIdList") List<Long> containerIdList);
+
+    List<SalesOrder> selectSalesOrderByTransportId(@Param("transportId") Long transportId);
 }
