@@ -10,6 +10,9 @@ import java.util.List;
 @ApiModel("入库单模型")
 public class StorageOrderWrapper extends StorageOrder implements IWrapper<StorageOrder> {
 
+    public StorageOrderWrapper() {
+    }
+
     public StorageOrderWrapper(StorageOrder storageOrder) {
         copySource(storageOrder);
     }
