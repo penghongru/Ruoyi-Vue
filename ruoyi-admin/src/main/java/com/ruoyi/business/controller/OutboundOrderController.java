@@ -1,6 +1,7 @@
 package com.ruoyi.business.controller;
 
 import com.ruoyi.business.domain.OutboundOrder;
+import com.ruoyi.business.domain.request.body.OutboundOrderWrapper;
 import com.ruoyi.business.domain.request.body.RelOutboundStorage;
 import com.ruoyi.business.service.IOutboundOrderService;
 import com.ruoyi.common.annotation.Log;
@@ -115,7 +116,7 @@ public class OutboundOrderController extends BaseController {
     @PreAuthorize("@ss.hasPermi('business:outbound_order:add')")
     @Log(title = "出库单", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@RequestBody OutboundOrder outboundOrder) {
+    public AjaxResult add(@RequestBody OutboundOrderWrapper outboundOrder) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
         outboundOrder.setCreateBy(username);
@@ -129,7 +130,7 @@ public class OutboundOrderController extends BaseController {
     @PreAuthorize("@ss.hasPermi('business:outbound_order:add')")
     @Log(title = "出库单", businessType = BusinessType.INSERT)
     @PostMapping("/batch")
-    public AjaxResult addBatch(@RequestBody List<OutboundOrder> outboundOrderList) {
+    public AjaxResult addBatch(@RequestBody List<OutboundOrderWrapper> outboundOrderList) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
         StreamUtil.of(outboundOrderList).forEach(outboundOrder -> {
@@ -145,7 +146,7 @@ public class OutboundOrderController extends BaseController {
     @PreAuthorize("@ss.hasPermi('business:outbound_order:edit')")
     @Log(title = "出库单", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@RequestBody OutboundOrder outboundOrder) {
+    public AjaxResult edit(@RequestBody OutboundOrderWrapper outboundOrder) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
         outboundOrder.setUpdateBy(username);
@@ -157,7 +158,7 @@ public class OutboundOrderController extends BaseController {
     @PreAuthorize("@ss.hasPermi('business:outbound_order:edit')")
     @Log(title = "出库单", businessType = BusinessType.UPDATE)
     @PutMapping("/batch")
-    public AjaxResult editBatch(@RequestBody List<OutboundOrder> outboundOrderList) {
+    public AjaxResult editBatch(@RequestBody List<OutboundOrderWrapper> outboundOrderList) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
         StreamUtil.of(outboundOrderList).forEach(outboundOrder -> {

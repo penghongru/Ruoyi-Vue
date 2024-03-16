@@ -14,7 +14,7 @@ public class StorageOrderWrapper extends StorageOrder implements IWrapper<Storag
         copySource(storageOrder);
     }
 
-    private Float stack;
+    private Double productCount;
     private Double productPrice;
     
     @ApiModelProperty("入库单关联的集装箱")
@@ -24,12 +24,12 @@ public class StorageOrderWrapper extends StorageOrder implements IWrapper<Storag
     @ApiModelProperty("入库单关联的出库单信息,仅展示用")
     private List<RelOutboundWrapper> outboundOrders;
 
-    public Float getStack() {
-        return stack;
+    public Double getProductCount() {
+        return productCount;
     }
 
-    public void setStack(Float stack) {
-        this.stack = stack;
+    public void setProductCount(Double productCount) {
+        this.productCount = productCount;
     }
 
     public Double getProductPrice() {

@@ -38,7 +38,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         select outbound_order_id, company_id, company_name, outbound_date, order_status, fee_info, remark, create_by, create_time, update_by, update_time from jiayuhua_outbound_order
     </sql>
 
-    <select id="selectRelOutboundOrderByStorageOrderId" resultType="com.ruoyi.business.domain.request.body.RelOutboundWrapper">
+    <select id="selectRelOutboundOrderByStorageOrderId" resultMap="RelOutboundOrder">
         select
             outbount.outbound_order_id as outbound_order_id,
             outbount.company_id as company_id,
@@ -129,10 +129,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         delete from jiayuhua_rel_container_outbound
         where
         outbound_id = #{outboundOrderId}
-        and container_id in
-        <foreach collection="containerIds" open="(" close=")" separator="," item="containerId">
-            #{containerId}
-        </foreach>
+        <if test="containerIds != null">
+            and container_id in
+            <foreach collection="containerIds" open="(" close=")" separator="," item="containerId">
+                #{containerId}
+            </foreach>
+        </if>
     </delete>
 
     <update id="updateOutboundOrder" parameterType="OutboundOrder">

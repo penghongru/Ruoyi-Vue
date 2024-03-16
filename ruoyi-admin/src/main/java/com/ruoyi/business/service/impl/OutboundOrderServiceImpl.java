@@ -1,9 +1,10 @@
 package com.ruoyi.business.service.impl;
 
+import com.ruoyi.business.domain.Container;
 import com.ruoyi.business.domain.OutboundOrder;
 import com.ruoyi.business.domain.PurchaseOrder;
-import com.ruoyi.business.domain.request.body.RelOutboundStorage;
-import com.ruoyi.business.domain.request.body.StorageOrderWrapper;
+import com.ruoyi.business.domain.request.body.*;
+import com.ruoyi.business.mapper.ContainerMapper;
 import com.ruoyi.business.mapper.OutboundOrderMapper;
 import com.ruoyi.business.mapper.PurchaseOrderMapper;
 import com.ruoyi.business.mapper.StorageOrderMapper;
@@ -34,6 +35,9 @@ public class OutboundOrderServiceImpl implements IOutboundOrderService {
     @Resource
     private StorageOrderMapper storageOrderMapper;
 
+    @Resource
+    private ContainerMapper containerMapper;
+
     /**
      * 查询出库单
      *
@@ -41,8 +45,16 @@ public class OutboundOrderServiceImpl implements IOutboundOrderService {
      * @return 出库单
      */
     @Override
-    public OutboundOrder selectOutboundOrderByOutboundOrderId(Long outboundOrderId) {
-        return outboundOrderMapper.selectOutboundOrderByOutboundOrderId(outboundOrderId);
+    public OutboundOrderWrapper selectOutboundOrderByOutboundOrderId(Long outboundOrderId) {
+        OutboundOrder outboundOrder = outboundOrderMapper.selectOutboundOrderByOutboundOrderId(outboundOrderId);
+        OutboundOrderWrapper outboundOrderWrapper = new OutboundOrderWrapper();
+        outboundOrderWrapper.copySource(outboundOrder);
+        ContainerQuery containerQuery = new ContainerQuery();
+        containerQuery.setOutboundOrderId(outboundOrderId);
+        outboundOrderWrapper.setContainers(containerMapper.selectContainerList(containerQuery));
+        outboundOrderWrapper.setPurchaseOrders(selectPurchaseOrderByOutboundOrderId(outboundOrderId));
+        outboundOrderWrapper.setStorageWrappers(storageOrderMapper.selectRelStorageOrderByOutBoundOrderId(outboundOrderId));
+        return outboundOrderWrapper;
     }
 
     /**
@@ -62,14 +74,31 @@ public class OutboundOrderServiceImpl implements IOutboundOrderService {
      * @param outboundOrder 出库单
      * @return 结果
      */
+    @Transactional
     @Override
-    public int insertOutboundOrder(OutboundOrder outboundOrder) {
-        return outboundOrderMapper.insertOutboundOrder(outboundOrder);
+    public int insertOutboundOrder(OutboundOrderWrapper outboundOrder) {
+        int result = outboundOrderMapper.insertOutboundOrder(outboundOrder);
+        addRel(outboundOrder);
+        return result;
+    }
+
+    private void addRel(OutboundOrderWrapper outboundOrderWrapper) {
+        outboundOrderMapper.addContainer(outboundOrderWrapper.getOutboundOrderId(), outboundOrderWrapper.getContainers().stream().map(Container::getContainerId).collect(Collectors.toList()));
+        List<RelOutboundStorage> relBatch = new ArrayList<>();
+        for (RelStorageWrapper storageWrapper : outboundOrderWrapper.getStorageWrappers()) {
+            relBatch.add(new RelOutboundStorage(storageWrapper.getStorageOrderId(), outboundOrderWrapper.getOutboundOrderId(), storageWrapper.getProductCount()));
+        }
+        outboundOrderMapper.addStorageBatch(relBatch);
+    }
+
+    private void deleteRel(Long outboundOrderId) {
+        outboundOrderMapper.deleteContainer(outboundOrderId, null);
+        outboundOrderMapper.deleteStorage(outboundOrderId);
     }
 
     @Transactional
     @Override
-    public int insertOutboundOrderBatch(List<OutboundOrder> outboundOrderList) {
+    public int insertOutboundOrderBatch(List<OutboundOrderWrapper> outboundOrderList) {
         return StreamUtil.of(outboundOrderList)
                 .mapToInt(this::insertOutboundOrder)
                 .sum();
@@ -81,14 +110,18 @@ public class OutboundOrderServiceImpl implements IOutboundOrderService {
      * @param outboundOrder 出库单
      * @return 结果
      */
+    @Transactional
     @Override
-    public int updateOutboundOrder(OutboundOrder outboundOrder) {
-        return outboundOrderMapper.updateOutboundOrder(outboundOrder);
+    public int updateOutboundOrder(OutboundOrderWrapper outboundOrder) {
+        int result = outboundOrderMapper.updateOutboundOrder(outboundOrder);
+        deleteRel(outboundOrder.getOutboundOrderId());
+        addRel(outboundOrder);
+        return result;
     }
 
     @Transactional
     @Override
-    public int updateOutboundOrderBatch(List<OutboundOrder> outboundOrderList) {
+    public int updateOutboundOrderBatch(List<OutboundOrderWrapper> outboundOrderList) {
         return StreamUtil.of(outboundOrderList)
                 .mapToInt(this::updateOutboundOrder)
                 .sum();
@@ -102,6 +135,9 @@ public class OutboundOrderServiceImpl implements IOutboundOrderService {
      */
     @Override
     public int deleteOutboundOrderByOutboundOrderIds(Long[] outboundOrderIds) {
+        for (Long outboundOrderId : outboundOrderIds) {
+            deleteRel(outboundOrderId);
+        }
         return outboundOrderMapper.deleteOutboundOrderByOutboundOrderIds(outboundOrderIds);
     }
 
@@ -113,6 +149,7 @@ public class OutboundOrderServiceImpl implements IOutboundOrderService {
      */
     @Override
     public int deleteOutboundOrderByOutboundOrderId(Long outboundOrderId) {
+        deleteRel(outboundOrderId);
         return outboundOrderMapper.deleteOutboundOrderByOutboundOrderId(outboundOrderId);
     }
 
@@ -149,7 +186,7 @@ public class OutboundOrderServiceImpl implements IOutboundOrderService {
                 .orElse(Collections.emptyList()).stream()
                 .map(StorageOrderWrapper::new)
                 .peek(storageOrder -> {
-                    storageOrder.setStack(
+                    storageOrder.setProductCount(
                             storageOrderMapper.sumStorageOrderStack(storageOrder.getStorageOrderId())
                                     - storageOrderMapper.sumStorageOrderOutbound(storageOrder.getStorageOrderId())
                     );
@@ -166,17 +203,17 @@ public class OutboundOrderServiceImpl implements IOutboundOrderService {
             default:
                 break;
         }
-        float stack = productCount.floatValue();
+        Double stack = productCount;
         List<StorageOrderWrapper> result = new ArrayList<>();
         while (stack > 0 && !storageOrders.isEmpty()) {
             StorageOrderWrapper storageOrder = storageOrders.get(0);
-            if (storageOrder.getStack() >= stack) {
-                storageOrder.setStack(stack);
+            if (storageOrder.getProductCount() >= stack) {
+                storageOrder.setProductCount(stack);
                 result.add(storageOrder);
-                stack = 0;
+                stack = 0.0;
             } else {
                 result.add(storageOrder);
-                stack -= storageOrder.getStack();
+                stack -= storageOrder.getProductCount();
             }
             storageOrders.remove(0);
         }

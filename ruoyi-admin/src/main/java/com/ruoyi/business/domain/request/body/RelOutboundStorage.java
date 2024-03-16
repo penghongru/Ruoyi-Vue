@@ -2,6 +2,15 @@ package com.ruoyi.business.domain.request.body;
 
 public class RelOutboundStorage {
 
+    public RelOutboundStorage() {
+    }
+
+    public RelOutboundStorage(Long storageOrderId, Long outboundOrderId, Double productCount) {
+        this.storageOrderId = storageOrderId;
+        this.outboundOrderId = outboundOrderId;
+        this.productCount = productCount;
+    }
+
     private Long storageOrderId;
     private Long outboundOrderId;
     private Double productCount;

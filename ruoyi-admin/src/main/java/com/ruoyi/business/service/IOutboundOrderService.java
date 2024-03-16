@@ -2,7 +2,9 @@ package com.ruoyi.business.service;
 
 import com.ruoyi.business.domain.OutboundOrder;
 import com.ruoyi.business.domain.PurchaseOrder;
+import com.ruoyi.business.domain.request.body.OutboundOrderWrapper;
 import com.ruoyi.business.domain.request.body.RelOutboundStorage;
+import com.ruoyi.business.domain.request.body.RelStorageWrapper;
 import com.ruoyi.business.domain.request.body.StorageOrderWrapper;
 
 import java.util.List;
@@ -20,7 +22,7 @@ public interface IOutboundOrderService {
      * @param outboundOrderId 出库单主键
      * @return 出库单
      */
-    OutboundOrder selectOutboundOrderByOutboundOrderId(Long outboundOrderId);
+    OutboundOrderWrapper selectOutboundOrderByOutboundOrderId(Long outboundOrderId);
 
     /**
      * 查询出库单列表
@@ -36,7 +38,7 @@ public interface IOutboundOrderService {
      * @param outboundOrder 出库单
      * @return 结果
      */
-    int insertOutboundOrder(OutboundOrder outboundOrder);
+    int insertOutboundOrder(OutboundOrderWrapper outboundOrder);
 
     /**
      * 批量新增出库单
@@ -44,7 +46,7 @@ public interface IOutboundOrderService {
      * @param outboundOrderList 出库单集合
      * @return 结果
      */
-    int insertOutboundOrderBatch(List<OutboundOrder> outboundOrderList);
+    int insertOutboundOrderBatch(List<OutboundOrderWrapper> outboundOrderList);
 
     /**
      * 修改出库单
@@ -52,7 +54,7 @@ public interface IOutboundOrderService {
      * @param outboundOrder 出库单
      * @return 结果
      */
-    int updateOutboundOrder(OutboundOrder outboundOrder);
+    int updateOutboundOrder(OutboundOrderWrapper outboundOrder);
 
     /**
      * 批量修改出库单
@@ -60,7 +62,7 @@ public interface IOutboundOrderService {
      * @param outboundOrderList 出库单集合
      * @return 结果
      */
-    int updateOutboundOrderBatch(List<OutboundOrder> outboundOrderList);
+    int updateOutboundOrderBatch(List<OutboundOrderWrapper> outboundOrderList);
 
     /**
      * 批量删除出库单

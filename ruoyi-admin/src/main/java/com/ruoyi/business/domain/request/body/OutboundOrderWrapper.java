@@ -19,5 +19,27 @@ public class OutboundOrderWrapper extends OutboundOrder implements IWrapper<Outb
     private List<RelStorageWrapper> storageWrappers;
 
 
+    public List<Container> getContainers() {
+        return containers;
+    }
 
+    public void setContainers(List<Container> containers) {
+        this.containers = containers;
+    }
+
+    public List<PurchaseOrder> getPurchaseOrders() {
+        return purchaseOrders;
+    }
+
+    public void setPurchaseOrders(List<PurchaseOrder> purchaseOrders) {
+        this.purchaseOrders = purchaseOrders;
+    }
+
+    public List<RelStorageWrapper> getStorageWrappers() {
+        return storageWrappers;
+    }
+
+    public void setStorageWrappers(List<RelStorageWrapper> storageWrappers) {
+        this.storageWrappers = storageWrappers;
+    }
 }
