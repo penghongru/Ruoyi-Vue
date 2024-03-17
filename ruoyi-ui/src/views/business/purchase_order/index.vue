@@ -225,7 +225,7 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="purchase_orderList" @selection-change="handleSelectionChange"
+    <el-table ref="multipleTable" v-loading="loading" :data="purchase_orderList" @selection-change="handleSelectionChange"
               @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
       <el-table-column align="center" label="采购单ID" prop="purchaseOrderId"/>
@@ -505,6 +505,8 @@ export default {
   },
   data() {
     return {
+
+      PurchaseOrderList:[],
       // 遮罩层
       loading: true,
       // 选中数组
@@ -627,7 +629,7 @@ export default {
       this.ids = selection.map(item => item.purchaseOrderId)
       this.single = selection.length !== 1
       this.multiple = !selection.length
-      this.$emit('listePurchase',selection)
+      this.$emit('listPurchaseOrder',selection)
     },
     onRowClick(row) {
       if (!this.singleSelect) {
@@ -687,7 +689,13 @@ export default {
       this.download('business/purchase_order/export', {
         ...this.queryParams
       }, `purchase_order_${new Date().getTime()}.xlsx`)
-    }
+    },
+
+
+    /**清除选中的数据**/
+    clearCheck(){
+          this.$refs.multipleTable.clearSelection();
+    },
   }
 };
 </script>

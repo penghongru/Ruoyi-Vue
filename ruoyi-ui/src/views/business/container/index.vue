@@ -105,7 +105,6 @@
     <el-table v-loading="loading" :data="containerList" @selection-change="handleSelectionChange"
               @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
-      <el-table-column align="center" type=index" label="No." />
       <el-table-column align="center" label="集装箱编号" prop="containerNo"/>
       <el-table-column align="center" label="商品名称" prop="productName"/>
       <el-table-column align="center" label="商品数量" prop="productCount"/>
@@ -197,9 +196,11 @@
         <template>
           <el-tabs v-model="activeName" class="demo-tabs" @tab-click="handleClick">
             <el-tab-pane label="采购" name="purchase">
-              <containerPurchase :singleSelect="true" :purchaseOrders = 'purchaseOrdersList' v-on:selectPurchaseData = 'SelectPurchaseList'></containerPurchase>
+              <companyContainerPurchase :singleSelect="true" :purchaseOrders = 'purchaseOrdersList' @selectPurchaseData = 'SelectPurchaseList'></companyContainerPurchase>
             </el-tab-pane>
-            <el-tab-pane label="入库" name="putStorage">Config</el-tab-pane>
+            <el-tab-pane label="入库" name="putStorage">
+              <companyStorageOrder :singleSelect="true" :storageOrders = 'storageOrderList' @selectStorageData = 'SelectStorageOrderList'></companyStorageOrder>
+            </el-tab-pane>
             <el-tab-pane label="出库" name="fromStorage">Role</el-tab-pane>
             <el-tab-pane label="运输" name="transport">Task</el-tab-pane>
             <el-tab-pane label="销售" name="sell">Task</el-tab-pane>
@@ -227,12 +228,14 @@ import {addContainer, delContainer, getContainer, listContainer, updateContainer
 
 import product from "@/views/business/product/index.vue";
 
-import containerPurchase from "@/components/Company/container-purchase.vue";
+import companyContainerPurchase from "@/components/Company/company-container-purchase.vue";
+
+import companyStorageOrder from "@/components/Company/company-storage-order.vue";
 
 
 export default {
   name: "Container",
-  components: {product,containerPurchase},
+  components: {product,companyContainerPurchase,companyStorageOrder},
   props: {
     // 数量限制
     singleSelect: {
@@ -249,7 +252,11 @@ export default {
         input: false,
         query: false,
       },
+      //采购单数据
       purchaseOrdersList:[],
+
+      //入库单数据
+      storageOrderList:[],
 
       activeName: 'purchase',
       // 遮罩层
@@ -368,7 +375,9 @@ export default {
       const containerId = row.containerId || this.ids
       getContainer(containerId).then(response => {
         this.form = response.data;
+        console.log('集装箱数据',response.data)
         this.purchaseOrdersList = response.data.purchaseOrders
+        this.storageOrderList = response.data.storageOrders
 
         this.open = true;
         this.title = "修改集装箱";
@@ -397,7 +406,7 @@ export default {
     /** 删除按钮操作 */
     handleDelete(row) {
       const containerIds = row.containerId || this.ids;
-      this.$modal.confirm('是否确认删除集装箱编号为"' + containerIds + '"的数据项？').then(function () {
+      this.$modal.confirm('是否确认删除集装箱编号为"' + row.containerNo + '"的数据项？').then(function () {
         return delContainer(containerIds);
       }).then(() => {
         this.getList();
@@ -440,8 +449,16 @@ export default {
     },
 
     SelectPurchaseList(data){
+
+      console.log('2222',data)
       this.form.purchaseOrders = data
     },
+
+    SelectStorageOrderList(data){
+      console.log('提交入库单数据',data)
+      this.form.storageOrders = data
+    }
+
 
   }
 };

@@ -84,7 +84,7 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="storage_orderList" @selection-change="handleSelectionChange"
+    <el-table ref="multipleTable" v-loading="loading" :data="storage_orderList" @selection-change="handleSelectionChange"
               @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
       <el-table-column align="center" type="index" label="No." />
@@ -319,6 +319,7 @@ export default {
       this.ids = selection.map(item => item.storageOrderId)
       this.single = selection.length !== 1
       this.multiple = !selection.length
+      this.$emit('listStorageOrder',selection)
     },
     onRowClick(row) {
       if (!this.singleSelect) {
@@ -418,6 +419,11 @@ export default {
       this.dialog.selectStorage = false;
       this.select.input = false;
       this.select.query = false;
+    },
+
+    /**清除选中的数据**/
+    clearCheck(){
+      this.$refs.multipleTable.clearSelection();
     },
 
   }

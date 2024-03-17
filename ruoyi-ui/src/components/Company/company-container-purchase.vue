@@ -1,181 +1,5 @@
 <template>
   <div class="app-container">
-    <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams"
-            v-if="!singleSelect"
-             label-width="68px" size="small">
-      <el-form-item label="采购单号" prop="purchaseOrderNo">
-        <el-input
-          v-model="queryParams.purchaseOrderNo"
-          clearable
-          placeholder="请输入采购单号"
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="供应商ID" prop="supplierId">
-        <el-input
-          v-model="queryParams.supplierId"
-          clearable
-          placeholder="请输入供应商ID"
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="供应商名称" prop="supplierName">
-        <el-input
-          v-model="queryParams.supplierName"
-          clearable
-          placeholder="请输入供应商名称"
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="商品ID" prop="productId">
-        <el-input
-          v-model="queryParams.productId"
-          clearable
-          placeholder="请输入商品ID"
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="商品采购价" prop="productPrice">
-        <el-input
-          v-model="queryParams.productPrice"
-          clearable
-          placeholder="请输入商品采购价"
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="商品名称" prop="productName">
-        <el-input
-          v-model="queryParams.productName"
-          clearable
-          placeholder="请输入商品名称"
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="商品产地" prop="productLocation">
-        <el-input
-          v-model="queryParams.productLocation"
-          clearable
-          placeholder="请输入商品产地"
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="商品生产日期" prop="productDate">
-        <el-date-picker v-model="queryParams.productDate"
-                        clearable
-                        placeholder="请选择商品生产日期"
-                        type="date"
-                        value-format="yyyy-MM-dd">
-        </el-date-picker>
-      </el-form-item>
-      <el-form-item label="吹风: 0-否;1-是" prop="airDry">
-        <el-input
-          v-model="queryParams.airDry"
-          clearable
-          placeholder="请输入吹风: 0-否;1-是"
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="过筛: 0-否;1-是" prop="filterPass">
-        <el-input
-          v-model="queryParams.filterPass"
-          clearable
-          placeholder="请输入过筛: 0-否;1-是"
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="签约时间" prop="signDate">
-        <el-date-picker v-model="queryParams.signDate"
-                        clearable
-                        placeholder="请选择签约时间"
-                        type="date"
-                        value-format="yyyy-MM-dd">
-        </el-date-picker>
-      </el-form-item>
-      <el-form-item label="交货时间" prop="deliveryDate">
-        <el-date-picker v-model="queryParams.deliveryDate"
-                        clearable
-                        placeholder="请选择交货时间"
-                        type="date"
-                        value-format="yyyy-MM-dd">
-        </el-date-picker>
-      </el-form-item>
-      <el-form-item label="开票时间" prop="billDate">
-        <el-date-picker v-model="queryParams.billDate"
-                        clearable
-                        placeholder="请选择开票时间"
-                        type="date"
-                        value-format="yyyy-MM-dd">
-        </el-date-picker>
-      </el-form-item>
-      <el-form-item label="付款时间" prop="paymentDate">
-        <el-date-picker v-model="queryParams.paymentDate"
-                        clearable
-                        placeholder="请选择付款时间"
-                        type="date"
-                        value-format="yyyy-MM-dd">
-        </el-date-picker>
-      </el-form-item>
-      <el-form-item label="结算时间" prop="settleDate">
-        <el-date-picker v-model="queryParams.settleDate"
-                        clearable
-                        placeholder="请选择结算时间"
-                        type="date"
-                        value-format="yyyy-MM-dd">
-        </el-date-picker>
-      </el-form-item>
-      <el-form-item label="供应商出库时间" prop="supplierOutboundDate">
-        <el-date-picker v-model="queryParams.supplierOutboundDate"
-                        clearable
-                        placeholder="请选择供应商出库时间"
-                        type="date"
-                        value-format="yyyy-MM-dd">
-        </el-date-picker>
-      </el-form-item>
-      <el-form-item label="我司入库时间" prop="storageDate">
-        <el-date-picker v-model="queryParams.storageDate"
-                        clearable
-                        placeholder="请选择我司入库时间"
-                        type="date"
-                        value-format="yyyy-MM-dd">
-        </el-date-picker>
-      </el-form-item>
-      <el-form-item label="不符合质量标准扣费" prop="deduction">
-        <el-input
-          v-model="queryParams.deduction"
-          clearable
-          placeholder="请输入不符合质量标准扣费"
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="评分信息" prop="rankInfo">
-        <el-input
-          v-model="queryParams.rankInfo"
-          clearable
-          placeholder="请输入评分信息"
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="评价人ID" prop="rankPersonId">
-        <el-input
-          v-model="queryParams.rankPersonId"
-          clearable
-          placeholder="请输入评价人ID"
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="评价人名称" prop="rankPersonName">
-        <el-input
-          v-model="queryParams.rankPersonName"
-          clearable
-          placeholder="请输入评价人名称"
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item>
-        <el-button icon="el-icon-search" size="mini" type="primary" @click="handleQuery">搜索</el-button>
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
-      </el-form-item>
-    </el-form>
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
         <el-button
@@ -227,7 +51,7 @@
     </el-row>
 
     <el-table v-loading="loading" :data="purchase_orderList" @selection-change="handleSelectionChange"
-              @row-click="onRowClick">
+              >
       <el-table-column align="center" type="selection" width="55"/>
       <el-table-column align="center" label="采购单ID" prop="purchaseOrderId"/>
       <el-table-column align="center" label="采购单号" prop="purchaseOrderNo"/>
@@ -319,7 +143,7 @@
 
     <!-- 添加或修改采购单对话框 -->
     <el-dialog :title="title" :visible.sync="open" append-to-body width="80vw">
-      <purchaseOrder :single-select="true" v-on:listePurchase = 'SelectPurchaseIds'></purchaseOrder>
+      <purchaseOrder ref='purOrder' :singleSelect="true" @listPurchaseOrder = "SelectPurchaseIds"></purchaseOrder>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">提交</el-button>
         <el-button @click="cancel">取 消</el-button>
@@ -364,7 +188,7 @@ export default {
   data() {
     return {
 
-      SelectPurchaseList:{},
+      SelectPurchaseList:[],
       // 遮罩层
       loading: true,
       // 选中数组
@@ -496,17 +320,17 @@ export default {
       this.single = selection.length !== 1
       this.multiple = !selection.length
     },
-    onRowClick(row) {
-      if (!this.singleSelect) {
-        return;
-      }
-      this.$emit('onSingleSelect', row)
-    },
+    // onRowClick(row) {
+    //   if (!this.singleSelect) {
+    //     return;
+    //   }
+    //   this.$emit('onSingleSelect', row)
+    // },
     /** 新增按钮操作 */
     handleAdd() {
       this.reset();
       this.open = true;
-      this.title = "添加采购单";
+      this.title = "选择采购单";
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
@@ -520,9 +344,12 @@ export default {
     },
     /** 提交按钮 */
     submitForm() {
-      console.log('提交数据',this.SelectPurchaseList)
-      this.purchase_orderList = this.SelectPurchaseList
-      this.$emit('selectPurchaseData',this.SelectPurchaseList)
+
+      let map = new Map()
+      let result = this.purchase_orderList.concat(this.SelectPurchaseList).filter(item => !map.has(item.purchaseOrderId) && map.set(item.purchaseOrderId, 1))
+      this.purchase_orderList = result
+      this.$refs['purOrder'].clearCheck()
+      this.$emit('selectPurchaseData',this.purchase_orderList)
       this.open = false;
     },
     /** 删除按钮操作 */
@@ -543,7 +370,6 @@ export default {
       }, `purchase_order_${new Date().getTime()}.xlsx`)
     },
     SelectPurchaseIds (data){
-      console.log('选中采购单数据',data)
       this.SelectPurchaseList = data
 
     }
