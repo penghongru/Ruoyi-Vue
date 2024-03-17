@@ -172,6 +172,7 @@ import {listContainer,
 } from "@/api/business/container"
 
 import purchaseOrder from "@/views/business/purchase_order";
+import item from "@/layout/components/Sidebar/Item.vue";
 
 export default {
   name: "Purchase_order",
@@ -193,6 +194,7 @@ export default {
       loading: true,
       // 选中数组
       ids: [],
+      purchaseOrderNoMap:[],
       // 非单个禁用
       single: true,
       // 非多个禁用
@@ -317,6 +319,7 @@ export default {
     // 多选框选中数据
     handleSelectionChange(selection) {
       this.ids = selection.map(item => item.purchaseOrderId)
+      this.purchaseOrderNoMap = selection.map(item=>item.purchaseOrderNo)
       this.single = selection.length !== 1
       this.multiple = !selection.length
     },
@@ -354,11 +357,18 @@ export default {
     },
     /** 删除按钮操作 */
     handleDelete(row) {
-      const purchaseOrderIds = row.purchaseOrderId || this.ids;
-      this.$modal.confirm('是否确认删除采购单编号为"' + purchaseOrderIds + '"的数据项？').then(function () {
-        return delPurchase_order(purchaseOrderIds);
+      let _that = this
+      const purchaseOrderIds = row.purchaseOrderId || _that.ids;
+      const  purchaseOrderNo = _that.purchaseOrderNoMap
+
+      _that.$modal.confirm('是否确认删除关联采购单编号为"' + purchaseOrderNo + '"的数据项？').then(function () {
+         _that.purchase_orderList = _that.purchase_orderList.filter( item => {
+           return !purchaseOrderIds.includes(item.purchaseOrderId)
+         })
+        _that.$emit('selectPurchaseData',_that.purchase_orderList)
+
+
       }).then(() => {
-        this.getList();
         this.$modal.msgSuccess("删除成功");
       }).catch(() => {
       });

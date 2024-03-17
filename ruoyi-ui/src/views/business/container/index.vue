@@ -449,13 +449,10 @@ export default {
     },
 
     SelectPurchaseList(data){
-
-      console.log('2222',data)
       this.form.purchaseOrders = data
     },
 
     SelectStorageOrderList(data){
-      console.log('提交入库单数据',data)
       this.form.storageOrders = data
     }
 

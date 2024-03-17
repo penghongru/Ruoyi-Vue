@@ -179,6 +179,8 @@ export default {
 
       selectStorageOrderList:[],
 
+      storageOrderNoMap:[],
+
       // 遮罩层
       loading: true,
       // 选中数组
@@ -228,7 +230,7 @@ export default {
     /** 查询入库单列表 */
     getList() {
 
-       // this.storage_orderList = this.storageOrders
+        this.storage_orderList = this.storageOrders
         this.loading = false;
     },
     // 取消按钮
@@ -267,6 +269,8 @@ export default {
     // 多选框选中数据
     handleSelectionChange(selection) {
       this.ids = selection.map(item => item.storageOrderId)
+      console.log('xua',selection)
+      //this.storageOrderNoMap = selection.map(item=>item.purchaseOrderNo)
       this.single = selection.length !== 1
       this.multiple = !selection.length
     },
@@ -303,11 +307,15 @@ export default {
     },
     /** 删除按钮操作 */
     handleDelete(row) {
-      const storageOrderIds = row.storageOrderId || this.ids;
-      this.$modal.confirm('是否确认删除入库单编号为"' + storageOrderIds + '"的数据项？').then(function () {
-        return delStorage_order(storageOrderIds);
+      let _that = this
+      const storageOrderIds = row.storageOrderId || _that.ids;
+      _that.$modal.confirm('是否确认删除入库单编号为"' + storageOrderIds + '"的数据项？').then(function () {
+        _that.storage_orderList = _that.storage_orderList.filter( item => {
+          return !storageOrderIds.includes(item.storageOrderId)
+        })
+        _that.$emit('selectStorageData',_that.storage_orderList)
       }).then(() => {
-        this.getList();
+        //this.getList();
         this.$modal.msgSuccess("删除成功");
       }).catch(() => {
       });
