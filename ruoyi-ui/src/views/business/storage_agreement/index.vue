@@ -167,7 +167,7 @@
       </el-form-item>
     </el-form>
 
-    <el-row :gutter="10" class="mb8">
+    <el-row :gutter="10" class="mb8" v-if="!singleSelect">
       <el-col :span="1.5">
         <el-button
           v-hasPermi="['business:storage_agreement:add']"
@@ -217,7 +217,7 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="storage_agreementList" @selection-change="handleSelectionChange">
+    <el-table v-loading="loading" :data="storage_agreementList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
       <el-table-column align="center" label="协议ID" prop="storageAgreementId"/>
       <el-table-column align="center" label="仓库公司id" prop="companyId"/>
@@ -268,7 +268,7 @@
           <dict-tag :options="dict.type.sys_yes_no" :value="scope.row.coverToPort"/>
         </template>
       </el-table-column>
-      <el-table-column align="center" class-name="small-padding fixed-width" label="操作">
+      <el-table-column align="center" class-name="small-padding fixed-width" label="操作" v-if="!singleSelect">
         <template slot-scope="scope">
           <el-button
             v-hasPermi="['business:storage_agreement:edit']"
@@ -500,6 +500,12 @@ import storageCompany from "@/views/business/storage_company/index.vue";
 export default {
   name: "Storage_agreement",
   components: {storageCompany},
+  props: {
+    singleSelect: {
+      type: Boolean,
+      default: false,
+    },
+  },
   dicts: ['jiayuhua_storage_agreement_type', 'jiayuhua_product_action_fee_type', 'sys_yes_no'],
   data() {
     return {
@@ -706,6 +712,13 @@ export default {
       this.dialog.selectStorage = false;
       this.select.input = false;
       this.select.query = false;
+    },
+    onRowClick(row){
+
+      if (!this.singleSelect) {
+        return;
+      }
+      this.$emit('storageAgreementSelect',row)
     },
   }
 };

@@ -2,7 +2,7 @@
   <div class="app-container">
     <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small">
       <el-form-item label="仓库名称" prop="companyName">
-        <div @click="selectUserClick('1')">
+        <div @click="selectCompanyClick('1')">
           <el-input
             v-model="queryParams.companyName"
             placeholder="请输入仓库名称"
@@ -87,8 +87,9 @@
     <el-table v-loading="loading" :data="storage_orderList" @selection-change="handleSelectionChange"
               @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
-      <el-table-column align="center" label="协议ID" prop="storageOrderId"/>
-      <el-table-column align="center" label="仓库id" prop="companyId"/>
+      <el-table-column align="center" type="index" label="No." />
+      <el-table-column align="center" label="入库id" prop="storageOrderId"/>
+<!--      <el-table-column align="center" label="仓库id" prop="companyId"/>-->
       <el-table-column align="center" label="仓库名称" prop="companyName"/>
       <el-table-column align="center" label="入库日期" prop="storageDate" width="180">
         <template slot-scope="scope">
@@ -134,13 +135,10 @@
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
           <el-col :span="6">
-            <el-form-item label="协议" prop="companyId">
-              <el-input v-model="form.storageOrderId" placeholder="请输入协议"/>
-            </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="仓库名称" prop="companyName">
-              <div @click="selectUserClick('0')">
+              <div @click="selectCompanyClick('0')">
                 <el-input
                   v-model="form.companyName"
                   placeholder="请输入仓库名称"
@@ -172,6 +170,20 @@
             </el-form-item>
           </el-col>
         </el-row>
+        <el-row :gutter="20">
+          <el-col :span="20">
+            <el-form-item label="备注" prop="remark">
+              <el-input
+                v-model="form.remark"
+                :rows="3"
+                type="textarea"
+                placeholder="Please input"
+              ></el-input>
+            </el-form-item>
+
+          </el-col>
+
+        </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
@@ -197,6 +209,7 @@ import storageCompany from "@/views/business/storage_company/index.vue";
 
 
 
+
 export default {
   components: {storageCompany},
   name: "Storage_order",
@@ -212,12 +225,14 @@ export default {
 
       dialog: {
         selectStorage: false,
+        selectStorageAgreement:false,
       },
 
       select: {
         input: false,
         query: false,
       },
+
       // 遮罩层
       loading: true,
       // 选中数组
@@ -365,13 +380,22 @@ export default {
         ...this.queryParams
       }, `storage_order_${new Date().getTime()}.xlsx`)
     },
-    selectUserClick(type) {
+    selectCompanyClick(type) {
       if (type === '0') {
         this.select.input = true;
       } else if (type === '1') {
         this.select.query = true;
       }
       this.dialog.selectStorage = true;
+    },
+
+    onSelectStorageAgreementClick(type){
+      if (type === '0') {
+        this.select.input = true;
+      } else if (type === '1') {
+        this.select.query = true;
+      }
+      this.dialog.selectStorageAgreement = true;
     },
     // onRowClick(row) {
     //   if (!this.singleSelect) {
@@ -380,20 +404,7 @@ export default {
     //
     //   this.$emit('onSingleSelect', row)
     // },
-    // onUserSelect(row) {
-    //   console.log('222222',row)
-    //   if (this.select.input) {
-    //     this.form.companyId = row.companyId;
-    //     this.form.companyName = row.companyName;
-    //   }
-    //   if (this.select.query) {
-    //     this.queryParams.companyId = row.companyId;
-    //     this.queryParams.companyName = row.companyName;
-    //   }
-    //   this.dialog.selectStorage = false;
-    //   this.select.input = false;
-    //   this.select.query = false;
-    // },
+
 
     showStorageCompany(row){
       if (this.select.input) {
