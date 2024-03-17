@@ -317,6 +317,7 @@ create table jiayuhua_rel_outbound_storage
 (
     storage_order_id  bigint(20) comment '入库单id',
     outbound_order_id bigint(20) comment '出库单id',
+    product_count     double comment '产品数量',
     create_time       datetime comment '创建时间',
     primary key (storage_order_id, outbound_order_id)
 ) engine = innodb
