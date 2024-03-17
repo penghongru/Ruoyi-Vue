@@ -295,7 +295,7 @@ create table jiayuhua_storage_agreement
 drop table if exists jiayuhua_storage_order;
 create table jiayuhua_storage_order
 (
-    storage_order_id bigint(20) not null auto_increment comment '协议ID',
+    storage_order_id bigint(20) not null auto_increment comment '入库单ID',
     company_id       bigint(20) comment '仓库id',
     company_name     varchar(64) comment '仓库名称',
     storage_date     datetime comment '入库日期',

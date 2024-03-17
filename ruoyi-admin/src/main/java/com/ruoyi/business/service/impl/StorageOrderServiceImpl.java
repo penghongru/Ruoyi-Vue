@@ -4,6 +4,7 @@ import com.ruoyi.business.domain.Container;
 import com.ruoyi.business.domain.PurchaseOrder;
 import com.ruoyi.business.domain.StorageOrder;
 import com.ruoyi.business.domain.request.body.ContainerQuery;
+import com.ruoyi.business.domain.request.body.RelOutboundWrapper;
 import com.ruoyi.business.domain.request.body.StorageOrderWrapper;
 import com.ruoyi.business.mapper.ContainerMapper;
 import com.ruoyi.business.mapper.OutboundOrderMapper;
@@ -86,15 +87,19 @@ public class StorageOrderServiceImpl implements IStorageOrderService {
     }
 
     private void addRel(StorageOrderWrapper storageOrderWrapper) {
-        storageOrderMapper.addContainer(storageOrderWrapper.getStorageOrderId(),
-                Optional.of(storageOrderWrapper).map(StorageOrderWrapper::getContainers)
-                        .map(Collection::stream)
-                        .orElse(Stream.empty())
-                        .map(Container::getContainerId).collect(Collectors.toList()));
-        storageOrderMapper.addOutbound(storageOrderWrapper.getStorageOrderId(),
-                Optional.of(storageOrderWrapper)
-                        .map(StorageOrderWrapper::getOutboundOrders)
-                        .orElse(Collections.emptyList()));
+        List<Long> containerIds = Optional.of(storageOrderWrapper).map(StorageOrderWrapper::getContainers)
+                .map(Collection::stream)
+                .orElse(Stream.empty())
+                .map(Container::getContainerId).collect(Collectors.toList());
+        if (!containerIds.isEmpty()) {
+            storageOrderMapper.addContainer(storageOrderWrapper.getStorageOrderId(), containerIds);
+        }
+        List<RelOutboundWrapper> relOutboundWrappers = Optional.of(storageOrderWrapper)
+                .map(StorageOrderWrapper::getOutboundOrders)
+                .orElse(Collections.emptyList());
+        if (!relOutboundWrappers.isEmpty()) {
+            storageOrderMapper.addOutbound(storageOrderWrapper.getStorageOrderId(), relOutboundWrappers);
+        }
     }
 
     private void deleteRel(Long storageOrderId) {

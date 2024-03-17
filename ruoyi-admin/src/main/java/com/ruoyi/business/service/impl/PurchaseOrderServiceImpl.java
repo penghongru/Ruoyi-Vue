@@ -86,20 +86,24 @@ public class PurchaseOrderServiceImpl implements IPurchaseOrderService {
     }
 
     private void addRel(PurchaseOrderWrapper purchaseOrder) {
-        purchaseOrderMapper.addContainer(purchaseOrder.getPurchaseOrderId(),
-                Optional.of(purchaseOrder)
-                        .map(PurchaseOrderWrapper::getContainers)
-                        .map(Collection::stream)
-                        .orElse(Stream.empty())
-                        .map(Container::getContainerId)
-                        .collect(Collectors.toList()));
-        purchaseOrderMapper.addFinance(purchaseOrder.getPurchaseOrderId(),
-                Optional.of(purchaseOrder)
-                        .map(PurchaseOrderWrapper::getFinanceAgreements)
-                        .map(Collection::stream)
-                        .orElse(Stream.empty())
-                        .map(FinanceAgreement::getFinanceAgreementId)
-                        .collect(Collectors.toList()));
+        List<Long> containerIds = Optional.of(purchaseOrder)
+                .map(PurchaseOrderWrapper::getContainers)
+                .map(Collection::stream)
+                .orElse(Stream.empty())
+                .map(Container::getContainerId)
+                .collect(Collectors.toList());
+        if (!containerIds.isEmpty()) {
+            purchaseOrderMapper.addContainer(purchaseOrder.getPurchaseOrderId(),containerIds);
+        }
+        List<Long> agreementIds = Optional.of(purchaseOrder)
+                .map(PurchaseOrderWrapper::getFinanceAgreements)
+                .map(Collection::stream)
+                .orElse(Stream.empty())
+                .map(FinanceAgreement::getFinanceAgreementId)
+                .collect(Collectors.toList());
+        if (!agreementIds.isEmpty()) {
+            purchaseOrderMapper.addFinance(purchaseOrder.getPurchaseOrderId(),agreementIds);
+        }
     }
 
 

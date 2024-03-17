@@ -83,18 +83,22 @@ public class OutboundOrderServiceImpl implements IOutboundOrderService {
     }
 
     private void addRel(OutboundOrderWrapper outboundOrderWrapper) {
-        outboundOrderMapper.addContainer(outboundOrderWrapper.getOutboundOrderId(),
-                Optional.of(outboundOrderWrapper)
-                        .map(OutboundOrderWrapper::getContainers)
-                        .map(Collection::stream)
-                        .orElse(Stream.empty())
-                        .map(Container::getContainerId)
-                        .collect(Collectors.toList()));
+        List<Long> containerIds = Optional.of(outboundOrderWrapper)
+                .map(OutboundOrderWrapper::getContainers)
+                .map(Collection::stream)
+                .orElse(Stream.empty())
+                .map(Container::getContainerId)
+                .collect(Collectors.toList());
+        if (!containerIds.isEmpty()) {
+            outboundOrderMapper.addContainer(outboundOrderWrapper.getOutboundOrderId(),containerIds);
+        }
         List<RelOutboundStorage> relBatch = new ArrayList<>();
         for (RelStorageWrapper storageWrapper : outboundOrderWrapper.getStorageWrappers()) {
             relBatch.add(new RelOutboundStorage(storageWrapper.getStorageOrderId(), outboundOrderWrapper.getOutboundOrderId(), storageWrapper.getProductCount()));
         }
-        outboundOrderMapper.addStorageBatch(relBatch);
+        if (!relBatch.isEmpty()) {
+            outboundOrderMapper.addStorageBatch(relBatch);
+        }
     }
 
     private void deleteRel(Long outboundOrderId) {
