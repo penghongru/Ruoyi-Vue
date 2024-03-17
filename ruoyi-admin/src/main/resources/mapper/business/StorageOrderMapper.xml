@@ -77,7 +77,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </select>
     <select id="selectStorageOrderByContainerId" parameterType="Long" resultMap="StorageOrderResult">
         <include refid="selectStorageOrderVo"/>
-        where storage_order_id in (select storage_order_id from jiayuhua_rel_container_storage where container_id = #{containerId})
+        where storage_order_id in (select storage_id from jiayuhua_rel_container_storage where container_id = #{containerId})
         order by create_time desc
     </select>
     <select id="selectUseableStorageOrderByProductId" resultType="com.ruoyi.business.domain.StorageOrder"> parameterType="Long" resultMap="StorageOrderResult">
