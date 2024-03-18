@@ -3,6 +3,7 @@ package com.ruoyi.business.service.impl;
 import com.ruoyi.business.domain.Container;
 import com.ruoyi.business.domain.FinanceAgreement;
 import com.ruoyi.business.domain.PurchaseOrder;
+import com.ruoyi.business.domain.parse.FeeInfo;
 import com.ruoyi.business.domain.request.body.PurchaseOrderWrapper;
 import com.ruoyi.business.mapper.ContainerMapper;
 import com.ruoyi.business.mapper.FinanceAgreementMapper;
@@ -13,9 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import java.util.Collection;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -83,6 +82,13 @@ public class PurchaseOrderServiceImpl implements IPurchaseOrderService {
         return StreamUtil.of(purchaseOrderList)
                 .mapToInt(this::insertPurchaseOrder)
                 .sum();
+    }
+
+    private Map<String, Double> calculate(PurchaseOrder purchaseOrder) {
+        HashMap<String, Double> result = new HashMap<>();
+        List<FeeInfo> feeInfos = FeeInfo.parse(purchaseOrder.getFeeInfo());
+        // todo 计算采购单费用信息
+        return result;
     }
 
     private void addRel(PurchaseOrderWrapper purchaseOrder) {
