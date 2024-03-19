@@ -1,38 +1,6 @@
 <template>
   <div class="app-container">
-    <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small">
-      <el-form-item label="仓库名称" prop="companyName">
-        <div @click="selectCompanyClick('1')">
-          <el-input
-            v-model="queryParams.companyName"
-            placeholder="请输入仓库名称"
-            clearable
-            readonly
-            @keyup.enter.native="handleQuery"
-          />
-        </div>
-      </el-form-item>
-      <el-form-item label="入库日期" prop="storageDate">
-        <el-date-picker v-model="queryParams.storageDate"
-                        clearable
-                        placeholder="请选择入库日期"
-                        type="date"
-                        value-format="yyyy-MM-dd">
-        </el-date-picker>
-      </el-form-item>
-      <el-form-item label="损耗" prop="loss">
-        <el-input
-          v-model="queryParams.loss"
-          clearable
-          placeholder="请输入损耗"
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item>
-        <el-button icon="el-icon-search" size="mini" type="primary" @click="handleQuery">搜索</el-button>
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
-      </el-form-item>
-    </el-form>
+
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
         <el-button
@@ -66,7 +34,7 @@
           size="mini"
           type="danger"
           @click="handleDelete"
-        >删除
+        >移除
         </el-button>
       </el-col>
 <!--      <el-col :span="1.5">-->
@@ -159,6 +127,11 @@ export default {
   props: {
     // 数量限制
     singleSelect: {
+      type: Boolean,
+      default: false,
+    },
+
+    singleSelectProduct:{
       type: Boolean,
       default: false,
     },
@@ -301,22 +274,23 @@ export default {
       let map = new Map()
       let result = this.storage_orderList.concat(this.selectStorageOrderList).filter(item => !map.has(item.storageOrderId) && map.set(item.storageOrderId, 1))
       this.storage_orderList = result
-      this.$refs['stoOrder'].clearCheck()
       this.$emit('selectStorageData',this.storage_orderList)
+      this.$refs['stoOrder'].clearCheck()
+
       this.open = false;
     },
     /** 删除按钮操作 */
     handleDelete(row) {
       let _that = this
       const storageOrderIds = row.storageOrderId || _that.ids;
-      _that.$modal.confirm('是否确认删除入库单编号为"' + storageOrderIds + '"的数据项？').then(function () {
+      _that.$modal.confirm('是否确认移除入库单编号为"' + storageOrderIds + '"的数据项？').then(function () {
         _that.storage_orderList = _that.storage_orderList.filter( item => {
           return !storageOrderIds.includes(item.storageOrderId)
         })
         _that.$emit('selectStorageData',_that.storage_orderList)
       }).then(() => {
         //this.getList();
-        this.$modal.msgSuccess("删除成功");
+        this.$modal.msgSuccess("移除成功");
       }).catch(() => {
       });
     },

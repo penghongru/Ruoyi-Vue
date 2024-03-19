@@ -1,5 +1,5 @@
 <template>
-  <company type="9"/>
+  <company type="8"/>
 </template>
 
 <script>

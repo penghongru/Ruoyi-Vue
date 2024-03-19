@@ -69,6 +69,7 @@
       <el-table-column align="center" type="index" label="No."></el-table-column>
       <el-table-column align="center" label="商品名称" prop="productName"/>
       <el-table-column align="center" label="备注" prop="remark"/>
+
       <el-table-column align="center" class-name="small-padding fixed-width" label="操作" v-if="!singleSelect" >
         <template slot-scope="scope" >
           <el-button
@@ -106,7 +107,7 @@
           <el-input v-model="form.productName" placeholder="请输入商品名称"/>
         </el-form-item>
         <el-form-item label="备注">
-          <editor v-model="form.remark" :min-height="192"/>
+          <el-input v-model="form.remark" :min-height="192"/>
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
