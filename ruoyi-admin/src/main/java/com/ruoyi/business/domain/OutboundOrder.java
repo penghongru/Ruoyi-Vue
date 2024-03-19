@@ -1,20 +1,19 @@
 package com.ruoyi.business.domain;
 
+import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.ruoyi.common.annotation.Excel;
-import com.ruoyi.common.core.domain.BaseEntity;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
-
-import java.util.Date;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import com.ruoyi.common.annotation.Excel;
+import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
  * 出库单对象 jiayuhua_outbound_order
  *
  * @author hongru
- * @date 2024-03-14
+ * @date 2024-03-19
  */
 @ApiModel(value = "出库单")
 public class OutboundOrder extends BaseEntity {
@@ -31,6 +30,14 @@ public class OutboundOrder extends BaseEntity {
     @ApiModelProperty(value = "仓库名称")
     private String companyName;
 
+    @Excel(name = "商品id")
+    @ApiModelProperty(value = "商品id")
+    private Long productId;
+
+    @Excel(name = "商品名称")
+    @ApiModelProperty(value = "商品名称")
+    private String productName;
+
     @JsonFormat(pattern = "yyyy-MM-dd")
     @Excel(name = "出库日期", width = 30, dateFormat = "yyyy-MM-dd")
     @ApiModelProperty(value = "出库日期")
@@ -44,60 +51,71 @@ public class OutboundOrder extends BaseEntity {
     @ApiModelProperty(value = "费用信息")
     private String feeInfo;
 
+    public void setOutboundOrderId(Long outboundOrderId) {
+        this.outboundOrderId = outboundOrderId;
+    }
+
     public Long getOutboundOrderId() {
         return outboundOrderId;
     }
-
-    public void setOutboundOrderId(Long outboundOrderId) {
-        this.outboundOrderId = outboundOrderId;
+    public void setCompanyId(Long companyId) {
+        this.companyId = companyId;
     }
 
     public Long getCompanyId() {
         return companyId;
     }
-
-    public void setCompanyId(Long companyId) {
-        this.companyId = companyId;
+    public void setCompanyName(String companyName) {
+        this.companyName = companyName;
     }
 
     public String getCompanyName() {
         return companyName;
     }
+    public void setProductId(Long productId) {
+        this.productId = productId;
+    }
 
-    public void setCompanyName(String companyName) {
-        this.companyName = companyName;
+    public Long getProductId() {
+        return productId;
+    }
+    public void setProductName(String productName) {
+        this.productName = productName;
+    }
+
+    public String getProductName() {
+        return productName;
+    }
+    public void setOutboundDate(Date outboundDate) {
+        this.outboundDate = outboundDate;
     }
 
     public Date getOutboundDate() {
         return outboundDate;
     }
-
-    public void setOutboundDate(Date outboundDate) {
-        this.outboundDate = outboundDate;
+    public void setOrderStatus(String orderStatus) {
+        this.orderStatus = orderStatus;
     }
 
     public String getOrderStatus() {
         return orderStatus;
     }
-
-    public void setOrderStatus(String orderStatus) {
-        this.orderStatus = orderStatus;
+    public void setFeeInfo(String feeInfo) {
+        this.feeInfo = feeInfo;
     }
 
     public String getFeeInfo() {
         return feeInfo;
     }
 
-    public void setFeeInfo(String feeInfo) {
-        this.feeInfo = feeInfo;
-    }
-
     @Override
     public String toString() {
-        return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
+        return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
                 .append("outboundOrderId", getOutboundOrderId())
                 .append("companyId", getCompanyId())
                 .append("companyName", getCompanyName())
+                .append("productId", getProductId())
+                .append("productName", getProductName())
                 .append("outboundDate", getOutboundDate())
                 .append("orderStatus", getOrderStatus())
                 .append("feeInfo", getFeeInfo())

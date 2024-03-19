@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
-PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ruoyi.business.mapper.StorageOrderMapper">
-    
+
     <resultMap type="StorageOrder" id="StorageOrderResult">
         <result property="storageOrderId"    column="storage_order_id"    />
         <result property="companyId"    column="company_id"    />
@@ -17,6 +17,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="createTime"    column="create_time"    />
         <result property="updateBy"    column="update_by"    />
         <result property="updateTime"    column="update_time"    />
+        <result property="productId"    column="product_id"    />
+        <result property="productName"    column="product_name"    />
     </resultMap>
     <resultMap type="com.ruoyi.business.domain.request.body.RelStorageWrapper" id="RelStorageOrder">
         <result property="storageOrderId"    column="storage_order_id"    />
@@ -31,11 +33,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="createTime"    column="create_time"    />
         <result property="updateBy"    column="update_by"    />
         <result property="updateTime"    column="update_time"    />
+        <result property="productId"    column="product_id"    />
+        <result property="productName"    column="product_name"    />
         <result property="productCount"    column="product_count"    />
     </resultMap>
 
     <sql id="selectStorageOrderVo">
-        select storage_order_id, company_id, company_name, storage_date, order_status, fee_info, loss, remark, create_by, create_time, update_by, update_time from jiayuhua_storage_order
+        select storage_order_id, company_id, company_name, storage_date, order_status, fee_info, loss, remark, create_by, create_time, update_by, update_time, product_id, product_name from jiayuhua_storage_order
     </sql>
 
     <select id="selectRelStorageOrderByOutBoundOrderId" resultMap="RelStorageOrder">
@@ -60,17 +64,19 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     <select id="selectStorageOrderList" parameterType="StorageOrder" resultMap="StorageOrderResult">
         <include refid="selectStorageOrderVo"/>
-        <where>  
+        <where>
             <if test="companyId != null "> and company_id = #{companyId}</if>
             <if test="companyName != null  and companyName != ''"> and company_name like concat('%', #{companyName}, '%')</if>
             <if test="storageDate != null "> and storage_date = #{storageDate}</if>
             <if test="orderStatus != null  and orderStatus != ''"> and order_status = #{orderStatus}</if>
             <if test="feeInfo != null  and feeInfo != ''"> and fee_info = #{feeInfo}</if>
             <if test="loss != null "> and loss = #{loss}</if>
+            <if test="productId != null "> and product_id = #{productId}</if>
+            <if test="productName != null  and productName != ''"> and product_name like concat('%', #{productName}, '%')</if>
         </where>
         order by create_time,update_time desc
     </select>
-    
+
     <select id="selectStorageOrderByStorageOrderId" parameterType="Long" resultMap="StorageOrderResult">
         <include refid="selectStorageOrderVo"/>
         where storage_order_id = #{storageOrderId}
@@ -124,7 +130,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
             <if test="updateTime != null">update_time,</if>
-         </trim>
+            <if test="productId != null">product_id,</if>
+            <if test="productName != null">product_name,</if>
+        </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="companyId != null">#{companyId},</if>
             <if test="companyName != null">#{companyName},</if>
@@ -137,7 +145,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
-         </trim>
+            <if test="productId != null">#{productId},</if>
+            <if test="productName != null">#{productName},</if>
+        </trim>
     </insert>
     <insert id="addContainer">
         insert into jiayuhua_rel_container_storage (storage_id,container_id,create_time)
@@ -180,6 +190,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createTime != null">create_time = #{createTime},</if>
             <if test="updateBy != null">update_by = #{updateBy},</if>
             <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="productId != null">product_id = #{productId},</if>
+            <if test="productName != null">product_name = #{productName},</if>
         </trim>
         where storage_order_id = #{storageOrderId}
     </update>
@@ -189,7 +201,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </delete>
 
     <delete id="deleteStorageOrderByStorageOrderIds" parameterType="String">
-        delete from jiayuhua_storage_order where storage_order_id in 
+        delete from jiayuhua_storage_order where storage_order_id in
         <foreach item="storageOrderId" collection="array" open="(" separator="," close=")">
             #{storageOrderId}
         </foreach>
