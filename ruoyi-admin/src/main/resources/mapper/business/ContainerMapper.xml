@@ -36,15 +36,15 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                     select container_id from jiayuhua_rel_container_storage where storage_id = #{storageOrderId}
                 </if>
                 <if test="outboundOrderId != null ">
-                    <if test="purchaseOrderId != null || storageOrderId != null">union</if>
+                    <if test="purchaseOrderId != null and storageOrderId != null">union</if>
                     union select container_id from jiayuhua_rel_container_outbound where outbound_id = #{outboundOrderId}
                 </if>
                 <if test="transportOrderId != null ">
-                    <if test="purchaseOrderId != null || storageOrderId != null  || outboundOrderId != null">union</if>
+                    <if test="purchaseOrderId != null and storageOrderId != null  and outboundOrderId != null">union</if>
                     union select container_id from jiayuhua_rel_container_transport where transport_id = #{transportOrderId}
                 </if>
                 <if test="salesOrderId != null ">
-                    <if test="purchaseOrderId != null || storageOrderId != null  || outboundOrderId != null || transportOrderId != null">union</if>
+                    <if test="purchaseOrderId != null and storageOrderId != null  and outboundOrderId != null and transportOrderId != null">union</if>
                     union select container_id from jiayuhua_rel_container_sales where sales_id = #{salesOrderId}
                 </if>
                 )
