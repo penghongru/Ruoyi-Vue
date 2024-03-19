@@ -1,21 +1,30 @@
 <template>
   <div class="app-container">
     <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small">
-      <el-form-item label="仓库id" prop="companyId">
-        <el-input
-          v-model="queryParams.companyId"
-          clearable
-          placeholder="请输入仓库id"
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
+<!--      <el-form-item label="仓库id" prop="companyId">-->
+<!--        <el-input-->
+<!--          v-model="queryParams.companyId"-->
+<!--          clearable-->
+<!--          placeholder="请输入仓库id"-->
+<!--          @keyup.enter.native="handleQuery"-->
+<!--        />-->
+<!--      </el-form-item>-->
       <el-form-item label="仓库名称" prop="companyName">
-        <el-input
-          v-model="queryParams.companyName"
-          clearable
-          placeholder="请输入仓库名称"
-          @keyup.enter.native="handleQuery"
-        />
+<!--        <el-input-->
+<!--          v-model="queryParams.companyName"-->
+<!--          clearable-->
+<!--          placeholder="请输入仓库名称"-->
+<!--          @keyup.enter.native="handleQuery"-->
+<!--        />-->
+        <div @click="selectCompanyClick('1')">
+          <el-input
+            v-model="queryParams.companyName"
+            placeholder="请输入仓库名称"
+            clearable
+            readonly
+            @keyup.enter.native="handleQuery"
+          />
+        </div>
       </el-form-item>
       <el-form-item label="出库日期" prop="outboundDate">
         <el-date-picker v-model="queryParams.outboundDate"
@@ -92,7 +101,11 @@
           <span>{{ parseTime(scope.row.outboundDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column align="center" label="入库单状态:0-待入库;1-已入库;2-已出清" prop="orderStatus"/>
+      <el-table-column align="center" label="入库单状态" prop="orderStatus">
+        <template slot-scope="scope">
+          <dict-tag :options="dict.type.jiayuhua_warehouse_status" :value="scope.row.orderStatus"/>
+        </template>
+      </el-table-column>
       <el-table-column align="center" label="费用信息" prop="feeInfo"/>
       <el-table-column align="center" label="备注" prop="remark"/>
       <el-table-column align="center" class-name="small-padding fixed-width" label="操作">
@@ -127,18 +140,44 @@
 
     <!-- 添加或修改出库单对话框 -->
     <el-dialog :title="title" :visible.sync="open" append-to-body width="80vw">
-      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
-        <el-row :gutter="20">
-          <el-col :span="6">
-            <el-form-item label="仓库id" prop="companyId">
-              <el-input v-model="form.companyId" placeholder="请输入仓库id"/>
-            </el-form-item>
-          </el-col>
+      <el-form ref="form" :model="form" :rules="rules" label-width="100px" >
+        <el-row :gutter="20" >
           <el-col :span="6">
             <el-form-item label="仓库名称" prop="companyName">
-              <el-input v-model="form.companyName" placeholder="请输入仓库名称"/>
+              <div @click="selectCompanyClick('0')" style="width: 220px">
+                <el-input
+                  v-model="form.companyName"
+                  placeholder="请输入仓库名称"
+                  clearable
+                  readonly
+                  @keyup.enter.native="handleQuery"
+                />
+              </div>
+
             </el-form-item>
           </el-col>
+          <el-col :span="6">
+            <el-form-item label="商品" prop="productName">
+              <div @click="selectProduct('0')" style="width: 220px">
+                <el-input
+                  v-model="form.productName"
+                  placeholder="请输入商品名称"
+                  clearable
+                  readonly
+                  @keyup.enter.native="handleQuery"
+                />
+              </div>
+
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="商品数量" prop="productCount">
+              <el-input-number v-model="form.productCount" :min="0" ></el-input-number>
+            </el-form-item>
+          </el-col>
+
+        </el-row>
+        <el-row :gutter="20">
           <el-col :span="6">
             <el-form-item label="出库日期" prop="outboundDate">
               <el-date-picker v-model="form.outboundDate"
@@ -149,9 +188,36 @@
               </el-date-picker>
             </el-form-item>
           </el-col>
+          <el-col :span="6">
+            <el-form-item prop="orderStatus" label="出库单状态">
+              <el-select v-model="form.orderStatus" clearable placeholder="出库单状态">
+                <el-option
+                  v-for="dict in dict.type.jiayuhua_warehouse_status"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6"></el-col>
+        </el-row>
+        <el-row :gutter="20">
           <el-col :span="24">
             <el-form-item label="费用信息" prop="feeInfo">
               <el-input v-model="form.feeInfo" placeholder="请输入内容" type="textarea"/>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="20">
+            <el-form-item label="备注" prop="remark">
+              <el-input
+                v-model="form.remark"
+                :rows="3"
+                type="textarea"
+                placeholder="Please input"
+              ></el-input>
             </el-form-item>
           </el-col>
         </el-row>
@@ -160,6 +226,13 @@
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
+    </el-dialog>
+
+    <el-dialog title="选择仓储" :visible.sync="dialog.selectStorage" width="60vw" append-to-body>
+      <storageCompany :singleSelect="true" :operatingState="true" v-on:StorageCompany = 'showStorageCompany'  />
+    </el-dialog>
+    <el-dialog title="选择商品" :visible.sync="dialog.selectProduct" width="60vw" append-to-body>
+      <product :singleSelect="true"  @onSingleSelect="onProductSelect"/>
     </el-dialog>
   </div>
 </template>
@@ -173,8 +246,12 @@ import {
   updateOutbound_order
 } from "@/api/business/outbound_order";
 
+import storageCompany from "@/views/business/storage_company/index.vue";
+import product from "@/views/business/product/index.vue";
+
 export default {
   name: "Outbound_order",
+  components: {product, storageCompany},
   props: {
     // 数量限制
     singleSelect: {
@@ -182,8 +259,20 @@ export default {
       default: false,
     },
   },
+  dicts: ['jiayuhua_warehouse_status'],
   data() {
     return {
+
+      dialog: {
+        selectStorage: false,
+        buttonStatus: true,
+        selectProduct:false,
+      },
+
+      select: {
+        input: false,
+        query: false,
+      },
       // 遮罩层
       loading: true,
       // 选中数组
@@ -233,6 +322,7 @@ export default {
     },
     // 取消按钮
     cancel() {
+      this.dialog.buttonStatus = true;
       this.open = false;
       this.reset();
     },
@@ -244,6 +334,8 @@ export default {
         companyName: null,
         outboundDate: null,
         orderStatus: null,
+        productCount:null,
+        productId:null,
         feeInfo: null,
         remark: null,
         createBy: null,
@@ -295,6 +387,7 @@ export default {
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
+          console.log('提交数据',this.form)
           if (this.form.outboundOrderId != null) {
             updateOutbound_order(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");
@@ -327,7 +420,67 @@ export default {
       this.download('business/outbound_order/export', {
         ...this.queryParams
       }, `outbound_order_${new Date().getTime()}.xlsx`)
-    }
+    },
+
+    showStorageCompany(row){
+      if (this.select.input) {
+        this.form.companyId = row.companyId;
+        this.form.companyName = row.companyName;
+        this.dialog.buttonStatus = false;
+      }
+      if (this.select.query) {
+        this.queryParams.companyId = row.companyId;
+        this.queryParams.companyName = row.companyName;
+      }
+      this.dialog.selectStorage = false;
+      this.select.input = false;
+      this.select.query = false;
+    },
+
+    selectCompanyClick(type) {
+      if (type === '0') {
+        this.select.input = true;
+      } else if (type === '1') {
+        this.select.query = true;
+      }
+      this.dialog.selectStorage = true;
+    },
+
+    onFirstOut(){
+      let _that = this
+
+      if ( _that.form.companyId===null){
+        this.$message.error('请选择仓库')
+      }else {
+
+      }
+
+    },
+
+    selectProduct(type){
+      if (type === '0') {
+        this.select.input = true;
+      } else if (type === '1') {
+        this.select.query = true;
+      }
+      this.dialog.selectProduct = true;
+    },
+
+    onProductSelect(row) {
+      // console.log(row)
+      if (this.select.input) {
+        this.form.productId = row.productId;
+        this.form.productName = row.productName;
+      }
+      if (this.select.query) {
+        this.queryParams.productId = row.productId;
+        this.queryParams.productName = row.productName;
+      }
+      this.dialog.selectProduct = false;
+      this.select.input = false;
+      this.select.query = false;
+    },
+
   }
 };
 </script>

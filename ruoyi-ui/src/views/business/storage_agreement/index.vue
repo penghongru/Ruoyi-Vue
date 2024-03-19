@@ -337,7 +337,7 @@
           </el-col>
           <el-col :span="6">
             <el-form-item label="免费周转天数" prop="freeDays" >
-                <el-input-number v-model="form.freeDays"  :min="0" :precision="0" placeholder="请输入免费周转天数"/>
+                <el-input-number v-model="form.freeDays"  :min="0" :precision="0" placeholder="0"/>
             </el-form-item>
           </el-col>
         </el-row>

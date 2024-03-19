@@ -12,18 +12,18 @@
         >新增
         </el-button>
       </el-col>
-      <el-col :span="1.5">
-        <el-button
-          v-hasPermi="['business:container:edit']"
-          :disabled="single"
-          icon="el-icon-edit"
-          plain
-          size="mini"
-          type="success"
-          @click="handleUpdate"
-        >修改
-        </el-button>
-      </el-col>
+<!--      <el-col :span="1.5">-->
+<!--        <el-button-->
+<!--          v-hasPermi="['business:container:edit']"-->
+<!--          :disabled="single"-->
+<!--          icon="el-icon-edit"-->
+<!--          plain-->
+<!--          size="mini"-->
+<!--          type="success"-->
+<!--          @click="handleUpdate"-->
+<!--        >修改-->
+<!--        </el-button>-->
+<!--      </el-col>-->
       <el-col :span="1.5">
         <el-button
           v-hasPermi="['business:container:remove']"
@@ -36,17 +36,17 @@
         >删除
         </el-button>
       </el-col>
-      <el-col :span="1.5" v-if="!singleSelect">
-        <el-button
-          v-hasPermi="['business:container:export']"
-          icon="el-icon-download"
-          plain
-          size="mini"
-          type="warning"
-          @click="handleExport"
-        >导出
-        </el-button>
-      </el-col>
+<!--      <el-col :span="1.5" >-->
+<!--        <el-button-->
+<!--          v-hasPermi="['business:container:export']"-->
+<!--          icon="el-icon-download"-->
+<!--          plain-->
+<!--          size="mini"-->
+<!--          type="warning"-->
+<!--          @click="handleExport"-->
+<!--        >导出-->
+<!--        </el-button>-->
+<!--      </el-col>-->
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 

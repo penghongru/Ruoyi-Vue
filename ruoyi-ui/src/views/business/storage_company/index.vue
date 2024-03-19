@@ -8,10 +8,11 @@ import Company from "@/components/Company/index.vue";
 export default {
   components: {Company},
   props: {
-    operatingState: {
+    singleSelect: {
       type: Boolean,
       default: false,
-    }
+    },
+
   },
   data(){
     return{

@@ -191,7 +191,7 @@
       </div>
     </el-dialog>
     <el-dialog title="选择仓储" :visible.sync="dialog.selectStorage" width="60vw" append-to-body>
-      <storageCompany :single-select="true" :operatingState="true" v-on:StorageCompany = 'showStorageCompany'  />
+      <storageCompany :singleSelect="true"  v-on:StorageCompany = 'showStorageCompany'  />
     </el-dialog>
   </div>
 </template>
