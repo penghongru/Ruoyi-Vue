@@ -98,9 +98,6 @@ public class OutboundOrderServiceImpl implements IOutboundOrderService {
                 .orElse(Stream.empty())
                 .map(storageWrapper -> new RelOutboundStorage(storageWrapper.getStorageOrderId(), outboundOrderWrapper.getOutboundOrderId(), storageWrapper.getProductCount()))
                 .collect(Collectors.toList());
-        for (RelStorageWrapper storageWrapper : outboundOrderWrapper.getStorageWrappers()) {
-            relBatch.add(new RelOutboundStorage(storageWrapper.getStorageOrderId(), outboundOrderWrapper.getOutboundOrderId(), storageWrapper.getProductCount()));
-        }
         if (!relBatch.isEmpty()) {
             outboundOrderMapper.addStorageBatch(relBatch);
         }
