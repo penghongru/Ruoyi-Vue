@@ -90,7 +90,7 @@
         <include refid="selectStorageOrderVo"/>
         where storage_order_id
             in (
-                select storage_order_id from jiayuhua_rel_container_storage where container_id
+                select storage_id from jiayuhua_rel_container_storage where container_id
                 in (select container_id from jiayuhua_container where product_id = #{productId})
             )
         and order_status = '1'

@@ -38,13 +38,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </select>
     <select id="selectSalesOrderByContainerId" parameterType="Long" resultMap="SalesOrderResult">
         <include refid="selectSalesOrderVo"/>
-        where sales_order_id in (select sales_order_id from jiayuhua_rel_container_sales where container_id = #{containerId})
+        where sales_order_id in (select sales_id from jiayuhua_rel_container_sales where container_id = #{containerId})
         order by create_time desc
     </select>
     <select id="selectSalesOrderByTransportId" parameterType="Long" resultMap="SalesOrderResult">
         <include refid="selectSalesOrderVo"/>
         where sales_order_id in (
-            select distinct sales_order_id from jiayuhua_rel_container_sales where container_id in (
+            select distinct sales_id from jiayuhua_rel_container_sales where container_id in (
                 select container_id from jiayuhua_rel_container_transport where transport_id = #{transportId}
             )
         )
