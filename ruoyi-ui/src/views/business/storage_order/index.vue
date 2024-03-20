@@ -90,7 +90,7 @@
       <el-table-column align="center" type="index" label="No." />
       <el-table-column align="center" label="入库id" prop="storageOrderId"/>
 <!--      <el-table-column align="center" label="仓库id" prop="companyId"/>-->
-      <el-table-column align="center" label="仓库名称" prop="companyName"/>
+      <el-table-column align="center" label="仓库名称" prop="companyName" width="220"/>
       <el-table-column align="center" label="入库日期" prop="storageDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.storageDate, '{y}-{m}-{d}') }}</span>
@@ -319,6 +319,7 @@ export default {
       this.ids = selection.map(item => item.storageOrderId)
       this.single = selection.length !== 1
       this.multiple = !selection.length
+
       this.$emit('listStorageOrder',selection)
     },
     onRowClick(row) {

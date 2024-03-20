@@ -50,14 +50,26 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="outbound_orderList" @selection-change="handleSelectionChange"
+    <el-table v-loading="loading" :data="outbound_orderList"
+              @selection-change="handleSelectionChange"
+              :row-class-name="tableRowClassName"
+              @cell-click="tabClick"
               @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
       <el-table-column align="center" label="出库单ID" prop="outboundOrderId"/>
       <el-table-column align="center" label="仓库id" prop="companyId"/>
       <el-table-column align="center" label="仓库名称" prop="companyName"/>
       <el-table-column align="center" label="商品名称" prop="productName"/>
-      <el-table-column align="center" label="商品数量" prop="productCount"/>
+      <el-table-column align="center" label="商品数量" prop="productCount">
+        <template v-slot="scope">
+          <el-input type="number" v-if="scope.row.index === tabClickIndex && tabClickLabel === '商品数量'"
+                    v-model="scope.row.productCount"
+                    :blur="inputBlur"
+                    @blur="quotationProduct(scope.row,scope.column)"
+          ></el-input>
+          <span v-else>{{ scope.row.count }}</span>
+        </template>
+      </el-table-column>
       <el-table-column align="center" label="出库日期" prop="outboundDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.outboundDate, '{y}-{m}-{d}') }}</span>
@@ -135,6 +147,10 @@ export default {
       default: false,
     },
     outboundOrders:Array,
+    singleSelectProductCount:{
+      type: Boolean,
+      default: false,
+    }
   },
   dicts: ['jiayuhua_warehouse_status'],
   data() {
@@ -154,6 +170,9 @@ export default {
         input: false,
         query: false,
       },
+
+      tabClickIndex: null, // 点击的单元格
+      tabClickLabel: '', // 当前点击的列名
       // 遮罩层
       loading: true,
       // 选中数组
@@ -305,6 +324,40 @@ export default {
       console.log('子组件返回数据',data)
       this.selectOutboundOrderList = data
     },
+
+    quotationProduct(row, column) {
+      row[column.id + "Show"] = false
+    },
+
+    tableRowClassName({ row, rowIndex }) {
+      // 把每一行的索引放进row
+      row.index = rowIndex
+    },
+    // 添加明细原因 row 当前行 column 当前列
+    tabClick(row, column, cell, event) {
+      switch (column.label) {
+        case '商品数量':
+          this.tabClickIndex = row.index
+          this.tabClickLabel = column.label
+          break
+        // case '判责金额(元)':
+        //   this.tabClickIndex = row.index
+        //   this.tabClickLabel = column.label
+        //   break
+        // case '备注':
+        //   this.tabClickIndex = row.index
+        //   this.tabClickLabel = column.label
+        //   break
+        default: return
+      }
+      console.log('添加明细原因', this.tabClickIndex, row, column, cell, event)
+    },
+    // 失去焦点初始化
+    inputBlur(row, event, column) {
+      this.tabClickIndex = null
+      this.tabClickLabel = ''
+    },
+
 
 
   }

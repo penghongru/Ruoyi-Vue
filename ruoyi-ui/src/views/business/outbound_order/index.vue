@@ -95,9 +95,9 @@
       <el-table-column align="center" type="selection" width="55"/>
       <el-table-column align="center" label="出库单ID" prop="outboundOrderId"/>
       <el-table-column align="center" label="仓库id" prop="companyId"/>
-      <el-table-column align="center" label="仓库名称" prop="companyName"/>
+      <el-table-column align="center" label="仓库名称" prop="companyName" width="220"/>
       <el-table-column align="center" label="商品名称" prop="productName"/>
-      <el-table-column align="center" label="商品数量" prop="productCount"/>
+<!--      <el-table-column align="center" label="商品数量" prop="productCount"/>-->
       <el-table-column align="center" label="出库日期" prop="outboundDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.outboundDate, '{y}-{m}-{d}') }}</span>
@@ -172,11 +172,11 @@
 
             </el-form-item>
           </el-col>
-          <el-col :span="6">
-            <el-form-item label="商品数量" prop="productCount">
-              <el-input-number v-model="form.productCount" :min="0" ></el-input-number>
-            </el-form-item>
-          </el-col>
+<!--          <el-col :span="6">-->
+<!--            <el-form-item label="商品数量" prop="productCount">-->
+<!--              <el-input-number v-model="form.productCount" :min="0" ></el-input-number>-->
+<!--            </el-form-item>-->
+<!--          </el-col>-->
 
         </el-row>
         <el-row :gutter="20">
@@ -225,23 +225,21 @@
         </el-row>
         <template>
           <el-tabs v-model="activeName" class="demo-tabs" @tab-click="handleClick">
-            <el-tab-pane label="采购" name="purchase">
-              purchase
-            </el-tab-pane>
+
             <el-tab-pane label="入库" name="putStorage">
               <companyStorageOrder
+                ref="storageOrder"
                 :singleSelect="true"
                 :singleSelectProduct = "true"
+                :companyId="storageOrderCompanyId"
+                :productId="storageOrderProductId"
                 :storageOrders = 'storageOrderList'
                 @selectStorageData = 'SelectStorageOrderList'></companyStorageOrder>
             </el-tab-pane>
-            <el-tab-pane label="出库" name="fromStorage">Role</el-tab-pane>
-            <el-tab-pane label="运输" name="transport">Task</el-tab-pane>
-            <el-tab-pane label="销售" name="sell">Task</el-tab-pane>
-            <el-tab-pane label="质量" name="Quality">Task</el-tab-pane>
-            <el-tab-pane label="磅重" name="PoundWeight">Task</el-tab-pane>
-            <el-tab-pane label="成本" name="cost">Task</el-tab-pane>
-            <el-tab-pane label="异常" name="abnormal">Task</el-tab-pane>
+            <el-tab-pane label="集装箱" name="Quality">Task</el-tab-pane>
+            <el-tab-pane label="采购" name="purchase">
+              purchase
+            </el-tab-pane>
           </el-tabs>
         </template>
       </el-form>
@@ -274,6 +272,8 @@ import product from "@/views/business/product/index.vue";
 import companyStorageOrder from "@/components/Company/company-storage-order.vue";
 import companyContainerPurchase from "@/components/Company/company-container-purchase.vue";
 
+
+
 export default {
   name: "Outbound_order",
   components: {companyContainerPurchase, companyStorageOrder, product, storageCompany},
@@ -293,9 +293,16 @@ export default {
         buttonStatus: true,
         selectProduct:false,
       },
+      selectOutboundData:{},
       activeName: 'purchase',
       //入库单数据
       storageOrderList:[],
+      storageOrderCompanyId:0,
+      storageOrderProductId:0,
+
+
+      //出库单数据
+      outboundOrderList:[],
 
       select: {
         input: false,
@@ -339,6 +346,9 @@ export default {
     this.getList();
   },
   methods: {
+    onCompanySelect() {
+      this.$refs.storageOrder.setCompanyId()
+    },
     /** 查询出库单列表 */
     getList() {
       this.loading = true;
@@ -351,6 +361,8 @@ export default {
     // 取消按钮
     cancel() {
       this.dialog.buttonStatus = true;
+      this.storageOrderProductId = 0
+      this.storageOrderCompanyId = 0
       this.open = false;
       this.reset();
     },
@@ -408,6 +420,11 @@ export default {
       const outboundOrderId = row.outboundOrderId || this.ids
       getOutbound_order(outboundOrderId).then(response => {
         this.form = response.data;
+        console.log('出库单数据',response.data)
+
+        this.storageOrderProductId = response.data.productId
+        this.storageOrderCompanyId = response.data.companyId
+
         this.open = true;
         this.title = "修改出库单";
       });
@@ -420,12 +437,16 @@ export default {
           if (this.form.outboundOrderId != null) {
             updateOutbound_order(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");
+              this.storageOrderProductId = 0
+              this.storageOrderCompanyId = 0
               this.open = false;
               this.getList();
             });
           } else {
             addOutbound_order(this.form).then(response => {
               this.$modal.msgSuccess("新增成功");
+              this.storageOrderProductId = 0
+              this.storageOrderCompanyId = 0
               this.open = false;
               this.getList();
             });
@@ -451,20 +472,7 @@ export default {
       }, `outbound_order_${new Date().getTime()}.xlsx`)
     },
 
-    showStorageCompany(row){
-      if (this.select.input) {
-        this.form.companyId = row.companyId;
-        this.form.companyName = row.companyName;
-        this.dialog.buttonStatus = false;
-      }
-      if (this.select.query) {
-        this.queryParams.companyId = row.companyId;
-        this.queryParams.companyName = row.companyName;
-      }
-      this.dialog.selectStorage = false;
-      this.select.input = false;
-      this.select.query = false;
-    },
+
 
     selectCompanyClick(type) {
       if (type === '0') {
@@ -496,16 +504,38 @@ export default {
     },
 
     onProductSelect(row) {
-      // console.log(row)
+       console.log('选择商品',row)
       if (this.select.input) {
         this.form.productId = row.productId;
         this.form.productName = row.productName;
+        //this.selectOutboundData.productId = row.productId
+        this.storageOrderProductId = row.productId
+        //this.$refs.storageOrder.setProductId(row.productId)
       }
       if (this.select.query) {
         this.queryParams.productId = row.productId;
         this.queryParams.productName = row.productName;
       }
+      console.log('selectOutboundData',this.selectOutboundData)
       this.dialog.selectProduct = false;
+      this.select.input = false;
+      this.select.query = false;
+    },
+
+    showStorageCompany(row){
+      if (this.select.input) {
+        this.form.companyId = row.companyId;
+        this.form.companyName = row.companyName;
+        //this.selectOutboundData.companyId = row.companyId
+        //this.$refs.storageOrder.setCompanyId(row.companyId)
+        this.storageOrderCompanyId = row.companyId
+        this.dialog.buttonStatus = false;
+      }
+      if (this.select.query) {
+        this.queryParams.companyId = row.companyId;
+        this.queryParams.companyName = row.companyName;
+      }
+      this.dialog.selectStorage = false;
       this.select.input = false;
       this.select.query = false;
     },
@@ -515,6 +545,12 @@ export default {
     },
     SelectStorageOrderList(data){
       this.form.storageOrders = data
+
+    },
+
+    SelectOutboundOrderList(data){
+      this.form.outboundOrders = data
+
     },
 
     /**清除选中的数据**/

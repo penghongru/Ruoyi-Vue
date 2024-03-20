@@ -37,29 +37,69 @@
         >移除
         </el-button>
       </el-col>
-<!--      <el-col :span="1.5">-->
-<!--        <el-button-->
-<!--          v-hasPermi="['business:storage_order:export']"-->
-<!--          icon="el-icon-download"-->
-<!--          plain-->
-<!--          size="mini"-->
-<!--          type="warning"-->
-<!--          @click="handleExport"-->
-<!--        >导出-->
-<!--        </el-button>-->
-<!--      </el-col>-->
+      <el-col :span="1.5">
+        <el-button
+          v-hasPermi="['business:storage_order:export']"
+          :disabled="dialog.buttonStatus"
+          icon="el-icon-download"
+          plain
+          size="mini"
+          type="warning"
+          @click="handleAdvanced('0')"
+        >先进先出
+        </el-button>
+      </el-col>
+      <el-col :span="1.5">
+        <el-button
+          :disabled="dialog.buttonStatus"
+          v-hasPermi="['business:storage_order:export']"
+          icon="el-icon-download"
+          plain
+          size="mini"
+          type="warning"
+          @click="handlePriceRanking('1')"
+        >采购价高优先
+        </el-button>
+      </el-col>
+
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
-    <el-table v-loading="loading" :data="storage_orderList" @selection-change="handleSelectionChange"
+    <el-table v-loading="loading" :data="storage_orderList"
+              :cell-style="tableCellStyle"
+              @selection-change="handleSelectionChange"
+              :row-class-name="tableRowClassName"
+              @cell-click="tabClick"
               @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
       <el-table-column align="center" type="index" label="No." />
       <el-table-column align="center" label="入库id" prop="storageOrderId"/>
-      <el-table-column align="center" label="仓库名称" prop="companyName"/>
+      <el-table-column align="center" label="仓库名称" prop="companyName" width="220"/>
       <el-table-column align="center" label="入库日期" prop="storageDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.storageDate, '{y}-{m}-{d}') }}</span>
         </template>
+      </el-table-column>
+      <el-table-column align="center" label="商品数量" prop="productCount" width="120" >
+        <template v-slot="scope">
+            <span v-if="scope.row.index === tabClickIndex && tabClickLabel === '商品数量'">
+              <el-input
+                type="number"
+                v-model="scope.row.productCount"
+                :blur="inputBlur"
+
+                size="mini"
+                @blur="inputBlur"/>
+            </span>
+          <span v-else>{{ scope.row.productCount || fMoney }}</span>
+        </template>
+<!--        <template v-slot="scope">-->
+<!--          <el-input type="number" v-if="scope.row[scope.column.id + 'Show']"-->
+<!--                    v-model="scope.row.productCount"-->
+<!--                    @blur="quotationProduct(scope.row,scope.column)"-->
+<!--          ></el-input>-->
+<!--          <span v-else>{{ scope.row.productCount }}</span>-->
+<!--        </template>-->
+
       </el-table-column>
       <el-table-column align="center" label="入库单状态:0-待入库;1-已入库;2-已出清" prop="orderStatus"/>
       <el-table-column align="center" label="费用信息" prop="feeInfo"/>
@@ -135,7 +175,19 @@ export default {
       type: Boolean,
       default: false,
     },
-    storageOrders:Array,
+    storageOrders: Array,
+    // 入库单表格数据
+    //storage_orderList: Array,
+
+    companyId: {
+      type: Number,
+      default: 0
+    },
+    productId: {
+      type: Number,
+      default: 0
+    }
+
   },
   data() {
     return {
@@ -143,16 +195,20 @@ export default {
       dialog: {
         selectStorage: false,
         selectStorageAgreement:false,
+        buttonStatus: true,
       },
 
       select: {
         input: false,
         query: false,
       },
-
+      fMoney: '0',
+      tabClickIndex: null, // 点击的单元格
+      tabClickLabel: '', // 当前点击的列名
       selectStorageOrderList:[],
 
       storageOrderNoMap:[],
+      randomKey: Math.random(),
 
       // 遮罩层
       loading: true,
@@ -193,13 +249,39 @@ export default {
     this.getList();
   },
 
+
+  computed:{
+    query(){
+      return[this.productId,this.companyId]
+    }
+  },
   watch:{
     storageOrders(val){
       // console.log('子组件监听父组件',val)
       this.storage_orderList = val
+    },
+      query:{
+      handler(val){
+        console.log('val',val)
+        if (val[0]!==0 && val[1]!==0){
+          this.dialog.buttonStatus = false
+        }else {
+          this.dialog.buttonStatus = true
+        }
+      },
+        deep:true,
+        immediate:true
     }
   },
   methods: {
+
+
+    setCompanyId(companyId) {
+      console.log('接受仓库id',companyId)
+      this.companyId = companyId;
+    },
+
+
     /** 查询入库单列表 */
     getList() {
 
@@ -341,8 +423,52 @@ export default {
     },
 
     SelectStorageOrderIds (data){
+      console.log('data222',data)
       this.selectStorageOrderList = data
-    }
+    },
+
+    tableRowClassName({ row, rowIndex }) {
+      // 把每一行的索引放进row
+      row.index = rowIndex
+    },
+    // 添加明细原因 row 当前行 column 当前列
+    tabClick(row, column, cell, event) {
+      switch (column.label) {
+        // case '原因说明':
+        //   this.tabClickIndex = row.index
+        //   this.tabClickLabel = column.label
+        //   break
+        case '商品数量':
+          this.tabClickIndex = row.index
+          this.tabClickLabel = column.label
+          break
+        // case '备注':
+        //   this.tabClickIndex = row.index
+        //   this.tabClickLabel = column.label
+        //   break
+        // default: return
+      }
+      console.log('添加明细原因', this.tabClickIndex, row, column, cell, event)
+
+    },
+    // 失去焦点初始化
+    inputBlur(row, event, column) {
+      this.tabClickIndex = null
+      this.tabClickLabel = ''
+    },
+
+    tableCellStyle({row, column}) {
+      if (column.label === '单价' || column.label === '商品数量') {
+        return {background: 'yellow'}
+      }
+    },
+    handleAdvanced(suggestType){
+
+      console.log('2222',this.companyId,this.productId)
+    },
+    handlePriceRanking(suggestType){
+
+    },
 
   }
 };
