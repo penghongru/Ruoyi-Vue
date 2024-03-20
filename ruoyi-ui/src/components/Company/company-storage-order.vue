@@ -277,7 +277,7 @@ export default {
 
 
     setCompanyId(companyId) {
-      console.log('接受仓库id',companyId)
+     // console.log('接受仓库id',companyId)
       this.companyId = companyId;
     },
 
@@ -423,7 +423,7 @@ export default {
     },
 
     SelectStorageOrderIds (data){
-      console.log('data222',data)
+      //console.log('data222',data)
       this.selectStorageOrderList = data
     },
 
@@ -448,7 +448,7 @@ export default {
         //   break
         // default: return
       }
-      console.log('添加明细原因', this.tabClickIndex, row, column, cell, event)
+      //console.log('添加明细原因', this.tabClickIndex, row, column, cell, event)
 
     },
     // 失去焦点初始化

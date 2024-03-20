@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <el-row :gutter="10" class="mb8">
+    <el-row :gutter="10" class="mb8" v-if="!ModifyButtonStatus">
       <el-col :span="1.5">
         <el-button
           v-hasPermi="['business:container:add']"
@@ -178,17 +178,28 @@ export default {
   name: "Purchase_order",
   components: {purchaseOrder},
   props: {
-    // 数量限制
+    // 操作按钮状态
     singleSelect: {
       type: Boolean,
       default: false,
     },
+    //修改按钮状态
+    ModifyButtonStatus:{
+      type: Boolean,
+      default: false,
+    },
+
+    QueryButtonStatus:{
+      type: Boolean,
+      default: false,
+    },
+
+
 
     purchaseOrders:Array,
   },
   data() {
     return {
-
       SelectPurchaseList:[],
       // 遮罩层
       loading: true,

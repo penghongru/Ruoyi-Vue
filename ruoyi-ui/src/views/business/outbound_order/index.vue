@@ -238,7 +238,9 @@
             </el-tab-pane>
             <el-tab-pane label="集装箱" name="Quality">Task</el-tab-pane>
             <el-tab-pane label="采购" name="purchase">
-              purchase
+              <companyContainerPurchase :singleSelect="true"
+                                        :ModifyButtonStatus="true"
+                                        :purchaseOrders = 'purchaseOrdersList' ></companyContainerPurchase>
             </el-tab-pane>
           </el-tabs>
         </template>
@@ -274,6 +276,8 @@ import companyContainerPurchase from "@/components/Company/company-container-pur
 
 
 
+
+
 export default {
   name: "Outbound_order",
   components: {companyContainerPurchase, companyStorageOrder, product, storageCompany},
@@ -297,6 +301,8 @@ export default {
       activeName: 'purchase',
       //入库单数据
       storageOrderList:[],
+      //采购单数据
+      purchaseOrdersList:[],
       storageOrderCompanyId:0,
       storageOrderProductId:0,
 
@@ -422,6 +428,7 @@ export default {
         this.form = response.data;
         console.log('出库单数据',response.data)
 
+        this.purchaseOrdersList = response.data.purchaseOrders
         this.storageOrderProductId = response.data.productId
         this.storageOrderCompanyId = response.data.companyId
 
