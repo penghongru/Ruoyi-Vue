@@ -90,12 +90,14 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="outbound_orderList" @selection-change="handleSelectionChange"
+    <el-table ref="multipleTable" v-loading="loading" :data="outbound_orderList" @selection-change="handleSelectionChange"
               @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
       <el-table-column align="center" label="出库单ID" prop="outboundOrderId"/>
       <el-table-column align="center" label="仓库id" prop="companyId"/>
       <el-table-column align="center" label="仓库名称" prop="companyName"/>
+      <el-table-column align="center" label="商品名称" prop="productName"/>
+      <el-table-column align="center" label="商品数量" prop="productCount"/>
       <el-table-column align="center" label="出库日期" prop="outboundDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.outboundDate, '{y}-{m}-{d}') }}</span>
@@ -221,6 +223,27 @@
             </el-form-item>
           </el-col>
         </el-row>
+        <template>
+          <el-tabs v-model="activeName" class="demo-tabs" @tab-click="handleClick">
+            <el-tab-pane label="采购" name="purchase">
+              purchase
+            </el-tab-pane>
+            <el-tab-pane label="入库" name="putStorage">
+              <companyStorageOrder
+                :singleSelect="true"
+                :singleSelectProduct = "true"
+                :storageOrders = 'storageOrderList'
+                @selectStorageData = 'SelectStorageOrderList'></companyStorageOrder>
+            </el-tab-pane>
+            <el-tab-pane label="出库" name="fromStorage">Role</el-tab-pane>
+            <el-tab-pane label="运输" name="transport">Task</el-tab-pane>
+            <el-tab-pane label="销售" name="sell">Task</el-tab-pane>
+            <el-tab-pane label="质量" name="Quality">Task</el-tab-pane>
+            <el-tab-pane label="磅重" name="PoundWeight">Task</el-tab-pane>
+            <el-tab-pane label="成本" name="cost">Task</el-tab-pane>
+            <el-tab-pane label="异常" name="abnormal">Task</el-tab-pane>
+          </el-tabs>
+        </template>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
@@ -248,10 +271,12 @@ import {
 
 import storageCompany from "@/views/business/storage_company/index.vue";
 import product from "@/views/business/product/index.vue";
+import companyStorageOrder from "@/components/Company/company-storage-order.vue";
+import companyContainerPurchase from "@/components/Company/company-container-purchase.vue";
 
 export default {
   name: "Outbound_order",
-  components: {product, storageCompany},
+  components: {companyContainerPurchase, companyStorageOrder, product, storageCompany},
   props: {
     // 数量限制
     singleSelect: {
@@ -268,6 +293,9 @@ export default {
         buttonStatus: true,
         selectProduct:false,
       },
+      activeName: 'purchase',
+      //入库单数据
+      storageOrderList:[],
 
       select: {
         input: false,
@@ -360,6 +388,7 @@ export default {
       this.ids = selection.map(item => item.outboundOrderId)
       this.single = selection.length !== 1
       this.multiple = !selection.length
+      this.$emit('lisOutboundOrder',selection)
     },
     onRowClick(row) {
       if (!this.singleSelect) {
@@ -479,6 +508,18 @@ export default {
       this.dialog.selectProduct = false;
       this.select.input = false;
       this.select.query = false;
+    },
+
+    handleClick(tab, event) {
+      console.log(tab, event);
+    },
+    SelectStorageOrderList(data){
+      this.form.storageOrders = data
+    },
+
+    /**清除选中的数据**/
+    clearCheck(){
+      this.$refs.multipleTable.clearSelection();
     },
 
   }

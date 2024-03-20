@@ -201,7 +201,9 @@
             <el-tab-pane label="入库" name="putStorage">
               <companyStorageOrder :singleSelect="true" :storageOrders = 'storageOrderList' @selectStorageData = 'SelectStorageOrderList'></companyStorageOrder>
             </el-tab-pane>
-            <el-tab-pane label="出库" name="fromStorage">Role</el-tab-pane>
+            <el-tab-pane label="出库" name="fromStorage">
+              <companyOutboundOrder :singleSelect="true" :outboundOrders = 'outboundOrderList' @selectOutboundData="SelectOutboundOrderList" ></companyOutboundOrder>
+            </el-tab-pane>
             <el-tab-pane label="运输" name="transport">Task</el-tab-pane>
             <el-tab-pane label="销售" name="sell">Task</el-tab-pane>
             <el-tab-pane label="质量" name="Quality">Task</el-tab-pane>
@@ -231,11 +233,11 @@ import product from "@/views/business/product/index.vue";
 import companyContainerPurchase from "@/components/Company/company-container-purchase.vue";
 
 import companyStorageOrder from "@/components/Company/company-storage-order.vue";
-
+import companyOutboundOrder from "@/components/Company/company-outbound-order.vue";
 
 export default {
   name: "Container",
-  components: {product,companyContainerPurchase,companyStorageOrder},
+  components: {product,companyContainerPurchase,companyStorageOrder,companyOutboundOrder},
   props: {
     // 数量限制
     singleSelect: {
@@ -257,6 +259,8 @@ export default {
 
       //入库单数据
       storageOrderList:[],
+
+      outboundOrderList:[],
 
       activeName: 'purchase',
       // 遮罩层
@@ -337,7 +341,7 @@ export default {
         createBy: null,
         createTime: null,
         updateBy: null,
-        updateTime: null
+        updateTime: null,
       };
       this.resetForm("form");
     },
@@ -378,6 +382,7 @@ export default {
         console.log('集装箱数据',response.data)
         this.purchaseOrdersList = response.data.purchaseOrders
         this.storageOrderList = response.data.storageOrders
+        this.outboundOrderList = response.data.outboundOrders
 
         this.open = true;
         this.title = "修改集装箱";
@@ -386,6 +391,7 @@ export default {
     /** 提交按钮 */
     submitForm() {
       this.$refs["form"].validate(valid => {
+        console.log('集装箱提交数据',this.form)
         if (valid) {
           if (this.form.containerId != null) {
             updateContainer(this.form).then(response => {
@@ -454,8 +460,10 @@ export default {
 
     SelectStorageOrderList(data){
       this.form.storageOrders = data
+    },
+    SelectOutboundOrderList(data){
+      this.form.outboundOrders = data
     }
-
 
   }
 };
