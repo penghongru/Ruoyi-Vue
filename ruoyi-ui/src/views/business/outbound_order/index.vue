@@ -155,7 +155,6 @@
                   @keyup.enter.native="handleQuery"
                 />
               </div>
-
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -177,8 +176,8 @@
               <el-input-number v-model="form.productTotal" :min="0" ></el-input-number>
             </el-form-item>
           </el-col>
-
         </el-row>
+
         <el-row :gutter="20">
           <el-col :span="6">
             <el-form-item label="出库日期" prop="outboundDate">
@@ -211,6 +210,7 @@
             </el-form-item>
           </el-col>
         </el-row>
+
         <el-row :gutter="20">
           <el-col :span="20">
             <el-form-item label="备注" prop="remark">
@@ -218,17 +218,16 @@
                 v-model="form.remark"
                 :rows="3"
                 type="textarea"
-                placeholder="Please input"
+                placeholder="请输入内容"
               ></el-input>
             </el-form-item>
           </el-col>
         </el-row>
-        <template>
+
           <el-tabs v-model="activeName" class="demo-tabs" @tab-click="handleClick">
 
             <el-tab-pane label="入库" name="putStorage">
               <companyStorageOrder
-                ref="storageOrder"
                 :singleSelect="true"
                 :singleSelectProduct = "true"
                 :companyId="storageOrderCompanyId"
@@ -237,6 +236,7 @@
                 :storageOrders = 'storageOrderList'
                 @selectStorageData = 'SelectStorageOrderList'></companyStorageOrder>
             </el-tab-pane>
+
             <el-tab-pane label="集装箱" name="Quality">
               <companyContainer :ModifyButtonStatus="'2'"
                                 :singleSelect="'1'"
@@ -245,13 +245,15 @@
                                 @selectContainerData = 'SelectContainerList'
                                     ></companyContainer>
             </el-tab-pane>
+
             <el-tab-pane label="采购" name="purchase">
-              <companyContainerPurchase :singleSelect="true"
-                                        :ModifyButtonStatus="true"
+              <companyContainerPurchase :ModifyButtonStatus="'1'"
+                                        :singleSelect="'1'"
+                                        :QueryButtonStatus="'1'"
                                         :purchaseOrders = 'purchaseOrdersList' ></companyContainerPurchase>
             </el-tab-pane>
           </el-tabs>
-        </template>
+
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
@@ -277,18 +279,15 @@ import {
   updateOutbound_order
 } from "@/api/business/outbound_order";
 
-import storageCompany from "@/views/business/storage_company/index.vue";
-import product from "@/views/business/product/index.vue";
-import companyStorageOrder from "@/components/Company/company-storage-order.vue";
-import companyContainerPurchase from "@/components/Company/company-container-purchase.vue";
-
-import companyContainer from "@/components/Company/company-container.vue";
-
 
 
 export default {
   name: "Outbound_order",
-  components: {companyContainerPurchase, companyStorageOrder, product, storageCompany,companyContainer},
+  components: {companyStorageOrder:()=>import ("@/components/Company/company-storage-order.vue"),
+    companyContainerPurchase:()=>import ("@/components/Company/company-container-purchase.vue"),
+    product:()=>import ("@/views/business/product/index.vue"),
+    storageCompany:()=>import ("@/views/business/storage_company/index.vue"),
+    companyContainer:()=>import ("@/components/Company/company-container.vue")},
   props: {
     // 数量限制
     singleSelect: {
@@ -515,9 +514,7 @@ export default {
       if (this.select.input) {
         this.form.productId = row.productId;
         this.form.productName = row.productName;
-        //this.selectOutboundData.productId = row.productId
         this.storageOrderProductId = row.productId
-        //this.$refs.storageOrder.setProductId(row.productId)
       }
       if (this.select.query) {
         this.queryParams.productId = row.productId;
@@ -532,8 +529,6 @@ export default {
       if (this.select.input) {
         this.form.companyId = row.companyId;
         this.form.companyName = row.companyName;
-        //this.selectOutboundData.companyId = row.companyId
-        //this.$refs.storageOrder.setCompanyId(row.companyId)
         this.storageOrderCompanyId = row.companyId
         this.dialog.buttonStatus = false;
       }
@@ -547,7 +542,7 @@ export default {
     },
 
     handleClick(tab, event) {
-      console.log(tab, event);
+      //console.log(tab, event);
     },
     SelectStorageOrderList(data){
       this.form.storageWrappers = data

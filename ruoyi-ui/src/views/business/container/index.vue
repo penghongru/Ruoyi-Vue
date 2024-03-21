@@ -193,14 +193,20 @@
           </el-col>
 
         </el-row>
-        <template>
           <el-tabs v-model="activeName" class="demo-tabs" @tab-click="handleClick">
             <el-tab-pane label="采购" name="purchase">
-              <companyContainerPurchase :singleSelect="true" :purchaseOrders = 'purchaseOrdersList' @selectPurchaseData = 'SelectPurchaseList'></companyContainerPurchase>
+              <companyContainerPurchase
+                :ModifyButtonStatus="'2'"
+                :singleSelect="'1'"
+                :QueryButtonStatus="'1'"
+                :purchaseOrders = 'purchaseOrdersList'
+                @selectPurchaseData = 'SelectPurchaseList'></companyContainerPurchase>
             </el-tab-pane>
+
             <el-tab-pane label="入库" name="putStorage">
               <companyStorageOrder :singleSelect="true" :storageOrders = 'storageOrderList' @selectStorageData = 'SelectStorageOrderList'></companyStorageOrder>
             </el-tab-pane>
+
             <el-tab-pane label="出库" name="fromStorage">
               <companyOutboundOrder :singleSelect="true" :outboundOrders = 'outboundOrderList' @selectOutboundData="SelectOutboundOrderList" ></companyOutboundOrder>
             </el-tab-pane>
@@ -213,8 +219,6 @@
             <el-tab-pane label="成本" name="cost">Task</el-tab-pane>
             <el-tab-pane label="异常" name="abnormal">Task</el-tab-pane>
           </el-tabs>
-        </template>
-
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
@@ -230,11 +234,9 @@
 <script>
 import {addContainer, delContainer, getContainer, listContainer, updateContainer} from "@/api/business/container";
 
-import product from "@/views/business/product/index.vue";
-
-import companyContainerPurchase from "@/components/Company/company-container-purchase.vue";
-
 import companyStorageOrder from "@/components/Company/company-storage-order.vue";
+import product from "@/views/business/product/index.vue";
+import companyContainerPurchase from "@/components/Company/company-container-purchase.vue";
 import companyOutboundOrder from "@/components/Company/company-outbound-order.vue";
 import Quality from "@/views/business/quality/index.vue";
 
