@@ -116,8 +116,9 @@
         limit 1
     </select>
     <select id="sumStorageOrderOutbound" resultType="java.lang.Double">
-        select sum(product_count)
-        from jiayuhua_rel_outbound_storage where storage_order_id = #{storageOrderId}
+        select sum(product_total)
+        from jiayuhua_outbound_order where outbound_order_id in (select outbound_order_id
+        from jiayuhua_rel_outbound_storage where storage_order_id = #{storageOrderId})
     </select>
 
     <insert id="insertStorageOrder" parameterType="StorageOrder" useGeneratedKeys="true" keyProperty="storageOrderId">
