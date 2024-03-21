@@ -205,13 +205,9 @@ import {
   updateStorage_order
 } from "@/api/business/storage_order";
 
-import storageCompany from "@/views/business/storage_company/index.vue";
-
-
-
 
 export default {
-  components: {storageCompany},
+  components: {storageCompany:()=>import ("@/views/business/storage_company/index.vue")},
   name: "testStorage_order",
   props: {
     // 数量限制
@@ -361,6 +357,7 @@ export default {
       const storageOrderId = row.storageOrderId || this.ids
       getStorage_order(storageOrderId).then(response => {
         this.form = response.data;
+
         this.open = true;
         this.title = "修改入库单";
       });

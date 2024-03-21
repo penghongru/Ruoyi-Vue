@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <el-row :gutter="10" class="mb8">
+    <el-row :gutter="10" class="mb8" v-if="AddButtonStatus==='1'">
       <el-col :span="1.5">
         <el-button
           v-hasPermi="['business:outbound_order:add']"
@@ -12,18 +12,7 @@
         >新增
         </el-button>
       </el-col>
-<!--      <el-col :span="1.5">-->
-<!--        <el-button-->
-<!--          v-hasPermi="['business:outbound_order:edit']"-->
-<!--          :disabled="single"-->
-<!--          icon="el-icon-edit"-->
-<!--          plain-->
-<!--          size="mini"-->
-<!--          type="success"-->
-<!--          @click="handleUpdate"-->
-<!--        >修改-->
-<!--        </el-button>-->
-<!--      </el-col>-->
+
       <el-col :span="1.5">
         <el-button
           v-hasPermi="['business:outbound_order:remove']"
@@ -36,17 +25,7 @@
         >移除
         </el-button>
       </el-col>
-<!--      <el-col :span="1.5">-->
-<!--        <el-button-->
-<!--          v-hasPermi="['business:outbound_order:export']"-->
-<!--          icon="el-icon-download"-->
-<!--          plain-->
-<!--          size="mini"-->
-<!--          type="warning"-->
-<!--          @click="handleExport"-->
-<!--        >导出-->
-<!--        </el-button>-->
-<!--      </el-col>-->
+
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
@@ -82,7 +61,7 @@
       </el-table-column>
       <el-table-column align="center" label="费用信息" prop="feeInfo"/>
       <el-table-column align="center" label="备注" prop="remark"/>
-      <el-table-column align="center" class-name="small-padding fixed-width" label="操作" v-if="!singleSelect">
+      <el-table-column align="center" class-name="small-padding fixed-width" label="操作" v-if="ControlsButtonStatus==='1'">
         <template slot-scope="scope">
           <el-button
             v-hasPermi="['business:outbound_order:edit']"
@@ -133,19 +112,43 @@ import {
   listOutbound_order,
   updateOutbound_order
 } from "@/api/business/outbound_order";
-import outboundOrder from "@/views/business/outbound_order/index.vue";
+
 
 
 
 export default {
   name: "companyOutboundOrder",
-  components: {outboundOrder},
+  components: {outboundOrder:()=>import ("@/views/business/outbound_order/index.vue")},
   props: {
-    // 数量限制
+
+
     singleSelect: {
       type: Boolean,
       default: false,
     },
+
+    // 操作按钮状态 0/隐藏, 1/显示
+    ControlsButtonStatus:{
+      type: String,
+      default: '0',
+    },
+    //增加按钮状态 0/隐藏, 1/显示
+    AddButtonStatus:{
+      type: String,
+      default: '0',
+    },
+    //修改按钮状态 0/隐藏, 1/显示
+    ModifyButtonStatus:{
+      type: String,
+      default: '0',
+    },
+    //查询按钮状态 0/隐藏, 1/显示
+    QueryButtonStatus:{
+      type: String,
+      default: '0',
+    },
+
+
     outboundOrders:Array,
     singleSelectProductCount:{
       type: Boolean,

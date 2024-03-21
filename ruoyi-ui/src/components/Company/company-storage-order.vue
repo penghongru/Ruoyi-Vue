@@ -1,8 +1,8 @@
 <template>
   <div class="app-container">
 
-    <el-row :gutter="10" class="mb8">
-      <el-col :span="1.5">
+    <el-row :gutter="10" class="mb8" >
+      <el-col :span="1.5" v-if="ModifyButtonStatus==='1'" >
         <el-button
           v-hasPermi="['business:storage_order:add']"
           icon="el-icon-plus"
@@ -13,19 +13,8 @@
         >新增
         </el-button>
       </el-col>
-<!--      <el-col :span="1.5">-->
-<!--        <el-button-->
-<!--          v-hasPermi="['business:storage_order:edit']"-->
-<!--          :disabled="single"-->
-<!--          icon="el-icon-edit"-->
-<!--          plain-->
-<!--          size="mini"-->
-<!--          type="success"-->
-<!--          @click="handleUpdate"-->
-<!--        >修改-->
-<!--        </el-button>-->
-<!--      </el-col>-->
-      <el-col :span="1.5">
+
+      <el-col :span="1.5" v-if="ModifyButtonStatus==='1'" >
         <el-button
           v-hasPermi="['business:storage_order:remove']"
           :disabled="multiple"
@@ -37,7 +26,7 @@
         >移除
         </el-button>
       </el-col>
-      <el-col :span="1.5">
+      <el-col :span="1.5" v-if="AddButtonStatus==='1'">
         <el-button
           v-hasPermi="['business:storage_order:export']"
           :disabled="dialog.buttonStatus"
@@ -49,7 +38,7 @@
         >先进先出
         </el-button>
       </el-col>
-      <el-col :span="1.5">
+      <el-col :span="1.5" v-if="AddButtonStatus==='1'" >
         <el-button
           :disabled="dialog.buttonStatus"
           v-hasPermi="['business:storage_order:export']"
@@ -69,7 +58,7 @@
               @selection-change="handleSelectionChange"
               :row-class-name="tableRowClassName"
               @cell-click="tabClick"
-              @row-click="onRowClick">
+              >
       <el-table-column align="center" type="selection" width="55"/>
       <el-table-column align="center" type="index" label="No." />
       <el-table-column align="center" label="入库id" prop="storageOrderId"/>
@@ -99,7 +88,7 @@
       <el-table-column align="center" label="费用信息" prop="feeInfo"/>
       <el-table-column align="center" label="损耗" prop="loss"/>
       <el-table-column align="center" label="备注" prop="remark"/>
-      <el-table-column align="center" class-name="small-padding fixed-width" label="操作" v-if="!singleSelect">
+      <el-table-column align="center" class-name="small-padding fixed-width" label="操作" v-if="ControlsButtonStatus==='1'">
         <template slot-scope="scope">
           <el-button
             v-hasPermi="['business:storage_order:edit']"
@@ -138,7 +127,7 @@
       </div>
     </el-dialog>
     <el-dialog title="选择仓储" :visible.sync="dialog.selectStorage" width="60vw" append-to-body>
-      <storageCompany :single-select="true" :operatingState="true" v-on:StorageCompany = 'showStorageCompany'  />
+      <storageCompany :singleSelect="true" :operatingState="true" v-on:StorageCompany = 'showStorageCompany'  />
     </el-dialog>
   </div>
 </template>
@@ -160,15 +149,31 @@ export default {
   components: {storageCompany,storageOrder},
   name: "companyStorageOrder",
   props: {
-    // 数量限制
+
     singleSelect: {
       type: Boolean,
       default: false,
     },
 
-    singleSelectProduct:{
-      type: Boolean,
-      default: false,
+    // 操作按钮状态 0/隐藏, 1/显示
+    ControlsButtonStatus:{
+      type: String,
+      default: '0',
+    },
+    //增加按钮状态 0/隐藏, 1/显示
+    AddButtonStatus:{
+      type: String,
+      default: '0',
+    },
+    //修改按钮状态 0/隐藏, 1/显示
+    ModifyButtonStatus:{
+      type: String,
+      default: '0',
+    },
+    //查询按钮状态 0/隐藏, 1/显示
+    QueryButtonStatus:{
+      type: String,
+      default: '0',
     },
     storageOrders: Array,
     // 入库单表格数据
@@ -327,12 +332,12 @@ export default {
       this.single = selection.length !== 1
       this.multiple = !selection.length
     },
-    onRowClick(row) {
-      if (!this.singleSelect) {
-        return;
-      }
-      this.$emit('onSingleSelect', row)
-    },
+    // onRowClick(row) {
+    //   if (!this.singleSelect) {
+    //     return;
+    //   }
+    //   this.$emit('onSingleSelect', row)
+    // },
     /** 新增按钮操作 */
     handleAdd() {
       this.reset();

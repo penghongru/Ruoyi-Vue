@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams"  label-width="85px" size="small" v-if="QueryButtonStatus!=='1'">
+    <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams"  label-width="85px" size="small" v-if="QueryButtonStatus==='1'">
       <el-form-item label="集装箱编号" prop="containerNo">
         <el-input
           v-model="queryParams.containerNo"
@@ -52,7 +52,7 @@
       </el-form-item>
     </el-form>
 
-    <el-row :gutter="10" class="mb8" v-if="ModifyButtonStatus!=='2'">
+    <el-row :gutter="10" class="mb8" v-if="ModifyButtonStatus==='1'">
       <el-col :span="1.5">
         <el-button
           v-hasPermi="['business:container:add']"
@@ -101,7 +101,7 @@
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
-    <el-row :gutter="10" class="mb8" v-if="ModifyButtonStatus ==='2'">
+    <el-row :gutter="10" class="mb8" v-if="AddButtonStatus ==='1'">
       <el-col :span="1.5">
         <el-button
           v-hasPermi="['business:container:add']"
@@ -138,7 +138,7 @@
       <el-table-column align="center" label="商品采购价" prop="productPurchasePrice"/>
       <el-table-column align="center" label="商品销售价" prop="productSalesPrice"/>
       <el-table-column align="center" label="备注" prop="remark"/>
-      <el-table-column align="center" class-name="small-padding fixed-width" label="操作" v-if="singleSelect !=='1'">
+      <el-table-column align="center" class-name="small-padding fixed-width" label="操作" v-if="ControlsButtonStatus ==='1'">
         <template slot-scope="scope">
           <el-button
             v-hasPermi="['business:container:edit']"
@@ -186,29 +186,37 @@
 <script>
 import {addContainer, delContainer, getContainer, listContainer, updateContainer} from "@/api/business/container";
 
-import productOrder from "@/views/business/product/index.vue";
-
-import containerOrder from "@/views/business/container/index.vue";
 export default {
   name: "companyContainer",
-  components: {productOrder,containerOrder},
+  components: {productOrder:()=>import ("@/views/business/product/index.vue"),
+    containerOrder:()=>import ("@/views/business/container/index.vue")},
   props: {
-    // 操作按钮状态 0/显示原本,1/隐藏原本,2/隐藏原本并且显示新的按钮组
+
+
     singleSelect: {
-      type: String,
-      default: '1',
+      type: Boolean,
+      default: false,
     },
 
-    //修改按钮状态
+    // 操作按钮状态 0/隐藏, 1/显示
+    ControlsButtonStatus:{
+      type: String,
+      default: '0',
+    },
+    //增加按钮状态 0/隐藏, 1/显示
+    AddButtonStatus:{
+      type: String,
+      default: '0',
+    },
+    //修改按钮状态 0/隐藏, 1/显示
     ModifyButtonStatus:{
       type: String,
-      default: '1',
+      default: '0',
     },
-
-    //查询按钮状态
+    //查询按钮状态 0/隐藏, 1/显示
     QueryButtonStatus:{
       type: String,
-      default: '1',
+      default: '0',
     },
     ContainerData: Array,
 

@@ -228,8 +228,9 @@
 
             <el-tab-pane label="入库" name="putStorage">
               <companyStorageOrder
+                :ModifyButtonStatus="'1'"
+                :AddButtonStatus="'1'"
                 :singleSelect="true"
-                :singleSelectProduct = "true"
                 :companyId="storageOrderCompanyId"
                 :productId="storageOrderProductId"
                 :productTotal="form.productTotal"
@@ -238,18 +239,16 @@
             </el-tab-pane>
 
             <el-tab-pane label="集装箱" name="Quality">
-              <companyContainer :ModifyButtonStatus="'2'"
-                                :singleSelect="'1'"
-                                :QueryButtonStatus="'1'"
+              <companyContainer
+                                :AddButtonStatus="'1'"
                                 :ContainerData = 'containerList'
                                 @selectContainerData = 'SelectContainerList'
                                     ></companyContainer>
             </el-tab-pane>
 
             <el-tab-pane label="采购" name="purchase">
-              <companyContainerPurchase :ModifyButtonStatus="'1'"
-                                        :singleSelect="'1'"
-                                        :QueryButtonStatus="'1'"
+              <companyContainerPurchase
+
                                         :purchaseOrders = 'purchaseOrdersList' ></companyContainerPurchase>
             </el-tab-pane>
           </el-tabs>

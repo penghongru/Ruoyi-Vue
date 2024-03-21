@@ -224,20 +224,20 @@
         <template>
           <el-tabs v-model="activeName" class="demo-tabs" @tab-click="handleClick">
             <el-tab-pane label="出库" name="fromStorage">
-              <companyOutboundOrder :singleSelect="true" :outboundOrders = 'outboundOrderList' @selectOutboundData="SelectOutboundOrderList" ></companyOutboundOrder>
+              <companyOutboundOrder
+                                    :AddButtonStatus="'1'"
+                                    :outboundOrders = 'outboundOrderList' @selectOutboundData="SelectOutboundOrderList" ></companyOutboundOrder>
             </el-tab-pane>
             <el-tab-pane label="集装箱" name="Quality">
-              <companyContainer :ModifyButtonStatus="'2'"
-                                :singleSelect="'1'"
-                                :QueryButtonStatus="'1'"
+              <companyContainer
+                                :AddButtonStatus="'1'"
                                 :ContainerData = 'containerList'
                                 @selectContainerData = 'SelectContainerList'
               ></companyContainer>
             </el-tab-pane>
             <el-tab-pane label="采购" name="purchase">
-              <companyContainerPurchase :ModifyButtonStatus="'1'"
-                                        :singleSelect="'1'"
-                                        :QueryButtonStatus="'1'"
+              <companyContainerPurchase
+
                                         :purchaseOrders = 'purchaseOrdersList' ></companyContainerPurchase>
             </el-tab-pane>
           </el-tabs>
@@ -266,20 +266,18 @@ import {
   updateStorage_order
 } from "@/api/business/storage_order";
 
-import storageCompany from "@/views/business/storage_company/index.vue";
-import product from "@/views/business/product/index.vue";
-import companyOutboundOrder from "@/components/Company/company-outbound-order.vue";
-import companyStorageOrder from "@/components/Company/company-storage-order.vue";
-import companyContainerPurchase from "@/components/Company/company-container-purchase.vue";
-import companyContainer from "@/components/Company/company-container.vue";
-
 
 
 
 export default {
+
   components: {
-    companyContainer,
-    companyContainerPurchase, companyStorageOrder, companyOutboundOrder, product, storageCompany},
+    companyContainer:()=>import ("@/components/Company/company-container.vue"),
+    companyContainerPurchase:()=>import ("@/components/Company/company-container-purchase.vue"),
+    companyStorageOrder:()=>import ("@/components/Company/company-storage-order.vue"),
+    companyOutboundOrder:()=>import ("@/components/Company/company-outbound-order.vue"),
+    product:()=>import ("@/views/business/product/index.vue"),
+    storageCompany:()=>import ("@/views/business/storage_company/index.vue")},
   name: "Storage_order",
   props: {
     // 数量限制
@@ -366,6 +364,7 @@ export default {
     cancel() {
       this.open = false;
       this.reset();
+      this.dataReset()
     },
     // 表单重置
     reset() {
@@ -423,6 +422,10 @@ export default {
       const storageOrderId = row.storageOrderId || this.ids
       getStorage_order(storageOrderId).then(response => {
         this.form = response.data;
+        console.log('入库单数据',response.data)
+        this.purchaseOrdersList = response.data.purchaseOrders
+        this.outboundOrderList = response.data.outboundOrders
+        this.containerList = response.data.containers
         this.open = true;
         this.title = "修改入库单";
       });
@@ -437,12 +440,14 @@ export default {
               this.$modal.msgSuccess("修改成功");
               this.open = false;
               this.getList();
+              this.dataReset()
             });
           } else {
             addStorage_order(this.form).then(response => {
               this.$modal.msgSuccess("新增成功");
               this.open = false;
               this.getList();
+              this.dataReset()
             });
           }
         }
@@ -546,6 +551,12 @@ export default {
     SelectContainerList(data){
       this.form.containers = data
     },
+
+    dataReset(){
+      this.purchaseOrdersList = []
+      this.outboundOrderList = []
+      this.containerList = []
+    }
 
   }
 };

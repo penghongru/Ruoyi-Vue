@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <el-row :gutter="10" class="mb8" v-if="ModifyButtonStatus!=='2' && ModifyButtonStatus!=='1'">
+    <el-row :gutter="10" class="mb8" v-if="ModifyButtonStatus==='1'">
       <el-col :span="1.5">
         <el-button
           v-hasPermi="['business:container:add']"
@@ -49,7 +49,7 @@
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
-    <el-row :gutter="10" class="mb8" v-if="ModifyButtonStatus ==='2'">
+    <el-row :gutter="10" class="mb8" v-if="AddButtonStatus ==='1'">
       <el-col :span="1.5">
         <el-button
           v-hasPermi="['business:container:add']"
@@ -137,7 +137,7 @@
       <el-table-column align="center" label="评价人名称" prop="rankPersonName"/>
       <el-table-column align="center" label="费用信息" prop="feeInfo"/>
       <el-table-column align="center" label="备注" prop="remark"/>
-      <el-table-column align="center" class-name="small-padding fixed-width" label="操作" v-if="singleSelect !=='1'">
+      <el-table-column align="center" class-name="small-padding fixed-width" label="操作" v-if="ControlsButtonStatus ==='1'">
         <template slot-scope="scope">
           <el-button
             v-hasPermi="['business:purchase_order:edit']"
@@ -204,24 +204,32 @@ export default {
   name: "companyContainerPurchase",
   components: {purchaseOrder},
   props: {
-    // 操作按钮状态 0/显示原本,1/隐藏原本,2/隐藏原本并且显示新的按钮组
+
     singleSelect: {
-      type: String,
-      default: '1',
+      type: Boolean,
+      default: false,
     },
 
-    //修改按钮状态
+    // 操作按钮状态 0/隐藏, 1/显示
+    ControlsButtonStatus:{
+      type: String,
+      default: '0',
+    },
+    //增加按钮状态 0/隐藏, 1/显示
+    AddButtonStatus:{
+      type: String,
+      default: '0',
+    },
+    //修改按钮状态 0/隐藏, 1/显示
     ModifyButtonStatus:{
       type: String,
-      default: '1',
+      default: '0',
     },
-
-    //查询按钮状态
+    //查询按钮状态 0/隐藏, 1/显示
     QueryButtonStatus:{
       type: String,
-      default: '1',
+      default: '0',
     },
-
 
 
     purchaseOrders:Array,

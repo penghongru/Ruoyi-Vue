@@ -196,19 +196,23 @@
           <el-tabs v-model="activeName" class="demo-tabs" @tab-click="handleClick">
             <el-tab-pane label="采购" name="purchase">
               <companyContainerPurchase
-                :ModifyButtonStatus="'2'"
-                :singleSelect="'1'"
-                :QueryButtonStatus="'1'"
+
+
+                :AddButtonStatus="'1'"
                 :purchaseOrders = 'purchaseOrdersList'
                 @selectPurchaseData = 'SelectPurchaseList'></companyContainerPurchase>
             </el-tab-pane>
 
             <el-tab-pane label="入库" name="putStorage">
-              <companyStorageOrder :singleSelect="true" :storageOrders = 'storageOrderList' @selectStorageData = 'SelectStorageOrderList'></companyStorageOrder>
+              <companyStorageOrder
+                :ModifyButtonStatus="'1'"
+                :storageOrders = 'storageOrderList' @selectStorageData = 'SelectStorageOrderList'></companyStorageOrder>
             </el-tab-pane>
 
             <el-tab-pane label="出库" name="fromStorage">
-              <companyOutboundOrder :singleSelect="true" :outboundOrders = 'outboundOrderList' @selectOutboundData="SelectOutboundOrderList" ></companyOutboundOrder>
+              <companyOutboundOrder
+                :AddButtonStatus="'1'"
+                :outboundOrders = 'outboundOrderList' @selectOutboundData="SelectOutboundOrderList" ></companyOutboundOrder>
             </el-tab-pane>
             <el-tab-pane label="运输" name="transport">Task</el-tab-pane>
             <el-tab-pane label="销售" name="sell">Task</el-tab-pane>
@@ -234,20 +238,32 @@
 <script>
 import {addContainer, delContainer, getContainer, listContainer, updateContainer} from "@/api/business/container";
 
-import companyStorageOrder from "@/components/Company/company-storage-order.vue";
-import product from "@/views/business/product/index.vue";
-import companyContainerPurchase from "@/components/Company/company-container-purchase.vue";
-import companyOutboundOrder from "@/components/Company/company-outbound-order.vue";
-import Quality from "@/views/business/quality/index.vue";
+
 
 export default {
   name: "Container",
-  components: {Quality, product,companyContainerPurchase,companyStorageOrder,companyOutboundOrder},
+  components: {Quality:()=>import ("@/components/Company/company-container.vue"),
+      product:()=>import ("@/views/business/product/index.vue"),
+  companyContainerPurchase:()=>import ("@/components/Company/company-container-purchase.vue"),
+  companyStorageOrder:()=>import ("@/components/Company/company-storage-order.vue"),
+    companyOutboundOrder:()=>import ("@/components/Company/company-outbound-order.vue")},
   props: {
-    // 数量限制
+    // 操作按钮状态 0/显示原本,1/隐藏原本,2/隐藏原本并且显示新的按钮组
     singleSelect: {
-      type: Boolean,
-      default: false,
+      type: String,
+      default: '1',
+    },
+
+    //修改按钮状态
+    ModifyButtonStatus:{
+      type: String,
+      default: '1',
+    },
+
+    //查询按钮状态
+    QueryButtonStatus:{
+      type: String,
+      default: '1',
     },
   },
   data() {
@@ -331,6 +347,7 @@ export default {
     cancel() {
       this.open = false;
       this.reset();
+      this.dataReset()
     },
     // 表单重置
     reset() {
@@ -405,12 +422,14 @@ export default {
               this.$modal.msgSuccess("修改成功");
               this.open = false;
               this.getList();
+              this.dataReset()
             });
           } else {
             addContainer(this.form).then(response => {
               this.$modal.msgSuccess("新增成功");
               this.open = false;
               this.getList();
+              this.dataReset()
             });
           }
         }
@@ -476,6 +495,12 @@ export default {
     clearCheck(){
       this.$refs.multipleTable.clearSelection();
     },
+
+    dataReset(){
+      this.purchaseOrdersList = []
+      this.storageOrderList = []
+      this.outboundOrderList = []
+    }
 
   }
 };
