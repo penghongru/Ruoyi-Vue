@@ -78,6 +78,7 @@ public class TransportServiceImpl implements ITransportService {
      * @param transport 运输
      * @return 结果
      */
+    @Transactional
     @Override
     public int insertTransport(TransportWrapper transport) {
         int result = transportMapper.insertTransport(transport);
@@ -116,10 +117,11 @@ public class TransportServiceImpl implements ITransportService {
      * @param transport 运输
      * @return 结果
      */
+    @Transactional
     @Override
     public int updateTransport(TransportWrapper transport) {
-        int result = transportMapper.updateTransport(transport);
         deleteRel(transport.getTransportId());
+        int result = transportMapper.updateTransport(transport);
         addRel(transport);
         return result;
     }

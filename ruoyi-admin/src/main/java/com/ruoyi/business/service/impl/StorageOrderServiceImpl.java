@@ -129,8 +129,8 @@ public class StorageOrderServiceImpl implements IStorageOrderService {
     @Transactional
     @Override
     public int updateStorageOrder(StorageOrderWrapper storageOrder) {
-        int result = storageOrderMapper.updateStorageOrder(storageOrder);
         deleteRel(storageOrder.getStorageOrderId());
+        int result = storageOrderMapper.updateStorageOrder(storageOrder);
         addRel(storageOrder);
         return result;
     }

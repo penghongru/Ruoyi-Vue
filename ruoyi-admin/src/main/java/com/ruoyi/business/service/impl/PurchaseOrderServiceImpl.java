@@ -129,10 +129,11 @@ public class PurchaseOrderServiceImpl implements IPurchaseOrderService {
      * @param purchaseOrder 采购单
      * @return 结果
      */
+    @Transactional
     @Override
     public int updatePurchaseOrder(PurchaseOrderWrapper purchaseOrder) {
-        int result = purchaseOrderMapper.updatePurchaseOrder(purchaseOrder);
         deleteRel(purchaseOrder.getPurchaseOrderId());
+        int result = purchaseOrderMapper.updatePurchaseOrder(purchaseOrder);
         addRel(purchaseOrder);
         return result;
     }

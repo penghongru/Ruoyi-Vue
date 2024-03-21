@@ -130,8 +130,8 @@ public class OutboundOrderServiceImpl implements IOutboundOrderService {
     @Transactional
     @Override
     public int updateOutboundOrder(OutboundOrderWrapper outboundOrder) {
-        int result = outboundOrderMapper.updateOutboundOrder(outboundOrder);
         deleteRel(outboundOrder.getOutboundOrderId());
+        int result = outboundOrderMapper.updateOutboundOrder(outboundOrder);
         addRel(outboundOrder);
         return result;
     }

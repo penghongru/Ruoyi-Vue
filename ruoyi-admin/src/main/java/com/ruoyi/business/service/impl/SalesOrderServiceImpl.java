@@ -81,6 +81,7 @@ public class SalesOrderServiceImpl implements ISalesOrderService {
      * @param salesOrder 销售订单
      * @return 结果
      */
+    @Transactional
     @Override
     public int insertSalesOrder(SalesOrderWrapper salesOrder) {
         int result = salesOrderMapper.insertSalesOrder(salesOrder);
@@ -89,16 +90,16 @@ public class SalesOrderServiceImpl implements ISalesOrderService {
     }
 
     private void addRel(SalesOrderWrapper salesOrderWrapper) {
-        String containers = Optional.ofNullable(salesOrderWrapper)
+        List<Long> containerIds = Optional.ofNullable(salesOrderWrapper)
                 .map(SalesOrderWrapper::getContainers)
                 .map(Collection::stream)
                 .orElse(Stream.empty())
                 .map(Container::getContainerId)
-                .map(String::valueOf)
-                .collect(Collectors.joining(","));
+                .collect(Collectors.toList());
         Optional.ofNullable(salesOrderWrapper)
                 .map(SalesOrder::getSalesOrderId)
-                .ifPresent(salesOrderId -> addContainer(salesOrderWrapper.getSalesOrderId(), containers));
+                .ifPresent(salesOrderId -> salesOrderMapper.addContainer(salesOrderId, containerIds));
+
     }
 
     private void deleteRel(Long salesOrderId) {
@@ -119,6 +120,7 @@ public class SalesOrderServiceImpl implements ISalesOrderService {
      * @param salesOrder 销售订单
      * @return 结果
      */
+    @Transactional
     @Override
     public int updateSalesOrder(SalesOrderWrapper salesOrder) {
         deleteRel(salesOrder.getSalesOrderId());
