@@ -1,9 +1,11 @@
 package com.ruoyi.business.service.impl;
 
+import com.ruoyi.business.config.FeeTemplateConfig;
 import com.ruoyi.business.domain.SalesOrder;
 import com.ruoyi.business.mapper.SalesOrderMapper;
 import com.ruoyi.business.service.ISalesOrderService;
 import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.common.utils.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,7 +34,11 @@ public class SalesOrderServiceImpl implements ISalesOrderService {
      */
     @Override
     public SalesOrder selectSalesOrderBySalesOrderId(Long salesOrderId) {
-        return salesOrderMapper.selectSalesOrderBySalesOrderId(salesOrderId);
+        SalesOrder salesOrder = salesOrderMapper.selectSalesOrderBySalesOrderId(salesOrderId);
+        if (StringUtils.isBlank(salesOrder.getFeeInfo())) {
+            salesOrder.setFeeInfo(FeeTemplateConfig.salesOrderTemplate());
+        }
+        return salesOrder;
     }
 
     /**

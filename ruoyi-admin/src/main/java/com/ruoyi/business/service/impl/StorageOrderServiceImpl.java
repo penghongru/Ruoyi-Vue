@@ -1,5 +1,6 @@
 package com.ruoyi.business.service.impl;
 
+import com.ruoyi.business.config.FeeTemplateConfig;
 import com.ruoyi.business.domain.Container;
 import com.ruoyi.business.domain.PurchaseOrder;
 import com.ruoyi.business.domain.StorageOrder;
@@ -12,6 +13,7 @@ import com.ruoyi.business.mapper.PurchaseOrderMapper;
 import com.ruoyi.business.mapper.StorageOrderMapper;
 import com.ruoyi.business.service.IStorageOrderService;
 import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.common.utils.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -58,6 +60,9 @@ public class StorageOrderServiceImpl implements IStorageOrderService {
         storageOrderWrapper.setContainers(containerMapper.selectContainerList(containerQuery));
         storageOrderWrapper.setPurchaseOrders(selectPurchaseOrderByStorageOrderId(storageOrderId));
         storageOrderWrapper.setOutboundOrders(outboundOrderMapper.selectRelOutboundOrderByStorageOrderId(storageOrderId));
+        if (StringUtils.isBlank(storageOrderWrapper.getFeeInfo())) {
+            storageOrderWrapper.setFeeInfo(FeeTemplateConfig.storageOrderTemplate());
+        }
         return storageOrderWrapper;
     }
 

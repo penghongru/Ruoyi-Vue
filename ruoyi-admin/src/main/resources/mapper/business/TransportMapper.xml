@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
-PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ruoyi.business.mapper.TransportMapper">
-    
+
     <resultMap type="Transport" id="TransportResult">
         <result property="transportId"    column="transport_id"    />
         <result property="transportType"    column="transport_type"    />
@@ -13,6 +13,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="endPoint"    column="end_point"    />
         <result property="companyId"    column="company_id"    />
         <result property="companyName"    column="company_name"    />
+        <result property="feeInfo"    column="fee_info"    />
         <result property="remark"    column="remark"    />
         <result property="createBy"    column="create_by"    />
         <result property="createTime"    column="create_time"    />
@@ -21,12 +22,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectTransportVo">
-        select transport_id, transport_type, transport_status, transport_no, start_point, end_point, company_id, company_name, remark, create_by, create_time, update_by, update_time from jiayuhua_transport
+        select transport_id, transport_type, transport_status, transport_no, start_point, end_point, company_id, company_name, fee_info, remark, create_by, create_time, update_by, update_time from jiayuhua_transport
     </sql>
 
     <select id="selectTransportList" parameterType="Transport" resultMap="TransportResult">
         <include refid="selectTransportVo"/>
-        <where>  
+        <where>
             <if test="transportType != null  and transportType != ''"> and transport_type = #{transportType}</if>
             <if test="transportStatus != null  and transportStatus != ''"> and transport_status = #{transportStatus}</if>
             <if test="transportNo != null  and transportNo != ''"> and transport_no = #{transportNo}</if>
@@ -34,10 +35,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="endPoint != null  and endPoint != ''"> and end_point = #{endPoint}</if>
             <if test="companyId != null "> and company_id = #{companyId}</if>
             <if test="companyName != null  and companyName != ''"> and company_name like concat('%', #{companyName}, '%')</if>
+            <if test="feeInfo != null  and feeInfo != ''"> and fee_info = #{feeInfo}</if>
         </where>
         order by create_time,update_time desc
     </select>
-    
+
     <select id="selectTransportByTransportId" parameterType="Long" resultMap="TransportResult">
         <include refid="selectTransportVo"/>
         where transport_id = #{transportId}
@@ -58,12 +60,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="endPoint != null">end_point,</if>
             <if test="companyId != null">company_id,</if>
             <if test="companyName != null">company_name,</if>
+            <if test="feeInfo != null">fee_info,</if>
             <if test="remark != null">remark,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
             <if test="updateTime != null">update_time,</if>
-         </trim>
+        </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="transportType != null">#{transportType},</if>
             <if test="transportStatus != null">#{transportStatus},</if>
@@ -72,12 +75,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="endPoint != null">#{endPoint},</if>
             <if test="companyId != null">#{companyId},</if>
             <if test="companyName != null">#{companyName},</if>
+            <if test="feeInfo != null">#{feeInfo},</if>
             <if test="remark != null">#{remark},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
-         </trim>
+        </trim>
     </insert>
     <insert id="addContainer">
         insert into jiayuhua_rel_container_transport (transport_id,container_id,create_time)
@@ -108,6 +112,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="endPoint != null">end_point = #{endPoint},</if>
             <if test="companyId != null">company_id = #{companyId},</if>
             <if test="companyName != null">company_name = #{companyName},</if>
+            <if test="feeInfo != null">fee_info = #{feeInfo},</if>
             <if test="remark != null">remark = #{remark},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>
@@ -122,7 +127,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </delete>
 
     <delete id="deleteTransportByTransportIds" parameterType="String">
-        delete from jiayuhua_transport where transport_id in 
+        delete from jiayuhua_transport where transport_id in
         <foreach item="transportId" collection="array" open="(" separator="," close=")">
             #{transportId}
         </foreach>

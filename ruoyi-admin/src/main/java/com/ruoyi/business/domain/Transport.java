@@ -1,17 +1,17 @@
 package com.ruoyi.business.domain;
 
-import com.ruoyi.common.annotation.Excel;
-import com.ruoyi.common.core.domain.BaseEntity;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import com.ruoyi.common.annotation.Excel;
+import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
  * 运输对象 jiayuhua_transport
  *
  * @author hongru
- * @date 2024-03-14
+ * @date 2024-03-21
  */
 @ApiModel(value = "运输")
 public class Transport extends BaseEntity {
@@ -48,73 +48,77 @@ public class Transport extends BaseEntity {
     @ApiModelProperty(value = "运输公司名称")
     private String companyName;
 
-    public Long getTransportId() {
-        return transportId;
-    }
+    @Excel(name = "费用信息")
+    @ApiModelProperty(value = "费用信息")
+    private String feeInfo;
 
     public void setTransportId(Long transportId) {
         this.transportId = transportId;
     }
 
+    public Long getTransportId() {
+        return transportId;
+    }
+    public void setTransportType(String transportType) {
+        this.transportType = transportType;
+    }
+
     public String getTransportType() {
         return transportType;
     }
-
-    public void setTransportType(String transportType) {
-        this.transportType = transportType;
+    public void setTransportStatus(String transportStatus) {
+        this.transportStatus = transportStatus;
     }
 
     public String getTransportStatus() {
         return transportStatus;
     }
-
-    public void setTransportStatus(String transportStatus) {
-        this.transportStatus = transportStatus;
+    public void setTransportNo(String transportNo) {
+        this.transportNo = transportNo;
     }
 
     public String getTransportNo() {
         return transportNo;
     }
-
-    public void setTransportNo(String transportNo) {
-        this.transportNo = transportNo;
+    public void setStartPoint(String startPoint) {
+        this.startPoint = startPoint;
     }
 
     public String getStartPoint() {
         return startPoint;
     }
-
-    public void setStartPoint(String startPoint) {
-        this.startPoint = startPoint;
+    public void setEndPoint(String endPoint) {
+        this.endPoint = endPoint;
     }
 
     public String getEndPoint() {
         return endPoint;
     }
-
-    public void setEndPoint(String endPoint) {
-        this.endPoint = endPoint;
+    public void setCompanyId(Long companyId) {
+        this.companyId = companyId;
     }
 
     public Long getCompanyId() {
         return companyId;
     }
-
-    public void setCompanyId(Long companyId) {
-        this.companyId = companyId;
+    public void setCompanyName(String companyName) {
+        this.companyName = companyName;
     }
 
     public String getCompanyName() {
         return companyName;
     }
+    public void setFeeInfo(String feeInfo) {
+        this.feeInfo = feeInfo;
+    }
 
-    public void setCompanyName(String companyName) {
-        this.companyName = companyName;
+    public String getFeeInfo() {
+        return feeInfo;
     }
 
     @Override
     public String toString() {
-        return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
+        return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
                 .append("transportId", getTransportId())
                 .append("transportType", getTransportType())
                 .append("transportStatus", getTransportStatus())
@@ -123,6 +127,7 @@ public class Transport extends BaseEntity {
                 .append("endPoint", getEndPoint())
                 .append("companyId", getCompanyId())
                 .append("companyName", getCompanyName())
+                .append("feeInfo", getFeeInfo())
                 .append("remark", getRemark())
                 .append("createBy", getCreateBy())
                 .append("createTime", getCreateTime())
