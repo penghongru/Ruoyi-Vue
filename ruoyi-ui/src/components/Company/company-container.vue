@@ -190,7 +190,7 @@ import productOrder from "@/views/business/product/index.vue";
 
 import containerOrder from "@/views/business/container/index.vue";
 export default {
-  name: "Container",
+  name: "companyContainer",
   components: {productOrder,containerOrder},
   props: {
     // 操作按钮状态 0/显示原本,1/隐藏原本,2/隐藏原本并且显示新的按钮组

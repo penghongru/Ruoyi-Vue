@@ -212,7 +212,7 @@ import storageCompany from "@/views/business/storage_company/index.vue";
 
 export default {
   components: {storageCompany},
-  name: "Storage_order",
+  name: "testStorage_order",
   props: {
     // 数量限制
     singleSelect: {

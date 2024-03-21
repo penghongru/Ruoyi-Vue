@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <el-row :gutter="10" class="mb8" v-if="!ModifyButtonStatus">
+    <el-row :gutter="10" class="mb8" v-if="ModifyButtonStatus!=='2' && ModifyButtonStatus!=='1'">
       <el-col :span="1.5">
         <el-button
           v-hasPermi="['business:container:add']"
@@ -12,18 +12,18 @@
         >新增
         </el-button>
       </el-col>
-<!--      <el-col :span="1.5">-->
-<!--        <el-button-->
-<!--          v-hasPermi="['business:container:edit']"-->
-<!--          :disabled="single"-->
-<!--          icon="el-icon-edit"-->
-<!--          plain-->
-<!--          size="mini"-->
-<!--          type="success"-->
-<!--          @click="handleUpdate"-->
-<!--        >修改-->
-<!--        </el-button>-->
-<!--      </el-col>-->
+      <el-col :span="1.5">
+        <el-button
+          v-hasPermi="['business:container:edit']"
+          :disabled="single"
+          icon="el-icon-edit"
+          plain
+          size="mini"
+          type="success"
+          @click="handleUpdate"
+        >修改
+        </el-button>
+      </el-col>
       <el-col :span="1.5">
         <el-button
           v-hasPermi="['business:container:remove']"
@@ -36,20 +36,46 @@
         >删除
         </el-button>
       </el-col>
-<!--      <el-col :span="1.5" >-->
-<!--        <el-button-->
-<!--          v-hasPermi="['business:container:export']"-->
-<!--          icon="el-icon-download"-->
-<!--          plain-->
-<!--          size="mini"-->
-<!--          type="warning"-->
-<!--          @click="handleExport"-->
-<!--        >导出-->
-<!--        </el-button>-->
-<!--      </el-col>-->
+      <el-col :span="1.5" >
+        <el-button
+          v-hasPermi="['business:container:export']"
+          icon="el-icon-download"
+          plain
+          size="mini"
+          type="warning"
+          @click="handleExport"
+        >导出
+        </el-button>
+      </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
+    <el-row :gutter="10" class="mb8" v-if="ModifyButtonStatus ==='2'">
+      <el-col :span="1.5">
+        <el-button
+          v-hasPermi="['business:container:add']"
+          icon="el-icon-plus"
+          plain
+          size="mini"
+          type="primary"
+          @click="handleAdd"
+        >新增
+        </el-button>
+      </el-col>
 
+      <el-col :span="1.5">
+        <el-button
+          v-hasPermi="['business:container:remove']"
+          :disabled="multiple"
+          icon="el-icon-delete"
+          plain
+          size="mini"
+          type="danger"
+          @click="handleRemove"
+        >移除
+        </el-button>
+      </el-col>
+      <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
+    </el-row>
     <el-table v-loading="loading" :data="purchase_orderList" @selection-change="handleSelectionChange"
               >
       <el-table-column align="center" type="selection" width="55"/>
@@ -111,7 +137,7 @@
       <el-table-column align="center" label="评价人名称" prop="rankPersonName"/>
       <el-table-column align="center" label="费用信息" prop="feeInfo"/>
       <el-table-column align="center" label="备注" prop="remark"/>
-      <el-table-column align="center" class-name="small-padding fixed-width" label="操作" v-if="!singleSelect">
+      <el-table-column align="center" class-name="small-padding fixed-width" label="操作" v-if="singleSelect !=='1'">
         <template slot-scope="scope">
           <el-button
             v-hasPermi="['business:purchase_order:edit']"
@@ -175,23 +201,25 @@ import purchaseOrder from "@/views/business/purchase_order";
 import item from "@/layout/components/Sidebar/Item.vue";
 
 export default {
-  name: "Purchase_order",
+  name: "companyContainerPurchase",
   components: {purchaseOrder},
   props: {
-    // 操作按钮状态
+    // 操作按钮状态 0/显示原本,1/隐藏原本,2/隐藏原本并且显示新的按钮组
     singleSelect: {
-      type: Boolean,
-      default: false,
-    },
-    //修改按钮状态
-    ModifyButtonStatus:{
-      type: Boolean,
-      default: false,
+      type: String,
+      default: '1',
     },
 
+    //修改按钮状态
+    ModifyButtonStatus:{
+      type: String,
+      default: '1',
+    },
+
+    //查询按钮状态
     QueryButtonStatus:{
-      type: Boolean,
-      default: false,
+      type: String,
+      default: '1',
     },
 
 
@@ -393,7 +421,23 @@ export default {
     SelectPurchaseIds (data){
       this.SelectPurchaseList = data
 
-    }
+    },
+    handleRemove(row){
+      let _that = this
+      const purchaseOrderIds = row.purchaseOrderId || _that.ids;
+      const  purchaseOrderNo = _that.purchaseOrderNoMap
+      _that.$modal.confirm('是否确认移除关联采购单编号为"' + purchaseOrderNo + '"的数据项？').then(function () {
+        _that.purchase_orderList = _that.purchase_orderList.filter( item => {
+          return !purchaseOrderIds.includes(item.purchaseOrderId)
+        })
+        _that.$emit('selectPurchaseData',_that.purchase_orderList)
+
+
+      }).then(() => {
+        this.$modal.msgSuccess("删除成功");
+      }).catch(() => {
+      });
+    },
   }
 };
 </script>

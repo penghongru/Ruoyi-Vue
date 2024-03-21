@@ -92,13 +92,7 @@
             </span>
           <span v-else>{{ scope.row.productCount || fMoney }}</span>
         </template>
-<!--        <template v-slot="scope">-->
-<!--          <el-input type="number" v-if="scope.row[scope.column.id + 'Show']"-->
-<!--                    v-model="scope.row.productCount"-->
-<!--                    @blur="quotationProduct(scope.row,scope.column)"-->
-<!--          ></el-input>-->
-<!--          <span v-else>{{ scope.row.productCount }}</span>-->
-<!--        </template>-->
+
 
       </el-table-column>
       <el-table-column align="center" label="入库单状态:0-待入库;1-已入库;2-已出清" prop="orderStatus"/>
@@ -164,7 +158,7 @@ import storageOrder from "@/views/business/storage_order/index.vue";
 
 export default {
   components: {storageCompany,storageOrder},
-  name: "Storage_order",
+  name: "companyStorageOrder",
   props: {
     // 数量限制
     singleSelect: {

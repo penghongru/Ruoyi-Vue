@@ -138,7 +138,7 @@ import outboundOrder from "@/views/business/outbound_order/index.vue";
 
 
 export default {
-  name: "Outbound_order",
+  name: "companyOutboundOrder",
   components: {outboundOrder},
   props: {
     // 数量限制

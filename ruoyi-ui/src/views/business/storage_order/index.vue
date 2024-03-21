@@ -87,16 +87,20 @@
     <el-table ref="multipleTable" v-loading="loading" :data="storage_orderList" @selection-change="handleSelectionChange"
               @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
-      <el-table-column align="center" type="index" label="No." />
       <el-table-column align="center" label="入库id" prop="storageOrderId"/>
-<!--      <el-table-column align="center" label="仓库id" prop="companyId"/>-->
       <el-table-column align="center" label="仓库名称" prop="companyName" width="220"/>
+      <el-table-column align="center" label="商品名称" prop="productName"/>
+      <el-table-column align="center" label="商品总数量" prop="productTotal"/>
       <el-table-column align="center" label="入库日期" prop="storageDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.storageDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column align="center" label="入库单状态:0-待入库;1-已入库;2-已出清" prop="orderStatus"/>
+      <el-table-column align="center" label="入库单状态:0-待入库;1-已入库;2-已出清" prop="orderStatus">
+        <template slot-scope="scope">
+          <dict-tag :options="dict.type.jiayuhua_warehouse_warrant_status" :value="scope.row.orderStatus"/>
+        </template>
+      </el-table-column>
       <el-table-column align="center" label="费用信息" prop="feeInfo"/>
       <el-table-column align="center" label="损耗" prop="loss"/>
       <el-table-column align="center" label="备注" prop="remark"/>
@@ -135,8 +139,6 @@
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
           <el-col :span="6">
-          </el-col>
-          <el-col :span="6">
             <el-form-item label="仓库名称" prop="companyName">
               <div @click="selectCompanyClick('0')">
                 <el-input
@@ -150,6 +152,33 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
+            <el-form-item label="商品" prop="productName">
+              <div @click="selectProduct('0')" style="width: 220px">
+                <el-input
+                  v-model="form.productName"
+                  placeholder="请输入商品名称"
+                  clearable
+                  readonly
+                  @keyup.enter.native="handleQuery"
+                />
+              </div>
+
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="商品总数量" prop="productTotal">
+              <el-input-number v-model="form.productTotal" :min="0" ></el-input-number>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="6">
+            <el-form-item label="损耗" prop="loss">
+              <el-input v-model="form.loss" placeholder="请输入损耗"/>
+            </el-form-item>
+          </el-col>
+
+          <el-col :span="6">
             <el-form-item label="入库日期" prop="storageDate">
               <el-date-picker v-model="form.storageDate"
                               clearable
@@ -159,14 +188,21 @@
               </el-date-picker>
             </el-form-item>
           </el-col>
-          <el-col :span="24">
+            <el-form-item prop="orderStatus" label="出库单状态">
+              <el-select v-model="form.orderStatus" clearable placeholder="出库单状态">
+                <el-option
+                  v-for="dict in dict.type.jiayuhua_warehouse_warrant_status"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                />
+              </el-select>
+            </el-form-item>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="20">
             <el-form-item label="费用信息" prop="feeInfo">
               <el-input v-model="form.feeInfo" placeholder="请输入内容" type="textarea"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="损耗" prop="loss">
-              <el-input v-model="form.loss" placeholder="请输入损耗"/>
             </el-form-item>
           </el-col>
         </el-row>
@@ -177,13 +213,35 @@
                 v-model="form.remark"
                 :rows="3"
                 type="textarea"
-                placeholder="Please input"
+                placeholder="请输入内容"
               ></el-input>
             </el-form-item>
 
           </el-col>
 
         </el-row>
+
+        <template>
+          <el-tabs v-model="activeName" class="demo-tabs" @tab-click="handleClick">
+            <el-tab-pane label="出库" name="fromStorage">
+              <companyOutboundOrder :singleSelect="true" :outboundOrders = 'outboundOrderList' @selectOutboundData="SelectOutboundOrderList" ></companyOutboundOrder>
+            </el-tab-pane>
+            <el-tab-pane label="集装箱" name="Quality">
+              <companyContainer :ModifyButtonStatus="'2'"
+                                :singleSelect="'1'"
+                                :QueryButtonStatus="'1'"
+                                :ContainerData = 'containerList'
+                                @selectContainerData = 'SelectContainerList'
+              ></companyContainer>
+            </el-tab-pane>
+            <el-tab-pane label="采购" name="purchase">
+              <companyContainerPurchase :ModifyButtonStatus="'1'"
+                                        :singleSelect="'1'"
+                                        :QueryButtonStatus="'1'"
+                                        :purchaseOrders = 'purchaseOrdersList' ></companyContainerPurchase>
+            </el-tab-pane>
+          </el-tabs>
+        </template>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
@@ -192,6 +250,9 @@
     </el-dialog>
     <el-dialog title="选择仓储" :visible.sync="dialog.selectStorage" width="60vw" append-to-body>
       <storageCompany :singleSelect="true"  v-on:StorageCompany = 'showStorageCompany'  />
+    </el-dialog>
+    <el-dialog title="选择商品" :visible.sync="dialog.selectProduct" width="60vw" append-to-body>
+      <product :singleSelect="true"  @onSingleSelect="onProductSelect"/>
     </el-dialog>
   </div>
 </template>
@@ -206,12 +267,19 @@ import {
 } from "@/api/business/storage_order";
 
 import storageCompany from "@/views/business/storage_company/index.vue";
+import product from "@/views/business/product/index.vue";
+import companyOutboundOrder from "@/components/Company/company-outbound-order.vue";
+import companyStorageOrder from "@/components/Company/company-storage-order.vue";
+import companyContainerPurchase from "@/components/Company/company-container-purchase.vue";
+import companyContainer from "@/components/Company/company-container.vue";
 
 
 
 
 export default {
-  components: {storageCompany},
+  components: {
+    companyContainer,
+    companyContainerPurchase, companyStorageOrder, companyOutboundOrder, product, storageCompany},
   name: "Storage_order",
   props: {
     // 数量限制
@@ -220,18 +288,32 @@ export default {
       default: false,
     },
   },
+  dicts: ['jiayuhua_warehouse_warrant_status'],
   data() {
     return {
 
       dialog: {
         selectStorage: false,
         selectStorageAgreement:false,
+        selectProduct:false,
       },
 
       select: {
         input: false,
         query: false,
       },
+
+      storageOrderCompanyId:0,
+      storageOrderProductId:0,
+      activeName: 'fromStorage',
+      // 入库单表格数据
+      storage_orderList: [],
+      //出库单数据
+      outboundOrderList:[],
+      //集装箱数据
+      containerList:[],
+      //采购单数据
+      purchaseOrdersList:[],
 
       // 遮罩层
       loading: true,
@@ -245,8 +327,7 @@ export default {
       showSearch: true,
       // 总条数
       total: 0,
-      // 入库单表格数据
-      storage_orderList: [],
+
       // 弹出层标题
       title: "",
       // 是否显示弹出层
@@ -294,6 +375,8 @@ export default {
         companyName: null,
         storageDate: null,
         orderStatus: null,
+        productCount:null,
+        productTotal:null,
         feeInfo: null,
         loss: null,
         remark: null,
@@ -425,6 +508,43 @@ export default {
     /**清除选中的数据**/
     clearCheck(){
       this.$refs.multipleTable.clearSelection();
+    },
+
+    selectProduct(type){
+      if (type === '0') {
+        this.select.input = true;
+      } else if (type === '1') {
+        this.select.query = true;
+      }
+      this.dialog.selectProduct = true;
+    },
+
+    onProductSelect(row) {
+      if (this.select.input) {
+        this.form.productId = row.productId;
+        this.form.productName = row.productName;
+
+        this.storageOrderProductId = row.productId
+
+      }
+      if (this.select.query) {
+        this.queryParams.productId = row.productId;
+        this.queryParams.productName = row.productName;
+      }
+      this.dialog.selectProduct = false;
+      this.select.input = false;
+      this.select.query = false;
+    },
+
+    handleClick(tab, event) {
+      //console.log(tab, event);
+    },
+
+    SelectOutboundOrderList(data){
+      this.form.outboundOrders = data
+    },
+    SelectContainerList(data){
+      this.form.containers = data
     },
 
   }
