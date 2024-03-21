@@ -17,6 +17,14 @@ export function getStorage_order(storageOrderId) {
   })
 }
 
+export function getRecommended(data) {
+
+  return request({
+    url: '/business/outbound_order/suggest/storage/' + data.companyId + '/' + data.suggestType + '/' + data.productId + '/' +data.productTotal,
+    method: 'get'
+  })
+}
+
 // 新增入库单
 export function addStorage_order(data) {
   return request({

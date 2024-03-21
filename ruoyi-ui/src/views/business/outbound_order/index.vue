@@ -97,7 +97,7 @@
       <el-table-column align="center" label="仓库id" prop="companyId"/>
       <el-table-column align="center" label="仓库名称" prop="companyName" width="220"/>
       <el-table-column align="center" label="商品名称" prop="productName"/>
-<!--      <el-table-column align="center" label="商品数量" prop="productCount"/>-->
+      <el-table-column align="center" label="商品总数量" prop="productTotal"/>
       <el-table-column align="center" label="出库日期" prop="outboundDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.outboundDate, '{y}-{m}-{d}') }}</span>
@@ -172,11 +172,11 @@
 
             </el-form-item>
           </el-col>
-<!--          <el-col :span="6">-->
-<!--            <el-form-item label="商品数量" prop="productCount">-->
-<!--              <el-input-number v-model="form.productCount" :min="0" ></el-input-number>-->
-<!--            </el-form-item>-->
-<!--          </el-col>-->
+          <el-col :span="6">
+            <el-form-item label="商品总数量" prop="productTotal">
+              <el-input-number v-model="form.productTotal" :min="0" ></el-input-number>
+            </el-form-item>
+          </el-col>
 
         </el-row>
         <el-row :gutter="20">
@@ -233,10 +233,16 @@
                 :singleSelectProduct = "true"
                 :companyId="storageOrderCompanyId"
                 :productId="storageOrderProductId"
+                :productTotal="form.productTotal"
                 :storageOrders = 'storageOrderList'
                 @selectStorageData = 'SelectStorageOrderList'></companyStorageOrder>
             </el-tab-pane>
-            <el-tab-pane label="集装箱" name="Quality">Task</el-tab-pane>
+            <el-tab-pane label="集装箱" name="Quality">
+              <companyContainer :ModifyButtonStatus="'2'"
+                                :singleSelect="'1'"
+
+                                    ></companyContainer>
+            </el-tab-pane>
             <el-tab-pane label="采购" name="purchase">
               <companyContainerPurchase :singleSelect="true"
                                         :ModifyButtonStatus="true"
@@ -274,13 +280,13 @@ import product from "@/views/business/product/index.vue";
 import companyStorageOrder from "@/components/Company/company-storage-order.vue";
 import companyContainerPurchase from "@/components/Company/company-container-purchase.vue";
 
-
+import companyContainer from "@/components/Company/company-container.vue";
 
 
 
 export default {
   name: "Outbound_order",
-  components: {companyContainerPurchase, companyStorageOrder, product, storageCompany},
+  components: {companyContainerPurchase, companyStorageOrder, product, storageCompany,companyContainer},
   props: {
     // 数量限制
     singleSelect: {
@@ -381,6 +387,7 @@ export default {
         outboundDate: null,
         orderStatus: null,
         productCount:null,
+        productTotal:null,
         productId:null,
         feeInfo: null,
         remark: null,
@@ -429,6 +436,8 @@ export default {
         console.log('出库单数据',response.data)
 
         this.purchaseOrdersList = response.data.purchaseOrders
+        this.storageOrderList = response.data.storageWrappers
+
         this.storageOrderProductId = response.data.productId
         this.storageOrderCompanyId = response.data.companyId
 
@@ -551,7 +560,7 @@ export default {
       console.log(tab, event);
     },
     SelectStorageOrderList(data){
-      this.form.storageOrders = data
+      this.form.storageWrappers = data
 
     },
 

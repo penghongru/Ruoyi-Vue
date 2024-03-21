@@ -154,6 +154,7 @@ import {
   addStorage_order,
   delStorage_order,
   getStorage_order,
+  getRecommended,
   listStorage_order,
   updateStorage_order
 } from "@/api/business/storage_order";
@@ -184,6 +185,10 @@ export default {
       default: 0
     },
     productId: {
+      type: Number,
+      default: 0
+    },
+    productTotal:{
       type: Number,
       default: 0
     }
@@ -463,6 +468,20 @@ export default {
       }
     },
     handleAdvanced(suggestType){
+      console.log('productTotal',this.productTotal)
+      if (this.productTotal<=0){
+
+        return this.$modal.msgError('请选择商品总数量')
+      }
+      let data = []
+      data.companyId = this.companyId
+      data.productId = this.productId
+      data.suggestType = suggestType
+      data.productTotal = this.productTotal
+      getRecommended(data).then(response=>{
+        console.log('推荐信息',response)
+      })
+
 
       console.log('2222',this.companyId,this.productId)
     },
