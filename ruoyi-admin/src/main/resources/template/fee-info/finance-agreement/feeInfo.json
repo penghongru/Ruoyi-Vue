@@ -1,0 +1,66 @@
+[
+  {
+    "feeName": "租金",
+    "sumType": "6",
+    "feeType": "0",
+    "feeValue": 0.0,
+    "originName": null,
+    "originId": null,
+    "stepFeeInfos": [
+      {
+        "stepStart": 0.0,
+        "stepEnd": 999999,
+        "stepName": "唯一阶梯",
+        "stepFee": 0.0
+      }
+    ]
+  },
+  {
+    "feeName": "利息",
+    "sumType": "1",
+    "feeType": "0",
+    "feeValue": 0.0,
+    "originName": null,
+    "originId": null,
+    "stepFeeInfos": [
+      {
+        "stepStart": 0.0,
+        "stepEnd": 999999,
+        "stepName": "唯一阶梯",
+        "stepFee": 0.0
+      }
+    ]
+  },
+  {
+    "feeName": "利润",
+    "feeType": "0",
+    "sumType": "1",
+    "feeValue": 0.0,
+    "originName": null,
+    "originId": null,
+    "stepFeeInfos": [
+      {
+        "stepStart": 0.0,
+        "stepEnd": 999999,
+        "stepName": "唯一阶梯",
+        "stepFee": 0.0
+      }
+    ]
+  },
+  {
+    "feeName": "仓储",
+    "feeType": "0",
+    "sumType": "1",
+    "feeValue": 0.0,
+    "originName": null,
+    "originId": null,
+    "stepFeeInfos": [
+      {
+        "stepStart": 0.0,
+        "stepEnd": 999999,
+        "stepName": "唯一阶梯",
+        "stepFee": 0.0
+      }
+    ]
+  }
+]

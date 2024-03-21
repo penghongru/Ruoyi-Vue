@@ -1,9 +1,12 @@
 package com.ruoyi.business.service.impl;
 
+import com.ruoyi.business.config.FeeTemplateConfig;
 import com.ruoyi.business.domain.FinanceAgreement;
 import com.ruoyi.business.mapper.FinanceAgreementMapper;
 import com.ruoyi.business.service.IFinanceAgreementService;
 import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.common.utils.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,6 +24,7 @@ public class FinanceAgreementServiceImpl implements IFinanceAgreementService {
     @Resource
     private FinanceAgreementMapper financeAgreementMapper;
 
+
     /**
      * 查询融资协议
      *
@@ -29,7 +33,11 @@ public class FinanceAgreementServiceImpl implements IFinanceAgreementService {
      */
     @Override
     public FinanceAgreement selectFinanceAgreementByFinanceAgreementId(Long financeAgreementId) {
-        return financeAgreementMapper.selectFinanceAgreementByFinanceAgreementId(financeAgreementId);
+        FinanceAgreement financeAgreement = financeAgreementMapper.selectFinanceAgreementByFinanceAgreementId(financeAgreementId);
+        if (StringUtils.isBlank(financeAgreement.getFeeDetail())) {
+            financeAgreement.setFeeDetail(FeeTemplateConfig.financeAgreementTemplate());
+        }
+        return financeAgreement;
     }
 
     /**
