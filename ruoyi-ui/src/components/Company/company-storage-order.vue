@@ -45,7 +45,7 @@
           plain
           size="mini"
           type="warning"
-          @click="handleAdvanced('0')"
+          @click="handleRecommended('0')"
         >先进先出
         </el-button>
       </el-col>
@@ -57,7 +57,7 @@
           plain
           size="mini"
           type="warning"
-          @click="handlePriceRanking('1')"
+          @click="handleRecommended('1')"
         >采购价高优先
         </el-button>
       </el-col>
@@ -210,6 +210,7 @@ export default {
       fMoney: '0',
       tabClickIndex: null, // 点击的单元格
       tabClickLabel: '', // 当前点击的列名
+
       selectStorageOrderList:[],
 
       storageOrderNoMap:[],
@@ -329,8 +330,6 @@ export default {
     // 多选框选中数据
     handleSelectionChange(selection) {
       this.ids = selection.map(item => item.storageOrderId)
-      console.log('xua',selection)
-      //this.storageOrderNoMap = selection.map(item=>item.purchaseOrderNo)
       this.single = selection.length !== 1
       this.multiple = !selection.length
     },
@@ -467,10 +466,8 @@ export default {
         return {background: 'yellow'}
       }
     },
-    handleAdvanced(suggestType){
-      console.log('productTotal',this.productTotal)
-      if (this.productTotal<=0){
-
+    handleRecommended(suggestType){
+      if (this.productTotal <= 0){
         return this.$modal.msgError('请选择商品总数量')
       }
       let data = []
@@ -482,13 +479,8 @@ export default {
         console.log('推荐信息',response)
       })
 
-
       console.log('2222',this.companyId,this.productId)
     },
-    handlePriceRanking(suggestType){
-
-    },
-
   }
 };
 </script>

@@ -102,7 +102,7 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="containerList" @selection-change="handleSelectionChange"
+    <el-table ref="multipleTable" v-loading="loading" :data="containerList" @selection-change="handleSelectionChange"
               @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
       <el-table-column align="center" label="集装箱编号" prop="containerNo"/>
@@ -360,6 +360,8 @@ export default {
       this.ids = selection.map(item => item.containerId)
       this.single = selection.length !== 1
       this.multiple = !selection.length
+
+      this.$emit('listContainerOrder',selection)
     },
     onRowClick(row) {
       if (!this.singleSelect) {
@@ -463,7 +465,12 @@ export default {
     },
     SelectOutboundOrderList(data){
       this.form.outboundOrders = data
-    }
+    },
+
+    /**清除选中的数据**/
+    clearCheck(){
+      this.$refs.multipleTable.clearSelection();
+    },
 
   }
 };
