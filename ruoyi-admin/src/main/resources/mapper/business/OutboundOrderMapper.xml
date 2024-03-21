@@ -27,6 +27,7 @@
         <result property="companyName"    column="company_name"    />
         <result property="productId"    column="product_id"    />
         <result property="productName"    column="product_name"    />
+        <result property="productTotal"    column="product_total"    />
         <result property="outboundDate"    column="outbound_date"    />
         <result property="orderStatus"    column="order_status"    />
         <result property="feeInfo"    column="fee_info"    />

@@ -8,7 +8,10 @@
         <result property="storageOrderId"    column="storage_order_id"    />
         <result property="companyId"    column="company_id"    />
         <result property="companyName"    column="company_name"    />
+        <result property="productId"    column="product_id"    />
+        <result property="productName"    column="product_name"    />
         <result property="storageDate"    column="storage_date"    />
+        <result property="productTotal"    column="product_total"    />
         <result property="orderStatus"    column="order_status"    />
         <result property="feeInfo"    column="fee_info"    />
         <result property="loss"    column="loss"    />
@@ -17,9 +20,8 @@
         <result property="createTime"    column="create_time"    />
         <result property="updateBy"    column="update_by"    />
         <result property="updateTime"    column="update_time"    />
-        <result property="productId"    column="product_id"    />
-        <result property="productName"    column="product_name"    />
     </resultMap>
+
     <resultMap type="com.ruoyi.business.domain.request.body.RelStorageWrapper" id="RelStorageOrder">
         <result property="storageOrderId"    column="storage_order_id"    />
         <result property="companyId"    column="company_id"    />
@@ -36,10 +38,11 @@
         <result property="productId"    column="product_id"    />
         <result property="productName"    column="product_name"    />
         <result property="productCount"    column="product_count"    />
+        <result property="productTotal"    column="product_total"    />
     </resultMap>
 
     <sql id="selectStorageOrderVo">
-        select storage_order_id, company_id, company_name, storage_date, order_status, fee_info, loss, remark, create_by, create_time, update_by, update_time, product_id, product_name from jiayuhua_storage_order
+        select storage_order_id, company_id, company_name, product_id, product_name, storage_date, product_total, order_status, fee_info, loss, remark, create_by, create_time, update_by, update_time from jiayuhua_storage_order
     </sql>
 
     <select id="selectRelStorageOrderByOutBoundOrderId" resultMap="RelStorageOrder">
@@ -67,12 +70,13 @@
         <where>
             <if test="companyId != null "> and company_id = #{companyId}</if>
             <if test="companyName != null  and companyName != ''"> and company_name like concat('%', #{companyName}, '%')</if>
+            <if test="productId != null "> and product_id = #{productId}</if>
+            <if test="productName != null  and productName != ''"> and product_name like concat('%', #{productName}, '%')</if>
             <if test="storageDate != null "> and storage_date = #{storageDate}</if>
+            <if test="productTotal != null "> and product_total = #{productTotal}</if>
             <if test="orderStatus != null  and orderStatus != ''"> and order_status = #{orderStatus}</if>
             <if test="feeInfo != null  and feeInfo != ''"> and fee_info = #{feeInfo}</if>
             <if test="loss != null "> and loss = #{loss}</if>
-            <if test="productId != null "> and product_id = #{productId}</if>
-            <if test="productName != null  and productName != ''"> and product_name like concat('%', #{productName}, '%')</if>
         </where>
         order by create_time,update_time desc
     </select>
@@ -121,7 +125,10 @@
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="companyId != null">company_id,</if>
             <if test="companyName != null">company_name,</if>
+            <if test="productId != null">product_id,</if>
+            <if test="productName != null">product_name,</if>
             <if test="storageDate != null">storage_date,</if>
+            <if test="productTotal != null">product_total,</if>
             <if test="orderStatus != null">order_status,</if>
             <if test="feeInfo != null">fee_info,</if>
             <if test="loss != null">loss,</if>
@@ -130,13 +137,14 @@
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
             <if test="updateTime != null">update_time,</if>
-            <if test="productId != null">product_id,</if>
-            <if test="productName != null">product_name,</if>
         </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="companyId != null">#{companyId},</if>
             <if test="companyName != null">#{companyName},</if>
+            <if test="productId != null">#{productId},</if>
+            <if test="productName != null">#{productName},</if>
             <if test="storageDate != null">#{storageDate},</if>
+            <if test="productTotal != null">#{productTotal},</if>
             <if test="orderStatus != null">#{orderStatus},</if>
             <if test="feeInfo != null">#{feeInfo},</if>
             <if test="loss != null">#{loss},</if>
@@ -145,8 +153,6 @@
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
-            <if test="productId != null">#{productId},</if>
-            <if test="productName != null">#{productName},</if>
         </trim>
     </insert>
     <insert id="addContainer">
@@ -181,7 +187,10 @@
         <trim prefix="SET" suffixOverrides=",">
             <if test="companyId != null">company_id = #{companyId},</if>
             <if test="companyName != null">company_name = #{companyName},</if>
+            <if test="productId != null">product_id = #{productId},</if>
+            <if test="productName != null">product_name = #{productName},</if>
             <if test="storageDate != null">storage_date = #{storageDate},</if>
+            <if test="productTotal != null">product_total = #{productTotal},</if>
             <if test="orderStatus != null">order_status = #{orderStatus},</if>
             <if test="feeInfo != null">fee_info = #{feeInfo},</if>
             <if test="loss != null">loss = #{loss},</if>
@@ -190,8 +199,6 @@
             <if test="createTime != null">create_time = #{createTime},</if>
             <if test="updateBy != null">update_by = #{updateBy},</if>
             <if test="updateTime != null">update_time = #{updateTime},</if>
-            <if test="productId != null">product_id = #{productId},</if>
-            <if test="productName != null">product_name = #{productName},</if>
         </trim>
         where storage_order_id = #{storageOrderId}
     </update>
