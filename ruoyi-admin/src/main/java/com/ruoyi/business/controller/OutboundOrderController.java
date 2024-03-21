@@ -55,15 +55,16 @@ public class OutboundOrderController extends BaseController {
     }
 
     @ApiOperation("获取出库单商品推荐的入库单列表")
-    @GetMapping("/suggest/storage/{companyId}/{suggestType}/{productId}/{productCount}")
+    @GetMapping("/suggest/storage/{companyId}/{suggestType}/{productId}/{productTotal}")
     public AjaxResult getSuggestStorageOrder(
             @ApiParam(name = "companyId", type = "Long", value = "仓库id")
             @PathVariable("companyId") Long companyId,
             @ApiParam(name = "suggestType", type = "String", value = "0-先进先出,1-采购价高有限")
             @PathVariable("suggestType") String suggestType,
             @PathVariable("productId") Long productId,
-            @PathVariable("productCount") Double productCount) {
-        return AjaxResult.success(outboundOrderService.selectSuggestStorageOrderByProductId(companyId, suggestType, productId, productCount));
+            @ApiParam(name = "productTotal",type = "Double", value = "商品总量")
+            @PathVariable("productTotal") Double productTotal) {
+        return AjaxResult.success(outboundOrderService.selectSuggestStorageOrderByProductId(companyId, suggestType, productId, productTotal));
     }
 
     @ApiOperation("获取入库单相关的采购单,该数据由入库单关联的集装箱信息中获取")
