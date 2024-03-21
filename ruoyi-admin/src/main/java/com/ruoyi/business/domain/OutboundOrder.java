@@ -13,7 +13,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 出库单对象 jiayuhua_outbound_order
  *
  * @author hongru
- * @date 2024-03-19
+ * @date 2024-03-21
  */
 @ApiModel(value = "出库单")
 public class OutboundOrder extends BaseEntity {
@@ -37,6 +37,10 @@ public class OutboundOrder extends BaseEntity {
     @Excel(name = "商品名称")
     @ApiModelProperty(value = "商品名称")
     private String productName;
+
+    @Excel(name = "商品总量")
+    @ApiModelProperty(value = "商品总量")
+    private Long productTotal;
 
     @JsonFormat(pattern = "yyyy-MM-dd")
     @Excel(name = "出库日期", width = 30, dateFormat = "yyyy-MM-dd")
@@ -86,6 +90,13 @@ public class OutboundOrder extends BaseEntity {
     public String getProductName() {
         return productName;
     }
+    public void setProductTotal(Long productTotal) {
+        this.productTotal = productTotal;
+    }
+
+    public Long getProductTotal() {
+        return productTotal;
+    }
     public void setOutboundDate(Date outboundDate) {
         this.outboundDate = outboundDate;
     }
@@ -116,6 +127,7 @@ public class OutboundOrder extends BaseEntity {
                 .append("companyName", getCompanyName())
                 .append("productId", getProductId())
                 .append("productName", getProductName())
+                .append("productTotal", getProductTotal())
                 .append("outboundDate", getOutboundDate())
                 .append("orderStatus", getOrderStatus())
                 .append("feeInfo", getFeeInfo())

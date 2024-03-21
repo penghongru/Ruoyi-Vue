@@ -10,6 +10,7 @@
         <result property="companyName"    column="company_name"    />
         <result property="productId"    column="product_id"    />
         <result property="productName"    column="product_name"    />
+        <result property="productTotal"    column="product_total"    />
         <result property="outboundDate"    column="outbound_date"    />
         <result property="orderStatus"    column="order_status"    />
         <result property="feeInfo"    column="fee_info"    />
@@ -35,11 +36,10 @@
         <result property="updateBy"    column="update_by"    />
         <result property="updateTime"    column="update_time"    />
         <result property="productCount"    column="product_count"    />
-
     </resultMap>
 
     <sql id="selectOutboundOrderVo">
-        select outbound_order_id, company_id, company_name, product_id, product_name, outbound_date, order_status, fee_info, remark, create_by, create_time, update_by, update_time from jiayuhua_outbound_order
+        select outbound_order_id, company_id, company_name, product_id, product_name, product_total, outbound_date, order_status, fee_info, remark, create_by, create_time, update_by, update_time from jiayuhua_outbound_order
     </sql>
 
     <select id="selectRelOutboundOrderByStorageOrderId" resultMap="RelOutboundOrder">
@@ -69,6 +69,7 @@
             <if test="companyName != null  and companyName != ''"> and company_name like concat('%', #{companyName}, '%')</if>
             <if test="productId != null "> and product_id = #{productId}</if>
             <if test="productName != null  and productName != ''"> and product_name like concat('%', #{productName}, '%')</if>
+            <if test="productTotal != null "> and product_total = #{productTotal}</if>
             <if test="outboundDate != null "> and outbound_date = #{outboundDate}</if>
             <if test="orderStatus != null  and orderStatus != ''"> and order_status = #{orderStatus}</if>
             <if test="feeInfo != null  and feeInfo != ''"> and fee_info = #{feeInfo}</if>
@@ -93,6 +94,7 @@
             <if test="companyName != null">company_name,</if>
             <if test="productId != null">product_id,</if>
             <if test="productName != null">product_name,</if>
+            <if test="productTotal != null">product_total,</if>
             <if test="outboundDate != null">outbound_date,</if>
             <if test="orderStatus != null">order_status,</if>
             <if test="feeInfo != null">fee_info,</if>
@@ -107,6 +109,7 @@
             <if test="companyName != null">#{companyName},</if>
             <if test="productId != null">#{productId},</if>
             <if test="productName != null">#{productName},</if>
+            <if test="productTotal != null">#{productTotal},</if>
             <if test="outboundDate != null">#{outboundDate},</if>
             <if test="orderStatus != null">#{orderStatus},</if>
             <if test="feeInfo != null">#{feeInfo},</if>
@@ -154,6 +157,7 @@
             <if test="companyName != null">company_name = #{companyName},</if>
             <if test="productId != null">product_id = #{productId},</if>
             <if test="productName != null">product_name = #{productName},</if>
+            <if test="productTotal != null">product_total = #{productTotal},</if>
             <if test="outboundDate != null">outbound_date = #{outboundDate},</if>
             <if test="orderStatus != null">order_status = #{orderStatus},</if>
             <if test="feeInfo != null">fee_info = #{feeInfo},</if>
