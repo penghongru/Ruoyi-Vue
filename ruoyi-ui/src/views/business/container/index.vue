@@ -206,7 +206,9 @@
             </el-tab-pane>
             <el-tab-pane label="运输" name="transport">Task</el-tab-pane>
             <el-tab-pane label="销售" name="sell">Task</el-tab-pane>
-            <el-tab-pane label="质量" name="Quality">Task</el-tab-pane>
+            <el-tab-pane label="质量" name="Quality">
+              <quality :container-quality="true" :container-id="form.containerId" :container-no="form.containerNo"/>
+            </el-tab-pane>
             <el-tab-pane label="磅重" name="PoundWeight">Task</el-tab-pane>
             <el-tab-pane label="成本" name="cost">Task</el-tab-pane>
             <el-tab-pane label="异常" name="abnormal">Task</el-tab-pane>
@@ -234,10 +236,11 @@ import companyContainerPurchase from "@/components/Company/company-container-pur
 
 import companyStorageOrder from "@/components/Company/company-storage-order.vue";
 import companyOutboundOrder from "@/components/Company/company-outbound-order.vue";
+import Quality from "@/views/business/quality/index.vue";
 
 export default {
   name: "Container",
-  components: {product,companyContainerPurchase,companyStorageOrder,companyOutboundOrder},
+  components: {Quality, product,companyContainerPurchase,companyStorageOrder,companyOutboundOrder},
   props: {
     // 数量限制
     singleSelect: {

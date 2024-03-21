@@ -1,7 +1,7 @@
 <template>
   <div class="app-container">
     <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small">
-      <el-form-item label="集装箱id" prop="containerId">
+      <el-form-item label="集装箱id" prop="containerId" v-if="!containerQuality">
         <el-input
           v-model="queryParams.containerId"
           clearable
@@ -9,7 +9,7 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="集装箱编号" prop="containerNo">
+      <el-form-item label="集装箱编号" prop="containerNo" v-if="!containerQuality">
         <el-input
           v-model="queryParams.containerNo"
           clearable
@@ -142,12 +142,12 @@
     <el-dialog :title="title" :visible.sync="open" append-to-body width="80vw">
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
-          <el-col :span="6">
+          <el-col :span="6" v-if="!containerQuality">
             <el-form-item label="集装箱id" prop="containerId">
               <el-input v-model="form.containerId" placeholder="请输入集装箱id"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="6" v-if="!containerQuality">
             <el-form-item label="集装箱编号" prop="containerNo">
               <el-input v-model="form.containerNo" placeholder="请输入集装箱编号"/>
             </el-form-item>
@@ -198,6 +198,18 @@ export default {
       type: Boolean,
       default: false,
     },
+    containerQuality: {
+      type: Boolean,
+      default: false,
+    },
+    containerId: {
+      type: Number,
+      default: null,
+    },
+    containerNo: {
+      type: String,
+      default: '',
+    }
   },
   data() {
     return {
@@ -223,8 +235,8 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        containerId: null,
-        containerNo: null,
+        containerId: this.containerId,
+        containerNo: this.containerNo,
         moisture: null,
         testWeight: null,
         mildew: null,
@@ -259,8 +271,8 @@ export default {
     reset() {
       this.form = {
         qualityId: null,
-        containerId: null,
-        containerNo: null,
+        containerId: this.containerId,
+        containerNo: this.containerNo,
         moisture: null,
         testWeight: null,
         mildew: null,
