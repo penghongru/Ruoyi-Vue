@@ -1,5 +1,6 @@
 package com.ruoyi.business.config;
 
+import com.ruoyi.common.utils.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.io.ClassPathResource;
@@ -15,12 +16,20 @@ public class FeeTemplateConfig {
     private static final Logger LOGGER = LoggerFactory.getLogger(FeeTemplateConfig.class);
 
     private static String financeAgreementTemplate;
+    private static String purchaseOrderTemplate;
 
     public static String financeAgreementTemplate() {
-        if (financeAgreementTemplate == null || financeAgreementTemplate.isEmpty()) {
+        if (StringUtils.isBlank(financeAgreementTemplate)) {
             financeAgreementTemplate = loadTemplate("template/fee-info/finance-agreement/feeInfo.json");
         }
         return financeAgreementTemplate;
+    }
+
+    public static String purchaseOrderTemplate() {
+        if (StringUtils.isBlank(purchaseOrderTemplate)) {
+            purchaseOrderTemplate = loadTemplate("template/fee-info/purchase-order/feeInfo.json");
+        }
+        return purchaseOrderTemplate;
     }
 
 

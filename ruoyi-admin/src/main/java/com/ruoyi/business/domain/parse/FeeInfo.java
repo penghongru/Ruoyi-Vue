@@ -12,10 +12,14 @@ public class FeeInfo {
 
     @ApiModelProperty("费用名称")
     private String feeName;
-    @ApiModelProperty("费用类型: 0-固定费用;1-按数量计费;2-按箱计费;3-阶梯按数量计费;4-阶梯按箱计费;")
+    @ApiModelProperty("费用类型")
     private String feeType;
-    @ApiModelProperty("计算单位: 0-商品数量;1-产品数量;3-天数;4-商品数量*天数;5-产品数量*天数;6-固定值")
+    @ApiModelProperty("费用类型字典")
+    private List<String> feeTypeList;
+    @ApiModelProperty("计算单位")
     private String sumType;
+    @ApiModelProperty("计算单位字典")
+    private List<String> sumTypeList;
     @ApiModelProperty("计费值: 固定费用值/每箱计费值/每单位计费值")
     private Double feeValue;
     @ApiModelProperty("费用收取单位名称")
@@ -85,6 +89,21 @@ public class FeeInfo {
         }
     }
 
+    public List<String> getFeeTypeList() {
+        return feeTypeList;
+    }
+
+    public void setFeeTypeList(List<String> feeTypeList) {
+        this.feeTypeList = feeTypeList;
+    }
+
+    public List<String> getSumTypeList() {
+        return sumTypeList;
+    }
+
+    public void setSumTypeList(List<String> sumTypeList) {
+        this.sumTypeList = sumTypeList;
+    }
 
     public String getSumType() {
         return sumType;

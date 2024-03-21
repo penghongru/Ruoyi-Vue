@@ -1,5 +1,6 @@
 package com.ruoyi.business.service.impl;
 
+import com.ruoyi.business.config.FeeTemplateConfig;
 import com.ruoyi.business.domain.Container;
 import com.ruoyi.business.domain.FinanceAgreement;
 import com.ruoyi.business.domain.PurchaseOrder;
@@ -10,6 +11,7 @@ import com.ruoyi.business.mapper.FinanceAgreementMapper;
 import com.ruoyi.business.mapper.PurchaseOrderMapper;
 import com.ruoyi.business.service.IPurchaseOrderService;
 import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.common.utils.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -48,6 +50,9 @@ public class PurchaseOrderServiceImpl implements IPurchaseOrderService {
         purchaseOrderWrapper.copySource(purchaseOrder);
         purchaseOrderWrapper.setContainers(containerMapper.selectContainerByPurchaseOrderId(purchaseOrderId));
         purchaseOrderWrapper.setFinanceAgreements(financeAgreementMapper.selectFinanceAgreementByPurchaseOrderId(purchaseOrderId));
+        if (StringUtils.isBlank(purchaseOrderWrapper.getFeeInfo())) {
+            purchaseOrderWrapper.setFeeInfo(FeeTemplateConfig.purchaseOrderTemplate());
+        }
         return purchaseOrderWrapper;
     }
 

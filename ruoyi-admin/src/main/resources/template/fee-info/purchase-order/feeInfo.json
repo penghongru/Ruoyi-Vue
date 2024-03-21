@@ -1,0 +1,43 @@
+[
+  {
+    "feeName": "采购费用",
+    "sumType": "商品数量",
+    "feeType": "按数量计费",
+    "feeTypeList": [
+      "固定值",
+      "按数量计费",
+      "按箱计费"
+    ],
+    "sumTypeList": [
+      "固定值",
+      "商品数量",
+      "产品数量",
+      "天数",
+      "商品数量*天数",
+      "产品数量*天数"
+    ],
+    "feeValue": 0.0,
+    "originName": null,
+    "originId": null
+  },
+  {
+    "feeName": "包到港运费",
+    "sumType": "固定值",
+    "feeType": "固定值",
+    "feeTypeList": [
+      "固定值",
+      "按数量计费"
+    ],
+    "sumTypeList": [
+      "固定值",
+      "商品数量",
+      "产品数量",
+      "天数",
+      "商品数量*天数",
+      "产品数量*天数"
+    ],
+    "feeValue": 0.0,
+    "originName": null,
+    "originId": null
+  }
+]
