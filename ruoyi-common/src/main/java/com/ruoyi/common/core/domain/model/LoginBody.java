@@ -31,6 +31,11 @@ public class LoginBody {
      */
     private String userType = "0";
 
+    /**
+     * 微信获取手机号码code
+     */
+    private String wxPhoneCode = "";
+
     public String getUsername() {
         return username;
     }
@@ -69,5 +74,13 @@ public class LoginBody {
 
     public void setUserType(String userType) {
         this.userType = userType;
+    }
+
+    public String getWxPhoneCode() {
+        return wxPhoneCode;
+    }
+
+    public void setWxPhoneCode(String wxPhoneCode) {
+        this.wxPhoneCode = wxPhoneCode;
     }
 }
