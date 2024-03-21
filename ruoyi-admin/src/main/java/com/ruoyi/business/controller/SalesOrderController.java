@@ -1,6 +1,7 @@
 package com.ruoyi.business.controller;
 
 import com.ruoyi.business.domain.SalesOrder;
+import com.ruoyi.business.domain.request.body.SalesOrderWrapper;
 import com.ruoyi.business.service.ISalesOrderService;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
@@ -77,7 +78,7 @@ public class SalesOrderController extends BaseController {
     @PreAuthorize("@ss.hasPermi('business:sales_order:add')")
     @Log(title = "销售订单", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@RequestBody SalesOrder salesOrder) {
+    public AjaxResult add(@RequestBody SalesOrderWrapper salesOrder) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
         salesOrder.setCreateBy(username);
@@ -91,7 +92,7 @@ public class SalesOrderController extends BaseController {
     @PreAuthorize("@ss.hasPermi('business:sales_order:add')")
     @Log(title = "销售订单", businessType = BusinessType.INSERT)
     @PostMapping("/batch")
-    public AjaxResult addBatch(@RequestBody List<SalesOrder> salesOrderList) {
+    public AjaxResult addBatch(@RequestBody List<SalesOrderWrapper> salesOrderList) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
         StreamUtil.of(salesOrderList).forEach(salesOrder -> {
@@ -107,7 +108,7 @@ public class SalesOrderController extends BaseController {
     @PreAuthorize("@ss.hasPermi('business:sales_order:edit')")
     @Log(title = "销售订单", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@RequestBody SalesOrder salesOrder) {
+    public AjaxResult edit(@RequestBody SalesOrderWrapper salesOrder) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
         salesOrder.setUpdateBy(username);
@@ -119,7 +120,7 @@ public class SalesOrderController extends BaseController {
     @PreAuthorize("@ss.hasPermi('business:sales_order:edit')")
     @Log(title = "销售订单", businessType = BusinessType.UPDATE)
     @PutMapping("/batch")
-    public AjaxResult editBatch(@RequestBody List<SalesOrder> salesOrderList) {
+    public AjaxResult editBatch(@RequestBody List<SalesOrderWrapper> salesOrderList) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
         StreamUtil.of(salesOrderList).forEach(salesOrder -> {

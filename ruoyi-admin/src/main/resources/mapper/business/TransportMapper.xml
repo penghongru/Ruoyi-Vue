@@ -46,8 +46,16 @@
     </select>
     <select id="selectTransportByContainerId" parameterType="Long" resultMap="TransportResult">
         <include refid="selectTransportVo"/>
-        where transport_id in (select transport_id from jiayuhua_rel_container_transport where container_id = #{containerId})
+        where transport_id in (select distinct transport_id from jiayuhua_rel_container_transport where container_id = #{containerId})
         order by create_time desc
+    </select>
+    <select id="selectTransportBySalesOrderId" parameterType="Long" resultMap="TransportResult">
+        <include refid="selectTransportVo"/>
+        where transport_id in (
+            select distinct transport_id from jiayuhua_rel_container_transport where container_id in (
+                select container_id from jiayuhua_rel_container_sales where sales_id = #{salesOrderId}
+            )
+        )
     </select>
 
     <insert id="insertTransport" parameterType="Transport" useGeneratedKeys="true" keyProperty="transportId">

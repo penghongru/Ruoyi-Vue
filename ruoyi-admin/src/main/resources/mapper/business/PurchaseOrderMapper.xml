@@ -106,6 +106,15 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             )
         )
     </select>
+    <select id="selectPurchaseBySalesOrderId" parameterType="Long" resultMap="PurchaseOrderResult">
+        <include refid="selectPurchaseOrderVo"/>
+        where purchase_order_id
+        in (
+            select distinct purchase_id from jiayuhua_rel_container_purchase where container_id in (
+                select container_id from jiayuhua_rel_container_sales where sales_id = #{salesOrderId}
+            )
+        )
+    </select>
 
     <insert id="insertPurchaseOrder" parameterType="PurchaseOrder" useGeneratedKeys="true" keyProperty="purchaseOrderId">
         insert into jiayuhua_purchase_order

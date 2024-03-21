@@ -61,10 +61,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         delete from jiayuhua_rel_container_sales
         where
         sales_id = #{salesOrderId}
-        and container_id in
-        <foreach collection="containerIds" open="(" close=")" separator="," item="containerId">
-            #{containerId}
-        </foreach>
+        <if test="containerIdList != null" >
+            and container_id in
+            <foreach collection="containerIds" open="(" close=")" separator="," item="containerId">
+                #{containerId}
+            </foreach>
+        </if>
     </delete>
 
 

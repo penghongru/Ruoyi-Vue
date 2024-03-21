@@ -1,6 +1,7 @@
 package com.ruoyi.business.service;
 
 import com.ruoyi.business.domain.SalesOrder;
+import com.ruoyi.business.domain.request.body.SalesOrderWrapper;
 
 import java.util.List;
 
@@ -17,7 +18,7 @@ public interface ISalesOrderService {
      * @param salesOrderId 销售订单主键
      * @return 销售订单
      */
-    SalesOrder selectSalesOrderBySalesOrderId(Long salesOrderId);
+    SalesOrderWrapper selectSalesOrderBySalesOrderId(Long salesOrderId);
 
     /**
      * 查询销售订单列表
@@ -33,7 +34,7 @@ public interface ISalesOrderService {
      * @param salesOrder 销售订单
      * @return 结果
      */
-    int insertSalesOrder(SalesOrder salesOrder);
+    int insertSalesOrder(SalesOrderWrapper salesOrder);
 
     /**
      * 批量新增销售订单
@@ -41,7 +42,7 @@ public interface ISalesOrderService {
      * @param salesOrderList 销售订单集合
      * @return 结果
      */
-    int insertSalesOrderBatch(List<SalesOrder> salesOrderList);
+    int insertSalesOrderBatch(List<SalesOrderWrapper> salesOrderList);
 
     /**
      * 修改销售订单
@@ -49,7 +50,7 @@ public interface ISalesOrderService {
      * @param salesOrder 销售订单
      * @return 结果
      */
-    int updateSalesOrder(SalesOrder salesOrder);
+    int updateSalesOrder(SalesOrderWrapper salesOrder);
 
     /**
      * 批量修改销售订单
@@ -57,7 +58,7 @@ public interface ISalesOrderService {
      * @param salesOrderList 销售订单集合
      * @return 结果
      */
-    int updateSalesOrderBatch(List<SalesOrder> salesOrderList);
+    int updateSalesOrderBatch(List<SalesOrderWrapper> salesOrderList);
 
     /**
      * 批量删除销售订单

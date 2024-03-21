@@ -1,0 +1,46 @@
+package com.ruoyi.business.domain.request.body;
+
+import com.ruoyi.business.domain.Container;
+import com.ruoyi.business.domain.PurchaseOrder;
+import com.ruoyi.business.domain.SalesOrder;
+import com.ruoyi.business.domain.Transport;
+import com.ruoyi.business.utils.impl.IWrapper;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+
+import java.util.List;
+
+@ApiModel("销售单模型")
+public class SalesOrderWrapper extends SalesOrder implements IWrapper<SalesOrder> {
+
+    @ApiModelProperty("销售单关联的集装箱列表")
+    private List<Container> containers;
+    @ApiModelProperty("销售单关联的采购单列表, 仅展示用")
+    private List<PurchaseOrder> purchaseOrders;
+    @ApiModelProperty("销售单关联的运输列表,仅展示用")
+    private List<Transport> transports;
+
+    public List<Container> getContainers() {
+        return containers;
+    }
+
+    public void setContainers(List<Container> containers) {
+        this.containers = containers;
+    }
+
+    public List<PurchaseOrder> getPurchaseOrders() {
+        return purchaseOrders;
+    }
+
+    public void setPurchaseOrders(List<PurchaseOrder> purchaseOrders) {
+        this.purchaseOrders = purchaseOrders;
+    }
+
+    public List<Transport> getTransports() {
+        return transports;
+    }
+
+    public void setTransports(List<Transport> transports) {
+        this.transports = transports;
+    }
+}
