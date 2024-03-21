@@ -191,7 +191,7 @@
           </el-col>
           <el-col :span="6">
             <el-form-item prop="orderStatus" label="出库单状态">
-              <el-select v-model="form.orderStatus" clearable placeholder="出库单状态">
+              <el-select v-model="form.transportType" clearable placeholder="出库单状态">
                 <el-option
                   v-for="dict in dict.type.jiayuhua_warehouse_status"
                   :key="dict.value"
@@ -378,6 +378,7 @@ export default {
       this.dialog.buttonStatus = true;
       this.storageOrderProductId = 0
       this.storageOrderCompanyId = 0
+      this.dataReset()
       this.open = false;
       this.reset();
     },
@@ -458,6 +459,7 @@ export default {
               this.storageOrderCompanyId = 0
               this.open = false;
               this.getList();
+              this.dataReset()
             });
           } else {
             addOutbound_order(this.form).then(response => {
@@ -466,6 +468,7 @@ export default {
               this.storageOrderCompanyId = 0
               this.open = false;
               this.getList();
+              this.dataReset()
             });
           }
         }
@@ -556,6 +559,12 @@ export default {
     clearCheck(){
       this.$refs.multipleTable.clearSelection();
     },
+
+    dataReset(){
+      this.purchaseOrdersList = []
+      this.storageOrderList = []
+      this.containerList = []
+    }
 
   }
 };

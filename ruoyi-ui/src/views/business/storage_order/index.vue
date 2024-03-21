@@ -96,7 +96,7 @@
           <span>{{ parseTime(scope.row.storageDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column align="center" label="入库单状态:0-待入库;1-已入库;2-已出清" prop="orderStatus">
+      <el-table-column align="center" label="入库单状态" prop="orderStatus">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.jiayuhua_warehouse_warrant_status" :value="scope.row.orderStatus"/>
         </template>
@@ -188,8 +188,8 @@
               </el-date-picker>
             </el-form-item>
           </el-col>
-            <el-form-item prop="orderStatus" label="出库单状态">
-              <el-select v-model="form.orderStatus" clearable placeholder="出库单状态">
+            <el-form-item prop="orderStatus" label="入库单状态">
+              <el-select v-model="form.orderStatus" clearable placeholder="入库单状态">
                 <el-option
                   v-for="dict in dict.type.jiayuhua_warehouse_warrant_status"
                   :key="dict.value"
@@ -373,7 +373,7 @@ export default {
         companyId: null,
         companyName: null,
         storageDate: null,
-        orderStatus: null,
+        orderStatus: '0',
         productCount:null,
         productTotal:null,
         feeInfo: null,
