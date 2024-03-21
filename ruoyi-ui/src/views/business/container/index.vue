@@ -209,6 +209,7 @@
                 :storageOrders = 'storageOrderList' @selectStorageData = 'SelectStorageOrderList'></companyStorageOrder>
             </el-tab-pane>
 
+
             <el-tab-pane label="出库" name="fromStorage">
               <companyOutboundOrder
                 :AddButtonStatus="'1'"
