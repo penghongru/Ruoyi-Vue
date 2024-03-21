@@ -84,7 +84,11 @@
 
 
       </el-table-column>
-      <el-table-column align="center" label="入库单状态:0-待入库;1-已入库;2-已出清" prop="orderStatus"/>
+      <el-table-column align="center" label="入库单状态" prop="orderStatus">
+        <template slot-scope="scope">
+          <dict-tag :options="dict.type.jiayuhua_warehouse_warrant_status" :value="scope.row.orderStatus"/>
+        </template>
+      </el-table-column>
       <el-table-column align="center" label="费用信息" prop="feeInfo"/>
       <el-table-column align="center" label="损耗" prop="loss"/>
       <el-table-column align="center" label="备注" prop="remark"/>
@@ -193,6 +197,7 @@ export default {
     }
 
   },
+  dicts: ['jiayuhua_warehouse_warrant_status'],
   data() {
     return {
 

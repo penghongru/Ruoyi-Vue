@@ -25,13 +25,23 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="运输公司id" prop="companyId">
-        <el-input
-          v-model="queryParams.companyId"
-          clearable
-          placeholder="请输入运输公司id"
-          @keyup.enter.native="handleQuery"
-        />
+<!--      <el-form-item label="运输公司id" prop="companyId">-->
+<!--        <el-input-->
+<!--          v-model="queryParams.companyId"-->
+<!--          clearable-->
+<!--          placeholder="请输入运输公司id"-->
+<!--          @keyup.enter.native="handleQuery"-->
+<!--        />-->
+<!--      </el-form-item>-->
+      <el-form-item label="运输类型" >
+        <el-select v-model="form.orderStatus" clearable>
+          <el-option
+            v-for="dict in dict.type.jiayuhua_transport_company_type"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
       </el-form-item>
       <el-form-item label="运输公司名称" prop="companyName">
         <el-input
@@ -190,6 +200,7 @@ export default {
       default: false,
     },
   },
+  dicts: ['jiayuhua_transport_company_type'],
   data() {
     return {
       // 遮罩层
