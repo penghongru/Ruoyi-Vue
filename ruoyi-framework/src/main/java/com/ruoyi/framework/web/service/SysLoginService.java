@@ -175,6 +175,7 @@ public class SysLoginService {
         userService.updateUserProfile(sysUser);
     }
 
+    @Transactional
     public String loginByWxPhone(LoginBody loginBody) {
         String phone = getWxUserPhone(loginBody.getWxPhoneCode());
         SysUser userQuery = new SysUser();
