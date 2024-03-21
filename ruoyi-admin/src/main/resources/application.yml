@@ -47,6 +47,18 @@ user:
 
 # Spring配置
 spring:
+  cache:
+    # 指定缓存类型 ehcache 本地缓存 redis 缓存
+    type: ehcache
+    ehcache:
+      config: classpath:ehcache.xml
+    redis:
+      # 指定存活时间（ms）
+      time-to-live: 86400000
+      # 指定前缀
+      use-key-prefix: true
+      # 是否缓存空值，可以防止缓存穿透
+      cache-null-values: true
   # 资源信息
   messages:
     # 国际化资源文件路径
