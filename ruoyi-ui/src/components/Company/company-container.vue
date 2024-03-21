@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams"  label-width="85px" size="small">
+    <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams"  label-width="85px" size="small" v-if="QueryButtonStatus!=='1'">
       <el-form-item label="集装箱编号" prop="containerNo">
         <el-input
           v-model="queryParams.containerNo"
@@ -122,8 +122,8 @@
           plain
           size="mini"
           type="danger"
-          @click="handleDelete"
-        >删除
+          @click="handleRemove"
+        >移除
         </el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
@@ -169,10 +169,11 @@
     />
 
     <!-- 添加或修改集装箱对话框 -->
-    <el-dialog :title="title" :visible.sync="open" append-to-body width="80vw">
-      <containerOrder ></containerOrder>
+    <el-dialog title="选择集装箱" :visible.sync="open" append-to-body width="80vw">
+      <containerOrder ref="container"
+                      @listContainerOrder = "SelectContainerOrderIds" ></containerOrder>
       <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="submitForm">确 定</el-button>
+        <el-button type="primary" @click="submitForm">提交</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
@@ -209,6 +210,8 @@ export default {
       type: String,
       default: '1',
     },
+    ContainerData: Array,
+
   },
   data() {
     return {
@@ -222,6 +225,8 @@ export default {
 
 
       outboundOrderList:[],
+
+      SelectContainerList:[],
 
 
       // 遮罩层
@@ -265,23 +270,8 @@ export default {
   methods: {
     /** 查询集装箱列表 */
     getList() {
-      this.loading = true;
-      listContainer(this.queryParams).then(response => {
-        this.containerList = response.rows;
-        this.total = response.total;
-        this.loading = false;
-      }).then(()=>{
-        this.queryParams = {
-          pageNum: 1,
-          pageSize: 10,
-          containerNo: null,
-          productId: null,
-          productName: null,
-          productCount: null,
-          productPurchasePrice: null,
-          productSalesPrice: null,
-        }
-      });
+      this.containerList = this.ContainerData
+      this.loading = false;
     },
     // 取消按钮
     cancel() {
@@ -321,6 +311,7 @@ export default {
       this.ids = selection.map(item => item.containerId)
       this.single = selection.length !== 1
       this.multiple = !selection.length
+
     },
     onRowClick(row) {
       if (!this.singleSelect) {
@@ -346,24 +337,13 @@ export default {
     },
     /** 提交按钮 */
     submitForm() {
-      this.$refs["form"].validate(valid => {
-        console.log('集装箱提交数据',this.form)
-        if (valid) {
-          if (this.form.containerId != null) {
-            updateContainer(this.form).then(response => {
-              this.$modal.msgSuccess("修改成功");
-              this.open = false;
-              this.getList();
-            });
-          } else {
-            addContainer(this.form).then(response => {
-              this.$modal.msgSuccess("新增成功");
-              this.open = false;
-              this.getList();
-            });
-          }
-        }
-      });
+      let map = new Map()
+      let result = this.containerList.concat(this.SelectContainerList).filter(item => !map.has(item.containerId) && map.set(item.containerId, 1))
+      this.containerList = result
+      this.$emit('selectContainerData',this.containerList)
+      this.$refs['container'].clearCheck()
+
+      this.open = false;
     },
     /** 删除按钮操作 */
     handleDelete(row) {
@@ -409,6 +389,28 @@ export default {
 
     SelectPurchaseList(data){
       this.form.purchaseOrders = data
+    },
+
+    SelectContainerOrderIds (data){
+      //console.log('data222',data)
+      this.SelectContainerList = data
+    },
+
+
+    //移除选择的集装箱
+    handleRemove(row){
+      let _that = this
+      const containerIdIds = row.containerId || this.ids;
+      _that.$modal.confirm('是否确认移除集装箱编号为"' + containerIdIds + '"的数据项？').then(function () {
+        _that.containerList = _that.containerList.filter( item => {
+          return !containerIdIds.includes(item.containerId)
+        })
+        _that.$emit('selectContainerData',_that.containerList)
+      }).then(() => {
+
+        this.$modal.msgSuccess("移除成功");
+      }).catch(() => {
+      });
     },
 
 

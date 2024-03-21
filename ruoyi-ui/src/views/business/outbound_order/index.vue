@@ -240,7 +240,9 @@
             <el-tab-pane label="集装箱" name="Quality">
               <companyContainer :ModifyButtonStatus="'2'"
                                 :singleSelect="'1'"
-
+                                :QueryButtonStatus="'1'"
+                                :ContainerData = 'containerList'
+                                @selectContainerData = 'SelectContainerList'
                                     ></companyContainer>
             </el-tab-pane>
             <el-tab-pane label="采购" name="purchase">
@@ -304,11 +306,14 @@ export default {
         selectProduct:false,
       },
       selectOutboundData:{},
-      activeName: 'purchase',
+      activeName: 'putStorage',
       //入库单数据
       storageOrderList:[],
       //采购单数据
       purchaseOrdersList:[],
+
+      //集装箱数据
+      containerList:[],
       storageOrderCompanyId:0,
       storageOrderProductId:0,
 
@@ -434,13 +439,11 @@ export default {
       getOutbound_order(outboundOrderId).then(response => {
         this.form = response.data;
         console.log('出库单数据',response.data)
-
         this.purchaseOrdersList = response.data.purchaseOrders
         this.storageOrderList = response.data.storageWrappers
-
+        this.containerList = response.data.containers
         this.storageOrderProductId = response.data.productId
         this.storageOrderCompanyId = response.data.companyId
-
         this.open = true;
         this.title = "修改出库单";
       });
@@ -499,17 +502,6 @@ export default {
       this.dialog.selectStorage = true;
     },
 
-    onFirstOut(){
-      let _that = this
-
-      if ( _that.form.companyId===null){
-        this.$message.error('请选择仓库')
-      }else {
-
-      }
-
-    },
-
     selectProduct(type){
       if (type === '0') {
         this.select.input = true;
@@ -520,7 +512,6 @@ export default {
     },
 
     onProductSelect(row) {
-       console.log('选择商品',row)
       if (this.select.input) {
         this.form.productId = row.productId;
         this.form.productName = row.productName;
@@ -532,7 +523,6 @@ export default {
         this.queryParams.productId = row.productId;
         this.queryParams.productName = row.productName;
       }
-      console.log('selectOutboundData',this.selectOutboundData)
       this.dialog.selectProduct = false;
       this.select.input = false;
       this.select.query = false;
@@ -564,9 +554,8 @@ export default {
 
     },
 
-    SelectOutboundOrderList(data){
-      this.form.outboundOrders = data
-
+    SelectContainerList(data){
+      this.form.containers = data
     },
 
     /**清除选中的数据**/
