@@ -49,6 +49,9 @@ Vue.prototype.selectDictLabels = selectDictLabels
 Vue.prototype.download = download
 Vue.prototype.handleTree = handleTree
 
+// 全局弹窗空白点击不关闭配置
+Element.Dialog.props.closeOnClickModal.default = false;
+
 // 全局组件挂载
 Vue.component('DictTag', DictTag)
 Vue.component('Pagination', Pagination)
