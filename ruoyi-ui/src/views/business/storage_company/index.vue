@@ -1,5 +1,5 @@
 <template>
-  <company type="9" :singleSelect="true" :operatingState="true" v-on:onSingleSelect = 'showMsgfromChild'/>
+  <company type="6" :singleSelect="true" :ModifyButtonStatus="'1'" v-on:onSingleSelect = 'showMsgfromChild'/>
 </template>
 
 <script>

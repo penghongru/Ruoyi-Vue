@@ -215,7 +215,12 @@
                 :AddButtonStatus="'1'"
                 :outboundOrders = 'outboundOrderList' @selectOutboundData="SelectOutboundOrderList" ></companyOutboundOrder>
             </el-tab-pane>
-            <el-tab-pane label="运输" name="transport">Task</el-tab-pane>
+            <el-tab-pane label="运输" name="transport">
+              <CompanyTransport
+                :TransportOrders = 'TransportList'
+                @selectTransportData="SelectTransportList"
+                :AddButtonStatus="'1'"></CompanyTransport>
+            </el-tab-pane>
             <el-tab-pane label="销售" name="sell">Task</el-tab-pane>
             <el-tab-pane label="质量" name="Quality">
               <quality :container-quality="true" :container-id="form.containerId" :container-no="form.containerNo"/>
@@ -247,7 +252,8 @@ export default {
       product:()=>import ("@/views/business/product/index.vue"),
   companyContainerPurchase:()=>import ("@/components/Company/company-container-purchase.vue"),
   companyStorageOrder:()=>import ("@/components/Company/company-storage-order.vue"),
-    companyOutboundOrder:()=>import ("@/components/Company/company-outbound-order.vue")},
+    companyOutboundOrder:()=>import ("@/components/Company/company-outbound-order.vue"),
+    CompanyTransport:()=>import ("@/components/Company/company-transport.vue")},
   props: {
     // 操作按钮状态 0/显示原本,1/隐藏原本,2/隐藏原本并且显示新的按钮组
     singleSelect: {
@@ -278,11 +284,12 @@ export default {
       },
       //采购单数据
       purchaseOrdersList:[],
-
       //入库单数据
       storageOrderList:[],
-
+      //出库单数据
       outboundOrderList:[],
+      //运输单数据
+      TransportList:[],
 
       activeName: 'purchase',
       // 遮罩层
@@ -408,7 +415,7 @@ export default {
         this.purchaseOrdersList = response.data.purchaseOrders
         this.storageOrderList = response.data.storageOrders
         this.outboundOrderList = response.data.outboundOrders
-
+        this.TransportList = response.data.transports
         this.open = true;
         this.title = "修改集装箱";
       });
@@ -492,6 +499,10 @@ export default {
       this.form.outboundOrders = data
     },
 
+    SelectTransportList(data){
+      this.form.transports = data
+    },
+
     /**清除选中的数据**/
     clearCheck(){
       this.$refs.multipleTable.clearSelection();
@@ -501,6 +512,7 @@ export default {
       this.purchaseOrdersList = []
       this.storageOrderList = []
       this.outboundOrderList = []
+      this.TransportList = []
     }
 
   }

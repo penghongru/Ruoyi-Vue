@@ -324,7 +324,7 @@ export default {
 
 
     SelectStorageOrderIds (data){
-      console.log('子组件返回数据',data)
+      //console.log('子组件返回数据',data)
       this.selectOutboundOrderList = data
     },
 

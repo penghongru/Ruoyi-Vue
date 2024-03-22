@@ -198,7 +198,7 @@ import {listContainer,
 } from "@/api/business/container"
 
 import purchaseOrder from "@/views/business/purchase_order";
-import item from "@/layout/components/Sidebar/Item.vue";
+
 
 export default {
   name: "companyContainerPurchase",

@@ -25,16 +25,9 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-<!--      <el-form-item label="运输公司id" prop="companyId">-->
-<!--        <el-input-->
-<!--          v-model="queryParams.companyId"-->
-<!--          clearable-->
-<!--          placeholder="请输入运输公司id"-->
-<!--          @keyup.enter.native="handleQuery"-->
-<!--        />-->
-<!--      </el-form-item>-->
-      <el-form-item label="运输类型" >
-        <el-select v-model="form.orderStatus" clearable>
+
+      <el-form-item label="运输类型" prop="transportType" >
+        <el-select v-model="queryParams.transportType" clearable>
           <el-option
             v-for="dict in dict.type.jiayuhua_transport_company_type"
             :key="dict.value"
@@ -43,13 +36,24 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="运输公司名称" prop="companyName">
-        <el-input
-          v-model="queryParams.companyName"
-          clearable
-          placeholder="请输入运输公司名称"
-          @keyup.enter.native="handleQuery"
-        />
+
+      <el-form-item label="运输公司" prop="companyName">
+        <div @click="selectQueryParamsClick">
+          <el-input
+            v-model="queryParams.companyName"
+            placeholder="请输入运输公司名称"
+            clearable
+            readonly
+            @keyup.enter.native="handleQuery"
+          />
+        </div>
+
+<!--        <el-input-->
+<!--          v-model="queryParams.companyName"-->
+<!--          clearable-->
+<!--          placeholder="请输入运输公司名称"-->
+<!--          @keyup.enter.native="handleQuery"-->
+<!--        />-->
       </el-form-item>
       <el-form-item>
         <el-button icon="el-icon-search" size="mini" type="primary" @click="handleQuery">搜索</el-button>
@@ -107,12 +111,22 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="transportList" @selection-change="handleSelectionChange"
+    <el-table v-loading="loading"
+              ref="multipleTable"
+              :data="transportList" @selection-change="handleSelectionChange"
               @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
       <el-table-column align="center" label="运输ID" prop="transportId"/>
-      <el-table-column align="center" label="运输类型: 0-陆运;1-海运" prop="transportType"/>
-      <el-table-column align="center" label="运输状态: 0-装货;1-运输;2-卸货" prop="transportStatus"/>
+      <el-table-column align="center" label="运输类型" prop="transportType">
+        <template v-slot="scope">
+          <dict-tag :options="dict.type.jiayuhua_transport_company_type" :value="scope.row.transportType"/>
+        </template>
+      </el-table-column>
+      <el-table-column align="center" label="运输状态" prop="transportStatus">
+        <template v-slot="scope">
+          <dict-tag :options="dict.type.jiayuhua_transport_condition" :value="scope.row.transportStatus"/>
+        </template>
+      </el-table-column>
       <el-table-column align="center" label="运输编号" prop="transportNo"/>
       <el-table-column align="center" label="起点" prop="startPoint"/>
       <el-table-column align="center" label="终点" prop="endPoint"/>
@@ -168,22 +182,90 @@
               <el-input v-model="form.endPoint" placeholder="请输入终点"/>
             </el-form-item>
           </el-col>
+        </el-row>
+        <el-row :gutter="20">
           <el-col :span="6">
-            <el-form-item label="运输公司id" prop="companyId">
-              <el-input v-model="form.companyId" placeholder="请输入运输公司id"/>
+            <el-form-item label="运输类型" prop="transportType">
+              <el-select v-model="form.transportType" clearable>
+                <el-option
+                  v-for="dict in dict.type.jiayuhua_transport_company_type"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                />
+              </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="运输公司名称" prop="companyName">
-              <el-input v-model="form.companyName" placeholder="请输入运输公司名称"/>
+
+              <div @click="selectFormClick">
+                <el-input
+                  v-model="form.companyName"
+                  placeholder="请输入运输公司名称"
+                  clearable
+                  readonly
+                  @keyup.enter.native="handleQuery"
+                />
+              </div>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="运输状态" prop="transportStatus">
+              <el-select v-model="form.transportStatus" clearable>
+                <el-option
+                  v-for="dict in dict.type.jiayuhua_transport_condition"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                />
+              </el-select>
             </el-form-item>
           </el-col>
         </el-row>
+        <el-row :gutter="20">
+          <el-col :span="20">
+            <el-form-item label="备注" prop="remark">
+              <el-input
+                v-model="form.remark"
+                :rows="3"
+                type="textarea"
+                placeholder="请输入内容"
+              ></el-input>
+            </el-form-item>
+
+          </el-col>
+        </el-row>
+        <template>
+          <el-tabs v-model="activeName" class="demo-tabs" @tab-click="handleClick">
+            <el-tab-pane label="集装箱" name="Quality">
+              <companyContainer
+                :AddButtonStatus="'1'"
+                :ContainerData = 'containerList'
+                @selectContainerData = 'SelectContainerList'
+              ></companyContainer>
+            </el-tab-pane>
+
+            <el-tab-pane label="销售" name="fromStorage">
+             <salesCustomer></salesCustomer>
+            </el-tab-pane>
+            <el-tab-pane label="采购" name="purchase">
+              <companyContainerPurchase
+                :purchaseOrders = 'purchaseOrdersList' ></companyContainerPurchase>
+            </el-tab-pane>
+          </el-tabs>
+        </template>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
+    </el-dialog>
+    <el-dialog title="选择车队" :visible.sync="dialog.selectMotorcadeDialog" width="60vw" append-to-body>
+      <fleet @onSingleSelectMotorcade="onMotorcadeSelect"/>
+    </el-dialog>
+    <el-dialog title="选择船务" :visible.sync="dialog.selectShippingDialog" width="60vw" append-to-body>
+      <shipCompany @onSingleSelectShipping="onShippingSelect" />
     </el-dialog>
   </div>
 </template>
@@ -191,8 +273,23 @@
 <script>
 import {addTransport, delTransport, getTransport, listTransport, updateTransport} from "@/api/business/transport";
 
+import fleet from "@/views/business/fleet/index.vue"
+
+import salesCustomer from "@/views/business/sales_customer/index.vue"
+
+import shipCompany from "@/views/business/ship_company/index.vue"
+
+
+
+
 export default {
   name: "Transport",
+  components: {fleet,shipCompany,
+    companyContainer:()=>import ("@/components/Company/company-container.vue"),
+    companyContainerPurchase:()=>import ("@/components/Company/company-container-purchase.vue"),
+    salesCustomer
+
+  },
   props: {
     // 数量限制
     singleSelect: {
@@ -200,9 +297,32 @@ export default {
       default: false,
     },
   },
-  dicts: ['jiayuhua_transport_company_type'],
+  dicts: ['jiayuhua_transport_company_type','jiayuhua_transport_condition'],
   data() {
     return {
+
+      dialog: {
+        //车队弹窗
+        selectMotorcadeDialog:false,
+        //船务弹窗
+        selectShippingDialog:false,
+      },
+
+      select: {
+        input: false,
+        query: false,
+      },
+
+      activeName: 'Quality',
+
+      //采购单数据
+      purchaseOrdersList:[],
+      //集装箱数据
+      containerList:[],
+
+      //销售单数据
+      salesOrders:[],
+
       // 遮罩层
       loading: true,
       // 选中数组
@@ -291,6 +411,8 @@ export default {
       this.ids = selection.map(item => item.transportId)
       this.single = selection.length !== 1
       this.multiple = !selection.length
+
+      this.$emit('listTransport',selection)
     },
     onRowClick(row) {
       if (!this.singleSelect) {
@@ -310,6 +432,10 @@ export default {
       const transportId = row.transportId || this.ids
       getTransport(transportId).then(response => {
         this.form = response.data;
+        console.log('运输数据',response.data)
+        this.purchaseOrdersList = response.data.purchaseOrdersList
+        this.containerList = response.data.containers
+        this.salesOrders = response.data.salesOrders
         this.open = true;
         this.title = "修改运输";
       });
@@ -350,7 +476,68 @@ export default {
       this.download('business/transport/export', {
         ...this.queryParams
       }, `transport_${new Date().getTime()}.xlsx`)
-    }
+    },
+
+    selectQueryParamsClick() {
+      this.select.query = true;
+      if (this.queryParams.transportType==='0'){
+        this.dialog.selectMotorcadeDialog = true;
+      }else if(this.queryParams.transportType==='1'){
+        this.dialog.selectShippingDialog = true;
+      }else {
+        return this.$modal.msgError("请先选择运输类型")
+      }
+    },
+    selectFormClick(){
+
+      this.select.input = true;
+      if (this.form.transportType==='0'){
+        this.dialog.selectMotorcadeDialog = true;
+      }else if(this.form.transportType==='1'){
+        this.dialog.selectShippingDialog = true;
+      }else {
+        return this.$modal.msgError("请先选择运输类型")
+      }
+    },
+    onMotorcadeSelect(row){
+      if (this.select.input) {
+        this.form.companyId = row.companyId;
+        this.form.companyName = row.companyName;
+
+      }
+      if (this.select.query) {
+        this.queryParams.companyId = row.companyId;
+        this.queryParams.companyName = row.companyName;
+      }
+      this.dialog.selectMotorcadeDialog = false;
+      this.select.input = false;
+      this.select.query = false;
+    },
+    onShippingSelect(row){
+      if (this.select.input) {
+        this.form.companyId = row.companyId;
+        this.form.companyName = row.companyName;
+
+      }
+      if (this.select.query) {
+        this.queryParams.companyId = row.companyId;
+        this.queryParams.companyName = row.companyName;
+      }
+      this.dialog.selectShippingDialog = false;
+      this.select.input = false;
+      this.select.query = false;
+    },
+    SelectContainerList(data){
+      this.form.containers = data
+    },
+    handleClick(tab, event) {
+      //console.log(tab, event);
+    },
+    /**清除选中的数据**/
+    clearCheck(){
+      this.$refs.multipleTable.clearSelection();
+    },
+
   }
 };
 </script>

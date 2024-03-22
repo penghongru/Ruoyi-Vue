@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="100px">
+    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="100px" v-if="QueryButtonStatus==='1'">
       <el-form-item label="公司性质" prop="companyNature">
         <el-select v-model="queryParams.companyNature" placeholder="请选择公司性质" clearable>
           <el-option
@@ -232,7 +232,7 @@
       </el-form-item>
     </el-form>
 
-    <el-row :gutter="10" class="mb8" >
+    <el-row :gutter="10" class="mb8" v-if="ModifyButtonStatus==='1'">
       <el-col :span="1.5">
         <el-button
           type="primary"
@@ -339,7 +339,7 @@
           <dict-tag :options="dict.type.jiayuhua_company_belong" :value="scope.row.belong"/>
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" v-if="!operatingState">
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" v-if="ControlsButtonStatus ==='1'">
         <template v-slot="scope">
           <el-button
             size="mini"
@@ -659,14 +659,31 @@ export default {
       type: Boolean,
       default: false,
     },
-    operatingState: {
-      type: Boolean,
-      default: false,
-    },
+
     type: {
       type: String,
       default: null,
-    }
+    },
+    // 操作按钮状态 0/隐藏, 1/显示
+    ControlsButtonStatus:{
+      type: String,
+      default: '0',
+    },
+    //增加按钮状态 0/隐藏, 1/显示
+    AddButtonStatus:{
+      type: String,
+      default: '0',
+    },
+    //修改按钮状态 0/隐藏, 1/显示
+    ModifyButtonStatus:{
+      type: String,
+      default: '0',
+    },
+    //查询按钮状态 0/隐藏, 1/显示
+    QueryButtonStatus:{
+      type: String,
+      default: '0',
+    },
   },
   dicts: ['jiayuhua_company_nature', 'jiayuhua_company_type', 'jiayuhua_company_belong', 'jiayuhua_licence_available_type'],
   data() {
