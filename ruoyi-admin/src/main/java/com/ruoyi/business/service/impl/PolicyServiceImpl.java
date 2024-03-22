@@ -185,7 +185,7 @@ public class PolicyServiceImpl implements IPolicyService {
     public List<Policy> customerPolicyList(Long customerId) {
         Customer customer = customerMapper.selectCustomerByCustomerId(customerId);
         String phone = customer.getPhone();
-        return policyMapper.selectCustomerPolicyList(phone, customer.getNumberPlate());
+        return policyMapper.selectCustomerPolicyList(phone, customer.getNumberPlate(),customer.getLicence());
     }
 
     public void importPdf(InputStream pdfFile) throws IOException {

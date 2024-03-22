@@ -186,6 +186,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="plate != null and plate != ''">
                 and plate_number = #{plate}
             </if>
+            <if test="licence != null and licence != ''">
+                and policy_licence = #{licence} or insured_licence = #{licence}
+            </if>
         </where>
         order by create_time desc
     </select>
