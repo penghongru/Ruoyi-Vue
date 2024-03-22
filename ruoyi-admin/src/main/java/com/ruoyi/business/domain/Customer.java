@@ -9,7 +9,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 客户对象 hki_customer
  *
  * @author hongru
- * @date 2024-03-06
+ * @date 2024-03-22
  */
 public class Customer extends BaseEntity{
     private static final long serialVersionUID = 1L;
@@ -48,6 +48,10 @@ public class Customer extends BaseEntity{
     /** 电子邮箱 */
     @Excel(name = "电子邮箱")
     private String email;
+
+    /** 图片资料 */
+    @Excel(name = "图片资料")
+    private String imgResource;
 
     public void setCustomerId(Long customerId){
         this.customerId = customerId;
@@ -112,6 +116,13 @@ public class Customer extends BaseEntity{
     public String getEmail(){
         return email;
     }
+    public void setImgResource(String imgResource){
+        this.imgResource = imgResource;
+    }
+
+    public String getImgResource(){
+        return imgResource;
+    }
 
     @Override
     public String toString() {
@@ -125,6 +136,7 @@ public class Customer extends BaseEntity{
                 .append("numberPlate", getNumberPlate())
                 .append("phone", getPhone())
                 .append("email", getEmail())
+                .append("imgResource", getImgResource())
                 .append("createBy", getCreateBy())
                 .append("createTime", getCreateTime())
                 .append("updateBy", getUpdateBy())

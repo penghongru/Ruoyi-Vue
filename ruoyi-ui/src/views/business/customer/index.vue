@@ -116,6 +116,11 @@
       <el-table-column label="车牌号" align="center" prop="numberPlate" />
       <el-table-column label="手机号码" align="center" prop="phone" />
       <el-table-column label="电子邮箱" align="center" prop="email" />
+      <el-table-column label="图片资料" align="center" prop="imgResource" width="100">
+        <template slot-scope="scope">
+          <image-preview :src="scope.row.imgResource" :width="50" :height="50"/>
+        </template>
+      </el-table-column>
       <el-table-column v-if="!singleSelect" label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -171,6 +176,9 @@
         </el-form-item>
         <el-form-item label="电子邮箱" prop="email">
           <el-input v-model="form.email" placeholder="请输入电子邮箱" />
+        </el-form-item>
+        <el-form-item label="图片资料" prop="imgResource">
+          <image-upload v-model="form.imgResource"/>
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
