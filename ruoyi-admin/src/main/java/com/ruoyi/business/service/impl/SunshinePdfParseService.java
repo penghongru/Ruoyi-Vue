@@ -7,6 +7,216 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class SunshinePdfParseService implements IPdfParseService {
+
+    @Override
+    public void parserEnergyCommercialInsurance(String content, Policy policy) {
+        setPolicyProperty(content, "保险单号码：[0-9a-zA-Z]{0,}", "保险单号码：", policy::setPolicyNumber);
+        setPolicyProperty(
+                content,
+                "收款确认：[0-9- :]{0,}",
+                "收款确认：",
+                value -> policy.setChargeConfirmTime(DateUtils.parseDate(value))
+        );
+        setPolicyProperty(
+                content,
+                "生成保单：[0-9- :]{0,}",
+                "生成保单：",
+                value -> policy.setInsuranceTime(DateUtils.parseDate(value))
+        );
+        setPolicyProperty(
+                content,
+                "投保人 [一-龥]{0,}",
+                "投保人 ",
+                policy::setPolicyName
+        );
+        setPolicyProperty(
+                content,
+                "被保险人 名称 [一-龥]{0,}",
+                "被保险人 名称 ",
+                policy::setInsuredName
+        );
+        setPolicyProperty(
+                content,
+                "证件号码 [0-9a-zA-Z]{0,}",
+                "证件号码 ",
+                policy::setInsuredLicence
+        );
+        setPolicyProperty(
+                content,
+                "地址 [一-龥0-9a-zA-Z]{0,}",
+                "地址 ",
+                policy::setInsuredAddress
+        );
+        setPolicyProperty(
+                content,
+                "联系方式 [0-9*]{0,}",
+                "联系方式 ",
+                policy::setInsuredContractPhone
+        );
+        setPolicyProperty(
+                content,
+                "行驶证车主 [一-龥]{0,}",
+                "行驶证车主 ",
+                policy::setDrivingLicenseOwner
+        );
+        setPolicyProperty(
+                content,
+                "号牌号码 [a-zA-Z0-9]{0,}",
+                "号牌号码 ",
+                policy::setPlateNumber
+        );
+        setPolicyProperty(
+                content,
+                "VIN码/车架号 [a-zA-Z0-9]{0,}",
+                "VIN码/车架号 ",
+                policy::setFrameNumber
+        );
+        setPolicyProperty(
+                content,
+                "发动机号 [a-zA-Z0-9*]{0,}",
+                "发动机号 ",
+                policy::setEngineNumber
+        );
+        setPolicyProperty(
+                content,
+                "机动车种类 [一-龥]{0,}",
+                "机动车种类 ",
+                policy::setMotorVehicleType
+        );
+        setPolicyProperty(
+                content,
+                "厂牌型号 [^轿车一-龥a-zA-Z 0-9]{0,}[^轿车排量]{0,}",
+                "厂牌型号 ",
+                policy::setBrandModel
+        );
+        setPolicyProperty(
+                content,
+                "排量/功率 [0-9.]{0,}",
+                "排量/功率 ",
+                policy::setDisplacement
+        );
+        setPolicyProperty(
+                content,
+                "排量/功率 [0-9.]{0,}L/[0-9.]{0,}",
+                "排量/功率 [0-9.]{0,}L/",
+                policy::setPower
+        );
+        setPolicyProperty(
+                content,
+                "核定载客 [0-9]{0,}",
+                "核定载客 ",
+                value -> policy.setSeatsNumber(Long.parseLong(value))
+        );
+        setPolicyProperty(
+                content,
+                "核定载质量 [0-9.]{0,}",
+                "核定载质量 ",
+                policy::setLoadQuality
+        );
+        setPolicyProperty(
+                content,
+                "初次登记日期 [0-9年月]{0,}",
+                "初次登记日期 ",
+                value -> policy.setRegistrationDate(DateUtils.parseDate(value))
+        );
+        setPolicyProperty(
+                content,
+                "使用性质 [一-龥]{0,}",
+                "使用性质 ",
+                policy::setVehicleUsageNature
+        );
+        setPolicyProperty(
+                content,
+                "行驶区域 [一-龥]{0,}",
+                "行驶区域 ",
+                policy::setDriveArea
+        );
+        setPolicyProperty(
+                content,
+                "保险合同争议解决方式 [一-龥]{0,}",
+                "保险合同争议解决方式 ",
+                policy::setDisputeResolution
+        );
+        setPolicyProperty(
+                content,
+                "保险期间：[0-9年月日 :]{0,}",
+                "保险期间：",
+                value -> policy.setPolicyStartTime(DateUtils.parseDate(value))
+        );
+        setPolicyProperty(
+                content,
+                "至 [0-9年月日 :]{0,}",
+                "至 ",
+                value -> policy.setPolicyEndTime(DateUtils.parseDate(value))
+        );
+        setPolicyProperty(
+                content,
+                "保险费合计 [(]人民币大写[)]：[一-龥]{0,}[(]￥：[0-9.]*",
+                "保险费合计 [(]人民币大写[)]：[一-龥]{0,}[(]￥：",
+                policy::setInsuranceFee
+        );
+        setPolicyProperty(
+                content,
+                "销售人员：[^职业证一-龥]{0,}[^职业证]{0,}",
+                "销售人员：",
+                policy::setSalesman
+        );
+        setPolicyProperty(
+                content,
+                "职业证: [0-9]{0,}",
+                "职业证: ",
+                policy::setSalesmanLicence
+        );
+        setPolicyProperty(
+                content,
+                "公司名称：[一-龥]{0,}",
+                "公司名称：",
+                policy::setSignCompany
+        );
+        setPolicyProperty(
+                content,
+                "邮政编码：[0-9]{0,}",
+                "邮政编码：",
+                policy::setSignCompanyPostCode
+        );
+        setPolicyProperty(
+                content,
+                "联系电话：[0-9/-]{0,}",
+                "联系电话：",
+                policy::setSignCompanyTel
+        );
+        setPolicyProperty(
+                content,
+                "公司地址：[一-龥0-9]{0,}",
+                "公司地址：",
+                policy::setSignCompanyAddress
+        );
+        setPolicyProperty(
+                content,
+                "签单日期：[0-9-]{0,}",
+                "签单日期：",
+                value -> policy.setSignDate(DateUtils.parseDate(value))
+        );
+        setPolicyProperty(
+                content,
+                "核保：[一-龥]{0,}",
+                "核保：",
+                policy::setConfirmName
+        );
+        setPolicyProperty(
+                content,
+                "制单：[一-龥]{0,}",
+                "制单：",
+                policy::setBillName
+        );
+        setPolicyProperty(
+                content,
+                "经办：[一-龥]{0,}",
+                "经办：",
+                policy::setHandleName
+        );
+    }
+
     @Override
     public void parseCommercialInsurance(String content, Policy policy) {
         setPolicyProperty(content, "保险单号码：[0-9a-zA-Z]{0,}", "保险单号码：", policy::setPolicyNumber);

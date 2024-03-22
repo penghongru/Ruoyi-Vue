@@ -226,6 +226,8 @@ public class PolicyServiceImpl implements IPolicyService {
             policy.setPolicyType("1");
         } else if (content.contains("机动车辆保险单") || content.contains("神行车保机动车保险单") || content.contains("机动车商业保险")) {
             policy.setPolicyType("2");
+        } else if (content.contains("神行车保新能源汽车保险单") || content.contains("新能源汽车商业保险")) {
+            policy.setPolicyType("3");
         }
         if ("0".equals(policy.getPolicyBrand()) && "0".equals(policy.getPolicyType())) {
             chinaSafePdfParseService.parseCompulsoryTrafficInsurance(content, policy);
@@ -239,6 +241,8 @@ public class PolicyServiceImpl implements IPolicyService {
             pacificOceanPdfParseService.parseAccidentInsurance(content, policy);
         } else if ("1".equals(policy.getPolicyBrand()) && "2".equals(policy.getPolicyType())) {
             pacificOceanPdfParseService.parseCommercialInsurance(content, policy);
+        } else if ("1".equals(policy.getPolicyBrand()) && "3".equals(policy.getPolicyType())) {
+            pacificOceanPdfParseService.parserEnergyCommercialInsurance(content, policy);
         } else if ("2".equals(policy.getPolicyBrand()) && "0".equals(policy.getPolicyType())) {
             chinaPeoplePdfParseService.parseCompulsoryTrafficInsurance(content, policy);
         } else if ("2".equals(policy.getPolicyBrand()) && "2".equals(policy.getPolicyType())) {
@@ -251,6 +255,8 @@ public class PolicyServiceImpl implements IPolicyService {
             sunshinePdfParseService.parseAccidentInsurance(content, policy);
         } else if ("4".equals(policy.getPolicyBrand()) && "2".equals(policy.getPolicyType())) {
             sunshinePdfParseService.parseCommercialInsurance(content, policy);
+        }else if ("4".equals(policy.getPolicyBrand()) && "3".equals(policy.getPolicyType())) {
+            sunshinePdfParseService.parserEnergyCommercialInsurance(content, policy);
         }
         LOGGER.info(JSONObject.toJSONString(policy));
         insertPolicy(policy);

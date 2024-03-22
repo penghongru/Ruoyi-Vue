@@ -12,6 +12,10 @@ import java.util.regex.Pattern;
 
 public interface IPdfParseService {
 
+    default void parserEnergyCommercialInsurance(String content, Policy policy) {
+
+    };
+
     void parseCommercialInsurance(String content, Policy policy);
 
     void parseAccidentInsurance(String content, Policy policy);
