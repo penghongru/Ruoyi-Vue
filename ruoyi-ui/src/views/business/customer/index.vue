@@ -101,6 +101,17 @@
           v-hasPermi="['business:customer:export']"
         >导出</el-button>
       </el-col>
+      <el-col :span="1.5">
+        <el-button
+          type="info"
+          plain
+          icon="el-icon-position"
+          size="mini"
+          @click="handleImport"
+          v-hasPermi="['business:customer:add']"
+        >导入
+        </el-button>
+      </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
@@ -186,12 +197,47 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
+    <el-dialog title="客户F导入" :visible.sync="importInfo.open" width="30vw" append-to-body>
+      <el-form :model="importInfo" ref="importInfo" size="small" :inline="true" v-show="showSearch" label-width="68px">
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-button type="primary" size="small" @click="downloadTemplate">下载导入模版</el-button>
+          </el-col>
+          <el-col :span="24">
+            <el-divider>文件上传</el-divider>
+          </el-col>
+          <el-col :span="19">
+            <el-form-item label="上传文件" prop="file">
+              <file-upload
+                multiple="true"
+                :limit="1"
+                :file-size="10"
+                :file-type="['xlsx']"
+                v-model="importInfo.fileList"
+              />
+            </el-form-item>
+          </el-col>
+          <el-col :span="1.5">
+            <el-form-item>
+              <el-button type="primary" @click="uploadCustomer">导入</el-button>
+            </el-form-item>
+          </el-col>
+        </el-row>
+      </el-form>
+    </el-dialog>
   </div>
 </template>
 
 <script>
-import { listCustomer, getCustomer, delCustomer, addCustomer, updateCustomer } from "@/api/business/customer";
-
+import {
+  listCustomer,
+  getCustomer,
+  delCustomer,
+  addCustomer,
+  updateCustomer,
+  importCustomer
+} from "@/api/business/customer";
+import { getToken } from "@/utils/auth";
 export default {
   name: "Customer",
   props: {
@@ -204,6 +250,11 @@ export default {
   dicts: ['hki_licence_type'],
   data() {
     return {
+      importInfo: {
+        open: false,
+        fileList: '',
+        headers: { Authorization: "Bearer " + getToken() },
+      },
       // 遮罩层
       loading: true,
       // 选中数组
@@ -352,6 +403,27 @@ export default {
       this.download('business/customer/export', {
         ...this.queryParams
       }, `customer_${new Date().getTime()}.xlsx`)
+    },
+    /** 导入客户 **/
+    handleImport() {
+      this.importInfo.fileList = '';
+      this.importInfo.open = true;
+    },
+    downloadTemplate() {
+      this.download('basic/template/download?fileName=客户导入模版.xlsx', {}, `客户导入模版.xlsx`)
+    },
+    uploadCustomer() {
+      console.log(this.importInfo)
+      importCustomer(this.importInfo).then(res => {
+        if (res.code === 200) {
+          this.$modal.msgSuccess("导入成功");
+          this.importInfo.open = false;
+          this.getList();
+        } else {
+          this.$modal.msgError("导入失败,请联系系统管理员");
+        }
+      })
+
     }
   }
 };

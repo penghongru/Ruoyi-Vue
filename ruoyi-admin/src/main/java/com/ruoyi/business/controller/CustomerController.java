@@ -1,8 +1,10 @@
 package com.ruoyi.business.controller;
 
 import com.ruoyi.business.domain.Customer;
+import com.ruoyi.business.domain.CustomerImport;
 import com.ruoyi.business.service.ICustomerService;
 import com.ruoyi.common.annotation.Log;
+import com.ruoyi.common.config.RuoYiConfig;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.page.TableDataInfo;
@@ -10,10 +12,16 @@ import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
-import java.util.List;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.util.*;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * 客户Controller
@@ -48,6 +56,32 @@ public class CustomerController extends BaseController {
         List<Customer> list = customerService.selectCustomerList(customer);
         ExcelUtil<Customer> util = new ExcelUtil<Customer>(Customer.class);
         util.exportExcel(response, list, "客户数据");
+    }
+
+    @PostMapping("/importCustomer")
+    public AjaxResult importData(@RequestBody CustomerImport customerImport) throws Exception
+    {
+        ExcelUtil<Customer> util = new ExcelUtil<>(Customer.class);
+        String uploadPath = RuoYiConfig.getUploadPath();
+        List<Customer> customers = Optional.ofNullable(customerImport)
+                .map(CustomerImport::getFileList)
+                .map(fileList -> fileList.split(","))
+                .map(Stream::of)
+                .orElse(Stream.empty())
+                .map(fileResource ->
+                        new File(uploadPath + fileResource.replace("/profile/upload", "")))
+                .map(file -> {
+                    try {
+                        return util.importExcel(new FileInputStream(file));
+                    } catch (FileNotFoundException e) {
+                        return new ArrayList<Customer>();
+                    }
+                })
+                .flatMap(Collection::stream)
+                .filter(Objects::nonNull)
+                .map(customerService::insertCustomer)
+                .collect(Collectors.toList());
+        return AjaxResult.success();
     }
 
     /**

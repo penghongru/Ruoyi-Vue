@@ -25,6 +25,14 @@ export function addCustomer(data) {
     data: data
   })
 }
+// 客户 导入
+export function importCustomer(data) {
+  return request({
+    url: '/business/customer/importCustomer',
+    method: 'post',
+    data: data
+  })
+}
 
 // 修改客户
 export function updateCustomer(data) {

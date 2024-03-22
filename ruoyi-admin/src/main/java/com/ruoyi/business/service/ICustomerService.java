@@ -66,4 +66,6 @@ public interface ICustomerService {
      * @return 结果
      */
      int deleteCustomerByCustomerId(Long customerId);
+
+    String importCustomer(List<Customer> customers);
 }

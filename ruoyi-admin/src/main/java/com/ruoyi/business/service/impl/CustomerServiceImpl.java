@@ -1,6 +1,10 @@
 package com.ruoyi.business.service.impl;
 
+import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Stream;
+
 import com.ruoyi.common.utils.DateUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -8,6 +12,7 @@ import com.ruoyi.business.mapper.CustomerMapper;
 import com.ruoyi.business.domain.Customer;
 import com.ruoyi.business.service.ICustomerService;
 import com.ruoyi.common.utils.RequestThreadLocalUtil;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 
@@ -106,5 +111,15 @@ public class CustomerServiceImpl implements ICustomerService {
     @Override
     public int deleteCustomerByCustomerId(Long customerId) {
         return customerMapper.deleteCustomerByCustomerId(customerId);
+    }
+
+    @Transactional
+    @Override
+    public String importCustomer(List<Customer> customers) {
+        Optional.ofNullable(customers)
+                .map(Collection::stream)
+                .orElse(Stream.empty())
+                .forEach(this::insertCustomer);
+        return "success";
     }
 }
