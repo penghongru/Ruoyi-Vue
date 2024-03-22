@@ -25,6 +25,8 @@ public class DateUtils extends org.apache.commons.lang3.time.DateUtils {
     public static String YYYY_MM_DD_HH_MM_SS = "yyyy-MM-dd HH:mm:ss";
 
     private static String[] parsePatterns = {
+            "yyyy-MM-dd HH:mm:ss ",
+            "yyyy 年 MM 月 dd 日 ss 秒","yyyy 年 MM 月 dd 日 HH",
             "yyyy 年 MM 月", "yyyy 年 MM 月 dd 日 HH:mm", "yyyy年MM月dd日HH时mm分ss秒",
             "yyyy年MM月dd日 HH时mm分ss秒", "yyyy年MM月dd", "yyyy年MM月dd日HH:mm",
             "yyyy年MM月dd日","dd/MM/yyyy","yyyy年MM月dd日HH","yyyy 年  MM 月  dd 日  HH:mm",

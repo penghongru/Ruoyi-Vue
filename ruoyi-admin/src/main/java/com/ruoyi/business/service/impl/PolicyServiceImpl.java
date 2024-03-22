@@ -222,13 +222,15 @@ public class PolicyServiceImpl implements IPolicyService {
             policy.setPolicyBrand("3");
         } else if (content.contains("阳光财产保险股份有限公司")) {
             policy.setPolicyBrand("4");
+        } else if (content.contains("安盛天平")) {
+            policy.setPolicyBrand("5");
         }
         // 设置保险类型
         if (content.contains("机动车交通事故责任强制保险单") || content.contains("机动车交通事故责任强制保险电子保单")) {
             policy.setPolicyType("0");
         } else if (content.contains("平安港澳车驾乘险") || content.contains("驾乘人员人身意外伤害保险") || content.contains("驾乘无忧")) {
             policy.setPolicyType("1");
-        } else if (content.contains("机动车辆保险单") || content.contains("神行车保机动车保险单") || content.contains("机动车商业保险")) {
+        } else if (content.contains("机动车辆保险单") || content.contains("神行车保机动车保险单") || content.contains("机动车商业保险") || content.contains("商业保险保险单")) {
             policy.setPolicyType("2");
         } else if (content.contains("神行车保新能源汽车保险单") || content.contains("新能源汽车商业保险")) {
             policy.setPolicyType("3");
@@ -261,9 +263,16 @@ public class PolicyServiceImpl implements IPolicyService {
             sunshinePdfParseService.parseCommercialInsurance(content, policy);
         }else if ("4".equals(policy.getPolicyBrand()) && "3".equals(policy.getPolicyType())) {
             sunshinePdfParseService.parserEnergyCommercialInsurance(content, policy);
+        } else if ("5".equals(policy.getPolicyBrand()) && "0".equals(policy.getPolicyType())) {
+            peacePdfParseService.parseCompulsoryTrafficInsurance(content,policy);
+        } else if ("5".equals(policy.getPolicyBrand()) && "2".equals(policy.getPolicyType())) {
+            peacePdfParseService.parseCommercialInsurance(content,policy);
         }
         LOGGER.info(JSONObject.toJSONString(policy));
         insertPolicy(policy);
     }
+
+    @Resource
+    private PeacePdfParseService peacePdfParseService;
 
 }
