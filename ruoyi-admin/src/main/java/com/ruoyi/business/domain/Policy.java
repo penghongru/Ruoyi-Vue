@@ -1,18 +1,17 @@
 package com.ruoyi.business.domain;
 
+import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.ruoyi.common.annotation.Excel;
-import com.ruoyi.common.core.domain.BaseEntity;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
-
-import java.util.Date;
+import com.ruoyi.common.annotation.Excel;
+import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
  * 保单对象 hki_policy
- * 
+ *
  * @author hongru
- * @date 2024-01-04
+ * @date 2024-03-22
  */
 public class Policy extends BaseEntity{
     private static final long serialVersionUID = 1L;
@@ -133,8 +132,8 @@ public class Policy extends BaseEntity{
     @Excel(name = "机动车种类")
     private String motorVehicleType;
 
-    /** 行驶区域 */
-    @Excel(name = "行驶区域")
+    /** 中国境内 */
+    @Excel(name = "中国境内")
     private String driveArea;
 
     /** 新车购置价 */
@@ -332,6 +331,10 @@ public class Policy extends BaseEntity{
     /** 开具税务机关 */
     @Excel(name = "开具税务机关")
     private String taxAuthorities;
+
+    /** 文件链接 */
+    @Excel(name = "文件链接")
+    private String policyResource;
 
     public void setPolicyId(Long policyId){
         this.policyId = policyId;
@@ -865,90 +868,98 @@ public class Policy extends BaseEntity{
     public String getTaxAuthorities(){
         return taxAuthorities;
     }
+    public void setPolicyResource(String policyResource){
+        this.policyResource = policyResource;
+    }
+
+    public String getPolicyResource(){
+        return policyResource;
+    }
 
     @Override
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
-            .append("policyId", getPolicyId())
-            .append("policyBrand", getPolicyBrand())
-            .append("policyType", getPolicyType())
-            .append("policyNumber", getPolicyNumber())
-            .append("policyName", getPolicyName())
-            .append("policyLicenceType", getPolicyLicenceType())
-            .append("policyLicence", getPolicyLicence())
-            .append("policyPhone", getPolicyPhone())
-            .append("insuredName", getInsuredName())
-            .append("insuredAddress", getInsuredAddress())
-            .append("insuredContract", getInsuredContract())
-            .append("insuredContractPhone", getInsuredContractPhone())
-            .append("insuredLicenceType", getInsuredLicenceType())
-            .append("insuredLicence", getInsuredLicence())
-            .append("schemeName", getSchemeName())
-            .append("buyCopies", getBuyCopies())
-            .append("brandModel", getBrandModel())
-            .append("plateNumber", getPlateNumber())
-            .append("frameNumber", getFrameNumber())
-            .append("engineNumber", getEngineNumber())
-            .append("seatsNumber", getSeatsNumber())
-            .append("loadQuality", getLoadQuality())
-            .append("displacement", getDisplacement())
-            .append("power", getPower())
-            .append("drivingLicenseOwner", getDrivingLicenseOwner())
-            .append("registrationDate", getRegistrationDate())
-            .append("vehicleUsageNature", getVehicleUsageNature())
-            .append("properties", getProperties())
-            .append("motorVehicleType", getMotorVehicleType())
-            .append("driveArea", getDriveArea())
-            .append("newCarPurchasePrice", getNewCarPurchasePrice())
-            .append("driver1", getDriver1())
-            .append("driver1Licence", getDriver1Licence())
-            .append("driver1RegisterDate", getDriver1RegisterDate())
-            .append("driver1AllowType", getDriver1AllowType())
-            .append("driver1Gender", getDriver1Gender())
-            .append("driver1Birthday", getDriver1Birthday())
-            .append("driver2", getDriver2())
-            .append("driver2Licence", getDriver2Licence())
-            .append("driver2RegisterDate", getDriver2RegisterDate())
-            .append("driver2AllowType", getDriver2AllowType())
-            .append("driver2Gender", getDriver2Gender())
-            .append("driver2Birthday", getDriver2Birthday())
-            .append("socialSecurity", getSocialSecurity())
-            .append("beneficiaryType", getBeneficiaryType())
-            .append("policyStartTime", getPolicyStartTime())
-            .append("policyEndTime", getPolicyEndTime())
-            .append("absoluteDeductible", getAbsoluteDeductible())
-            .append("insuranceFee", getInsuranceFee())
-            .append("tax", getTax())
-            .append("reliefFund", getReliefFund())
-            .append("disputeResolution", getDisputeResolution())
-            .append("chargeConfirmTime", getChargeConfirmTime())
-            .append("insuranceTime", getInsuranceTime())
-            .append("policyPrintingTime", getPolicyPrintingTime())
-            .append("bankSerialNumber", getBankSerialNumber())
-            .append("salesman", getSalesman())
-            .append("salesmanLicence", getSalesmanLicence())
-            .append("signCompany", getSignCompany())
-            .append("signCompanyPostCode", getSignCompanyPostCode())
-            .append("signCompanyTel", getSignCompanyTel())
-            .append("signCompanyAddress", getSignCompanyAddress())
-            .append("confirmName", getConfirmName())
-            .append("confirmDate", getConfirmDate())
-            .append("billName", getBillName())
-            .append("billDate", getBillDate())
-            .append("handleName", getHandleName())
-            .append("signDate", getSignDate())
-            .append("curbWeight", getCurbWeight())
-            .append("taxNumber", getTaxNumber())
-            .append("payableCurrent", getPayableCurrent())
-            .append("payablePass", getPayablePass())
-            .append("latePayment", getLatePayment())
-            .append("travelTax", getTravelTax())
-            .append("taxCertificate", getTaxCertificate())
-            .append("taxAuthorities", getTaxAuthorities())
-            .append("createBy", getCreateBy())
-            .append("createTime", getCreateTime())
-            .append("updateBy", getUpdateBy())
-            .append("updateTime", getUpdateTime())
-            .toString();
+                .append("policyId", getPolicyId())
+                .append("policyBrand", getPolicyBrand())
+                .append("policyType", getPolicyType())
+                .append("policyNumber", getPolicyNumber())
+                .append("policyName", getPolicyName())
+                .append("policyLicenceType", getPolicyLicenceType())
+                .append("policyLicence", getPolicyLicence())
+                .append("policyPhone", getPolicyPhone())
+                .append("insuredName", getInsuredName())
+                .append("insuredAddress", getInsuredAddress())
+                .append("insuredContract", getInsuredContract())
+                .append("insuredContractPhone", getInsuredContractPhone())
+                .append("insuredLicenceType", getInsuredLicenceType())
+                .append("insuredLicence", getInsuredLicence())
+                .append("schemeName", getSchemeName())
+                .append("buyCopies", getBuyCopies())
+                .append("brandModel", getBrandModel())
+                .append("plateNumber", getPlateNumber())
+                .append("frameNumber", getFrameNumber())
+                .append("engineNumber", getEngineNumber())
+                .append("seatsNumber", getSeatsNumber())
+                .append("loadQuality", getLoadQuality())
+                .append("displacement", getDisplacement())
+                .append("power", getPower())
+                .append("drivingLicenseOwner", getDrivingLicenseOwner())
+                .append("registrationDate", getRegistrationDate())
+                .append("vehicleUsageNature", getVehicleUsageNature())
+                .append("properties", getProperties())
+                .append("motorVehicleType", getMotorVehicleType())
+                .append("driveArea", getDriveArea())
+                .append("newCarPurchasePrice", getNewCarPurchasePrice())
+                .append("driver1", getDriver1())
+                .append("driver1Licence", getDriver1Licence())
+                .append("driver1RegisterDate", getDriver1RegisterDate())
+                .append("driver1AllowType", getDriver1AllowType())
+                .append("driver1Gender", getDriver1Gender())
+                .append("driver1Birthday", getDriver1Birthday())
+                .append("driver2", getDriver2())
+                .append("driver2Licence", getDriver2Licence())
+                .append("driver2RegisterDate", getDriver2RegisterDate())
+                .append("driver2AllowType", getDriver2AllowType())
+                .append("driver2Gender", getDriver2Gender())
+                .append("driver2Birthday", getDriver2Birthday())
+                .append("socialSecurity", getSocialSecurity())
+                .append("beneficiaryType", getBeneficiaryType())
+                .append("policyStartTime", getPolicyStartTime())
+                .append("policyEndTime", getPolicyEndTime())
+                .append("absoluteDeductible", getAbsoluteDeductible())
+                .append("insuranceFee", getInsuranceFee())
+                .append("tax", getTax())
+                .append("reliefFund", getReliefFund())
+                .append("disputeResolution", getDisputeResolution())
+                .append("chargeConfirmTime", getChargeConfirmTime())
+                .append("insuranceTime", getInsuranceTime())
+                .append("policyPrintingTime", getPolicyPrintingTime())
+                .append("bankSerialNumber", getBankSerialNumber())
+                .append("salesman", getSalesman())
+                .append("salesmanLicence", getSalesmanLicence())
+                .append("signCompany", getSignCompany())
+                .append("signCompanyPostCode", getSignCompanyPostCode())
+                .append("signCompanyTel", getSignCompanyTel())
+                .append("signCompanyAddress", getSignCompanyAddress())
+                .append("confirmName", getConfirmName())
+                .append("confirmDate", getConfirmDate())
+                .append("billName", getBillName())
+                .append("billDate", getBillDate())
+                .append("handleName", getHandleName())
+                .append("signDate", getSignDate())
+                .append("curbWeight", getCurbWeight())
+                .append("taxNumber", getTaxNumber())
+                .append("payableCurrent", getPayableCurrent())
+                .append("payablePass", getPayablePass())
+                .append("latePayment", getLatePayment())
+                .append("travelTax", getTravelTax())
+                .append("taxCertificate", getTaxCertificate())
+                .append("taxAuthorities", getTaxAuthorities())
+                .append("policyResource", getPolicyResource())
+                .append("createBy", getCreateBy())
+                .append("createTime", getCreateTime())
+                .append("updateBy", getUpdateBy())
+                .append("updateTime", getUpdateTime())
+                .toString();
     }
 }

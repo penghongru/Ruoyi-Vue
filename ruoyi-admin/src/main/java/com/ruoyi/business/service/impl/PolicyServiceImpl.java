@@ -11,6 +11,7 @@ import com.ruoyi.business.service.IPolicyService;
 import com.ruoyi.common.config.RuoYiConfig;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.RequestThreadLocalUtil;
+import com.ruoyi.common.utils.file.FileUploadUtils;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.slf4j.Logger;
@@ -152,8 +153,10 @@ public class PolicyServiceImpl implements IPolicyService {
         Stream.of(fileList).parallel()
                 .forEach(file -> {
                     try {
+                        Policy policy = new Policy();
+                        policy.setPolicyResource(file);
                         File pdfFile = new File(uploadPath + file.replace("/profile/upload", ""));
-                        importPdf(pdfFile);
+                        importPdf(pdfFile,policy);
                     } catch (IOException exception) {
                         LOGGER.error("file not found", exception);
                     }
@@ -174,7 +177,9 @@ public class PolicyServiceImpl implements IPolicyService {
                 continue;
             }
             if (multipartFile != null) {
-                importPdf(multipartFile.getInputStream());
+                Policy policy = new Policy();
+                policy.setPolicyResource(FileUploadUtils.upload(multipartFile));
+                importPdf(multipartFile.getInputStream(),policy);
             }
             successCount++;
         }
@@ -188,25 +193,24 @@ public class PolicyServiceImpl implements IPolicyService {
         return policyMapper.selectCustomerPolicyList(phone, customer.getNumberPlate(),customer.getLicence());
     }
 
-    public void importPdf(InputStream pdfFile) throws IOException {
+    public void importPdf(InputStream pdfFile,Policy policy) throws IOException {
         PDDocument document = PDDocument.load(pdfFile);
         PDFTextStripper stripper = new PDFTextStripper();
         String content = stripper.getText(document);
-        analysisPdf(content.replaceAll("[\r\n]", " ").replace("\u00a0", " "));
+        analysisPdf(content.replaceAll("[\r\n]", " ").replace("\u00a0", " "),policy);
         document.close();
     }
 
-    public void importPdf(File pdfFile) throws IOException {
+    public void importPdf(File pdfFile,Policy policy) throws IOException {
         PDDocument document = PDDocument.load(pdfFile);
         PDFTextStripper stripper = new PDFTextStripper();
         String content = stripper.getText(document);
-        analysisPdf(content.replaceAll("[\r\n]", " ").replace("\u00a0", " "));
+        analysisPdf(content.replaceAll("[\r\n]", " ").replace("\u00a0", " "),policy);
         document.close();
         pdfFile.deleteOnExit();
     }
 
-    private void analysisPdf(String content) {
-        Policy policy = new Policy();
+    private void analysisPdf(String content,Policy policy) {
         // 设置保险品牌
         if (content.contains("中国平安财产保险股份有限公司")) {
             policy.setPolicyBrand("0");

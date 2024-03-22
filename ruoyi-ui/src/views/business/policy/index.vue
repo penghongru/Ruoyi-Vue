@@ -204,6 +204,13 @@
         </template>
       </el-table-column>
       <el-table-column label="保险费用(合计)" align="center" prop="insuranceFee"/>
+      <el-table-column label="保单文件" align="center" prop="policyResource">
+        <template slot-scope="scope">
+          <el-button :type="scope.row.policyResource === null ? 'fail': 'primary'" @click="downloadPolicy(scope.row.policyResource)">
+            {{ scope.row.policyResource === null ? '空': '下载'}}
+          </el-button>
+        </template>
+      </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -860,6 +867,13 @@ export default {
     this.getList();
   },
   methods: {
+    downloadPolicy(policyResource) {
+      if (policyResource === undefined || policyResource === null || policyResource === '') {
+        this.$modal.msgError("当前保单文件为空");
+        return
+      }
+      this.$download.resource(policyResource);
+    },
     /** 查询保单列表 */
     getList() {
       this.loading = true;

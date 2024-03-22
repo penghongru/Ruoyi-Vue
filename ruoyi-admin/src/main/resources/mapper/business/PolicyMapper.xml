@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
-PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ruoyi.business.mapper.PolicyMapper">
-    
+
     <resultMap type="Policy" id="PolicyResult">
         <result property="policyId"    column="policy_id"    />
         <result property="policyBrand"    column="policy_brand"    />
@@ -81,6 +81,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="travelTax"    column="travel_tax"    />
         <result property="taxCertificate"    column="tax_certificate"    />
         <result property="taxAuthorities"    column="tax_authorities"    />
+        <result property="policyResource"    column="policy_resource"    />
         <result property="createBy"    column="create_by"    />
         <result property="createTime"    column="create_time"    />
         <result property="updateBy"    column="update_by"    />
@@ -88,12 +89,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectPolicyVo">
-        select policy_id, policy_brand, policy_type, policy_number, policy_name, policy_licence_type, policy_licence, policy_phone, insured_name, insured_address, insured_contract, insured_contract_phone, insured_licence_type, insured_licence, scheme_name, buy_copies, brand_model, plate_number, frame_number, engine_number, seats_number, load_quality, displacement, power, driving_license_owner, registration_date, vehicle_usage_nature, properties, motor_vehicle_type, drive_area, new_car_purchase_price, driver_1, driver_1_licence, driver_1_register_date, driver_1_allow_type, driver_1_gender, driver_1_birthday, driver_2, driver_2_licence, driver_2_register_date, driver_2_allow_type, driver_2_gender, driver_2_birthday, social_security, beneficiary_type, policy_start_time, policy_end_time, absolute_deductible, insurance_fee, tax, relief_fund, dispute_resolution, charge_confirm_time, insurance_time, policy_printing_time, bank_serial_number, salesman, salesman_licence, sign_company, sign_company_post_code, sign_company_tel, sign_company_address, confirm_name, confirm_date, bill_name, bill_date, handle_name, sign_date, curb_weight, tax_number, payable_current, payable_pass, late_payment, travel_tax, tax_certificate, tax_authorities, create_by, create_time, update_by, update_time from hki_policy
+        select policy_id, policy_brand, policy_type, policy_number, policy_name, policy_licence_type, policy_licence, policy_phone, insured_name, insured_address, insured_contract, insured_contract_phone, insured_licence_type, insured_licence, scheme_name, buy_copies, brand_model, plate_number, frame_number, engine_number, seats_number, load_quality, displacement, power, driving_license_owner, registration_date, vehicle_usage_nature, properties, motor_vehicle_type, drive_area, new_car_purchase_price, driver_1, driver_1_licence, driver_1_register_date, driver_1_allow_type, driver_1_gender, driver_1_birthday, driver_2, driver_2_licence, driver_2_register_date, driver_2_allow_type, driver_2_gender, driver_2_birthday, social_security, beneficiary_type, policy_start_time, policy_end_time, absolute_deductible, insurance_fee, tax, relief_fund, dispute_resolution, charge_confirm_time, insurance_time, policy_printing_time, bank_serial_number, salesman, salesman_licence, sign_company, sign_company_post_code, sign_company_tel, sign_company_address, confirm_name, confirm_date, bill_name, bill_date, handle_name, sign_date, curb_weight, tax_number, payable_current, payable_pass, late_payment, travel_tax, tax_certificate, tax_authorities, policy_resource, create_by, create_time, update_by, update_time from hki_policy
     </sql>
 
     <select id="selectPolicyList" parameterType="Policy" resultMap="PolicyResult">
         <include refid="selectPolicyVo"/>
-        <where>  
+        <where>
             <if test="policyBrand != null  and policyBrand != ''"> and policy_brand = #{policyBrand}</if>
             <if test="policyType != null  and policyType != ''"> and policy_type = #{policyType}</if>
             <if test="policyNumber != null  and policyNumber != ''"> and policy_number = #{policyNumber}</if>
@@ -169,10 +170,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="travelTax != null  and travelTax != ''"> and travel_tax = #{travelTax}</if>
             <if test="taxCertificate != null  and taxCertificate != ''"> and tax_certificate = #{taxCertificate}</if>
             <if test="taxAuthorities != null  and taxAuthorities != ''"> and tax_authorities = #{taxAuthorities}</if>
+            <if test="policyResource != null  and policyResource != ''"> and policy_resource = #{policyResource}</if>
         </where>
         order by update_time desc
     </select>
-    
+
     <select id="selectPolicyByPolicyId" parameterType="Long" resultMap="PolicyResult">
         <include refid="selectPolicyVo"/>
         where policy_id = #{policyId}
@@ -271,11 +273,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="travelTax != null">travel_tax,</if>
             <if test="taxCertificate != null">tax_certificate,</if>
             <if test="taxAuthorities != null">tax_authorities,</if>
+            <if test="policyResource != null">policy_resource,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
             <if test="updateTime != null">update_time,</if>
-         </trim>
+        </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="policyBrand != null">#{policyBrand},</if>
             <if test="policyType != null">#{policyType},</if>
@@ -352,11 +355,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="travelTax != null">#{travelTax},</if>
             <if test="taxCertificate != null">#{taxCertificate},</if>
             <if test="taxAuthorities != null">#{taxAuthorities},</if>
+            <if test="policyResource != null">#{policyResource},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
-         </trim>
+        </trim>
     </insert>
 
     <update id="updatePolicy" parameterType="Policy">
@@ -437,6 +441,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="travelTax != null">travel_tax = #{travelTax},</if>
             <if test="taxCertificate != null">tax_certificate = #{taxCertificate},</if>
             <if test="taxAuthorities != null">tax_authorities = #{taxAuthorities},</if>
+            <if test="policyResource != null">policy_resource = #{policyResource},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>
             <if test="updateBy != null">update_by = #{updateBy},</if>
@@ -450,7 +455,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </delete>
 
     <delete id="deletePolicyByPolicyIds" parameterType="String">
-        delete from hki_policy where policy_id in 
+        delete from hki_policy where policy_id in
         <foreach item="policyId" collection="array" open="(" separator="," close=")">
             #{policyId}
         </foreach>
