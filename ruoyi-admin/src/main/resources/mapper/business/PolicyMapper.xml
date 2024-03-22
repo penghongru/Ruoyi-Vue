@@ -140,7 +140,7 @@
             <if test="socialSecurity != null  and socialSecurity != ''"> and social_security = #{socialSecurity}</if>
             <if test="beneficiaryType != null  and beneficiaryType != ''"> and beneficiary_type = #{beneficiaryType}</if>
             <if test="policyStartTime != null "> and policy_start_time = #{policyStartTime}</if>
-            <if test="policyEndTime != null "> and policy_end_time = #{policyEndTime}</if>
+            <if test="params.beginPolicyEndTime != null and params.beginPolicyEndTime != '' and params.endPolicyEndTime != null and params.endPolicyEndTime != ''"> and policy_end_time between #{params.beginPolicyEndTime} and #{params.endPolicyEndTime}</if>
             <if test="absoluteDeductible != null  and absoluteDeductible != ''"> and absolute_deductible = #{absoluteDeductible}</if>
             <if test="insuranceFee != null  and insuranceFee != ''"> and insurance_fee = #{insuranceFee}</if>
             <if test="tax != null  and tax != ''"> and tax = #{tax}</if>
