@@ -1,5 +1,6 @@
 package com.ruoyi.business.service.impl;
 
+import com.google.common.collect.ImmutableMap;
 import com.ruoyi.business.domain.Policy;
 import com.ruoyi.business.service.IPdfParseService;
 import com.ruoyi.common.utils.DateUtils;
@@ -10,9 +11,17 @@ public class ChinaSafeIPdfParseService implements IPdfParseService {
     @Override
     public void parseCommercialInsurance(String content, Policy policy) {
         setPolicyProperty(content, "保险单号：[0-9]{0,}", "保险单号：", policy::setPolicyNumber);
-        setPolicyProperty(content, "[0-9a-zA-Z]{0,}  使用性质  号牌号码", "  使用性质  号牌号码", policy::setPlateNumber);
+        setPolicyProperty(content, ImmutableMap.of(
+                "[0-9a-zA-Z]{0,}  使用性质  号牌号码",
+                "  使用性质  号牌号码",
+                "被保险人 联系地址  [一-龥]{0,}  [一-龥]{0,}  [一-龥]{0,}  [0-9*]{0,}     [A-Za-z0-9]{0,}",
+                "被保险人 联系地址  [一-龥]{0,}  [一-龥]{0,}  [一-龥]{0,}  [0-9*]{0,}     "
+        ), policy::setPlateNumber);
         setPolicyProperty(content, "行驶证车主：[一-龥]{0,}", "行驶证车主：", policy::setDrivingLicenseOwner);
-        setPolicyProperty(content, "被保险人  联系地址   [一-龥]{0,}", "被保险人  联系地址   ", policy::setInsuredName);
+        setPolicyProperty(content, ImmutableMap.of(
+                "被保险人  联系地址   [一-龥]{0,}", "被保险人  联系地址   ",
+                "被保险人 联系地址  [一-龥]{0,}","被保险人 联系地址  "
+        ), policy::setInsuredName);
         setPolicyProperty(content,
                 "被保险人  联系地址   [一-龥]{0,}   [一-龥]{0,}",
                 "被保险人  联系地址   [一-龥]{0,}   ",
@@ -42,10 +51,18 @@ public class ChinaSafeIPdfParseService implements IPdfParseService {
                 policy::setInsuredContractPhone
         );
         setPolicyProperty(
-                content,
-                "新车购置价  [a-zA-Z0-9]{0,}",
-                "新车购置价  ",
+                content,ImmutableMap.of(
+                        "新车购置价  [a-zA-Z0-9]{0,}",
+                        "新车购置价  "
+                ),
                 policy::setEngineNumber
+        );
+        setPolicyProperty(
+                content,ImmutableMap.of(
+                        "行驶区域 平均年行驶里程 [A-Za-z0-9 ]{0,}[()a-zA-Z0-9]{0,} [a-zA-Z0-9]{0,}",
+                        "行驶区域 平均年行驶里程 [A-Za-z0-9 ]{0,}[()a-zA-Z0-9]{0,} "
+                ),
+                policy::setFrameNumber
         );
         setPolicyProperty(
                 content,
@@ -178,17 +195,28 @@ public class ChinaSafeIPdfParseService implements IPdfParseService {
 
     @Override
     public void parseAccidentInsurance(String content, Policy policy) {
-        setPolicyProperty(content, "保单号：  验真码：  [0-9]{0,}", "保单号：  验真码：  ", policy::setPolicyNumber);
+        setPolicyProperty(content,
+                ImmutableMap.of(
+                "保单号：  验真码：  [0-9]{0,}", "保单号：  验真码：  ",
+                "保单号：[0-9]{0,}","保单号："
+                ),
+                policy::setPolicyNumber);
         setPolicyProperty(
-                content,
-                "投保人姓名 证件类型 证件号码 手机号码  [一-龥]{0,}",
-                "投保人姓名 证件类型 证件号码 手机号码  ",
+                content,ImmutableMap.of(
+                        "投保人姓名 证件类型 证件号码 手机号码  [一-龥]{0,}",
+                        "投保人姓名 证件类型 证件号码 手机号码  ",
+                        "投保人姓名 证件类型 证件号码 手机号码 [一-龥]{0,}",
+                        "投保人姓名 证件类型 证件号码 手机号码 "
+                ),
                 policy::setPolicyName
         );
         setPolicyProperty(
-                content,
-                "投保人姓名 证件类型 证件号码 手机号码  [一-龥]{0,} [一-龥]{0,}",
-                "投保人姓名 证件类型 证件号码 手机号码  ",
+                content,ImmutableMap.of(
+                        "投保人姓名 证件类型 证件号码 手机号码  [一-龥]{0,} [一-龥]{0,}",
+                        "投保人姓名 证件类型 证件号码 手机号码  ",
+                        "2、被保险人信息 序号 被保险人姓名 证件类型 证件号码 方案名称 购买份数 其他信息 受益人 1 [一-龥]{0,} [一-龥]{0,}",
+                        "2、被保险人信息 序号 被保险人姓名 证件类型 证件号码 方案名称 购买份数 其他信息 受益人 1 [一-龥]{0,} "
+                ),
                 value -> {
                     if (value.contains("港澳通行证")) {
                         policy.setPolicyLicenceType("0");
@@ -198,21 +226,30 @@ public class ChinaSafeIPdfParseService implements IPdfParseService {
                 }
         );
         setPolicyProperty(
-                content,
-                "投保人姓名 证件类型 证件号码 手机号码  [一-龥]{0,} [一-龥]{0,} [0-9A-Za-z]{0,}",
-                "投保人姓名 证件类型 证件号码 手机号码  [一-龥]{0,} [一-龥]{0,} ",
+                content,ImmutableMap.of(
+                        "投保人姓名 证件类型 证件号码 手机号码  [一-龥]{0,} [一-龥]{0,} [0-9A-Za-z]{0,} [0-9*]{0,}",
+                        "投保人姓名 证件类型 证件号码 手机号码  [一-龥]{0,} [一-龥]{0,} [0-9A-Za-z]{0,} ",
+                        "2、被保险人信息 序号 被保险人姓名 证件类型 证件号码 方案名称 购买份数 其他信息 受益人 1 [一-龥]{0,} [一-龥]{0,} [0-9A-Za-z]{0,}",
+                        "2、被保险人信息 序号 被保险人姓名 证件类型 证件号码 方案名称 购买份数 其他信息 受益人 1 [一-龥]{0,} [一-龥]{0,} "
+                ),
                 policy::setPolicyLicence
         );
         setPolicyProperty(
-                content,
-                "投保人姓名 证件类型 证件号码 手机号码  [一-龥]{0,} [一-龥]{0,} [0-9A-Za-z]{0,} [0-9*]{0,}",
-                "投保人姓名 证件类型 证件号码 手机号码  [一-龥]{0,} [一-龥]{0,} [0-9A-Za-z]{0,} ",
+                content,ImmutableMap.of(
+                        "投保人姓名 证件类型 证件号码 手机号码  [一-龥]{0,} [一-龥]{0,} [0-9A-Za-z]{0,} [0-9*]{0,}",
+                        "投保人姓名 证件类型 证件号码 手机号码  [一-龥]{0,} [一-龥]{0,} [0-9A-Za-z]{0,} ",
+                        "1、投保人信息 投保人姓名 证件类型 证件号码 手机号码 陈文峰 往来港澳通行证 [0-9A-Za-z]{0,} [0-9*]{0,}",
+                        "1、投保人信息 投保人姓名 证件类型 证件号码 手机号码 陈文峰 往来港澳通行证 [0-9A-Za-z]{0,} "
+                ),
                 policy::setPolicyPhone
         );
         setPolicyProperty(
-                content,
-                "被保险人姓名 证件类型 证件号码 方案名称 购买份数 其他信息 受益人  [0-9]{0,} [一-龥]{0,}",
-                "被保险人姓名 证件类型 证件号码 方案名称 购买份数 其他信息 受益人  [0-9]{0,} ",
+                content,ImmutableMap.of(
+                        "被保险人姓名 证件类型 证件号码 方案名称 购买份数 其他信息 受益人  [0-9]{0,} [一-龥]{0,}",
+                        "被保险人姓名 证件类型 证件号码 方案名称 购买份数 其他信息 受益人  [0-9]{0,} ",
+                        "受益人 [0-9]{0,} [一-龥]{0,}",
+                        "受益人 [0-9]{0,} "
+                ),
                 policy::setInsuredName
         );
         setPolicyProperty(
@@ -245,7 +282,10 @@ public class ChinaSafeIPdfParseService implements IPdfParseService {
                 "被保险人姓名 证件类型 证件号码 方案名称 购买份数 其他信息 受益人  [0-9]{0,} [一-龥]{0,} [一-龥]{0,} [A-Za-z0-9]{0,} [一-龥]{0,} [一-龥]{0,} ",
                 value -> policy.setBuyCopies(Long.parseLong(value))
         );
-        setPolicyProperty(content, "车架号:  [a-zA-Z0-9]{0,}", "车架号:  ", policy::setFrameNumber);
+        setPolicyProperty(content, ImmutableMap.of(
+                "车架号:  [a-zA-Z0-9]{0,}", "车架号:  ",
+                "车架号: [0-9A-Z]{0,}", "车架号: "
+        ), policy::setFrameNumber);
         setPolicyProperty(content, "社保：[一-龥]{0,}", "社保：", policy::setSocialSecurity);
         setPolicyProperty(content, "社保：[一-龥]{0,};  [一-龥]{0,}", "社保：[一-龥]{0,};  ", policy::setBeneficiaryType);
         setPolicyProperty(content, "（小写）RMB[0-9.]{0,}", "（小写）RMB", policy::setInsuranceFee);

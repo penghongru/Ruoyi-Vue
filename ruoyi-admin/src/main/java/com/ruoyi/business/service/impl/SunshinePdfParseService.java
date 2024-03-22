@@ -84,7 +84,7 @@ public class SunshinePdfParseService implements IPdfParseService {
         );
         setPolicyProperty(
                 content,
-                "厂牌型号 [^轿车一-龥a-zA-Z 0-9]{0,}[^轿车]{0,}",
+                "厂牌型号 [^轿车一-龥a-zA-Z 0-9]{0,}[^轿车排量]{0,}",
                 "厂牌型号 ",
                 policy::setBrandModel
         );
