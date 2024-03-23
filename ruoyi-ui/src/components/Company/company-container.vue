@@ -275,6 +275,13 @@ export default {
   created() {
     this.getList();
   },
+  watch:{
+    ContainerData(val){
+      // console.log('子组件监听父组件',val)
+      this.containerList = val
+    }
+  },
+
   methods: {
     /** 查询集装箱列表 */
     getList() {

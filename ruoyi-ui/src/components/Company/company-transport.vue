@@ -132,7 +132,7 @@
           plain
           size="mini"
           type="danger"
-          @click="handleDelete"
+          @click="handleRemove"
         >移除
         </el-button>
       </el-col>
@@ -142,7 +142,7 @@
 
     <el-table v-loading="loading" :data="transportList" @selection-change="handleSelectionChange"
               @row-click="onRowClick">
-      <el-table-column align="center" type="selection" width="55"/>
+      <el-table-column align="center" type="selection" width="55" v-if="selectionStatus==='1'"/>
       <el-table-column align="center" label="运输ID" prop="transportId"/>
       <el-table-column align="center" label="运输类型" prop="transportType">
         <template v-slot="scope">
@@ -253,6 +253,12 @@ export default {
     QueryButtonStatus:{
       type: String,
       default: '0',
+    },
+
+    //选择框状态
+    selectionStatus:{
+      type: String,
+      default: '1',
     },
     TransportOrders:Array,
   },
@@ -407,7 +413,7 @@ export default {
     /** 提交按钮 */
     submitForm() {
       let map = new Map()
-      let result = this.transportList.concat(this.selectTransportList).filter(item => !map.has(item.companyId) && map.set(item.companyId, 1))
+      let result = this.transportList.concat(this.selectTransportList).filter(item => !map.has(item.transportId) && map.set(item.transportId, 1))
       this.transportList = result
       this.$emit('selectTransportData',this.transportList)
       this.$refs['transportRef'].clearCheck()
@@ -421,6 +427,23 @@ export default {
       }).then(() => {
         this.getList();
         this.$modal.msgSuccess("删除成功");
+      }).catch(() => {
+      });
+    },
+
+    //移除
+    handleRemove(row){
+
+      let _that = this
+      const rowOrderIds = row.transportId || this.ids;
+      _that.$modal.confirm('是否确认移除出库单编号为"' + rowOrderIds + '"的数据项？').then(function () {
+        _that.transportList = _that.transportList.filter( item => {
+          return !rowOrderIds.includes(item.transportId)
+        })
+        _that.$emit('selectTransportData',_that.transportList)
+      }).then(() => {
+
+        this.$modal.msgSuccess("移除成功");
       }).catch(() => {
       });
     },

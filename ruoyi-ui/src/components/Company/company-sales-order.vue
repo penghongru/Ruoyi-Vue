@@ -99,7 +99,7 @@
           plain
           size="mini"
           type="danger"
-          @click="handleDelete"
+          @click="handleRemove"
         >移除
         </el-button>
       </el-col>
@@ -154,7 +154,7 @@
         ControlsButtonStatus="'0'"
         ModifyButtonStatus="'0'"
         AddButtonStatus="'1'"
-        :singleSelect="true" @lisSalesOrder = "SelectSalesOrderIds"
+        :singleSelect="true" @listSelection = "SelectionData"
       ></SalesOrder>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">提交</el-button>
@@ -276,8 +276,7 @@ export default {
   methods: {
     /** 查询销售订单列表 */
     getList() {
-
-
+      this.sales_orderList = this.CompanySalesData
       this.loading = false;
       // listSales_order(this.queryParams).then(response => {
       //   this.sales_orderList = response.rows;
@@ -349,7 +348,7 @@ export default {
       let map = new Map()
       let result = this.sales_orderList.concat(this.selectSalesOrderList).filter(item => !map.has(item.salesOrderId) && map.set(item.salesOrderId, 1))
       this.sales_orderList = result
-      this.$emit('selectOutboundData',this.sales_orderList)
+      this.$emit('selectSalesOrderData',this.sales_orderList)
       this.$refs['SalesOrderRef'].clearCheck()
       this.open = false;
     },
@@ -361,6 +360,22 @@ export default {
       }).then(() => {
         this.getList();
         this.$modal.msgSuccess("删除成功");
+      }).catch(() => {
+      });
+    },
+
+    //移除
+    handleRemove(row){
+      let _that = this
+      const rowOrderIds = row.salesOrderId || this.ids;
+      _that.$modal.confirm('是否确认移除出库单编号为"' + rowOrderIds + '"的数据项？').then(function () {
+        _that.sales_orderList = _that.sales_orderList.filter( item => {
+          return !rowOrderIds.includes(item.salesOrderId)
+        })
+        _that.$emit('selectSalesOrderData',_that.sales_orderList)
+      }).then(() => {
+
+        this.$modal.msgSuccess("移除成功");
       }).catch(() => {
       });
     },
@@ -396,8 +411,8 @@ export default {
 
     },
 
-    SelectSalesOrderIds (data){
-      //console.log('子组件返回数据',data)
+
+    SelectionData (data){
       this.selectSalesOrderList = data
     },
 

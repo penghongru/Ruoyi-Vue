@@ -247,7 +247,7 @@
             </el-tab-pane>
 
             <el-tab-pane label="销售" name="fromStorage">
-             <CompanySalesOrder  ></CompanySalesOrder>
+             <CompanySalesOrder :CompanySalesData = 'salesOrdersList' ></CompanySalesOrder>
             </el-tab-pane>
             <el-tab-pane label="采购" name="purchase">
               <companyContainerPurchase
@@ -325,7 +325,7 @@ export default {
       containerList:[],
 
       //销售单数据
-      salesOrders:[],
+      salesOrdersList:[],
 
       // 遮罩层
       loading: true,
@@ -380,6 +380,7 @@ export default {
     cancel() {
       this.open = false;
       this.reset();
+      this.dataReset()
     },
     // 表单重置
     reset() {
@@ -437,9 +438,9 @@ export default {
       getTransport(transportId).then(response => {
         this.form = response.data;
         console.log('运输数据',response.data)
-        this.purchaseOrdersList = response.data.purchaseOrdersList
+        this.purchaseOrdersList = response.data.purchaseOrders
         this.containerList = response.data.containers
-        this.salesOrders = response.data.salesOrders
+        this.salesOrdersList = response.data.salesOrders
         this.open = true;
         this.title = "修改运输";
       });
@@ -453,12 +454,14 @@ export default {
               this.$modal.msgSuccess("修改成功");
               this.open = false;
               this.getList();
+              this.dataReset()
             });
           } else {
             addTransport(this.form).then(response => {
               this.$modal.msgSuccess("新增成功");
               this.open = false;
               this.getList();
+              this.dataReset()
             });
           }
         }
@@ -540,6 +543,13 @@ export default {
     /**清除选中的数据**/
     clearCheck(){
       this.$refs.multipleTable.clearSelection();
+    },
+
+    dataReset(){
+      this.purchaseOrdersList = []
+      this.containerList = []
+      this.salesOrdersList = []
+
     },
 
   }

@@ -226,6 +226,7 @@
             <el-tab-pane label="销售" name="sell">
               <CompanySalesOrder
                                     :CompanySalesData = 'salesOrdersList'
+                                    @selectSalesOrderData="SelectSalesOrderList"
                                     :AddButtonStatus="'1'"></CompanySalesOrder>
             </el-tab-pane>
             <el-tab-pane label="质量" name="Quality">
@@ -428,12 +429,12 @@ export default {
       const containerId = row.containerId || this.ids
       getContainer(containerId).then(response => {
         this.form = response.data;
-        console.log('集装箱数据',response.data)
+        //console.log('集装箱数据',response.data)
         this.purchaseOrdersList = response.data.purchaseOrders
         this.storageOrderList = response.data.storageOrders
         this.outboundOrderList = response.data.outboundOrders
         this.TransportList = response.data.transports
-        // this.CompanyList = response.data.
+        this.salesOrdersList = response.data.salesOrders
         this.open = true;
         this.title = "修改集装箱";
       });
@@ -441,7 +442,7 @@ export default {
     /** 提交按钮 */
     submitForm() {
       this.$refs["form"].validate(valid => {
-        console.log('集装箱提交数据',this.form)
+        //console.log('集装箱提交数据',this.form)
         if (valid) {
           if (this.form.containerId != null) {
             updateContainer(this.form).then(response => {
@@ -520,6 +521,10 @@ export default {
     SelectTransportList(data){
       this.form.transports = data
     },
+    SelectSalesOrderList(data){
+
+       this.form.salesOrders = data
+    },
 
     /**清除选中的数据**/
     clearCheck(){
@@ -531,13 +536,7 @@ export default {
       this.storageOrderList = []
       this.outboundOrderList = []
       this.TransportList = []
-
       this.salesOrdersList = []
-    },
-
-    //添加销售
-    addSalesCustomer(){
-      this.dialog.selectSalesCustomer = true
     },
 
   }

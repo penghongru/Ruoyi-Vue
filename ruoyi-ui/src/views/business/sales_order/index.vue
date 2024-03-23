@@ -171,6 +171,29 @@
           </el-col>
 
         </el-row>
+        <template>
+          <el-tabs v-model="activeName" class="demo-tabs" @tab-click="handleClick">
+            <el-tab-pane label="集装箱" name="Quality">
+              <companyContainer
+                :AddButtonStatus="'1'"
+                :ContainerData = 'containerList'
+                @selectContainerData = 'SelectContainerList'
+              ></companyContainer>
+            </el-tab-pane>
+
+            <el-tab-pane label="运输" name="transport">
+              <CompanyTransport
+                :TransportOrders = 'TransportList'
+
+                ></CompanyTransport>
+            </el-tab-pane>
+            <el-tab-pane label="采购" name="purchase">
+              <companyContainerPurchase
+                :purchaseOrders = 'purchaseOrdersList' ></companyContainerPurchase>
+            </el-tab-pane>
+          </el-tabs>
+        </template>
+
 
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -202,7 +225,11 @@ import Company from "@/components/Company/index.vue";
 
 export default {
   name: "Sales_order",
-  components: {Company},
+  components: {Company,
+    companyContainer:()=>import ("@/components/Company/company-container.vue"),
+    companyContainerPurchase:()=>import ("@/components/Company/company-container-purchase.vue"),
+    CompanyTransport:()=>import ("@/components/Company/company-transport.vue"),
+  },
   props: {
     // 数量限制
     singleSelect: {
@@ -242,7 +269,14 @@ export default {
         input: false,
         query: false,
       },
+      activeName: 'Quality',
 
+      //采购单数据
+      purchaseOrdersList:[],
+      //集装箱数据
+      containerList:[],
+      //运输单数据
+      TransportList:[],
 
       // 遮罩层
       loading: true,
@@ -293,6 +327,7 @@ export default {
     // 取消按钮
     cancel() {
       this.open = false;
+      this.dataReset()
       this.reset();
     },
     // 表单重置
@@ -326,6 +361,7 @@ export default {
       this.ids = selection.map(item => item.salesOrderId)
       this.single = selection.length !== 1
       this.multiple = !selection.length
+      this.$emit('listSelection',selection)
     },
     onRowClick(row) {
       if (!this.singleSelect) {
@@ -345,6 +381,9 @@ export default {
       const salesOrderId = row.salesOrderId || this.ids
       getSales_order(salesOrderId).then(response => {
         this.form = response.data;
+        this.containerList = response.data.containers
+        this.purchaseOrdersList = response.data.purchaseOrders
+        this.TransportList = response.data.transports
         this.open = true;
         this.title = "修改销售订单";
       });
@@ -357,12 +396,14 @@ export default {
             updateSales_order(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");
               this.open = false;
+              this.dataReset()
               this.getList();
             });
           } else {
             addSales_order(this.form).then(response => {
               this.$modal.msgSuccess("新增成功");
               this.open = false;
+              this.dataReset()
               this.getList();
             });
           }
@@ -415,6 +456,22 @@ export default {
     clearCheck(){
       this.$refs.multipleTable.clearSelection();
     },
+
+    SelectContainerList(data){
+      this.form.containers = data
+    },
+
+    handleClick(tab, event){
+
+    },
+
+    dataReset(){
+      this.containerList = []
+      this.purchaseOrdersList = []
+      this.TransportList = []
+    },
+
+
   }
 };
 </script>
