@@ -14,9 +14,11 @@ import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 
 import javax.annotation.Resource;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -96,6 +98,9 @@ public class SalesOrderServiceImpl implements ISalesOrderService {
                 .orElse(Stream.empty())
                 .map(Container::getContainerId)
                 .collect(Collectors.toList());
+        if (CollectionUtils.isEmpty(containerIds)) {
+            return;
+        }
         Optional.ofNullable(salesOrderWrapper)
                 .map(SalesOrder::getSalesOrderId)
                 .ifPresent(salesOrderId -> salesOrderMapper.addContainer(salesOrderId, containerIds));
