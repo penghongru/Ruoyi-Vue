@@ -168,6 +168,8 @@
               <el-input-number v-model="form.productCount"  :min="0" :precision="0" placeholder="请输入商品数量"/>
             </el-form-item>
           </el-col>
+        </el-row>
+        <el-row :gutter="20">
           <el-col :span="6">
             <el-form-item label="商品采购价" prop="productPurchasePrice">
               <el-input-number v-model="form.productPurchasePrice" :precision="2" :min="0"/>
@@ -221,7 +223,11 @@
                 @selectTransportData="SelectTransportList"
                 :AddButtonStatus="'1'"></CompanyTransport>
             </el-tab-pane>
-            <el-tab-pane label="销售" name="sell">Task</el-tab-pane>
+            <el-tab-pane label="销售" name="sell">
+              <CompanySalesOrder
+                                    :CompanySalesData = 'salesOrdersList'
+                                    :AddButtonStatus="'1'"></CompanySalesOrder>
+            </el-tab-pane>
             <el-tab-pane label="质量" name="Quality">
               <quality :container-quality="true" :container-id="form.containerId" :container-no="form.containerNo"/>
             </el-tab-pane>
@@ -238,6 +244,9 @@
     <el-dialog title="选择商品" :visible.sync="dialog.selectProduct" width="60vw" append-to-body>
       <product :singleSelect="true"  @onSingleSelect="onProductSelect"/>
     </el-dialog>
+<!--    <el-dialog title="添加销售" :visible.sync="dialog.selectSalesCustomer" width="60vw" append-to-body>-->
+<!--      <product :singleSelect="true"  @onSingleSelect="onProductSelect"/>-->
+<!--    </el-dialog>-->
   </div>
 </template>
 
@@ -253,7 +262,10 @@ export default {
   companyContainerPurchase:()=>import ("@/components/Company/company-container-purchase.vue"),
   companyStorageOrder:()=>import ("@/components/Company/company-storage-order.vue"),
     companyOutboundOrder:()=>import ("@/components/Company/company-outbound-order.vue"),
-    CompanyTransport:()=>import ("@/components/Company/company-transport.vue")},
+    CompanyTransport:()=>import ("@/components/Company/company-transport.vue"),
+    CompanySalesOrder:()=>import ("@/components/Company/company-sales-order.vue"),
+    headOfficeCompany:()=>import("@/components/Company/headOfficeCompany.vue")
+  },
   props: {
     // 操作按钮状态 0/显示原本,1/隐藏原本,2/隐藏原本并且显示新的按钮组
     singleSelect: {
@@ -277,6 +289,7 @@ export default {
     return {
       dialog: {
         selectProduct: false,
+        selectSalesCustomer:false,
       },
       select: {
         input: false,
@@ -290,6 +303,10 @@ export default {
       outboundOrderList:[],
       //运输单数据
       TransportList:[],
+      //销售订单数据
+      salesOrdersList:[],
+      //公司数据
+      CompanyList:[],
 
       activeName: 'purchase',
       // 遮罩层
@@ -416,6 +433,7 @@ export default {
         this.storageOrderList = response.data.storageOrders
         this.outboundOrderList = response.data.outboundOrders
         this.TransportList = response.data.transports
+        // this.CompanyList = response.data.
         this.open = true;
         this.title = "修改集装箱";
       });
@@ -513,7 +531,14 @@ export default {
       this.storageOrderList = []
       this.outboundOrderList = []
       this.TransportList = []
-    }
+
+      this.salesOrdersList = []
+    },
+
+    //添加销售
+    addSalesCustomer(){
+      this.dialog.selectSalesCustomer = true
+    },
 
   }
 };

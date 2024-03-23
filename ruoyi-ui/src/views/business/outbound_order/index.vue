@@ -103,7 +103,7 @@
           <span>{{ parseTime(scope.row.outboundDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column align="center" label="入库单状态" prop="orderStatus">
+      <el-table-column align="center" label="出库单状态" prop="orderStatus">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.jiayuhua_warehouse_status" :value="scope.row.orderStatus"/>
         </template>

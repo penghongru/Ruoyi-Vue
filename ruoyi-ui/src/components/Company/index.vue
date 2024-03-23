@@ -281,7 +281,9 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="companyList" @selection-change="handleSelectionChange" @row-click="onRowClick">
+    <el-table v-loading="loading"
+              ref="multipleTable"
+              :data="companyList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center"/>
       <el-table-column label="公司名称" align="center" prop="companyName"/>
       <el-table-column label="公司性质" align="center" prop="companyNature">
@@ -359,13 +361,13 @@
           </el-button>
         </template>
       </el-table-column>
-      <el-table-column v-if="type === '0'" label="拜访记录" align="center">
+      <el-table-column v-if="type === '0' && VisitLogStatus==='1'" label="拜访记录" align="center">
         <template v-slot="scope">
           <el-button type="primary" icon="Search" @click="VisitLogAdd(scope.row)">拜访</el-button>
         </template>
       </el-table-column>
 
-      <el-table-column v-if="type === '9'" label="拜访记录" align="center">
+      <el-table-column v-if="type === '9'&& VisitLogStatus==='1'" label="拜访记录" align="center">
         <template v-slot="scope" >
           <el-button type="primary" icon="Search" @click="VisitLogAdd(scope.row)">拜访</el-button>
         </template>
@@ -669,6 +671,12 @@ export default {
       type: String,
       default: '0',
     },
+    //拜访记录 0/隐藏, 1/显示
+    VisitLogStatus:{
+      type: String,
+      default: '0',
+    },
+
     //增加按钮状态 0/隐藏, 1/显示
     AddButtonStatus:{
       type: String,
@@ -804,11 +812,9 @@ export default {
       this.dialog.selectUser = true;
     },
     onRowClick(row) {
-
       if (!this.singleSelect) {
         return;
       }
-
       this.$emit('onSingleSelect', row)
     },
 
@@ -921,6 +927,8 @@ export default {
       this.ids = selection.map(item => item.companyId)
       this.single = selection.length !== 1
       this.multiple = !selection.length
+
+      this.$emit('listSelectionChange',selection)
     },
     /** 新增按钮操作 */
     handleAdd() {
@@ -1019,7 +1027,11 @@ export default {
       this.download('business/company/export', {
         ...this.queryParams
       }, `company_${new Date().getTime()}.xlsx`)
-    }
+    },
+    /**清除选中的数据**/
+    clearCheck(){
+      this.$refs.multipleTable.clearSelection();
+    },
   }
 };
 </script>

@@ -1,5 +1,5 @@
 <template>
-  <company type="9"/>
+  <company ModifyButtonStatus="1" type="9" VisitLogStatus="1"/>
 </template>
 
 <script>

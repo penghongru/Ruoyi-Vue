@@ -1,21 +1,26 @@
 <template>
   <div class="app-container">
-    <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small">
-      <el-form-item label="销售客户id" prop="companyId">
-        <el-input
-          v-model="queryParams.companyId"
-          clearable
-          placeholder="请输入销售客户id"
-          @keyup.enter.native="handleQuery"
-        />
+    <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small" v-if="QueryButtonStatus==='1'">
+      <el-form-item label="销售客户" prop="companyName">
+        <div @click="selectCompanyClick('1')">
+          <el-input
+            v-model="queryParams.companyName"
+            placeholder="请输入销售客户名称"
+            clearable
+            readonly
+            @keyup.enter.native="handleQuery"
+          />
+        </div>
       </el-form-item>
-      <el-form-item label="销售客户名称" prop="companyName">
-        <el-input
-          v-model="queryParams.companyName"
-          clearable
-          placeholder="请输入销售客户名称"
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="订单状态" prop="orderStatus" >
+        <el-select v-model="queryParams.orderStatus" clearable>
+          <el-option
+            v-for="dict in dict.type.jiayuhua_sales_order_status"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
       </el-form-item>
       <el-form-item>
         <el-button icon="el-icon-search" size="mini" type="primary" @click="handleQuery">搜索</el-button>
@@ -23,7 +28,7 @@
       </el-form-item>
     </el-form>
 
-    <el-row :gutter="10" class="mb8">
+    <el-row :gutter="10" class="mb8" v-if="ModifyButtonStatus==='1'">
       <el-col :span="1.5">
         <el-button
           v-hasPermi="['business:sales_order:add']"
@@ -73,7 +78,9 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="sales_orderList" @selection-change="handleSelectionChange"
+    <el-table
+      ref="multipleTable"
+      v-loading="loading" :data="sales_orderList" @selection-change="handleSelectionChange"
               @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
       <el-table-column align="center" label="销售订单id" prop="salesOrderId"/>
@@ -82,7 +89,7 @@
       <el-table-column align="center" label="销售订单状态" prop="orderStatus"/>
       <el-table-column align="center" label="费用信息" prop="feeInfo"/>
       <el-table-column align="center" label="备注" prop="remark"/>
-      <el-table-column align="center" class-name="small-padding fixed-width" label="操作">
+      <el-table-column align="center" class-name="small-padding fixed-width" label="操作" v-if="ControlsButtonStatus==='1'">
         <template slot-scope="scope">
           <el-button
             v-hasPermi="['business:sales_order:edit']"
@@ -117,26 +124,68 @@
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
           <el-col :span="6">
-            <el-form-item label="销售客户id" prop="companyId">
-              <el-input v-model="form.companyId" placeholder="请输入销售客户id"/>
+            <el-form-item label="销售客户" prop="companyName">
+              <div style="width: 220px" @click="selectCompanyClick('0')">
+                <el-input
+                  v-model="form.companyName"
+                  placeholder="请输入销售客户名称"
+                  clearable
+                  readonly
+                  @keyup.enter.native="handleQuery"
+                />
+              </div>
             </el-form-item>
+
           </el-col>
           <el-col :span="6">
-            <el-form-item label="销售客户名称" prop="companyName">
-              <el-input v-model="form.companyName" placeholder="请输入销售客户名称"/>
+            <el-form-item label="销售订单状态" prop="orderStatus">
+              <el-select v-model="form.orderStatus" clearable>
+                <el-option
+                  v-for="dict in dict.type.jiayuhua_sales_order_status"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                />
+              </el-select>
             </el-form-item>
           </el-col>
+
           <el-col :span="24">
             <el-form-item label="费用信息" prop="feeInfo">
               <el-input v-model="form.feeInfo" placeholder="请输入内容" type="textarea"/>
             </el-form-item>
           </el-col>
         </el-row>
+
+        <el-row :gutter="20">
+          <el-col :span="20">
+            <el-form-item label="备注" prop="remark">
+              <el-input
+                v-model="form.remark"
+                :rows="3"
+                type="textarea"
+                placeholder="请输入内容"
+              ></el-input>
+            </el-form-item>
+
+          </el-col>
+
+        </el-row>
+
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
+    </el-dialog>
+
+    <el-dialog title="选择客户" :visible.sync="dialog.selectClient" width="60vw" append-to-body>
+
+      <company ModifyButtonStatus="1"
+
+               :singleSelect="true"
+               @onSingleSelect="selectClientList" type="9"/>
+<!--      <product :singleSelect="true"  @onSingleSelect="onClientSelect"/>-->
     </el-dialog>
   </div>
 </template>
@@ -149,18 +198,52 @@ import {
   listSales_order,
   updateSales_order
 } from "@/api/business/sales_order";
+import Company from "@/components/Company/index.vue";
 
 export default {
   name: "Sales_order",
+  components: {Company},
   props: {
     // 数量限制
     singleSelect: {
       type: Boolean,
       default: false,
     },
+
+    // 操作按钮状态 0/隐藏, 1/显示
+    ControlsButtonStatus:{
+      type: String,
+      default: '1',
+    },
+    //增加按钮状态 0/隐藏, 1/显示
+    AddButtonStatus:{
+      type: String,
+      default: '0',
+    },
+    //修改按钮状态 0/隐藏, 1/显示
+    ModifyButtonStatus:{
+      type: String,
+      default: '1',
+    },
+    //查询按钮状态 0/隐藏, 1/显示
+    QueryButtonStatus:{
+      type: String,
+      default: '1',
+    },
   },
+  dicts: ['jiayuhua_sales_order_status'],
   data() {
     return {
+      dialog: {
+        selectClient:false,
+      },
+
+      select: {
+        input: false,
+        query: false,
+      },
+
+
       // 遮罩层
       loading: true,
       // 选中数组
@@ -302,7 +385,36 @@ export default {
       this.download('business/sales_order/export', {
         ...this.queryParams
       }, `sales_order_${new Date().getTime()}.xlsx`)
-    }
+    },
+    selectCompanyClick(type) {
+      if (type === '0') {
+        this.select.input = true;
+      } else if (type === '1') {
+        this.select.query = true;
+      }
+      this.dialog.selectClient = true;
+    },
+
+    selectClientList(row){
+      console.log('row',row)
+      if (this.select.input) {
+        this.form.companyId = row.companyId;
+        this.form.companyName = row.companyName;
+
+      }
+      if (this.select.query) {
+        this.queryParams.companyId = row.companyId;
+        this.queryParams.companyName = row.companyName;
+      }
+      this.dialog.selectClient = false;
+      this.select.input = false;
+      this.select.query = false;
+
+    },
+    /**清除选中的数据**/
+    clearCheck(){
+      this.$refs.multipleTable.clearSelection();
+    },
   }
 };
 </script>

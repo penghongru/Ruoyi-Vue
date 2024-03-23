@@ -247,7 +247,7 @@
             </el-tab-pane>
 
             <el-tab-pane label="销售" name="fromStorage">
-             <salesCustomer></salesCustomer>
+             <CompanySalesOrder  ></CompanySalesOrder>
             </el-tab-pane>
             <el-tab-pane label="采购" name="purchase">
               <companyContainerPurchase
@@ -267,6 +267,7 @@
     <el-dialog title="选择船务" :visible.sync="dialog.selectShippingDialog" width="60vw" append-to-body>
       <shipCompany @onSingleSelectShipping="onShippingSelect" />
     </el-dialog>
+
   </div>
 </template>
 
@@ -279,6 +280,8 @@ import salesCustomer from "@/views/business/sales_customer/index.vue"
 
 import shipCompany from "@/views/business/ship_company/index.vue"
 
+import Company from "@/components/Company/index.vue";
+
 
 
 
@@ -287,7 +290,8 @@ export default {
   components: {fleet,shipCompany,
     companyContainer:()=>import ("@/components/Company/company-container.vue"),
     companyContainerPurchase:()=>import ("@/components/Company/company-container-purchase.vue"),
-    salesCustomer
+    CompanySalesOrder:()=>import ("@/components/Company/company-sales-order.vue"),
+    Company
 
   },
   props: {
