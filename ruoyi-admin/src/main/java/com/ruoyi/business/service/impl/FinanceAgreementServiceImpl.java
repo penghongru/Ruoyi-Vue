@@ -2,6 +2,7 @@ package com.ruoyi.business.service.impl;
 
 import com.ruoyi.business.config.FeeTemplateConfig;
 import com.ruoyi.business.domain.FinanceAgreement;
+import com.ruoyi.business.domain.response.FinanceAgreementWrapper;
 import com.ruoyi.business.mapper.FinanceAgreementMapper;
 import com.ruoyi.business.service.IFinanceAgreementService;
 import com.ruoyi.common.utils.StreamUtil;
@@ -32,12 +33,12 @@ public class FinanceAgreementServiceImpl implements IFinanceAgreementService {
      * @return 融资协议
      */
     @Override
-    public FinanceAgreement selectFinanceAgreementByFinanceAgreementId(Long financeAgreementId) {
+    public FinanceAgreementWrapper selectFinanceAgreementByFinanceAgreementId(Long financeAgreementId) {
         FinanceAgreement financeAgreement = financeAgreementMapper.selectFinanceAgreementByFinanceAgreementId(financeAgreementId);
-        if (StringUtils.isBlank(financeAgreement.getFeeDetail())) {
-            financeAgreement.setFeeDetail(FeeTemplateConfig.financeAgreementTemplate());
-        }
-        return financeAgreement;
+        FinanceAgreementWrapper financeAgreementWrapper = new FinanceAgreementWrapper();
+        financeAgreementWrapper.copySource(financeAgreement);
+        financeAgreementWrapper.setFeeTemplate(FeeTemplateConfig.financeAgreementTemplate());
+        return financeAgreementWrapper;
     }
 
     /**

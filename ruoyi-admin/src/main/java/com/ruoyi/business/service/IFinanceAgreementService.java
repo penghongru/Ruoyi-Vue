@@ -1,6 +1,7 @@
 package com.ruoyi.business.service;
 
 import com.ruoyi.business.domain.FinanceAgreement;
+import com.ruoyi.business.domain.response.FinanceAgreementWrapper;
 
 import java.util.List;
 
@@ -17,7 +18,7 @@ public interface IFinanceAgreementService {
      * @param financeAgreementId 融资协议主键
      * @return 融资协议
      */
-    FinanceAgreement selectFinanceAgreementByFinanceAgreementId(Long financeAgreementId);
+    FinanceAgreementWrapper selectFinanceAgreementByFinanceAgreementId(Long financeAgreementId);
 
     /**
      * 查询融资协议列表
