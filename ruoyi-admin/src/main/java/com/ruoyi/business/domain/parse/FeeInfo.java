@@ -14,20 +14,14 @@ public class FeeInfo {
     private String feeName;
     @ApiModelProperty("费用类型")
     private String feeType;
-    @ApiModelProperty("费用类型字典")
-    private List<String> feeTypeList;
     @ApiModelProperty("计算单位")
     private String sumType;
-    @ApiModelProperty("计算单位字典")
-    private List<String> sumTypeList;
-    @ApiModelProperty("计费值: 固定费用值/每箱计费值/每单位计费值")
-    private Double feeValue;
     @ApiModelProperty("费用收取单位名称")
     private String originName;
     @ApiModelProperty("费用收取单位id")
     private Long originId;
     @ApiModelProperty("阶梯费用信息")
-    private List<StepFeeInfo> stepFeeInfos;
+    private List<StepFeeInfo> stepList;
 
     public static List<FeeInfo> parse(String infoStr) {
         return JSONObject.parseObject(infoStr, new TypeReference<List<FeeInfo>>() {
@@ -37,81 +31,51 @@ public class FeeInfo {
 
     @ApiModel("阶梯费用模型")
     public static class StepFeeInfo {
+        @ApiModelProperty("阶梯区分参数")
+        private String diff;
         @ApiModelProperty("阶梯开始值")
-        private Double stepStart;
+        private Double start;
         @ApiModelProperty("阶梯结束值")
-        private Double stepEnd;
+        private Double end;
         @ApiModelProperty("当前阶梯名称")
-        private String stepName;
-        @ApiModelProperty("阶梯计费值: 固定值/每箱计费值/每单位计费值")
-        private Double stepFee;
+        private String value;
 
         public StepFeeInfo() {
         }
 
-        public StepFeeInfo(Double stepStart, Double stepEnd, String stepName, Double stepFee) {
-            this.stepStart = stepStart;
-            this.stepEnd = stepEnd;
-            this.stepName = stepName;
-            this.stepFee = stepFee;
+        public String getDiff() {
+            return diff;
         }
 
-        public Double getStepStart() {
-            return stepStart;
+        public void setDiff(String diff) {
+            this.diff = diff;
         }
 
-        public void setStepStart(Double stepStart) {
-            this.stepStart = stepStart;
+        public Double getStart() {
+            return start;
         }
 
-        public Double getStepEnd() {
-            return stepEnd;
+        public void setStart(Double start) {
+            this.start = start;
         }
 
-        public void setStepEnd(Double stepEnd) {
-            this.stepEnd = stepEnd;
+        public Double getEnd() {
+            return end;
         }
 
-        public String getStepName() {
-            return stepName;
+        public void setEnd(Double end) {
+            this.end = end;
         }
 
-        public void setStepName(String stepName) {
-            this.stepName = stepName;
+        public String getValue() {
+            return value;
         }
 
-        public Double getStepFee() {
-            return stepFee;
-        }
-
-        public void setStepFee(Double stepFee) {
-            this.stepFee = stepFee;
+        public void setValue(String value) {
+            this.value = value;
         }
     }
 
-    public List<String> getFeeTypeList() {
-        return feeTypeList;
-    }
-
-    public void setFeeTypeList(List<String> feeTypeList) {
-        this.feeTypeList = feeTypeList;
-    }
-
-    public List<String> getSumTypeList() {
-        return sumTypeList;
-    }
-
-    public void setSumTypeList(List<String> sumTypeList) {
-        this.sumTypeList = sumTypeList;
-    }
-
-    public String getSumType() {
-        return sumType;
-    }
-
-    public void setSumType(String sumType) {
-        this.sumType = sumType;
-    }
 
     public String getFeeName() {
         return feeName;
@@ -129,12 +93,12 @@ public class FeeInfo {
         this.feeType = feeType;
     }
 
-    public Double getFeeValue() {
-        return feeValue;
+    public String getSumType() {
+        return sumType;
     }
 
-    public void setFeeValue(Double feeValue) {
-        this.feeValue = feeValue;
+    public void setSumType(String sumType) {
+        this.sumType = sumType;
     }
 
     public String getOriginName() {
@@ -153,12 +117,11 @@ public class FeeInfo {
         this.originId = originId;
     }
 
-    public List<StepFeeInfo> getStepFeeInfos() {
-        return stepFeeInfos;
+    public List<StepFeeInfo> getStepList() {
+        return stepList;
     }
 
-    public void setStepFeeInfos(List<StepFeeInfo> stepFeeInfos) {
-        this.stepFeeInfos = stepFeeInfos;
+    public void setStepList(List<StepFeeInfo> stepList) {
+        this.stepList = stepList;
     }
-
 }
