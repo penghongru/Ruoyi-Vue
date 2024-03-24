@@ -1,5 +1,8 @@
 package com.ruoyi.business.controller;
 
+import com.alibaba.fastjson2.JSONObject;
+import com.alibaba.fastjson2.TypeReference;
+import com.ruoyi.business.config.FeeTemplateConfig;
 import com.ruoyi.business.domain.Transport;
 import com.ruoyi.business.domain.request.body.TransportWrapper;
 import com.ruoyi.business.service.ITransportService;
@@ -20,6 +23,7 @@ import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 运输Controller
@@ -33,6 +37,13 @@ import java.util.List;
 public class TransportController extends BaseController {
     @Resource
     private ITransportService transportService;
+
+    @ApiOperation("获取运输费用模版")
+    @GetMapping("/feeInfo/template")
+    public AjaxResult getFeeInfoTemplate() {
+        return AjaxResult.success(JSONObject.parseObject(FeeTemplateConfig.transportTemplate(), new TypeReference<List<Map>>() {
+        }));
+    }
 
     @ApiOperation("删除运输关联的集装箱")
     @PostMapping("/container/delete/{transportId}/{containerIds}")

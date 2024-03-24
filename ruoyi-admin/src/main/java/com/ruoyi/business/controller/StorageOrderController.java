@@ -1,5 +1,8 @@
 package com.ruoyi.business.controller;
 
+import com.alibaba.fastjson2.JSONObject;
+import com.alibaba.fastjson2.TypeReference;
+import com.ruoyi.business.config.FeeTemplateConfig;
 import com.ruoyi.business.domain.StorageOrder;
 import com.ruoyi.business.domain.request.body.StorageOrderWrapper;
 import com.ruoyi.business.service.IStorageOrderService;
@@ -20,6 +23,7 @@ import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 入库单Controller
@@ -33,6 +37,13 @@ import java.util.List;
 public class StorageOrderController extends BaseController {
     @Resource
     private IStorageOrderService storageOrderService;
+
+    @ApiOperation("获取入库单费用模版")
+    @GetMapping("/feeInfo/template")
+    public AjaxResult getFeeInfoTemplate() {
+        return AjaxResult.success(JSONObject.parseObject(FeeTemplateConfig.storageOrderTemplate(), new TypeReference<List<Map>>() {
+        }));
+    }
 
     @ApiOperation("获取入库单相关的采购单,该数据由入库单关联的集装箱信息中获取")
     @GetMapping("/purchase/{storageOrderId}")

@@ -253,6 +253,12 @@
               <companyContainerPurchase
                 :purchaseOrders = 'purchaseOrdersList' ></companyContainerPurchase>
             </el-tab-pane>
+            <el-tab-pane label="费用信息">
+              <FeeEdit :fee-info="form.feeInfoList"/>
+            </el-tab-pane>
+            <el-tab-pane label="费用统计">
+
+            </el-tab-pane>
           </el-tabs>
         </template>
       </el-form>
@@ -281,13 +287,15 @@ import salesCustomer from "@/views/business/sales_customer/index.vue"
 import shipCompany from "@/views/business/ship_company/index.vue"
 
 import Company from "@/components/Company/index.vue";
+import FeeEdit from "@/components/FeeEdit/index.vue";
 
 
 
 
 export default {
   name: "Transport",
-  components: {fleet,shipCompany,
+  components: {
+    FeeEdit, fleet,shipCompany,
     companyContainer:()=>import ("@/components/Company/company-container.vue"),
     companyContainerPurchase:()=>import ("@/components/Company/company-container-purchase.vue"),
     CompanySalesOrder:()=>import ("@/components/Company/company-sales-order.vue"),
@@ -397,7 +405,8 @@ export default {
         createBy: null,
         createTime: null,
         updateBy: null,
-        updateTime: null
+        updateTime: null,
+        feeInfoList: [],
       };
       this.resetForm("form");
     },
@@ -438,6 +447,8 @@ export default {
       getTransport(transportId).then(response => {
         this.form = response.data;
         console.log('运输数据',response.data)
+        this.form.feeInfoList = JSON.parse(this.form.feeInfo);
+        console.log("费用信息",this.form.feeInfoList)
         this.purchaseOrdersList = response.data.purchaseOrders
         this.containerList = response.data.containers
         this.salesOrdersList = response.data.salesOrders

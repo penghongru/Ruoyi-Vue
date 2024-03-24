@@ -1,5 +1,8 @@
 package com.ruoyi.business.controller;
 
+import com.alibaba.fastjson2.JSONObject;
+import com.alibaba.fastjson2.TypeReference;
+import com.ruoyi.business.config.FeeTemplateConfig;
 import com.ruoyi.business.domain.SalesOrder;
 import com.ruoyi.business.domain.request.body.SalesOrderWrapper;
 import com.ruoyi.business.service.ISalesOrderService;
@@ -20,6 +23,7 @@ import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 销售订单Controller
@@ -33,6 +37,13 @@ import java.util.List;
 public class SalesOrderController extends BaseController {
     @Resource
     private ISalesOrderService salesOrderService;
+
+    @ApiOperation("获取销售费用模版")
+    @GetMapping("/feeInfo/template")
+    public AjaxResult getFeeInfoTemplate() {
+        return AjaxResult.success(JSONObject.parseObject(FeeTemplateConfig.salesOrderTemplate(), new TypeReference<List<Map>>() {
+        }));
+    }
 
     @ApiOperation("删除销售单关联的集装箱")
     @PostMapping("/container/delete/{salesOrderId}/{containerIds}")

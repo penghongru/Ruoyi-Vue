@@ -1,5 +1,8 @@
 package com.ruoyi.business.controller;
 
+import com.alibaba.fastjson2.JSONObject;
+import com.alibaba.fastjson2.TypeReference;
+import com.ruoyi.business.config.FeeTemplateConfig;
 import com.ruoyi.business.domain.FinanceAgreement;
 import com.ruoyi.business.service.IFinanceAgreementService;
 import com.ruoyi.common.annotation.Log;
@@ -19,6 +22,7 @@ import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 融资协议Controller
@@ -32,6 +36,13 @@ import java.util.List;
 public class FinanceAgreementController extends BaseController {
     @Resource
     private IFinanceAgreementService financeAgreementService;
+
+    @ApiOperation("获取融资协议费用模版")
+    @GetMapping("/feeInfo/template")
+    public AjaxResult getFeeInfoTemplate() {
+        return AjaxResult.success(JSONObject.parseObject(FeeTemplateConfig.financeAgreementTemplate(), new TypeReference<List<Map>>() {
+        }));
+    }
 
     @ApiOperation("查询融资协议列表")
     @PreAuthorize("@ss.hasPermi('business:finance_agreement:list')")

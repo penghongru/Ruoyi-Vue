@@ -17,7 +17,36 @@
     ],
     "feeValue": 0.0,
     "originName": null,
-    "originId": null
+    "originId": null,
+    "sumUnitType": [
+      "天数",
+      "产品数量",
+      "集装箱数量"
+    ],
+    "sumUnitList": [
+      "天数",
+      "产品数量"
+    ],
+    "stepFeeList": [
+      {
+        "stepStart": 0,
+        "stepEnd": 100,
+        "stepName": "阶梯费用1",
+        "stepFee": 20
+      },
+      {
+        "stepStart": 100,
+        "stepEnd": 200,
+        "stepName": "阶梯费用2",
+        "stepFee": 30
+      },
+      {
+        "stepStart": 300,
+        "stepEnd": 400,
+        "stepName": "阶梯费用3",
+        "stepFee": 40
+      }
+    ]
   },
   {
     "feeName": "利息",

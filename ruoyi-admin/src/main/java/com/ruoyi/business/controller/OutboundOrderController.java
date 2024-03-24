@@ -1,5 +1,8 @@
 package com.ruoyi.business.controller;
 
+import com.alibaba.fastjson2.JSONObject;
+import com.alibaba.fastjson2.TypeReference;
+import com.ruoyi.business.config.FeeTemplateConfig;
 import com.ruoyi.business.domain.OutboundOrder;
 import com.ruoyi.business.domain.request.body.OutboundOrderWrapper;
 import com.ruoyi.business.domain.request.body.RelOutboundStorage;
@@ -22,6 +25,7 @@ import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 出库单Controller
@@ -35,6 +39,13 @@ import java.util.List;
 public class OutboundOrderController extends BaseController {
     @Resource
     private IOutboundOrderService outboundOrderService;
+
+    @ApiOperation("获出库单单费用模版")
+    @GetMapping("/feeInfo/template")
+    public AjaxResult getFeeInfoTemplate() {
+        return AjaxResult.success(JSONObject.parseObject(FeeTemplateConfig.outboundOrderTemplate(), new TypeReference<List<Map>>() {
+        }));
+    }
 
     @ApiOperation("批量添加出库单关联的入库单")
     @PostMapping("/storage/add/batch")

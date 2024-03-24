@@ -1,5 +1,8 @@
 package com.ruoyi.business.controller;
 
+import com.alibaba.fastjson2.JSONObject;
+import com.alibaba.fastjson2.TypeReference;
+import com.ruoyi.business.config.FeeTemplateConfig;
 import com.ruoyi.business.domain.PurchaseOrder;
 import com.ruoyi.business.domain.request.body.PurchaseOrderWrapper;
 import com.ruoyi.business.service.IPurchaseOrderService;
@@ -13,6 +16,7 @@ import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import io.swagger.util.Json;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,6 +24,7 @@ import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 采购单Controller
@@ -33,6 +38,13 @@ import java.util.List;
 public class PurchaseOrderController extends BaseController {
     @Resource
     private IPurchaseOrderService purchaseOrderService;
+
+    @ApiOperation("获取采购单费用模版")
+    @GetMapping("/feeInfo/template")
+    public AjaxResult getFeeInfoTemplate() {
+        return AjaxResult.success(JSONObject.parseObject(FeeTemplateConfig.purchaseOrderTemplate(), new TypeReference<List<Map>>() {
+        }));
+    }
 
     @ApiOperation("获取采购单关联的融资协议列表")
     @GetMapping("/finance/agreement/{purchaseOrderId}")
