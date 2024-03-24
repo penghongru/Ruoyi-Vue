@@ -240,7 +240,7 @@ create table jiayuhua_finance_agreement
     company_name         varchar(64) comment '融资公司名称',
     agreement_start_date datetime comment '协议开始时间',
     agreement_end_date   datetime comment '协议结束时间',
-    fee_detail           varchar(256) comment '融资费用信息',
+    fee_detail           text comment '融资费用信息',
     remark               blob comment '备注',
     create_by            varchar(64) default '' comment '创建者',
     create_time          datetime comment '创建时间',

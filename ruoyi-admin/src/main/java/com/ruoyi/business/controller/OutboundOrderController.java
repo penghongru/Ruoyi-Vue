@@ -43,7 +43,7 @@ public class OutboundOrderController extends BaseController {
     @ApiOperation("获出库单单费用模版")
     @GetMapping("/feeInfo/template")
     public AjaxResult getFeeInfoTemplate() {
-        return AjaxResult.success(JSONObject.parseObject(FeeTemplateConfig.outboundOrderTemplate(), new TypeReference<List<Map>>() {
+        return AjaxResult.success(JSONObject.parseObject(FeeTemplateConfig.outboundOrderTemplate(), new TypeReference<Map>() {
         }));
     }
 

@@ -41,7 +41,7 @@ public class StorageOrderController extends BaseController {
     @ApiOperation("获取入库单费用模版")
     @GetMapping("/feeInfo/template")
     public AjaxResult getFeeInfoTemplate() {
-        return AjaxResult.success(JSONObject.parseObject(FeeTemplateConfig.storageOrderTemplate(), new TypeReference<List<Map>>() {
+        return AjaxResult.success(JSONObject.parseObject(FeeTemplateConfig.storageOrderTemplate(), new TypeReference<Map>() {
         }));
     }
 

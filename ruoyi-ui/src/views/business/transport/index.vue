@@ -253,12 +253,6 @@
               <companyContainerPurchase
                 :purchaseOrders = 'purchaseOrdersList' ></companyContainerPurchase>
             </el-tab-pane>
-            <el-tab-pane label="费用信息">
-              <FeeEdit :fee-info="form.feeInfoList"/>
-            </el-tab-pane>
-            <el-tab-pane label="费用统计">
-
-            </el-tab-pane>
           </el-tabs>
         </template>
       </el-form>

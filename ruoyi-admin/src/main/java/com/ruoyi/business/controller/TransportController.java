@@ -41,7 +41,7 @@ public class TransportController extends BaseController {
     @ApiOperation("获取运输费用模版")
     @GetMapping("/feeInfo/template")
     public AjaxResult getFeeInfoTemplate() {
-        return AjaxResult.success(JSONObject.parseObject(FeeTemplateConfig.transportTemplate(), new TypeReference<List<Map>>() {
+        return AjaxResult.success(JSONObject.parseObject(FeeTemplateConfig.transportTemplate(), new TypeReference<Map>() {
         }));
     }
 

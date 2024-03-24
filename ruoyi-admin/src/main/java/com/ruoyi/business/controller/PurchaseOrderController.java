@@ -42,7 +42,7 @@ public class PurchaseOrderController extends BaseController {
     @ApiOperation("获取采购单费用模版")
     @GetMapping("/feeInfo/template")
     public AjaxResult getFeeInfoTemplate() {
-        return AjaxResult.success(JSONObject.parseObject(FeeTemplateConfig.purchaseOrderTemplate(), new TypeReference<List<Map>>() {
+        return AjaxResult.success(JSONObject.parseObject(FeeTemplateConfig.purchaseOrderTemplate(), new TypeReference<Map>() {
         }));
     }
 

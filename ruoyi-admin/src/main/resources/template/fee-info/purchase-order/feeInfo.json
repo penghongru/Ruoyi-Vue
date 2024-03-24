@@ -1,43 +1,79 @@
-[
-  {
-    "feeName": "采购费用",
-    "sumType": "商品数量",
-    "feeType": "按数量计费",
-    "feeTypeList": [
-      "固定值",
-      "按数量计费",
-      "按箱计费"
-    ],
-    "sumTypeList": [
-      "固定值",
-      "商品数量",
-      "产品数量",
-      "天数",
-      "商品数量*天数",
-      "产品数量*天数"
-    ],
-    "feeValue": 0.0,
-    "originName": null,
-    "originId": null
-  },
-  {
-    "feeName": "包到港运费",
-    "sumType": "固定值",
-    "feeType": "固定值",
-    "feeTypeList": [
-      "固定值",
-      "按数量计费"
-    ],
-    "sumTypeList": [
-      "固定值",
-      "商品数量",
-      "产品数量",
-      "天数",
-      "商品数量*天数",
-      "产品数量*天数"
-    ],
-    "feeValue": 0.0,
-    "originName": null,
-    "originId": null
-  }
-]
+{
+  "feeTypes": [
+    "固定值",
+    "按数量计费"
+  ],
+  "sumTypes": [
+    "商品数量",
+    "产品数量",
+    "天数"
+  ],
+  "diffType": [
+    "商品数量",
+    "天数",
+    "集装箱数量"
+  ],
+  "feeInfoList": [
+    {
+      "feeName": "租金",
+      "sumType": "固定值",
+      "feeType": "固定值",
+      "originName": null,
+      "originId": null,
+      "stepList": [
+        {
+          "diff": "天数",
+          "start": 0,
+          "end": 99999999,
+          "value": 10
+        }
+      ]
+    },
+    {
+      "feeName": "利息",
+      "sumType": "产品数量",
+      "feeType": "按数量计费",
+      "originName": null,
+      "originId": null,
+      "stepList": [
+        {
+          "diff": "天数",
+          "start": 0,
+          "end": 99999999,
+          "value": 20
+        }
+      ]
+    },
+    {
+      "feeName": "利润",
+      "feeType": "按数量计费",
+      "sumType": "商品数量",
+      "originName": null,
+      "originId": null,
+      "stepList": [
+        {
+          "diff": "天数",
+          "start": 0,
+          "end": 99999999,
+          "value": 5
+        }
+      ]
+    },
+    {
+      "feeName": "仓储",
+      "feeType": "按数量计费",
+      "sumType": "商品数量",
+      "originName": null,
+      "originId": null,
+      "stepList": [
+        {
+          "diff": "天数",
+          "start": 0,
+          "end": 99999999,
+          "value": 7
+        }
+      ]
+    }
+  ]
+}
+

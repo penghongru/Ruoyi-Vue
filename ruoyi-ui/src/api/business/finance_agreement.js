@@ -8,6 +8,13 @@ export function listFinance_agreement(query) {
     params: query
   })
 }
+// 查询融资协议列表
+export function getFinanceAgreementFeeTemplate() {
+  return request({
+    url: '/business/finance_agreement/feeInfo/template',
+    method: 'get',
+  })
+}
 
 // 查询融资协议详细
 export function getFinance_agreement(financeAgreementId) {

@@ -40,7 +40,7 @@ public class FinanceAgreementController extends BaseController {
     @ApiOperation("获取融资协议费用模版")
     @GetMapping("/feeInfo/template")
     public AjaxResult getFeeInfoTemplate() {
-        return AjaxResult.success(JSONObject.parseObject(FeeTemplateConfig.financeAgreementTemplate(), new TypeReference<List<Map>>() {
+        return AjaxResult.success(JSONObject.parseObject(FeeTemplateConfig.financeAgreementTemplate(), new TypeReference<Map>() {
         }));
     }
 

@@ -145,7 +145,7 @@
     />
 
     <!-- 添加或修改融资协议对话框 -->
-    <el-dialog :title="title" :visible.sync="open" append-to-body width="500px">
+    <el-dialog :title="title" :visible.sync="open" append-to-body width="70vw">
       <el-form ref="form" :model="form" :rules="rules" label-width="120px">
         <el-form-item label="融资协议号" prop="feeDetail">
           <el-input v-model="form.agreementNo" placeholder="请输入融资协议号"/>
@@ -171,6 +171,14 @@
                           value-format="yyyy-MM-dd">
           </el-date-picker>
         </el-form-item>
+        <el-tabs>
+          <el-tab-pane label="费用信息">
+            <fee-edit ref="feeEdit" :fee-template="feeTemplate"/>
+          </el-tab-pane>
+          <el-tab-pane label="费用统计">
+
+          </el-tab-pane>
+        </el-tabs>
         <el-form-item label="融资费用信息" prop="feeDetail">
           <el-input v-model="form.feeDetail" placeholder="请输入融资费用信息"/>
         </el-form-item>
@@ -190,15 +198,16 @@
 import {
   addFinance_agreement,
   delFinance_agreement,
-  getFinance_agreement,
+  getFinance_agreement, getFinanceAgreementFeeTemplate,
   listFinance_agreement,
   updateFinance_agreement
 } from "@/api/business/finance_agreement";
 import Company from "@/components/Company/index.vue";
+import FeeEdit from "@/components/FeeEdit/index.vue";
 
 export default {
   name: "Finance_agreement",
-  components: {Company},
+  components: {FeeEdit, Company},
   props: {
     // 数量限制
     singleSelect: {
@@ -208,6 +217,8 @@ export default {
   },
   data() {
     return {
+      feeTemplate: null,
+      defaultFeeInfoList: null,
       dialog: {
         selectCompany: false,
       },
@@ -255,6 +266,7 @@ export default {
   },
   created() {
     this.getList();
+    this.getTemplate();
   },
   methods: {
     selectCompanyClick(type) {
@@ -347,6 +359,9 @@ export default {
       this.reset();
       this.open = true;
       this.title = "添加融资协议";
+      this.$nextTick(() => {
+        this.$refs.feeEdit.setFeeInfoList(this.defaultFeeInfoList);
+      })
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
@@ -354,13 +369,30 @@ export default {
       const financeAgreementId = row.financeAgreementId || this.ids
       getFinance_agreement(financeAgreementId).then(response => {
         this.form = response.data;
+        if (this.form.feeDetail === null) {
+          this.$nextTick(() => {
+            this.$refs.feeEdit.setFeeInfoList(this.defaultFeeInfoList);
+          })
+        } else {
+          this.$nextTick(() => {
+            this.$refs.feeEdit.setFeeInfoList(JSON.parse(this.form.feeDetail));
+          })
+        }
         this.open = true;
         this.title = "修改融资协议";
       });
     },
+    /** 获取费用模版 **/
+    getTemplate() {
+      getFinanceAgreementFeeTemplate().then(response => {
+        this.feeTemplate = response.data
+        this.defaultFeeInfoList = this.feeTemplate.feeInfoList;
+      })
+    },
     /** 提交按钮 */
     submitForm() {
       this.$refs["form"].validate(valid => {
+        this.form.feeDetail = JSON.stringify(this.$refs.feeEdit.getFeeInfo());
         if (valid) {
           if (this.form.financeAgreementId != null) {
             updateFinance_agreement(this.form).then(response => {
