@@ -1,5 +1,10 @@
 <template>
-  <company type="0"/>
+  <company :ControlsButtonStatus="'1'"
+           :VisitLogStatus="'1'"
+           :QueryButtonStatus="'1'"
+           :ModifyButtonStatus="'1'"
+
+           type="0"/>
 </template>
 
 <script>

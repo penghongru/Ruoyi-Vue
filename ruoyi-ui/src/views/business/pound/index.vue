@@ -1,7 +1,7 @@
 <template>
   <div class="app-container">
-    <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small">
-      <el-form-item label="集装箱ID" prop="containerId">
+    <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small" v-if="QueryButtonStatus==='1'">
+      <el-form-item label="集装箱ID" prop="containerId" v-show="false">
         <el-input
           v-model="queryParams.containerId"
           clearable
@@ -9,13 +9,17 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="集装箱箱号" prop="containerNo">
-        <el-input
-          v-model="queryParams.containerNo"
-          clearable
-          placeholder="请输入集装箱箱号"
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="集装箱" prop="containerNo">
+        <div @click="selectCompanyClick('1')">
+          <el-input
+            v-model="queryParams.containerNo"
+            placeholder="请输入集装箱编号"
+            clearable
+            readonly
+            @keyup.enter.native="handleQuery"
+          />
+        </div>
+
       </el-form-item>
       <el-form-item label="磅单编号" prop="poundNo">
         <el-input
@@ -66,12 +70,15 @@
         />
       </el-form-item>
       <el-form-item label="负责人名称" prop="principleName">
-        <el-input
-          v-model="queryParams.principleName"
-          clearable
-          placeholder="请输入负责人名称"
-          @keyup.enter.native="handleQuery"
-        />
+        <div @click="selectUserClick('1')" style="width: 220px">
+          <el-input v-model="queryParams.principleName" placeholder="请选择我司负责人名称" readonly/>
+        </div>
+<!--        <el-input-->
+<!--          v-model="queryParams.principleName"-->
+<!--          clearable-->
+<!--          placeholder="请输入负责人名称"-->
+<!--          @keyup.enter.native="handleQuery"-->
+<!--        />-->
       </el-form-item>
       <el-form-item>
         <el-button icon="el-icon-search" size="mini" type="primary" @click="handleQuery">搜索</el-button>
@@ -143,9 +150,17 @@
       </el-table-column>
       <el-table-column align="center" label="磅重数量" prop="poundWeight"/>
       <el-table-column align="center" label="磅重异常" prop="poundException"/>
-      <el-table-column align="center" label="磅单类型: 0-库磅;1-港磅;" prop="poundType"/>
-      <el-table-column align="center" label="异常状态: 0-未处理;1-已处理" prop="exceptionStatus"/>
-      <el-table-column align="center" label="负责人id" prop="principalId"/>
+      <el-table-column align="center" label="磅单类型" prop="poundType">
+        <template v-slot="scope">
+          <dict-tag :options="dict.type.jiayuhua_pound_type" :value="scope.row.poundType"/>
+        </template>
+      </el-table-column>
+      <el-table-column align="center" label="异常状态" prop="exceptionStatus">
+        <template v-slot="scope">
+          <dict-tag :options="dict.type.jiayuhua_pound_exception_status" :value="scope.row.exceptionStatus"/>
+        </template>
+      </el-table-column>
+<!--      <el-table-column align="center" label="负责人id" prop="principalId"/>-->
       <el-table-column align="center" label="负责人名称" prop="principleName"/>
       <el-table-column align="center" label="备注" prop="remark"/>
       <el-table-column align="center" class-name="small-padding fixed-width" label="操作">
@@ -180,28 +195,59 @@
 
     <!-- 添加或修改磅单对话框 -->
     <el-dialog :title="title" :visible.sync="open" append-to-body width="80vw">
-      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
+      <el-form ref="form" :model="form" :rules="rules" label-position="top" label-width="100px" >
+        <el-row :gutter="20" >
+          <el-col :span="6" >
+            <el-form-item label="磅单编号" prop="poundNo" >
+              <div style="width: 215px">
+                <el-input v-model="form.poundNo" placeholder="请输入磅单编号" />
+              </div>
+
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="集装箱" prop="containerNo">
+<!--              <el-input v-model="form.containerNo" placeholder="请输入集装箱箱号"/>-->
+              <div @click="selectCompanyClick('0')" style="width: 220px">
+                <el-input
+                  v-model="form.containerNo"
+                  placeholder="请输入集装箱编号"
+                  clearable
+                  readonly
+                  @keyup.enter.native="handleQuery"
+                />
+              </div>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="磅单类型" prop="poundType">
+              <el-select v-model="form.poundType" clearable>
+                <el-option
+                  v-for="dict in dict.type.jiayuhua_pound_type"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="异常状态" prop="exceptionStatus">
+              <el-select v-model="form.exceptionStatus" clearable>
+                <el-option
+                  v-for="dict in dict.type.jiayuhua_pound_exception_status"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                />
+              </el-select>
+            </el-form-item>
+          </el-col>
+
+        </el-row>
+
         <el-row :gutter="20">
-          <el-col :span="6">
-            <el-form-item label="集装箱ID" prop="containerId">
-              <el-input v-model="form.containerId" placeholder="请输入集装箱ID"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="集装箱箱号" prop="containerNo">
-              <el-input v-model="form.containerNo" placeholder="请输入集装箱箱号"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="磅单编号" prop="poundNo">
-              <el-input v-model="form.poundNo" placeholder="请输入磅单编号"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="磅重集装箱数量" prop="poundContainerCount">
-              <el-input v-model="form.poundContainerCount" placeholder="请输入磅重集装箱数量"/>
-            </el-form-item>
-          </el-col>
+
           <el-col :span="6">
             <el-form-item label="称重时间" prop="poundDate">
               <el-date-picker v-model="form.poundDate"
@@ -213,25 +259,55 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
+            <el-form-item label="磅重集装箱数量" prop="poundContainerCount">
+                <el-input-number  v-model="form.poundContainerCount" placeholder="请输入磅重集装箱数量"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
             <el-form-item label="磅重数量" prop="poundWeight">
-              <el-input v-model="form.poundWeight" placeholder="请输入磅重数量"/>
+              <el-input-number  v-model="form.poundWeight" placeholder="请输入磅重数量"/>
+<!--              <el-input v-model="form.poundWeight" placeholder="请输入磅重数量"/>-->
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="磅重异常" prop="poundException">
-              <el-input v-model="form.poundException" placeholder="请输入磅重异常"/>
+              <div style="width: 205px">
+                <el-input v-model="form.poundException" placeholder="请输入磅重异常"/>
+              </div>
             </el-form-item>
           </el-col>
+        </el-row>
+        <el-row>
+<!--          <el-col :span="6">-->
+<!--            <el-form-item label="负责人id" prop="principalId">-->
+<!--              <el-input v-model="form.principalId" placeholder="请输入负责人id"/>-->
+<!--            </el-form-item>-->
+<!--          </el-col>-->
           <el-col :span="6">
-            <el-form-item label="负责人id" prop="principalId">
-              <el-input v-model="form.principalId" placeholder="请输入负责人id"/>
+
+
+            <el-form-item label="负责人" prop="responsePersonName">
+              <div @click="selectUserClick('0')" style="width: 220px">
+                  <el-input v-model="form.principleName" placeholder="请选择我司负责人名称" readonly/>
+              </div>
             </el-form-item>
+<!--              <el-input v-model="form.principleName" placeholder="请输入负责人名称"/>-->
+
           </el-col>
-          <el-col :span="6">
-            <el-form-item label="负责人名称" prop="principleName">
-              <el-input v-model="form.principleName" placeholder="请输入负责人名称"/>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="20">
+            <el-form-item label="备注" prop="remark">
+              <el-input
+                v-model="form.remark"
+                :rows="3"
+                type="textarea"
+                placeholder="请输入内容"
+              ></el-input>
             </el-form-item>
+
           </el-col>
+
         </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -239,23 +315,70 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
+
+    <el-dialog title="选择集装箱" :visible.sync="dialog.selectContainer" width="60vw" append-to-body>
+      <Container :singleSelect="true" @onSingleSelect="selectContainerList"></Container>
+    </el-dialog>
+    <el-dialog title="选择参与人" :visible.sync="dialog.selectUser" width="60vw" append-to-body>
+      <user :singleSelect="true"  @onSingleSelect="onUserSelect"/>
+    </el-dialog>
   </div>
 </template>
 
 <script>
 import {addPound, delPound, getPound, listPound, updatePound} from "@/api/business/pound";
 
+import Container from "@/views/business/container/index.vue";
+import User from "@/views/system/user/index.vue";
+
+
 export default {
   name: "Pound",
+  components: {User, Container},
   props: {
     // 数量限制
     singleSelect: {
       type: Boolean,
       default: false,
     },
+
+
+    // 操作按钮状态 0/隐藏, 1/显示
+    ControlsButtonStatus:{
+      type: String,
+      default: '1',
+    },
+    //增加按钮状态 0/隐藏, 1/显示
+    AddButtonStatus:{
+      type: String,
+      default: '0',
+    },
+    //修改按钮状态 0/隐藏, 1/显示
+    ModifyButtonStatus:{
+      type: String,
+      default: '1',
+    },
+    //查询按钮状态 0/隐藏, 1/显示
+    QueryButtonStatus:{
+      type: String,
+      default: '1',
+    },
+
   },
+  dicts: ['jiayuhua_pound_type','jiayuhua_pound_exception_status'],
   data() {
     return {
+
+      dialog: {
+        selectContainer:false,
+        selectUser:false,
+      },
+
+      select: {
+        input: false,
+        query: false,
+      },
+
       // 遮罩层
       loading: true,
       // 选中数组
@@ -411,7 +534,62 @@ export default {
       this.download('business/pound/export', {
         ...this.queryParams
       }, `pound_${new Date().getTime()}.xlsx`)
-    }
+    },
+
+    selectCompanyClick(type) {
+      if (type === '0') {
+        this.select.input = true;
+      } else if (type === '1') {
+        this.select.query = true;
+      }
+      this.dialog.selectContainer = true;
+    },
+
+    selectContainerList(row){
+      console.log('row',row)
+      if (this.select.input) {
+        this.form.containerId = row.containerId;
+        this.form.containerNo = row.containerNo;
+
+      }
+      if (this.select.query) {
+        this.queryParams.containerId = row.containerId;
+        this.queryParams.containerNo = row.containerNo;
+      }
+      this.dialog.selectContainer = false;
+      this.select.input = false;
+      this.select.query = false;
+    },
+
+    selectUserClick(type) {
+      if (type === '0') {
+        this.select.input = true;
+      } else if (type === '1') {
+        this.select.query = true;
+      }
+      this.dialog.selectUser = true;
+    },
+
+
+    onUserSelect(row) {
+      console.log(row)
+      if (this.select.input) {
+        this.form.principalId = row.userId;
+        this.form.principleName = row.userName;
+      }
+      if (this.select.query) {
+        this.queryParams.principalId = row.userId;
+        this.queryParams.principleName = row.userName;
+      }
+      this.dialog.selectUser = false;
+      this.select.input = false;
+      this.select.query = false;
+    },
+
+
   }
 };
 </script>
+<style scoped>
+
+</style>

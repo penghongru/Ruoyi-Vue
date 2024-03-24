@@ -480,10 +480,13 @@ export default {
       data.suggestType = suggestType
       data.productTotal = this.productTotal
       getRecommended(data).then(response=>{
-        console.log('推荐信息',response)
+        this.storage_orderList = response.data
+        // this.$emit('selectStorageData',this.storage_orderList)
+        // this.$refs['stoOrder'].clearCheck()
+        // console.log('推荐信息',response)
       })
 
-      console.log('2222',this.companyId,this.productId)
+
     },
   }
 };

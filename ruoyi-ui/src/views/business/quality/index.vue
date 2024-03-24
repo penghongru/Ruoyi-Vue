@@ -1,7 +1,9 @@
 <template>
   <div class="app-container">
-    <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small">
-      <el-form-item label="集装箱id" prop="containerId" v-if="!containerQuality">
+    <el-form v-show="showSearch" ref="queryForm"
+             :rules="rules"
+             :inline="true" :model="queryParams" label-width="68px" size="small" v-if="QueryButtonStatus==='1'">
+      <el-form-item label="集装箱id" prop="containerId" v-show="false">
         <el-input
           v-model="queryParams.containerId"
           clearable
@@ -9,13 +11,17 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="集装箱编号" prop="containerNo" v-if="!containerQuality">
-        <el-input
-          v-model="queryParams.containerNo"
-          clearable
-          placeholder="请输入集装箱编号"
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="集装箱" prop="containerNo" >
+        <div @click="selectCompanyClick('1')">
+          <el-input
+            v-model="queryParams.containerNo"
+            placeholder="请输入集装箱编号"
+            clearable
+            readonly
+            @keyup.enter.native="handleQuery"
+          />
+        </div>
+
       </el-form-item>
       <el-form-item label="水分" prop="moisture">
         <el-input
@@ -47,7 +53,7 @@
       </el-form-item>
     </el-form>
 
-    <el-row :gutter="10" class="mb8">
+    <el-row :gutter="10" class="mb8" v-if="ModifyButtonStatus==='1'">
       <el-col :span="1.5">
         <el-button
           v-hasPermi="['business:quality:add']"
@@ -97,7 +103,9 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="qualityList" @selection-change="handleSelectionChange" @row-click="onRowClick">
+    <el-table
+      ref="multipleTable"
+      v-loading="loading" :data="qualityList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
       <el-table-column align="center" label="质量ID" prop="qualityId"/>
       <el-table-column align="center" label="集装箱id" prop="containerId"/>
@@ -108,7 +116,7 @@
       <el-table-column align="center" label="毒素" prop="toxin"/>
       <el-table-column align="center" label="费用信息" prop="feeInfo"/>
       <el-table-column align="center" label="备注" prop="remark"/>
-      <el-table-column align="center" class-name="small-padding fixed-width" label="操作">
+      <el-table-column align="center" class-name="small-padding fixed-width" label="操作" v-if="ControlsButtonStatus==='1'">
         <template slot-scope="scope">
           <el-button
             v-hasPermi="['business:quality:edit']"
@@ -142,14 +150,23 @@
     <el-dialog :title="title" :visible.sync="open" append-to-body width="80vw">
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
-          <el-col :span="6" v-if="!containerQuality">
-            <el-form-item label="集装箱id" prop="containerId">
-              <el-input v-model="form.containerId" placeholder="请输入集装箱id"/>
-            </el-form-item>
+          <el-col :span="6" >
+<!--            <el-form-item label="集装箱id" prop="containerId">-->
+<!--              <el-input v-model="form.containerId" placeholder="请输入集装箱id"/>-->
+<!--            </el-form-item>-->
           </el-col>
-          <el-col :span="6" v-if="!containerQuality">
+          <el-col :span="6" >
             <el-form-item label="集装箱编号" prop="containerNo">
-              <el-input v-model="form.containerNo" placeholder="请输入集装箱编号"/>
+              <div @click="selectCompanyClick('0')">
+                <el-input
+                  v-model="form.containerNo"
+                  placeholder="请输入集装箱编号"
+                  clearable
+                  readonly
+                  @keyup.enter.native="handleQuery"
+                />
+              </div>
+
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -178,29 +195,69 @@
             </el-form-item>
           </el-col>
         </el-row>
+        <el-row :gutter="20">
+          <el-col :span="20">
+            <el-form-item label="备注" prop="remark">
+              <el-input
+                v-model="form.remark"
+                :rows="3"
+                type="textarea"
+                placeholder="请输入内容"
+              ></el-input>
+            </el-form-item>
+
+          </el-col>
+
+        </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
+    <el-dialog title="选择集装箱" :visible.sync="dialog.selectContainer" width="60vw" append-to-body>
+      <Container :singleSelect="true" @onSingleSelect="selectContainerList"></Container>
+
+    </el-dialog>
   </div>
 </template>
 
 <script>
 import {addQuality, delQuality, getQuality, listQuality, updateQuality} from "@/api/business/quality";
+import Company from "@/components/Company/index.vue";
+
+import Container from "@/views/business/container/index.vue";
 
 export default {
   name: "Quality",
+  components: {Company,Container},
   props: {
     // 数量限制
     singleSelect: {
       type: Boolean,
       default: false,
     },
-    containerQuality: {
-      type: Boolean,
-      default: false,
+
+
+    // 操作按钮状态 0/隐藏, 1/显示
+    ControlsButtonStatus:{
+      type: String,
+      default: '1',
+    },
+    //增加按钮状态 0/隐藏, 1/显示
+    AddButtonStatus:{
+      type: String,
+      default: '0',
+    },
+    //修改按钮状态 0/隐藏, 1/显示
+    ModifyButtonStatus:{
+      type: String,
+      default: '1',
+    },
+    //查询按钮状态 0/隐藏, 1/显示
+    QueryButtonStatus:{
+      type: String,
+      default: '1',
     },
     containerId: {
       type: Number,
@@ -213,6 +270,15 @@ export default {
   },
   data() {
     return {
+
+      dialog: {
+        selectContainer:false,
+      },
+
+      select: {
+        input: false,
+        query: false,
+      },
       // 遮罩层
       loading: true,
       // 选中数组
@@ -235,8 +301,8 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        containerId: this.containerId,
-        containerNo: this.containerNo,
+        containerId: null,
+        containerNo: null,
         moisture: null,
         testWeight: null,
         mildew: null,
@@ -271,8 +337,8 @@ export default {
     reset() {
       this.form = {
         qualityId: null,
-        containerId: this.containerId,
-        containerNo: this.containerNo,
+        containerId: null,
+        containerNo: null,
         moisture: null,
         testWeight: null,
         mildew: null,
@@ -294,6 +360,7 @@ export default {
     /** 重置按钮操作 */
     resetQuery() {
       this.resetForm("queryForm");
+     // this.queryParams.containerId=null
       this.handleQuery();
     },
     // 多选框选中数据
@@ -360,6 +427,29 @@ export default {
       this.download('business/quality/export', {
         ...this.queryParams
       }, `quality_${new Date().getTime()}.xlsx`)
+    },
+    selectCompanyClick(type) {
+      if (type === '0') {
+        this.select.input = true;
+      } else if (type === '1') {
+        this.select.query = true;
+      }
+      this.dialog.selectContainer = true;
+    },
+    selectContainerList(row){
+      console.log('row',row)
+      if (this.select.input) {
+        this.form.containerId = row.containerId;
+        this.form.containerNo = row.containerNo;
+
+      }
+      if (this.select.query) {
+        this.queryParams.containerId = row.containerId;
+        this.queryParams.containerNo = row.containerNo;
+      }
+      this.dialog.selectContainer = false;
+      this.select.input = false;
+      this.select.query = false;
     }
   }
 };

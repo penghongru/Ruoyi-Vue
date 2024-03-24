@@ -643,7 +643,7 @@
     </el-dialog>
 
     <el-dialog title="选择参与人" :visible.sync="dialog.selectUser" width="60vw" append-to-body>
-      <user :single-select="true"  @onSingleSelect="onUserSelect"/>
+      <user :singleSelect="true"  @onSingleSelect="onUserSelect"/>
     </el-dialog>
   </div>
 </template>
@@ -793,11 +793,11 @@ export default {
       console.log(row)
       if (this.select.input) {
         this.form.responsePersonId = row.userId;
-        this.form.productName = row.productName;
+        this.form.responsePersonName = row.userName;
       }
       if (this.select.query) {
         this.queryParams.responsePersonId = row.userId;
-        this.queryParams.productName = row.productName;
+        this.queryParams.responsePersonName = row.userName;
       }
       this.dialog.selectUser = false;
       this.select.input = false;
