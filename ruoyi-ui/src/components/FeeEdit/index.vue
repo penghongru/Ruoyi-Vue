@@ -1,21 +1,55 @@
 <template xmlns:el-table="http://www.w3.org/1999/html">
   <div class="app-container">
-    <el-table :data="feeInfoList">
+    <el-row :gutter="10" class="mb8">
+      <el-col :span="1.5">
+        <el-button
+          icon="el-icon-plus"
+          plain
+          size="mini"
+          type="primary"
+          @click="handleAddFeeInfo"
+        >新增费用
+        </el-button>
+      </el-col>
+      <el-col :span="1.5">
+        <el-button
+          icon="el-icon-delete"
+          plain
+          size="mini"
+          type="danger"
+          @click="handleDeleteFeeInfo"
+        >删除费用
+        </el-button>
+      </el-col>
+    </el-row>
+    <el-table :data="feeInfoList" height="40vh">
+      <el-table-column align="center" type="selection" width="55"/>
       <el-table-column type="expand">
         <template slot-scope="scope">
-          <el-table :data="scope.row.stepList">
-            <el-table-column align="center" label="阶梯参数" prop="diff">
-              <template slot-scope="scope">
-                <el-select v-model="scope.row.diff" placeholder="请选择阶梯类型">
-                  <el-option
-                    v-for="item in feeTemplate.diffType"
-                    :key="item"
-                    :label="item"
-                    :value="item">
-                  </el-option>
-                </el-select>
-              </template>
-            </el-table-column>
+          <el-row :gutter="10" class="mb8">
+            <el-col :span="1.5">
+              <el-button
+                icon="el-icon-plus"
+                plain
+                size="mini"
+                type="primary"
+                @click="handleAddStepFeeInfo(scope.row)"
+              >新增阶梯
+              </el-button>
+            </el-col>
+            <el-col :span="1.5">
+              <el-button
+                icon="el-icon-delete"
+                plain
+                size="mini"
+                type="danger"
+                @click="handleDeleteStepFeeInfo"
+              >删除阶梯
+              </el-button>
+            </el-col>
+          </el-row>
+          <el-table :data="scope.row.stepList" height="25vh">
+            <el-table-column align="center" type="selection" width="55"/>
             <el-table-column align="center" label="阶梯开始" prop="start">
               <template slot-scope="scope">
                 <el-input-number v-model="scope.row.start"></el-input-number>
@@ -56,6 +90,18 @@
           <el-select v-model="scope.row.sumType" placeholder="请选择计算单位" multiple>
             <el-option
               v-for="item in feeTemplate.sumTypes"
+              :key="item"
+              :label="item"
+              :value="item">
+            </el-option>
+          </el-select>
+        </template>
+      </el-table-column>
+      <el-table-column align="center" label="阶梯参数" prop="diff">
+        <template slot-scope="scope">
+          <el-select v-model="scope.row.diff" placeholder="请选择阶梯类型">
+            <el-option
+              v-for="item in feeTemplate.diffType"
               :key="item"
               :label="item"
               :value="item">
@@ -105,6 +151,37 @@ export default {
   },
   watch: {},
   methods: {
+    handleDeleteStepFeeInfo() {
+
+    },
+    handleDeleteFeeInfo() {
+
+    },
+    handleAddStepFeeInfo(row) {
+      row.stepList.push({
+        "start": 0,
+        "end": 0,
+        "value": 0
+      })
+    },
+    handleAddFeeInfo() {
+      this.feeInfoList.push(
+        {
+          "feeName": "",
+          "sumType": "",
+          "feeType": "",
+          "diff": "",
+          "originName": null,
+          "originId": null,
+          "stepList": [
+            {
+              "start": 0,
+              "end": 0,
+              "value": 0
+            }
+          ]
+        })
+    },
     onCompanySelectClick(row) {
       this.dialog.selectCompany.currentFeeInfo = row;
       this.dialog.selectCompany.open = true;

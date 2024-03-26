@@ -3,6 +3,7 @@ package com.ruoyi.business.domain.request.body;
 import com.ruoyi.business.domain.Container;
 import com.ruoyi.business.domain.FinanceAgreement;
 import com.ruoyi.business.domain.PurchaseOrder;
+import com.ruoyi.business.domain.parse.SumFeeInfo;
 import com.ruoyi.business.utils.impl.IWrapper;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -16,6 +17,8 @@ public class PurchaseOrderWrapper extends PurchaseOrder implements IWrapper<Purc
     private List<Container> containers;
     @ApiModelProperty("采购单关联的融资协议列表")
     private List<FinanceAgreement> financeAgreements;
+    @ApiModelProperty("采购单费用统计")
+    private List<SumFeeInfo> sumFeeInfos;
 
     public List<Container> getContainers() {
         return containers;
@@ -31,5 +34,13 @@ public class PurchaseOrderWrapper extends PurchaseOrder implements IWrapper<Purc
 
     public void setFinanceAgreements(List<FinanceAgreement> financeAgreements) {
         this.financeAgreements = financeAgreements;
+    }
+
+    public List<SumFeeInfo> getSumFeeInfos() {
+        return sumFeeInfos;
+    }
+
+    public void setSumFeeInfos(List<SumFeeInfo> sumFeeInfos) {
+        this.sumFeeInfos = sumFeeInfos;
     }
 }

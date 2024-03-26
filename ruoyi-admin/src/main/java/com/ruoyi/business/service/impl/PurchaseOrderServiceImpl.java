@@ -10,6 +10,7 @@ import com.ruoyi.business.mapper.ContainerMapper;
 import com.ruoyi.business.mapper.FinanceAgreementMapper;
 import com.ruoyi.business.mapper.PurchaseOrderMapper;
 import com.ruoyi.business.service.IPurchaseOrderService;
+import com.ruoyi.business.utils.CalculateService;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.StringUtils;
 import org.springframework.stereotype.Service;
@@ -37,6 +38,9 @@ public class PurchaseOrderServiceImpl implements IPurchaseOrderService {
     @Resource
     private FinanceAgreementMapper financeAgreementMapper;
 
+    @Resource
+    private CalculateService calculateService;
+
     /**
      * 查询采购单
      *
@@ -50,9 +54,7 @@ public class PurchaseOrderServiceImpl implements IPurchaseOrderService {
         purchaseOrderWrapper.copySource(purchaseOrder);
         purchaseOrderWrapper.setContainers(containerMapper.selectContainerByPurchaseOrderId(purchaseOrderId));
         purchaseOrderWrapper.setFinanceAgreements(financeAgreementMapper.selectFinanceAgreementByPurchaseOrderId(purchaseOrderId));
-        if (StringUtils.isBlank(purchaseOrderWrapper.getFeeInfo())) {
-            purchaseOrderWrapper.setFeeInfo(FeeTemplateConfig.purchaseOrderTemplate());
-        }
+        calculateService.statisticsPurchaseOrder(purchaseOrderWrapper);
         return purchaseOrderWrapper;
     }
 

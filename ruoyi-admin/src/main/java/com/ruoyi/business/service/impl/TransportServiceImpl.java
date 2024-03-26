@@ -55,9 +55,6 @@ public class TransportServiceImpl implements ITransportService {
         transportWrapper.setContainers(containerMapper.selectContainerList(containerQuery));
         transportWrapper.setPurchaseOrders(purchaseOrderMapper.selectPurchaseByTransportId(transportId));
         transportWrapper.setSalesOrders(salesOrderMapper.selectSalesOrderByTransportId(transportId));
-        if (StringUtils.isBlank(transportWrapper.getFeeInfo())) {
-            transportWrapper.setFeeInfo(FeeTemplateConfig.transportTemplate());
-        }
         return transportWrapper;
     }
 

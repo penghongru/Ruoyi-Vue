@@ -60,9 +60,6 @@ public class StorageOrderServiceImpl implements IStorageOrderService {
         storageOrderWrapper.setContainers(containerMapper.selectContainerList(containerQuery));
         storageOrderWrapper.setPurchaseOrders(selectPurchaseOrderByStorageOrderId(storageOrderId));
         storageOrderWrapper.setOutboundOrders(outboundOrderMapper.selectRelOutboundOrderByStorageOrderId(storageOrderId));
-        if (StringUtils.isBlank(storageOrderWrapper.getFeeInfo())) {
-            storageOrderWrapper.setFeeInfo(FeeTemplateConfig.storageOrderTemplate());
-        }
         return storageOrderWrapper;
     }
 

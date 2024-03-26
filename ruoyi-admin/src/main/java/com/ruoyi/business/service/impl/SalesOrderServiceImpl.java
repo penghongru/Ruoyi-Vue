@@ -60,9 +60,6 @@ public class SalesOrderServiceImpl implements ISalesOrderService {
         salesOrderWrapper.setContainers(containerMapper.selectContainerList(containerQuery));
         salesOrderWrapper.setPurchaseOrders(purchaseOrderMapper.selectPurchaseBySalesOrderId(salesOrderWrapper.getSalesOrderId()));
         salesOrderWrapper.setTransports(transportMapper.selectTransportBySalesOrderId(salesOrderWrapper.getSalesOrderId()));
-        if (StringUtils.isBlank(salesOrderWrapper.getFeeInfo())) {
-            salesOrderWrapper.setFeeInfo(FeeTemplateConfig.salesOrderTemplate());
-        }
         return salesOrderWrapper;
     }
 

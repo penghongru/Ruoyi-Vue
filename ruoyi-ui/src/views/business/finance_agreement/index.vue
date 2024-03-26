@@ -179,9 +179,6 @@
 
           </el-tab-pane>
         </el-tabs>
-        <el-form-item label="融资费用信息" prop="feeDetail">
-          <el-input v-model="form.feeDetail" placeholder="请输入融资费用信息"/>
-        </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>

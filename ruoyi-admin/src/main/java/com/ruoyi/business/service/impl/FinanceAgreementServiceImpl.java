@@ -6,8 +6,6 @@ import com.ruoyi.business.domain.response.FinanceAgreementWrapper;
 import com.ruoyi.business.mapper.FinanceAgreementMapper;
 import com.ruoyi.business.service.IFinanceAgreementService;
 import com.ruoyi.common.utils.StreamUtil;
-import com.ruoyi.common.utils.StringUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

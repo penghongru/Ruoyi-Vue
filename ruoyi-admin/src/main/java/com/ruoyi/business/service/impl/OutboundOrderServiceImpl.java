@@ -56,9 +56,6 @@ public class OutboundOrderServiceImpl implements IOutboundOrderService {
         outboundOrderWrapper.setContainers(containerMapper.selectContainerList(containerQuery));
         outboundOrderWrapper.setPurchaseOrders(selectPurchaseOrderByOutboundOrderId(outboundOrderId));
         outboundOrderWrapper.setStorageWrappers(storageOrderMapper.selectRelStorageOrderByOutBoundOrderId(outboundOrderId));
-        if (StringUtils.isBlank(outboundOrderWrapper.getFeeInfo())) {
-            outboundOrderWrapper.setFeeInfo(FeeTemplateConfig.outboundOrderTemplate());
-        }
         return outboundOrderWrapper;
     }
 
