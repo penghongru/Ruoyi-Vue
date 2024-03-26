@@ -22,7 +22,7 @@
         </el-button>
       </el-col>
     </el-row>
-    <el-table :data="feeInfoList" height="40vh">
+    <el-table :data="feeInfoList" height="40vh" @selection-change="handleFeeInfoSelectionChange">
       <el-table-column align="center" type="selection" width="55"/>
       <el-table-column type="expand">
         <template slot-scope="scope">
@@ -43,12 +43,12 @@
                 plain
                 size="mini"
                 type="danger"
-                @click="handleDeleteStepFeeInfo"
+                @click="handleDeleteStepFeeInfo(scope.row)"
               >删除阶梯
               </el-button>
             </el-col>
           </el-row>
-          <el-table :data="scope.row.stepList" height="25vh">
+          <el-table :data="scope.row.stepList" height="25vh"  @selection-change="handleStepFeeInfoSelectionChange">
             <el-table-column align="center" type="selection" width="55"/>
             <el-table-column align="center" label="阶梯开始" prop="start">
               <template slot-scope="scope">
@@ -112,7 +112,7 @@
       <el-table-column align="center" label="结算单位" prop="originName">
         <template slot-scope="scope">
           <div @click="onCompanySelectClick(scope.row)">
-            {{ scope.row.originName === null ? '请选择结算单位': scope.row.originName}}
+            {{ scope.row.originName === null ? '请选择结算单位' : scope.row.originName }}
           </div>
         </template>
       </el-table-column>
@@ -144,6 +144,10 @@ export default {
           open: false,
           currentFeeInfo: null,
         }
+      },
+      selection: {
+        selectFeeInfo: [],
+        selectStepFeeInfo: [],
       }
     };
   },
@@ -151,11 +155,42 @@ export default {
   },
   watch: {},
   methods: {
-    handleDeleteStepFeeInfo() {
-
+    handleFeeInfoSelectionChange(selection) {
+      this.selection.selectFeeInfo = selection;
+    },
+    handleStepFeeInfoSelectionChange(selection) {
+      this.selection.selectStepFeeInfo = selection;
+    },
+    handleDeleteStepFeeInfo(row) {
+      for (let i = 0; i < this.selection.selectStepFeeInfo.length; i++) {
+        let temp = this.selection.selectStepFeeInfo[i];
+        let index = this.getStepFeeInfoIndex(temp,row.stepList)
+        row.stepList.splice(index,1)
+      }
+    },
+    getStepFeeInfoIndex(stepFeeInfo,stepFeeInfos) {
+      for (let i = 0; i < stepFeeInfos.length; i++) {
+        let temp = stepFeeInfos[i];
+        if (temp.start === stepFeeInfo.start && temp.end === stepFeeInfo.end && temp.value === stepFeeInfo.value) {
+          return i;
+        }
+      }
     },
     handleDeleteFeeInfo() {
+      for (let i = 0; i < this.selection.selectFeeInfo.length; i++) {
+        let temp = this.selection.selectFeeInfo[i];
+        let index = this.getFeeInfoIndex(temp);
+        this.feeInfoList.splice(index,1)
+      }
 
+    },
+    getFeeInfoIndex(feeInfo) {
+      for (let i = 0; i < this.feeInfoList.length; i++) {
+        let temp = this.feeInfoList[i];
+        if (temp.feeName === feeInfo.feeName) {
+          return i;
+        }
+      }
     },
     handleAddStepFeeInfo(row) {
       row.stepList.push({
