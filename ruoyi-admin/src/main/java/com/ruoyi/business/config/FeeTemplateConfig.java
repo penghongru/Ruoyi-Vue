@@ -18,6 +18,7 @@ public class FeeTemplateConfig {
     private static String financeAgreementTemplate;
     private static String purchaseOrderTemplate;
     private static String storageOrderTemplate;
+    private static String storageAgreementTemplate;
     private static String outboundOrderTemplate;
     private static String transportTemplate;
     private static String salesOrderTemplate;
@@ -41,6 +42,13 @@ public class FeeTemplateConfig {
             storageOrderTemplate = loadTemplate("template/fee-info/storage-order/feeInfo.json");
         }
         return storageOrderTemplate;
+    }
+
+    public static String storageAgreementTemplate() {
+        if (StringUtils.isBlank(storageAgreementTemplate)) {
+            storageAgreementTemplate = loadTemplate("template/fee-info/storage-agreement/feeInfo.json");
+        }
+        return storageAgreementTemplate;
     }
 
     public static String outboundOrderTemplate() {

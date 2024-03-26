@@ -4,8 +4,9 @@
     "按数量计费"
   ],
   "sumTypes": [
+    "固定值",
     "商品数量",
-    "产品数量",
+    "集装箱数量",
     "天数"
   ],
   "diffType": [
@@ -31,7 +32,7 @@
     },
     {
       "feeName": "利息",
-      "sumType": "产品数量",
+      "sumType": "产品数量,天数",
       "feeType": "按数量计费",
       "originName": null,
       "originId": null,

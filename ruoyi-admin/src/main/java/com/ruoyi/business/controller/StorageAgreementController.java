@@ -1,5 +1,8 @@
 package com.ruoyi.business.controller;
 
+import com.alibaba.fastjson2.JSONObject;
+import com.alibaba.fastjson2.TypeReference;
+import com.ruoyi.business.config.FeeTemplateConfig;
 import com.ruoyi.business.domain.StorageAgreement;
 import com.ruoyi.business.service.IStorageAgreementService;
 import com.ruoyi.common.annotation.Log;
@@ -19,6 +22,7 @@ import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 仓储协议Controller
@@ -32,6 +36,13 @@ import java.util.List;
 public class StorageAgreementController extends BaseController {
     @Resource
     private IStorageAgreementService storageAgreementService;
+
+    @ApiOperation("获取仓储协议费用模版")
+    @GetMapping("/feeInfo/template")
+    public AjaxResult getFeeInfoTemplate() {
+        return AjaxResult.success(JSONObject.parseObject(FeeTemplateConfig.storageAgreementTemplate(), new TypeReference<Map>() {
+        }));
+    }
 
     @ApiOperation("查询仓储协议列表")
     @PreAuthorize("@ss.hasPermi('business:storage_agreement:list')")
