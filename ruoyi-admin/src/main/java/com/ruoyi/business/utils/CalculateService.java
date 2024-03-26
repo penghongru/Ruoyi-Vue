@@ -4,7 +4,7 @@ import com.alibaba.fastjson2.JSONObject;
 import com.alibaba.fastjson2.TypeReference;
 import com.google.common.collect.ImmutableMap;
 import com.ruoyi.business.domain.Container;
-import com.ruoyi.business.domain.PurchaseOrder;
+import com.ruoyi.business.domain.FinanceAgreement;
 import com.ruoyi.business.domain.parse.FeeInfo;
 import com.ruoyi.business.domain.parse.StepFeeInfo;
 import com.ruoyi.business.domain.parse.SumFeeInfo;
@@ -13,6 +13,7 @@ import com.ruoyi.common.utils.StringUtils;
 import org.springframework.stereotype.Component;
 
 import java.util.*;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 @Component
@@ -28,35 +29,55 @@ public class CalculateService {
         if (purchaseOrderWrapper == null || StringUtils.isBlank(purchaseOrderWrapper.getFeeInfo())) {
             return;
         }
-        List<SumFeeInfo> sumFeeInfos = calFeeInfo(
-                ImmutableMap.of(
-                        "商品数量", Optional.of(purchaseOrderWrapper)
-                                .map(PurchaseOrderWrapper::getContainers)
-                                .map(List::size)
-                                .map(Double::valueOf)
-                                .orElse(0.0),
-                        "集装箱数量", Optional.of(purchaseOrderWrapper)
-                                .map(PurchaseOrderWrapper::getContainers)
-                                .map(Collection::stream)
-                                .orElse(Stream.empty())
-                                .mapToDouble(Container::getProductCount)
-                                .sum()
-                ),
-                Optional.of(purchaseOrderWrapper)
-                        .map(PurchaseOrder::getFeeInfo)
-                        .filter(StringUtils::isNotEmpty)
-                        .map(feeInfo -> JSONObject.parseObject(feeInfo, new TypeReference<List<FeeInfo>>() {
-                        }))
-                        .orElse(new ArrayList<>())
+        Map<String, Double> param = ImmutableMap.of(
+                "商品数量", Optional.of(purchaseOrderWrapper)
+                        .map(PurchaseOrderWrapper::getContainers)
+                        .map(List::size)
+                        .map(Double::valueOf)
+                        .orElse(0.0),
+                "集装箱数量", Optional.of(purchaseOrderWrapper)
+                        .map(PurchaseOrderWrapper::getContainers)
+                        .map(Collection::stream)
+                        .orElse(Stream.empty())
+                        .mapToDouble(Container::getProductCount)
+                        .sum()
         );
+        List<FeeInfo> feeInfos = Optional.of(purchaseOrderWrapper)
+                .map(PurchaseOrderWrapper::getFinanceAgreements)
+                .map(Collection::stream)
+                .orElse(Stream.empty())
+                .map(FinanceAgreement::getFeeDetail)
+                .filter(StringUtils::isNotEmpty)
+                .map(feeInfo -> JSONObject.parseObject(feeInfo, new TypeReference<List<FeeInfo>>() {
+                }))
+                .flatMap(Collection::stream)
+                .collect(Collectors.toList());
+        feeInfos.addAll(parseFeeInfo(purchaseOrderWrapper.getFeeInfo()));
+
+        List<SumFeeInfo> sumFeeInfos = calFeeInfo(param, feeInfos);
         SumFeeInfo total = new SumFeeInfo();
         total.setFeeName("总计");
         total.setValue(sumFeeInfos.stream().mapToDouble(SumFeeInfo::getValue).sum());
         sumFeeInfos.add(total);
-        purchaseOrderWrapper.setSumFeeInfos(sumFeeInfos);
+        // 合并不同融资协议中相同的费用条目
+        Map<String, SumFeeInfo> sumFeeInfoMap = new HashMap<>();
+        for (SumFeeInfo sumFeeInfo : sumFeeInfos) {
+            SumFeeInfo cacheInfo = sumFeeInfoMap.get(sumFeeInfo.getFeeName() + sumFeeInfo.getOriginId());
+            if (cacheInfo == null) {
+                sumFeeInfoMap.put(sumFeeInfo.getFeeName() + sumFeeInfo.getOriginId(), sumFeeInfo);
+            } else {
+                cacheInfo.setValue(cacheInfo.getValue() + sumFeeInfo.getValue());
+            }
+        }
+        purchaseOrderWrapper.setSumFeeInfos(new ArrayList<>(sumFeeInfoMap.values()));
     }
 
-    private List<SumFeeInfo> calFeeInfo(ImmutableMap<String, Double> param, List<FeeInfo> feeInfos) {
+    private List<FeeInfo> parseFeeInfo(String feeInfo) {
+        return JSONObject.parseObject(feeInfo, new TypeReference<List<FeeInfo>>() {
+        });
+    }
+
+    private List<SumFeeInfo> calFeeInfo(Map<String, Double> param, List<FeeInfo> feeInfos) {
         List<SumFeeInfo> result = new ArrayList<>();
         for (FeeInfo feeInfo : feeInfos) {
             SumFeeInfo sumFeeInfo = new SumFeeInfo();
@@ -76,7 +97,7 @@ public class CalculateService {
         return result;
     }
 
-    private void calCountFee(ImmutableMap<String, Double> param, FeeInfo feeInfo, SumFeeInfo sumFeeInfo) {
+    private void calCountFee(Map<String, Double> param, FeeInfo feeInfo, SumFeeInfo sumFeeInfo) {
         // 获取 阶梯区分值
         double diffValue = param.get(feeInfo.getDiff());
         // 获取 阶梯费用值
