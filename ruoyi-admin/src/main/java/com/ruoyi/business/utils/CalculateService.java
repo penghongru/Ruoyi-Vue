@@ -53,7 +53,7 @@ public class CalculateService {
                 .flatMap(Collection::stream)
                 .collect(Collectors.toList());
         feeInfos.addAll(parseFeeInfo(purchaseOrderWrapper.getFeeInfo()));
-
+        // 统计总费用
         List<SumFeeInfo> sumFeeInfos = calFeeInfo(param, feeInfos);
         SumFeeInfo total = new SumFeeInfo();
         total.setFeeName("总计");
@@ -70,51 +70,6 @@ public class CalculateService {
             }
         }
         purchaseOrderWrapper.setSumFeeInfos(new ArrayList<>(sumFeeInfoMap.values()));
-    }
-
-    private List<FeeInfo> parseFeeInfo(String feeInfo) {
-        return JSONObject.parseObject(feeInfo, new TypeReference<List<FeeInfo>>() {
-        });
-    }
-
-    private List<SumFeeInfo> calFeeInfo(Map<String, Double> param, List<FeeInfo> feeInfos) {
-        List<SumFeeInfo> result = new ArrayList<>();
-        for (FeeInfo feeInfo : feeInfos) {
-            SumFeeInfo sumFeeInfo = new SumFeeInfo();
-            sumFeeInfo.setOriginId(feeInfo.getOriginId());
-            sumFeeInfo.setOriginName(feeInfo.getOriginName());
-            sumFeeInfo.setFeeName(feeInfo.getFeeName());
-            switch (feeInfo.getFeeType()) {
-                case "固定值":
-                    sumFeeInfo.setValue(feeInfo.getStepList().get(0).getValue());
-                    break;
-                case "按数量计费":
-                    calCountFee(param, feeInfo, sumFeeInfo);
-                    break;
-            }
-            result.add(sumFeeInfo);
-        }
-        return result;
-    }
-
-    private void calCountFee(Map<String, Double> param, FeeInfo feeInfo, SumFeeInfo sumFeeInfo) {
-        // 获取 阶梯区分值
-        double diffValue = param.get(feeInfo.getDiff());
-        // 获取 阶梯费用值
-        double feeValue = 0;
-        for (StepFeeInfo stepFeeInfo : feeInfo.getStepList()) {
-            if (diffValue >= stepFeeInfo.getStart() && diffValue < stepFeeInfo.getEnd()) {
-                feeValue = stepFeeInfo.getValue();
-                break;
-            }
-        }
-        // 计算费用
-        for (Map.Entry<String, Double> entry : param.entrySet()) {
-            if (feeInfo.getSumType().contains(entry.getKey())) {
-                feeValue *= entry.getValue();
-            }
-        }
-        sumFeeInfo.setValue(feeValue);
     }
 
 
@@ -159,6 +114,57 @@ public class CalculateService {
      */
     public Map<String, Double> statisticsSalesOrder(SalesOrderWrapper salesOrderWrapper) {
         Map<String, Double> result = new HashMap<>();
+        return result;
+    }
+
+
+
+
+
+    private List<FeeInfo> parseFeeInfo(String feeInfo) {
+        return JSONObject.parseObject(feeInfo, new TypeReference<List<FeeInfo>>() {
+        });
+    }
+
+
+
+    private void calCountFee(Map<String, Double> param, FeeInfo feeInfo, SumFeeInfo sumFeeInfo) {
+        // 获取 阶梯区分值
+        double diffValue = param.get(feeInfo.getDiff());
+        // 获取 阶梯费用值
+        double feeValue = 0;
+        for (StepFeeInfo stepFeeInfo : feeInfo.getStepList()) {
+            if (diffValue >= stepFeeInfo.getStart() && diffValue < stepFeeInfo.getEnd()) {
+                feeValue = stepFeeInfo.getValue();
+                break;
+            }
+        }
+        // 计算费用
+        for (Map.Entry<String, Double> entry : param.entrySet()) {
+            if (feeInfo.getSumType().contains(entry.getKey())) {
+                feeValue *= entry.getValue();
+            }
+        }
+        sumFeeInfo.setValue(feeValue);
+    }
+
+    private List<SumFeeInfo> calFeeInfo(Map<String, Double> param, List<FeeInfo> feeInfos) {
+        List<SumFeeInfo> result = new ArrayList<>();
+        for (FeeInfo feeInfo : feeInfos) {
+            SumFeeInfo sumFeeInfo = new SumFeeInfo();
+            sumFeeInfo.setOriginId(feeInfo.getOriginId());
+            sumFeeInfo.setOriginName(feeInfo.getOriginName());
+            sumFeeInfo.setFeeName(feeInfo.getFeeName());
+            switch (feeInfo.getFeeType()) {
+                case "固定值":
+                    sumFeeInfo.setValue(feeInfo.getStepList().get(0).getValue());
+                    break;
+                case "按数量计费":
+                    calCountFee(param, feeInfo, sumFeeInfo);
+                    break;
+            }
+            result.add(sumFeeInfo);
+        }
         return result;
     }
 
