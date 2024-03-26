@@ -26,46 +26,48 @@
       <el-table-column align="center" type="selection" width="55"/>
       <el-table-column type="expand">
         <template slot-scope="scope">
-          <el-row :gutter="10" class="mb8">
-            <el-col :span="1.5">
-              <el-button
-                icon="el-icon-plus"
-                plain
-                size="mini"
-                type="primary"
-                @click="handleAddStepFeeInfo(scope.row)"
-              >新增阶梯
-              </el-button>
-            </el-col>
-            <el-col :span="1.5">
-              <el-button
-                icon="el-icon-delete"
-                plain
-                size="mini"
-                type="danger"
-                @click="handleDeleteStepFeeInfo(scope.row)"
-              >删除阶梯
-              </el-button>
-            </el-col>
-          </el-row>
-          <el-table :data="scope.row.stepList" height="25vh"  @selection-change="handleStepFeeInfoSelectionChange">
-            <el-table-column align="center" type="selection" width="55"/>
-            <el-table-column align="center" label="阶梯开始" prop="start">
-              <template slot-scope="scope">
-                <el-input-number v-model="scope.row.start"></el-input-number>
-              </template>
-            </el-table-column>
-            <el-table-column align="center" label="阶梯结束" prop="end">
-              <template slot-scope="scope">
-                <el-input-number v-model="scope.row.end"></el-input-number>
-              </template>
-            </el-table-column>
-            <el-table-column align="center" label="阶梯费用值" prop="value">
-              <template slot-scope="scope">
-                <el-input-number v-model="scope.row.value"></el-input-number>
-              </template>
-            </el-table-column>
-          </el-table>
+          <div style="padding: 20px;background-color: #f5efef">
+            <el-row :gutter="10" class="mb8">
+              <el-col :span="1.5">
+                <el-button
+                  icon="el-icon-plus"
+                  plain
+                  size="mini"
+                  type="primary"
+                  @click="handleAddStepFeeInfo(scope.row)"
+                >新增阶梯
+                </el-button>
+              </el-col>
+              <el-col :span="1.5">
+                <el-button
+                  icon="el-icon-delete"
+                  plain
+                  size="mini"
+                  type="danger"
+                  @click="handleDeleteStepFeeInfo(scope.row)"
+                >删除阶梯
+                </el-button>
+              </el-col>
+            </el-row>
+            <el-table :data="scope.row.stepList" height="25vh" @selection-change="handleStepFeeInfoSelectionChange">
+              <el-table-column align="center" type="selection" width="55"/>
+              <el-table-column align="center" label="阶梯开始" prop="start">
+                <template slot-scope="scope">
+                  <el-input-number v-model="scope.row.start"></el-input-number>
+                </template>
+              </el-table-column>
+              <el-table-column align="center" label="阶梯结束" prop="end">
+                <template slot-scope="scope">
+                  <el-input-number v-model="scope.row.end"></el-input-number>
+                </template>
+              </el-table-column>
+              <el-table-column align="center" label="阶梯费用值" prop="value">
+                <template slot-scope="scope">
+                  <el-input-number v-model="scope.row.value"></el-input-number>
+                </template>
+              </el-table-column>
+            </el-table>
+          </div>
         </template>
       </el-table-column>
       <el-table-column align="center" label="费用名称" prop="feeName">
@@ -164,11 +166,11 @@ export default {
     handleDeleteStepFeeInfo(row) {
       for (let i = 0; i < this.selection.selectStepFeeInfo.length; i++) {
         let temp = this.selection.selectStepFeeInfo[i];
-        let index = this.getStepFeeInfoIndex(temp,row.stepList)
-        row.stepList.splice(index,1)
+        let index = this.getStepFeeInfoIndex(temp, row.stepList)
+        row.stepList.splice(index, 1)
       }
     },
-    getStepFeeInfoIndex(stepFeeInfo,stepFeeInfos) {
+    getStepFeeInfoIndex(stepFeeInfo, stepFeeInfos) {
       for (let i = 0; i < stepFeeInfos.length; i++) {
         let temp = stepFeeInfos[i];
         if (temp.start === stepFeeInfo.start && temp.end === stepFeeInfo.end && temp.value === stepFeeInfo.value) {
@@ -180,7 +182,7 @@ export default {
       for (let i = 0; i < this.selection.selectFeeInfo.length; i++) {
         let temp = this.selection.selectFeeInfo[i];
         let index = this.getFeeInfoIndex(temp);
-        this.feeInfoList.splice(index,1)
+        this.feeInfoList.splice(index, 1)
       }
 
     },
