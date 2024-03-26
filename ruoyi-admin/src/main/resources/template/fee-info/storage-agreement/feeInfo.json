@@ -19,11 +19,11 @@
       "feeName": "超期费",
       "sumType": "商品数量,天数",
       "feeType": "按数量计费",
+      "diff": "天数",
       "originName": null,
       "originId": null,
       "stepList": [
         {
-          "diff": "天数",
           "start": 0,
           "end": 99999999,
           "value": 10
@@ -34,11 +34,11 @@
       "feeName": "装箱费",
       "sumType": "集装箱数量",
       "feeType": "按数量计费",
+      "diff": "集装箱数量",
       "originName": null,
       "originId": null,
       "stepList": [
         {
-          "diff": "集装箱数量",
           "start": 0,
           "end": 99999999,
           "value": 20
@@ -50,10 +50,10 @@
       "feeType": "固定值",
       "sumType": "固定值",
       "originName": null,
+      "diff": "",
       "originId": null,
       "stepList": [
         {
-          "diff": "",
           "start": 0,
           "end": 99999999,
           "value": 5
@@ -64,11 +64,11 @@
       "feeName": "过磅费",
       "feeType": "按数量计费",
       "sumType": "集装箱数量",
+      "diff": "集装箱数量",
       "originName": null,
       "originId": null,
       "stepList": [
         {
-          "diff": "集装箱数量",
           "start": 0,
           "end": 99999999,
           "value": 7

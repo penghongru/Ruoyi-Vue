@@ -20,6 +20,8 @@ public class FeeInfo {
     private String originName;
     @ApiModelProperty("费用收取单位id")
     private Long originId;
+    @ApiModelProperty("阶梯区分参数")
+    private String diff;
     @ApiModelProperty("阶梯费用信息")
     private List<StepFeeInfo> stepList;
 
@@ -28,52 +30,12 @@ public class FeeInfo {
         });
     }
 
+    public String getDiff() {
+        return diff;
+    }
 
-    @ApiModel("阶梯费用模型")
-    public static class StepFeeInfo {
-        @ApiModelProperty("阶梯区分参数")
-        private String diff;
-        @ApiModelProperty("阶梯开始值")
-        private Double start;
-        @ApiModelProperty("阶梯结束值")
-        private Double end;
-        @ApiModelProperty("当前阶梯名称")
-        private String value;
-
-        public StepFeeInfo() {
-        }
-
-        public String getDiff() {
-            return diff;
-        }
-
-        public void setDiff(String diff) {
-            this.diff = diff;
-        }
-
-        public Double getStart() {
-            return start;
-        }
-
-        public void setStart(Double start) {
-            this.start = start;
-        }
-
-        public Double getEnd() {
-            return end;
-        }
-
-        public void setEnd(Double end) {
-            this.end = end;
-        }
-
-        public String getValue() {
-            return value;
-        }
-
-        public void setValue(String value) {
-            this.value = value;
-        }
+    public void setDiff(String diff) {
+        this.diff = diff;
     }
 
 

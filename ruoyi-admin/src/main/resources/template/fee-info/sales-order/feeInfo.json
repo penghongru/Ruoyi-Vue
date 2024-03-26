@@ -19,11 +19,11 @@
       "feeName": "销售单价",
       "sumType": "商品数量",
       "feeType": "按数量计费",
+      "diff": "商品数量",
       "originName": null,
       "originId": null,
       "stepList": [
         {
-          "diff": "商品数量",
           "start": 0,
           "end": 99999999,
           "value": 10
@@ -34,11 +34,11 @@
       "feeName": "预提资粮风险金",
       "sumType": "固定值",
       "feeType": "固定值",
+      "diff": "",
       "originName": null,
       "originId": null,
       "stepList": [
         {
-          "diff": "",
           "start": 0,
           "end": 99999999,
           "value": 10
@@ -49,11 +49,11 @@
       "feeName": "预提资金利息",
       "sumType": "固定值",
       "feeType": "固定值",
+      "diff": "",
       "originName": null,
       "originId": null,
       "stepList": [
         {
-          "diff": "",
           "start": 0,
           "end": 99999999,
           "value": 10

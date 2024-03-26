@@ -6,12 +6,10 @@
   "sumTypes": [
     "固定值",
     "商品数量",
-    "集装箱数量",
-    "天数"
+    "集装箱数量"
   ],
   "diffType": [
     "商品数量",
-    "天数",
     "集装箱数量"
   ],
   "feeInfoList": [
@@ -19,11 +17,11 @@
       "feeName": "商品采购价",
       "sumType": "商品数量",
       "feeType": "按数量计费",
+      "diff": "商品数量",
       "originName": null,
       "originId": null,
       "stepList": [
         {
-          "diff": "天数",
           "start": 0,
           "end": 99999999,
           "value": 10

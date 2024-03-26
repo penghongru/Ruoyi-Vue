@@ -19,11 +19,11 @@
       "feeName": "过磅费",
       "sumType": "固定值",
       "feeType": "固定值",
+      "diff": "天数",
       "originName": null,
       "originId": null,
       "stepList": [
         {
-          "diff": "天数",
           "start": 0,
           "end": 99999999,
           "value": 10
@@ -34,11 +34,11 @@
       "feeName": "过筛费",
       "sumType": "固定值",
       "feeType": "固定值",
+      "diff": "天数",
       "originName": null,
       "originId": null,
       "stepList": [
         {
-          "diff": "天数",
           "start": 0,
           "end": 99999999,
           "value": 20
@@ -49,11 +49,11 @@
       "feeName": "超掉量扣款",
       "feeType": "固定值",
       "sumType": "固定值",
+      "diff": "天数",
       "originName": null,
       "originId": null,
       "stepList": [
         {
-          "diff": "天数",
           "start": 0,
           "end": 99999999,
           "value": 5

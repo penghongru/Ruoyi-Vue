@@ -19,11 +19,11 @@
       "feeName": "租金",
       "sumType": "固定值",
       "feeType": "固定值",
+      "diff": "天数",
       "originName": null,
       "originId": null,
       "stepList": [
         {
-          "diff": "天数",
           "start": 0,
           "end": 99999999,
           "value": 10
@@ -34,11 +34,11 @@
       "feeName": "利息",
       "sumType": "产品数量,天数",
       "feeType": "按数量计费",
+      "diff": "天数",
       "originName": null,
       "originId": null,
       "stepList": [
         {
-          "diff": "天数",
           "start": 0,
           "end": 99999999,
           "value": 20
@@ -49,11 +49,11 @@
       "feeName": "利润",
       "feeType": "按数量计费",
       "sumType": "商品数量",
+      "diff": "天数",
       "originName": null,
       "originId": null,
       "stepList": [
         {
-          "diff": "天数",
           "start": 0,
           "end": 99999999,
           "value": 5
@@ -64,11 +64,11 @@
       "feeName": "仓储",
       "feeType": "按数量计费",
       "sumType": "商品数量",
+      "diff": "天数",
       "originName": null,
       "originId": null,
       "stepList": [
         {
-          "diff": "天数",
           "start": 0,
           "end": 99999999,
           "value": 7
