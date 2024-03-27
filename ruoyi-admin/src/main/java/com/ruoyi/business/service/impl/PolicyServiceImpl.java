@@ -267,6 +267,8 @@ public class PolicyServiceImpl implements IPolicyService {
             peacePdfParseService.parseCompulsoryTrafficInsurance(content,policy);
         } else if ("5".equals(policy.getPolicyBrand()) && "2".equals(policy.getPolicyType())) {
             peacePdfParseService.parseCommercialInsurance(content,policy);
+        }else if ("5".equals(policy.getPolicyBrand()) && "3".equals(policy.getPolicyType())) {
+            peacePdfParseService.parserEnergyCommercialInsurance(content,policy);
         }
         LOGGER.info(JSONObject.toJSONString(policy));
         insertPolicy(policy);
