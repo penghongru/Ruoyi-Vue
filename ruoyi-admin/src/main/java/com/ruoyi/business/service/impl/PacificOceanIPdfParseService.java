@@ -105,7 +105,7 @@ public class PacificOceanIPdfParseService implements IPdfParseService {
         setPolicyProperty(content, "投保人手机号码： [0-9*]{0,}", "投保人手机号码： ", policy::setPolicyPhone);
         setPolicyProperty(content, "受益人：[一-龥]{0,}", "受益人：", policy::setBeneficiaryType);
         setPolicyProperty(content, "购买份数：[0-9]{0,}", "购买份数：", value -> policy.setBuyCopies(Long.parseLong(value)));
-        setPolicyProperty(content, "车牌号: [a-zA-Z0-9]{0,}", "车牌号: ", policy::setPlateNumber);
+        setPolicyProperty(content, "车牌号: [a-zA-Z0-9-]{0,}", "车牌号: ", policy::setPlateNumber);
         setPolicyProperty(content, "车架号: [a-zA-Z0-9]{0,}", "车架号: ", policy::setFrameNumber);
         setPolicyProperty(content, "发动机号: [a-zA-Z0-9-]{0,}", "发动机号: ", policy::setEngineNumber);
         setPolicyProperty(content, "核定座位数: [0-9]{0,}", "核定座位数: ", value -> policy.setSeatsNumber(Long.parseLong(value)));

@@ -59,6 +59,8 @@ public class ChinaSafeIPdfParseService implements IPdfParseService {
         );
         setPolicyProperty(
                 content,ImmutableMap.of(
+                        "[0-9a-zA-Z]+ [0-9/]+ 核定载客/核定载质量",
+                        " [0-9/]+ 核定载客/核定载质量",
                         "行驶区域 平均年行驶里程 [A-Za-z0-9 ]{0,}[()a-zA-Z0-9]{0,} [a-zA-Z0-9]{0,}",
                         "行驶区域 平均年行驶里程 [A-Za-z0-9 ]{0,}[()a-zA-Z0-9]{0,} "
                 ),
@@ -87,12 +89,6 @@ public class ChinaSafeIPdfParseService implements IPdfParseService {
                 "平均年行驶里程  [ (a-zA-Z0-9.]{0,}[)]{0,}",
                 "平均年行驶里程  [一-龥]{0,}  ",
                 policy::setBrandModel
-        );
-        setPolicyProperty(
-                content,
-                "平均年行驶里程  [ (a-zA-Z0-9.]{0,}[)]{0,}  [a-zA-Z0-9]{0,}",
-                "平均年行驶里程  [ (a-zA-Z0-9.]{0,}[)]{0,}  ",
-                policy::setFrameNumber
         );
         setPolicyProperty(
                 content,
@@ -286,8 +282,7 @@ public class ChinaSafeIPdfParseService implements IPdfParseService {
                 "车架号:  [a-zA-Z0-9]{0,}", "车架号:  ",
                 "车架号: [0-9A-Z]{0,}", "车架号: "
         ), policy::setFrameNumber);
-        setPolicyProperty(content, "社保：[一-龥]{0,}", "社保：", policy::setSocialSecurity);
-        setPolicyProperty(content, "社保：[一-龥]{0,};  [一-龥]{0,}", "社保：[一-龥]{0,};  ", policy::setBeneficiaryType);
+        setPolicyProperty(content, ImmutableMap.of("社保：[一-龥]{0,}", "社保：","社保：[一-龥]{0,};  [一-龥]{0,}", "社保：[一-龥]{0,};  "), policy::setSocialSecurity);
         setPolicyProperty(content, "（小写）RMB[0-9.]{0,}", "（小写）RMB", policy::setInsuranceFee);
         setPolicyProperty(content, "税额：[0-9.]{0,}", "税额：", policy::setTax);
         setPolicyProperty(content, "争议解决方式  [一-龥]{0,2} ", "争议解决方式  ", policy::setDisputeResolution);
