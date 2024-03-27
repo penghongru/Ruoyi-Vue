@@ -49,7 +49,7 @@ user:
 spring:
   cache:
     # 指定缓存类型 ehcache 本地缓存 redis 缓存
-    type: ehcache
+    type: redis
     ehcache:
       config: classpath:ehcache.xml
     redis:
@@ -141,3 +141,7 @@ xss:
   excludes: /system/notice
   # 匹配链接
   urlPatterns: /system/*,/monitor/*,/tool/*
+
+# 图片文字识别
+tess4j:
+  data-path: E:/tools/test4j/train_data
