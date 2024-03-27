@@ -1,9 +1,12 @@
 package com.ruoyi.common.utils;
 
+import java.util.Collection;
+import java.util.List;
+import com.alibaba.fastjson2.JSONArray;
 import com.ruoyi.common.constant.CacheConstants;
 import com.ruoyi.common.core.domain.entity.SysDictData;
-import org.springframework.cache.Cache;
-import java.util.List;
+import com.ruoyi.common.core.redis.RedisCache;
+import com.ruoyi.common.utils.spring.SpringUtils;
 
 /**
  * 字典工具类
@@ -25,7 +28,7 @@ public class DictUtils
      */
     public static void setDictCache(String key, List<SysDictData> dictDatas)
     {
-        getDictCacheKey().put(key, dictDatas);
+        SpringUtils.getBean(RedisCache.class).setCacheObject(getCacheKey(key), dictDatas);
     }
 
     /**
@@ -34,13 +37,12 @@ public class DictUtils
      * @param key 参数键
      * @return dictDatas 字典数据列表
      */
-    @SuppressWarnings("unchecked")
     public static List<SysDictData> getDictCache(String key)
     {
-        List<SysDictData> arrayCache = (List<SysDictData>) getDictCacheKey().get(key, List.class);
+        JSONArray arrayCache = SpringUtils.getBean(RedisCache.class).getCacheObject(getCacheKey(key));
         if (StringUtils.isNotNull(arrayCache))
         {
-            return arrayCache;
+            return arrayCache.toList(SysDictData.class);
         }
         return null;
     }
@@ -81,6 +83,7 @@ public class DictUtils
     {
         StringBuilder propertyString = new StringBuilder();
         List<SysDictData> datas = getDictCache(dictType);
+
         if (StringUtils.isNotNull(datas))
         {
             if (StringUtils.containsAny(separator, dictValue))
@@ -123,6 +126,7 @@ public class DictUtils
     {
         StringBuilder propertyString = new StringBuilder();
         List<SysDictData> datas = getDictCache(dictType);
+
         if (StringUtils.containsAny(separator, dictLabel) && StringUtils.isNotEmpty(datas))
         {
             for (SysDictData dict : datas)
@@ -157,7 +161,7 @@ public class DictUtils
      */
     public static void removeDictCache(String key)
     {
-        getDictCacheKey().evict(key);
+        SpringUtils.getBean(RedisCache.class).deleteObject(getCacheKey(key));
     }
 
     /**
@@ -165,16 +169,18 @@ public class DictUtils
      */
     public static void clearDictCache()
     {
-        getDictCacheKey().clear();
+        Collection<String> keys = SpringUtils.getBean(RedisCache.class).keys(CacheConstants.SYS_DICT_KEY + "*");
+        SpringUtils.getBean(RedisCache.class).deleteObject(keys);
     }
 
     /**
-     * 获取dict缓存
+     * 设置cache key
      * 
-     * @return 缓存Cache
+     * @param configKey 参数键
+     * @return 缓存键key
      */
-    public static Cache getDictCacheKey()
+    public static String getCacheKey(String configKey)
     {
-        return CacheUtils.getCache(CacheConstants.SYS_DICT_KEY);
+        return CacheConstants.SYS_DICT_KEY + configKey;
     }
 }

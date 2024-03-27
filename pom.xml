@@ -184,13 +184,6 @@
                 <version>${ruoyi.version}</version>
             </dependency>
 
-            <!-- SpringCache的依赖配置 -->
-            <dependency>
-                <groupId>org.springframework.boot</groupId>
-                <artifactId>spring-boot-starter-cache</artifactId>
-                <version>2.5.15</version>
-            </dependency>
-
         </dependencies>
     </dependencyManagement>
 
