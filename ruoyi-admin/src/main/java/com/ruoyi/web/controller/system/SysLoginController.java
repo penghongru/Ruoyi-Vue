@@ -48,14 +48,6 @@ public class SysLoginController
         return ajax;
     }
 
-    @PostMapping("/wx/login/phone")
-    public AjaxResult wxLoginByPhone(@RequestBody LoginBody loginBody) {
-        AjaxResult ajax = AjaxResult.success();
-        String token = loginService.loginByWxPhone(loginBody);
-        ajax.put(Constants.TOKEN, token);
-        return ajax;
-    }
-
     /**
      * 获取用户信息
      * 
