@@ -16,6 +16,7 @@ import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.bean.BeanUtils;
 import com.ruoyi.common.utils.ip.IpUtils;
 import com.ruoyi.common.utils.uuid.UUID;
+import com.ruoyi.framework.constants.FieldConstant;
 import com.ruoyi.framework.manager.AsyncManager;
 import com.ruoyi.framework.manager.factory.AsyncFactory;
 import com.ruoyi.framework.security.context.AuthenticationContextHolder;
@@ -62,7 +63,7 @@ public class SysLoginService
     private SysRegisterService registerService;
 
     public String login(String username, String password, String code, String uuid) {
-        return login(username, password, code, uuid, "0");
+        return login(username, password, code, uuid, FieldConstant.Userlogin.MANAGE_LOGIN);
     }
 
     /**
@@ -76,10 +77,12 @@ public class SysLoginService
      */
     public String login(String username, String password, String code, String uuid, String userType)
     {
-        // 验证码校验
-        validateCaptcha(username, code, uuid);
-        // 登录前置校验
-        loginPreCheck(username, password);
+        if (FieldConstant.Userlogin.MANAGE_LOGIN.equals(userType)) {
+            // 验证码校验
+            validateCaptcha(username, code, uuid);
+            // 登录前置校验
+            loginPreCheck(username, password);
+        }
         // 用户验证
         Authentication authentication = null;
         try
@@ -201,8 +204,7 @@ public class SysLoginService
                 .orElse(Stream.empty())
                 .findFirst()
                 .orElseGet(() -> registerUserByPhone(loginBody, phone));
-        return login(sysUser.getUserName(), sysUser.getPassword(), loginBody.getCode(),
-                loginBody.getUuid());
+        return login(sysUser.getUserName(), sysUser.getPassword(),null, loginBody.getUuid(),"1");
     }
 
     @Transactional
