@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class ServerController {
     @PreAuthorize("@ss.hasPermi('monitor:server:list')")
     @GetMapping()
-    public AjaxResult getInfo() throws Exception {
+    public AjaxResult getInfo() {
         Server server = new Server();
         server.copyTo();
         return AjaxResult.success(server);

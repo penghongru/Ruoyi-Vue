@@ -5,6 +5,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.http.*;
 import org.springframework.web.client.RestTemplate;
 
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -99,15 +100,15 @@ public class WxAuthLoginUtils {
             String userInfo = restTemplate.getForObject(userInfoUrl, String.class, params3);
             JSONObject userInfoJSON = JSONObject.parseObject(userInfo);
             //省份
-            String province = new String(String.valueOf(userInfoJSON.get("province")).getBytes("ISO8859-1"), "UTF-8");
+            String province = new String(String.valueOf(userInfoJSON.get("province")).getBytes("ISO8859-1"), StandardCharsets.UTF_8);
             //微信昵称
-            String nickname = new String(String.valueOf(userInfoJSON.get("nickname")).getBytes("ISO8859-1"), "UTF-8");
+            String nickname = new String(String.valueOf(userInfoJSON.get("nickname")).getBytes("ISO8859-1"), StandardCharsets.UTF_8);
             //微信头像地址
             String avatarUrl = String.valueOf(userInfoJSON.get("avatarUrl"));
             //城市
-            String city = new String(String.valueOf(userInfoJSON.get("city")).getBytes("ISO8859-1"), "UTF-8");
+            String city = new String(String.valueOf(userInfoJSON.get("city")).getBytes("ISO8859-1"), StandardCharsets.UTF_8);
             //国家
-            String country = new String(String.valueOf(userInfoJSON.get("country")).getBytes("ISO8859-1"), "UTF-8");
+            String country = new String(String.valueOf(userInfoJSON.get("country")).getBytes("ISO8859-1"), StandardCharsets.UTF_8);
             //性别
             String gender = String.valueOf(userInfoJSON.get("gender"));
             //语言
@@ -151,9 +152,8 @@ public class WxAuthLoginUtils {
             if (errcode.equals(0)) {
                 String phone = jsonObject.getString("phone_info");
                 JSONObject phoneObject = JSONObject.parseObject(phone);
-                String phoneNumber = phoneObject.getString("phoneNumber");
 
-                return phoneNumber;
+                return phoneObject.getString("phoneNumber");
             }
             return "error";
 
