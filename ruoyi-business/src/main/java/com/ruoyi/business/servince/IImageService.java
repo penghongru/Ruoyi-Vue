@@ -11,13 +11,24 @@ import java.io.IOException;
 import java.io.InputStream;
 
 public interface IImageService {
-    String recognizeText(BufferedImage bufferedImage) throws TesseractException;
+    String recognizeSimText(BufferedImage bufferedImage) throws TesseractException;
 
-    default String recognizeText(InputStream is) throws IOException, TesseractException {
-        return recognizeText(ImageIO.read(is));
+    default String recognizeSimText(InputStream is) throws IOException, TesseractException {
+        return recognizeSimText(ImageIO.read(is));
     }
 
-    default String recognizeText(MultipartFile multipartFile) throws IOException, TesseractException {
-        return recognizeText(new ByteArrayInputStream(multipartFile.getBytes()));
+    default String recognizeSimText(MultipartFile multipartFile) throws IOException, TesseractException {
+        return recognizeSimText(new ByteArrayInputStream(multipartFile.getBytes()));
     }
+
+    String recognizeTraText(BufferedImage bufferedImage) throws TesseractException;
+
+    default String recognizeTraText(InputStream is) throws IOException, TesseractException {
+        return recognizeTraText(ImageIO.read(is));
+    }
+
+    default String recognizeTraText(MultipartFile multipartFile) throws IOException, TesseractException {
+        return recognizeTraText(new ByteArrayInputStream(multipartFile.getBytes()));
+    }
+
 }

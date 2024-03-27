@@ -11,11 +11,18 @@ import java.awt.image.BufferedImage;
 @Service
 public class IImageServiceImpl implements IImageService {
 
-    @Resource
-    private Tesseract tesseract;
+    @Resource(name = "sim")
+    private Tesseract tesseractSim;
+    @Resource(name = "tra")
+    private Tesseract tesseractTra;
 
     @Override
-    public String recognizeText(BufferedImage bufferedImage) throws TesseractException {
-        return tesseract.doOCR(bufferedImage);
+    public String recognizeSimText(BufferedImage bufferedImage) throws TesseractException {
+        return tesseractSim.doOCR(bufferedImage);
+    }
+
+    @Override
+    public String recognizeTraText(BufferedImage bufferedImage) throws TesseractException {
+        return tesseractTra.doOCR(bufferedImage);
     }
 }

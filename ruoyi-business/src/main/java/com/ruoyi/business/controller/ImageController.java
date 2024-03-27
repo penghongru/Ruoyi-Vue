@@ -6,10 +6,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import net.sourceforge.tess4j.TesseractException;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestPart;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
@@ -24,10 +21,19 @@ public class ImageController {
     private IImageService imageService;
 
     @ApiOperation("识别图片中的文字")
-    @PostMapping("/recognize/text")
+    @PostMapping("/recognize/text/{language}")
     public AjaxResult recognizeImageText(
-            @ApiParam(value = "待识别的图片文件",required = true) @RequestPart MultipartFile file) throws TesseractException, IOException {
-        return AjaxResult.success(imageService.recognizeText(file));
+            @ApiParam(value = "待识别的图片文件",required = true) @RequestPart MultipartFile file, @PathVariable("language") String language) throws TesseractException, IOException {
+        String result = "空";
+        switch (language) {
+            case "sim":
+                result = imageService.recognizeSimText(file);
+                break;
+            case "tra":
+                result = imageService.recognizeTraText(file);
+                break;
+        }
+        return AjaxResult.success(result);
     }
 
 }
