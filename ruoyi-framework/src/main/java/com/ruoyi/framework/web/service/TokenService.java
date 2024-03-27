@@ -23,6 +23,16 @@ import eu.bitwalker.useragentutils.UserAgent;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
+import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 /**
  * token验证处理
@@ -31,10 +41,8 @@ import io.jsonwebtoken.SignatureAlgorithm;
  */
 @Component
 public class TokenService {
-    protected static final long MILLIS_SECOND = 1000;
-    protected static final long MILLIS_MINUTE = 60 * MILLIS_SECOND;
     private static final Logger log = LoggerFactory.getLogger(TokenService.class);
-    private static final Long MILLIS_MINUTE_TEN = 20 * 60 * 1000L;
+
     // 令牌自定义标识
     @Value("${token.header}")
     private String header;
@@ -42,9 +50,18 @@ public class TokenService {
     @Value("${token.secret}")
     private String secret;
     // 令牌有效期（默认30分钟）
-    @Value("${token.expireTime}")
-    private int expireTime;
-    @Autowired
+    @Value("${token.customerExpireTime}")
+    private int customerExpireTime;
+
+    protected static final long MILLIS_SECOND = 1000;
+
+    protected static final long MILLIS_MINUTE = 60 * MILLIS_SECOND;
+
+    protected static final long MILLIS_HOUR = 60 * MILLIS_MINUTE;
+
+    protected static final long MILLIS_DAY = 24 * MILLIS_HOUR;
+
+    @Resource
     private RedisCache redisCache;
 
     /**
@@ -99,22 +116,20 @@ public class TokenService {
         loginUser.setToken(token);
         setUserAgent(loginUser);
         refreshToken(loginUser);
-
         Map<String, Object> claims = new HashMap<>();
         claims.put(Constants.LOGIN_USER_KEY, token);
         return createToken(claims);
     }
 
     /**
-     * 验证令牌有效期，相差不足20分钟，自动刷新缓存
+     * 验证令牌有效期，相差不足3天，自动刷新缓存
      *
-     * @param loginUser
-     * @return 令牌
+     * @param loginUser 登录用户信息
      */
     public void verifyToken(LoginUser loginUser) {
         long expireTime = loginUser.getExpireTime();
         long currentTime = System.currentTimeMillis();
-        if (expireTime - currentTime <= MILLIS_MINUTE_TEN) {
+        if (expireTime - currentTime <= 3 * MILLIS_DAY) {
             refreshToken(loginUser);
         }
     }
@@ -126,10 +141,10 @@ public class TokenService {
      */
     public void refreshToken(LoginUser loginUser) {
         loginUser.setLoginTime(System.currentTimeMillis());
-        loginUser.setExpireTime(loginUser.getLoginTime() + expireTime * MILLIS_MINUTE);
+        loginUser.setExpireTime(loginUser.getLoginTime() + customerExpireTime * MILLIS_DAY);
         // 根据uuid将loginUser缓存
         String userKey = getTokenKey(loginUser.getToken());
-        redisCache.setCacheObject(userKey, loginUser, expireTime, TimeUnit.MINUTES);
+        redisCache.setCacheObject(userKey, loginUser, customerExpireTime, TimeUnit.DAYS);
     }
 
     /**
@@ -185,7 +200,7 @@ public class TokenService {
     /**
      * 获取请求token
      *
-     * @param request
+     * @param request 网络请求
      * @return token
      */
     private String getToken(HttpServletRequest request) {

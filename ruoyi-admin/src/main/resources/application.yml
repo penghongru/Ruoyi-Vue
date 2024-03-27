@@ -3,7 +3,7 @@ ruoyi:
   # 名称
   name: RuoYi
   # 版本
-  version: 3.8.6
+  version: 3.8.7
   # 版权年份
   copyrightYear: 2023
   # 实例演示开关
@@ -97,9 +97,7 @@ token:
   header: Authorization
   # 令牌密钥
   secret: abcdefghijklmnopqrstuvwxyz
-  # 令牌有效期（默认30分钟）
-  expireTime: 30
-  # C端用户令牌有效期 (默认30天)
+  # 令牌有效期 (默认30天)
   customerExpireTime: 30
 
 # MyBatis配置
@@ -132,3 +130,7 @@ xss:
   excludes: /system/notice
   # 匹配链接
   urlPatterns: /system/*,/monitor/*,/tool/*
+
+# 图片文字识别
+tess4j:
+  data-path: E:/tools/test4j/train_data
