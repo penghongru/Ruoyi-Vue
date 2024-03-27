@@ -1,11 +1,11 @@
 package com.ruoyi.business.servince.impl;
 
 import com.ruoyi.business.servince.IImageService;
+import jakarta.annotation.Resource;
 import net.sourceforge.tess4j.Tesseract;
 import net.sourceforge.tess4j.TesseractException;
 import org.springframework.stereotype.Service;
 
-import javax.annotation.Resource;
 import java.awt.image.BufferedImage;
 
 @Service
