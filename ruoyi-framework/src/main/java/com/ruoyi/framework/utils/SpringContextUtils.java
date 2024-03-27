@@ -14,16 +14,16 @@ import jakarta.servlet.http.HttpServletRequest;
 public class SpringContextUtils implements ApplicationContextAware {
     private static ApplicationContext applicationContext;
 
-    public void setApplicationContext(ApplicationContext applicationContext) throws BeansException {
-        SpringContextUtils.applicationContext = applicationContext;
-    }
-
     public static ApplicationContext getApplicationContext() {
         return applicationContext;
     }
 
+    public void setApplicationContext(ApplicationContext applicationContext) throws BeansException {
+        SpringContextUtils.applicationContext = applicationContext;
+    }
+
     public static HttpServletRequest getHttpServletRequest() {
-        return ((ServletRequestAttributes)RequestContextHolder.getRequestAttributes()).getRequest();
+        return ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest();
     }
 
     public static String getDomain() {
@@ -42,10 +42,10 @@ public class SpringContextUtils implements ApplicationContextAware {
     }
 
     public static <T> T getBean(Class<T> clazz) {
-        return (T)getApplicationContext().getBean(clazz);
+        return (T) getApplicationContext().getBean(clazz);
     }
 
     public static <T> T getBean(String name, Class<T> clazz) {
-        return (T)getApplicationContext().getBean(name, clazz);
+        return (T) getApplicationContext().getBean(name, clazz);
     }
 }

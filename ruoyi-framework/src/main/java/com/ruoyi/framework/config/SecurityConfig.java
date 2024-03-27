@@ -28,8 +28,7 @@ import com.ruoyi.framework.security.handle.LogoutSuccessHandlerImpl;
  */
 @EnableMethodSecurity(prePostEnabled = true, securedEnabled = true)
 @Configuration
-public class SecurityConfig
-{
+public class SecurityConfig {
     /**
      * 自定义用户认证逻辑
      */
@@ -71,8 +70,7 @@ public class SecurityConfig
      * @throws Exception
      */
     @Bean
-    AuthenticationManager authenticationManager()
-    {
+    AuthenticationManager authenticationManager() {
         DaoAuthenticationProvider daoAuthenticationProvider = new DaoAuthenticationProvider();
         // 身份认证接口
         daoAuthenticationProvider.setUserDetailsService(userDetailsService);
@@ -96,8 +94,7 @@ public class SecurityConfig
      * authenticated | 用户登录后可访问
      */
     @Bean
-    SecurityFilterChain filterChain(HttpSecurity httpSecurity) throws Exception
-    {
+    SecurityFilterChain filterChain(HttpSecurity httpSecurity) throws Exception {
         return httpSecurity
                 // CSRF禁用，因为不使用session
                 .csrf(csrf -> csrf.disable())
@@ -132,8 +129,7 @@ public class SecurityConfig
      * 强散列哈希加密实现
      */
     @Bean
-    public BCryptPasswordEncoder bCryptPasswordEncoder()
-    {
+    public BCryptPasswordEncoder bCryptPasswordEncoder() {
         return new BCryptPasswordEncoder();
     }
 }

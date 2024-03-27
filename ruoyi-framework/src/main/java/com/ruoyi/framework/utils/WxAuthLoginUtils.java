@@ -10,6 +10,7 @@ import java.util.Map;
 
 /**
  * 微信小程序登录工具类
+ *
  * @author liu xiang ming
  */
 public class WxAuthLoginUtils {
@@ -17,9 +18,10 @@ public class WxAuthLoginUtils {
 
     /**
      * 用户微信用户临时凭证code获取微信用户在小程序中的openid(未加密)
+     *
      * @return
      */
-    public String getWxUserOpenIdByCode(String appId,String appSecret,String code){
+    public String getWxUserOpenIdByCode(String appId, String appSecret, String code) {
         RestTemplate restTemplate = SpringContextUtils.getBean(RestTemplate.class);
         //小程序唯一标识   (在微信小程序管理后台获取)
 //        String wxspAppid = appId;
@@ -31,15 +33,15 @@ public class WxAuthLoginUtils {
         String sessionUrl = "https://api.weixin.qq.com/sns/jscode2session?appid={appId}&&secret={secret}&js_code={code}&grant_type={grant_type}";
         Map<String, Object> params1 = new HashMap<>();
         //注入参数1
-        params1.put("appId",appId);
-        params1.put("secret",appSecret);
-        params1.put("code",code);
-        params1.put("grant_type",grant_type);
+        params1.put("appId", appId);
+        params1.put("secret", appSecret);
+        params1.put("code", code);
+        params1.put("grant_type", grant_type);
         //请求
         String sr = restTemplate.getForObject(sessionUrl, String.class, params1);
         //用户信息String解析成JSON对象
         JSONObject userJSON = JSONObject.parseObject(sr);
-        if (userJSON!=null&&!userJSON.containsKey("openid")){
+        if (userJSON != null && !userJSON.containsKey("openid")) {
             return "error";
         }
         //获取小程序用户的session_key
@@ -49,19 +51,19 @@ public class WxAuthLoginUtils {
     }
 
 
-
     /**
      * 获取微信小程序用户访问access_token
+     *
      * @return
      */
-    public  String getWxAccessToken(String appId,String appSecret){
+    public String getWxAccessToken(String appId, String appSecret) {
         RestTemplate restTemplate = SpringContextUtils.getBean(RestTemplate.class);
         //首次登录，获取微信用户的access_token
         String tokenUrl = "https://api.weixin.qq.com/cgi-bin/token?appid={appId}&&secret={secret}&grant_type={grant_type}";
         Map<String, Object> params2 = new HashMap<>();
-        params2.put("appId",appId);
-        params2.put("secret",appSecret);
-        params2.put("grant_type","client_credential");
+        params2.put("appId", appId);
+        params2.put("secret", appSecret);
+        params2.put("grant_type", "client_credential");
         String tokenResponse = restTemplate.getForObject(tokenUrl, String.class, params2);
         JSONObject tokenJSON = JSONObject.parseObject(tokenResponse);
 
@@ -74,15 +76,15 @@ public class WxAuthLoginUtils {
     }
 
 
-
     /**
      * 通过微信用户在小程序中的openId获取用户信息（openId已加密）
+     *
      * @param appId
      * @param appSecret
      * @param code
      * @return
      */
-    public  WxUserInfo getWxUserInfoByOpenId(String appId,String appSecret,String code){
+    public WxUserInfo getWxUserInfoByOpenId(String appId, String appSecret, String code) {
         try {
             String openid = getWxUserOpenIdByCode(appId, appSecret, code);
             String access_token = getWxAccessToken(appId, appSecret);
@@ -91,26 +93,26 @@ public class WxAuthLoginUtils {
             String userInfoUrl = "https://api.weixin.qq.com/sns/userinfo?access_token={access_token}&openid={openid}&lang={lang}";
 //        String userInfoUrl = "https://api.weixin.qq.com/cgi-bin/user/info?access_token={access_token}&openid={openid}&lang=zh_CN";  //微信公众号获取用户信息
             Map<String, Object> params3 = new HashMap<>();
-            params3.put("access_token",access_token);
-            params3.put("openid",openid);
-            params3.put("lang","zh_CN");
+            params3.put("access_token", access_token);
+            params3.put("openid", openid);
+            params3.put("lang", "zh_CN");
             String userInfo = restTemplate.getForObject(userInfoUrl, String.class, params3);
             JSONObject userInfoJSON = JSONObject.parseObject(userInfo);
             //省份
-            String province = new String(String.valueOf(userInfoJSON.get("province")).getBytes("ISO8859-1"),"UTF-8");
+            String province = new String(String.valueOf(userInfoJSON.get("province")).getBytes("ISO8859-1"), "UTF-8");
             //微信昵称
-            String nickname = new String(String.valueOf(userInfoJSON.get("nickname")).getBytes("ISO8859-1"),"UTF-8");
+            String nickname = new String(String.valueOf(userInfoJSON.get("nickname")).getBytes("ISO8859-1"), "UTF-8");
             //微信头像地址
             String avatarUrl = String.valueOf(userInfoJSON.get("avatarUrl"));
             //城市
-            String city = new String(String.valueOf(userInfoJSON.get("city")).getBytes("ISO8859-1"),"UTF-8");
+            String city = new String(String.valueOf(userInfoJSON.get("city")).getBytes("ISO8859-1"), "UTF-8");
             //国家
-            String country = new String(String.valueOf(userInfoJSON.get("country")).getBytes("ISO8859-1"),"UTF-8");
+            String country = new String(String.valueOf(userInfoJSON.get("country")).getBytes("ISO8859-1"), "UTF-8");
             //性别
             String gender = String.valueOf(userInfoJSON.get("gender"));
             //语言
             String language = String.valueOf(userInfoJSON.get("language"));
-            return new WxUserInfo(MD5Util.string2MD5(openid),province,nickname,avatarUrl,city,country,gender,language,"");
+            return new WxUserInfo(MD5Util.string2MD5(openid), province, nickname, avatarUrl, city, country, gender, language, "");
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
@@ -118,10 +120,11 @@ public class WxAuthLoginUtils {
 
     /**
      * 微信用户手机号授权登录
+     *
      * @param code
      * @return
      */
-    public  String getWxUserPhone(String accessToken,String code){
+    public String getWxUserPhone(String accessToken, String code) {
         try {
 
             RestTemplate restTemplate = SpringContextUtils.getBean(RestTemplate.class);
@@ -134,7 +137,7 @@ public class WxAuthLoginUtils {
             MediaType type = MediaType.parseMediaType("application/json");
             headers.setContentType(type);
             Map<String, String> body = new HashMap<>();
-            body.put("code",code);
+            body.put("code", code);
             String rquestBody = JSONObject.toJSONString(body);
             //构建请求体
             HttpEntity<String> stringHttpEntity = new HttpEntity<>(rquestBody, headers);
@@ -145,14 +148,14 @@ public class WxAuthLoginUtils {
             //JSON解析，响应结果
             JSONObject jsonObject = JSONObject.parseObject(body1);
             Integer errcode = jsonObject.getInteger("errcode");
-            if (errcode.equals(0)){
+            if (errcode.equals(0)) {
                 String phone = jsonObject.getString("phone_info");
                 JSONObject phoneObject = JSONObject.parseObject(phone);
                 String phoneNumber = phoneObject.getString("phoneNumber");
 
                 return phoneNumber;
             }
-        return "error";
+            return "error";
 
         } catch (Exception e) {
             throw new RuntimeException(e);
