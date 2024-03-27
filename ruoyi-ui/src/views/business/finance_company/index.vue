@@ -1,7 +1,6 @@
 <template>
   <company
     :ControlsButtonStatus="'1'"
-    :VisitLogStatus="'1'"
     :QueryButtonStatus="'1'"
     :ModifyButtonStatus="'1'"
     type="1"/>

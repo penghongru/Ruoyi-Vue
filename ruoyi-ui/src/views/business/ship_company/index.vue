@@ -1,5 +1,9 @@
 <template>
-  <company type="3" :singleSelect="true" @onSingleSelect="shipCompanySelectList"/>
+  <company type="3" :singleSelect="true"
+           :ControlsButtonStatus="'1'"
+           :QueryButtonStatus="'1'"
+           :ModifyButtonStatus="'1'"
+           @onSingleSelect="shipCompanySelectList"/>
 </template>
 
 <script>

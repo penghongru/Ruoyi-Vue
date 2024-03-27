@@ -1,5 +1,9 @@
 <template>
-  <company type="8"/>
+  <company type="8"
+           :ControlsButtonStatus="'1'"
+           :QueryButtonStatus="'1'"
+           :ModifyButtonStatus="'1'"
+  />
 </template>
 
 <script>

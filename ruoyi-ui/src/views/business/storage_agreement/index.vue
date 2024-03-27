@@ -29,8 +29,8 @@
 <!--          @keyup.enter.native="handleQuery"-->
 <!--        />-->
       </el-form-item>
-      <el-form-item label="协议类型: 0-租赁;1-周转" prop="agreementType">
-        <el-select v-model="queryParams.agreementType" clearable placeholder="请选择协议类型: 0-租赁;1-周转">
+      <el-form-item label="协议类型" prop="agreementType">
+        <el-select v-model="queryParams.agreementType" clearable placeholder="请选择协议类型">
           <el-option
             v-for="dict in dict.type.jiayuhua_storage_agreement_type"
             :key="dict.value"
@@ -77,8 +77,8 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="超期收费类型: 0-固定收费;1-阶梯收费" prop="overFeeType">
-        <el-select v-model="queryParams.overFeeType" clearable placeholder="请选择超期收费类型: 0-固定收费;1-阶梯收费">
+      <el-form-item label="超期收费类型" prop="overFeeType">
+        <el-select v-model="queryParams.overFeeType" clearable placeholder="请选择超期收费类型">
           <el-option
             v-for="dict in dict.type.jiayuhua_product_action_fee_type"
             :key="dict.value"
@@ -95,9 +95,9 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="装箱收费类型: 0-按箱收费;1-按吨收费" prop="packageFeeType">
+      <el-form-item label="装箱收费类型" prop="packageFeeType">
         <el-select v-model="queryParams.packageFeeType" clearable
-                   placeholder="请选择装箱收费类型: 0-按箱收费;1-按吨收费">
+                   placeholder="请选择装箱收费类型">
           <el-option
             v-for="dict in dict.type.jiayuhua_product_action_fee_type"
             :key="dict.value"
@@ -114,8 +114,8 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="库磅收费类型: 0-按箱收费;1-按吨收费" prop="poundFeeType">
-        <el-select v-model="queryParams.poundFeeType" clearable placeholder="请选择库磅收费类型: 0-按箱收费;1-按吨收费">
+      <el-form-item label="库磅收费类型" prop="poundFeeType">
+        <el-select v-model="queryParams.poundFeeType" clearable placeholder="请选择库磅收费类型">
           <el-option
             v-for="dict in dict.type.jiayuhua_product_action_fee_type"
             :key="dict.value"
@@ -132,9 +132,9 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="过筛收费类型: 0-按箱收费;1-按吨收费" prop="filterFeeType">
+      <el-form-item label="过筛收费类型" prop="filterFeeType">
         <el-select v-model="queryParams.filterFeeType" clearable
-                   placeholder="请选择过筛收费类型: 0-按箱收费;1-按吨收费">
+                   placeholder="请选择过筛收费类型">
           <el-option
             v-for="dict in dict.type.jiayuhua_product_action_fee_type"
             :key="dict.value"
@@ -151,8 +151,8 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="包到港: 0-否;1-是" prop="coverToPort">
-        <el-select v-model="queryParams.coverToPort" clearable placeholder="请选择包到港: 0-否;1-是">
+      <el-form-item label="包到港" prop="coverToPort">
+        <el-select v-model="queryParams.coverToPort" clearable placeholder="是否包到港">
           <el-option
             v-for="dict in dict.type.sys_yes_no"
             :key="dict.value"
@@ -219,10 +219,10 @@
 
     <el-table v-loading="loading" :data="storage_agreementList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
-      <el-table-column align="center" label="协议ID" prop="storageAgreementId"/>
-      <el-table-column align="center" label="仓库公司id" prop="companyId"/>
-      <el-table-column align="center" label="仓库名称" prop="companyName"/>
-      <el-table-column align="center" label="协议类型: 0-租赁;1-周转" prop="agreementType">
+      <el-table-column align="center" label="协议ID" prop="storageAgreementId" width="120"/>
+      <el-table-column align="center" label="仓库公司id" prop="companyId" width="120"/>
+      <el-table-column align="center" label="仓库名称" prop="companyName" width="280"/>
+      <el-table-column align="center" label="协议类型" prop="agreementType">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.jiayuhua_storage_agreement_type" :value="scope.row.agreementType"/>
         </template>
@@ -238,37 +238,37 @@
           <span>{{ parseTime(scope.row.agreementEndDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column align="center" label="免费周转天数" prop="freeDays"/>
-      <el-table-column align="center" label="超期收费类型: 0-固定收费;1-阶梯收费" prop="overFeeType">
+      <el-table-column align="center" label="免费周转天数" prop="freeDays" width="120" />
+      <el-table-column align="center" label="超期收费类型" prop="overFeeType" width="120">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.jiayuhua_product_action_fee_type" :value="scope.row.overFeeType"/>
         </template>
       </el-table-column>
-      <el-table-column align="center" label="超期收费规则" prop="overFeeUnit"/>
-      <el-table-column align="center" label="装箱收费类型: 0-按箱收费;1-按吨收费" prop="packageFeeType">
+      <el-table-column align="center" label="超期收费规则" prop="overFeeUnit" width="120"/>
+      <el-table-column align="center" label="装箱收费类型" prop="packageFeeType" width="120">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.jiayuhua_product_action_fee_type" :value="scope.row.packageFeeType"/>
         </template>
       </el-table-column>
-      <el-table-column align="center" label="装箱收费单位费用" prop="packageFeeUnit"/>
-      <el-table-column align="center" label="库磅收费类型: 0-按箱收费;1-按吨收费" prop="poundFeeType">
+      <el-table-column align="center" label="装箱收费单位费用" prop="packageFeeUnit" width="180"/>
+      <el-table-column align="center" label="库磅收费类型" prop="poundFeeType" width="120">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.jiayuhua_product_action_fee_type" :value="scope.row.poundFeeType"/>
         </template>
       </el-table-column>
-      <el-table-column align="center" label="库磅收费单位费用" prop="poundFeeUnit"/>
-      <el-table-column align="center" label="过筛收费类型: 0-按箱收费;1-按吨收费" prop="filterFeeType">
+      <el-table-column align="center" label="库磅收费单位费用" prop="poundFeeUnit" width="180"/>
+      <el-table-column align="center" label="过筛收费类型" prop="filterFeeType" width="180">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.jiayuhua_product_action_fee_type" :value="scope.row.filterFeeType"/>
         </template>
       </el-table-column>
-      <el-table-column align="center" label="过筛收费单位费用" prop="filterFeeUnit"/>
-      <el-table-column align="center" label="包到港: 0-否;1-是" prop="coverToPort">
+      <el-table-column align="center" label="过筛收费单位费用" prop="filterFeeUnit" width="180"/>
+      <el-table-column align="center" label="是否包到港" prop="coverToPort" width="120">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.sys_yes_no" :value="scope.row.coverToPort"/>
         </template>
       </el-table-column>
-      <el-table-column align="center" class-name="small-padding fixed-width" label="操作" v-if="!singleSelect">
+      <el-table-column align="center" class-name="small-padding fixed-width" label="操作"  width="180"v-if="!singleSelect">
         <template slot-scope="scope">
           <el-button
             v-hasPermi="['business:storage_agreement:edit']"

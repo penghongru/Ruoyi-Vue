@@ -1,5 +1,8 @@
 <template>
-  <company type="2"  :singleSelect="true" @onSingleSelect="MotorcadeSelectList"/>
+  <company type="2"  :singleSelect="true"
+           :ControlsButtonStatus="'1'"
+           :QueryButtonStatus="'1'"
+           :ModifyButtonStatus="'1'" @onSingleSelect="MotorcadeSelectList"/>
 </template>
 
 <script>
