@@ -131,17 +131,25 @@ public class CalculateService {
     private void calCountFee(Map<String, Double> param, FeeInfo feeInfo, SumFeeInfo sumFeeInfo) {
         // 获取 阶梯区分值
         double diffValue = param.get(feeInfo.getDiff());
-        // 获取 阶梯费用值
-        double feeValue = 0;
-        for (StepFeeInfo stepFeeInfo : feeInfo.getStepList()) {
+        // 获取当前所在阶梯索引
+        int stepIndex = 0;
+        for (int i = 0; i < feeInfo.getStepList().size(); i++) {
+            StepFeeInfo stepFeeInfo = feeInfo.getStepList().get(i);
             if (diffValue >= stepFeeInfo.getStart() && diffValue < stepFeeInfo.getEnd()) {
-                feeValue = stepFeeInfo.getValue();
+                stepIndex = i;
                 break;
             }
         }
+        // 计算阶梯费用
+        double feeValue = 0;
+        for (int i = 0; i <= stepIndex; i++) {
+            StepFeeInfo stepFeeInfo = feeInfo.getStepList().get(i);
+            double stepCount = Math.min(diffValue, stepFeeInfo.getEnd()) - stepFeeInfo.getStart();
+            feeValue += (stepCount * stepFeeInfo.getValue());
+        }
         // 计算费用
         for (Map.Entry<String, Double> entry : param.entrySet()) {
-            if (feeInfo.getSumType().contains(entry.getKey())) {
+            if (feeInfo.getSumType().replaceAll(feeInfo.getDiff(),"").contains(entry.getKey())) {
                 feeValue *= entry.getValue();
             }
         }
