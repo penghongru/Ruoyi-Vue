@@ -21,6 +21,7 @@ public class FeeTemplateConfig {
     private static String storageAgreementTemplate;
     private static String outboundOrderTemplate;
     private static String transportTemplate;
+    private static String containerTemplate;
     private static String salesOrderTemplate;
 
     public static String financeAgreementTemplate() {
@@ -63,6 +64,13 @@ public class FeeTemplateConfig {
             transportTemplate = loadTemplate("template/fee-info/transport/feeInfo.json");
         }
         return transportTemplate;
+    }
+
+    public static String containerTemplate() {
+        if (StringUtils.isBlank(containerTemplate)) {
+            containerTemplate = loadTemplate("template/fee-info/container/feeInfo.json");
+        }
+        return containerTemplate;
     }
 
     public static String salesOrderTemplate() {

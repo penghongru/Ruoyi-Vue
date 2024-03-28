@@ -173,6 +173,56 @@ public class CalculateService {
      * @return
      */
     public void statisticsTransport(TransportWrapper transportWrapper) {
+        if (transportWrapper == null || StringUtils.isBlank(transportWrapper.getFeeInfo())) {
+            return;
+        }
+        Map<String, Double> param = ImmutableMap.of(
+                "商品数量", Optional.of(transportWrapper)
+                        .map(TransportWrapper::getContainers)
+                        .map(List::size)
+                        .map(Double::valueOf)
+                        .orElse(0.0),
+                "集装箱数量", Optional.of(transportWrapper)
+                        .map(TransportWrapper::getContainers)
+                        .map(Collection::stream)
+                        .orElse(Stream.empty())
+                        .mapToDouble(Container::getProductCount)
+                        .sum()
+        );
+        List<FeeInfo> feeInfos = parseFeeInfo(transportWrapper.getFeeInfo());
+        //计算费用
+        List<SumFeeInfo> sumFeeInfos = calFeeInfo(param, feeInfos);
+        // 统计总费用
+        SumFeeInfo total = new SumFeeInfo();
+        total.setFeeName("总计");
+        total.setValue(sumFeeInfos.stream().mapToDouble(SumFeeInfo::getValue).sum());
+        sumFeeInfos.add(total);
+        transportWrapper.setSumFeeInfos(sumFeeInfos);
+    }
+
+    /**
+     * 统计集装箱费用信息
+     *
+     * @param containerWrapper
+     * @return
+     */
+    public void statisticsContainer(ContainerWrapper containerWrapper) {
+        if (containerWrapper == null || StringUtils.isBlank(containerWrapper.getFeeInfo())) {
+            return;
+        }
+        Map<String, Double> param = ImmutableMap.of(
+                "商品数量", containerWrapper.getProductCount()
+        );
+        List<FeeInfo> feeInfos = parseFeeInfo(containerWrapper.getFeeInfo());
+        //计算费用
+        List<SumFeeInfo> sumFeeInfos = calFeeInfo(param, feeInfos);
+        // 统计总费用
+        SumFeeInfo total = new SumFeeInfo();
+        total.setFeeName("总计");
+        total.setValue(sumFeeInfos.stream().mapToDouble(SumFeeInfo::getValue).sum());
+        sumFeeInfos.add(total);
+        containerWrapper.setSumFeeInfos(sumFeeInfos);
+
     }
 
     /**

@@ -5,6 +5,7 @@ import com.ruoyi.business.domain.request.body.ContainerQuery;
 import com.ruoyi.business.domain.request.body.ContainerWrapper;
 import com.ruoyi.business.mapper.*;
 import com.ruoyi.business.service.IContainerService;
+import com.ruoyi.business.utils.CalculateService;
 import com.ruoyi.common.utils.StreamUtil;
 import org.apache.commons.collections.CollectionUtils;
 import org.springframework.stereotype.Service;
@@ -46,6 +47,9 @@ public class ContainerServiceImpl implements IContainerService {
 
     @Resource
     private SalesOrderMapper salesOrderMapper;
+
+    @Resource
+    private CalculateService calculateService;
 
     @Override
     public List<PurchaseOrder> selectPurchaseOrderByContainerId(Long containerId) {
@@ -98,6 +102,7 @@ public class ContainerServiceImpl implements IContainerService {
         containerWrapper.setOutboundOrders(selectOutboundOrderByContainerId(containerId));
         containerWrapper.setTransports(selectTransportByContainerId(containerId));
         containerWrapper.setSalesOrders(selectSalesOrderByContainerId(containerId));
+        calculateService.statisticsContainer(containerWrapper);
         return containerWrapper;
     }
 

@@ -61,21 +61,6 @@
       ]
     },
     {
-      "feeName": "代订操作费",
-      "feeType": "固定值",
-      "sumType": "固定值",
-      "diff": "",
-      "originName": null,
-      "originId": null,
-      "stepList": [
-        {
-          "start": 0,
-          "end": 99999999,
-          "value": 5
-        }
-      ]
-    },
-    {
       "feeName": "港杂费",
       "feeType": "固定值",
       "sumType": "固定值",

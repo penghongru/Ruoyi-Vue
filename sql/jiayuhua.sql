@@ -118,6 +118,7 @@ create table jiayuhua_container
     product_count          double comment '商品数量',
     product_purchase_price double comment '商品采购价',
     product_sales_price    double comment '商品销售价',
+    feeInfo                text comment '费用信息',
     remark                 blob comment '备注',
     create_by              varchar(64) default '' comment '创建者',
     create_time            datetime comment '创建时间',

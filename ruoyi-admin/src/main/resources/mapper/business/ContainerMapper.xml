@@ -13,6 +13,7 @@
         <result property="productCount"    column="product_count"    />
         <result property="productPurchasePrice"    column="product_purchase_price"    />
         <result property="productSalesPrice"    column="product_sales_price"    />
+        <result property="feeInfo"    column="feeInfo"    />
         <result property="remark"    column="remark"    />
         <result property="createBy"    column="create_by"    />
         <result property="createTime"    column="create_time"    />
@@ -21,7 +22,7 @@
     </resultMap>
 
     <sql id="selectContainerVo">
-        select container_id, container_no, container_type, product_id, product_name, product_count, product_purchase_price, product_sales_price, remark, create_by, create_time, update_by, update_time from jiayuhua_container
+        select container_id, container_no, container_type, product_id, product_name, product_count, product_purchase_price, product_sales_price, feeInfo, remark, create_by, create_time, update_by, update_time from jiayuhua_container
     </sql>
 
     <select id="selectContainerList" parameterType="com.ruoyi.business.domain.request.body.ContainerQuery" resultMap="ContainerResult">
@@ -57,10 +58,11 @@
             <if test="productCount != null "> and product_count = #{productCount}</if>
             <if test="productPurchasePrice != null "> and product_purchase_price = #{productPurchasePrice}</if>
             <if test="productSalesPrice != null "> and product_sales_price = #{productSalesPrice}</if>
+            <if test="feeInfo != null  and feeInfo != ''"> and feeInfo = #{feeInfo}</if>
         </where>
         order by create_time,update_time desc
     </select>
-    
+
     <select id="selectContainerByContainerId" parameterType="Long" resultMap="ContainerResult">
         <include refid="selectContainerVo"/>
         where container_id = #{containerId}
@@ -80,6 +82,7 @@
             <if test="productCount != null">product_count,</if>
             <if test="productPurchasePrice != null">product_purchase_price,</if>
             <if test="productSalesPrice != null">product_sales_price,</if>
+            <if test="feeInfo != null">feeInfo,</if>
             <if test="remark != null">remark,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
@@ -94,6 +97,7 @@
             <if test="productCount != null">#{productCount},</if>
             <if test="productPurchasePrice != null">#{productPurchasePrice},</if>
             <if test="productSalesPrice != null">#{productSalesPrice},</if>
+            <if test="feeInfo != null">#{feeInfo},</if>
             <if test="remark != null">#{remark},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
@@ -147,6 +151,7 @@
             <if test="productCount != null">product_count = #{productCount},</if>
             <if test="productPurchasePrice != null">product_purchase_price = #{productPurchasePrice},</if>
             <if test="productSalesPrice != null">product_sales_price = #{productSalesPrice},</if>
+            <if test="feeInfo != null">feeInfo = #{feeInfo},</if>
             <if test="remark != null">remark = #{remark},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>

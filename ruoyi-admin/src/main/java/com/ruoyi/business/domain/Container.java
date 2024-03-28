@@ -11,7 +11,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 集装箱对象 jiayuhua_container
  *
  * @author hongru
- * @date 2024-03-28
+ * @date 2024-03-29
  */
 @ApiModel(value = "集装箱")
 public class Container extends BaseEntity {
@@ -38,7 +38,7 @@ public class Container extends BaseEntity {
 
     @Excel(name = "商品数量")
     @ApiModelProperty(value = "商品数量")
-    private Long productCount;
+    private Double productCount;
 
     @Excel(name = "商品采购价")
     @ApiModelProperty(value = "商品采购价")
@@ -47,6 +47,10 @@ public class Container extends BaseEntity {
     @Excel(name = "商品销售价")
     @ApiModelProperty(value = "商品销售价")
     private Long productSalesPrice;
+
+    @Excel(name = "费用信息")
+    @ApiModelProperty(value = "费用信息")
+    private String feeInfo;
 
     public void setContainerId(Long containerId) {
         this.containerId = containerId;
@@ -83,11 +87,11 @@ public class Container extends BaseEntity {
     public String getProductName() {
         return productName;
     }
-    public void setProductCount(Long productCount) {
+    public void setProductCount(Double productCount) {
         this.productCount = productCount;
     }
 
-    public Long getProductCount() {
+    public Double getProductCount() {
         return productCount;
     }
     public void setProductPurchasePrice(Long productPurchasePrice) {
@@ -104,6 +108,13 @@ public class Container extends BaseEntity {
     public Long getProductSalesPrice() {
         return productSalesPrice;
     }
+    public void setFeeInfo(String feeInfo) {
+        this.feeInfo = feeInfo;
+    }
+
+    public String getFeeInfo() {
+        return feeInfo;
+    }
 
     @Override
     public String toString() {
@@ -116,6 +127,7 @@ public class Container extends BaseEntity {
                 .append("productCount", getProductCount())
                 .append("productPurchasePrice", getProductPurchasePrice())
                 .append("productSalesPrice", getProductSalesPrice())
+                .append("feeInfo", getFeeInfo())
                 .append("remark", getRemark())
                 .append("createBy", getCreateBy())
                 .append("createTime", getCreateTime())

@@ -1,5 +1,8 @@
 package com.ruoyi.business.controller;
 
+import com.alibaba.fastjson2.JSONObject;
+import com.alibaba.fastjson2.TypeReference;
+import com.ruoyi.business.config.FeeTemplateConfig;
 import com.ruoyi.business.domain.*;
 import com.ruoyi.business.domain.request.body.ContainerQuery;
 import com.ruoyi.business.domain.request.body.ContainerWrapper;
@@ -21,6 +24,7 @@ import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 集装箱Controller
@@ -34,6 +38,13 @@ import java.util.List;
 public class ContainerController extends BaseController {
     @Resource
     private IContainerService containerService;
+
+    @ApiOperation("获取运输费用模版")
+    @GetMapping("/feeInfo/template")
+    public AjaxResult getFeeInfoTemplate() {
+        return AjaxResult.success(JSONObject.parseObject(FeeTemplateConfig.containerTemplate(), new TypeReference<Map>() {
+        }));
+    }
 
     @ApiOperation("获取集装箱关联的采购单信息")
     @PreAuthorize("@ss.hasPermi('business:container:query')")
