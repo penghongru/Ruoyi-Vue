@@ -10,6 +10,7 @@ import com.ruoyi.business.mapper.OutboundOrderMapper;
 import com.ruoyi.business.mapper.PurchaseOrderMapper;
 import com.ruoyi.business.mapper.StorageOrderMapper;
 import com.ruoyi.business.service.IOutboundOrderService;
+import com.ruoyi.business.utils.CalculateService;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.StringUtils;
 import org.springframework.stereotype.Service;
@@ -39,6 +40,8 @@ public class OutboundOrderServiceImpl implements IOutboundOrderService {
 
     @Resource
     private ContainerMapper containerMapper;
+    @Resource
+    private CalculateService calculateService;
 
     /**
      * 查询出库单
@@ -56,6 +59,7 @@ public class OutboundOrderServiceImpl implements IOutboundOrderService {
         outboundOrderWrapper.setContainers(containerMapper.selectContainerList(containerQuery));
         outboundOrderWrapper.setPurchaseOrders(selectPurchaseOrderByOutboundOrderId(outboundOrderId));
         outboundOrderWrapper.setStorageWrappers(storageOrderMapper.selectRelStorageOrderByOutBoundOrderId(outboundOrderId));
+        calculateService.statisticsOutboundOrder(outboundOrderWrapper);
         return outboundOrderWrapper;
     }
 

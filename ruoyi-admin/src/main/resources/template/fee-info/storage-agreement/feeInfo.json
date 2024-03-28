@@ -7,19 +7,34 @@
     "固定值",
     "商品数量",
     "集装箱数量",
-    "天数"
+    "存储天数"
   ],
   "diffType": [
     "商品数量",
-    "天数",
+    "存储天数",
     "集装箱数量"
   ],
   "feeInfoList": [
     {
+      "feeName": "租金",
+      "sumType": "固定值",
+      "feeType": "固定值",
+      "diff": "",
+      "originName": null,
+      "originId": null,
+      "stepList": [
+        {
+          "start": 0,
+          "end": 99999999,
+          "value": 20
+        }
+      ]
+    },
+    {
       "feeName": "超期费",
-      "sumType": "商品数量,天数",
+      "sumType": "商品数量,存储天数",
       "feeType": "按数量计费",
-      "diff": "天数",
+      "diff": "存储天数",
       "originName": null,
       "originId": null,
       "stepList": [

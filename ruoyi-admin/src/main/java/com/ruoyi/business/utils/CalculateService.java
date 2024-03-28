@@ -5,19 +5,25 @@ import com.alibaba.fastjson2.TypeReference;
 import com.google.common.collect.ImmutableMap;
 import com.ruoyi.business.domain.Container;
 import com.ruoyi.business.domain.FinanceAgreement;
+import com.ruoyi.business.domain.StorageAgreement;
 import com.ruoyi.business.domain.parse.FeeInfo;
 import com.ruoyi.business.domain.parse.StepFeeInfo;
 import com.ruoyi.business.domain.parse.SumFeeInfo;
 import com.ruoyi.business.domain.request.body.*;
+import com.ruoyi.business.mapper.StorageAgreementMapper;
 import com.ruoyi.common.utils.StringUtils;
 import org.springframework.stereotype.Component;
 
+import javax.annotation.Resource;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 @Component
 public class CalculateService {
+
+    @Resource
+    private StorageAgreementMapper storageAgreementMapper;
 
     /**
      * 统计采购单费用信息
@@ -53,8 +59,9 @@ public class CalculateService {
                 .flatMap(Collection::stream)
                 .collect(Collectors.toList());
         feeInfos.addAll(parseFeeInfo(purchaseOrderWrapper.getFeeInfo()));
-        // 统计总费用
+        // 计算费用
         List<SumFeeInfo> sumFeeInfos = calFeeInfo(param, feeInfos);
+        // 统计总费用
         SumFeeInfo total = new SumFeeInfo();
         total.setFeeName("总计");
         total.setValue(sumFeeInfos.stream().mapToDouble(SumFeeInfo::getValue).sum());
@@ -97,8 +104,9 @@ public class CalculateService {
                         .sum()
         );
         List<FeeInfo> feeInfos = parseFeeInfo(storageOrderWrapper.getFeeInfo());
-        // 统计总费用
+        //计算费用
         List<SumFeeInfo> sumFeeInfos = calFeeInfo(param, feeInfos);
+        // 统计总费用
         SumFeeInfo total = new SumFeeInfo();
         total.setFeeName("总计");
         total.setValue(sumFeeInfos.stream().mapToDouble(SumFeeInfo::getValue).sum());
@@ -113,6 +121,49 @@ public class CalculateService {
      * @return
      */
     public void statisticsOutboundOrder(OutboundOrderWrapper outboundOrderWrapper) {
+        if (outboundOrderWrapper == null || StringUtils.isBlank(outboundOrderWrapper.getFeeInfo())) {
+            return;
+        }
+        // 获取集装箱数量
+        Double containerCount = Optional.of(outboundOrderWrapper)
+                .map(OutboundOrderWrapper::getContainers)
+                .map(List::size)
+                .map(Double::valueOf)
+                .orElse(0.0);
+        // 获取关联的出库单
+        List<RelStorageWrapper> storageWrappers = Optional.of(outboundOrderWrapper)
+                .map(OutboundOrderWrapper::getStorageWrappers)
+                .orElse(Collections.emptyList());
+        // 构建各出库单的参数
+        List<Map<String, Double>> paramList = new ArrayList<>();
+        for (RelStorageWrapper storageWrapper : storageWrappers) {
+            paramList.add(ImmutableMap.of(
+                    "集装箱数量",containerCount,
+                    "商品数量",storageWrapper.getProductCount(),
+                    "存储天数", (double) (outboundOrderWrapper.getOutboundDate().getTime() - storageWrapper.getStorageDate().getTime()) /24/60/60/1000)
+            );
+        }
+        // 获取出库单费用信息
+        List<FeeInfo> feeInfos = parseFeeInfo(outboundOrderWrapper.getFeeInfo());
+        // 获取仓储协议的费用信息
+        StorageAgreement storageAgreementQuery = new StorageAgreement();
+        storageAgreementQuery.setCompanyId(outboundOrderWrapper.getCompanyId());
+        Optional.ofNullable(storageAgreementMapper.selectStorageAgreementList(storageAgreementQuery))
+                .map(Collection::stream)
+                .orElse(Stream.empty())
+                .findFirst()
+                .ifPresent(storageAgreement -> feeInfos.addAll(parseFeeInfo(storageAgreement.getFeeDetail())));
+        //计算费用
+        List<SumFeeInfo> sumFeeInfos = paramList.stream()
+                .map(param -> calFeeInfo(param, feeInfos))
+                .flatMap(Collection::stream)
+                .collect(Collectors.toList());
+        // 统计总费用
+        SumFeeInfo total = new SumFeeInfo();
+        total.setFeeName("总计");
+        total.setValue(sumFeeInfos.stream().mapToDouble(SumFeeInfo::getValue).sum());
+        sumFeeInfos.add(total);
+        outboundOrderWrapper.setSumFeeInfos(sumFeeInfos);
     }
 
     /**
