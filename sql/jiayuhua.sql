@@ -112,6 +112,7 @@ create table jiayuhua_container
 (
     container_id           bigint(20) not null auto_increment comment '集装箱ID',
     container_no           varchar(64) comment '集装箱编号',
+    container_type         varchar(8) comment '集装箱状态: 0-待装箱;1-运输;2-异常;3-废弃;4-结束',
     product_id             bigint(20) comment '商品id',
     product_name           varchar(64) comment '商品名称',
     product_count          double comment '商品数量',
