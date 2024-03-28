@@ -1,7 +1,7 @@
 <template>
   <div class="app-container">
-    <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small">
-      <el-form-item label="集装箱id" prop="containerId">
+    <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small" v-if="QueryButtonStatus==='1'">
+      <el-form-item label="集装箱id" prop="containerId" v-show="false">
         <el-input
           v-model="queryParams.containerId"
           clearable
@@ -9,29 +9,42 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="集装箱编号" prop="containerNo">
-        <el-input
-          v-model="queryParams.containerNo"
-          clearable
-          placeholder="请输入集装箱编号"
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="集装箱" prop="containerNo">
+        <div @click="selectCompanyClick('1')">
+          <el-input
+            v-model="queryParams.containerNo"
+            placeholder="请输入集装箱编号"
+            clearable
+            readonly
+            @keyup.enter.native="handleQuery"
+          />
+        </div>
       </el-form-item>
-      <el-form-item label="异常说明" prop="exceptionTitle">
-        <el-input
-          v-model="queryParams.exceptionTitle"
-          clearable
-          placeholder="请输入异常说明"
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="集装箱异常状态" prop="exceptionStatus">
+        <el-select v-model="queryParams.exceptionStatus" clearable>
+          <el-option
+            v-for="dict in dict.type.jiayuhua_exception_status"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
       </el-form-item>
+<!--      <el-form-item label="异常说明" prop="exceptionTitle">-->
+<!--        <el-input-->
+<!--          v-model="queryParams.exceptionTitle"-->
+<!--          clearable-->
+<!--          placeholder="请输入异常说明"-->
+<!--          @keyup.enter.native="handleQuery"-->
+<!--        />-->
+<!--      </el-form-item>-->
       <el-form-item>
         <el-button icon="el-icon-search" size="mini" type="primary" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
       </el-form-item>
     </el-form>
 
-    <el-row :gutter="10" class="mb8">
+    <el-row :gutter="10" class="mb8" v-if="ModifyButtonStatus==='1'">
       <el-col :span="1.5">
         <el-button
           v-hasPermi="['business:container_exception:add']"
@@ -88,9 +101,13 @@
       <el-table-column align="center" label="集装箱id" prop="containerId"/>
       <el-table-column align="center" label="集装箱编号" prop="containerNo"/>
       <el-table-column align="center" label="异常说明" prop="exceptionTitle"/>
-      <el-table-column align="center" label="异常状态: 0-未处理;1-已处理;" prop="exceptionStatus"/>
+      <el-table-column align="center" label="异常状态" prop="exceptionStatus">
+        <template v-slot="scope">
+          <dict-tag :options="dict.type.jiayuhua_exception_status" :value="scope.row.exceptionStatus"/>
+        </template>
+      </el-table-column>
       <el-table-column align="center" label="备注" prop="remark"/>
-      <el-table-column align="center" class-name="small-padding fixed-width" label="操作">
+      <el-table-column align="center" class-name="small-padding fixed-width" label="操作" v-if="ControlsButtonStatus==='1'">
         <template slot-scope="scope">
           <el-button
             v-hasPermi="['business:container_exception:edit']"
@@ -124,27 +141,65 @@
     <el-dialog :title="title" :visible.sync="open" append-to-body width="80vw">
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
-          <el-col :span="6">
-            <el-form-item label="集装箱id" prop="containerId">
-              <el-input v-model="form.containerId" placeholder="请输入集装箱id"/>
-            </el-form-item>
-          </el-col>
+
           <el-col :span="6">
             <el-form-item label="集装箱编号" prop="containerNo">
-              <el-input v-model="form.containerNo" placeholder="请输入集装箱编号"/>
+<!--              <el-input v-model="form.containerNo" placeholder="请输入集装箱编号"/>-->
+              <div @click="selectCompanyClick('0')" style="width: 220px">
+                <el-input
+                  v-model="form.containerNo"
+                  placeholder="请输入集装箱编号"
+                  clearable
+                  readonly
+                  @keyup.enter.native="handleQuery"
+                />
+              </div>
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="异常说明" prop="exceptionTitle">
-              <el-input v-model="form.exceptionTitle" placeholder="请输入异常说明"/>
+            <el-form-item label="集装箱异常状态" prop="exceptionStatus" label-width="220">
+              <el-select v-model="form.exceptionStatus" clearable>
+                <el-option
+                  v-for="dict in dict.type.jiayuhua_exception_status"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                />
+              </el-select>
             </el-form-item>
           </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="20">
+            <el-form-item label="异常说明" prop="exceptionTitle">
+              <el-input v-model="form.exceptionTitle" type="textarea" placeholder="请输入异常说明"/>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="20">
+            <el-form-item label="备注" prop="remark">
+              <el-input
+                v-model="form.remark"
+                :rows="3"
+                type="textarea"
+                placeholder="请输入内容"
+              ></el-input>
+            </el-form-item>
+
+          </el-col>
+
         </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
+    </el-dialog>
+
+    <el-dialog title="选择集装箱" :visible.sync="dialog.selectContainer" width="60vw" append-to-body>
+      <Container :singleSelect="true" @onSingleSelect="selectContainerList"></Container>
+
     </el-dialog>
   </div>
 </template>
@@ -157,18 +212,52 @@ import {
   listContainer_exception,
   updateContainer_exception
 } from "@/api/business/container_exception";
+import Container from "@/views/business/container/index.vue";
 
 export default {
   name: "Container_exception",
+  components: {Container},
   props: {
     // 数量限制
     singleSelect: {
       type: Boolean,
       default: false,
     },
+
+    // 操作按钮状态 0/隐藏, 1/显示
+    ControlsButtonStatus:{
+      type: String,
+      default: '1',
+    },
+    //增加按钮状态 0/隐藏, 1/显示
+    AddButtonStatus:{
+      type: String,
+      default: '0',
+    },
+    //修改按钮状态 0/隐藏, 1/显示
+    ModifyButtonStatus:{
+      type: String,
+      default: '1',
+    },
+    //查询按钮状态 0/隐藏, 1/显示
+    QueryButtonStatus:{
+      type: String,
+      default: '1',
+    },
   },
+
+  dicts: ['jiayuhua_exception_status'],
   data() {
     return {
+
+      dialog: {
+        selectContainer:false,
+      },
+      select: {
+        input: false,
+        query: false,
+      },
+
       // 遮罩层
       loading: true,
       // 选中数组
@@ -310,7 +399,32 @@ export default {
       this.download('business/container_exception/export', {
         ...this.queryParams
       }, `container_exception_${new Date().getTime()}.xlsx`)
-    }
+    },
+    selectCompanyClick(type) {
+      if (type === '0') {
+        this.select.input = true;
+      } else if (type === '1') {
+        this.select.query = true;
+      }
+      this.dialog.selectContainer = true;
+    },
+
+    selectContainerList(row){
+      //console.log('row',row)
+      if (this.select.input) {
+        this.form.containerId = row.containerId;
+        this.form.containerNo = row.containerNo;
+
+      }
+      if (this.select.query) {
+        this.queryParams.containerId = row.containerId;
+        this.queryParams.containerNo = row.containerNo;
+      }
+      this.dialog.selectContainer = false;
+      this.select.input = false;
+      this.select.query = false;
+    },
+
   }
 };
 </script>
