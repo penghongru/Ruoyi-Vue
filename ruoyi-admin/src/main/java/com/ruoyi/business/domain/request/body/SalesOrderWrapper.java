@@ -4,6 +4,7 @@ import com.ruoyi.business.domain.Container;
 import com.ruoyi.business.domain.PurchaseOrder;
 import com.ruoyi.business.domain.SalesOrder;
 import com.ruoyi.business.domain.Transport;
+import com.ruoyi.business.domain.parse.SumFeeInfo;
 import com.ruoyi.business.utils.impl.IWrapper;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -19,6 +20,8 @@ public class SalesOrderWrapper extends SalesOrder implements IWrapper<SalesOrder
     private List<PurchaseOrder> purchaseOrders;
     @ApiModelProperty("销售单关联的运输列表,仅展示用")
     private List<Transport> transports;
+    @ApiModelProperty("运输费用统计")
+    private List<SumFeeInfo> sumFeeInfos;
 
     public List<Container> getContainers() {
         return containers;
@@ -42,5 +45,13 @@ public class SalesOrderWrapper extends SalesOrder implements IWrapper<SalesOrder
 
     public void setTransports(List<Transport> transports) {
         this.transports = transports;
+    }
+
+    public List<SumFeeInfo> getSumFeeInfos() {
+        return sumFeeInfos;
+    }
+
+    public void setSumFeeInfos(List<SumFeeInfo> sumFeeInfos) {
+        this.sumFeeInfos = sumFeeInfos;
     }
 }

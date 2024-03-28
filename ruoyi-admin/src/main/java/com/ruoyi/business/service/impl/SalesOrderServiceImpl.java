@@ -10,6 +10,7 @@ import com.ruoyi.business.mapper.PurchaseOrderMapper;
 import com.ruoyi.business.mapper.SalesOrderMapper;
 import com.ruoyi.business.mapper.TransportMapper;
 import com.ruoyi.business.service.ISalesOrderService;
+import com.ruoyi.business.utils.CalculateService;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.StringUtils;
 import org.springframework.stereotype.Service;
@@ -44,6 +45,9 @@ public class SalesOrderServiceImpl implements ISalesOrderService {
     @Resource
     private TransportMapper transportMapper;
 
+    @Resource
+    private CalculateService calculateService;
+
     /**
      * 查询销售订单
      *
@@ -60,6 +64,7 @@ public class SalesOrderServiceImpl implements ISalesOrderService {
         salesOrderWrapper.setContainers(containerMapper.selectContainerList(containerQuery));
         salesOrderWrapper.setPurchaseOrders(purchaseOrderMapper.selectPurchaseBySalesOrderId(salesOrderWrapper.getSalesOrderId()));
         salesOrderWrapper.setTransports(transportMapper.selectTransportBySalesOrderId(salesOrderWrapper.getSalesOrderId()));
+        calculateService.statisticsSalesOrder(salesOrderWrapper);
         return salesOrderWrapper;
     }
 

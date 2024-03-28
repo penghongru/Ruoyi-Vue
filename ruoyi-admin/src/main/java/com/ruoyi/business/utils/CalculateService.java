@@ -232,6 +232,30 @@ public class CalculateService {
      * @return
      */
     public void statisticsSalesOrder(SalesOrderWrapper salesOrderWrapper) {
+        if (salesOrderWrapper == null || StringUtils.isBlank(salesOrderWrapper.getFeeInfo())) {
+            return;
+        }
+        Map<String, Double> param = ImmutableMap.of(
+                "商品数量", Optional.of(salesOrderWrapper)
+                        .map(SalesOrderWrapper::getContainers)
+                        .map(List::size)
+                        .map(Double::valueOf)
+                        .orElse(0.0),
+                "集装箱数量", Optional.of(salesOrderWrapper)
+                        .map(SalesOrderWrapper::getContainers)
+                        .map(Collection::stream)
+                        .orElse(Stream.empty())
+                        .mapToDouble(Container::getProductCount)
+                        .sum()
+        );
+        List<FeeInfo> feeInfos = parseFeeInfo(salesOrderWrapper.getFeeInfo());
+        //计算费用
+        List<SumFeeInfo> sumFeeInfos = calFeeInfo(param, feeInfos);
+        // 统计总费用
+        SumFeeInfo total = new SumFeeInfo();
+        total.setFeeName("总计");
+        total.setValue(sumFeeInfos.stream().mapToDouble(SumFeeInfo::getValue).sum());
+        sumFeeInfos.add(total);
 
     }
 
