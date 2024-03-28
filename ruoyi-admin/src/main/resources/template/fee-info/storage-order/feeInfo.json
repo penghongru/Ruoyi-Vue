@@ -5,13 +5,11 @@
   ],
   "sumTypes": [
     "商品数量",
-    "集装箱数量",
-    "天数"
+    "集装箱数量"
   ],
   "diffType": [
     "固定值",
     "商品数量",
-    "天数",
     "集装箱数量"
   ],
   "feeInfoList": [
@@ -19,7 +17,7 @@
       "feeName": "过磅费",
       "sumType": "固定值",
       "feeType": "固定值",
-      "diff": "天数",
+      "diff": "",
       "originName": null,
       "originId": null,
       "stepList": [
@@ -34,7 +32,7 @@
       "feeName": "过筛费",
       "sumType": "固定值",
       "feeType": "固定值",
-      "diff": "天数",
+      "diff": "",
       "originName": null,
       "originId": null,
       "stepList": [
@@ -49,7 +47,7 @@
       "feeName": "超掉量扣款",
       "feeType": "固定值",
       "sumType": "固定值",
-      "diff": "天数",
+      "diff": "",
       "originName": null,
       "originId": null,
       "stepList": [

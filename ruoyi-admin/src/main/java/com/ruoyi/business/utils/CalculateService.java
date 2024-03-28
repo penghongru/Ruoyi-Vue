@@ -79,9 +79,31 @@ public class CalculateService {
      * @param storageOrderWrapper
      * @return
      */
-    public Map<String, Double> statisticsStorageOrder(StorageOrderWrapper storageOrderWrapper) {
-        Map<String, Double> result = new HashMap<>();
-        return result;
+    public void statisticsStorageOrder(StorageOrderWrapper storageOrderWrapper) {
+        if (storageOrderWrapper == null || StringUtils.isBlank(storageOrderWrapper.getFeeInfo())) {
+            return;
+        }
+        Map<String, Double> param = ImmutableMap.of(
+                "商品数量", Optional.of(storageOrderWrapper)
+                        .map(StorageOrderWrapper::getContainers)
+                        .map(List::size)
+                        .map(Double::valueOf)
+                        .orElse(0.0),
+                "集装箱数量", Optional.of(storageOrderWrapper)
+                        .map(StorageOrderWrapper::getContainers)
+                        .map(Collection::stream)
+                        .orElse(Stream.empty())
+                        .mapToDouble(Container::getProductCount)
+                        .sum()
+        );
+        List<FeeInfo> feeInfos = parseFeeInfo(storageOrderWrapper.getFeeInfo());
+        // 统计总费用
+        List<SumFeeInfo> sumFeeInfos = calFeeInfo(param, feeInfos);
+        SumFeeInfo total = new SumFeeInfo();
+        total.setFeeName("总计");
+        total.setValue(sumFeeInfos.stream().mapToDouble(SumFeeInfo::getValue).sum());
+        sumFeeInfos.add(total);
+        storageOrderWrapper.setSumFeeInfos(sumFeeInfos);
     }
 
     /**
@@ -90,9 +112,7 @@ public class CalculateService {
      * @param outboundOrderWrapper
      * @return
      */
-    public Map<String, Double> statisticsOutboundOrder(OutboundOrderWrapper outboundOrderWrapper) {
-        Map<String, Double> result = new HashMap<>();
-        return result;
+    public void statisticsOutboundOrder(OutboundOrderWrapper outboundOrderWrapper) {
     }
 
     /**
@@ -101,9 +121,7 @@ public class CalculateService {
      * @param transportWrapper
      * @return
      */
-    public Map<String, Double> statisticsTransport(TransportWrapper transportWrapper) {
-        Map<String, Double> result = new HashMap<>();
-        return result;
+    public void statisticsTransport(TransportWrapper transportWrapper) {
     }
 
     /**
@@ -112,9 +130,8 @@ public class CalculateService {
      * @param salesOrderWrapper
      * @return
      */
-    public Map<String, Double> statisticsSalesOrder(SalesOrderWrapper salesOrderWrapper) {
-        Map<String, Double> result = new HashMap<>();
-        return result;
+    public void statisticsSalesOrder(SalesOrderWrapper salesOrderWrapper) {
+
     }
 
 

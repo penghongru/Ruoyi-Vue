@@ -3,6 +3,7 @@ package com.ruoyi.business.domain.request.body;
 import com.ruoyi.business.domain.Container;
 import com.ruoyi.business.domain.PurchaseOrder;
 import com.ruoyi.business.domain.StorageOrder;
+import com.ruoyi.business.domain.parse.SumFeeInfo;
 import com.ruoyi.business.utils.impl.IWrapper;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -28,6 +29,8 @@ public class StorageOrderWrapper extends StorageOrder implements IWrapper<Storag
     private List<PurchaseOrder> purchaseOrders;
     @ApiModelProperty("入库单关联的出库单信息,仅展示用")
     private List<RelOutboundWrapper> outboundOrders;
+    @ApiModelProperty("入库单费用统计")
+    private List<SumFeeInfo> sumFeeInfos;
 
     public Double getProductCount() {
         return productCount;
@@ -67,5 +70,13 @@ public class StorageOrderWrapper extends StorageOrder implements IWrapper<Storag
 
     public void setOutboundOrders(List<RelOutboundWrapper> outboundOrders) {
         this.outboundOrders = outboundOrders;
+    }
+
+    public List<SumFeeInfo> getSumFeeInfos() {
+        return sumFeeInfos;
+    }
+
+    public void setSumFeeInfos(List<SumFeeInfo> sumFeeInfos) {
+        this.sumFeeInfos = sumFeeInfos;
     }
 }

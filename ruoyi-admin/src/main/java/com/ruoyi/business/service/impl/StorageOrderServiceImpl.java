@@ -12,6 +12,7 @@ import com.ruoyi.business.mapper.OutboundOrderMapper;
 import com.ruoyi.business.mapper.PurchaseOrderMapper;
 import com.ruoyi.business.mapper.StorageOrderMapper;
 import com.ruoyi.business.service.IStorageOrderService;
+import com.ruoyi.business.utils.CalculateService;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.StringUtils;
 import org.springframework.stereotype.Service;
@@ -44,6 +45,8 @@ public class StorageOrderServiceImpl implements IStorageOrderService {
 
     @Resource
     private OutboundOrderMapper outboundOrderMapper;
+    @Resource
+    private CalculateService calculateService;
 
     /**
      * 查询入库单
@@ -60,6 +63,7 @@ public class StorageOrderServiceImpl implements IStorageOrderService {
         storageOrderWrapper.setContainers(containerMapper.selectContainerList(containerQuery));
         storageOrderWrapper.setPurchaseOrders(selectPurchaseOrderByStorageOrderId(storageOrderId));
         storageOrderWrapper.setOutboundOrders(outboundOrderMapper.selectRelOutboundOrderByStorageOrderId(storageOrderId));
+        calculateService.statisticsStorageOrder(storageOrderWrapper);
         return storageOrderWrapper;
     }
 
