@@ -12,6 +12,7 @@ import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -32,6 +33,22 @@ import java.util.List;
 public class PaymentBillController extends BaseController {
     @Resource
     private IPaymentBillService paymentBillService;
+
+    @ApiOperation("根据单创建付款单")
+    @PostMapping("/from/order/{paymentType}/{originId}")
+    public AjaxResult createPaymentByOrder(
+            @ApiParam("来源类型: 0-采购单;1-入库单;2-出库单;3-运输;4-销售;")
+            @PathVariable("paymentType") String paymentType,
+            @ApiParam("来源单id")
+            @PathVariable("originId") Long originId) {
+        return AjaxResult.success(paymentBillService.createPaymentBillByOrder(paymentType,originId));
+    }
+
+    @ApiOperation("刷新付款单费用信息")
+    @GetMapping(value = "/refresh/{paymentBillId}")
+    public AjaxResult refreshBillFee(@PathVariable("paymentBillId") Long paymentBillId) {
+        return success(paymentBillService.refreshBillFee(paymentBillId));
+    }
 
     @ApiOperation("查询付款单列表")
     @PreAuthorize("@ss.hasPermi('business:payment_bill:list')")

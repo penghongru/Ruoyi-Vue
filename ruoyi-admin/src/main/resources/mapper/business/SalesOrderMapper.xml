@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
-PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ruoyi.business.mapper.SalesOrderMapper">
-    
+
     <resultMap type="SalesOrder" id="SalesOrderResult">
         <result property="salesOrderId"    column="sales_order_id"    />
+        <result property="salesOrderNo"    column="sales_order_no"    />
         <result property="companyId"    column="company_id"    />
         <result property="companyName"    column="company_name"    />
         <result property="orderStatus"    column="order_status"    />
@@ -18,12 +19,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectSalesOrderVo">
-        select sales_order_id, company_id, company_name, order_status, fee_info, remark, create_by, create_time, update_by, update_time from jiayuhua_sales_order
+        select sales_order_id, sales_order_no, company_id, company_name, order_status, fee_info, remark, create_by, create_time, update_by, update_time from jiayuhua_sales_order
     </sql>
 
     <select id="selectSalesOrderList" parameterType="SalesOrder" resultMap="SalesOrderResult">
         <include refid="selectSalesOrderVo"/>
-        <where>  
+        <where>
+            <if test="salesOrderNo != null  and salesOrderNo != ''"> and sales_order_no = #{salesOrderNo}</if>
             <if test="companyId != null "> and company_id = #{companyId}</if>
             <if test="companyName != null  and companyName != ''"> and company_name like concat('%', #{companyName}, '%')</if>
             <if test="orderStatus != null  and orderStatus != ''"> and order_status = #{orderStatus}</if>
@@ -31,7 +33,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         </where>
         order by create_time,update_time desc
     </select>
-    
+
     <select id="selectSalesOrderBySalesOrderId" parameterType="Long" resultMap="SalesOrderResult">
         <include refid="selectSalesOrderVo"/>
         where sales_order_id = #{salesOrderId}
@@ -74,6 +76,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <insert id="insertSalesOrder" parameterType="SalesOrder" useGeneratedKeys="true" keyProperty="salesOrderId">
         insert into jiayuhua_sales_order
         <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="salesOrderNo != null">sales_order_no,</if>
             <if test="companyId != null">company_id,</if>
             <if test="companyName != null">company_name,</if>
             <if test="orderStatus != null">order_status,</if>
@@ -83,8 +86,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
             <if test="updateTime != null">update_time,</if>
-         </trim>
+        </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="salesOrderNo != null">#{salesOrderNo},</if>
             <if test="companyId != null">#{companyId},</if>
             <if test="companyName != null">#{companyName},</if>
             <if test="orderStatus != null">#{orderStatus},</if>
@@ -94,12 +98,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
-         </trim>
+        </trim>
     </insert>
 
     <update id="updateSalesOrder" parameterType="SalesOrder">
         update jiayuhua_sales_order
         <trim prefix="SET" suffixOverrides=",">
+            <if test="salesOrderNo != null">sales_order_no = #{salesOrderNo},</if>
             <if test="companyId != null">company_id = #{companyId},</if>
             <if test="companyName != null">company_name = #{companyName},</if>
             <if test="orderStatus != null">order_status = #{orderStatus},</if>
@@ -118,7 +123,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </delete>
 
     <delete id="deleteSalesOrderBySalesOrderIds" parameterType="String">
-        delete from jiayuhua_sales_order where sales_order_id in 
+        delete from jiayuhua_sales_order where sales_order_id in
         <foreach item="salesOrderId" collection="array" open="(" separator="," close=")">
             #{salesOrderId}
         </foreach>

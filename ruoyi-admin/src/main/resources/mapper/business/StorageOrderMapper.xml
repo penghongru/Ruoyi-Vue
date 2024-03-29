@@ -6,6 +6,7 @@
 
     <resultMap type="StorageOrder" id="StorageOrderResult">
         <result property="storageOrderId"    column="storage_order_id"    />
+        <result property="storageOrderNo"    column="storage_order_no"    />
         <result property="companyId"    column="company_id"    />
         <result property="companyName"    column="company_name"    />
         <result property="productId"    column="product_id"    />
@@ -25,6 +26,7 @@
     <resultMap type="com.ruoyi.business.domain.request.body.RelStorageWrapper" id="RelStorageOrder">
         <result property="storageOrderId"    column="storage_order_id"    />
         <result property="companyId"    column="company_id"    />
+        <result property="storageOrderNo"    column="storage_order_no"    />
         <result property="companyName"    column="company_name"    />
         <result property="storageDate"    column="storage_date"    />
         <result property="orderStatus"    column="order_status"    />
@@ -42,13 +44,14 @@
     </resultMap>
 
     <sql id="selectStorageOrderVo">
-        select storage_order_id, company_id, company_name, product_id, product_name, storage_date, product_total, order_status, fee_info, loss, remark, create_by, create_time, update_by, update_time from jiayuhua_storage_order
+        select storage_order_id, storage_order_no, company_id, company_name, product_id, product_name, storage_date, product_total, order_status, fee_info, loss, remark, create_by, create_time, update_by, update_time from jiayuhua_storage_order
     </sql>
 
     <select id="selectRelStorageOrderByOutBoundOrderId" resultMap="RelStorageOrder">
         select
             storage.storage_order_id as storage_order_id,
             storage.company_id as company_id,
+            storage.storage_order_no as storage_order_no,
             storage.company_name as company_name,
             storage.storage_date as storage_date,
             storage.order_status as order_status,
@@ -68,6 +71,7 @@
     <select id="selectStorageOrderList" parameterType="StorageOrder" resultMap="StorageOrderResult">
         <include refid="selectStorageOrderVo"/>
         <where>
+            <if test="storageOrderNo != null  and storageOrderNo != ''"> and storage_order_no = #{storageOrderNo}</if>
             <if test="companyId != null "> and company_id = #{companyId}</if>
             <if test="companyName != null  and companyName != ''"> and company_name like concat('%', #{companyName}, '%')</if>
             <if test="productId != null "> and product_id = #{productId}</if>
@@ -124,6 +128,7 @@
     <insert id="insertStorageOrder" parameterType="StorageOrder" useGeneratedKeys="true" keyProperty="storageOrderId">
         insert into jiayuhua_storage_order
         <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="storageOrderNo != null">storage_order_no,</if>
             <if test="companyId != null">company_id,</if>
             <if test="companyName != null">company_name,</if>
             <if test="productId != null">product_id,</if>
@@ -140,6 +145,7 @@
             <if test="updateTime != null">update_time,</if>
         </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="storageOrderNo != null">#{storageOrderNo},</if>
             <if test="companyId != null">#{companyId},</if>
             <if test="companyName != null">#{companyName},</if>
             <if test="productId != null">#{productId},</if>
@@ -186,6 +192,7 @@
     <update id="updateStorageOrder" parameterType="StorageOrder">
         update jiayuhua_storage_order
         <trim prefix="SET" suffixOverrides=",">
+            <if test="storageOrderNo != null">storage_order_no = #{storageOrderNo},</if>
             <if test="companyId != null">company_id = #{companyId},</if>
             <if test="companyName != null">company_name = #{companyName},</if>
             <if test="productId != null">product_id = #{productId},</if>

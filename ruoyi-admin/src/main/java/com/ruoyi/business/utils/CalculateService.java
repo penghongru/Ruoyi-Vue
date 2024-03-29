@@ -263,7 +263,7 @@ public class CalculateService {
 
 
 
-    private List<FeeInfo> parseFeeInfo(String feeInfo) {
+    public List<FeeInfo> parseFeeInfo(String feeInfo) {
         return JSONObject.parseObject(feeInfo, new TypeReference<List<FeeInfo>>() {
         });
     }

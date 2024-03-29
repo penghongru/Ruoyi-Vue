@@ -31,8 +31,8 @@ public class PaymentBill extends BaseEntity {
     @ApiModelProperty(value = "付款公司名称")
     private String companyName;
 
-    @Excel(name = "付款类型: 0-采购费用;1-仓库租金;2-入库费用;3-出库费用;4-陆运费用;5-海运费用;6-代订费用;7-港口费用")
-    @ApiModelProperty(value = "付款类型: 0-采购费用;1-仓库租金;2-入库费用;3-出库费用;4-陆运费用;5-海运费用;6-代订费用;7-港口费用")
+    @Excel(name = "来源类型: 0-采购单;1-入库单;2-出库单;3-运输;4-销售;")
+    @ApiModelProperty(value = "来源类型: 0-采购单;1-入库单;2-出库单;3-运输;4-销售;")
     private String paymentType;
 
     @Excel(name = "来源id")
@@ -45,7 +45,7 @@ public class PaymentBill extends BaseEntity {
 
     @Excel(name = "总金额")
     @ApiModelProperty(value = "总金额")
-    private Long totalAmount;
+    private Double totalAmount;
 
     @Excel(name = "已付款金额")
     @ApiModelProperty(value = "已付款金额")
@@ -113,11 +113,11 @@ public class PaymentBill extends BaseEntity {
         this.originName = originName;
     }
 
-    public Long getTotalAmount() {
+    public Double getTotalAmount() {
         return totalAmount;
     }
 
-    public void setTotalAmount(Long totalAmount) {
+    public void setTotalAmount(Double totalAmount) {
         this.totalAmount = totalAmount;
     }
 

@@ -1,6 +1,7 @@
 package com.ruoyi.business.service;
 
 import com.ruoyi.business.domain.PaymentBill;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -11,6 +12,10 @@ import java.util.List;
  * @date 2024-03-01
  */
 public interface IPaymentBillService {
+
+    @Transactional
+    int createPaymentBillByOrder(String paymentType, Long originId);
+
     /**
      * 查询付款单
      *
@@ -74,4 +79,6 @@ public interface IPaymentBillService {
      * @return 结果
      */
     int deletePaymentBillByPaymentBillId(Long paymentBillId);
+
+    String refreshBillFee(Long paymentBillId);
 }

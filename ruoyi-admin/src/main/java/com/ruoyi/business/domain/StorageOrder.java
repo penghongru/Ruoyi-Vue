@@ -13,7 +13,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 入库单对象 jiayuhua_storage_order
  *
  * @author hongru
- * @date 2024-03-21
+ * @date 2024-03-29
  */
 @ApiModel(value = "入库单")
 public class StorageOrder extends BaseEntity {
@@ -21,6 +21,10 @@ public class StorageOrder extends BaseEntity {
 
     @ApiModelProperty(value = "协议ID")
     private Long storageOrderId;
+
+    @Excel(name = "入库单编号")
+    @ApiModelProperty(value = "入库单编号")
+    private String storageOrderNo;
 
     @Excel(name = "仓库id")
     @ApiModelProperty(value = "仓库id")
@@ -65,6 +69,13 @@ public class StorageOrder extends BaseEntity {
 
     public Long getStorageOrderId() {
         return storageOrderId;
+    }
+    public void setStorageOrderNo(String storageOrderNo) {
+        this.storageOrderNo = storageOrderNo;
+    }
+
+    public String getStorageOrderNo() {
+        return storageOrderNo;
     }
     public void setCompanyId(Long companyId) {
         this.companyId = companyId;
@@ -134,6 +145,7 @@ public class StorageOrder extends BaseEntity {
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
                 .append("storageOrderId", getStorageOrderId())
+                .append("storageOrderNo", getStorageOrderNo())
                 .append("companyId", getCompanyId())
                 .append("companyName", getCompanyName())
                 .append("productId", getProductId())

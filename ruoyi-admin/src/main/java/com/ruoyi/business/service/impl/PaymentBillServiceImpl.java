@@ -1,14 +1,18 @@
 package com.ruoyi.business.service.impl;
 
-import com.ruoyi.business.domain.PaymentBill;
-import com.ruoyi.business.mapper.PaymentBillMapper;
-import com.ruoyi.business.service.IPaymentBillService;
+import com.ruoyi.business.domain.*;
+import com.ruoyi.business.domain.parse.SumFeeInfo;
+import com.ruoyi.business.domain.request.body.*;
+import com.ruoyi.business.mapper.*;
+import com.ruoyi.business.service.*;
 import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.common.utils.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import java.util.List;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * 付款单Service业务层处理
@@ -20,6 +24,119 @@ import java.util.List;
 public class PaymentBillServiceImpl implements IPaymentBillService {
     @Resource
     private PaymentBillMapper paymentBillMapper;
+    @Resource
+    private IPurchaseOrderService purchaseOrderService;
+    @Resource
+    private IStorageOrderService storageOrderService;
+    @Resource
+    private IOutboundOrderService outboundOrderService;
+    @Resource
+    private ITransportService transportService;
+    @Resource
+    private ISalesOrderService salesOrderService;
+
+
+    @Override
+    @Transactional
+    public int createPaymentBillByOrder(String paymentType, Long originId) {
+        String originName;
+        List<SumFeeInfo> feeInfos;
+        switch (paymentType) {
+            case "0":
+                Optional<PurchaseOrderWrapper> purchaseOrderWrapper = Optional.of(purchaseOrderService.selectPurchaseOrderByPurchaseOrderId(originId));
+                originName = purchaseOrderWrapper.map(PurchaseOrder::getPurchaseOrderNo).orElse(StringUtils.EMPTY);
+                feeInfos = purchaseOrderWrapper.map(PurchaseOrderWrapper::getSumFeeInfos).orElse(Collections.emptyList());
+                break;
+            case "1":
+                Optional<StorageOrderWrapper> storageOrderWrapper = Optional.of(storageOrderService.selectStorageOrderByStorageOrderId(originId));
+                originName = storageOrderWrapper.map(StorageOrderWrapper::getStorageOrderNo).orElse(StringUtils.EMPTY);
+                feeInfos = storageOrderWrapper.map(StorageOrderWrapper::getSumFeeInfos).orElse(Collections.emptyList());
+                break;
+            case "2":
+                Optional<OutboundOrderWrapper> outboundOrderWrapper = Optional.of(outboundOrderService.selectOutboundOrderByOutboundOrderId(originId));
+                originName = outboundOrderWrapper.map(OutboundOrderWrapper::getOutboundOrderNo).orElse(StringUtils.EMPTY);
+                feeInfos = outboundOrderWrapper.map(OutboundOrderWrapper::getSumFeeInfos).orElse(Collections.emptyList());
+                break;
+            case "3":
+                Optional<TransportWrapper> transportWrapper = Optional.of(transportService.selectTransportByTransportId(originId));
+                originName = transportWrapper.map(TransportWrapper::getTransportNo).orElse(StringUtils.EMPTY);
+                feeInfos = transportWrapper.map(TransportWrapper::getSumFeeInfos).orElse(Collections.emptyList());
+                break;
+            case "4":
+                Optional<SalesOrderWrapper> salesOrderWrapper = Optional.of(salesOrderService.selectSalesOrderBySalesOrderId(originId));
+                originName = salesOrderWrapper.map(SalesOrderWrapper::getSalesOrderNo).orElse(StringUtils.EMPTY);
+                feeInfos = salesOrderWrapper.map(SalesOrderWrapper::getSumFeeInfos).orElse(Collections.emptyList());
+                break;
+            default:
+                originName = StringUtils.EMPTY;
+                feeInfos = Collections.emptyList();
+                break;
+        }
+        Map<Long, List<SumFeeInfo>> sumFeeInfoMap = feeInfos.stream()
+                .collect(Collectors.groupingBy(SumFeeInfo::getOriginId));
+        int count = 0;
+        for (List<SumFeeInfo> sumFeeInfos : sumFeeInfoMap.values()) {
+            PaymentBill paymentBill = new PaymentBill();
+            paymentBill.setPaymentType(paymentType);
+            paymentBill.setOriginId(originId);
+            paymentBill.setOriginName(originName);
+            paymentBill.setCompanyId(sumFeeInfos.stream().findFirst().map(SumFeeInfo::getOriginId).orElse(0L));
+            paymentBill.setCompanyName(sumFeeInfos.stream().findFirst().map(SumFeeInfo::getOriginName).orElse(StringUtils.EMPTY));
+            paymentBill.setTotalAmount(sumFeeInfos.stream().mapToDouble(SumFeeInfo::getValue).sum());
+            insertPaymentBill(paymentBill);
+            count++;
+        }
+        return count;
+    }
+
+    /**
+     * 刷新付款单费用信息
+     * @param paymentBill
+     */
+    public void refreshFeeInfo(PaymentBill paymentBill) {
+        paymentBill.setTotalAmount(getOriginFeeInfo(paymentBill).stream()
+                .filter(feeInfo -> Objects.equals(feeInfo.getOriginId(), paymentBill.getCompanyId()))
+                .mapToDouble(SumFeeInfo::getValue)
+                .sum());
+    }
+
+    private List<SumFeeInfo> getOriginFeeInfo(PaymentBill paymentBill) {
+        Long originId = paymentBill.getOriginId();
+        List<SumFeeInfo> feeInfos;
+        switch (paymentBill.getPaymentType()) {
+            case "0":
+                feeInfos = Optional.of(purchaseOrderService.selectPurchaseOrderByPurchaseOrderId(originId))
+                        .map(PurchaseOrderWrapper::getSumFeeInfos)
+                        .orElse(Collections.emptyList());
+                break;
+            case "1":
+                feeInfos = Optional.of(storageOrderService.selectStorageOrderByStorageOrderId(originId))
+                        .map(StorageOrderWrapper::getSumFeeInfos)
+                        .orElse(Collections.emptyList());
+                break;
+            case "2":
+                feeInfos = Optional.of(outboundOrderService.selectOutboundOrderByOutboundOrderId(originId))
+                        .map(OutboundOrderWrapper::getSumFeeInfos)
+                        .orElse(Collections.emptyList());
+                break;
+            case "3":
+                feeInfos = Optional.of(transportService.selectTransportByTransportId(originId))
+                        .map(TransportWrapper::getSumFeeInfos)
+                        .orElse(Collections.emptyList());
+                break;
+            case "4":
+                feeInfos = Optional.of(salesOrderService.selectSalesOrderBySalesOrderId(originId))
+                        .map(SalesOrderWrapper::getSumFeeInfos)
+                        .orElse(Collections.emptyList());
+                break;
+            default:
+                feeInfos = Collections.emptyList();
+                break;
+        }
+        return feeInfos;
+    }
+
+
 
     /**
      * 查询付款单
@@ -49,9 +166,12 @@ public class PaymentBillServiceImpl implements IPaymentBillService {
      * @param paymentBill 付款单
      * @return 结果
      */
+    @Transactional
     @Override
     public int insertPaymentBill(PaymentBill paymentBill) {
-        return paymentBillMapper.insertPaymentBill(paymentBill);
+        int result =  paymentBillMapper.insertPaymentBill(paymentBill);
+        refreshFeeInfo(paymentBill);
+        return result;
     }
 
     @Transactional
@@ -70,7 +190,9 @@ public class PaymentBillServiceImpl implements IPaymentBillService {
      */
     @Override
     public int updatePaymentBill(PaymentBill paymentBill) {
-        return paymentBillMapper.updatePaymentBill(paymentBill);
+        int result = paymentBillMapper.updatePaymentBill(paymentBill);
+        refreshFeeInfo(paymentBill);
+        return result;
     }
 
     @Transactional
@@ -101,5 +223,12 @@ public class PaymentBillServiceImpl implements IPaymentBillService {
     @Override
     public int deletePaymentBillByPaymentBillId(Long paymentBillId) {
         return paymentBillMapper.deletePaymentBillByPaymentBillId(paymentBillId);
+    }
+
+    @Override
+    public String refreshBillFee(Long paymentBillId) {
+        PaymentBill paymentBill = paymentBillMapper.selectPaymentBillByPaymentBillId(paymentBillId);
+        refreshFeeInfo(paymentBill);
+        return "success";
     }
 }
