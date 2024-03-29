@@ -20,8 +20,10 @@ public class SalesOrderWrapper extends SalesOrder implements IWrapper<SalesOrder
     private List<PurchaseOrder> purchaseOrders;
     @ApiModelProperty("销售单关联的运输列表,仅展示用")
     private List<Transport> transports;
-    @ApiModelProperty("运输费用统计")
+    @ApiModelProperty("销售费用统计")
     private List<SumFeeInfo> sumFeeInfos;
+    @ApiModelProperty("销售收入统计")
+    private List<SumFeeInfo> sumSalesFeeInfos;
 
     public List<Container> getContainers() {
         return containers;
@@ -53,5 +55,13 @@ public class SalesOrderWrapper extends SalesOrder implements IWrapper<SalesOrder
 
     public void setSumFeeInfos(List<SumFeeInfo> sumFeeInfos) {
         this.sumFeeInfos = sumFeeInfos;
+    }
+
+    public List<SumFeeInfo> getSumSalesFeeInfos() {
+        return sumSalesFeeInfos;
+    }
+
+    public void setSumSalesFeeInfos(List<SumFeeInfo> sumSalesFeeInfos) {
+        this.sumSalesFeeInfos = sumSalesFeeInfos;
     }
 }

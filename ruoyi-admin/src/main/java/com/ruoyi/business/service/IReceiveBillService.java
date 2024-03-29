@@ -1,6 +1,7 @@
 package com.ruoyi.business.service;
 
 import com.ruoyi.business.domain.ReceiveBill;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -11,6 +12,9 @@ import java.util.List;
  * @date 2024-03-01
  */
 public interface IReceiveBillService {
+    @Transactional
+    int createReceiveBillByOrder(Long orderId);
+
     /**
      * 查询收款单
      *

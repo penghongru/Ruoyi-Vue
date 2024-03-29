@@ -35,7 +35,6 @@ public class PaymentBillServiceImpl implements IPaymentBillService {
     @Resource
     private ISalesOrderService salesOrderService;
 
-
     @Override
     @Transactional
     public int createPaymentBillByOrder(String paymentType, Long originId) {

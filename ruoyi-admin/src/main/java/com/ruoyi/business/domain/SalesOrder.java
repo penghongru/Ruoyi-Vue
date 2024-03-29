@@ -40,6 +40,10 @@ public class SalesOrder extends BaseEntity {
     @ApiModelProperty(value = "费用信息")
     private String feeInfo;
 
+    @Excel(name = "销售费用信息")
+    @ApiModelProperty(value = "销售费用信息")
+    private String salesFeeInfo;
+
     public void setSalesOrderId(Long salesOrderId) {
         this.salesOrderId = salesOrderId;
     }
@@ -82,6 +86,13 @@ public class SalesOrder extends BaseEntity {
     public String getFeeInfo() {
         return feeInfo;
     }
+    public void setSalesFeeInfo(String salesFeeInfo) {
+        this.salesFeeInfo = salesFeeInfo;
+    }
+
+    public String getSalesFeeInfo() {
+        return salesFeeInfo;
+    }
 
     @Override
     public String toString() {
@@ -92,6 +103,7 @@ public class SalesOrder extends BaseEntity {
                 .append("companyName", getCompanyName())
                 .append("orderStatus", getOrderStatus())
                 .append("feeInfo", getFeeInfo())
+                .append("salesFeeInfo", getSalesFeeInfo())
                 .append("remark", getRemark())
                 .append("createBy", getCreateBy())
                 .append("createTime", getCreateTime())

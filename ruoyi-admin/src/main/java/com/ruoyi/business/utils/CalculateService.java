@@ -256,6 +256,17 @@ public class CalculateService {
         total.setFeeName("总计");
         total.setValue(sumFeeInfos.stream().mapToDouble(SumFeeInfo::getValue).sum());
         sumFeeInfos.add(total);
+        salesOrderWrapper.setSumFeeInfos(sumFeeInfos);
+        // 统计销售款信息
+        List<FeeInfo> salesFeeInfos = parseFeeInfo(salesOrderWrapper.getSalesFeeInfo());
+        //计算费用
+        List<SumFeeInfo> sumSalesFeeInfos = calFeeInfo(param, salesFeeInfos);
+        // 统计总费用
+        SumFeeInfo salesTotal = new SumFeeInfo();
+        salesTotal.setFeeName("总计");
+        salesTotal.setValue(sumSalesFeeInfos.stream().mapToDouble(SumFeeInfo::getValue).sum());
+        sumSalesFeeInfos.add(salesTotal);
+        salesOrderWrapper.setSumSalesFeeInfos(sumSalesFeeInfos);
 
     }
 

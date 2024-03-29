@@ -11,6 +11,7 @@
         <result property="companyName"    column="company_name"    />
         <result property="orderStatus"    column="order_status"    />
         <result property="feeInfo"    column="fee_info"    />
+        <result property="salesFeeInfo"    column="sales_fee_info"    />
         <result property="remark"    column="remark"    />
         <result property="createBy"    column="create_by"    />
         <result property="createTime"    column="create_time"    />
@@ -19,7 +20,7 @@
     </resultMap>
 
     <sql id="selectSalesOrderVo">
-        select sales_order_id, sales_order_no, company_id, company_name, order_status, fee_info, remark, create_by, create_time, update_by, update_time from jiayuhua_sales_order
+        select sales_order_id, sales_order_no, company_id, company_name, order_status, fee_info, sales_fee_info, remark, create_by, create_time, update_by, update_time from jiayuhua_sales_order
     </sql>
 
     <select id="selectSalesOrderList" parameterType="SalesOrder" resultMap="SalesOrderResult">
@@ -30,6 +31,7 @@
             <if test="companyName != null  and companyName != ''"> and company_name like concat('%', #{companyName}, '%')</if>
             <if test="orderStatus != null  and orderStatus != ''"> and order_status = #{orderStatus}</if>
             <if test="feeInfo != null  and feeInfo != ''"> and fee_info = #{feeInfo}</if>
+            <if test="salesFeeInfo != null  and salesFeeInfo != ''"> and sales_fee_info = #{salesFeeInfo}</if>
         </where>
         order by create_time,update_time desc
     </select>
@@ -81,6 +83,7 @@
             <if test="companyName != null">company_name,</if>
             <if test="orderStatus != null">order_status,</if>
             <if test="feeInfo != null">fee_info,</if>
+            <if test="salesFeeInfo != null">sales_fee_info,</if>
             <if test="remark != null">remark,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
@@ -93,6 +96,7 @@
             <if test="companyName != null">#{companyName},</if>
             <if test="orderStatus != null">#{orderStatus},</if>
             <if test="feeInfo != null">#{feeInfo},</if>
+            <if test="salesFeeInfo != null">#{salesFeeInfo},</if>
             <if test="remark != null">#{remark},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
@@ -109,6 +113,7 @@
             <if test="companyName != null">company_name = #{companyName},</if>
             <if test="orderStatus != null">order_status = #{orderStatus},</if>
             <if test="feeInfo != null">fee_info = #{feeInfo},</if>
+            <if test="salesFeeInfo != null">sales_fee_info = #{salesFeeInfo},</if>
             <if test="remark != null">remark = #{remark},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>

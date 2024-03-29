@@ -33,11 +33,11 @@ public class ReceiveBill extends BaseEntity {
 
     @Excel(name = "总金额")
     @ApiModelProperty(value = "总金额")
-    private Long totalAmount;
+    private Double totalAmount;
 
     @Excel(name = "已收款金额")
     @ApiModelProperty(value = "已收款金额")
-    private Long receiveAmount;
+    private Double receiveAmount;
 
     @Excel(name = "发票状态: 0-未开票;1-已开票")
     @ApiModelProperty(value = "发票状态: 0-未开票;1-已开票")
@@ -77,19 +77,19 @@ public class ReceiveBill extends BaseEntity {
         this.companyName = companyName;
     }
 
-    public Long getTotalAmount() {
+    public Double getTotalAmount() {
         return totalAmount;
     }
 
-    public void setTotalAmount(Long totalAmount) {
+    public void setTotalAmount(Double totalAmount) {
         this.totalAmount = totalAmount;
     }
 
-    public Long getReceiveAmount() {
+    public Double getReceiveAmount() {
         return receiveAmount;
     }
 
-    public void setReceiveAmount(Long receiveAmount) {
+    public void setReceiveAmount(Double receiveAmount) {
         this.receiveAmount = receiveAmount;
     }
 

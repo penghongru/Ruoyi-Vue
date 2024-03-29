@@ -436,6 +436,7 @@ create table jiayuhua_sales_order
     company_name   varchar(64) comment '销售客户名称',
     order_status   varchar(8) comment '销售订单状态',
     fee_info       text comment '费用信息',
+    sales_fee_info text comment '销售费用信息',
     remark         blob comment '备注',
     create_by      varchar(64) default '' comment '创建者',
     create_time    datetime comment '创建时间',
