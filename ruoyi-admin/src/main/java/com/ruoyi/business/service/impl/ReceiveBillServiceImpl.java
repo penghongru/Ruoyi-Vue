@@ -13,11 +13,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * 收款单Service业务层处理
@@ -44,6 +42,8 @@ public class ReceiveBillServiceImpl implements IReceiveBillService {
         int count = 0;
         for (List<SumFeeInfo> sumFeeInfos : sumFeeInfoMap.values()) {
             ReceiveBill receiveBill = new ReceiveBill();
+            receiveBill.setOriginId(orderId);
+            receiveBill.setOriginName(originName);
             receiveBill.setCompanyId(sumFeeInfos.stream().findFirst().map(SumFeeInfo::getOriginId).orElse(0L));
             receiveBill.setCompanyName(sumFeeInfos.stream().findFirst().map(SumFeeInfo::getOriginName).orElse(StringUtils.EMPTY));
             receiveBill.setTotalAmount(sumFeeInfos.stream().mapToDouble(SumFeeInfo::getValue).sum());
@@ -52,6 +52,22 @@ public class ReceiveBillServiceImpl implements IReceiveBillService {
             count++;
         }
         return count;
+    }
+
+    /**
+     * 刷新收款款单费用信息
+     *
+     * @param receiveBill
+     */
+    public void refreshFeeInfo(ReceiveBill receiveBill) {
+        receiveBill.setTotalAmount(Optional.ofNullable(receiveBill)
+                .map(ReceiveBill::getOriginId)
+                .map(salesOrderService::selectSalesOrderBySalesOrderId)
+                .map(SalesOrderWrapper::getSumSalesFeeInfos)
+                .map(Collection::stream)
+                .orElse(Stream.empty())
+                .mapToDouble(SumFeeInfo::getValue)
+                .sum());
     }
 
     /**
@@ -82,9 +98,12 @@ public class ReceiveBillServiceImpl implements IReceiveBillService {
      * @param receiveBill 收款单
      * @return 结果
      */
+    @Transactional
     @Override
     public int insertReceiveBill(ReceiveBill receiveBill) {
-        return receiveBillMapper.insertReceiveBill(receiveBill);
+        int result = receiveBillMapper.insertReceiveBill(receiveBill);
+        refreshFeeInfo(receiveBill);
+        return result;
     }
 
     @Transactional
@@ -101,9 +120,12 @@ public class ReceiveBillServiceImpl implements IReceiveBillService {
      * @param receiveBill 收款单
      * @return 结果
      */
+    @Transactional
     @Override
     public int updateReceiveBill(ReceiveBill receiveBill) {
-        return receiveBillMapper.updateReceiveBill(receiveBill);
+        int result = receiveBillMapper.updateReceiveBill(receiveBill);
+        refreshFeeInfo(receiveBill);
+        return result;
     }
 
     @Transactional
@@ -134,5 +156,12 @@ public class ReceiveBillServiceImpl implements IReceiveBillService {
     @Override
     public int deleteReceiveBillByReceiveBillId(Long receiveBillId) {
         return receiveBillMapper.deleteReceiveBillByReceiveBillId(receiveBillId);
+    }
+
+    @Override
+    public int refreshReceiveBillFee(Long receiveBillId) {
+        ReceiveBill receiveBill = selectReceiveBillByReceiveBillId(receiveBillId);
+        refreshFeeInfo(receiveBill);
+        return updateReceiveBill(receiveBill);
     }
 }

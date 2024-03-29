@@ -78,4 +78,6 @@ public interface IReceiveBillService {
      * @return 结果
      */
     int deleteReceiveBillByReceiveBillId(Long receiveBillId);
+
+    int refreshReceiveBillFee(Long receiveBillId);
 }

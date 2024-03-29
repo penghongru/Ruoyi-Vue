@@ -80,5 +80,5 @@ public interface IPaymentBillService {
      */
     int deletePaymentBillByPaymentBillId(Long paymentBillId);
 
-    String refreshBillFee(Long paymentBillId);
+    int refreshBillFee(Long paymentBillId);
 }

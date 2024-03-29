@@ -42,6 +42,12 @@ public class ReceiveBillController extends BaseController {
         return AjaxResult.success(receiveBillService.createReceiveBillByOrder(originId));
     }
 
+    @ApiOperation("刷新收款单款单费用信息")
+    @GetMapping(value = "/refresh/{receiveBillId}")
+    public AjaxResult refreshBillFee(@PathVariable("receiveBillId") Long receiveBillId) {
+        return success(receiveBillService.refreshReceiveBillFee(receiveBillId));
+    }
+
     @ApiOperation("查询收款单列表")
     @PreAuthorize("@ss.hasPermi('business:receive_bill:list')")
     @GetMapping("/list")

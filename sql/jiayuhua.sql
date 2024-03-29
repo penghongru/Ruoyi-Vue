@@ -488,6 +488,8 @@ drop table if exists jiayuhua_receive_bill;
 create table jiayuhua_receive_bill
 (
     receive_bill_id bigint(20) not null auto_increment comment '收款单ID',
+    origin_id       bigint(20) comment '来源id',
+    origin_name     varchar(64) comment '来源名称',
     company_id      bigint(20) comment '收款公司id',
     company_name    varchar(64) comment '收款公司名称',
     total_amount    double      default 0.0 comment '总金额',

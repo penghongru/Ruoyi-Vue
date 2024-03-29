@@ -225,9 +225,9 @@ public class PaymentBillServiceImpl implements IPaymentBillService {
     }
 
     @Override
-    public String refreshBillFee(Long paymentBillId) {
+    public int refreshBillFee(Long paymentBillId) {
         PaymentBill paymentBill = paymentBillMapper.selectPaymentBillByPaymentBillId(paymentBillId);
         refreshFeeInfo(paymentBill);
-        return "success";
+        return updatePaymentBill(paymentBill);
     }
 }

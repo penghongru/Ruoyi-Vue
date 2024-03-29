@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
-PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ruoyi.business.mapper.ReceiveBillMapper">
-    
+
     <resultMap type="ReceiveBill" id="ReceiveBillResult">
         <result property="receiveBillId"    column="receive_bill_id"    />
+        <result property="originId"    column="origin_id"    />
+        <result property="originName"    column="origin_name"    />
         <result property="companyId"    column="company_id"    />
         <result property="companyName"    column="company_name"    />
         <result property="totalAmount"    column="total_amount"    />
@@ -21,12 +23,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectReceiveBillVo">
-        select receive_bill_id, company_id, company_name, total_amount, receive_amount, bill_status, bill_date, end_date, remark, create_by, create_time, update_by, update_time from jiayuhua_receive_bill
+        select receive_bill_id, origin_id, origin_name, company_id, company_name, total_amount, receive_amount, bill_status, bill_date, end_date, remark, create_by, create_time, update_by, update_time from jiayuhua_receive_bill
     </sql>
 
     <select id="selectReceiveBillList" parameterType="ReceiveBill" resultMap="ReceiveBillResult">
         <include refid="selectReceiveBillVo"/>
-        <where>  
+        <where>
+            <if test="originId != null "> and origin_id = #{originId}</if>
+            <if test="originName != null  and originName != ''"> and origin_name like concat('%', #{originName}, '%')</if>
             <if test="companyId != null "> and company_id = #{companyId}</if>
             <if test="companyName != null  and companyName != ''"> and company_name like concat('%', #{companyName}, '%')</if>
             <if test="totalAmount != null "> and total_amount = #{totalAmount}</if>
@@ -37,15 +41,17 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         </where>
         order by create_time,update_time desc
     </select>
-    
+
     <select id="selectReceiveBillByReceiveBillId" parameterType="Long" resultMap="ReceiveBillResult">
         <include refid="selectReceiveBillVo"/>
         where receive_bill_id = #{receiveBillId}
     </select>
-        
+
     <insert id="insertReceiveBill" parameterType="ReceiveBill" useGeneratedKeys="true" keyProperty="receiveBillId">
         insert into jiayuhua_receive_bill
         <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="originId != null">origin_id,</if>
+            <if test="originName != null">origin_name,</if>
             <if test="companyId != null">company_id,</if>
             <if test="companyName != null">company_name,</if>
             <if test="totalAmount != null">total_amount,</if>
@@ -58,8 +64,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
             <if test="updateTime != null">update_time,</if>
-         </trim>
+        </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="originId != null">#{originId},</if>
+            <if test="originName != null">#{originName},</if>
             <if test="companyId != null">#{companyId},</if>
             <if test="companyName != null">#{companyName},</if>
             <if test="totalAmount != null">#{totalAmount},</if>
@@ -72,12 +80,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
-         </trim>
+        </trim>
     </insert>
 
     <update id="updateReceiveBill" parameterType="ReceiveBill">
         update jiayuhua_receive_bill
         <trim prefix="SET" suffixOverrides=",">
+            <if test="originId != null">origin_id = #{originId},</if>
+            <if test="originName != null">origin_name = #{originName},</if>
             <if test="companyId != null">company_id = #{companyId},</if>
             <if test="companyName != null">company_name = #{companyName},</if>
             <if test="totalAmount != null">total_amount = #{totalAmount},</if>
@@ -99,7 +109,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </delete>
 
     <delete id="deleteReceiveBillByReceiveBillIds" parameterType="String">
-        delete from jiayuhua_receive_bill where receive_bill_id in 
+        delete from jiayuhua_receive_bill where receive_bill_id in
         <foreach item="receiveBillId" collection="array" open="(" separator="," close=")">
             #{receiveBillId}
         </foreach>
