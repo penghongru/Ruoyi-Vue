@@ -37,7 +37,7 @@ public class ReceiveBillController extends BaseController {
     @ApiOperation("根据单创建付款单")
     @PostMapping("/from/order/{originId}")
     public AjaxResult createPaymentByOrder(
-            @ApiParam("销售订单单id")
+            @ApiParam("销售订单id")
             @PathVariable("originId") Long originId) {
         return AjaxResult.success(receiveBillService.createReceiveBillByOrder(originId));
     }
