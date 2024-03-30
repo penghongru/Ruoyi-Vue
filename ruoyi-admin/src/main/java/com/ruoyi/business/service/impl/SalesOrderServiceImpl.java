@@ -1,6 +1,5 @@
 package com.ruoyi.business.service.impl;
 
-import com.ruoyi.business.config.FeeTemplateConfig;
 import com.ruoyi.business.domain.Container;
 import com.ruoyi.business.domain.SalesOrder;
 import com.ruoyi.business.domain.request.body.ContainerQuery;
@@ -12,14 +11,12 @@ import com.ruoyi.business.mapper.TransportMapper;
 import com.ruoyi.business.service.ISalesOrderService;
 import com.ruoyi.business.utils.CalculateService;
 import com.ruoyi.common.utils.StreamUtil;
-import com.ruoyi.common.utils.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
 import javax.annotation.Resource;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;

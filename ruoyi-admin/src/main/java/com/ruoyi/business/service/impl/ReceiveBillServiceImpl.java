@@ -60,7 +60,7 @@ public class ReceiveBillServiceImpl implements IReceiveBillService {
      * @param receiveBill
      */
     public void refreshFeeInfo(ReceiveBill receiveBill) {
-        receiveBill.setTotalAmount(Optional.ofNullable(receiveBill)
+        receiveBill.setTotalAmount(Optional.of(receiveBill)
                 .map(ReceiveBill::getOriginId)
                 .map(salesOrderService::selectSalesOrderBySalesOrderId)
                 .map(SalesOrderWrapper::getSumSalesFeeInfos)
@@ -158,6 +158,7 @@ public class ReceiveBillServiceImpl implements IReceiveBillService {
         return receiveBillMapper.deleteReceiveBillByReceiveBillId(receiveBillId);
     }
 
+    @Transactional
     @Override
     public int refreshReceiveBillFee(Long receiveBillId) {
         ReceiveBill receiveBill = selectReceiveBillByReceiveBillId(receiveBillId);
