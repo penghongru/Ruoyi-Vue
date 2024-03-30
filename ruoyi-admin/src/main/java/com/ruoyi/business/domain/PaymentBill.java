@@ -18,6 +18,18 @@ import java.util.Date;
  */
 @ApiModel(value = "付款单")
 public class PaymentBill extends BaseEntity {
+
+    /**
+     * 来源类型枚举
+     */
+    public interface PaymentType {
+        String purchaseOrder = "0";
+        String storageOrder = "1";
+        String outboundOrder = "2";
+        String transport = "3";
+        String salesOrder = "4";
+    }
+
     private static final long serialVersionUID = 1L;
 
     @ApiModelProperty(value = "收款单ID")

@@ -1,9 +1,10 @@
 package com.ruoyi.business.service.impl;
 
-import com.ruoyi.business.domain.*;
+import com.ruoyi.business.domain.PaymentBill;
+import com.ruoyi.business.domain.PurchaseOrder;
 import com.ruoyi.business.domain.parse.SumFeeInfo;
 import com.ruoyi.business.domain.request.body.*;
-import com.ruoyi.business.mapper.*;
+import com.ruoyi.business.mapper.PaymentBillMapper;
 import com.ruoyi.business.service.*;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.StringUtils;
@@ -41,28 +42,28 @@ public class PaymentBillServiceImpl implements IPaymentBillService {
         String originName;
         List<SumFeeInfo> feeInfos;
         switch (paymentType) {
-            case "0":
-                Optional<PurchaseOrderWrapper> purchaseOrderWrapper = Optional.of(purchaseOrderService.selectPurchaseOrderByPurchaseOrderId(originId));
+            case PaymentBill.PaymentType.purchaseOrder:
+                Optional<PurchaseOrderWrapper> purchaseOrderWrapper = Optional.ofNullable(purchaseOrderService.selectPurchaseOrderByPurchaseOrderId(originId));
                 originName = purchaseOrderWrapper.map(PurchaseOrder::getPurchaseOrderNo).orElse(StringUtils.EMPTY);
                 feeInfos = purchaseOrderWrapper.map(PurchaseOrderWrapper::getSumFeeInfos).orElse(Collections.emptyList());
                 break;
-            case "1":
-                Optional<StorageOrderWrapper> storageOrderWrapper = Optional.of(storageOrderService.selectStorageOrderByStorageOrderId(originId));
+            case PaymentBill.PaymentType.storageOrder:
+                Optional<StorageOrderWrapper> storageOrderWrapper = Optional.ofNullable(storageOrderService.selectStorageOrderByStorageOrderId(originId));
                 originName = storageOrderWrapper.map(StorageOrderWrapper::getStorageOrderNo).orElse(StringUtils.EMPTY);
                 feeInfos = storageOrderWrapper.map(StorageOrderWrapper::getSumFeeInfos).orElse(Collections.emptyList());
                 break;
-            case "2":
-                Optional<OutboundOrderWrapper> outboundOrderWrapper = Optional.of(outboundOrderService.selectOutboundOrderByOutboundOrderId(originId));
+            case PaymentBill.PaymentType.outboundOrder:
+                Optional<OutboundOrderWrapper> outboundOrderWrapper = Optional.ofNullable(outboundOrderService.selectOutboundOrderByOutboundOrderId(originId));
                 originName = outboundOrderWrapper.map(OutboundOrderWrapper::getOutboundOrderNo).orElse(StringUtils.EMPTY);
                 feeInfos = outboundOrderWrapper.map(OutboundOrderWrapper::getSumFeeInfos).orElse(Collections.emptyList());
                 break;
-            case "3":
-                Optional<TransportWrapper> transportWrapper = Optional.of(transportService.selectTransportByTransportId(originId));
+            case PaymentBill.PaymentType.transport:
+                Optional<TransportWrapper> transportWrapper = Optional.ofNullable(transportService.selectTransportByTransportId(originId));
                 originName = transportWrapper.map(TransportWrapper::getTransportNo).orElse(StringUtils.EMPTY);
                 feeInfos = transportWrapper.map(TransportWrapper::getSumFeeInfos).orElse(Collections.emptyList());
                 break;
-            case "4":
-                Optional<SalesOrderWrapper> salesOrderWrapper = Optional.of(salesOrderService.selectSalesOrderBySalesOrderId(originId));
+            case PaymentBill.PaymentType.salesOrder:
+                Optional<SalesOrderWrapper> salesOrderWrapper = Optional.ofNullable(salesOrderService.selectSalesOrderBySalesOrderId(originId));
                 originName = salesOrderWrapper.map(SalesOrderWrapper::getSalesOrderNo).orElse(StringUtils.EMPTY);
                 feeInfos = salesOrderWrapper.map(SalesOrderWrapper::getSumFeeInfos).orElse(Collections.emptyList());
                 break;
@@ -90,6 +91,7 @@ public class PaymentBillServiceImpl implements IPaymentBillService {
 
     /**
      * 刷新付款单费用信息
+     *
      * @param paymentBill
      */
     public void refreshFeeInfo(PaymentBill paymentBill) {
@@ -103,28 +105,28 @@ public class PaymentBillServiceImpl implements IPaymentBillService {
         Long originId = paymentBill.getOriginId();
         List<SumFeeInfo> feeInfos;
         switch (paymentBill.getPaymentType()) {
-            case "0":
-                feeInfos = Optional.of(purchaseOrderService.selectPurchaseOrderByPurchaseOrderId(originId))
+            case PaymentBill.PaymentType.purchaseOrder:
+                feeInfos = Optional.ofNullable(purchaseOrderService.selectPurchaseOrderByPurchaseOrderId(originId))
                         .map(PurchaseOrderWrapper::getSumFeeInfos)
                         .orElse(Collections.emptyList());
                 break;
-            case "1":
-                feeInfos = Optional.of(storageOrderService.selectStorageOrderByStorageOrderId(originId))
+            case PaymentBill.PaymentType.storageOrder:
+                feeInfos = Optional.ofNullable(storageOrderService.selectStorageOrderByStorageOrderId(originId))
                         .map(StorageOrderWrapper::getSumFeeInfos)
                         .orElse(Collections.emptyList());
                 break;
-            case "2":
-                feeInfos = Optional.of(outboundOrderService.selectOutboundOrderByOutboundOrderId(originId))
+            case PaymentBill.PaymentType.outboundOrder:
+                feeInfos = Optional.ofNullable(outboundOrderService.selectOutboundOrderByOutboundOrderId(originId))
                         .map(OutboundOrderWrapper::getSumFeeInfos)
                         .orElse(Collections.emptyList());
                 break;
-            case "3":
-                feeInfos = Optional.of(transportService.selectTransportByTransportId(originId))
+            case PaymentBill.PaymentType.transport:
+                feeInfos = Optional.ofNullable(transportService.selectTransportByTransportId(originId))
                         .map(TransportWrapper::getSumFeeInfos)
                         .orElse(Collections.emptyList());
                 break;
-            case "4":
-                feeInfos = Optional.of(salesOrderService.selectSalesOrderBySalesOrderId(originId))
+            case PaymentBill.PaymentType.salesOrder:
+                feeInfos = Optional.ofNullable(salesOrderService.selectSalesOrderBySalesOrderId(originId))
                         .map(SalesOrderWrapper::getSumFeeInfos)
                         .orElse(Collections.emptyList());
                 break;
@@ -134,7 +136,6 @@ public class PaymentBillServiceImpl implements IPaymentBillService {
         }
         return feeInfos;
     }
-
 
 
     /**
@@ -168,7 +169,7 @@ public class PaymentBillServiceImpl implements IPaymentBillService {
     @Transactional
     @Override
     public int insertPaymentBill(PaymentBill paymentBill) {
-        int result =  paymentBillMapper.insertPaymentBill(paymentBill);
+        int result = paymentBillMapper.insertPaymentBill(paymentBill);
         refreshFeeInfo(paymentBill);
         return result;
     }
