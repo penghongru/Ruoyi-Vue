@@ -8,10 +8,7 @@ import org.apache.commons.compress.utils.IOUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.io.ResourceLoader;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import javax.servlet.ServletOutputStream;
@@ -41,12 +38,12 @@ public class TemplateController extends BaseController {
      * 下载导入模版
      */
     @ApiOperation("下载模版,模版文件路径在 ruoyi-admin/src/main/resource/template/ 下")
-    @PostMapping("/download/{fileName}")
+    @PostMapping("/download")
     public void downloadTemplate(
             HttpServletResponse response,
             HttpServletRequest request,
             @ApiParam(name = "下载模版文件名称,带后缀名")
-            @PathVariable("fileName") String fileName) {
+            @RequestParam("fileName") String fileName) {
         InputStream inputStream = null;
         ServletOutputStream servletOutputStream = null;
         try {
