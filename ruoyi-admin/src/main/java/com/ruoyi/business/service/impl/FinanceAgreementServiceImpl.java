@@ -1,6 +1,6 @@
 package com.ruoyi.business.service.impl;
 
-import com.ruoyi.business.config.FeeTemplateConfig;
+import com.ruoyi.business.utils.FeeTemplateLoader;
 import com.ruoyi.business.domain.FinanceAgreement;
 import com.ruoyi.business.domain.response.FinanceAgreementWrapper;
 import com.ruoyi.business.mapper.FinanceAgreementMapper;
@@ -35,7 +35,7 @@ public class FinanceAgreementServiceImpl implements IFinanceAgreementService {
         FinanceAgreement financeAgreement = financeAgreementMapper.selectFinanceAgreementByFinanceAgreementId(financeAgreementId);
         FinanceAgreementWrapper financeAgreementWrapper = new FinanceAgreementWrapper();
         financeAgreementWrapper.copySource(financeAgreement);
-        financeAgreementWrapper.setFeeTemplate(FeeTemplateConfig.financeAgreementTemplate());
+        financeAgreementWrapper.setFeeTemplate(FeeTemplateLoader.financeAgreementTemplate());
         return financeAgreementWrapper;
     }
 

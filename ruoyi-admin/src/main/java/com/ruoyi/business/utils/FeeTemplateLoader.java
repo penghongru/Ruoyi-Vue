@@ -1,4 +1,4 @@
-package com.ruoyi.business.config;
+package com.ruoyi.business.utils;
 
 import com.ruoyi.common.utils.StringUtils;
 import org.slf4j.Logger;
@@ -12,8 +12,8 @@ import java.io.InputStreamReader;
 import java.util.stream.Collectors;
 
 
-public class FeeTemplateConfig {
-    private static final Logger LOGGER = LoggerFactory.getLogger(FeeTemplateConfig.class);
+public class FeeTemplateLoader {
+    private static final Logger LOGGER = LoggerFactory.getLogger(FeeTemplateLoader.class);
 
     private static String financeAgreementTemplate;
     private static String purchaseOrderTemplate;

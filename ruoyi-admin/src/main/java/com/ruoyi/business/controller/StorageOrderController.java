@@ -2,7 +2,7 @@ package com.ruoyi.business.controller;
 
 import com.alibaba.fastjson2.JSONObject;
 import com.alibaba.fastjson2.TypeReference;
-import com.ruoyi.business.config.FeeTemplateConfig;
+import com.ruoyi.business.utils.FeeTemplateLoader;
 import com.ruoyi.business.domain.StorageOrder;
 import com.ruoyi.business.domain.request.body.StorageOrderWrapper;
 import com.ruoyi.business.service.IStorageOrderService;
@@ -41,7 +41,7 @@ public class StorageOrderController extends BaseController {
     @ApiOperation("获取入库单费用模版")
     @GetMapping("/feeInfo/template")
     public AjaxResult getFeeInfoTemplate() {
-        return AjaxResult.success(JSONObject.parseObject(FeeTemplateConfig.storageOrderTemplate(), new TypeReference<Map>() {
+        return AjaxResult.success(JSONObject.parseObject(FeeTemplateLoader.storageOrderTemplate(), new TypeReference<Map>() {
         }));
     }
 
