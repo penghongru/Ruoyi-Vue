@@ -25,7 +25,7 @@
     <el-table :data="feeInfoList" height="40vh" @selection-change="handleFeeInfoSelectionChange">
       <el-table-column align="center" type="selection" width="55"/>
       <el-table-column type="expand">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <div style="padding: 20px;background-color: #f5efef">
             <el-row :gutter="10" class="mb8">
               <el-col :span="1.5">
@@ -52,17 +52,17 @@
             <el-table :data="scope.row.stepList" height="25vh" @selection-change="handleStepFeeInfoSelectionChange">
               <el-table-column align="center" type="selection" width="55"/>
               <el-table-column align="center" label="阶梯开始" prop="start">
-                <template slot-scope="scope">
+                <template v-slot="scope">
                   <el-input-number v-model="scope.row.start"></el-input-number>
                 </template>
               </el-table-column>
               <el-table-column align="center" label="阶梯结束" prop="end">
-                <template slot-scope="scope">
+                <template v-slot="scope">
                   <el-input-number v-model="scope.row.end"></el-input-number>
                 </template>
               </el-table-column>
               <el-table-column align="center" label="阶梯费用值" prop="value">
-                <template slot-scope="scope">
+                <template v-slot="scope">
                   <el-input-number v-model="scope.row.value"></el-input-number>
                 </template>
               </el-table-column>
@@ -71,12 +71,12 @@
         </template>
       </el-table-column>
       <el-table-column align="center" label="费用名称" prop="feeName">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <el-input v-model="scope.row.feeName" placeholder="请输入费用名称"/>
         </template>
       </el-table-column>
       <el-table-column align="center" label="费用类型" prop="feeType">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <el-select v-model="scope.row.feeType" placeholder="请选择费用类型">
             <el-option
               v-for="item in feeTemplate.feeTypes"
@@ -88,7 +88,7 @@
         </template>
       </el-table-column>
       <el-table-column align="center" label="计算单位" prop="sumType">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <el-select v-model="scope.row.sumType" placeholder="请选择计算单位" multiple>
             <el-option
               v-for="item in feeTemplate.sumTypes"
@@ -100,7 +100,7 @@
         </template>
       </el-table-column>
       <el-table-column align="center" label="阶梯参数" prop="diff">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <el-select v-model="scope.row.diff" placeholder="请选择阶梯类型">
             <el-option
               v-for="item in feeTemplate.diffType"
@@ -112,7 +112,7 @@
         </template>
       </el-table-column>
       <el-table-column align="center" label="结算单位" prop="originName">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <div @click="onCompanySelectClick(scope.row)">
             {{ scope.row.originName === null ? '请选择结算单位' : scope.row.originName }}
           </div>

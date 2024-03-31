@@ -70,7 +70,7 @@
       <el-table-column align="center" label="销售区域名称" prop="saleAreaName"/>
       <el-table-column align="center" label="备注" prop="remark"/>
       <el-table-column align="center" class-name="small-padding fixed-width" label="操作">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <el-button
             v-hasPermi="['business:sales_area:edit']"
             icon="el-icon-edit"

@@ -1,6 +1,7 @@
 <template>
   <div class="app-container">
-    <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams"  label-width="85px" size="small" v-if="QueryButtonStatus==='1'">
+    <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="85px" size="small"
+             v-if="QueryButtonStatus==='1'">
       <el-form-item label="集装箱编号" prop="containerNo">
         <el-input
           v-model="queryParams.containerNo"
@@ -23,7 +24,6 @@
 
 
       <el-form-item label="商品名称" prop="productName">
-
         <div @click="selectUserClick('1')">
           <el-input
             v-model="queryParams.productName"
@@ -128,8 +128,9 @@
       <el-table-column align="center" label="商品采购价" prop="productPurchasePrice"/>
       <el-table-column align="center" label="商品销售价" prop="productSalesPrice"/>
       <el-table-column align="center" label="备注" prop="remark"/>
-      <el-table-column align="center" class-name="small-padding fixed-width" label="操作" v-if="ControlsButtonStatus==='1'">
-        <template slot-scope="scope">
+      <el-table-column align="center" class-name="small-padding fixed-width" label="操作"
+                       v-if="ControlsButtonStatus==='1'">
+        <template v-slot="scope">
           <el-button
             v-hasPermi="['business:container:edit']"
             icon="el-icon-edit"
@@ -196,7 +197,7 @@
         <el-row :gutter="15">
           <el-col :span="6">
             <el-form-item label="商品数量" prop="productCount">
-              <el-input-number v-model="form.productCount"  :min="0" :precision="0" placeholder="请输入商品数量"/>
+              <el-input-number v-model="form.productCount" :min="0" :precision="0" placeholder="请输入商品数量"/>
             </el-form-item>
           </el-col>
 
@@ -225,67 +226,67 @@
 
         </el-row>
 
-          <el-tabs v-model="activeName" class="demo-tabs" @tab-click="handleClick">
-            <el-tab-pane label="采购" name="purchase">
-              <companyContainerPurchase
-                :AddButtonStatus="'1'"
-                :purchaseOrders = 'purchaseOrdersList'
-                @selectPurchaseData = 'SelectPurchaseList'></companyContainerPurchase>
-            </el-tab-pane>
+        <el-tabs v-model="activeName" class="demo-tabs" @tab-click="handleClick">
+          <el-tab-pane label="采购" name="purchase">
+            <companyContainerPurchase
+              :AddButtonStatus="'1'"
+              :purchaseOrders='purchaseOrdersList'
+              @selectPurchaseData='SelectPurchaseList'></companyContainerPurchase>
+          </el-tab-pane>
 
-            <el-tab-pane label="入库" name="putStorage">
-              <companyStorageOrder
-                :ModifyButtonStatus="'1'"
-                :storageOrders = 'storageOrderList' @selectStorageData = 'SelectStorageOrderList'></companyStorageOrder>
-            </el-tab-pane>
+          <el-tab-pane label="入库" name="putStorage">
+            <companyStorageOrder
+              :ModifyButtonStatus="'1'"
+              :storageOrders='storageOrderList' @selectStorageData='SelectStorageOrderList'></companyStorageOrder>
+          </el-tab-pane>
 
 
-            <el-tab-pane label="出库" name="fromStorage">
-              <companyOutboundOrder
-                :AddButtonStatus="'1'"
-                :outboundOrders = 'outboundOrderList' @selectOutboundData="SelectOutboundOrderList" ></companyOutboundOrder>
-            </el-tab-pane>
-            <el-tab-pane label="运输" name="transport">
-              <CompanyTransport
-                :TransportOrders = 'TransportList'
-                @selectTransportData="SelectTransportList"
-                :AddButtonStatus="'1'"></CompanyTransport>
-            </el-tab-pane>
-            <el-tab-pane label="销售" name="sell">
-              <CompanySalesOrder
-                                    :AddButtonStatus="'1'"
-                                    :CompanySalesData = 'salesOrdersList'
-                                    @selectSalesOrderData="SelectSalesOrderList"
-                                    ></CompanySalesOrder>
-            </el-tab-pane>
-            <el-tab-pane label="质量" name="Quality">
-              <companyQuality ref="companyQualityRef" :container-quality="true"
-                        :QueryButtonStatus = 'qualityDisplayStatus.QueryButtonStatus'
-                       :ModifyButtonStatus='qualityDisplayStatus.ModifyButtonStatus'
-                       :ControlsButtonStatus='qualityDisplayStatus.ControlsButtonStatus'
-                       :AddButtonStatus='qualityDisplayStatus.AddButtonStatus'
-                       />
-            </el-tab-pane>
-            <el-tab-pane label="磅重" name="PoundWeight">
+          <el-tab-pane label="出库" name="fromStorage">
+            <companyOutboundOrder
+              :AddButtonStatus="'1'"
+              :outboundOrders='outboundOrderList' @selectOutboundData="SelectOutboundOrderList"></companyOutboundOrder>
+          </el-tab-pane>
+          <el-tab-pane label="运输" name="transport">
+            <CompanyTransport
+              :TransportOrders='TransportList'
+              @selectTransportData="SelectTransportList"
+              :AddButtonStatus="'1'"></CompanyTransport>
+          </el-tab-pane>
+          <el-tab-pane label="销售" name="sell">
+            <CompanySalesOrder
+              :AddButtonStatus="'1'"
+              :CompanySalesData='salesOrdersList'
+              @selectSalesOrderData="SelectSalesOrderList"
+            ></CompanySalesOrder>
+          </el-tab-pane>
+          <el-tab-pane label="质量" name="Quality">
+            <companyQuality ref="companyQualityRef" :container-quality="true"
+                            :QueryButtonStatus='qualityDisplayStatus.QueryButtonStatus'
+                            :ModifyButtonStatus='qualityDisplayStatus.ModifyButtonStatus'
+                            :ControlsButtonStatus='qualityDisplayStatus.ControlsButtonStatus'
+                            :AddButtonStatus='qualityDisplayStatus.AddButtonStatus'
+            />
+          </el-tab-pane>
+          <el-tab-pane label="磅重" name="PoundWeight">
             <companyPound ref="companyPoundRef"
-                          :QueryButtonStatus = 'poundDisplayStatus.QueryButtonStatus'
+                          :QueryButtonStatus='poundDisplayStatus.QueryButtonStatus'
                           :ModifyButtonStatus='poundDisplayStatus.ModifyButtonStatus'
                           :ControlsButtonStatus='poundDisplayStatus.ControlsButtonStatus'
                           :AddButtonStatus='poundDisplayStatus.AddButtonStatus'
             ></companyPound>
-            </el-tab-pane>
-            <el-tab-pane label="成本" name="cost">
-              cost
-            </el-tab-pane>
-            <el-tab-pane label="异常" name="abnormal">
-              <companyContainerException ref="companyContainerExceptionRef"
-                :QueryButtonStatus = 'ContainerExceptionStatus.QueryButtonStatus'
-                :ModifyButtonStatus='ContainerExceptionStatus.ModifyButtonStatus'
-                :ControlsButtonStatus='ContainerExceptionStatus.ControlsButtonStatus'
-                :AddButtonStatus='ContainerExceptionStatus.AddButtonStatus'
-              ></companyContainerException>
-            </el-tab-pane>
-          </el-tabs>
+          </el-tab-pane>
+          <el-tab-pane label="成本" name="cost">
+            cost
+          </el-tab-pane>
+          <el-tab-pane label="异常" name="abnormal">
+            <companyContainerException ref="companyContainerExceptionRef"
+                                       :QueryButtonStatus='ContainerExceptionStatus.QueryButtonStatus'
+                                       :ModifyButtonStatus='ContainerExceptionStatus.ModifyButtonStatus'
+                                       :ControlsButtonStatus='ContainerExceptionStatus.ControlsButtonStatus'
+                                       :AddButtonStatus='ContainerExceptionStatus.AddButtonStatus'
+            ></companyContainerException>
+          </el-tab-pane>
+        </el-tabs>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
@@ -293,11 +294,11 @@
       </div>
     </el-dialog>
     <el-dialog title="选择商品" :visible.sync="dialog.selectProduct" width="60vw" append-to-body>
-      <product :singleSelect="true"  @onSingleSelect="onProductSelect"/>
+      <product :singleSelect="true" @onSingleSelect="onProductSelect"/>
     </el-dialog>
-<!--    <el-dialog title="添加销售" :visible.sync="dialog.selectSalesCustomer" width="60vw" append-to-body>-->
-<!--      <product :singleSelect="true"  @onSingleSelect="onProductSelect"/>-->
-<!--    </el-dialog>-->
+    <!--    <el-dialog title="添加销售" :visible.sync="dialog.selectSalesCustomer" width="60vw" append-to-body>-->
+    <!--      <product :singleSelect="true"  @onSingleSelect="onProductSelect"/>-->
+    <!--    </el-dialog>-->
   </div>
 </template>
 
@@ -305,19 +306,19 @@
 import {addContainer, delContainer, getContainer, listContainer, updateContainer} from "@/api/business/container";
 
 
-
 export default {
   name: "Container",
-  components: {companyQuality:()=>import ("@/components/Company/company-quality.vue"),
-      product:()=>import ("@/views/business/product/index.vue"),
-  companyContainerPurchase:()=>import ("@/components/Company/company-container-purchase.vue"),
-  companyStorageOrder:()=>import ("@/components/Company/company-storage-order.vue"),
-    companyOutboundOrder:()=>import ("@/components/Company/company-outbound-order.vue"),
-    CompanyTransport:()=>import ("@/components/Company/company-transport.vue"),
-    CompanySalesOrder:()=>import ("@/components/Company/company-sales-order.vue"),
-    headOfficeCompany:()=>import("@/components/Company/headOfficeCompany.vue"),
-    companyPound:()=>import ("@/components/Company/company-pound.vue"),
-    companyContainerException:()=>import ("@/components/Company/company-container_exception.vue")
+  components: {
+    companyQuality: () => import ("@/components/Company/company-quality.vue"),
+    product: () => import ("@/views/business/product/index.vue"),
+    companyContainerPurchase: () => import ("@/components/Company/company-container-purchase.vue"),
+    companyStorageOrder: () => import ("@/components/Company/company-storage-order.vue"),
+    companyOutboundOrder: () => import ("@/components/Company/company-outbound-order.vue"),
+    CompanyTransport: () => import ("@/components/Company/company-transport.vue"),
+    CompanySalesOrder: () => import ("@/components/Company/company-sales-order.vue"),
+    headOfficeCompany: () => import("@/components/Company/headOfficeCompany.vue"),
+    companyPound: () => import ("@/components/Company/company-pound.vue"),
+    companyContainerException: () => import ("@/components/Company/company-container_exception.vue")
   },
   props: {
     // 数量限制
@@ -327,22 +328,22 @@ export default {
     },
 
     // 操作按钮状态 0/隐藏, 1/显示
-    ControlsButtonStatus:{
+    ControlsButtonStatus: {
       type: String,
       default: '1',
     },
     //增加按钮状态 0/隐藏, 1/显示
-    AddButtonStatus:{
+    AddButtonStatus: {
       type: String,
       default: '0',
     },
     //修改按钮状态 0/隐藏, 1/显示
-    ModifyButtonStatus:{
+    ModifyButtonStatus: {
       type: String,
       default: '1',
     },
     //查询按钮状态 0/隐藏, 1/显示
-    QueryButtonStatus:{
+    QueryButtonStatus: {
       type: String,
       default: '1',
     },
@@ -352,36 +353,34 @@ export default {
     return {
       dialog: {
         selectProduct: false,
-        selectSalesCustomer:false,
+        selectSalesCustomer: false,
       },
 
       //质量组件状态显示
-      qualityDisplayStatus:{
-        ControlsButtonStatus:'0',
-        AddButtonStatus:'0',
-        ModifyButtonStatus:'0',
-        QueryButtonStatus:'0',
+      qualityDisplayStatus: {
+        ControlsButtonStatus: '0',
+        AddButtonStatus: '0',
+        ModifyButtonStatus: '0',
+        QueryButtonStatus: '0',
       },
 
 
       //磅单组件状态显示
-      poundDisplayStatus:{
-        ControlsButtonStatus:'0',
-        AddButtonStatus:'0',
-        ModifyButtonStatus:'0',
-        QueryButtonStatus:'0',
+      poundDisplayStatus: {
+        ControlsButtonStatus: '0',
+        AddButtonStatus: '0',
+        ModifyButtonStatus: '0',
+        QueryButtonStatus: '0',
       },
 
 
       //集装箱异常状态显示
-      ContainerExceptionStatus:{
-        ControlsButtonStatus:'0',
-        AddButtonStatus:'0',
-        ModifyButtonStatus:'0',
-        QueryButtonStatus:'0',
+      ContainerExceptionStatus: {
+        ControlsButtonStatus: '0',
+        AddButtonStatus: '0',
+        ModifyButtonStatus: '0',
+        QueryButtonStatus: '0',
       },
-
-
 
 
       select: {
@@ -389,17 +388,17 @@ export default {
         query: false,
       },
       //采购单数据
-      purchaseOrdersList:[],
+      purchaseOrdersList: [],
       //入库单数据
-      storageOrderList:[],
+      storageOrderList: [],
       //出库单数据
-      outboundOrderList:[],
+      outboundOrderList: [],
       //运输单数据
-      TransportList:[],
+      TransportList: [],
       //销售订单数据
-      salesOrdersList:[],
+      salesOrdersList: [],
       //公司数据
-      CompanyList:[],
+      CompanyList: [],
 
       activeName: 'purchase',
       // 遮罩层
@@ -425,7 +424,7 @@ export default {
         pageNum: 1,
         pageSize: 10,
         containerNo: null,
-        containerType:null,
+        containerType: null,
         productId: null,
         productName: null,
         productCount: null,
@@ -449,7 +448,7 @@ export default {
         this.containerList = response.rows;
         this.total = response.total;
         this.loading = false;
-      }).then(()=>{
+      }).then(() => {
         this.queryParams = {
           pageNum: 1,
           pageSize: 10,
@@ -476,7 +475,7 @@ export default {
         productId: null,
         productName: null,
         productCount: null,
-        containerType:null,
+        containerType: null,
         productPurchasePrice: null,
         productSalesPrice: null,
         remark: null,
@@ -503,7 +502,7 @@ export default {
       this.single = selection.length !== 1
       this.multiple = !selection.length
 
-      this.$emit('listContainerOrder',selection)
+      this.$emit('listContainerOrder', selection)
     },
     onRowClick(row) {
       if (!this.singleSelect) {
@@ -609,31 +608,31 @@ export default {
       console.log(tab, event);
     },
 
-    SelectPurchaseList(data){
+    SelectPurchaseList(data) {
       this.form.purchaseOrders = data
     },
 
-    SelectStorageOrderList(data){
+    SelectStorageOrderList(data) {
       this.form.storageOrders = data
     },
-    SelectOutboundOrderList(data){
+    SelectOutboundOrderList(data) {
       this.form.outboundOrders = data
     },
 
-    SelectTransportList(data){
+    SelectTransportList(data) {
       this.form.transports = data
     },
-    SelectSalesOrderList(data){
+    SelectSalesOrderList(data) {
 
-       this.form.salesOrders = data
+      this.form.salesOrders = data
     },
 
     /**清除选中的数据**/
-    clearCheck(){
+    clearCheck() {
       this.$refs.multipleTable.clearSelection();
     },
 
-    dataReset(){
+    dataReset() {
       this.purchaseOrdersList = []
       this.storageOrderList = []
       this.outboundOrderList = []
@@ -641,8 +640,8 @@ export default {
       this.salesOrdersList = []
     },
 
-    restQualityStatus(type){
-      if (type==='1'){
+    restQualityStatus(type) {
+      if (type === '1') {
         this.qualityDisplayStatus.AddButtonStatus = '1'
         this.qualityDisplayStatus.ModifyButtonStatus = '1'
         this.qualityDisplayStatus.QueryButtonStatus = '0'
@@ -650,25 +649,25 @@ export default {
         let containerNo = this.form.containerNo
         let containerId = this.form.containerId
 
-        this.$nextTick(()=>{
-          this.$refs.companyQualityRef.getList(containerId,containerNo)
+        this.$nextTick(() => {
+          this.$refs.companyQualityRef.getList(containerId, containerNo)
         })
 
-      }else {
+      } else {
         this.qualityDisplayStatus.AddButtonStatus = '0'
         this.qualityDisplayStatus.ModifyButtonStatus = '0'
-       this.qualityDisplayStatus.QueryButtonStatus = '0'
+        this.qualityDisplayStatus.QueryButtonStatus = '0'
         this.qualityDisplayStatus.ControlsButtonStatus = '0'
-        this.$nextTick(()=>{
-          this.$refs.companyQualityRef.getList(0,0)
+        this.$nextTick(() => {
+          this.$refs.companyQualityRef.getList(0, 0)
         })
 
 
       }
     },
 
-    restPoundStatus(type){
-      if (type==='1'){
+    restPoundStatus(type) {
+      if (type === '1') {
         this.poundDisplayStatus.AddButtonStatus = '1'
         this.poundDisplayStatus.ModifyButtonStatus = '1'
         this.poundDisplayStatus.QueryButtonStatus = '0'
@@ -676,23 +675,23 @@ export default {
         let containerNo = this.form.containerNo
         let containerId = this.form.containerId
 
-        this.$nextTick(()=>{
-          this.$refs.companyPoundRef.getList(containerId,containerNo)
+        this.$nextTick(() => {
+          this.$refs.companyPoundRef.getList(containerId, containerNo)
         })
 
-      }else {
+      } else {
         this.poundDisplayStatus.AddButtonStatus = '0'
         this.poundDisplayStatus.ModifyButtonStatus = '0'
         this.poundDisplayStatus.QueryButtonStatus = '0'
         this.poundDisplayStatus.ControlsButtonStatus = '0'
-        this.$nextTick(()=>{
-          this.$refs.companyPoundRef.getList(0,0)
+        this.$nextTick(() => {
+          this.$refs.companyPoundRef.getList(0, 0)
         })
       }
     },
 
-    restContainerExceptionStatus(type){
-      if (type==='1'){
+    restContainerExceptionStatus(type) {
+      if (type === '1') {
         this.ContainerExceptionStatus.AddButtonStatus = '1'
         this.ContainerExceptionStatus.ModifyButtonStatus = '1'
         this.ContainerExceptionStatus.QueryButtonStatus = '0'
@@ -700,17 +699,17 @@ export default {
         let containerNo = this.form.containerNo
         let containerId = this.form.containerId
 
-        this.$nextTick(()=>{
-          this.$refs.companyContainerExceptionRef.getList(containerId,containerNo)
+        this.$nextTick(() => {
+          this.$refs.companyContainerExceptionRef.getList(containerId, containerNo)
         })
 
-      }else {
+      } else {
         this.ContainerExceptionStatus.AddButtonStatus = '0'
         this.ContainerExceptionStatus.ModifyButtonStatus = '0'
         this.ContainerExceptionStatus.QueryButtonStatus = '0'
         this.ContainerExceptionStatus.ControlsButtonStatus = '0'
-        this.$nextTick(()=>{
-          this.$refs.companyContainerExceptionRef.getList(0,0)
+        this.$nextTick(() => {
+          this.$refs.companyContainerExceptionRef.getList(0, 0)
         })
       }
     },

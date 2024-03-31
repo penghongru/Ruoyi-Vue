@@ -1,6 +1,7 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="100px" v-if="QueryButtonStatus==='1'">
+    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="100px"
+             v-if="QueryButtonStatus==='1'">
       <el-form-item label="公司性质" prop="companyNature">
         <el-select v-model="queryParams.companyNature" placeholder="请选择公司性质" clearable>
           <el-option
@@ -312,7 +313,7 @@
       <el-table-column type="selection" width="55" align="center"/>
       <el-table-column label="公司名称" align="center" prop="companyName"/>
       <el-table-column label="公司性质" align="center" prop="companyNature">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <dict-tag :options="dict.type.jiayuhua_company_nature" :value="scope.row.companyNature"/>
         </template>
       </el-table-column>
@@ -320,7 +321,7 @@
       <el-table-column label="税号" align="center" prop="taxId"/>
       <template v-if="type === '0'">
         <el-table-column label="到期时间" align="center" prop="availableDate" width="180">
-          <template slot-scope="scope">
+          <template v-slot="scope">
             <span>{{ parseTime(scope.row.availableDate, '{y}-{m}-{d}') }}</span>
           </template>
         </el-table-column>
@@ -362,11 +363,12 @@
       <el-table-column label="传真" align="center" prop="fax"/>
       <el-table-column label="负责人" align="center" prop="responsePersonName"/>
       <el-table-column label="所属" align="center" prop="belong">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <dict-tag :options="dict.type.jiayuhua_company_belong" :value="scope.row.belong"/>
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" v-if="ControlsButtonStatus ==='1'">
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width"
+                       v-if="ControlsButtonStatus ==='1'">
         <template v-slot="scope">
           <el-button
             size="mini"
@@ -393,7 +395,7 @@
       </el-table-column>
 
       <el-table-column v-if="type === '9'" label="拜访记录" align="center">
-        <template v-slot="scope" >
+        <template v-slot="scope">
           <el-button type="primary" icon="Search" @click="VisitLogAdd(scope.row)">拜访</el-button>
         </template>
       </el-table-column>
@@ -415,7 +417,7 @@
                :ModifyButtonStatus="'1'"
                :QueryButtonStatus="'1'"
                :single-select="true"
-               @listSelectionChange = "selectionChangeList"
+               @listSelectionChange="selectionChangeList"
       ></Company>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">提交</el-button>
@@ -424,12 +426,13 @@
     </el-dialog>
 
     <!-- 添加或修改拜访记录对话框 -->
-    <el-dialog  :title="UniversalState.VisitLogState.title" :visible.sync="UniversalState.VisitLogState.VisitLogOpen" width="70%" append-to-body>
-      <VisitRecord ref="visit" ></VisitRecord>
+    <el-dialog :title="UniversalState.VisitLogState.title" :visible.sync="UniversalState.VisitLogState.VisitLogOpen"
+               width="70%" append-to-body>
+      <VisitRecord ref="visit"></VisitRecord>
     </el-dialog>
 
     <el-dialog title="选择参与人" :visible.sync="dialog.selectUser" width="60vw" append-to-body>
-      <user :single-select="true"  @onSingleSelect="onUserSelect"/>
+      <user :single-select="true" @onSingleSelect="onUserSelect"/>
     </el-dialog>
   </div>
 </template>
@@ -444,7 +447,7 @@ import Company from "@/components/Company/index.vue";
 export default {
   //公司公用组件
   name: "headOfficeCompany",
-  components: {User,VisitRecord,Company},
+  components: {User, VisitRecord, Company},
   props: {
     singleSelect: {
       type: Boolean,
@@ -456,22 +459,22 @@ export default {
       default: null,
     },
     // 操作按钮状态 0/隐藏, 1/显示
-    ControlsButtonStatus:{
+    ControlsButtonStatus: {
       type: String,
       default: '0',
     },
     //增加按钮状态 0/隐藏, 1/显示
-    AddButtonStatus:{
+    AddButtonStatus: {
       type: String,
       default: '0',
     },
     //修改按钮状态 0/隐藏, 1/显示
-    ModifyButtonStatus:{
+    ModifyButtonStatus: {
       type: String,
       default: '0',
     },
     //查询按钮状态 0/隐藏, 1/显示
-    QueryButtonStatus:{
+    QueryButtonStatus: {
       type: String,
       default: '0',
     },
@@ -488,7 +491,7 @@ export default {
       },
 
       //选中的运输单数据
-      selectCompanyList:[],
+      selectCompanyList: [],
       // 遮罩层
       loading: true,
       // 选中数组
@@ -508,10 +511,10 @@ export default {
       // 是否显示弹出层
       open: false,
       //通用状态
-      UniversalState:{
-        VisitLogState:{
-          VisitLogOpen:false,
-          title:"拜访记录",
+      UniversalState: {
+        VisitLogState: {
+          VisitLogOpen: false,
+          title: "拜访记录",
         },
 
       },
@@ -606,11 +609,11 @@ export default {
     },
 
     /**添加拜访记录*/
-    VisitLogAdd(row){
+    VisitLogAdd(row) {
       this.UniversalState.VisitLogState.VisitLogOpen = true
-      setTimeout(()=>{
+      setTimeout(() => {
         this.$refs.visit.ziSublime(row)
-      },20)
+      }, 20)
 
     },
     /** 查询公司列表 */
@@ -714,7 +717,7 @@ export default {
       let map = new Map()
       let result = this.companyList.concat(this.selectCompanyList).filter(item => !map.has(item.companyId) && map.set(item.companyId, 1))
       this.companyList = result
-      this.$emit('selectTransportData',this.companyList)
+      this.$emit('selectTransportData', this.companyList)
       this.$refs['corporationData'].clearCheck()
       this.open = false;
     },
@@ -735,9 +738,9 @@ export default {
         ...this.queryParams
       }, `company_${new Date().getTime()}.xlsx`)
     },
-    selectionChangeList(selection){
+    selectionChangeList(selection) {
       this.selectCompanyList = selection
-      console.log('selection',selection)
+      console.log('selection', selection)
     },
   }
 };

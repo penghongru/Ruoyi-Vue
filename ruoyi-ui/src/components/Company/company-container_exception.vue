@@ -1,6 +1,7 @@
 <template>
   <div class="app-container">
-    <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small" v-if="QueryButtonStatus==='1'">
+    <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small"
+             v-if="QueryButtonStatus==='1'">
       <el-form-item label="集装箱id" prop="containerId" v-show="false">
         <el-input
           v-model="queryParams.containerId"
@@ -107,8 +108,9 @@
         </template>
       </el-table-column>
       <el-table-column align="center" label="备注" prop="remark"/>
-      <el-table-column align="center" class-name="small-padding fixed-width" label="操作" v-if="ControlsButtonStatus==='1'">
-        <template slot-scope="scope">
+      <el-table-column align="center" class-name="small-padding fixed-width" label="操作"
+                       v-if="ControlsButtonStatus==='1'">
+        <template v-slot="scope">
           <el-button
             v-hasPermi="['business:container_exception:edit']"
             icon="el-icon-edit"
@@ -225,22 +227,22 @@ export default {
     },
 
     // 操作按钮状态 0/隐藏, 1/显示
-    ControlsButtonStatus:{
+    ControlsButtonStatus: {
       type: String,
       default: '1',
     },
     //增加按钮状态 0/隐藏, 1/显示
-    AddButtonStatus:{
+    AddButtonStatus: {
       type: String,
       default: '0',
     },
     //修改按钮状态 0/隐藏, 1/显示
-    ModifyButtonStatus:{
+    ModifyButtonStatus: {
       type: String,
       default: '1',
     },
     //查询按钮状态 0/隐藏, 1/显示
-    QueryButtonStatus:{
+    QueryButtonStatus: {
       type: String,
       default: '1',
     },
@@ -251,7 +253,7 @@ export default {
     return {
 
       dialog: {
-        selectContainer:false,
+        selectContainer: false,
       },
       select: {
         input: false,
@@ -296,9 +298,9 @@ export default {
   },
   methods: {
     /** 查询集装箱异常列表 */
-    getList(containerId,containerNo) {
+    getList(containerId, containerNo) {
       this.loading = true;
-      if (containerId === 0){
+      if (containerId === 0) {
         this.loading = false
         return this.container_exceptionList = []
       }
@@ -415,7 +417,7 @@ export default {
       this.dialog.selectContainer = true;
     },
 
-    selectContainerList(row){
+    selectContainerList(row) {
       //console.log('row',row)
       if (this.select.input) {
         this.form.containerId = row.containerId;

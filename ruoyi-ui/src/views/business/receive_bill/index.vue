@@ -119,22 +119,22 @@
       <el-table-column align="center" label="总金额" prop="totalAmount"/>
       <el-table-column align="center" label="已收款金额" prop="receiveAmount"/>
       <el-table-column align="center" label="发票状态" prop="billStatus">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <dict-tag :options="dict.type.jiayuhua_bill_status" :value="scope.row.billStatus"/>
         </template>
       </el-table-column>
       <el-table-column align="center" label="开票日期" prop="billDate" width="180">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <span>{{ parseTime(scope.row.billDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
       <el-table-column align="center" label="收款截止日期" prop="endDate" width="180">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <span>{{ parseTime(scope.row.endDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
       <el-table-column align="center" class-name="small-padding fixed-width" label="操作">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <el-button
             v-hasPermi="['business:receive_bill:edit']"
             icon="el-icon-edit"

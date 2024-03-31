@@ -84,7 +84,8 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table ref="multipleTable" v-loading="loading" :data="storage_orderList" @selection-change="handleSelectionChange"
+    <el-table ref="multipleTable" v-loading="loading" :data="storage_orderList"
+              @selection-change="handleSelectionChange"
               @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
       <el-table-column align="center" label="入库id" prop="storageOrderId"/>
@@ -92,12 +93,12 @@
       <el-table-column align="center" label="商品名称" prop="productName"/>
       <el-table-column align="center" label="商品总数量" prop="productTotal"/>
       <el-table-column align="center" label="入库日期" prop="storageDate" width="180">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <span>{{ parseTime(scope.row.storageDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
       <el-table-column align="center" label="入库单状态" prop="orderStatus">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <dict-tag :options="dict.type.jiayuhua_warehouse_warrant_status" :value="scope.row.orderStatus"/>
         </template>
       </el-table-column>
@@ -105,7 +106,7 @@
       <el-table-column align="center" label="损耗" prop="loss"/>
       <el-table-column align="center" label="备注" prop="remark"/>
       <el-table-column align="center" class-name="small-padding fixed-width" label="操作">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <el-button
             v-hasPermi="['business:storage_order:edit']"
             icon="el-icon-edit"
@@ -167,7 +168,7 @@
           </el-col>
           <el-col :span="6">
             <el-form-item label="商品总数量" prop="productTotal">
-              <el-input-number v-model="form.productTotal" :min="0" ></el-input-number>
+              <el-input-number v-model="form.productTotal" :min="0"></el-input-number>
             </el-form-item>
           </el-col>
         </el-row>
@@ -188,16 +189,16 @@
               </el-date-picker>
             </el-form-item>
           </el-col>
-            <el-form-item prop="orderStatus" label="入库单状态">
-              <el-select v-model="form.orderStatus" clearable placeholder="入库单状态">
-                <el-option
-                  v-for="dict in dict.type.jiayuhua_warehouse_warrant_status"
-                  :key="dict.value"
-                  :label="dict.label"
-                  :value="dict.value"
-                />
-              </el-select>
-            </el-form-item>
+          <el-form-item prop="orderStatus" label="入库单状态">
+            <el-select v-model="form.orderStatus" clearable placeholder="入库单状态">
+              <el-option
+                v-for="dict in dict.type.jiayuhua_warehouse_warrant_status"
+                :key="dict.value"
+                :label="dict.label"
+                :value="dict.value"
+              />
+            </el-select>
+          </el-form-item>
         </el-row>
         <el-row :gutter="20">
           <el-col :span="20">
@@ -225,20 +226,21 @@
           <el-tabs v-model="activeName" class="demo-tabs" @tab-click="handleClick">
             <el-tab-pane label="出库" name="fromStorage">
               <companyOutboundOrder
-                                    :AddButtonStatus="'1'"
-                                    :outboundOrders = 'outboundOrderList' @selectOutboundData="SelectOutboundOrderList" ></companyOutboundOrder>
+                :AddButtonStatus="'1'"
+                :outboundOrders='outboundOrderList'
+                @selectOutboundData="SelectOutboundOrderList"></companyOutboundOrder>
             </el-tab-pane>
             <el-tab-pane label="集装箱" name="Quality">
               <companyContainer
-                                :AddButtonStatus="'1'"
-                                :ContainerData = 'containerList'
-                                @selectContainerData = 'SelectContainerList'
+                :AddButtonStatus="'1'"
+                :ContainerData='containerList'
+                @selectContainerData='SelectContainerList'
               ></companyContainer>
             </el-tab-pane>
             <el-tab-pane label="采购" name="purchase">
               <companyContainerPurchase
 
-                                        :purchaseOrders = 'purchaseOrdersList' ></companyContainerPurchase>
+                :purchaseOrders='purchaseOrdersList'></companyContainerPurchase>
             </el-tab-pane>
           </el-tabs>
         </template>
@@ -249,10 +251,10 @@
       </div>
     </el-dialog>
     <el-dialog title="选择仓储" :visible.sync="dialog.selectStorage" width="60vw" append-to-body>
-      <storageCompany :singleSelect="true"  v-on:StorageCompany = 'showStorageCompany'  />
+      <storageCompany :singleSelect="true" v-on:StorageCompany='showStorageCompany'/>
     </el-dialog>
     <el-dialog title="选择商品" :visible.sync="dialog.selectProduct" width="60vw" append-to-body>
-      <product :singleSelect="true"  @onSingleSelect="onProductSelect"/>
+      <product :singleSelect="true" @onSingleSelect="onProductSelect"/>
     </el-dialog>
   </div>
 </template>
@@ -267,17 +269,16 @@ import {
 } from "@/api/business/storage_order";
 
 
-
-
 export default {
 
   components: {
-    companyContainer:()=>import ("@/components/Company/company-container.vue"),
-    companyContainerPurchase:()=>import ("@/components/Company/company-container-purchase.vue"),
-    companyStorageOrder:()=>import ("@/components/Company/company-storage-order.vue"),
-    companyOutboundOrder:()=>import ("@/components/Company/company-outbound-order.vue"),
-    product:()=>import ("@/views/business/product/index.vue"),
-    storageCompany:()=>import ("@/views/business/storage_company/index.vue")},
+    companyContainer: () => import ("@/components/Company/company-container.vue"),
+    companyContainerPurchase: () => import ("@/components/Company/company-container-purchase.vue"),
+    companyStorageOrder: () => import ("@/components/Company/company-storage-order.vue"),
+    companyOutboundOrder: () => import ("@/components/Company/company-outbound-order.vue"),
+    product: () => import ("@/views/business/product/index.vue"),
+    storageCompany: () => import ("@/views/business/storage_company/index.vue")
+  },
   name: "Storage_order",
   props: {
     // 数量限制
@@ -292,8 +293,8 @@ export default {
 
       dialog: {
         selectStorage: false,
-        selectStorageAgreement:false,
-        selectProduct:false,
+        selectStorageAgreement: false,
+        selectProduct: false,
       },
 
       select: {
@@ -301,17 +302,17 @@ export default {
         query: false,
       },
 
-      storageOrderCompanyId:0,
-      storageOrderProductId:0,
+      storageOrderCompanyId: 0,
+      storageOrderProductId: 0,
       activeName: 'fromStorage',
       // 入库单表格数据
       storage_orderList: [],
       //出库单数据
-      outboundOrderList:[],
+      outboundOrderList: [],
       //集装箱数据
-      containerList:[],
+      containerList: [],
       //采购单数据
-      purchaseOrdersList:[],
+      purchaseOrdersList: [],
 
       // 遮罩层
       loading: true,
@@ -374,8 +375,8 @@ export default {
         companyName: null,
         storageDate: null,
         orderStatus: '0',
-        productCount:null,
-        productTotal:null,
+        productCount: null,
+        productTotal: null,
         feeInfo: null,
         loss: null,
         remark: null,
@@ -402,7 +403,7 @@ export default {
       this.single = selection.length !== 1
       this.multiple = !selection.length
 
-      this.$emit('listStorageOrder',selection)
+      this.$emit('listStorageOrder', selection)
     },
     onRowClick(row) {
       if (!this.singleSelect) {
@@ -422,7 +423,7 @@ export default {
       const storageOrderId = row.storageOrderId || this.ids
       getStorage_order(storageOrderId).then(response => {
         this.form = response.data;
-        console.log('入库单数据',response.data)
+        console.log('入库单数据', response.data)
         this.purchaseOrdersList = response.data.purchaseOrders
         this.outboundOrderList = response.data.outboundOrders
         this.containerList = response.data.containers
@@ -434,7 +435,7 @@ export default {
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
-          console.log('提交数据',this.form)
+          console.log('提交数据', this.form)
           if (this.form.storageOrderId != null) {
             updateStorage_order(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");
@@ -479,7 +480,7 @@ export default {
       this.dialog.selectStorage = true;
     },
 
-    onSelectStorageAgreementClick(type){
+    onSelectStorageAgreementClick(type) {
       if (type === '0') {
         this.select.input = true;
       } else if (type === '1') {
@@ -496,7 +497,7 @@ export default {
     // },
 
 
-    showStorageCompany(row){
+    showStorageCompany(row) {
       if (this.select.input) {
         this.form.companyId = row.companyId;
         this.form.companyName = row.companyName;
@@ -511,11 +512,11 @@ export default {
     },
 
     /**清除选中的数据**/
-    clearCheck(){
+    clearCheck() {
       this.$refs.multipleTable.clearSelection();
     },
 
-    selectProduct(type){
+    selectProduct(type) {
       if (type === '0') {
         this.select.input = true;
       } else if (type === '1') {
@@ -545,14 +546,14 @@ export default {
       //console.log(tab, event);
     },
 
-    SelectOutboundOrderList(data){
+    SelectOutboundOrderList(data) {
       this.form.outboundOrders = data
     },
-    SelectContainerList(data){
+    SelectContainerList(data) {
       this.form.containers = data
     },
 
-    dataReset(){
+    dataReset() {
       this.purchaseOrdersList = []
       this.outboundOrderList = []
       this.containerList = []

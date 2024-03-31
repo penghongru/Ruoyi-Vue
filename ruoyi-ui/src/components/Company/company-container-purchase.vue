@@ -36,7 +36,7 @@
         >删除
         </el-button>
       </el-col>
-      <el-col :span="1.5" >
+      <el-col :span="1.5">
         <el-button
           v-hasPermi="['business:container:export']"
           icon="el-icon-download"
@@ -76,69 +76,84 @@
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
-    <el-table v-loading="loading" :data="purchase_orderList" @selection-change="handleSelectionChange"
-              >
+    <el-table ref="multipleTable" v-loading="loading" :data="purchase_orderList"
+              @selection-change="handleSelectionChange"
+    >
       <el-table-column align="center" type="selection" width="55"/>
-      <el-table-column align="center" label="采购单ID" prop="purchaseOrderId"/>
-      <el-table-column align="center" label="采购单号" prop="purchaseOrderNo"/>
-      <el-table-column align="center" label="交付类型:0-装箱;1-散粮入库" prop="deliveryType"/>
-      <el-table-column align="center" label="采购费用信息" prop="purchaseFee"/>
+      <el-table-column align="center" label="采购单ID" prop="purchaseOrderId" width="220px"/>
+      <el-table-column align="center" label="采购单号" prop="purchaseOrderNo" width="220px"/>
+      <el-table-column align="center" label="交付类型" prop="deliveryType">
+        <template v-slot="scope">
+          <dict-tag :options="dict.type.jiayuhua_purchase_order_delivery_type"
+                    :value="scope.row.deliveryType"/>
+        </template>
+      </el-table-column>
+      <el-table-column align="center" label="采购费用信息" prop="purchaseFee" width="220px"/>
       <el-table-column align="center" label="供应商ID" prop="supplierId"/>
-      <el-table-column align="center" label="供应商名称" prop="supplierName"/>
+      <el-table-column align="center" label="供应商名称" prop="supplierName" width="220px"/>
       <el-table-column align="center" label="商品ID" prop="productId"/>
-      <el-table-column align="center" label="商品采购价" prop="productPrice"/>
+      <!--      <el-table-column align="center" label="商品采购价" prop="productPrice"/>-->
       <el-table-column align="center" label="商品名称" prop="productName"/>
       <el-table-column align="center" label="商品产地" prop="productLocation"/>
       <el-table-column align="center" label="商品生产日期" prop="productDate" width="180">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <span>{{ parseTime(scope.row.productDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column align="center" label="吹风: 0-否;1-是" prop="airDry"/>
-      <el-table-column align="center" label="过筛: 0-否;1-是" prop="filterPass"/>
+      <el-table-column align="center" label="吹风" prop="airDry">
+        <template v-slot="scope">
+          <dict-tag :options="dict.type.sys_yes_no" :value="scope.row.airDry"/>
+        </template>
+      </el-table-column>
+      <el-table-column align="center" label="过筛" prop="filterPass">
+        <template v-slot="scope">
+          <dict-tag :options="dict.type.sys_yes_no" :value="scope.row.filterPass"/>
+        </template>
+      </el-table-column>
       <el-table-column align="center" label="签约时间" prop="signDate" width="180">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <span>{{ parseTime(scope.row.signDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
       <el-table-column align="center" label="交货时间" prop="deliveryDate" width="180">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <span>{{ parseTime(scope.row.deliveryDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
       <el-table-column align="center" label="开票时间" prop="billDate" width="180">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <span>{{ parseTime(scope.row.billDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
       <el-table-column align="center" label="付款时间" prop="paymentDate" width="180">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <span>{{ parseTime(scope.row.paymentDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
       <el-table-column align="center" label="结算时间" prop="settleDate" width="180">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <span>{{ parseTime(scope.row.settleDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
       <el-table-column align="center" label="供应商出库时间" prop="supplierOutboundDate" width="180">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <span>{{ parseTime(scope.row.supplierOutboundDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
       <el-table-column align="center" label="我司入库时间" prop="storageDate" width="180">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <span>{{ parseTime(scope.row.storageDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column align="center" label="不符合质量标准扣费" prop="deduction"/>
+      <el-table-column align="center" label="不符合质量标准扣费" prop="deduction" width="220px"/>
       <el-table-column align="center" label="评分信息" prop="rankInfo"/>
       <el-table-column align="center" label="评价人ID" prop="rankPersonId"/>
-      <el-table-column align="center" label="评价人名称" prop="rankPersonName"/>
+      <el-table-column align="center" label="评价人名称" prop="rankPersonName" width="220"/>
       <el-table-column align="center" label="费用信息" prop="feeInfo"/>
       <el-table-column align="center" label="备注" prop="remark"/>
-      <el-table-column align="center" class-name="small-padding fixed-width" label="操作" v-if="ControlsButtonStatus ==='1'">
-        <template slot-scope="scope">
+      <el-table-column align="center" class-name="small-padding fixed-width" label="操作" width="320px"
+                       v-if="ControlsButtonStatus==='1'">
+        <template v-slot="scope">
           <el-button
             v-hasPermi="['business:purchase_order:edit']"
             icon="el-icon-edit"
@@ -169,7 +184,7 @@
 
     <!-- 添加或修改采购单对话框 -->
     <el-dialog :title="title" :visible.sync="open" append-to-body width="80vw">
-      <purchaseOrder ref='purOrder' :singleSelect="true" @listPurchaseOrder = "SelectPurchaseIds"></purchaseOrder>
+      <purchaseOrder ref='purOrder' :singleSelect="true" @listPurchaseOrder="SelectPurchaseIds"></purchaseOrder>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">提交</el-button>
         <el-button @click="cancel">取 消</el-button>
@@ -188,7 +203,8 @@ import {
 } from "@/api/business/purchase_order";
 
 
-import {listContainer,
+import {
+  listContainer,
   addContainer,
   getContainer,
   addContainerBatch,
@@ -211,37 +227,38 @@ export default {
     },
 
     // 操作按钮状态 0/隐藏, 1/显示
-    ControlsButtonStatus:{
+    ControlsButtonStatus: {
       type: String,
       default: '0',
     },
     //增加按钮状态 0/隐藏, 1/显示
-    AddButtonStatus:{
+    AddButtonStatus: {
       type: String,
       default: '0',
     },
     //修改按钮状态 0/隐藏, 1/显示
-    ModifyButtonStatus:{
+    ModifyButtonStatus: {
       type: String,
       default: '0',
     },
     //查询按钮状态 0/隐藏, 1/显示
-    QueryButtonStatus:{
+    QueryButtonStatus: {
       type: String,
       default: '0',
     },
 
 
-    purchaseOrders:Array,
+    purchaseOrders: Array,
   },
+  dicts: ['sys_yes_no', 'jiayuhua_purchase_order_delivery_type'],
   data() {
     return {
-      SelectPurchaseList:[],
+      SelectPurchaseList: [],
       // 遮罩层
       loading: true,
       // 选中数组
       ids: [],
-      purchaseOrderNoMap:[],
+      purchaseOrderNoMap: [],
       // 非单个禁用
       single: true,
       // 非多个禁用
@@ -251,7 +268,7 @@ export default {
       // 总条数
       total: 0,
       // 采购单表格数据
-      purchase_orderList:[],
+      purchase_orderList: [],
       // 弹出层标题
       title: "",
       // 是否显示弹出层
@@ -292,10 +309,10 @@ export default {
     };
   },
   created() {
-     this.getList();
+    this.getList();
   },
-  watch:{
-    purchaseOrders(val){
+  watch: {
+    purchaseOrders(val) {
       // console.log('子组件监听父组件',val)
       this.purchase_orderList = val
     }
@@ -366,7 +383,7 @@ export default {
     // 多选框选中数据
     handleSelectionChange(selection) {
       this.ids = selection.map(item => item.purchaseOrderId)
-      this.purchaseOrderNoMap = selection.map(item=>item.purchaseOrderNo)
+      this.purchaseOrderNoMap = selection.map(item => item.purchaseOrderNo)
       this.single = selection.length !== 1
       this.multiple = !selection.length
     },
@@ -399,20 +416,20 @@ export default {
       let result = this.purchase_orderList.concat(this.SelectPurchaseList).filter(item => !map.has(item.purchaseOrderId) && map.set(item.purchaseOrderId, 1))
       this.purchase_orderList = result
       this.$refs['purOrder'].clearCheck()
-      this.$emit('selectPurchaseData',this.purchase_orderList)
+      this.$emit('selectPurchaseData', this.purchase_orderList)
       this.open = false;
     },
     /** 删除按钮操作 */
     handleDelete(row) {
       let _that = this
       const purchaseOrderIds = row.purchaseOrderId || _that.ids;
-      const  purchaseOrderNo = _that.purchaseOrderNoMap
+      const purchaseOrderNo = _that.purchaseOrderNoMap
 
       _that.$modal.confirm('是否确认删除关联采购单编号为"' + purchaseOrderNo + '"的数据项？').then(function () {
-         _that.purchase_orderList = _that.purchase_orderList.filter( item => {
-           return !purchaseOrderIds.includes(item.purchaseOrderId)
-         })
-        _that.$emit('selectPurchaseData',_that.purchase_orderList)
+        _that.purchase_orderList = _that.purchase_orderList.filter(item => {
+          return !purchaseOrderIds.includes(item.purchaseOrderId)
+        })
+        _that.$emit('selectPurchaseData', _that.purchase_orderList)
 
 
       }).then(() => {
@@ -426,19 +443,19 @@ export default {
         ...this.queryParams
       }, `purchase_order_${new Date().getTime()}.xlsx`)
     },
-    SelectPurchaseIds (data){
+    SelectPurchaseIds(data) {
       this.SelectPurchaseList = data
 
     },
-    handleRemove(row){
+    handleRemove(row) {
       let _that = this
       const purchaseOrderIds = row.purchaseOrderId || _that.ids;
-      const  purchaseOrderNo = _that.purchaseOrderNoMap
+      const purchaseOrderNo = _that.purchaseOrderNoMap
       _that.$modal.confirm('是否确认移除关联采购单编号为"' + purchaseOrderNo + '"的数据项？').then(function () {
-        _that.purchase_orderList = _that.purchase_orderList.filter( item => {
+        _that.purchase_orderList = _that.purchase_orderList.filter(item => {
           return !purchaseOrderIds.includes(item.purchaseOrderId)
         })
-        _that.$emit('selectPurchaseData',_that.purchase_orderList)
+        _that.$emit('selectPurchaseData', _that.purchase_orderList)
 
 
       }).then(() => {

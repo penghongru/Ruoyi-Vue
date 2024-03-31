@@ -9,7 +9,17 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="供应商ID" prop="supplierId">
+      <el-form-item label="交付类型" prop="deliveryType">
+        <el-select v-model="queryParams.deliveryType" clearable>
+          <el-option
+            v-for="dict in dict.type.jiayuhua_purchase_order_delivery_type"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="供应商ID" prop="supplierId" v-show="false">
         <el-input
           v-model="queryParams.supplierId"
           clearable
@@ -18,14 +28,24 @@
         />
       </el-form-item>
       <el-form-item label="供应商名称" prop="supplierName">
-        <el-input
-          v-model="queryParams.supplierName"
-          clearable
-          placeholder="请输入供应商名称"
-          @keyup.enter.native="handleQuery"
-        />
+        <div @click="selectSupplierClick('1')">
+          <el-input
+            v-model="queryParams.supplierName"
+            placeholder="请输入商品名称"
+            clearable
+            readonly
+            @keyup.enter.native="handleQuery"
+          />
+        </div>
+
+        <!--        <el-input-->
+        <!--          v-model="queryParams.supplierName"-->
+        <!--          clearable-->
+        <!--          placeholder="请输入供应商名称"-->
+        <!--          @keyup.enter.native="handleQuery"-->
+        <!--        />-->
       </el-form-item>
-      <el-form-item label="商品ID" prop="productId">
+      <el-form-item label="商品ID" prop="productId" v-show="false">
         <el-input
           v-model="queryParams.productId"
           clearable
@@ -33,21 +53,25 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="商品采购价" prop="productPrice">
-        <el-input
-          v-model="queryParams.productPrice"
-          clearable
-          placeholder="请输入商品采购价"
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
+      <!--      <el-form-item label="商品采购价" prop="productPrice">-->
+      <!--        <el-input-->
+      <!--          v-model="queryParams.productPrice"-->
+      <!--          clearable-->
+      <!--          placeholder="请输入商品采购价"-->
+      <!--          @keyup.enter.native="handleQuery"-->
+      <!--        />-->
+      <!--      </el-form-item>-->
       <el-form-item label="商品名称" prop="productName">
-        <el-input
-          v-model="queryParams.productName"
-          clearable
-          placeholder="请输入商品名称"
-          @keyup.enter.native="handleQuery"
-        />
+        <div @click="selectProductClick('1')">
+          <el-input
+            v-model="queryParams.productName"
+            placeholder="请输入商品名称"
+            clearable
+            readonly
+            @keyup.enter.native="handleQuery"
+          />
+        </div>
+
       </el-form-item>
       <el-form-item label="商品产地" prop="productLocation">
         <el-input
@@ -65,21 +89,31 @@
                         value-format="yyyy-MM-dd">
         </el-date-picker>
       </el-form-item>
-      <el-form-item label="吹风: 0-否;1-是" prop="airDry">
-        <el-input
-          v-model="queryParams.airDry"
-          clearable
-          placeholder="请输入吹风: 0-否;1-是"
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="吹风" prop="airDry">
+        <el-select v-model="queryParams.airDry" clearable>
+          <el-option
+            v-for="dict in dict.type.sys_yes_no"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+        <!--        <el-input-->
+        <!--          v-model="queryParams.airDry"-->
+        <!--          clearable-->
+        <!--          placeholder="请输入吹风: 0-否;1-是"-->
+        <!--          @keyup.enter.native="handleQuery"-->
+        <!--        />-->
       </el-form-item>
-      <el-form-item label="过筛: 0-否;1-是" prop="filterPass">
-        <el-input
-          v-model="queryParams.filterPass"
-          clearable
-          placeholder="请输入过筛: 0-否;1-是"
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="过筛" prop="filterPass">
+        <el-select v-model="queryParams.filterPass" clearable>
+          <el-option
+            v-for="dict in dict.type.sys_yes_no"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
       </el-form-item>
       <el-form-item label="签约时间" prop="signDate">
         <el-date-picker v-model="queryParams.signDate"
@@ -225,69 +259,84 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table ref="multipleTable" v-loading="loading" :data="purchase_orderList" @selection-change="handleSelectionChange"
+    <el-table ref="multipleTable" v-loading="loading" :data="purchase_orderList"
+              @selection-change="handleSelectionChange"
               @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
-      <el-table-column align="center" label="采购单ID" prop="purchaseOrderId"/>
-      <el-table-column align="center" label="采购单号" prop="purchaseOrderNo"/>
-      <el-table-column align="center" label="交付类型:0-装箱;1-散粮入库" prop="deliveryType"/>
-      <el-table-column align="center" label="采购费用信息" prop="purchaseFee"/>
+      <el-table-column align="center" label="采购单ID" prop="purchaseOrderId" width="220px"/>
+      <el-table-column align="center" label="采购单号" prop="purchaseOrderNo" width="220px"/>
+      <el-table-column align="center" label="交付类型" prop="deliveryType">
+        <template v-slot="scope">
+          <dict-tag :options="dict.type.jiayuhua_purchase_order_delivery_type"
+                    :value="scope.row.deliveryType"/>
+        </template>
+      </el-table-column>
+      <el-table-column align="center" label="采购费用信息" prop="purchaseFee" width="220px"/>
       <el-table-column align="center" label="供应商ID" prop="supplierId"/>
-      <el-table-column align="center" label="供应商名称" prop="supplierName"/>
+      <el-table-column align="center" label="供应商名称" prop="supplierName" width="220px"/>
       <el-table-column align="center" label="商品ID" prop="productId"/>
-      <el-table-column align="center" label="商品采购价" prop="productPrice"/>
+      <!--      <el-table-column align="center" label="商品采购价" prop="productPrice"/>-->
       <el-table-column align="center" label="商品名称" prop="productName"/>
       <el-table-column align="center" label="商品产地" prop="productLocation"/>
       <el-table-column align="center" label="商品生产日期" prop="productDate" width="180">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <span>{{ parseTime(scope.row.productDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column align="center" label="吹风: 0-否;1-是" prop="airDry"/>
-      <el-table-column align="center" label="过筛: 0-否;1-是" prop="filterPass"/>
+      <el-table-column align="center" label="吹风" prop="airDry">
+        <template v-slot="scope">
+          <dict-tag :options="dict.type.sys_yes_no" :value="scope.row.airDry"/>
+        </template>
+      </el-table-column>
+      <el-table-column align="center" label="过筛" prop="filterPass">
+        <template v-slot="scope">
+          <dict-tag :options="dict.type.sys_yes_no" :value="scope.row.filterPass"/>
+        </template>
+      </el-table-column>
       <el-table-column align="center" label="签约时间" prop="signDate" width="180">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <span>{{ parseTime(scope.row.signDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
       <el-table-column align="center" label="交货时间" prop="deliveryDate" width="180">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <span>{{ parseTime(scope.row.deliveryDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
       <el-table-column align="center" label="开票时间" prop="billDate" width="180">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <span>{{ parseTime(scope.row.billDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
       <el-table-column align="center" label="付款时间" prop="paymentDate" width="180">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <span>{{ parseTime(scope.row.paymentDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
       <el-table-column align="center" label="结算时间" prop="settleDate" width="180">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <span>{{ parseTime(scope.row.settleDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
       <el-table-column align="center" label="供应商出库时间" prop="supplierOutboundDate" width="180">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <span>{{ parseTime(scope.row.supplierOutboundDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
       <el-table-column align="center" label="我司入库时间" prop="storageDate" width="180">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <span>{{ parseTime(scope.row.storageDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column align="center" label="不符合质量标准扣费" prop="deduction"/>
+      <el-table-column align="center" label="不符合质量标准扣费" prop="deduction" width="220px"/>
       <el-table-column align="center" label="评分信息" prop="rankInfo"/>
       <el-table-column align="center" label="评价人ID" prop="rankPersonId"/>
-      <el-table-column align="center" label="评价人名称" prop="rankPersonName"/>
+      <el-table-column align="center" label="评价人名称" prop="rankPersonName" width="220"/>
       <el-table-column align="center" label="费用信息" prop="feeInfo"/>
       <el-table-column align="center" label="备注" prop="remark"/>
-      <el-table-column align="center" class-name="small-padding fixed-width" label="操作" v-if="!singleSelect">
-        <template slot-scope="scope">
+      <el-table-column align="center" class-name="small-padding fixed-width" label="操作" width="320px"
+                       v-if="!singleSelect">
+        <template v-slot="scope">
           <el-button
             v-hasPermi="['business:purchase_order:edit']"
             icon="el-icon-edit"
@@ -330,29 +379,45 @@
               <el-input v-model="form.purchaseFee" placeholder="请输入内容" type="textarea"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
-            <el-form-item label="供应商ID" prop="supplierId">
-              <el-input v-model="form.supplierId" placeholder="请输入供应商ID"/>
-            </el-form-item>
-          </el-col>
+          <!--          <el-col :span="6">-->
+          <!--            <el-form-item label="供应商ID" prop="supplierId">-->
+          <!--              <el-input v-model="form.supplierId" placeholder="请输入供应商ID"/>-->
+          <!--            </el-form-item>-->
+          <!--          </el-col>-->
           <el-col :span="6">
             <el-form-item label="供应商名称" prop="supplierName">
-              <el-input v-model="form.supplierName" placeholder="请输入供应商名称"/>
+              <div @click="selectSupplierClick('0')" style="width: 200px">
+                <el-input
+                  v-model="form.supplierName"
+                  placeholder="请输入商品名称"
+                  clearable
+                  readonly
+                  @keyup.enter.native="handleQuery"
+                />
+              </div>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
-            <el-form-item label="商品ID" prop="productId">
-              <el-input v-model="form.productId" placeholder="请输入商品ID"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="商品采购价" prop="productPrice">
-              <el-input v-model="form.productPrice" placeholder="请输入商品采购价"/>
-            </el-form-item>
-          </el-col>
+          <!--          <el-col :span="6">-->
+          <!--            <el-form-item label="商品ID" prop="productId">-->
+          <!--              <el-input v-model="form.productId" placeholder="请输入商品ID"/>-->
+          <!--            </el-form-item>-->
+          <!--          </el-col>-->
+          <!--          <el-col :span="6">-->
+          <!--            <el-form-item label="商品采购价" prop="productPrice">-->
+          <!--              <el-input v-model="form.productPrice" placeholder="请输入商品采购价"/>-->
+          <!--            </el-form-item>-->
+          <!--          </el-col>-->
           <el-col :span="6">
             <el-form-item label="商品名称" prop="productName">
-              <el-input v-model="form.productName" placeholder="请输入商品名称"/>
+              <div @click="selectProductClick('0')" style="width: 200px">
+                <el-input
+                  v-model="form.productName"
+                  placeholder="请输入商品名称"
+                  clearable
+                  readonly
+                  @keyup.enter.native="handleQuery"
+                />
+              </div>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -371,13 +436,39 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="吹风: 0-否;1-是" prop="airDry">
-              <el-input v-model="form.airDry" placeholder="请输入吹风: 0-否;1-是"/>
+            <el-form-item label="交付类型">
+              <el-select v-model="form.deliveryType" clearable>
+                <el-option
+                  v-for="dict in dict.type.jiayuhua_purchase_order_delivery_type"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                />
+              </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="过筛: 0-否;1-是" prop="filterPass">
-              <el-input v-model="form.filterPass" placeholder="请输入过筛: 0-否;1-是"/>
+            <el-form-item label="吹风" prop="airDry">
+              <el-select v-model="form.airDry" clearable>
+                <el-option
+                  v-for="dict in dict.type.sys_yes_no"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="过筛" prop="filterPass">
+              <el-select v-model="form.filterPass" clearable>
+                <el-option
+                  v-for="dict in dict.type.sys_yes_no"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                />
+              </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -476,11 +567,43 @@
             </el-form-item>
           </el-col>
         </el-row>
+        <template>
+          <el-tabs v-model="activeName" class="demo-tabs" @tab-click="handleClick">
+            <el-tab-pane label="集装箱" name="Quality">
+              <companyContainer
+                :AddButtonStatus="'1'"
+                :ContainerData='containerList'
+                @selectContainerData='SelectContainerList'
+              ></companyContainer>
+            </el-tab-pane>
+
+            <el-tab-pane label="销售" name="fromStorage">
+
+            </el-tab-pane>
+            <el-tab-pane label="采购" name="purchase">
+
+            </el-tab-pane>
+          </el-tabs>
+        </template>
+
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
+    </el-dialog>
+    <el-dialog title="选择商品" :visible.sync="dialog.selectProduct" width="60vw" append-to-body>
+      <product :singleSelect="true" @onSingleSelect="onProductSelect"/>
+    </el-dialog>
+
+    <el-dialog title="选择供应商" :visible.sync="dialog.selectSupplier" width="60vw" append-to-body>
+      <company :ControlsButtonStatus="'1'"
+               :VisitLogStatus="'1'"
+               :QueryButtonStatus="'1'"
+               :ModifyButtonStatus="'1'"
+               :singleSelect="true"
+               @onSingleSelect="onSupplierSelect"
+               type="0"/>
     </el-dialog>
   </div>
 </template>
@@ -494,8 +617,14 @@ import {
   updatePurchase_order
 } from "@/api/business/purchase_order";
 
+
+import product from "@/views/business/product/index.vue"
+import Company from "@/components/Company/index.vue";
+import companyContainer from "@/components/Company/company-container.vue";
+
 export default {
   name: "Purchase_order",
+  components: {Company, product, companyContainer},
   props: {
     // 数量限制
     singleSelect: {
@@ -503,10 +632,26 @@ export default {
       default: false,
     },
   },
+  dicts: ['sys_yes_no', 'jiayuhua_purchase_order_delivery_type'],
   data() {
     return {
+      dialog: {
+        selectProduct: false,
+        selectSupplier: false,
+      },
+      select: {
+        input: false,
+        query: false,
+      },
 
-      PurchaseOrderList:[],
+
+      //采购单数据
+      PurchaseOrderList: [],
+      //集装箱数据
+      containerList: [],
+
+
+      activeName: 'Quality',
       // 遮罩层
       loading: true,
       // 选中数组
@@ -577,6 +722,7 @@ export default {
     cancel() {
       this.open = false;
       this.reset();
+      this.dataReset()
     },
     // 表单重置
     reset() {
@@ -629,7 +775,7 @@ export default {
       this.ids = selection.map(item => item.purchaseOrderId)
       this.single = selection.length !== 1
       this.multiple = !selection.length
-      this.$emit('listPurchaseOrder',selection)
+      this.$emit('listPurchaseOrder', selection)
     },
     onRowClick(row) {
       if (!this.singleSelect) {
@@ -649,6 +795,8 @@ export default {
       const purchaseOrderId = row.purchaseOrderId || this.ids
       getPurchase_order(purchaseOrderId).then(response => {
         this.form = response.data;
+        console.log('采购单数据', response.data)
+        this.containerList = response.data.containers
         this.open = true;
         this.title = "修改采购单";
       });
@@ -662,12 +810,14 @@ export default {
               this.$modal.msgSuccess("修改成功");
               this.open = false;
               this.getList();
+              this.dataReset()
             });
           } else {
             addPurchase_order(this.form).then(response => {
               this.$modal.msgSuccess("新增成功");
               this.open = false;
               this.getList();
+              this.dataReset()
             });
           }
         }
@@ -693,9 +843,73 @@ export default {
 
 
     /**清除选中的数据**/
-    clearCheck(){
-          this.$refs.multipleTable.clearSelection();
+    clearCheck() {
+      this.$refs.multipleTable.clearSelection();
     },
+
+    selectProductClick(type) {
+      if (type === '0') {
+        this.select.input = true;
+      } else if (type === '1') {
+        this.select.query = true;
+      }
+      this.dialog.selectProduct = true;
+    },
+    selectSupplierClick(type) {
+      if (type === '0') {
+        this.select.input = true;
+      } else if (type === '1') {
+        this.select.query = true;
+      }
+      this.dialog.selectSupplier = true;
+    },
+
+
+    onProductSelect(row) {
+      // console.log(row)
+      if (this.select.input) {
+        this.form.productId = row.productId;
+        this.form.productName = row.productName;
+      }
+      if (this.select.query) {
+        this.queryParams.productId = row.productId;
+        this.queryParams.productName = row.productName;
+      }
+      this.dialog.selectProduct = false;
+      this.select.input = false;
+      this.select.query = false;
+    },
+
+    onSupplierSelect(row) {
+      //console.log(row)
+      if (this.select.input) {
+        this.form.supplierId = row.companyId;
+        this.form.supplierName = row.companyName;
+      }
+      if (this.select.query) {
+        this.queryParams.supplierId = row.companyId;
+        this.queryParams.supplierName = row.companyName;
+      }
+      this.dialog.selectSupplier = false;
+      this.select.input = false;
+      this.select.query = false;
+    },
+
+    SelectContainerList(data) {
+      this.form.containers = data
+    },
+
+    handleClick(tab, event) {
+      //console.log(tab, event);
+    },
+
+    dataReset() {
+
+      this.containerList = []
+
+
+    },
+
   }
 };
 </script>

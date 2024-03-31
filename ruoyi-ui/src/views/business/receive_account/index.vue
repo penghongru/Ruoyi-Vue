@@ -96,7 +96,7 @@
       <el-table-column align="center" label="账户全称" prop="fullName"/>
       <el-table-column align="center" label="开户行" prop="openBank"/>
       <el-table-column align="center" class-name="small-padding fixed-width" label="操作">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <el-button
             v-hasPermi="['business:receive_account:edit']"
             icon="el-icon-edit"

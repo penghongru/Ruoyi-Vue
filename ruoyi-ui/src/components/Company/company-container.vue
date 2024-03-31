@@ -1,6 +1,7 @@
 <template>
   <div class="app-container">
-    <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams"  label-width="85px" size="small" v-if="QueryButtonStatus==='1'">
+    <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="85px" size="small"
+             v-if="QueryButtonStatus==='1'">
       <el-form-item label="集装箱编号" prop="containerNo">
         <el-input
           v-model="queryParams.containerNo"
@@ -133,13 +134,19 @@
               @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
       <el-table-column align="center" label="集装箱编号" prop="containerNo"/>
+      <el-table-column align="center" label="集装箱状态" prop="containerType">
+        <template v-slot="scope">
+          <dict-tag :options="dict.type.jiayuhua_container_status" :value="scope.row.containerType"/>
+        </template>
+      </el-table-column>
       <el-table-column align="center" label="商品名称" prop="productName"/>
       <el-table-column align="center" label="商品数量" prop="productCount"/>
       <el-table-column align="center" label="商品采购价" prop="productPurchasePrice"/>
       <el-table-column align="center" label="商品销售价" prop="productSalesPrice"/>
       <el-table-column align="center" label="备注" prop="remark"/>
-      <el-table-column align="center" class-name="small-padding fixed-width" label="操作" v-if="ControlsButtonStatus ==='1'">
-        <template slot-scope="scope">
+      <el-table-column align="center" class-name="small-padding fixed-width" label="操作"
+                       v-if="ControlsButtonStatus ==='1'">
+        <template v-slot="scope">
           <el-button
             v-hasPermi="['business:container:edit']"
             icon="el-icon-edit"
@@ -171,14 +178,14 @@
     <!-- 添加或修改集装箱对话框 -->
     <el-dialog title="选择集装箱" :visible.sync="open" append-to-body width="80vw">
       <containerOrder ref="container"
-                      @listContainerOrder = "SelectContainerOrderIds" ></containerOrder>
+                      @listContainerOrder="SelectContainerOrderIds"></containerOrder>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">提交</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
     <el-dialog title="选择商品" :visible.sync="dialog.selectProduct" width="60vw" append-to-body>
-      <productOrder :singleSelect="true"  @onSingleSelect="onProductSelect"/>
+      <productOrder :singleSelect="true" @onSingleSelect="onProductSelect"/>
     </el-dialog>
   </div>
 </template>
@@ -188,8 +195,10 @@ import {addContainer, delContainer, getContainer, listContainer, updateContainer
 
 export default {
   name: "companyContainer",
-  components: {productOrder:()=>import ("@/views/business/product/index.vue"),
-    containerOrder:()=>import ("@/views/business/container/index.vue")},
+  components: {
+    productOrder: () => import ("@/views/business/product/index.vue"),
+    containerOrder: () => import ("@/views/business/container/index.vue")
+  },
   props: {
 
 
@@ -199,28 +208,29 @@ export default {
     },
 
     // 操作按钮状态 0/隐藏, 1/显示
-    ControlsButtonStatus:{
+    ControlsButtonStatus: {
       type: String,
       default: '0',
     },
     //增加按钮状态 0/隐藏, 1/显示
-    AddButtonStatus:{
+    AddButtonStatus: {
       type: String,
       default: '0',
     },
     //修改按钮状态 0/隐藏, 1/显示
-    ModifyButtonStatus:{
+    ModifyButtonStatus: {
       type: String,
       default: '0',
     },
     //查询按钮状态 0/隐藏, 1/显示
-    QueryButtonStatus:{
+    QueryButtonStatus: {
       type: String,
       default: '0',
     },
     ContainerData: Array,
 
   },
+  dicts: ['jiayuhua_container_status'],
   data() {
     return {
       dialog: {
@@ -232,9 +242,9 @@ export default {
       },
 
 
-      outboundOrderList:[],
+      outboundOrderList: [],
 
-      SelectContainerList:[],
+      SelectContainerList: [],
 
 
       // 遮罩层
@@ -275,8 +285,8 @@ export default {
   created() {
     this.getList();
   },
-  watch:{
-    ContainerData(val){
+  watch: {
+    ContainerData(val) {
       // console.log('子组件监听父组件',val)
       this.containerList = val
     }
@@ -355,7 +365,7 @@ export default {
       let map = new Map()
       let result = this.containerList.concat(this.SelectContainerList).filter(item => !map.has(item.containerId) && map.set(item.containerId, 1))
       this.containerList = result
-      this.$emit('selectContainerData',this.containerList)
+      this.$emit('selectContainerData', this.containerList)
       this.$refs['container'].clearCheck()
 
       this.open = false;
@@ -402,25 +412,25 @@ export default {
       this.select.query = false;
     },
 
-    SelectPurchaseList(data){
+    SelectPurchaseList(data) {
       this.form.purchaseOrders = data
     },
 
-    SelectContainerOrderIds (data){
+    SelectContainerOrderIds(data) {
       //console.log('data222',data)
       this.SelectContainerList = data
     },
 
 
     //移除选择的集装箱
-    handleRemove(row){
+    handleRemove(row) {
       let _that = this
       const containerIdIds = row.containerId || this.ids;
       _that.$modal.confirm('是否确认移除集装箱编号为"' + containerIdIds + '"的数据项？').then(function () {
-        _that.containerList = _that.containerList.filter( item => {
+        _that.containerList = _that.containerList.filter(item => {
           return !containerIdIds.includes(item.containerId)
         })
-        _that.$emit('selectContainerData',_that.containerList)
+        _that.$emit('selectContainerData', _that.containerList)
       }).then(() => {
 
         this.$modal.msgSuccess("移除成功");

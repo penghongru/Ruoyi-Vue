@@ -97,7 +97,7 @@
       <el-table-column align="center" label="收款账户名称" prop="receiveName"/>
       <el-table-column align="center" label="金额" prop="amount"/>
       <el-table-column align="center" class-name="small-padding fixed-width" label="操作">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <el-button
             v-hasPermi="['business:account_detail:edit']"
             icon="el-icon-edit"

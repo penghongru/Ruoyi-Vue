@@ -84,15 +84,16 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table ref="multipleTable" v-loading="loading" :data="storage_orderList" @selection-change="handleSelectionChange"
+    <el-table ref="multipleTable" v-loading="loading" :data="storage_orderList"
+              @selection-change="handleSelectionChange"
               @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
-      <el-table-column align="center" type="index" label="No." />
+      <el-table-column align="center" type="index" label="No."/>
       <el-table-column align="center" label="入库id" prop="storageOrderId"/>
-<!--      <el-table-column align="center" label="仓库id" prop="companyId"/>-->
+      <!--      <el-table-column align="center" label="仓库id" prop="companyId"/>-->
       <el-table-column align="center" label="仓库名称" prop="companyName"/>
       <el-table-column align="center" label="入库日期" prop="storageDate" width="180">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <span>{{ parseTime(scope.row.storageDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
@@ -101,7 +102,7 @@
       <el-table-column align="center" label="损耗" prop="loss"/>
       <el-table-column align="center" label="备注" prop="remark"/>
       <el-table-column align="center" class-name="small-padding fixed-width" label="操作">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <el-button
             v-hasPermi="['business:storage_order:edit']"
             icon="el-icon-edit"
@@ -191,7 +192,7 @@
       </div>
     </el-dialog>
     <el-dialog title="选择仓储" :visible.sync="dialog.selectStorage" width="60vw" append-to-body>
-      <storageCompany :singleSelect="true"  v-on:StorageCompany = 'showStorageCompany'  />
+      <storageCompany :singleSelect="true" v-on:StorageCompany='showStorageCompany'/>
     </el-dialog>
   </div>
 </template>
@@ -207,7 +208,7 @@ import {
 
 
 export default {
-  components: {storageCompany:()=>import ("@/views/business/storage_company/index.vue")},
+  components: {storageCompany: () => import ("@/views/business/storage_company/index.vue")},
   name: "testStorage_order",
   props: {
     // 数量限制
@@ -234,7 +235,7 @@ export default {
     return {
       dialog: {
         selectStorage: false,
-        selectStorageAgreement:false,
+        selectStorageAgreement: false,
       },
       select: {
         input: false,
@@ -337,7 +338,7 @@ export default {
       this.ids = selection.map(item => item.storageOrderId)
       this.single = selection.length !== 1
       this.multiple = !selection.length
-      this.$emit('listStorageOrder',selection)
+      this.$emit('listStorageOrder', selection)
     },
     onRowClick(row) {
       if (!this.singleSelect) {
@@ -366,7 +367,7 @@ export default {
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
-          console.log('提交数据',this.form)
+          console.log('提交数据', this.form)
           if (this.form.storageOrderId != null) {
             updateStorage_order(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");
@@ -409,7 +410,7 @@ export default {
       this.dialog.selectStorage = true;
     },
 
-    onSelectStorageAgreementClick(type){
+    onSelectStorageAgreementClick(type) {
       if (type === '0') {
         this.select.input = true;
       } else if (type === '1') {
@@ -426,7 +427,7 @@ export default {
     // },
 
 
-    showStorageCompany(row){
+    showStorageCompany(row) {
       if (this.select.input) {
         this.form.companyId = row.companyId;
         this.form.companyName = row.companyName;
@@ -441,7 +442,7 @@ export default {
     },
 
     /**清除选中的数据**/
-    clearCheck(){
+    clearCheck() {
       this.$refs.multipleTable.clearSelection();
     },
 

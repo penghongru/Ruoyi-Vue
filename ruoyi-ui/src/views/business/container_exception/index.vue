@@ -1,6 +1,7 @@
 <template>
   <div class="app-container">
-    <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small" v-if="QueryButtonStatus==='1'">
+    <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small"
+             v-if="QueryButtonStatus==='1'">
       <el-form-item label="集装箱id" prop="containerId" v-show="false">
         <el-input
           v-model="queryParams.containerId"
@@ -30,14 +31,14 @@
           />
         </el-select>
       </el-form-item>
-<!--      <el-form-item label="异常说明" prop="exceptionTitle">-->
-<!--        <el-input-->
-<!--          v-model="queryParams.exceptionTitle"-->
-<!--          clearable-->
-<!--          placeholder="请输入异常说明"-->
-<!--          @keyup.enter.native="handleQuery"-->
-<!--        />-->
-<!--      </el-form-item>-->
+      <!--      <el-form-item label="异常说明" prop="exceptionTitle">-->
+      <!--        <el-input-->
+      <!--          v-model="queryParams.exceptionTitle"-->
+      <!--          clearable-->
+      <!--          placeholder="请输入异常说明"-->
+      <!--          @keyup.enter.native="handleQuery"-->
+      <!--        />-->
+      <!--      </el-form-item>-->
       <el-form-item>
         <el-button icon="el-icon-search" size="mini" type="primary" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -107,8 +108,9 @@
         </template>
       </el-table-column>
       <el-table-column align="center" label="备注" prop="remark"/>
-      <el-table-column align="center" class-name="small-padding fixed-width" label="操作" v-if="ControlsButtonStatus==='1'">
-        <template slot-scope="scope">
+      <el-table-column align="center" class-name="small-padding fixed-width" label="操作"
+                       v-if="ControlsButtonStatus==='1'">
+        <template v-slot="scope">
           <el-button
             v-hasPermi="['business:container_exception:edit']"
             icon="el-icon-edit"
@@ -144,7 +146,7 @@
 
           <el-col :span="6">
             <el-form-item label="集装箱编号" prop="containerNo">
-<!--              <el-input v-model="form.containerNo" placeholder="请输入集装箱编号"/>-->
+              <!--              <el-input v-model="form.containerNo" placeholder="请输入集装箱编号"/>-->
               <div @click="selectCompanyClick('0')" style="width: 220px">
                 <el-input
                   v-model="form.containerNo"
@@ -225,22 +227,22 @@ export default {
     },
 
     // 操作按钮状态 0/隐藏, 1/显示
-    ControlsButtonStatus:{
+    ControlsButtonStatus: {
       type: String,
       default: '1',
     },
     //增加按钮状态 0/隐藏, 1/显示
-    AddButtonStatus:{
+    AddButtonStatus: {
       type: String,
       default: '0',
     },
     //修改按钮状态 0/隐藏, 1/显示
-    ModifyButtonStatus:{
+    ModifyButtonStatus: {
       type: String,
       default: '1',
     },
     //查询按钮状态 0/隐藏, 1/显示
-    QueryButtonStatus:{
+    QueryButtonStatus: {
       type: String,
       default: '1',
     },
@@ -251,7 +253,7 @@ export default {
     return {
 
       dialog: {
-        selectContainer:false,
+        selectContainer: false,
       },
       select: {
         input: false,
@@ -409,7 +411,7 @@ export default {
       this.dialog.selectContainer = true;
     },
 
-    selectContainerList(row){
+    selectContainerList(row) {
       //console.log('row',row)
       if (this.select.input) {
         this.form.containerId = row.containerId;

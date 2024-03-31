@@ -105,17 +105,17 @@
       <el-table-column align="center" label="融资协议号" prop="agreementNo"/>
       <el-table-column align="center" label="融资公司名称" prop="companyName"/>
       <el-table-column align="center" label="协议开始时间" prop="agreementStartDate" width="180">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <span>{{ parseTime(scope.row.agreementStartDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
       <el-table-column align="center" label="协议结束时间" prop="agreementEndDate" width="180">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <span>{{ parseTime(scope.row.agreementEndDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
       <el-table-column align="center" class-name="small-padding fixed-width" label="操作">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <el-button
             v-hasPermi="['business:finance_agreement:edit']"
             icon="el-icon-edit"

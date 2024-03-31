@@ -90,19 +90,19 @@
       <el-table-column align="center" type="selection" width="55"/>
       <el-table-column align="center" label="费用名称" prop="title"/>
       <el-table-column align="center" label="费用类型" prop="manageFeeType">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <dict-tag :options="dict.type.jiayuhua_manage_fee_type" :value="scope.row.manageFeeType"/>
         </template>
       </el-table-column>
       <el-table-column align="center" label="总金额" prop="totalAmount"/>
       <el-table-column align="center" label="实付金额" prop="paymentAmount"/>
       <el-table-column align="center" label="费用日期" prop="feeDate" width="180">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <span>{{ parseTime(scope.row.feeDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
       <el-table-column align="center" class-name="small-padding fixed-width" label="操作">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <el-button
             v-hasPermi="['business:manage_fee:edit']"
             icon="el-icon-edit"

@@ -50,19 +50,20 @@
         </template>
       </el-table-column>
       <el-table-column align="center" label="出库日期" prop="outboundDate" width="180">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <span>{{ parseTime(scope.row.outboundDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
       <el-table-column align="center" label="出库单状态" prop="orderStatus">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <dict-tag :options="dict.type.jiayuhua_warehouse_status" :value="scope.row.orderStatus"/>
         </template>
       </el-table-column>
       <el-table-column align="center" label="费用信息" prop="feeInfo"/>
       <el-table-column align="center" label="备注" prop="remark"/>
-      <el-table-column align="center" class-name="small-padding fixed-width" label="操作" v-if="ControlsButtonStatus==='1'">
-        <template slot-scope="scope">
+      <el-table-column align="center" class-name="small-padding fixed-width" label="操作"
+                       v-if="ControlsButtonStatus==='1'">
+        <template v-slot="scope">
           <el-button
             v-hasPermi="['business:outbound_order:edit']"
             icon="el-icon-edit"
@@ -93,7 +94,8 @@
 
     <!-- 添加或修改出库单对话框 -->
     <el-dialog title="选择出库单" :visible.sync="open" append-to-body width="80vw">
-      <outboundOrder ref="outboundOrderRef" :singleSelect="true" @lisOutboundOrder = "SelectStorageOrderIds"></outboundOrder>
+      <outboundOrder ref="outboundOrderRef" :singleSelect="true"
+                     @lisOutboundOrder="SelectStorageOrderIds"></outboundOrder>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">提交</el-button>
         <el-button @click="cancel">取 消</el-button>
@@ -114,11 +116,9 @@ import {
 } from "@/api/business/outbound_order";
 
 
-
-
 export default {
   name: "companyOutboundOrder",
-  components: {outboundOrder:()=>import ("@/views/business/outbound_order/index.vue")},
+  components: {outboundOrder: () => import ("@/views/business/outbound_order/index.vue")},
   props: {
 
 
@@ -128,29 +128,29 @@ export default {
     },
 
     // 操作按钮状态 0/隐藏, 1/显示
-    ControlsButtonStatus:{
+    ControlsButtonStatus: {
       type: String,
       default: '0',
     },
     //增加按钮状态 0/隐藏, 1/显示
-    AddButtonStatus:{
+    AddButtonStatus: {
       type: String,
       default: '0',
     },
     //修改按钮状态 0/隐藏, 1/显示
-    ModifyButtonStatus:{
+    ModifyButtonStatus: {
       type: String,
       default: '0',
     },
     //查询按钮状态 0/隐藏, 1/显示
-    QueryButtonStatus:{
+    QueryButtonStatus: {
       type: String,
       default: '0',
     },
 
 
-    outboundOrders:Array,
-    singleSelectProductCount:{
+    outboundOrders: Array,
+    singleSelectProductCount: {
       type: Boolean,
       default: false,
     }
@@ -162,12 +162,12 @@ export default {
       dialog: {
         selectStorage: false,
         buttonStatus: true,
-        selectProduct:false,
+        selectProduct: false,
       },
       activeName: 'purchase',
 
 
-      selectOutboundOrderList:[],
+      selectOutboundOrderList: [],
 
       select: {
         input: false,
@@ -214,8 +214,8 @@ export default {
     this.getList();
   },
 
-  watch:{
-    outboundOrders(val){
+  watch: {
+    outboundOrders(val) {
       // console.log('子组件监听父组件',val)
       this.outbound_orderList = val
     }
@@ -241,8 +241,8 @@ export default {
         companyName: null,
         outboundDate: null,
         orderStatus: null,
-        productCount:null,
-        productId:null,
+        productCount: null,
+        productId: null,
         feeInfo: null,
         remark: null,
         createBy: null,
@@ -295,7 +295,7 @@ export default {
       let map = new Map()
       let result = this.outbound_orderList.concat(this.selectOutboundOrderList).filter(item => !map.has(item.outboundOrderId) && map.set(item.outboundOrderId, 1))
       this.outbound_orderList = result
-      this.$emit('selectOutboundData',this.outbound_orderList)
+      this.$emit('selectOutboundData', this.outbound_orderList)
       this.$refs['outboundOrderRef'].clearCheck()
       this.open = false;
     },
@@ -304,10 +304,10 @@ export default {
       let _that = this
       const outboundOrderIds = row.outboundOrderId || this.ids;
       _that.$modal.confirm('是否确认移除出库单编号为"' + outboundOrderIds + '"的数据项？').then(function () {
-        _that.outbound_orderList = _that.outbound_orderList.filter( item => {
+        _that.outbound_orderList = _that.outbound_orderList.filter(item => {
           return !outboundOrderIds.includes(item.outboundOrderId)
         })
-        _that.$emit('selectOutboundData',_that.outbound_orderList)
+        _that.$emit('selectOutboundData', _that.outbound_orderList)
       }).then(() => {
 
         this.$modal.msgSuccess("移除成功");
@@ -322,8 +322,7 @@ export default {
     },
 
 
-
-    SelectStorageOrderIds (data){
+    SelectStorageOrderIds(data) {
       //console.log('子组件返回数据',data)
       this.selectOutboundOrderList = data
     },
@@ -332,7 +331,7 @@ export default {
       row[column.id + "Show"] = false
     },
 
-    tableRowClassName({ row, rowIndex }) {
+    tableRowClassName({row, rowIndex}) {
       // 把每一行的索引放进row
       row.index = rowIndex
     },
@@ -351,7 +350,8 @@ export default {
         //   this.tabClickIndex = row.index
         //   this.tabClickLabel = column.label
         //   break
-        default: return
+        default:
+          return
       }
       console.log('添加明细原因', this.tabClickIndex, row, column, cell, event)
     },
@@ -360,7 +360,6 @@ export default {
       this.tabClickIndex = null
       this.tabClickLabel = ''
     },
-
 
 
   }

@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch"  label-width="68px">
+    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
 
       <el-form-item label="拜访状态" prop="visitStatus">
         <el-select v-model="queryParams.visitStatus" placeholder="请选择拜访状态" clearable>
@@ -15,8 +15,8 @@
 
       <el-form-item label="负责人" prop="responsePersonName">
 
-        <div  @click="selectUserClick('1')">
-          <el-input v-model="queryParams.responsePersonName"  placeholder="请输入我司负责人名称"  />
+        <div @click="selectUserClick('1')">
+          <el-input v-model="queryParams.responsePersonName" placeholder="请输入我司负责人名称"/>
         </div>
 
       </el-form-item>
@@ -46,7 +46,8 @@
           size="mini"
           @click="handleAdd"
           v-hasPermi="['business:visit_record:add']"
-        >新增</el-button>
+        >新增
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -57,7 +58,8 @@
           :disabled="single"
           @click="handleUpdate"
           v-hasPermi="['business:visit_record:edit']"
-        >修改</el-button>
+        >修改
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -68,42 +70,46 @@
           :disabled="multiple"
           @click="handleDelete"
           v-hasPermi="['business:visit_record:remove']"
-        >删除</el-button>
+        >删除
+        </el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="visit_recordList" @selection-change="handleSelectionChange" @row-click="onRowClick">
-      <el-table-column label="No." type="index"  width="50"></el-table-column>
-      <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="客户名称" align="center" prop="companyName" />
+    <el-table v-loading="loading" :data="visit_recordList" @selection-change="handleSelectionChange"
+              @row-click="onRowClick">
+      <el-table-column label="No." type="index" width="50"></el-table-column>
+      <el-table-column type="selection" width="55" align="center"/>
+      <el-table-column label="客户名称" align="center" prop="companyName"/>
       <el-table-column label="拜访状态" align="center" prop="visitStatus">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <dict-tag :options="dict.type.jiayuhua_company_visit_status" :value="scope.row.visitStatus"/>
         </template>
       </el-table-column>
-      <el-table-column label="我司负责人名称" align="center" prop="responsePersonName" />
+      <el-table-column label="我司负责人名称" align="center" prop="responsePersonName"/>
       <el-table-column label="拜访时间" align="center" prop="visitDate" width="180">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <span>{{ parseTime(scope.row.visitDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <el-button
             size="mini"
             type="text"
             icon="el-icon-edit"
             @click="handleUpdate(scope.row)"
             v-hasPermi="['business:visit_record:edit']"
-          >修改</el-button>
+          >修改
+          </el-button>
           <el-button
             size="mini"
             type="text"
             icon="el-icon-delete"
             @click="handleDelete(scope.row)"
             v-hasPermi="['business:visit_record:remove']"
-          >删除</el-button>
+          >删除
+          </el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -136,7 +142,7 @@
 
             <div @click="selectUserClick('0')">
               <el-form-item label="负责人" prop="responsePersonName">
-                <el-input v-model="form.responsePersonName"  placeholder="请选择我司负责人名称" readonly/>
+                <el-input v-model="form.responsePersonName" placeholder="请选择我司负责人名称" readonly/>
               </el-form-item>
             </div>
 
@@ -173,8 +179,15 @@
 </template>
 
 <script>
-import { listVisit_record, getVisit_record, delVisit_record, addVisit_record, updateVisit_record } from "@/api/business/visit_record";
+import {
+  listVisit_record,
+  getVisit_record,
+  delVisit_record,
+  addVisit_record,
+  updateVisit_record
+} from "@/api/business/visit_record";
 import User from "@/views/system/user/index.vue";
+
 export default {
   name: "Visit_record",
   components: {User},
@@ -190,9 +203,9 @@ export default {
   data() {
     return {
       //通用状态
-      UniversalState:{
-        PersonState:{
-          PersonOpen:false,
+      UniversalState: {
+        PersonState: {
+          PersonOpen: false,
 
         },
 
@@ -201,7 +214,7 @@ export default {
         input: false,
         query: false,
       },
-      userRow:{},
+      userRow: {},
       // 遮罩层
       loading: true,
       // 选中数组
@@ -236,8 +249,7 @@ export default {
       // 表单参数
       form: {},
       // 表单校验
-      rules: {
-      }
+      rules: {}
     };
   },
   created() {
@@ -274,7 +286,7 @@ export default {
         _that.visit_recordList = response.rows;
         _that.total = response.total;
         _that.loading = false;
-      }).then(()=>{
+      }).then(() => {
         _that.queryParams.visitStatus = null
         _that.queryParams.responsePersonId = null
         _that.queryParams.companyId = null
@@ -318,14 +330,14 @@ export default {
     // 多选框选中数据
     handleSelectionChange(selection) {
       this.ids = selection.map(item => item.storageAgreementId)
-      this.single = selection.length!==1
+      this.single = selection.length !== 1
       this.multiple = !selection.length
     },
-    onRowClick(row){
+    onRowClick(row) {
       if (!this.singleSelect) {
         return;
       }
-      this.$emit('onSingleSelect',row)
+      this.$emit('onSingleSelect', row)
     },
     /** 新增按钮操作 */
     handleAdd() {
@@ -368,12 +380,13 @@ export default {
     /** 删除按钮操作 */
     handleDelete(row) {
       const storageAgreementIds = row.storageAgreementId || this.ids;
-      this.$modal.confirm('是否确认删除拜访记录编号为"' + storageAgreementIds + '"的数据项？').then(function() {
+      this.$modal.confirm('是否确认删除拜访记录编号为"' + storageAgreementIds + '"的数据项？').then(function () {
         return delVisit_record(storageAgreementIds);
       }).then(() => {
         this.getList();
         this.$modal.msgSuccess("删除成功");
-      }).catch(() => {});
+      }).catch(() => {
+      });
     },
     /** 导出按钮操作 */
     handleExport() {

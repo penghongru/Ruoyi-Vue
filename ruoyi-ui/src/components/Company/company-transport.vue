@@ -1,6 +1,7 @@
 <template>
   <div class="app-container">
-    <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small" v-if="QueryButtonStatus==='1'">
+    <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small"
+             v-if="QueryButtonStatus==='1'">
       <el-form-item label="运输编号" prop="transportNo">
         <el-input
           v-model="queryParams.transportNo"
@@ -26,7 +27,7 @@
         />
       </el-form-item>
 
-      <el-form-item label="运输类型" prop="transportType" >
+      <el-form-item label="运输类型" prop="transportType">
         <el-select v-model="queryParams.transportType" clearable>
           <el-option
             v-for="dict in dict.type.jiayuhua_transport_company_type"
@@ -160,8 +161,9 @@
       <el-table-column align="center" label="运输公司id" prop="companyId"/>
       <el-table-column align="center" label="运输公司名称" prop="companyName"/>
       <el-table-column align="center" label="备注" prop="remark"/>
-      <el-table-column align="center" class-name="small-padding fixed-width" label="操作" v-if="ControlsButtonStatus==='1'">
-        <template slot-scope="scope">
+      <el-table-column align="center" class-name="small-padding fixed-width" label="操作"
+                       v-if="ControlsButtonStatus==='1'">
+        <template v-slot="scope">
           <el-button
             v-hasPermi="['business:transport:edit']"
             icon="el-icon-edit"
@@ -192,7 +194,7 @@
 
     <!-- 添加或修改运输对话框 -->
     <el-dialog title="添加运输" :visible.sync="open" append-to-body width="80vw">
-      <transport ref="transportRef" :singleSelect="true" @listTransport = "SelectTransportIds"></transport>
+      <transport ref="transportRef" :singleSelect="true" @listTransport="SelectTransportIds"></transport>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">提交</el-button>
         <el-button @click="cancel">取 消</el-button>
@@ -202,7 +204,7 @@
       <fleet @onSingleSelectMotorcade="onMotorcadeSelect"/>
     </el-dialog>
     <el-dialog title="选择船务" :visible.sync="dialog.selectShippingDialog" width="60vw" append-to-body>
-      <shipCompany @onSingleSelectShipping="onShippingSelect" />
+      <shipCompany @onSingleSelectShipping="onShippingSelect"/>
     </el-dialog>
   </div>
 </template>
@@ -216,14 +218,12 @@ import shipCompany from "@/views/business/ship_company/index.vue"
 import transport from "@/views/business/transport/index.vue"
 
 
-
-
-
 export default {
   name: "CompanyTransport",
-  components: {fleet,shipCompany,
-    companyContainer:()=>import ("@/components/Company/company-container.vue"),
-    companyContainerPurchase:()=>import ("@/components/Company/company-container-purchase.vue"),
+  components: {
+    fleet, shipCompany,
+    companyContainer: () => import ("@/components/Company/company-container.vue"),
+    companyContainerPurchase: () => import ("@/components/Company/company-container-purchase.vue"),
     salesCustomer,
     transport
 
@@ -235,42 +235,42 @@ export default {
       default: false,
     },
     // 操作按钮状态 0/隐藏, 1/显示
-    ControlsButtonStatus:{
+    ControlsButtonStatus: {
       type: String,
       default: '0',
     },
     //增加按钮状态 0/隐藏, 1/显示
-    AddButtonStatus:{
+    AddButtonStatus: {
       type: String,
       default: '0',
     },
     //修改按钮状态 0/隐藏, 1/显示
-    ModifyButtonStatus:{
+    ModifyButtonStatus: {
       type: String,
       default: '0',
     },
     //查询按钮状态 0/隐藏, 1/显示
-    QueryButtonStatus:{
+    QueryButtonStatus: {
       type: String,
       default: '0',
     },
 
     //选择框状态
-    selectionStatus:{
+    selectionStatus: {
       type: String,
       default: '1',
     },
-    TransportOrders:Array,
+    TransportOrders: Array,
   },
-  dicts: ['jiayuhua_transport_company_type','jiayuhua_transport_condition'],
+  dicts: ['jiayuhua_transport_company_type', 'jiayuhua_transport_condition'],
   data() {
     return {
 
       dialog: {
         //车队弹窗
-        selectMotorcadeDialog:false,
+        selectMotorcadeDialog: false,
         //船务弹窗
-        selectShippingDialog:false,
+        selectShippingDialog: false,
       },
 
       select: {
@@ -281,16 +281,16 @@ export default {
       activeName: 'Quality',
 
       //采购单数据
-      purchaseOrdersList:[],
+      purchaseOrdersList: [],
       //集装箱数据
-      containerList:[],
+      containerList: [],
 
       //销售单数据
-      salesOrders:[],
+      salesOrders: [],
 
 
       //选中的运输单数据
-      selectTransportList:[],
+      selectTransportList: [],
 
       // 遮罩层
       loading: true,
@@ -332,8 +332,8 @@ export default {
     this.getList();
   },
 
-  watch:{
-    TransportOrders(val){
+  watch: {
+    TransportOrders(val) {
       //console.log('子组件监听父组件',val)
       this.transportList = val
     }
@@ -341,7 +341,7 @@ export default {
   methods: {
     /** 查询运输列表 */
     getList() {
-     this.transportList = this.TransportOrders
+      this.transportList = this.TransportOrders
       this.loading = false
     },
     // 取消按钮
@@ -402,7 +402,7 @@ export default {
       const transportId = row.transportId || this.ids
       getTransport(transportId).then(response => {
         this.form = response.data;
-        console.log('运输数据',response.data)
+        console.log('运输数据', response.data)
         this.purchaseOrdersList = response.data.purchaseOrdersList
         this.containerList = response.data.containers
         this.salesOrders = response.data.salesOrders
@@ -415,7 +415,7 @@ export default {
       let map = new Map()
       let result = this.transportList.concat(this.selectTransportList).filter(item => !map.has(item.transportId) && map.set(item.transportId, 1))
       this.transportList = result
-      this.$emit('selectTransportData',this.transportList)
+      this.$emit('selectTransportData', this.transportList)
       this.$refs['transportRef'].clearCheck()
       this.open = false;
     },
@@ -432,15 +432,15 @@ export default {
     },
 
     //移除
-    handleRemove(row){
+    handleRemove(row) {
 
       let _that = this
       const rowOrderIds = row.transportId || this.ids;
       _that.$modal.confirm('是否确认移除出库单编号为"' + rowOrderIds + '"的数据项？').then(function () {
-        _that.transportList = _that.transportList.filter( item => {
+        _that.transportList = _that.transportList.filter(item => {
           return !rowOrderIds.includes(item.transportId)
         })
-        _that.$emit('selectTransportData',_that.transportList)
+        _that.$emit('selectTransportData', _that.transportList)
       }).then(() => {
 
         this.$modal.msgSuccess("移除成功");
@@ -456,26 +456,26 @@ export default {
 
     selectQueryParamsClick() {
       this.select.query = true;
-      if (this.queryParams.transportType==='0'){
+      if (this.queryParams.transportType === '0') {
         this.dialog.selectMotorcadeDialog = true;
-      }else if(this.queryParams.transportType==='1'){
+      } else if (this.queryParams.transportType === '1') {
         this.dialog.selectShippingDialog = true;
-      }else {
+      } else {
         return this.$modal.msgError("请先选择运输类型")
       }
     },
-    selectFormClick(){
+    selectFormClick() {
 
       this.select.input = true;
-      if (this.form.transportType==='0'){
+      if (this.form.transportType === '0') {
         this.dialog.selectMotorcadeDialog = true;
-      }else if(this.form.transportType==='1'){
+      } else if (this.form.transportType === '1') {
         this.dialog.selectShippingDialog = true;
-      }else {
+      } else {
         return this.$modal.msgError("请先选择运输类型")
       }
     },
-    onMotorcadeSelect(row){
+    onMotorcadeSelect(row) {
       if (this.select.input) {
         this.form.companyId = row.companyId;
         this.form.companyName = row.companyName;
@@ -489,7 +489,7 @@ export default {
       this.select.input = false;
       this.select.query = false;
     },
-    onShippingSelect(row){
+    onShippingSelect(row) {
       if (this.select.input) {
         this.form.companyId = row.companyId;
         this.form.companyName = row.companyName;
@@ -503,14 +503,14 @@ export default {
       this.select.input = false;
       this.select.query = false;
     },
-    SelectContainerList(data){
+    SelectContainerList(data) {
       this.form.containers = data
     },
     handleClick(tab, event) {
       //console.log(tab, event);
     },
 
-    SelectTransportIds (data){
+    SelectTransportIds(data) {
       //console.log('子组件返回数据',data)
       this.selectTransportList = data
     },

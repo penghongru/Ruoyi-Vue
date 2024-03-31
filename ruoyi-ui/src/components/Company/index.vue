@@ -1,6 +1,7 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="100px" v-if="QueryButtonStatus==='1'">
+    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="100px"
+             v-if="QueryButtonStatus==='1'">
       <el-form-item label="公司性质" prop="companyNature">
         <el-select v-model="queryParams.companyNature" placeholder="请选择公司性质" clearable>
           <el-option
@@ -285,17 +286,17 @@
               ref="multipleTable"
               :data="companyList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center"/>
-      <el-table-column label="公司名称" align="center" prop="companyName"/>
+      <el-table-column label="公司名称" align="center" prop="companyName" width="220"/>
       <el-table-column label="公司性质" align="center" prop="companyNature">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <dict-tag :options="dict.type.jiayuhua_company_nature" :value="scope.row.companyNature"/>
         </template>
       </el-table-column>
-      <el-table-column label="收款账户" align="center" prop="bankAccount"/>
-      <el-table-column label="税号" align="center" prop="taxId"/>
+      <el-table-column label="收款账户" align="center" prop="bankAccount" width="220"/>
+      <el-table-column label="税号" align="center" prop="taxId" width="220"/>
       <template v-if="type === '0'">
         <el-table-column label="到期时间" align="center" prop="availableDate" width="180">
-          <template slot-scope="scope">
+          <template v-slot="scope">
             <span>{{ parseTime(scope.row.availableDate, '{y}-{m}-{d}') }}</span>
           </template>
         </el-table-column>
@@ -330,18 +331,19 @@
       <template v-if="type === '10'">
 
       </template>
-      <el-table-column label="注册资金" align="center" prop="registerCapital"/>
-      <el-table-column label="业务联系人" align="center" prop="businessContract"/>
-      <el-table-column label="财务联系人" align="center" prop="financeContract"/>
-      <el-table-column label="邮箱" align="center" prop="email"/>
-      <el-table-column label="传真" align="center" prop="fax"/>
-      <el-table-column label="负责人" align="center" prop="responsePersonName"/>
-      <el-table-column label="所属" align="center" prop="belong">
-        <template slot-scope="scope">
+      <el-table-column label="注册资金" align="center" prop="registerCapital" width="220"/>
+      <el-table-column label="业务联系人" align="center" prop="businessContract" width="220"/>
+      <el-table-column label="财务联系人" align="center" prop="financeContract" width="220"/>
+      <el-table-column label="邮箱" align="center" prop="email" width="220"/>
+      <el-table-column label="传真" align="center" prop="fax" width="220"/>
+      <el-table-column label="负责人" align="center" prop="responsePersonName" width="220"/>
+      <el-table-column label="所属" align="center" prop="belong" width="220">
+        <template v-slot="scope">
           <dict-tag :options="dict.type.jiayuhua_company_belong" :value="scope.row.belong"/>
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" v-if="ControlsButtonStatus ==='1'">
+      <el-table-column label="操作" align="center" width="320" class-name="small-padding fixed-width"
+                       v-if="ControlsButtonStatus ==='1'">
         <template v-slot="scope">
           <el-button
             size="mini"
@@ -368,7 +370,7 @@
       </el-table-column>
 
       <el-table-column v-if="type === '9'&& VisitLogStatus==='1'" label="拜访记录" align="center">
-        <template v-slot="scope" >
+        <template v-slot="scope">
           <el-button type="primary" icon="Search" @click="VisitLogAdd(scope.row)">拜访</el-button>
         </template>
       </el-table-column>
@@ -638,12 +640,13 @@
     </el-dialog>
 
     <!-- 添加或修改拜访记录对话框 -->
-    <el-dialog  :title="UniversalState.VisitLogState.title" :visible.sync="UniversalState.VisitLogState.VisitLogOpen" width="70%" append-to-body>
-      <VisitRecord ref="visit" ></VisitRecord>
+    <el-dialog :title="UniversalState.VisitLogState.title" :visible.sync="UniversalState.VisitLogState.VisitLogOpen"
+               width="70%" append-to-body>
+      <VisitRecord ref="visit"></VisitRecord>
     </el-dialog>
 
     <el-dialog title="选择参与人" :visible.sync="dialog.selectUser" width="60vw" append-to-body>
-      <user :singleSelect="true"  @onSingleSelect="onUserSelect"/>
+      <user :singleSelect="true" @onSingleSelect="onUserSelect"/>
     </el-dialog>
   </div>
 </template>
@@ -655,7 +658,7 @@ import VisitRecord from "@/components/VisitLog/index.vue";
 
 export default {
   name: "Company",
-  components: {User,VisitRecord},
+  components: {User, VisitRecord},
   props: {
     singleSelect: {
       type: Boolean,
@@ -667,28 +670,28 @@ export default {
       default: null,
     },
     // 操作按钮状态 0/隐藏, 1/显示
-    ControlsButtonStatus:{
+    ControlsButtonStatus: {
       type: String,
       default: '0',
     },
     //拜访记录 0/隐藏, 1/显示
-    VisitLogStatus:{
+    VisitLogStatus: {
       type: String,
       default: '0',
     },
 
     //增加按钮状态 0/隐藏, 1/显示
-    AddButtonStatus:{
+    AddButtonStatus: {
       type: String,
       default: '0',
     },
     //修改按钮状态 0/隐藏, 1/显示
-    ModifyButtonStatus:{
+    ModifyButtonStatus: {
       type: String,
       default: '0',
     },
     //查询按钮状态 0/隐藏, 1/显示
-    QueryButtonStatus:{
+    QueryButtonStatus: {
       type: String,
       default: '0',
     },
@@ -723,10 +726,10 @@ export default {
       // 是否显示弹出层
       open: false,
       //通用状态
-      UniversalState:{
-        VisitLogState:{
-          VisitLogOpen:false,
-          title:"拜访记录",
+      UniversalState: {
+        VisitLogState: {
+          VisitLogOpen: false,
+          title: "拜访记录",
         },
 
       },
@@ -819,11 +822,11 @@ export default {
     },
 
     /**添加拜访记录*/
-    VisitLogAdd(row){
+    VisitLogAdd(row) {
       this.UniversalState.VisitLogState.VisitLogOpen = true
-      setTimeout(()=>{
+      setTimeout(() => {
         this.$refs.visit.ziSublime(row)
-      },20)
+      }, 20)
 
     },
     /** 查询公司列表 */
@@ -928,7 +931,7 @@ export default {
       this.single = selection.length !== 1
       this.multiple = !selection.length
 
-      this.$emit('listSelectionChange',selection)
+      this.$emit('listSelectionChange', selection)
     },
     /** 新增按钮操作 */
     handleAdd() {
@@ -993,7 +996,7 @@ export default {
           }
 
 
-          let IUrlList =  this.form.imgUrlList.concat("$$")
+          let IUrlList = this.form.imgUrlList.concat("$$")
           this.form.extra = IUrlList.concat(this.form.fileUrlList)
           if (this.form.companyId != null) {
             updateCompany(this.form).then(response => {
@@ -1029,7 +1032,7 @@ export default {
       }, `company_${new Date().getTime()}.xlsx`)
     },
     /**清除选中的数据**/
-    clearCheck(){
+    clearCheck() {
       this.$refs.multipleTable.clearSelection();
     },
   }

@@ -11,7 +11,7 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="集装箱" prop="containerNo" >
+      <el-form-item label="集装箱" prop="containerNo">
         <div @click="selectCompanyClick('1')">
           <el-input
             v-model="queryParams.containerNo"
@@ -116,8 +116,9 @@
       <el-table-column align="center" label="毒素" prop="toxin"/>
       <el-table-column align="center" label="费用信息" prop="feeInfo"/>
       <el-table-column align="center" label="备注" prop="remark"/>
-      <el-table-column align="center" class-name="small-padding fixed-width" label="操作" v-if="ControlsButtonStatus==='1'">
-        <template slot-scope="scope">
+      <el-table-column align="center" class-name="small-padding fixed-width" label="操作"
+                       v-if="ControlsButtonStatus==='1'">
+        <template v-slot="scope">
           <el-button
             v-hasPermi="['business:quality:edit']"
             icon="el-icon-edit"
@@ -150,12 +151,12 @@
     <el-dialog :title="title" :visible.sync="open" append-to-body width="80vw">
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
-          <el-col :span="6" >
-<!--            <el-form-item label="集装箱id" prop="containerId">-->
-<!--              <el-input v-model="form.containerId" placeholder="请输入集装箱id"/>-->
-<!--            </el-form-item>-->
+          <el-col :span="6">
+            <!--            <el-form-item label="集装箱id" prop="containerId">-->
+            <!--              <el-input v-model="form.containerId" placeholder="请输入集装箱id"/>-->
+            <!--            </el-form-item>-->
           </el-col>
-          <el-col :span="6" >
+          <el-col :span="6">
             <el-form-item label="集装箱编号" prop="containerNo">
               <div @click="selectCompanyClick('0')">
                 <el-input
@@ -230,7 +231,7 @@ import Container from "@/views/business/container/index.vue";
 
 export default {
   name: "Quality",
-  components: {Company,Container},
+  components: {Company, Container},
   props: {
     // 数量限制
     singleSelect: {
@@ -240,22 +241,22 @@ export default {
 
 
     // 操作按钮状态 0/隐藏, 1/显示
-    ControlsButtonStatus:{
+    ControlsButtonStatus: {
       type: String,
       default: '1',
     },
     //增加按钮状态 0/隐藏, 1/显示
-    AddButtonStatus:{
+    AddButtonStatus: {
       type: String,
       default: '0',
     },
     //修改按钮状态 0/隐藏, 1/显示
-    ModifyButtonStatus:{
+    ModifyButtonStatus: {
       type: String,
       default: '1',
     },
     //查询按钮状态 0/隐藏, 1/显示
-    QueryButtonStatus:{
+    QueryButtonStatus: {
       type: String,
       default: '1',
     },
@@ -272,7 +273,7 @@ export default {
     return {
 
       dialog: {
-        selectContainer:false,
+        selectContainer: false,
       },
 
       select: {
@@ -360,7 +361,7 @@ export default {
     /** 重置按钮操作 */
     resetQuery() {
       this.resetForm("queryForm");
-     // this.queryParams.containerId=null
+      // this.queryParams.containerId=null
       this.handleQuery();
     },
     // 多选框选中数据
@@ -436,8 +437,8 @@ export default {
       }
       this.dialog.selectContainer = true;
     },
-    selectContainerList(row){
-      console.log('row',row)
+    selectContainerList(row) {
+      console.log('row', row)
       if (this.select.input) {
         this.form.containerId = row.containerId;
         this.form.containerNo = row.containerNo;

@@ -1,6 +1,7 @@
 <template>
   <div class="app-container">
-    <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small" v-if="QueryButtonStatus==='1'">
+    <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small"
+             v-if="QueryButtonStatus==='1'">
       <el-form-item label="销售客户" prop="companyName">
         <div @click="selectCompanyClick('1')">
           <el-input
@@ -12,7 +13,7 @@
           />
         </div>
       </el-form-item>
-      <el-form-item label="订单状态" prop="orderStatus" >
+      <el-form-item label="订单状态" prop="orderStatus">
         <el-select v-model="queryParams.orderStatus" clearable>
           <el-option
             v-for="dict in dict.type.jiayuhua_sales_order_status"
@@ -81,7 +82,7 @@
     <el-table
       ref="multipleTable"
       v-loading="loading" :data="sales_orderList" @selection-change="handleSelectionChange"
-              @row-click="onRowClick">
+      @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
       <el-table-column align="center" label="销售订单id" prop="salesOrderId"/>
       <el-table-column align="center" label="销售客户id" prop="companyId"/>
@@ -89,8 +90,9 @@
       <el-table-column align="center" label="销售订单状态" prop="orderStatus"/>
       <el-table-column align="center" label="费用信息" prop="feeInfo"/>
       <el-table-column align="center" label="备注" prop="remark"/>
-      <el-table-column align="center" class-name="small-padding fixed-width" label="操作" v-if="ControlsButtonStatus==='1'">
-        <template slot-scope="scope">
+      <el-table-column align="center" class-name="small-padding fixed-width" label="操作"
+                       v-if="ControlsButtonStatus==='1'">
+        <template v-slot="scope">
           <el-button
             v-hasPermi="['business:sales_order:edit']"
             icon="el-icon-edit"
@@ -176,20 +178,20 @@
             <el-tab-pane label="集装箱" name="Quality">
               <companyContainer
                 :AddButtonStatus="'1'"
-                :ContainerData = 'containerList'
-                @selectContainerData = 'SelectContainerList'
+                :ContainerData='containerList'
+                @selectContainerData='SelectContainerList'
               ></companyContainer>
             </el-tab-pane>
 
             <el-tab-pane label="运输" name="transport">
               <CompanyTransport
-                :TransportOrders = 'TransportList'
+                :TransportOrders='TransportList'
 
-                ></CompanyTransport>
+              ></CompanyTransport>
             </el-tab-pane>
             <el-tab-pane label="采购" name="purchase">
               <companyContainerPurchase
-                :purchaseOrders = 'purchaseOrdersList' ></companyContainerPurchase>
+                :purchaseOrders='purchaseOrdersList'></companyContainerPurchase>
             </el-tab-pane>
           </el-tabs>
         </template>
@@ -208,7 +210,7 @@
 
                :singleSelect="true"
                @onSingleSelect="selectClientList" type="9"/>
-<!--      <product :singleSelect="true"  @onSingleSelect="onClientSelect"/>-->
+      <!--      <product :singleSelect="true"  @onSingleSelect="onClientSelect"/>-->
     </el-dialog>
   </div>
 </template>
@@ -225,10 +227,11 @@ import Company from "@/components/Company/index.vue";
 
 export default {
   name: "Sales_order",
-  components: {Company,
-    companyContainer:()=>import ("@/components/Company/company-container.vue"),
-    companyContainerPurchase:()=>import ("@/components/Company/company-container-purchase.vue"),
-    CompanyTransport:()=>import ("@/components/Company/company-transport.vue"),
+  components: {
+    Company,
+    companyContainer: () => import ("@/components/Company/company-container.vue"),
+    companyContainerPurchase: () => import ("@/components/Company/company-container-purchase.vue"),
+    CompanyTransport: () => import ("@/components/Company/company-transport.vue"),
   },
   props: {
     // 数量限制
@@ -238,22 +241,22 @@ export default {
     },
 
     // 操作按钮状态 0/隐藏, 1/显示
-    ControlsButtonStatus:{
+    ControlsButtonStatus: {
       type: String,
       default: '1',
     },
     //增加按钮状态 0/隐藏, 1/显示
-    AddButtonStatus:{
+    AddButtonStatus: {
       type: String,
       default: '0',
     },
     //修改按钮状态 0/隐藏, 1/显示
-    ModifyButtonStatus:{
+    ModifyButtonStatus: {
       type: String,
       default: '1',
     },
     //查询按钮状态 0/隐藏, 1/显示
-    QueryButtonStatus:{
+    QueryButtonStatus: {
       type: String,
       default: '1',
     },
@@ -262,7 +265,7 @@ export default {
   data() {
     return {
       dialog: {
-        selectClient:false,
+        selectClient: false,
       },
 
       select: {
@@ -272,11 +275,11 @@ export default {
       activeName: 'Quality',
 
       //采购单数据
-      purchaseOrdersList:[],
+      purchaseOrdersList: [],
       //集装箱数据
-      containerList:[],
+      containerList: [],
       //运输单数据
-      TransportList:[],
+      TransportList: [],
 
       // 遮罩层
       loading: true,
@@ -361,7 +364,7 @@ export default {
       this.ids = selection.map(item => item.salesOrderId)
       this.single = selection.length !== 1
       this.multiple = !selection.length
-      this.$emit('listSelection',selection)
+      this.$emit('listSelection', selection)
     },
     onRowClick(row) {
       if (!this.singleSelect) {
@@ -436,8 +439,8 @@ export default {
       this.dialog.selectClient = true;
     },
 
-    selectClientList(row){
-      console.log('row',row)
+    selectClientList(row) {
+      console.log('row', row)
       if (this.select.input) {
         this.form.companyId = row.companyId;
         this.form.companyName = row.companyName;
@@ -453,19 +456,19 @@ export default {
 
     },
     /**清除选中的数据**/
-    clearCheck(){
+    clearCheck() {
       this.$refs.multipleTable.clearSelection();
     },
 
-    SelectContainerList(data){
+    SelectContainerList(data) {
       this.form.containers = data
     },
 
-    handleClick(tab, event){
+    handleClick(tab, event) {
 
     },
 
-    dataReset(){
+    dataReset() {
       this.containerList = []
       this.purchaseOrdersList = []
       this.TransportList = []

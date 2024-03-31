@@ -1,6 +1,7 @@
 <template>
   <div class="app-container">
-    <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small" v-if="QueryButtonStatus==='1'">
+    <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small"
+             v-if="QueryButtonStatus==='1'">
       <el-form-item label="销售客户" prop="companyName">
         <div @click="selectCompanyClick('1')">
           <el-input
@@ -12,7 +13,7 @@
           />
         </div>
       </el-form-item>
-      <el-form-item label="订单状态" prop="orderStatus" >
+      <el-form-item label="订单状态" prop="orderStatus">
         <el-select v-model="queryParams.orderStatus" clearable>
           <el-option
             v-for="dict in dict.type.jiayuhua_sales_order_status"
@@ -116,8 +117,9 @@
       <el-table-column align="center" label="销售订单状态" prop="orderStatus"/>
       <el-table-column align="center" label="费用信息" prop="feeInfo"/>
       <el-table-column align="center" label="备注" prop="remark"/>
-      <el-table-column align="center" class-name="small-padding fixed-width" label="操作" v-if="ControlsButtonStatus==='1'">
-        <template slot-scope="scope">
+      <el-table-column align="center" class-name="small-padding fixed-width" label="操作"
+                       v-if="ControlsButtonStatus==='1'">
+        <template v-slot="scope">
           <el-button
             v-hasPermi="['business:sales_order:edit']"
             icon="el-icon-edit"
@@ -154,7 +156,7 @@
         ControlsButtonStatus="'0'"
         ModifyButtonStatus="'0'"
         AddButtonStatus="'1'"
-        :singleSelect="true" @listSelection = "SelectionData"
+        :singleSelect="true" @listSelection="SelectionData"
       ></SalesOrder>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">提交</el-button>
@@ -188,7 +190,7 @@ import SalesOrder from "@/views/business/sales_order/index.vue";
 export default {
   //销售订单包装组件
   name: "CompanySalesOrder",
-  components: {Company,SalesOrder},
+  components: {Company, SalesOrder},
   props: {
     // 数量限制
     singleSelect: {
@@ -196,32 +198,32 @@ export default {
       default: false,
     },
     // 操作按钮状态 0/隐藏, 1/显示
-    ControlsButtonStatus:{
+    ControlsButtonStatus: {
       type: String,
       default: '0',
     },
     //增加按钮状态 0/隐藏, 1/显示
-    AddButtonStatus:{
+    AddButtonStatus: {
       type: String,
       default: '0',
     },
     //修改按钮状态 0/隐藏, 1/显示
-    ModifyButtonStatus:{
+    ModifyButtonStatus: {
       type: String,
       default: '0',
     },
     //查询按钮状态 0/隐藏, 1/显示
-    QueryButtonStatus:{
+    QueryButtonStatus: {
       type: String,
       default: '0',
     },
-    CompanySalesData:Array,
+    CompanySalesData: Array,
   },
   dicts: ['jiayuhua_sales_order_status'],
   data() {
     return {
       dialog: {
-        selectClient:false,
+        selectClient: false,
       },
 
       select: {
@@ -229,7 +231,7 @@ export default {
         query: false,
       },
 
-      selectSalesOrderList:[],
+      selectSalesOrderList: [],
       // 遮罩层
       loading: true,
       // 选中数组
@@ -263,8 +265,8 @@ export default {
       rules: {}
     };
   },
-  watch:{
-    CompanySalesData(val){
+  watch: {
+    CompanySalesData(val) {
       // console.log('子组件监听父组件',val)
       this.sales_orderList = val
     }
@@ -348,7 +350,7 @@ export default {
       let map = new Map()
       let result = this.sales_orderList.concat(this.selectSalesOrderList).filter(item => !map.has(item.salesOrderId) && map.set(item.salesOrderId, 1))
       this.sales_orderList = result
-      this.$emit('selectSalesOrderData',this.sales_orderList)
+      this.$emit('selectSalesOrderData', this.sales_orderList)
       this.$refs['SalesOrderRef'].clearCheck()
       this.open = false;
     },
@@ -365,14 +367,14 @@ export default {
     },
 
     //移除
-    handleRemove(row){
+    handleRemove(row) {
       let _that = this
       const rowOrderIds = row.salesOrderId || this.ids;
       _that.$modal.confirm('是否确认移除出库单编号为"' + rowOrderIds + '"的数据项？').then(function () {
-        _that.sales_orderList = _that.sales_orderList.filter( item => {
+        _that.sales_orderList = _that.sales_orderList.filter(item => {
           return !rowOrderIds.includes(item.salesOrderId)
         })
-        _that.$emit('selectSalesOrderData',_that.sales_orderList)
+        _that.$emit('selectSalesOrderData', _that.sales_orderList)
       }).then(() => {
 
         this.$modal.msgSuccess("移除成功");
@@ -394,8 +396,8 @@ export default {
       this.dialog.selectClient = true;
     },
 
-    selectClientList(row){
-      console.log('row',row)
+    selectClientList(row) {
+      console.log('row', row)
       if (this.select.input) {
         this.form.companyId = row.companyId;
         this.form.companyName = row.companyName;
@@ -412,7 +414,7 @@ export default {
     },
 
 
-    SelectionData (data){
+    SelectionData(data) {
       this.selectSalesOrderList = data
     },
 

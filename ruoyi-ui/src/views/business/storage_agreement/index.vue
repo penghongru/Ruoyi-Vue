@@ -76,7 +76,8 @@
           size="mini"
           @click="handleAdd"
           v-hasPermi="['business:storage_agreement:add']"
-        >新增</el-button>
+        >新增
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -87,7 +88,8 @@
           :disabled="single"
           @click="handleUpdate"
           v-hasPermi="['business:storage_agreement:edit']"
-        >修改</el-button>
+        >修改
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -98,7 +100,8 @@
           :disabled="multiple"
           @click="handleDelete"
           v-hasPermi="['business:storage_agreement:remove']"
-        >删除</el-button>
+        >删除
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -108,54 +111,58 @@
           size="mini"
           @click="handleExport"
           v-hasPermi="['business:storage_agreement:export']"
-        >导出</el-button>
+        >导出
+        </el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="storage_agreementList" @selection-change="handleSelectionChange" @row-click="onRowClick">
-      <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="协议ID" align="center" prop="storageAgreementId" />
-      <el-table-column label="仓库公司id" align="center" prop="companyId" />
-      <el-table-column label="仓库名称" align="center" prop="companyName" />
+    <el-table v-loading="loading" :data="storage_agreementList" @selection-change="handleSelectionChange"
+              @row-click="onRowClick">
+      <el-table-column type="selection" width="55" align="center"/>
+      <el-table-column label="协议ID" align="center" prop="storageAgreementId"/>
+      <el-table-column label="仓库公司id" align="center" prop="companyId"/>
+      <el-table-column label="仓库名称" align="center" prop="companyName"/>
       <el-table-column label="协议开始时间" align="center" prop="agreementStartDate" width="180">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <span>{{ parseTime(scope.row.agreementStartDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
       <el-table-column label="协议结束时间" align="center" prop="agreementEndDate" width="180">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <span>{{ parseTime(scope.row.agreementEndDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
       <el-table-column label="包到港: 0-否;1-是" align="center" prop="coverToPort">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <dict-tag :options="dict.type.sys_yes_no" :value="scope.row.coverToPort"/>
         </template>
       </el-table-column>
       <el-table-column label="协议类型: 0-租赁;1-周转" align="center" prop="agreementType">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <dict-tag :options="dict.type.jiayuhua_storage_agreement_type" :value="scope.row.agreementType"/>
         </template>
       </el-table-column>
-      <el-table-column label="仓储协议费用信息" align="center" prop="feeDetail" />
-      <el-table-column label="备注" align="center" prop="remark" />
+      <el-table-column label="仓储协议费用信息" align="center" prop="feeDetail"/>
+      <el-table-column label="备注" align="center" prop="remark"/>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <el-button
             size="mini"
             type="text"
             icon="el-icon-edit"
             @click="handleUpdate(scope.row)"
             v-hasPermi="['business:storage_agreement:edit']"
-          >修改</el-button>
+          >修改
+          </el-button>
           <el-button
             size="mini"
             type="text"
             icon="el-icon-delete"
             @click="handleDelete(scope.row)"
             v-hasPermi="['business:storage_agreement:remove']"
-          >删除</el-button>
+          >删除
+          </el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -174,7 +181,7 @@
         <el-row :gutter="20">
           <el-col :span="6">
             <el-form-item label="仓库名称" prop="companyName">
-              <div style="width: 220px"  @click="selectUserClick('0')" >
+              <div style="width: 220px" @click="selectUserClick('0')">
                 <el-input
                   v-model="form.companyName"
                   placeholder="请输入仓库名称"
@@ -232,7 +239,7 @@
           </el-col>
           <el-col :span="24">
             <el-form-item label="仓储协议费用信息" prop="feeDetail">
-              <el-input v-model="form.feeDetail" type="textarea" placeholder="请输入内容" />
+              <el-input v-model="form.feeDetail" type="textarea" placeholder="请输入内容"/>
             </el-form-item>
           </el-col>
           <el-col :span="24">
@@ -248,7 +255,7 @@
       </div>
     </el-dialog>
     <el-dialog title="选择仓储" :visible.sync="dialog.selectStorage" width="60vw" append-to-body>
-      <storageCompany :single-select="true" :operatingState="true" v-on:StorageCompany = 'showStorageCompany'  />
+      <storageCompany :single-select="true" :operatingState="true" v-on:StorageCompany='showStorageCompany'/>
     </el-dialog>
   </div>
 </template>
@@ -322,8 +329,7 @@ export default {
       // 表单参数
       form: {},
       // 表单校验
-      rules: {
-      }
+      rules: {}
     };
   },
   created() {
@@ -387,14 +393,14 @@ export default {
     // 多选框选中数据
     handleSelectionChange(selection) {
       this.ids = selection.map(item => item.storageAgreementId)
-      this.single = selection.length!==1
+      this.single = selection.length !== 1
       this.multiple = !selection.length
     },
-    onRowClick(row){
+    onRowClick(row) {
       if (!this.singleSelect) {
         return;
       }
-      this.$emit('onSingleSelect',row)
+      this.$emit('onSingleSelect', row)
     },
     /** 新增按钮操作 */
     handleAdd() {
@@ -435,12 +441,13 @@ export default {
     /** 删除按钮操作 */
     handleDelete(row) {
       const storageAgreementIds = row.storageAgreementId || this.ids;
-      this.$modal.confirm('是否确认删除仓储协议编号为"' + storageAgreementIds + '"的数据项？').then(function() {
+      this.$modal.confirm('是否确认删除仓储协议编号为"' + storageAgreementIds + '"的数据项？').then(function () {
         return delStorage_agreement(storageAgreementIds);
       }).then(() => {
         this.getList();
         this.$modal.msgSuccess("删除成功");
-      }).catch(() => {});
+      }).catch(() => {
+      });
     },
     /** 导出按钮操作 */
     handleExport() {
@@ -456,7 +463,7 @@ export default {
       }
       this.dialog.selectStorage = true;
     },
-    showStorageCompany(row){
+    showStorageCompany(row) {
       if (this.select.input) {
         this.form.companyId = row.companyId;
         this.form.companyName = row.companyName;

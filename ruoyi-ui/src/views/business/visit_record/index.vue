@@ -116,19 +116,19 @@
       <el-table-column align="center" label="客户id" prop="companyId"/>
       <el-table-column align="center" label="客户名称" prop="companyName"/>
       <el-table-column align="center" label="拜访状态: 0-未拜访;1-已拜访" prop="visitStatus">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <dict-tag :options="dict.type.jiayuhua_company_visit_status" :value="scope.row.visitStatus"/>
         </template>
       </el-table-column>
       <el-table-column align="center" label="我司负责人id" prop="responsePersonId"/>
       <el-table-column align="center" label="我司负责人名称" prop="responsePersonName"/>
       <el-table-column align="center" label="拜访时间" prop="visitDate" width="180">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <span>{{ parseTime(scope.row.visitDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
       <el-table-column align="center" class-name="small-padding fixed-width" label="操作">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <el-button
             v-hasPermi="['business:visit_record:edit']"
             icon="el-icon-edit"
