@@ -111,7 +111,7 @@
           size="mini"
           type="primary"
           @click="handleAdd"
-        >新增
+        >选择
         </el-button>
       </el-col>
 

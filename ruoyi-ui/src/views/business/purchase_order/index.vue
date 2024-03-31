@@ -577,11 +577,15 @@
               ></companyContainer>
             </el-tab-pane>
 
-            <el-tab-pane label="销售" name="fromStorage">
-
+            <el-tab-pane label="融资协议" name="financeAgreement">
+              <companyFinanceAgreement
+                :FinanceAgreementData='financeAgreementList'
+                :ControlsButtonStatus="'0'"
+                @selectFinanceAgreementData='SelectFinanceAgreementList'
+              ></companyFinanceAgreement>
             </el-tab-pane>
-            <el-tab-pane label="采购" name="purchase">
-
+            <el-tab-pane label="费用统计" name="sumFeeInfos">
+              <fee-edit ref="feeEdit" :fee-template="feeTemplate"/>
             </el-tab-pane>
           </el-tabs>
         </template>
@@ -616,15 +620,23 @@ import {
   listPurchase_order,
   updatePurchase_order
 } from "@/api/business/purchase_order";
-
+import {
+  addFinance_agreement,
+  delFinance_agreement,
+  getFinance_agreement, getFinanceAgreementFeeTemplate,
+  listFinance_agreement,
+  updateFinance_agreement
+} from "@/api/business/finance_agreement";
 
 import product from "@/views/business/product/index.vue"
 import Company from "@/components/Company/index.vue";
 import companyContainer from "@/components/Company/company-container.vue";
+import FeeEdit from "@/components/FeeEdit/index.vue";
+import companyFinanceAgreement from "@/components/Company/company-finance-agreement.vue";
 
 export default {
   name: "Purchase_order",
-  components: {Company, product, companyContainer},
+  components: {Company, product, companyContainer, companyFinanceAgreement, FeeEdit},
   props: {
     // 数量限制
     singleSelect: {
@@ -644,11 +656,14 @@ export default {
         query: false,
       },
 
-
+      feeTemplate: null,
+      defaultFeeInfoList: null,
       //采购单数据
       PurchaseOrderList: [],
       //集装箱数据
       containerList: [],
+      //融资协议数据
+      financeAgreementList: [],
 
 
       activeName: 'Quality',
@@ -707,6 +722,7 @@ export default {
   },
   created() {
     this.getList();
+    this.getTemplate()
   },
   methods: {
     /** 查询采购单列表 */
@@ -797,6 +813,7 @@ export default {
         this.form = response.data;
         console.log('采购单数据', response.data)
         this.containerList = response.data.containers
+        this.financeAgreementList = response.data.financeAgreements
         this.open = true;
         this.title = "修改采购单";
       });
@@ -899,15 +916,27 @@ export default {
       this.form.containers = data
     },
 
+    SelectFinanceAgreementList(data) {
+      this.form.financeAgreements = data
+    },
+
     handleClick(tab, event) {
       //console.log(tab, event);
     },
 
     dataReset() {
-
       this.containerList = []
+      this.financeAgreementList = []
 
+    },
 
+    /** 获取费用模版 **/
+    getTemplate() {
+      getFinanceAgreementFeeTemplate().then(response => {
+        this.feeTemplate = response.data
+        console.log('费用模板', response.data)
+        this.defaultFeeInfoList = this.feeTemplate.feeInfoList;
+      })
     },
 
   }
