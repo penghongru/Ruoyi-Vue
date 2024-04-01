@@ -474,7 +474,6 @@
 
                     ></el-input>
                   </el-form-item>
-
                 </el-col>
 
                 <el-col :span="8" style=" display: flex;font-weight: bold; margin-top: 6px">
