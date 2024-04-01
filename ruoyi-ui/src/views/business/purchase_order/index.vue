@@ -221,19 +221,9 @@
               <el-input v-model="form.purchaseOrderNo" placeholder="请输入采购单号"/>
             </el-form-item>
           </el-col>
-          <el-col :span="24">
-            <el-form-item label="采购费用信息" prop="purchaseFee">
-              <el-input v-model="form.purchaseFee" placeholder="请输入内容" type="textarea"/>
-            </el-form-item>
-          </el-col>
-          <!--          <el-col :span="6">-->
-          <!--            <el-form-item label="供应商ID" prop="supplierId">-->
-          <!--              <el-input v-model="form.supplierId" placeholder="请输入供应商ID"/>-->
-          <!--            </el-form-item>-->
-          <!--          </el-col>-->
           <el-col :span="6">
             <el-form-item label="供应商名称" prop="supplierName">
-              <div @click="selectSupplierClick('0')" style="width: 200px">
+              <div @click="selectSupplierClick('0')">
                 <el-input
                   v-model="form.supplierName"
                   placeholder="请输入商品名称"
@@ -244,19 +234,9 @@
               </div>
             </el-form-item>
           </el-col>
-          <!--          <el-col :span="6">-->
-          <!--            <el-form-item label="商品ID" prop="productId">-->
-          <!--              <el-input v-model="form.productId" placeholder="请输入商品ID"/>-->
-          <!--            </el-form-item>-->
-          <!--          </el-col>-->
-          <!--          <el-col :span="6">-->
-          <!--            <el-form-item label="商品采购价" prop="productPrice">-->
-          <!--              <el-input v-model="form.productPrice" placeholder="请输入商品采购价"/>-->
-          <!--            </el-form-item>-->
-          <!--          </el-col>-->
           <el-col :span="6">
             <el-form-item label="商品名称" prop="productName">
-              <div @click="selectProductClick('0')" style="width: 200px">
+              <div @click="selectProductClick('0')">
                 <el-input
                   v-model="form.productName"
                   placeholder="请输入商品名称"
@@ -272,6 +252,8 @@
               <el-input v-model="form.productLocation" placeholder="请输入商品产地"/>
             </el-form-item>
           </el-col>
+        </el-row>
+        <el-row :gutter="20">
           <el-col :span="6">
             <el-form-item label="商品生产日期" prop="productDate">
               <el-date-picker v-model="form.productDate"
@@ -318,6 +300,8 @@
               </el-select>
             </el-form-item>
           </el-col>
+        </el-row>
+        <el-row :gutter="20">
           <el-col :span="6">
             <el-form-item label="签约时间" prop="signDate">
               <el-date-picker v-model="form.signDate"
@@ -358,6 +342,8 @@
               </el-date-picker>
             </el-form-item>
           </el-col>
+        </el-row>
+        <el-row :gutter="20">
           <el-col :span="6">
             <el-form-item label="结算时间" prop="settleDate">
               <el-date-picker v-model="form.settleDate"
@@ -388,31 +374,6 @@
               </el-date-picker>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
-            <el-form-item label="扣费" prop="deduction">
-              <el-input v-model="form.deduction" placeholder="请输入不符合质量标准扣费"/>
-            </el-form-item>
-          </el-col>
-          <!--          <el-col :span="6">-->
-          <!--            <el-form-item label="评分信息" prop="rankInfo">-->
-          <!--              <el-input v-model="form.rankInfo" placeholder="请输入评分信息"/>-->
-          <!--            </el-form-item>-->
-          <!--          </el-col>-->
-          <!--          <el-col :span="6">-->
-          <!--            <el-form-item label="评价人ID" prop="rankPersonId">-->
-          <!--              <el-input v-model="form.rankPersonId" placeholder="请输入评价人ID"/>-->
-          <!--            </el-form-item>-->
-          <!--          </el-col>-->
-          <!--          <el-col :span="6">-->
-          <!--            <el-form-item label="评价人名称" prop="rankPersonName">-->
-          <!--              <el-input v-model="form.rankPersonName" placeholder="请输入评价人名称"/>-->
-          <!--            </el-form-item>-->
-          <!--          </el-col>-->
-          <!--          <el-col :span="24">-->
-          <!--            <el-form-item label="费用信息" prop="feeInfo">-->
-          <!--              <el-input v-model="form.feeInfo" placeholder="请输入内容" type="textarea"/>-->
-          <!--            </el-form-item>-->
-          <!--          </el-col>-->
         </el-row>
         <template>
           <el-tabs v-model="activeName" class="demo-tabs" @tab-click="handleClick">
@@ -541,14 +502,7 @@
 </template>
 
 <script>
-import {
-  addPurchase_order,
-  delPurchase_order,
-  getPurchase_order,
-  getPurchaseOrderTemplate,
-  listPurchase_order,
-  updatePurchase_order
-} from "@/api/business/purchase_order";
+import {addPurchase_order, delPurchase_order, getPurchase_order, getPurchaseOrderTemplate, listPurchase_order, updatePurchase_order} from "@/api/business/purchase_order";
 
 
 import product from "@/views/business/product/index.vue"
@@ -946,10 +900,4 @@ export default {
 </script>
 
 <style scoped>
-.rate-item {
-  display: flex;
-  font-weight: bold;
-  padding-bottom: 20px;
-}
-
 </style>
