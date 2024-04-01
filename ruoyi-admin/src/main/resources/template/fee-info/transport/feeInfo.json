@@ -17,7 +17,7 @@
   "feeInfoList": [
     {
       "feeName": "运费",
-      "sumType": "固定值",
+      "sumType": "",
       "feeType": "固定值",
       "originName": null,
       "diff": "",
@@ -26,13 +26,13 @@
         {
           "start": 0,
           "end": 99999999,
-          "value": 10
+          "value": 0
         }
       ]
     },
     {
       "feeName": "保险费",
-      "sumType": "固定值",
+      "sumType": "",
       "feeType": "固定值",
       "diff": "",
       "originName": null,
@@ -41,14 +41,14 @@
         {
           "start": 0,
           "end": 99999999,
-          "value": 20
+          "value": 0
         }
       ]
     },
     {
       "feeName": "代订操作费",
       "feeType": "固定值",
-      "sumType": "固定值",
+      "sumType": "",
       "diff": "",
       "originName": null,
       "originId": null,
@@ -56,14 +56,14 @@
         {
           "start": 0,
           "end": 99999999,
-          "value": 5
+          "value": 0
         }
       ]
     },
     {
       "feeName": "港杂费",
       "feeType": "固定值",
-      "sumType": "固定值",
+      "sumType": "",
       "diff": "",
       "originName": null,
       "originId": null,
@@ -71,14 +71,14 @@
         {
           "start": 0,
           "end": 99999999,
-          "value": 5
+          "value": 0
         }
       ]
     },
     {
       "feeName": "打单费",
       "feeType": "固定值",
-      "sumType": "固定值",
+      "sumType": "",
       "diff": "",
       "originName": null,
       "originId": null,
@@ -86,14 +86,14 @@
         {
           "start": 0,
           "end": 99999999,
-          "value": 5
+          "value": 0
         }
       ]
     },
     {
       "feeName": "办单费",
       "feeType": "固定值",
-      "sumType": "固定值",
+      "sumType": "",
       "diff": "",
       "originName": null,
       "originId": null,
@@ -101,14 +101,14 @@
         {
           "start": 0,
           "end": 99999999,
-          "value": 5
+          "value": 0
         }
       ]
     },
     {
       "feeName": "开票费",
       "feeType": "固定值",
-      "sumType": "固定值",
+      "sumType": "",
       "diff": "",
       "originName": null,
       "originId": null,
@@ -116,14 +116,14 @@
         {
           "start": 0,
           "end": 99999999,
-          "value": 5
+          "value": 0
         }
       ]
     },
     {
       "feeName": "过磅费",
       "feeType": "固定值",
-      "sumType": "固定值",
+      "sumType": "",
       "diff": "",
       "originName": null,
       "originId": null,
@@ -131,14 +131,14 @@
         {
           "start": 0,
           "end": 99999999,
-          "value": 5
+          "value": 0
         }
       ]
     },
     {
       "feeName": "滞箱费",
       "feeType": "固定值",
-      "sumType": "固定值",
+      "sumType": "",
       "diff": "",
       "originName": null,
       "originId": null,
@@ -146,14 +146,14 @@
         {
           "start": 0,
           "end": 99999999,
-          "value": 5
+          "value": 0
         }
       ]
     },
     {
       "feeName": "洗箱费",
       "feeType": "固定值",
-      "sumType": "固定值",
+      "sumType": "",
       "diff": "",
       "originName": null,
       "originId": null,
@@ -161,14 +161,14 @@
         {
           "start": 0,
           "end": 99999999,
-          "value": 5
+          "value": 0
         }
       ]
     },
     {
       "feeName": "修箱费",
       "feeType": "固定值",
-      "sumType": "固定值",
+      "sumType": "",
       "diff": "",
       "originName": null,
       "originId": null,
@@ -176,14 +176,14 @@
         {
           "start": 0,
           "end": 99999999,
-          "value": 5
+          "value": 0
         }
       ]
     },
     {
       "feeName": "还柜费",
       "feeType": "固定值",
-      "sumType": "固定值",
+      "sumType": "",
       "diff": "",
       "originName": null,
       "originId": null,
@@ -191,14 +191,14 @@
         {
           "start": 0,
           "end": 99999999,
-          "value": 5
+          "value": 0
         }
       ]
     },
     {
       "feeName": "thc费",
       "feeType": "固定值",
-      "sumType": "固定值",
+      "sumType": "",
       "diff": "",
       "originName": null,
       "originId": null,
@@ -206,14 +206,14 @@
         {
           "start": 0,
           "end": 99999999,
-          "value": 5
+          "value": 0
         }
       ]
     },
     {
       "feeName": "电子信息服务费",
       "feeType": "固定值",
-      "sumType": "固定值",
+      "sumType": "",
       "diff": "",
       "originName": null,
       "originId": null,
@@ -221,7 +221,7 @@
         {
           "start": 0,
           "end": 99999999,
-          "value": 5
+          "value": 0
         }
       ]
     }

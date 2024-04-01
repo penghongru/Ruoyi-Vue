@@ -4,20 +4,19 @@
     "按数量计费"
   ],
   "sumTypes": [
-    "固定值",
     "商品数量",
     "集装箱数量",
     "存储天数"
   ],
   "diffType": [
     "商品数量",
-    "存储天数",
-    "集装箱数量"
+    "集装箱数量",
+    "存储天数"
   ],
   "feeInfoList": [
     {
       "feeName": "租金",
-      "sumType": "固定值",
+      "sumType": "",
       "feeType": "固定值",
       "diff": "",
       "originName": null,
@@ -26,13 +25,13 @@
         {
           "start": 0,
           "end": 99999999,
-          "value": 20
+          "value": 0
         }
       ]
     },
     {
       "feeName": "超期费",
-      "sumType": "商品数量,存储天数",
+      "sumType": "商品数量",
       "feeType": "按数量计费",
       "diff": "存储天数",
       "originName": null,
@@ -41,13 +40,13 @@
         {
           "start": 0,
           "end": 99999999,
-          "value": 10
+          "value": 0
         }
       ]
     },
     {
       "feeName": "装箱费",
-      "sumType": "集装箱数量",
+      "sumType": "",
       "feeType": "按数量计费",
       "diff": "集装箱数量",
       "originName": null,
@@ -56,14 +55,14 @@
         {
           "start": 0,
           "end": 99999999,
-          "value": 20
+          "value": 0
         }
       ]
     },
     {
       "feeName": "拖车费",
       "feeType": "固定值",
-      "sumType": "固定值",
+      "sumType": "",
       "originName": null,
       "diff": "",
       "originId": null,
@@ -71,14 +70,14 @@
         {
           "start": 0,
           "end": 99999999,
-          "value": 5
+          "value": 0
         }
       ]
     },
     {
       "feeName": "过磅费",
       "feeType": "按数量计费",
-      "sumType": "集装箱数量",
+      "sumType": "",
       "diff": "集装箱数量",
       "originName": null,
       "originId": null,
@@ -86,7 +85,7 @@
         {
           "start": 0,
           "end": 99999999,
-          "value": 7
+          "value": 0
         }
       ]
     }

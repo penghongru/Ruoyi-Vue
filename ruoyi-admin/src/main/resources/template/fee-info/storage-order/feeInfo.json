@@ -8,14 +8,13 @@
     "集装箱数量"
   ],
   "diffType": [
-    "固定值",
     "商品数量",
     "集装箱数量"
   ],
   "feeInfoList": [
     {
       "feeName": "过磅费",
-      "sumType": "固定值",
+      "sumType": "",
       "feeType": "固定值",
       "diff": "",
       "originName": null,
@@ -24,13 +23,13 @@
         {
           "start": 0,
           "end": 99999999,
-          "value": 10
+          "value": 0
         }
       ]
     },
     {
       "feeName": "过筛费",
-      "sumType": "固定值",
+      "sumType": "",
       "feeType": "固定值",
       "diff": "",
       "originName": null,
@@ -39,13 +38,13 @@
         {
           "start": 0,
           "end": 99999999,
-          "value": 20
+          "value": 0
         }
       ]
     },
     {
       "feeName": "超掉量扣款",
-      "feeType": "固定值",
+      "feeType": "",
       "sumType": "固定值",
       "diff": "",
       "originName": null,
@@ -54,7 +53,7 @@
         {
           "start": 0,
           "end": 99999999,
-          "value": 5
+          "value": 0
         }
       ]
     }
