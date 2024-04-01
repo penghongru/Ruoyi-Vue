@@ -36,12 +36,12 @@ public class CalculateService {
             return;
         }
         Map<String, Double> param = ImmutableMap.of(
-                "商品数量", Optional.of(purchaseOrderWrapper)
+                "集装箱数量", Optional.of(purchaseOrderWrapper)
                         .map(PurchaseOrderWrapper::getContainers)
                         .map(List::size)
                         .map(Double::valueOf)
                         .orElse(0.0),
-                "集装箱数量", Optional.of(purchaseOrderWrapper)
+                "商品数量", Optional.of(purchaseOrderWrapper)
                         .map(PurchaseOrderWrapper::getContainers)
                         .map(Collection::stream)
                         .orElse(Stream.empty())

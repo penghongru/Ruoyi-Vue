@@ -396,7 +396,7 @@
               <fee-edit ref="feeInfo" :fee-template="feeTemplate"/>
             </el-tab-pane>
             <el-tab-pane label="费用统计">
-              <el-descriptions :column="3" border>
+              <el-descriptions :column="3" border v-if="Array.isArray(form.sumFeeInfos) && form.sumFeeInfos.length">
                 <template v-for="(item, index) in form.sumFeeInfos">
                   <el-descriptions-item label="费用名称">
                     {{ item.feeName }}
@@ -409,6 +409,9 @@
                   </el-descriptions-item>
                 </template>
               </el-descriptions>
+              <div v-else>
+                未录入费用信息, 统计信息为空
+              </div>
             </el-tab-pane>
             <el-tab-pane label="评分">
 
