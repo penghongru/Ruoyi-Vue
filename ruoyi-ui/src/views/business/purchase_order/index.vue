@@ -214,7 +214,7 @@
 
     <!-- 添加或修改采购单对话框 -->
     <el-dialog :title="title" :visible.sync="open" append-to-body width="80vw">
-      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
+      <el-form ref="form" :model="form" :rules="rules" label-width="120px">
         <el-row :gutter="20">
           <el-col :span="6">
             <el-form-item label="采购单号" prop="purchaseOrderNo">
@@ -451,7 +451,7 @@
             </el-tab-pane>
             <el-tab-pane label="评分">
 
-              <el-row :gutter="1">
+              <el-row :gutter="20">
                 <el-col :span="8">
                   <el-form-item label="评价人名称" prop="rankPersonName">
                     <div @click="selectUserClick('0')" style="width: 200px">
@@ -465,60 +465,51 @@
                     </div>
                   </el-form-item>
                 </el-col>
-                <el-col :span="8" :pull="1">
-                  <el-form-item label="评价" style="width: 280px">
-                    <el-input v-model="markList.evaluate"
+                <el-col :span="24">
+                  <el-form-item label="评价" style="width: 100%">
+                    <el-input type="textarea" :rows="3" v-model="markList.evaluate"
                               clearable
                               placeholder="请输入评价"
                               @keyup.enter.native="handleQuery"
                     ></el-input>
                   </el-form-item>
                 </el-col>
-                <el-col :span="8" style=" display: flex;font-weight: bold; margin-top: 6px">
-                  <i>综合评分:</i>
-                  <el-rate v-model="markList.packingSynthesisMark" disabled
-                           style="margin-left: 20px;"/>
+                <el-col :span="8">
+                  <el-form-item label="货物质量:">
+                    <el-rate v-model="markList.qualityGoodsMark" style="margin-top: 8px"/>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="8">
+                  <el-form-item label="装箱设备:">
+                    <el-rate v-model="markList.packingEquipmentMark" style="margin-top: 8px"/>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="8">
+                  <el-form-item label="装箱速度:">
+                    <el-rate v-model="markList.packingPackingSpeedMark" style="margin-top: 8px"/>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="8">
+                  <el-form-item label="装箱人员配合:">
+                    <el-rate v-model="markList.packingPersonnelCooperationMark" style="margin-top: 8px"/>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="8">
+                  <el-form-item label="装货诚信度:">
+                    <el-rate v-model="markList.packingIntegrityRatingMark" style="margin-top: 8px"/>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="8">
+                  <el-form-item label="监装人员食宿:">
+                    <el-rate v-model="markList.packingAccommodationMark" style="margin-top: 8px"/>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="8">
+                  <el-form-item label="综合:">
+                    <el-rate v-model="markList.packingSynthesisMark" style="margin-top: 8px"/>
+                  </el-form-item>
                 </el-col>
               </el-row>
-
-              <el-row :gutter="20">
-                <el-col :span="8" style="display: flex; font-weight: bold;">
-                  <i>货物质量评分:</i>
-                  <el-rate v-model="markList.qualityGoodsMark" style="margin-left: 20px"/>
-                </el-col>
-                <el-col :span="8" style="display: flex; font-weight: bold;">
-                  <i>装箱设备评分:</i>
-                  <el-rate v-model="markList.packingEquipmentMark" style="margin-left: 20px"/>
-                </el-col>
-                <el-col :span="8" style="display: flex; font-weight: bold;">
-                  <i>装箱速度评分:</i>
-                  <el-rate v-model="markList.packingPackingSpeedMark" style="margin-left: 20px"/>
-                </el-col>
-              </el-row>
-
-              <el-row :gutter="20" style="margin-top: 20px">
-                <el-col :span="8" style="display: flex; font-weight: bold;">
-                  <i>装箱人员配合程度评分:</i>
-                  <el-rate v-model="markList.packingPersonnelCooperationMark" style="margin-left: 20px"/>
-                </el-col>
-                <el-col :span="8" style="display: flex; font-weight: bold;">
-                  <i>装货诚信度评分:</i>
-                  <el-rate v-model="markList.packingIntegrityRatingMark" style="margin-left: 20px"/>
-                </el-col>
-                <el-col :span="8" style="display: flex; font-weight: bold;">
-                  <i>监装业务人员食宿评分:</i>
-                  <el-rate v-model="markList.packingAccommodationMark" style="margin-left: 20px"/>
-                </el-col>
-
-              </el-row>
-
-              <el-row :gutter="20" style="margin-top: 20px">
-                <!--                <el-col :span="8" style="display: flex; font-weight: bold;">-->
-                <!--                  <i>评价:</i>-->
-                <!--                  <el-rate style="margin-left: 20px"/>-->
-                <!--                </el-col>-->
-              </el-row>
-
             </el-tab-pane>
           </el-tabs>
         </template>
@@ -955,5 +946,10 @@ export default {
 </script>
 
 <style scoped>
+.rate-item {
+  display: flex;
+  font-weight: bold;
+  padding-bottom: 20px;
+}
 
 </style>
