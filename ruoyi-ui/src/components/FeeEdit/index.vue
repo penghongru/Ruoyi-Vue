@@ -128,6 +128,7 @@
 
 
 import Company from "@/components/Company/index.vue";
+import log from "@/views/monitor/job/log.vue";
 
 export default {
   name: "FeeEdit",
@@ -155,7 +156,15 @@ export default {
   },
   created() {
   },
-  watch: {},
+  watch: {
+    // feeInfoList: {
+    //   handler(newVal, oldVal) {
+    //     console.log('newVal', newVal)
+    //     console.log('oldVal', oldVal)
+    //   },
+    //   deep: true
+    // }
+  },
   methods: {
     handleFeeInfoSelectionChange(selection) {
       this.selection.selectFeeInfo = selection;
@@ -218,6 +227,9 @@ export default {
             }
           ]
         })
+
+      console.log('feeInfoList', this.feeInfoList)
+
     },
     onCompanySelectClick(row) {
       this.dialog.selectCompany.currentFeeInfo = row;

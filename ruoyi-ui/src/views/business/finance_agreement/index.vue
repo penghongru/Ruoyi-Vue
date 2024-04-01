@@ -10,6 +10,14 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
+      <el-form-item label="融资公司id" prop="companyId" v-show="false">
+        <el-input
+          v-model="queryParams.companyId"
+          placeholder="请选择融资公司"
+          readonly
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
 
       <el-form-item label="融资公司" prop="companyName">
         <div @click="selectCompanyClick('1')">
@@ -148,7 +156,7 @@
     <!-- 添加或修改融资协议对话框 -->
     <el-dialog :title="title" :visible.sync="open" append-to-body width="70vw">
       <el-form ref="form" :model="form" :rules="rules" label-width="120px">
-        <el-form-item label="融资协议号" prop="feeDetail">
+        <el-form-item label="融资协议号" prop="agreementNo">
           <el-input v-model="form.agreementNo" placeholder="请输入融资协议号"/>
         </el-form-item>
         <el-form-item label="融资公司" prop="companyName">
@@ -176,9 +184,7 @@
           <el-tab-pane label="费用信息">
             <fee-edit ref="feeEdit" :fee-template="feeTemplate"/>
           </el-tab-pane>
-          <el-tab-pane label="费用统计">
 
-          </el-tab-pane>
         </el-tabs>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -202,10 +208,12 @@ import {
 } from "@/api/business/finance_agreement";
 import Company from "@/components/Company/index.vue";
 import FeeEdit from "@/components/FeeEdit/index.vue";
+import CalculateExpense from "@/components/CalculateExpense/index.vue";
+
 
 export default {
   name: "Finance_agreement",
-  components: {FeeEdit, Company},
+  components: {FeeEdit, Company, CalculateExpense},
   props: {
     // 数量限制
     singleSelect: {
@@ -386,6 +394,7 @@ export default {
     getTemplate() {
       getFinanceAgreementFeeTemplate().then(response => {
         this.feeTemplate = response.data
+        console.log('费用', response.data)
         this.defaultFeeInfoList = this.feeTemplate.feeInfoList;
       })
     },

@@ -332,7 +332,7 @@
       <el-table-column align="center" label="评分信息" prop="rankInfo"/>
       <el-table-column align="center" label="评价人ID" prop="rankPersonId"/>
       <el-table-column align="center" label="评价人名称" prop="rankPersonName" width="220"/>
-      <el-table-column align="center" label="费用信息" prop="feeInfo"/>
+      <!--      <el-table-column align="center" label="费用信息" prop="feeInfo"/>-->
       <el-table-column align="center" label="备注" prop="remark"/>
       <el-table-column align="center" class-name="small-padding fixed-width" label="操作" width="320px"
                        v-if="!singleSelect">
@@ -561,11 +561,11 @@
               <el-input v-model="form.rankPersonName" placeholder="请输入评价人名称"/>
             </el-form-item>
           </el-col>
-          <el-col :span="24">
-            <el-form-item label="费用信息" prop="feeInfo">
-              <el-input v-model="form.feeInfo" placeholder="请输入内容" type="textarea"/>
-            </el-form-item>
-          </el-col>
+          <!--          <el-col :span="24">-->
+          <!--            <el-form-item label="费用信息" prop="feeInfo">-->
+          <!--              <el-input v-model="form.feeInfo" placeholder="请输入内容" type="textarea"/>-->
+          <!--            </el-form-item>-->
+          <!--          </el-col>-->
         </el-row>
         <template>
           <el-tabs v-model="activeName" class="demo-tabs" @tab-click="handleClick">
@@ -584,8 +584,10 @@
                 @selectFinanceAgreementData='SelectFinanceAgreementList'
               ></companyFinanceAgreement>
             </el-tab-pane>
-            <el-tab-pane label="费用统计" name="sumFeeInfos">
-              <fee-edit ref="feeEdit" :fee-template="feeTemplate"/>
+            <el-tab-pane label="费用信息" name="sumFeeInfos">
+              <fee-edit ref="feeInfo" :fee-template="feeTemplate"/>
+            </el-tab-pane>
+            <el-tab-pane label="费用统计">
             </el-tab-pane>
           </el-tabs>
         </template>
@@ -617,26 +619,22 @@ import {
   addPurchase_order,
   delPurchase_order,
   getPurchase_order,
+  getPurchaseOrderTemplate,
   listPurchase_order,
   updatePurchase_order
 } from "@/api/business/purchase_order";
-import {
-  addFinance_agreement,
-  delFinance_agreement,
-  getFinance_agreement, getFinanceAgreementFeeTemplate,
-  listFinance_agreement,
-  updateFinance_agreement
-} from "@/api/business/finance_agreement";
+
 
 import product from "@/views/business/product/index.vue"
 import Company from "@/components/Company/index.vue";
 import companyContainer from "@/components/Company/company-container.vue";
 import FeeEdit from "@/components/FeeEdit/index.vue";
 import companyFinanceAgreement from "@/components/Company/company-finance-agreement.vue";
+import CalculateExpense from "@/components/CalculateExpense/index.vue";
 
 export default {
   name: "Purchase_order",
-  components: {Company, product, companyContainer, companyFinanceAgreement, FeeEdit},
+  components: {CalculateExpense, Company, product, companyContainer, companyFinanceAgreement, FeeEdit},
   props: {
     // 数量限制
     singleSelect: {
@@ -804,6 +802,9 @@ export default {
       this.reset();
       this.open = true;
       this.title = "添加采购单";
+      this.$nextTick(() => {
+        this.$refs.feeInfo.setFeeInfoList(this.defaultFeeInfoList);
+      })
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
@@ -814,6 +815,19 @@ export default {
         console.log('采购单数据', response.data)
         this.containerList = response.data.containers
         this.financeAgreementList = response.data.financeAgreements
+
+
+        console.log('this.form.feeDetail', this.form.feeInfo)
+        if (this.form.feeInfo === null) {
+          this.$nextTick(() => {
+            this.$refs.feeInfo.setFeeInfoList(this.defaultFeeInfoList);
+          })
+        } else {
+          this.$nextTick(() => {
+            console.log('JSON', JSON.parse(this.form.feeInfo))
+            this.$refs.feeInfo.setFeeInfoList(JSON.parse(this.form.feeInfo));
+          })
+        }
         this.open = true;
         this.title = "修改采购单";
       });
@@ -822,6 +836,8 @@ export default {
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
+          this.form.feeInfo = JSON.stringify(this.$refs.feeInfo.getFeeInfo());
+          console.log('feeInfo', this.$refs.feeInfo.getFeeInfo())
           if (this.form.purchaseOrderId != null) {
             updatePurchase_order(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");
@@ -932,7 +948,7 @@ export default {
 
     /** 获取费用模版 **/
     getTemplate() {
-      getFinanceAgreementFeeTemplate().then(response => {
+      getPurchaseOrderTemplate().then(response => {
         this.feeTemplate = response.data
         console.log('费用模板', response.data)
         this.defaultFeeInfoList = this.feeTemplate.feeInfoList;

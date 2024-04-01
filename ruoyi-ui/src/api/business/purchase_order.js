@@ -60,3 +60,12 @@ export function delPurchase_order(purchaseOrderId) {
     method: 'delete'
   })
 }
+
+//获取采购单费用模版
+export function getPurchaseOrderTemplate() {
+  
+  return request({
+    url: '/business/purchase_order/feeInfo/template',
+    method: 'get',
+  })
+}
