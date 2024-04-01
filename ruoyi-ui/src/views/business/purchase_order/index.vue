@@ -27,7 +27,7 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="供应商名称" prop="supplierName">
+      <el-form-item label="供应商" prop="supplierName">
         <div @click="selectSupplierClick('1')">
           <el-input
             v-model="queryParams.supplierName"
@@ -38,12 +38,7 @@
           />
         </div>
 
-        <!--        <el-input-->
-        <!--          v-model="queryParams.supplierName"-->
-        <!--          clearable-->
-        <!--          placeholder="请输入供应商名称"-->
-        <!--          @keyup.enter.native="handleQuery"-->
-        <!--        />-->
+
       </el-form-item>
       <el-form-item label="商品ID" prop="productId" v-show="false">
         <el-input
@@ -53,14 +48,7 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <!--      <el-form-item label="商品采购价" prop="productPrice">-->
-      <!--        <el-input-->
-      <!--          v-model="queryParams.productPrice"-->
-      <!--          clearable-->
-      <!--          placeholder="请输入商品采购价"-->
-      <!--          @keyup.enter.native="handleQuery"-->
-      <!--        />-->
-      <!--      </el-form-item>-->
+
       <el-form-item label="商品名称" prop="productName">
         <div @click="selectProductClick('1')">
           <el-input
@@ -71,50 +59,30 @@
             @keyup.enter.native="handleQuery"
           />
         </div>
+      </el-form-item>
 
-      </el-form-item>
-      <el-form-item label="商品产地" prop="productLocation">
-        <el-input
-          v-model="queryParams.productLocation"
-          clearable
-          placeholder="请输入商品产地"
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="商品生产日期" prop="productDate">
-        <el-date-picker v-model="queryParams.productDate"
-                        clearable
-                        placeholder="请选择商品生产日期"
-                        type="date"
-                        value-format="yyyy-MM-dd">
-        </el-date-picker>
-      </el-form-item>
-      <el-form-item label="吹风" prop="airDry">
-        <el-select v-model="queryParams.airDry" clearable>
-          <el-option
-            v-for="dict in dict.type.sys_yes_no"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
-        </el-select>
-        <!--        <el-input-->
-        <!--          v-model="queryParams.airDry"-->
-        <!--          clearable-->
-        <!--          placeholder="请输入吹风: 0-否;1-是"-->
-        <!--          @keyup.enter.native="handleQuery"-->
-        <!--        />-->
-      </el-form-item>
-      <el-form-item label="过筛" prop="filterPass">
-        <el-select v-model="queryParams.filterPass" clearable>
-          <el-option
-            v-for="dict in dict.type.sys_yes_no"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
-        </el-select>
-      </el-form-item>
+
+      <!--      <el-form-item label="吹风" prop="airDry">-->
+      <!--        <el-select v-model="queryParams.airDry" clearable>-->
+      <!--          <el-option-->
+      <!--            v-for="dict in dict.type.sys_yes_no"-->
+      <!--            :key="dict.value"-->
+      <!--            :label="dict.label"-->
+      <!--            :value="dict.value"-->
+      <!--          />-->
+      <!--        </el-select>-->
+
+      <!--      </el-form-item>-->
+      <!--      <el-form-item label="过筛" prop="filterPass">-->
+      <!--        <el-select v-model="queryParams.filterPass" clearable>-->
+      <!--          <el-option-->
+      <!--            v-for="dict in dict.type.sys_yes_no"-->
+      <!--            :key="dict.value"-->
+      <!--            :label="dict.label"-->
+      <!--            :value="dict.value"-->
+      <!--          />-->
+      <!--        </el-select>-->
+      <!--      </el-form-item>-->
       <el-form-item label="签约时间" prop="signDate">
         <el-date-picker v-model="queryParams.signDate"
                         clearable
@@ -131,78 +99,8 @@
                         value-format="yyyy-MM-dd">
         </el-date-picker>
       </el-form-item>
-      <el-form-item label="开票时间" prop="billDate">
-        <el-date-picker v-model="queryParams.billDate"
-                        clearable
-                        placeholder="请选择开票时间"
-                        type="date"
-                        value-format="yyyy-MM-dd">
-        </el-date-picker>
-      </el-form-item>
-      <el-form-item label="付款时间" prop="paymentDate">
-        <el-date-picker v-model="queryParams.paymentDate"
-                        clearable
-                        placeholder="请选择付款时间"
-                        type="date"
-                        value-format="yyyy-MM-dd">
-        </el-date-picker>
-      </el-form-item>
-      <el-form-item label="结算时间" prop="settleDate">
-        <el-date-picker v-model="queryParams.settleDate"
-                        clearable
-                        placeholder="请选择结算时间"
-                        type="date"
-                        value-format="yyyy-MM-dd">
-        </el-date-picker>
-      </el-form-item>
-      <el-form-item label="供应商出库时间" prop="supplierOutboundDate">
-        <el-date-picker v-model="queryParams.supplierOutboundDate"
-                        clearable
-                        placeholder="请选择供应商出库时间"
-                        type="date"
-                        value-format="yyyy-MM-dd">
-        </el-date-picker>
-      </el-form-item>
-      <el-form-item label="我司入库时间" prop="storageDate">
-        <el-date-picker v-model="queryParams.storageDate"
-                        clearable
-                        placeholder="请选择我司入库时间"
-                        type="date"
-                        value-format="yyyy-MM-dd">
-        </el-date-picker>
-      </el-form-item>
-      <el-form-item label="不符合质量标准扣费" prop="deduction">
-        <el-input
-          v-model="queryParams.deduction"
-          clearable
-          placeholder="请输入不符合质量标准扣费"
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="评分信息" prop="rankInfo">
-        <el-input
-          v-model="queryParams.rankInfo"
-          clearable
-          placeholder="请输入评分信息"
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="评价人ID" prop="rankPersonId">
-        <el-input
-          v-model="queryParams.rankPersonId"
-          clearable
-          placeholder="请输入评价人ID"
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="评价人名称" prop="rankPersonName">
-        <el-input
-          v-model="queryParams.rankPersonName"
-          clearable
-          placeholder="请输入评价人名称"
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
+
+
       <el-form-item>
         <el-button icon="el-icon-search" size="mini" type="primary" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -471,7 +369,7 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="供应商出库时间" prop="supplierOutboundDate">
+            <el-form-item label="出库时间" prop="supplierOutboundDate">
               <el-date-picker v-model="form.supplierOutboundDate"
                               clearable
                               placeholder="请选择供应商出库时间"
@@ -491,25 +389,25 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="不符合质量标准扣费" prop="deduction">
+            <el-form-item label="扣费" prop="deduction">
               <el-input v-model="form.deduction" placeholder="请输入不符合质量标准扣费"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
-            <el-form-item label="评分信息" prop="rankInfo">
-              <el-input v-model="form.rankInfo" placeholder="请输入评分信息"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="评价人ID" prop="rankPersonId">
-              <el-input v-model="form.rankPersonId" placeholder="请输入评价人ID"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="评价人名称" prop="rankPersonName">
-              <el-input v-model="form.rankPersonName" placeholder="请输入评价人名称"/>
-            </el-form-item>
-          </el-col>
+          <!--          <el-col :span="6">-->
+          <!--            <el-form-item label="评分信息" prop="rankInfo">-->
+          <!--              <el-input v-model="form.rankInfo" placeholder="请输入评分信息"/>-->
+          <!--            </el-form-item>-->
+          <!--          </el-col>-->
+          <!--          <el-col :span="6">-->
+          <!--            <el-form-item label="评价人ID" prop="rankPersonId">-->
+          <!--              <el-input v-model="form.rankPersonId" placeholder="请输入评价人ID"/>-->
+          <!--            </el-form-item>-->
+          <!--          </el-col>-->
+          <!--          <el-col :span="6">-->
+          <!--            <el-form-item label="评价人名称" prop="rankPersonName">-->
+          <!--              <el-input v-model="form.rankPersonName" placeholder="请输入评价人名称"/>-->
+          <!--            </el-form-item>-->
+          <!--          </el-col>-->
           <!--          <el-col :span="24">-->
           <!--            <el-form-item label="费用信息" prop="feeInfo">-->
           <!--              <el-input v-model="form.feeInfo" placeholder="请输入内容" type="textarea"/>-->
@@ -540,24 +438,90 @@
               <el-descriptions :column="3" border>
                 <template v-for="(item, index) in form.sumFeeInfos">
                   <el-descriptions-item label="费用名称">
-                    {{item.feeName}}
+                    {{ item.feeName }}
                   </el-descriptions-item>
                   <el-descriptions-item label="结算单位">
-                    {{item.originName}}
+                    {{ item.originName }}
                   </el-descriptions-item>
                   <el-descriptions-item label="费用">
-                    {{item.value}}
+                    {{ item.value }}
                   </el-descriptions-item>
                 </template>
               </el-descriptions>
             </el-tab-pane>
             <el-tab-pane label="评分">
-              <el-row :gutter="20">
-                <el-col :span="12">
-                  条目名称:
-                  <el-rate/>
+
+              <el-row :gutter="1">
+                <el-col :span="8">
+                  <el-form-item label="评价人名称" prop="rankPersonName">
+                    <div @click="selectUserClick('0')" style="width: 200px">
+                      <el-input
+                        v-model="form.rankPersonName"
+                        placeholder="评价人名称"
+                        clearable
+                        readonly
+                        @keyup.enter.native="handleQuery"
+                      />
+                    </div>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="8" :pull="1">
+                  <el-form-item label="评价" style="width: 280px">
+                    <el-input v-model="markList.evaluate"
+                              clearable
+                              placeholder="请输入评价"
+                              @keyup.enter.native="handleQuery"
+
+                    ></el-input>
+                  </el-form-item>
+
+                </el-col>
+
+                <el-col :span="8" style=" display: flex;font-weight: bold; margin-top: 6px">
+                  <i>综合评分:</i>
+                  <el-rate v-model="markList.packingSynthesisMark" disabled
+                           style="margin-left: 20px;"/>
                 </el-col>
               </el-row>
+
+              <el-row :gutter="20">
+                <el-col :span="8" style="display: flex; font-weight: bold;">
+                  <i>货物质量评分:</i>
+                  <el-rate v-model="markList.qualityGoodsMark" style="margin-left: 20px"/>
+                </el-col>
+                <el-col :span="8" style="display: flex; font-weight: bold;">
+                  <i>装箱设备评分:</i>
+                  <el-rate v-model="markList.packingEquipmentMark" style="margin-left: 20px"/>
+                </el-col>
+                <el-col :span="8" style="display: flex; font-weight: bold;">
+                  <i>装箱速度评分:</i>
+                  <el-rate v-model="markList.packingPackingSpeedMark" style="margin-left: 20px"/>
+                </el-col>
+              </el-row>
+
+              <el-row :gutter="20" style="margin-top: 20px">
+                <el-col :span="8" style="display: flex; font-weight: bold;">
+                  <i>装箱人员配合程度评分:</i>
+                  <el-rate v-model="markList.packingPersonnelCooperationMark" style="margin-left: 20px"/>
+                </el-col>
+                <el-col :span="8" style="display: flex; font-weight: bold;">
+                  <i>装货诚信度评分:</i>
+                  <el-rate v-model="markList.packingIntegrityRatingMark" style="margin-left: 20px"/>
+                </el-col>
+                <el-col :span="8" style="display: flex; font-weight: bold;">
+                  <i>监装业务人员食宿评分:</i>
+                  <el-rate v-model="markList.packingAccommodationMark" style="margin-left: 20px"/>
+                </el-col>
+
+              </el-row>
+
+              <el-row :gutter="20" style="margin-top: 20px">
+                <!--                <el-col :span="8" style="display: flex; font-weight: bold;">-->
+                <!--                  <i>评价:</i>-->
+                <!--                  <el-rate style="margin-left: 20px"/>-->
+                <!--                </el-col>-->
+              </el-row>
+
             </el-tab-pane>
           </el-tabs>
         </template>
@@ -581,6 +545,10 @@
                @onSingleSelect="onSupplierSelect"
                type="0"/>
     </el-dialog>
+    <el-dialog title="选择评价人" :visible.sync="dialog.selectUser" width="60vw" append-to-body>
+      <user :singleSelect="true" @onSingleSelect="onUserSelect"/>
+    </el-dialog>
+
   </div>
 </template>
 
@@ -601,10 +569,11 @@ import companyContainer from "@/components/Company/company-container.vue";
 import FeeEdit from "@/components/FeeEdit/index.vue";
 import companyFinanceAgreement from "@/components/Company/company-finance-agreement.vue";
 import CalculateExpense from "@/components/CalculateExpense/index.vue";
+import User from "@/views/system/user/index.vue";
 
 export default {
   name: "Purchase_order",
-  components: {CalculateExpense, Company, product, companyContainer, companyFinanceAgreement, FeeEdit},
+  components: {User, CalculateExpense, Company, product, companyContainer, companyFinanceAgreement, FeeEdit},
   props: {
     // 数量限制
     singleSelect: {
@@ -618,10 +587,24 @@ export default {
       dialog: {
         selectProduct: false,
         selectSupplier: false,
+        selectUser: false,
       },
       select: {
         input: false,
         query: false,
+      },
+
+      //评分数据
+      markList: {
+        qualityGoodsMark: null,//货物质量评分
+        packingEquipmentMark: null,//装箱设备
+        packingPackingSpeedMark: null,//装箱速度
+        packingPersonnelCooperationMark: null,//装箱人员配合
+        packingIntegrityRatingMark: null,//装货诚信度评分
+        packingAccommodationMark: null,//业务食宿
+        packingSynthesisMark: null,//综合评分
+        evaluate: null,//评价
+
       },
 
       feeTemplate: null,
@@ -684,6 +667,7 @@ export default {
       },
       // 表单参数
       form: {},
+
       // 表单校验
       rules: {}
     };
@@ -691,6 +675,22 @@ export default {
   created() {
     this.getList();
     this.getTemplate()
+  },
+  watch: {
+    //监听评分数据的
+    markList: {
+      handler(newVal) {
+        if (newVal) {
+          let sum = newVal.qualityGoodsMark + newVal.packingEquipmentMark +
+            newVal.packingPackingSpeedMark + newVal.packingPersonnelCooperationMark +
+            newVal.packingIntegrityRatingMark + newVal.packingAccommodationMark
+          this.markList.packingSynthesisMark = sum / 6
+        }
+
+      },
+      deep: true,
+    }
+
   },
   methods: {
     /** 查询采购单列表 */
@@ -807,7 +807,11 @@ export default {
       this.$refs["form"].validate(valid => {
         if (valid) {
           this.form.feeInfo = JSON.stringify(this.$refs.feeInfo.getFeeInfo());
-          console.log('feeInfo', this.$refs.feeInfo.getFeeInfo())
+          // let arr = []
+          // arr.push(this.markList)
+          this.form.rankInfo = JSON.stringify(this.markList)
+          console.log('提交采购单数据', this.form)
+          //console.log('feeInfo', this.$refs.feeInfo.getFeeInfo())
           if (this.form.purchaseOrderId != null) {
             updatePurchase_order(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");
@@ -925,6 +929,34 @@ export default {
       })
     },
 
+    onUserSelect(row) {
+
+      if (this.select.input) {
+        this.form.rankPersonId = row.userId;
+        this.form.rankPersonName = row.userName;
+      }
+      if (this.select.query) {
+        this.queryParams.rankPersonId = row.userId;
+        this.queryParams.rankPersonName = row.userName;
+      }
+      this.dialog.selectUser = false;
+      this.select.input = false;
+      this.select.query = false;
+    },
+
+    selectUserClick(type) {
+      if (type === '0') {
+        this.select.input = true;
+      } else if (type === '1') {
+        this.select.query = true;
+      }
+      this.dialog.selectUser = true;
+    },
+
   }
 };
 </script>
+
+<style scoped>
+
+</style>
