@@ -92,12 +92,12 @@ public class CalculateService {
             return;
         }
         Map<String, Double> param = ImmutableMap.of(
-                "商品数量", Optional.of(storageOrderWrapper)
+                "集装箱数量", Optional.of(storageOrderWrapper)
                         .map(StorageOrderWrapper::getContainers)
                         .map(List::size)
                         .map(Double::valueOf)
                         .orElse(0.0),
-                "集装箱数量", Optional.of(storageOrderWrapper)
+                "商品数量", Optional.of(storageOrderWrapper)
                         .map(StorageOrderWrapper::getContainers)
                         .map(Collection::stream)
                         .orElse(Stream.empty())
@@ -178,12 +178,12 @@ public class CalculateService {
             return;
         }
         Map<String, Double> param = ImmutableMap.of(
-                "商品数量", Optional.of(transportWrapper)
+                "集装箱数量", Optional.of(transportWrapper)
                         .map(TransportWrapper::getContainers)
                         .map(List::size)
                         .map(Double::valueOf)
                         .orElse(0.0),
-                "集装箱数量", Optional.of(transportWrapper)
+                "商品数量", Optional.of(transportWrapper)
                         .map(TransportWrapper::getContainers)
                         .map(Collection::stream)
                         .orElse(Stream.empty())
@@ -237,12 +237,12 @@ public class CalculateService {
             return;
         }
         Map<String, Double> param = ImmutableMap.of(
-                "商品数量", Optional.of(salesOrderWrapper)
+                "集装箱数量", Optional.of(salesOrderWrapper)
                         .map(SalesOrderWrapper::getContainers)
                         .map(List::size)
                         .map(Double::valueOf)
                         .orElse(0.0),
-                "集装箱数量", Optional.of(salesOrderWrapper)
+                "商品数量", Optional.of(salesOrderWrapper)
                         .map(SalesOrderWrapper::getContainers)
                         .map(Collection::stream)
                         .orElse(Stream.empty())
