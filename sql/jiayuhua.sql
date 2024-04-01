@@ -217,7 +217,7 @@ create table jiayuhua_purchase_order
     storage_date           datetime comment '我司入库时间',
     deduction              double comment '不符合质量标准扣费',
     # 采购评分
-    rank_info              double comment '评分信息',
+    rank_info              text comment '评分信息',
     rank_person_id         bigint(20) comment '评价人ID',
     rank_person_name       varchar(64) comment '评价人名称',
     # 费用信息

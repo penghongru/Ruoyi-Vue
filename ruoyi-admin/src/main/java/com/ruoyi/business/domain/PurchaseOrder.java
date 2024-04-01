@@ -113,7 +113,7 @@ public class PurchaseOrder extends BaseEntity {
 
     @Excel(name = "评分信息")
     @ApiModelProperty(value = "评分信息")
-    private Long rankInfo;
+    private String rankInfo;
 
     @Excel(name = "评价人ID")
     @ApiModelProperty(value = "评价人ID")
@@ -295,11 +295,11 @@ public class PurchaseOrder extends BaseEntity {
         this.deduction = deduction;
     }
 
-    public Long getRankInfo() {
+    public String getRankInfo() {
         return rankInfo;
     }
 
-    public void setRankInfo(Long rankInfo) {
+    public void setRankInfo(String rankInfo) {
         this.rankInfo = rankInfo;
     }
 
