@@ -588,6 +588,27 @@
               <fee-edit ref="feeInfo" :fee-template="feeTemplate"/>
             </el-tab-pane>
             <el-tab-pane label="费用统计">
+              <el-descriptions :column="3" border>
+                <template v-for="(item, index) in form.sumFeeInfos">
+                  <el-descriptions-item label="费用名称">
+                    {{item.feeName}}
+                  </el-descriptions-item>
+                  <el-descriptions-item label="结算单位">
+                    {{item.originName}}
+                  </el-descriptions-item>
+                  <el-descriptions-item label="费用">
+                    {{item.value}}
+                  </el-descriptions-item>
+                </template>
+              </el-descriptions>
+            </el-tab-pane>
+            <el-tab-pane label="评分">
+              <el-row :gutter="20">
+                <el-col :span="12">
+                  条目名称:
+                  <el-rate/>
+                </el-col>
+              </el-row>
             </el-tab-pane>
           </el-tabs>
         </template>
