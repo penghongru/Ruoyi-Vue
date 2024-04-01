@@ -61,11 +61,6 @@ public class CalculateService {
         feeInfos.addAll(parseFeeInfo(purchaseOrderWrapper.getFeeInfo()));
         // 计算费用
         List<SumFeeInfo> sumFeeInfos = calFeeInfo(param, feeInfos);
-        // 统计总费用
-        SumFeeInfo total = new SumFeeInfo();
-        total.setFeeName("总计");
-        total.setValue(sumFeeInfos.stream().mapToDouble(SumFeeInfo::getValue).sum());
-        sumFeeInfos.add(total);
         // 合并不同融资协议中相同的费用条目
         Map<String, SumFeeInfo> sumFeeInfoMap = new HashMap<>();
         for (SumFeeInfo sumFeeInfo : sumFeeInfos) {
@@ -76,7 +71,13 @@ public class CalculateService {
                 cacheInfo.setValue(cacheInfo.getValue() + sumFeeInfo.getValue());
             }
         }
-        purchaseOrderWrapper.setSumFeeInfos(new ArrayList<>(sumFeeInfoMap.values()));
+        ArrayList<SumFeeInfo> result = new ArrayList<>(sumFeeInfoMap.values());
+        // 统计总费用
+        SumFeeInfo total = new SumFeeInfo();
+        total.setFeeName("总计");
+        total.setValue(sumFeeInfoMap.values().stream().mapToDouble(SumFeeInfo::getValue).sum());
+        result.add(total);
+        purchaseOrderWrapper.setSumFeeInfos(result);
     }
 
 
