@@ -331,7 +331,6 @@ export default {
       storageOrderCompanyId: 0,
       storageOrderProductId: 0,
 
-
       //出库单数据
       outboundOrderList: [],
 
