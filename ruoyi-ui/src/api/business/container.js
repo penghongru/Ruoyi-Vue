@@ -61,5 +61,13 @@ export function delContainer(containerId) {
   })
 }
 
+//获取运输费用模版
+export function getContainerTemplate() {
+  return request({
+    url: '/business/container/feeInfo/template',
+    method: 'get',
+  })
+}
+
 
 

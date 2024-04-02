@@ -80,7 +80,7 @@
               @selection-change="handleSelectionChange"
     >
       <el-table-column align="center" type="selection" width="55"/>
-      <el-table-column align="center" label="采购单ID" prop="purchaseOrderId" width="220px"/>
+      <!--      <el-table-column align="center" label="采购单ID" prop="purchaseOrderId" width="220px"/>-->
       <el-table-column align="center" label="采购单号" prop="purchaseOrderNo" width="220px"/>
       <el-table-column align="center" label="交付类型" prop="deliveryType">
         <template v-slot="scope">
@@ -89,9 +89,9 @@
         </template>
       </el-table-column>
       <el-table-column align="center" label="采购费用信息" prop="purchaseFee" width="220px"/>
-      <el-table-column align="center" label="供应商ID" prop="supplierId"/>
+      <!--      <el-table-column align="center" label="供应商ID" prop="supplierId"/>-->
       <el-table-column align="center" label="供应商名称" prop="supplierName" width="220px"/>
-      <el-table-column align="center" label="商品ID" prop="productId"/>
+      <!--      <el-table-column align="center" label="商品ID" prop="productId"/>-->
       <!--      <el-table-column align="center" label="商品采购价" prop="productPrice"/>-->
       <el-table-column align="center" label="商品名称" prop="productName"/>
       <el-table-column align="center" label="商品产地" prop="productLocation"/>
@@ -146,10 +146,7 @@
         </template>
       </el-table-column>
       <el-table-column align="center" label="不符合质量标准扣费" prop="deduction" width="220px"/>
-      <el-table-column align="center" label="评分信息" prop="rankInfo"/>
-      <el-table-column align="center" label="评价人ID" prop="rankPersonId"/>
-      <el-table-column align="center" label="评价人名称" prop="rankPersonName" width="220"/>
-      <el-table-column align="center" label="费用信息" prop="feeInfo"/>
+
       <el-table-column align="center" label="备注" prop="remark"/>
       <el-table-column align="center" class-name="small-padding fixed-width" label="操作" width="320px"
                        v-if="ControlsButtonStatus==='1'">

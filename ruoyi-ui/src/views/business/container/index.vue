@@ -286,6 +286,12 @@
                                        :AddButtonStatus='ContainerExceptionStatus.AddButtonStatus'
             ></companyContainerException>
           </el-tab-pane>
+          <el-tab-pane label="费用信息" name="sumFeeInfos">
+            <fee-edit ref="feeInfo" :fee-template="feeTemplate"/>
+          </el-tab-pane>
+          <el-tab-pane label="费用统计" name="expenseStatistics">
+            <CalculateExpense ref="CalculateExpenseRef"></CalculateExpense>
+          </el-tab-pane>
         </el-tabs>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -303,12 +309,18 @@
 </template>
 
 <script>
-import {addContainer, delContainer, getContainer, listContainer, updateContainer} from "@/api/business/container";
+import {
+  addContainer, delContainer, getContainer, listContainer, updateContainer,
+  getContainerTemplate
+} from "@/api/business/container";
+import FeeEdit from "@/components/FeeEdit/index.vue";
+import CalculateExpense from "@/components/CalculateExpense/index.vue";
 
 
 export default {
   name: "Container",
   components: {
+    CalculateExpense, FeeEdit,
     companyQuality: () => import ("@/components/Company/company-quality.vue"),
     product: () => import ("@/views/business/product/index.vue"),
     companyContainerPurchase: () => import ("@/components/Company/company-container-purchase.vue"),
@@ -387,6 +399,9 @@ export default {
         input: false,
         query: false,
       },
+
+      feeTemplate: null,
+      defaultFeeInfoList: null,
       //采购单数据
       purchaseOrdersList: [],
       //入库单数据
@@ -439,6 +454,7 @@ export default {
   },
   created() {
     this.getList();
+    this.getTemplate()
   },
   methods: {
     /** 查询集装箱列表 */
@@ -516,7 +532,13 @@ export default {
       this.restQualityStatus('0')
       this.restPoundStatus('0')
       this.restContainerExceptionStatus('0')
+      this.$nextTick(() => {
+        this.$refs.feeInfo.setFeeInfoList(this.defaultFeeInfoList);
+      })
+      this.$nextTick(() => {
 
+        this.$refs.CalculateExpenseRef.setSumFeeInfos(null);
+      })
       this.open = true;
       this.title = "添加集装箱";
     },
@@ -527,7 +549,7 @@ export default {
       const containerId = row.containerId || this.ids
       getContainer(containerId).then(response => {
         this.form = response.data;
-        //console.log('集装箱数据',response.data)
+        console.log('集装箱数据', response.data)
         this.purchaseOrdersList = response.data.purchaseOrders
         this.storageOrderList = response.data.storageOrders
         this.outboundOrderList = response.data.outboundOrders
@@ -536,6 +558,20 @@ export default {
         this.restQualityStatus('1')
         this.restPoundStatus('1')
         this.restContainerExceptionStatus('1')
+        if (this.form.feeInfo === null) {
+          this.$nextTick(() => {
+            this.$refs.feeInfo.setFeeInfoList(this.defaultFeeInfoList);
+          })
+        } else {
+          this.$nextTick(() => {
+            // console.log('JSON', JSON.parse(this.form.feeInfo))
+            this.$refs.feeInfo.setFeeInfoList(JSON.parse(this.form.feeInfo));
+          })
+        }
+        this.$nextTick(() => {
+          // console.log('JSON', JSON.parse(this.form.feeInfo))
+          this.$refs.CalculateExpenseRef.setSumFeeInfos(this.form.sumFeeInfos);
+        })
         this.open = true;
         this.title = "修改集装箱";
       });
@@ -544,6 +580,7 @@ export default {
     submitForm() {
       this.$refs["form"].validate(valid => {
         //console.log('集装箱提交数据',this.form)
+        this.form.feeInfo = JSON.stringify(this.$refs.feeInfo.getFeeInfo());
         if (valid) {
           if (this.form.containerId != null) {
             updateContainer(this.form).then(response => {
@@ -712,6 +749,15 @@ export default {
           this.$refs.companyContainerExceptionRef.getList(0, 0)
         })
       }
+    },
+
+    /** 获取费用模版 **/
+    getTemplate() {
+      getContainerTemplate().then(response => {
+        this.feeTemplate = response.data
+        console.log('费用模板', response.data)
+        this.defaultFeeInfoList = this.feeTemplate.feeInfoList;
+      })
     },
 
   }
