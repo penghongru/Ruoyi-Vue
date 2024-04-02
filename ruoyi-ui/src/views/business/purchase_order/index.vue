@@ -470,7 +470,7 @@
                 </el-col>
                 <el-col :span="8">
                   <el-form-item label="综合:">
-                    <el-rate v-model="markList.packingSynthesisMark" style="margin-top: 8px"/>
+                    <el-rate v-model="markList.packingSynthesisMark" disabled style="margin-top: 8px"/>
                   </el-form-item>
                 </el-col>
               </el-row>
@@ -505,7 +505,14 @@
 </template>
 
 <script>
-import {addPurchase_order, delPurchase_order, getPurchase_order, getPurchaseOrderTemplate, listPurchase_order, updatePurchase_order} from "@/api/business/purchase_order";
+import {
+  addPurchase_order,
+  delPurchase_order,
+  getPurchase_order,
+  getPurchaseOrderTemplate,
+  listPurchase_order,
+  updatePurchase_order
+} from "@/api/business/purchase_order";
 
 
 import product from "@/views/business/product/index.vue"
@@ -652,6 +659,7 @@ export default {
       this.open = false;
       this.reset();
       this.dataReset()
+      this.markRest()
     },
     // 表单重置
     reset() {
@@ -715,6 +723,7 @@ export default {
     /** 新增按钮操作 */
     handleAdd() {
       this.reset();
+      this.markRest()
       this.open = true;
       this.title = "添加采购单";
       this.$nextTick(() => {
@@ -724,22 +733,21 @@ export default {
     /** 修改按钮操作 */
     handleUpdate(row) {
       this.reset();
+      this.markRest()
       const purchaseOrderId = row.purchaseOrderId || this.ids
       getPurchase_order(purchaseOrderId).then(response => {
         this.form = response.data;
-        console.log('采购单数据', response.data)
+        // console.log('采购单数据', response.data)
         this.containerList = response.data.containers
         this.financeAgreementList = response.data.financeAgreements
-
-
-        console.log('this.form.feeDetail', this.form.feeInfo)
+        this.markAssign(JSON.parse(this.form.rankInfo))
         if (this.form.feeInfo === null) {
           this.$nextTick(() => {
             this.$refs.feeInfo.setFeeInfoList(this.defaultFeeInfoList);
           })
         } else {
           this.$nextTick(() => {
-            console.log('JSON', JSON.parse(this.form.feeInfo))
+            // console.log('JSON', JSON.parse(this.form.feeInfo))
             this.$refs.feeInfo.setFeeInfoList(JSON.parse(this.form.feeInfo));
           })
         }
@@ -752,10 +760,9 @@ export default {
       this.$refs["form"].validate(valid => {
         if (valid) {
           this.form.feeInfo = JSON.stringify(this.$refs.feeInfo.getFeeInfo());
-          // let arr = []
-          // arr.push(this.markList)
+
           this.form.rankInfo = JSON.stringify(this.markList)
-          console.log('提交采购单数据', this.form)
+          // console.log('提交采购单数据', this.form)
           //console.log('feeInfo', this.$refs.feeInfo.getFeeInfo())
           if (this.form.purchaseOrderId != null) {
             updatePurchase_order(this.form).then(response => {
@@ -869,7 +876,7 @@ export default {
     getTemplate() {
       getPurchaseOrderTemplate().then(response => {
         this.feeTemplate = response.data
-        console.log('费用模板', response.data)
+        // console.log('费用模板', response.data)
         this.defaultFeeInfoList = this.feeTemplate.feeInfoList;
       })
     },
@@ -896,6 +903,29 @@ export default {
         this.select.query = true;
       }
       this.dialog.selectUser = true;
+    },
+
+    markRest() {
+      this.markList = {
+        qualityGoodsMark: null,//货物质量评分
+        packingEquipmentMark: null,//装箱设备
+        packingPackingSpeedMark: null,//装箱速度
+        packingPersonnelCooperationMark: null,//装箱人员配合
+        packingIntegrityRatingMark: null,//装货诚信度评分
+        packingAccommodationMark: null,//业务食宿
+        packingSynthesisMark: null,//综合评分
+        evaluate: null,//评价
+      }
+    },
+    markAssign(data) {
+      this.markList.qualityGoodsMark = data.qualityGoodsMark
+      this.markList.packingEquipmentMark = data.packingEquipmentMark
+      this.markList.packingPackingSpeedMark = data.packingPackingSpeedMark
+      this.markList.packingPersonnelCooperationMark = data.packingPersonnelCooperationMark
+      this.markList.packingIntegrityRatingMark = data.packingIntegrityRatingMark
+      this.markList.packingAccommodationMark = data.packingAccommodationMark
+      this.markList.packingSynthesisMark = data.packingSynthesisMark
+      this.markList.evaluate = data.evaluate
     },
 
   }
