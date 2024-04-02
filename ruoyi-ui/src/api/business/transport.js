@@ -60,3 +60,11 @@ export function delTransport(transportId) {
     method: 'delete'
   })
 }
+
+//获取运输费用模版
+export function getTransportTemplate() {
+  return request({
+    url: '/business/transport/feeInfo/template',
+    method: 'get',
+  })
+}

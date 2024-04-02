@@ -1,7 +1,14 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-
+      <el-form-item label="仓库公司id" prop="companyId" v-show="false">
+        <el-input
+          v-model="queryParams.companyId"
+          placeholder="请输入仓库公司id"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
       <el-form-item label="仓库名称" prop="companyName">
         <div @click="selectUserClick('1')">
           <el-input
@@ -12,14 +19,9 @@
             @keyup.enter.native="handleQuery"
           />
         </div>
-        <!--        <el-input-->
-        <!--          v-model="queryParams.companyName"-->
-        <!--          clearable-->
-        <!--          placeholder="请输入仓库名称"-->
-        <!--          @keyup.enter.native="handleQuery"-->
-        <!--        />-->
+
       </el-form-item>
-      <el-form-item label="协议开始时间">
+      <el-form-item label="开始时间">
         <el-date-picker
           v-model="dateRangeAgreementStartDate"
           style="width: 240px"
@@ -30,7 +32,7 @@
           end-placeholder="结束日期"
         ></el-date-picker>
       </el-form-item>
-      <el-form-item label="协议结束时间">
+      <el-form-item label="结束时间">
         <el-date-picker
           v-model="dateRangeAgreementEndDate"
           style="width: 240px"
@@ -41,8 +43,8 @@
           end-placeholder="结束日期"
         ></el-date-picker>
       </el-form-item>
-      <el-form-item label="包到港: 0-否;1-是" prop="coverToPort">
-        <el-select v-model="queryParams.coverToPort" placeholder="请选择包到港: 0-否;1-是" clearable>
+      <el-form-item label="包到港" prop="coverToPort">
+        <el-select v-model="queryParams.coverToPort" placeholder="请选择包到港" clearable>
           <el-option
             v-for="dict in dict.type.sys_yes_no"
             :key="dict.value"
@@ -51,8 +53,8 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="协议类型: 0-租赁;1-周转" prop="agreementType">
-        <el-select v-model="queryParams.agreementType" placeholder="请选择协议类型: 0-租赁;1-周转" clearable>
+      <el-form-item label="协议类型" prop="agreementType">
+        <el-select v-model="queryParams.agreementType" placeholder="请选择协议类型" clearable>
           <el-option
             v-for="dict in dict.type.jiayuhua_storage_agreement_type"
             :key="dict.value"
@@ -120,8 +122,8 @@
     <el-table v-loading="loading" :data="storage_agreementList" @selection-change="handleSelectionChange"
               @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center"/>
-      <el-table-column label="协议ID" align="center" prop="storageAgreementId"/>
-      <el-table-column label="仓库公司id" align="center" prop="companyId"/>
+      <!--      <el-table-column label="协议ID" align="center" prop="storageAgreementId"/>-->
+      <!--      <el-table-column label="仓库公司id" align="center" prop="companyId"/>-->
       <el-table-column label="仓库名称" align="center" prop="companyName"/>
       <el-table-column label="协议开始时间" align="center" prop="agreementStartDate" width="180">
         <template v-slot="scope">
@@ -133,18 +135,23 @@
           <span>{{ parseTime(scope.row.agreementEndDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="包到港: 0-否;1-是" align="center" prop="coverToPort">
+      <el-table-column label="是否包到港" align="center" prop="coverToPort">
         <template v-slot="scope">
           <dict-tag :options="dict.type.sys_yes_no" :value="scope.row.coverToPort"/>
         </template>
       </el-table-column>
-      <el-table-column label="协议类型: 0-租赁;1-周转" align="center" prop="agreementType">
+      <el-table-column label="协议类型" align="center" prop="agreementType">
         <template v-slot="scope">
           <dict-tag :options="dict.type.jiayuhua_storage_agreement_type" :value="scope.row.agreementType"/>
         </template>
       </el-table-column>
-      <el-table-column label="仓储协议费用信息" align="center" prop="feeDetail"/>
-      <el-table-column label="备注" align="center" prop="remark"/>
+      <!--      <el-table-column label="仓储协议费用信息" align="center" prop="feeDetail"/>-->
+      <el-table-column label="备注" align="center" prop="remark">
+        <template v-slot="scope">
+          <span v-html="scope.row.remark"></span>
+        </template>
+
+      </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template v-slot="scope">
           <el-button
@@ -214,8 +221,8 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="包到港: 0-否;1-是" prop="coverToPort">
-              <el-select v-model="form.coverToPort" placeholder="请选择包到港: 0-否;1-是">
+            <el-form-item label="是否包到港" prop="coverToPort">
+              <el-select v-model="form.coverToPort" placeholder="请选择是否包到港">
                 <el-option
                   v-for="dict in dict.type.sys_yes_no"
                   :key="dict.value"
@@ -226,8 +233,8 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="协议类型: 0-租赁;1-周转" prop="agreementType">
-              <el-select v-model="form.agreementType" placeholder="请选择协议类型: 0-租赁;1-周转">
+            <el-form-item label="协议类型" prop="agreementType">
+              <el-select v-model="form.agreementType" placeholder="请选择协议类型">
                 <el-option
                   v-for="dict in dict.type.jiayuhua_storage_agreement_type"
                   :key="dict.value"
@@ -237,17 +244,25 @@
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col :span="24">
-            <el-form-item label="仓储协议费用信息" prop="feeDetail">
-              <el-input v-model="form.feeDetail" type="textarea" placeholder="请输入内容"/>
-            </el-form-item>
-          </el-col>
+          <!--          <el-col :span="24">-->
+          <!--            <el-form-item label="仓储协议费用信息" prop="feeDetail">-->
+          <!--              <el-input v-model="form.feeDetail" type="textarea" placeholder="请输入内容"/>-->
+          <!--            </el-form-item>-->
+          <!--          </el-col>-->
           <el-col :span="24">
             <el-form-item label="备注">
               <editor v-model="form.remark" :min-height="192"/>
             </el-form-item>
           </el-col>
         </el-row>
+        <template>
+          <el-tabs v-model="activeName" class="demo-tabs">
+            <el-tab-pane label="费用信息" name="sumFeeInfos">
+              <fee-edit ref="feeInfo" :fee-template="feeTemplate"/>
+            </el-tab-pane>
+          </el-tabs>
+        </template>
+
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
@@ -266,14 +281,16 @@ import {
   delStorage_agreement,
   getStorage_agreement,
   listStorage_agreement,
-  updateStorage_agreement
+  updateStorage_agreement,
+  getStorageAgreementTemplate
 } from "@/api/business/storage_agreement";
 
 import storageCompany from "@/views/business/storage_company/index.vue";
+import FeeEdit from "@/components/FeeEdit/index.vue";
 
 export default {
   name: "Storage_agreement",
-  components: {storageCompany},
+  components: {FeeEdit, storageCompany},
   props: {
     // 数量限制
     singleSelect: {
@@ -292,6 +309,10 @@ export default {
         input: false,
         query: false,
       },
+
+      activeName: 'sumFeeInfos',
+      feeTemplate: null,
+      defaultFeeInfoList: null,
       // 遮罩层
       loading: true,
       // 选中数组
@@ -334,6 +355,7 @@ export default {
   },
   created() {
     this.getList();
+    this.getTemplate()
   },
   methods: {
     /** 查询仓储协议列表 */
@@ -407,6 +429,9 @@ export default {
       this.reset();
       this.open = true;
       this.title = "添加仓储协议";
+      this.$nextTick(() => {
+        this.$refs.feeInfo.setFeeInfoList(this.defaultFeeInfoList);
+      })
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
@@ -414,6 +439,17 @@ export default {
       const storageAgreementId = row.storageAgreementId || this.ids
       getStorage_agreement(storageAgreementId).then(response => {
         this.form = response.data;
+        console.log('仓储数据', response.data)
+        if (this.form.feeDetail === null) {
+          this.$nextTick(() => {
+            this.$refs.feeInfo.setFeeInfoList(this.defaultFeeInfoList);
+          })
+        } else {
+          this.$nextTick(() => {
+            // console.log('JSON', JSON.parse(this.form.feeInfo))
+            this.$refs.feeInfo.setFeeInfoList(JSON.parse(this.form.feeDetail));
+          })
+        }
         this.open = true;
         this.title = "修改仓储协议";
       });
@@ -422,6 +458,7 @@ export default {
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
+          this.form.feeDetail = JSON.stringify(this.$refs.feeInfo.getFeeInfo());
           if (this.form.storageAgreementId != null) {
             updateStorage_agreement(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");
@@ -476,6 +513,15 @@ export default {
       this.select.input = false;
       this.select.query = false;
     },
+    /** 获取费用模版 **/
+    getTemplate() {
+      getStorageAgreementTemplate().then(response => {
+        this.feeTemplate = response.data
+
+        this.defaultFeeInfoList = this.feeTemplate.feeInfoList;
+      })
+    },
+
   }
 };
 </script>

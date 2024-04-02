@@ -253,6 +253,13 @@
               <companyContainerPurchase
                 :purchaseOrders='purchaseOrdersList'></companyContainerPurchase>
             </el-tab-pane>
+            <el-tab-pane label="费用信息" name="sumFeeInfos">
+              <fee-edit ref="feeInfo" :fee-template="feeTemplate"/>
+            </el-tab-pane>
+            <el-tab-pane label="费用统计" name="expenseStatistics">
+              <CalculateExpense ref="CalculateExpenseRef"></CalculateExpense>
+            </el-tab-pane>
+
           </el-tabs>
         </template>
       </el-form>
@@ -272,7 +279,10 @@
 </template>
 
 <script>
-import {addTransport, delTransport, getTransport, listTransport, updateTransport} from "@/api/business/transport";
+import {
+  addTransport, delTransport, getTransport, listTransport, updateTransport,
+  getTransportTemplate
+} from "@/api/business/transport";
 
 import fleet from "@/views/business/fleet/index.vue"
 
@@ -282,11 +292,14 @@ import shipCompany from "@/views/business/ship_company/index.vue"
 
 import Company from "@/components/Company/index.vue";
 import FeeEdit from "@/components/FeeEdit/index.vue";
+import {getStorageAgreementTemplate} from "@/api/business/storage_agreement";
+import CalculateExpense from "@/components/CalculateExpense/index.vue";
 
 
 export default {
   name: "Transport",
   components: {
+    CalculateExpense,
     FeeEdit, fleet, shipCompany,
     companyContainer: () => import ("@/components/Company/company-container.vue"),
     companyContainerPurchase: () => import ("@/components/Company/company-container-purchase.vue"),
@@ -318,7 +331,8 @@ export default {
       },
 
       activeName: 'Quality',
-
+      feeTemplate: null,
+      defaultFeeInfoList: null,
       //采购单数据
       purchaseOrdersList: [],
       //集装箱数据
@@ -365,6 +379,7 @@ export default {
   },
   created() {
     this.getList();
+    this.getTemplate()
   },
   methods: {
     /** 查询运输列表 */
@@ -431,6 +446,13 @@ export default {
       this.reset();
       this.open = true;
       this.title = "添加运输";
+      this.$nextTick(() => {
+        this.$refs.feeInfo.setFeeInfoList(this.defaultFeeInfoList);
+      })
+      this.$nextTick(() => {
+
+        this.$refs.CalculateExpenseRef.setSumFeeInfos(null);
+      })
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
@@ -444,6 +466,21 @@ export default {
         this.purchaseOrdersList = response.data.purchaseOrders
         this.containerList = response.data.containers
         this.salesOrdersList = response.data.salesOrders
+
+        if (this.form.feeInfo === null) {
+          this.$nextTick(() => {
+            this.$refs.feeInfo.setFeeInfoList(this.defaultFeeInfoList);
+          })
+        } else {
+          this.$nextTick(() => {
+            // console.log('JSON', JSON.parse(this.form.feeInfo))
+            this.$refs.feeInfo.setFeeInfoList(JSON.parse(this.form.feeInfo));
+          })
+        }
+        this.$nextTick(() => {
+          // console.log('JSON', JSON.parse(this.form.feeInfo))
+          this.$refs.CalculateExpenseRef.setSumFeeInfos(this.form.sumFeeInfos);
+        })
         this.open = true;
         this.title = "修改运输";
       });
@@ -452,6 +489,7 @@ export default {
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
+          this.form.feeInfo = JSON.stringify(this.$refs.feeInfo.getFeeInfo());
           if (this.form.transportId != null) {
             updateTransport(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");
@@ -553,6 +591,15 @@ export default {
       this.containerList = []
       this.salesOrdersList = []
 
+    },
+
+    /** 获取费用模版 **/
+    getTemplate() {
+      getTransportTemplate().then(response => {
+        this.feeTemplate = response.data
+        console.log('费用模板', response.data)
+        this.defaultFeeInfoList = this.feeTemplate.feeInfoList;
+      })
     },
 
   }

@@ -60,3 +60,11 @@ export function delStorage_agreement(storageAgreementId) {
     method: 'delete'
   })
 }
+
+//获取仓储协议费用模版
+export function getStorageAgreementTemplate() {
+  return request({
+    url: '/business/storage_agreement/feeInfo/template',
+    method: 'get',
+  })
+}

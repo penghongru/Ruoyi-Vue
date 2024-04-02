@@ -1,5 +1,6 @@
 <template>
-  <company type="6" :singleSelect="true" :ControlsButtonStatus="'1'" :ModifyButtonStatus="'1'" v-on:onSingleSelect = 'showMsgfromChild'/>
+  <company type="6" :singleSelect="true" :ControlsButtonStatus="'1'" :ModifyButtonStatus="'1'" :QueryButtonStatus="'1'"
+           v-on:onSingleSelect='showMsgfromChild'/>
 </template>
 
 <script>
@@ -14,13 +15,11 @@ export default {
     },
 
   },
-  data(){
-    return{
-
-    };
+  data() {
+    return {};
   },
-  methods:{
-    showMsgfromChild(row){
+  methods: {
+    showMsgfromChild(row) {
 
       this.$emit('StorageCompany', row)
     }
