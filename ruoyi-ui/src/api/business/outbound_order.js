@@ -60,3 +60,11 @@ export function delOutbound_order(outboundOrderId) {
     method: 'delete'
   })
 }
+
+//获取出库单费用模版
+export function getOutboundOrderTemplate() {
+  return request({
+    url: '/business/outbound_order/feeInfo/template',
+    method: 'get',
+  })
+}

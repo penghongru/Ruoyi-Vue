@@ -239,8 +239,13 @@
             </el-tab-pane>
             <el-tab-pane label="采购" name="purchase">
               <companyContainerPurchase
-
                 :purchaseOrders='purchaseOrdersList'></companyContainerPurchase>
+            </el-tab-pane>
+            <el-tab-pane label="费用信息" name="sumFeeInfos">
+              <fee-edit ref="feeInfo" :fee-template="feeTemplate"/>
+            </el-tab-pane>
+            <el-tab-pane label="费用统计" name="expenseStatistics">
+              <CalculateExpense ref="CalculateExpenseRef"></CalculateExpense>
             </el-tab-pane>
           </el-tabs>
         </template>
@@ -265,13 +270,18 @@ import {
   delStorage_order,
   getStorage_order,
   listStorage_order,
-  updateStorage_order
+  updateStorage_order,
+  getStorageOrderTemplate
 } from "@/api/business/storage_order";
+import FeeEdit from "@/components/FeeEdit/index.vue";
+import CalculateExpense from "@/components/CalculateExpense/index.vue";
 
 
 export default {
 
   components: {
+    CalculateExpense,
+    FeeEdit,
     companyContainer: () => import ("@/components/Company/company-container.vue"),
     companyContainerPurchase: () => import ("@/components/Company/company-container-purchase.vue"),
     companyStorageOrder: () => import ("@/components/Company/company-storage-order.vue"),
@@ -301,7 +311,8 @@ export default {
         input: false,
         query: false,
       },
-
+      feeTemplate: null,
+      defaultFeeInfoList: null,
       storageOrderCompanyId: 0,
       storageOrderProductId: 0,
       activeName: 'fromStorage',
@@ -350,6 +361,7 @@ export default {
   },
   created() {
     this.getList();
+    this.getTemplate()
   },
   methods: {
     /** 查询入库单列表 */
@@ -416,6 +428,13 @@ export default {
       this.reset();
       this.open = true;
       this.title = "添加入库单";
+      this.$nextTick(() => {
+        this.$refs.feeInfo.setFeeInfoList(this.defaultFeeInfoList);
+      })
+      this.$nextTick(() => {
+
+        this.$refs.CalculateExpenseRef.setSumFeeInfos(null);
+      })
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
@@ -427,6 +446,20 @@ export default {
         this.purchaseOrdersList = response.data.purchaseOrders
         this.outboundOrderList = response.data.outboundOrders
         this.containerList = response.data.containers
+        if (this.form.feeInfo === null) {
+          this.$nextTick(() => {
+            this.$refs.feeInfo.setFeeInfoList(this.defaultFeeInfoList);
+          })
+        } else {
+          this.$nextTick(() => {
+            // console.log('JSON', JSON.parse(this.form.feeInfo))
+            this.$refs.feeInfo.setFeeInfoList(JSON.parse(this.form.feeInfo));
+          })
+        }
+        this.$nextTick(() => {
+          // console.log('JSON', JSON.parse(this.form.feeInfo))
+          this.$refs.CalculateExpenseRef.setSumFeeInfos(this.form.sumFeeInfos);
+        })
         this.open = true;
         this.title = "修改入库单";
       });
@@ -435,6 +468,7 @@ export default {
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
+          this.form.feeInfo = JSON.stringify(this.$refs.feeInfo.getFeeInfo());
           console.log('提交数据', this.form)
           if (this.form.storageOrderId != null) {
             updateStorage_order(this.form).then(response => {
@@ -557,7 +591,16 @@ export default {
       this.purchaseOrdersList = []
       this.outboundOrderList = []
       this.containerList = []
-    }
+    },
+
+    /** 获取费用模版 **/
+    getTemplate() {
+      getStorageOrderTemplate().then(response => {
+        this.feeTemplate = response.data
+        console.log('费用模板', response.data)
+        this.defaultFeeInfoList = this.feeTemplate.feeInfoList;
+      })
+    },
 
   }
 };

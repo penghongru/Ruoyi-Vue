@@ -395,26 +395,10 @@
             <el-tab-pane label="费用信息" name="sumFeeInfos">
               <fee-edit ref="feeInfo" :fee-template="feeTemplate"/>
             </el-tab-pane>
-            <el-tab-pane label="费用统计">
-              <el-descriptions :column="3" border v-if="Array.isArray(form.sumFeeInfos) && form.sumFeeInfos.length">
-                <template v-for="(item, index) in form.sumFeeInfos">
-                  <el-descriptions-item label="费用名称">
-                    {{ item.feeName }}
-                  </el-descriptions-item>
-                  <el-descriptions-item label="结算单位">
-                    {{ item.originName }}
-                  </el-descriptions-item>
-                  <el-descriptions-item label="费用">
-                    {{ item.value }}
-                  </el-descriptions-item>
-                </template>
-              </el-descriptions>
-              <div v-else>
-                未录入费用信息, 统计信息为空
-              </div>
+            <el-tab-pane label="费用统计" name="expenseStatistics">
+              <CalculateExpense ref="CalculateExpenseRef"></CalculateExpense>
             </el-tab-pane>
             <el-tab-pane label="评分">
-
               <el-row :gutter="20">
                 <el-col :span="8">
                   <el-form-item label="评价人名称" prop="rankPersonName">
@@ -729,6 +713,10 @@ export default {
       this.$nextTick(() => {
         this.$refs.feeInfo.setFeeInfoList(this.defaultFeeInfoList);
       })
+      this.$nextTick(() => {
+
+        this.$refs.CalculateExpenseRef.setSumFeeInfos(null);
+      })
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
@@ -751,6 +739,11 @@ export default {
             this.$refs.feeInfo.setFeeInfoList(JSON.parse(this.form.feeInfo));
           })
         }
+        this.$nextTick(() => {
+          // console.log('JSON', JSON.parse(this.form.feeInfo))
+          this.$refs.CalculateExpenseRef.setSumFeeInfos(this.form.sumFeeInfos);
+        })
+
         this.open = true;
         this.title = "修改采购单";
       });
@@ -869,7 +862,6 @@ export default {
     dataReset() {
       this.containerList = []
       this.financeAgreementList = []
-
     },
 
     /** 获取费用模版 **/

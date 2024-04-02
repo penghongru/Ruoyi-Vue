@@ -20,7 +20,7 @@ export function getStorage_order(storageOrderId) {
 export function getRecommended(data) {
 
   return request({
-    url: '/business/outbound_order/suggest/storage/' + data.companyId + '/' + data.suggestType + '/' + data.productId + '/' +data.productTotal,
+    url: '/business/outbound_order/suggest/storage/' + data.companyId + '/' + data.suggestType + '/' + data.productId + '/' + data.productTotal,
     method: 'get'
   })
 }
@@ -66,5 +66,13 @@ export function delStorage_order(storageOrderId) {
   return request({
     url: '/business/storage_order/' + storageOrderId,
     method: 'delete'
+  })
+}
+
+//获取入库单费用模版
+export function getStorageOrderTemplate() {
+  return request({
+    url: '/business/storage_order/feeInfo/template',
+    method: 'get',
   })
 }
