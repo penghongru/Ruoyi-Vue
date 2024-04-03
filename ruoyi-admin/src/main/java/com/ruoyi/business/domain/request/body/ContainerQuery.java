@@ -1,13 +1,21 @@
 package com.ruoyi.business.domain.request.body;
 
 import com.ruoyi.business.domain.Container;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
 
+@ApiModel("集装箱查询模型")
 public class ContainerQuery extends Container {
 
+    @ApiModelProperty("采购单id")
     private Long purchaseOrderId;
+    @ApiModelProperty("入库单id")
     private Long storageOrderId;
+    @ApiModelProperty("出库单id")
     private Long outboundOrderId;
+    @ApiModelProperty("运输id")
     private Long transportOrderId;
+    @ApiModelProperty("销售订单id")
     private Long salesOrderId;
 
     public Long getPurchaseOrderId() {
