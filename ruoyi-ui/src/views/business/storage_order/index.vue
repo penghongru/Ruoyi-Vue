@@ -102,7 +102,7 @@
           <dict-tag :options="dict.type.jiayuhua_warehouse_warrant_status" :value="scope.row.orderStatus"/>
         </template>
       </el-table-column>
-      <el-table-column align="center" label="费用信息" prop="feeInfo"/>
+
       <el-table-column align="center" label="损耗" prop="loss"/>
       <el-table-column align="center" label="备注" prop="remark"/>
       <el-table-column align="center" class-name="small-padding fixed-width" label="操作">
@@ -200,13 +200,13 @@
             </el-select>
           </el-form-item>
         </el-row>
-        <el-row :gutter="20">
-          <el-col :span="20">
-            <el-form-item label="费用信息" prop="feeInfo">
-              <el-input v-model="form.feeInfo" placeholder="请输入内容" type="textarea"/>
-            </el-form-item>
-          </el-col>
-        </el-row>
+        <!--        <el-row :gutter="20">-->
+        <!--          <el-col :span="20">-->
+        <!--            <el-form-item label="费用信息" prop="feeInfo">-->
+        <!--              <el-input v-model="form.feeInfo" placeholder="请输入内容" type="textarea"/>-->
+        <!--            </el-form-item>-->
+        <!--          </el-col>-->
+        <!--        </el-row>-->
         <el-row :gutter="20">
           <el-col :span="20">
             <el-form-item label="备注" prop="remark">
@@ -442,24 +442,29 @@ export default {
       const storageOrderId = row.storageOrderId || this.ids
       getStorage_order(storageOrderId).then(response => {
         this.form = response.data;
-        console.log('入库单数据', response.data)
+        //console.log('入库单数据', response.data)
         this.purchaseOrdersList = response.data.purchaseOrders
         this.outboundOrderList = response.data.outboundOrders
         this.containerList = response.data.containers
-        if (this.form.feeInfo === null) {
+        if (this.form.feeInfo === null || this.form.feeInfo === '') {
           this.$nextTick(() => {
             this.$refs.feeInfo.setFeeInfoList(this.defaultFeeInfoList);
+          })
+          this.$nextTick(() => {
+            // console.log('JSON', JSON.parse(this.form.feeInfo))
+            this.$refs.CalculateExpenseRef.setSumFeeInfos(null);
           })
         } else {
           this.$nextTick(() => {
             // console.log('JSON', JSON.parse(this.form.feeInfo))
             this.$refs.feeInfo.setFeeInfoList(JSON.parse(this.form.feeInfo));
           })
+          this.$nextTick(() => {
+            // console.log('JSON', JSON.parse(this.form.feeInfo))
+            this.$refs.CalculateExpenseRef.setSumFeeInfos(this.form.sumFeeInfos);
+          })
         }
-        this.$nextTick(() => {
-          // console.log('JSON', JSON.parse(this.form.feeInfo))
-          this.$refs.CalculateExpenseRef.setSumFeeInfos(this.form.sumFeeInfos);
-        })
+
         this.open = true;
         this.title = "修改入库单";
       });

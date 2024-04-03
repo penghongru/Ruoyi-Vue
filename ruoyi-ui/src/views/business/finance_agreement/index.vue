@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small">
+    <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="100px" size="small">
       <el-form-item label="协议号" prop="agreementNo">
         <el-input
           v-model="queryParams.agreementNo"
@@ -377,7 +377,7 @@ export default {
       const financeAgreementId = row.financeAgreementId || this.ids
       getFinance_agreement(financeAgreementId).then(response => {
         this.form = response.data;
-        if (this.form.feeDetail === null) {
+        if (this.form.feeDetail === null || this.form.feeDetail === '') {
           this.$nextTick(() => {
             this.$refs.feeEdit.setFeeInfoList(this.defaultFeeInfoList);
           })

@@ -94,10 +94,10 @@
               @selection-change="handleSelectionChange"
               @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
-      <el-table-column align="center" label="出库单ID" prop="outboundOrderId"/>
-      <el-table-column align="center" label="仓库id" prop="companyId"/>
+      <!--      <el-table-column align="center" label="出库单ID" prop="outboundOrderId"/>-->
+      <!--      <el-table-column align="center" label="仓库id" prop="companyId"/>-->
       <el-table-column align="center" label="仓库名称" prop="companyName" width="220"/>
-      <el-table-column align="center" label="商品名称" prop="productName"/>
+      <el-table-column align="center" label="商品名称" prop="productName" width="220"/>
       <el-table-column align="center" label="商品总数量" prop="productTotal"/>
       <el-table-column align="center" label="出库日期" prop="outboundDate" width="180">
         <template v-slot="scope">
@@ -109,7 +109,7 @@
           <dict-tag :options="dict.type.jiayuhua_warehouse_status" :value="scope.row.orderStatus"/>
         </template>
       </el-table-column>
-      <el-table-column align="center" label="费用信息" prop="feeInfo"/>
+
       <el-table-column align="center" label="备注" prop="remark"/>
       <el-table-column align="center" class-name="small-padding fixed-width" label="操作">
         <template v-slot="scope">
@@ -204,13 +204,7 @@
           </el-col>
           <el-col :span="6"></el-col>
         </el-row>
-        <el-row :gutter="20">
-          <el-col :span="24">
-            <el-form-item label="费用信息" prop="feeInfo">
-              <el-input v-model="form.feeInfo" placeholder="请输入内容" type="textarea"/>
-            </el-form-item>
-          </el-col>
-        </el-row>
+
 
         <el-row :gutter="20">
           <el-col :span="20">
@@ -450,7 +444,6 @@ export default {
         this.$refs.feeInfo.setFeeInfoList(this.defaultFeeInfoList);
       })
       this.$nextTick(() => {
-
         this.$refs.CalculateExpenseRef.setSumFeeInfos(null);
       })
     },
@@ -466,20 +459,24 @@ export default {
         this.containerList = response.data.containers
         this.storageOrderProductId = response.data.productId
         this.storageOrderCompanyId = response.data.companyId
-        if (this.form.feeInfo === null) {
+        if (this.form.feeInfo === null || this.form.feeInfo === '') {
           this.$nextTick(() => {
             this.$refs.feeInfo.setFeeInfoList(this.defaultFeeInfoList);
+          })
+          this.$nextTick(() => {
+            // console.log('JSON', JSON.parse(this.form.feeInfo))
+            this.$refs.CalculateExpenseRef.setSumFeeInfos(null);
           })
         } else {
           this.$nextTick(() => {
             // console.log('JSON', JSON.parse(this.form.feeInfo))
             this.$refs.feeInfo.setFeeInfoList(JSON.parse(this.form.feeInfo));
           })
+          this.$nextTick(() => {
+            // console.log('JSON', JSON.parse(this.form.feeInfo))
+            this.$refs.CalculateExpenseRef.setSumFeeInfos(this.form.sumFeeInfos);
+          })
         }
-        this.$nextTick(() => {
-          // console.log('JSON', JSON.parse(this.form.feeInfo))
-          this.$refs.CalculateExpenseRef.setSumFeeInfos(this.form.sumFeeInfos);
-        })
 
         this.open = true;
         this.title = "修改出库单";

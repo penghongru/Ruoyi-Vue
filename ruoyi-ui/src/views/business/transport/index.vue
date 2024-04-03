@@ -467,20 +467,26 @@ export default {
         this.containerList = response.data.containers
         this.salesOrdersList = response.data.salesOrders
 
-        if (this.form.feeInfo === null) {
+        if (this.form.feeInfo === null || this.form.feeInfo === '') {
           this.$nextTick(() => {
             this.$refs.feeInfo.setFeeInfoList(this.defaultFeeInfoList);
           })
+          this.$nextTick(() => {
+            // console.log('JSON', JSON.parse(this.form.feeInfo))
+            this.$refs.CalculateExpenseRef.setSumFeeInfos(null);
+          })
+
         } else {
           this.$nextTick(() => {
             // console.log('JSON', JSON.parse(this.form.feeInfo))
             this.$refs.feeInfo.setFeeInfoList(JSON.parse(this.form.feeInfo));
           })
+          this.$nextTick(() => {
+            // console.log('JSON', JSON.parse(this.form.feeInfo))
+            this.$refs.CalculateExpenseRef.setSumFeeInfos(this.form.sumFeeInfos);
+          })
         }
-        this.$nextTick(() => {
-          // console.log('JSON', JSON.parse(this.form.feeInfo))
-          this.$refs.CalculateExpenseRef.setSumFeeInfos(this.form.sumFeeInfos);
-        })
+
         this.open = true;
         this.title = "修改运输";
       });
