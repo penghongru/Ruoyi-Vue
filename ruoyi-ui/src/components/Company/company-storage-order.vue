@@ -60,8 +60,6 @@
               @cell-click="tabClick"
     >
       <el-table-column align="center" type="selection" width="55"/>
-      <el-table-column align="center" type="index" label="No."/>
-      <el-table-column align="center" label="入库id" prop="storageOrderId"/>
       <el-table-column align="center" label="仓库名称" prop="companyName" width="220"/>
       <el-table-column align="center" label="入库日期" prop="storageDate" width="180">
         <template v-slot="scope">
@@ -89,7 +87,7 @@
           <dict-tag :options="dict.type.jiayuhua_warehouse_warrant_status" :value="scope.row.orderStatus"/>
         </template>
       </el-table-column>
-      <el-table-column align="center" label="费用信息" prop="feeInfo"/>
+
       <el-table-column align="center" label="损耗" prop="loss"/>
       <el-table-column align="center" label="备注" prop="remark"/>
       <el-table-column align="center" class-name="small-padding fixed-width" label="操作"

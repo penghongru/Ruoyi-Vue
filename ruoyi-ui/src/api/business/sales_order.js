@@ -60,3 +60,11 @@ export function delSales_order(salesOrderId) {
     method: 'delete'
   })
 }
+
+//获取销售费用模版
+export function getSalesOrderTemplate() {
+  return request({
+    url: '/business/sales_order/feeInfo/template',
+    method: 'get',
+  })
+}

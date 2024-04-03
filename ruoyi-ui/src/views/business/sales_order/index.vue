@@ -2,6 +2,14 @@
   <div class="app-container">
     <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small"
              v-if="QueryButtonStatus==='1'">
+      <el-form-item label="销售客户id" prop="companyId" v-show="false">
+        <el-input
+          v-model="queryParams.companyId"
+          placeholder="请输入销售客户id"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
       <el-form-item label="销售客户" prop="companyName">
         <div @click="selectCompanyClick('1')">
           <el-input
@@ -84,11 +92,15 @@
       v-loading="loading" :data="sales_orderList" @selection-change="handleSelectionChange"
       @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
-      <el-table-column align="center" label="销售订单id" prop="salesOrderId"/>
-      <el-table-column align="center" label="销售客户id" prop="companyId"/>
+      <!--      <el-table-column align="center" label="销售订单id" prop="salesOrderId"/>-->
+      <!--      <el-table-column align="center" label="销售客户id" prop="companyId"/>-->
       <el-table-column align="center" label="销售客户名称" prop="companyName"/>
-      <el-table-column align="center" label="销售订单状态" prop="orderStatus"/>
-      <el-table-column align="center" label="费用信息" prop="feeInfo"/>
+      <el-table-column align="center" label="销售订单状态" prop="orderStatus">
+        <template v-slot="scope">
+          <dict-tag :options="dict.type.jiayuhua_sales_order_status" :value="scope.row.orderStatus"/>
+        </template>
+      </el-table-column>
+
       <el-table-column align="center" label="备注" prop="remark"/>
       <el-table-column align="center" class-name="small-padding fixed-width" label="操作"
                        v-if="ControlsButtonStatus==='1'">
@@ -152,11 +164,6 @@
             </el-form-item>
           </el-col>
 
-          <el-col :span="24">
-            <el-form-item label="费用信息" prop="feeInfo">
-              <el-input v-model="form.feeInfo" placeholder="请输入内容" type="textarea"/>
-            </el-form-item>
-          </el-col>
         </el-row>
 
         <el-row :gutter="20">
@@ -193,6 +200,70 @@
               <companyContainerPurchase
                 :purchaseOrders='purchaseOrdersList'></companyContainerPurchase>
             </el-tab-pane>
+            <el-tab-pane label="费用信息" name="sumFeeInfos">
+              <fee-edit ref="feeInfo" :fee-template="feeTemplate"/>
+            </el-tab-pane>
+            <el-tab-pane label="费用统计" name="expenseStatistics">
+              <CalculateExpense ref="CalculateExpenseRef"></CalculateExpense>
+            </el-tab-pane>
+            <el-tab-pane label="评分">
+              <el-row :gutter="20">
+                <el-col :span="8">
+                  <el-form-item label="评价人名称" prop="rankPersonName">
+                    <div @click="selectUserClick('0')" style="width: 200px">
+                      <el-input
+                        v-model="markList.rankPersonName"
+                        placeholder="评价人名称"
+                        clearable
+                        readonly
+                        @keyup.enter.native="handleQuery"
+                      />
+                    </div>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="24">
+                  <el-form-item label="评价" style="width: 100%">
+                    <el-input type="textarea" :rows="3" v-model="markList.evaluate"
+                              clearable
+                              placeholder="请输入评价"
+                              @keyup.enter.native="handleQuery"
+                    ></el-input>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="8">
+                  <el-form-item label="质量:">
+                    <el-rate v-model="markList.QualityMark" style="margin-top: 8px"/>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="8">
+                  <el-form-item label="接货速度:">
+                    <el-rate v-model="markList.ReceivingSpeedMark" style="margin-top: 8px"/>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="8">
+                  <el-form-item label="资金速度:">
+                    <el-rate v-model="markList.SpeedFundsMark" style="margin-top: 8px"/>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="8">
+                  <el-form-item label="沟通情况:">
+                    <el-rate v-model="markList.CommunicationSituationMark" style="margin-top: 8px"/>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="8">
+                  <el-form-item label="合同执行率:">
+                    <el-rate v-model="markList.ContractExecutionMark" style="margin-top: 8px"/>
+                  </el-form-item>
+                </el-col>
+
+                <el-col :span="8">
+                  <el-form-item label="综合:">
+                    <el-rate v-model="markList.packingSynthesisMark" disabled style="margin-top: 8px"/>
+                  </el-form-item>
+                </el-col>
+              </el-row>
+            </el-tab-pane>
+
           </el-tabs>
         </template>
 
@@ -212,6 +283,9 @@
                @onSingleSelect="selectClientList" type="9"/>
       <!--      <product :singleSelect="true"  @onSingleSelect="onClientSelect"/>-->
     </el-dialog>
+    <el-dialog title="选择评价人" :visible.sync="dialog.selectUser" width="60vw" append-to-body>
+      <user :singleSelect="true" @onSingleSelect="onUserSelect"/>
+    </el-dialog>
   </div>
 </template>
 
@@ -221,13 +295,19 @@ import {
   delSales_order,
   getSales_order,
   listSales_order,
-  updateSales_order
+  updateSales_order,
+  getSalesOrderTemplate
 } from "@/api/business/sales_order";
 import Company from "@/components/Company/index.vue";
+import FeeEdit from "@/components/FeeEdit/index.vue";
+import CalculateExpense from "@/components/CalculateExpense/index.vue";
+import User from "@/views/system/user/index.vue";
 
 export default {
   name: "Sales_order",
   components: {
+    User,
+    CalculateExpense, FeeEdit,
     Company,
     companyContainer: () => import ("@/components/Company/company-container.vue"),
     companyContainerPurchase: () => import ("@/components/Company/company-container-purchase.vue"),
@@ -266,6 +346,7 @@ export default {
     return {
       dialog: {
         selectClient: false,
+        selectUser: false,
       },
 
       select: {
@@ -274,12 +355,29 @@ export default {
       },
       activeName: 'Quality',
 
+      feeTemplate: null,
+      defaultFeeInfoList: null,
+
       //采购单数据
       purchaseOrdersList: [],
       //集装箱数据
       containerList: [],
       //运输单数据
       TransportList: [],
+
+      //评分数据
+      markList: {
+        rankPersonName: null,//评价人
+        rankPersonId: null,//评价人id
+        QualityMark: null,//质量评分
+        ReceivingSpeedMark: null,//接货速度评分
+        SpeedFundsMark: null,//资金速度评分
+        CommunicationSituationMark: null,//沟通情况评分
+        ContractExecutionMark: null,//合同执行率评分
+        packingSynthesisMark: null,//综合评分
+        evaluate: null,//评价
+
+      },
 
       // 遮罩层
       loading: true,
@@ -316,7 +414,26 @@ export default {
   },
   created() {
     this.getList();
+    this.getTemplate()
   },
+
+
+  watch: {
+    //监听评分数据的
+    markList: {
+      handler(newVal) {
+        if (newVal) {
+          let sum = newVal.QualityMark + newVal.ReceivingSpeedMark +
+            newVal.SpeedFundsMark + newVal.CommunicationSituationMark +
+            newVal.ContractExecutionMark
+          this.markList.packingSynthesisMark = sum / 5
+        }
+      },
+      deep: true,
+    }
+
+  },
+
   methods: {
     /** 查询销售订单列表 */
     getList() {
@@ -375,7 +492,15 @@ export default {
     /** 新增按钮操作 */
     handleAdd() {
       this.reset();
+      this.markRest()
       this.open = true;
+      this.$nextTick(() => {
+        this.$refs.feeInfo.setFeeInfoList(this.defaultFeeInfoList);
+      })
+      this.$nextTick(() => {
+
+        this.$refs.CalculateExpenseRef.setSumFeeInfos(null);
+      })
       this.title = "添加销售订单";
     },
     /** 修改按钮操作 */
@@ -387,6 +512,32 @@ export default {
         this.containerList = response.data.containers
         this.purchaseOrdersList = response.data.purchaseOrders
         this.TransportList = response.data.transports
+        console.log('销售数据', response.data)
+        this.markAssign(JSON.parse(this.form.rankInfo))
+        if (this.form.feeInfo === null || this.form.feeInfo === '') {
+          this.$nextTick(() => {
+            this.$refs.feeInfo.setFeeInfoList(this.defaultFeeInfoList);
+          })
+
+
+        } else {
+          this.$nextTick(() => {
+            // console.log('JSON', JSON.parse(this.form.feeInfo))
+            this.$refs.feeInfo.setFeeInfoList(JSON.parse(this.form.feeInfo));
+          })
+
+        }
+        if (this.form.sumFeeInfos === null || this.form.sumFeeInfos === '') {
+          this.$nextTick(() => {
+            // console.log('JSON', JSON.parse(this.form.feeInfo))
+            this.$refs.CalculateExpenseRef.setSumFeeInfos(null);
+          })
+        } else {
+          this.$nextTick(() => {
+            // console.log('JSON', JSON.parse(this.form.feeInfo))
+            this.$refs.CalculateExpenseRef.setSumFeeInfos(this.form.sumFeeInfos);
+          })
+        }
         this.open = true;
         this.title = "修改销售订单";
       });
@@ -395,6 +546,8 @@ export default {
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
+          this.form.feeInfo = JSON.stringify(this.$refs.feeInfo.getFeeInfo());
+          this.form.rankInfo = JSON.stringify(this.markList)
           if (this.form.salesOrderId != null) {
             updateSales_order(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");
@@ -472,6 +625,66 @@ export default {
       this.containerList = []
       this.purchaseOrdersList = []
       this.TransportList = []
+    },
+
+    /** 获取费用模版 **/
+    getTemplate() {
+      getSalesOrderTemplate().then(response => {
+        this.feeTemplate = response.data
+        console.log('费用模板', response.data)
+        this.defaultFeeInfoList = this.feeTemplate.feeInfoList;
+      })
+    },
+
+    selectUserClick(type) {
+      if (type === '0') {
+        this.select.input = true;
+      } else if (type === '1') {
+        this.select.query = true;
+      }
+      this.dialog.selectUser = true;
+    },
+
+    onUserSelect(row) {
+      if (this.select.input) {
+        this.markList.rankPersonId = row.userId;
+        this.markList.rankPersonName = row.userName;
+      }
+      if (this.select.query) {
+        this.markList.rankPersonId = row.userId;
+        this.markList.rankPersonName = row.userName;
+      }
+      this.dialog.selectUser = false;
+      this.select.input = false;
+      this.select.query = false;
+    },
+
+    markRest() {
+
+
+      this.markList = {
+        rankPersonName: null,//评价人
+        rankPersonId: null,//评价人id
+        QualityMark: null,//质量评分
+        ReceivingSpeedMark: null,//接货速度评分
+        SpeedFundsMark: null,//资金速度评分
+        CommunicationSituationMark: null,//沟通情况评分
+        ContractExecutionMark: null,//合同执行率评分
+        packingSynthesisMark: null,//综合评分
+        evaluate: null,//评价
+      }
+    },
+
+    markAssign(data) {
+      this.markList.rankPersonName = data.rankPersonName
+      this.markList.rankPersonId = data.rankPersonId
+      this.markList.QualityMark = data.QualityMark
+      this.markList.ReceivingSpeedMark = data.ReceivingSpeedMark
+      this.markList.SpeedFundsMark = data.SpeedFundsMark
+      this.markList.CommunicationSituationMark = data.CommunicationSituationMark
+      this.markList.ContractExecutionMark = data.ContractExecutionMark
+      this.markList.packingSynthesisMark = data.packingSynthesisMark
+      this.markList.evaluate = data.evaluate
     },
 
 
