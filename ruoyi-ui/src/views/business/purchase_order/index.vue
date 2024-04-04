@@ -169,7 +169,6 @@
         </template>
       </el-table-column>
       <el-table-column align="center" label="供应商名称" prop="supplierName" width="220px"/>
-      <!--      <el-table-column align="center" label="商品采购价" prop="productPrice"/>-->
       <el-table-column align="center" label="商品名称" prop="productName"/>
       <el-table-column align="center" label="签约时间" prop="signDate" width="180">
         <template v-slot="scope">
@@ -213,7 +212,15 @@
     />
 
     <!-- 添加或修改采购单对话框 -->
-    <el-dialog :title="title" :visible.sync="open" append-to-body width="80vw">
+    <el-dialog :visible.sync="open" append-to-body width="80vw">
+      <div slot="title" class="dialog-title">
+        <el-row>
+          <span class="dialog-title-text" style="padding-right: 80%">{{ assetInfoDetailTitle }}</span>
+          <el-button type="primary" icon="el-icon-plus" @click="addPayment">创建付款单</el-button>
+
+        </el-row>
+      </div>
+
       <el-form ref="form" :model="form" :rules="rules" label-width="120px">
         <el-row :gutter="20">
           <el-col :span="6">
@@ -529,6 +536,7 @@ export default {
         input: false,
         query: false,
       },
+      assetInfoDetailTitle: '添加采购单',
 
       //评分数据
       markList: {
@@ -953,6 +961,14 @@ export default {
       this.markList.packingSynthesisMark = data.packingSynthesisMark
       this.markList.evaluate = data.evaluate
     },
+    addPayment() {
+      console.log('创建')
+      let paymentData = {
+        paymentType: '0',
+        originId: 10000,
+      }
+
+    }
 
   }
 };

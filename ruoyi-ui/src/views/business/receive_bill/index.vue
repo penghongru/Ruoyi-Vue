@@ -35,28 +35,7 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="开票日期">
-        <el-date-picker
-          v-model="daterangeBillDate"
-          end-placeholder="结束日期"
-          range-separator="-"
-          start-placeholder="开始日期"
-          style="width: 240px"
-          type="daterange"
-          value-format="yyyy-MM-dd"
-        ></el-date-picker>
-      </el-form-item>
-      <el-form-item label="收款截止日期">
-        <el-date-picker
-          v-model="daterangeEndDate"
-          end-placeholder="结束日期"
-          range-separator="-"
-          start-placeholder="开始日期"
-          style="width: 240px"
-          type="daterange"
-          value-format="yyyy-MM-dd"
-        ></el-date-picker>
-      </el-form-item>
+
       <el-form-item>
         <el-button icon="el-icon-search" size="mini" type="primary" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -164,17 +143,47 @@
     />
 
     <!-- 添加或修改收款单对话框 -->
-    <el-dialog :title="title" :visible.sync="open" append-to-body width="500px">
+    <el-dialog :title="title" :visible.sync="open" append-to-body width="75vw">
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
-        <el-form-item label="收款公司名称" prop="companyName">
-          <el-input v-model="form.companyName" placeholder="请输入收款公司名称"/>
-        </el-form-item>
-        <el-form-item label="总金额" prop="totalAmount">
-          <el-input v-model="form.totalAmount" placeholder="请输入总金额"/>
-        </el-form-item>
-        <el-form-item label="已收款金额" prop="receiveAmount">
-          <el-input v-model="form.receiveAmount" placeholder="请输入已收款金额"/>
-        </el-form-item>
+        <el-row :gutter="20">
+          <el-col :span="6">
+            <el-form-item label="收款公司" prop="companyName">
+              <el-input v-model="form.companyName" placeholder="请输入收款公司名称"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="总金额" prop="totalAmount">
+              <el-input v-model="form.totalAmount" placeholder="请输入总金额"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="已收款金额" prop="receiveAmount">
+              <el-input v-model="form.receiveAmount" placeholder="请输入已收款金额"/>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="6">
+            <el-form-item label="开票日期" prop="billDate">
+              <el-date-picker v-model="form.billDate"
+                              clearable
+                              placeholder="请选择开票日期"
+                              type="date"
+                              value-format="yyyy-MM-dd">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="截止日期" prop="endDate">
+              <el-date-picker v-model="form.endDate"
+                              clearable
+                              placeholder="请选择收款截止日期"
+                              type="date"
+                              value-format="yyyy-MM-dd">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+        </el-row>
         <el-form-item label="发票状态" prop="billStatus">
           <el-radio-group v-model="form.billStatus">
             <el-radio
@@ -184,22 +193,6 @@
             >{{ dict.label }}
             </el-radio>
           </el-radio-group>
-        </el-form-item>
-        <el-form-item label="开票日期" prop="billDate">
-          <el-date-picker v-model="form.billDate"
-                          clearable
-                          placeholder="请选择开票日期"
-                          type="date"
-                          value-format="yyyy-MM-dd">
-          </el-date-picker>
-        </el-form-item>
-        <el-form-item label="收款截止日期" prop="endDate">
-          <el-date-picker v-model="form.endDate"
-                          clearable
-                          placeholder="请选择收款截止日期"
-                          type="date"
-                          value-format="yyyy-MM-dd">
-          </el-date-picker>
         </el-form-item>
         <el-form-item label="备注">
           <editor v-model="form.remark" :min-height="192"/>

@@ -126,20 +126,32 @@
     />
 
     <!-- 添加或修改我司收款账户对话框 -->
-    <el-dialog :title="title" :visible.sync="open" append-to-body width="500px">
+    <el-dialog :title="title" :visible.sync="open" append-to-body width="75vw">
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="收款账户" prop="account">
-          <el-input v-model="form.account" placeholder="请输入收款账户"/>
-        </el-form-item>
-        <el-form-item label="账户名称" prop="accountName">
-          <el-input v-model="form.accountName" placeholder="请输入账户名称"/>
-        </el-form-item>
-        <el-form-item label="账户全称" prop="fullName">
-          <el-input v-model="form.fullName" placeholder="请输入账户全称"/>
-        </el-form-item>
-        <el-form-item label="开户行" prop="openBank">
-          <el-input v-model="form.openBank" placeholder="请输入开户行"/>
-        </el-form-item>
+
+        <el-row :gutter="20">
+          <el-col :span="6">
+            <el-form-item label="收款账户" prop="account">
+              <el-input v-model="form.account" placeholder="请输入收款账户"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="账户名称" prop="accountName">
+              <el-input v-model="form.accountName" placeholder="请输入账户名称"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="账户全称" prop="fullName">
+              <el-input v-model="form.fullName" placeholder="请输入账户全称"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="开户行" prop="openBank">
+              <el-input v-model="form.openBank" placeholder="请输入开户行"/>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        
         <el-form-item label="备注">
           <editor v-model="form.remark" :min-height="192"/>
         </el-form-item>

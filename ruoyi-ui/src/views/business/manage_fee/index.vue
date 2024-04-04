@@ -132,35 +132,54 @@
     />
 
     <!-- 添加或修改管理费用对话框 -->
-    <el-dialog :title="title" :visible.sync="open" append-to-body width="500px">
+    <el-dialog :title="title" :visible.sync="open" append-to-body width="75vw">
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
-        <el-form-item label="费用名称" prop="title">
-          <el-input v-model="form.title" placeholder="请输入费用名称"/>
-        </el-form-item>
-        <el-form-item label="费用类型" prop="manageFeeType">
-          <el-select v-model="form.manageFeeType" placeholder="请选择费用类型">
-            <el-option
-              v-for="dict in dict.type.jiayuhua_manage_fee_type"
-              :key="dict.value"
-              :label="dict.label"
-              :value="dict.value"
-            ></el-option>
-          </el-select>
-        </el-form-item>
-        <el-form-item label="总金额" prop="totalAmount">
-          <el-input v-model="form.totalAmount" placeholder="请输入总金额"/>
-        </el-form-item>
-        <el-form-item label="实付金额" prop="paymentAmount">
-          <el-input v-model="form.paymentAmount" placeholder="请输入实付金额"/>
-        </el-form-item>
-        <el-form-item label="费用日期" prop="feeDate">
-          <el-date-picker v-model="form.feeDate"
-                          clearable
-                          placeholder="请选择费用日期"
-                          type="date"
-                          value-format="yyyy-MM-dd">
-          </el-date-picker>
-        </el-form-item>
+
+        <el-row :gutter="20">
+          <el-col :span="6">
+            <el-form-item label="费用名称" prop="title">
+              <el-input v-model="form.title" placeholder="请输入费用名称"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="费用类型" prop="manageFeeType">
+              <el-select v-model="form.manageFeeType" placeholder="请选择费用类型">
+                <el-option
+                  v-for="dict in dict.type.jiayuhua_manage_fee_type"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="费用日期" prop="feeDate">
+              <el-date-picker v-model="form.feeDate"
+                              clearable
+                              placeholder="请选择费用日期"
+                              type="date"
+                              value-format="yyyy-MM-dd">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="6">
+            <el-form-item label="总金额" prop="totalAmount">
+              <el-input v-model="form.totalAmount" placeholder="请输入总金额"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="实付金额" prop="paymentAmount">
+              <el-input v-model="form.paymentAmount" placeholder="请输入实付金额"/>
+            </el-form-item>
+          </el-col>
+
+        </el-row>
+
+
         <el-form-item label="备注">
           <editor v-model="form.remark" :min-height="192"/>
         </el-form-item>

@@ -144,11 +144,11 @@
     />
 
     <!-- 添加或修改销售订单对话框 -->
-    <el-dialog :title="title" :visible.sync="open" append-to-body width="80vw">
+    <el-dialog :title="title" :visible.sync="open" append-to-body width="75vw">
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
           <el-col :span="6">
-            <el-form-item label="销售订单编号" prop="salesOrderNo">
+            <el-form-item label="销售订单" prop="salesOrderNo">
               <el-input v-model="form.salesOrderNo" placeholder="请输入销售订单编号"/>
             </el-form-item>
           </el-col>
@@ -165,7 +165,6 @@
                 />
               </div>
             </el-form-item>
-
           </el-col>
           <el-col :span="6">
             <el-form-item label="销售订单状态" prop="orderStatus">
@@ -179,7 +178,6 @@
               </el-select>
             </el-form-item>
           </el-col>
-
         </el-row>
 
         <el-row :gutter="20">

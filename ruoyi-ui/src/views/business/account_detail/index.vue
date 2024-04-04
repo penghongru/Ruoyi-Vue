@@ -127,23 +127,41 @@
     />
 
     <!-- 添加或修改账户明细对话框 -->
-    <el-dialog :title="title" :visible.sync="open" append-to-body width="500px">
+    <el-dialog :title="title" :visible.sync="open" append-to-body width="75vw">
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
-        <el-form-item label="付款账户" prop="paymentAccount">
-          <el-input v-model="form.paymentAccount" placeholder="请输入付款账户"/>
-        </el-form-item>
-        <el-form-item label="付款账户名称" prop="paymentName">
-          <el-input v-model="form.paymentName" placeholder="请输入付款账户名称"/>
-        </el-form-item>
-        <el-form-item label="收款账户" prop="receiveAccount">
-          <el-input v-model="form.receiveAccount" placeholder="请输入收款账户"/>
-        </el-form-item>
-        <el-form-item label="收款账户名称" prop="receiveName">
-          <el-input v-model="form.receiveName" placeholder="请输入收款账户名称"/>
-        </el-form-item>
-        <el-form-item label="金额" prop="amount">
-          <el-input v-model="form.amount" placeholder="请输入金额"/>
-        </el-form-item>
+        <el-row :gutter="20">
+          <el-col :span="6">
+            <el-form-item label="付款账户" prop="paymentAccount">
+              <el-input v-model="form.paymentAccount" placeholder="请输入付款账户"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="付款账户名称" prop="paymentName">
+              <el-input v-model="form.paymentName" placeholder="请输入付款账户名称"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="收款账户" prop="receiveAccount">
+              <el-input v-model="form.receiveAccount" placeholder="请输入收款账户"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="收款账户名称" prop="receiveName">
+              <el-input v-model="form.receiveName" placeholder="请输入收款账户名称"/>
+            </el-form-item>
+          </el-col>
+
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="6">
+            <el-form-item label="金额" prop="amount">
+              <el-input v-model="form.amount" placeholder="请输入金额"/>
+            </el-form-item>
+          </el-col>
+
+        </el-row>
+
+
         <el-form-item label="备注">
           <editor v-model="form.remark" :min-height="192"/>
         </el-form-item>
