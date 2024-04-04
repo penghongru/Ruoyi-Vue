@@ -107,14 +107,11 @@
       ref="multipleTable"
       v-loading="loading" :data="qualityList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
-      <!--      <el-table-column align="center" label="质量ID" prop="qualityId"/>-->
-      <!--      <el-table-column align="center" label="集装箱id" prop="containerId"/>-->
       <el-table-column align="center" label="集装箱编号" prop="containerNo"/>
       <el-table-column align="center" label="水分" prop="moisture"/>
       <el-table-column align="center" label="容重" prop="testWeight"/>
       <el-table-column align="center" label="霉变" prop="mildew"/>
       <el-table-column align="center" label="毒素" prop="toxin"/>
-      <el-table-column align="center" label="费用信息" prop="feeInfo"/>
       <el-table-column align="center" label="备注" prop="remark"/>
       <el-table-column align="center" class-name="small-padding fixed-width" label="操作"
                        v-if="ControlsButtonStatus==='1'">
@@ -190,11 +187,7 @@
               <el-input v-model="form.toxin" placeholder="请输入内容" type="textarea"/>
             </el-form-item>
           </el-col>
-          <el-col :span="24">
-            <el-form-item label="费用信息" prop="feeInfo">
-              <el-input v-model="form.feeInfo" placeholder="请输入内容" type="textarea"/>
-            </el-form-item>
-          </el-col>
+
         </el-row>
         <el-row :gutter="20">
           <el-col :span="20">

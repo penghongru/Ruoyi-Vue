@@ -607,20 +607,18 @@ export default {
         this.restQualityStatus('1')
         this.restPoundStatus('1')
         this.restContainerExceptionStatus('1')
-        if (this.form.feeInfo === null) {
+        if (this.form.feeInfo === null || this.form.feeInfo === '') {
           this.$nextTick(() => {
             this.$refs.feeInfo.setFeeInfoList(this.defaultFeeInfoList);
+            this.$refs.CalculateExpenseRef.setSumFeeInfos(null);
           })
         } else {
           this.$nextTick(() => {
             // console.log('JSON', JSON.parse(this.form.feeInfo))
             this.$refs.feeInfo.setFeeInfoList(JSON.parse(this.form.feeInfo));
+            this.$refs.CalculateExpenseRef.setSumFeeInfos(this.form.sumFeeInfos);
           })
         }
-        this.$nextTick(() => {
-          // console.log('JSON', JSON.parse(this.form.feeInfo))
-          this.$refs.CalculateExpenseRef.setSumFeeInfos(this.form.sumFeeInfos);
-        })
         this.open = true;
         this.title = "修改集装箱";
       });

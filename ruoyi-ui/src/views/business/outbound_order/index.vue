@@ -97,8 +97,6 @@
               @selection-change="handleSelectionChange"
               @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
-      <!--      <el-table-column align="center" label="出库单ID" prop="outboundOrderId"/>-->
-      <!--      <el-table-column align="center" label="仓库id" prop="companyId"/>-->
       <el-table-column label="出库单编号" align="center" prop="outboundOrderNo" width="220"/>
       <el-table-column align="center" label="仓库名称" prop="companyName" width="220"/>
       <el-table-column align="center" label="商品名称" prop="productName" width="220"/>

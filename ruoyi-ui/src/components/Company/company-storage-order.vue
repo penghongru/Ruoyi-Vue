@@ -60,6 +60,7 @@
               @cell-click="tabClick"
     >
       <el-table-column align="center" type="selection" width="55"/>
+      <el-table-column label="入库单编号" align="center" prop="storageOrderNo" width="220"/>
       <el-table-column align="center" label="仓库名称" prop="companyName" width="220"/>
       <el-table-column align="center" label="入库日期" prop="storageDate" width="180">
         <template v-slot="scope">

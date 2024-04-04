@@ -95,7 +95,7 @@
           <span>{{ parseTime(scope.row.paymentDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      
+
       <el-table-column align="center" label="供应商出库时间" prop="supplierOutboundDate" width="180">
         <template v-slot="scope">
           <span>{{ parseTime(scope.row.supplierOutboundDate, '{y}-{m}-{d}') }}</span>
@@ -417,7 +417,7 @@ export default {
 
 
       }).then(() => {
-        this.$modal.msgSuccess("删除成功");
+        this.$modal.msgSuccess("移除成功");
       }).catch(() => {
       });
     },
