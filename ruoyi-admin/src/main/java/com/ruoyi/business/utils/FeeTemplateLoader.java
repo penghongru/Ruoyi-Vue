@@ -23,6 +23,7 @@ public class FeeTemplateLoader {
     private static String transportTemplate;
     private static String containerTemplate;
     private static String salesOrderTemplate;
+    private static String salesFeeTemplate;
 
     public static String financeAgreementTemplate() {
         if (StringUtils.isBlank(financeAgreementTemplate)) {
@@ -78,6 +79,13 @@ public class FeeTemplateLoader {
             salesOrderTemplate = loadTemplate("template/fee-info/sales-order/feeInfo.json");
         }
         return salesOrderTemplate;
+    }
+
+    public static String salesFeeTemplate() {
+        if (StringUtils.isBlank(salesFeeTemplate)) {
+            salesFeeTemplate = loadTemplate("template/fee-info/sales-order/salesInfo.json");
+        }
+        return salesFeeTemplate;
     }
 
 

@@ -45,6 +45,13 @@ public class SalesOrderController extends BaseController {
         }));
     }
 
+    @ApiOperation("获取销售收入模版")
+    @GetMapping("/salesInfo/template")
+    public AjaxResult getSalesInfoTemplate() {
+        return AjaxResult.success(JSONObject.parseObject(FeeTemplateLoader.salesFeeTemplate(), new TypeReference<Map>() {
+        }));
+    }
+
     @ApiOperation("删除销售单关联的集装箱")
     @PostMapping("/container/delete/{salesOrderId}/{containerIds}")
     public AjaxResult deleteContainer(@PathVariable("salesOrderId") Long salesOrderId, @PathVariable("containerIds") String containerIds) {

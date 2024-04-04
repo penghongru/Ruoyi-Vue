@@ -1,0 +1,63 @@
+{
+  "feeTypes": [
+    "固定值",
+    "按数量计费"
+  ],
+  "sumTypes": [
+    "商品数量",
+    "天数",
+    "集装箱数量"
+  ],
+  "diffType": [
+    "商品数量",
+    "集装箱数量"
+  ],
+  "feeInfoList": [
+    {
+      "feeName": "销售单价",
+      "sumType": "",
+      "feeType": "按数量计费",
+      "diff": "商品数量",
+      "originName": null,
+      "originId": null,
+      "stepList": [
+        {
+          "start": 0,
+          "end": 99999999,
+          "value": 0
+        }
+      ]
+    },
+    {
+      "feeName": "预提资粮风险金",
+      "sumType": "",
+      "feeType": "固定值",
+      "diff": "",
+      "originName": null,
+      "originId": null,
+      "stepList": [
+        {
+          "start": 0,
+          "end": 99999999,
+          "value": 0
+        }
+      ]
+    },
+    {
+      "feeName": "预提资金利息",
+      "sumType": "",
+      "feeType": "固定值",
+      "diff": "",
+      "originName": null,
+      "originId": null,
+      "stepList": [
+        {
+          "start": 0,
+          "end": 99999999,
+          "value": 0
+        }
+      ]
+    }
+  ]
+}
+
