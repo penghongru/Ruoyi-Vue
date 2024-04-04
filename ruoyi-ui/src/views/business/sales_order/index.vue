@@ -2,6 +2,15 @@
   <div class="app-container">
     <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small"
              v-if="QueryButtonStatus==='1'">
+      <el-form-item label="订单编号" prop="salesOrderNo">
+        <el-input
+          v-model="queryParams.salesOrderNo"
+          placeholder="请输入销售订单编号"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+
       <el-form-item label="销售客户id" prop="companyId" v-show="false">
         <el-input
           v-model="queryParams.companyId"
@@ -94,6 +103,7 @@
       <el-table-column align="center" type="selection" width="55"/>
       <!--      <el-table-column align="center" label="销售订单id" prop="salesOrderId"/>-->
       <!--      <el-table-column align="center" label="销售客户id" prop="companyId"/>-->
+      <el-table-column label="销售订单编号" align="center" prop="salesOrderNo" width="220"/>
       <el-table-column align="center" label="销售客户名称" prop="companyName"/>
       <el-table-column align="center" label="销售订单状态" prop="orderStatus">
         <template v-slot="scope">
@@ -137,6 +147,12 @@
     <el-dialog :title="title" :visible.sync="open" append-to-body width="80vw">
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
+          <el-col :span="6">
+            <el-form-item label="销售订单编号" prop="salesOrderNo">
+              <el-input v-model="form.salesOrderNo" placeholder="请输入销售订单编号"/>
+            </el-form-item>
+          </el-col>
+
           <el-col :span="6">
             <el-form-item label="销售客户" prop="companyName">
               <div style="width: 220px" @click="selectCompanyClick('0')">
@@ -419,6 +435,7 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
+        salesOrderNo: null,
         companyId: null,
         companyName: null,
         orderStatus: null,

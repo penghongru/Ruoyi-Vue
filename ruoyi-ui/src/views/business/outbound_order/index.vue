@@ -1,21 +1,24 @@
 <template>
   <div class="app-container">
     <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small">
-      <!--      <el-form-item label="仓库id" prop="companyId">-->
-      <!--        <el-input-->
-      <!--          v-model="queryParams.companyId"-->
-      <!--          clearable-->
-      <!--          placeholder="请输入仓库id"-->
-      <!--          @keyup.enter.native="handleQuery"-->
-      <!--        />-->
-      <!--      </el-form-item>-->
+      <el-form-item label="出库编号" prop="outboundOrderNo">
+        <el-input
+          v-model="queryParams.outboundOrderNo"
+          placeholder="请输入出库单编号"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+
+      <el-form-item label="仓库id" prop="companyId" v-show="false">
+        <el-input
+          v-model="queryParams.companyId"
+          clearable
+          placeholder="请输入仓库id"
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
       <el-form-item label="仓库名称" prop="companyName">
-        <!--        <el-input-->
-        <!--          v-model="queryParams.companyName"-->
-        <!--          clearable-->
-        <!--          placeholder="请输入仓库名称"-->
-        <!--          @keyup.enter.native="handleQuery"-->
-        <!--        />-->
         <div @click="selectCompanyClick('1')">
           <el-input
             v-model="queryParams.companyName"
@@ -96,15 +99,16 @@
       <el-table-column align="center" type="selection" width="55"/>
       <!--      <el-table-column align="center" label="出库单ID" prop="outboundOrderId"/>-->
       <!--      <el-table-column align="center" label="仓库id" prop="companyId"/>-->
+      <el-table-column label="出库单编号" align="center" prop="outboundOrderNo" width="220"/>
       <el-table-column align="center" label="仓库名称" prop="companyName" width="220"/>
       <el-table-column align="center" label="商品名称" prop="productName" width="220"/>
-      <el-table-column align="center" label="商品总数量" prop="productTotal"/>
+      <el-table-column align="center" label="商品总数量" prop="productTotal" width="100"/>
       <el-table-column align="center" label="出库日期" prop="outboundDate" width="180">
         <template v-slot="scope">
           <span>{{ parseTime(scope.row.outboundDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column align="center" label="出库单状态" prop="orderStatus">
+      <el-table-column align="center" label="出库单状态" prop="orderStatus" width="100">
         <template v-slot="scope">
           <dict-tag :options="dict.type.jiayuhua_warehouse_status" :value="scope.row.orderStatus"/>
         </template>
@@ -147,7 +151,7 @@
         <el-row :gutter="20">
           <el-col :span="6">
             <el-form-item label="仓库名称" prop="companyName">
-              <div @click="selectCompanyClick('0')" style="width: 220px">
+              <div @click="selectCompanyClick('0')" style="width: 195px">
                 <el-input
                   v-model="form.companyName"
                   placeholder="请输入仓库名称"
@@ -181,6 +185,11 @@
 
         <el-row :gutter="20">
           <el-col :span="6">
+            <el-form-item label="出库单编号" prop="outboundOrderNo">
+              <el-input v-model="form.outboundOrderNo" placeholder="请输入出库单编号"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
             <el-form-item label="出库日期" prop="outboundDate">
               <el-date-picker v-model="form.outboundDate"
                               clearable
@@ -192,7 +201,7 @@
           </el-col>
           <el-col :span="6">
             <el-form-item prop="orderStatus" label="出库单状态">
-              <el-select v-model="form.transportType" clearable placeholder="出库单状态">
+              <el-select v-model="form.orderStatus" clearable placeholder="出库单状态">
                 <el-option
                   v-for="dict in dict.type.jiayuhua_warehouse_status"
                   :key="dict.value"
@@ -355,6 +364,7 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
+        outboundOrderNo: null,
         companyId: null,
         companyName: null,
         outboundDate: null,
@@ -398,6 +408,7 @@ export default {
       this.form = {
         outboundOrderId: null,
         companyId: null,
+        outboundOrderNo: null,
         companyName: null,
         outboundDate: null,
         orderStatus: null,
@@ -451,34 +462,41 @@ export default {
     /** 修改按钮操作 */
     handleUpdate(row) {
       this.reset();
-      const outboundOrderId = row.outboundOrderId || this.ids
+      const outboundOrderId = row.outboundOrderId || this.ids;
       getOutbound_order(outboundOrderId).then(response => {
-        this.form = response.data;
-        console.log('出库单数据', response.data)
-        this.purchaseOrdersList = response.data.purchaseOrders
-        this.storageOrderList = response.data.storageWrappers
-        this.containerList = response.data.containers
-        this.storageOrderProductId = response.data.productId
-        this.storageOrderCompanyId = response.data.companyId
-        if (this.form.feeInfo === null || this.form.feeInfo === '') {
-          this.$nextTick(() => {
-            this.$refs.feeInfo.setFeeInfoList(this.defaultFeeInfoList);
-          })
+        const data = response.data;
+        console.log('出库单数据', data);
+        this.form = data;
+        this.purchaseOrdersList = data.purchaseOrders;
+        this.storageOrderList = data.storageWrappers;
+        this.containerList = data.containers;
+        this.storageOrderProductId = data.productId;
+        this.storageOrderCompanyId = data.companyId;
 
+        // 设置 SumFeeInfos
+        const sumFeeInfos = data.sumFeeInfos;
+        if (!sumFeeInfos) {
           this.$nextTick(() => {
-            // console.log('JSON', JSON.parse(this.form.feeInfo))
             this.$refs.CalculateExpenseRef.setSumFeeInfos(null);
-          })
+          });
         } else {
           this.$nextTick(() => {
-            // console.log('JSON', JSON.parse(this.form.feeInfo))
-            this.$refs.feeInfo.setFeeInfoList(JSON.parse(this.form.feeInfo));
-          })
-          this.$nextTick(() => {
-            // console.log('JSON', JSON.parse(this.form.feeInfo))
-            this.$refs.CalculateExpenseRef.setSumFeeInfos(this.form.sumFeeInfos);
-          })
+            this.$refs.CalculateExpenseRef.setSumFeeInfos(sumFeeInfos);
+          });
         }
+
+        // 设置 FeeInfoList
+        const feeInfo = data.feeInfo;
+        if (!feeInfo) {
+          this.$nextTick(() => {
+            this.$refs.feeInfo.setFeeInfoList(this.defaultFeeInfoList);
+          });
+        } else {
+          this.$nextTick(() => {
+            this.$refs.feeInfo.setFeeInfoList(JSON.parse(feeInfo));
+          });
+        }
+
         this.open = true;
         this.title = "修改出库单";
       });
