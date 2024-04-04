@@ -164,7 +164,9 @@ public class CalculateService {
         // 统计总费用
         SumFeeInfo total = new SumFeeInfo();
         total.setFeeName("总计");
-        total.setValue(sumFeeInfos.stream().mapToDouble(SumFeeInfo::getValue).sum());
+        total.setValue(sumFeeInfos.stream()
+                .filter(sumFeeInfo -> Objects.nonNull(sumFeeInfo.getValue()))
+                .mapToDouble(SumFeeInfo::getValue).sum());
         sumFeeInfos.add(total);
         outboundOrderWrapper.setSumFeeInfos(sumFeeInfos);
     }
@@ -275,8 +277,10 @@ public class CalculateService {
 
 
     public List<FeeInfo> parseFeeInfo(String feeInfo) {
-        return JSONObject.parseObject(feeInfo, new TypeReference<List<FeeInfo>>() {
-        });
+        return Optional.ofNullable(feeInfo)
+                .map(jsonStr -> JSONObject.parseObject(feeInfo, new TypeReference<List<FeeInfo>>() {
+                }))
+                .orElse(Collections.emptyList());
     }
 
 
