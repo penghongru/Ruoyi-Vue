@@ -8,6 +8,7 @@ import com.ruoyi.business.mapper.PaymentBillMapper;
 import com.ruoyi.business.service.*;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.StringUtils;
+import org.apache.commons.collections.CollectionUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -82,8 +83,13 @@ public class PaymentBillServiceImpl implements IPaymentBillService {
             paymentBill.setOriginName(originName);
             paymentBill.setCompanyId(sumFeeInfos.stream().findFirst().map(SumFeeInfo::getOriginId).orElse(0L));
             paymentBill.setCompanyName(sumFeeInfos.stream().findFirst().map(SumFeeInfo::getOriginName).orElse(StringUtils.EMPTY));
-            paymentBill.setTotalAmount(sumFeeInfos.stream().mapToDouble(SumFeeInfo::getValue).sum());
-            insertPaymentBill(paymentBill);
+            List<PaymentBill> paymentBills = paymentBillMapper.selectPaymentBillList(paymentBill);
+            if (CollectionUtils.isEmpty(paymentBills)) {
+                paymentBill.setTotalAmount(sumFeeInfos.stream().mapToDouble(SumFeeInfo::getValue).sum());
+                insertPaymentBill(paymentBill);
+            } else {
+                refreshFeeInfo(paymentBill);
+            }
             count++;
         }
         return count;
