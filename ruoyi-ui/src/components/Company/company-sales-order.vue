@@ -111,11 +111,13 @@
     <el-table v-loading="loading" :data="sales_orderList" @selection-change="handleSelectionChange"
               @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
-      <el-table-column align="center" label="销售订单id" prop="salesOrderId"/>
-      <el-table-column align="center" label="销售客户id" prop="companyId"/>
+      <el-table-column label="销售订单编号" align="center" prop="salesOrderNo" width="220"/>
       <el-table-column align="center" label="销售客户名称" prop="companyName"/>
-      <el-table-column align="center" label="销售订单状态" prop="orderStatus"/>
-      <el-table-column align="center" label="费用信息" prop="feeInfo"/>
+      <el-table-column align="center" label="销售订单状态" prop="orderStatus">
+        <template v-slot="scope">
+          <dict-tag :options="dict.type.jiayuhua_sales_order_status" :value="scope.row.orderStatus"/>
+        </template>
+      </el-table-column>
       <el-table-column align="center" label="备注" prop="remark"/>
       <el-table-column align="center" class-name="small-padding fixed-width" label="操作"
                        v-if="ControlsButtonStatus==='1'">
@@ -254,6 +256,7 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
+        salesOrderNo: null,
         companyId: null,
         companyName: null,
         orderStatus: null,
@@ -296,6 +299,7 @@ export default {
       this.form = {
         salesOrderId: null,
         companyId: null,
+        salesOrderNo: null,
         companyName: null,
         orderStatus: null,
         feeInfo: null,

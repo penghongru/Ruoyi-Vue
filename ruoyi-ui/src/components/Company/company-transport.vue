@@ -144,7 +144,7 @@
     <el-table v-loading="loading" :data="transportList" @selection-change="handleSelectionChange"
               @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55" v-if="selectionStatus==='1'"/>
-      <el-table-column align="center" label="运输ID" prop="transportId"/>
+      <el-table-column align="center" label="运输编号" prop="transportNo"/>
       <el-table-column align="center" label="运输类型" prop="transportType">
         <template v-slot="scope">
           <dict-tag :options="dict.type.jiayuhua_transport_company_type" :value="scope.row.transportType"/>
@@ -155,10 +155,9 @@
           <dict-tag :options="dict.type.jiayuhua_transport_condition" :value="scope.row.transportStatus"/>
         </template>
       </el-table-column>
-      <el-table-column align="center" label="运输编号" prop="transportNo"/>
       <el-table-column align="center" label="起点" prop="startPoint"/>
       <el-table-column align="center" label="终点" prop="endPoint"/>
-      <el-table-column align="center" label="运输公司id" prop="companyId"/>
+      
       <el-table-column align="center" label="运输公司名称" prop="companyName"/>
       <el-table-column align="center" label="备注" prop="remark"/>
       <el-table-column align="center" class-name="small-padding fixed-width" label="操作"

@@ -139,10 +139,8 @@
 
     <el-table v-loading="loading" :data="poundList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
-      <el-table-column align="center" label="磅单ID" prop="poundId"/>
-      <el-table-column align="center" label="集装箱ID" prop="containerId"/>
-      <el-table-column align="center" label="集装箱箱号" prop="containerNo"/>
       <el-table-column align="center" label="磅单编号" prop="poundNo"/>
+      <el-table-column align="center" label="集装箱箱号" prop="containerNo"/>
       <el-table-column align="center" label="磅重集装箱数量" prop="poundContainerCount"/>
       <el-table-column align="center" label="称重时间" prop="poundDate" width="180">
         <template v-slot="scope">
@@ -150,7 +148,7 @@
         </template>
       </el-table-column>
       <el-table-column align="center" label="磅重数量" prop="poundWeight"/>
-      <el-table-column align="center" label="磅重异常" prop="poundException"/>
+      <!--      <el-table-column align="center" label="磅重异常" prop="poundException"/>-->
       <el-table-column align="center" label="磅单类型" prop="poundType">
         <template v-slot="scope">
           <dict-tag :options="dict.type.jiayuhua_pound_type" :value="scope.row.poundType"/>
@@ -161,7 +159,6 @@
           <dict-tag :options="dict.type.jiayuhua_pound_exception_status" :value="scope.row.exceptionStatus"/>
         </template>
       </el-table-column>
-      <!--      <el-table-column align="center" label="负责人id" prop="principalId"/>-->
       <el-table-column align="center" label="负责人名称" prop="principleName"/>
       <el-table-column align="center" label="备注" prop="remark"/>
       <el-table-column align="center" class-name="small-padding fixed-width" label="操作"
@@ -204,7 +201,6 @@
               <div style="width: 215px">
                 <el-input v-model="form.poundNo" placeholder="请输入磅单编号"/>
               </div>
-
             </el-form-item>
           </el-col>
           <el-col :span="6">

@@ -12,30 +12,30 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="账户" prop="bankAccount">
-        <el-input
-          v-model="queryParams.bankAccount"
-          placeholder="请输入收款账户"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="账户名称" prop="bankName">
-        <el-input
-          v-model="queryParams.bankName"
-          placeholder="请输入收款账户名称"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="账户开户行" prop="bankCreate">
-        <el-input
-          v-model="queryParams.bankCreate"
-          placeholder="请输入收款账户开户行"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
+      <!--      <el-form-item label="账户" prop="bankAccount">-->
+      <!--        <el-input-->
+      <!--          v-model="queryParams.bankAccount"-->
+      <!--          placeholder="请输入收款账户"-->
+      <!--          clearable-->
+      <!--          @keyup.enter.native="handleQuery"-->
+      <!--        />-->
+      <!--      </el-form-item>-->
+      <!--      <el-form-item label="账户名称" prop="bankName">-->
+      <!--        <el-input-->
+      <!--          v-model="queryParams.bankName"-->
+      <!--          placeholder="请输入收款账户名称"-->
+      <!--          clearable-->
+      <!--          @keyup.enter.native="handleQuery"-->
+      <!--        />-->
+      <!--      </el-form-item>-->
+      <!--      <el-form-item label="账户开户行" prop="bankCreate">-->
+      <!--        <el-input-->
+      <!--          v-model="queryParams.bankCreate"-->
+      <!--          placeholder="请输入收款账户开户行"-->
+      <!--          clearable-->
+      <!--          @keyup.enter.native="handleQuery"-->
+      <!--        />-->
+      <!--      </el-form-item>-->
       <el-form-item label="税号" prop="taxId">
         <el-input
           v-model="queryParams.taxId"
@@ -44,14 +44,14 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="公司名称" prop="companyName">
-        <el-input
-          v-model="queryParams.companyName"
-          placeholder="请输入公司名称"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
+      <!--      <el-form-item label="公司名称" prop="companyName">-->
+      <!--        <el-input-->
+      <!--          v-model="queryParams.companyName"-->
+      <!--          placeholder="请输入公司名称"-->
+      <!--          clearable-->
+      <!--          @keyup.enter.native="handleQuery"-->
+      <!--        />-->
+      <!--      </el-form-item>-->
       <template v-if="type === '0'">
         <el-form-item label="许可有效期">
           <el-date-picker
@@ -66,28 +66,28 @@
         </el-form-item>
       </template>
       <template v-if="type === '1'">
-        <el-form-item label="协议有效期">
-          <el-date-picker
-            v-model="daterangeAgreementAvailableDate"
-            style="width: 240px"
-            value-format="yyyy-MM-dd"
-            type="daterange"
-            range-separator="-"
-            start-placeholder="开始日期"
-            end-placeholder="结束日期"
-          ></el-date-picker>
-        </el-form-item>
-        <el-form-item label="付款委托有效期">
-          <el-date-picker
-            v-model="daterangePaymentAvailableDate"
-            style="width: 240px"
-            value-format="yyyy-MM-dd"
-            type="daterange"
-            range-separator="-"
-            start-placeholder="开始日期"
-            end-placeholder="结束日期"
-          ></el-date-picker>
-        </el-form-item>
+        <!--        <el-form-item label="协议有效期">-->
+        <!--          <el-date-picker-->
+        <!--            v-model="daterangeAgreementAvailableDate"-->
+        <!--            style="width: 240px"-->
+        <!--            value-format="yyyy-MM-dd"-->
+        <!--            type="daterange"-->
+        <!--            range-separator="-"-->
+        <!--            start-placeholder="开始日期"-->
+        <!--            end-placeholder="结束日期"-->
+        <!--          ></el-date-picker>-->
+        <!--        </el-form-item>-->
+        <!--        <el-form-item label="付款委托有效期">-->
+        <!--          <el-date-picker-->
+        <!--            v-model="daterangePaymentAvailableDate"-->
+        <!--            style="width: 240px"-->
+        <!--            value-format="yyyy-MM-dd"-->
+        <!--            type="daterange"-->
+        <!--            range-separator="-"-->
+        <!--            start-placeholder="开始日期"-->
+        <!--            end-placeholder="结束日期"-->
+        <!--          ></el-date-picker>-->
+        <!--        </el-form-item>-->
       </template>
       <template v-if="type === '2'">
 
@@ -139,73 +139,73 @@
       <template v-if="type === '10'">
 
       </template>
-      <el-form-item label="法人" prop="legalPerson">
-        <el-input
-          v-model="queryParams.legalPerson"
-          placeholder="请输入法人"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="业务联系人" prop="businessContract">
-        <el-input
-          v-model="queryParams.businessContract"
-          placeholder="请输入业务联系人"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="业务联系电话" prop="businessPhone">
-        <el-input
-          v-model="queryParams.businessPhone"
-          placeholder="请输入业务联系电话"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="财务联系人" prop="financeContract">
-        <el-input
-          v-model="queryParams.financeContract"
-          placeholder="请输入财务联系人"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="财务联系电话" prop="financePhone">
-        <el-input
-          v-model="queryParams.financePhone"
-          placeholder="请输入财务联系电话"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="邮箱" prop="email">
-        <el-input
-          v-model="queryParams.email"
-          placeholder="请输入邮箱"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="注册时间">
-        <el-date-picker
-          v-model="daterangeRegisterTime"
-          style="width: 240px"
-          value-format="yyyy-MM-dd"
-          type="daterange"
-          range-separator="-"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-        ></el-date-picker>
-      </el-form-item>
-      <el-form-item label="传真" prop="fax">
-        <el-input
-          v-model="queryParams.fax"
-          placeholder="请输入传真"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
+      <!--      <el-form-item label="法人" prop="legalPerson">-->
+      <!--        <el-input-->
+      <!--          v-model="queryParams.legalPerson"-->
+      <!--          placeholder="请输入法人"-->
+      <!--          clearable-->
+      <!--          @keyup.enter.native="handleQuery"-->
+      <!--        />-->
+      <!--      </el-form-item>-->
+      <!--      <el-form-item label="业务联系人" prop="businessContract">-->
+      <!--        <el-input-->
+      <!--          v-model="queryParams.businessContract"-->
+      <!--          placeholder="请输入业务联系人"-->
+      <!--          clearable-->
+      <!--          @keyup.enter.native="handleQuery"-->
+      <!--        />-->
+      <!--      </el-form-item>-->
+      <!--      <el-form-item label="业务联系电话" prop="businessPhone">-->
+      <!--        <el-input-->
+      <!--          v-model="queryParams.businessPhone"-->
+      <!--          placeholder="请输入业务联系电话"-->
+      <!--          clearable-->
+      <!--          @keyup.enter.native="handleQuery"-->
+      <!--        />-->
+      <!--      </el-form-item>-->
+      <!--      <el-form-item label="财务联系人" prop="financeContract">-->
+      <!--        <el-input-->
+      <!--          v-model="queryParams.financeContract"-->
+      <!--          placeholder="请输入财务联系人"-->
+      <!--          clearable-->
+      <!--          @keyup.enter.native="handleQuery"-->
+      <!--        />-->
+      <!--      </el-form-item>-->
+      <!--      <el-form-item label="财务联系电话" prop="financePhone">-->
+      <!--        <el-input-->
+      <!--          v-model="queryParams.financePhone"-->
+      <!--          placeholder="请输入财务联系电话"-->
+      <!--          clearable-->
+      <!--          @keyup.enter.native="handleQuery"-->
+      <!--        />-->
+      <!--      </el-form-item>-->
+      <!--      <el-form-item label="邮箱" prop="email">-->
+      <!--        <el-input-->
+      <!--          v-model="queryParams.email"-->
+      <!--          placeholder="请输入邮箱"-->
+      <!--          clearable-->
+      <!--          @keyup.enter.native="handleQuery"-->
+      <!--        />-->
+      <!--      </el-form-item>-->
+      <!--      <el-form-item label="注册时间">-->
+      <!--        <el-date-picker-->
+      <!--          v-model="daterangeRegisterTime"-->
+      <!--          style="width: 240px"-->
+      <!--          value-format="yyyy-MM-dd"-->
+      <!--          type="daterange"-->
+      <!--          range-separator="-"-->
+      <!--          start-placeholder="开始日期"-->
+      <!--          end-placeholder="结束日期"-->
+      <!--        ></el-date-picker>-->
+      <!--      </el-form-item>-->
+      <!--      <el-form-item label="传真" prop="fax">-->
+      <!--        <el-input-->
+      <!--          v-model="queryParams.fax"-->
+      <!--          placeholder="请输入传真"-->
+      <!--          clearable-->
+      <!--          @keyup.enter.native="handleQuery"-->
+      <!--        />-->
+      <!--      </el-form-item>-->
       <el-form-item label="负责人名称" prop="responsePersonName">
         <div @click="selectUserClick('1')">
           <el-input

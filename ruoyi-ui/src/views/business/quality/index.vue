@@ -107,8 +107,6 @@
       ref="multipleTable"
       v-loading="loading" :data="qualityList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
-      <el-table-column align="center" label="质量ID" prop="qualityId"/>
-      <el-table-column align="center" label="集装箱id" prop="containerId"/>
       <el-table-column align="center" label="集装箱编号" prop="containerNo"/>
       <el-table-column align="center" label="水分" prop="moisture"/>
       <el-table-column align="center" label="容重" prop="testWeight"/>

@@ -88,53 +88,14 @@
                     :value="scope.row.deliveryType"/>
         </template>
       </el-table-column>
-      <el-table-column align="center" label="采购费用信息" prop="purchaseFee" width="220px"/>
-      <!--      <el-table-column align="center" label="供应商ID" prop="supplierId"/>-->
       <el-table-column align="center" label="供应商名称" prop="supplierName" width="220px"/>
-      <!--      <el-table-column align="center" label="商品ID" prop="productId"/>-->
-      <!--      <el-table-column align="center" label="商品采购价" prop="productPrice"/>-->
       <el-table-column align="center" label="商品名称" prop="productName"/>
-      <el-table-column align="center" label="商品产地" prop="productLocation"/>
-      <el-table-column align="center" label="商品生产日期" prop="productDate" width="180">
-        <template v-slot="scope">
-          <span>{{ parseTime(scope.row.productDate, '{y}-{m}-{d}') }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column align="center" label="吹风" prop="airDry">
-        <template v-slot="scope">
-          <dict-tag :options="dict.type.sys_yes_no" :value="scope.row.airDry"/>
-        </template>
-      </el-table-column>
-      <el-table-column align="center" label="过筛" prop="filterPass">
-        <template v-slot="scope">
-          <dict-tag :options="dict.type.sys_yes_no" :value="scope.row.filterPass"/>
-        </template>
-      </el-table-column>
-      <el-table-column align="center" label="签约时间" prop="signDate" width="180">
-        <template v-slot="scope">
-          <span>{{ parseTime(scope.row.signDate, '{y}-{m}-{d}') }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column align="center" label="交货时间" prop="deliveryDate" width="180">
-        <template v-slot="scope">
-          <span>{{ parseTime(scope.row.deliveryDate, '{y}-{m}-{d}') }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column align="center" label="开票时间" prop="billDate" width="180">
-        <template v-slot="scope">
-          <span>{{ parseTime(scope.row.billDate, '{y}-{m}-{d}') }}</span>
-        </template>
-      </el-table-column>
       <el-table-column align="center" label="付款时间" prop="paymentDate" width="180">
         <template v-slot="scope">
           <span>{{ parseTime(scope.row.paymentDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column align="center" label="结算时间" prop="settleDate" width="180">
-        <template v-slot="scope">
-          <span>{{ parseTime(scope.row.settleDate, '{y}-{m}-{d}') }}</span>
-        </template>
-      </el-table-column>
+      
       <el-table-column align="center" label="供应商出库时间" prop="supplierOutboundDate" width="180">
         <template v-slot="scope">
           <span>{{ parseTime(scope.row.supplierOutboundDate, '{y}-{m}-{d}') }}</span>
@@ -145,7 +106,7 @@
           <span>{{ parseTime(scope.row.storageDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column align="center" label="不符合质量标准扣费" prop="deduction" width="220px"/>
+
 
       <el-table-column align="center" label="备注" prop="remark"/>
       <el-table-column align="center" class-name="small-padding fixed-width" label="操作" width="320px"

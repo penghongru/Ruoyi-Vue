@@ -1,12 +1,12 @@
 <template>
-  <company ModifyButtonStatus="1" type="9" VisitLogStatus="1"/>
+  <company :ModifyButtonStatus="'1'" :QueryButtonStatus="'1'" type="9" :VisitLogStatus="'1'"/>
 </template>
 
 <script>
 import Company from "@/components/Company/index.vue";
 
 export default {
-  name:"sales_customer",
+  name: "sales_customer",
   components: {Company},
   props: {
     // 数量限制
@@ -15,33 +15,31 @@ export default {
       default: false,
     },
     // 操作按钮状态 0/隐藏, 1/显示
-    ControlsButtonStatus:{
+    ControlsButtonStatus: {
       type: String,
       default: '0',
     },
     //增加按钮状态 0/隐藏, 1/显示
-    AddButtonStatus:{
+    AddButtonStatus: {
       type: String,
       default: '0',
     },
     //修改按钮状态 0/隐藏, 1/显示
-    ModifyButtonStatus:{
+    ModifyButtonStatus: {
       type: String,
       default: '0',
     },
     //查询按钮状态 0/隐藏, 1/显示
-    QueryButtonStatus:{
+    QueryButtonStatus: {
       type: String,
       default: '0',
     },
   },
-  data(){
-    return {
-
-    }
+  data() {
+    return {}
   },
-  methods:{
-    MotorcadeSelectList(row){
+  methods: {
+    MotorcadeSelectList(row) {
 
       this.$emit('onSingleSelectMotorcade', row)
     },

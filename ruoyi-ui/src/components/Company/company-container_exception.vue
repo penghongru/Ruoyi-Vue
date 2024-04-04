@@ -98,8 +98,7 @@
     <el-table v-loading="loading" :data="container_exceptionList" @selection-change="handleSelectionChange"
               @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
-      <el-table-column align="center" label="集装箱异常ID" prop="containerExceptionId"/>
-      <el-table-column align="center" label="集装箱id" prop="containerId"/>
+      
       <el-table-column align="center" label="集装箱编号" prop="containerNo"/>
       <el-table-column align="center" label="异常说明" prop="exceptionTitle"/>
       <el-table-column align="center" label="异常状态" prop="exceptionStatus">

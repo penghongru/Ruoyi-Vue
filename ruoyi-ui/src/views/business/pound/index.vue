@@ -30,39 +30,8 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="磅重集装箱数量" prop="poundContainerCount">
-        <el-input
-          v-model="queryParams.poundContainerCount"
-          clearable
-          placeholder="请输入磅重集装箱数量"
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="称重时间" prop="poundDate">
-        <el-date-picker v-model="queryParams.poundDate"
-                        clearable
-                        placeholder="请选择称重时间"
-                        type="date"
-                        value-format="yyyy-MM-dd">
-        </el-date-picker>
-      </el-form-item>
-      <el-form-item label="磅重数量" prop="poundWeight">
-        <el-input
-          v-model="queryParams.poundWeight"
-          clearable
-          placeholder="请输入磅重数量"
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="磅重异常" prop="poundException">
-        <el-input
-          v-model="queryParams.poundException"
-          clearable
-          placeholder="请输入磅重异常"
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="负责人id" prop="principalId">
+
+      <el-form-item label="负责人id" prop="principalId" v-show="false">
         <el-input
           v-model="queryParams.principalId"
           clearable
@@ -139,10 +108,8 @@
 
     <el-table v-loading="loading" :data="poundList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
-      <el-table-column align="center" label="磅单ID" prop="poundId"/>
-      <el-table-column align="center" label="集装箱ID" prop="containerId"/>
-      <el-table-column align="center" label="集装箱箱号" prop="containerNo"/>
       <el-table-column align="center" label="磅单编号" prop="poundNo"/>
+      <el-table-column align="center" label="集装箱箱号" prop="containerNo"/>
       <el-table-column align="center" label="磅重集装箱数量" prop="poundContainerCount"/>
       <el-table-column align="center" label="称重时间" prop="poundDate" width="180">
         <template v-slot="scope">

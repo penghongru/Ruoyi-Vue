@@ -83,22 +83,22 @@
       <!--          />-->
       <!--        </el-select>-->
       <!--      </el-form-item>-->
-      <el-form-item label="签约时间" prop="signDate">
-        <el-date-picker v-model="queryParams.signDate"
-                        clearable
-                        placeholder="请选择签约时间"
-                        type="date"
-                        value-format="yyyy-MM-dd">
-        </el-date-picker>
-      </el-form-item>
-      <el-form-item label="交货时间" prop="deliveryDate">
-        <el-date-picker v-model="queryParams.deliveryDate"
-                        clearable
-                        placeholder="请选择交货时间"
-                        type="date"
-                        value-format="yyyy-MM-dd">
-        </el-date-picker>
-      </el-form-item>
+      <!--      <el-form-item label="签约时间" prop="signDate">-->
+      <!--        <el-date-picker v-model="queryParams.signDate"-->
+      <!--                        clearable-->
+      <!--                        placeholder="请选择签约时间"-->
+      <!--                        type="date"-->
+      <!--                        value-format="yyyy-MM-dd">-->
+      <!--        </el-date-picker>-->
+      <!--      </el-form-item>-->
+      <!--      <el-form-item label="交货时间" prop="deliveryDate">-->
+      <!--        <el-date-picker v-model="queryParams.deliveryDate"-->
+      <!--                        clearable-->
+      <!--                        placeholder="请选择交货时间"-->
+      <!--                        type="date"-->
+      <!--                        value-format="yyyy-MM-dd">-->
+      <!--        </el-date-picker>-->
+      <!--      </el-form-item>-->
 
 
       <el-form-item>
