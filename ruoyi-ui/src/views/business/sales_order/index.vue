@@ -206,6 +206,13 @@
             <el-tab-pane label="费用统计" name="expenseStatistics">
               <CalculateExpense ref="CalculateExpenseRef"></CalculateExpense>
             </el-tab-pane>
+            <el-tab-pane label="费用收入信息" name="salesFeeInfo">
+              <FeeEditSales ref="salesFeeInfoRef" :fee-template="feeSalesTemplate"/>
+            </el-tab-pane>
+            <el-tab-pane label="费用收入统计" name="sumSalesFeeInfos">
+              <CalculateExpenseSales ref="sumSalesFeeInfosRef"></CalculateExpenseSales>
+            </el-tab-pane>
+
             <el-tab-pane label="评分">
               <el-row :gutter="20">
                 <el-col :span="8">
@@ -296,18 +303,26 @@ import {
   getSales_order,
   listSales_order,
   updateSales_order,
-  getSalesOrderTemplate
+  getSalesOrderTemplate,
+  getSalesInfoTemplate,
 } from "@/api/business/sales_order";
 import Company from "@/components/Company/index.vue";
+import FeeEditSales from "@/components/FeeEdit/index.vue";
 import FeeEdit from "@/components/FeeEdit/index.vue";
 import CalculateExpense from "@/components/CalculateExpense/index.vue";
+import CalculateExpenseSales from "@/components/CalculateExpense/index.vue";
+
 import User from "@/views/system/user/index.vue";
+import {getTransportTemplate} from "@/api/business/transport";
 
 export default {
   name: "Sales_order",
   components: {
     User,
-    CalculateExpense, FeeEdit,
+    CalculateExpense,
+    CalculateExpenseSales,
+    FeeEdit,
+    FeeEditSales,
     Company,
     companyContainer: () => import ("@/components/Company/company-container.vue"),
     companyContainerPurchase: () => import ("@/components/Company/company-container-purchase.vue"),
@@ -357,6 +372,9 @@ export default {
 
       feeTemplate: null,
       defaultFeeInfoList: null,
+
+      feeSalesTemplate: null,
+      defaultFeeSalesInfoList: null,
 
       //采购单数据
       purchaseOrdersList: [],
@@ -414,7 +432,8 @@ export default {
   },
   created() {
     this.getList();
-    this.getTemplate()
+    this.getTemplate();
+    this.getSalesTemplate();
   },
 
 
@@ -501,42 +520,82 @@ export default {
 
         this.$refs.CalculateExpenseRef.setSumFeeInfos(null);
       })
+
+      this.$nextTick(() => {
+        this.$refs.salesFeeInfoRef.setFeeInfoList(this.defaultFeeSalesInfoList);
+      })
+      this.$nextTick(() => {
+
+        this.$refs.sumSalesFeeInfosRef.setSumFeeInfos(null);
+      })
       this.title = "添加销售订单";
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
       this.reset();
-      const salesOrderId = row.salesOrderId || this.ids
+      this.markRest();
+      const salesOrderId = row.salesOrderId || this.ids;
       getSales_order(salesOrderId).then(response => {
         this.form = response.data;
-        this.containerList = response.data.containers
-        this.purchaseOrdersList = response.data.purchaseOrders
-        this.TransportList = response.data.transports
-        console.log('销售数据', response.data)
-        this.markAssign(JSON.parse(this.form.rankInfo))
-        if (this.form.feeInfo === null || this.form.feeInfo === '') {
+        this.containerList = response.data.containers;
+        this.purchaseOrdersList = response.data.purchaseOrders;
+        this.transportList = response.data.transports;
+        console.log('销售数据', response.data);
+
+        // 如果rankInfo字段不存在，则将所有字段标记为已修改状态
+        if (!this.form.rankInfo) {
+          this.markRest();
+        } else {
+          // 将字符串类型的rankInfo字段解析为JSON对象，并将所有字段标记为已分配状态
+          this.markAssign(JSON.parse(this.form.rankInfo));
+        }
+
+        // 如果feeInfo字段不存在，则将默认的费用信息列表赋值给费用信息组件
+        if (!this.form.feeInfo) {
           this.$nextTick(() => {
             this.$refs.feeInfo.setFeeInfoList(this.defaultFeeInfoList);
-          })
-
-
+          });
         } else {
+          // 将字符串类型的feeInfo字段解析为JSON对象，并赋值给费用信息组件
           this.$nextTick(() => {
-            // console.log('JSON', JSON.parse(this.form.feeInfo))
             this.$refs.feeInfo.setFeeInfoList(JSON.parse(this.form.feeInfo));
-          })
-
+          });
         }
-        if (this.form.sumFeeInfos === null || this.form.sumFeeInfos === '') {
+
+        // 如果sumFeeInfos字段不存在，则将null赋值给费用汇总组件
+        if (!this.form.sumFeeInfos) {
           this.$nextTick(() => {
-            // console.log('JSON', JSON.parse(this.form.feeInfo))
             this.$refs.CalculateExpenseRef.setSumFeeInfos(null);
-          })
+          });
         } else {
+          // 将sumFeeInfos字段赋值给费用汇总组件
           this.$nextTick(() => {
-            // console.log('JSON', JSON.parse(this.form.feeInfo))
             this.$refs.CalculateExpenseRef.setSumFeeInfos(this.form.sumFeeInfos);
-          })
+          });
+        }
+
+        // 如果salesFeeInfo字段不存在，则将默认的销售费用信息列表赋值给销售费用信息组件
+        if (!this.form.salesFeeInfo) {
+          this.$nextTick(() => {
+            this.$refs.salesFeeInfoRef.setFeeInfoList(this.defaultFeeSalesInfoList);
+          });
+        } else {
+          // 将字符串类型的salesFeeInfo字段解析为JSON对象，并赋值给销售费用信息组件
+          this.$nextTick(() => {
+            this.$refs.salesFeeInfoRef.setFeeInfoList(JSON.parse(this.form.salesFeeInfo));
+          });
+        }
+
+        // 如果sumSalesFeeInfos字段不存在，则将null赋值给销售费用汇总组件
+        if (!this.form.sumSalesFeeInfos) {
+          this.$nextTick(() => {
+            this.$refs.sumSalesFeeInfosRef.setSumFeeInfos(null);
+          });
+        } else {
+          // 将sumSalesFeeInfos字段赋值给销售费用汇总组件
+          this.$nextTick(() => {
+            this.$refs.sumSalesFeeInfosRef.setSumFeeInfos(this.form.sumSalesFeeInfos);
+          });
         }
         this.open = true;
         this.title = "修改销售订单";
@@ -547,6 +606,7 @@ export default {
       this.$refs["form"].validate(valid => {
         if (valid) {
           this.form.feeInfo = JSON.stringify(this.$refs.feeInfo.getFeeInfo());
+          this.form.salesFeeInfo = JSON.stringify(this.$refs.salesFeeInfoRef.getFeeInfo());
           this.form.rankInfo = JSON.stringify(this.markList)
           if (this.form.salesOrderId != null) {
             updateSales_order(this.form).then(response => {
@@ -636,6 +696,15 @@ export default {
       })
     },
 
+    /** 获取费用收入模版 **/
+    getSalesTemplate() {
+      getSalesInfoTemplate().then(response => {
+        this.feeSalesTemplate = response.data
+        console.log('费用模板', response.data)
+        this.defaultFeeSalesInfoList = this.feeSalesTemplate.feeInfoList;
+      })
+    },
+
     selectUserClick(type) {
       if (type === '0') {
         this.select.input = true;
@@ -660,8 +729,6 @@ export default {
     },
 
     markRest() {
-
-
       this.markList = {
         rankPersonName: null,//评价人
         rankPersonId: null,//评价人id

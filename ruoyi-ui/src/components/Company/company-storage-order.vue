@@ -257,8 +257,6 @@ export default {
   created() {
     this.getList();
   },
-
-
   computed: {
     query() {
       return [this.productId, this.companyId]
@@ -283,17 +281,8 @@ export default {
     }
   },
   methods: {
-
-
-    setCompanyId(companyId) {
-      // console.log('接受仓库id',companyId)
-      this.companyId = companyId;
-    },
-
-
     /** 查询入库单列表 */
     getList() {
-
       this.storage_orderList = this.storageOrders
       this.loading = false;
     },
@@ -336,12 +325,7 @@ export default {
       this.single = selection.length !== 1
       this.multiple = !selection.length
     },
-    // onRowClick(row) {
-    //   if (!this.singleSelect) {
-    //     return;
-    //   }
-    //   this.$emit('onSingleSelect', row)
-    // },
+
     /** 新增按钮操作 */
     handleAdd() {
       this.reset();
@@ -398,23 +382,6 @@ export default {
       this.dialog.selectStorage = true;
     },
 
-    onSelectStorageAgreementClick(type) {
-      if (type === '0') {
-        this.select.input = true;
-      } else if (type === '1') {
-        this.select.query = true;
-      }
-      this.dialog.selectStorageAgreement = true;
-    },
-    // onRowClick(row) {
-    //   if (!this.singleSelect) {
-    //     return;
-    //   }
-    //
-    //   this.$emit('onSingleSelect', row)
-    // },
-
-
     showStorageCompany(row) {
       if (this.select.input) {
         this.form.companyId = row.companyId;
@@ -441,22 +408,11 @@ export default {
     // 添加明细原因 row 当前行 column 当前列
     tabClick(row, column, cell, event) {
       switch (column.label) {
-        // case '原因说明':
-        //   this.tabClickIndex = row.index
-        //   this.tabClickLabel = column.label
-        //   break
         case '商品数量':
           this.tabClickIndex = row.index
           this.tabClickLabel = column.label
           break
-        // case '备注':
-        //   this.tabClickIndex = row.index
-        //   this.tabClickLabel = column.label
-        //   break
-        // default: return
       }
-      //console.log('添加明细原因', this.tabClickIndex, row, column, cell, event)
-
     },
     // 失去焦点初始化
     inputBlur(row, event, column) {
@@ -473,19 +429,21 @@ export default {
       if (this.productTotal <= 0) {
         return this.$modal.msgError('请选择商品总数量')
       }
-      let data = []
-      data.companyId = this.companyId
-      data.productId = this.productId
-      data.suggestType = suggestType
-      data.productTotal = this.productTotal
-      getRecommended(data).then(response => {
-        this.storage_orderList = response.data
-        // this.$emit('selectStorageData',this.storage_orderList)
-        // this.$refs['stoOrder'].clearCheck()
-        // console.log('推荐信息',response)
-      })
 
+      const data = {
+        companyId: this.companyId,
+        productId: this.productId,
+        suggestType: suggestType,
+        productTotal: this.productTotal
+      }
 
+      getRecommended(data)
+        .then(response => {
+          this.storage_orderList = response.data
+          this.$emit('selectStorageData', this.storage_orderList)
+          this.$refs['stoOrder'].clearCheck()
+          // console.log('推荐信息', response)
+        })
     },
   }
 };

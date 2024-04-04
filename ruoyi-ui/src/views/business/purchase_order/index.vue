@@ -721,42 +721,76 @@ export default {
     /** 修改按钮操作 */
     handleUpdate(row) {
       this.reset();
-      this.markRest()
-      const purchaseOrderId = row.purchaseOrderId || this.ids
-      getPurchase_order(purchaseOrderId).then(response => {
-        this.form = response.data;
-        // console.log('采购单数据', response.data)
-        this.containerList = response.data.containers
-        this.financeAgreementList = response.data.financeAgreements
-        this.markAssign(JSON.parse(this.form.rankInfo))
-        if (this.form.feeInfo === null) {
-          this.$nextTick(() => {
-            this.$refs.feeInfo.setFeeInfoList(this.defaultFeeInfoList);
-          })
-        } else {
-          this.$nextTick(() => {
-            // console.log('JSON', JSON.parse(this.form.feeInfo))
-            this.$refs.feeInfo.setFeeInfoList(JSON.parse(this.form.feeInfo));
-          })
-        }
-        this.$nextTick(() => {
-          // console.log('JSON', JSON.parse(this.form.feeInfo))
-          this.$refs.CalculateExpenseRef.setSumFeeInfos(this.form.sumFeeInfos);
-        })
 
-        this.open = true;
-        this.title = "修改采购单";
-      });
+      // 获取采购订单ID
+      const purchaseOrderId = row.purchaseOrderId || this.ids;
+
+      // 调用获取采购订单的函数
+      getPurchase_order(purchaseOrderId)
+        .then(this.handlePurchaseOrderResponse)  // 处理成功响应
+        .catch(this.handlePurchaseOrderError);   // 处理错误响应
+    },
+
+// 处理采购订单成功响应
+    handlePurchaseOrderResponse(response) {
+      // 获取采购订单数据
+      const purchaseOrder = response.data;
+
+      // 更新表单数据
+      this.form = purchaseOrder;
+      // 更新容器列表数据
+      this.containerList = purchaseOrder.containers;
+      // 更新金融协议列表数据
+      this.financeAgreementList = purchaseOrder.financeAgreements;
+
+      // 判断是否存在评分信息
+      if (!purchaseOrder.rankInfo) {
+        // 如果不存在排名信息，则设置默认评分信息
+        this.markRest();
+      } else {
+        // 如果存在评分信息，则设置评分信息
+        this.markAssign(JSON.parse(purchaseOrder.rankInfo));
+      }
+
+      // 判断是否存在费用信息
+      if (purchaseOrder.feeInfo === null) {
+        // 如果费用信息为空，则设置默认费用信息列表
+        this.$nextTick(() => {
+          this.$refs.feeInfo.setFeeInfoList(this.defaultFeeInfoList);
+        });
+      } else {
+        // 如果费用信息不为空，则设置采购订单中的费用信息列表
+        this.$nextTick(() => {
+          this.$refs.feeInfo.setFeeInfoList(JSON.parse(purchaseOrder.feeInfo));
+        });
+      }
+
+      // 判断是否存在费用汇总信息
+      if (!purchaseOrder.sumFeeInfos) {
+        // 如果不存在费用汇总信息，则设置为null
+        this.$nextTick(() => {
+          this.$refs.CalculateExpenseRef.setSumFeeInfos(null);
+        });
+      } else {
+        // 如果存在费用汇总信息，则设置采购订单中的费用汇总信息
+        this.$nextTick(() => {
+          this.$refs.CalculateExpenseRef.setSumFeeInfos(purchaseOrder.sumFeeInfos);
+        });
+      }
+      this.open = true;
+      this.title = "修改采购单";
+    },
+
+
+    handlePurchaseOrderError(error) {
+      // 处理采购订单错误
     },
     /** 提交按钮 */
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
           this.form.feeInfo = JSON.stringify(this.$refs.feeInfo.getFeeInfo());
-
           this.form.rankInfo = JSON.stringify(this.markList)
-          // console.log('提交采购单数据', this.form)
-          //console.log('feeInfo', this.$refs.feeInfo.getFeeInfo())
           if (this.form.purchaseOrderId != null) {
             updatePurchase_order(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");

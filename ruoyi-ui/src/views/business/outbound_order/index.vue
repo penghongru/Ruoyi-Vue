@@ -268,6 +268,7 @@
     <el-dialog title="选择商品" :visible.sync="dialog.selectProduct" width="60vw" append-to-body>
       <product :singleSelect="true" @onSingleSelect="onProductSelect"/>
     </el-dialog>
+
   </div>
 </template>
 
@@ -463,6 +464,7 @@ export default {
           this.$nextTick(() => {
             this.$refs.feeInfo.setFeeInfoList(this.defaultFeeInfoList);
           })
+
           this.$nextTick(() => {
             // console.log('JSON', JSON.parse(this.form.feeInfo))
             this.$refs.CalculateExpenseRef.setSumFeeInfos(null);
@@ -477,7 +479,6 @@ export default {
             this.$refs.CalculateExpenseRef.setSumFeeInfos(this.form.sumFeeInfos);
           })
         }
-
         this.open = true;
         this.title = "修改出库单";
       });

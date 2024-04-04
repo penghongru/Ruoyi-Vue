@@ -68,3 +68,11 @@ export function getSalesOrderTemplate() {
     method: 'get',
   })
 }
+
+//获取销售费用模版
+export function getSalesInfoTemplate() {
+  return request({
+    url: '/business/sales_order/salesInfo/template',
+    method: 'get',
+  })
+}
