@@ -1,6 +1,14 @@
 <template>
   <div class="app-container">
     <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small">
+      <el-form-item label="入库单编号" prop="storageOrderNo">
+        <el-input
+          v-model="queryParams.storageOrderNo"
+          placeholder="请输入入库单编号"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
       <el-form-item label="仓库名称" prop="companyName">
         <div @click="selectCompanyClick('1')">
           <el-input
@@ -88,7 +96,7 @@
               @selection-change="handleSelectionChange"
               @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
-      <el-table-column align="center" label="入库id" prop="storageOrderId"/>
+      <el-table-column label="入库单编号" align="center" prop="storageOrderNo" width="220"/>
       <el-table-column align="center" label="仓库名称" prop="companyName" width="220"/>
       <el-table-column align="center" label="商品名称" prop="productName"/>
       <el-table-column align="center" label="商品总数量" prop="productTotal"/>
@@ -139,6 +147,13 @@
     <el-dialog :title="title" :visible.sync="open" append-to-body width="80vw">
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
+
+          <el-col :span="6">
+            <el-form-item label="入库单编号" prop="storageOrderNo">
+              <el-input v-model="form.storageOrderNo" placeholder="请输入入库单编号"/>
+            </el-form-item>
+          </el-col>
+
           <el-col :span="6">
             <el-form-item label="仓库名称" prop="companyName">
               <div @click="selectCompanyClick('0')">
@@ -166,11 +181,7 @@
 
             </el-form-item>
           </el-col>
-          <el-col :span="6">
-            <el-form-item label="商品总数量" prop="productTotal">
-              <el-input-number v-model="form.productTotal" :min="0"></el-input-number>
-            </el-form-item>
-          </el-col>
+
         </el-row>
         <el-row :gutter="20">
           <el-col :span="6">
@@ -200,13 +211,13 @@
             </el-select>
           </el-form-item>
         </el-row>
-        <!--        <el-row :gutter="20">-->
-        <!--          <el-col :span="20">-->
-        <!--            <el-form-item label="费用信息" prop="feeInfo">-->
-        <!--              <el-input v-model="form.feeInfo" placeholder="请输入内容" type="textarea"/>-->
-        <!--            </el-form-item>-->
-        <!--          </el-col>-->
-        <!--        </el-row>-->
+        <el-row :gutter="20">
+          <el-col :span="6">
+            <el-form-item label="商品总数量" prop="productTotal">
+              <el-input-number v-model="form.productTotal" :min="0"></el-input-number>
+            </el-form-item>
+          </el-col>
+        </el-row>
         <el-row :gutter="20">
           <el-col :span="20">
             <el-form-item label="备注" prop="remark">
@@ -346,6 +357,7 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
+        storageOrderNo: null,
         companyId: null,
         companyName: null,
         storageDate: null,
@@ -383,6 +395,7 @@ export default {
     reset() {
       this.form = {
         storageOrderId: null,
+        storageOrderNo: null,
         companyId: null,
         companyName: null,
         storageDate: null,
@@ -432,7 +445,6 @@ export default {
         this.$refs.feeInfo.setFeeInfoList(this.defaultFeeInfoList);
       })
       this.$nextTick(() => {
-
         this.$refs.CalculateExpenseRef.setSumFeeInfos(null);
       })
     },

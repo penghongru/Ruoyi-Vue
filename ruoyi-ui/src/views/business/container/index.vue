@@ -21,8 +21,6 @@
           />
         </el-select>
       </el-form-item>
-
-
       <el-form-item label="商品名称" prop="productName">
         <div @click="selectUserClick('1')">
           <el-input
@@ -34,30 +32,53 @@
           />
         </div>
       </el-form-item>
-      <el-form-item label="商品数量" prop="productCount">
-        <el-input
-          v-model="queryParams.productCount"
-          clearable
-          placeholder="请输入商品数量"
-          @keyup.enter.native="handleQuery"
-        />
+
+      <el-form-item label="出库订单" prop="outboundOrderName">
+        <div @click="selectClick('outbound')">
+          <el-input
+            v-model="queryParams.outboundOrderName"
+            placeholder="请输入出库订单名称"
+            clearable
+            readonly
+            @keyup.enter.native="handleQuery"
+          />
+        </div>
       </el-form-item>
-      <el-form-item label="商品采购价" prop="productPurchasePrice">
-        <el-input
-          v-model="queryParams.productPurchasePrice"
-          clearable
-          placeholder="请输入商品采购价"
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="入库订单" prop="storageOrderName">
+        <div @click="selectClick('storageOrder')">
+          <el-input
+            v-model="queryParams.storageOrderName"
+            placeholder="请输入入库订单名称"
+            clearable
+            readonly
+            @keyup.enter.native="handleQuery"
+          />
+        </div>
       </el-form-item>
-      <el-form-item label="商品销售价" prop="productSalesPrice">
-        <el-input
-          v-model="queryParams.productSalesPrice"
-          clearable
-          placeholder="请输入商品销售价"
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="销售订单" prop="salesOrderName">
+        <div @click="selectClick('sales')">
+          <el-input
+            v-model="queryParams.salesOrderName"
+            placeholder="请输入销售订单名称"
+            clearable
+            readonly
+            @keyup.enter.native="handleQuery"
+          />
+        </div>
       </el-form-item>
+
+      <el-form-item label="运输订单" prop="transportOrderName">
+        <div @click="selectClick('transport')">
+          <el-input
+            v-model="queryParams.transportOrderName"
+            placeholder="请输入运输订单名称"
+            clearable
+            readonly
+            @keyup.enter.native="handleQuery"
+          />
+        </div>
+      </el-form-item>
+
       <el-form-item>
         <el-button icon="el-icon-search" size="mini" type="primary" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -302,9 +323,18 @@
     <el-dialog title="选择商品" :visible.sync="dialog.selectProduct" width="60vw" append-to-body>
       <product :singleSelect="true" @onSingleSelect="onProductSelect"/>
     </el-dialog>
-    <!--    <el-dialog title="添加销售" :visible.sync="dialog.selectSalesCustomer" width="60vw" append-to-body>-->
-    <!--      <product :singleSelect="true"  @onSingleSelect="onProductSelect"/>-->
-    <!--    </el-dialog>-->
+    <el-dialog title="选择出库订单" :visible.sync="dialog.selectOutboundOrder" width="60vw" append-to-body>
+      <outboundOrder :singleSelect="true" @onSingleSelect="onOutboundOrderSelect"/>
+    </el-dialog>
+    <el-dialog title="选择销售订单" :visible.sync="dialog.selectSalesOrder" width="60vw" append-to-body>
+      <SalesOrder :singleSelect="true" @onSingleSelect="onSalesOrderSelect"/>
+    </el-dialog>
+    <el-dialog title="选择入库订单" :visible.sync="dialog.selectStorageOrder" width="60vw" append-to-body>
+      <StorageOrder :singleSelect="true" @onSingleSelect="onStorageOrderSelect"/>
+    </el-dialog>
+    <el-dialog title="选择运输订单" :visible.sync="dialog.selectTransport" width="60vw" append-to-body>
+      <Transport :singleSelect="true" @onSingleSelect="onTransportSelect"/>
+    </el-dialog>
   </div>
 </template>
 
@@ -315,12 +345,19 @@ import {
 } from "@/api/business/container";
 import FeeEdit from "@/components/FeeEdit/index.vue";
 import CalculateExpense from "@/components/CalculateExpense/index.vue";
+import outboundOrder from "@/views/business/outbound_order/index.vue";
+import SalesOrder from "@/views/business/sales_order/index.vue";
+import StorageOrder from "@/views/business/storage_order/index.vue";
 
+import Transport from "@/views/business/transport/index.vue"
 
 export default {
   name: "Container",
   components: {
-    CalculateExpense, FeeEdit,
+    CalculateExpense, FeeEdit, SalesOrder,
+    StorageOrder,
+    Transport,
+    outboundOrder,
     companyQuality: () => import ("@/components/Company/company-quality.vue"),
     product: () => import ("@/views/business/product/index.vue"),
     companyContainerPurchase: () => import ("@/components/Company/company-container-purchase.vue"),
@@ -365,7 +402,10 @@ export default {
     return {
       dialog: {
         selectProduct: false,
-        selectSalesCustomer: false,
+        selectOutboundOrder: false,
+        selectSalesOrder: false,
+        selectStorageOrder: false,
+        selectTransport: false,
       },
 
       //质量组件状态显示
@@ -441,6 +481,15 @@ export default {
         containerNo: null,
         containerType: null,
         productId: null,
+        outboundOrderId: null,//出库单id
+        outboundOrderName: null,
+        salesOrderId: null,//销售订单id
+        salesOrderName: null,
+        storageOrderId: null,//	入库单id
+        storageOrderName: null,
+        transportOrderId: null,//运输id
+        transportOrderName: null,
+
         productName: null,
         productCount: null,
         productPurchasePrice: null,
@@ -461,6 +510,7 @@ export default {
     getList() {
       this.loading = true;
       listContainer(this.queryParams).then(response => {
+        console.log('集装箱数据', response.rows)
         this.containerList = response.rows;
         this.total = response.total;
         this.loading = false;
@@ -754,11 +804,49 @@ export default {
     getTemplate() {
       getContainerTemplate().then(response => {
         this.feeTemplate = response.data
-        console.log('费用模板', response.data)
+        //console.log('费用模板', response.data)
         this.defaultFeeInfoList = this.feeTemplate.feeInfoList;
       })
     },
 
+    selectClick(type) {
+      if (type === 'outbound') {
+        this.dialog.selectOutboundOrder = true
+      }
+      if (type === 'sales') {
+        this.dialog.selectSalesOrder = true;
+      }
+      if (type === 'storageOrder') {
+        this.dialog.selectStorageOrder = true
+      }
+      if (type === 'transport') {
+        this.dialog.selectTransport = true
+      }
+    },
+
+    onOutboundOrderSelect(row) {
+      this.queryParams.outboundOrderId = row.outboundOrderId;
+      this.queryParams.outboundOrderName = row.outboundOrderNo;
+      this.dialog.selectOutboundOrder = false;
+    },
+    onSalesOrderSelect(row) {
+
+      this.queryParams.salesOrderId = row.salesOrderId;
+      this.queryParams.salesOrderName = row.salesOrderNo;
+      this.dialog.selectSalesOrder = false;
+    },
+    onStorageOrderSelect(row) {
+      this.queryParams.storageOrderId = row.storageOrderId;
+      this.queryParams.storageOrderName = row.storageOrderNo;
+      this.dialog.selectStorageOrder = false;
+    },
+
+    onTransportSelect(row) {
+
+      this.queryParams.transportOrderId = row.transportId;
+      this.queryParams.transportOrderName = row.transportNo;
+      this.dialog.selectTransport = false;
+    },
   }
 };
 </script>

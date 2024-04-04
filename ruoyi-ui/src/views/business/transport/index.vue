@@ -9,22 +9,6 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="起点" prop="startPoint">
-        <el-input
-          v-model="queryParams.startPoint"
-          clearable
-          placeholder="请输入起点"
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="终点" prop="endPoint">
-        <el-input
-          v-model="queryParams.endPoint"
-          clearable
-          placeholder="请输入终点"
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
 
       <el-form-item label="运输类型" prop="transportType">
         <el-select v-model="queryParams.transportType" clearable>
@@ -47,13 +31,6 @@
             @keyup.enter.native="handleQuery"
           />
         </div>
-
-        <!--        <el-input-->
-        <!--          v-model="queryParams.companyName"-->
-        <!--          clearable-->
-        <!--          placeholder="请输入运输公司名称"-->
-        <!--          @keyup.enter.native="handleQuery"-->
-        <!--        />-->
       </el-form-item>
       <el-form-item>
         <el-button icon="el-icon-search" size="mini" type="primary" @click="handleQuery">搜索</el-button>
@@ -116,7 +93,8 @@
               :data="transportList" @selection-change="handleSelectionChange"
               @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
-      <el-table-column align="center" label="运输ID" prop="transportId"/>
+      <el-table-column align="center" label="运输编号" prop="transportNo"/>
+      <!--      <el-table-column align="center" label="运输ID" prop="transportId"/>-->
       <el-table-column align="center" label="运输类型" prop="transportType">
         <template v-slot="scope">
           <dict-tag :options="dict.type.jiayuhua_transport_company_type" :value="scope.row.transportType"/>
@@ -127,7 +105,7 @@
           <dict-tag :options="dict.type.jiayuhua_transport_condition" :value="scope.row.transportStatus"/>
         </template>
       </el-table-column>
-      <el-table-column align="center" label="运输编号" prop="transportNo"/>
+
       <el-table-column align="center" label="起点" prop="startPoint"/>
       <el-table-column align="center" label="终点" prop="endPoint"/>
       <el-table-column align="center" label="运输公司id" prop="companyId"/>
