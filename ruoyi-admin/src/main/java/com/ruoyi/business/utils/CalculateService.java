@@ -110,7 +110,9 @@ public class CalculateService {
         // 统计总费用
         SumFeeInfo total = new SumFeeInfo();
         total.setFeeName("总计");
-        total.setValue(sumFeeInfos.stream().mapToDouble(SumFeeInfo::getValue).sum());
+        total.setValue(sumFeeInfos.stream()
+                .filter(sumFeeInfo -> Objects.nonNull(sumFeeInfo.getValue()))
+                .mapToDouble(SumFeeInfo::getValue).sum());
         sumFeeInfos.add(total);
         storageOrderWrapper.setSumFeeInfos(sumFeeInfos);
     }
@@ -139,9 +141,9 @@ public class CalculateService {
         List<Map<String, Double>> paramList = new ArrayList<>();
         for (RelStorageWrapper storageWrapper : storageWrappers) {
             paramList.add(ImmutableMap.of(
-                    "集装箱数量",containerCount,
-                    "商品数量",storageWrapper.getProductCount(),
-                    "存储天数", (double) (outboundOrderWrapper.getOutboundDate().getTime() - storageWrapper.getStorageDate().getTime()) /24/60/60/1000)
+                    "集装箱数量", containerCount,
+                    "商品数量", storageWrapper.getProductCount(),
+                    "存储天数", (double) (outboundOrderWrapper.getOutboundDate().getTime() - storageWrapper.getStorageDate().getTime()) / 24 / 60 / 60 / 1000)
             );
         }
         // 获取出库单费用信息
@@ -272,14 +274,10 @@ public class CalculateService {
     }
 
 
-
-
-
     public List<FeeInfo> parseFeeInfo(String feeInfo) {
         return JSONObject.parseObject(feeInfo, new TypeReference<List<FeeInfo>>() {
         });
     }
-
 
 
     private void calCountFee(Map<String, Double> param, FeeInfo feeInfo, SumFeeInfo sumFeeInfo) {
@@ -303,7 +301,7 @@ public class CalculateService {
         }
         // 计算费用
         for (Map.Entry<String, Double> entry : param.entrySet()) {
-            if (feeInfo.getSumType().replaceAll(feeInfo.getDiff(),"").contains(entry.getKey())) {
+            if (feeInfo.getSumType().replaceAll(feeInfo.getDiff(), "").contains(entry.getKey())) {
                 feeValue *= entry.getValue();
             }
         }
