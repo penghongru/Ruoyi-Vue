@@ -445,7 +445,6 @@ export default {
         this.$refs.feeInfo.setFeeInfoList(this.defaultFeeInfoList);
       })
       this.$nextTick(() => {
-
         this.$refs.CalculateExpenseRef.setSumFeeInfos(null);
       })
     },
