@@ -311,23 +311,25 @@ public class CalculateService {
     }
 
     private List<SumFeeInfo> calFeeInfo(Map<String, Double> param, List<FeeInfo> feeInfos) {
-        List<SumFeeInfo> result = new ArrayList<>();
-        for (FeeInfo feeInfo : feeInfos) {
-            SumFeeInfo sumFeeInfo = new SumFeeInfo();
-            sumFeeInfo.setOriginId(feeInfo.getOriginId());
-            sumFeeInfo.setOriginName(feeInfo.getOriginName());
-            sumFeeInfo.setFeeName(feeInfo.getFeeName());
-            switch (feeInfo.getFeeType()) {
-                case "固定值":
-                    sumFeeInfo.setValue(feeInfo.getStepList().get(0).getValue());
-                    break;
-                case "按数量计费":
-                    calCountFee(param, feeInfo, sumFeeInfo);
-                    break;
-            }
-            result.add(sumFeeInfo);
-        }
-        return result;
+        return Optional.ofNullable(feeInfos)
+                .map(Collection::stream)
+                .orElse(Stream.empty())
+                .map(feeInfo -> {
+                    SumFeeInfo sumFeeInfo = new SumFeeInfo();
+                    sumFeeInfo.setOriginId(feeInfo.getOriginId());
+                    sumFeeInfo.setOriginName(feeInfo.getOriginName());
+                    sumFeeInfo.setFeeName(feeInfo.getFeeName());
+                    switch (feeInfo.getFeeType()) {
+                        case "固定值":
+                            sumFeeInfo.setValue(feeInfo.getStepList().get(0).getValue());
+                            break;
+                        case "按数量计费":
+                            calCountFee(param, feeInfo, sumFeeInfo);
+                            break;
+                    }
+                    return sumFeeInfo;
+                })
+                .collect(Collectors.toList());
     }
 
 
