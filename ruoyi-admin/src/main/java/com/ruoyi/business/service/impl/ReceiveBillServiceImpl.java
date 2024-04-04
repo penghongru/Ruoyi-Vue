@@ -9,6 +9,7 @@ import com.ruoyi.business.service.IReceiveBillService;
 import com.ruoyi.business.service.ISalesOrderService;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.StringUtils;
+import org.apache.commons.collections.CollectionUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -46,9 +47,13 @@ public class ReceiveBillServiceImpl implements IReceiveBillService {
             receiveBill.setOriginName(originName);
             receiveBill.setCompanyId(sumFeeInfos.stream().findFirst().map(SumFeeInfo::getOriginId).orElse(0L));
             receiveBill.setCompanyName(sumFeeInfos.stream().findFirst().map(SumFeeInfo::getOriginName).orElse(StringUtils.EMPTY));
-            receiveBill.setTotalAmount(sumFeeInfos.stream().mapToDouble(SumFeeInfo::getValue).sum());
-            receiveBill.setRemark("销售订单:" + originName);
-            insertReceiveBill(receiveBill);
+            if (CollectionUtils.isEmpty(receiveBillMapper.selectReceiveBillList(receiveBill))) {
+                receiveBill.setTotalAmount(sumFeeInfos.stream().mapToDouble(SumFeeInfo::getValue).sum());
+                receiveBill.setRemark("销售订单:" + originName);
+                insertReceiveBill(receiveBill);
+            } else {
+                refreshFeeInfo(receiveBill);
+            }
             count++;
         }
         return count;
