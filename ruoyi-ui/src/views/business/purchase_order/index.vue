@@ -31,7 +31,7 @@
         <div @click="selectSupplierClick('1')">
           <el-input
             v-model="queryParams.supplierName"
-            placeholder="请输入商品名称"
+            placeholder="请选择商品名称"
             clearable
             readonly
             @keyup.enter.native="handleQuery"
@@ -53,52 +53,13 @@
         <div @click="selectProductClick('1')">
           <el-input
             v-model="queryParams.productName"
-            placeholder="请输入商品名称"
+            placeholder="请选择商品名称"
             clearable
             readonly
             @keyup.enter.native="handleQuery"
           />
         </div>
       </el-form-item>
-
-
-      <!--      <el-form-item label="吹风" prop="airDry">-->
-      <!--        <el-select v-model="queryParams.airDry" clearable>-->
-      <!--          <el-option-->
-      <!--            v-for="dict in dict.type.sys_yes_no"-->
-      <!--            :key="dict.value"-->
-      <!--            :label="dict.label"-->
-      <!--            :value="dict.value"-->
-      <!--          />-->
-      <!--        </el-select>-->
-
-      <!--      </el-form-item>-->
-      <!--      <el-form-item label="过筛" prop="filterPass">-->
-      <!--        <el-select v-model="queryParams.filterPass" clearable>-->
-      <!--          <el-option-->
-      <!--            v-for="dict in dict.type.sys_yes_no"-->
-      <!--            :key="dict.value"-->
-      <!--            :label="dict.label"-->
-      <!--            :value="dict.value"-->
-      <!--          />-->
-      <!--        </el-select>-->
-      <!--      </el-form-item>-->
-      <!--      <el-form-item label="签约时间" prop="signDate">-->
-      <!--        <el-date-picker v-model="queryParams.signDate"-->
-      <!--                        clearable-->
-      <!--                        placeholder="请选择签约时间"-->
-      <!--                        type="date"-->
-      <!--                        value-format="yyyy-MM-dd">-->
-      <!--        </el-date-picker>-->
-      <!--      </el-form-item>-->
-      <!--      <el-form-item label="交货时间" prop="deliveryDate">-->
-      <!--        <el-date-picker v-model="queryParams.deliveryDate"-->
-      <!--                        clearable-->
-      <!--                        placeholder="请选择交货时间"-->
-      <!--                        type="date"-->
-      <!--                        value-format="yyyy-MM-dd">-->
-      <!--        </el-date-picker>-->
-      <!--      </el-form-item>-->
 
 
       <el-form-item>
@@ -216,7 +177,16 @@
       <div slot="title" class="dialog-title">
         <el-row>
           <span class="dialog-title-text" style="padding-right: 80%">{{ assetInfoDetailTitle }}</span>
-          <el-button type="primary" icon="el-icon-plus" @click="addPayment">创建付款单</el-button>
+          <el-button
+            :disabled="ButtonState.paymentSlip"
+            v-hasPermi="['business:payment_bill:add']"
+            icon="el-icon-plus"
+            plain
+            size="mini"
+            type="primary"
+            @click="addPayment"
+          >创建付款单
+          </el-button>
 
         </el-row>
       </div>
@@ -229,46 +199,26 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="供应商名称" prop="supplierName">
-              <div @click="selectSupplierClick('0')">
-                <el-input
-                  v-model="form.supplierName"
-                  placeholder="请输入商品名称"
-                  clearable
-                  readonly
-                  @keyup.enter.native="handleQuery"
-                />
-              </div>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="商品名称" prop="productName">
-              <div @click="selectProductClick('0')">
-                <el-input
-                  v-model="form.productName"
-                  placeholder="请输入商品名称"
-                  clearable
-                  readonly
-                  @keyup.enter.native="handleQuery"
-                />
-              </div>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="商品产地" prop="productLocation">
-              <el-input v-model="form.productLocation" placeholder="请输入商品产地"/>
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row :gutter="20">
-          <el-col :span="6">
-            <el-form-item label="商品生产日期" prop="productDate">
+            <el-form-item label="生产日期" prop="productDate">
               <el-date-picker v-model="form.productDate"
                               clearable
                               placeholder="请选择商品生产日期"
                               type="date"
                               value-format="yyyy-MM-dd">
               </el-date-picker>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="供应商名称" prop="supplierName">
+              <div @click="selectSupplierClick('0')">
+                <el-input
+                  v-model="form.supplierName"
+                  placeholder="请选择供应商名称"
+                  clearable
+                  readonly
+                  @keyup.enter.native="handleQuery"
+                />
+              </div>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -282,21 +232,43 @@
                 />
               </el-select>
             </el-form-item>
+
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="6">
+            <el-form-item label="商品名称" prop="productName">
+              <div @click="selectProductClick('0')">
+                <el-input
+                  v-model="form.productName"
+                  placeholder="请选择商品名称"
+                  clearable
+                  readonly
+                  @keyup.enter.native="handleQuery"
+                />
+              </div>
+            </el-form-item>
+
+
           </el-col>
           <el-col :span="6">
-            <el-form-item label="吹风" prop="airDry">
-              <el-select v-model="form.airDry" clearable>
-                <el-option
-                  v-for="dict in dict.type.sys_yes_no"
-                  :key="dict.value"
-                  :label="dict.label"
-                  :value="dict.value"
-                />
-              </el-select>
+            <el-form-item label="商品产地" prop="productLocation">
+              <el-input v-model="form.productLocation" placeholder="请输入商品产地"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="过筛" prop="filterPass">
+            <el-form-item label="结算时间" prop="settleDate">
+              <el-date-picker v-model="form.settleDate"
+                              clearable
+                              placeholder="请选择结算时间"
+                              type="date"
+                              value-format="yyyy-MM-dd">
+              </el-date-picker>
+            </el-form-item>
+
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="是否过筛" prop="filterPass">
               <el-select v-model="form.filterPass" clearable>
                 <el-option
                   v-for="dict in dict.type.sys_yes_no"
@@ -340,6 +312,20 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
+            <el-form-item label="是否吹风" prop="airDry">
+              <el-select v-model="form.airDry" clearable>
+                <el-option
+                  v-for="dict in dict.type.sys_yes_no"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                />
+              </el-select>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="6">
             <el-form-item label="付款时间" prop="paymentDate">
               <el-date-picker v-model="form.paymentDate"
                               clearable
@@ -348,18 +334,7 @@
                               value-format="yyyy-MM-dd">
               </el-date-picker>
             </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row :gutter="20">
-          <el-col :span="6">
-            <el-form-item label="结算时间" prop="settleDate">
-              <el-date-picker v-model="form.settleDate"
-                              clearable
-                              placeholder="请选择结算时间"
-                              type="date"
-                              value-format="yyyy-MM-dd">
-              </el-date-picker>
-            </el-form-item>
+
           </el-col>
           <el-col :span="6">
             <el-form-item label="出库时间" prop="supplierOutboundDate">
@@ -505,6 +480,15 @@ import {
   updatePurchase_order
 } from "@/api/business/purchase_order";
 
+import {
+  addPayment_bill,
+  delPayment_bill,
+  getPayment_bill,
+  listPayment_bill,
+  updatePayment_bill,
+  addPaymentOriginId
+} from "@/api/business/payment_bill";
+
 
 import product from "@/views/business/product/index.vue"
 import Company from "@/components/Company/index.vue";
@@ -527,10 +511,16 @@ export default {
   dicts: ['sys_yes_no', 'jiayuhua_purchase_order_delivery_type'],
   data() {
     return {
+      //弹窗状态
       dialog: {
         selectProduct: false,
         selectSupplier: false,
         selectUser: false,
+      },
+
+      //按钮状态
+      ButtonState: {
+        paymentSlip: true,
       },
       select: {
         input: false,
@@ -715,21 +705,19 @@ export default {
     /** 新增按钮操作 */
     handleAdd() {
       this.reset();
-      this.markRest()
+      this.markRest();
+      this.dataReset();
+      this.ButtonState.paymentSlip = true;
       this.open = true;
       this.title = "添加采购单";
       this.$nextTick(() => {
         this.$refs.feeInfo.setFeeInfoList(this.defaultFeeInfoList);
-      })
-      this.$nextTick(() => {
-
         this.$refs.CalculateExpenseRef.setSumFeeInfos(null);
       })
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
       this.reset();
-
       // 获取采购订单ID
       const purchaseOrderId = row.purchaseOrderId || this.ids;
 
@@ -743,7 +731,7 @@ export default {
     handlePurchaseOrderResponse(response) {
       // 获取采购订单数据
       const purchaseOrder = response.data;
-
+      console.log('采购单数据', response.data)
       // 更新表单数据
       this.form = purchaseOrder;
       // 更新容器列表数据
@@ -785,6 +773,7 @@ export default {
           this.$refs.CalculateExpenseRef.setSumFeeInfos(purchaseOrder.sumFeeInfos);
         });
       }
+      this.ButtonState.paymentSlip = false;
       this.open = true;
       this.title = "修改采购单";
     },
@@ -804,14 +793,12 @@ export default {
               this.$modal.msgSuccess("修改成功");
               this.open = false;
               this.getList();
-              this.dataReset()
             });
           } else {
             addPurchase_order(this.form).then(response => {
               this.$modal.msgSuccess("新增成功");
               this.open = false;
               this.getList();
-              this.dataReset()
             });
           }
         }
@@ -910,7 +897,6 @@ export default {
     getTemplate() {
       getPurchaseOrderTemplate().then(response => {
         this.feeTemplate = response.data
-        // console.log('费用模板', response.data)
         this.defaultFeeInfoList = this.feeTemplate.feeInfoList;
       })
     },
@@ -951,22 +937,42 @@ export default {
         evaluate: null,//评价
       }
     },
+
     markAssign(data) {
-      this.markList.qualityGoodsMark = data.qualityGoodsMark
-      this.markList.packingEquipmentMark = data.packingEquipmentMark
-      this.markList.packingPackingSpeedMark = data.packingPackingSpeedMark
-      this.markList.packingPersonnelCooperationMark = data.packingPersonnelCooperationMark
-      this.markList.packingIntegrityRatingMark = data.packingIntegrityRatingMark
-      this.markList.packingAccommodationMark = data.packingAccommodationMark
-      this.markList.packingSynthesisMark = data.packingSynthesisMark
-      this.markList.evaluate = data.evaluate
+      const markFields = [
+        'qualityGoodsMark',
+        'packingEquipmentMark',
+        'packingPackingSpeedMark',
+        'packingPersonnelCooperationMark',
+        'packingIntegrityRatingMark',
+        'packingAccommodationMark',
+        'packingSynthesisMark'
+      ]
+      for (const field of markFields) {
+        this.markList[field] = data[field];
+      }
+      this.markList.evaluate = data.evaluate;
     },
+    // markAssign22(data) {
+    //   this.markList.qualityGoodsMark = data.qualityGoodsMark
+    //   this.markList.packingEquipmentMark = data.packingEquipmentMark
+    //   this.markList.packingPackingSpeedMark = data.packingPackingSpeedMark
+    //   this.markList.packingPersonnelCooperationMark = data.packingPersonnelCooperationMark
+    //   this.markList.packingIntegrityRatingMark = data.packingIntegrityRatingMark
+    //   this.markList.packingAccommodationMark = data.packingAccommodationMark
+    //   this.markList.packingSynthesisMark = data.packingSynthesisMark
+    //   this.markList.evaluate = data.evaluate
+    // },
     addPayment() {
-      console.log('创建')
       let paymentData = {
         paymentType: '0',
-        originId: 10000,
+        originId: this.form.purchaseOrderId,
       }
+
+      addPaymentOriginId(paymentData).then(response => {
+        this.$modal.msgSuccess("新增成功");
+      })
+
 
     }
 

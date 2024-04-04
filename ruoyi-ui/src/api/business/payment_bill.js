@@ -60,3 +60,12 @@ export function delPayment_bill(paymentBillId) {
     method: 'delete'
   })
 }
+
+// 根据单创建付款单
+export function addPaymentOriginId(data) {
+
+  return request({
+    url: '/business/payment_bill/from/order/' + data.paymentType + '/' + data.originId,
+    method: 'post'
+  })
+}
