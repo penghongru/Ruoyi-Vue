@@ -278,7 +278,7 @@ public class CalculateService {
 
     public List<FeeInfo> parseFeeInfo(String feeInfo) {
         return Optional.ofNullable(feeInfo)
-                .map(jsonStr -> JSONObject.parseObject(feeInfo, new TypeReference<List<FeeInfo>>() {
+                .map(jsonStr -> JSONObject.parseObject(jsonStr, new TypeReference<List<FeeInfo>>() {
                 }))
                 .orElse(Collections.emptyList());
     }
