@@ -74,6 +74,7 @@ public class PaymentBillServiceImpl implements IPaymentBillService {
                 break;
         }
         Map<Long, List<SumFeeInfo>> sumFeeInfoMap = feeInfos.stream()
+                .filter(feeInfo -> !"总计".equals(feeInfo.getFeeName()))
                 .collect(Collectors.groupingBy(SumFeeInfo::getOriginId));
         int count = 0;
         for (List<SumFeeInfo> sumFeeInfos : sumFeeInfoMap.values()) {
