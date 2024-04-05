@@ -1,7 +1,7 @@
 <template>
   <div class="app-container">
     <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small">
-      <el-form-item label="入库单编号" prop="storageOrderNo">
+      <el-form-item label="入库单" prop="storageOrderNo">
         <el-input
           v-model="queryParams.storageOrderNo"
           placeholder="请输入入库单编号"
@@ -144,7 +144,24 @@
     />
 
     <!-- 添加或修改入库单对话框 -->
-    <el-dialog :title="title" :visible.sync="open" append-to-body width="80vw">
+    <el-dialog :visible.sync="open" append-to-body width="75vw">
+
+      <div slot="title" class="dialog-title">
+        <el-row>
+          <span class="dialog-title-text" style="padding-right: 80%">{{ assetInfoDetailTitle }}</span>
+          <el-button
+            :disabled="ButtonState.paymentSlip"
+            v-hasPermi="['business:payment_bill:add']"
+            icon="el-icon-plus"
+            plain
+            size="mini"
+            type="primary"
+            @click="addPayment"
+          >创建付款单
+          </el-button>
+
+        </el-row>
+      </div>
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
 
@@ -189,7 +206,6 @@
               <el-input v-model="form.loss" placeholder="请输入损耗"/>
             </el-form-item>
           </el-col>
-
           <el-col :span="6">
             <el-form-item label="入库日期" prop="storageDate">
               <el-date-picker v-model="form.storageDate"
@@ -200,16 +216,18 @@
               </el-date-picker>
             </el-form-item>
           </el-col>
-          <el-form-item prop="orderStatus" label="入库单状态">
-            <el-select v-model="form.orderStatus" clearable placeholder="入库单状态">
-              <el-option
-                v-for="dict in dict.type.jiayuhua_warehouse_warrant_status"
-                :key="dict.value"
-                :label="dict.label"
-                :value="dict.value"
-              />
-            </el-select>
-          </el-form-item>
+          <el-col :span="6">
+            <el-form-item prop="orderStatus" label="入库单状态">
+              <el-select v-model="form.orderStatus" clearable placeholder="入库单状态">
+                <el-option
+                  v-for="dict in dict.type.jiayuhua_warehouse_warrant_status"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                />
+              </el-select>
+            </el-form-item>
+          </el-col>
         </el-row>
         <el-row :gutter="20">
           <el-col :span="6">
@@ -284,6 +302,14 @@ import {
   updateStorage_order,
   getStorageOrderTemplate
 } from "@/api/business/storage_order";
+import {
+  addPayment_bill,
+  delPayment_bill,
+  getPayment_bill,
+  listPayment_bill,
+  updatePayment_bill,
+  addPaymentOriginId
+} from "@/api/business/payment_bill";
 import FeeEdit from "@/components/FeeEdit/index.vue";
 import CalculateExpense from "@/components/CalculateExpense/index.vue";
 
@@ -322,6 +348,13 @@ export default {
         input: false,
         query: false,
       },
+
+      //按钮状态
+      ButtonState: {
+        paymentSlip: true,
+      },
+
+      assetInfoDetailTitle: null,
       feeTemplate: null,
       defaultFeeInfoList: null,
       storageOrderCompanyId: 0,
@@ -440,13 +473,13 @@ export default {
     handleAdd() {
       this.reset();
       this.open = true;
-      this.title = "添加入库单";
+      this.ButtonState.paymentSlip = true;
+      this.assetInfoDetailTitle = '添加入库单'
       this.$nextTick(() => {
         this.$refs.feeInfo.setFeeInfoList(this.defaultFeeInfoList);
-      })
-      this.$nextTick(() => {
         this.$refs.CalculateExpenseRef.setSumFeeInfos(null);
       })
+
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
@@ -454,39 +487,43 @@ export default {
       const storageOrderId = row.storageOrderId || this.ids
       getStorage_order(storageOrderId).then(response => {
         this.form = response.data;
-        //console.log('入库单数据', response.data)
         this.purchaseOrdersList = response.data.purchaseOrders
         this.outboundOrderList = response.data.outboundOrders
         this.containerList = response.data.containers
-        if (this.form.feeInfo === null || this.form.feeInfo === '') {
+        if (JSON.parse(this.form.feeInfo) === null || JSON.parse(this.form.feeInfo).length === 0) {
           this.$nextTick(() => {
             this.$refs.feeInfo.setFeeInfoList(this.defaultFeeInfoList);
-          })
-          this.$nextTick(() => {
-            // console.log('JSON', JSON.parse(this.form.feeInfo))
             this.$refs.CalculateExpenseRef.setSumFeeInfos(null);
           })
+
         } else {
           this.$nextTick(() => {
             // console.log('JSON', JSON.parse(this.form.feeInfo))
             this.$refs.feeInfo.setFeeInfoList(JSON.parse(this.form.feeInfo));
-          })
-          this.$nextTick(() => {
-            // console.log('JSON', JSON.parse(this.form.feeInfo))
             this.$refs.CalculateExpenseRef.setSumFeeInfos(this.form.sumFeeInfos);
           })
-        }
 
+        }
+        this.ButtonState.paymentSlip = false;
         this.open = true;
-        this.title = "修改入库单";
+        this.assetInfoDetailTitle = '修改入库单'
+
       });
     },
     /** 提交按钮 */
     submitForm() {
+
       this.$refs["form"].validate(valid => {
         if (valid) {
-          this.form.feeInfo = JSON.stringify(this.$refs.feeInfo.getFeeInfo());
-          console.log('提交数据', this.form)
+          let feeInfo = this.$refs.feeInfo.validationFeeInfoParameter()
+          if (feeInfo.success) {
+            this.form.feeInfo = JSON.stringify(this.$refs.feeInfo.getFeeInfo());
+
+          } else {
+            return this.$modal.alertError(feeInfo.msg)
+          }
+
+          // console.log('提交数据', this.form)
           if (this.form.storageOrderId != null) {
             updateStorage_order(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");
@@ -614,10 +651,22 @@ export default {
     getTemplate() {
       getStorageOrderTemplate().then(response => {
         this.feeTemplate = response.data
-        console.log('费用模板', response.data)
         this.defaultFeeInfoList = this.feeTemplate.feeInfoList;
       })
     },
+
+    addPayment() {
+      let _that = this
+
+      let paymentData = {
+        paymentType: '1',
+        originId: _that.form.storageOrderId,
+      }
+      addPaymentOriginId(paymentData).then(response => {
+        _that.$modal.msgSuccess("新增成功");
+      })
+    },
+
 
   }
 };

@@ -439,8 +439,8 @@ export default {
       const storageAgreementId = row.storageAgreementId || this.ids
       getStorage_agreement(storageAgreementId).then(response => {
         this.form = response.data;
-        console.log('仓储数据', response.data)
-        if (this.form.feeDetail === null) {
+        
+        if (JSON.parse(this.form.feeDetail) === null || JSON.parse(this.form.feeDetail).length === 0) {
           this.$nextTick(() => {
             this.$refs.feeInfo.setFeeInfoList(this.defaultFeeInfoList);
           })
@@ -458,7 +458,15 @@ export default {
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
-          this.form.feeDetail = JSON.stringify(this.$refs.feeInfo.getFeeInfo());
+
+          let feeInfo = this.$refs.feeInfo.validationFeeInfoParameter()
+          if (feeInfo.success) {
+            this.form.feeDetail = JSON.stringify(this.$refs.feeInfo.getFeeInfo());
+
+          } else {
+            return this.$modal.alertError(feeInfo.msg)
+          }
+
           if (this.form.storageAgreementId != null) {
             updateStorage_agreement(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");

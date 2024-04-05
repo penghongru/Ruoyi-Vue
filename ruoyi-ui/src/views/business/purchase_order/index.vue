@@ -526,7 +526,7 @@ export default {
         input: false,
         query: false,
       },
-      assetInfoDetailTitle: '添加采购单',
+      assetInfoDetailTitle: null,
 
       //评分数据
       markList: {
@@ -709,7 +709,7 @@ export default {
       this.dataReset();
       this.ButtonState.paymentSlip = true;
       this.open = true;
-      this.title = "添加采购单";
+      this.assetInfoDetailTitle = '添加采购单'
       this.$nextTick(() => {
         this.$refs.feeInfo.setFeeInfoList(this.defaultFeeInfoList);
         this.$refs.CalculateExpenseRef.setSumFeeInfos(null);
@@ -749,33 +749,22 @@ export default {
       }
 
       // 判断是否存在费用信息
-      if (purchaseOrder.feeInfo === null) {
+      if (JSON.parse(purchaseOrder.feeInfo) === null || JSON.parse(purchaseOrder.feeInfo).length === 0) {
         // 如果费用信息为空，则设置默认费用信息列表
         this.$nextTick(() => {
           this.$refs.feeInfo.setFeeInfoList(this.defaultFeeInfoList);
+          this.$refs.CalculateExpenseRef.setSumFeeInfos(null);
         });
       } else {
         // 如果费用信息不为空，则设置采购订单中的费用信息列表
         this.$nextTick(() => {
           this.$refs.feeInfo.setFeeInfoList(JSON.parse(purchaseOrder.feeInfo));
-        });
-      }
-
-      // 判断是否存在费用汇总信息
-      if (!purchaseOrder.sumFeeInfos) {
-        // 如果不存在费用汇总信息，则设置为null
-        this.$nextTick(() => {
-          this.$refs.CalculateExpenseRef.setSumFeeInfos(null);
-        });
-      } else {
-        // 如果存在费用汇总信息，则设置采购订单中的费用汇总信息
-        this.$nextTick(() => {
           this.$refs.CalculateExpenseRef.setSumFeeInfos(purchaseOrder.sumFeeInfos);
         });
       }
       this.ButtonState.paymentSlip = false;
       this.open = true;
-      this.title = "修改采购单";
+      this.assetInfoDetailTitle = '修改采购单'
     },
 
 
@@ -786,7 +775,15 @@ export default {
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
-          this.form.feeInfo = JSON.stringify(this.$refs.feeInfo.getFeeInfo());
+
+
+          let feeInfo = this.$refs.feeInfo.validationFeeInfoParameter()
+          if (feeInfo.success) {
+            this.form.feeInfo = JSON.stringify(this.$refs.feeInfo.getFeeInfo());
+
+          } else {
+            return this.$modal.alertError(feeInfo.msg)
+          }
           this.form.rankInfo = JSON.stringify(this.markList)
           if (this.form.purchaseOrderId != null) {
             updatePurchase_order(this.form).then(response => {

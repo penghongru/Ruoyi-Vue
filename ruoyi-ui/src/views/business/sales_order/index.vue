@@ -144,7 +144,34 @@
     />
 
     <!-- 添加或修改销售订单对话框 -->
-    <el-dialog :title="title" :visible.sync="open" append-to-body width="75vw">
+    <el-dialog :visible.sync="open" append-to-body width="75vw">
+      <div slot="title" class="dialog-title">
+        <el-row>
+          <span class="dialog-title-text" style="padding-right: 70%">{{ assetInfoDetailTitle }}</span>
+          <el-button
+            :disabled="ButtonState.paymentSlip"
+            v-hasPermi="['business:payment_bill:add']"
+            icon="el-icon-plus"
+            plain
+            size="mini"
+            type="primary"
+            @click="addPayment"
+          >创建付款单
+          </el-button>
+          <el-button
+            :disabled="ButtonState.receiptSlip"
+            v-hasPermi="['business:receive_bill:add']"
+            icon="el-icon-plus"
+            plain
+            size="mini"
+            type="success"
+            @click="addReceipt"
+          >创建收款单
+          </el-button>
+
+        </el-row>
+      </div>
+
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
           <el-col :span="6">
@@ -329,6 +356,24 @@ import CalculateExpenseSales from "@/components/CalculateExpense/index.vue";
 import User from "@/views/system/user/index.vue";
 import {getTransportTemplate} from "@/api/business/transport";
 
+import {
+  addPayment_bill,
+  delPayment_bill,
+  getPayment_bill,
+  listPayment_bill,
+  updatePayment_bill,
+  addPaymentOriginId
+} from "@/api/business/payment_bill";
+
+import {
+  addReceive_bill,
+  delReceive_bill,
+  getReceive_bill,
+  listReceive_bill,
+  updateReceive_bill,
+  addReceiptOriginId
+} from "@/api/business/receive_bill";
+
 export default {
   name: "Sales_order",
   components: {
@@ -383,6 +428,12 @@ export default {
         query: false,
       },
       activeName: 'Quality',
+      //按钮状态
+      ButtonState: {
+        paymentSlip: true,
+        receiptSlip: true,
+      },
+      assetInfoDetailTitle: null,
 
       feeTemplate: null,
       defaultFeeInfoList: null,
@@ -527,23 +578,18 @@ export default {
     handleAdd() {
       this.reset();
       this.markRest()
-      this.open = true;
+
       this.$nextTick(() => {
         this.$refs.feeInfo.setFeeInfoList(this.defaultFeeInfoList);
-      })
-      this.$nextTick(() => {
-
         this.$refs.CalculateExpenseRef.setSumFeeInfos(null);
-      })
-
-      this.$nextTick(() => {
         this.$refs.salesFeeInfoRef.setFeeInfoList(this.defaultFeeSalesInfoList);
-      })
-      this.$nextTick(() => {
-
         this.$refs.sumSalesFeeInfosRef.setSumFeeInfos(null);
       })
-      this.title = "添加销售订单";
+
+      this.open = true;
+      this.ButtonState.paymentSlip = true;
+      this.ButtonState.receiptSlip = true;
+      this.assetInfoDetailTitle = '添加销售订单'
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
@@ -566,62 +612,62 @@ export default {
         }
 
         // 如果feeInfo字段不存在，则将默认的费用信息列表赋值给费用信息组件
-        if (!this.form.feeInfo) {
+
+        if (JSON.parse(this.form.feeInfo) === null || JSON.parse(this.form.feeInfo).length === 0) {
           this.$nextTick(() => {
             this.$refs.feeInfo.setFeeInfoList(this.defaultFeeInfoList);
+            this.$refs.CalculateExpenseRef.setSumFeeInfos(null);
           });
         } else {
           // 将字符串类型的feeInfo字段解析为JSON对象，并赋值给费用信息组件
           this.$nextTick(() => {
             this.$refs.feeInfo.setFeeInfoList(JSON.parse(this.form.feeInfo));
-          });
-        }
-
-        // 如果sumFeeInfos字段不存在，则将null赋值给费用汇总组件
-        if (!this.form.sumFeeInfos) {
-          this.$nextTick(() => {
-            this.$refs.CalculateExpenseRef.setSumFeeInfos(null);
-          });
-        } else {
-          // 将sumFeeInfos字段赋值给费用汇总组件
-          this.$nextTick(() => {
             this.$refs.CalculateExpenseRef.setSumFeeInfos(this.form.sumFeeInfos);
           });
         }
 
-        // 如果salesFeeInfo字段不存在，则将默认的销售费用信息列表赋值给销售费用信息组件
-        if (!this.form.salesFeeInfo) {
+        if (JSON.parse(this.form.salesFeeInfo) === null || JSON.parse(this.form.salesFeeInfo).length === 0) {
           this.$nextTick(() => {
             this.$refs.salesFeeInfoRef.setFeeInfoList(this.defaultFeeSalesInfoList);
+            this.$refs.sumSalesFeeInfosRef.setSumFeeInfos(null);
           });
         } else {
           // 将字符串类型的salesFeeInfo字段解析为JSON对象，并赋值给销售费用信息组件
           this.$nextTick(() => {
             this.$refs.salesFeeInfoRef.setFeeInfoList(JSON.parse(this.form.salesFeeInfo));
-          });
-        }
-
-        // 如果sumSalesFeeInfos字段不存在，则将null赋值给销售费用汇总组件
-        if (!this.form.sumSalesFeeInfos) {
-          this.$nextTick(() => {
-            this.$refs.sumSalesFeeInfosRef.setSumFeeInfos(null);
-          });
-        } else {
-          // 将sumSalesFeeInfos字段赋值给销售费用汇总组件
-          this.$nextTick(() => {
             this.$refs.sumSalesFeeInfosRef.setSumFeeInfos(this.form.sumSalesFeeInfos);
           });
         }
+
+
+        this.ButtonState.paymentSlip = false;
+        this.ButtonState.receiptSlip = false;
         this.open = true;
-        this.title = "修改销售订单";
+        this.assetInfoDetailTitle = '修改销售订单'
+
       });
     },
     /** 提交按钮 */
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
-          this.form.feeInfo = JSON.stringify(this.$refs.feeInfo.getFeeInfo());
-          this.form.salesFeeInfo = JSON.stringify(this.$refs.salesFeeInfoRef.getFeeInfo());
+          //this.form.feeInfo = JSON.stringify(this.$refs.feeInfo.getFeeInfo());
+          //this.form.salesFeeInfo = JSON.stringify(this.$refs.salesFeeInfoRef.getFeeInfo());
+          let feeInfo = this.$refs.feeInfo.validationFeeInfoParameter()
+          if (feeInfo.success) {
+            this.form.feeInfo = JSON.stringify(this.$refs.feeInfo.getFeeInfo());
+          } else {
+            return this.$modal.alertError('费用信息页签里' + feeInfo.msg)
+          }
+
+          let salesFeeInfo = this.$refs.salesFeeInfoRef.validationFeeInfoParameter()
+          if (salesFeeInfo.success) {
+            this.form.salesFeeInfo = JSON.stringify(this.$refs.salesFeeInfoRef.getFeeInfo());
+          } else {
+            return this.$modal.alertError('费用收入页签里' + salesFeeInfo.msg)
+          }
+
+
           this.form.rankInfo = JSON.stringify(this.markList)
           if (this.form.salesOrderId != null) {
             updateSales_order(this.form).then(response => {
@@ -706,7 +752,7 @@ export default {
     getTemplate() {
       getSalesOrderTemplate().then(response => {
         this.feeTemplate = response.data
-        console.log('费用模板', response.data)
+        //console.log('费用模板', response.data)
         this.defaultFeeInfoList = this.feeTemplate.feeInfoList;
       })
     },
@@ -767,6 +813,29 @@ export default {
       this.markList.ContractExecutionMark = data.ContractExecutionMark
       this.markList.packingSynthesisMark = data.packingSynthesisMark
       this.markList.evaluate = data.evaluate
+    },
+
+
+    //创建付款单
+    addPayment() {
+      let _that = this
+      let paymentData = {
+        paymentType: '1',
+        originId: _that.form.salesOrderId,
+      }
+      addPaymentOriginId(paymentData).then(response => {
+        _that.$modal.msgSuccess("新增成功");
+      })
+    },
+
+    //创建收款单
+    addReceipt() {
+      let originId = this.form.salesOrderId
+      addReceiptOriginId(originId).then(Response => {
+        this.$modal.msgSuccess("新增成功")
+      })
+
+
     },
 
 

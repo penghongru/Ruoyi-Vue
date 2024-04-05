@@ -78,3 +78,7 @@ export function isArray(arg) {
   }
   return Array.isArray(arg)
 }
+
+export function isNull(data) {
+  return data === undefined || data === null || data === ''
+}

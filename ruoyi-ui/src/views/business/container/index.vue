@@ -296,9 +296,6 @@
                           :AddButtonStatus='poundDisplayStatus.AddButtonStatus'
             ></companyPound>
           </el-tab-pane>
-          <el-tab-pane label="成本" name="cost">
-            cost
-          </el-tab-pane>
           <el-tab-pane label="异常" name="abnormal">
             <companyContainerException ref="companyContainerExceptionRef"
                                        :QueryButtonStatus='ContainerExceptionStatus.QueryButtonStatus'
@@ -584,8 +581,6 @@ export default {
       this.restContainerExceptionStatus('0')
       this.$nextTick(() => {
         this.$refs.feeInfo.setFeeInfoList(this.defaultFeeInfoList);
-      })
-      this.$nextTick(() => {
         this.$refs.CalculateExpenseRef.setSumFeeInfos(null);
       })
       this.open = true;
@@ -598,7 +593,6 @@ export default {
       const containerId = row.containerId || this.ids
       getContainer(containerId).then(response => {
         this.form = response.data;
-        console.log('集装箱数据', response.data)
         this.purchaseOrdersList = response.data.purchaseOrders
         this.storageOrderList = response.data.storageOrders
         this.outboundOrderList = response.data.outboundOrders
@@ -607,7 +601,7 @@ export default {
         this.restQualityStatus('1')
         this.restPoundStatus('1')
         this.restContainerExceptionStatus('1')
-        if (this.form.feeInfo === null || this.form.feeInfo === '') {
+        if (JSON.parse(this.form.feeInfo) === null || JSON.parse(this.form.feeInfo).length === 0) {
           this.$nextTick(() => {
             this.$refs.feeInfo.setFeeInfoList(this.defaultFeeInfoList);
             this.$refs.CalculateExpenseRef.setSumFeeInfos(null);
@@ -627,7 +621,13 @@ export default {
     submitForm() {
       this.$refs["form"].validate(valid => {
         //console.log('集装箱提交数据',this.form)
-        this.form.feeInfo = JSON.stringify(this.$refs.feeInfo.getFeeInfo());
+        //this.form.feeInfo = JSON.stringify(this.$refs.feeInfo.getFeeInfo());
+        let feeInfo = this.$refs.feeInfo.validationFeeInfoParameter()
+        if (feeInfo.success) {
+          this.form.feeInfo = JSON.stringify(this.$refs.feeInfo.getFeeInfo());
+        } else {
+          return this.$modal.alertError('费用信息页签里' + feeInfo.msg)
+        }
         if (valid) {
           if (this.form.containerId != null) {
             updateContainer(this.form).then(response => {
@@ -689,7 +689,7 @@ export default {
       this.select.query = false;
     },
     handleClick(tab, event) {
-      console.log(tab, event);
+      //console.log(tab, event);
     },
 
     SelectPurchaseList(data) {

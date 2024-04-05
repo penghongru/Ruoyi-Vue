@@ -129,6 +129,8 @@
 
 import Company from "@/components/Company/index.vue";
 import log from "@/views/monitor/job/log.vue";
+import {isNull} from "@/utils/validate";
+
 
 export default {
   name: "FeeEdit",
@@ -243,9 +245,57 @@ export default {
     setFeeInfoList(data) {
       this.feeInfoList = data;
     },
+
     getFeeInfo() {
+
       return this.feeInfoList;
-    }
+    },
+
+    //验证参数
+    validationFeeInfoParameter() {
+     
+      for (let i = 0; i < this.feeInfoList.length; i++) {
+        let feeInfoList = this.feeInfoList[i]
+        if (isNull(feeInfoList.feeName)) {
+          return {
+            success: false,
+            msg: '费用名称不能为空!'
+          }
+        }
+        if (isNull(feeInfoList.feeType)) {
+          return {
+            success: false,
+            msg: '费用类型不能为空!'
+          }
+        }
+        if (isNull(feeInfoList.originName)) {
+          return {
+            success: false,
+            msg: '结算单位不能为空!'
+          }
+        }
+        if (feeInfoList.stepList.length === 0) {
+          return {
+            success: false,
+            msg: '阶梯参数不能为空!'
+          }
+        }
+        if (feeInfoList.feeType === '按数量计费' && isNull(feeInfoList.diff)) {
+          return {
+            success: false,
+            msg: '费用类型为按数量计费,阶梯参数不能为空!'
+          }
+        }
+
+      }
+
+      return {
+        success: true,
+        msg: '校验通过'
+      }
+
+    },
+
   }
 };
 

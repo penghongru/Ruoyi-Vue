@@ -142,7 +142,24 @@
     />
 
     <!-- 添加或修改运输对话框 -->
-    <el-dialog :title="title" :visible.sync="open" append-to-body width="80vw">
+    <el-dialog :title="title" :visible.sync="open" append-to-body width="75vw">
+      <div slot="title" class="dialog-title">
+        <el-row>
+          <span class="dialog-title-text" style="padding-right: 80%">{{ assetInfoDetailTitle }}</span>
+          <el-button
+            :disabled="ButtonState.paymentSlip"
+            v-hasPermi="['business:payment_bill:add']"
+            icon="el-icon-plus"
+            plain
+            size="mini"
+            type="primary"
+            @click="addPayment"
+          >创建付款单
+          </el-button>
+
+        </el-row>
+      </div>
+
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
           <el-col :span="6">
@@ -272,6 +289,7 @@ import Company from "@/components/Company/index.vue";
 import FeeEdit from "@/components/FeeEdit/index.vue";
 import {getStorageAgreementTemplate} from "@/api/business/storage_agreement";
 import CalculateExpense from "@/components/CalculateExpense/index.vue";
+import {addPaymentOriginId} from "@/api/business/payment_bill";
 
 
 export default {
@@ -307,6 +325,11 @@ export default {
         input: false,
         query: false,
       },
+      //按钮状态
+      ButtonState: {
+        paymentSlip: true,
+      },
+      assetInfoDetailTitle: null,
 
       activeName: 'Quality',
       feeTemplate: null,
@@ -423,7 +446,8 @@ export default {
     handleAdd() {
       this.reset();
       this.open = true;
-      this.title = "添加运输";
+      this.ButtonState.paymentSlip = true;
+      this.assetInfoDetailTitle = '添加运输'
       this.$nextTick(() => {
         this.$refs.feeInfo.setFeeInfoList(this.defaultFeeInfoList);
       })
@@ -445,12 +469,9 @@ export default {
         this.containerList = response.data.containers
         this.salesOrdersList = response.data.salesOrders
 
-        if (this.form.feeInfo === null || this.form.feeInfo === '') {
+        if (JSON.parse(this.form.feeInfo) === null || JSON.parse(this.form.feeInfo).length === 0) {
           this.$nextTick(() => {
             this.$refs.feeInfo.setFeeInfoList(this.defaultFeeInfoList);
-          })
-          this.$nextTick(() => {
-            // console.log('JSON', JSON.parse(this.form.feeInfo))
             this.$refs.CalculateExpenseRef.setSumFeeInfos(null);
           })
 
@@ -458,22 +479,28 @@ export default {
           this.$nextTick(() => {
             // console.log('JSON', JSON.parse(this.form.feeInfo))
             this.$refs.feeInfo.setFeeInfoList(JSON.parse(this.form.feeInfo));
-          })
-          this.$nextTick(() => {
-            // console.log('JSON', JSON.parse(this.form.feeInfo))
             this.$refs.CalculateExpenseRef.setSumFeeInfos(this.form.sumFeeInfos);
           })
-        }
 
+        }
+        this.ButtonState.paymentSlip = false;
         this.open = true;
-        this.title = "修改运输";
+        this.assetInfoDetailTitle = '修改运输'
+
       });
     },
     /** 提交按钮 */
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
-          this.form.feeInfo = JSON.stringify(this.$refs.feeInfo.getFeeInfo());
+
+          let feeInfo = this.$refs.feeInfo.validationFeeInfoParameter()
+          if (feeInfo.success) {
+            this.form.feeInfo = JSON.stringify(this.$refs.feeInfo.getFeeInfo());
+
+          } else {
+            return this.$modal.alertError(feeInfo.msg)
+          }
           if (this.form.transportId != null) {
             updateTransport(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");
@@ -581,9 +608,21 @@ export default {
     getTemplate() {
       getTransportTemplate().then(response => {
         this.feeTemplate = response.data
-        console.log('费用模板', response.data)
         this.defaultFeeInfoList = this.feeTemplate.feeInfoList;
       })
+    },
+
+    addPayment() {
+      let _that = this
+      let paymentData = {
+        paymentType: '3',
+        originId: _that.form.transportId,
+      }
+      addPaymentOriginId(paymentData).then(response => {
+        _that.$modal.msgSuccess("新增成功");
+      })
+
+
     },
 
   }

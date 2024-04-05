@@ -144,7 +144,24 @@
     />
 
     <!-- 添加或修改出库单对话框 -->
-    <el-dialog :title="title" :visible.sync="open" append-to-body width="80vw">
+    <el-dialog :visible.sync="open" append-to-body width="80vw">
+      <div slot="title" class="dialog-title">
+        <el-row>
+          <span class="dialog-title-text" style="padding-right: 80%">{{ assetInfoDetailTitle }}</span>
+          <el-button
+            :disabled="ButtonState.paymentSlip"
+            v-hasPermi="['business:payment_bill:add']"
+            icon="el-icon-plus"
+            plain
+            size="mini"
+            type="primary"
+            @click="addPayment"
+          >创建付款单
+          </el-button>
+
+        </el-row>
+      </div>
+
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
           <el-col :span="6">
@@ -291,6 +308,7 @@ import {
 import {getStorageOrderTemplate} from "@/api/business/storage_order";
 import FeeEdit from "@/components/FeeEdit/index.vue";
 import CalculateExpense from "@/components/CalculateExpense/index.vue";
+import {addPaymentOriginId} from "@/api/business/payment_bill";
 
 
 export default {
@@ -336,6 +354,12 @@ export default {
       //出库单数据
       outboundOrderList: [],
 
+      assetInfoDetailTitle: null,
+      //按钮状态
+      ButtonState: {
+        paymentSlip: true,
+      },
+
       select: {
         input: false,
         query: false,
@@ -363,6 +387,7 @@ export default {
         pageNum: 1,
         pageSize: 10,
         outboundOrderNo: null,
+        outboundOrderId: null,
         companyId: null,
         companyName: null,
         outboundDate: null,
@@ -448,12 +473,11 @@ export default {
     /** 新增按钮操作 */
     handleAdd() {
       this.reset();
+      this.ButtonState.paymentSlip = true;
       this.open = true;
-      this.title = "添加出库单";
+      this.assetInfoDetailTitle = '添加出库单'
       this.$nextTick(() => {
         this.$refs.feeInfo.setFeeInfoList(this.defaultFeeInfoList);
-      })
-      this.$nextTick(() => {
         this.$refs.CalculateExpenseRef.setSumFeeInfos(null);
       })
     },
@@ -463,7 +487,7 @@ export default {
       const outboundOrderId = row.outboundOrderId || this.ids;
       getOutbound_order(outboundOrderId).then(response => {
         const data = response.data;
-        console.log('出库单数据', data);
+        //console.log('出库单数据', data);
         this.form = data;
         this.purchaseOrdersList = data.purchaseOrders;
         this.storageOrderList = data.storageWrappers;
@@ -471,40 +495,38 @@ export default {
         this.storageOrderProductId = data.productId;
         this.storageOrderCompanyId = data.companyId;
 
-        // 设置 SumFeeInfos
-        const sumFeeInfos = data.sumFeeInfos;
-        if (!sumFeeInfos) {
+        // 设置 FeeInfoList SumFeeInfos
+        const feeInfo = data.feeInfo;
+        if (JSON.parse(data.feeInfo) === null || JSON.parse(data.feeInfo).length === 0) {
           this.$nextTick(() => {
+            this.$refs.feeInfo.setFeeInfoList(this.defaultFeeInfoList);
             this.$refs.CalculateExpenseRef.setSumFeeInfos(null);
           });
         } else {
           this.$nextTick(() => {
-            this.$refs.CalculateExpenseRef.setSumFeeInfos(sumFeeInfos);
-          });
-        }
-
-        // 设置 FeeInfoList
-        const feeInfo = data.feeInfo;
-        if (!feeInfo) {
-          this.$nextTick(() => {
-            this.$refs.feeInfo.setFeeInfoList(this.defaultFeeInfoList);
-          });
-        } else {
-          this.$nextTick(() => {
             this.$refs.feeInfo.setFeeInfoList(JSON.parse(feeInfo));
+            this.$refs.CalculateExpenseRef.setSumFeeInfos(data.sumFeeInfos);
           });
         }
 
+        this.ButtonState.paymentSlip = false;
         this.open = true;
-        this.title = "修改出库单";
+        this.assetInfoDetailTitle = '修改出库单'
       });
     },
     /** 提交按钮 */
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
-          this.form.feeInfo = JSON.stringify(this.$refs.feeInfo.getFeeInfo());
-          console.log('提交数据', this.form)
+          //this.form.feeInfo = JSON.stringify(this.$refs.feeInfo.getFeeInfo());
+          let feeInfo = this.$refs.feeInfo.validationFeeInfoParameter()
+          if (feeInfo.success) {
+            this.form.feeInfo = JSON.stringify(this.$refs.feeInfo.getFeeInfo());
+
+          } else {
+            return this.$modal.alertError(feeInfo.msg)
+          }
+
           if (this.form.outboundOrderId != null) {
             updateOutbound_order(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");
@@ -625,6 +647,18 @@ export default {
         console.log('费用模板', response.data)
         this.defaultFeeInfoList = this.feeTemplate.feeInfoList;
       })
+    },
+    addPayment() {
+      let paymentData = {
+        paymentType: '2',
+        originId: this.form.outboundOrderId,
+      }
+
+      addPaymentOriginId(paymentData).then(response => {
+        this.$modal.msgSuccess("新增成功");
+      })
+
+
     },
 
   }

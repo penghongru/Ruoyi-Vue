@@ -60,3 +60,12 @@ export function delReceive_bill(receiveBillId) {
     method: 'delete'
   })
 }
+
+// 根据单创建付款单
+export function addReceiptOriginId(originId) {
+
+  return request({
+    url: '/business/receive_bill/from/order/' + originId,
+    method: 'post'
+  })
+}

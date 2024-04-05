@@ -69,7 +69,7 @@ export function getSalesOrderTemplate() {
   })
 }
 
-//获取销售费用模版
+//获取销售收入费用模版
 export function getSalesInfoTemplate() {
   return request({
     url: '/business/sales_order/salesInfo/template',

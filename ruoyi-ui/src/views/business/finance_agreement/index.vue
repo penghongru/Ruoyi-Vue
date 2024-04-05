@@ -377,7 +377,7 @@ export default {
       const financeAgreementId = row.financeAgreementId || this.ids
       getFinance_agreement(financeAgreementId).then(response => {
         this.form = response.data;
-        if (this.form.feeDetail === null || this.form.feeDetail === '') {
+        if (JSON.parse(this.form.feeDetail) === null || JSON.parse(this.form.feeDetail).length === 0) {
           this.$nextTick(() => {
             this.$refs.feeEdit.setFeeInfoList(this.defaultFeeInfoList);
           })
@@ -394,14 +394,19 @@ export default {
     getTemplate() {
       getFinanceAgreementFeeTemplate().then(response => {
         this.feeTemplate = response.data
-        console.log('费用', response.data)
         this.defaultFeeInfoList = this.feeTemplate.feeInfoList;
       })
     },
     /** 提交按钮 */
     submitForm() {
       this.$refs["form"].validate(valid => {
-        this.form.feeDetail = JSON.stringify(this.$refs.feeEdit.getFeeInfo());
+        let feeInfo = this.$refs.feeEdit.validationFeeInfoParameter()
+        if (feeInfo.success) {
+          this.form.feeDetail = JSON.stringify(this.$refs.feeEdit.getFeeInfo());
+
+        } else {
+          return this.$modal.alertError(feeInfo.msg)
+        }
         if (valid) {
           if (this.form.financeAgreementId != null) {
             updateFinance_agreement(this.form).then(response => {
