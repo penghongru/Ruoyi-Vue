@@ -102,7 +102,6 @@
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
-
     <el-table
       ref="multipleTable"
       v-loading="loading" :data="qualityList" @selection-change="handleSelectionChange" @row-click="onRowClick">
