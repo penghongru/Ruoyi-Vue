@@ -100,7 +100,7 @@
     />
 
     <!-- 添加或修改销售区域对话框 -->
-    <el-dialog :title="title" :visible.sync="open" append-to-body width="500px">
+    <el-dialog :title="title" :visible.sync="open" append-to-body width="60vw">
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-form-item label="销售区域名称" prop="saleAreaName">
           <el-input v-model="form.saleAreaName" placeholder="请输入销售区域名称"/>

@@ -154,32 +154,45 @@
     />
 
     <!-- 添加或修改融资协议对话框 -->
-    <el-dialog :title="title" :visible.sync="open" append-to-body width="70vw">
+    <el-dialog :title="title" :visible.sync="open" append-to-body width="80vw">
       <el-form ref="form" :model="form" :rules="rules" label-width="120px">
-        <el-form-item label="融资协议号" prop="agreementNo">
-          <el-input v-model="form.agreementNo" placeholder="请输入融资协议号"/>
-        </el-form-item>
-        <el-form-item label="融资公司" prop="companyName">
-          <div @click="selectCompanyClick('0')">
-            <el-input v-model="form.companyName" placeholder="请选择融资公司" readonly/>
-          </div>
-        </el-form-item>
-        <el-form-item label="协议开始时间" prop="agreementStartDate">
-          <el-date-picker v-model="form.agreementStartDate"
-                          clearable
-                          placeholder="请选择协议开始时间"
-                          type="date"
-                          value-format="yyyy-MM-dd">
-          </el-date-picker>
-        </el-form-item>
-        <el-form-item label="协议结束时间" prop="agreementEndDate">
-          <el-date-picker v-model="form.agreementEndDate"
-                          clearable
-                          placeholder="请选择协议结束时间"
-                          type="date"
-                          value-format="yyyy-MM-dd">
-          </el-date-picker>
-        </el-form-item>
+
+        <el-row :gutter="20">
+          <el-col :span="6">
+            <el-form-item label="融资协议号" prop="agreementNo">
+              <el-input v-model="form.agreementNo" placeholder="请输入融资协议号"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="融资公司" prop="companyName">
+              <div @click="selectCompanyClick('0')">
+                <el-input v-model="form.companyName" placeholder="请选择融资公司" readonly/>
+              </div>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="协议开始时间" prop="agreementStartDate">
+              <el-date-picker v-model="form.agreementStartDate"
+                              clearable
+                              placeholder="请选择协议开始时间"
+                              type="date"
+                              value-format="yyyy-MM-dd">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="协议结束时间" prop="agreementEndDate">
+              <el-date-picker v-model="form.agreementEndDate"
+                              clearable
+                              placeholder="请选择协议结束时间"
+                              type="date"
+                              value-format="yyyy-MM-dd">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+        </el-row>
+
+
         <el-tabs>
           <el-tab-pane label="费用信息">
             <fee-edit ref="feeEdit" :fee-template="feeTemplate"/>
