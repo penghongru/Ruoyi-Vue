@@ -108,7 +108,7 @@
 
       <el-table-column align="center" label="起点" prop="startPoint"/>
       <el-table-column align="center" label="终点" prop="endPoint"/>
-      <el-table-column align="center" label="运输公司id" prop="companyId"/>
+      <!--      <el-table-column align="center" label="运输公司id" prop="companyId"/>-->
       <el-table-column align="center" label="运输公司名称" prop="companyName"/>
       <el-table-column align="center" label="备注" prop="remark"/>
       <el-table-column align="center" class-name="small-padding fixed-width" label="操作">

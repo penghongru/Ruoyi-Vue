@@ -39,7 +39,7 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="负责人名称" prop="principleName">
+      <el-form-item label="负责人" prop="principleName">
         <div @click="selectUserClick('1')" style="width: 220px">
           <el-input v-model="queryParams.principleName" placeholder="请选择我司负责人名称" readonly/>
         </div>

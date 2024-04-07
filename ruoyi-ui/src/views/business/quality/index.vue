@@ -100,6 +100,17 @@
         >导出
         </el-button>
       </el-col>
+      <el-col :span="1.5">
+        <el-button
+          :disabled="ButtonState.Compare"
+          icon="el-icon-rank"
+          plain
+          size="mini"
+          type="primary"
+          @click="handleCompare"
+        >对比
+        </el-button>
+      </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
@@ -187,7 +198,7 @@
               <el-input v-model="form.toxin" placeholder="请输入内容" type="textarea"/>
             </el-form-item>
           </el-col>
-         
+
         </el-row>
         <el-row :gutter="20">
           <el-col :span="20">
@@ -211,8 +222,11 @@
     </el-dialog>
     <el-dialog title="选择集装箱" :visible.sync="dialog.selectContainer" width="60vw" append-to-body>
       <Container :singleSelect="true" @onSingleSelect="selectContainerList"></Container>
-
     </el-dialog>
+    <el-dialog title="对比数据" :visible.sync="dialog.selectDiffTable" width="80vw" append-to-body>
+      <DiffTable :data-group="[qualityRawData, qualityCompareData]" :columns="tableColumns"></DiffTable>
+    </el-dialog>
+
   </div>
 </template>
 
@@ -221,10 +235,12 @@ import {addQuality, delQuality, getQuality, listQuality, updateQuality} from "@/
 import Company from "@/components/Company/index.vue";
 
 import Container from "@/views/business/container/index.vue";
+import DiffTable from "@/components/DiffTable/index.vue";
+import log from "@/views/monitor/job/log.vue";
 
 export default {
   name: "Quality",
-  components: {Company, Container},
+  components: {Company, Container, DiffTable},
   props: {
     // 数量限制
     singleSelect: {
@@ -267,12 +283,29 @@ export default {
 
       dialog: {
         selectContainer: false,
+        selectDiffTable: false,
+
       },
+
 
       select: {
         input: false,
         query: false,
       },
+
+      ButtonState: {
+        Compare: true,
+      },
+      qualityRawData: [],
+      qualityCompareData: [],
+      tableColumns: [
+        {label: "集装箱编号", prop: "containerNo"},
+        {label: "水分", prop: "moisture"},
+        {label: "容重", prop: "testWeight"},
+        {label: "霉变", prop: "mildew"},
+        {label: "毒素", prop: "toxin"}
+      ],
+
       // 遮罩层
       loading: true,
       // 选中数组
@@ -361,6 +394,8 @@ export default {
     handleSelectionChange(selection) {
       this.ids = selection.map(item => item.qualityId)
       this.single = selection.length !== 1
+
+      this.ButtonState.Compare = selection.length !== 2;
       this.multiple = !selection.length
     },
     onRowClick(row) {
@@ -444,6 +479,23 @@ export default {
       this.dialog.selectContainer = false;
       this.select.input = false;
       this.select.query = false;
+    },
+    handleCompare(row) {
+      const qualityId1 = row.qualityId || this.ids[0];
+      const qualityId2 = this.ids[1];
+
+      this.qualityRawData = this.getQualityData(qualityId1);
+      this.qualityCompareData = this.getQualityData(qualityId2);
+
+      this.dialog.selectDiffTable = true;
+    },
+
+    getQualityData(qualityId) {
+      let CompareData = []
+      getQuality(qualityId).then(response => {
+        CompareData.push(response.data)
+      });
+      return CompareData;
     }
   }
 };
