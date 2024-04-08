@@ -103,6 +103,17 @@
         >导出
         </el-button>
       </el-col>
+      <el-col :span="1.5">
+        <el-button
+          :disabled="ButtonState.Compare"
+          icon="el-icon-s-unfold"
+          plain
+          size="mini"
+          type="primary"
+          @click="handleCompare"
+        >对比
+        </el-button>
+      </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
@@ -163,7 +174,7 @@
 
     <!-- 添加或修改磅单对话框 -->
     <el-dialog :title="title" :visible.sync="open" append-to-body width="80vw">
-      <el-form ref="form" :model="form" :rules="rules" label-position="top" label-width="100px">
+      <el-form ref="form" :model="form" :rules="rules" label-width="auto">
         <el-row :gutter="20">
           <el-col :span="6">
             <el-form-item label="磅单编号" prop="poundNo">
@@ -217,6 +228,14 @@
         <el-row :gutter="20">
 
           <el-col :span="6">
+            <el-form-item label="负责人" prop="responsePersonName">
+              <div @click="selectUserClick('0')" style="width: 220px">
+                <el-input v-model="form.principleName" placeholder="请选择我司负责人名称" readonly/>
+              </div>
+            </el-form-item>
+
+          </el-col>
+          <el-col :span="6">
             <el-form-item label="称重时间" prop="poundDate">
               <el-date-picker v-model="form.poundDate"
                               clearable
@@ -225,11 +244,7 @@
                               value-format="yyyy-MM-dd">
               </el-date-picker>
             </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="磅重集装箱数量" prop="poundContainerCount">
-              <el-input-number v-model="form.poundContainerCount" placeholder="请输入磅重集装箱数量"/>
-            </el-form-item>
+
           </el-col>
           <el-col :span="6">
             <el-form-item label="磅重数量" prop="poundWeight">
@@ -238,28 +253,19 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="磅重异常" prop="poundException">
-              <div style="width: 205px">
-                <el-input v-model="form.poundException" placeholder="请输入磅重异常"/>
-              </div>
+            <el-form-item label="磅重集装箱数量" prop="poundContainerCount">
+              <el-input-number v-model="form.poundContainerCount" placeholder="请输入磅重集装箱数量"/>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row>
-          <!--          <el-col :span="6">-->
-          <!--            <el-form-item label="负责人id" prop="principalId">-->
-          <!--              <el-input v-model="form.principalId" placeholder="请输入负责人id"/>-->
-          <!--            </el-form-item>-->
-          <!--          </el-col>-->
+
           <el-col :span="6">
-
-
-            <el-form-item label="负责人" prop="responsePersonName">
-              <div @click="selectUserClick('0')" style="width: 220px">
-                <el-input v-model="form.principleName" placeholder="请选择我司负责人名称" readonly/>
+            <el-form-item label="磅重异常" prop="poundException">
+              <div style="width: 220px">
+                <el-input v-model="form.poundException" placeholder="请输入磅重异常"/>
               </div>
             </el-form-item>
-            <!--              <el-input v-model="form.principleName" placeholder="请输入负责人名称"/>-->
 
           </el-col>
         </el-row>
@@ -278,6 +284,7 @@
 
         </el-row>
       </el-form>
+
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
@@ -290,6 +297,9 @@
     <el-dialog title="选择参与人" :visible.sync="dialog.selectUser" width="60vw" append-to-body>
       <user :singleSelect="true" @onSingleSelect="onUserSelect"/>
     </el-dialog>
+    <el-dialog title="对比数据" :visible.sync="dialog.selectDiffTable" width="78vw">
+      <DiffTable :data-group="[poundRawData, poundCompareData]" :columns="tableColumns"></DiffTable>
+    </el-dialog>
   </div>
 </template>
 
@@ -298,11 +308,13 @@ import {addPound, delPound, getPound, listPound, updatePound} from "@/api/busine
 
 import Container from "@/views/business/container/index.vue";
 import User from "@/views/system/user/index.vue";
+import {getQuality} from "@/api/business/quality";
+import DiffTable from "@/components/DiffTable/index.vue";
 
 
 export default {
   name: "Pound",
-  components: {User, Container},
+  components: {DiffTable, User, Container},
   props: {
     // 数量限制
     singleSelect: {
@@ -340,12 +352,32 @@ export default {
       dialog: {
         selectContainer: false,
         selectUser: false,
+        selectDiffTable: false,
       },
 
       select: {
         input: false,
         query: false,
       },
+      ButtonState: {
+        Compare: true,
+      },
+
+      poundRawData: [],
+      poundCompareData: [],
+
+      tableColumns: [
+        {label: "集装箱编号", prop: "containerNo"},
+        {label: "磅单编号", prop: "poundNo"},
+        {label: "磅重集装箱数量", prop: "poundContainerCount"},
+        {label: "称重时间", prop: "poundDate"},
+        {label: "磅重数量", prop: "poundWeight"},
+        {label: "磅重异常", prop: "poundException"},
+        // {label: "磅单类型", prop: "poundType"},
+        // {label: "异常状态", prop: "exceptionStatus"},
+        {label: "负责人名称", prop: "principleName"},
+
+      ],
 
       // 遮罩层
       loading: true,
@@ -442,6 +474,7 @@ export default {
     handleSelectionChange(selection) {
       this.ids = selection.map(item => item.poundId)
       this.single = selection.length !== 1
+      this.ButtonState.Compare = selection.length !== 2;
       this.multiple = !selection.length
     },
     onRowClick(row) {
@@ -552,6 +585,22 @@ export default {
       this.dialog.selectUser = false;
       this.select.input = false;
       this.select.query = false;
+    },
+
+    handleCompare(row) {
+      const poundRawData = row.qualityId || this.ids[0];
+      const poundCompareData = this.ids[1];
+      this.poundRawData = this.getPoundId(poundRawData);
+      this.poundCompareData = this.getPoundId(poundCompareData);
+      this.dialog.selectDiffTable = true;
+    },
+
+    getPoundId(qualityId) {
+      let CompareData = []
+      getPound(qualityId).then(response => {
+        CompareData.push(response.data)
+      });
+      return CompareData;
     },
 
 

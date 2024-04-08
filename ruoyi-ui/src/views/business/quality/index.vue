@@ -103,7 +103,7 @@
       <el-col :span="1.5">
         <el-button
           :disabled="ButtonState.Compare"
-          icon="el-icon-rank"
+          icon="el-icon-s-unfold"
           plain
           size="mini"
           type="primary"
@@ -157,6 +157,7 @@
 
     <!-- 添加或修改质量对话框 -->
     <el-dialog :title="title" :visible.sync="open" append-to-body width="80vw">
+
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
           <el-col :span="6">
@@ -214,6 +215,53 @@
           </el-col>
 
         </el-row>
+        <template>
+          <el-tabs v-model="activeName">
+            <el-tab-pane label="自定义添加" name="CustomAddition">
+              <el-row>
+                <el-button
+                  @click="addDistributionList"
+
+                  style="margin-top: 10px"
+                >新增
+                </el-button>
+              </el-row>
+              <el-row>
+                <el-scrollbar style="height: 30%">
+                  <el-form-item
+                    v-for="(distributionLists, index) in distributionLists"
+                    :label="index + 1+''"
+                    :key="distributionLists.key"
+                    style="margin-top: 20px"
+                  >
+                    <el-input
+                      v-model="distributionLists.CustomName"
+                      style="width: 20%"
+                      placeholder="名称"
+                    ></el-input>
+                    <el-input
+                      v-model="distributionLists.CustomValue"
+                      style="width: 20%; margin-left: 10px"
+                      placeholder="值"
+                    ></el-input>
+                    <el-button
+                      @click.prevent="removeDistributionList(distributionLists)"
+                      type="danger"
+                      style="margin-left: 10px"
+                    >删除
+                    </el-button
+                    >
+                  </el-form-item>
+
+                </el-scrollbar>
+              </el-row>
+
+            </el-tab-pane>
+
+          </el-tabs>
+        </template>
+
+
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
@@ -223,7 +271,7 @@
     <el-dialog title="选择集装箱" :visible.sync="dialog.selectContainer" width="60vw" append-to-body>
       <Container :singleSelect="true" @onSingleSelect="selectContainerList"></Container>
     </el-dialog>
-    <el-dialog title="对比数据" :visible.sync="dialog.selectDiffTable" width="80vw" append-to-body>
+    <el-dialog title="对比数据" :visible.sync="dialog.selectDiffTable" width="78vw" append-to-body>
       <DiffTable :data-group="[qualityRawData, qualityCompareData]" :columns="tableColumns"></DiffTable>
     </el-dialog>
 
@@ -287,7 +335,7 @@ export default {
 
       },
 
-
+      activeName: 'CustomAddition',
       select: {
         input: false,
         query: false,
@@ -298,6 +346,14 @@ export default {
       },
       qualityRawData: [],
       qualityCompareData: [],
+      distributionLists: [
+        {
+          CustomName: "",
+          CustomValue: "",
+
+        },
+      ],
+
       tableColumns: [
         {label: "集装箱编号", prop: "containerNo"},
         {label: "水分", prop: "moisture"},
@@ -344,6 +400,16 @@ export default {
   },
   created() {
     this.getList();
+  },
+
+  watch: {
+    distributionLists: {
+      handler(newVal, oldVal) {
+        this.distributionLists = newVal
+      },
+      deep: true
+
+    }
   },
   methods: {
     /** 查询质量列表 */
@@ -409,13 +475,23 @@ export default {
       this.reset();
       this.open = true;
       this.title = "添加质量";
+      this.CustomReset();
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
       this.reset();
       const qualityId = row.qualityId || this.ids
       getQuality(qualityId).then(response => {
-        this.form = response.data;
+
+        let data = response.data
+        this.form = data;
+        if (JSON.parse(data.feeInfo) === null || JSON.parse(data.feeInfo).length === 0) {
+          this.CustomReset()
+        } else {
+          this.distributionLists = JSON.parse(data.feeInfo)
+        }
+
+
         this.open = true;
         this.title = "修改质量";
       });
@@ -423,6 +499,7 @@ export default {
     /** 提交按钮 */
     submitForm() {
       this.$refs["form"].validate(valid => {
+        this.form.feeInfo = JSON.stringify(this.distributionLists)
         if (valid) {
           if (this.form.qualityId != null) {
             updateQuality(this.form).then(response => {
@@ -466,7 +543,7 @@ export default {
       this.dialog.selectContainer = true;
     },
     selectContainerList(row) {
-      console.log('row', row)
+      //console.log('row', row)
       if (this.select.input) {
         this.form.containerId = row.containerId;
         this.form.containerNo = row.containerNo;
@@ -481,12 +558,10 @@ export default {
       this.select.query = false;
     },
     handleCompare(row) {
-      const qualityId1 = row.qualityId || this.ids[0];
-      const qualityId2 = this.ids[1];
-
-      this.qualityRawData = this.getQualityData(qualityId1);
-      this.qualityCompareData = this.getQualityData(qualityId2);
-
+      const qualityRawData = row.qualityId || this.ids[0];
+      const qualityCompareData = this.ids[1];
+      this.qualityRawData = this.getQualityData(qualityRawData);
+      this.qualityCompareData = this.getQualityData(qualityCompareData);
       this.dialog.selectDiffTable = true;
     },
 
@@ -496,7 +571,40 @@ export default {
         CompareData.push(response.data)
       });
       return CompareData;
+    },
+
+    // 新增表单
+    addDistributionList() {
+      this.distributionLists.push({
+        CustomName: "",
+        CustomValue: "",
+
+      });
+
+      console.log('distributionLists', this.distributionLists)
+    },
+// 删除表单
+    removeDistributionList(item) {
+      let index = this.distributionLists.indexOf(item);
+      if (index !== -1) {
+        this.distributionLists.splice(index, 1);
+      }
+    },
+
+    CustomReset() {
+      this.distributionLists = [
+        {
+          CustomName: "",
+          CustomValue: "",
+
+        },
+      ]
+
     }
   }
 };
 </script>
+
+<style scoped>
+
+</style>

@@ -7,7 +7,8 @@
       :row-style="markRowStyles"
       :cell-style="markCellStyles"
     >
-      <el-table-column v-for="item in columns" :key="`${i}${item.prop}`" v-bind="item" align="center"/>
+      <el-table-column v-for="item in columns" :key="`${i}${item.prop}`" v-bind="item" align="center" width="120"/>
+      
     </el-table>
   </div>
 </template>
