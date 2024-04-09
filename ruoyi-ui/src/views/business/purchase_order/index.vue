@@ -31,7 +31,7 @@
         <div @click="selectSupplierClick('1')">
           <el-input
             v-model="queryParams.supplierName"
-            placeholder="请选择商品名称"
+            placeholder="请选择供应商名称"
             clearable
             readonly
             @keyup.enter.native="handleQuery"

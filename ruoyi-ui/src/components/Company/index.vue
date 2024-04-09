@@ -621,7 +621,6 @@
             </el-col>
           </el-row>
 
-
         </template>
         <template v-if="type === '10'">
         </template>
