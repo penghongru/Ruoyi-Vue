@@ -70,8 +70,8 @@
       <el-table-column align="center" label="商品名称" prop="productName"/>
       <el-table-column align="center" label="备注" prop="remark"/>
 
-      <el-table-column align="center" class-name="small-padding fixed-width" label="操作" v-if="!singleSelect" >
-        <template slot-scope="scope" >
+      <el-table-column align="center" class-name="small-padding fixed-width" label="操作" v-if="!singleSelect">
+        <template slot-scope="scope">
           <el-button
             v-hasPermi="['business:product:edit']"
             icon="el-icon-edit"
@@ -159,7 +159,9 @@ export default {
       // 表单参数
       form: {},
       // 表单校验
-      rules: {}
+      rules: {
+        productName: [{type: 'string', required: true, message: "名称必填", trigger: 'blur'}],
+      }
     };
   },
   created() {

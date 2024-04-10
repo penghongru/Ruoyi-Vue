@@ -101,10 +101,18 @@
 
     <!-- 添加或修改销售区域对话框 -->
     <el-dialog :title="title" :visible.sync="open" append-to-body width="60vw">
-      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
-        <el-form-item label="销售区域名称" prop="saleAreaName">
-          <el-input v-model="form.saleAreaName" placeholder="请输入销售区域名称"/>
-        </el-form-item>
+      <el-form ref="form" :model="form" :rules="rules" label-width="auto">
+        <el-row :gutter="20">
+          <el-col :span="6">
+            <el-form-item label="销售区域名称" prop="saleAreaName">
+              <el-input v-model="form.saleAreaName" placeholder="请输入销售区域名称"/>
+            </el-form-item>
+          </el-col>
+          <!--          <el-col :span="6"><div class="grid-content bg-purple"></div></el-col>-->
+          <!--          <el-col :span="6"><div class="grid-content bg-purple"></div></el-col>-->
+          <!--          <el-col :span="6"><div class="grid-content bg-purple"></div></el-col>-->
+        </el-row>
+
         <el-form-item label="备注">
           <editor v-model="form.remark" :min-height="192"/>
         </el-form-item>
@@ -158,7 +166,9 @@ export default {
       // 表单参数
       form: {},
       // 表单校验
-      rules: {}
+      rules: {
+        saleAreaName: [{type: 'string', required: true, message: "名称必填", trigger: 'blur'}],
+      }
     };
   },
   created() {
