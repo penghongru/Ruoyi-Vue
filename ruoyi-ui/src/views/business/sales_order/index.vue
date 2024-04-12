@@ -101,8 +101,6 @@
       v-loading="loading" :data="sales_orderList" @selection-change="handleSelectionChange"
       @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
-      <!--      <el-table-column align="center" label="销售订单id" prop="salesOrderId"/>-->
-      <!--      <el-table-column align="center" label="销售客户id" prop="companyId"/>-->
       <el-table-column label="销售订单编号" align="center" prop="salesOrderNo" width="220"/>
       <el-table-column align="center" label="销售客户名称" prop="companyName"/>
       <el-table-column align="center" label="销售订单状态" prop="orderStatus">
