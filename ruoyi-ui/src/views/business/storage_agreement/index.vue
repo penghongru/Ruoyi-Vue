@@ -21,28 +21,28 @@
         </div>
 
       </el-form-item>
-      <el-form-item label="开始时间">
+      <el-form-item label="协议时间">
         <el-date-picker
           v-model="dateRangeAgreementStartDate"
-          style="width: 240px"
           value-format="yyyy-MM-dd"
-          type="dateRange"
+          type="daterange"
           range-separator="-"
           start-placeholder="开始日期"
           end-placeholder="结束日期"
         ></el-date-picker>
       </el-form-item>
-      <el-form-item label="结束时间">
-        <el-date-picker
-          v-model="dateRangeAgreementEndDate"
-          style="width: 240px"
-          value-format="yyyy-MM-dd"
-          type="dateRange"
-          range-separator="-"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-        ></el-date-picker>
-      </el-form-item>
+
+      <!--      <el-form-item label="结束时间">-->
+      <!--        <el-date-picker-->
+      <!--          v-model="dateRangeAgreementEndDate"-->
+      <!--          style="width: 240px"-->
+      <!--          value-format="yyyy-MM-dd"-->
+      <!--          type="daterange"-->
+      <!--          range-separator="-"-->
+      <!--          start-placeholder="开始日期"-->
+      <!--          end-placeholder="结束日期"-->
+      <!--        ></el-date-picker>-->
+      <!--      </el-form-item>-->
       <el-form-item label="包到港" prop="coverToPort">
         <el-select v-model="queryParams.coverToPort" placeholder="请选择包到港" clearable>
           <el-option
@@ -122,8 +122,6 @@
     <el-table v-loading="loading" :data="storage_agreementList" @selection-change="handleSelectionChange"
               @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center"/>
-      <!--      <el-table-column label="协议ID" align="center" prop="storageAgreementId"/>-->
-      <!--      <el-table-column label="仓库公司id" align="center" prop="companyId"/>-->
       <el-table-column label="仓库名称" align="center" prop="companyName"/>
       <el-table-column label="协议开始时间" align="center" prop="agreementStartDate" width="180">
         <template v-slot="scope">
@@ -145,7 +143,6 @@
           <dict-tag :options="dict.type.jiayuhua_storage_agreement_type" :value="scope.row.agreementType"/>
         </template>
       </el-table-column>
-      <!--      <el-table-column label="仓储协议费用信息" align="center" prop="feeDetail"/>-->
       <el-table-column label="备注" align="center" prop="remark">
         <template v-slot="scope">
           <span v-html="scope.row.remark"></span>
@@ -184,7 +181,7 @@
 
     <!-- 添加或修改仓储协议对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
+      <el-form ref="form" :model="form" :rules="rules" label-width="auto">
         <el-row :gutter="20">
           <el-col :span="6">
             <el-form-item label="仓库名称" prop="companyName">
@@ -244,11 +241,6 @@
               </el-select>
             </el-form-item>
           </el-col>
-          <!--          <el-col :span="24">-->
-          <!--            <el-form-item label="仓储协议费用信息" prop="feeDetail">-->
-          <!--              <el-input v-model="form.feeDetail" type="textarea" placeholder="请输入内容"/>-->
-          <!--            </el-form-item>-->
-          <!--          </el-col>-->
           <el-col :span="24">
             <el-form-item label="备注">
               <editor v-model="form.remark" :min-height="192"/>
@@ -350,7 +342,13 @@ export default {
       // 表单参数
       form: {},
       // 表单校验
-      rules: {}
+      rules: {
+        companyName: [{type: 'string', required: true, message: "请选择名称", trigger: 'change'}],
+        agreementStartDate: [{required: true, message: "请选择日期", trigger: 'change'}],
+        agreementEndDate: [{required: true, message: "请选择日期", trigger: 'change'}],
+        coverToPort: [{type: 'string', required: true, message: "名称必填", trigger: 'change'}],
+        agreementType: [{type: 'string', required: true, message: "名称必填", trigger: 'change'}],
+      }
     };
   },
   created() {
@@ -439,7 +437,7 @@ export default {
       const storageAgreementId = row.storageAgreementId || this.ids
       getStorage_agreement(storageAgreementId).then(response => {
         this.form = response.data;
-        
+
         if (JSON.parse(this.form.feeDetail) === null || JSON.parse(this.form.feeDetail).length === 0) {
           this.$nextTick(() => {
             this.$refs.feeInfo.setFeeInfoList(this.defaultFeeInfoList);

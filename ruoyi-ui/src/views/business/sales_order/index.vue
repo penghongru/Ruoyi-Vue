@@ -194,7 +194,7 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="销售订单状态" prop="orderStatus">
+            <el-form-item label="订单状态" prop="orderStatus">
               <el-select v-model="form.orderStatus" clearable>
                 <el-option
                   v-for="dict in dict.type.jiayuhua_sales_order_status"
@@ -493,7 +493,11 @@ export default {
       // 表单参数
       form: {},
       // 表单校验
-      rules: {}
+      rules: {
+        salesOrderNo: [{type: 'string', required: true, message: "销售订单必填", trigger: 'blur'}],
+        companyName: [{type: 'string', required: true, message: "名称必填", trigger: 'change'}],
+        orderStatus: [{type: 'string', required: true, message: "状态必填", trigger: 'change'}],
+      }
     };
   },
   created() {
@@ -601,7 +605,7 @@ export default {
         this.containerList = response.data.containers;
         this.purchaseOrdersList = response.data.purchaseOrders;
         this.transportList = response.data.transports;
-        console.log('销售数据', response.data);
+        //console.log('销售数据', response.data);
 
         // 如果rankInfo字段不存在，则将所有字段标记为已修改状态
         if (!this.form.rankInfo) {
@@ -714,7 +718,7 @@ export default {
     },
 
     selectClientList(row) {
-      console.log('row', row)
+      //console.log('row', row)
       if (this.select.input) {
         this.form.companyId = row.companyId;
         this.form.companyName = row.companyName;
@@ -761,7 +765,7 @@ export default {
     getSalesTemplate() {
       getSalesInfoTemplate().then(response => {
         this.feeSalesTemplate = response.data
-        console.log('费用模板', response.data)
+        //console.log('费用模板', response.data)
         this.defaultFeeSalesInfoList = this.feeSalesTemplate.feeInfoList;
       })
     },

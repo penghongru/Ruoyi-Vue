@@ -401,7 +401,14 @@ export default {
       // 表单参数
       form: {},
       // 表单校验
-      rules: {}
+      rules: {
+        storageOrderNo: [{type: 'string', required: true, message: "入库单编号必填", trigger: 'blur'}],
+        companyName: [{type: 'string', required: true, message: "名称必填", trigger: 'change'}],
+        productName: [{type: 'string', required: true, message: "名称必填", trigger: 'change'}],
+        storageDate: [{required: true, message: "请选择入库日期", trigger: 'change'}],
+        orderStatus: [{type: 'string', required: true, message: "名称必填", trigger: 'change'}],
+
+      }
     };
   },
   created() {
@@ -435,6 +442,8 @@ export default {
         orderStatus: '0',
         productCount: null,
         productTotal: null,
+        productId: null,
+        productName: null,
         feeInfo: null,
         loss: null,
         remark: null,

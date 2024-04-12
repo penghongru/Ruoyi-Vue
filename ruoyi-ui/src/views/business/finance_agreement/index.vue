@@ -280,7 +280,12 @@ export default {
       // 表单参数
       form: {},
       // 表单校验
-      rules: {}
+      rules: {
+        agreementNo: [{type: 'string', required: true, message: "协议编号必填", trigger: 'blur'}],
+        companyName: [{type: 'string', required: true, message: "名称必填", trigger: 'change'}],
+        agreementStartDate: [{required: true, message: "请选择协议开始日期", trigger: 'change'}],
+        agreementEndDate: [{required: true, message: "请选择协议结束日期", trigger: 'change'}],
+      }
     };
   },
   created() {

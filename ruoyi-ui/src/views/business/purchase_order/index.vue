@@ -222,7 +222,7 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="交付类型">
+            <el-form-item label="交付类型" prop="deliveryType">
               <el-select v-model="form.deliveryType" clearable>
                 <el-option
                   v-for="dict in dict.type.jiayuhua_purchase_order_delivery_type"
@@ -603,7 +603,22 @@ export default {
       form: {},
 
       // 表单校验
-      rules: {}
+      rules: {
+        purchaseOrderNo: [{type: 'string', required: true, message: "采购单编号必填", trigger: 'blur'}],
+        productDate: [{required: true, message: "请选择生产日期", trigger: 'change'}],
+        supplierName: [{type: 'string', required: true, message: "供应商必填", trigger: 'change'}],
+        deliveryType: [{type: 'string', required: true, message: "交付类型必填", trigger: 'change'}],
+        productName: [{type: 'string', required: true, message: "供应商必填", trigger: 'change'}],
+        settleDate: [{required: true, message: "请选择结算日期", trigger: 'change'}],
+        filterPass: [{type: 'string', required: true, message: "名称必填", trigger: 'change'}],
+        signDate: [{required: true, message: "请选择签约日期", trigger: 'change'}],
+        deliveryDate: [{required: true, message: "请选择交货日期", trigger: 'change'}],
+        billDate: [{required: true, message: "请选择开票日期", trigger: 'change'}],
+        airDry: [{type: 'string', required: true, message: "名称必填", trigger: 'change'}],
+        paymentDate: [{required: true, message: "请选择付款日期", trigger: 'change'}],
+        supplierOutboundDate: [{required: true, message: "请选择出库日期", trigger: 'change'}],
+        storageDate: [{required: true, message: "请选择入库日期", trigger: 'change'}],
+      }
     };
   },
   created() {
@@ -731,7 +746,7 @@ export default {
     handlePurchaseOrderResponse(response) {
       // 获取采购订单数据
       const purchaseOrder = response.data;
-      console.log('采购单数据', response.data)
+      //console.log('采购单数据', response.data)
       // 更新表单数据
       this.form = purchaseOrder;
       // 更新容器列表数据

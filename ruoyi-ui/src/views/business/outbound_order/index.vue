@@ -144,7 +144,7 @@
     />
 
     <!-- 添加或修改出库单对话框 -->
-    <el-dialog :visible.sync="open" append-to-body width="80vw">
+    <el-dialog :visible.sync="open" append-to-body width="75vw">
       <div slot="title" class="dialog-title">
         <el-row>
           <span class="dialog-title-text" style="padding-right: 80%">{{ assetInfoDetailTitle }}</span>
@@ -165,6 +165,11 @@
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
           <el-col :span="6">
+            <el-form-item label="出库单编号" prop="outboundOrderNo">
+              <el-input v-model="form.outboundOrderNo" placeholder="请输入出库单编号"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
             <el-form-item label="仓库名称" prop="companyName">
               <div @click="selectCompanyClick('0')" style="width: 195px">
                 <el-input
@@ -176,6 +181,7 @@
                 />
               </div>
             </el-form-item>
+
           </el-col>
           <el-col :span="6">
             <el-form-item label="商品" prop="productName">
@@ -188,22 +194,12 @@
                   @keyup.enter.native="handleQuery"
                 />
               </div>
+            </el-form-item>
+          </el-col>
 
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="商品总数量" prop="productTotal">
-              <el-input-number v-model="form.productTotal" :min="0"></el-input-number>
-            </el-form-item>
-          </el-col>
         </el-row>
-
         <el-row :gutter="20">
-          <el-col :span="6">
-            <el-form-item label="出库单编号" prop="outboundOrderNo">
-              <el-input v-model="form.outboundOrderNo" placeholder="请输入出库单编号"/>
-            </el-form-item>
-          </el-col>
+
           <el-col :span="6">
             <el-form-item label="出库日期" prop="outboundDate">
               <el-date-picker v-model="form.outboundDate"
@@ -212,6 +208,11 @@
                               type="date"
                               value-format="yyyy-MM-dd">
               </el-date-picker>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="商品总数量" prop="productTotal">
+              <el-input-number v-model="form.productTotal" :min="0"></el-input-number>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -390,6 +391,7 @@ export default {
         outboundOrderId: null,
         companyId: null,
         companyName: null,
+        productName: null,
         outboundDate: null,
         orderStatus: null,
         feeInfo: null,
@@ -397,7 +399,13 @@ export default {
       // 表单参数
       form: {},
       // 表单校验
-      rules: {}
+      rules: {
+        outboundOrderNo: [{type: 'string', required: true, message: "出库单编号必填", trigger: 'blur'}],
+        companyName: [{type: 'string', required: true, message: "名称必填", trigger: 'change'}],
+        productName: [{type: 'string', required: true, message: "名称必填", trigger: 'change'}],
+        outboundDate: [{required: true, message: "请选择出库日期", trigger: 'change'}],
+        orderStatus: [{type: 'string', required: true, message: "名称必填", trigger: 'change'}],
+      }
     };
   },
   created() {
@@ -434,10 +442,11 @@ export default {
         outboundOrderNo: null,
         companyName: null,
         outboundDate: null,
-        orderStatus: null,
+        orderStatus: '0',
         productCount: null,
         productTotal: null,
         productId: null,
+        productName: null,
         feeInfo: null,
         remark: null,
         createBy: null,
