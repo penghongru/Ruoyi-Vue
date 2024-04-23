@@ -245,11 +245,8 @@ export default {
         query: false,
       },
 
-
       outboundOrderList: [],
-
       SelectContainerList: [],
-
 
       // 遮罩层
       loading: true,
