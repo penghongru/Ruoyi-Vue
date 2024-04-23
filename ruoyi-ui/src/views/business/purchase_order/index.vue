@@ -199,14 +199,18 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="生产日期" prop="productDate">
-              <el-date-picker v-model="form.productDate"
-                              clearable
-                              placeholder="请选择商品生产日期"
-                              type="date"
-                              value-format="yyyy-MM-dd">
-              </el-date-picker>
+            <el-form-item label="商品名称" prop="productName">
+              <div @click="selectProductClick('0')">
+                <el-input
+                  v-model="form.productName"
+                  placeholder="请选择商品名称"
+                  clearable
+                  readonly
+                  @keyup.enter.native="handleQuery"
+                />
+              </div>
             </el-form-item>
+
           </el-col>
           <el-col :span="6">
             <el-form-item label="供应商名称" prop="supplierName">
@@ -237,19 +241,14 @@
         </el-row>
         <el-row :gutter="20">
           <el-col :span="6">
-            <el-form-item label="商品名称" prop="productName">
-              <div @click="selectProductClick('0')">
-                <el-input
-                  v-model="form.productName"
-                  placeholder="请选择商品名称"
-                  clearable
-                  readonly
-                  @keyup.enter.native="handleQuery"
-                />
-              </div>
+            <el-form-item label="签约时间" prop="signDate">
+              <el-date-picker v-model="form.signDate"
+                              clearable
+                              placeholder="请选择签约时间"
+                              type="date"
+                              value-format="yyyy-MM-dd">
+              </el-date-picker>
             </el-form-item>
-
-
           </el-col>
           <el-col :span="6">
             <el-form-item label="商品产地" prop="productLocation">
@@ -282,10 +281,10 @@
         </el-row>
         <el-row :gutter="20">
           <el-col :span="6">
-            <el-form-item label="签约时间" prop="signDate">
-              <el-date-picker v-model="form.signDate"
+            <el-form-item label="付款时间" prop="paymentDate">
+              <el-date-picker v-model="form.paymentDate"
                               clearable
-                              placeholder="请选择签约时间"
+                              placeholder="请选择付款时间"
                               type="date"
                               value-format="yyyy-MM-dd">
               </el-date-picker>
@@ -325,17 +324,6 @@
           </el-col>
         </el-row>
         <el-row :gutter="20">
-          <el-col :span="6">
-            <el-form-item label="付款时间" prop="paymentDate">
-              <el-date-picker v-model="form.paymentDate"
-                              clearable
-                              placeholder="请选择付款时间"
-                              type="date"
-                              value-format="yyyy-MM-dd">
-              </el-date-picker>
-            </el-form-item>
-
-          </el-col>
           <el-col :span="6">
             <el-form-item label="出库时间" prop="supplierOutboundDate">
               <el-date-picker v-model="form.supplierOutboundDate"
@@ -604,20 +592,20 @@ export default {
 
       // 表单校验
       rules: {
-        purchaseOrderNo: [{type: 'string', required: true, message: "采购单编号必填", trigger: 'blur'}],
-        productDate: [{required: true, message: "请选择生产日期", trigger: 'change'}],
-        supplierName: [{type: 'string', required: true, message: "供应商必填", trigger: 'change'}],
-        deliveryType: [{type: 'string', required: true, message: "交付类型必填", trigger: 'change'}],
-        productName: [{type: 'string', required: true, message: "供应商必填", trigger: 'change'}],
-        settleDate: [{required: true, message: "请选择结算日期", trigger: 'change'}],
-        filterPass: [{type: 'string', required: true, message: "名称必填", trigger: 'change'}],
-        signDate: [{required: true, message: "请选择签约日期", trigger: 'change'}],
-        deliveryDate: [{required: true, message: "请选择交货日期", trigger: 'change'}],
-        billDate: [{required: true, message: "请选择开票日期", trigger: 'change'}],
-        airDry: [{type: 'string', required: true, message: "名称必填", trigger: 'change'}],
-        paymentDate: [{required: true, message: "请选择付款日期", trigger: 'change'}],
-        supplierOutboundDate: [{required: true, message: "请选择出库日期", trigger: 'change'}],
-        storageDate: [{required: true, message: "请选择入库日期", trigger: 'change'}],
+        // purchaseOrderNo: [{type: 'string', required: true, message: "采购单编号必填", trigger: 'blur'}],
+        // productDate: [{required: true, message: "请选择生产日期", trigger: 'change'}],
+        // supplierName: [{type: 'string', required: true, message: "供应商必填", trigger: 'change'}],
+        // deliveryType: [{type: 'string', required: true, message: "交付类型必填", trigger: 'change'}],
+        // productName: [{type: 'string', required: true, message: "供应商必填", trigger: 'change'}],
+        // settleDate: [{required: true, message: "请选择结算日期", trigger: 'change'}],
+        // filterPass: [{type: 'string', required: true, message: "名称必填", trigger: 'change'}],
+        // signDate: [{required: true, message: "请选择签约日期", trigger: 'change'}],
+        // deliveryDate: [{required: true, message: "请选择交货日期", trigger: 'change'}],
+        // billDate: [{required: true, message: "请选择开票日期", trigger: 'change'}],
+        // airDry: [{type: 'string', required: true, message: "名称必填", trigger: 'change'}],
+        // paymentDate: [{required: true, message: "请选择付款日期", trigger: 'change'}],
+        // supplierOutboundDate: [{required: true, message: "请选择出库日期", trigger: 'change'}],
+        // storageDate: [{required: true, message: "请选择入库日期", trigger: 'change'}],
       }
     };
   },

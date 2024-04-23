@@ -492,9 +492,9 @@ export default {
       form: {},
       // 表单校验
       rules: {
-        salesOrderNo: [{type: 'string', required: true, message: "销售订单必填", trigger: 'blur'}],
-        companyName: [{type: 'string', required: true, message: "名称必填", trigger: 'change'}],
-        orderStatus: [{type: 'string', required: true, message: "状态必填", trigger: 'change'}],
+        // salesOrderNo: [{type: 'string', required: true, message: "销售订单必填", trigger: 'blur'}],
+        // companyName: [{type: 'string', required: true, message: "名称必填", trigger: 'change'}],
+        // orderStatus: [{type: 'string', required: true, message: "状态必填", trigger: 'change'}],
       }
     };
   },

@@ -290,7 +290,7 @@
         </template>
       </el-table-column>
       <el-table-column label="收款账户" align="center" prop="bankAccount" width="220"/>
-      <el-table-column label="税号" align="center" prop="taxId" width="220"/>
+      <el-table-column label="税号/统一社会信用代码" align="center" prop="taxId" width="220"/>
       <template v-if="type === '0'">
         <el-table-column label="到期时间" align="center" prop="availableDate" width="180">
           <template v-slot="scope">
@@ -382,30 +382,33 @@
     />
 
     <!-- 添加或修改公司对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="78vw" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="auto">
+    <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
+      <el-form ref="form" :model="form" :rules="rules" label-width="auto" labe-position="left">
         <el-row :gutter="20">
           <el-col :span="6">
             <el-form-item label="公司名称" prop="companyName">
-              <el-input v-model="form.companyName" placeholder="请输入公司名称"/>
+              <el-input v-model="form.companyName" placeholder="请输入公司名称" :style="inputField"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="收款账户" prop="bankAccount">
+              <el-input v-model="form.bankAccount" placeholder="请输入收款账户" :style="inputField"/>
             </el-form-item>
           </el-col>
 
           <el-col :span="6">
-            <el-form-item label="收款账户" prop="bankAccount">
-              <el-input v-model="form.bankAccount" placeholder="请输入收款账户"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
             <el-form-item label="收款账户名称" prop="bankName">
-              <el-input v-model="form.bankName" placeholder="请输入收款账户名称"/>
+              <el-input v-model="form.bankName" placeholder="请输入收款账户名称" :style="inputField"/>
             </el-form-item>
           </el-col>
+
           <el-col :span="6">
             <el-form-item label="收款账户开户行" prop="bankCreate">
-              <el-input v-model="form.bankCreate" placeholder="请输入收款账户开户行"/>
+              <el-input v-model="form.bankCreate" placeholder="请输入收款账户开户行" :style="inputField"/>
             </el-form-item>
           </el-col>
+        </el-row>
+        <el-row :gutter="20">
           <el-col :span="6">
             <el-form-item label="公司性质" prop="companyNature">
               <el-select v-model="form.companyNature" placeholder="请选择公司性质">
@@ -418,80 +421,84 @@
               </el-select>
             </el-form-item>
           </el-col>
+
           <el-col :span="6">
-            <el-form-item label="税号" prop="taxId">
-              <el-input v-model="form.taxId" placeholder="请输入税号"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="注册资金" prop="registerCapital">
-              <el-input v-model="form.registerCapital" placeholder="请输入注册资金"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="法人" prop="legalPerson">
-              <el-input v-model="form.legalPerson" placeholder="请输入法人"/>
+            <el-form-item label="所属" prop="belong">
+              <el-select v-model="form.belong" placeholder="请选择所属">
+                <el-option
+                  v-for="dict in dict.type.jiayuhua_company_belong"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
             </el-form-item>
           </el-col>
 
           <el-col :span="6">
-            <el-form-item label="注册时间" prop="registerTime">
-              <el-date-picker clearable
-                              v-model="form.registerTime"
-                              type="date"
-                              value-format="yyyy-MM-dd"
-                              placeholder="请选择注册时间">
-              </el-date-picker>
+            <el-form-item label="注册资金" prop="registerCapital">
+              <el-input v-model="form.registerCapital" placeholder="请输入注册资金" :style="inputField"/>
             </el-form-item>
           </el-col>
+
+          <el-col :span="6">
+            <el-form-item label="法人" prop="legalPerson">
+              <el-input v-model="form.legalPerson" placeholder="请输入法人" :style="inputField"/>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="6">
+            <el-form-item label="税号" prop="taxId">
+              <el-input v-model="form.taxId" placeholder="请输入税号/统一社会信用代码" :style="inputField"/>
+            </el-form-item>
+          </el-col>
+
           <el-col :span="6">
             <el-form-item label="业务联系人" prop="businessContract">
-              <el-input v-model="form.businessContract" placeholder="请输入业务联系人"/>
+              <el-input v-model="form.businessContract" placeholder="请输入业务联系人" :style="inputField"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="业务联系电话" prop="businessPhone">
-              <el-input v-model="form.businessPhone" placeholder="请输入业务联系电话"/>
+              <el-input v-model="form.businessPhone" placeholder="请输入业务联系电话" :style="inputField"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="财务联系人" prop="financeContract">
-              <el-input v-model="form.financeContract" placeholder="请输入财务联系人"/>
+              <el-input v-model="form.financeContract" placeholder="请输入财务联系人" :style="inputField"/>
             </el-form-item>
           </el-col>
+        </el-row>
+        <el-row :gutter="20">
           <el-col :span="6">
             <div @click="selectUserClick('0')">
               <el-form-item label="负责人" prop="responsePersonName">
-                <el-input v-model="form.responsePersonName" placeholder="请选择我司负责人名称" readonly/>
+                <el-input v-model="form.responsePersonName" placeholder="请选择我司负责人名称" :style="inputField"
+                          readonly/>
               </el-form-item>
             </div>
           </el-col>
           <el-col :span="6">
             <el-form-item label="财务联系电话" prop="financePhone">
-              <el-input v-model="form.financePhone" placeholder="请输入财务联系电话"/>
+              <el-input v-model="form.financePhone" placeholder="请输入财务联系电话" :style="inputField"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="邮箱" prop="email">
-              <el-input v-model="form.email" placeholder="请输入邮箱"/>
+              <el-input v-model="form.email" placeholder="请输入邮箱" :style="inputField"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="传真" prop="fax">
-              <el-input v-model="form.fax" placeholder="请输入传真"/>
+              <el-input v-model="form.fax" placeholder="请输入传真" :style="inputField"/>
             </el-form-item>
           </el-col>
+        </el-row>
+        <el-row :gutter="10">
 
-          <el-col :span="24">
-            <el-form-item label="注册地址" prop="registerAddress">
-              <el-input v-model="form.registerAddress" type="textarea" placeholder="请输入内容"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="邮寄地址" prop="mainAddress">
-              <el-input v-model="form.mainAddress" type="textarea" placeholder="请输入内容"/>
-            </el-form-item>
-          </el-col>
+        </el-row>
+        <el-row>
           <el-col :span="6">
             <el-form-item label="有效期类型" prop="availableType">
               <el-select v-model="form.availableType" placeholder="请选择有效期类型">
@@ -514,10 +521,22 @@
               </el-date-picker>
             </el-form-item>
           </el-col>
-          <template v-if="type === '0'">
+          <el-col :span="6">
+            <el-form-item label="注册时间" prop="registerTime">
+              <el-date-picker clearable
+                              v-model="form.registerTime"
+                              type="date"
+                              value-format="yyyy-MM-dd"
+                              placeholder="请选择注册时间">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <template v-if="type === '0'">
+          <el-row :gutter="20">
             <el-col :span="6">
               <el-form-item label="粮食收购许可" prop="grainPurchasePermit">
-                <el-input v-model="form.grainPurchasePermit" placeholder="请输入粮食收购许可"/>
+                <el-input v-model="form.grainPurchasePermit" placeholder="请输入粮食收购许可" :style="inputField"/>
               </el-form-item>
             </el-col>
             <el-col :span="6">
@@ -530,51 +549,58 @@
                 </el-date-picker>
               </el-form-item>
             </el-col>
-          </template>
-          <el-col :span="6">
-            <el-form-item label="所属" prop="belong">
-              <el-select v-model="form.belong" placeholder="请选择所属">
-                <el-option
-                  v-for="dict in dict.type.jiayuhua_company_belong"
-                  :key="dict.value"
-                  :label="dict.label"
-                  :value="dict.value"
-                ></el-option>
-              </el-select>
-            </el-form-item>
-          </el-col>
+          </el-row>
+        </template>
+        <el-row>
+
           <template v-if="type === '1'">
-            <el-col :span="6">
-              <el-form-item label="协议有效期" prop="agreementAvailableDate">
-                <el-date-picker clearable
-                                v-model="form.agreementAvailableDate"
-                                type="date"
-                                value-format="yyyy-MM-dd"
-                                placeholder="请选择协议有效期">
-                </el-date-picker>
-              </el-form-item>
-            </el-col>
-            <el-col :span="6">
-              <el-form-item label="付款委托有效期" prop="paymentAvailableDate">
-                <el-date-picker clearable
-                                v-model="form.paymentAvailableDate"
-                                type="date"
-                                value-format="yyyy-MM-dd"
-                                placeholder="请选择付款委托有效期">
-                </el-date-picker>
-              </el-form-item>
-            </el-col>
+            <el-row>
+              <el-col :span="6">
+                <el-form-item label="协议有效期" prop="agreementAvailableDate">
+                  <el-date-picker clearable
+                                  v-model="form.agreementAvailableDate"
+                                  type="date"
+                                  value-format="yyyy-MM-dd"
+                                  placeholder="请选择协议有效期">
+                  </el-date-picker>
+                </el-form-item>
+              </el-col>
+              <el-col :span="6">
+                <el-form-item label="付款委托有效期" prop="paymentAvailableDate">
+                  <el-date-picker clearable
+                                  v-model="form.paymentAvailableDate"
+                                  type="date"
+                                  value-format="yyyy-MM-dd"
+                                  placeholder="请选择付款委托有效期">
+                  </el-date-picker>
+                </el-form-item>
+              </el-col>
+            </el-row>
           </template>
         </el-row>
         <template v-if="type === '2'">
-          <el-form-item label="道路运输许可" prop="roadTransportPermit">
-            <el-input v-model="form.roadTransportPermit" placeholder="请输入道路运输许可"/>
-          </el-form-item>
-
+          <el-row :gutter="20">
+            <el-col :span="6">
+              <el-form-item label="道路运输许可" prop="roadTransportPermit">
+                <el-input v-model="form.roadTransportPermit" placeholder="请输入道路运输许可" :style="inputField"/>
+              </el-form-item>
+            </el-col>
+          </el-row>
 
         </template>
         <template v-if="type === '3'">
-
+          <!--          <el-row :gutter="20">-->
+          <!--            <el-col :span="6">-->
+          <!--              <el-form-item label="海运价格" prop="shippingPriceReport">-->
+          <!--                <el-input v-model="form.shippingPriceReport" placeholder="请输入海运价格" :style="inputField"/>-->
+          <!--              </el-form-item>-->
+          <!--            </el-col>-->
+          <!--            <el-col :span="6">-->
+          <!--              <el-form-item label="订舱数量" prop="bookingQuantity">-->
+          <!--                <el-input v-model="form.bookingQuantity" placeholder="请输入订舱数量" :style="inputField"/>-->
+          <!--              </el-form-item>-->
+          <!--            </el-col>-->
+          <!--          </el-row>-->
         </template>
         <template v-if="type === '4'">
 
@@ -594,11 +620,6 @@
         <template v-if="type === '9'">
 
           <el-row :gutter="20">
-            <!--            <el-col :span="6">-->
-            <!--              <el-form-item label="所属销售片区id" prop="saleAreaId">-->
-            <!--                <el-input v-model="form.saleAreaId" placeholder="请输入所属销售片区id"/>-->
-            <!--              </el-form-item>-->
-            <!--            </el-col>-->
             <el-col :span="6">
               <el-form-item label="所属销售片区" prop="saleAreaName">
                 <el-input v-model="form.saleAreaName" placeholder="请输入所属销售片区名称"/>
@@ -624,27 +645,45 @@
         </template>
         <template v-if="type === '10'">
         </template>
-        <el-col :span="24">
-          <el-form-item label="备注" prop="remark">
-            <el-input v-model="form.remark" type="textarea" placeholder="请输入备注"/>
-          </el-form-item>
-        </el-col>
-        <el-col :span="24">
-          <el-divider>图片附件</el-divider>
-        </el-col>
-        <el-col :span="24">
-          <el-row :gutter="20">
-            <el-col :span="24">
-              <image-upload v-model="form.imgUrlList" :limit="6"></image-upload>
-            </el-col>
-            <el-col :span="24">
-              <el-divider>图片附件</el-divider>
-            </el-col>
-            <el-col :span="24">
-              <file-upload v-model="form.fileUrlList"></file-upload>
-            </el-col>
-          </el-row>
-        </el-col>
+        <el-row :gutter="20">
+          <el-col :span="22">
+            <el-form-item label="注册地址" prop="registerAddress">
+              <el-input v-model="form.registerAddress" type="textarea" placeholder="请输入内容"/>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="22">
+            <el-form-item label="邮寄地址" prop="mainAddress">
+              <el-input v-model="form.mainAddress" type="textarea" placeholder="请输入内容"/>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row>
+          <el-col :span="22">
+            <el-form-item label="备注" prop="remark">
+              <el-input v-model="form.remark" type="textarea" placeholder="请输入备注"/>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row>
+          <el-col :span="24">
+            <el-divider>图片附件</el-divider>
+          </el-col>
+          <el-col :span="24">
+            <el-row :gutter="20">
+              <el-col :span="24">
+                <image-upload v-model="form.imgUrlList" :limit="6"></image-upload>
+              </el-col>
+              <el-col :span="24">
+                <el-divider>图片附件</el-divider>
+              </el-col>
+              <el-col :span="24">
+                <file-upload v-model="form.fileUrlList"></file-upload>
+              </el-col>
+            </el-row>
+          </el-col>
+        </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
@@ -712,6 +751,10 @@ export default {
   dicts: ['jiayuhua_company_nature', 'jiayuhua_company_type', 'jiayuhua_company_belong', 'jiayuhua_licence_available_type'],
   data() {
     return {
+
+      inputField: {
+        width: '200px',
+      },
       dialog: {
         selectUser: false,
       },
@@ -789,6 +832,8 @@ export default {
         agreementAvailableDate: null,
         paymentAvailableDate: null,
         roadTransportPermit: null,
+        shippingPriceReport: null,
+        bookingQuantity: null,
         grainPurchasePermit: null,
         grainPurchasePermitDate: null,
         creditsAmount: null,
@@ -1051,3 +1096,4 @@ export default {
   }
 };
 </script>
+

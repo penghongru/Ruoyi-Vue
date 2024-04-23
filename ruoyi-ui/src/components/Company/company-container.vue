@@ -133,7 +133,11 @@
     <el-table v-loading="loading" :data="containerList" @selection-change="handleSelectionChange"
               @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
-      <el-table-column align="center" label="集装箱编号" prop="containerNo"/>
+      <el-table-column align="center" label="集装箱编号" prop="containerNo">
+        <template v-slot="scope">
+          <div class="blue-font-color" @click="delProject(scope.row)">{{ scope.row.containerNo }}</div>
+        </template>
+      </el-table-column>
       <el-table-column align="center" label="集装箱状态" prop="containerType">
         <template v-slot="scope">
           <dict-tag :options="dict.type.jiayuhua_container_status" :value="scope.row.containerType"/>
@@ -426,7 +430,7 @@ export default {
     handleRemove(row) {
       let _that = this
       const containerIdIds = row.containerId || this.ids;
-      _that.$modal.confirm('是否确认移除集装箱编号为"' + containerIdIds + '"的数据项？').then(function () {
+      _that.$modal.confirm('是否确认移除?').then(function () {
         _that.containerList = _that.containerList.filter(item => {
           return !containerIdIds.includes(item.containerId)
         })

@@ -68,6 +68,8 @@
               @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
       <el-table-column align="center" label="销售区域名称" prop="saleAreaName"/>
+      <el-table-column align="center" label="港口地址" prop="portName"/>
+      <el-table-column align="center" label="港口负责人" prop="portLoser"/>
       <el-table-column align="center" label="备注" prop="remark"/>
       <el-table-column align="center" class-name="small-padding fixed-width" label="操作">
         <template v-slot="scope">
@@ -103,19 +105,36 @@
     <el-dialog :title="title" :visible.sync="open" append-to-body width="60vw">
       <el-form ref="form" :model="form" :rules="rules" label-width="auto">
         <el-row :gutter="20">
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="销售区域名称" prop="saleAreaName">
               <el-input v-model="form.saleAreaName" placeholder="请输入销售区域名称"/>
             </el-form-item>
           </el-col>
-          <!--          <el-col :span="6"><div class="grid-content bg-purple"></div></el-col>-->
-          <!--          <el-col :span="6"><div class="grid-content bg-purple"></div></el-col>-->
-          <!--          <el-col :span="6"><div class="grid-content bg-purple"></div></el-col>-->
+          <el-col :span="8">
+            <el-form-item label="港口地址" prop="portName">
+              <el-input v-model="form.portName" placeholder="请选择港口地址"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="区域负责人" prop="portLoser">
+              <el-input v-model="form.portLoser" placeholder="请选择区域负责人"/>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row>
+          <el-col :span="22">
+            <el-form-item label="备注">
+              <el-input
+                v-model="form.remark"
+                :rows="3"
+                type="textarea"
+                placeholder="请输入内容"
+              ></el-input>
+            </el-form-item>
+          </el-col>
+
         </el-row>
 
-        <el-form-item label="备注">
-          <editor v-model="form.remark" :min-height="192"/>
-        </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
@@ -162,6 +181,10 @@ export default {
         pageNum: 1,
         pageSize: 10,
         saleAreaName: null,
+        portLoser: null,
+        portLoserId: null,
+        portId: null,
+        portName: null,
       },
       // 表单参数
       form: {},
@@ -194,6 +217,10 @@ export default {
       this.form = {
         saleAreaId: null,
         saleAreaName: null,
+        portLoser: null,
+        portLoserId: null,
+        portName: null,
+        portId: null,
         remark: null,
         createBy: null,
         createTime: null,
