@@ -348,11 +348,15 @@
         <template>
           <el-tabs v-model="activeName" class="demo-tabs" @tab-click="handleClick">
             <el-tab-pane label="集装箱" name="Quality">
-              <companyContainer
+              <containerOrder
+                ref="containerRef"
                 :AddButtonStatus="'1'"
+                :QueryButtonStatus="'0'"
+                :ModifyButtonStatus="'0'"
+                :originalPage="'0'"
                 :ContainerData='containerList'
                 @selectContainerData='SelectContainerList'
-              ></companyContainer>
+              ></containerOrder>
             </el-tab-pane>
 
             <el-tab-pane label="融资协议" name="financeAgreement">
@@ -488,7 +492,11 @@ import User from "@/views/system/user/index.vue";
 
 export default {
   name: "Purchase_order",
-  components: {User, CalculateExpense, Company, product, companyContainer, companyFinanceAgreement, FeeEdit},
+  components: {
+    User, CalculateExpense, Company, product,
+    containerOrder: () => import ("@/views/business/container/index.vue")
+    , companyFinanceAgreement, FeeEdit
+  },
   props: {
     // 数量限制
     singleSelect: {
@@ -778,7 +786,6 @@ export default {
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
-
 
           let feeInfo = this.$refs.feeInfo.validationFeeInfoParameter()
           if (feeInfo.success) {

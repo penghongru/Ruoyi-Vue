@@ -259,11 +259,15 @@
           </el-tab-pane>
 
           <el-tab-pane label="集装箱" name="Quality">
-            <companyContainer
+            <containerOrder
+              ref="containerRef"
               :AddButtonStatus="'1'"
+              :QueryButtonStatus="'0'"
+              :ModifyButtonStatus="'0'"
+              :originalPage="'0'"
               :ContainerData='containerList'
               @selectContainerData='SelectContainerList'
-            ></companyContainer>
+            ></containerOrder>
           </el-tab-pane>
 
           <el-tab-pane label="采购" name="purchase">
@@ -320,7 +324,7 @@ export default {
     companyContainerPurchase: () => import ("@/components/Company/company-container-purchase.vue"),
     product: () => import ("@/views/business/product/index.vue"),
     storageCompany: () => import ("@/views/business/storage_company/index.vue"),
-    companyContainer: () => import ("@/components/Company/company-container.vue")
+    containerOrder: () => import ("@/views/business/container/index.vue"),
   },
   props: {
     // 数量限制
@@ -400,11 +404,11 @@ export default {
       form: {},
       // 表单校验
       rules: {
-        outboundOrderNo: [{type: 'string', required: true, message: "出库单编号必填", trigger: 'blur'}],
-        companyName: [{type: 'string', required: true, message: "名称必填", trigger: 'change'}],
-        productName: [{type: 'string', required: true, message: "名称必填", trigger: 'change'}],
-        outboundDate: [{required: true, message: "请选择出库日期", trigger: 'change'}],
-        orderStatus: [{type: 'string', required: true, message: "名称必填", trigger: 'change'}],
+        // outboundOrderNo: [{type: 'string', required: true, message: "出库单编号必填", trigger: 'blur'}],
+        // companyName: [{type: 'string', required: true, message: "名称必填", trigger: 'change'}],
+        // productName: [{type: 'string', required: true, message: "名称必填", trigger: 'change'}],
+        // outboundDate: [{required: true, message: "请选择出库日期", trigger: 'change'}],
+        // orderStatus: [{type: 'string', required: true, message: "名称必填", trigger: 'change'}],
       }
     };
   },

@@ -222,11 +222,15 @@
         <template>
           <el-tabs v-model="activeName" class="demo-tabs" @tab-click="handleClick">
             <el-tab-pane label="集装箱" name="Quality">
-              <companyContainer
+              <containerOrder
+                ref="containerRef"
                 :AddButtonStatus="'1'"
+                :QueryButtonStatus="'0'"
+                :ModifyButtonStatus="'0'"
+                :originalPage="'0'"
                 :ContainerData='containerList'
                 @selectContainerData='SelectContainerList'
-              ></companyContainer>
+              ></containerOrder>
             </el-tab-pane>
 
             <el-tab-pane label="运输" name="transport">
@@ -381,7 +385,7 @@ export default {
     FeeEdit,
     FeeEditSales,
     Company,
-    companyContainer: () => import ("@/components/Company/company-container.vue"),
+    containerOrder: () => import ("@/views/business/container/index.vue"),
     companyContainerPurchase: () => import ("@/components/Company/company-container-purchase.vue"),
     CompanyTransport: () => import ("@/components/Company/company-transport.vue"),
   },

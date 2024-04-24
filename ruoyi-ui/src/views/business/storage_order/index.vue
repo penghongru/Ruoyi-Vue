@@ -260,11 +260,15 @@
                 @selectOutboundData="SelectOutboundOrderList"></companyOutboundOrder>
             </el-tab-pane>
             <el-tab-pane label="集装箱" name="Quality">
-              <companyContainer
+              <containerOrder
+                ref="containerRef"
                 :AddButtonStatus="'1'"
+                :QueryButtonStatus="'0'"
+                :ModifyButtonStatus="'0'"
+                :originalPage="'0'"
                 :ContainerData='containerList'
                 @selectContainerData='SelectContainerList'
-              ></companyContainer>
+              ></containerOrder>
             </el-tab-pane>
             <el-tab-pane label="采购" name="purchase">
               <companyContainerPurchase
@@ -319,7 +323,8 @@ export default {
   components: {
     CalculateExpense,
     FeeEdit,
-    companyContainer: () => import ("@/components/Company/company-container.vue"),
+
+    containerOrder: () => import ("@/views/business/container/index.vue"),
     companyContainerPurchase: () => import ("@/components/Company/company-container-purchase.vue"),
     companyStorageOrder: () => import ("@/components/Company/company-storage-order.vue"),
     companyOutboundOrder: () => import ("@/components/Company/company-outbound-order.vue"),
@@ -402,11 +407,11 @@ export default {
       form: {},
       // 表单校验
       rules: {
-        storageOrderNo: [{type: 'string', required: true, message: "入库单编号必填", trigger: 'blur'}],
-        companyName: [{type: 'string', required: true, message: "名称必填", trigger: 'change'}],
-        productName: [{type: 'string', required: true, message: "名称必填", trigger: 'change'}],
-        storageDate: [{required: true, message: "请选择入库日期", trigger: 'change'}],
-        orderStatus: [{type: 'string', required: true, message: "名称必填", trigger: 'change'}],
+        // storageOrderNo: [{type: 'string', required: true, message: "入库单编号必填", trigger: 'blur'}],
+        // companyName: [{type: 'string', required: true, message: "名称必填", trigger: 'change'}],
+        // productName: [{type: 'string', required: true, message: "名称必填", trigger: 'change'}],
+        // storageDate: [{required: true, message: "请选择入库日期", trigger: 'change'}],
+        // orderStatus: [{type: 'string', required: true, message: "名称必填", trigger: 'change'}],
 
       }
     };
