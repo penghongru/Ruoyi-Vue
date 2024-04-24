@@ -8,6 +8,11 @@
         <result property="containerId"    column="container_id"    />
         <result property="containerNo"    column="container_no"    />
         <result property="containerType"    column="container_type"    />
+        <result property="sealNumber"    column="seal_number"    />
+        <result property="packingSupervisor"    column="packing_supervisor"    />
+        <result property="packingSupervisorId"    column="packing_supervisor_id"    />
+        <result property="loadingSpot"    column="loading_spot"    />
+        <result property="loadingSpotId"    column="loading_spot_id"    />
         <result property="productId"    column="product_id"    />
         <result property="productName"    column="product_name"    />
         <result property="productCount"    column="product_count"    />
@@ -22,10 +27,10 @@
     </resultMap>
 
     <sql id="selectContainerVo">
-        select container_id, container_no, container_type, product_id, product_name, product_count, product_purchase_price, product_sales_price, feeInfo, remark, create_by, create_time, update_by, update_time from jiayuhua_container
+        select container_id, container_no, container_type, seal_number, packing_supervisor, packing_supervisor_id, loading_spot, loading_spot_id, product_id, product_name, product_count, product_purchase_price, product_sales_price, feeInfo, remark, create_by, create_time, update_by, update_time from jiayuhua_container
     </sql>
 
-    <select id="selectContainerList" parameterType="com.ruoyi.business.domain.request.body.ContainerQuery" resultMap="ContainerResult">
+    <select id="selectContainerList" parameterType="Container" resultMap="ContainerResult">
         <include refid="selectContainerVo"/>
         <where>
             <if test="purchaseOrderId != null || storageOrderId != null  || outboundOrderId != null || transportOrderId != null ||salesOrderId != null ">
@@ -53,6 +58,11 @@
             </if>
             <if test="containerNo != null  and containerNo != ''"> and container_no = #{containerNo}</if>
             <if test="containerType != null  and containerType != ''"> and container_type = #{containerType}</if>
+            <if test="sealNumber != null  and sealNumber != ''"> and seal_number = #{sealNumber}</if>
+            <if test="packingSupervisor != null  and packingSupervisor != ''"> and packing_supervisor = #{packingSupervisor}</if>
+            <if test="packingSupervisorId != null "> and packing_supervisor_id = #{packingSupervisorId}</if>
+            <if test="loadingSpot != null  and loadingSpot != ''"> and loading_spot = #{loadingSpot}</if>
+            <if test="loadingSpotId != null "> and loading_spot_id = #{loadingSpotId}</if>
             <if test="productId != null "> and product_id = #{productId}</if>
             <if test="productName != null  and productName != ''"> and product_name like concat('%', #{productName}, '%')</if>
             <if test="productCount != null "> and product_count = #{productCount}</if>
@@ -77,6 +87,11 @@
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="containerNo != null">container_no,</if>
             <if test="containerType != null">container_type,</if>
+            <if test="sealNumber != null">seal_number,</if>
+            <if test="packingSupervisor != null">packing_supervisor,</if>
+            <if test="packingSupervisorId != null">packing_supervisor_id,</if>
+            <if test="loadingSpot != null">loading_spot,</if>
+            <if test="loadingSpotId != null">loading_spot_id,</if>
             <if test="productId != null">product_id,</if>
             <if test="productName != null">product_name,</if>
             <if test="productCount != null">product_count,</if>
@@ -92,6 +107,11 @@
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="containerNo != null">#{containerNo},</if>
             <if test="containerType != null">#{containerType},</if>
+            <if test="sealNumber != null">#{sealNumber},</if>
+            <if test="packingSupervisor != null">#{packingSupervisor},</if>
+            <if test="packingSupervisorId != null">#{packingSupervisorId},</if>
+            <if test="loadingSpot != null">#{loadingSpot},</if>
+            <if test="loadingSpotId != null">#{loadingSpotId},</if>
             <if test="productId != null">#{productId},</if>
             <if test="productName != null">#{productName},</if>
             <if test="productCount != null">#{productCount},</if>
@@ -146,6 +166,11 @@
         <trim prefix="SET" suffixOverrides=",">
             <if test="containerNo != null">container_no = #{containerNo},</if>
             <if test="containerType != null">container_type = #{containerType},</if>
+            <if test="sealNumber != null">seal_number = #{sealNumber},</if>
+            <if test="packingSupervisor != null">packing_supervisor = #{packingSupervisor},</if>
+            <if test="packingSupervisorId != null">packing_supervisor_id = #{packingSupervisorId},</if>
+            <if test="loadingSpot != null">loading_spot = #{loadingSpot},</if>
+            <if test="loadingSpotId != null">loading_spot_id = #{loadingSpotId},</if>
             <if test="productId != null">product_id = #{productId},</if>
             <if test="productName != null">product_name = #{productName},</if>
             <if test="productCount != null">product_count = #{productCount},</if>

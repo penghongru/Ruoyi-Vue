@@ -11,7 +11,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 集装箱对象 jiayuhua_container
  *
  * @author hongru
- * @date 2024-03-29
+ * @date 2024-04-25
  */
 @ApiModel(value = "集装箱")
 public class Container extends BaseEntity {
@@ -28,6 +28,26 @@ public class Container extends BaseEntity {
     @ApiModelProperty(value = "集装箱状态: 0-待装箱;1-运输;2-异常;3-废弃;4-结束")
     private String containerType;
 
+    @Excel(name = "封号")
+    @ApiModelProperty(value = "封号")
+    private String sealNumber;
+
+    @Excel(name = "监装人")
+    @ApiModelProperty(value = "监装人")
+    private String packingSupervisor;
+
+    @Excel(name = "监装人ID")
+    @ApiModelProperty(value = "监装人ID")
+    private Long packingSupervisorId;
+
+    @Excel(name = "装箱地点")
+    @ApiModelProperty(value = "装箱地点")
+    private String loadingSpot;
+
+    @Excel(name = "装箱地点ID")
+    @ApiModelProperty(value = "装箱地点ID")
+    private Long loadingSpotId;
+
     @Excel(name = "商品id")
     @ApiModelProperty(value = "商品id")
     private Long productId;
@@ -38,7 +58,7 @@ public class Container extends BaseEntity {
 
     @Excel(name = "商品数量")
     @ApiModelProperty(value = "商品数量")
-    private Double productCount;
+    private Long productCount;
 
     @Excel(name = "商品采购价")
     @ApiModelProperty(value = "商品采购价")
@@ -73,6 +93,41 @@ public class Container extends BaseEntity {
     public String getContainerType() {
         return containerType;
     }
+    public void setSealNumber(String sealNumber) {
+        this.sealNumber = sealNumber;
+    }
+
+    public String getSealNumber() {
+        return sealNumber;
+    }
+    public void setPackingSupervisor(String packingSupervisor) {
+        this.packingSupervisor = packingSupervisor;
+    }
+
+    public String getPackingSupervisor() {
+        return packingSupervisor;
+    }
+    public void setPackingSupervisorId(Long packingSupervisorId) {
+        this.packingSupervisorId = packingSupervisorId;
+    }
+
+    public Long getPackingSupervisorId() {
+        return packingSupervisorId;
+    }
+    public void setLoadingSpot(String loadingSpot) {
+        this.loadingSpot = loadingSpot;
+    }
+
+    public String getLoadingSpot() {
+        return loadingSpot;
+    }
+    public void setLoadingSpotId(Long loadingSpotId) {
+        this.loadingSpotId = loadingSpotId;
+    }
+
+    public Long getLoadingSpotId() {
+        return loadingSpotId;
+    }
     public void setProductId(Long productId) {
         this.productId = productId;
     }
@@ -87,11 +142,11 @@ public class Container extends BaseEntity {
     public String getProductName() {
         return productName;
     }
-    public void setProductCount(Double productCount) {
+    public void setProductCount(Long productCount) {
         this.productCount = productCount;
     }
 
-    public Double getProductCount() {
+    public Long getProductCount() {
         return productCount;
     }
     public void setProductPurchasePrice(Long productPurchasePrice) {
@@ -122,6 +177,11 @@ public class Container extends BaseEntity {
                 .append("containerId", getContainerId())
                 .append("containerNo", getContainerNo())
                 .append("containerType", getContainerType())
+                .append("sealNumber", getSealNumber())
+                .append("packingSupervisor", getPackingSupervisor())
+                .append("packingSupervisorId", getPackingSupervisorId())
+                .append("loadingSpot", getLoadingSpot())
+                .append("loadingSpotId", getLoadingSpotId())
                 .append("productId", getProductId())
                 .append("productName", getProductName())
                 .append("productCount", getProductCount())
