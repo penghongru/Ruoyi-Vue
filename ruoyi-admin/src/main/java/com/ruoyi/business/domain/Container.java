@@ -58,7 +58,7 @@ public class Container extends BaseEntity {
 
     @Excel(name = "商品数量")
     @ApiModelProperty(value = "商品数量")
-    private Long productCount;
+    private Double productCount;
 
     @Excel(name = "商品采购价")
     @ApiModelProperty(value = "商品采购价")
@@ -142,11 +142,11 @@ public class Container extends BaseEntity {
     public String getProductName() {
         return productName;
     }
-    public void setProductCount(Long productCount) {
+    public void setProductCount(Double productCount) {
         this.productCount = productCount;
     }
 
-    public Long getProductCount() {
+    public Double getProductCount() {
         return productCount;
     }
     public void setProductPurchasePrice(Long productPurchasePrice) {

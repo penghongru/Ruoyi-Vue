@@ -13,7 +13,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 收款单对象 jiayuhua_receive_bill
  *
  * @author hongru
- * @date 2024-03-29
+ * @date 2024-04-25
  */
 @ApiModel(value = "收款单")
 public class ReceiveBill extends BaseEntity {
@@ -37,6 +37,14 @@ public class ReceiveBill extends BaseEntity {
     @Excel(name = "收款公司名称")
     @ApiModelProperty(value = "收款公司名称")
     private String companyName;
+
+    @Excel(name = "收款账户id")
+    @ApiModelProperty(value = "收款账户id")
+    private Long receiveAccountId;
+
+    @Excel(name = "收款账户")
+    @ApiModelProperty(value = "收款账户")
+    private String receiveAccount;
 
     @Excel(name = "总金额")
     @ApiModelProperty(value = "总金额")
@@ -95,6 +103,20 @@ public class ReceiveBill extends BaseEntity {
     public String getCompanyName() {
         return companyName;
     }
+    public void setReceiveAccountId(Long receiveAccountId) {
+        this.receiveAccountId = receiveAccountId;
+    }
+
+    public Long getReceiveAccountId() {
+        return receiveAccountId;
+    }
+    public void setReceiveAccount(String receiveAccount) {
+        this.receiveAccount = receiveAccount;
+    }
+
+    public String getReceiveAccount() {
+        return receiveAccount;
+    }
     public void setTotalAmount(Double totalAmount) {
         this.totalAmount = totalAmount;
     }
@@ -139,6 +161,8 @@ public class ReceiveBill extends BaseEntity {
                 .append("originName", getOriginName())
                 .append("companyId", getCompanyId())
                 .append("companyName", getCompanyName())
+                .append("receiveAccountId", getReceiveAccountId())
+                .append("receiveAccount", getReceiveAccount())
                 .append("totalAmount", getTotalAmount())
                 .append("receiveAmount", getReceiveAmount())
                 .append("billStatus", getBillStatus())
