@@ -11,7 +11,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 运输对象 jiayuhua_transport
  *
  * @author hongru
- * @date 2024-03-21
+ * @date 2024-04-25
  */
 @ApiModel(value = "运输")
 public class Transport extends BaseEntity {
@@ -47,6 +47,10 @@ public class Transport extends BaseEntity {
     @Excel(name = "运输公司名称")
     @ApiModelProperty(value = "运输公司名称")
     private String companyName;
+
+    @Excel(name = "运价报备")
+    @ApiModelProperty(value = "运价报备")
+    private String priceReport;
 
     @Excel(name = "费用信息")
     @ApiModelProperty(value = "费用信息")
@@ -108,6 +112,13 @@ public class Transport extends BaseEntity {
     public String getCompanyName() {
         return companyName;
     }
+    public void setPriceReport(String priceReport) {
+        this.priceReport = priceReport;
+    }
+
+    public String getPriceReport() {
+        return priceReport;
+    }
     public void setFeeInfo(String feeInfo) {
         this.feeInfo = feeInfo;
     }
@@ -127,6 +138,7 @@ public class Transport extends BaseEntity {
                 .append("endPoint", getEndPoint())
                 .append("companyId", getCompanyId())
                 .append("companyName", getCompanyName())
+                .append("priceReport", getPriceReport())
                 .append("feeInfo", getFeeInfo())
                 .append("remark", getRemark())
                 .append("createBy", getCreateBy())
