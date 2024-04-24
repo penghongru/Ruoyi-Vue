@@ -13,6 +13,17 @@
         <result property="feeInfo"    column="fee_info"    />
         <result property="salesFeeInfo"    column="sales_fee_info"    />
         <result property="rankInfo"    column="rank_info"    />
+        <result property="dischargeDate"    column="discharge_date"    />
+        <result property="deliveryDate"    column="delivery_date"    />
+        <result property="boxNumber"    column="box_number"    />
+        <result property="salesContract"    column="sales_contract"    />
+        <result property="salesCustomerPound"    column="sales_customer_pound"    />
+        <result property="destinationPound"    column="destination_pound"    />
+        <result property="deliveryMethod"    column="delivery_method"    />
+        <result property="salesQualityId"    column="sales_quality_id"    />
+        <result property="deduct"    column="deduct"    />
+        <result property="billStatus"    column="bill_status"    />
+        <result property="insuranceStatus"    column="insurance_status"    />
         <result property="remark"    column="remark"    />
         <result property="createBy"    column="create_by"    />
         <result property="createTime"    column="create_time"    />
@@ -21,7 +32,7 @@
     </resultMap>
 
     <sql id="selectSalesOrderVo">
-        select sales_order_id, sales_order_no, company_id, company_name, order_status, fee_info, sales_fee_info, rank_info, remark, create_by, create_time, update_by, update_time from jiayuhua_sales_order
+        select sales_order_id, sales_order_no, company_id, company_name, order_status, fee_info, sales_fee_info, rank_info, discharge_date, delivery_date, box_number, sales_contract, sales_customer_pound, destination_pound, delivery_method, sales_quality_id, deduct, bill_status, insurance_status, remark, create_by, create_time, update_by, update_time from jiayuhua_sales_order
     </sql>
 
     <select id="selectSalesOrderList" parameterType="SalesOrder" resultMap="SalesOrderResult">
@@ -34,6 +45,17 @@
             <if test="feeInfo != null  and feeInfo != ''"> and fee_info = #{feeInfo}</if>
             <if test="salesFeeInfo != null  and salesFeeInfo != ''"> and sales_fee_info = #{salesFeeInfo}</if>
             <if test="rankInfo != null  and rankInfo != ''"> and rank_info = #{rankInfo}</if>
+            <if test="dischargeDate != null "> and discharge_date = #{dischargeDate}</if>
+            <if test="deliveryDate != null "> and delivery_date = #{deliveryDate}</if>
+            <if test="boxNumber != null  and boxNumber != ''"> and box_number = #{boxNumber}</if>
+            <if test="salesContract != null  and salesContract != ''"> and sales_contract = #{salesContract}</if>
+            <if test="salesCustomerPound != null "> and sales_customer_pound = #{salesCustomerPound}</if>
+            <if test="destinationPound != null "> and destination_pound = #{destinationPound}</if>
+            <if test="deliveryMethod != null  and deliveryMethod != ''"> and delivery_method = #{deliveryMethod}</if>
+            <if test="salesQualityId != null "> and sales_quality_id = #{salesQualityId}</if>
+            <if test="deduct != null "> and deduct = #{deduct}</if>
+            <if test="billStatus != null  and billStatus != ''"> and bill_status = #{billStatus}</if>
+            <if test="insuranceStatus != null  and insuranceStatus != ''"> and insurance_status = #{insuranceStatus}</if>
         </where>
         order by create_time,update_time desc
     </select>
@@ -87,6 +109,17 @@
             <if test="feeInfo != null">fee_info,</if>
             <if test="salesFeeInfo != null">sales_fee_info,</if>
             <if test="rankInfo != null">rank_info,</if>
+            <if test="dischargeDate != null">discharge_date,</if>
+            <if test="deliveryDate != null">delivery_date,</if>
+            <if test="boxNumber != null">box_number,</if>
+            <if test="salesContract != null">sales_contract,</if>
+            <if test="salesCustomerPound != null">sales_customer_pound,</if>
+            <if test="destinationPound != null">destination_pound,</if>
+            <if test="deliveryMethod != null">delivery_method,</if>
+            <if test="salesQualityId != null">sales_quality_id,</if>
+            <if test="deduct != null">deduct,</if>
+            <if test="billStatus != null">bill_status,</if>
+            <if test="insuranceStatus != null">insurance_status,</if>
             <if test="remark != null">remark,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
@@ -101,6 +134,17 @@
             <if test="feeInfo != null">#{feeInfo},</if>
             <if test="salesFeeInfo != null">#{salesFeeInfo},</if>
             <if test="rankInfo != null">#{rankInfo},</if>
+            <if test="dischargeDate != null">#{dischargeDate},</if>
+            <if test="deliveryDate != null">#{deliveryDate},</if>
+            <if test="boxNumber != null">#{boxNumber},</if>
+            <if test="salesContract != null">#{salesContract},</if>
+            <if test="salesCustomerPound != null">#{salesCustomerPound},</if>
+            <if test="destinationPound != null">#{destinationPound},</if>
+            <if test="deliveryMethod != null">#{deliveryMethod},</if>
+            <if test="salesQualityId != null">#{salesQualityId},</if>
+            <if test="deduct != null">#{deduct},</if>
+            <if test="billStatus != null">#{billStatus},</if>
+            <if test="insuranceStatus != null">#{insuranceStatus},</if>
             <if test="remark != null">#{remark},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
@@ -119,6 +163,17 @@
             <if test="feeInfo != null">fee_info = #{feeInfo},</if>
             <if test="salesFeeInfo != null">sales_fee_info = #{salesFeeInfo},</if>
             <if test="rankInfo != null">rank_info = #{rankInfo},</if>
+            <if test="dischargeDate != null">discharge_date = #{dischargeDate},</if>
+            <if test="deliveryDate != null">delivery_date = #{deliveryDate},</if>
+            <if test="boxNumber != null">box_number = #{boxNumber},</if>
+            <if test="salesContract != null">sales_contract = #{salesContract},</if>
+            <if test="salesCustomerPound != null">sales_customer_pound = #{salesCustomerPound},</if>
+            <if test="destinationPound != null">destination_pound = #{destinationPound},</if>
+            <if test="deliveryMethod != null">delivery_method = #{deliveryMethod},</if>
+            <if test="salesQualityId != null">sales_quality_id = #{salesQualityId},</if>
+            <if test="deduct != null">deduct = #{deduct},</if>
+            <if test="billStatus != null">bill_status = #{billStatus},</if>
+            <if test="insuranceStatus != null">insurance_status = #{insuranceStatus},</if>
             <if test="remark != null">remark = #{remark},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>
