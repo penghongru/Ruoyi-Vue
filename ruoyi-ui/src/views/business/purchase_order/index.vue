@@ -199,14 +199,18 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="生产日期" prop="productDate">
-              <el-date-picker v-model="form.productDate"
-                              clearable
-                              placeholder="请选择商品生产日期"
-                              type="date"
-                              value-format="yyyy-MM-dd">
-              </el-date-picker>
+            <el-form-item label="商品名称" prop="productName">
+              <div @click="selectProductClick('0')">
+                <el-input
+                  v-model="form.productName"
+                  placeholder="请选择商品名称"
+                  clearable
+                  readonly
+                  @keyup.enter.native="handleQuery"
+                />
+              </div>
             </el-form-item>
+
           </el-col>
           <el-col :span="6">
             <el-form-item label="供应商名称" prop="supplierName">
@@ -237,19 +241,14 @@
         </el-row>
         <el-row :gutter="20">
           <el-col :span="6">
-            <el-form-item label="商品名称" prop="productName">
-              <div @click="selectProductClick('0')">
-                <el-input
-                  v-model="form.productName"
-                  placeholder="请选择商品名称"
-                  clearable
-                  readonly
-                  @keyup.enter.native="handleQuery"
-                />
-              </div>
+            <el-form-item label="签约时间" prop="signDate">
+              <el-date-picker v-model="form.signDate"
+                              clearable
+                              placeholder="请选择签约时间"
+                              type="date"
+                              value-format="yyyy-MM-dd">
+              </el-date-picker>
             </el-form-item>
-
-
           </el-col>
           <el-col :span="6">
             <el-form-item label="商品产地" prop="productLocation">
@@ -282,10 +281,10 @@
         </el-row>
         <el-row :gutter="20">
           <el-col :span="6">
-            <el-form-item label="签约时间" prop="signDate">
-              <el-date-picker v-model="form.signDate"
+            <el-form-item label="付款时间" prop="paymentDate">
+              <el-date-picker v-model="form.paymentDate"
                               clearable
-                              placeholder="请选择签约时间"
+                              placeholder="请选择付款时间"
                               type="date"
                               value-format="yyyy-MM-dd">
               </el-date-picker>
@@ -326,17 +325,6 @@
         </el-row>
         <el-row :gutter="20">
           <el-col :span="6">
-            <el-form-item label="付款时间" prop="paymentDate">
-              <el-date-picker v-model="form.paymentDate"
-                              clearable
-                              placeholder="请选择付款时间"
-                              type="date"
-                              value-format="yyyy-MM-dd">
-              </el-date-picker>
-            </el-form-item>
-
-          </el-col>
-          <el-col :span="6">
             <el-form-item label="出库时间" prop="supplierOutboundDate">
               <el-date-picker v-model="form.supplierOutboundDate"
                               clearable
@@ -360,19 +348,26 @@
         <template>
           <el-tabs v-model="activeName" class="demo-tabs" @tab-click="handleClick">
             <el-tab-pane label="集装箱" name="Quality">
-              <companyContainer
+              <containerOrder
+                ref="containerRef"
                 :AddButtonStatus="'1'"
+                :QueryButtonStatus="'0'"
+                :ModifyButtonStatus="'0'"
+                :originalPage="'0'"
                 :ContainerData='containerList'
                 @selectContainerData='SelectContainerList'
-              ></companyContainer>
+              ></containerOrder>
             </el-tab-pane>
 
             <el-tab-pane label="融资协议" name="financeAgreement">
-              <companyFinanceAgreement
+              <Finance_agreement
+                :AddButtonStatus="'1'"
+                :QueryButtonStatus="'0'"
+                :ModifyButtonStatus="'0'"
+                :originalPage="'0'"
                 :FinanceAgreementData='financeAgreementList'
-                :ControlsButtonStatus="'0'"
                 @selectFinanceAgreementData='SelectFinanceAgreementList'
-              ></companyFinanceAgreement>
+              ></Finance_agreement>
             </el-tab-pane>
             <el-tab-pane label="费用信息" name="sumFeeInfos">
               <fee-edit ref="feeInfo" :fee-template="feeTemplate"/>
@@ -492,15 +487,19 @@ import {
 
 import product from "@/views/business/product/index.vue"
 import Company from "@/components/Company/index.vue";
-import companyContainer from "@/components/Company/company-container.vue";
 import FeeEdit from "@/components/FeeEdit/index.vue";
-import companyFinanceAgreement from "@/components/Company/company-finance-agreement.vue";
 import CalculateExpense from "@/components/CalculateExpense/index.vue";
 import User from "@/views/system/user/index.vue";
+import Finance_agreement from "@/views/business/finance_agreement/index.vue";
 
 export default {
   name: "Purchase_order",
-  components: {User, CalculateExpense, Company, product, companyContainer, companyFinanceAgreement, FeeEdit},
+  components: {
+    User, CalculateExpense, Company, product,
+    Finance_agreement,
+    containerOrder: () => import ("@/views/business/container/index.vue")
+    , FeeEdit
+  },
   props: {
     // 数量限制
     singleSelect: {
@@ -604,20 +603,20 @@ export default {
 
       // 表单校验
       rules: {
-        purchaseOrderNo: [{type: 'string', required: true, message: "采购单编号必填", trigger: 'blur'}],
-        productDate: [{required: true, message: "请选择生产日期", trigger: 'change'}],
-        supplierName: [{type: 'string', required: true, message: "供应商必填", trigger: 'change'}],
-        deliveryType: [{type: 'string', required: true, message: "交付类型必填", trigger: 'change'}],
-        productName: [{type: 'string', required: true, message: "供应商必填", trigger: 'change'}],
-        settleDate: [{required: true, message: "请选择结算日期", trigger: 'change'}],
-        filterPass: [{type: 'string', required: true, message: "名称必填", trigger: 'change'}],
-        signDate: [{required: true, message: "请选择签约日期", trigger: 'change'}],
-        deliveryDate: [{required: true, message: "请选择交货日期", trigger: 'change'}],
-        billDate: [{required: true, message: "请选择开票日期", trigger: 'change'}],
-        airDry: [{type: 'string', required: true, message: "名称必填", trigger: 'change'}],
-        paymentDate: [{required: true, message: "请选择付款日期", trigger: 'change'}],
-        supplierOutboundDate: [{required: true, message: "请选择出库日期", trigger: 'change'}],
-        storageDate: [{required: true, message: "请选择入库日期", trigger: 'change'}],
+        // purchaseOrderNo: [{type: 'string', required: true, message: "采购单编号必填", trigger: 'blur'}],
+        // productDate: [{required: true, message: "请选择生产日期", trigger: 'change'}],
+        // supplierName: [{type: 'string', required: true, message: "供应商必填", trigger: 'change'}],
+        // deliveryType: [{type: 'string', required: true, message: "交付类型必填", trigger: 'change'}],
+        // productName: [{type: 'string', required: true, message: "供应商必填", trigger: 'change'}],
+        // settleDate: [{required: true, message: "请选择结算日期", trigger: 'change'}],
+        // filterPass: [{type: 'string', required: true, message: "名称必填", trigger: 'change'}],
+        // signDate: [{required: true, message: "请选择签约日期", trigger: 'change'}],
+        // deliveryDate: [{required: true, message: "请选择交货日期", trigger: 'change'}],
+        // billDate: [{required: true, message: "请选择开票日期", trigger: 'change'}],
+        // airDry: [{type: 'string', required: true, message: "名称必填", trigger: 'change'}],
+        // paymentDate: [{required: true, message: "请选择付款日期", trigger: 'change'}],
+        // supplierOutboundDate: [{required: true, message: "请选择出库日期", trigger: 'change'}],
+        // storageDate: [{required: true, message: "请选择入库日期", trigger: 'change'}],
       }
     };
   },
@@ -790,7 +789,6 @@ export default {
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
-
 
           let feeInfo = this.$refs.feeInfo.validationFeeInfoParameter()
           if (feeInfo.success) {

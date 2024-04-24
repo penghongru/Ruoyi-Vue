@@ -1,6 +1,7 @@
 <template>
   <div class="app-container">
-    <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small">
+    <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="85px" size="small"
+             v-if="QueryButtonStatus==='1'">
       <el-form-item label="出库编号" prop="outboundOrderNo">
         <el-input
           v-model="queryParams.outboundOrderNo"
@@ -43,7 +44,7 @@
       </el-form-item>
     </el-form>
 
-    <el-row :gutter="10" class="mb8">
+    <el-row :gutter="10" class="mb8" v-if="ModifyButtonStatus==='1'">
       <el-col :span="1.5">
         <el-button
           v-hasPermi="['business:outbound_order:add']"
@@ -92,7 +93,32 @@
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
+    <el-row :gutter="10" class="mb8" v-if="AddButtonStatus==='1'">
+      <el-col :span="1.5">
+        <el-button
+          v-hasPermi="['business:outbound_order:add']"
+          icon="el-icon-plus"
+          plain
+          size="mini"
+          type="primary"
+          @click="handleSelectAdd"
+        >选择
+        </el-button>
+      </el-col>
 
+      <el-col :span="1.5">
+        <el-button
+          v-hasPermi="['business:outbound_order:remove']"
+          :disabled="multiple"
+          icon="el-icon-delete"
+          plain
+          size="mini"
+          type="danger"
+          @click="handleRemove"
+        >移除
+        </el-button>
+      </el-col>
+    </el-row>
     <el-table ref="multipleTable" v-loading="loading" :data="outbound_orderList"
               @selection-change="handleSelectionChange"
               @row-click="onRowClick">
@@ -100,8 +126,8 @@
       <el-table-column label="出库单编号" align="center" prop="outboundOrderNo" width="220"/>
       <el-table-column align="center" label="仓库名称" prop="companyName" width="220"/>
       <el-table-column align="center" label="商品名称" prop="productName" width="220"/>
-      <el-table-column align="center" label="商品总数量" prop="productTotal" width="100"/>
-      <el-table-column align="center" label="出库日期" prop="outboundDate" width="180">
+      <el-table-column align="center" label="商品总数量" prop="productTotal"/>
+      <el-table-column align="center" label="出库日期" prop="outboundDate">
         <template v-slot="scope">
           <span>{{ parseTime(scope.row.outboundDate, '{y}-{m}-{d}') }}</span>
         </template>
@@ -113,7 +139,8 @@
       </el-table-column>
 
       <el-table-column align="center" label="备注" prop="remark"/>
-      <el-table-column align="center" class-name="small-padding fixed-width" label="操作">
+      <el-table-column align="center" class-name="small-padding fixed-width" label="操作"
+                       v-if="ControlsButtonStatus==='1'">
         <template v-slot="scope">
           <el-button
             v-hasPermi="['business:outbound_order:edit']"
@@ -259,11 +286,15 @@
           </el-tab-pane>
 
           <el-tab-pane label="集装箱" name="Quality">
-            <companyContainer
+            <containerOrder
+              ref="containerRef"
               :AddButtonStatus="'1'"
+              :QueryButtonStatus="'0'"
+              :ModifyButtonStatus="'0'"
+              :originalPage="'0'"
               :ContainerData='containerList'
               @selectContainerData='SelectContainerList'
-            ></companyContainer>
+            ></containerOrder>
           </el-tab-pane>
 
           <el-tab-pane label="采购" name="purchase">
@@ -294,6 +325,16 @@
       <product :singleSelect="true" @onSingleSelect="onProductSelect"/>
     </el-dialog>
 
+    <!-- 添加或修改出库单对话框 -->
+    <el-dialog title="选择出库单" :visible.sync="dialog.selectOutboundOrder" append-to-body width="80vw">
+      <Outbound_order ref="outboundOrderRef"
+                      @lisOutboundOrder="SelectStorageOrderIds"></Outbound_order>
+      <div slot="footer" class="dialog-footer">
+        <el-button type="primary" @click="submitSelectForm">提交</el-button>
+        <el-button @click="cancelSelect">取 消</el-button>
+      </div>
+    </el-dialog>
+
   </div>
 </template>
 
@@ -320,7 +361,7 @@ export default {
     companyContainerPurchase: () => import ("@/components/Company/company-container-purchase.vue"),
     product: () => import ("@/views/business/product/index.vue"),
     storageCompany: () => import ("@/views/business/storage_company/index.vue"),
-    companyContainer: () => import ("@/components/Company/company-container.vue")
+    containerOrder: () => import ("@/views/business/container/index.vue"),
   },
   props: {
     // 数量限制
@@ -328,6 +369,34 @@ export default {
       type: Boolean,
       default: false,
     },
+
+    // 操作按钮状态 0/隐藏, 1/显示
+    ControlsButtonStatus: {
+      type: String,
+      default: '1',
+    },
+    //增加按钮状态 0/隐藏, 1/显示
+    AddButtonStatus: {
+      type: String,
+      default: '0',
+    },
+    //修改按钮状态 0/隐藏, 1/显示
+    ModifyButtonStatus: {
+      type: String,
+      default: '1',
+    },
+    //查询按钮状态 0/隐藏, 1/显示
+    QueryButtonStatus: {
+      type: String,
+      default: '1',
+    },
+    //是否是原始页面数据 0/否, 1/是
+    originalPage: {
+      type: String,
+      default: '1'
+    },
+
+    outboundOrders: Array,
   },
   dicts: ['jiayuhua_warehouse_status'],
   data() {
@@ -337,6 +406,7 @@ export default {
         selectStorage: false,
         buttonStatus: true,
         selectProduct: false,
+        selectOutboundOrder: false,
       },
       selectOutboundData: {},
       activeName: 'putStorage',
@@ -346,6 +416,8 @@ export default {
       storageOrderList: [],
       //采购单数据
       purchaseOrdersList: [],
+
+      selectOutboundOrderList: [],
 
       //集装箱数据
       containerList: [],
@@ -400,11 +472,11 @@ export default {
       form: {},
       // 表单校验
       rules: {
-        outboundOrderNo: [{type: 'string', required: true, message: "出库单编号必填", trigger: 'blur'}],
-        companyName: [{type: 'string', required: true, message: "名称必填", trigger: 'change'}],
-        productName: [{type: 'string', required: true, message: "名称必填", trigger: 'change'}],
-        outboundDate: [{required: true, message: "请选择出库日期", trigger: 'change'}],
-        orderStatus: [{type: 'string', required: true, message: "名称必填", trigger: 'change'}],
+        // outboundOrderNo: [{type: 'string', required: true, message: "出库单编号必填", trigger: 'blur'}],
+        // companyName: [{type: 'string', required: true, message: "名称必填", trigger: 'change'}],
+        // productName: [{type: 'string', required: true, message: "名称必填", trigger: 'change'}],
+        // outboundDate: [{required: true, message: "请选择出库日期", trigger: 'change'}],
+        // orderStatus: [{type: 'string', required: true, message: "名称必填", trigger: 'change'}],
       }
     };
   },
@@ -412,18 +484,28 @@ export default {
     this.getList();
     this.getTemplate();
   },
+
+  watch: {
+    outboundOrders(val) {
+      // console.log('子组件监听父组件',val)
+      this.outbound_orderList = val
+    }
+  },
   methods: {
-    onCompanySelect() {
-      this.$refs.storageOrder.setCompanyId()
-    },
     /** 查询出库单列表 */
     getList() {
-      this.loading = true;
-      listOutbound_order(this.queryParams).then(response => {
-        this.outbound_orderList = response.rows;
-        this.total = response.total;
-        this.loading = false;
-      });
+      if (this.originalPage === '1') {
+        this.loading = true;
+        listOutbound_order(this.queryParams).then(response => {
+          this.outbound_orderList = response.rows;
+          this.total = response.total;
+          this.loading = false;
+        });
+      } else {
+        this.outbound_orderList = this.outboundOrders
+        this.loading = false
+      }
+
     },
     // 取消按钮
     cancel() {
@@ -667,7 +749,44 @@ export default {
         this.$modal.msgSuccess("新增成功");
       })
 
+    },
 
+    SelectStorageOrderIds(data) {
+      //console.log('子组件返回数据',data)
+      this.selectOutboundOrderList = data
+    },
+
+    //提交选中的集装箱数据
+    submitSelectForm() {
+      let map = new Map()
+      this.outbound_orderList = this.outbound_orderList.concat(this.selectOutboundOrderList).filter(item => !map.has(item.outboundOrderId) && map.set(item.outboundOrderId, 1))
+
+      this.$emit('selectOutboundData', this.outbound_orderList)
+      this.$refs['outboundOrderRef'].clearCheck()
+      this.dialog.selectOutboundOrder = false
+    },
+    cancelSelect() {
+      this.$refs['outboundOrderRef'].clearCheck()
+      this.dialog.selectOutboundOrder = false
+    },
+    handleSelectAdd() {
+      this.dialog.selectOutboundOrder = true
+    },
+
+    //移除选择
+    handleRemove(row) {
+      let _that = this
+      const outboundOrderIds = row.outboundOrderId || this.ids;
+      _that.$modal.confirm('是否确认移除出库单？').then(function () {
+        _that.outbound_orderList = _that.outbound_orderList.filter(item => {
+          return !outboundOrderIds.includes(item.outboundOrderId)
+        })
+        _that.$emit('selectOutboundData', _that.outbound_orderList)
+      }).then(() => {
+
+        this.$modal.msgSuccess("移除成功");
+      }).catch(() => {
+      });
     },
 
   }

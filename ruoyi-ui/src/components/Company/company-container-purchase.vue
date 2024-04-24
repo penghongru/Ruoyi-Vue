@@ -409,7 +409,7 @@ export default {
       let _that = this
       const purchaseOrderIds = row.purchaseOrderId || _that.ids;
       const purchaseOrderNo = _that.purchaseOrderNoMap
-      _that.$modal.confirm('是否确认移除关联采购单编号为"' + purchaseOrderNo + '"的数据项？').then(function () {
+      _that.$modal.confirm('是否确认移除？').then(function () {
         _that.purchase_orderList = _that.purchase_orderList.filter(item => {
           return !purchaseOrderIds.includes(item.purchaseOrderId)
         })
