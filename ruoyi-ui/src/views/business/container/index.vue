@@ -275,32 +275,36 @@
         </el-row>
 
         <el-tabs v-model="activeName" class="demo-tabs" @tab-click="handleClick">
-          <el-tab-pane label="采购" name="purchase">
+          <el-tab-pane label="采购单" name="purchase">
             <companyContainerPurchase
               :AddButtonStatus="'1'"
               :purchaseOrders='purchaseOrdersList'
               @selectPurchaseData='SelectPurchaseList'></companyContainerPurchase>
           </el-tab-pane>
 
-          <el-tab-pane label="入库" name="putStorage">
+          <el-tab-pane label="入库单" name="putStorage">
             <companyStorageOrder
               :ModifyButtonStatus="'1'"
               :storageOrders='storageOrderList' @selectStorageData='SelectStorageOrderList'></companyStorageOrder>
           </el-tab-pane>
 
 
-          <el-tab-pane label="出库" name="fromStorage">
-            <companyOutboundOrder
+          <el-tab-pane label="出库单" name="fromStorage">
+            <outboundOrder
               :AddButtonStatus="'1'"
-              :outboundOrders='outboundOrderList' @selectOutboundData="SelectOutboundOrderList"></companyOutboundOrder>
+              :QueryButtonStatus="'0'"
+              :ModifyButtonStatus="'0'"
+              :originalPage="'0'"
+              :outboundOrders='outboundOrderList'
+              @selectOutboundData="SelectOutboundOrderList"></outboundOrder>
           </el-tab-pane>
-          <el-tab-pane label="运输" name="transport">
+          <el-tab-pane label="运输单" name="transport">
             <CompanyTransport
               :TransportOrders='TransportList'
               @selectTransportData="SelectTransportList"
               :AddButtonStatus="'1'"></CompanyTransport>
           </el-tab-pane>
-          <el-tab-pane label="销售" name="sell">
+          <el-tab-pane label="销售单" name="sell">
             <CompanySalesOrder
               :AddButtonStatus="'1'"
               :CompanySalesData='salesOrdersList'
@@ -360,7 +364,7 @@
       <Transport :singleSelect="true" @onSingleSelect="onTransportSelect"/>
     </el-dialog>
 
-    <el-dialog title="选择集装箱" :visible.sync="dialog.selectContainer" width="60vw" append-to-body>
+    <el-dialog title="选择集装箱" :visible.sync="dialog.selectContainer" width="80vw" append-to-body>
       <Container ref="container" @listContainerOrder="SelectContainerOrderIds"></Container>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitSelectForm">提交</el-button>

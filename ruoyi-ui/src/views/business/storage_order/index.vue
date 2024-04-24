@@ -254,10 +254,13 @@
         <template>
           <el-tabs v-model="activeName" class="demo-tabs" @tab-click="handleClick">
             <el-tab-pane label="出库" name="fromStorage">
-              <companyOutboundOrder
+              <outboundOrder
                 :AddButtonStatus="'1'"
+                :QueryButtonStatus="'0'"
+                :ModifyButtonStatus="'0'"
+                :originalPage="'0'"
                 :outboundOrders='outboundOrderList'
-                @selectOutboundData="SelectOutboundOrderList"></companyOutboundOrder>
+                @selectOutboundData="SelectOutboundOrderList"></outboundOrder>
             </el-tab-pane>
             <el-tab-pane label="集装箱" name="Quality">
               <containerOrder
@@ -294,6 +297,8 @@
     <el-dialog title="选择商品" :visible.sync="dialog.selectProduct" width="60vw" append-to-body>
       <product :singleSelect="true" @onSingleSelect="onProductSelect"/>
     </el-dialog>
+
+
   </div>
 </template>
 
@@ -317,17 +322,19 @@ import {
 import FeeEdit from "@/components/FeeEdit/index.vue";
 import CalculateExpense from "@/components/CalculateExpense/index.vue";
 
+import outboundOrder from "@/views/business/outbound_order/index.vue";
+import Finance_agreement from "@/views/business/finance_agreement/index.vue";
 
 export default {
 
   components: {
+    Finance_agreement,
     CalculateExpense,
     FeeEdit,
-
+    outboundOrder,
     containerOrder: () => import ("@/views/business/container/index.vue"),
     companyContainerPurchase: () => import ("@/components/Company/company-container-purchase.vue"),
     companyStorageOrder: () => import ("@/components/Company/company-storage-order.vue"),
-    companyOutboundOrder: () => import ("@/components/Company/company-outbound-order.vue"),
     product: () => import ("@/views/business/product/index.vue"),
     storageCompany: () => import ("@/views/business/storage_company/index.vue")
   },

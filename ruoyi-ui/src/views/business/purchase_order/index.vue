@@ -360,11 +360,14 @@
             </el-tab-pane>
 
             <el-tab-pane label="融资协议" name="financeAgreement">
-              <companyFinanceAgreement
+              <Finance_agreement
+                :AddButtonStatus="'1'"
+                :QueryButtonStatus="'0'"
+                :ModifyButtonStatus="'0'"
+                :originalPage="'0'"
                 :FinanceAgreementData='financeAgreementList'
-                :ControlsButtonStatus="'0'"
                 @selectFinanceAgreementData='SelectFinanceAgreementList'
-              ></companyFinanceAgreement>
+              ></Finance_agreement>
             </el-tab-pane>
             <el-tab-pane label="费用信息" name="sumFeeInfos">
               <fee-edit ref="feeInfo" :fee-template="feeTemplate"/>
@@ -484,18 +487,18 @@ import {
 
 import product from "@/views/business/product/index.vue"
 import Company from "@/components/Company/index.vue";
-import companyContainer from "@/components/Company/company-container.vue";
 import FeeEdit from "@/components/FeeEdit/index.vue";
-import companyFinanceAgreement from "@/components/Company/company-finance-agreement.vue";
 import CalculateExpense from "@/components/CalculateExpense/index.vue";
 import User from "@/views/system/user/index.vue";
+import Finance_agreement from "@/views/business/finance_agreement/index.vue";
 
 export default {
   name: "Purchase_order",
   components: {
     User, CalculateExpense, Company, product,
+    Finance_agreement,
     containerOrder: () => import ("@/views/business/container/index.vue")
-    , companyFinanceAgreement, FeeEdit
+    , FeeEdit
   },
   props: {
     // 数量限制

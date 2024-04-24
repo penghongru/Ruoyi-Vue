@@ -1,6 +1,7 @@
 <template>
   <div class="app-container">
-    <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="100px" size="small">
+    <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="85px" size="small"
+             v-if="QueryButtonStatus==='1'">
       <el-form-item label="协议号" prop="agreementNo">
         <el-input
           v-model="queryParams.agreementNo"
@@ -29,7 +30,7 @@
           />
         </div>
       </el-form-item>
-      <el-form-item label="协议开始时间">
+      <el-form-item label="协议开始时间" v-show="false">
         <el-date-picker
           v-model="daterangeAgreementStartDate"
           end-placeholder="结束日期"
@@ -40,7 +41,7 @@
           value-format="yyyy-MM-dd"
         ></el-date-picker>
       </el-form-item>
-      <el-form-item label="协议结束时间">
+      <el-form-item label="协议结束时间" v-show="false">
         <el-date-picker
           v-model="daterangeAgreementEndDate"
           end-placeholder="结束日期"
@@ -57,7 +58,7 @@
       </el-form-item>
     </el-form>
 
-    <el-row :gutter="10" class="mb8">
+    <el-row :gutter="10" class="mb8" v-if="ModifyButtonStatus==='1'">
       <el-col :span="1.5">
         <el-button
           v-hasPermi="['business:finance_agreement:add']"
@@ -107,6 +108,34 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
+    <el-row :gutter="10" class="mb8" v-if="AddButtonStatus ==='1'">
+      <el-col :span="1.5">
+        <el-button
+          v-hasPermi="['business:finance_agreement:add']"
+          icon="el-icon-plus"
+          plain
+          size="mini"
+          type="primary"
+          @click="handleSelectAdd"
+        >选择
+        </el-button>
+      </el-col>
+
+      <el-col :span="1.5">
+        <el-button
+          v-hasPermi="['business:finance_agreement:remove']"
+          :disabled="multiple"
+          icon="el-icon-delete"
+          plain
+          size="mini"
+          type="danger"
+          @click="handleRemove"
+        >移除
+        </el-button>
+      </el-col>
+
+    </el-row>
+
     <el-table ref="multipleTable" v-loading="loading" :data="finance_agreementList"
               @selection-change="handleSelectionChange"
               @row-click="onRowClick">
@@ -123,7 +152,8 @@
           <span>{{ parseTime(scope.row.agreementEndDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column align="center" class-name="small-padding fixed-width" label="操作">
+      <el-table-column align="center" class-name="small-padding fixed-width" label="操作"
+                       v-if="ControlsButtonStatus==='1'">
         <template v-slot="scope">
           <el-button
             v-hasPermi="['business:finance_agreement:edit']"
@@ -205,8 +235,17 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
-    <el-dialog :visible.sync="dialog.selectCompany" append-to-body title="选择融资公司" width="60vw">
+    <el-dialog :visible.sync="dialog.selectCompany" append-to-body title="选择融资公司" width="80vw">
       <company :single-select="true" :type="'1'" @onSingleSelect="onCompanySelect"/>
+    </el-dialog>
+
+    <el-dialog title="选择融资协议" :visible.sync="dialog.selectFinanceAgreement" width="80vw" append-to-body>
+      <Finance_agreement ref="FinanceAgreementRef"
+                         @listFinanceAgreement="SelectFinanceAgreementIds"></Finance_agreement>
+      <div slot="footer" class="dialog-footer">
+        <el-button type="primary" @click="submitSelectForm">提交</el-button>
+        <el-button @click="cancelSelect">取 消</el-button>
+      </div>
     </el-dialog>
   </div>
 </template>
@@ -233,6 +272,34 @@ export default {
       type: Boolean,
       default: false,
     },
+    // 操作按钮状态 0/隐藏, 1/显示
+    ControlsButtonStatus: {
+      type: String,
+      default: '1',
+    },
+    //增加按钮状态 0/隐藏, 1/显示
+    AddButtonStatus: {
+      type: String,
+      default: '0',
+    },
+    //修改按钮状态 0/隐藏, 1/显示
+    ModifyButtonStatus: {
+      type: String,
+      default: '1',
+    },
+    //查询按钮状态 0/隐藏, 1/显示
+    QueryButtonStatus: {
+      type: String,
+      default: '1',
+    },
+    //是否是原始页面数据 0/否, 1/是
+    originalPage: {
+      type: String,
+      default: '1'
+    },
+
+    FinanceAgreementData: Array,
+
   },
   data() {
     return {
@@ -240,6 +307,7 @@ export default {
       defaultFeeInfoList: null,
       dialog: {
         selectCompany: false,
+        selectFinanceAgreement: false,
       },
       select: {
         input: false,
@@ -259,6 +327,7 @@ export default {
       total: 0,
       // 融资协议表格数据
       finance_agreementList: [],
+      SelectFinanceAgreementList: [],
       // 弹出层标题
       title: "",
       // 是否显示弹出层
@@ -281,10 +350,10 @@ export default {
       form: {},
       // 表单校验
       rules: {
-        agreementNo: [{type: 'string', required: true, message: "协议编号必填", trigger: 'blur'}],
-        companyName: [{type: 'string', required: true, message: "名称必填", trigger: 'change'}],
-        agreementStartDate: [{required: true, message: "请选择协议开始日期", trigger: 'change'}],
-        agreementEndDate: [{required: true, message: "请选择协议结束日期", trigger: 'change'}],
+        // agreementNo: [{type: 'string', required: true, message: "协议编号必填", trigger: 'blur'}],
+        // companyName: [{type: 'string', required: true, message: "名称必填", trigger: 'change'}],
+        // agreementStartDate: [{required: true, message: "请选择协议开始日期", trigger: 'change'}],
+        // agreementEndDate: [{required: true, message: "请选择协议结束日期", trigger: 'change'}],
       }
     };
   },
@@ -292,6 +361,15 @@ export default {
     this.getList();
     this.getTemplate();
   },
+
+  watch: {
+    FinanceAgreementData(val) {
+      // console.log('子组件监听父组件',val)
+      this.finance_agreementList = val
+    }
+
+  },
+
   methods: {
     selectCompanyClick(type) {
       if (type === '0') {
@@ -316,21 +394,27 @@ export default {
     },
     /** 查询融资协议列表 */
     getList() {
-      this.loading = true;
-      this.queryParams.params = {};
-      if (null != this.daterangeAgreementStartDate && '' != this.daterangeAgreementStartDate) {
-        this.queryParams.params["beginAgreementStartDate"] = this.daterangeAgreementStartDate[0];
-        this.queryParams.params["endAgreementStartDate"] = this.daterangeAgreementStartDate[1];
+      if (this.originalPage === '1') {
+        this.loading = true;
+        this.queryParams.params = {};
+        if (null != this.daterangeAgreementStartDate && '' != this.daterangeAgreementStartDate) {
+          this.queryParams.params["beginAgreementStartDate"] = this.daterangeAgreementStartDate[0];
+          this.queryParams.params["endAgreementStartDate"] = this.daterangeAgreementStartDate[1];
+        }
+        if (null != this.daterangeAgreementEndDate && '' != this.daterangeAgreementEndDate) {
+          this.queryParams.params["beginAgreementEndDate"] = this.daterangeAgreementEndDate[0];
+          this.queryParams.params["endAgreementEndDate"] = this.daterangeAgreementEndDate[1];
+        }
+        listFinance_agreement(this.queryParams).then(response => {
+          this.finance_agreementList = response.rows;
+          this.total = response.total;
+          this.loading = false;
+        });
+      } else {
+        this.finance_agreementList = this.FinanceAgreementData
+        this.loading = false
       }
-      if (null != this.daterangeAgreementEndDate && '' != this.daterangeAgreementEndDate) {
-        this.queryParams.params["beginAgreementEndDate"] = this.daterangeAgreementEndDate[0];
-        this.queryParams.params["endAgreementEndDate"] = this.daterangeAgreementEndDate[1];
-      }
-      listFinance_agreement(this.queryParams).then(response => {
-        this.finance_agreementList = response.rows;
-        this.total = response.total;
-        this.loading = false;
-      });
+
     },
     // 取消按钮
     cancel() {
@@ -463,6 +547,44 @@ export default {
     clearCheck() {
       this.$refs.multipleTable.clearSelection();
     },
+    handleSelectAdd() {
+      this.dialog.selectFinanceAgreement = true
+    },
+    //移除选择的集装箱
+    handleRemove(row) {
+      let _that = this
+      const financeAgreementIds = row.financeAgreementId || this.ids;
+      //console.log('financeAgreementIds', financeAgreementIds)
+      _that.$modal.confirm('是否确认移除协议？').then(function () {
+        _that.finance_agreementList = _that.finance_agreementList.filter(item => {
+          return !financeAgreementIds.includes(item.financeAgreementId)
+        })
+        _that.$emit('selectFinanceAgreementData', _that.finance_agreementList)
+      }).then(() => {
+        this.$modal.msgSuccess("移除成功");
+      }).catch(() => {
+      });
+    },
+
+    SelectFinanceAgreementIds(data) {
+      this.SelectFinanceAgreementList = data
+    },
+
+    //提交选中的集装箱数据
+    submitSelectForm() {
+      let map = new Map()
+      this.finance_agreementList = this.finance_agreementList.concat(this.SelectFinanceAgreementList).filter(item => !map.has(item.financeAgreementId) && map.set(item.financeAgreementId, 1))
+
+      this.$emit('selectFinanceAgreementData', this.finance_agreementList)
+      this.$refs['FinanceAgreementRef'].clearCheck()
+      this.dialog.selectFinanceAgreement = false
+    },
+    cancelSelect() {
+      this.$refs['FinanceAgreementRef'].clearCheck()
+      this.dialog.selectFinanceAgreement = false
+    },
+
+
   }
 };
 </script>
