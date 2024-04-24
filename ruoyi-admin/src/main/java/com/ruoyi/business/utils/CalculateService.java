@@ -210,12 +210,12 @@ public class CalculateService {
 
         // 构建统计参数，包括集装箱数量和商品数量
         Map<String, Double> param = ImmutableMap.of(
-                "集装箱数量", Optional.ofNullable(transportWrapper) // 使用Optional处理可能为空的对象
+                "集装箱数量", Optional.of(transportWrapper) // 使用Optional处理可能为空的对象
                         .map(TransportWrapper::getContainers) // 获取运输包装对象中的集装箱列表
                         .map(List::size) // 计算集装箱数量
                         .map(Double::valueOf) // 将集装箱数量转为Double类型
                         .orElse(0.0), // 如果返回值为空，则设置默认值0.0
-                "商品数量", Optional.ofNullable(transportWrapper)
+                "商品数量", Optional.of(transportWrapper)
                         .map(TransportWrapper::getContainers)
                         .map(Collection::stream) // 将集装箱列表转为Stream流
                         .orElse(Stream.empty()) // 如果返回值为空，则返回一个空的Stream流

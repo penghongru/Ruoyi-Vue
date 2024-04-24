@@ -1,12 +1,16 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
-PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ruoyi.business.mapper.SaleAreaMapper">
-    
+
     <resultMap type="SaleArea" id="SaleAreaResult">
         <result property="saleAreaId"    column="sale_area_id"    />
         <result property="saleAreaName"    column="sale_area_name"    />
+        <result property="portId"    column="port_id"    />
+        <result property="portName"    column="port_name"    />
+        <result property="portLoser"    column="port_loser"    />
+        <result property="portLoserId"    column="port_loser_id"    />
         <result property="remark"    column="remark"    />
         <result property="createBy"    column="create_by"    />
         <result property="createTime"    column="create_time"    />
@@ -15,46 +19,60 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectSaleAreaVo">
-        select sale_area_id, sale_area_name, remark, create_by, create_time, update_by, update_time from jiayuhua_sale_area
+        select sale_area_id, sale_area_name, port_id, port_name, port_loser, port_loser_id, remark, create_by, create_time, update_by, update_time from jiayuhua_sale_area
     </sql>
 
     <select id="selectSaleAreaList" parameterType="SaleArea" resultMap="SaleAreaResult">
         <include refid="selectSaleAreaVo"/>
-        <where>  
+        <where>
             <if test="saleAreaName != null  and saleAreaName != ''"> and sale_area_name like concat('%', #{saleAreaName}, '%')</if>
+            <if test="portName != null  and portName != ''"> and port_name like concat('%', #{portName}, '%')</if>
+            <if test="portLoser != null  and portLoser != ''"> and port_loser = #{portLoser}</if>
         </where>
         order by create_time,update_time desc
     </select>
-    
+
     <select id="selectSaleAreaBySaleAreaId" parameterType="Long" resultMap="SaleAreaResult">
         <include refid="selectSaleAreaVo"/>
         where sale_area_id = #{saleAreaId}
     </select>
-        
+
     <insert id="insertSaleArea" parameterType="SaleArea" useGeneratedKeys="true" keyProperty="saleAreaId">
         insert into jiayuhua_sale_area
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="saleAreaName != null">sale_area_name,</if>
+            <if test="portId != null">port_id,</if>
+            <if test="portName != null">port_name,</if>
+            <if test="portLoser != null">port_loser,</if>
+            <if test="portLoserId != null">port_loser_id,</if>
             <if test="remark != null">remark,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
             <if test="updateTime != null">update_time,</if>
-         </trim>
+        </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="saleAreaName != null">#{saleAreaName},</if>
+            <if test="portId != null">#{portId},</if>
+            <if test="portName != null">#{portName},</if>
+            <if test="portLoser != null">#{portLoser},</if>
+            <if test="portLoserId != null">#{portLoserId},</if>
             <if test="remark != null">#{remark},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
-         </trim>
+        </trim>
     </insert>
 
     <update id="updateSaleArea" parameterType="SaleArea">
         update jiayuhua_sale_area
         <trim prefix="SET" suffixOverrides=",">
             <if test="saleAreaName != null">sale_area_name = #{saleAreaName},</if>
+            <if test="portId != null">port_id = #{portId},</if>
+            <if test="portName != null">port_name = #{portName},</if>
+            <if test="portLoser != null">port_loser = #{portLoser},</if>
+            <if test="portLoserId != null">port_loser_id = #{portLoserId},</if>
             <if test="remark != null">remark = #{remark},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>
@@ -69,7 +87,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </delete>
 
     <delete id="deleteSaleAreaBySaleAreaIds" parameterType="String">
-        delete from jiayuhua_sale_area where sale_area_id in 
+        delete from jiayuhua_sale_area where sale_area_id in
         <foreach item="saleAreaId" collection="array" open="(" separator="," close=")">
             #{saleAreaId}
         </foreach>
