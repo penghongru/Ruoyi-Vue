@@ -275,7 +275,12 @@
             </el-tab-pane>
 
             <el-tab-pane label="销售" name="fromStorage">
-              <CompanySalesOrder :CompanySalesData='salesOrdersList'></CompanySalesOrder>
+              <SalesOrder
+                :AddButtonStatus="'0'"
+                :QueryButtonStatus="'0'"
+                :ModifyButtonStatus="'0'"
+                :originalPage="'0'"
+                :CompanySalesData='salesOrdersList'></SalesOrder>
             </el-tab-pane>
             <el-tab-pane label="采购" name="purchase">
               <purchaseOrder
@@ -341,8 +346,8 @@ export default {
     CalculateExpense,
     FeeEdit, fleet, shipCompany,
     purchaseOrder,
+    SalesOrder: () => import("@/views/business/sales_order/index.vue"),
     containerOrder: () => import ("@/views/business/container/index.vue"),
-    CompanySalesOrder: () => import ("@/components/Company/company-sales-order.vue"),
     Company
 
   },

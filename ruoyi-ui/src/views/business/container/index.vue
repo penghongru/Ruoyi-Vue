@@ -330,11 +330,14 @@
             ></Transport>
           </el-tab-pane>
           <el-tab-pane label="销售单" name="sell">
-            <CompanySalesOrder
+            <SalesOrder
               :AddButtonStatus="'1'"
+              :QueryButtonStatus="'0'"
+              :ModifyButtonStatus="'0'"
+              :originalPage="'0'"
               :CompanySalesData='salesOrdersList'
               @selectSalesOrderData="SelectSalesOrderList"
-            ></CompanySalesOrder>
+            ></SalesOrder>
           </el-tab-pane>
           <el-tab-pane label="质量" name="Quality">
             <companyQuality ref="companyQualityRef" :container-quality="true"
@@ -407,16 +410,16 @@ import {
 import FeeEdit from "@/components/FeeEdit/index.vue";
 import CalculateExpense from "@/components/CalculateExpense/index.vue";
 import outboundOrder from "@/views/business/outbound_order/index.vue";
-import SalesOrder from "@/views/business/sales_order/index.vue";
 import StorageOrder from "@/views/business/storage_order/index.vue";
 
 
 export default {
   name: "Container",
   components: {
-    CalculateExpense, FeeEdit, SalesOrder,
+    CalculateExpense, FeeEdit,
     StorageOrder,
     outboundOrder,
+    SalesOrder: () => import("@/views/business/sales_order/index.vue"),
     purchaseOrder: () => import ("@/views/business/purchase_order"),
     companyQuality: () => import ("@/components/Company/company-quality.vue"),
     product: () => import ("@/views/business/product/index.vue"),

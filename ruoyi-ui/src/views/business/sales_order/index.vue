@@ -95,7 +95,33 @@
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
+    <el-row :gutter="10" class="mb8" v-if="AddButtonStatus==='1'">
+      <el-col :span="1.5">
+        <el-button
+          v-hasPermi="['business:sales_order:add']"
+          icon="el-icon-plus"
+          plain
+          size="mini"
+          type="primary"
+          @click="handleSelectAdd"
+        >选择
+        </el-button>
+      </el-col>
 
+      <el-col :span="1.5">
+        <el-button
+          v-hasPermi="['business:sales_order:remove']"
+          :disabled="multiple"
+          icon="el-icon-delete"
+          plain
+          size="mini"
+          type="danger"
+          @click="handleRemove"
+        >移除
+        </el-button>
+      </el-col>
+
+    </el-row>
     <el-table
       ref="multipleTable"
       v-loading="loading" :data="sales_orderList" @selection-change="handleSelectionChange"
@@ -333,15 +359,23 @@
     </el-dialog>
 
     <el-dialog title="选择客户" :visible.sync="dialog.selectClient" width="60vw" append-to-body>
-
       <company ModifyButtonStatus="1"
-
                :singleSelect="true"
                @onSingleSelect="selectClientList" type="9"/>
-      <!--      <product :singleSelect="true"  @onSingleSelect="onClientSelect"/>-->
     </el-dialog>
     <el-dialog title="选择评价人" :visible.sync="dialog.selectUser" width="60vw" append-to-body>
       <user :singleSelect="true" @onSingleSelect="onUserSelect"/>
+    </el-dialog>
+    <!-- 添加或修改销售订单对话框 -->
+    <el-dialog title="选择销售订单" :visible.sync="dialog.selectSalesOrder" append-to-body width="80vw">
+      <Sales_order
+        ref="SalesOrderRef"
+        @listSelection="SelectionData"
+      ></Sales_order>
+      <div slot="footer" class="dialog-footer">
+        <el-button type="primary" @click="submitSelectForm">提交</el-button>
+        <el-button @click="cancelSelect">取 消</el-button>
+      </div>
     </el-dialog>
   </div>
 </template>
@@ -422,6 +456,12 @@ export default {
       type: String,
       default: '1',
     },
+    //是否是原始页面数据 0/否, 1/是
+    originalPage: {
+      type: String,
+      default: '1'
+    },
+    CompanySalesData: Array,
   },
   dicts: ['jiayuhua_sales_order_status'],
   data() {
@@ -429,6 +469,7 @@ export default {
       dialog: {
         selectClient: false,
         selectUser: false,
+        selectSalesOrder: false,
       },
 
       select: {
@@ -527,6 +568,10 @@ export default {
         }
       },
       deep: true,
+    },
+    CompanySalesData(val) {
+      // console.log('子组件监听父组件',val)
+      this.sales_orderList = val
     }
 
   },
@@ -534,12 +579,18 @@ export default {
   methods: {
     /** 查询销售订单列表 */
     getList() {
-      this.loading = true;
-      listSales_order(this.queryParams).then(response => {
-        this.sales_orderList = response.rows;
-        this.total = response.total;
-        this.loading = false;
-      });
+      if (this.originalPage === '1') {
+        this.loading = true;
+        listSales_order(this.queryParams).then(response => {
+          this.sales_orderList = response.rows;
+          this.total = response.total;
+          this.loading = false;
+        });
+      } else {
+        this.sales_orderList = this.CompanySalesData
+        this.loading = false
+      }
+
     },
     // 取消按钮
     cancel() {
@@ -850,6 +901,39 @@ export default {
 
     },
 
+    SelectionData(data) {
+      this.selectSalesOrderList = data
+    },
+    //提交选中
+    submitSelectForm() {
+      let map = new Map()
+      this.sales_orderList = this.sales_orderList.concat(this.selectSalesOrderList).filter(item => !map.has(item.salesOrderId) && map.set(item.salesOrderId, 1))
+      this.$emit('selectSalesOrderData', this.sales_orderList)
+      this.$refs['SalesOrderRef'].clearCheck()
+      this.dialog.selectSalesOrder = false
+    },
+    cancelSelect() {
+      this.$refs['SalesOrderRef'].clearCheck()
+      this.dialog.selectSalesOrder = false
+    },
+    handleSelectAdd() {
+      this.dialog.selectSalesOrder = true
+    },
+    //移除选择的集装箱
+    handleRemove(row) {
+      let _that = this
+      const rowOrderIds = row.salesOrderId || this.ids;
+      _that.$modal.confirm('是否确认移除出库单编号为"' + rowOrderIds + '"的数据项？').then(function () {
+        _that.sales_orderList = _that.sales_orderList.filter(item => {
+          return !rowOrderIds.includes(item.salesOrderId)
+        })
+        _that.$emit('selectSalesOrderData', _that.sales_orderList)
+      }).then(() => {
+
+        this.$modal.msgSuccess("移除成功");
+      }).catch(() => {
+      });
+    },
 
   }
 };
