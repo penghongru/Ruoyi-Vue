@@ -1,6 +1,7 @@
 <template>
   <div class="app-container">
-    <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small">
+    <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small"
+             v-if="QueryButtonStatus==='1'">
       <el-form-item label="采购单号" prop="purchaseOrderNo">
         <el-input
           v-model="queryParams.purchaseOrderNo"
@@ -68,7 +69,7 @@
       </el-form-item>
     </el-form>
 
-    <el-row :gutter="10" class="mb8">
+    <el-row :gutter="10" class="mb8" v-if="ModifyButtonStatus==='1'">
       <el-col :span="1.5">
         <el-button
           v-hasPermi="['business:purchase_order:add']"
@@ -117,6 +118,32 @@
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
+    <el-row :gutter="10" class="mb8" v-if="AddButtonStatus ==='1'">
+      <el-col :span="1.5">
+        <el-button
+          v-hasPermi="['business:purchase_order:add']"
+          icon="el-icon-plus"
+          plain
+          size="mini"
+          type="primary"
+          @click="handleSelectAdd"
+        >选择
+        </el-button>
+      </el-col>
+
+      <el-col :span="1.5">
+        <el-button
+          v-hasPermi="['business:purchase_order:remove']"
+          :disabled="multiple"
+          icon="el-icon-delete"
+          plain
+          size="mini"
+          type="danger"
+          @click="handleRemove"
+        >移除
+        </el-button>
+      </el-col>
+    </el-row>
 
     <el-table ref="multipleTable" v-loading="loading" :data="purchase_orderList"
               @selection-change="handleSelectionChange"
@@ -141,8 +168,8 @@
           <span>{{ parseTime(scope.row.deliveryDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column align="center" class-name="small-padding fixed-width" label="操作" width="320px"
-                       v-if="!singleSelect">
+      <el-table-column align="center" class-name="small-padding fixed-width" label="操作" width="220px"
+                       v-if="ControlsButtonStatus==='1'">
         <template v-slot="scope">
           <el-button
             v-hasPermi="['business:purchase_order:edit']"
@@ -461,7 +488,13 @@
     <el-dialog title="选择评价人" :visible.sync="dialog.selectUser" width="60vw" append-to-body>
       <user :singleSelect="true" @onSingleSelect="onUserSelect"/>
     </el-dialog>
-
+    <el-dialog title="选择集装箱" :visible.sync="dialog.selectPurchaseOrder" width="80vw" append-to-body>
+      <Purchase_order ref='purOrder' :singleSelect="true" @listPurchaseOrder="SelectPurchaseIds"></Purchase_order>
+      <div slot="footer" class="dialog-footer">
+        <el-button type="primary" @click="submitSelectForm">提交</el-button>
+        <el-button @click="cancelSelect">取 消</el-button>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
@@ -491,10 +524,12 @@ import FeeEdit from "@/components/FeeEdit/index.vue";
 import CalculateExpense from "@/components/CalculateExpense/index.vue";
 import User from "@/views/system/user/index.vue";
 import Finance_agreement from "@/views/business/finance_agreement/index.vue";
+import Container from "@/views/business/container/index.vue";
 
 export default {
   name: "Purchase_order",
   components: {
+    Container,
     User, CalculateExpense, Company, product,
     Finance_agreement,
     containerOrder: () => import ("@/views/business/container/index.vue")
@@ -506,6 +541,35 @@ export default {
       type: Boolean,
       default: false,
     },
+    // 操作按钮状态 0/隐藏, 1/显示
+    ControlsButtonStatus: {
+      type: String,
+      default: '1',
+    },
+    //增加按钮状态 0/隐藏, 1/显示
+    AddButtonStatus: {
+      type: String,
+      default: '0',
+    },
+    //修改按钮状态 0/隐藏, 1/显示
+    ModifyButtonStatus: {
+      type: String,
+      default: '1',
+    },
+    //查询按钮状态 0/隐藏, 1/显示
+    QueryButtonStatus: {
+      type: String,
+      default: '1',
+    },
+
+    //是否是原始页面数据 0/否, 1/是
+    originalPage: {
+      type: String,
+      default: '1'
+    },
+
+    purchaseOrders: Array,
+
   },
   dicts: ['sys_yes_no', 'jiayuhua_purchase_order_delivery_type'],
   data() {
@@ -515,6 +579,7 @@ export default {
         selectProduct: false,
         selectSupplier: false,
         selectUser: false,
+        selectPurchaseOrder: false,
       },
 
       //按钮状态
@@ -548,6 +613,8 @@ export default {
       containerList: [],
       //融资协议数据
       financeAgreementList: [],
+
+      SelectPurchaseList: [],
 
 
       activeName: 'Quality',
@@ -637,18 +704,28 @@ export default {
 
       },
       deep: true,
+    },
+    purchaseOrders(val) {
+      // console.log('子组件监听父组件',val)
+      this.purchase_orderList = val
     }
 
   },
   methods: {
     /** 查询采购单列表 */
     getList() {
-      this.loading = true;
-      listPurchase_order(this.queryParams).then(response => {
-        this.purchase_orderList = response.rows;
-        this.total = response.total;
-        this.loading = false;
-      });
+      if (this.originalPage === '1') {
+        this.loading = true;
+        listPurchase_order(this.queryParams).then(response => {
+          this.purchase_orderList = response.rows;
+          this.total = response.total;
+          this.loading = false;
+        });
+      } else {
+        this.purchase_orderList = this.purchaseOrders
+        this.loading = false
+      }
+
     },
     // 取消按钮
     cancel() {
@@ -982,9 +1059,44 @@ export default {
       addPaymentOriginId(paymentData).then(response => {
         this.$modal.msgSuccess("新增成功");
       })
+    },
+    handleSelectAdd() {
+      this.dialog.selectPurchaseOrder = true
+    },
 
+    //移除选择
+    handleRemove(row) {
+      let _that = this
+      const containerIdIds = row.containerId || this.ids;
+      _that.$modal.confirm('是否确认移除?').then(function () {
+        _that.containerList = _that.containerList.filter(item => {
+          return !containerIdIds.includes(item.containerId)
+        })
+        _that.$emit('selectContainerData', _that.containerList)
+      }).then(() => {
 
-    }
+        this.$modal.msgSuccess("移除成功");
+      }).catch(() => {
+      });
+    },
+
+    SelectPurchaseIds(data) {
+      this.SelectPurchaseList = data
+
+    },
+
+    //提交选中的集装箱数据
+    submitSelectForm() {
+      let map = new Map()
+      this.purchase_orderList = this.purchase_orderList.concat(this.SelectPurchaseList).filter(item => !map.has(item.purchaseOrderId) && map.set(item.purchaseOrderId, 1))
+      this.$refs['purOrder'].clearCheck()
+      this.$emit('selectPurchaseData', this.purchase_orderList)
+      this.dialog.selectPurchaseOrder = false
+    },
+    cancelSelect() {
+      this.$refs['purOrder'].clearCheck()
+      this.dialog.selectPurchaseOrder = false
+    },
 
   }
 };

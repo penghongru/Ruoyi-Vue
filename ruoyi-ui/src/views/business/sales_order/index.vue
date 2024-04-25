@@ -240,8 +240,12 @@
               ></CompanyTransport>
             </el-tab-pane>
             <el-tab-pane label="采购" name="purchase">
-              <companyContainerPurchase
-                :purchaseOrders='purchaseOrdersList'></companyContainerPurchase>
+              <purchaseOrder
+                :AddButtonStatus="'0'"
+                :QueryButtonStatus="'0'"
+                :ModifyButtonStatus="'0'"
+                :originalPage="'0'"
+                :purchaseOrders='purchaseOrdersList'></purchaseOrder>
             </el-tab-pane>
             <el-tab-pane label="费用信息" name="sumFeeInfos">
               <fee-edit ref="feeInfo" :fee-template="feeTemplate"/>
@@ -375,10 +379,12 @@ import {
   updateReceive_bill,
   addReceiptOriginId
 } from "@/api/business/receive_bill";
+import purchaseOrder from "@/views/business/purchase_order/index.vue";
 
 export default {
   name: "Sales_order",
   components: {
+    purchaseOrder,
     User,
     CalculateExpense,
     CalculateExpenseSales,
@@ -386,7 +392,6 @@ export default {
     FeeEditSales,
     Company,
     containerOrder: () => import ("@/views/business/container/index.vue"),
-    companyContainerPurchase: () => import ("@/components/Company/company-container-purchase.vue"),
     CompanyTransport: () => import ("@/components/Company/company-transport.vue"),
   },
   props: {

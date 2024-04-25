@@ -249,8 +249,12 @@
               <CompanySalesOrder :CompanySalesData='salesOrdersList'></CompanySalesOrder>
             </el-tab-pane>
             <el-tab-pane label="采购" name="purchase">
-              <companyContainerPurchase
-                :purchaseOrders='purchaseOrdersList'></companyContainerPurchase>
+              <purchaseOrder
+                :AddButtonStatus="'0'"
+                :QueryButtonStatus="'0'"
+                :ModifyButtonStatus="'0'"
+                :originalPage="'0'"
+                :purchaseOrders='purchaseOrdersList'></purchaseOrder>
             </el-tab-pane>
             <el-tab-pane label="费用信息" name="sumFeeInfos">
               <fee-edit ref="feeInfo" :fee-template="feeTemplate"/>
@@ -284,11 +288,8 @@ import {
 } from "@/api/business/transport";
 
 import fleet from "@/views/business/fleet/index.vue"
-
-import salesCustomer from "@/views/business/sales_customer/index.vue"
-
 import shipCompany from "@/views/business/ship_company/index.vue"
-
+import purchaseOrder from "@/views/business/purchase_order";
 import Company from "@/components/Company/index.vue";
 import FeeEdit from "@/components/FeeEdit/index.vue";
 import {getStorageAgreementTemplate} from "@/api/business/storage_agreement";
@@ -301,8 +302,8 @@ export default {
   components: {
     CalculateExpense,
     FeeEdit, fleet, shipCompany,
+    purchaseOrder,
     containerOrder: () => import ("@/views/business/container/index.vue"),
-    companyContainerPurchase: () => import ("@/components/Company/company-container-purchase.vue"),
     CompanySalesOrder: () => import ("@/components/Company/company-sales-order.vue"),
     Company
 

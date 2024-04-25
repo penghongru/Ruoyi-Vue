@@ -1003,9 +1003,12 @@ export default {
       const companyId = row.companyId || this.ids
       getCompany(companyId).then(response => {
         this.form = response.data;
-        let Url = response.data.extra.split('$$')
-        this.form.imgUrlList = Url[0]
-        this.form.fileUrlList = Url[1]
+        if (response.data.extra !== undefined && response.data.extra !== null && response.data.extra !== '') {
+          let Url = response.data.extra.split('$$')
+          this.form.imgUrlList = Url[0]
+          this.form.fileUrlList = Url[1]
+        }
+
         this.open = true;
         this.title = "修改公司";
       });
@@ -1051,11 +1054,11 @@ export default {
                 url: fileUrl
               })
             })
+            let IUrlList = this.form.imgUrlList.concat("$$")
+            this.form.extra = IUrlList.concat(this.form.fileUrlList)
           }
 
 
-          let IUrlList = this.form.imgUrlList.concat("$$")
-          this.form.extra = IUrlList.concat(this.form.fileUrlList)
           if (this.form.companyId != null) {
             updateCompany(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");

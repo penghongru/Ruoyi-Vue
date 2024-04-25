@@ -212,12 +212,12 @@
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
           <el-col :span="6">
-            <el-form-item label="集装箱编号" prop="containerNo" style="width: 300px">
+            <el-form-item label="集装箱编号" prop="containerNo" :style="inputWidth">
               <el-input v-model="form.containerNo" placeholder="请输入集装箱编号"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="商品名称" prop="productName" style="width: 300px">
+            <el-form-item label="商品名称" prop="productName" :style="inputWidth">
               <div @click="selectUserClick('0')">
                 <el-input
                   v-model="form.productName"
@@ -239,6 +239,23 @@
                   :value="dict.value"
                 />
               </el-select>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="15">
+          <el-col :span="6">
+            <el-form-item label="封号" prop="sealNumber" :style="inputWidth">
+              <el-input v-model="form.sealNumber" placeholder="请输入集装箱封号"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="监装人" prop="packingSupervisor" :style="inputWidth">
+              <el-input v-model="form.packingSupervisor" placeholder="请输入监装人"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="装货地点" prop="loadingSpot" :style="inputWidth">
+              <el-input v-model="form.loadingSpot" placeholder="请输入装货地点"/>
             </el-form-item>
           </el-col>
         </el-row>
@@ -276,10 +293,13 @@
 
         <el-tabs v-model="activeName" class="demo-tabs" @tab-click="handleClick">
           <el-tab-pane label="采购单" name="purchase">
-            <companyContainerPurchase
+            <purchaseOrder
               :AddButtonStatus="'1'"
+              :QueryButtonStatus="'0'"
+              :ModifyButtonStatus="'0'"
+              :originalPage="'0'"
               :purchaseOrders='purchaseOrdersList'
-              @selectPurchaseData='SelectPurchaseList'></companyContainerPurchase>
+              @selectPurchaseData='SelectPurchaseList'></purchaseOrder>
           </el-tab-pane>
 
           <el-tab-pane label="入库单" name="putStorage">
@@ -386,6 +406,7 @@ import SalesOrder from "@/views/business/sales_order/index.vue";
 import StorageOrder from "@/views/business/storage_order/index.vue";
 
 import Transport from "@/views/business/transport/index.vue"
+import purchaseOrder from "@/views/business/purchase_order";
 
 export default {
   name: "Container",
@@ -394,9 +415,9 @@ export default {
     StorageOrder,
     Transport,
     outboundOrder,
+    purchaseOrder,
     companyQuality: () => import ("@/components/Company/company-quality.vue"),
     product: () => import ("@/views/business/product/index.vue"),
-    companyContainerPurchase: () => import ("@/components/Company/company-container-purchase.vue"),
     companyStorageOrder: () => import ("@/components/Company/company-storage-order.vue"),
     companyOutboundOrder: () => import ("@/components/Company/company-outbound-order.vue"),
     CompanyTransport: () => import ("@/components/Company/company-transport.vue"),
@@ -483,7 +504,7 @@ export default {
         input: false,
         query: false,
       },
-
+      inputWidth: {width: '300px'},
       feeTemplate: null,
       defaultFeeInfoList: null,
       //选中的集装箱数据
@@ -535,7 +556,11 @@ export default {
         storageOrderName: null,
         transportOrderId: null,//运输id
         transportOrderName: null,
-
+        sealNumber: null,//封号
+        packingSupervisorId: null,//监装人id
+        packingSupervisor: null,//监装人
+        loadingSpotId: null,//装货地点id
+        loadingSpot: null,//装货地点
         productName: null,
         productCount: null,
         productPurchasePrice: null,
@@ -605,6 +630,11 @@ export default {
         containerType: null,
         productPurchasePrice: null,
         productSalesPrice: null,
+        sealNumber: null,//封号
+        packingSupervisorId: null,//监装人id
+        packingSupervisor: null,//监装人
+        loadingSpotId: null,//装货地点id
+        loadingSpot: null,//装货地点
         remark: null,
         createBy: null,
         createTime: null,
