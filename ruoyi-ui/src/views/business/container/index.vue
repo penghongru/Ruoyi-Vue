@@ -320,10 +320,14 @@
               @selectOutboundData="SelectOutboundOrderList"></outboundOrder>
           </el-tab-pane>
           <el-tab-pane label="运输单" name="transport">
-            <CompanyTransport
+            <Transport
+              :AddButtonStatus="'1'"
+              :QueryButtonStatus="'0'"
+              :ModifyButtonStatus="'0'"
+              :originalPage="'0'"
               :TransportOrders='TransportList'
               @selectTransportData="SelectTransportList"
-              :AddButtonStatus="'1'"></CompanyTransport>
+            ></Transport>
           </el-tab-pane>
           <el-tab-pane label="销售单" name="sell">
             <CompanySalesOrder
@@ -406,22 +410,19 @@ import outboundOrder from "@/views/business/outbound_order/index.vue";
 import SalesOrder from "@/views/business/sales_order/index.vue";
 import StorageOrder from "@/views/business/storage_order/index.vue";
 
-import Transport from "@/views/business/transport/index.vue"
-import purchaseOrder from "@/views/business/purchase_order";
 
 export default {
   name: "Container",
   components: {
     CalculateExpense, FeeEdit, SalesOrder,
     StorageOrder,
-    Transport,
     outboundOrder,
-    purchaseOrder,
+    purchaseOrder: () => import ("@/views/business/purchase_order"),
     companyQuality: () => import ("@/components/Company/company-quality.vue"),
     product: () => import ("@/views/business/product/index.vue"),
     companyStorageOrder: () => import ("@/components/Company/company-storage-order.vue"),
     companyOutboundOrder: () => import ("@/components/Company/company-outbound-order.vue"),
-    CompanyTransport: () => import ("@/components/Company/company-transport.vue"),
+    Transport: () => import ("@/views/business/transport/index.vue"),
     CompanySalesOrder: () => import ("@/components/Company/company-sales-order.vue"),
     headOfficeCompany: () => import("@/components/Company/headOfficeCompany.vue"),
     companyPound: () => import ("@/components/Company/company-pound.vue"),
@@ -591,7 +592,7 @@ export default {
       if (this.originalPage === '1') {
         this.loading = true;
         listContainer(this.queryParams).then(response => {
-          console.log('集装箱数据', response.rows)
+          //console.log('集装箱数据', response.rows)
           this.containerList = response.rows;
           this.total = response.total;
           this.loading = false;

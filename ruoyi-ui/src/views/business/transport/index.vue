@@ -1,6 +1,7 @@
 <template>
   <div class="app-container">
-    <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small">
+    <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small"
+             v-if="QueryButtonStatus==='1'">
       <el-form-item label="运输编号" prop="transportNo">
         <el-input
           v-model="queryParams.transportNo"
@@ -38,7 +39,7 @@
       </el-form-item>
     </el-form>
 
-    <el-row :gutter="10" class="mb8">
+    <el-row :gutter="10" class="mb8" v-if="ModifyButtonStatus==='1'">
       <el-col :span="1.5">
         <el-button
           v-hasPermi="['business:transport:add']"
@@ -88,6 +89,33 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
+    <el-row :gutter="10" class="mb8" v-if="AddButtonStatus==='1'">
+      <el-col :span="1.5">
+        <el-button
+          v-hasPermi="['business:transport:add']"
+          icon="el-icon-plus"
+          plain
+          size="mini"
+          type="primary"
+          @click="handleSelectAdd"
+        >选择
+        </el-button>
+      </el-col>
+
+      <el-col :span="1.5">
+        <el-button
+          v-hasPermi="['business:transport:remove']"
+          :disabled="multiple"
+          icon="el-icon-delete"
+          plain
+          size="mini"
+          type="danger"
+          @click="handleRemove"
+        >移除
+        </el-button>
+      </el-col>
+    </el-row>
+
     <el-table v-loading="loading"
               ref="multipleTable"
               :data="transportList" @selection-change="handleSelectionChange"
@@ -111,7 +139,8 @@
       <!--      <el-table-column align="center" label="运输公司id" prop="companyId"/>-->
       <el-table-column align="center" label="运输公司名称" prop="companyName"/>
       <el-table-column align="center" label="备注" prop="remark"/>
-      <el-table-column align="center" class-name="small-padding fixed-width" label="操作">
+      <el-table-column align="center" class-name="small-padding fixed-width" label="操作"
+                       v-if="ControlsButtonStatus==='1'">
         <template v-slot="scope">
           <el-button
             v-hasPermi="['business:transport:edit']"
@@ -278,6 +307,15 @@
       <shipCompany @onSingleSelectShipping="onShippingSelect"/>
     </el-dialog>
 
+    <!-- 添加或修改运输对话框 -->
+    <el-dialog title="添加运输" :visible.sync="dialog.selectTransport" append-to-body width="80vw">
+      <transport ref="transportRef" :singleSelect="true" @listTransport="SelectTransportIds"></transport>
+      <div slot="footer" class="dialog-footer">
+        <el-button type="primary" @click="submitSelectForm">提交</el-button>
+        <el-button @click="cancelSelect">取 消</el-button>
+      </div>
+    </el-dialog>
+
   </div>
 </template>
 
@@ -314,6 +352,33 @@ export default {
       type: Boolean,
       default: false,
     },
+    // 操作按钮状态 0/隐藏, 1/显示
+    ControlsButtonStatus: {
+      type: String,
+      default: '1',
+    },
+    //增加按钮状态 0/隐藏, 1/显示
+    AddButtonStatus: {
+      type: String,
+      default: '0',
+    },
+    //修改按钮状态 0/隐藏, 1/显示
+    ModifyButtonStatus: {
+      type: String,
+      default: '1',
+    },
+    //查询按钮状态 0/隐藏, 1/显示
+    QueryButtonStatus: {
+      type: String,
+      default: '1',
+    },
+    //是否是原始页面数据 0/否, 1/是
+    originalPage: {
+      type: String,
+      default: '1'
+    },
+    TransportOrders: Array,
+
   },
   dicts: ['jiayuhua_transport_company_type', 'jiayuhua_transport_condition'],
   data() {
@@ -324,6 +389,7 @@ export default {
         selectMotorcadeDialog: false,
         //船务弹窗
         selectShippingDialog: false,
+        selectTransport: false,
       },
 
       select: {
@@ -335,7 +401,8 @@ export default {
         paymentSlip: true,
       },
       assetInfoDetailTitle: null,
-
+      //选中的运输单数据
+      selectTransportList: [],
       activeName: 'Quality',
       feeTemplate: null,
       defaultFeeInfoList: null,
@@ -387,15 +454,28 @@ export default {
     this.getList();
     this.getTemplate()
   },
+
+  watch: {
+    TransportOrders(val) {
+      //console.log('子组件监听父组件',val)
+      this.transportList = val
+    }
+  },
   methods: {
     /** 查询运输列表 */
     getList() {
-      this.loading = true;
-      listTransport(this.queryParams).then(response => {
-        this.transportList = response.rows;
-        this.total = response.total;
-        this.loading = false;
-      });
+      if (this.originalPage === '1') {
+        this.loading = true;
+        listTransport(this.queryParams).then(response => {
+          this.transportList = response.rows;
+          this.total = response.total;
+          this.loading = false;
+        });
+      } else {
+        this.transportList = this.TransportOrders
+        this.loading = false
+      }
+
     },
     // 取消按钮
     cancel() {
@@ -628,6 +708,42 @@ export default {
       })
 
 
+    },
+
+    SelectTransportIds(data) {
+      //console.log('子组件返回数据',data)
+      this.selectTransportList = data
+    },
+    //提交选中
+    submitSelectForm() {
+      let map = new Map()
+      this.transportList = this.transportList.concat(this.selectTransportList).filter(item => !map.has(item.transportId) && map.set(item.transportId, 1))
+      this.$emit('selectTransportData', this.transportList)
+      this.$refs['transportRef'].clearCheck()
+      this.dialog.selectTransport = false
+    },
+    cancelSelect() {
+      this.$refs['transportRef'].clearCheck()
+      this.dialog.selectTransport = false
+    },
+
+    handleSelectAdd() {
+      this.dialog.selectTransport = true
+    },
+    //移除选择
+    handleRemove(row) {
+      let _that = this
+      const rowOrderIds = row.transportId || this.ids;
+      _that.$modal.confirm('是否确认移除运输单数据？').then(function () {
+        _that.transportList = _that.transportList.filter(item => {
+          return !rowOrderIds.includes(item.transportId)
+        })
+        _that.$emit('selectTransportData', _that.transportList)
+      }).then(() => {
+
+        this.$modal.msgSuccess("移除成功");
+      }).catch(() => {
+      });
     },
 
   }

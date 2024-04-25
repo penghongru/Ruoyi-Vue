@@ -329,8 +329,6 @@ import CalculateExpense from "@/components/CalculateExpense/index.vue";
 import outboundOrder from "@/views/business/outbound_order/index.vue";
 import Finance_agreement from "@/views/business/finance_agreement/index.vue";
 
-import purchaseOrder from "@/views/business/purchase_order";
-
 export default {
 
   components: {
@@ -338,7 +336,8 @@ export default {
     CalculateExpense,
     FeeEdit,
     outboundOrder,
-    purchaseOrder,
+
+    purchaseOrder: () => import ("@/views/business/purchase_order"),
     containerOrder: () => import ("@/views/business/container/index.vue"),
     companyStorageOrder: () => import ("@/components/Company/company-storage-order.vue"),
     product: () => import ("@/views/business/product/index.vue"),

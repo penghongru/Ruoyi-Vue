@@ -234,10 +234,13 @@
             </el-tab-pane>
 
             <el-tab-pane label="运输" name="transport">
-              <CompanyTransport
+              <Transport
+                :AddButtonStatus="'0'"
+                :QueryButtonStatus="'0'"
+                :ModifyButtonStatus="'0'"
+                :originalPage="'0'"
                 :TransportOrders='TransportList'
-
-              ></CompanyTransport>
+              ></Transport>
             </el-tab-pane>
             <el-tab-pane label="采购" name="purchase">
               <purchaseOrder
@@ -358,7 +361,6 @@ import FeeEditSales from "@/components/FeeEdit/index.vue";
 import FeeEdit from "@/components/FeeEdit/index.vue";
 import CalculateExpense from "@/components/CalculateExpense/index.vue";
 import CalculateExpenseSales from "@/components/CalculateExpense/index.vue";
-
 import User from "@/views/system/user/index.vue";
 import {getTransportTemplate} from "@/api/business/transport";
 
@@ -379,12 +381,11 @@ import {
   updateReceive_bill,
   addReceiptOriginId
 } from "@/api/business/receive_bill";
-import purchaseOrder from "@/views/business/purchase_order/index.vue";
 
 export default {
   name: "Sales_order",
   components: {
-    purchaseOrder,
+    purchaseOrder: () => import ("@/views/business/purchase_order/index.vue"),
     User,
     CalculateExpense,
     CalculateExpenseSales,
@@ -392,7 +393,7 @@ export default {
     FeeEditSales,
     Company,
     containerOrder: () => import ("@/views/business/container/index.vue"),
-    CompanyTransport: () => import ("@/components/Company/company-transport.vue"),
+    Transport: () => import ("@/views/business/transport/index.vue"),
   },
   props: {
     // 数量限制

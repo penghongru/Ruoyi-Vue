@@ -298,8 +298,12 @@
           </el-tab-pane>
 
           <el-tab-pane label="采购" name="purchase">
-            <companyContainerPurchase
-              :purchaseOrders='purchaseOrdersList'></companyContainerPurchase>
+            <purchaseOrder
+              :AddButtonStatus="'0'"
+              :QueryButtonStatus="'0'"
+              :ModifyButtonStatus="'0'"
+              :originalPage="'0'"
+              :purchaseOrders='purchaseOrdersList'></purchaseOrder>
           </el-tab-pane>
 
           <el-tab-pane label="费用信息" name="sumFeeInfos">
@@ -356,6 +360,7 @@ import {addPaymentOriginId} from "@/api/business/payment_bill";
 export default {
   name: "Outbound_order",
   components: {
+    purchaseOrder: () => import ("@/views/business/purchase_order/index.vue"),
     CalculateExpense, FeeEdit,
     companyStorageOrder: () => import ("@/components/Company/company-storage-order.vue"),
     companyContainerPurchase: () => import ("@/components/Company/company-container-purchase.vue"),
