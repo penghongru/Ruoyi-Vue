@@ -581,7 +581,6 @@ export default {
 
       });
 
-      console.log('distributionLists', this.distributionLists)
     },
 // 删除表单
     removeDistributionList(item) {

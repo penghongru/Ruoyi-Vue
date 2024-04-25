@@ -157,7 +157,7 @@
       </el-table-column>
       <el-table-column align="center" label="起点" prop="startPoint"/>
       <el-table-column align="center" label="终点" prop="endPoint"/>
-      
+
       <el-table-column align="center" label="运输公司名称" prop="companyName"/>
       <el-table-column align="center" label="备注" prop="remark"/>
       <el-table-column align="center" class-name="small-padding fixed-width" label="操作"
@@ -401,7 +401,6 @@ export default {
       const transportId = row.transportId || this.ids
       getTransport(transportId).then(response => {
         this.form = response.data;
-        console.log('运输数据', response.data)
         this.purchaseOrdersList = response.data.purchaseOrdersList
         this.containerList = response.data.containers
         this.salesOrders = response.data.salesOrders

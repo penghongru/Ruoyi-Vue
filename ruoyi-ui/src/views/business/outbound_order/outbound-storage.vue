@@ -367,7 +367,6 @@ export default {
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
-          console.log('提交数据', this.form)
           if (this.form.storageOrderId != null) {
             updateStorage_order(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");

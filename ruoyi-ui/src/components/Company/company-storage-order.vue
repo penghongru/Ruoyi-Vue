@@ -270,7 +270,7 @@ export default {
     },
     query: {
       handler(val) {
-        console.log('val', val)
+        // console.log('val', val)
         if (val[0] !== 0 && val[1] !== 0) {
           this.dialog.buttonStatus = false
         } else {

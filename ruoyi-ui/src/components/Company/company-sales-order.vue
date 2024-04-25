@@ -401,7 +401,7 @@ export default {
     },
 
     selectClientList(row) {
-      console.log('row', row)
+
       if (this.select.input) {
         this.form.companyId = row.companyId;
         this.form.companyName = row.companyName;

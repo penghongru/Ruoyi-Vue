@@ -740,7 +740,6 @@ export default {
     getTemplate() {
       getOutboundOrderTemplate().then(response => {
         this.feeTemplate = response.data
-        console.log('费用模板', response.data)
         this.defaultFeeInfoList = this.feeTemplate.feeInfoList;
       })
     },

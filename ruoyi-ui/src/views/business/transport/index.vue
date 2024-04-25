@@ -552,7 +552,7 @@ export default {
       const transportId = row.transportId || this.ids
       getTransport(transportId).then(response => {
         this.form = response.data;
-        console.log('运输数据', response.data)
+
         //this.form.feeInfoList = JSON.parse(this.form.feeInfo);
         //console.log("费用信息", response.data.sumFeeInfos)
         this.purchaseOrdersList = response.data.purchaseOrders

@@ -547,7 +547,6 @@ export default {
     },
 
     selectContainerList(row) {
-      console.log('row', row)
       if (this.select.input) {
         this.form.containerId = row.containerId;
         this.form.containerNo = row.containerNo;
@@ -573,7 +572,6 @@ export default {
 
 
     onUserSelect(row) {
-      console.log(row)
       if (this.select.input) {
         this.form.principalId = row.userId;
         this.form.principleName = row.userName;

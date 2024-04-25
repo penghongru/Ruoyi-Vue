@@ -230,7 +230,6 @@ export default {
           ]
         })
 
-      console.log('feeInfoList', this.feeInfoList)
 
     },
     onCompanySelectClick(row) {
@@ -253,7 +252,7 @@ export default {
 
     //验证参数
     validationFeeInfoParameter() {
-     
+
       for (let i = 0; i < this.feeInfoList.length; i++) {
         let feeInfoList = this.feeInfoList[i]
         if (isNull(feeInfoList.feeName)) {

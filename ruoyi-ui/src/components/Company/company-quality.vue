@@ -438,7 +438,7 @@ export default {
       this.dialog.selectContainer = true;
     },
     selectContainerList(row) {
-      console.log('row', row)
+
       if (this.select.input) {
         this.form.containerId = row.containerId;
         this.form.containerNo = row.containerNo;
