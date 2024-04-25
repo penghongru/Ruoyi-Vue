@@ -253,6 +253,7 @@
               <el-input v-model="form.packingSupervisor" placeholder="请输入监装人"/>
             </el-form-item>
           </el-col>
+
           <el-col :span="6">
             <el-form-item label="装货地点" prop="loadingSpot" :style="inputWidth">
               <el-input v-model="form.loadingSpot" placeholder="请输入装货地点"/>
