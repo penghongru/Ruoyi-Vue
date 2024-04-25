@@ -851,7 +851,6 @@ export default {
   },
   methods: {
     onUserSelect(row) {
-      console.log(row)
       if (this.select.input) {
         this.form.responsePersonId = row.userId;
         this.form.responsePersonName = row.userName;

@@ -166,6 +166,9 @@
               @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
       <el-table-column align="center" label="集装箱编号" prop="containerNo"/>
+      <el-table-column align="center" label="集装箱封号" prop="sealNumber"/>
+      <el-table-column align="center" label="装箱地点" prop="loadingSpot"/>
+      <el-table-column align="center" label="监装人" prop="packingSupervisor"/>
       <el-table-column align="center" label="商品名称" prop="productName"/>
       <el-table-column align="center" label="集装箱状态" prop="containerType">
         <template v-slot="scope">
@@ -218,7 +221,7 @@
           </el-col>
           <el-col :span="6">
             <el-form-item label="商品名称" prop="productName" :style="inputWidth">
-              <div @click="selectUserClick('0')">
+              <div @click="selectProductClick('0')">
                 <el-input
                   v-model="form.productName"
                   placeholder="请输入商品名称"
@@ -249,15 +252,17 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="监装人" prop="packingSupervisor" :style="inputWidth">
-              <el-input v-model="form.packingSupervisor" placeholder="请输入监装人"/>
-            </el-form-item>
-          </el-col>
-
-          <el-col :span="6">
             <el-form-item label="装货地点" prop="loadingSpot" :style="inputWidth">
               <el-input v-model="form.loadingSpot" placeholder="请输入装货地点"/>
             </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <div @click="selectUserClick('0')">
+              <el-form-item label="监装人" prop="packingSupervisor" :style="inputWidth">
+                <el-input v-model="form.packingSupervisor" placeholder="请输入监装人"/>
+              </el-form-item>
+            </div>
+
           </el-col>
         </el-row>
         <el-row :gutter="15">
@@ -340,7 +345,7 @@
             ></SalesOrder>
           </el-tab-pane>
           <el-tab-pane label="质量" name="Quality">
-            <companyQuality ref="companyQualityRef" :container-quality="true"
+            <companyQuality ref="companyQualityRef"
                             :QueryButtonStatus='qualityDisplayStatus.QueryButtonStatus'
                             :ModifyButtonStatus='qualityDisplayStatus.ModifyButtonStatus'
                             :ControlsButtonStatus='qualityDisplayStatus.ControlsButtonStatus'
@@ -391,7 +396,9 @@
     <el-dialog title="选择运输订单" :visible.sync="dialog.selectTransport" width="60vw" append-to-body>
       <Transport :singleSelect="true" @onSingleSelect="onTransportSelect"/>
     </el-dialog>
-
+    <el-dialog title="选择参与人" :visible.sync="dialog.selectUser" width="60vw" append-to-body>
+      <user :singleSelect="true" @onSingleSelect="onUserSelect"/>
+    </el-dialog>
     <el-dialog title="选择集装箱" :visible.sync="dialog.selectContainer" width="80vw" append-to-body>
       <Container ref="container" @listContainerOrder="SelectContainerOrderIds"></Container>
       <div slot="footer" class="dialog-footer">
@@ -411,11 +418,13 @@ import FeeEdit from "@/components/FeeEdit/index.vue";
 import CalculateExpense from "@/components/CalculateExpense/index.vue";
 import outboundOrder from "@/views/business/outbound_order/index.vue";
 import StorageOrder from "@/views/business/storage_order/index.vue";
+import User from "@/views/system/user/index.vue";
 
 
 export default {
   name: "Container",
   components: {
+    User,
     CalculateExpense, FeeEdit,
     StorageOrder,
     outboundOrder,
@@ -470,6 +479,7 @@ export default {
   data() {
     return {
       dialog: {
+        selectUser: false,
         selectProduct: false,
         selectOutboundOrder: false,
         selectSalesOrder: false,
@@ -764,7 +774,7 @@ export default {
       }, `container_${new Date().getTime()}.xlsx`)
     },
 
-    selectUserClick(type) {
+    selectProductClick(type) {
       if (type === '0') {
         this.select.input = true;
       } else if (type === '1') {
@@ -977,6 +987,27 @@ export default {
     //获取子组件返回的集装箱数据
     SelectContainerOrderIds(data) {
       this.SelectContainerList = data
+    },
+    onUserSelect(row) {
+      if (this.select.input) {
+        this.form.packingSupervisorId = row.userId;
+        this.form.packingSupervisor = row.userName;
+      }
+      if (this.select.query) {
+        this.queryParams.packingSupervisorId = row.userId;
+        this.queryParams.packingSupervisor = row.userName;
+      }
+      this.dialog.selectUser = false;
+      this.select.input = false;
+      this.select.query = false;
+    },
+    selectUserClick(type) {
+      if (type === '0') {
+        this.select.input = true;
+      } else if (type === '1') {
+        this.select.query = true;
+      }
+      this.dialog.selectUser = true;
     },
   }
 };
