@@ -151,7 +151,7 @@
             </el-form-item>
           </el-col>
         </el-row>
-        
+
         <el-form-item label="备注">
           <editor v-model="form.remark" :min-height="192"/>
         </el-form-item>
@@ -184,6 +184,11 @@ export default {
   },
   data() {
     return {
+
+      select: {
+        input: false,
+        query: false,
+      },
       // 遮罩层
       loading: true,
       // 选中数组
