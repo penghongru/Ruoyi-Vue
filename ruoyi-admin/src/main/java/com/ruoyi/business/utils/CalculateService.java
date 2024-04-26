@@ -3,9 +3,7 @@ package com.ruoyi.business.utils;
 import com.alibaba.fastjson2.JSONObject;
 import com.alibaba.fastjson2.TypeReference;
 import com.google.common.collect.ImmutableMap;
-import com.ruoyi.business.domain.Container;
-import com.ruoyi.business.domain.FinanceAgreement;
-import com.ruoyi.business.domain.StorageAgreement;
+import com.ruoyi.business.domain.*;
 import com.ruoyi.business.domain.parse.FeeInfo;
 import com.ruoyi.business.domain.parse.StepFeeInfo;
 import com.ruoyi.business.domain.parse.SumFeeInfo;
@@ -162,8 +160,12 @@ public class CalculateService {
         for (RelStorageWrapper storageWrapper : storageWrappers) {
             paramList.add(ImmutableMap.of(
                     "集装箱数量", containerCount,
-                    "商品数量", storageWrapper.getProductCount(),
-                    "存储天数", (double) (outboundOrderWrapper.getOutboundDate().getTime() - storageWrapper.getStorageDate().getTime()) / 24 / 60 / 60 / 1000)
+                    "商品数量", Optional.of(storageWrapper).map(RelStorageWrapper::getProductCount).orElse(0.0),
+                    "存储天数", (double) (
+                            Optional.of(outboundOrderWrapper).map(OutboundOrder::getOutboundDate).map(Date::getTime).orElse(0L)
+                                    -
+                                    Optional.of(storageWrapper).map(StorageOrder::getStorageDate).map(Date::getTime).orElse(0L)
+                    ) / 24 / 60 / 60 / 1000)
             );
         }
 
