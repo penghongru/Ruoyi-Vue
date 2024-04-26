@@ -339,6 +339,18 @@
           <dict-tag :options="dict.type.jiayuhua_company_belong" :value="scope.row.belong"/>
         </template>
       </el-table-column>
+
+      <el-table-column fixed="right" v-if="type === '0' && VisitLogStatus==='1'" label="拜访记录" align="center">
+        <template v-slot="scope">
+          <el-button type="primary" icon="Search" @click="VisitLogAdd(scope.row)">拜访</el-button>
+        </template>
+      </el-table-column>
+
+      <el-table-column fixed="right" v-if="type === '9'&& VisitLogStatus==='1'" label="拜访记录" align="center">
+        <template v-slot="scope">
+          <el-button type="primary" icon="Search" @click="VisitLogAdd(scope.row)">拜访</el-button>
+        </template>
+      </el-table-column>
       <el-table-column label="操作" align="center" width="220" fixed="right" class-name="small-padding fixed-width"
                        v-if="ControlsButtonStatus ==='1'">
         <template v-slot="scope">
@@ -358,17 +370,6 @@
             v-hasPermi="['business:company:remove']"
           >删除
           </el-button>
-        </template>
-      </el-table-column>
-      <el-table-column fixed="right" v-if="type === '0' && VisitLogStatus==='1'" label="拜访记录" align="center">
-        <template v-slot="scope">
-          <el-button type="primary" icon="Search" @click="VisitLogAdd(scope.row)">拜访</el-button>
-        </template>
-      </el-table-column>
-
-      <el-table-column fixed="right" v-if="type === '9'&& VisitLogStatus==='1'" label="拜访记录" align="center">
-        <template v-slot="scope">
-          <el-button type="primary" icon="Search" @click="VisitLogAdd(scope.row)">拜访</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -724,7 +725,7 @@ export default {
     // 操作按钮状态 0/隐藏, 1/显示
     ControlsButtonStatus: {
       type: String,
-      default: '0',
+      default: '1',
     },
     //拜访记录 0/隐藏, 1/显示
     VisitLogStatus: {
@@ -740,12 +741,12 @@ export default {
     //修改按钮状态 0/隐藏, 1/显示
     ModifyButtonStatus: {
       type: String,
-      default: '0',
+      default: '1',
     },
     //查询按钮状态 0/隐藏, 1/显示
     QueryButtonStatus: {
       type: String,
-      default: '0',
+      default: '1',
     },
   },
   dicts: ['jiayuhua_company_nature', 'jiayuhua_company_type', 'jiayuhua_company_belong', 'jiayuhua_licence_available_type'],

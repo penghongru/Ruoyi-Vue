@@ -1,5 +1,5 @@
 <template>
-  <company :ModifyButtonStatus="'1'" :QueryButtonStatus="'1'" type="9" :VisitLogStatus="'1'"/>
+  <company type="9" :VisitLogStatus="'1'"/>
 </template>
 
 <script>

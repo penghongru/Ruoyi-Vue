@@ -126,18 +126,36 @@
       ref="multipleTable"
       v-loading="loading" :data="sales_orderList" @selection-change="handleSelectionChange"
       @row-click="onRowClick">
-      <el-table-column align="center" type="selection" width="55"/>
-      <el-table-column label="销售订单编号" align="center" prop="salesOrderNo" width="220"/>
-      <el-table-column align="center" label="销售客户名称" prop="companyName"/>
-      <el-table-column align="center" label="销售订单状态" prop="orderStatus">
+      <el-table-column align="center" fixed="left" type="selection" width="55"/>
+      <el-table-column label="销售订单编号" fixed="left" align="center" prop="salesOrderNo" width="180"/>
+      <el-table-column align="center" fixed="left" label="销售客户名称" prop="companyName" width="220"/>
+      <el-table-column align="center" fixed="left" label="销售订单状态" prop="orderStatus" width="100">
         <template v-slot="scope">
           <dict-tag :options="dict.type.jiayuhua_sales_order_status" :value="scope.row.orderStatus"/>
         </template>
       </el-table-column>
-
+      <el-table-column label="卸货日期" align="center" prop="dischargeDate" width="180">
+        <template v-slot="scope">
+          <span>{{ parseTime(scope.row.dischargeDate, '{y}-{m}-{d}') }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="送货日期" align="center" prop="deliveryDate" width="180">
+        <template v-slot="scope">
+          <span>{{ parseTime(scope.row.deliveryDate, '{y}-{m}-{d}') }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="送货箱号" align="center" prop="boxNumber" width="180"/>
+      <el-table-column label="销售合同号" align="center" prop="salesContract" width="180"/>
+      <el-table-column label="销售客户磅" align="center" prop="salesCustomerPound" width="180"/>
+      <el-table-column label="目的港磅" align="center" prop="destinationPound" width="180"/>
+      <el-table-column label="送货方式" align="center" prop="deliveryMethod" width="180"/>
+      <el-table-column label="销售质量" align="center" prop="salesQualityId" width="180"/>
+      <el-table-column label="扣款" align="center" prop="deduct" width="180"/>
+      <el-table-column label="开票情况" align="center" prop="billStatus" width="180"/>
+      <el-table-column label="保险情况" align="center" prop="insuranceStatus" width="180"/>
       <el-table-column align="center" label="备注" prop="remark"/>
-      <el-table-column align="center" class-name="small-padding fixed-width" label="操作"
-                       v-if="ControlsButtonStatus==='1'">
+      <el-table-column fixed="right" align="center" class-name="small-padding fixed-width" label="操作"
+                       v-if="ControlsButtonStatus==='1'" width="180">
         <template v-slot="scope">
           <el-button
             v-hasPermi="['business:sales_order:edit']"
@@ -227,6 +245,69 @@
                   :value="dict.value"
                 />
               </el-select>
+            </el-form-item>
+          </el-col>
+        </el-row>
+
+        <el-row :gutter="20">
+          <el-col :span="6">
+            <el-form-item label="卸货日期" prop="dischargeDate">
+              <el-date-picker clearable
+                              v-model="form.dischargeDate"
+                              type="date"
+                              value-format="yyyy-MM-dd"
+                              placeholder="请选择卸货日期">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="送货日期" prop="deliveryDate">
+              <el-date-picker clearable
+                              v-model="form.deliveryDate"
+                              type="date"
+                              value-format="yyyy-MM-dd"
+                              placeholder="请选择送货日期">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="送货箱号" prop="boxNumber">
+              <el-input v-model="form.boxNumber" placeholder="请输入送货箱号"/>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="6">
+            <el-form-item label="销售合同号" prop="salesContract">
+              <el-input v-model="form.salesContract" placeholder="请输入销售合同号"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="销售客户磅" prop="salesCustomerPound">
+              <el-input v-model="form.salesCustomerPound" placeholder="请输入销售客户磅"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="目的港磅" prop="destinationPound">
+              <el-input v-model="form.destinationPound" placeholder="请输入目的港磅"/>
+            </el-form-item>
+          </el-col>
+        </el-row>
+
+        <el-row :gutter="20">
+          <el-col :span="6">
+            <el-form-item label="送货方式" prop="deliveryMethod">
+              <el-input v-model="form.deliveryMethod" placeholder="请输入送货方式"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="销售质量" prop="salesQualityId">
+              <el-input v-model="form.salesQualityId" placeholder="请输入销售质量"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="扣款" prop="deduct">
+              <el-input v-model="form.deduct" placeholder="请输入扣款"/>
             </el-form-item>
           </el-col>
         </el-row>
@@ -531,13 +612,24 @@ export default {
       open: false,
       // 查询参数
       queryParams: {
-        pageNum: 1,
-        pageSize: 10,
         salesOrderNo: null,
         companyId: null,
         companyName: null,
         orderStatus: null,
         feeInfo: null,
+        salesFeeInfo: null,
+        rankInfo: null,
+        dischargeDate: null,
+        deliveryDate: null,
+        boxNumber: null,
+        salesContract: null,
+        salesCustomerPound: null,
+        destinationPound: null,
+        deliveryMethod: null,
+        salesQualityId: null,
+        deduct: null,
+        billStatus: null,
+        insuranceStatus: null,
       },
       // 表单参数
       form: {},
@@ -601,16 +693,31 @@ export default {
     // 表单重置
     reset() {
       this.form = {
-        salesOrderId: null,
-        companyId: null,
-        companyName: null,
-        orderStatus: null,
-        feeInfo: null,
         remark: null,
         createBy: null,
         createTime: null,
         updateBy: null,
-        updateTime: null
+        updateTime: null,
+        salesOrderId: null,
+        salesOrderNo: null,
+        companyId: null,
+        companyName: null,
+        orderStatus: null,
+        feeInfo: null,
+        salesFeeInfo: null,
+        rankInfo: null,
+        dischargeDate: null,
+        deliveryDate: null,
+        boxNumber: null,
+        salesContract: null,
+        salesCustomerPound: null,
+        destinationPound: null,
+        deliveryMethod: null,
+        salesQualityId: null,
+        deduct: null,
+        billStatus: null,
+        insuranceStatus: null,
+
       };
       this.resetForm("form");
     },
