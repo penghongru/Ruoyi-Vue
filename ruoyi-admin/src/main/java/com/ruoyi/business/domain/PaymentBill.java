@@ -8,18 +8,12 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
-import org.apache.commons.lang3.builder.ToStringBuilder;
-import org.apache.commons.lang3.builder.ToStringStyle;
-
-import java.util.Date;
 
 /**
  * 付款单对象 jiayuhua_payment_bill
  *
  * @author hongru
- * @date 2024-04-25
+ * @date 2024-04-26
  */
 @ApiModel(value = "付款单")
 public class PaymentBill extends BaseEntity {
@@ -34,7 +28,6 @@ public class PaymentBill extends BaseEntity {
         String transport = "3";
         String salesOrder = "4";
     }
-
     private static final long serialVersionUID = 1L;
 
     @ApiModelProperty(value = "收款单ID")
@@ -52,6 +45,30 @@ public class PaymentBill extends BaseEntity {
     @ApiModelProperty(value = "来源类型: 0-采购单;1-入库单;2-出库单;3-运输;4-销售;")
     private String paymentType;
 
+    @Excel(name = "付款账户")
+    @ApiModelProperty(value = "付款账户")
+    private Long paymentAccountId;
+
+    @Excel(name = "付款账户")
+    @ApiModelProperty(value = "付款账户")
+    private String paymentAccountName;
+
+    @Excel(name = "账户")
+    @ApiModelProperty(value = "账户")
+    private String receiveAccount;
+
+    @Excel(name = "收款人")
+    @ApiModelProperty(value = "收款人")
+    private String receiveAccountOwner;
+
+    @Excel(name = "付款方式")
+    @ApiModelProperty(value = "付款方式")
+    private String paymentMethod;
+
+    @Excel(name = "制单人")
+    @ApiModelProperty(value = "制单人")
+    private String documenter;
+
     @Excel(name = "来源id")
     @ApiModelProperty(value = "来源id")
     private Long originId;
@@ -62,11 +79,11 @@ public class PaymentBill extends BaseEntity {
 
     @Excel(name = "总金额")
     @ApiModelProperty(value = "总金额")
-    private Double totalAmount;
+    private Long totalAmount;
 
     @Excel(name = "已付款金额")
     @ApiModelProperty(value = "已付款金额")
-    private Double receiveAmount;
+    private Long receiveAmount;
 
     @Excel(name = "发票状态: 0-未开票;1-已开票")
     @ApiModelProperty(value = "发票状态: 0-未开票;1-已开票")
@@ -110,6 +127,48 @@ public class PaymentBill extends BaseEntity {
     public String getPaymentType() {
         return paymentType;
     }
+    public void setPaymentAccountId(Long paymentAccountId) {
+        this.paymentAccountId = paymentAccountId;
+    }
+
+    public Long getPaymentAccountId() {
+        return paymentAccountId;
+    }
+    public void setPaymentAccountName(String paymentAccountName) {
+        this.paymentAccountName = paymentAccountName;
+    }
+
+    public String getPaymentAccountName() {
+        return paymentAccountName;
+    }
+    public void setReceiveAccount(String receiveAccount) {
+        this.receiveAccount = receiveAccount;
+    }
+
+    public String getReceiveAccount() {
+        return receiveAccount;
+    }
+    public void setReceiveAccountOwner(String receiveAccountOwner) {
+        this.receiveAccountOwner = receiveAccountOwner;
+    }
+
+    public String getReceiveAccountOwner() {
+        return receiveAccountOwner;
+    }
+    public void setPaymentMethod(String paymentMethod) {
+        this.paymentMethod = paymentMethod;
+    }
+
+    public String getPaymentMethod() {
+        return paymentMethod;
+    }
+    public void setDocumenter(String documenter) {
+        this.documenter = documenter;
+    }
+
+    public String getDocumenter() {
+        return documenter;
+    }
     public void setOriginId(Long originId) {
         this.originId = originId;
     }
@@ -124,18 +183,18 @@ public class PaymentBill extends BaseEntity {
     public String getOriginName() {
         return originName;
     }
-    public void setTotalAmount(Double totalAmount) {
+    public void setTotalAmount(Long totalAmount) {
         this.totalAmount = totalAmount;
     }
 
-    public Double getTotalAmount() {
+    public Long getTotalAmount() {
         return totalAmount;
     }
-    public void setReceiveAmount(Double receiveAmount) {
+    public void setReceiveAmount(Long receiveAmount) {
         this.receiveAmount = receiveAmount;
     }
 
-    public Double getReceiveAmount() {
+    public Long getReceiveAmount() {
         return receiveAmount;
     }
     public void setBillStatus(String billStatus) {
@@ -167,6 +226,12 @@ public class PaymentBill extends BaseEntity {
                 .append("companyId", getCompanyId())
                 .append("companyName", getCompanyName())
                 .append("paymentType", getPaymentType())
+                .append("paymentAccountId", getPaymentAccountId())
+                .append("paymentAccountName", getPaymentAccountName())
+                .append("receiveAccount", getReceiveAccount())
+                .append("receiveAccountOwner", getReceiveAccountOwner())
+                .append("paymentMethod", getPaymentMethod())
+                .append("documenter", getDocumenter())
                 .append("originId", getOriginId())
                 .append("originName", getOriginName())
                 .append("totalAmount", getTotalAmount())
