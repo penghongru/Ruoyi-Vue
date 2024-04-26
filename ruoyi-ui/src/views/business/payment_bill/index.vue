@@ -278,8 +278,6 @@
               <el-input v-model="form.receiveAmount" placeholder="请输入已付款金额"/>
             </el-form-item>
           </el-col>
-
-
           <el-col :span="6">
             <el-form-item label="开票日期" prop="billDate">
               <el-date-picker clearable
