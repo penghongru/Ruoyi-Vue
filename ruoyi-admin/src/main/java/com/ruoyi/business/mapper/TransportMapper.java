@@ -1,5 +1,6 @@
 package com.ruoyi.business.mapper;
 
+import com.ruoyi.business.domain.Container;
 import com.ruoyi.business.domain.Transport;
 import org.apache.ibatis.annotations.Param;
 
@@ -62,7 +63,7 @@ public interface TransportMapper {
 
     List<Transport> selectTransportByContainerId(@Param("containerId") Long containerId);
 
-    int addContainer(@Param("transportId") Long transportId, @Param("containerIds") List<Long> containerIdList);
+    int addContainer(@Param("transportId") Long transportId, @Param("containers") List<Container> containers);
 
     int deleteContainer(@Param("transportId") Long transportId, @Param("containerIds") List<Long> containerIdList);
 

@@ -17,6 +17,12 @@ import com.ruoyi.common.core.domain.BaseEntity;
 public class Container extends BaseEntity {
     private static final long serialVersionUID = 1L;
 
+    @ApiModelProperty(value = "目的港口id")
+    private Long targetId;
+
+    @ApiModelProperty(value = "目的港口名称")
+    private String targetName;
+
     @ApiModelProperty(value = "集装箱ID")
     private Long containerId;
 
@@ -71,6 +77,22 @@ public class Container extends BaseEntity {
     @Excel(name = "费用信息")
     @ApiModelProperty(value = "费用信息")
     private String feeInfo;
+
+    public Long getTargetId() {
+        return targetId;
+    }
+
+    public void setTargetId(Long targetId) {
+        this.targetId = targetId;
+    }
+
+    public String getTargetName() {
+        return targetName;
+    }
+
+    public void setTargetName(String targetName) {
+        this.targetName = targetName;
+    }
 
     public void setContainerId(Long containerId) {
         this.containerId = containerId;

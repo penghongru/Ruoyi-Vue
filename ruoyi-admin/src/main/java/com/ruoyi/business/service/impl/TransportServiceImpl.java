@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -86,16 +87,13 @@ public class TransportServiceImpl implements ITransportService {
     }
 
     private void addRel(TransportWrapper transportWrapper) {
-        List<Long> containerIds = Optional.ofNullable(transportWrapper)
+        List<Container> containers = Optional.ofNullable(transportWrapper)
                 .map(TransportWrapper::getContainers)
-                .orElse(Collections.emptyList())
-                .stream()
-                .map(Container::getContainerId)
-                .collect(Collectors.toList());
-        if (transportWrapper == null || containerIds.isEmpty()) {
+                .orElse(Collections.emptyList());
+        if (transportWrapper == null || containers.isEmpty()) {
             return;
         }
-        transportMapper.addContainer(transportWrapper.getTransportId(), containerIds);
+        transportMapper.addContainer(transportWrapper.getTransportId(), containers);
     }
 
     private void deleteRel(Long transportId) {
@@ -161,11 +159,11 @@ public class TransportServiceImpl implements ITransportService {
 
     @Override
     public int addContainer(Long transportId, String containerIds) {
-        List<Long> containerIdList = Optional.of(containerIds)
+        List<Container> containerIdList = Arrays.stream(Optional.of(containerIds)
                 .map(ids -> ids.split(","))
-                .map(Stream::of)
-                .orElse(Stream.empty())
+                .orElse(new String[]{}))
                 .map(Long::parseLong)
+                .map(containerMapper::selectContainerByContainerId)
                 .collect(Collectors.toList());
         return transportMapper.addContainer(transportId, containerIdList);
     }

@@ -96,10 +96,10 @@
         </trim>
     </insert>
     <insert id="addContainer">
-        insert into jiayuhua_rel_container_transport (transport_id,container_id,create_time)
+        insert into jiayuhua_rel_container_transport (transport_id,target_id,target_name,container_id,create_time)
         values
-        <foreach collection="containerIds" open="" close="" separator="," item="containerId">
-            (#{transportId},#{containerId},now())
+        <foreach collection="containers" open="" close="" separator="," item="container">
+            (#{transportId},#{container.targetId},#{container.targetName},#{container.containerId},now())
         </foreach>
     </insert>
     <delete id="deleteContainer">
