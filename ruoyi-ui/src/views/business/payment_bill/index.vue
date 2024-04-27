@@ -1,16 +1,32 @@
 <template>
   <div class="app-container">
     <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="100px" size="small">
-      <el-form-item label="付款公司名称" prop="companyName">
-        <div @click="selectCorporationClick('1')">
+      <el-form-item label="付款账户" prop="companyName">
+        <div @click="selectPaymentClick('1')">
           <el-input
             v-model="queryParams.companyName"
-            placeholder="请输入销售客户名称"
+            placeholder="请选择付款账户"
             clearable
             readonly
             @keyup.enter.native="handleQuery"
           />
         </div>
+      </el-form-item>
+      <el-form-item label="付款账户id" prop="companyId" v-show="false">
+        <el-input
+          v-model="queryParams.companyId"
+          clearable
+          placeholder="请输入付款账户id"
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="付款账户" prop="paymentAccountName" v-show="false">
+        <el-input
+          v-model="queryParams.paymentAccountName"
+          placeholder="请输入付款账户"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
       </el-form-item>
       <el-form-item label="付款类型" prop="paymentType">
         <el-select v-model="queryParams.paymentType" clearable placeholder="请选择付款类型">
@@ -99,24 +115,28 @@
 
     <el-table v-loading="loading" :data="payment_billList" @selection-change="handleSelectionChange"
               @row-click="onRowClick">
-      <el-table-column align="center" type="selection" width="55"/>
-      <el-table-column align="center" label="付款公司名称" prop="companyName" width="220"/>
-      <el-table-column label="付款账户" align="center" prop="paymentAccountName"/>
-      <el-table-column label="付款方式" align="center" prop="paymentMethod"/>
+      <el-table-column align="center" type="selection" width="55" fixed="left"/>
+      <el-table-column align="center" label="付款公司名称" prop="companyName" fixed="left" width="220"/>
+      <el-table-column label="付款账户" align="center" prop="paymentAccountName" width="220"/>
+      <el-table-column label="付款方式" align="center" prop="paymentMethod" width="100">
+        <template v-slot="scope">
+          <dict-tag :options="dict.type.jiayuhua_payment_method" :value="scope.row.paymentMethod"/>
+        </template>
+      </el-table-column>
       <el-table-column align="center" label="付款类型" prop="paymentType">
         <template v-slot="scope">
           <dict-tag :options="dict.type.jiayuhua_payment_type" :value="scope.row.paymentType"/>
         </template>
       </el-table-column>
-      <el-table-column label="收款人" align="center" prop="receiveAccountOwner"/>
-      <el-table-column label="账户" align="center" prop="receiveAccount"/>
+      <el-table-column label="收款人" align="center" prop="receiveAccountOwner" width="220"/>
+      <el-table-column label="收款账户" align="center" prop="receiveAccount" width="220"/>
 
       <!--      <el-table-column label="付款账户id" align="center" prop="paymentAccountId"/>-->
       <el-table-column label="制单人" align="center" prop="documenter"/>
       <!--      <el-table-column label="来源id" align="center" prop="originId"/>-->
-      <el-table-column label="来源名称" align="center" prop="originName"/>
+      <el-table-column label="来源名称" align="center" prop="originName" width="200"/>
       <el-table-column align="center" label="总金额" prop="totalAmount"/>
-      <el-table-column align="center" label="已付款金额" prop="receiveAmount"/>
+      <el-table-column align="center" label="已付款金额" prop="receiveAmount" width="100"/>
       <el-table-column align="center" label="发票状态" prop="billStatus">
         <template v-slot="scope">
           <dict-tag :options="dict.type.jiayuhua_bill_status" :value="scope.row.billStatus"/>
@@ -167,11 +187,11 @@
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="10">
           <el-col :span="6">
-            <el-form-item label="付款公司" prop="companyName">
-              <div @click="selectCorporationClick('0')">
+            <el-form-item label="付款账户" prop="companyName">
+              <div @click="selectPaymentClick('0')">
                 <el-input
                   v-model="form.companyName"
-                  placeholder="请选择付款公司名称"
+                  placeholder="请选择付款账户"
                   clearable
                   readonly
                   @keyup.enter.native="handleQuery"
@@ -180,8 +200,8 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="付款账户" prop="paymentAccountName">
-              <el-input v-model="form.paymentAccountName" placeholder="" :disabled="true"/>
+            <el-form-item label="付款账号" prop="paymentAccountName">
+              <el-input v-model="form.paymentAccountName" placeholder="请输入付款账号" :readonly="true"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -210,7 +230,7 @@
                   :value="dict.value"
                 ></el-option>
               </el-select>
-              <!--              <el-input v-model="form.paymentMethod" placeholder="请输入付款方式"/>-->
+
             </el-form-item>
           </el-col>
 
@@ -218,12 +238,21 @@
         <el-row :gutter="10">
           <el-col :span="6">
             <el-form-item label="收款人" prop="receiveAccountOwner">
-              <el-input v-model="form.receiveAccountOwner" placeholder="请输入收款人"/>
+              <div @click="selectCorporationClick('0')">
+                <el-input
+                  v-model="form.receiveAccountOwner"
+                  placeholder="请选择付款公司名称"
+                  clearable
+                  readonly
+                  @keyup.enter.native="handleQuery"
+                />
+              </div>
+
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="账户" prop="receiveAccount">
-              <el-input v-model="form.receiveAccount" placeholder="请输入账户"/>
+            <el-form-item label="收款账户" prop="receiveAccount">
+              <el-input v-model="form.receiveAccount" placeholder="请输入账户" :readonly="true"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -249,8 +278,6 @@
               <el-input v-model="form.receiveAmount" placeholder="请输入已付款金额"/>
             </el-form-item>
           </el-col>
-
-
           <el-col :span="6">
             <el-form-item label="开票日期" prop="billDate">
               <el-date-picker clearable
@@ -310,6 +337,13 @@
                :singleSelect="true"
                @onSingleSelect="selectCorporation"/>
     </el-dialog>
+
+    <el-dialog title="选择付款公司" :visible.sync="dialog.selectPayment" width="60vw" append-to-body>
+      <ReceiveAccount
+        :singleSelect="true"
+        @onSingleSelect="selectPaymentList"
+      ></ReceiveAccount>
+    </el-dialog>
   </div>
 </template>
 
@@ -323,9 +357,11 @@ import {
 } from "@/api/business/payment_bill";
 import Company from "@/components/Company/index.vue";
 
+import ReceiveAccount from "@/views/business/receive_account/index.vue";
+
 export default {
   name: "Payment_bill",
-  components: {Company},
+  components: {Company, ReceiveAccount},
   props: {
     // 数量限制
     singleSelect: {
@@ -339,6 +375,7 @@ export default {
 
       dialog: {
         selectCorporation: false,
+        selectPayment: false,
       },
       select: {
         input: false,
@@ -534,24 +571,43 @@ export default {
       }
       this.dialog.selectCorporation = true;
     },
-
     selectCorporation(row) {
-      // console.log('row', row)
       if (this.select.input) {
-        this.form.companyId = row.companyId;
-        this.form.companyName = row.companyName;
-        this.form.paymentAccountName = row.bankAccount
-
+        this.form.receiveAccount = row.bankAccount;
+        this.form.receiveAccountOwner = row.companyName
       }
       if (this.select.query) {
-        this.queryParams.companyId = row.companyId;
-        this.queryParams.companyName = row.companyName;
+        this.form.receiveAccount = row.bankAccount;
+        this.queryParams.receiveAccountOwner = row.companyName
       }
       this.dialog.selectCorporation = false;
       this.select.input = false;
       this.select.query = false;
-
     },
+    selectPaymentList(row) {
+      if (this.select.input) {
+
+        this.form.companyName = row.accountName;
+        this.form.paymentAccountName = row.account
+
+      }
+      if (this.select.query) {
+        this.queryParams.companyName = row.accountName;
+        this.queryParams.paymentAccountName = row.account
+      }
+      this.dialog.selectPayment = false;
+      this.select.input = false;
+      this.select.query = false;
+    },
+
+    selectPaymentClick(type) {
+      if (type === '0') {
+        this.select.input = true;
+      } else if (type === '1') {
+        this.select.query = true;
+      }
+      this.dialog.selectPayment = true;
+    }
   }
 };
 </script>
