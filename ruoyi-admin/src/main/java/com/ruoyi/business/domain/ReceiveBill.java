@@ -13,7 +13,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 收款单对象 jiayuhua_receive_bill
  *
  * @author hongru
- * @date 2024-04-25
+ * @date 2024-04-27
  */
 @ApiModel(value = "收款单")
 public class ReceiveBill extends BaseEntity {
@@ -48,11 +48,11 @@ public class ReceiveBill extends BaseEntity {
 
     @Excel(name = "总金额")
     @ApiModelProperty(value = "总金额")
-    private Double totalAmount;
+    private Long totalAmount;
 
     @Excel(name = "已收款金额")
     @ApiModelProperty(value = "已收款金额")
-    private Double receiveAmount;
+    private Long receiveAmount;
 
     @Excel(name = "发票状态: 0-未开票;1-已开票")
     @ApiModelProperty(value = "发票状态: 0-未开票;1-已开票")
@@ -62,6 +62,18 @@ public class ReceiveBill extends BaseEntity {
     @Excel(name = "开票日期", width = 30, dateFormat = "yyyy-MM-dd")
     @ApiModelProperty(value = "开票日期")
     private Date billDate;
+
+    @Excel(name = "收款分类")
+    @ApiModelProperty(value = "收款分类")
+    private String receiveType;
+
+    @Excel(name = "制单人")
+    @ApiModelProperty(value = "制单人")
+    private String documenter;
+
+    @Excel(name = "制单人id")
+    @ApiModelProperty(value = "制单人id")
+    private Long documenterId;
 
     @JsonFormat(pattern = "yyyy-MM-dd")
     @Excel(name = "收款截止日期", width = 30, dateFormat = "yyyy-MM-dd")
@@ -117,18 +129,18 @@ public class ReceiveBill extends BaseEntity {
     public String getReceiveAccount() {
         return receiveAccount;
     }
-    public void setTotalAmount(Double totalAmount) {
+    public void setTotalAmount(Long totalAmount) {
         this.totalAmount = totalAmount;
     }
 
-    public Double getTotalAmount() {
+    public Long getTotalAmount() {
         return totalAmount;
     }
-    public void setReceiveAmount(Double receiveAmount) {
+    public void setReceiveAmount(Long receiveAmount) {
         this.receiveAmount = receiveAmount;
     }
 
-    public Double getReceiveAmount() {
+    public Long getReceiveAmount() {
         return receiveAmount;
     }
     public void setBillStatus(String billStatus) {
@@ -144,6 +156,27 @@ public class ReceiveBill extends BaseEntity {
 
     public Date getBillDate() {
         return billDate;
+    }
+    public void setReceiveType(String receiveType) {
+        this.receiveType = receiveType;
+    }
+
+    public String getReceiveType() {
+        return receiveType;
+    }
+    public void setDocumenter(String documenter) {
+        this.documenter = documenter;
+    }
+
+    public String getDocumenter() {
+        return documenter;
+    }
+    public void setDocumenterId(Long documenterId) {
+        this.documenterId = documenterId;
+    }
+
+    public Long getDocumenterId() {
+        return documenterId;
     }
     public void setEndDate(Date endDate) {
         this.endDate = endDate;
@@ -167,6 +200,9 @@ public class ReceiveBill extends BaseEntity {
                 .append("receiveAmount", getReceiveAmount())
                 .append("billStatus", getBillStatus())
                 .append("billDate", getBillDate())
+                .append("receiveType", getReceiveType())
+                .append("documenter", getDocumenter())
+                .append("documenterId", getDocumenterId())
                 .append("endDate", getEndDate())
                 .append("remark", getRemark())
                 .append("createBy", getCreateBy())
