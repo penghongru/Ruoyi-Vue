@@ -1,5 +1,7 @@
 package com.ruoyi.business.domain;
 
+import java.util.Date;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import io.swagger.annotations.ApiModel;
@@ -11,7 +13,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 运输对象 jiayuhua_transport
  *
  * @author hongru
- * @date 2024-04-25
+ * @date 2024-04-27
  */
 @ApiModel(value = "运输")
 public class Transport extends BaseEntity {
@@ -40,6 +42,16 @@ public class Transport extends BaseEntity {
     @ApiModelProperty(value = "终点")
     private String endPoint;
 
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    @Excel(name = "启运时间", width = 30, dateFormat = "yyyy-MM-dd")
+    @ApiModelProperty(value = "启运时间")
+    private Date startDate;
+
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    @Excel(name = "到达时间", width = 30, dateFormat = "yyyy-MM-dd")
+    @ApiModelProperty(value = "到达时间")
+    private Date endDate;
+
     @Excel(name = "运输公司id")
     @ApiModelProperty(value = "运输公司id")
     private Long companyId;
@@ -51,6 +63,10 @@ public class Transport extends BaseEntity {
     @Excel(name = "运价报备")
     @ApiModelProperty(value = "运价报备")
     private String priceReport;
+
+    @Excel(name = "订舱数量")
+    @ApiModelProperty(value = "订舱数量")
+    private Long bookContainerCount;
 
     @Excel(name = "费用信息")
     @ApiModelProperty(value = "费用信息")
@@ -98,6 +114,20 @@ public class Transport extends BaseEntity {
     public String getEndPoint() {
         return endPoint;
     }
+    public void setStartDate(Date startDate) {
+        this.startDate = startDate;
+    }
+
+    public Date getStartDate() {
+        return startDate;
+    }
+    public void setEndDate(Date endDate) {
+        this.endDate = endDate;
+    }
+
+    public Date getEndDate() {
+        return endDate;
+    }
     public void setCompanyId(Long companyId) {
         this.companyId = companyId;
     }
@@ -119,6 +149,13 @@ public class Transport extends BaseEntity {
     public String getPriceReport() {
         return priceReport;
     }
+    public void setBookContainerCount(Long bookContainerCount) {
+        this.bookContainerCount = bookContainerCount;
+    }
+
+    public Long getBookContainerCount() {
+        return bookContainerCount;
+    }
     public void setFeeInfo(String feeInfo) {
         this.feeInfo = feeInfo;
     }
@@ -136,9 +173,12 @@ public class Transport extends BaseEntity {
                 .append("transportNo", getTransportNo())
                 .append("startPoint", getStartPoint())
                 .append("endPoint", getEndPoint())
+                .append("startDate", getStartDate())
+                .append("endDate", getEndDate())
                 .append("companyId", getCompanyId())
                 .append("companyName", getCompanyName())
                 .append("priceReport", getPriceReport())
+                .append("bookContainerCount", getBookContainerCount())
                 .append("feeInfo", getFeeInfo())
                 .append("remark", getRemark())
                 .append("createBy", getCreateBy())
