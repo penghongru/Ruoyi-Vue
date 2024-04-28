@@ -146,7 +146,6 @@
         >选择
         </el-button>
       </el-col>
-
       <el-col :span="1.5">
         <el-button
           v-hasPermi="['business:container:remove']"
@@ -159,6 +158,18 @@
         >移除
         </el-button>
       </el-col>
+      <el-col :span="1.5" v-if="targetNameDisplayStatus">
+        <el-button
+          v-hasPermi="['business:container:remove']"
+          :disabled="multiple"
+          icon="el-icon-plus"
+          plain
+          size="mini"
+          type="primary"
+          @click="addDestinationPort"
+        >目的港
+        </el-button>
+      </el-col>
 
     </el-row>
 
@@ -168,6 +179,7 @@
       <el-table-column align="center" label="集装箱编号" prop="containerNo"/>
       <el-table-column align="center" label="集装箱封号" prop="sealNumber"/>
       <el-table-column align="center" label="装箱地点" prop="loadingSpot"/>
+      <el-table-column align="center" label="目的港口" prop="targetName" v-if="targetNameDisplayStatus"/>
       <el-table-column align="center" label="监装人" prop="packingSupervisor"/>
       <el-table-column align="center" label="商品名称" prop="productName"/>
       <el-table-column align="center" label="集装箱状态" prop="containerType">
@@ -406,6 +418,9 @@
         <el-button @click="cancelSelect">取 消</el-button>
       </div>
     </el-dialog>
+    <el-dialog title="选择港口" :visible.sync="dialog.selectPort" width="78vw" append-to-body>
+      <port @onSingleSelectPort="onPortSelect"></port>
+    </el-dialog>
   </div>
 </template>
 
@@ -419,11 +434,13 @@ import CalculateExpense from "@/components/CalculateExpense/index.vue";
 import outboundOrder from "@/views/business/outbound_order/index.vue";
 import StorageOrder from "@/views/business/storage_order/index.vue";
 import User from "@/views/system/user/index.vue";
+import port from "@/views/business/port/index.vue";
 
 
 export default {
   name: "Container",
   components: {
+    port,
     User,
     CalculateExpense, FeeEdit,
     StorageOrder,
@@ -443,6 +460,11 @@ export default {
   props: {
     // 数量限制
     singleSelect: {
+      type: Boolean,
+      default: false,
+    },
+
+    targetNameDisplayStatus: {
       type: Boolean,
       default: false,
     },
@@ -486,6 +508,7 @@ export default {
         selectStorageOrder: false,
         selectTransport: false,
         selectContainer: false,
+        selectPort: false,
       },
 
       //质量组件状态显示
@@ -965,6 +988,10 @@ export default {
       }).catch(() => {
       });
     },
+    //添加目的港
+    addDestinationPort(row) {
+      this.dialog.selectPort = true
+    },
 
 
     handleSelectAdd() {
@@ -1000,6 +1027,23 @@ export default {
       this.dialog.selectUser = false;
       this.select.input = false;
       this.select.query = false;
+    },
+    onPortSelect(row) {
+      // console.log('港口', row)
+      let _that = this
+      const containerIdIds = this.ids;
+      let filterArr = this.containerList.filter(item => {
+        return containerIdIds.includes(item.containerId)
+      })
+      filterArr.forEach(item => {
+        item.targetName = row.companyName
+        item.targetId = row.companyId
+      })
+
+      this.dialog.selectPort = false
+      this.clearCheck()
+      _that.$emit('selectContainerData', this.containerList)
+
     },
     selectUserClick(type) {
       if (type === '0') {

@@ -203,6 +203,14 @@
       <!--          @keyup.enter.native="handleQuery"-->
       <!--        />-->
       <!--      </el-form-item>-->
+      <el-form-item label="我司负责人id" prop="responsePersonId" v-show="false">
+        <el-input
+          v-model="queryParams.responsePersonId"
+          placeholder="请输入我司负责人id"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
       <el-form-item label="负责人名称" prop="responsePersonName">
         <div @click="selectUserClick('1')">
           <el-input

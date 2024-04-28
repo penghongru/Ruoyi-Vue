@@ -121,7 +121,7 @@
               :data="transportList" @selection-change="handleSelectionChange"
               @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
-      <el-table-column align="center" label="运输编号" prop="transportNo"/>
+      <el-table-column align="center" label="运输编号" prop="transportNo" width="200"/>
       <!--      <el-table-column align="center" label="运输ID" prop="transportId"/>-->
       <el-table-column align="center" label="运输类型" prop="transportType">
         <template v-slot="scope">
@@ -136,8 +136,20 @@
 
       <el-table-column align="center" label="起点" prop="startPoint"/>
       <el-table-column align="center" label="终点" prop="endPoint"/>
+      <el-table-column label="启运时间" align="center" prop="startDate" width="180">
+        <template v-slot="scope">
+          <span>{{ parseTime(scope.row.startDate, '{y}-{m}-{d}') }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="到达时间" align="center" prop="endDate" width="180">
+        <template v-slot="scope">
+          <span>{{ parseTime(scope.row.endDate, '{y}-{m}-{d}') }}</span>
+        </template>
+      </el-table-column>
       <!--      <el-table-column align="center" label="运输公司id" prop="companyId"/>-->
       <el-table-column align="center" label="运输公司名称" prop="companyName"/>
+      <el-table-column label="运价报备" align="center" prop="priceReport"/>
+      <el-table-column label="订舱数量" align="center" prop="bookContainerCount"/>
       <el-table-column align="center" label="备注" prop="remark"/>
       <el-table-column align="center" class-name="small-padding fixed-width" label="操作"
                        v-if="ControlsButtonStatus==='1'">
@@ -197,17 +209,40 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="起点" prop="startPoint">
+            <el-form-item label="起点名称" prop="startPoint">
               <el-input v-model="form.startPoint" placeholder="请输入起点"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="终点" prop="endPoint">
+            <el-form-item label="终点名称" prop="endPoint">
               <el-input v-model="form.endPoint" placeholder="请输入终点"/>
             </el-form-item>
           </el-col>
+          <el-col :span="6">
+            <el-form-item label="运输状态" prop="transportStatus">
+              <el-select v-model="form.transportStatus" clearable>
+                <el-option
+                  v-for="dict in dict.type.jiayuhua_transport_condition"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                />
+              </el-select>
+            </el-form-item>
+          </el-col>
+
         </el-row>
         <el-row :gutter="20">
+          <el-col :span="6">
+            <el-form-item label="运价报备" prop="priceReport">
+              <el-input v-model="form.priceReport" placeholder="请输入运价报备"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="订舱数量" prop="bookContainerCount">
+              <el-input v-model="form.bookContainerCount" placeholder="请输入订舱数量"/>
+            </el-form-item>
+          </el-col>
           <el-col :span="6">
             <el-form-item label="运输类型" prop="transportType">
               <el-select v-model="form.transportType" clearable>
@@ -221,7 +256,7 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="运输公司名称" prop="companyName">
+            <el-form-item label="运输公司" prop="companyName">
 
               <div @click="selectFormClick">
                 <el-input
@@ -234,16 +269,35 @@
               </div>
             </el-form-item>
           </el-col>
+
+        </el-row>
+        <el-row :gutter="20">
+
           <el-col :span="6">
-            <el-form-item label="运输状态" prop="transportStatus">
-              <el-select v-model="form.transportStatus" clearable>
-                <el-option
-                  v-for="dict in dict.type.jiayuhua_transport_condition"
-                  :key="dict.value"
-                  :label="dict.label"
-                  :value="dict.value"
-                />
-              </el-select>
+            <el-form-item label="启运时间" prop="startDate">
+              <el-date-picker clearable
+                              v-model="form.startDate"
+                              type="date"
+                              value-format="yyyy-MM-dd"
+                              placeholder="请选择启运时间">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="到达时间" prop="endDate">
+              <el-date-picker clearable
+                              v-model="form.endDate"
+                              type="date"
+                              value-format="yyyy-MM-dd"
+                              placeholder="请选择到达时间">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="订舱完成数量">
+              <el-input-number v-model="quantityBookingCompleted"
+                               :controls="false"
+                               :disabled="true"/>
             </el-form-item>
           </el-col>
         </el-row>
@@ -265,6 +319,7 @@
             <el-tab-pane label="集装箱" name="Quality">
               <containerOrder
                 ref="containerRef"
+                :targetNameDisplayStatus="true"
                 :AddButtonStatus="'1'"
                 :QueryButtonStatus="'0'"
                 :ModifyButtonStatus="'0'"
@@ -395,6 +450,7 @@ export default {
         //船务弹窗
         selectShippingDialog: false,
         selectTransport: false,
+        selectPort: false,
       },
 
       select: {
@@ -406,6 +462,7 @@ export default {
         paymentSlip: true,
       },
       assetInfoDetailTitle: null,
+      quantityBookingCompleted: null,//订舱完成数量
       //选中的运输单数据
       selectTransportList: [],
       activeName: 'Quality',
@@ -441,13 +498,20 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
+        targetName: null,
+        targetId: null,
         transportType: null,
         transportStatus: null,
         transportNo: null,
         startPoint: null,
         endPoint: null,
+        startDate: null,
+        endDate: null,
         companyId: null,
         companyName: null,
+        priceReport: null,
+        bookContainerCount: null,
+        feeInfo: null,
       },
       // 表单参数
       form: {},
@@ -464,6 +528,14 @@ export default {
     TransportOrders(val) {
       //console.log('子组件监听父组件',val)
       this.transportList = val
+    },
+
+    containerList: {
+      handler(newVal, oldVal) {
+
+        this.quantityBookingCompleted = newVal.length
+      },
+      deep: true
     }
   },
   methods: {
@@ -497,8 +569,15 @@ export default {
         transportNo: null,
         startPoint: null,
         endPoint: null,
+        startDate: null,
+        endDate: null,
         companyId: null,
         companyName: null,
+        targetName: null,
+        targetId: null,
+        priceReport: null,
+        bookContainerCount: null,
+        feeInfo: null,
         remark: null,
         createBy: null,
         createTime: null,
@@ -554,7 +633,8 @@ export default {
         this.form = response.data;
 
         //this.form.feeInfoList = JSON.parse(this.form.feeInfo);
-        //console.log("费用信息", response.data.sumFeeInfos)
+        console.log("运输信息", response.data)
+
         this.purchaseOrdersList = response.data.purchaseOrders
         this.containerList = response.data.containers
         this.salesOrdersList = response.data.salesOrders
@@ -677,7 +757,9 @@ export default {
       this.select.query = false;
     },
     SelectContainerList(data) {
+      //console.log('返回数据', data)
       this.form.containers = data
+      this.containerList = data
     },
     handleClick(tab, event) {
       //console.log(tab, event);
