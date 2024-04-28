@@ -1,13 +1,25 @@
 <template>
   <div class="app-container">
     <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="100px" size="small">
-      <el-form-item label="收款公司名称" prop="companyName">
+      <el-form-item label="收款公司id" prop="companyId" v-show="false">
         <el-input
-          v-model="queryParams.companyName"
+          v-model="queryParams.companyId"
+          placeholder="请输入收款公司id"
           clearable
-          placeholder="请输入收款公司名称"
           @keyup.enter.native="handleQuery"
         />
+      </el-form-item>
+      <el-form-item label="收款账户" prop="companyName">
+        <div @click="selectCollectionClick('1')">
+          <el-input
+            v-model="queryParams.companyName"
+            placeholder="请选择收款账户"
+            clearable
+            readonly
+            @keyup.enter.native="handleQuery"
+          />
+        </div>
+
       </el-form-item>
       <el-form-item label="总金额" prop="totalAmount">
         <el-input
@@ -94,9 +106,20 @@
     <el-table v-loading="loading" :data="receive_billList" @selection-change="handleSelectionChange"
               @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
-      <el-table-column align="center" label="收款公司名称" prop="companyName"/>
-      <el-table-column align="center" label="总金额" prop="totalAmount"/>
-      <el-table-column align="center" label="已收款金额" prop="receiveAmount"/>
+
+      <!--      <el-table-column label="来源名称" align="center" prop="originName"/>-->
+      <!--      <el-table-column label="付款公司id" align="center" prop="companyId"/>-->
+      <el-table-column label="收款账户" align="center" prop="receiveAccount" width="200"/>
+      <el-table-column label="付款公司名称" align="center" prop="companyName" width="200"/>
+
+      <el-table-column label="总金额" align="center" prop="totalAmount"/>
+      <el-table-column label="已收款金额" align="center" prop="receiveAmount"/>
+      <el-table-column label="制单人" align="center" prop="documenter"/>
+      <el-table-column label="收款分类" align="center" prop="receiveType">
+        <template v-slot="scope">
+          <dict-tag :options="dict.type.jiayuhua_collection_classification" :value="scope.row.receiveType"/>
+        </template>
+      </el-table-column>
       <el-table-column align="center" label="发票状态" prop="billStatus">
         <template v-slot="scope">
           <dict-tag :options="dict.type.jiayuhua_bill_status" :value="scope.row.billStatus"/>
@@ -133,7 +156,6 @@
         </template>
       </el-table-column>
     </el-table>
-
     <pagination
       v-show="total>0"
       :limit.sync="queryParams.pageSize"
@@ -147,13 +169,29 @@
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
           <el-col :span="6">
-            <el-form-item label="收款公司" prop="companyName">
-              <el-input v-model="form.companyName" placeholder="请输入收款公司名称"/>
+            <el-form-item label="收款账户" prop="receiveAccount">
+              <div @click="selectCollectionClick('0')">
+                <el-input
+                  v-model="form.receiveAccount"
+                  placeholder="请选择收款账户"
+                  clearable
+                  readonly
+                  @keyup.enter.native="handleQuery"
+                />
+              </div>
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="总金额" prop="totalAmount">
-              <el-input v-model="form.totalAmount" placeholder="请输入总金额"/>
+            <el-form-item label="付款人" prop="companyName">
+              <div @click="selectPaymentClick('0')">
+                <el-input
+                  v-model="form.companyName"
+                  placeholder="请选择付款账户名称"
+                  clearable
+                  readonly
+                  @keyup.enter.native="handleQuery"
+                />
+              </div>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -161,8 +199,27 @@
               <el-input v-model="form.receiveAmount" placeholder="请输入已收款金额"/>
             </el-form-item>
           </el-col>
+          <el-col :span="6">
+            <el-form-item label="收款分类" prop="receiveType">
+              <el-select v-model="form.receiveType"
+                         placeholder="请选择收款分类">
+                <el-option
+                  v-for="dict in dict.type.jiayuhua_collection_classification"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
+            </el-form-item>
+
+          </el-col>
         </el-row>
         <el-row :gutter="20">
+          <el-col :span="6">
+            <el-form-item label="总金额" prop="totalAmount">
+              <el-input v-model="form.totalAmount" placeholder="请输入总金额"/>
+            </el-form-item>
+          </el-col>
           <el-col :span="6">
             <el-form-item label="开票日期" prop="billDate">
               <el-date-picker v-model="form.billDate"
@@ -183,6 +240,13 @@
               </el-date-picker>
             </el-form-item>
           </el-col>
+          <el-col :span="6">
+            <el-form-item label="制单人" prop="documenter">
+              <el-input v-model="form.documenter" placeholder="请输入制单人"/>
+            </el-form-item>
+          </el-col>
+
+
         </el-row>
         <el-form-item label="发票状态" prop="billStatus">
           <el-radio-group v-model="form.billStatus">
@@ -203,6 +267,20 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
+    <el-dialog title="选择收款账户" :visible.sync="dialog.selectCollection" width="60vw" append-to-body>
+      <ReceiveAccount
+        :singleSelect="true"
+        @onSingleSelect="selectCollectionList"
+      ></ReceiveAccount>
+    </el-dialog>
+
+    <el-dialog title="选择客户" :visible.sync="dialog.selectPayment" width="60vw" append-to-body>
+      <company ModifyButtonStatus="1"
+               :singleSelect="true"
+               @onSingleSelect="selectPaymentList"/>
+    </el-dialog>
+
+
   </div>
 </template>
 
@@ -214,9 +292,12 @@ import {
   listReceive_bill,
   updateReceive_bill
 } from "@/api/business/receive_bill";
+import ReceiveAccount from "@/views/business/receive_account/index.vue";
+import Company from "@/components/Company/index.vue";
 
 export default {
   name: "Receive_bill",
+  components: {Company, ReceiveAccount},
   props: {
     // 数量限制
     singleSelect: {
@@ -224,9 +305,19 @@ export default {
       default: false,
     },
   },
-  dicts: ['jiayuhua_bill_status'],
+  dicts: ['jiayuhua_bill_status', 'jiayuhua_collection_classification'],
   data() {
     return {
+
+      dialog: {
+        selectCollection: false,
+        selectPayment: false,
+      },
+      select: {
+        input: false,
+        query: false,
+      },
+
       // 遮罩层
       loading: true,
       // 选中数组
@@ -253,12 +344,19 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
+        originId: null,
+        originName: null,
         companyId: null,
         companyName: null,
+        receiveAccountId: null,
+        receiveAccount: null,
         totalAmount: null,
         receiveAmount: null,
         billStatus: null,
         billDate: null,
+        receiveType: null,
+        documenter: null,
+        documenterId: null,
         endDate: null,
       },
       // 表单参数
@@ -298,12 +396,19 @@ export default {
     reset() {
       this.form = {
         receiveBillId: null,
+        originId: null,
+        originName: null,
         companyId: null,
         companyName: null,
+        receiveAccountId: null,
+        receiveAccount: null,
         totalAmount: null,
         receiveAmount: null,
         billStatus: null,
         billDate: null,
+        receiveType: null,
+        documenter: null,
+        documenterId: null,
         endDate: null,
         remark: null,
         createBy: null,
@@ -389,7 +494,58 @@ export default {
       this.download('business/receive_bill/export', {
         ...this.queryParams
       }, `receive_bill_${new Date().getTime()}.xlsx`)
-    }
-  }
+    },
+    selectCollectionClick(type) {
+      if (type === '0') {
+        this.select.input = true;
+      } else if (type === '1') {
+        this.select.query = true;
+      }
+      this.dialog.selectCollection = true;
+    },
+
+    selectPaymentClick(type) {
+      if (type === '0') {
+        this.select.input = true;
+      } else if (type === '1') {
+        this.select.query = true;
+      }
+      this.dialog.selectPayment = true;
+    },
+
+    selectCollectionList(row) {
+      console.log('收款row', row)
+      if (this.select.input) {
+        this.form.receiveAccount = row.accountName;
+        this.form.receiveAccountId = row.receiveAccountId
+      }
+      if (this.select.query) {
+        this.queryParams.receiveAccount = row.accountName;
+        this.queryParams.receiveAccountId = row.receiveAccountId
+      }
+      this.dialog.selectCollection = false;
+      this.select.input = false;
+      this.select.query = false;
+    },
+
+    selectPaymentList(row) {
+      console.log('付款', row)
+      if (this.select.input) {
+        this.form.companyId = row.companyId;
+        this.form.companyName = row.companyName;
+
+      }
+      if (this.select.query) {
+        this.queryParams.companyId = row.companyId;
+        this.queryParams.companyName = row.companyName;
+
+      }
+      this.dialog.selectPayment = false;
+      this.select.input = false;
+      this.select.query = false;
+    },
+
+  },
+
 };
 </script>

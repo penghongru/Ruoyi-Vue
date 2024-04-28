@@ -130,10 +130,7 @@
       </el-table-column>
       <el-table-column label="收款人" align="center" prop="receiveAccountOwner" width="220"/>
       <el-table-column label="收款账户" align="center" prop="receiveAccount" width="220"/>
-
-      <!--      <el-table-column label="付款账户id" align="center" prop="paymentAccountId"/>-->
       <el-table-column label="制单人" align="center" prop="documenter"/>
-      <!--      <el-table-column label="来源id" align="center" prop="originId"/>-->
       <el-table-column label="来源名称" align="center" prop="originName" width="200"/>
       <el-table-column align="center" label="总金额" prop="totalAmount"/>
       <el-table-column align="center" label="已付款金额" prop="receiveAmount" width="100"/>
@@ -241,7 +238,7 @@
               <div @click="selectCorporationClick('0')">
                 <el-input
                   v-model="form.receiveAccountOwner"
-                  placeholder="请选择付款公司名称"
+                  placeholder="请选择收款人"
                   clearable
                   readonly
                   @keyup.enter.native="handleQuery"
