@@ -162,12 +162,12 @@
         <el-button
           v-hasPermi="['business:container:remove']"
           :disabled="multiple"
-          icon="el-icon-plus"
+          icon="el-icon-ship"
           plain
           size="mini"
           type="primary"
           @click="addDestinationPort"
-        >目的港
+        >目的港口
         </el-button>
       </el-col>
 
