@@ -25,6 +25,31 @@
         <result property="updateTime"    column="update_time"    />
     </resultMap>
 
+
+    <resultMap type="Container" id="ContainerResult">
+        <result property="containerId"    column="container_id"    />
+        <result property="containerNo"    column="container_no"    />
+        <result property="containerType"    column="container_type"    />
+        <result property="sealNumber"    column="seal_number"    />
+        <result property="packingSupervisor"    column="packing_supervisor"    />
+        <result property="packingSupervisorId"    column="packing_supervisor_id"    />
+        <result property="loadingSpot"    column="loading_spot"    />
+        <result property="loadingSpotId"    column="loading_spot_id"    />
+        <result property="productId"    column="product_id"    />
+        <result property="productName"    column="product_name"    />
+        <result property="productCount"    column="product_count"    />
+        <result property="productPurchasePrice"    column="product_purchase_price"    />
+        <result property="productSalesPrice"    column="product_sales_price"    />
+        <result property="feeInfo"    column="feeInfo"    />
+        <result property="targetId"    column="target_id"    />
+        <result property="targetName"    column="target_name"    />
+        <result property="remark"    column="remark"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
     <sql id="selectTransportVo">
         select transport_id, transport_type, transport_status, transport_no, start_point, end_point, start_date, end_date, company_id, company_name, price_report, book_container_count, fee_info, remark, create_by, create_time, update_by, update_time from jiayuhua_transport
     </sql>
@@ -64,6 +89,34 @@
                 select container_id from jiayuhua_rel_container_sales where sales_id = #{salesOrderId}
             )
         )
+    </select>
+    <select id="selectContainerByTransport" resultMap="ContainerResult">
+        select
+            jc.container_id as container_id,
+            jc.container_no as container_no,
+            jc.container_type as container_type,
+            jc.seal_number as seal_number,
+            jc.packing_supervisor as packing_supervisor,
+            jc.packing_supervisor_id as packing_supervisor_id,
+            jc.loading_spot as loading_spot,
+            jc.loading_spot_id as loading_spot_id,
+            jc.product_id as product_id,
+            jc.product_name as product_name,
+            jc.product_count as product_count,
+            jc.product_purchase_price as product_purchase_price,
+            jc.product_sales_price as product_sales_price,
+            jc.feeInfo as feeInfo,
+            jc.remark as remark,
+            jc.create_by as create_by,
+            jc.create_time as create_time,
+            jc.update_by as update_by,
+            jc.update_time as update_time,
+            jrct.target_id as target_id,
+            jrct.target_name as target_name
+        from jiayuhua_rel_container_transport jrct
+        left join jiayuhua_container jc on jc.container_id = jrct.container_id
+        where jrct.transport_id = #{transportId}
+
     </select>
 
     <insert id="insertTransport" parameterType="Transport" useGeneratedKeys="true" keyProperty="transportId">

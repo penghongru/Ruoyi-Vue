@@ -52,9 +52,7 @@ public class TransportServiceImpl implements ITransportService {
         Transport transport = transportMapper.selectTransportByTransportId(transportId);
         TransportWrapper transportWrapper = new TransportWrapper();
         transportWrapper.copySource(transport);
-        ContainerQuery containerQuery = new ContainerQuery();
-        containerQuery.setTransportOrderId(transportId);
-        transportWrapper.setContainers(containerMapper.selectContainerList(containerQuery));
+        transportWrapper.setContainers(transportMapper.selectContainerByTransport(transportId));
         transportWrapper.setPurchaseOrders(purchaseOrderMapper.selectPurchaseByTransportId(transportId));
         transportWrapper.setSalesOrders(salesOrderMapper.selectSalesOrderByTransportId(transportId));
         calculateService.statisticsTransport(transportWrapper);

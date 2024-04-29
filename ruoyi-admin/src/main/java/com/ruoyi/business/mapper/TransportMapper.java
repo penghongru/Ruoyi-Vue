@@ -68,4 +68,6 @@ public interface TransportMapper {
     int deleteContainer(@Param("transportId") Long transportId, @Param("containerIds") List<Long> containerIdList);
 
     List<Transport> selectTransportBySalesOrderId(@Param("salesOrderId") Long salesOrderId);
+
+    List<Container> selectContainerByTransport(@Param("transportId") Long transportId);
 }
