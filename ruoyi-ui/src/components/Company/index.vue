@@ -36,22 +36,22 @@
       <!--          @keyup.enter.native="handleQuery"-->
       <!--        />-->
       <!--      </el-form-item>-->
-      <el-form-item label="税号" prop="taxId">
-        <el-input
-          v-model="queryParams.taxId"
-          placeholder="请输入税号"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <!--      <el-form-item label="公司名称" prop="companyName">-->
+      <!--      <el-form-item label="税号" prop="taxId">-->
       <!--        <el-input-->
-      <!--          v-model="queryParams.companyName"-->
-      <!--          placeholder="请输入公司名称"-->
+      <!--          v-model="queryParams.taxId"-->
+      <!--          placeholder="请输入税号"-->
       <!--          clearable-->
       <!--          @keyup.enter.native="handleQuery"-->
       <!--        />-->
       <!--      </el-form-item>-->
+      <el-form-item label="公司名称" prop="companyName">
+        <el-input
+          v-model="queryParams.companyName"
+          placeholder="请输入公司名称"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
       <!--      <template v-if="type === '0'">-->
       <!--        <el-form-item label="许可有效期">-->
       <!--          <el-date-picker-->

@@ -633,7 +633,7 @@ export default {
         this.form = response.data;
 
         //this.form.feeInfoList = JSON.parse(this.form.feeInfo);
-        console.log("运输信息", response.data)
+        //console.log("运输信息", response.data)
 
         this.purchaseOrdersList = response.data.purchaseOrders
         this.containerList = response.data.containers

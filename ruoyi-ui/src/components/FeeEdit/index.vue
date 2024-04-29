@@ -119,7 +119,7 @@
         </template>
       </el-table-column>
     </el-table>
-    <el-dialog title="选择结算单位" :visible.sync="dialog.selectCompany.open" width="60vw" append-to-body>
+    <el-dialog title="选择结算单位" :visible.sync="dialog.selectCompany.open" width="80vw" append-to-body>
       <company :single-select="true" @onSingleSelect="onCompanySelected"/>
     </el-dialog>
   </div>
