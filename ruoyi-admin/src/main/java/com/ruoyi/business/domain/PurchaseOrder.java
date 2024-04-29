@@ -90,12 +90,12 @@ public class PurchaseOrder extends BaseEntity {
     @JsonFormat(pattern = "yyyy-MM-dd")
     @Excel(name = "付款时间", width = 30, dateFormat = "yyyy-MM-dd")
     @ApiModelProperty(value = "付款时间")
-    private Date paymentDate;
+    private String paymentDate;
 
     @JsonFormat(pattern = "yyyy-MM-dd")
     @Excel(name = "结算时间", width = 30, dateFormat = "yyyy-MM-dd")
     @ApiModelProperty(value = "结算时间")
-    private Date settleDate;
+    private String settleDate;
 
     @JsonFormat(pattern = "yyyy-MM-dd")
     @Excel(name = "供应商出库时间", width = 30, dateFormat = "yyyy-MM-dd")
@@ -255,19 +255,19 @@ public class PurchaseOrder extends BaseEntity {
         this.billDate = billDate;
     }
 
-    public Date getPaymentDate() {
+    public String getPaymentDate() {
         return paymentDate;
     }
 
-    public void setPaymentDate(Date paymentDate) {
+    public void setPaymentDate(String paymentDate) {
         this.paymentDate = paymentDate;
     }
 
-    public Date getSettleDate() {
+    public String getSettleDate() {
         return settleDate;
     }
 
-    public void setSettleDate(Date settleDate) {
+    public void setSettleDate(String settleDate) {
         this.settleDate = settleDate;
     }
 
