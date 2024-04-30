@@ -1,5 +1,6 @@
 <template>
   <div class="app-container home">
+    22
   </div>
 </template>
 
@@ -7,13 +8,9 @@
 export default {
   name: "Index",
   data() {
-    return {
-
-    };
+    return {};
   },
-  methods: {
-
-  }
+  methods: {}
 };
 </script>
 

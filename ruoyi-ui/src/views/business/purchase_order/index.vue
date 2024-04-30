@@ -283,14 +283,13 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="结算时间" prop="settleDate">
-              <!--              <el-date-picker v-model="form.settleDate"-->
-              <!--                              clearable-->
-              <!--                              placeholder="请选择结算时间"-->
-              <!--                              type="date"-->
-              <!--                              value-format="yyyy-MM-dd">-->
-              <!--              </el-date-picker>-->
-              <el-input v-model="form.settleDate" placeholder="请输入结算时间"/>
+            <el-form-item label="交货时间" prop="deliveryDate">
+              <el-date-picker v-model="form.deliveryDate"
+                              clearable
+                              placeholder="请选择交货时间"
+                              type="date"
+                              value-format="yyyy-MM-dd">
+              </el-date-picker>
             </el-form-item>
 
           </el-col>
@@ -310,33 +309,19 @@
         <el-row :gutter="20">
           <el-col :span="6">
             <el-form-item label="付款时间" prop="paymentDate">
-              <!--              <el-date-picker v-model="form.paymentDate"-->
-              <!--                              clearable-->
-              <!--                              placeholder="请选择付款时间"-->
-              <!--                              type="date"-->
-              <!--                              value-format="yyyy-MM-dd">-->
-              <!--              </el-date-picker>-->
               <el-input v-model="form.paymentDate" placeholder="请输入结算时间"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="交货时间" prop="deliveryDate">
-              <el-date-picker v-model="form.deliveryDate"
-                              clearable
-                              placeholder="请选择交货时间"
-                              type="date"
-                              value-format="yyyy-MM-dd">
-              </el-date-picker>
+            <el-form-item label="结算时间" prop="settleDate">
+
+              <el-input v-model="form.settleDate" placeholder="请输入结算时间"/>
             </el-form-item>
+
           </el-col>
           <el-col :span="6">
             <el-form-item label="开票时间" prop="billDate">
-              <el-date-picker v-model="form.billDate"
-                              clearable
-                              placeholder="请选择开票时间"
-                              type="date"
-                              value-format="yyyy-MM-dd">
-              </el-date-picker>
+              <el-input v-model="form.billDate" placeholder="请输入开票时间"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
