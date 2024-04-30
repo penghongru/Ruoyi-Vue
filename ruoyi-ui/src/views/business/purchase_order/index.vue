@@ -372,7 +372,6 @@
                 @selectContainerData='SelectContainerList'
               ></containerOrder>
             </el-tab-pane>
-
             <el-tab-pane label="融资协议" name="financeAgreement">
               <Finance_agreement
                 :AddButtonStatus="'1'"
