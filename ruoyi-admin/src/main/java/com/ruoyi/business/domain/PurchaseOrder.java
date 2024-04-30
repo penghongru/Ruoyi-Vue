@@ -85,7 +85,7 @@ public class PurchaseOrder extends BaseEntity {
     @JsonFormat(pattern = "yyyy-MM-dd")
     @Excel(name = "开票时间", width = 30, dateFormat = "yyyy-MM-dd")
     @ApiModelProperty(value = "开票时间")
-    private Date billDate;
+    private String billDate;
 
     @JsonFormat(pattern = "yyyy-MM-dd")
     @Excel(name = "付款时间", width = 30, dateFormat = "yyyy-MM-dd")
@@ -247,11 +247,11 @@ public class PurchaseOrder extends BaseEntity {
         this.deliveryDate = deliveryDate;
     }
 
-    public Date getBillDate() {
+    public String getBillDate() {
         return billDate;
     }
 
-    public void setBillDate(Date billDate) {
+    public void setBillDate(String billDate) {
         this.billDate = billDate;
     }
 
