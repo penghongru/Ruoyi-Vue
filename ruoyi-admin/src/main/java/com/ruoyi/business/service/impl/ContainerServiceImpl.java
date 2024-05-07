@@ -13,8 +13,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * 集装箱Service业务层处理
@@ -126,9 +130,34 @@ public class ContainerServiceImpl implements IContainerService {
     @Transactional
     @Override
     public int insertContainer(ContainerWrapper container) {
-        int result = containerMapper.insertContainer(container);
-        addContainerRel(container);
-        return result;
+        if (notExits(container)) {
+            int result = containerMapper.insertContainer(container);
+            addContainerRel(container);
+            return result;
+        } else {
+            ContainerQuery containerQuery = new ContainerQuery();
+            containerQuery.setContainerNo(container.getContainerNo());
+            Optional.ofNullable(containerMapper.selectContainerList(containerQuery))
+                    .map(Collection::stream)
+                    .orElse(Stream.empty())
+                    .filter(container1 -> !"4".equals(container1.getContainerType()))
+                    .findFirst()
+                    .ifPresent(container1 -> {
+                        container.setContainerId(container1.getContainerId());
+                        containerMapper.updateContainer(container);
+                    });
+        }
+    }
+
+    private boolean notExits(Container container) {
+        ContainerQuery containerQuery = new ContainerQuery();
+        containerQuery.setContainerNo(container.getContainerNo());
+        List<Container> containers = Optional.ofNullable(containerMapper.selectContainerList(containerQuery))
+                .map(Collection::stream)
+                .orElse(Stream.empty())
+                .filter(container1 -> !"4".equals(container1.getContainerType()))
+                .collect(Collectors.toList());
+        return containers.isEmpty();
     }
 
     private void addContainerRel(ContainerWrapper container) {
