@@ -176,9 +176,9 @@
     <el-table ref="multipleTable" v-loading="loading" :data="containerList" @selection-change="handleSelectionChange"
               @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
-      <el-table-column align="center" label="集装箱编号" prop="containerNo"/>
+      <el-table-column align="center" label="集装箱编号" prop="containerNo" width="220"/>
       <el-table-column align="center" label="集装箱封号" prop="sealNumber"/>
-      <el-table-column align="center" label="装箱地点" prop="loadingSpot"/>
+      <el-table-column align="center" label="装箱地点" prop="loadingSpot" width="200"/>
       <el-table-column align="center" label="目的港口" prop="targetName" v-if="targetNameDisplayStatus"/>
       <el-table-column align="center" label="监装人" prop="packingSupervisor"/>
       <el-table-column align="center" label="商品名称" prop="productName"/>
@@ -223,14 +223,22 @@
     />
 
     <!-- 添加或修改集装箱对话框 -->
-    <el-dialog :title="title" :visible.sync="open" append-to-body width="80vw">
+    <el-dialog :visible.sync="open" append-to-body width="80vw">
+      <div slot="title" class="dialog-title">
+        <el-row>
+          <span class="dialog-title-text">{{ title }}</span>
+          <el-button type="primary" style="margin-left: 20px" @click="generateNumber">生成集装箱编号</el-button>
+        </el-row>
+      </div>
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
+
         <el-row :gutter="20">
           <el-col :span="6">
             <el-form-item label="集装箱编号" prop="containerNo" :style="inputWidth">
               <el-input v-model="form.containerNo" placeholder="请输入集装箱编号"/>
             </el-form-item>
           </el-col>
+
           <el-col :span="6">
             <el-form-item label="商品名称" prop="productName" :style="inputWidth">
               <div @click="selectProductClick('0')">
@@ -435,6 +443,7 @@ import outboundOrder from "@/views/business/outbound_order/index.vue";
 import StorageOrder from "@/views/business/storage_order/index.vue";
 import User from "@/views/system/user/index.vue";
 import port from "@/views/business/port/index.vue";
+import {getNewDate, isNull, randomNum} from "@/utils/validate";
 
 
 export default {
@@ -607,12 +616,14 @@ export default {
       // 表单参数
       form: {},
       // 表单校验
-      rules: {}
+      rules: {
+        containerNo: [{type: 'string', required: true, message: "集装箱编号不能为空!", trigger: 'blur'}],
+      }
     };
   },
   created() {
     this.getList();
-    this.getTemplate()
+    this.getTemplate();
   },
   watch: {
     ContainerData(val) {
@@ -738,6 +749,7 @@ export default {
         this.title = "修改集装箱";
       });
     },
+
     /** 提交按钮 */
     submitForm() {
       this.$refs["form"].validate(valid => {
@@ -1042,6 +1054,13 @@ export default {
       }
       this.dialog.selectUser = true;
     },
+
+    //生成随机集装箱编号
+    generateNumber() {
+      let NowDate = getNewDate()
+      let num = randomNum(1, 1000001)
+      this.form.containerNo = 'SEKU' + num + NowDate
+    }
   }
 };
 </script>

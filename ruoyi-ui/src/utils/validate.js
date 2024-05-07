@@ -82,3 +82,21 @@ export function isArray(arg) {
 export function isNull(data) {
   return data === undefined || data === null || data === ''
 }
+
+export function getNewDate() {
+  let now = new Date()
+  const year = now.getFullYear();
+  const month = ('0' + (now.getMonth() + 1)).slice(-2);
+  const day = ('0' + now.getDate()).slice(-2);
+  const hours = ('0' + now.getHours()).slice(-2);
+  const minutes = ('0' + now.getMinutes()).slice(-2);
+  const seconds = ('0' + now.getSeconds()).slice(-2);
+  return year + month + day + hours + minutes + seconds;
+
+}
+
+/* 获取随机整数 */
+export function randomNum(m, n) {
+  var num = Math.floor(Math.random() * (m - n) + n);
+  return num;
+}

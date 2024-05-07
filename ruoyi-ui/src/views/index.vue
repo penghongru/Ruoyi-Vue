@@ -1,6 +1,6 @@
 <template>
   <div class="app-container home">
-    22
+
   </div>
 </template>
 
