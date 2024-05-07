@@ -632,18 +632,7 @@ export default {
           this.containerList = response.rows;
           this.total = response.total;
           this.loading = false;
-        }).then(() => {
-          this.queryParams = {
-            pageNum: 1,
-            pageSize: 10,
-            containerNo: null,
-            productId: null,
-            productName: null,
-            productCount: null,
-            productPurchasePrice: null,
-            productSalesPrice: null,
-          }
-        });
+        })
       } else {
         this.containerList = this.ContainerData
         this.loading = false
