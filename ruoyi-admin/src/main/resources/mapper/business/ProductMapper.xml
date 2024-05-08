@@ -30,7 +30,15 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <include refid="selectProductVo"/>
         where product_id = #{productId}
     </select>
-        
+    <select id="selectStockProductListByCompanyId" parameterType="Long" resultMap="ProductResult">
+        <include refid="selectProductVo"/>
+        where product_id in (
+            select product_id from jiayuhua_storage_order where company_id = #{companyId}
+        )
+        order by create_time,update_time desc
+
+    </select>
+
     <insert id="insertProduct" parameterType="Product" useGeneratedKeys="true" keyProperty="productId">
         insert into jiayuhua_product
         <trim prefix="(" suffix=")" suffixOverrides=",">

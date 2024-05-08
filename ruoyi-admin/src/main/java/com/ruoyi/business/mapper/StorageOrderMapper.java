@@ -83,4 +83,6 @@ public interface StorageOrderMapper {
     List<RelStorageWrapper> selectRelStorageOrderByOutBoundOrderId(@Param("outboundOrderId") Long outboundOrderId);
 
     List<StorageOrder> selectStorageOrderByPurchaseOrderId(@Param("purchaseOrderId") Long purchaseOrderId);
+
+    Double selectStorageProductStock(@Param("companyId") Long companyId,@Param("productId") Long productId);
 }

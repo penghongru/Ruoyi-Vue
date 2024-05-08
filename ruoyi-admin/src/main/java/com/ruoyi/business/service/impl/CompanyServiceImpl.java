@@ -1,14 +1,25 @@
 package com.ruoyi.business.service.impl;
 
 import com.ruoyi.business.domain.Company;
+import com.ruoyi.business.domain.OutboundOrder;
+import com.ruoyi.business.domain.Product;
+import com.ruoyi.business.domain.response.StorageStock;
 import com.ruoyi.business.mapper.CompanyMapper;
+import com.ruoyi.business.mapper.OutboundOrderMapper;
+import com.ruoyi.business.mapper.ProductMapper;
+import com.ruoyi.business.mapper.StorageOrderMapper;
 import com.ruoyi.business.service.ICompanyService;
 import com.ruoyi.common.utils.StreamUtil;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * 公司Service业务层处理
@@ -20,6 +31,15 @@ import java.util.List;
 public class CompanyServiceImpl implements ICompanyService {
     @Resource
     private CompanyMapper companyMapper;
+
+    @Resource
+    private ProductMapper productMapper;
+
+    @Resource
+    private StorageOrderMapper storageOrderMapper;
+
+    @Resource
+    private OutboundOrderMapper outboundOrderMapper;
 
     /**
      * 查询公司
@@ -41,6 +61,30 @@ public class CompanyServiceImpl implements ICompanyService {
     @Override
     public List<Company> selectCompanyList(Company company) {
         return companyMapper.selectCompanyList(company);
+    }
+
+    @Override
+    public List<StorageStock> selectStockList(Company company) {
+        company.setCompanyType("6");
+        return Optional.ofNullable(companyMapper.selectCompanyList(company))
+                .map(Collection::stream)
+                .orElse(Stream.empty())
+                .map(StorageStock::new)
+                .peek(storageStock -> storageStock.setProductStocks(selectProductStockList(company.getCompanyId())))
+                .collect(Collectors.toList());
+    }
+
+    public List<StorageStock.ProductStock> selectProductStockList(long companyId) {
+        return Optional.ofNullable(productMapper.selectStockProductListByCompanyId(companyId))
+                .map(Collection::stream)
+                .orElse(Stream.empty())
+                .map(StorageStock.ProductStock::new)
+                .peek(productStock -> productStock.setStock(
+                        storageOrderMapper.selectStorageProductStock(companyId,productStock.getProductId())
+                        -
+                        outboundOrderMapper.selectOutboundProductStock(companyId,productStock.getProductId())
+                ))
+                .collect(Collectors.toList());
     }
 
     /**
@@ -102,4 +146,5 @@ public class CompanyServiceImpl implements ICompanyService {
     public int deleteCompanyByCompanyId(Long companyId) {
         return companyMapper.deleteCompanyByCompanyId(companyId);
     }
+
 }

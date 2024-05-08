@@ -1,6 +1,7 @@
 package com.ruoyi.business.mapper;
 
 import com.ruoyi.business.domain.Product;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -18,6 +19,8 @@ public interface ProductMapper {
      * @return 商品
      */
     Product selectProductByProductId(Long productId);
+
+    List<Product> selectStockProductListByCompanyId(@Param("companyId") long companyId);
 
     /**
      * 查询商品列表

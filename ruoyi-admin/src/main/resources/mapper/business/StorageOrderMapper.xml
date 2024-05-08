@@ -129,6 +129,10 @@
         where storage_order_id in (select storage_id from jiayuhua_rel_purchase_storage where purchase_id = #{purchaseOrderId})
         order by create_time desc
     </select>
+    <select id="selectStorageProductStock" resultType="java.lang.Double">
+        select sum(product_total) from jiayuhua_storage_order
+        where company_id = #{companyId} and product_id = #{productId}
+    </select>
 
     <insert id="insertStorageOrder" parameterType="StorageOrder" useGeneratedKeys="true" keyProperty="storageOrderId">
         insert into jiayuhua_storage_order

@@ -1,6 +1,8 @@
 package com.ruoyi.business.controller;
 
 import com.ruoyi.business.domain.Company;
+import com.ruoyi.business.domain.StorageOrder;
+import com.ruoyi.business.domain.response.StorageStock;
 import com.ruoyi.business.service.ICompanyService;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
@@ -32,6 +34,16 @@ import java.util.List;
 public class CompanyController extends BaseController {
     @Resource
     private ICompanyService companyService;
+
+    /**
+     * 查询库存统计列表
+     */
+    @GetMapping("/stock/list")
+    public TableDataInfo stockList(Company company) {
+        startPage();
+        List<StorageStock> list = companyService.selectStockList(company);
+        return getDataTable(list);
+    }
 
     @ApiOperation("查询仓储公司列表")
     @PreAuthorize("@ss.hasPermi('business:company:list')")

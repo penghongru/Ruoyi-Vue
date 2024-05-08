@@ -75,4 +75,6 @@ public interface OutboundOrderMapper {
     int addStorageBatch(@Param("relList") List<RelOutboundStorage> relOutboundStorages);
 
     List<RelOutboundWrapper> selectRelOutboundOrderByStorageOrderId(@Param("storageOrderId") Long storageOrderId);
+
+    Double selectOutboundProductStock(@Param("companyId") Long companyId, @Param("productId") Long productId);
 }
