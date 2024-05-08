@@ -3,11 +3,10 @@ package com.ruoyi.business.service.impl;
 import com.ruoyi.business.domain.Company;
 import com.ruoyi.business.domain.OutboundOrder;
 import com.ruoyi.business.domain.Product;
+import com.ruoyi.business.domain.ReceiveBill;
+import com.ruoyi.business.domain.response.CompanyReceiveBill;
 import com.ruoyi.business.domain.response.StorageStock;
-import com.ruoyi.business.mapper.CompanyMapper;
-import com.ruoyi.business.mapper.OutboundOrderMapper;
-import com.ruoyi.business.mapper.ProductMapper;
-import com.ruoyi.business.mapper.StorageOrderMapper;
+import com.ruoyi.business.mapper.*;
 import com.ruoyi.business.service.ICompanyService;
 import com.ruoyi.common.utils.StreamUtil;
 import org.springframework.stereotype.Service;
@@ -41,6 +40,9 @@ public class CompanyServiceImpl implements ICompanyService {
     @Resource
     private OutboundOrderMapper outboundOrderMapper;
 
+    @Resource
+    private ReceiveBillMapper receiveBillMapper;
+
     /**
      * 查询公司
      *
@@ -63,6 +65,19 @@ public class CompanyServiceImpl implements ICompanyService {
         return companyMapper.selectCompanyList(company);
     }
 
+    @Override
+    public List<CompanyReceiveBill> selectReceiveBill(Company company) {
+        return Optional.ofNullable(companyMapper.selectCompanyList(company))
+                .map(Collection::stream)
+                .orElse(Stream.empty())
+                .map(CompanyReceiveBill::new)
+                .peek(companyReceiveBill -> {
+                    ReceiveBill receiveBillQuery = new ReceiveBill();
+                    receiveBillQuery.setCompanyId(companyReceiveBill.getCompanyId());
+                    companyReceiveBill.setReceiveBills(receiveBillMapper.selectReceiveBillList(receiveBillQuery));
+                })
+                .collect(Collectors.toList());
+    }
     @Override
     public List<StorageStock> selectStockList(Company company) {
         company.setCompanyType("6");

@@ -2,6 +2,7 @@ package com.ruoyi.business.controller;
 
 import com.ruoyi.business.domain.Company;
 import com.ruoyi.business.domain.StorageOrder;
+import com.ruoyi.business.domain.response.CompanyReceiveBill;
 import com.ruoyi.business.domain.response.StorageStock;
 import com.ruoyi.business.service.ICompanyService;
 import com.ruoyi.common.annotation.Log;
@@ -35,6 +36,15 @@ public class CompanyController extends BaseController {
     @Resource
     private ICompanyService companyService;
 
+    /**
+     * 查询库存统计列表
+     */
+    @GetMapping("/receive/list")
+    public TableDataInfo receiveList(Company company) {
+        startPage();
+        List<CompanyReceiveBill> list = companyService.selectReceiveBill(company);
+        return getDataTable(list);
+    }
     /**
      * 查询库存统计列表
      */

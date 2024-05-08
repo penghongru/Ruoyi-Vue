@@ -1,6 +1,7 @@
 package com.ruoyi.business.service;
 
 import com.ruoyi.business.domain.Company;
+import com.ruoyi.business.domain.response.CompanyReceiveBill;
 import com.ruoyi.business.domain.response.StorageStock;
 
 import java.util.List;
@@ -77,4 +78,6 @@ public interface ICompanyService {
     int deleteCompanyByCompanyId(Long companyId);
 
     List<StorageStock> selectStockList(Company company);
+
+    List<CompanyReceiveBill> selectReceiveBill(Company company);
 }
