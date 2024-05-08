@@ -18,7 +18,11 @@
         <result property="productCount"    column="product_count"    />
         <result property="productPurchasePrice"    column="product_purchase_price"    />
         <result property="productSalesPrice"    column="product_sales_price"    />
+        <result property="packageDate"    column="package_date"    />
+        <result property="arrivalDate"    column="arrival_date"    />
+        <result property="pickDate"    column="pick_date"    />
         <result property="feeInfo"    column="feeInfo"    />
+        <result property="receiveFeeInfo"    column="receive_feeInfo"    />
         <result property="remark"    column="remark"    />
         <result property="createBy"    column="create_by"    />
         <result property="createTime"    column="create_time"    />
@@ -27,7 +31,7 @@
     </resultMap>
 
     <sql id="selectContainerVo">
-        select container_id, container_no, container_type, seal_number, packing_supervisor, packing_supervisor_id, loading_spot, loading_spot_id, product_id, product_name, product_count, product_purchase_price, product_sales_price, feeInfo, remark, create_by, create_time, update_by, update_time from jiayuhua_container
+        select container_id, container_no, container_type, seal_number, packing_supervisor, packing_supervisor_id, loading_spot, loading_spot_id, product_id, product_name, product_count, product_purchase_price, product_sales_price, package_date, arrival_date, pick_date, feeInfo, receive_feeInfo, remark, create_by, create_time, update_by, update_time from jiayuhua_container
     </sql>
 
     <select id="selectContainerList" parameterType="Container" resultMap="ContainerResult">
@@ -68,7 +72,11 @@
             <if test="productCount != null "> and product_count = #{productCount}</if>
             <if test="productPurchasePrice != null "> and product_purchase_price = #{productPurchasePrice}</if>
             <if test="productSalesPrice != null "> and product_sales_price = #{productSalesPrice}</if>
+            <if test="packageDate != null "> and package_date = #{packageDate}</if>
+            <if test="arrivalDate != null "> and arrival_date = #{arrivalDate}</if>
+            <if test="pickDate != null "> and pick_date = #{pickDate}</if>
             <if test="feeInfo != null  and feeInfo != ''"> and feeInfo = #{feeInfo}</if>
+            <if test="receiveFeeinfo != null  and receiveFeeinfo != ''"> and receive_feeInfo = #{receiveFeeinfo}</if>
         </where>
         order by create_time,update_time desc
     </select>
@@ -97,7 +105,11 @@
             <if test="productCount != null">product_count,</if>
             <if test="productPurchasePrice != null">product_purchase_price,</if>
             <if test="productSalesPrice != null">product_sales_price,</if>
+            <if test="packageDate != null">package_date,</if>
+            <if test="arrivalDate != null">arrival_date,</if>
+            <if test="pickDate != null">pick_date,</if>
             <if test="feeInfo != null">feeInfo,</if>
+            <if test="receiveFeeinfo != null">receive_feeInfo,</if>
             <if test="remark != null">remark,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
@@ -117,7 +129,11 @@
             <if test="productCount != null">#{productCount},</if>
             <if test="productPurchasePrice != null">#{productPurchasePrice},</if>
             <if test="productSalesPrice != null">#{productSalesPrice},</if>
+            <if test="packageDate != null">#{packageDate},</if>
+            <if test="arrivalDate != null">#{arrivalDate},</if>
+            <if test="pickDate != null">#{pickDate},</if>
             <if test="feeInfo != null">#{feeInfo},</if>
+            <if test="receiveFeeinfo != null">#{receiveFeeinfo},</if>
             <if test="remark != null">#{remark},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
@@ -176,7 +192,11 @@
             <if test="productCount != null">product_count = #{productCount},</if>
             <if test="productPurchasePrice != null">product_purchase_price = #{productPurchasePrice},</if>
             <if test="productSalesPrice != null">product_sales_price = #{productSalesPrice},</if>
+            <if test="packageDate != null">package_date = #{packageDate},</if>
+            <if test="arrivalDate != null">arrival_date = #{arrivalDate},</if>
+            <if test="pickDate != null">pick_date = #{pickDate},</if>
             <if test="feeInfo != null">feeInfo = #{feeInfo},</if>
+            <if test="receiveFeeinfo != null">receive_feeInfo = #{receiveFeeinfo},</if>
             <if test="remark != null">remark = #{remark},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>

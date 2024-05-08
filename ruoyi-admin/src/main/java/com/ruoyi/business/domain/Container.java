@@ -1,5 +1,7 @@
 package com.ruoyi.business.domain;
 
+import java.util.Date;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import io.swagger.annotations.ApiModel;
@@ -11,7 +13,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 集装箱对象 jiayuhua_container
  *
  * @author hongru
- * @date 2024-04-25
+ * @date 2024-05-09
  */
 @ApiModel(value = "集装箱")
 public class Container extends BaseEntity {
@@ -74,6 +76,20 @@ public class Container extends BaseEntity {
     @ApiModelProperty(value = "商品销售价")
     private Long productSalesPrice;
 
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    @Excel(name = "装箱日期", width = 30, dateFormat = "yyyy-MM-dd")
+    @ApiModelProperty(value = "装箱日期")
+    private Date packageDate;
+
+    @Excel(name = "到港日期")
+    @ApiModelProperty(value = "到港日期")
+    private Long arrivalDate;
+
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    @Excel(name = "提货日期", width = 30, dateFormat = "yyyy-MM-dd")
+    @ApiModelProperty(value = "提货日期")
+    private Date pickDate;
+
     @Excel(name = "费用信息")
     @ApiModelProperty(value = "费用信息")
     private String feeInfo;
@@ -93,6 +109,10 @@ public class Container extends BaseEntity {
     public void setTargetName(String targetName) {
         this.targetName = targetName;
     }
+
+    @Excel(name = "应收货款")
+    @ApiModelProperty(value = "应收货款")
+    private String receiveFeeInfo;
 
     public void setContainerId(Long containerId) {
         this.containerId = containerId;
@@ -185,12 +205,40 @@ public class Container extends BaseEntity {
     public Long getProductSalesPrice() {
         return productSalesPrice;
     }
+    public void setPackageDate(Date packageDate) {
+        this.packageDate = packageDate;
+    }
+
+    public Date getPackageDate() {
+        return packageDate;
+    }
+    public void setArrivalDate(Long arrivalDate) {
+        this.arrivalDate = arrivalDate;
+    }
+
+    public Long getArrivalDate() {
+        return arrivalDate;
+    }
+    public void setPickDate(Date pickDate) {
+        this.pickDate = pickDate;
+    }
+
+    public Date getPickDate() {
+        return pickDate;
+    }
     public void setFeeInfo(String feeInfo) {
         this.feeInfo = feeInfo;
     }
 
     public String getFeeInfo() {
         return feeInfo;
+    }
+    public void setReceiveFeeInfo(String receiveFeeInfo) {
+        this.receiveFeeInfo = receiveFeeInfo;
+    }
+
+    public String getReceiveFeeInfo() {
+        return receiveFeeInfo;
     }
 
     @Override
@@ -209,7 +257,11 @@ public class Container extends BaseEntity {
                 .append("productCount", getProductCount())
                 .append("productPurchasePrice", getProductPurchasePrice())
                 .append("productSalesPrice", getProductSalesPrice())
+                .append("packageDate", getPackageDate())
+                .append("arrivalDate", getArrivalDate())
+                .append("pickDate", getPickDate())
                 .append("feeInfo", getFeeInfo())
+                .append("receiveFeeinfo", getReceiveFeeInfo())
                 .append("remark", getRemark())
                 .append("createBy", getCreateBy())
                 .append("createTime", getCreateTime())
