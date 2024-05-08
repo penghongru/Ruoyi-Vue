@@ -10,6 +10,7 @@
         <result property="originName"    column="origin_name"    />
         <result property="companyId"    column="company_id"    />
         <result property="companyName"    column="company_name"    />
+        <result property="receiveStatus"    column="receive_status"    />
         <result property="receiveAccountId"    column="receive_account_id"    />
         <result property="receiveAccount"    column="receive_account"    />
         <result property="totalAmount"    column="total_amount"    />
@@ -28,7 +29,7 @@
     </resultMap>
 
     <sql id="selectReceiveBillVo">
-        select receive_bill_id, origin_id, origin_name, company_id, company_name, receive_account_id, receive_account, total_amount, receive_amount, bill_status, bill_date, receive_type, documenter, documenter_id, end_date, remark, create_by, create_time, update_by, update_time from jiayuhua_receive_bill
+        select receive_bill_id, origin_id, origin_name, company_id, company_name, receive_status, receive_account_id, receive_account, total_amount, receive_amount, bill_status, bill_date, receive_type, documenter, documenter_id, end_date, remark, create_by, create_time, update_by, update_time from jiayuhua_receive_bill
     </sql>
 
     <select id="selectReceiveBillList" parameterType="ReceiveBill" resultMap="ReceiveBillResult">
@@ -38,6 +39,7 @@
             <if test="originName != null  and originName != ''"> and origin_name like concat('%', #{originName}, '%')</if>
             <if test="companyId != null "> and company_id = #{companyId}</if>
             <if test="companyName != null  and companyName != ''"> and company_name like concat('%', #{companyName}, '%')</if>
+            <if test="receiveStatus != null  and receiveStatus != ''"> and receive_status = #{receiveStatus}</if>
             <if test="receiveAccountId != null "> and receive_account_id = #{receiveAccountId}</if>
             <if test="receiveAccount != null  and receiveAccount != ''"> and receive_account = #{receiveAccount}</if>
             <if test="totalAmount != null "> and total_amount = #{totalAmount}</if>
@@ -64,6 +66,7 @@
             <if test="originName != null">origin_name,</if>
             <if test="companyId != null">company_id,</if>
             <if test="companyName != null">company_name,</if>
+            <if test="receiveStatus != null">receive_status,</if>
             <if test="receiveAccountId != null">receive_account_id,</if>
             <if test="receiveAccount != null">receive_account,</if>
             <if test="totalAmount != null">total_amount,</if>
@@ -85,6 +88,7 @@
             <if test="originName != null">#{originName},</if>
             <if test="companyId != null">#{companyId},</if>
             <if test="companyName != null">#{companyName},</if>
+            <if test="receiveStatus != null">#{receiveStatus},</if>
             <if test="receiveAccountId != null">#{receiveAccountId},</if>
             <if test="receiveAccount != null">#{receiveAccount},</if>
             <if test="totalAmount != null">#{totalAmount},</if>
@@ -110,6 +114,7 @@
             <if test="originName != null">origin_name = #{originName},</if>
             <if test="companyId != null">company_id = #{companyId},</if>
             <if test="companyName != null">company_name = #{companyName},</if>
+            <if test="receiveStatus != null">receive_status = #{receiveStatus},</if>
             <if test="receiveAccountId != null">receive_account_id = #{receiveAccountId},</if>
             <if test="receiveAccount != null">receive_account = #{receiveAccount},</if>
             <if test="totalAmount != null">total_amount = #{totalAmount},</if>
