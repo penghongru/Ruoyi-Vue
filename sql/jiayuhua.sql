@@ -586,6 +586,25 @@ create table jiayuhua_manage_fee
 ) engine = innodb
   auto_increment = 1000000 comment = '管理费用表';
 #-----------------------------------------------------------------------------------------------------------------------
+# 税费表----------------------------------------------------------------------------------------------------------------
+drop table if exists jiayuhua_tax_fee;
+create table jiayuhua_tax_fee
+(
+    manage_fee_id   bigint(20) not null auto_increment comment '税费ID',
+    title           varchar(64) comment '税费名称',
+    manage_fee_type varchar(2) comment '费用类型: 0-企业所得税;1-增值税;2-印花税',
+    total_amount    double      default 0.0 comment '总金额',
+    payment_amount  double      default 0.0 comment '实付金额',
+    fee_date        datetime comment '费用日期',
+    remark          blob comment '备注',
+    create_by       varchar(64) default '' comment '创建者',
+    create_time     datetime comment '创建时间',
+    update_by       varchar(64) default '' comment '更新者',
+    update_time     datetime comment '更新时间',
+    primary key (manage_fee_id)
+) engine = innodb
+  auto_increment = 1000000 comment = '税费表';
+#-----------------------------------------------------------------------------------------------------------------------
 # 财务费用----------------------------------------------------------------------------------------------------------------
 drop table if exists jiayuhua_finance_fee;
 create table jiayuhua_finance_fee
