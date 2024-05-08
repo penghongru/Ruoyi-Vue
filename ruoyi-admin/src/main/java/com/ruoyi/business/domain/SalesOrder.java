@@ -60,8 +60,8 @@ public class SalesOrder extends BaseEntity {
     private Date dischargeDate;
 
     @JsonFormat(pattern = "yyyy-MM-dd")
-    @Excel(name = "送货日期", width = 30, dateFormat = "yyyy-MM-dd")
-    @ApiModelProperty(value = "送货日期")
+    @Excel(name = "交货货日期", width = 30, dateFormat = "yyyy-MM-dd")
+    @ApiModelProperty(value = "交货货日期")
     private Date deliveryDate;
 
     @Excel(name = "送货箱号")
@@ -96,9 +96,49 @@ public class SalesOrder extends BaseEntity {
     @ApiModelProperty(value = "开票情况")
     private String billStatus;
 
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    @Excel(name = "开票日期", width = 30, dateFormat = "yyyy-MM-dd")
+    @ApiModelProperty(value = "开票日期")
+    private Date billDate;
+
     @Excel(name = "保险情况")
     @ApiModelProperty(value = "保险情况")
     private String insuranceStatus;
+
+    @Excel(name = "合同商品数量")
+    @ApiModelProperty(value = "合同商品数量")
+    private Long contractProductCount;
+
+    @Excel(name = "目的港口id")
+    @ApiModelProperty(value = "目的港口id")
+    private Long targetPortId;
+
+    @Excel(name = "目的港口名称")
+    @ApiModelProperty(value = "目的港口名称")
+    private String targetPortName;
+
+    @Excel(name = "运费(标记用)")
+    @ApiModelProperty(value = "运费(标记用)")
+    private String transportFee;
+
+    @Excel(name = "码头价(标记用)")
+    @ApiModelProperty(value = "码头价(标记用)")
+    private String portPrice;
+
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    @Excel(name = "对账日期", width = 30, dateFormat = "yyyy-MM-dd")
+    @ApiModelProperty(value = "对账日期")
+    private Date recordDate;
+
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    @Excel(name = "回款日期", width = 30, dateFormat = "yyyy-MM-dd")
+    @ApiModelProperty(value = "回款日期")
+    private Date refundDate;
+
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    @Excel(name = "订单日期", width = 30, dateFormat = "yyyy-MM-dd")
+    @ApiModelProperty(value = "订单日期")
+    private Date orderDate;
 
     public void setSalesOrderId(Long salesOrderId) {
         this.salesOrderId = salesOrderId;
@@ -233,12 +273,75 @@ public class SalesOrder extends BaseEntity {
     public String getBillStatus() {
         return billStatus;
     }
+    public void setBillDate(Date billDate) {
+        this.billDate = billDate;
+    }
+
+    public Date getBillDate() {
+        return billDate;
+    }
     public void setInsuranceStatus(String insuranceStatus) {
         this.insuranceStatus = insuranceStatus;
     }
 
     public String getInsuranceStatus() {
         return insuranceStatus;
+    }
+    public void setContractProductCount(Long contractProductCount) {
+        this.contractProductCount = contractProductCount;
+    }
+
+    public Long getContractProductCount() {
+        return contractProductCount;
+    }
+    public void setTargetPortId(Long targetPortId) {
+        this.targetPortId = targetPortId;
+    }
+
+    public Long getTargetPortId() {
+        return targetPortId;
+    }
+    public void setTargetPortName(String targetPortName) {
+        this.targetPortName = targetPortName;
+    }
+
+    public String getTargetPortName() {
+        return targetPortName;
+    }
+    public void setTransportFee(String transportFee) {
+        this.transportFee = transportFee;
+    }
+
+    public String getTransportFee() {
+        return transportFee;
+    }
+    public void setPortPrice(String portPrice) {
+        this.portPrice = portPrice;
+    }
+
+    public String getPortPrice() {
+        return portPrice;
+    }
+    public void setRecordDate(Date recordDate) {
+        this.recordDate = recordDate;
+    }
+
+    public Date getRecordDate() {
+        return recordDate;
+    }
+    public void setRefundDate(Date refundDate) {
+        this.refundDate = refundDate;
+    }
+
+    public Date getRefundDate() {
+        return refundDate;
+    }
+    public void setOrderDate(Date orderDate) {
+        this.orderDate = orderDate;
+    }
+
+    public Date getOrderDate() {
+        return orderDate;
     }
 
     @Override
@@ -263,7 +366,16 @@ public class SalesOrder extends BaseEntity {
                 .append("salesQualityId", getSalesQualityId())
                 .append("deduct", getDeduct())
                 .append("billStatus", getBillStatus())
+                .append("billDate", getBillDate())
                 .append("insuranceStatus", getInsuranceStatus())
+                .append("contractProductCount", getContractProductCount())
+                .append("targetPortId", getTargetPortId())
+                .append("targetPortName", getTargetPortName())
+                .append("transportFee", getTransportFee())
+                .append("portPrice", getPortPrice())
+                .append("recordDate", getRecordDate())
+                .append("refundDate", getRefundDate())
+                .append("orderDate", getOrderDate())
                 .append("remark", getRemark())
                 .append("createBy", getCreateBy())
                 .append("createTime", getCreateTime())
