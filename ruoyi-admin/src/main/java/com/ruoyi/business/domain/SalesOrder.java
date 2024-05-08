@@ -13,7 +13,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 销售订单对象 jiayuhua_sales_order
  *
  * @author hongru
- * @date 2024-04-25
+ * @date 2024-05-09
  */
 @ApiModel(value = "销售订单")
 public class SalesOrder extends BaseEntity {
@@ -37,6 +37,10 @@ public class SalesOrder extends BaseEntity {
     @Excel(name = "销售订单状态")
     @ApiModelProperty(value = "销售订单状态")
     private String orderStatus;
+
+    @Excel(name = "合同销售价")
+    @ApiModelProperty(value = "合同销售价")
+    private Double contractSalesPrice;
 
     @Excel(name = "费用信息")
     @ApiModelProperty(value = "费用信息")
@@ -130,6 +134,13 @@ public class SalesOrder extends BaseEntity {
 
     public String getOrderStatus() {
         return orderStatus;
+    }
+    public void setContractSalesPrice(Double contractSalesPrice) {
+        this.contractSalesPrice = contractSalesPrice;
+    }
+
+    public Double getContractSalesPrice() {
+        return contractSalesPrice;
     }
     public void setFeeInfo(String feeInfo) {
         this.feeInfo = feeInfo;
@@ -238,6 +249,7 @@ public class SalesOrder extends BaseEntity {
                 .append("companyId", getCompanyId())
                 .append("companyName", getCompanyName())
                 .append("orderStatus", getOrderStatus())
+                .append("contractSalesPrice", getContractSalesPrice())
                 .append("feeInfo", getFeeInfo())
                 .append("salesFeeInfo", getSalesFeeInfo())
                 .append("rankInfo", getRankInfo())

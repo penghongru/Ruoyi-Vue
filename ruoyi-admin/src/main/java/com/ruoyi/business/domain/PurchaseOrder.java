@@ -48,7 +48,7 @@ public class PurchaseOrder extends BaseEntity {
 
     @Excel(name = "商品采购价")
     @ApiModelProperty(value = "商品采购价")
-    private Long productPrice;
+    private Double productPrice;
 
     @Excel(name = "商品名称")
     @ApiModelProperty(value = "商品名称")
@@ -179,11 +179,11 @@ public class PurchaseOrder extends BaseEntity {
     public Long getProductId() {
         return productId;
     }
-    public void setProductPrice(Long productPrice) {
+    public void setProductPrice(Double productPrice) {
         this.productPrice = productPrice;
     }
 
-    public Long getProductPrice() {
+    public Double getProductPrice() {
         return productPrice;
     }
     public void setProductName(String productName) {
