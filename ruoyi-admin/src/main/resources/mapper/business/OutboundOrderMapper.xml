@@ -95,6 +95,11 @@
         select sum(1) from jiayuhua_outbound_order
         where company_id = #{companyId} and product_id = #{productId}
     </select>
+    <select id="selectOutboundOrderBySalesId"  parameterType="Long" resultMap="OutboundOrderResult">
+        <include refid="selectOutboundOrderVo"/>
+        where outbound_order_id in (select outbound_id from jiayuhua_rel_sales_outbound where sales = #{salesOrderId})
+        order by create_time desc
+    </select>
 
     <insert id="insertOutboundOrder" parameterType="OutboundOrder" useGeneratedKeys="true" keyProperty="outboundOrderId">
         insert into jiayuhua_outbound_order

@@ -192,6 +192,14 @@
             <if test="updateTime != null">#{updateTime},</if>
         </trim>
     </insert>
+    <insert id="addStorage">
+        insert into jiayuhua_rel_sales_storage (storage_id, sales_id, create_time)
+        value (#{storageOrderId},#{salesOrderId},now())
+    </insert>
+    <insert id="addOutBound">
+        insert into jiayuhua_rel_sales_outbound (outbound_id, sales_id, create_time)
+        value (#{outboundOrderId},#{salesOrderId},now())
+    </insert>
 
     <update id="updateSalesOrder" parameterType="SalesOrder">
         update jiayuhua_sales_order
@@ -242,5 +250,11 @@
         <foreach item="salesOrderId" collection="array" open="(" separator="," close=")">
             #{salesOrderId}
         </foreach>
+    </delete>
+    <delete id="deleteStorage">
+        delete from jiayuhua_rel_sales_storage where sales_id = #{salesOrderId}
+    </delete>
+    <delete id="deleteOutbound">
+        delete from jiayuhua_rel_sales_outbound where sales_id = #{salesOrderId}
     </delete>
 </mapper>

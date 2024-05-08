@@ -77,4 +77,6 @@ public interface OutboundOrderMapper {
     List<RelOutboundWrapper> selectRelOutboundOrderByStorageOrderId(@Param("storageOrderId") Long storageOrderId);
 
     Double selectOutboundProductStock(@Param("companyId") Long companyId, @Param("productId") Long productId);
+
+    List<OutboundOrder> selectOutboundOrderBySalesId(@Param("salesOrderId") Long salesOrderId);
 }

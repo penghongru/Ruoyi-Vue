@@ -85,4 +85,6 @@ public interface StorageOrderMapper {
     List<StorageOrder> selectStorageOrderByPurchaseOrderId(@Param("purchaseOrderId") Long purchaseOrderId);
 
     Double selectStorageProductStock(@Param("companyId") Long companyId,@Param("productId") Long productId);
+
+    List<StorageOrder> selectStorageOrderBySalesId(@Param("salesOrderId") Long salesOrderId);
 }

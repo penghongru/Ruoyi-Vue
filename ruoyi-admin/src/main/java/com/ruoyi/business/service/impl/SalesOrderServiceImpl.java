@@ -1,13 +1,12 @@
 package com.ruoyi.business.service.impl;
 
 import com.ruoyi.business.domain.Container;
+import com.ruoyi.business.domain.OutboundOrder;
 import com.ruoyi.business.domain.SalesOrder;
+import com.ruoyi.business.domain.StorageOrder;
 import com.ruoyi.business.domain.request.body.ContainerQuery;
 import com.ruoyi.business.domain.request.body.SalesOrderWrapper;
-import com.ruoyi.business.mapper.ContainerMapper;
-import com.ruoyi.business.mapper.PurchaseOrderMapper;
-import com.ruoyi.business.mapper.SalesOrderMapper;
-import com.ruoyi.business.mapper.TransportMapper;
+import com.ruoyi.business.mapper.*;
 import com.ruoyi.business.service.ISalesOrderService;
 import com.ruoyi.business.utils.CalculateService;
 import com.ruoyi.common.utils.StreamUtil;
@@ -18,6 +17,7 @@ import org.springframework.util.CollectionUtils;
 import javax.annotation.Resource;
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -43,6 +43,12 @@ public class SalesOrderServiceImpl implements ISalesOrderService {
     private TransportMapper transportMapper;
 
     @Resource
+    private StorageOrderMapper storageOrderMapper;
+
+    @Resource
+    private OutboundOrderMapper outboundOrderMapper;
+
+    @Resource
     private CalculateService calculateService;
 
     /**
@@ -61,6 +67,8 @@ public class SalesOrderServiceImpl implements ISalesOrderService {
         salesOrderWrapper.setContainers(containerMapper.selectContainerList(containerQuery));
         salesOrderWrapper.setPurchaseOrders(purchaseOrderMapper.selectPurchaseBySalesOrderId(salesOrderWrapper.getSalesOrderId()));
         salesOrderWrapper.setTransports(transportMapper.selectTransportBySalesOrderId(salesOrderWrapper.getSalesOrderId()));
+        salesOrderWrapper.setStorageOrders(storageOrderMapper.selectStorageOrderBySalesId(salesOrderWrapper.getSalesOrderId()));
+        salesOrderWrapper.setOutboundOrders(outboundOrderMapper.selectOutboundOrderBySalesId(salesOrderWrapper.getSalesOrderId()));
         calculateService.statisticsSalesOrder(salesOrderWrapper);
         return salesOrderWrapper;
     }
@@ -91,23 +99,43 @@ public class SalesOrderServiceImpl implements ISalesOrderService {
     }
 
     private void addRel(SalesOrderWrapper salesOrderWrapper) {
-        List<Long> containerIds = Optional.ofNullable(salesOrderWrapper)
+        if (Objects.isNull(salesOrderWrapper)) {
+            return;
+        }
+        List<Long> containerIds = Optional.of(salesOrderWrapper)
                 .map(SalesOrderWrapper::getContainers)
                 .map(Collection::stream)
                 .orElse(Stream.empty())
                 .map(Container::getContainerId)
                 .collect(Collectors.toList());
-        if (CollectionUtils.isEmpty(containerIds)) {
-            return;
+        if (!CollectionUtils.isEmpty(containerIds)) {
+            Optional.of(salesOrderWrapper)
+                    .map(SalesOrder::getSalesOrderId)
+                    .ifPresent(salesOrderId -> salesOrderMapper.addContainer(salesOrderId, containerIds));
         }
-        Optional.ofNullable(salesOrderWrapper)
-                .map(SalesOrder::getSalesOrderId)
-                .ifPresent(salesOrderId -> salesOrderMapper.addContainer(salesOrderId, containerIds));
+        Optional.of(salesOrderWrapper)
+                .map(SalesOrderWrapper::getStorageOrders)
+                .map(Collection::stream)
+                .orElse(Stream.empty())
+                .map(StorageOrder::getStorageOrderId)
+                .forEach(storageOrderId -> {
+                    salesOrderMapper.addStorage(salesOrderWrapper.getSalesOrderId(), storageOrderId);
+                });
+        Optional.of(salesOrderWrapper)
+                .map(SalesOrderWrapper::getOutboundOrders)
+                .map(Collection::stream)
+                .orElse(Stream.empty())
+                .map(OutboundOrder::getOutboundOrderId)
+                .forEach(outboundOrderId -> {
+                    salesOrderMapper.addOutBound(salesOrderWrapper.getSalesOrderId(), outboundOrderId);
+                });
 
     }
 
     private void deleteRel(Long salesOrderId) {
         deleteContainer(salesOrderId, null);
+        salesOrderMapper.deleteStorage(salesOrderId);
+        salesOrderMapper.deleteOutbound(salesOrderId);
     }
 
     @Transactional

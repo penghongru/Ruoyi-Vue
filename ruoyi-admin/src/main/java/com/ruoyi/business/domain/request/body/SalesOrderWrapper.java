@@ -1,9 +1,6 @@
 package com.ruoyi.business.domain.request.body;
 
-import com.ruoyi.business.domain.Container;
-import com.ruoyi.business.domain.PurchaseOrder;
-import com.ruoyi.business.domain.SalesOrder;
-import com.ruoyi.business.domain.Transport;
+import com.ruoyi.business.domain.*;
 import com.ruoyi.business.domain.parse.SumFeeInfo;
 import com.ruoyi.business.utils.impl.IWrapper;
 import io.swagger.annotations.ApiModel;
@@ -18,6 +15,10 @@ public class SalesOrderWrapper extends SalesOrder implements IWrapper<SalesOrder
     private List<Container> containers;
     @ApiModelProperty("销售单关联的采购单列表, 仅展示用")
     private List<PurchaseOrder> purchaseOrders;
+    @ApiModelProperty("销售单关联的入库单")
+    private List<StorageOrder> storageOrders;
+    @ApiModelProperty("销售单关联的出库单")
+    private List<OutboundOrder> outboundOrders;
     @ApiModelProperty("销售单关联的运输列表,仅展示用")
     private List<Transport> transports;
     @ApiModelProperty("销售费用统计")
@@ -63,5 +64,21 @@ public class SalesOrderWrapper extends SalesOrder implements IWrapper<SalesOrder
 
     public void setSumSalesFeeInfos(List<SumFeeInfo> sumSalesFeeInfos) {
         this.sumSalesFeeInfos = sumSalesFeeInfos;
+    }
+
+    public List<StorageOrder> getStorageOrders() {
+        return storageOrders;
+    }
+
+    public void setStorageOrders(List<StorageOrder> storageOrders) {
+        this.storageOrders = storageOrders;
+    }
+
+    public List<OutboundOrder> getOutboundOrders() {
+        return outboundOrders;
+    }
+
+    public void setOutboundOrders(List<OutboundOrder> outboundOrders) {
+        this.outboundOrders = outboundOrders;
     }
 }

@@ -67,4 +67,12 @@ public interface SalesOrderMapper {
     int addContainer(@Param("salesOrderId") Long salesOrderId, @Param("containerIds") List<Long> containerIdList);
 
     List<SalesOrder> selectSalesOrderByTransportId(@Param("transportId") Long transportId);
+
+    int addStorage(@Param("salesOrderId") Long salesOrderId,@Param("storageOrderId") Long storageOrderId);
+
+    int addOutBound(@Param("salesOrderId") Long salesOrderId,@Param("outboundOrderId") Long outboundOrderId);
+
+    int deleteStorage(@Param("salesOrderId") Long salesOrderId);
+
+    int deleteOutbound(@Param("salesOrderId") Long salesOrderId);
 }
