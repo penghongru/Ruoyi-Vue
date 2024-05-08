@@ -9,6 +9,9 @@
         <result property="transportType"    column="transport_type"    />
         <result property="transportStatus"    column="transport_status"    />
         <result property="transportNo"    column="transport_no"    />
+        <result property="shipName"    column="ship_name"    />
+        <result property="voyage"    column="voyage"    />
+        <result property="carPlate"    column="car_plate"    />
         <result property="startPoint"    column="start_point"    />
         <result property="endPoint"    column="end_point"    />
         <result property="startDate"    column="start_date"    />
@@ -51,7 +54,7 @@
     </resultMap>
 
     <sql id="selectTransportVo">
-        select transport_id, transport_type, transport_status, transport_no, start_point, end_point, start_date, end_date, company_id, company_name, price_report, book_container_count, fee_info, remark, create_by, create_time, update_by, update_time from jiayuhua_transport
+        select transport_id, transport_type, transport_status, transport_no, ship_name, voyage, car_plate, start_point, end_point, start_date, end_date, company_id, company_name, price_report, book_container_count, fee_info, remark, create_by, create_time, update_by, update_time from jiayuhua_transport
     </sql>
 
     <select id="selectTransportList" parameterType="Transport" resultMap="TransportResult">
@@ -60,6 +63,9 @@
             <if test="transportType != null  and transportType != ''"> and transport_type = #{transportType}</if>
             <if test="transportStatus != null  and transportStatus != ''"> and transport_status = #{transportStatus}</if>
             <if test="transportNo != null  and transportNo != ''"> and transport_no = #{transportNo}</if>
+            <if test="shipName != null  and shipName != ''"> and ship_name like concat('%', #{shipName}, '%')</if>
+            <if test="voyage != null  and voyage != ''"> and voyage = #{voyage}</if>
+            <if test="carPlate != null  and carPlate != ''"> and car_plate = #{carPlate}</if>
             <if test="startPoint != null  and startPoint != ''"> and start_point = #{startPoint}</if>
             <if test="endPoint != null  and endPoint != ''"> and end_point = #{endPoint}</if>
             <if test="startDate != null "> and start_date = #{startDate}</if>
@@ -125,6 +131,9 @@
             <if test="transportType != null">transport_type,</if>
             <if test="transportStatus != null">transport_status,</if>
             <if test="transportNo != null">transport_no,</if>
+            <if test="shipName != null">ship_name,</if>
+            <if test="voyage != null">voyage,</if>
+            <if test="carPlate != null">car_plate,</if>
             <if test="startPoint != null">start_point,</if>
             <if test="endPoint != null">end_point,</if>
             <if test="startDate != null">start_date,</if>
@@ -144,6 +153,9 @@
             <if test="transportType != null">#{transportType},</if>
             <if test="transportStatus != null">#{transportStatus},</if>
             <if test="transportNo != null">#{transportNo},</if>
+            <if test="shipName != null">#{shipName},</if>
+            <if test="voyage != null">#{voyage},</if>
+            <if test="carPlate != null">#{carPlate},</if>
             <if test="startPoint != null">#{startPoint},</if>
             <if test="endPoint != null">#{endPoint},</if>
             <if test="startDate != null">#{startDate},</if>
@@ -185,6 +197,9 @@
             <if test="transportType != null">transport_type = #{transportType},</if>
             <if test="transportStatus != null">transport_status = #{transportStatus},</if>
             <if test="transportNo != null">transport_no = #{transportNo},</if>
+            <if test="shipName != null">ship_name = #{shipName},</if>
+            <if test="voyage != null">voyage = #{voyage},</if>
+            <if test="carPlate != null">car_plate = #{carPlate},</if>
             <if test="startPoint != null">start_point = #{startPoint},</if>
             <if test="endPoint != null">end_point = #{endPoint},</if>
             <if test="startDate != null">start_date = #{startDate},</if>

@@ -13,7 +13,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 运输对象 jiayuhua_transport
  *
  * @author hongru
- * @date 2024-04-27
+ * @date 2024-05-09
  */
 @ApiModel(value = "运输")
 public class Transport extends BaseEntity {
@@ -33,6 +33,18 @@ public class Transport extends BaseEntity {
     @Excel(name = "运输编号")
     @ApiModelProperty(value = "运输编号")
     private String transportNo;
+
+    @Excel(name = "船名")
+    @ApiModelProperty(value = "船名")
+    private String shipName;
+
+    @Excel(name = "航次")
+    @ApiModelProperty(value = "航次")
+    private String voyage;
+
+    @Excel(name = "车号")
+    @ApiModelProperty(value = "车号")
+    private String carPlate;
 
     @Excel(name = "起点")
     @ApiModelProperty(value = "起点")
@@ -99,6 +111,27 @@ public class Transport extends BaseEntity {
 
     public String getTransportNo() {
         return transportNo;
+    }
+    public void setShipName(String shipName) {
+        this.shipName = shipName;
+    }
+
+    public String getShipName() {
+        return shipName;
+    }
+    public void setVoyage(String voyage) {
+        this.voyage = voyage;
+    }
+
+    public String getVoyage() {
+        return voyage;
+    }
+    public void setCarPlate(String carPlate) {
+        this.carPlate = carPlate;
+    }
+
+    public String getCarPlate() {
+        return carPlate;
     }
     public void setStartPoint(String startPoint) {
         this.startPoint = startPoint;
@@ -171,6 +204,9 @@ public class Transport extends BaseEntity {
                 .append("transportType", getTransportType())
                 .append("transportStatus", getTransportStatus())
                 .append("transportNo", getTransportNo())
+                .append("shipName", getShipName())
+                .append("voyage", getVoyage())
+                .append("carPlate", getCarPlate())
                 .append("startPoint", getStartPoint())
                 .append("endPoint", getEndPoint())
                 .append("startDate", getStartDate())
