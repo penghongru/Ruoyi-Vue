@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
-PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ruoyi.business.mapper.AccountDetailMapper">
-    
+
     <resultMap type="AccountDetail" id="AccountDetailResult">
         <result property="accountDetailId"    column="account_detail_id"    />
         <result property="paymentAccount"    column="payment_account"    />
@@ -11,6 +11,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="receiveAccount"    column="receive_account"    />
         <result property="receiveName"    column="receive_name"    />
         <result property="amount"    column="amount"    />
+        <result property="currentBalance"    column="current_balance"    />
         <result property="remark"    column="remark"    />
         <result property="createBy"    column="create_by"    />
         <result property="createTime"    column="create_time"    />
@@ -19,25 +20,27 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectAccountDetailVo">
-        select account_detail_id, payment_account, payment_name, receive_account, receive_name, amount, remark, create_by, create_time, update_by, update_time from jiayuhua_account_detail
+        select account_detail_id, payment_account, payment_name, receive_account, receive_name, amount, current_balance, remark, create_by, create_time, update_by, update_time from jiayuhua_account_detail
     </sql>
 
     <select id="selectAccountDetailList" parameterType="AccountDetail" resultMap="AccountDetailResult">
         <include refid="selectAccountDetailVo"/>
-        <where>  
+        <where>
             <if test="paymentAccount != null  and paymentAccount != ''"> and payment_account like concat('%', #{paymentAccount}, '%')</if>
             <if test="paymentName != null  and paymentName != ''"> and payment_name like concat('%', #{paymentName}, '%')</if>
             <if test="receiveAccount != null  and receiveAccount != ''"> and receive_account like concat('%', #{receiveAccount}, '%')</if>
             <if test="receiveName != null  and receiveName != ''"> and receive_name like concat('%', #{receiveName}, '%')</if>
+            <if test="amount != null "> and amount = #{amount}</if>
+            <if test="currentBalance != null "> and current_balance = #{currentBalance}</if>
         </where>
         order by create_time,update_time desc
     </select>
-    
+
     <select id="selectAccountDetailByAccountDetailId" parameterType="Long" resultMap="AccountDetailResult">
         <include refid="selectAccountDetailVo"/>
         where account_detail_id = #{accountDetailId}
     </select>
-        
+
     <insert id="insertAccountDetail" parameterType="AccountDetail" useGeneratedKeys="true" keyProperty="accountDetailId">
         insert into jiayuhua_account_detail
         <trim prefix="(" suffix=")" suffixOverrides=",">
@@ -46,24 +49,26 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="receiveAccount != null">receive_account,</if>
             <if test="receiveName != null">receive_name,</if>
             <if test="amount != null">amount,</if>
+            <if test="currentBalance != null">current_balance,</if>
             <if test="remark != null">remark,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
             <if test="updateTime != null">update_time,</if>
-         </trim>
+        </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="paymentAccount != null">#{paymentAccount},</if>
             <if test="paymentName != null">#{paymentName},</if>
             <if test="receiveAccount != null">#{receiveAccount},</if>
             <if test="receiveName != null">#{receiveName},</if>
             <if test="amount != null">#{amount},</if>
+            <if test="currentBalance != null">#{currentBalance},</if>
             <if test="remark != null">#{remark},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
-         </trim>
+        </trim>
     </insert>
 
     <update id="updateAccountDetail" parameterType="AccountDetail">
@@ -74,6 +79,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="receiveAccount != null">receive_account = #{receiveAccount},</if>
             <if test="receiveName != null">receive_name = #{receiveName},</if>
             <if test="amount != null">amount = #{amount},</if>
+            <if test="currentBalance != null">current_balance = #{currentBalance},</if>
             <if test="remark != null">remark = #{remark},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>
@@ -88,7 +94,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </delete>
 
     <delete id="deleteAccountDetailByAccountDetailIds" parameterType="String">
-        delete from jiayuhua_account_detail where account_detail_id in 
+        delete from jiayuhua_account_detail where account_detail_id in
         <foreach item="accountDetailId" collection="array" open="(" separator="," close=")">
             #{accountDetailId}
         </foreach>
