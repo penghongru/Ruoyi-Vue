@@ -1,20 +1,19 @@
 package com.ruoyi.business.domain;
 
+import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.ruoyi.common.annotation.Excel;
-import com.ruoyi.common.core.domain.BaseEntity;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
-
-import java.util.Date;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import com.ruoyi.common.annotation.Excel;
+import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
  * 采购单对象 jiayuhua_purchase_order
  *
  * @author hongru
- * @date 2024-03-14
+ * @date 2024-05-09
  */
 @ApiModel(value = "采购单")
 public class PurchaseOrder extends BaseEntity {
@@ -63,6 +62,10 @@ public class PurchaseOrder extends BaseEntity {
     @Excel(name = "商品生产日期", width = 30, dateFormat = "yyyy-MM-dd")
     @ApiModelProperty(value = "商品生产日期")
     private Date productDate;
+
+    @Excel(name = "合同采购价")
+    @ApiModelProperty(value = "合同采购价")
+    private Long contractPurchasePrice;
 
     @Excel(name = "吹风: 0-否;1-是")
     @ApiModelProperty(value = "吹风: 0-否;1-是")
@@ -127,209 +130,192 @@ public class PurchaseOrder extends BaseEntity {
     @ApiModelProperty(value = "费用信息")
     private String feeInfo;
 
+    public void setPurchaseOrderId(Long purchaseOrderId) {
+        this.purchaseOrderId = purchaseOrderId;
+    }
+
     public Long getPurchaseOrderId() {
         return purchaseOrderId;
     }
-
-    public void setPurchaseOrderId(Long purchaseOrderId) {
-        this.purchaseOrderId = purchaseOrderId;
+    public void setPurchaseOrderNo(String purchaseOrderNo) {
+        this.purchaseOrderNo = purchaseOrderNo;
     }
 
     public String getPurchaseOrderNo() {
         return purchaseOrderNo;
     }
-
-    public void setPurchaseOrderNo(String purchaseOrderNo) {
-        this.purchaseOrderNo = purchaseOrderNo;
+    public void setDeliveryType(String deliveryType) {
+        this.deliveryType = deliveryType;
     }
 
     public String getDeliveryType() {
         return deliveryType;
     }
-
-    public void setDeliveryType(String deliveryType) {
-        this.deliveryType = deliveryType;
+    public void setPurchaseFee(String purchaseFee) {
+        this.purchaseFee = purchaseFee;
     }
 
     public String getPurchaseFee() {
         return purchaseFee;
     }
-
-    public void setPurchaseFee(String purchaseFee) {
-        this.purchaseFee = purchaseFee;
+    public void setSupplierId(Long supplierId) {
+        this.supplierId = supplierId;
     }
 
     public Long getSupplierId() {
         return supplierId;
     }
-
-    public void setSupplierId(Long supplierId) {
-        this.supplierId = supplierId;
+    public void setSupplierName(String supplierName) {
+        this.supplierName = supplierName;
     }
 
     public String getSupplierName() {
         return supplierName;
     }
-
-    public void setSupplierName(String supplierName) {
-        this.supplierName = supplierName;
+    public void setProductId(Long productId) {
+        this.productId = productId;
     }
 
     public Long getProductId() {
         return productId;
     }
-
-    public void setProductId(Long productId) {
-        this.productId = productId;
+    public void setProductPrice(Long productPrice) {
+        this.productPrice = productPrice;
     }
 
     public Long getProductPrice() {
         return productPrice;
     }
-
-    public void setProductPrice(Long productPrice) {
-        this.productPrice = productPrice;
+    public void setProductName(String productName) {
+        this.productName = productName;
     }
 
     public String getProductName() {
         return productName;
     }
-
-    public void setProductName(String productName) {
-        this.productName = productName;
+    public void setProductLocation(String productLocation) {
+        this.productLocation = productLocation;
     }
 
     public String getProductLocation() {
         return productLocation;
     }
-
-    public void setProductLocation(String productLocation) {
-        this.productLocation = productLocation;
+    public void setProductDate(Date productDate) {
+        this.productDate = productDate;
     }
 
     public Date getProductDate() {
         return productDate;
     }
+    public void setContractPurchasePrice(Long contractPurchasePrice) {
+        this.contractPurchasePrice = contractPurchasePrice;
+    }
 
-    public void setProductDate(Date productDate) {
-        this.productDate = productDate;
+    public Long getContractPurchasePrice() {
+        return contractPurchasePrice;
+    }
+    public void setAirDry(String airDry) {
+        this.airDry = airDry;
     }
 
     public String getAirDry() {
         return airDry;
     }
-
-    public void setAirDry(String airDry) {
-        this.airDry = airDry;
+    public void setFilterPass(String filterPass) {
+        this.filterPass = filterPass;
     }
 
     public String getFilterPass() {
         return filterPass;
     }
-
-    public void setFilterPass(String filterPass) {
-        this.filterPass = filterPass;
+    public void setSignDate(Date signDate) {
+        this.signDate = signDate;
     }
 
     public Date getSignDate() {
         return signDate;
     }
-
-    public void setSignDate(Date signDate) {
-        this.signDate = signDate;
+    public void setDeliveryDate(Date deliveryDate) {
+        this.deliveryDate = deliveryDate;
     }
 
     public Date getDeliveryDate() {
         return deliveryDate;
     }
-
-    public void setDeliveryDate(Date deliveryDate) {
-        this.deliveryDate = deliveryDate;
+    public void setBillDate(String billDate) {
+        this.billDate = billDate;
     }
 
     public String getBillDate() {
         return billDate;
     }
-
-    public void setBillDate(String billDate) {
-        this.billDate = billDate;
+    public void setPaymentDate(String paymentDate) {
+        this.paymentDate = paymentDate;
     }
 
     public String getPaymentDate() {
         return paymentDate;
     }
-
-    public void setPaymentDate(String paymentDate) {
-        this.paymentDate = paymentDate;
+    public void setSettleDate(String settleDate) {
+        this.settleDate = settleDate;
     }
 
     public String getSettleDate() {
         return settleDate;
     }
-
-    public void setSettleDate(String settleDate) {
-        this.settleDate = settleDate;
+    public void setSupplierOutboundDate(Date supplierOutboundDate) {
+        this.supplierOutboundDate = supplierOutboundDate;
     }
 
     public Date getSupplierOutboundDate() {
         return supplierOutboundDate;
     }
-
-    public void setSupplierOutboundDate(Date supplierOutboundDate) {
-        this.supplierOutboundDate = supplierOutboundDate;
+    public void setStorageDate(Date storageDate) {
+        this.storageDate = storageDate;
     }
 
     public Date getStorageDate() {
         return storageDate;
     }
-
-    public void setStorageDate(Date storageDate) {
-        this.storageDate = storageDate;
+    public void setDeduction(Long deduction) {
+        this.deduction = deduction;
     }
 
     public Long getDeduction() {
         return deduction;
     }
-
-    public void setDeduction(Long deduction) {
-        this.deduction = deduction;
+    public void setRankInfo(String rankInfo) {
+        this.rankInfo = rankInfo;
     }
 
     public String getRankInfo() {
         return rankInfo;
     }
-
-    public void setRankInfo(String rankInfo) {
-        this.rankInfo = rankInfo;
+    public void setRankPersonId(Long rankPersonId) {
+        this.rankPersonId = rankPersonId;
     }
 
     public Long getRankPersonId() {
         return rankPersonId;
     }
-
-    public void setRankPersonId(Long rankPersonId) {
-        this.rankPersonId = rankPersonId;
+    public void setRankPersonName(String rankPersonName) {
+        this.rankPersonName = rankPersonName;
     }
 
     public String getRankPersonName() {
         return rankPersonName;
     }
-
-    public void setRankPersonName(String rankPersonName) {
-        this.rankPersonName = rankPersonName;
+    public void setFeeInfo(String feeInfo) {
+        this.feeInfo = feeInfo;
     }
 
     public String getFeeInfo() {
         return feeInfo;
     }
 
-    public void setFeeInfo(String feeInfo) {
-        this.feeInfo = feeInfo;
-    }
-
     @Override
     public String toString() {
-        return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
+        return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
                 .append("purchaseOrderId", getPurchaseOrderId())
                 .append("purchaseOrderNo", getPurchaseOrderNo())
                 .append("deliveryType", getDeliveryType())
@@ -341,6 +327,7 @@ public class PurchaseOrder extends BaseEntity {
                 .append("productName", getProductName())
                 .append("productLocation", getProductLocation())
                 .append("productDate", getProductDate())
+                .append("contractPurchasePrice", getContractPurchasePrice())
                 .append("airDry", getAirDry())
                 .append("filterPass", getFilterPass())
                 .append("signDate", getSignDate())

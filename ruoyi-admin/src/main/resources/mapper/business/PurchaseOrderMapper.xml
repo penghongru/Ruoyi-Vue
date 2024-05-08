@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
-PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ruoyi.business.mapper.PurchaseOrderMapper">
-    
+
     <resultMap type="PurchaseOrder" id="PurchaseOrderResult">
         <result property="purchaseOrderId"    column="purchase_order_id"    />
         <result property="purchaseOrderNo"    column="purchase_order_no"    />
@@ -16,6 +16,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="productName"    column="product_name"    />
         <result property="productLocation"    column="product_location"    />
         <result property="productDate"    column="product_date"    />
+        <result property="contractPurchasePrice"    column="contract_purchase_price"    />
         <result property="airDry"    column="air_dry"    />
         <result property="filterPass"    column="filter_pass"    />
         <result property="signDate"    column="sign_date"    />
@@ -38,12 +39,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectPurchaseOrderVo">
-        select purchase_order_id, purchase_order_no, delivery_type, purchase_fee, supplier_id, supplier_name, product_id, product_price, product_name, product_location, product_date, air_dry, filter_pass, sign_date, delivery_date, bill_date, payment_date, settle_date, supplier_outbound_date, storage_date, deduction, rank_info, rank_person_id, rank_person_name, fee_info, remark, create_by, create_time, update_by, update_time from jiayuhua_purchase_order
+        select purchase_order_id, purchase_order_no, delivery_type, purchase_fee, supplier_id, supplier_name, product_id, product_price, product_name, product_location, product_date, contract_purchase_price, air_dry, filter_pass, sign_date, delivery_date, bill_date, payment_date, settle_date, supplier_outbound_date, storage_date, deduction, rank_info, rank_person_id, rank_person_name, fee_info, remark, create_by, create_time, update_by, update_time from jiayuhua_purchase_order
     </sql>
 
     <select id="selectPurchaseOrderList" parameterType="PurchaseOrder" resultMap="PurchaseOrderResult">
         <include refid="selectPurchaseOrderVo"/>
-        <where>  
+        <where>
             <if test="purchaseOrderNo != null  and purchaseOrderNo != ''"> and purchase_order_no = #{purchaseOrderNo}</if>
             <if test="deliveryType != null  and deliveryType != ''"> and delivery_type = #{deliveryType}</if>
             <if test="purchaseFee != null  and purchaseFee != ''"> and purchase_fee = #{purchaseFee}</if>
@@ -54,24 +55,25 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="productName != null  and productName != ''"> and product_name like concat('%', #{productName}, '%')</if>
             <if test="productLocation != null  and productLocation != ''"> and product_location = #{productLocation}</if>
             <if test="productDate != null "> and product_date = #{productDate}</if>
+            <if test="contractPurchasePrice != null "> and contract_purchase_price = #{contractPurchasePrice}</if>
             <if test="airDry != null  and airDry != ''"> and air_dry = #{airDry}</if>
             <if test="filterPass != null  and filterPass != ''"> and filter_pass = #{filterPass}</if>
             <if test="signDate != null "> and sign_date = #{signDate}</if>
             <if test="deliveryDate != null "> and delivery_date = #{deliveryDate}</if>
-            <if test="billDate != null "> and bill_date = #{billDate}</if>
-            <if test="paymentDate != null "> and payment_date = #{paymentDate}</if>
-            <if test="settleDate != null "> and settle_date = #{settleDate}</if>
+            <if test="billDate != null  and billDate != ''"> and bill_date = #{billDate}</if>
+            <if test="paymentDate != null  and paymentDate != ''"> and payment_date = #{paymentDate}</if>
+            <if test="settleDate != null  and settleDate != ''"> and settle_date = #{settleDate}</if>
             <if test="supplierOutboundDate != null "> and supplier_outbound_date = #{supplierOutboundDate}</if>
             <if test="storageDate != null "> and storage_date = #{storageDate}</if>
             <if test="deduction != null "> and deduction = #{deduction}</if>
-            <if test="rankInfo != null "> and rank_info = #{rankInfo}</if>
+            <if test="rankInfo != null  and rankInfo != ''"> and rank_info = #{rankInfo}</if>
             <if test="rankPersonId != null "> and rank_person_id = #{rankPersonId}</if>
             <if test="rankPersonName != null  and rankPersonName != ''"> and rank_person_name like concat('%', #{rankPersonName}, '%')</if>
             <if test="feeInfo != null  and feeInfo != ''"> and fee_info = #{feeInfo}</if>
         </where>
         order by create_time,update_time desc
     </select>
-    
+
     <select id="selectPurchaseOrderByPurchaseOrderId" parameterType="Long" resultMap="PurchaseOrderResult">
         <include refid="selectPurchaseOrderVo"/>
         where purchase_order_id = #{purchaseOrderId}
@@ -129,6 +131,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="productName != null">product_name,</if>
             <if test="productLocation != null">product_location,</if>
             <if test="productDate != null">product_date,</if>
+            <if test="contractPurchasePrice != null">contract_purchase_price,</if>
             <if test="airDry != null">air_dry,</if>
             <if test="filterPass != null">filter_pass,</if>
             <if test="signDate != null">sign_date,</if>
@@ -148,7 +151,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
             <if test="updateTime != null">update_time,</if>
-         </trim>
+        </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="purchaseOrderNo != null">#{purchaseOrderNo},</if>
             <if test="deliveryType != null">#{deliveryType},</if>
@@ -160,6 +163,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="productName != null">#{productName},</if>
             <if test="productLocation != null">#{productLocation},</if>
             <if test="productDate != null">#{productDate},</if>
+            <if test="contractPurchasePrice != null">#{contractPurchasePrice},</if>
             <if test="airDry != null">#{airDry},</if>
             <if test="filterPass != null">#{filterPass},</if>
             <if test="signDate != null">#{signDate},</if>
@@ -179,7 +183,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
-         </trim>
+        </trim>
     </insert>
     <insert id="addContainer">
         insert into jiayuhua_rel_container_purchase (purchase_id,container_id,create_time)
@@ -250,6 +254,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="productName != null">product_name = #{productName},</if>
             <if test="productLocation != null">product_location = #{productLocation},</if>
             <if test="productDate != null">product_date = #{productDate},</if>
+            <if test="contractPurchasePrice != null">contract_purchase_price = #{contractPurchasePrice},</if>
             <if test="airDry != null">air_dry = #{airDry},</if>
             <if test="filterPass != null">filter_pass = #{filterPass},</if>
             <if test="signDate != null">sign_date = #{signDate},</if>
@@ -278,7 +283,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </delete>
 
     <delete id="deletePurchaseOrderByPurchaseOrderIds" parameterType="String">
-        delete from jiayuhua_purchase_order where purchase_order_id in 
+        delete from jiayuhua_purchase_order where purchase_order_id in
         <foreach item="purchaseOrderId" collection="array" open="(" separator="," close=")">
             #{purchaseOrderId}
         </foreach>
