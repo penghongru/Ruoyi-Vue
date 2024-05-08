@@ -212,8 +212,27 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         purchase_order_id = #{purchaseOrderId}
         <if test="financeIds != null">
             and finance_agreement_id in
-            <foreach collection="containerIds" open="(" close=")" separator="," item="containerId">
+            <foreach collection="financeIds" open="(" close=")" separator="," item="financeId">
                 #{financeId}
+            </foreach>
+        </if>
+    </delete>
+    <insert id="addStorage">
+        insert into jiayuhua_rel_purchase_storage (purchase_id,storage_id,create_time)
+        values
+        <foreach collection="storageIds" open="" close="" separator="," item="storageId">
+            (#{purchaseOrderId},#{storageId},now())
+        </foreach>
+
+    </insert>
+    <delete id="deleteStorage">
+        delete from jiayuhua_rel_purchase_storage
+        where
+        purchase_order_id = #{purchaseOrderId}
+        <if test="storageIds != null">
+            and finance_agreement_id in
+            <foreach collection="storageIds" open="(" close=")" separator="," item="storageId">
+                #{storageId}
             </foreach>
         </if>
     </delete>

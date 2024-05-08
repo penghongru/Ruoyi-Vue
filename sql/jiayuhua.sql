@@ -128,6 +128,18 @@ create table jiayuhua_container
 ) engine = innodb
   auto_increment = 1000000 comment = '集装箱表';
 #-----------------------------------------------------------------------------------------------------------------------
+# 采购单-入库单关系表--------------------------------------------------------------------------------------------------------
+drop table if exists jiayuhua_rel_purchase_storage;
+create table jiayuhua_rel_purchase_storage
+(
+    storage_id bigint(20) comment '集装箱id',
+    purchase_id  bigint(20) comment '采购id',
+    create_time  datetime comment '创建时间',
+    primary key (storage_id, purchase_id)
+
+) engine = innodb
+  auto_increment = 1000000 comment = '采购单-入库单关系表';
+#-----------------------------------------------------------------------------------------------------------------------
 # 集装箱-运输关系表--------------------------------------------------------------------------------------------------------
 drop table if exists jiayuhua_rel_container_purchase;
 create table jiayuhua_rel_container_purchase

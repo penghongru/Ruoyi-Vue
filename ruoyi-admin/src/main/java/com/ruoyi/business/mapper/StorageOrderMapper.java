@@ -81,4 +81,6 @@ public interface StorageOrderMapper {
     int deleteOutbound(@Param("storageOrderId") Long storageOrderId);
 
     List<RelStorageWrapper> selectRelStorageOrderByOutBoundOrderId(@Param("outboundOrderId") Long outboundOrderId);
+
+    List<StorageOrder> selectStorageOrderByPurchaseOrderId(@Param("purchaseOrderId") Long purchaseOrderId);
 }

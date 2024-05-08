@@ -3,11 +3,13 @@ package com.ruoyi.business.service.impl;
 import com.ruoyi.business.domain.Container;
 import com.ruoyi.business.domain.FinanceAgreement;
 import com.ruoyi.business.domain.PurchaseOrder;
+import com.ruoyi.business.domain.StorageOrder;
 import com.ruoyi.business.domain.parse.FeeInfo;
 import com.ruoyi.business.domain.request.body.PurchaseOrderWrapper;
 import com.ruoyi.business.mapper.ContainerMapper;
 import com.ruoyi.business.mapper.FinanceAgreementMapper;
 import com.ruoyi.business.mapper.PurchaseOrderMapper;
+import com.ruoyi.business.mapper.StorageOrderMapper;
 import com.ruoyi.business.service.IPurchaseOrderService;
 import com.ruoyi.business.utils.CalculateService;
 import com.ruoyi.common.utils.StreamUtil;
@@ -37,6 +39,9 @@ public class PurchaseOrderServiceImpl implements IPurchaseOrderService {
     private FinanceAgreementMapper financeAgreementMapper;
 
     @Resource
+    private StorageOrderMapper storageOrderMapper;
+
+    @Resource
     private CalculateService calculateService;
 
     /**
@@ -52,6 +57,7 @@ public class PurchaseOrderServiceImpl implements IPurchaseOrderService {
         purchaseOrderWrapper.copySource(purchaseOrder);
         purchaseOrderWrapper.setContainers(containerMapper.selectContainerByPurchaseOrderId(purchaseOrderId));
         purchaseOrderWrapper.setFinanceAgreements(financeAgreementMapper.selectFinanceAgreementByPurchaseOrderId(purchaseOrderId));
+        purchaseOrderWrapper.setStorageOrders(storageOrderMapper.selectStorageOrderByPurchaseOrderId(purchaseOrderId));
         calculateService.statisticsPurchaseOrder(purchaseOrderWrapper);
         return purchaseOrderWrapper;
     }
@@ -115,12 +121,22 @@ public class PurchaseOrderServiceImpl implements IPurchaseOrderService {
         if (!agreementIds.isEmpty()) {
             purchaseOrderMapper.addFinance(purchaseOrder.getPurchaseOrderId(),agreementIds);
         }
+        List<Long> storageIds = Optional.of(purchaseOrder)
+                .map(PurchaseOrderWrapper::getStorageOrders)
+                .map(Collection::stream)
+                .orElse(Stream.empty())
+                .map(StorageOrder::getStorageOrderId)
+                .collect(Collectors.toList());
+        if (!storageIds.isEmpty()) {
+            purchaseOrderMapper.addStorage(purchaseOrder.getPurchaseOrderId(),agreementIds);
+        }
     }
 
 
     private void deleteRel(Long purchaseOrderId) {
         purchaseOrderMapper.deleteContainer(purchaseOrderId, null);
         purchaseOrderMapper.deleteFinance(purchaseOrderId, null);
+        purchaseOrderMapper.deleteStorage(purchaseOrderId, null);
     }
 
     /**

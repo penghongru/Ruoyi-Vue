@@ -124,6 +124,11 @@
         from jiayuhua_outbound_order where outbound_order_id in (select outbound_order_id
         from jiayuhua_rel_outbound_storage where storage_order_id = #{storageOrderId})
     </select>
+    <select id="selectStorageOrderByPurchaseOrderId" parameterType="Long" resultMap="StorageOrderResult">
+        <include refid="selectStorageOrderVo"/>
+        where storage_order_id in (select storage_id from jiayuhua_rel_purchase_storage where purchase_id = #{purchaseOrderId})
+        order by create_time desc
+    </select>
 
     <insert id="insertStorageOrder" parameterType="StorageOrder" useGeneratedKeys="true" keyProperty="storageOrderId">
         insert into jiayuhua_storage_order
