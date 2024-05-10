@@ -243,6 +243,14 @@ public class ContainerServiceImpl implements IContainerService {
 
     @Override
     public int updateContainerStatusBatch(ContainerStatusBatch status) {
-        return containerMapper.updateContainerStatusBatch(status.getStatus(), status.getIds());
+        return containerMapper.updateContainerStatusBatch(
+                status.getStatus(),
+                Optional.of(status)
+                        .map(ContainerStatusBatch::getIds)
+                        .map(Collection::stream)
+                        .orElse(Stream.empty())
+                        .map(Long::parseLong)
+                        .collect(Collectors.toList())
+        );
     }
 }

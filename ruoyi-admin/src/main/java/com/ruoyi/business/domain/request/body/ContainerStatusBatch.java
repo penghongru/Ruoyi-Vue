@@ -10,7 +10,7 @@ public class ContainerStatusBatch {
     @ApiModelProperty("集装箱状态")
     private String status;
     @ApiModelProperty("集装箱id集合")
-    private List<Long> ids;
+    private List<String> ids;
 
     public String getStatus() {
         return status;
@@ -20,11 +20,11 @@ public class ContainerStatusBatch {
         this.status = status;
     }
 
-    public List<Long> getIds() {
+    public List<String> getIds() {
         return ids;
     }
 
-    public void setIds(List<Long> ids) {
+    public void setIds(List<String> ids) {
         this.ids = ids;
     }
 }

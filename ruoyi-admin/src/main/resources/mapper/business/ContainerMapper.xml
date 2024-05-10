@@ -209,7 +209,7 @@
         update jiayuhua_container
         set container_type = #{status}
         where container_id in
-        <foreach collection="ids" index="containerId" open="(" separator="," close=")">
+        <foreach collection="ids" item="containerId" open="(" separator="," close=")">
             #{containerId}
         </foreach>
 
