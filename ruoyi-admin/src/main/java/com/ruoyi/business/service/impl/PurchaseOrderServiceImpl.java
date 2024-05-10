@@ -1,15 +1,10 @@
 package com.ruoyi.business.service.impl;
 
-import com.ruoyi.business.domain.Container;
-import com.ruoyi.business.domain.FinanceAgreement;
-import com.ruoyi.business.domain.PurchaseOrder;
-import com.ruoyi.business.domain.StorageOrder;
+import com.ruoyi.business.domain.*;
 import com.ruoyi.business.domain.parse.FeeInfo;
+import com.ruoyi.business.domain.request.body.ContainerWrapper;
 import com.ruoyi.business.domain.request.body.PurchaseOrderWrapper;
-import com.ruoyi.business.mapper.ContainerMapper;
-import com.ruoyi.business.mapper.FinanceAgreementMapper;
-import com.ruoyi.business.mapper.PurchaseOrderMapper;
-import com.ruoyi.business.mapper.StorageOrderMapper;
+import com.ruoyi.business.mapper.*;
 import com.ruoyi.business.service.IPurchaseOrderService;
 import com.ruoyi.business.utils.CalculateService;
 import com.ruoyi.common.utils.StreamUtil;
@@ -44,6 +39,9 @@ public class PurchaseOrderServiceImpl implements IPurchaseOrderService {
     @Resource
     private CalculateService calculateService;
 
+    @Resource
+    private PoundMapper poundMapper;
+
     /**
      * 查询采购单
      *
@@ -60,6 +58,38 @@ public class PurchaseOrderServiceImpl implements IPurchaseOrderService {
         purchaseOrderWrapper.setStorageOrders(storageOrderMapper.selectStorageOrderByPurchaseOrderId(purchaseOrderId));
         calculateService.statisticsPurchaseOrder(purchaseOrderWrapper);
         return purchaseOrderWrapper;
+    }
+
+    private void sumPoundInfo(PurchaseOrderWrapper purchaseOrder) {
+        List<ContainerWrapper> containers = Optional.of(purchaseOrder)
+                .map(PurchaseOrderWrapper::getContainers)
+                .map(Collection::stream)
+                .orElse(Stream.empty())
+                .map(ContainerWrapper::new)
+                .peek(containerWrapper -> {
+                    Pound poundQuery = new Pound();
+                    poundQuery.setContainerId(containerWrapper.getContainerId());
+                    containerWrapper.setPounds(poundMapper.selectPoundList(poundQuery));
+                })
+                .collect(Collectors.toList());
+        purchaseOrder.setStoragePoundTotal(containers.stream()
+                .map(ContainerWrapper::getPounds)
+                .flatMap(Collection::stream)
+                .filter(pound -> "0".equals(pound.getPoundType()))
+                .mapToDouble(Pound::getPoundWeight)
+                .sum());
+        purchaseOrder.setPortPoundTotal(containers.stream()
+                .map(ContainerWrapper::getPounds)
+                .flatMap(Collection::stream)
+                .filter(pound -> "1".equals(pound.getPoundType()))
+                .mapToDouble(Pound::getPoundWeight)
+                .sum());
+        purchaseOrder.setSalesPoundTotal(containers.stream()
+                .map(ContainerWrapper::getPounds)
+                .flatMap(Collection::stream)
+                .filter(pound -> "2".equals(pound.getPoundType()))
+                .mapToDouble(Pound::getPoundWeight)
+                .sum());
     }
 
     /**

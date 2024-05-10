@@ -10,6 +10,14 @@ import java.util.List;
 
 @ApiModel("集装箱新增模版")
 public class ContainerWrapper extends Container implements IWrapper<Container> {
+    public ContainerWrapper() {
+    }
+    public ContainerWrapper(Container container) {
+        this.copySource(container);
+    }
+
+
+    private List<Pound> pounds;
     @ApiModelProperty("采购单集合")
     private List<PurchaseOrder> purchaseOrders;
     @ApiModelProperty("入库单集合")
@@ -69,5 +77,13 @@ public class ContainerWrapper extends Container implements IWrapper<Container> {
 
     public void setSumFeeInfos(List<SumFeeInfo> sumFeeInfos) {
         this.sumFeeInfos = sumFeeInfos;
+    }
+
+    public List<Pound> getPounds() {
+        return pounds;
+    }
+
+    public void setPounds(List<Pound> pounds) {
+        this.pounds = pounds;
     }
 }
