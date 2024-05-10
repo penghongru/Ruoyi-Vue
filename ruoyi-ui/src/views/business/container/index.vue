@@ -1140,15 +1140,17 @@ export default {
       //   return
       // }
 
-      console.log('ids', this.ids)
-      console.log('com', command)
+      // console.log('ids', this.ids)
+      // console.log('com', command)
     },
 
     commitModifiedStatus() {
-      let mapObject = new Map()
-      mapObject.set(this.ChangeContainerType, this.ids)
-      console.log('mapObject', mapObject)
-      updateContainerBatchStatus(mapObject).then(response => {
+      let data = {
+        'ids': this.ids,
+        'status': this.ChangeContainerType
+      }
+
+      updateContainerBatchStatus(data).then(response => {
         this.$modal.msgSuccess("修改成功");
         this.open = false;
         this.getList();
