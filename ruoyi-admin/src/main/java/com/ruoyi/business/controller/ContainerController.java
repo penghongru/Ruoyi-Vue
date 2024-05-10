@@ -2,6 +2,7 @@ package com.ruoyi.business.controller;
 
 import com.alibaba.fastjson2.JSONObject;
 import com.alibaba.fastjson2.TypeReference;
+import com.ruoyi.business.domain.request.body.ContainerStatusBatch;
 import com.ruoyi.business.utils.FeeTemplateLoader;
 import com.ruoyi.business.domain.*;
 import com.ruoyi.business.domain.request.body.ContainerQuery;
@@ -41,7 +42,7 @@ public class ContainerController extends BaseController {
 
     @ApiOperation("批量修改集装箱状态")
     @PostMapping("/status/batch")
-    public AjaxResult updateContainerStatusBatch(@RequestBody Map<String, List<Long>> status) {
+    public AjaxResult updateContainerStatusBatch(@RequestBody ContainerStatusBatch status) {
         return AjaxResult.success(containerService.updateContainerStatusBatch(status));
     }
 

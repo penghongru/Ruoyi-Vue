@@ -2,6 +2,7 @@ package com.ruoyi.business.service.impl;
 
 import com.ruoyi.business.domain.*;
 import com.ruoyi.business.domain.request.body.ContainerQuery;
+import com.ruoyi.business.domain.request.body.ContainerStatusBatch;
 import com.ruoyi.business.domain.request.body.ContainerWrapper;
 import com.ruoyi.business.mapper.*;
 import com.ruoyi.business.service.IContainerService;
@@ -241,12 +242,7 @@ public class ContainerServiceImpl implements IContainerService {
     }
 
     @Override
-    public int updateContainerStatusBatch(Map<String, List<Long>> status) {
-        int result = 0;
-        for (Map.Entry<String, List<Long>> entry : status.entrySet()) {
-            result += containerMapper.updateContainerStatusBatch(entry.getKey(), entry.getValue());
-
-        }
-        return result;
+    public int updateContainerStatusBatch(ContainerStatusBatch status) {
+        return containerMapper.updateContainerStatusBatch(status.getStatus(), status.getIds());
     }
 }

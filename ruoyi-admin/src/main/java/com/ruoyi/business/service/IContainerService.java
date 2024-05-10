@@ -2,6 +2,7 @@ package com.ruoyi.business.service;
 
 import com.ruoyi.business.domain.*;
 import com.ruoyi.business.domain.request.body.ContainerQuery;
+import com.ruoyi.business.domain.request.body.ContainerStatusBatch;
 import com.ruoyi.business.domain.request.body.ContainerWrapper;
 
 import java.util.List;
@@ -92,5 +93,5 @@ public interface IContainerService {
      */
     int deleteContainerByContainerId(Long containerId);
 
-    int updateContainerStatusBatch(Map<String, List<Long>> status);
+    int updateContainerStatusBatch(ContainerStatusBatch containerStatusBatch);
 }
