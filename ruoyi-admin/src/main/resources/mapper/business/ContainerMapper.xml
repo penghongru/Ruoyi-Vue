@@ -196,7 +196,7 @@
             <if test="arrivalDate != null">arrival_date = #{arrivalDate},</if>
             <if test="pickDate != null">pick_date = #{pickDate},</if>
             <if test="feeInfo != null">feeInfo = #{feeInfo},</if>
-            <if test="receiveFeeinfo != null">receive_feeInfo = #{receiveFeeinfo},</if>
+            <if test="receiveFeeInfo != null">receive_feeInfo = #{receiveFeeInfo},</if>
             <if test="remark != null">remark = #{remark},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>
