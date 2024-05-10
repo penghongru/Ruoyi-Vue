@@ -21,7 +21,7 @@
           />
         </div>
       </el-form-item>
-      <el-form-item label="集装箱异常状态" prop="exceptionStatus">
+      <el-form-item label="异常状态" prop="exceptionStatus">
         <el-select v-model="queryParams.exceptionStatus" clearable>
           <el-option
             v-for="dict in dict.type.jiayuhua_exception_status"
@@ -31,14 +31,6 @@
           />
         </el-select>
       </el-form-item>
-      <!--      <el-form-item label="异常说明" prop="exceptionTitle">-->
-      <!--        <el-input-->
-      <!--          v-model="queryParams.exceptionTitle"-->
-      <!--          clearable-->
-      <!--          placeholder="请输入异常说明"-->
-      <!--          @keyup.enter.native="handleQuery"-->
-      <!--        />-->
-      <!--      </el-form-item>-->
       <el-form-item>
         <el-button icon="el-icon-search" size="mini" type="primary" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -98,8 +90,6 @@
     <el-table v-loading="loading" :data="container_exceptionList" @selection-change="handleSelectionChange"
               @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
-      <el-table-column align="center" label="集装箱异常ID" prop="containerExceptionId"/>
-      <el-table-column align="center" label="集装箱id" prop="containerId"/>
       <el-table-column align="center" label="集装箱编号" prop="containerNo"/>
       <el-table-column align="center" label="异常说明" prop="exceptionTitle"/>
       <el-table-column align="center" label="异常状态" prop="exceptionStatus">
@@ -246,6 +236,19 @@ export default {
       type: String,
       default: '1',
     },
+    containerId: {
+      type: Number,
+      default: null,
+    },
+    containerNo: {
+      type: String,
+      default: null,
+    },
+    //是否是原始页面数据 0/否, 1/是
+    originalPage: {
+      type: String,
+      default: '1'
+    },
   },
 
   dicts: ['jiayuhua_exception_status'],
@@ -299,13 +302,32 @@ export default {
   methods: {
     /** 查询集装箱异常列表 */
     getList() {
+      if (this.originalPage === '1') {
+        this.loading = true;
+        listContainer_exception(this.queryParams).then(response => {
+          this.container_exceptionList = response.rows;
+          this.total = response.total;
+          this.loading = false;
+        });
+      } else {
+        this.container_exceptionList = []
+        this.loading = false;
+      }
+
+    },
+    //获取集装箱异常
+    getContainerExceptionRelevance() {
       this.loading = true;
+      this.queryParams.containerId = this.containerId
+      this.queryParams.containerNo = this.containerNo
       listContainer_exception(this.queryParams).then(response => {
         this.container_exceptionList = response.rows;
         this.total = response.total;
         this.loading = false;
       });
     },
+
+
     // 取消按钮
     cancel() {
       this.open = false;
@@ -351,7 +373,13 @@ export default {
     },
     /** 新增按钮操作 */
     handleAdd() {
-      this.reset();
+      if (this.originalPage === '1') {
+        this.reset();
+      } else {
+        this.reset();
+        this.form.containerId = this.containerId
+        this.form.containerNo = this.containerNo
+      }
       this.open = true;
       this.title = "添加集装箱异常";
     },
@@ -426,7 +454,10 @@ export default {
       this.select.input = false;
       this.select.query = false;
     },
-
+//清空子组件数据
+    handleDeleteAllDetails() {
+      this.container_exceptionList = []
+    }
   }
 };
 </script>

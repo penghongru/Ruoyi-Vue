@@ -132,7 +132,25 @@
         >导出
         </el-button>
       </el-col>
+
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
+      <el-col :span="1.5" style="float: right">
+        <el-dropdown trigger="click" @command="handleCommand">
+          <el-button size="mini" type="primary" v-hasPermi="['business:container:edit']">
+            更多
+            <el-icon class="el-icon--right">
+              <arrow-down/>
+            </el-icon>
+          </el-button>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item command="toLeadInto">导入</el-dropdown-item>
+              <el-dropdown-item command="batchChangeStatus">批量修改状态</el-dropdown-item>
+
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
+      </el-col>
     </el-row>
     <el-row :gutter="10" class="mb8" v-if="AddButtonStatus ==='1'">
       <el-col :span="1.5">
@@ -287,19 +305,19 @@
         </el-row>
         <el-row :gutter="15">
           <el-col :span="6">
-            <el-form-item label="商品数量" prop="productCount">
-              <el-input-number v-model="form.productCount" :min="0" :precision="0" placeholder="请输入商品数量"/>
+            <el-form-item label="商品数量" prop="productCount" :style="inputWidth">
+              <el-input v-model="form.productCount" placeholder="请输入商品数量"/>
             </el-form-item>
           </el-col>
 
           <el-col :span="6">
-            <el-form-item label="商品采购价" prop="productPurchasePrice">
-              <el-input-number v-model="form.productPurchasePrice" :precision="2" :min="0"/>
+            <el-form-item label="商品采购价" prop="productPurchasePrice" :style="inputWidth">
+              <el-input v-model="form.productPurchasePrice"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="商品销售价" prop="productSalesPrice">
-              <el-input-number v-model="form.productSalesPrice" :precision="2" :min="0"/>
+            <el-form-item label="商品销售价" prop="productSalesPrice" :style="inputWidth">
+              <el-input v-model="form.productSalesPrice"/>
             </el-form-item>
           </el-col>
         </el-row>
@@ -365,28 +383,30 @@
             ></SalesOrder>
           </el-tab-pane>
           <el-tab-pane label="质量" name="Quality">
-            <companyQuality ref="companyQualityRef"
-                            :QueryButtonStatus='qualityDisplayStatus.QueryButtonStatus'
-                            :ModifyButtonStatus='qualityDisplayStatus.ModifyButtonStatus'
-                            :ControlsButtonStatus='qualityDisplayStatus.ControlsButtonStatus'
-                            :AddButtonStatus='qualityDisplayStatus.AddButtonStatus'
+            <Quality ref="QualityRef"
+                     :originalPage="'0'"
+                     :QueryButtonStatus="'0'"
+                     :containerId="this.form.containerId"
+                     :containerNo="this.form.containerNo"
+                     :qualityOrders='qualityOrdersList'
             />
           </el-tab-pane>
           <el-tab-pane label="磅重" name="PoundWeight">
-            <companyPound ref="companyPoundRef"
-                          :QueryButtonStatus='poundDisplayStatus.QueryButtonStatus'
-                          :ModifyButtonStatus='poundDisplayStatus.ModifyButtonStatus'
-                          :ControlsButtonStatus='poundDisplayStatus.ControlsButtonStatus'
-                          :AddButtonStatus='poundDisplayStatus.AddButtonStatus'
-            ></companyPound>
+            <Pound ref="PoundRef"
+                   :originalPage="'0'"
+                   :QueryButtonStatus="'0'"
+                   :containerId="this.form.containerId"
+                   :containerNo="this.form.containerNo"
+                   :poundOrders='poundOrdersList'
+            ></Pound>
           </el-tab-pane>
-          <el-tab-pane label="异常" name="abnormal">
-            <companyContainerException ref="companyContainerExceptionRef"
-                                       :QueryButtonStatus='ContainerExceptionStatus.QueryButtonStatus'
-                                       :ModifyButtonStatus='ContainerExceptionStatus.ModifyButtonStatus'
-                                       :ControlsButtonStatus='ContainerExceptionStatus.ControlsButtonStatus'
-                                       :AddButtonStatus='ContainerExceptionStatus.AddButtonStatus'
-            ></companyContainerException>
+          <el-tab-pane label="集装箱异常" name="abnormal">
+            <Container_exception ref="ContainerExceptionRef"
+                                 :originalPage="'0'"
+                                 :QueryButtonStatus="'0'"
+                                 :containerId="this.form.containerId"
+                                 :containerNo="this.form.containerNo"
+            ></Container_exception>
           </el-tab-pane>
           <el-tab-pane label="费用信息" name="sumFeeInfos">
             <fee-edit ref="feeInfo" :fee-template="feeTemplate"/>
@@ -429,13 +449,39 @@
     <el-dialog title="选择港口" :visible.sync="dialog.selectPort" width="78vw" append-to-body>
       <port @onSingleSelectPort="onPortSelect"></port>
     </el-dialog>
+    <el-dialog title="修改集装箱状态" :visible.sync="dialog.batchChange" width="20%" append-to-body>
+      <el-row :gutter="10">
+        <el-col :span="24">
+          <el-select v-model="ChangeContainerType" clearable>
+            <el-option
+              v-for="dict in dict.type.jiayuhua_container_status"
+              :key="dict.value"
+              :label="dict.label"
+              :value="dict.value"
+            />
+          </el-select>
+        </el-col>
+      </el-row>
+      <template #footer>
+        <div style="display: flex; justify-content: center;">
+          <span class="dialog-footer">
+        <el-button type="primary" @click="commitModifiedStatus">
+          提交
+        </el-button>
+      </span>
+        </div>
+
+      </template>
+    </el-dialog>
+
   </div>
 </template>
 
 <script>
 import {
   addContainer, delContainer, getContainer, listContainer, updateContainer,
-  getContainerTemplate
+  getContainerTemplate,
+  updateContainerBatchStatus
 } from "@/api/business/container";
 import FeeEdit from "@/components/FeeEdit/index.vue";
 import CalculateExpense from "@/components/CalculateExpense/index.vue";
@@ -456,15 +502,15 @@ export default {
     outboundOrder,
     SalesOrder: () => import("@/views/business/sales_order/index.vue"),
     purchaseOrder: () => import ("@/views/business/purchase_order"),
-    companyQuality: () => import ("@/components/Company/company-quality.vue"),
+    Quality: () => import ("@/views/business/quality/index.vue"),
     product: () => import ("@/views/business/product/index.vue"),
     companyStorageOrder: () => import ("@/components/Company/company-storage-order.vue"),
     companyOutboundOrder: () => import ("@/components/Company/company-outbound-order.vue"),
     Transport: () => import ("@/views/business/transport/index.vue"),
     CompanySalesOrder: () => import ("@/components/Company/company-sales-order.vue"),
     headOfficeCompany: () => import("@/components/Company/headOfficeCompany.vue"),
-    companyPound: () => import ("@/components/Company/company-pound.vue"),
-    companyContainerException: () => import ("@/components/Company/company-container_exception.vue")
+    Pound: () => import ("@/views/business/pound/index.vue"),
+    Container_exception: () => import ("@/views/business/container_exception/index.vue")
   },
   props: {
     // 数量限制
@@ -518,6 +564,7 @@ export default {
         selectTransport: false,
         selectContainer: false,
         selectPort: false,
+        batchChange: false,
       },
 
       //质量组件状态显示
@@ -568,7 +615,12 @@ export default {
       salesOrdersList: [],
       //公司数据
       CompanyList: [],
-
+      //质量数据
+      qualityOrdersList: [],
+      //磅单数据
+      poundOrdersList: [],
+      //批量修改状态
+      ChangeContainerType: null,
       activeName: 'purchase',
       // 遮罩层
       loading: true,
@@ -593,6 +645,7 @@ export default {
         pageNum: 1,
         pageSize: 10,
         containerNo: null,
+        containerId: null,
         containerType: null,
         productId: null,
         outboundOrderId: null,//出库单id
@@ -708,12 +761,14 @@ export default {
     /** 新增按钮操作 */
     handleAdd() {
       this.reset();
-      this.restQualityStatus('0')
-      this.restPoundStatus('0')
-      this.restContainerExceptionStatus('0')
+      // this.restPoundStatus('0')
+      // this.restContainerExceptionStatus('0')
       this.$nextTick(() => {
         this.$refs.feeInfo.setFeeInfoList(this.defaultFeeInfoList);
         this.$refs.CalculateExpenseRef.setSumFeeInfos(null);
+        this.$refs.QualityRef.handleDeleteAllDetails();
+        this.$refs.PoundRef.handleDeleteAllDetails()
+        this.$refs.ContainerExceptionRef.handleDeleteAllDetails()
       })
       this.open = true;
       this.title = "添加集装箱";
@@ -721,18 +776,28 @@ export default {
     /** 修改按钮操作 */
     handleUpdate(row) {
       this.reset();
-
       const containerId = row.containerId || this.ids
       getContainer(containerId).then(response => {
         this.form = response.data;
+        console.log('res', response.data)
         this.purchaseOrdersList = response.data.purchaseOrders
         this.storageOrderList = response.data.storageOrders
         this.outboundOrderList = response.data.outboundOrders
         this.TransportList = response.data.transports
         this.salesOrdersList = response.data.salesOrders
-        this.restQualityStatus('1')
-        this.restPoundStatus('1')
-        this.restContainerExceptionStatus('1')
+        this.$nextTick(() => {
+          this.$refs.QualityRef.getContainerRelevance()
+        })
+        this.$nextTick(() => {
+          this.$refs.PoundRef.getPoundRelevance()
+        })
+
+        this.$nextTick(() => {
+          this.$refs.ContainerExceptionRef.getContainerExceptionRelevance()
+        })
+
+        // this.restPoundStatus('1')
+        // this.restContainerExceptionStatus('1')
         if (JSON.parse(this.form.feeInfo) === null || JSON.parse(this.form.feeInfo).length === 0) {
           this.$nextTick(() => {
             this.$refs.feeInfo.setFeeInfoList(this.defaultFeeInfoList);
@@ -866,7 +931,7 @@ export default {
         let containerNo = this.form.containerNo
         let containerId = this.form.containerId
         this.$nextTick(() => {
-          this.$refs.companyQualityRef.getList(containerId, containerNo)
+          this.$refs.QualityRef.getList(containerId, containerNo)
         })
 
       } else {
@@ -875,7 +940,7 @@ export default {
         this.qualityDisplayStatus.QueryButtonStatus = '0'
         this.qualityDisplayStatus.ControlsButtonStatus = '0'
         this.$nextTick(() => {
-          this.$refs.companyQualityRef.getList(0, 0)
+          this.$refs.QualityRef.getList(0, 0)
         })
 
 
@@ -891,7 +956,7 @@ export default {
         let containerNo = this.form.containerNo
         let containerId = this.form.containerId
         this.$nextTick(() => {
-          this.$refs.companyPoundRef.getList(containerId, containerNo)
+          this.$refs.PoundRef.getList(containerId, containerNo)
         })
 
       } else {
@@ -900,7 +965,7 @@ export default {
         this.poundDisplayStatus.QueryButtonStatus = '0'
         this.poundDisplayStatus.ControlsButtonStatus = '0'
         this.$nextTick(() => {
-          this.$refs.companyPoundRef.getList(0, 0)
+          this.$refs.PoundRef.getList(0, 0)
         })
       }
     },
@@ -1060,7 +1125,38 @@ export default {
       let NowDate = getNewDate()
       let num = randomNum(1, 1000001)
       this.form.containerNo = 'SEKU' + num + NowDate
+    },
+    handleCommand(command) {
+
+      if (this.ids.length === 0) {
+        this.$message.error('请选择相关集装箱')
+      } else {
+        if (command === 'batchChangeStatus') {
+          this.dialog.batchChange = true
+        }
+      }
+      // if (command === 'toLeadInto') {
+      //   this.popupState.toLeadIntoVisible = true
+      //   return
+      // }
+
+      console.log('ids', this.ids)
+      console.log('com', command)
+    },
+
+    commitModifiedStatus() {
+      let mapObject = new Map()
+      mapObject.set(this.ChangeContainerType, this.ids)
+      console.log('mapObject', mapObject)
+      updateContainerBatchStatus(mapObject).then(response => {
+        this.$modal.msgSuccess("修改成功");
+        this.open = false;
+        this.getList();
+        this.dataReset()
+      });
     }
+
+
   }
 };
 </script>

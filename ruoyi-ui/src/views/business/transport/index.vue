@@ -329,19 +329,19 @@
               ></containerOrder>
             </el-tab-pane>
 
-            <el-tab-pane label="销售" name="fromStorage">
+            <el-tab-pane label="销售订单" name="fromStorage">
               <SalesOrder
                 :AddButtonStatus="'0'"
                 :QueryButtonStatus="'0'"
-                :ModifyButtonStatus="'0'"
+                :ModifyButtonStatus="'1'"
                 :originalPage="'0'"
                 :CompanySalesData='salesOrdersList'></SalesOrder>
             </el-tab-pane>
-            <el-tab-pane label="采购" name="purchase">
+            <el-tab-pane label="采购订单" name="purchase">
               <purchaseOrder
                 :AddButtonStatus="'0'"
                 :QueryButtonStatus="'0'"
-                :ModifyButtonStatus="'0'"
+                :ModifyButtonStatus="'1'"
                 :originalPage="'0'"
                 :purchaseOrders='purchaseOrdersList'></purchaseOrder>
             </el-tab-pane>

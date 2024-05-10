@@ -323,8 +323,16 @@ export default {
     },
     containerNo: {
       type: String,
-      default: '',
-    }
+      default: null,
+    },
+    qualityOrders: Array,
+
+    //是否是原始页面数据 0/否, 1/是
+    originalPage: {
+      type: String,
+      default: '1'
+    },
+
   },
   data() {
     return {
@@ -414,7 +422,25 @@ export default {
   methods: {
     /** 查询质量列表 */
     getList() {
+      if (this.originalPage === '1') {
+        this.loading = true;
+        listQuality(this.queryParams).then(response => {
+          this.qualityList = response.rows;
+          this.total = response.total;
+          this.loading = false;
+        });
+      } else {
+        this.qualityList = []
+        this.loading = false;
+      }
+
+    },
+    //获取集装箱关联质量
+    getContainerRelevance() {
       this.loading = true;
+      this.queryParams.containerId = this.containerId
+      this.queryParams.containerNo = this.containerNo
+
       listQuality(this.queryParams).then(response => {
         this.qualityList = response.rows;
         this.total = response.total;
@@ -472,7 +498,14 @@ export default {
     },
     /** 新增按钮操作 */
     handleAdd() {
-      this.reset();
+      if (this.originalPage === '1') {
+        this.reset();
+      } else {
+        this.reset();
+        this.form.containerId = this.containerId
+        this.form.containerNo = this.containerNo
+      }
+
       this.open = true;
       this.title = "添加质量";
       this.CustomReset();
@@ -599,6 +632,10 @@ export default {
         },
       ]
 
+    },
+    //清空子组件数据
+    handleDeleteAllDetails() {
+      this.qualityList = []
     }
   }
 };

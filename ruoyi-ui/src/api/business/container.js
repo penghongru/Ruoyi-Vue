@@ -69,5 +69,14 @@ export function getContainerTemplate() {
   })
 }
 
+// 批量修改集装箱状态
+export function updateContainerBatchStatus(data) {
+  return request({
+    url: '/business/container/status/batch',
+    method: 'post',
+    data: data
+  })
+}
+
 
 

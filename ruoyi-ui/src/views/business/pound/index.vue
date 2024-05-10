@@ -248,13 +248,13 @@
           </el-col>
           <el-col :span="6">
             <el-form-item label="磅重数量" prop="poundWeight">
-              <el-input-number v-model="form.poundWeight" placeholder="请输入磅重数量"/>
+              <el-input v-model="form.poundWeight" placeholder="请输入磅重数量"/>
               <!--              <el-input v-model="form.poundWeight" placeholder="请输入磅重数量"/>-->
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="磅重集装箱数量" prop="poundContainerCount">
-              <el-input-number v-model="form.poundContainerCount" placeholder="请输入磅重集装箱数量"/>
+              <el-input v-model="form.poundContainerCount" placeholder="请输入磅重集装箱数量"/>
             </el-form-item>
           </el-col>
         </el-row>
@@ -297,7 +297,7 @@
     <el-dialog title="选择参与人" :visible.sync="dialog.selectUser" width="60vw" append-to-body>
       <user :singleSelect="true" @onSingleSelect="onUserSelect"/>
     </el-dialog>
-    <el-dialog title="对比数据" :visible.sync="dialog.selectDiffTable" width="78vw">
+    <el-dialog title="对比数据" :visible.sync="dialog.selectDiffTable" width="78vw" append-to-body>
       <DiffTable :data-group="[poundRawData, poundCompareData]" :columns="tableColumns"></DiffTable>
     </el-dialog>
   </div>
@@ -308,7 +308,7 @@ import {addPound, delPound, getPound, listPound, updatePound} from "@/api/busine
 
 import Container from "@/views/business/container/index.vue";
 import User from "@/views/system/user/index.vue";
-import {getQuality} from "@/api/business/quality";
+import {getQuality, listQuality} from "@/api/business/quality";
 import DiffTable from "@/components/DiffTable/index.vue";
 
 
@@ -343,6 +343,20 @@ export default {
       type: String,
       default: '1',
     },
+    containerId: {
+      type: Number,
+      default: null,
+    },
+    containerNo: {
+      type: String,
+      default: null,
+    },
+    //是否是原始页面数据 0/否, 1/是
+    originalPage: {
+      type: String,
+      default: '1'
+    },
+    poundOrders: Array,
 
   },
   dicts: ['jiayuhua_pound_type', 'jiayuhua_pound_exception_status'],
@@ -425,13 +439,32 @@ export default {
   methods: {
     /** 查询磅单列表 */
     getList() {
+      if (this.originalPage === '1') {
+        this.loading = true;
+        listPound(this.queryParams).then(response => {
+          this.poundList = response.rows;
+          this.total = response.total;
+          this.loading = false;
+        });
+      } else {
+        this.poundList = []
+        this.loading = false;
+      }
+
+    },
+
+    //获取集装箱关联磅单
+    getPoundRelevance() {
       this.loading = true;
+      this.queryParams.containerId = this.containerId
+      this.queryParams.containerNo = this.containerNo
       listPound(this.queryParams).then(response => {
         this.poundList = response.rows;
         this.total = response.total;
         this.loading = false;
       });
     },
+
     // 取消按钮
     cancel() {
       this.open = false;
@@ -444,7 +477,7 @@ export default {
         containerId: null,
         containerNo: null,
         poundNo: null,
-        poundContainerCount: null,
+        poundContainerCount: 1,
         poundDate: null,
         poundWeight: null,
         poundException: null,
@@ -485,7 +518,13 @@ export default {
     },
     /** 新增按钮操作 */
     handleAdd() {
-      this.reset();
+      if (this.originalPage === '1') {
+        this.reset();
+      } else {
+        this.reset();
+        this.form.containerId = this.containerId
+        this.form.containerNo = this.containerNo
+      }
       this.open = true;
       this.title = "添加磅单";
     },
@@ -600,6 +639,11 @@ export default {
       });
       return CompareData;
     },
+
+    //清空子组件数据
+    handleDeleteAllDetails() {
+      this.poundList = []
+    }
 
 
   }

@@ -358,6 +358,13 @@
               </el-date-picker>
             </el-form-item>
           </el-col>
+          <el-col :span="6">
+            <el-form-item label="集装箱总数量">
+              <el-input-number v-model="totalCumberContainers"
+                               :controls="false"
+                               :disabled="true"/>
+            </el-form-item>
+          </el-col>
         </el-row>
         <template>
           <el-tabs v-model="activeName" class="demo-tabs" @tab-click="handleClick">
@@ -601,6 +608,8 @@ export default {
       financeAgreementList: [],
 
       SelectPurchaseList: [],
+      //集装箱总数量
+      totalCumberContainers: 0,
 
 
       activeName: 'Quality',
@@ -694,6 +703,13 @@ export default {
     purchaseOrders(val) {
       // console.log('子组件监听父组件',val)
       this.purchase_orderList = val
+    },
+    containerList: {
+      handler(newVal, oldVal) {
+
+        this.totalCumberContainers = newVal.length
+      },
+      deep: true
     }
 
   },
