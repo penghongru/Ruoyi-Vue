@@ -779,7 +779,6 @@ export default {
       const containerId = row.containerId || this.ids
       getContainer(containerId).then(response => {
         this.form = response.data;
-        console.log('res', response.data)
         this.purchaseOrdersList = response.data.purchaseOrders
         this.storageOrderList = response.data.storageOrders
         this.outboundOrderList = response.data.outboundOrders
@@ -791,13 +790,9 @@ export default {
         this.$nextTick(() => {
           this.$refs.PoundRef.getPoundRelevance()
         })
-
         this.$nextTick(() => {
           this.$refs.ContainerExceptionRef.getContainerExceptionRelevance()
         })
-
-        // this.restPoundStatus('1')
-        // this.restContainerExceptionStatus('1')
         if (JSON.parse(this.form.feeInfo) === null || JSON.parse(this.form.feeInfo).length === 0) {
           this.$nextTick(() => {
             this.$refs.feeInfo.setFeeInfoList(this.defaultFeeInfoList);
@@ -805,7 +800,7 @@ export default {
           })
         } else {
           this.$nextTick(() => {
-            // console.log('JSON', JSON.parse(this.form.feeInfo))
+
             this.$refs.feeInfo.setFeeInfoList(JSON.parse(this.form.feeInfo));
             this.$refs.CalculateExpenseRef.setSumFeeInfos(this.form.sumFeeInfos);
           })
@@ -818,8 +813,6 @@ export default {
     /** 提交按钮 */
     submitForm() {
       this.$refs["form"].validate(valid => {
-        //console.log('集装箱提交数据',this.form)
-        //this.form.feeInfo = JSON.stringify(this.$refs.feeInfo.getFeeInfo());
         let feeInfo = this.$refs.feeInfo.validationFeeInfoParameter()
         if (feeInfo.success) {
           this.form.feeInfo = JSON.stringify(this.$refs.feeInfo.getFeeInfo());
@@ -873,7 +866,6 @@ export default {
     },
 
     onProductSelect(row) {
-      // console.log(row)
       if (this.select.input) {
         this.form.productId = row.productId;
         this.form.productName = row.productName;
@@ -920,77 +912,6 @@ export default {
       this.outboundOrderList = []
       this.TransportList = []
       this.salesOrdersList = []
-    },
-
-    restQualityStatus(type) {
-      if (type === '1') {
-        this.qualityDisplayStatus.AddButtonStatus = '1'
-        this.qualityDisplayStatus.ModifyButtonStatus = '1'
-        this.qualityDisplayStatus.QueryButtonStatus = '0'
-        this.qualityDisplayStatus.ControlsButtonStatus = '1'
-        let containerNo = this.form.containerNo
-        let containerId = this.form.containerId
-        this.$nextTick(() => {
-          this.$refs.QualityRef.getList(containerId, containerNo)
-        })
-
-      } else {
-        this.qualityDisplayStatus.AddButtonStatus = '0'
-        this.qualityDisplayStatus.ModifyButtonStatus = '0'
-        this.qualityDisplayStatus.QueryButtonStatus = '0'
-        this.qualityDisplayStatus.ControlsButtonStatus = '0'
-        this.$nextTick(() => {
-          this.$refs.QualityRef.getList(0, 0)
-        })
-
-
-      }
-    },
-
-    restPoundStatus(type) {
-      if (type === '1') {
-        this.poundDisplayStatus.AddButtonStatus = '1'
-        this.poundDisplayStatus.ModifyButtonStatus = '1'
-        this.poundDisplayStatus.QueryButtonStatus = '0'
-        this.poundDisplayStatus.ControlsButtonStatus = '1'
-        let containerNo = this.form.containerNo
-        let containerId = this.form.containerId
-        this.$nextTick(() => {
-          this.$refs.PoundRef.getList(containerId, containerNo)
-        })
-
-      } else {
-        this.poundDisplayStatus.AddButtonStatus = '0'
-        this.poundDisplayStatus.ModifyButtonStatus = '0'
-        this.poundDisplayStatus.QueryButtonStatus = '0'
-        this.poundDisplayStatus.ControlsButtonStatus = '0'
-        this.$nextTick(() => {
-          this.$refs.PoundRef.getList(0, 0)
-        })
-      }
-    },
-
-    restContainerExceptionStatus(type) {
-      if (type === '1') {
-        this.ContainerExceptionStatus.AddButtonStatus = '1'
-        this.ContainerExceptionStatus.ModifyButtonStatus = '1'
-        this.ContainerExceptionStatus.QueryButtonStatus = '0'
-        this.ContainerExceptionStatus.ControlsButtonStatus = '1'
-        let containerNo = this.form.containerNo
-        let containerId = this.form.containerId
-        this.$nextTick(() => {
-          this.$refs.companyContainerExceptionRef.getList(containerId, containerNo)
-        })
-
-      } else {
-        this.ContainerExceptionStatus.AddButtonStatus = '0'
-        this.ContainerExceptionStatus.ModifyButtonStatus = '0'
-        this.ContainerExceptionStatus.QueryButtonStatus = '0'
-        this.ContainerExceptionStatus.ControlsButtonStatus = '0'
-        this.$nextTick(() => {
-          this.$refs.companyContainerExceptionRef.getList(0, 0)
-        })
-      }
     },
 
     /** 获取费用模版 **/
@@ -1127,21 +1048,17 @@ export default {
       this.form.containerNo = 'SEKU' + num + NowDate
     },
     handleCommand(command) {
-
-      if (this.ids.length === 0) {
-        this.$message.error('请选择相关集装箱')
+      if (command === 'toLeadInto') {
+        // console.log('导入')
       } else {
-        if (command === 'batchChangeStatus') {
+        if (this.ids.length === 0) {
+          this.$message.error('请选择相关集装箱')
+        } else if (command === 'batchChangeStatus' && this.ids.length !== 0) {
           this.dialog.batchChange = true
+          this.ChangeContainerType = null
         }
       }
-      // if (command === 'toLeadInto') {
-      //   this.popupState.toLeadIntoVisible = true
-      //   return
-      // }
 
-      // console.log('ids', this.ids)
-      // console.log('com', command)
     },
 
     commitModifiedStatus() {
@@ -1149,12 +1066,10 @@ export default {
         'ids': this.ids,
         'status': this.ChangeContainerType
       }
-
       updateContainerBatchStatus(data).then(response => {
         this.$modal.msgSuccess("修改成功");
-        this.open = false;
+        this.dialog.batchChange = false;
         this.getList();
-        this.dataReset()
       });
     }
 
