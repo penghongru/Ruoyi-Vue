@@ -12,10 +12,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
+import java.util.function.BiConsumer;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -240,5 +238,15 @@ public class ContainerServiceImpl implements IContainerService {
     public int deleteContainerByContainerId(Long containerId) {
         deleteContainerRel(containerId);
         return containerMapper.deleteContainerByContainerId(containerId);
+    }
+
+    @Override
+    public int updateContainerStatusBatch(Map<String, List<Long>> status) {
+        int result = 0;
+        for (Map.Entry<String, List<Long>> entry : status.entrySet()) {
+            result += containerMapper.updateContainerStatusBatch(entry.getKey(), entry.getValue());
+
+        }
+        return result;
     }
 }

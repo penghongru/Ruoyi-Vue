@@ -205,6 +205,15 @@
         </trim>
         where container_id = #{containerId}
     </update>
+    <update id="updateContainerStatusBatch">
+        update jiayuhua_container
+        set container_type = #{status}
+        where container_id in
+        <foreach collection="ids" index="containerId" open="(" separator="," close=")">
+            #{containerId}
+        </foreach>
+
+    </update>
 
     <delete id="deleteContainerByContainerId" parameterType="Long">
         delete from jiayuhua_container where container_id = #{containerId}

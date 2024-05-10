@@ -5,6 +5,7 @@ import com.ruoyi.business.domain.request.body.ContainerQuery;
 import com.ruoyi.business.domain.request.body.ContainerWrapper;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 集装箱Service接口
@@ -90,4 +91,6 @@ public interface IContainerService {
      * @return 结果
      */
     int deleteContainerByContainerId(Long containerId);
+
+    int updateContainerStatusBatch(Map<String, List<Long>> status);
 }

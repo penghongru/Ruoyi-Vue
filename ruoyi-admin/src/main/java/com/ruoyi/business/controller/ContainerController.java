@@ -39,6 +39,12 @@ public class ContainerController extends BaseController {
     @Resource
     private IContainerService containerService;
 
+    @ApiOperation("批量修改集装箱状态")
+    @PostMapping("/status/batch")
+    public AjaxResult updateContainerStatusBatch(@RequestBody Map<String, List<Long>> status) {
+        return AjaxResult.success(containerService.updateContainerStatusBatch(status));
+    }
+
     @ApiOperation("获取运输费用模版")
     @GetMapping("/feeInfo/template")
     public AjaxResult getFeeInfoTemplate() {
