@@ -363,7 +363,7 @@
             <el-tab-pane label="费用统计" name="expenseStatistics">
               <CalculateExpense ref="CalculateExpenseRef"></CalculateExpense>
             </el-tab-pane>
-            <el-tab-pane label="费用收入信息" name="salesFeeInfo">
+            <el-tab-pane label="销售应收货款" name="salesFeeInfo">
               <FeeEditSales ref="salesFeeInfoRef" :fee-template="feeSalesTemplate"/>
             </el-tab-pane>
             <el-tab-pane label="费用收入统计" name="sumSalesFeeInfos">

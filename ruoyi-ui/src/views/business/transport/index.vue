@@ -183,7 +183,7 @@
     />
 
     <!-- 添加或修改运输对话框 -->
-    <el-dialog :title="title" :visible.sync="open" append-to-body width="75vw">
+    <el-dialog :title="title" :visible.sync="open" append-to-body width="82vw">
       <div slot="title" class="dialog-title">
         <el-row>
           <span class="dialog-title-text" style="padding-right: 80%">{{ assetInfoDetailTitle }}</span>
@@ -244,6 +244,31 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
+            <el-form-item label="启运时间" prop="startDate">
+              <el-date-picker clearable
+                              v-model="form.startDate"
+                              type="date"
+                              value-format="yyyy-MM-dd"
+                              placeholder="请选择启运时间">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="到达时间" prop="endDate">
+              <el-date-picker clearable
+                              v-model="form.endDate"
+                              type="date"
+                              value-format="yyyy-MM-dd"
+                              placeholder="请选择到达时间">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+
+
+        </el-row>
+        <el-row :gutter="20">
+
+          <el-col :span="6">
             <el-form-item label="运输类型" prop="transportType">
               <el-select v-model="form.transportType" clearable>
                 <el-option
@@ -269,30 +294,6 @@
               </div>
             </el-form-item>
           </el-col>
-
-        </el-row>
-        <el-row :gutter="20">
-
-          <el-col :span="6">
-            <el-form-item label="启运时间" prop="startDate">
-              <el-date-picker clearable
-                              v-model="form.startDate"
-                              type="date"
-                              value-format="yyyy-MM-dd"
-                              placeholder="请选择启运时间">
-              </el-date-picker>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="到达时间" prop="endDate">
-              <el-date-picker clearable
-                              v-model="form.endDate"
-                              type="date"
-                              value-format="yyyy-MM-dd"
-                              placeholder="请选择到达时间">
-              </el-date-picker>
-            </el-form-item>
-          </el-col>
           <el-col :span="6">
             <el-form-item label="订舱完成数量">
               <el-input-number v-model="quantityBookingCompleted"
@@ -300,6 +301,24 @@
                                :disabled="true"/>
             </el-form-item>
           </el-col>
+        </el-row>
+        <el-row :gutte="20">
+          <el-col :span="6" v-if="form.transportType ==='0'">
+            <el-form-item label="车号" prop="carPlate">
+              <el-input v-model="form.carPlate" placeholder="请输入车号"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6" v-if="form.transportType ==='1'">
+            <el-form-item label="船名" prop="shipName">
+              <el-input v-model="form.shipName" placeholder="请输入船名"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6" v-if="form.transportType ==='1'">
+            <el-form-item label="航次" prop="voyage">
+              <el-input v-model="form.voyage" placeholder="请输入航次"/>
+            </el-form-item>
+          </el-col>
+
         </el-row>
         <el-row :gutter="20">
           <el-col :span="20">
@@ -567,6 +586,9 @@ export default {
         transportType: null,
         transportStatus: null,
         transportNo: null,
+        carPlate: null,
+        shipName: null,
+        voyage: null,
         startPoint: null,
         endPoint: null,
         startDate: null,

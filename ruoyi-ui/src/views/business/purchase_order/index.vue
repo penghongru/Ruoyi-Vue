@@ -278,11 +278,6 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="商品产地" prop="productLocation">
-              <el-input v-model="form.productLocation" placeholder="请输入商品产地"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
             <el-form-item label="交货时间" prop="deliveryDate">
               <el-date-picker v-model="form.deliveryDate"
                               clearable
@@ -291,7 +286,11 @@
                               value-format="yyyy-MM-dd">
               </el-date-picker>
             </el-form-item>
-
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="商品产地" prop="productLocation">
+              <el-input v-model="form.productLocation" placeholder="请输入商品产地"/>
+            </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="是否过筛" prop="filterPass">
@@ -359,8 +358,38 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
+            <el-form-item label="合同采购价" prop="contractPurchasePrice">
+              <el-input v-model="form.contractPurchasePrice"
+                        placeholder="请输入合同采购价"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
             <el-form-item label="集装箱总数量">
               <el-input-number v-model="totalCumberContainers"
+                               :controls="false"
+                               :disabled="true"/>
+            </el-form-item>
+          </el-col>
+
+        </el-row>
+        <el-col :span="6">
+          <el-form-item label="港磅数量" prop="portPoundTotal">
+            <el-input-number v-model="form.portPoundTotal"
+                             :controls="false"
+                             :disabled="true"/>
+          </el-form-item>
+        </el-col>
+        <el-row :gutter="20">
+          <el-col :span="6">
+            <el-form-item label="销售磅数量" prop="salesPoundTotal">
+              <el-input-number v-model="form.salesPoundTotal"
+                               :controls="false"
+                               :disabled="true"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="库磅数量" prop="storagePoundTotal">
+              <el-input-number v-model="form.storagePoundTotal"
                                :controls="false"
                                :disabled="true"/>
             </el-form-item>
@@ -378,6 +407,11 @@
                 :ContainerData='containerList'
                 @selectContainerData='SelectContainerList'
               ></containerOrder>
+            </el-tab-pane>
+            <el-tab-pane label="入库单" name="putStorage" v-if="form.deliveryType==='1'">
+              <companyStorageOrder
+                :ModifyButtonStatus="'1'"
+                :storageOrders='storageOrderList' @selectStorageData='SelectStorageOrderList'></companyStorageOrder>
             </el-tab-pane>
             <el-tab-pane label="融资协议" name="financeAgreement">
               <Finance_agreement
@@ -518,10 +552,12 @@ import CalculateExpense from "@/components/CalculateExpense/index.vue";
 import User from "@/views/system/user/index.vue";
 import Finance_agreement from "@/views/business/finance_agreement/index.vue";
 import Container from "@/views/business/container/index.vue";
+import CompanyStorageOrder from "@/components/Company/company-storage-order.vue";
 
 export default {
   name: "Purchase_order",
   components: {
+    CompanyStorageOrder,
     Container,
     User, CalculateExpense, Company, product,
     Finance_agreement,
@@ -610,6 +646,8 @@ export default {
       SelectPurchaseList: [],
       //集装箱总数量
       totalCumberContainers: 0,
+      //入库单数据
+      storageOrderList: [],
 
 
       activeName: 'Quality',
@@ -654,6 +692,10 @@ export default {
         settleDate: null,
         supplierOutboundDate: null,
         storageDate: null,
+        portPoundTotal: null,
+        contractPurchasePrice: null,
+        storagePoundTotal: null,
+        salesPoundTotal: null,
         deduction: null,
         rankInfo: null,
         rankPersonId: null,
@@ -758,6 +800,9 @@ export default {
         paymentDate: null,
         settleDate: null,
         supplierOutboundDate: null,
+        portPoundTotal: null,
+        storagePoundTotal: null,
+        salesPoundTotal: null,
         storageDate: null,
         deduction: null,
         rankInfo: null,
@@ -824,7 +869,7 @@ export default {
     handlePurchaseOrderResponse(response) {
       // 获取采购订单数据
       const purchaseOrder = response.data;
-      //console.log('采购单数据', response.data)
+      console.log('采购单数据', response.data)
       // 更新表单数据
       this.form = purchaseOrder;
       // 更新容器列表数据
@@ -911,7 +956,6 @@ export default {
       }, `purchase_order_${new Date().getTime()}.xlsx`)
     },
 
-
     /**清除选中的数据**/
     clearCheck() {
       this.$refs.multipleTable.clearSelection();
@@ -967,6 +1011,7 @@ export default {
 
     SelectContainerList(data) {
       this.form.containers = data
+      this.containerList = data
     },
 
     SelectFinanceAgreementList(data) {
@@ -1085,6 +1130,9 @@ export default {
     SelectPurchaseIds(data) {
       this.SelectPurchaseList = data
 
+    },
+    SelectStorageOrderList(data) {
+      this.form.storageOrders = data
     },
 
     //提交选中的集装箱数据
