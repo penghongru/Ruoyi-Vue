@@ -117,6 +117,11 @@
               @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55" fixed="left"/>
       <el-table-column align="center" label="付款公司名称" prop="companyName" fixed="left" width="220"/>
+      <el-table-column label="付款单状态" align="center" prop="paymentStatus" fixed="left" width="100">
+        <template v-slot="scope">
+          <dict-tag :options="dict.type.jiayuhua_payment_status" :value="scope.row.paymentStatus"/>
+        </template>
+      </el-table-column>
       <el-table-column label="付款账户" align="center" prop="paymentAccountName" width="220"/>
       <el-table-column label="付款方式" align="center" prop="paymentMethod" width="100">
         <template v-slot="scope">
@@ -275,6 +280,20 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
+            <el-form-item label="付款单状态" prop="paymentStatus">
+              <el-select v-model="form.paymentStatus" clearable>
+                <el-option
+                  v-for="dict in dict.type.	jiayuhua_payment_status"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                />
+              </el-select>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="6">
             <el-form-item label="开票日期" prop="billDate">
               <el-date-picker clearable
                               v-model="form.billDate"
@@ -295,7 +314,7 @@
             </el-form-item>
           </el-col>
         </el-row>
-        <el-row :gutter="10">
+        <el-row :gutter="20">
           <el-col :span="6">
             <el-form-item label="发票状态" prop="billStatus">
               <el-radio-group v-model="form.billStatus">
@@ -365,7 +384,7 @@ export default {
       default: false,
     },
   },
-  dicts: ['jiayuhua_payment_type', 'jiayuhua_bill_status', 'jiayuhua_payment_method'],
+  dicts: ['jiayuhua_payment_type', 'jiayuhua_bill_status', 'jiayuhua_payment_method', 'jiayuhua_payment_status'],
   data() {
     return {
 
@@ -416,6 +435,7 @@ export default {
         originName: null,
         totalAmount: null,
         receiveAmount: null,
+        paymentStatus: null,
         billStatus: null,
         billDate: null,
         endDate: null,
@@ -477,7 +497,8 @@ export default {
         createBy: null,
         createTime: null,
         updateBy: null,
-        updateTime: null
+        updateTime: null,
+        paymentStatus: null,
       };
       this.resetForm("form");
     },

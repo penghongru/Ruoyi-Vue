@@ -249,7 +249,6 @@
         </el-row>
       </div>
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
-
         <el-row :gutter="20">
           <el-col :span="6">
             <el-form-item label="集装箱编号" prop="containerNo" :style="inputWidth">
@@ -282,6 +281,7 @@
               </el-select>
             </el-form-item>
           </el-col>
+
         </el-row>
         <el-row :gutter="15">
           <el-col :span="6">
@@ -312,14 +312,47 @@
 
           <el-col :span="6">
             <el-form-item label="商品采购价" prop="productPurchasePrice" :style="inputWidth">
-              <el-input v-model="form.productPurchasePrice"/>
+              <el-input v-model="form.productPurchasePrice" placeholder="请输入商品采购价"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="商品销售价" prop="productSalesPrice" :style="inputWidth">
-              <el-input v-model="form.productSalesPrice"/>
+              <el-input v-model="form.productSalesPrice" placeholder="请输入商品销售价"/>
             </el-form-item>
           </el-col>
+        </el-row>
+        <el-row>
+          <el-col :span="6">
+            <el-form-item label="装修日期" prop="packageDate">
+              <el-date-picker v-model="form.packageDate"
+                              clearable
+                              placeholder="请选择我司入库时间"
+                              type="date"
+                              value-format="yyyy-MM-dd">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="到港日期" prop="arrivalDate">
+              <el-date-picker v-model="form.arrivalDate"
+                              clearable
+                              placeholder="请选择我司入库时间"
+                              type="date"
+                              value-format="yyyy-MM-dd">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="提货日期" prop="pickDate">
+              <el-date-picker v-model="form.pickDate"
+                              clearable
+                              placeholder="请选择我司入库时间"
+                              type="date"
+                              value-format="yyyy-MM-dd">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+
         </el-row>
         <el-row :gutter="20">
           <el-col :span="20">
@@ -391,7 +424,7 @@
                      :qualityOrders='qualityOrdersList'
             />
           </el-tab-pane>
-          <el-tab-pane label="磅重" name="PoundWeight">
+          <el-tab-pane label="磅单" name="PoundWeight">
             <Pound ref="PoundRef"
                    :originalPage="'0'"
                    :QueryButtonStatus="'0'"
@@ -408,12 +441,16 @@
                                  :containerNo="this.form.containerNo"
             ></Container_exception>
           </el-tab-pane>
-          <el-tab-pane label="费用信息" name="sumFeeInfos">
+          <el-tab-pane label="扣款费用" name="sumFeeInfos">
             <fee-edit ref="feeInfo" :fee-template="feeTemplate"/>
           </el-tab-pane>
           <el-tab-pane label="费用统计" name="expenseStatistics">
             <CalculateExpense ref="CalculateExpenseRef"></CalculateExpense>
           </el-tab-pane>
+          <el-tab-pane label="应收货款" name="receiveFeeinfo">
+            <fee-edit ref="receiveFeeinfoRef" :fee-template="feeTemplate"/>
+          </el-tab-pane>
+
         </el-tabs>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -731,6 +768,9 @@ export default {
         createTime: null,
         updateBy: null,
         updateTime: null,
+        packageDate: null,
+        arrivalDate: null,
+        pickDate: null,
       };
       this.resetForm("form");
     },
@@ -800,7 +840,6 @@ export default {
           })
         } else {
           this.$nextTick(() => {
-
             this.$refs.feeInfo.setFeeInfoList(JSON.parse(this.form.feeInfo));
             this.$refs.CalculateExpenseRef.setSumFeeInfos(this.form.sumFeeInfos);
           })
@@ -814,10 +853,16 @@ export default {
     submitForm() {
       this.$refs["form"].validate(valid => {
         let feeInfo = this.$refs.feeInfo.validationFeeInfoParameter()
+        let receiveFeeinfo = this.$refs.receiveFeeinfoRef.validationFeeInfoParameter()
         if (feeInfo.success) {
           this.form.feeInfo = JSON.stringify(this.$refs.feeInfo.getFeeInfo());
         } else {
           return this.$modal.alertError('费用信息页签里' + feeInfo.msg)
+        }
+        if (receiveFeeinfo.success) {
+          this.form.receiveFeeinfo = JSON.stringify(this.$refs.receiveFeeinfoRef.getFeeInfo());
+        } else {
+          return this.$modal.alertError('应收货款' + receiveFeeinfo.msg)
         }
         if (valid) {
           if (this.form.containerId != null) {

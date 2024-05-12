@@ -106,12 +106,13 @@
     <el-table v-loading="loading" :data="receive_billList" @selection-change="handleSelectionChange"
               @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
-
-      <!--      <el-table-column label="来源名称" align="center" prop="originName"/>-->
-      <!--      <el-table-column label="付款公司id" align="center" prop="companyId"/>-->
       <el-table-column label="收款账户" align="center" prop="receiveAccount" width="200"/>
       <el-table-column label="付款公司名称" align="center" prop="companyName" width="200"/>
-
+      <el-table-column label="收款单状态" align="center" prop="receiveStatus">
+        <template v-slot="scope">
+          <dict-tag :options="dict.type.jiayuhua_receive_status" :value="scope.row.receiveStatus"/>
+        </template>
+      </el-table-column>
       <el-table-column label="总金额" align="center" prop="totalAmount"/>
       <el-table-column label="已收款金额" align="center" prop="receiveAmount"/>
       <el-table-column label="制单人" align="center" prop="documenter"/>
@@ -245,22 +246,45 @@
               <el-input v-model="form.documenter" placeholder="请输入制单人"/>
             </el-form-item>
           </el-col>
-
-
         </el-row>
-        <el-form-item label="发票状态" prop="billStatus">
-          <el-radio-group v-model="form.billStatus">
-            <el-radio
-              v-for="dict in dict.type.jiayuhua_bill_status"
-              :key="dict.value"
-              :label="dict.value"
-            >{{ dict.label }}
-            </el-radio>
-          </el-radio-group>
-        </el-form-item>
-        <el-form-item label="备注">
-          <editor v-model="form.remark" :min-height="192"/>
-        </el-form-item>
+        <el-row>
+
+          <el-col :span="6">
+            <el-form-item label="收款单状态" prop="receiveStatus">
+              <el-select v-model="form.receiveStatus" clearable>
+                <el-option
+                  v-for="dict in dict.type.	jiayuhua_receive_status"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                />
+              </el-select>
+            </el-form-item>
+
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="6">
+            <el-form-item label="发票状态" prop="billStatus">
+              <el-radio-group v-model="form.billStatus">
+                <el-radio
+                  v-for="dict in dict.type.jiayuhua_bill_status"
+                  :key="dict.value"
+                  :label="dict.value"
+                >{{ dict.label }}
+                </el-radio>
+              </el-radio-group>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col>
+            <el-form-item label="备注">
+              <editor v-model="form.remark" :min-height="192"/>
+            </el-form-item>
+          </el-col>
+        </el-row>
+
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
@@ -305,7 +329,7 @@ export default {
       default: false,
     },
   },
-  dicts: ['jiayuhua_bill_status', 'jiayuhua_collection_classification'],
+  dicts: ['jiayuhua_bill_status', 'jiayuhua_collection_classification', 'jiayuhua_receive_status'],
   data() {
     return {
 
@@ -358,6 +382,7 @@ export default {
         documenter: null,
         documenterId: null,
         endDate: null,
+        receiveStatus: null,
       },
       // 表单参数
       form: {},
@@ -414,7 +439,8 @@ export default {
         createBy: null,
         createTime: null,
         updateBy: null,
-        updateTime: null
+        updateTime: null,
+        receiveStatus: null,
       };
       this.resetForm("form");
     },
