@@ -93,7 +93,7 @@
 
     <el-table v-loading="loading" :data="tax_feeList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center"/>
-      <el-table-column label="税费名称" align="center" prop="title"/>
+      <el-table-column label="税费名称" align="center" prop="title" width="100"/>
       <el-table-column label="费用类型:" align="center" prop="manageFeeType">
         <template v-slot="scope">
           <dict-tag :options="dict.type.jiayuhua_tax_type" :value="scope.row.manageFeeType"/>
