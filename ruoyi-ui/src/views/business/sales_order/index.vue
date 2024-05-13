@@ -465,7 +465,20 @@
                 @selectContainerData='SelectContainerList'
               ></containerOrder>
             </el-tab-pane>
-
+            <el-tab-pane label="入库单" name="putStorage">
+              <companyStorageOrder
+                :ModifyButtonStatus="'1'"
+                :storageOrders='storageOrderList' @selectStorageData='SelectStorageOrderList'></companyStorageOrder>
+            </el-tab-pane>
+            <el-tab-pane label="出库单" name="fromStorage">
+              <outboundOrder
+                :AddButtonStatus="'1'"
+                :QueryButtonStatus="'0'"
+                :ModifyButtonStatus="'0'"
+                :originalPage="'0'"
+                :outboundOrders='outboundOrderList'
+                @selectOutboundData="SelectOutboundOrderList"></outboundOrder>
+            </el-tab-pane>
             <el-tab-pane label="运输" name="transport">
               <Transport
                 :AddButtonStatus="'0'"
@@ -622,10 +635,12 @@ import {
   updateReceive_bill,
   addReceiptOriginId
 } from "@/api/business/receive_bill";
+import outboundOrder from "@/views/business/outbound_order/index.vue";
 
 export default {
   name: "Sales_order",
   components: {
+    outboundOrder,
     purchaseOrder: () => import ("@/views/business/purchase_order/index.vue"),
     User,
     CalculateExpense,
@@ -634,6 +649,7 @@ export default {
     FeeEditSales,
     Company,
     containerOrder: () => import ("@/views/business/container/index.vue"),
+    companyStorageOrder: () => import ("@/components/Company/company-storage-order.vue"),
     Transport: () => import ("@/views/business/transport/index.vue"),
   },
   props: {
@@ -703,6 +719,10 @@ export default {
       containerList: [],
       //运输单数据
       TransportList: [],
+      //出库单数据
+      outboundOrderList: [],
+      //入库单数据
+      storageOrderList: [],
 
       //评分数据
       markList: {
@@ -1054,6 +1074,13 @@ export default {
 
     SelectContainerList(data) {
       this.form.containers = data
+    },
+
+    SelectOutboundOrderList(data) {
+      this.form.outboundOrders = data
+    },
+    SelectStorageOrderList(data) {
+      this.form.storageOrders = data
     },
 
     handleClick(tab, event) {
