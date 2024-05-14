@@ -29,7 +29,7 @@ import java.util.List;
  * @author hongru
  * @date 2024-03-14
  */
-@Api(tags = "仓储公司")
+@Api(tags = "公司")
 @RestController
 @RequestMapping("/business/company")
 public class CompanyController extends BaseController {
