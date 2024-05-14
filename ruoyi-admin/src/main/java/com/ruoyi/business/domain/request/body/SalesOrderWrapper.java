@@ -10,7 +10,12 @@ import java.util.List;
 
 @ApiModel("销售单模型")
 public class SalesOrderWrapper extends SalesOrder implements IWrapper<SalesOrder> {
-
+    @ApiModelProperty("库磅统计")
+    private double storagePoundTotal;
+    @ApiModelProperty("港磅统计")
+    private double portPoundTotal;
+    @ApiModelProperty("销售磅统计")
+    private double salesPoundTotal;
     @ApiModelProperty("销售单关联的集装箱列表")
     private List<Container> containers;
     @ApiModelProperty("销售单关联的采购单列表, 仅展示用")
@@ -25,6 +30,30 @@ public class SalesOrderWrapper extends SalesOrder implements IWrapper<SalesOrder
     private List<SumFeeInfo> sumFeeInfos;
     @ApiModelProperty("销售收入统计")
     private List<SumFeeInfo> sumSalesFeeInfos;
+
+    public double getStoragePoundTotal() {
+        return storagePoundTotal;
+    }
+
+    public void setStoragePoundTotal(double storagePoundTotal) {
+        this.storagePoundTotal = storagePoundTotal;
+    }
+
+    public double getPortPoundTotal() {
+        return portPoundTotal;
+    }
+
+    public void setPortPoundTotal(double portPoundTotal) {
+        this.portPoundTotal = portPoundTotal;
+    }
+
+    public double getSalesPoundTotal() {
+        return salesPoundTotal;
+    }
+
+    public void setSalesPoundTotal(double salesPoundTotal) {
+        this.salesPoundTotal = salesPoundTotal;
+    }
 
     public List<Container> getContainers() {
         return containers;

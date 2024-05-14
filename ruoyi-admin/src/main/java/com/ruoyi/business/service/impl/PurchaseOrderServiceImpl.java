@@ -87,6 +87,9 @@ public class PurchaseOrderServiceImpl implements IPurchaseOrderService {
                     .map(Pound::getPoundWeight)
                     .orElse(0.0);
         }
+        purchaseOrderWrapper.setPortPoundTotal(totalPortPound);
+        purchaseOrderWrapper.setStoragePoundTotal(totalStoragePound);
+        purchaseOrderWrapper.setSalesPoundTotal(totalSalesPound);
         return purchaseOrderWrapper;
     }
 

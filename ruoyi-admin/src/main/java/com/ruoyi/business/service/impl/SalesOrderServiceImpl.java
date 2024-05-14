@@ -1,10 +1,8 @@
 package com.ruoyi.business.service.impl;
 
-import com.ruoyi.business.domain.Container;
-import com.ruoyi.business.domain.OutboundOrder;
-import com.ruoyi.business.domain.SalesOrder;
-import com.ruoyi.business.domain.StorageOrder;
+import com.ruoyi.business.domain.*;
 import com.ruoyi.business.domain.request.body.ContainerQuery;
+import com.ruoyi.business.domain.request.body.PurchaseOrderWrapper;
 import com.ruoyi.business.domain.request.body.SalesOrderWrapper;
 import com.ruoyi.business.mapper.*;
 import com.ruoyi.business.service.ISalesOrderService;
@@ -15,10 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
 import javax.annotation.Resource;
-import java.util.Collection;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -51,6 +46,9 @@ public class SalesOrderServiceImpl implements ISalesOrderService {
     @Resource
     private CalculateService calculateService;
 
+    @Resource
+    private PoundMapper poundMapper;
+
     /**
      * 查询销售订单
      *
@@ -70,6 +68,39 @@ public class SalesOrderServiceImpl implements ISalesOrderService {
         salesOrderWrapper.setStorageOrders(storageOrderMapper.selectStorageOrderBySalesId(salesOrderWrapper.getSalesOrderId()));
         salesOrderWrapper.setOutboundOrders(outboundOrderMapper.selectOutboundOrderBySalesId(salesOrderWrapper.getSalesOrderId()));
         calculateService.statisticsSalesOrder(salesOrderWrapper);
+        List<Container> containers = Optional.of(salesOrderWrapper)
+                .map(SalesOrderWrapper::getContainers)
+                .map(Collection::stream)
+                .orElse(Stream.empty())
+                .collect(Collectors.toList());
+        if (containers.isEmpty()) {
+            return salesOrderWrapper;
+        }
+        double totalPortPound= 0.0,totalStoragePound= 0.0,totalSalesPound = 0.0;
+        for (Container container : containers) {
+            List<Pound> pounds = poundMapper.selectPoundByContainerId(container.getContainerId());
+            if (pounds == null || pounds.isEmpty()) {
+                continue;
+            }
+            totalStoragePound += pounds.stream()
+                    .filter(pound -> "0".equals(pound.getPoundType()))
+                    .max(Comparator.comparing(Pound::getPoundDate))
+                    .map(Pound::getPoundWeight)
+                    .orElse(0.0);
+            totalPortPound += pounds.stream()
+                    .filter(pound -> "1".equals(pound.getPoundType()))
+                    .max(Comparator.comparing(Pound::getPoundDate))
+                    .map(Pound::getPoundWeight)
+                    .orElse(0.0);
+            totalSalesPound += pounds.stream()
+                    .filter(pound -> "2".equals(pound.getPoundType()))
+                    .max(Comparator.comparing(Pound::getPoundDate))
+                    .map(Pound::getPoundWeight)
+                    .orElse(0.0);
+        }
+        salesOrderWrapper.setPortPoundTotal(totalPortPound);
+        salesOrderWrapper.setStoragePoundTotal(totalStoragePound);
+        salesOrderWrapper.setSalesPoundTotal(totalSalesPound);
         return salesOrderWrapper;
     }
 
