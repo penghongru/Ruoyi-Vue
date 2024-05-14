@@ -128,7 +128,7 @@ public class Container extends BaseEntity {
 
     @Excel(name = "应收货款")
     @ApiModelProperty(value = "应收货款")
-    private String receiveFeeInfo;
+    private String receiveFeeinfo;
 
     public void setContainerId(Long containerId) {
         this.containerId = containerId;
@@ -277,12 +277,12 @@ public class Container extends BaseEntity {
     public String getFeeInfo() {
         return feeInfo;
     }
-    public void setReceiveFeeInfo(String receiveFeeInfo) {
-        this.receiveFeeInfo = receiveFeeInfo;
+    public void setReceiveFeeinfo(String receiveFeeinfo) {
+        this.receiveFeeinfo = receiveFeeinfo;
     }
 
-    public String getReceiveFeeInfo() {
-        return receiveFeeInfo;
+    public String getReceiveFeeinfo() {
+        return receiveFeeinfo;
     }
 
     @Override
@@ -309,7 +309,7 @@ public class Container extends BaseEntity {
                 .append("salesDeduction", getSalesDeduction())
                 .append("salesDeductionReason", getSalesDeductionReason())
                 .append("feeInfo", getFeeInfo())
-                .append("receiveFeeInfo", getReceiveFeeInfo())
+                .append("receiveFeeInfo", getReceiveFeeinfo())
                 .append("remark", getRemark())
                 .append("createBy", getCreateBy())
                 .append("createTime", getCreateTime())
