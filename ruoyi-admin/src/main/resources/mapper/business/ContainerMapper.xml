@@ -26,7 +26,7 @@
         <result property="salesDeduction"    column="sales_deduction"    />
         <result property="salesDeductionReason"    column="sales_deduction_reason"    />
         <result property="feeInfo"    column="feeInfo"    />
-        <result property="receiveFeeinfo"    column="receive_feeInfo"    />
+        <result property="receiveFeeInfo"    column="receive_feeInfo"    />
         <result property="remark"    column="remark"    />
         <result property="createBy"    column="create_by"    />
         <result property="createTime"    column="create_time"    />
@@ -41,6 +41,29 @@
     <select id="selectContainerList" parameterType="Container" resultMap="ContainerResult">
         <include refid="selectContainerVo"/>
         <where>
+            <if test="purchaseOrderId != null || storageOrderId != null  || outboundOrderId != null || transportOrderId != null ||salesOrderId != null ">
+                and container_id in (
+                <if test="purchaseOrderId != null ">
+                    select container_id from jiayuhua_rel_container_purchase where purchase_id = #{purchaseOrderId}
+                </if>
+                <if test="storageOrderId != null ">
+                    <if test="purchaseOrderId != null">union</if>
+                    select container_id from jiayuhua_rel_container_storage where storage_id = #{storageOrderId}
+                </if>
+                <if test="outboundOrderId != null ">
+                    <if test="purchaseOrderId != null and storageOrderId != null">union</if>
+                     select container_id from jiayuhua_rel_container_outbound where outbound_id = #{outboundOrderId}
+                </if>
+                <if test="transportOrderId != null ">
+                    <if test="purchaseOrderId != null and storageOrderId != null  and outboundOrderId != null">union</if>
+                     select container_id from jiayuhua_rel_container_transport where transport_id = #{transportOrderId}
+                </if>
+                <if test="salesOrderId != null ">
+                    <if test="purchaseOrderId != null and storageOrderId != null  and outboundOrderId != null and transportOrderId != null">union</if>
+                     select container_id from jiayuhua_rel_container_sales where sales_id = #{salesOrderId}
+                </if>
+                )
+            </if>
             <if test="containerNo != null  and containerNo != ''"> and container_no = #{containerNo}</if>
             <if test="containerType != null  and containerType != ''"> and container_type = #{containerType}</if>
             <if test="sealNumber != null  and sealNumber != ''"> and seal_number = #{sealNumber}</if>
@@ -69,6 +92,10 @@
     <select id="selectContainerByContainerId" parameterType="Long" resultMap="ContainerResult">
         <include refid="selectContainerVo"/>
         where container_id = #{containerId}
+    </select>
+    <select id="selectContainerByPurchaseOrderId" parameterType="Long" resultMap="ContainerResult">
+        <include refid="selectContainerVo"/>
+        where container_id in (select container_id from jiayuhua_rel_container_purchase where purchase_id = #{purchaseOrderId})
     </select>
 
     <insert id="insertContainer" parameterType="Container" useGeneratedKeys="true" keyProperty="containerId">
@@ -130,6 +157,41 @@
             <if test="updateTime != null">#{updateTime},</if>
         </trim>
     </insert>
+    <insert id="addPurchase">
+        insert into jiayuhua_rel_container_purchase (container_id, purchase_id, create_time)
+        values
+        <foreach collection="purchaseOrderIds" item="purchaseOrderId" separator=",">
+            (#{containerId},#{purchaseOrderId},now())
+        </foreach>
+    </insert>
+    <insert id="addStorage">
+        insert into jiayuhua_rel_container_storage (container_id, storage_id, create_time)
+        values
+        <foreach collection="storageOrderIds" item="storageOrderId" separator=",">
+            (#{containerId},#{storageOrderId},now())
+        </foreach>
+    </insert>
+    <insert id="addOutbound">
+        insert into jiayuhua_rel_container_outbound (container_id, outbound_id, create_time)
+        values
+        <foreach collection="outboundOrderIds" item="outboundOrderId" separator=",">
+            (#{containerId},#{outboundOrderId},now())
+        </foreach>
+    </insert>
+    <insert id="addTransport">
+        insert into jiayuhua_rel_container_transport (container_id, transport_id, create_time)
+        values
+        <foreach collection="transportIds" item="transportId" separator=",">
+            (#{containerId},#{transportId},now())
+        </foreach>
+    </insert>
+    <insert id="addSales">
+        insert into jiayuhua_rel_container_sales (container_id, sales_id, create_time)
+        values
+        <foreach collection="salesOrderIds" item="salesOrderId" separator=",">
+            (#{containerId},#{salesOrderId},now())
+        </foreach>
+    </insert>
 
     <update id="updateContainer" parameterType="Container">
         update jiayuhua_container
@@ -154,7 +216,7 @@
             <if test="salesDeduction != null">sales_deduction = #{salesDeduction},</if>
             <if test="salesDeductionReason != null">sales_deduction_reason = #{salesDeductionReason},</if>
             <if test="feeInfo != null">feeInfo = #{feeInfo},</if>
-            <if test="receiveFeeinfo != null">receive_feeInfo = #{receiveFeeinfo},</if>
+            <if test="receiveFeeInfo != null">receive_feeInfo = #{receiveFeeInfo},</if>
             <if test="remark != null">remark = #{remark},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>
@@ -162,6 +224,15 @@
             <if test="updateTime != null">update_time = #{updateTime},</if>
         </trim>
         where container_id = #{containerId}
+    </update>
+    <update id="updateContainerStatusBatch">
+        update jiayuhua_container
+        set container_type = #{status}
+        where container_id in
+        <foreach collection="ids" item="containerId" open="(" separator="," close=")">
+            #{containerId}
+        </foreach>
+
     </update>
 
     <delete id="deleteContainerByContainerId" parameterType="Long">
@@ -173,5 +244,20 @@
         <foreach item="containerId" collection="array" open="(" separator="," close=")">
             #{containerId}
         </foreach>
+    </delete>
+    <delete id="deletePurchase">
+        delete from jiayuhua_rel_container_purchase where container_id = #{containerId}
+    </delete>
+    <delete id="deleteStorage">
+        delete from jiayuhua_rel_container_storage where container_id = #{containerId}
+    </delete>
+    <delete id="deleteOutbound">
+        delete from jiayuhua_rel_container_outbound where container_id = #{containerId}
+    </delete>
+    <delete id="deleteTransport">
+        delete from jiayuhua_rel_container_transport where container_id = #{containerId}
+    </delete>
+    <delete id="deleteSales">
+        delete from jiayuhua_rel_container_sales where container_id = #{containerId}
     </delete>
 </mapper>
