@@ -13,7 +13,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 集装箱对象 jiayuhua_container
  *
  * @author hongru
- * @date 2024-05-09
+ * @date 2024-05-14
  */
 @ApiModel(value = "集装箱")
 public class Container extends BaseEntity {
@@ -89,6 +89,22 @@ public class Container extends BaseEntity {
     @Excel(name = "提货日期", width = 30, dateFormat = "yyyy-MM-dd")
     @ApiModelProperty(value = "提货日期")
     private Date pickDate;
+
+    @Excel(name = "是否采购扣款")
+    @ApiModelProperty(value = "是否采购扣款")
+    private String purchaseDeduction;
+
+    @Excel(name = "采购扣款原因")
+    @ApiModelProperty(value = "采购扣款原因")
+    private String purchaseDeductionReason;
+
+    @Excel(name = "是否销售扣款")
+    @ApiModelProperty(value = "是否销售扣款")
+    private String salesDeduction;
+
+    @Excel(name = "销售扣款原因")
+    @ApiModelProperty(value = "销售扣款原因")
+    private String salesDeductionReason;
 
     @Excel(name = "费用信息")
     @ApiModelProperty(value = "费用信息")
@@ -226,6 +242,34 @@ public class Container extends BaseEntity {
     public Date getPickDate() {
         return pickDate;
     }
+    public void setPurchaseDeduction(String purchaseDeduction) {
+        this.purchaseDeduction = purchaseDeduction;
+    }
+
+    public String getPurchaseDeduction() {
+        return purchaseDeduction;
+    }
+    public void setPurchaseDeductionReason(String purchaseDeductionReason) {
+        this.purchaseDeductionReason = purchaseDeductionReason;
+    }
+
+    public String getPurchaseDeductionReason() {
+        return purchaseDeductionReason;
+    }
+    public void setSalesDeduction(String salesDeduction) {
+        this.salesDeduction = salesDeduction;
+    }
+
+    public String getSalesDeduction() {
+        return salesDeduction;
+    }
+    public void setSalesDeductionReason(String salesDeductionReason) {
+        this.salesDeductionReason = salesDeductionReason;
+    }
+
+    public String getSalesDeductionReason() {
+        return salesDeductionReason;
+    }
     public void setFeeInfo(String feeInfo) {
         this.feeInfo = feeInfo;
     }
@@ -260,6 +304,10 @@ public class Container extends BaseEntity {
                 .append("packageDate", getPackageDate())
                 .append("arrivalDate", getArrivalDate())
                 .append("pickDate", getPickDate())
+                .append("purchaseDeduction", getPurchaseDeduction())
+                .append("purchaseDeductionReason", getPurchaseDeductionReason())
+                .append("salesDeduction", getSalesDeduction())
+                .append("salesDeductionReason", getSalesDeductionReason())
                 .append("feeInfo", getFeeInfo())
                 .append("receiveFeeInfo", getReceiveFeeinfo())
                 .append("remark", getRemark())
