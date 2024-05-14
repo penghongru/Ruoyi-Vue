@@ -255,6 +255,11 @@
               <el-input v-model="form.containerNo" placeholder="请输入集装箱编号"/>
             </el-form-item>
           </el-col>
+          <el-col :span="6">
+            <el-form-item label="封号" prop="sealNumber" :style="inputWidth">
+              <el-input v-model="form.sealNumber" placeholder="请输入集装箱封号"/>
+            </el-form-item>
+          </el-col>
 
           <el-col :span="6">
             <el-form-item label="商品名称" prop="productName" :style="inputWidth">
@@ -283,27 +288,12 @@
           </el-col>
 
         </el-row>
-        <el-row :gutter="15">
+        <el-row :gutter="20">
           <el-col :span="6">
-            <el-form-item label="封号" prop="sealNumber" :style="inputWidth">
-              <el-input v-model="form.sealNumber" placeholder="请输入集装箱封号"/>
+            <el-form-item label="商品销售价" prop="productSalesPrice" :style="inputWidth">
+              <el-input v-model="form.productSalesPrice" placeholder="请输入商品销售价"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
-            <el-form-item label="装货地点" prop="loadingSpot" :style="inputWidth">
-              <el-input v-model="form.loadingSpot" placeholder="请输入装货地点"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <div @click="selectUserClick('0')">
-              <el-form-item label="监装人" prop="packingSupervisor" :style="inputWidth">
-                <el-input v-model="form.packingSupervisor" placeholder="请输入监装人"/>
-              </el-form-item>
-            </div>
-
-          </el-col>
-        </el-row>
-        <el-row :gutter="15">
           <el-col :span="6">
             <el-form-item label="商品数量" prop="productCount" :style="inputWidth">
               <el-input v-model="form.productCount" placeholder="请输入商品数量"/>
@@ -316,14 +306,14 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="商品销售价" prop="productSalesPrice" :style="inputWidth">
-              <el-input v-model="form.productSalesPrice" placeholder="请输入商品销售价"/>
+            <el-form-item label="装货地点" prop="loadingSpot" :style="inputWidth">
+              <el-input v-model="form.loadingSpot" placeholder="请输入装货地点"/>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row>
           <el-col :span="6">
-            <el-form-item label="装修日期" prop="packageDate">
+            <el-form-item label="装箱日期" prop="packageDate">
               <el-date-picker v-model="form.packageDate"
                               clearable
                               placeholder="请选择我司入库时间"
@@ -352,7 +342,69 @@
               </el-date-picker>
             </el-form-item>
           </el-col>
+          <el-col :span="6">
+            <div @click="selectUserClick('0')">
+              <el-form-item label="监装人" prop="packingSupervisor" :style="inputWidth">
+                <el-input v-model="form.packingSupervisor" placeholder="请输入监装人"/>
+              </el-form-item>
+            </div>
+          </el-col>
+        </el-row>
 
+        <el-row :gutter="20">
+          <el-col :span="6">
+            <el-form-item label="采购扣款" prop="purchaseDeduction" :style="inputWidth">
+
+              <el-select v-model="form.purchaseDeduction" clearable>
+                <el-option
+                  v-for="dict in dict.type.sys_yes_no"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                />
+              </el-select>
+              <!--              <el-input v-model="form.purchaseDeduction" placeholder="是否采购扣款"/>-->
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="采购扣款原因" prop="purchaseDeductionReason" :style="inputWidth">
+              <el-select v-model="form.purchaseDeductionReason" clearable>
+                <el-option
+                  v-for="dict in dict.type.jiayuhua_reason_deduction"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                />
+              </el-select>
+
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="销售扣款" prop="salesDeduction" :style="inputWidth">
+              <el-select v-model="form.salesDeduction" clearable>
+                <el-option
+                  v-for="dict in dict.type.sys_yes_no"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                />
+              </el-select>
+
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="销售扣款原因" prop="salesDeductionReason" :style="inputWidth">
+              <el-select v-model="form.salesDeductionReason" clearable>
+                <el-option
+                  v-for="dict in dict.type.jiayuhua_reason_deduction"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                />
+              </el-select>
+
+            </el-form-item>
+          </el-col>
         </el-row>
         <el-row :gutter="20">
           <el-col :span="20">
@@ -441,7 +493,7 @@
                                  :containerNo="this.form.containerNo"
             ></Container_exception>
           </el-tab-pane>
-          <el-tab-pane label="扣款费用" name="sumFeeInfos">
+          <el-tab-pane label="费用信息" name="sumFeeInfos">
             <fee-edit ref="feeInfo" :fee-template="feeTemplate"/>
           </el-tab-pane>
           <el-tab-pane label="费用统计" name="expenseStatistics">
@@ -589,7 +641,7 @@ export default {
     ContainerData: Array,
 
   },
-  dicts: ['jiayuhua_container_status'],
+  dicts: ['jiayuhua_container_status', 'jiayuhua_reason_deduction', 'sys_yes_no'],
   data() {
     return {
       dialog: {
@@ -763,6 +815,10 @@ export default {
         packingSupervisor: null,//监装人
         loadingSpotId: null,//装货地点id
         loadingSpot: null,//装货地点
+        purchaseDeduction: null,//	是否采购扣款
+        purchaseDeductionReason: null,//	采购扣款原因
+        salesDeduction: null,//是否销售扣款
+        salesDeductionReason: null,//销售扣款原因
         remark: null,
         createBy: null,
         createTime: null,
@@ -963,6 +1019,7 @@ export default {
     getTemplate() {
       getContainerTemplate().then(response => {
         this.feeTemplate = response.data
+        console.log('费用模板', response.data)
         this.defaultFeeInfoList = this.feeTemplate.feeInfoList;
       })
     },

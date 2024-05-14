@@ -60,3 +60,21 @@ export function delCompany(companyId) {
     method: 'delete'
   })
 }
+
+// 查询仓储库存列表
+export function listInventory(query) {
+  return request({
+    url: '/business/company/stock/list',
+    method: 'get',
+    params: query
+  })
+}
+
+// 查询公司收款信息列表
+export function listReceive(query) {
+  return request({
+    url: '/business/company/receive/list',
+    method: 'get',
+    params: query
+  })
+}
