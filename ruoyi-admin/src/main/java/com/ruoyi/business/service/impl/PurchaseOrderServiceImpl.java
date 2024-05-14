@@ -57,6 +57,36 @@ public class PurchaseOrderServiceImpl implements IPurchaseOrderService {
         purchaseOrderWrapper.setFinanceAgreements(financeAgreementMapper.selectFinanceAgreementByPurchaseOrderId(purchaseOrderId));
         purchaseOrderWrapper.setStorageOrders(storageOrderMapper.selectStorageOrderByPurchaseOrderId(purchaseOrderId));
         calculateService.statisticsPurchaseOrder(purchaseOrderWrapper);
+        List<Container> containers = Optional.of(purchaseOrderWrapper)
+                .map(PurchaseOrderWrapper::getContainers)
+                .map(Collection::stream)
+                .orElse(Stream.empty())
+                .collect(Collectors.toList());
+        if (containers.isEmpty()) {
+            return purchaseOrderWrapper;
+        }
+        double totalPortPound= 0.0,totalStoragePound= 0.0,totalSalesPound = 0.0;
+        for (Container container : containers) {
+            List<Pound> pounds = poundMapper.selectPoundByContainerId(container.getContainerId());
+            if (pounds == null || pounds.isEmpty()) {
+                continue;
+            }
+            totalStoragePound += pounds.stream()
+                    .filter(pound -> "0".equals(pound.getPoundType()))
+                    .max(Comparator.comparing(Pound::getPoundDate))
+                    .map(Pound::getPoundWeight)
+                    .orElse(0.0);
+            totalPortPound += pounds.stream()
+                    .filter(pound -> "1".equals(pound.getPoundType()))
+                    .max(Comparator.comparing(Pound::getPoundDate))
+                    .map(Pound::getPoundWeight)
+                    .orElse(0.0);
+            totalSalesPound += pounds.stream()
+                    .filter(pound -> "2".equals(pound.getPoundType()))
+                    .max(Comparator.comparing(Pound::getPoundDate))
+                    .map(Pound::getPoundWeight)
+                    .orElse(0.0);
+        }
         return purchaseOrderWrapper;
     }
 

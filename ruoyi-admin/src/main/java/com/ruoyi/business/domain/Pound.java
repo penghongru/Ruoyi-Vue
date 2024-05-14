@@ -46,7 +46,7 @@ public class Pound extends BaseEntity {
 
     @Excel(name = "磅重数量")
     @ApiModelProperty(value = "磅重数量")
-    private Long poundWeight;
+    private Double poundWeight;
 
     @Excel(name = "磅重异常")
     @ApiModelProperty(value = "磅重异常")
@@ -116,11 +116,11 @@ public class Pound extends BaseEntity {
         this.poundDate = poundDate;
     }
 
-    public Long getPoundWeight() {
+    public Double getPoundWeight() {
         return poundWeight;
     }
 
-    public void setPoundWeight(Long poundWeight) {
+    public void setPoundWeight(Double poundWeight) {
         this.poundWeight = poundWeight;
     }
 
