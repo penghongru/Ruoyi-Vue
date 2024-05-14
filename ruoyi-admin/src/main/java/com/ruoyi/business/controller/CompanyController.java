@@ -39,6 +39,7 @@ public class CompanyController extends BaseController {
     /**
      * 查询库存统计列表
      */
+    @ApiOperation("查询公司收款信息列表")
     @GetMapping("/receive/list")
     public TableDataInfo receiveList(Company company) {
         startPage();
@@ -48,6 +49,7 @@ public class CompanyController extends BaseController {
     /**
      * 查询库存统计列表
      */
+    @ApiOperation("查询仓库库存列表")
     @GetMapping("/stock/list")
     public TableDataInfo stockList(Company company) {
         startPage();
