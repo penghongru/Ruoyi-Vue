@@ -53,6 +53,7 @@ public class PurchaseOrderServiceImpl implements IPurchaseOrderService {
         PurchaseOrder purchaseOrder = purchaseOrderMapper.selectPurchaseOrderByPurchaseOrderId(purchaseOrderId);
         PurchaseOrderWrapper purchaseOrderWrapper = new PurchaseOrderWrapper();
         purchaseOrderWrapper.copySource(purchaseOrder);
+        purchaseOrderWrapper.setContainers(containerMapper.selectContainerByPurchaseOrderId(purchaseOrderId));
         purchaseOrderWrapper.setFinanceAgreements(financeAgreementMapper.selectFinanceAgreementByPurchaseOrderId(purchaseOrderId));
         purchaseOrderWrapper.setStorageOrders(storageOrderMapper.selectStorageOrderByPurchaseOrderId(purchaseOrderId));
         calculateService.statisticsPurchaseOrder(purchaseOrderWrapper);
@@ -96,38 +97,6 @@ public class PurchaseOrderServiceImpl implements IPurchaseOrderService {
         purchaseOrderWrapper.setStoragePoundTotal(totalStoragePound);
         purchaseOrderWrapper.setSalesPoundTotal(totalSalesPound);
         return purchaseOrderWrapper;
-    }
-
-    private void sumPoundInfo(PurchaseOrderWrapper purchaseOrder) {
-        List<ContainerWrapper> containers = Optional.of(purchaseOrder)
-                .map(PurchaseOrderWrapper::getContainers)
-                .map(Collection::stream)
-                .orElse(Stream.empty())
-                .map(ContainerWrapper::new)
-                .peek(containerWrapper -> {
-                    Pound poundQuery = new Pound();
-                    poundQuery.setContainerId(containerWrapper.getContainerId());
-                    containerWrapper.setPounds(poundMapper.selectPoundList(poundQuery));
-                })
-                .collect(Collectors.toList());
-        purchaseOrder.setStoragePoundTotal(containers.stream()
-                .map(ContainerWrapper::getPounds)
-                .flatMap(Collection::stream)
-                .filter(pound -> "0".equals(pound.getPoundType()))
-                .mapToDouble(Pound::getPoundWeight)
-                .sum());
-        purchaseOrder.setPortPoundTotal(containers.stream()
-                .map(ContainerWrapper::getPounds)
-                .flatMap(Collection::stream)
-                .filter(pound -> "1".equals(pound.getPoundType()))
-                .mapToDouble(Pound::getPoundWeight)
-                .sum());
-        purchaseOrder.setSalesPoundTotal(containers.stream()
-                .map(ContainerWrapper::getPounds)
-                .flatMap(Collection::stream)
-                .filter(pound -> "2".equals(pound.getPoundType()))
-                .mapToDouble(Pound::getPoundWeight)
-                .sum());
     }
 
     /**
