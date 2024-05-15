@@ -6,6 +6,8 @@
 
     <resultMap type="AccountDetail" id="AccountDetailResult">
         <result property="accountDetailId"    column="account_detail_id"    />
+        <result property="detailType"    column="detail_type"    />
+        <result property="billId"    column="bill_id"    />
         <result property="paymentAccount"    column="payment_account"    />
         <result property="paymentName"    column="payment_name"    />
         <result property="receiveAccount"    column="receive_account"    />
@@ -20,12 +22,14 @@
     </resultMap>
 
     <sql id="selectAccountDetailVo">
-        select account_detail_id, payment_account, payment_name, receive_account, receive_name, amount, current_balance, remark, create_by, create_time, update_by, update_time from jiayuhua_account_detail
+        select account_detail_id, detail_type, bill_id, payment_account, payment_name, receive_account, receive_name, amount, current_balance, remark, create_by, create_time, update_by, update_time from jiayuhua_account_detail
     </sql>
 
     <select id="selectAccountDetailList" parameterType="AccountDetail" resultMap="AccountDetailResult">
         <include refid="selectAccountDetailVo"/>
         <where>
+            <if test="detailType != null  and detailType != ''"> and detail_type = #{detailType}</if>
+            <if test="billId != null "> and bill_id = #{billId}</if>
             <if test="paymentAccount != null  and paymentAccount != ''"> and payment_account like concat('%', #{paymentAccount}, '%')</if>
             <if test="paymentName != null  and paymentName != ''"> and payment_name like concat('%', #{paymentName}, '%')</if>
             <if test="receiveAccount != null  and receiveAccount != ''"> and receive_account like concat('%', #{receiveAccount}, '%')</if>
@@ -44,6 +48,8 @@
     <insert id="insertAccountDetail" parameterType="AccountDetail" useGeneratedKeys="true" keyProperty="accountDetailId">
         insert into jiayuhua_account_detail
         <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="detailType != null">detail_type,</if>
+            <if test="billId != null">bill_id,</if>
             <if test="paymentAccount != null">payment_account,</if>
             <if test="paymentName != null">payment_name,</if>
             <if test="receiveAccount != null">receive_account,</if>
@@ -57,6 +63,8 @@
             <if test="updateTime != null">update_time,</if>
         </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="detailType != null">#{detailType},</if>
+            <if test="billId != null">#{billId},</if>
             <if test="paymentAccount != null">#{paymentAccount},</if>
             <if test="paymentName != null">#{paymentName},</if>
             <if test="receiveAccount != null">#{receiveAccount},</if>
@@ -74,6 +82,8 @@
     <update id="updateAccountDetail" parameterType="AccountDetail">
         update jiayuhua_account_detail
         <trim prefix="SET" suffixOverrides=",">
+            <if test="detailType != null">detail_type = #{detailType},</if>
+            <if test="billId != null">bill_id = #{billId},</if>
             <if test="paymentAccount != null">payment_account = #{paymentAccount},</if>
             <if test="paymentName != null">payment_name = #{paymentName},</if>
             <if test="receiveAccount != null">receive_account = #{receiveAccount},</if>

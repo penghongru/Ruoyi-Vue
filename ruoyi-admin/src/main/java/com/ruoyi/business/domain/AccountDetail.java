@@ -11,7 +11,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 账户明细对象 jiayuhua_account_detail
  *
  * @author hongru
- * @date 2024-05-09
+ * @date 2024-05-15
  */
 @ApiModel(value = "账户明细")
 public class AccountDetail extends BaseEntity {
@@ -19,6 +19,14 @@ public class AccountDetail extends BaseEntity {
 
     @ApiModelProperty(value = "账户明细ID")
     private Long accountDetailId;
+
+    @Excel(name = "流水类型: 0-收款;1-付款")
+    @ApiModelProperty(value = "流水类型: 0-收款;1-付款")
+    private String detailType;
+
+    @Excel(name = "收款/付款单id")
+    @ApiModelProperty(value = "收款/付款单id")
+    private Long billId;
 
     @Excel(name = "付款账户")
     @ApiModelProperty(value = "付款账户")
@@ -50,6 +58,20 @@ public class AccountDetail extends BaseEntity {
 
     public Long getAccountDetailId() {
         return accountDetailId;
+    }
+    public void setDetailType(String detailType) {
+        this.detailType = detailType;
+    }
+
+    public String getDetailType() {
+        return detailType;
+    }
+    public void setBillId(Long billId) {
+        this.billId = billId;
+    }
+
+    public Long getBillId() {
+        return billId;
     }
     public void setPaymentAccount(String paymentAccount) {
         this.paymentAccount = paymentAccount;
@@ -98,6 +120,8 @@ public class AccountDetail extends BaseEntity {
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
                 .append("accountDetailId", getAccountDetailId())
+                .append("detailType", getDetailType())
+                .append("billId", getBillId())
                 .append("paymentAccount", getPaymentAccount())
                 .append("paymentName", getPaymentName())
                 .append("receiveAccount", getReceiveAccount())
