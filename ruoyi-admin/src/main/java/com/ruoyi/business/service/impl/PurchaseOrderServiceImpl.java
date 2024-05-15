@@ -53,7 +53,6 @@ public class PurchaseOrderServiceImpl implements IPurchaseOrderService {
         PurchaseOrder purchaseOrder = purchaseOrderMapper.selectPurchaseOrderByPurchaseOrderId(purchaseOrderId);
         PurchaseOrderWrapper purchaseOrderWrapper = new PurchaseOrderWrapper();
         purchaseOrderWrapper.copySource(purchaseOrder);
-        purchaseOrderWrapper.setContainers(containerMapper.selectContainerByPurchaseOrderId(purchaseOrderId));
         purchaseOrderWrapper.setFinanceAgreements(financeAgreementMapper.selectFinanceAgreementByPurchaseOrderId(purchaseOrderId));
         purchaseOrderWrapper.setStorageOrders(storageOrderMapper.selectStorageOrderByPurchaseOrderId(purchaseOrderId));
         calculateService.statisticsPurchaseOrder(purchaseOrderWrapper);
@@ -71,22 +70,28 @@ public class PurchaseOrderServiceImpl implements IPurchaseOrderService {
             if (pounds == null || pounds.isEmpty()) {
                 continue;
             }
-            totalStoragePound += pounds.stream()
+            Double storagePound = pounds.stream()
                     .filter(pound -> "0".equals(pound.getPoundType()))
                     .max(Comparator.comparing(Pound::getPoundDate))
                     .map(Pound::getPoundWeight)
                     .orElse(0.0);
-            totalPortPound += pounds.stream()
+            totalStoragePound += storagePound;
+            Double portPound = pounds.stream()
                     .filter(pound -> "1".equals(pound.getPoundType()))
                     .max(Comparator.comparing(Pound::getPoundDate))
                     .map(Pound::getPoundWeight)
                     .orElse(0.0);
+            if (Math.abs(storagePound - portPound) / storagePound > 0.002) {
+                container.setPoundException("0");
+            }
+            totalPortPound += portPound;
             totalSalesPound += pounds.stream()
                     .filter(pound -> "2".equals(pound.getPoundType()))
                     .max(Comparator.comparing(Pound::getPoundDate))
                     .map(Pound::getPoundWeight)
                     .orElse(0.0);
         }
+        purchaseOrderWrapper.setContainers(containers);
         purchaseOrderWrapper.setPortPoundTotal(totalPortPound);
         purchaseOrderWrapper.setStoragePoundTotal(totalStoragePound);
         purchaseOrderWrapper.setSalesPoundTotal(totalSalesPound);

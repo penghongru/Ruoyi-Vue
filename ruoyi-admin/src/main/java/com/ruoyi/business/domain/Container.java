@@ -19,6 +19,9 @@ import com.ruoyi.common.core.domain.BaseEntity;
 public class Container extends BaseEntity {
     private static final long serialVersionUID = 1L;
 
+    @ApiModelProperty(value = "磅重异常: 0-磅差过大")
+    private String poundException = "-1";
+
     @ApiModelProperty(value = "目的港口id")
     private Long targetId;
 
@@ -316,5 +319,13 @@ public class Container extends BaseEntity {
                 .append("updateBy", getUpdateBy())
                 .append("updateTime", getUpdateTime())
                 .toString();
+    }
+
+    public String getPoundException() {
+        return poundException;
+    }
+
+    public void setPoundException(String poundException) {
+        this.poundException = poundException;
     }
 }
