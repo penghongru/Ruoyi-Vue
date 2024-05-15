@@ -232,7 +232,7 @@
     <delete id="deleteStorage">
         delete from jiayuhua_rel_purchase_storage
         where
-        purchase_order_id = #{purchaseOrderId}
+        purchase_id = #{purchaseOrderId}
         <if test="storageIds != null">
             and finance_agreement_id in
             <foreach collection="storageIds" open="(" close=")" separator="," item="storageId">
