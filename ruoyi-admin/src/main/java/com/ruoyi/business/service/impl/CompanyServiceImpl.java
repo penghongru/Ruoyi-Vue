@@ -13,10 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -85,7 +82,7 @@ public class CompanyServiceImpl implements ICompanyService {
                 .map(Collection::stream)
                 .orElse(Stream.empty())
                 .map(StorageStock::new)
-                .peek(storageStock -> storageStock.setProductStocks(selectProductStockList(company.getCompanyId())))
+                .peek(storageStock -> storageStock.setProductStocks(selectProductStockList(storageStock.getCompanyId())))
                 .collect(Collectors.toList());
     }
 
@@ -94,10 +91,11 @@ public class CompanyServiceImpl implements ICompanyService {
                 .map(Collection::stream)
                 .orElse(Stream.empty())
                 .map(StorageStock.ProductStock::new)
+                .filter(stock -> Objects.nonNull(stock.getProductId()))
                 .peek(productStock -> productStock.setStock(
-                        storageOrderMapper.selectStorageProductStock(companyId,productStock.getProductId())
+                        Optional.ofNullable(storageOrderMapper.selectStorageProductStock(companyId, productStock.getProductId())).orElse(0.0)
                         -
-                        outboundOrderMapper.selectOutboundProductStock(companyId,productStock.getProductId())
+                        Optional.ofNullable(outboundOrderMapper.selectOutboundProductStock(companyId, productStock.getProductId())).orElse(0.0)
                 ))
                 .collect(Collectors.toList());
     }
