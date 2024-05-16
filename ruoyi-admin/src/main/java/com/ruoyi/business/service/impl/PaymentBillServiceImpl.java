@@ -89,8 +89,11 @@ public class PaymentBillServiceImpl implements IPaymentBillService {
             if (CollectionUtils.isEmpty(paymentBills)) {
                 insertPaymentBill(paymentBill);
             } else {
-                paymentBill.setPaymentBillId(paymentBills.get(0).getPaymentBillId());
-                paymentBillMapper.updatePaymentBill(paymentBill);
+                PaymentBill oldBill = paymentBills.get(0);
+                if (!"2".equals(oldBill.getPaymentStatus())) {
+                    paymentBill.setPaymentBillId(paymentBills.get(0).getPaymentBillId());
+                    paymentBillMapper.updatePaymentBill(paymentBill);
+                }
             }
             count++;
         }
