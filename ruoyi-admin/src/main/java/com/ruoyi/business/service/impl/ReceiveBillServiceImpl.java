@@ -39,6 +39,7 @@ public class ReceiveBillServiceImpl implements IReceiveBillService {
         String originName = Optional.ofNullable(salesOrderWrapper).map(SalesOrder::getSalesOrderNo).orElse(StringUtils.EMPTY);
         List<SumFeeInfo> sumSalesFeeInfos = Optional.ofNullable(salesOrderWrapper).map(SalesOrderWrapper::getSumSalesFeeInfos).orElse(Collections.emptyList());
         Map<Long, List<SumFeeInfo>> sumFeeInfoMap = sumSalesFeeInfos.stream()
+                .filter(feeInfo -> !"总计".equals(feeInfo.getFeeName()))
                 .collect(Collectors.groupingBy(SumFeeInfo::getOriginId));
         int count = 0;
         for (List<SumFeeInfo> sumFeeInfos : sumFeeInfoMap.values()) {
