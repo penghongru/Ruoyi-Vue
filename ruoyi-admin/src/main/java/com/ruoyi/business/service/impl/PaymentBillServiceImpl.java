@@ -85,11 +85,12 @@ public class PaymentBillServiceImpl implements IPaymentBillService {
             paymentBill.setCompanyId(sumFeeInfos.stream().findFirst().map(SumFeeInfo::getOriginId).orElse(0L));
             paymentBill.setCompanyName(sumFeeInfos.stream().findFirst().map(SumFeeInfo::getOriginName).orElse(StringUtils.EMPTY));
             List<PaymentBill> paymentBills = paymentBillMapper.selectPaymentBillList(paymentBill);
+            paymentBill.setTotalAmount(sumFeeInfos.stream().mapToDouble(SumFeeInfo::getValue).sum());
             if (CollectionUtils.isEmpty(paymentBills)) {
-                paymentBill.setTotalAmount(sumFeeInfos.stream().mapToDouble(SumFeeInfo::getValue).sum());
                 insertPaymentBill(paymentBill);
             } else {
-                refreshFeeInfo(paymentBill);
+                paymentBill.setPaymentBillId(paymentBills.get(0).getPaymentBillId());
+                paymentBillMapper.updatePaymentBill(paymentBill);
             }
             count++;
         }
