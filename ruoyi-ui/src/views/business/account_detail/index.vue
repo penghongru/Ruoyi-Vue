@@ -1,6 +1,8 @@
 <template>
   <div class="app-container">
-    <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="100px" size="small">
+    <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="100px" size="small"
+             v-if="QueryButtonStatus==='1'"
+    >
       <el-form-item label="付款账户" prop="paymentAccount">
         <el-input
           v-model="queryParams.paymentAccount"
@@ -39,7 +41,7 @@
       </el-form-item>
     </el-form>
 
-    <el-row :gutter="10" class="mb8">
+    <el-row :gutter="10" class="mb8" v-if="ModifyButtonStatus==='1'">
       <el-col :span="1.5">
         <el-button
           v-hasPermi="['business:account_detail:add']"
@@ -95,8 +97,14 @@
       <el-table-column align="center" label="付款账户名称" prop="paymentName"/>
       <el-table-column align="center" label="收款账户" prop="receiveAccount"/>
       <el-table-column align="center" label="收款账户名称" prop="receiveName"/>
-      <el-table-column align="center" label="金额" prop="amount"/>
-      <el-table-column align="center" class-name="small-padding fixed-width" label="操作">
+      <el-table-column align="center" label="流水类型" prop="detailType">
+        <template v-slot="scope">
+          <dict-tag :options="dict.type.jiayuhua_detail_type" :value="scope.row.detailType"/>
+        </template>
+      </el-table-column>
+      <el-table-column align="center" label="金额/单位￥" prop="amount"/>
+      <el-table-column align="center" class-name="small-padding fixed-width" label="操作"
+                       v-if="ControlsButtonStatus==='1'">
         <template v-slot="scope">
           <el-button
             v-hasPermi="['business:account_detail:edit']"
@@ -154,7 +162,19 @@
         </el-row>
         <el-row :gutter="20">
           <el-col :span="6">
-            <el-form-item label="金额" prop="amount">
+            <el-form-item label="流水类型" prop="detailType">
+              <el-select v-model="form.detailType" clearable>
+                <el-option
+                  v-for="dict in dict.type.	jiayuhua_detail_type"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="金额/￥" prop="amount" class="moneyStyle">
               <el-input v-model="form.amount" placeholder="请输入金额"/>
             </el-form-item>
           </el-col>
@@ -191,7 +211,36 @@ export default {
       type: Boolean,
       default: false,
     },
+    // 操作按钮状态 0/隐藏, 1/显示
+    ControlsButtonStatus: {
+      type: String,
+      default: '1',
+    },
+    //增加按钮状态 0/隐藏, 1/显示
+    AddButtonStatus: {
+      type: String,
+      default: '0',
+    },
+    //修改按钮状态 0/隐藏, 1/显示
+    ModifyButtonStatus: {
+      type: String,
+      default: '1',
+    },
+    //查询按钮状态 0/隐藏, 1/显示
+    QueryButtonStatus: {
+      type: String,
+      default: '1',
+    },
+
+    //是否是原始页面数据 0/否, 1/是
+    originalPage: {
+      type: String,
+      default: '1'
+    },
+
+    accountDetailDate: Array,
   },
+  dicts: ['jiayuhua_detail_type'],
   data() {
     return {
       // 遮罩层
@@ -336,7 +385,24 @@ export default {
       this.download('business/account_detail/export', {
         ...this.queryParams
       }, `account_detail_${new Date().getTime()}.xlsx`)
-    }
+    },
+    isMoney(data) {
+      return data ? true : false
+    },
   }
 };
 </script>
+<!--<style lang="css" scoped>-->
+<!--// 金额样式-->
+<!--.moneyStyle {-->
+<!--  el-input::before {-->
+<!--    content: "￥";-->
+<!--    position: absolute;-->
+<!--    left: 5px;-->
+<!--    top: 0;-->
+<!--    color: #000000;-->
+<!--    font-size: 14px;-->
+<!--  }-->
+
+<!--}-->
+<!--</style>-->

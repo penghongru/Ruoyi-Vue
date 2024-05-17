@@ -87,6 +87,18 @@
           </el-select>
         </template>
       </el-table-column>
+      <el-table-column align="center" label="费用所属" prop="OwnershipExpenses" v-if="OwnershipExpensesShow">
+        <template v-slot="scope">
+          <el-select v-model="scope.row.OwnershipExpenses" placeholder="请选择费用所属" clearable>
+            <el-option
+              v-for="dict in dict.type.jiayuhua_ownership_expenses"
+              :key="dict.value"
+              :label="dict.label"
+              :value="dict.value"
+            />
+          </el-select>
+        </template>
+      </el-table-column>
       <el-table-column align="center" label="计算单位" prop="sumType">
         <template v-slot="scope">
           <el-select v-model="scope.row.sumType" placeholder="请选择计算单位" multiple>
@@ -140,7 +152,12 @@ export default {
       type: Object,
       default: null,
     },
+    OwnershipExpensesShow: {
+      type: Boolean,
+      default: false,
+    }
   },
+  dicts: ['jiayuhua_ownership_expenses'],
   data() {
     return {
       feeInfoList: [],
@@ -218,6 +235,7 @@ export default {
           "feeName": "",
           "sumType": "",
           "feeType": "",
+          "OwnershipExpenses": "",
           "diff": "",
           "originName": null,
           "originId": null,

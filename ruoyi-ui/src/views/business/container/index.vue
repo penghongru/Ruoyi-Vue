@@ -198,6 +198,7 @@
       <el-table-column align="center" label="集装箱封号" prop="sealNumber"/>
       <el-table-column align="center" label="装箱地点" prop="loadingSpot" width="200"/>
       <el-table-column align="center" label="目的港口" prop="targetName" v-if="targetNameDisplayStatus"/>
+      <el-table-column align="center" label="磅重异常" prop="poundException" v-if="poundExceptionDisplayStatus"/>
       <el-table-column align="center" label="监装人" prop="packingSupervisor"/>
       <el-table-column align="center" label="商品名称" prop="productName"/>
       <el-table-column align="center" label="集装箱状态" prop="containerType">
@@ -494,7 +495,7 @@
             ></Container_exception>
           </el-tab-pane>
           <el-tab-pane label="费用信息" name="sumFeeInfos">
-            <fee-edit ref="feeInfo" :fee-template="feeTemplate"/>
+            <fee-edit ref="feeInfo" :OwnershipExpensesShow="true" :fee-template="feeTemplate"/>
           </el-tab-pane>
           <el-tab-pane label="费用统计" name="expenseStatistics">
             <CalculateExpense ref="CalculateExpenseRef"></CalculateExpense>
@@ -609,6 +610,10 @@ export default {
     },
 
     targetNameDisplayStatus: {
+      type: Boolean,
+      default: false,
+    },
+    poundExceptionDisplayStatus: {
       type: Boolean,
       default: false,
     },

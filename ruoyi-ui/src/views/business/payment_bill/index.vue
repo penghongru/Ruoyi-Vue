@@ -157,6 +157,14 @@
       <el-table-column align="center" fixed="right" class-name="small-padding fixed-width" label="操作" width="180">
         <template v-slot="scope">
           <el-button
+            v-hasPermi="['business:account_detail:edit']"
+            icon="el-icon-s-data"
+            size="mini"
+            type="text"
+            @click="handleStatementPayment(scope.row)"
+          >流水
+          </el-button>
+          <el-button
             v-hasPermi="['business:payment_bill:edit']"
             icon="el-icon-edit"
             size="mini"
@@ -261,24 +269,6 @@
               <el-input v-model="form.documenter" placeholder="请输入制单人"/>
             </el-form-item>
           </el-col>
-
-          <el-col :span="6">
-            <el-form-item label="来源" prop="originName">
-              <el-input v-model="form.originName" placeholder="请输入来源名称"/>
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row :gutter="10">
-          <el-col :span="6">
-            <el-form-item label="总金额" prop="totalAmount">
-              <el-input v-model="form.totalAmount" placeholder="请输入总金额"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="已付款金额" prop="receiveAmount">
-              <el-input v-model="form.receiveAmount" placeholder="请输入已付款金额"/>
-            </el-form-item>
-          </el-col>
           <el-col :span="6">
             <el-form-item label="付款单状态" prop="paymentStatus">
               <el-select v-model="form.paymentStatus" clearable>
@@ -293,6 +283,16 @@
           </el-col>
         </el-row>
         <el-row :gutter="20">
+          <el-col :span="6">
+            <el-form-item label="总金额" prop="totalAmount">
+              <el-input v-model="form.totalAmount" placeholder="请输入总金额"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="	已付款金额" prop="receiveAmount">
+              <el-input v-model="form.receiveAmount" placeholder="请输入已付款金额"/>
+            </el-form-item>
+          </el-col>
           <el-col :span="6">
             <el-form-item label="开票日期" prop="billDate">
               <el-date-picker clearable
@@ -352,13 +352,30 @@
                :singleSelect="true"
                @onSingleSelect="selectCorporation"/>
     </el-dialog>
-
-    <el-dialog title="选择付款公司" :visible.sync="dialog.selectPayment" width="60vw" append-to-body>
+    <el-dialog title="选择付款公司" :visible.sync="dialog.selectPayment" width="78vw" append-to-body>
       <ReceiveAccount
         :singleSelect="true"
         @onSingleSelect="selectPaymentList"
       ></ReceiveAccount>
     </el-dialog>
+
+    <!--    <el-dialog title="账户流水" :visible.sync="dialog.paymentWindow" width="60vw" append-to-body>-->
+    <!--      <Account_detail-->
+    <!--        :ControlsButtonStatus="'1'"-->
+    <!--        :VisitLogStatus="'1'"-->
+    <!--        :QueryButtonStatus="'0'"-->
+    <!--        :ModifyButtonStatus="'1'"-->
+    <!--        :accountDetailDate='accountDetailList'-->
+    <!--      ></Account_detail>-->
+    <!--    </el-dialog>-->
+
+    <!-- 添加或修改账户明细对话框 -->
+    <el-dialog title="账户流水" :visible.sync="dialog.paymentWindow" append-to-body width="75vw">
+      <counterPayment ref="CounterPaymentRef"
+                      @close="onClose"
+                      :counterPaymentData="accountDetailList"></counterPayment>
+    </el-dialog>
+
   </div>
 </template>
 
@@ -373,10 +390,14 @@ import {
 import Company from "@/components/Company/index.vue";
 
 import ReceiveAccount from "@/views/business/receive_account/index.vue";
+import counterPayment from "@/components/CounterPayment/index.vue";
 
 export default {
   name: "Payment_bill",
-  components: {Company, ReceiveAccount},
+  components: {
+    Company, ReceiveAccount,
+    counterPayment,
+  },
   props: {
     // 数量限制
     singleSelect: {
@@ -391,6 +412,7 @@ export default {
       dialog: {
         selectCorporation: false,
         selectPayment: false,
+        paymentWindow: false,
       },
       select: {
         input: false,
@@ -398,6 +420,7 @@ export default {
       },
       // 遮罩层
       loading: true,
+      accountDetailList: {},
       // 选中数组
       ids: [],
       // 非单个禁用
@@ -624,7 +647,28 @@ export default {
         this.select.query = true;
       }
       this.dialog.selectPayment = true;
-    }
+    },
+
+    handleStatementPayment(row) {
+      console.log('row', row)
+      const accountDetailData = {
+        paymentAccount: row.companyName, //付款账户
+        companyId: row.companyId,
+        paymentName: row.paymentAccountName, //付款账户名称
+        receiveAccount: row.receiveAccount,  //收款账户
+        receiveName: row.receiveAccountOwner,  //收款账户名称
+        billId: row.paymentBillId, //付款id
+        detailType: '1'
+      }
+
+      this.accountDetailList = accountDetailData
+      this.dialog.paymentWindow = true
+    },
+    onClose(row) {
+      console.log('row', row)
+      this.dialog.paymentWindow = row
+    },
+
   }
 };
 </script>

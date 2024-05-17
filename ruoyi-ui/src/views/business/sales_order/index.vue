@@ -423,7 +423,29 @@
               <el-input v-model="form.destinationPound" placeholder="请输入目的港磅"/>
             </el-form-item>
           </el-col>
+          <el-col :span="6">
+            <el-form-item label="港磅数量" prop="portPoundTotal">
+              <el-input-number v-model="form.portPoundTotal"
+                               :controls="false"
+                               :disabled="true"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="销售磅数量" prop="salesPoundTotal">
+              <el-input-number v-model="form.salesPoundTotal"
+                               :controls="false"
+                               :disabled="true"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="库磅数量" prop="storagePoundTotal">
+              <el-input-number v-model="form.storagePoundTotal"
+                               :controls="false"
+                               :disabled="true"/>
+            </el-form-item>
+          </el-col>
         </el-row>
+
         <el-row :gutter="10">
           <el-col :span="6">
             <el-form-item label="发票状态" prop="billStatus">

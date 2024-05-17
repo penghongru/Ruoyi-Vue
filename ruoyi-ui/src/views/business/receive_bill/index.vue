@@ -136,8 +136,16 @@
           <span>{{ parseTime(scope.row.endDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column align="center" class-name="small-padding fixed-width" label="操作">
+      <el-table-column align="center" class-name="small-padding fixed-width" label="操作" width="180">
         <template v-slot="scope">
+          <el-button
+            v-hasPermi="['business:account_detail:edit']"
+            icon="el-icon-s-data"
+            size="mini"
+            type="text"
+            @click="handleStatementPayment(scope.row)"
+          >流水
+          </el-button>
           <el-button
             v-hasPermi="['business:receive_bill:edit']"
             icon="el-icon-edit"
@@ -303,7 +311,12 @@
                :singleSelect="true"
                @onSingleSelect="selectPaymentList"/>
     </el-dialog>
-
+    <!-- 添加或修改账户明细对话框 -->
+    <el-dialog title="账户流水" :visible.sync="dialog.paymentWindow" append-to-body width="75vw">
+      <counterPayment ref="CounterPaymentRef"
+                      @close="onClose"
+                      :counterPaymentData="accountDetailList"></counterPayment>
+    </el-dialog>
 
   </div>
 </template>
@@ -318,10 +331,11 @@ import {
 } from "@/api/business/receive_bill";
 import ReceiveAccount from "@/views/business/receive_account/index.vue";
 import Company from "@/components/Company/index.vue";
+import counterPayment from "@/components/CounterPayment/index.vue";
 
 export default {
   name: "Receive_bill",
-  components: {Company, ReceiveAccount},
+  components: {counterPayment, Company, ReceiveAccount},
   props: {
     // 数量限制
     singleSelect: {
@@ -336,6 +350,7 @@ export default {
       dialog: {
         selectCollection: false,
         selectPayment: false,
+        paymentWindow: false,
       },
       select: {
         input: false,
@@ -356,6 +371,7 @@ export default {
       total: 0,
       // 收款单表格数据
       receive_billList: [],
+      accountDetailList: {},
       // 弹出层标题
       title: "",
       // 是否显示弹出层
@@ -569,6 +585,24 @@ export default {
       this.dialog.selectPayment = false;
       this.select.input = false;
       this.select.query = false;
+    },
+    handleStatementPayment(row) {
+      console.log('row', row)
+      const accountDetailData = {
+        paymentAccount: row.companyName, //付款账户
+        companyId: row.companyId,
+        paymentName: row.paymentAccountName, //付款账户名称
+        receiveAccount: row.receiveAccount,  //收款账户
+        receiveName: row.receiveAccountOwner,  //收款账户名称
+        billId: row.receiveBillId, //付款id
+        detailType: '0'
+      }
+
+      this.accountDetailList = accountDetailData
+      this.dialog.paymentWindow = true
+    },
+    onClose(row) {
+      this.dialog.paymentWindow = row
     },
 
   },

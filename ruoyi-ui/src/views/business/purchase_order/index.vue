@@ -372,14 +372,15 @@
           </el-col>
 
         </el-row>
-        <el-col :span="6">
-          <el-form-item label="港磅数量" prop="portPoundTotal">
-            <el-input-number v-model="form.portPoundTotal"
-                             :controls="false"
-                             :disabled="true"/>
-          </el-form-item>
-        </el-col>
+
         <el-row :gutter="20">
+          <el-col :span="6">
+            <el-form-item label="港磅数量" prop="portPoundTotal">
+              <el-input-number v-model="form.portPoundTotal"
+                               :controls="false"
+                               :disabled="true"/>
+            </el-form-item>
+          </el-col>
           <el-col :span="6">
             <el-form-item label="销售磅数量" prop="salesPoundTotal">
               <el-input-number v-model="form.salesPoundTotal"
@@ -404,6 +405,7 @@
                 :QueryButtonStatus="'0'"
                 :ModifyButtonStatus="'0'"
                 :originalPage="'0'"
+                :poundExceptionDisplayStatus="true"
                 :ContainerData='containerList'
                 @selectContainerData='SelectContainerList'
               ></containerOrder>
@@ -515,7 +517,7 @@
     <el-dialog title="选择评价人" :visible.sync="dialog.selectUser" width="60vw" append-to-body>
       <user :singleSelect="true" @onSingleSelect="onUserSelect"/>
     </el-dialog>
-    <el-dialog title="选择集装箱" :visible.sync="dialog.selectPurchaseOrder" width="80vw" append-to-body>
+    <el-dialog title="选择采购单" :visible.sync="dialog.selectPurchaseOrder" width="80vw" append-to-body>
       <Purchase_order ref='purOrder' :singleSelect="true" @listPurchaseOrder="SelectPurchaseIds"></Purchase_order>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitSelectForm">提交</el-button>
@@ -1114,12 +1116,12 @@ export default {
     //移除选择
     handleRemove(row) {
       let _that = this
-      const containerIdIds = row.containerId || this.ids;
+      const purchaseOrderIds = row.purchaseOrderId || this.ids;
       _that.$modal.confirm('是否确认移除?').then(function () {
-        _that.containerList = _that.containerList.filter(item => {
-          return !containerIdIds.includes(item.containerId)
+        _that.purchase_orderList = _that.purchase_orderList.filter(item => {
+          return !purchaseOrderIds.includes(item.purchaseOrderId)
         })
-        _that.$emit('selectContainerData', _that.containerList)
+        _that.$emit('selectPurchaseData', _that.purchase_orderList)
       }).then(() => {
 
         this.$modal.msgSuccess("移除成功");
