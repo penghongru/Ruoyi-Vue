@@ -16,6 +16,8 @@ public class FeeInfo {
     private String feeType;
     @ApiModelProperty("计算单位")
     private String sumType;
+    @ApiModelProperty("费用归属")
+    private String ownershipExpenses;
     @ApiModelProperty("费用收取单位名称")
     private String originName;
     @ApiModelProperty("费用收取单位id")
@@ -85,5 +87,13 @@ public class FeeInfo {
 
     public void setStepList(List<StepFeeInfo> stepList) {
         this.stepList = stepList;
+    }
+
+    public String getOwnershipExpenses() {
+        return ownershipExpenses;
+    }
+
+    public void setOwnershipExpenses(String ownershipExpenses) {
+        this.ownershipExpenses = ownershipExpenses;
     }
 }

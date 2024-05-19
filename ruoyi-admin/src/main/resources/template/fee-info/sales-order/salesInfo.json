@@ -14,21 +14,6 @@
   ],
   "feeInfoList": [
     {
-      "feeName": "销售单价",
-      "sumType": "",
-      "feeType": "按数量计费",
-      "diff": "商品数量",
-      "originName": null,
-      "originId": null,
-      "stepList": [
-        {
-          "start": 0,
-          "end": 99999999,
-          "value": 0
-        }
-      ]
-    },
-    {
       "feeName": "预提资粮风险金",
       "sumType": "",
       "feeType": "固定值",

@@ -12,21 +12,6 @@
     "集装箱数量"
   ],
   "feeInfoList": [
-    {
-      "feeName": "商品采购价",
-      "sumType": "",
-      "feeType": "按数量计费",
-      "diff": "商品数量",
-      "originName": null,
-      "originId": null,
-      "stepList": [
-        {
-          "start": 0,
-          "end": 99999999,
-          "value": 0
-        }
-      ]
-    }
   ]
 }
 

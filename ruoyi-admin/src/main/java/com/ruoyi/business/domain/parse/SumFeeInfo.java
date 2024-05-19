@@ -5,6 +5,16 @@ import io.swagger.annotations.ApiModelProperty;
 
 @ApiModel("统计费用模型")
 public class SumFeeInfo {
+    public SumFeeInfo() {
+    }
+
+    public SumFeeInfo(String feeName, Double value, String originName, Long originId) {
+        this.feeName = feeName;
+        this.value = value;
+        this.originName = originName;
+        this.originId = originId;
+    }
+
     @ApiModelProperty("费用名称")
     private String feeName;
     @ApiModelProperty("阶梯费用值")

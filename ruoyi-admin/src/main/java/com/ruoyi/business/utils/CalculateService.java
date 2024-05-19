@@ -65,8 +65,23 @@ public class CalculateService {
         // 解析采购单费用信息，并添加到费用明细列表中
         feeInfos.addAll(parseFeeInfo(purchaseOrderWrapper.getFeeInfo()));
 
+
         // 计算费用
         List<SumFeeInfo> sumFeeInfos = calFeeInfo(param, feeInfos);
+        // 计算商品采购费用
+        sumFeeInfos.add(new SumFeeInfo(
+                "商品采购费用",
+                Optional.of(purchaseOrderWrapper)
+                        .map(PurchaseOrderWrapper::getContainers)
+                        .map(Collection::stream)
+                        .orElse(Stream.empty())
+                        .mapToDouble(container -> container.getProductCount() * container.getProductPurchasePrice())
+                        .sum(),
+                purchaseOrderWrapper.getSupplierName(),
+                purchaseOrderWrapper.getSupplierId()
+        ));
+        // 计算商品中的采购相关费用
+        sumFeeInfos.addAll(calContainerFeeInfo(purchaseOrderWrapper.getContainers(), "0"));
 
         // 合并不同融资协议中相同的费用条目
         Map<String, SumFeeInfo> sumFeeInfoMap = new HashMap<>();
@@ -90,6 +105,20 @@ public class CalculateService {
 
         // 将统计结果设置到采购单包装对象中
         purchaseOrderWrapper.setSumFeeInfos(result);
+    }
+
+    private List<SumFeeInfo> calContainerFeeInfo(List<Container> containers, String ownerType) {
+        // 统计集装箱费用
+        return Optional.of(containers)
+                .map(Collection::stream)
+                .orElse(Stream.empty())
+                .flatMap(container -> calFeeInfo(
+                        ImmutableMap.of("商品数量", container.getProductCount()),
+                        parseFeeInfo(container.getFeeInfo()).stream()
+                                .filter(feeInfo -> ownerType.equals(feeInfo.getOwnershipExpenses()))
+                                .collect(Collectors.toList())
+                ).stream())
+                .collect(Collectors.toList());
     }
 
 
@@ -231,6 +260,9 @@ public class CalculateService {
         // 计算费用
         List<SumFeeInfo> sumFeeInfos = calFeeInfo(param, feeInfos);
 
+        // 计算商品中的运输相关费用
+        sumFeeInfos.addAll(calContainerFeeInfo(transportWrapper.getContainers(), "1"));
+
         // 统计总费用
         SumFeeInfo total = new SumFeeInfo();
         total.setFeeName("总计");
@@ -303,6 +335,20 @@ public class CalculateService {
 
         // 计算费用
         List<SumFeeInfo> sumFeeInfos = calFeeInfo(param, feeInfos);
+        // 计算商品采购费用
+        sumFeeInfos.add(new SumFeeInfo(
+                "商品采购费用",
+                Optional.of(salesOrderWrapper)
+                        .map(SalesOrderWrapper::getContainers)
+                        .map(Collection::stream)
+                        .orElse(Stream.empty())
+                        .mapToDouble(container -> container.getProductCount() * container.getProductSalesPrice())
+                        .sum(),
+                salesOrderWrapper.getCompanyName(),
+                salesOrderWrapper.getCompanyId()
+        ));
+        // 计算商品中的采购相关费用
+        sumFeeInfos.addAll(calContainerFeeInfo(salesOrderWrapper.getContainers(), "2"));
 
         // 统计总费用
         SumFeeInfo total = new SumFeeInfo();
