@@ -87,9 +87,9 @@
           </el-select>
         </template>
       </el-table-column>
-      <el-table-column align="center" label="费用所属" prop="OwnershipExpenses" v-if="OwnershipExpensesShow">
+      <el-table-column align="center" label="费用所属" prop="ownershipExpenses" v-if="OwnershipExpensesShow">
         <template v-slot="scope">
-          <el-select v-model="scope.row.OwnershipExpenses" placeholder="请选择费用所属" clearable>
+          <el-select v-model="scope.row.ownershipExpenses" placeholder="请选择费用所属" clearable>
             <el-option
               v-for="dict in dict.type.jiayuhua_ownership_expenses"
               :key="dict.value"
@@ -235,7 +235,7 @@ export default {
           "feeName": "",
           "sumType": "",
           "feeType": "",
-          "OwnershipExpenses": "",
+          "ownershipExpenses": "",
           "diff": "",
           "originName": null,
           "originId": null,
