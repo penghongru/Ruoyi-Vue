@@ -849,7 +849,6 @@ export default {
         })
         _that.$emit('selectTransportData', _that.transportList)
       }).then(() => {
-
         this.$modal.msgSuccess("移除成功");
       }).catch(() => {
       });
