@@ -248,7 +248,6 @@ export default {
           ]
         })
 
-
     },
     onCompanySelectClick(row) {
       this.dialog.selectCompany.currentFeeInfo = row;
@@ -262,12 +261,9 @@ export default {
     setFeeInfoList(data) {
       this.feeInfoList = data;
     },
-
     getFeeInfo() {
-
       return this.feeInfoList;
     },
-
     //验证参数
     validationFeeInfoParameter() {
 

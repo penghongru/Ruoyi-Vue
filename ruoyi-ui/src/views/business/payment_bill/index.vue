@@ -650,7 +650,6 @@ export default {
     },
 
     handleStatementPayment(row) {
-      console.log('row', row)
       const accountDetailData = {
         paymentAccount: row.companyName, //付款账户
         companyId: row.companyId,
@@ -665,7 +664,6 @@ export default {
       this.dialog.paymentWindow = true
     },
     onClose(row) {
-      console.log('row', row)
       this.dialog.paymentWindow = row
     },
 

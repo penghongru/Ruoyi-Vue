@@ -571,7 +571,6 @@ export default {
     },
 
     selectPaymentList(row) {
-      console.log('付款', row)
       if (this.select.input) {
         this.form.companyId = row.companyId;
         this.form.companyName = row.companyName;
@@ -587,7 +586,6 @@ export default {
       this.select.query = false;
     },
     handleStatementPayment(row) {
-      console.log('row', row)
       const accountDetailData = {
         paymentAccount: row.companyName, //付款账户
         companyId: row.companyId,
