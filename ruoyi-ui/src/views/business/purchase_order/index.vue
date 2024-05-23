@@ -149,15 +149,20 @@
               @selection-change="handleSelectionChange"
               @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
-      <el-table-column align="center" label="采购单号" prop="purchaseOrderNo" width="220px"/>
+      <el-table-column align="center" label="采购单号" prop="purchaseOrderNo" width="220"/>
       <el-table-column align="center" label="交付类型" prop="deliveryType">
         <template v-slot="scope">
           <dict-tag :options="dict.type.jiayuhua_purchase_order_delivery_type"
                     :value="scope.row.deliveryType"/>
         </template>
       </el-table-column>
-      <el-table-column align="center" label="供应商名称" prop="supplierName" width="220px"/>
+      <el-table-column align="center" label="供应商名称" prop="supplierName" width="220"/>
       <el-table-column align="center" label="商品名称" prop="productName"/>
+      <el-table-column align="center" label="我司入库时间" prop="storageDate" width="180">
+        <template v-slot="scope">
+          <span>{{ parseTime(scope.row.storageDate, '{y}-{m}-{d}') }}</span>
+        </template>
+      </el-table-column>
       <el-table-column align="center" label="签约时间" prop="signDate" width="180">
         <template v-slot="scope">
           <span>{{ parseTime(scope.row.signDate, '{y}-{m}-{d}') }}</span>
@@ -168,7 +173,7 @@
           <span>{{ parseTime(scope.row.deliveryDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column align="center" class-name="small-padding fixed-width" label="操作" width="220px"
+      <el-table-column align="center" class-name="small-padding fixed-width" label="操作" width="220"
                        v-if="ControlsButtonStatus==='1'">
         <template v-slot="scope">
           <el-button
@@ -203,17 +208,23 @@
     <el-dialog :visible.sync="open" append-to-body width="80vw">
       <div slot="title" class="dialog-title">
         <el-row>
-          <span class="dialog-title-text" style="padding-right: 80%">{{ assetInfoDetailTitle }}</span>
-          <el-button
-            :disabled="ButtonState.paymentSlip"
-            v-hasPermi="['business:payment_bill:add']"
-            icon="el-icon-plus"
-            plain
-            size="mini"
-            type="primary"
-            @click="addPayment"
-          >创建付款单
-          </el-button>
+          <el-col :span="12">
+            <span class="dialog-title-text">{{ assetInfoDetailTitle }}</span>
+
+          </el-col>
+          <el-col :offset="9" :span="3">
+            <el-button
+              v-hasPermi="['business:payment_bill:add']"
+              :disabled="ButtonState.paymentSlip"
+              icon="el-icon-plus"
+              plain
+              size="mini"
+              type="primary"
+              @click="addPayment"
+            >创建付款单
+            </el-button>
+          </el-col>
+
 
         </el-row>
       </div>
@@ -357,6 +368,7 @@
               </el-date-picker>
             </el-form-item>
           </el-col>
+
           <el-col :span="6">
             <el-form-item label="合同采购价" prop="contractPurchasePrice">
               <el-input v-model="form.contractPurchasePrice"
@@ -395,6 +407,11 @@
                                :disabled="true"/>
             </el-form-item>
           </el-col>
+          <el-col v-if="dialog.Overtime" :offset="2" :span="3"
+                  style="height: 36px; display:flex;align-items:center;color: red">
+            <i class="el-icon-warning" style="margin-left: 20px">超时未录入</i>
+          </el-col>
+
         </el-row>
         <template>
           <el-tabs v-model="activeName" class="demo-tabs" @tab-click="handleClick">
@@ -555,6 +572,8 @@ import User from "@/views/system/user/index.vue";
 import Finance_agreement from "@/views/business/finance_agreement/index.vue";
 import Container from "@/views/business/container/index.vue";
 import CompanyStorageOrder from "@/components/Company/company-storage-order.vue";
+import {daysDistance, isNull, today} from "@/utils/validate";
+import Log from "@/views/monitor/job/log.vue";
 
 export default {
   name: "Purchase_order",
@@ -611,6 +630,7 @@ export default {
         selectSupplier: false,
         selectUser: false,
         selectPurchaseOrder: false,
+        Overtime: false,
       },
 
       //按钮状态
@@ -745,16 +765,15 @@ export default {
       deep: true,
     },
     purchaseOrders(val) {
-      // console.log('子组件监听父组件',val)
       this.purchase_orderList = val
     },
     containerList: {
       handler(newVal, oldVal) {
-
         this.totalCumberContainers = newVal.length
       },
       deep: true
-    }
+    },
+
 
   },
   methods: {
@@ -871,7 +890,14 @@ export default {
     handlePurchaseOrderResponse(response) {
       // 获取采购订单数据
       const purchaseOrder = response.data;
-      console.log('采购单数据', response.data)
+      if (!isNull(purchaseOrder.storageDate)) {
+        let NowDate = today()
+        let numberDays = daysDistance(purchaseOrder.storageDate, NowDate)
+        this.dialog.Overtime = numberDays > 2 && purchaseOrder.storagePoundTotal === 0 && purchaseOrder.portPoundTotal === 0;
+
+      } else {
+        this.dialog.Overtime = false
+      }
       // 更新表单数据
       this.form = purchaseOrder;
       // 更新容器列表数据
@@ -982,7 +1008,6 @@ export default {
 
 
     onProductSelect(row) {
-      // console.log(row)
       if (this.select.input) {
         this.form.productId = row.productId;
         this.form.productName = row.productName;
@@ -997,7 +1022,6 @@ export default {
     },
 
     onSupplierSelect(row) {
-      //console.log(row)
       if (this.select.input) {
         this.form.supplierId = row.companyId;
         this.form.supplierName = row.companyName;
@@ -1021,7 +1045,6 @@ export default {
     },
 
     handleClick(tab, event) {
-      //console.log(tab, event);
     },
 
     dataReset() {
@@ -1149,6 +1172,7 @@ export default {
       this.$refs['purOrder'].clearCheck()
       this.dialog.selectPurchaseOrder = false
     },
+
 
   }
 };

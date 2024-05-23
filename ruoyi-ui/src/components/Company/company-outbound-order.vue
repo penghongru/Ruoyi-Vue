@@ -216,7 +216,6 @@ export default {
 
   watch: {
     outboundOrders(val) {
-      // console.log('子组件监听父组件',val)
       this.outbound_orderList = val
     }
   },
@@ -323,7 +322,6 @@ export default {
 
 
     SelectStorageOrderIds(data) {
-      //console.log('子组件返回数据',data)
       this.selectOutboundOrderList = data
     },
 
@@ -353,7 +351,7 @@ export default {
         default:
           return
       }
-      //console.log('添加明细原因', this.tabClickIndex, row, column, cell, event)
+
     },
     // 失去焦点初始化
     inputBlur(row, event, column) {

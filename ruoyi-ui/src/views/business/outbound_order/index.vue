@@ -492,7 +492,6 @@ export default {
 
   watch: {
     outboundOrders(val) {
-      // console.log('子组件监听父组件',val)
       this.outbound_orderList = val
     }
   },
@@ -583,7 +582,6 @@ export default {
       const outboundOrderId = row.outboundOrderId || this.ids;
       getOutbound_order(outboundOrderId).then(response => {
         const data = response.data;
-        //console.log('出库单数据', data);
         this.form = data;
         this.purchaseOrdersList = data.purchaseOrders;
         this.storageOrderList = data.storageWrappers;
@@ -714,7 +712,6 @@ export default {
     },
 
     handleClick(tab, event) {
-      //console.log(tab, event);
     },
     SelectStorageOrderList(data) {
       this.form.storageWrappers = data
@@ -756,7 +753,7 @@ export default {
     },
 
     SelectStorageOrderIds(data) {
-      //console.log('子组件返回数据',data)
+
       this.selectOutboundOrderList = data
     },
 

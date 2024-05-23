@@ -98,7 +98,7 @@
     <el-table v-loading="loading" :data="container_exceptionList" @selection-change="handleSelectionChange"
               @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
-      
+
       <el-table-column align="center" label="集装箱编号" prop="containerNo"/>
       <el-table-column align="center" label="异常说明" prop="exceptionTitle"/>
       <el-table-column align="center" label="异常状态" prop="exceptionStatus">
@@ -417,7 +417,6 @@ export default {
     },
 
     selectContainerList(row) {
-      //console.log('row',row)
       if (this.select.input) {
         this.form.containerId = row.containerId;
         this.form.containerNo = row.containerNo;

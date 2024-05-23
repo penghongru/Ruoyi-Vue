@@ -265,12 +265,10 @@ export default {
   },
   watch: {
     storageOrders(val) {
-      // console.log('子组件监听父组件',val)
       this.storage_orderList = val
     },
     query: {
       handler(val) {
-        // console.log('val', val)
         if (val[0] !== 0 && val[1] !== 0) {
           this.dialog.buttonStatus = false
         } else {
@@ -398,7 +396,6 @@ export default {
     },
 
     SelectStorageOrderIds(data) {
-      //console.log('data222',data)
       this.selectStorageOrderList = data
     },
 
@@ -443,7 +440,6 @@ export default {
           this.storage_orderList = response.data
           this.$emit('selectStorageData', this.storage_orderList)
           this.$refs['stoOrder'].clearCheck()
-          // console.log('推荐信息', response)
         })
     },
   }

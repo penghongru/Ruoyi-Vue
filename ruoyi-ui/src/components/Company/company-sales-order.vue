@@ -270,7 +270,6 @@ export default {
   },
   watch: {
     CompanySalesData(val) {
-      // console.log('子组件监听父组件',val)
       this.sales_orderList = val
     }
   },

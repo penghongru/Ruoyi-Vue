@@ -333,7 +333,6 @@ export default {
 
   watch: {
     TransportOrders(val) {
-      //console.log('子组件监听父组件',val)
       this.transportList = val
     }
   },
@@ -505,11 +504,9 @@ export default {
       this.form.containers = data
     },
     handleClick(tab, event) {
-      //console.log(tab, event);
     },
 
     SelectTransportIds(data) {
-      //console.log('子组件返回数据',data)
       this.selectTransportList = data
     },
 

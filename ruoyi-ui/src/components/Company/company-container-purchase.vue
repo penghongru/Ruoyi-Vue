@@ -271,7 +271,7 @@ export default {
   },
   watch: {
     purchaseOrders(val) {
-      // console.log('子组件监听父组件',val)
+
       this.purchase_orderList = val
     }
   },

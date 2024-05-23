@@ -546,7 +546,7 @@ export default {
 
         } else {
           this.$nextTick(() => {
-            // console.log('JSON', JSON.parse(this.form.feeInfo))
+
             this.$refs.feeInfo.setFeeInfoList(JSON.parse(this.form.feeInfo));
             this.$refs.CalculateExpenseRef.setSumFeeInfos(this.form.sumFeeInfos);
           })
@@ -571,7 +571,6 @@ export default {
             return this.$modal.alertError(feeInfo.msg)
           }
 
-          // console.log('提交数据', this.form)
           if (this.form.storageOrderId != null) {
             updateStorage_order(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");
@@ -679,7 +678,6 @@ export default {
     },
 
     handleClick(tab, event) {
-      //console.log(tab, event);
     },
 
     SelectOutboundOrderList(data) {

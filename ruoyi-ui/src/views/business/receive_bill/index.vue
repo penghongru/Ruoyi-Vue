@@ -556,7 +556,6 @@ export default {
     },
 
     selectCollectionList(row) {
-      console.log('收款row', row)
       if (this.select.input) {
         this.form.receiveAccount = row.accountName;
         this.form.receiveAccountId = row.receiveAccountId

@@ -560,7 +560,7 @@ export default {
       this.reset();
       const paymentBillId = row.paymentBillId || this.ids
       getPayment_bill(paymentBillId).then(response => {
-        //console.log('付款单', response.data)
+
         this.form = response.data;
         this.open = true;
         this.title = "修改付款单";

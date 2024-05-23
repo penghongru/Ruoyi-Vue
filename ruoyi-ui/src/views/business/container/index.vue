@@ -198,7 +198,11 @@
       <el-table-column align="center" label="集装箱封号" prop="sealNumber"/>
       <el-table-column align="center" label="装箱地点" prop="loadingSpot" width="200"/>
       <el-table-column align="center" label="目的港口" prop="targetName" v-if="targetNameDisplayStatus"/>
-      <el-table-column align="center" label="磅重异常" prop="poundException" v-if="poundExceptionDisplayStatus"/>
+      <el-table-column v-if="poundExceptionDisplayStatus" align="center" label="磅重异常" prop="poundException">
+        <template v-slot="scope">
+          <dict-tag :options="dict.type.jiayuhua_pound_exception" :value="scope.row.poundException"/>
+        </template>
+      </el-table-column>
       <el-table-column align="center" label="监装人" prop="packingSupervisor"/>
       <el-table-column align="center" label="商品名称" prop="productName"/>
       <el-table-column align="center" label="集装箱状态" prop="containerType">
@@ -646,7 +650,7 @@ export default {
     ContainerData: Array,
 
   },
-  dicts: ['jiayuhua_container_status', 'jiayuhua_reason_deduction', 'sys_yes_no'],
+  dicts: ['jiayuhua_container_status', 'jiayuhua_reason_deduction', 'sys_yes_no', 'jiayuhua_pound_exception'],
   data() {
     return {
       dialog: {
@@ -774,7 +778,6 @@ export default {
   },
   watch: {
     ContainerData(val) {
-      // console.log('子组件监听父组件', val)
       this.containerList = val
     }
 
@@ -786,7 +789,6 @@ export default {
       if (this.originalPage === '1') {
         this.loading = true;
         listContainer(this.queryParams).then(response => {
-          //console.log('集装箱数据', response.rows)
           this.containerList = response.rows;
           this.total = response.total;
           this.loading = false;
@@ -985,7 +987,6 @@ export default {
       this.select.query = false;
     },
     handleClick(tab, event) {
-      //console.log(tab, event);
     },
 
     SelectPurchaseList(data) {
@@ -1024,7 +1025,6 @@ export default {
     getTemplate() {
       getContainerTemplate().then(response => {
         this.feeTemplate = response.data
-        console.log('费用模板', response.data)
         this.defaultFeeInfoList = this.feeTemplate.feeInfoList;
       })
     },
@@ -1123,7 +1123,6 @@ export default {
       this.select.query = false;
     },
     onPortSelect(row) {
-      // console.log('港口', row)
       let _that = this
       const containerIdIds = this.ids;
       let filterArr = this.containerList.filter(item => {

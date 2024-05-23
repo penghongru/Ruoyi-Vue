@@ -80,12 +80,11 @@ export default {
     };
   },
   created() {
-   
+
   },
   watch: {
     counterPaymentData: {
       handler(newV) {
-        console.log('newV', newV)
         this.form = newV
       },
       deep: true,
@@ -109,11 +108,6 @@ export default {
         updateTime: null
       };
       this.resetForm("form");
-    },
-    setFrom(row) {
-      console.log('信息', row)
-      //this.form = row
-
     },
     cancel() {
       this.$emit('close', false)

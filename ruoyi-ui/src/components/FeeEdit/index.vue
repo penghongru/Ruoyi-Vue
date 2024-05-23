@@ -175,15 +175,7 @@ export default {
   },
   created() {
   },
-  watch: {
-    // feeInfoList: {
-    //   handler(newVal, oldVal) {
-    //     console.log('newVal', newVal)
-    //     console.log('oldVal', oldVal)
-    //   },
-    //   deep: true
-    // }
-  },
+  watch: {},
   methods: {
     handleFeeInfoSelectionChange(selection) {
       this.selection.selectFeeInfo = selection;

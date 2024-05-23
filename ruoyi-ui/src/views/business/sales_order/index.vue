@@ -842,7 +842,6 @@ export default {
       deep: true,
     },
     CompanySalesData(val) {
-      // console.log('子组件监听父组件',val)
       this.sales_orderList = val
     }
 
@@ -961,8 +960,6 @@ export default {
         this.containerList = response.data.containers;
         this.purchaseOrdersList = response.data.purchaseOrders;
         this.transportList = response.data.transports;
-        //console.log('销售数据', response.data);
-
         // 如果rankInfo字段不存在，则将所有字段标记为已修改状态
         if (!this.form.rankInfo) {
           this.markRest();
@@ -1074,7 +1071,6 @@ export default {
     },
 
     selectClientList(row) {
-      //console.log('row', row)
       if (this.select.input) {
         this.form.companyId = row.companyId;
         this.form.companyName = row.companyName;
@@ -1119,7 +1115,6 @@ export default {
     getTemplate() {
       getSalesOrderTemplate().then(response => {
         this.feeTemplate = response.data
-        //console.log('费用模板', response.data)
         this.defaultFeeInfoList = this.feeTemplate.feeInfoList;
       })
     },
@@ -1128,7 +1123,6 @@ export default {
     getSalesTemplate() {
       getSalesInfoTemplate().then(response => {
         this.feeSalesTemplate = response.data
-        //console.log('费用模板', response.data)
         this.defaultFeeSalesInfoList = this.feeSalesTemplate.feeInfoList;
       })
     },

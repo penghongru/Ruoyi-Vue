@@ -196,7 +196,6 @@ export default {
 
   watch: {
     FinanceAgreementData(val) {
-      // console.log('子组件监听父组件',val)
       this.finance_agreementList = val
     }
   },
@@ -345,7 +344,6 @@ export default {
     handleRemove(row) {
       let _that = this
       const financeAgreementIds = row.financeAgreementId || this.ids;
-      console.log('financeAgreementIds', financeAgreementIds)
       _that.$modal.confirm('是否确认移除协议？').then(function () {
         _that.finance_agreementList = _that.finance_agreementList.filter(item => {
           return !financeAgreementIds.includes(item.financeAgreementId)

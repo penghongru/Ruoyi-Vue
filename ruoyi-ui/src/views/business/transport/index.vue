@@ -545,7 +545,7 @@ export default {
 
   watch: {
     TransportOrders(val) {
-      //console.log('子组件监听父组件',val)
+
       this.transportList = val
     },
 
@@ -655,7 +655,7 @@ export default {
         this.form = response.data;
 
         //this.form.feeInfoList = JSON.parse(this.form.feeInfo);
-        //console.log("运输信息", response.data)
+
 
         this.purchaseOrdersList = response.data.purchaseOrders
         this.containerList = response.data.containers
@@ -669,7 +669,7 @@ export default {
 
         } else {
           this.$nextTick(() => {
-            // console.log('JSON', JSON.parse(this.form.feeInfo))
+
             this.$refs.feeInfo.setFeeInfoList(JSON.parse(this.form.feeInfo));
             this.$refs.CalculateExpenseRef.setSumFeeInfos(this.form.sumFeeInfos);
           })
@@ -779,12 +779,11 @@ export default {
       this.select.query = false;
     },
     SelectContainerList(data) {
-      //console.log('返回数据', data)
       this.form.containers = data
       this.containerList = data
     },
     handleClick(tab, event) {
-      //console.log(tab, event);
+
     },
     /**清除选中的数据**/
     clearCheck() {
@@ -820,7 +819,6 @@ export default {
     },
 
     SelectTransportIds(data) {
-      //console.log('子组件返回数据',data)
       this.selectTransportList = data
     },
     //提交选中

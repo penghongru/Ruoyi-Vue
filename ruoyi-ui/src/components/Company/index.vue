@@ -1036,8 +1036,7 @@ export default {
               let imgType = imgUrl.replace(/.+\./, "");
               let split = uploadFileName.split('_');
               let imgName = split.slice(0, split.length - 1).join('_')
-              // console.log('imageName', imgName)
-              // console.log('imgType', imgType)
+
               this.form.imgList.push({
                 name: imgName,
                 type: imgType,

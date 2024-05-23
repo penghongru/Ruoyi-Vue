@@ -256,14 +256,6 @@ export default {
 
   },
 
-  // mounted: function () {
-  //   this.$nextTick(function () {
-  //     this.$on('childMethod', function () {
-  //       console.log('监听成功')
-  //     })
-  //   })
-  // },
-
   methods: {
     ziSublime(row) {
       // 自组件的点击事件

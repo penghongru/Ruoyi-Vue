@@ -288,7 +288,6 @@ export default {
   },
   watch: {
     ContainerData(val) {
-      // console.log('子组件监听父组件',val)
       this.containerList = val
     }
   },
@@ -399,7 +398,6 @@ export default {
     },
 
     onProductSelect(row) {
-      // console.log(row)
       if (this.select.input) {
         this.form.productId = row.productId;
         this.form.productName = row.productName;
@@ -418,7 +416,6 @@ export default {
     },
 
     SelectContainerOrderIds(data) {
-      //console.log('data222',data)
       this.SelectContainerList = data
     },
 

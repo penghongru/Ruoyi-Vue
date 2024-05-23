@@ -444,7 +444,7 @@ export default {
           })
         } else {
           this.$nextTick(() => {
-            // console.log('JSON', JSON.parse(this.form.feeInfo))
+
             this.$refs.feeInfo.setFeeInfoList(JSON.parse(this.form.feeDetail));
           })
         }
