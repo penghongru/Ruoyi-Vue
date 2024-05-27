@@ -280,11 +280,11 @@ public class Container extends BaseEntity {
     public String getFeeInfo() {
         return feeInfo;
     }
-    public void setReceiveFeeinfo(String receiveFeeinfo) {
+    public void setReceiveFeeInfo(String receiveFeeinfo) {
         this.receiveFeeinfo = receiveFeeinfo;
     }
 
-    public String getReceiveFeeinfo() {
+    public String getReceiveFeeInfo() {
         return receiveFeeinfo;
     }
 
@@ -312,7 +312,7 @@ public class Container extends BaseEntity {
                 .append("salesDeduction", getSalesDeduction())
                 .append("salesDeductionReason", getSalesDeductionReason())
                 .append("feeInfo", getFeeInfo())
-                .append("receiveFeeInfo", getReceiveFeeinfo())
+                .append("receiveFeeInfo", getReceiveFeeInfo())
                 .append("remark", getRemark())
                 .append("createBy", getCreateBy())
                 .append("createTime", getCreateTime())
