@@ -3,6 +3,7 @@ package com.ruoyi.business.service;
 import java.util.List;
 
 import com.ruoyi.business.domain.Activity;
+import com.ruoyi.common.core.domain.AjaxResult;
 
 /**
  * 活动Service接口
@@ -76,4 +77,8 @@ public interface IActivityService {
     int deleteActivityByActivityId(Long activityId);
 
     List<Activity> selectActivityListByUserId(long userId);
+
+    int joinActivity(long userId, long activityId);
+
+    int levelActivity(long userId, long activityId);
 }

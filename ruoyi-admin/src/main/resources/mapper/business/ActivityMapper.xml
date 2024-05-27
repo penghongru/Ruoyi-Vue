@@ -81,6 +81,12 @@
         where rel.user_id = #{userId}
         order by rel.create_time, rel.update_time desc
     </select>
+    <select id="checkUserActivity" resultType="java.lang.Integer">
+        select count(0)
+        from dp_rel_customer_activity
+        where activity_id = #{activityId}
+          and user_id = #{userId}
+    </select>
 
     <insert id="insertActivity" parameterType="Activity" useGeneratedKeys="true" keyProperty="activityId">
         insert into dp_activity
@@ -117,6 +123,10 @@
             <if test="updateTime != null">#{updateTime},</if>
         </trim>
     </insert>
+    <insert id="joinActivity">
+        insert into dp_rel_customer_activity(activity_id, user_id, create_time, update_time)
+            value (#{activityId}, #{userId}, now(), now())
+    </insert>
 
     <update id="updateActivity" parameterType="Activity">
         update dp_activity
@@ -150,5 +160,11 @@
         <foreach item="activityId" collection="array" open="(" separator="," close=")">
             #{activityId}
         </foreach>
+    </delete>
+    <delete id="levelActivity">
+        delete
+        from dp_rel_customer_activity
+        where activity_id = #{activityId}
+          and user_id = #{userId}
     </delete>
 </mapper>

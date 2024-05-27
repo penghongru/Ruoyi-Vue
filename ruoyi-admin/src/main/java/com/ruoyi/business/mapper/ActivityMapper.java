@@ -61,4 +61,10 @@ public interface ActivityMapper {
     int deleteActivityByActivityIds(Long[] activityIds);
 
     List<Activity> selectActivityListByUserId(@Param("userId") long userId);
+
+    int checkUserActivity(@Param("userId") long userId, @Param("activityId") long activityId);
+
+    int joinActivity(@Param("userId") long userId, @Param("activityId") long activityId);
+
+    int levelActivity(@Param("userId") long userId, @Param("activityId") long activityId);
 }

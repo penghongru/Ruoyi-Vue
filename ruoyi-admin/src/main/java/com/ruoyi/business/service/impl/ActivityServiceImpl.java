@@ -2,6 +2,8 @@ package com.ruoyi.business.service.impl;
 
 import java.util.List;
 
+import com.ruoyi.common.core.domain.AjaxResult;
+import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.DateUtils;
 import jakarta.annotation.Resource;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -109,5 +111,18 @@ public class ActivityServiceImpl implements IActivityService {
     @Override
     public List<Activity> selectActivityListByUserId(long userId) {
         return activityMapper.selectActivityListByUserId(userId);
+    }
+
+    @Override
+    public int joinActivity(long userId, long activityId) {
+        if (activityMapper.checkUserActivity(userId, activityId) > 0) {
+            throw new ServiceException("用户已参加当前活动");
+        }
+        return activityMapper.joinActivity(userId, activityId);
+    }
+
+    @Override
+    public int levelActivity(long userId, long activityId) {
+        return activityMapper.levelActivity(userId, activityId);
     }
 }

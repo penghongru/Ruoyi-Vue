@@ -40,6 +40,20 @@ public class ActivityController extends BaseController {
     @Resource
     private IActivityService activityService;
 
+    @ApiOperation("用户参加活动")
+    @PostMapping("/join/{activityId}/{userId}")
+    public AjaxResult joinActivity(@PathVariable("userId") String userId, @PathVariable("activityId") String activityId) {
+        return AjaxResult.success(activityService.joinActivity(Long.parseLong(userId), Long.parseLong(activityId)));
+    }
+
+    @ApiOperation("用户参加活动")
+    @PostMapping("/level/{activityId}/{userId}")
+    public AjaxResult levelActivity(@PathVariable("userId") String userId, @PathVariable("activityId") String activityId) {
+        return AjaxResult.success(activityService.levelActivity(Long.parseLong(userId), Long.parseLong(activityId)));
+    }
+
+
+
     @ApiOperation("查询用户参与的活动列表")
     @GetMapping("/owner/list/{userId}")
     public TableDataInfo ownerList(@PathVariable("userId") String userId) {
