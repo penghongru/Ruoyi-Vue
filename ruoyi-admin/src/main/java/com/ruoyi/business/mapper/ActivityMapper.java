@@ -3,6 +3,7 @@ package com.ruoyi.business.mapper;
 import java.util.List;
 
 import com.ruoyi.business.domain.Activity;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 活动Mapper接口
@@ -58,4 +59,6 @@ public interface ActivityMapper {
      * @return 结果
      */
     int deleteActivityByActivityIds(Long[] activityIds);
+
+    List<Activity> selectActivityListByUserId(@Param("userId") long userId);
 }

@@ -74,4 +74,6 @@ public interface IActivityService {
      * @return 结果
      */
     int deleteActivityByActivityId(Long activityId);
+
+    List<Activity> selectActivityListByUserId(long userId);
 }

@@ -105,4 +105,9 @@ public class ActivityServiceImpl implements IActivityService {
     public int deleteActivityByActivityId(Long activityId) {
         return activityMapper.deleteActivityByActivityId(activityId);
     }
+
+    @Override
+    public List<Activity> selectActivityListByUserId(long userId) {
+        return activityMapper.selectActivityListByUserId(userId);
+    }
 }

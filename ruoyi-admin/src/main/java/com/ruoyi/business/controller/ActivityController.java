@@ -40,6 +40,15 @@ public class ActivityController extends BaseController {
     @Resource
     private IActivityService activityService;
 
+    @ApiOperation("查询用户参与的活动列表")
+    @GetMapping("/owner/list/{userId}")
+    public TableDataInfo ownerList(@PathVariable("userId") String userId) {
+        startPage();
+        List<Activity> list = activityService.selectActivityListByUserId(Long.parseLong(userId));
+        return getDataTable(list);
+    }
+
+
     @ApiOperation("查询活动列表")
     @PreAuthorize("@ss.hasPermi('business:activity:list')")
     @GetMapping("/list")

@@ -59,6 +59,28 @@
         <include refid="selectActivityVo"/>
         where activity_id = #{activityId}
     </select>
+    <select id="selectActivityListByUserId" parameterType="Activity" resultMap="ActivityResult">
+        select a.activity_id as activity_id,
+               a.title       as title,
+               a.start_date  as start_date,
+               a.end_date    as end_date,
+               a.address     as address,
+               a.phone       as phone,
+               a.wechat      as wechat,
+               a.male_fee    as male_fee,
+               a.female_fee  as female_fee,
+               a.content     as content,
+               a.type        as type,
+               a.create_by   as create_by,
+               a.create_time as create_time,
+               a.update_by   as update_by,
+               a.update_time as update_time
+        from dp_activity a
+                 left join dp_rel_customer_activity rel
+                           on a.activity_id = rel.activity_id
+        where rel.user_id = #{userId}
+        order by rel.create_time, rel.update_time desc
+    </select>
 
     <insert id="insertActivity" parameterType="Activity" useGeneratedKeys="true" keyProperty="activityId">
         insert into dp_activity
