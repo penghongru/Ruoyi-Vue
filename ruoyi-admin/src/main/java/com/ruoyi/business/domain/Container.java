@@ -20,7 +20,7 @@ public class Container extends BaseEntity {
     private static final long serialVersionUID = 1L;
 
     @ApiModelProperty(value = "磅重异常: 0-磅差过大")
-    private String poundException = "-1";
+    private String poundException;
 
     @ApiModelProperty(value = "目的港口id")
     private Long targetId;
@@ -73,11 +73,11 @@ public class Container extends BaseEntity {
 
     @Excel(name = "商品采购价")
     @ApiModelProperty(value = "商品采购价")
-    private Long productPurchasePrice;
+    private Double productPurchasePrice;
 
     @Excel(name = "商品销售价")
     @ApiModelProperty(value = "商品销售价")
-    private Long productSalesPrice;
+    private Double productSalesPrice;
 
     @JsonFormat(pattern = "yyyy-MM-dd")
     @Excel(name = "装箱日期", width = 30, dateFormat = "yyyy-MM-dd")
@@ -210,18 +210,18 @@ public class Container extends BaseEntity {
     public Double getProductCount() {
         return productCount;
     }
-    public void setProductPurchasePrice(Long productPurchasePrice) {
+    public void setProductPurchasePrice(Double productPurchasePrice) {
         this.productPurchasePrice = productPurchasePrice;
     }
 
-    public Long getProductPurchasePrice() {
+    public Double getProductPurchasePrice() {
         return productPurchasePrice;
     }
-    public void setProductSalesPrice(Long productSalesPrice) {
+    public void setProductSalesPrice(Double productSalesPrice) {
         this.productSalesPrice = productSalesPrice;
     }
 
-    public Long getProductSalesPrice() {
+    public Double getProductSalesPrice() {
         return productSalesPrice;
     }
     public void setPackageDate(Date packageDate) {

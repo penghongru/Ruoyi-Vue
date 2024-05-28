@@ -46,6 +46,7 @@ public class CalculateService {
                         .map(PurchaseOrderWrapper::getContainers)
                         .map(Collection::stream)
                         .orElse(Stream.empty())
+                        .filter(container -> Objects.nonNull(container.getProductCount()))
                         .mapToDouble(Container::getProductCount)
                         .sum()
         );
@@ -75,6 +76,8 @@ public class CalculateService {
                         .map(PurchaseOrderWrapper::getContainers)
                         .map(Collection::stream)
                         .orElse(Stream.empty())
+                        .filter(container -> Objects.nonNull(container.getProductCount()))
+                        .filter(container -> Objects.nonNull(container.getProductPurchasePrice()))
                         .mapToDouble(container -> container.getProductCount() * container.getProductPurchasePrice())
                         .sum(),
                 purchaseOrderWrapper.getSupplierName(),
