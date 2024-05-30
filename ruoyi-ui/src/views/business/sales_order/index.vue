@@ -139,11 +139,7 @@
           <span>{{ parseTime(scope.row.dischargeDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="送货日期" align="center" prop="deliveryDate" width="180">
-        <template v-slot="scope">
-          <span>{{ parseTime(scope.row.deliveryDate, '{y}-{m}-{d}') }}</span>
-        </template>
-      </el-table-column>
+
       <el-table-column label="送货箱号" align="center" prop="boxNumber" width="180"/>
       <el-table-column label="销售合同号" align="center" prop="salesContract" width="180"/>
       <el-table-column label="合同销售价" align="center" prop="contractSalesPrice" width="180"/>
@@ -302,16 +298,7 @@
               </el-date-picker>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
-            <el-form-item label="送货日期" prop="deliveryDate">
-              <el-date-picker clearable
-                              v-model="form.deliveryDate"
-                              type="date"
-                              value-format="yyyy-MM-dd"
-                              placeholder="请选择送货日期">
-              </el-date-picker>
-            </el-form-item>
-          </el-col>
+
           <el-col :span="6">
             <el-form-item label="送货方式" prop="deliveryMethod">
               <el-select v-model="form.deliveryMethod" clearable>
@@ -334,6 +321,16 @@
               </el-date-picker>
             </el-form-item>
           </el-col>
+          <el-col :span="6">
+            <el-form-item label="开票日期" prop="billDate">
+              <el-date-picker v-model="form.billDate"
+                              clearable
+                              placeholder="请选择开票日期"
+                              type="date"
+                              value-format="yyyy-MM-dd">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
         </el-row>
         <el-row :gutter="20">
           <el-col :span="6">
@@ -352,12 +349,12 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="开票日期" prop="billDate">
+            <el-form-item label="对账日期" prop="recordDate">
               <el-date-picker clearable
-                              v-model="form.billDate"
+                              v-model="form.recordDate"
                               type="date"
                               value-format="yyyy-MM-dd"
-                              placeholder="请选择开票日期">
+                              placeholder="请选择对账日期">
               </el-date-picker>
             </el-form-item>
           </el-col>
@@ -374,16 +371,7 @@
               <el-input v-model="form.deduct" placeholder="请输入扣款"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
-            <el-form-item label="对账日期" prop="recordDate">
-              <el-date-picker clearable
-                              v-model="form.recordDate"
-                              type="date"
-                              value-format="yyyy-MM-dd"
-                              placeholder="请选择对账日期">
-              </el-date-picker>
-            </el-form-item>
-          </el-col>
+
           <el-col :span="6">
             <el-form-item label="回款日期" prop="refundDate">
               <el-date-picker clearable
@@ -392,6 +380,11 @@
                               value-format="yyyy-MM-dd"
                               placeholder="请选择回款日期">
               </el-date-picker>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="码头价" prop="portPrice">
+              <el-input v-model="form.portPrice" placeholder="请输入码头价(标记用)"/>
             </el-form-item>
           </el-col>
         </el-row>
@@ -412,24 +405,17 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="码头价" prop="portPrice">
-              <el-input v-model="form.portPrice" placeholder="请输入码头价(标记用)"/>
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row :gutter="20">
-          <el-col :span="6">
-            <el-form-item label="目的港磅" prop="destinationPound">
-              <el-input v-model="form.destinationPound" placeholder="请输入目的港磅"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
             <el-form-item label="港磅数量" prop="portPoundTotal">
               <el-input-number v-model="form.portPoundTotal"
                                :controls="false"
                                :disabled="true"/>
             </el-form-item>
           </el-col>
+
+        </el-row>
+        <el-row :gutter="20">
+
+
           <el-col :span="6">
             <el-form-item label="销售磅数量" prop="salesPoundTotal">
               <el-input-number v-model="form.salesPoundTotal"

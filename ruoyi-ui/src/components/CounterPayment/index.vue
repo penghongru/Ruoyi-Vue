@@ -40,7 +40,7 @@
       </el-form-item>
     </el-form>
     <div slot="footer" class="dialog-footer">
-      <el-button type="primary" @click="submitForm" style="margin-left: 88%;margin-top: 20px">确 定</el-button>
+      <el-button style="margin-left: 88%;margin-top: 10px" type="primary" @click="submitForm">确 定</el-button>
       <el-button @click="cancel">取 消</el-button>
     </div>
   </div>

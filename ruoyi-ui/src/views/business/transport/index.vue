@@ -86,7 +86,7 @@
         >导出
         </el-button>
       </el-col>
-      <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
+      <right-toolbar :columns="columns" :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
     <el-row :gutter="10" class="mb8" v-if="AddButtonStatus==='1'">
@@ -121,36 +121,36 @@
               :data="transportList" @selection-change="handleSelectionChange"
               @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
-      <el-table-column align="center" label="运输编号" prop="transportNo" width="200"/>
+      <el-table-column v-if="columns[0].visible" align="center" label="运输编号" prop="transportNo" width="200"/>
       <!--      <el-table-column align="center" label="运输ID" prop="transportId"/>-->
-      <el-table-column align="center" label="运输类型" prop="transportType">
+      <el-table-column v-if="columns[1].visible" align="center" label="运输类型" prop="transportType">
         <template v-slot="scope">
           <dict-tag :options="dict.type.jiayuhua_transport_company_type" :value="scope.row.transportType"/>
         </template>
       </el-table-column>
-      <el-table-column align="center" label="运输状态" prop="transportStatus">
+      <el-table-column v-if="columns[2].visible" align="center" label="运输状态" prop="transportStatus">
         <template v-slot="scope">
           <dict-tag :options="dict.type.jiayuhua_transport_condition" :value="scope.row.transportStatus"/>
         </template>
       </el-table-column>
 
-      <el-table-column align="center" label="起点" prop="startPoint"/>
-      <el-table-column align="center" label="终点" prop="endPoint"/>
-      <el-table-column label="启运时间" align="center" prop="startDate" width="180">
+      <el-table-column v-if="columns[3].visible" align="center" label="起点" prop="startPoint"/>
+      <el-table-column v-if="columns[4].visible" align="center" label="终点" prop="endPoint"/>
+      <el-table-column v-if="columns[5].visible" align="center" label="启运时间" prop="startDate" width="180">
         <template v-slot="scope">
           <span>{{ parseTime(scope.row.startDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="到达时间" align="center" prop="endDate" width="180">
+      <el-table-column v-if="columns[6].visible" align="center" label="到达时间" prop="endDate" width="180">
         <template v-slot="scope">
           <span>{{ parseTime(scope.row.endDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
       <!--      <el-table-column align="center" label="运输公司id" prop="companyId"/>-->
-      <el-table-column align="center" label="运输公司名称" prop="companyName"/>
-      <el-table-column label="运价报备" align="center" prop="priceReport"/>
-      <el-table-column label="订舱数量" align="center" prop="bookContainerCount"/>
-      <el-table-column align="center" label="备注" prop="remark"/>
+      <el-table-column v-if="columns[7].visible" align="center" label="运输公司名称" prop="companyName"/>
+      <el-table-column v-if="columns[8].visible" align="center" label="运价报备" prop="priceReport"/>
+      <el-table-column v-if="columns[9].visible" align="center" label="订舱数量" prop="bookContainerCount"/>
+      <el-table-column v-if="columns[10].visible" align="center" label="备注" prop="remark"/>
       <el-table-column align="center" class-name="small-padding fixed-width" label="操作"
                        v-if="ControlsButtonStatus==='1'">
         <template v-slot="scope">
@@ -282,16 +282,12 @@
           </el-col>
           <el-col :span="6">
             <el-form-item label="运输公司" prop="companyName">
-
-              <div @click="selectFormClick">
-                <el-input
-                  v-model="form.companyName"
-                  placeholder="请输入运输公司名称"
-                  clearable
-                  readonly
-                  @keyup.enter.native="handleQuery"
-                />
-              </div>
+              <el-input
+                v-model="form.companyName"
+                clearable
+                placeholder="请输入运输公司名称"
+                @focus="selectFormClick"
+              />
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -494,6 +490,22 @@ export default {
 
       //销售单数据
       salesOrdersList: [],
+      // 列信息
+      columns: [
+        {key: 0, label: `运输编号`, visible: true},
+        {key: 1, label: `运输类型`, visible: true},
+        {key: 2, label: `运输状态`, visible: true},
+        {key: 3, label: `起点`, visible: true},
+        {key: 4, label: `终点`, visible: true},
+        {key: 5, label: `启运时间`, visible: true},
+        {key: 6, label: `到达时间`, visible: true},
+        {key: 7, label: `运输公司名称`, visible: true},
+        {key: 8, label: `运价报备`, visible: true},
+        {key: 9, label: `订舱数量`, visible: true},
+        {key: 10, label: `备注`, visible: true}
+
+      ],
+
 
       // 遮罩层
       loading: true,
@@ -851,6 +863,7 @@ export default {
       }).catch(() => {
       });
     },
+
 
   }
 };
