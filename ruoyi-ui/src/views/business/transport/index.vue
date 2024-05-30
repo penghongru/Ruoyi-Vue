@@ -10,7 +10,6 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-
       <el-form-item label="运输类型" prop="transportType">
         <el-select v-model="queryParams.transportType" clearable>
           <el-option
@@ -21,7 +20,6 @@
           />
         </el-select>
       </el-form-item>
-
       <el-form-item label="运输公司" prop="companyName">
         <div @click="selectQueryParamsClick">
           <el-input
