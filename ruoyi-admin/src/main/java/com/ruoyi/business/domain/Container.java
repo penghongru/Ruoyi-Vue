@@ -210,7 +210,7 @@ public class Container extends BaseEntity {
     }
 
     public Double getProductCount() {
-        return Optional.ofNullable(productCount).orElse(0.0);
+        return productCount;
     }
     public void setProductPurchasePrice(Double productPurchasePrice) {
         this.productPurchasePrice = productPurchasePrice;
