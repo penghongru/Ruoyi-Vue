@@ -30,15 +30,15 @@ public class Quality extends BaseEntity {
 
     @Excel(name = "水分")
     @ApiModelProperty(value = "水分")
-    private Long moisture;
+    private Double moisture;
 
     @Excel(name = "容重")
     @ApiModelProperty(value = "容重")
-    private Long testWeight;
+    private Double testWeight;
 
     @Excel(name = "霉变")
     @ApiModelProperty(value = "霉变")
-    private Long mildew;
+    private Double mildew;
 
     @Excel(name = "毒素")
     @ApiModelProperty(value = "毒素")
@@ -72,27 +72,27 @@ public class Quality extends BaseEntity {
         this.containerNo = containerNo;
     }
 
-    public Long getMoisture() {
+    public Double getMoisture() {
         return moisture;
     }
 
-    public void setMoisture(Long moisture) {
+    public void setMoisture(Double moisture) {
         this.moisture = moisture;
     }
 
-    public Long getTestWeight() {
+    public Double getTestWeight() {
         return testWeight;
     }
 
-    public void setTestWeight(Long testWeight) {
+    public void setTestWeight(Double testWeight) {
         this.testWeight = testWeight;
     }
 
-    public Long getMildew() {
+    public Double getMildew() {
         return mildew;
     }
 
-    public void setMildew(Long mildew) {
+    public void setMildew(Double mildew) {
         this.mildew = mildew;
     }
 
