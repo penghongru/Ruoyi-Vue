@@ -296,18 +296,27 @@
         <el-row :gutter="20">
           <el-col :span="6">
             <el-form-item label="商品销售价" prop="productSalesPrice" :style="inputWidth">
-              <el-input v-model="form.productSalesPrice" placeholder="请输入商品销售价"/>
+              <el-input-number
+                v-model="form.productSalesPrice"
+                :controls="false"
+                auto-complete="off" placeholder="请输入商品销售价"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="商品数量" prop="productCount" :style="inputWidth">
-              <el-input v-model="form.productCount" placeholder="请输入商品数量"/>
+              <el-input-number
+                v-model="form.productCount"
+                :controls="false"
+                auto-complete="off" placeholder="请输入商品数量"/>
             </el-form-item>
           </el-col>
 
           <el-col :span="6">
             <el-form-item label="商品采购价" prop="productPurchasePrice" :style="inputWidth">
-              <el-input v-model="form.productPurchasePrice" placeholder="请输入商品采购价"/>
+              <el-input-number
+                v-model="form.productPurchasePrice"
+                :controls="false"
+                auto-complete="off" placeholder="请输入商品采购价"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -768,12 +777,12 @@ export default {
       form: {},
       // 表单校验
       rules: {
-        containerNo: [{type: 'string', required: true, message: "集装箱编号不能为空!", trigger: 'blur'}],
-        productCount: [{type: 'string', required: true, message: "商品数量不能为空!", trigger: 'blur'}],
-        containerType: [{type: 'string', required: true, message: "集装箱状态不能为空!", trigger: 'change'}],
-        productPurchasePrice: [{type: 'string', required: true, message: "商品采购价不能为空!", trigger: 'blur'}],
-        productSalesPrice: [{type: 'string', required: true, message: "商品销售价不能为空!", trigger: 'blur'}],
-        productName: [{type: 'string', required: true, message: "商品名称必填!", trigger: 'change'}],
+        containerNo: [{required: true, message: "集装箱编号不能为空!", trigger: 'blur'}],
+        productCount: [{required: true, message: "商品数量不能为空!", trigger: 'blur'}],
+        containerType: [{required: true, message: "集装箱状态不能为空!", trigger: 'change'}],
+        productPurchasePrice: [{required: true, message: "商品采购价不能为空!", trigger: 'blur'}],
+        productSalesPrice: [{required: true, message: "商品销售价不能为空!", trigger: 'blur'}],
+        productName: [{required: true, message: "商品名称必填!", trigger: 'change'}],
       }
     };
   },

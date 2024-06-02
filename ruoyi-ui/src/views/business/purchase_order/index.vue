@@ -371,8 +371,11 @@
 
           <el-col :span="6">
             <el-form-item label="合同采购价" prop="contractPurchasePrice">
-              <el-input v-model="form.contractPurchasePrice"
-                        placeholder="请输入合同采购价"/>
+              <el-input-number
+                v-model="form.contractPurchasePrice"
+                :controls="false"
+                auto-complete="off"
+                placeholder="请输入合同采购价"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -729,20 +732,12 @@ export default {
 
       // 表单校验
       rules: {
-        // purchaseOrderNo: [{type: 'string', required: true, message: "采购单编号必填", trigger: 'blur'}],
-        // productDate: [{required: true, message: "请选择生产日期", trigger: 'change'}],
-        // supplierName: [{type: 'string', required: true, message: "供应商必填", trigger: 'change'}],
-        // deliveryType: [{type: 'string', required: true, message: "交付类型必填", trigger: 'change'}],
-        // productName: [{type: 'string', required: true, message: "供应商必填", trigger: 'change'}],
-        // settleDate: [{required: true, message: "请选择结算日期", trigger: 'change'}],
-        // filterPass: [{type: 'string', required: true, message: "名称必填", trigger: 'change'}],
-        // signDate: [{required: true, message: "请选择签约日期", trigger: 'change'}],
-        // deliveryDate: [{required: true, message: "请选择交货日期", trigger: 'change'}],
-        // billDate: [{required: true, message: "请选择开票日期", trigger: 'change'}],
-        // airDry: [{type: 'string', required: true, message: "名称必填", trigger: 'change'}],
-        // paymentDate: [{required: true, message: "请选择付款日期", trigger: 'change'}],
-        // supplierOutboundDate: [{required: true, message: "请选择出库日期", trigger: 'change'}],
-        // storageDate: [{required: true, message: "请选择入库日期", trigger: 'change'}],
+        purchaseOrderNo: [{required: true, message: "采购单编号必填", trigger: 'blur'}],
+        productName: [{required: true, message: "商品名称必填", trigger: 'change'}],
+        supplierName: [{required: true, message: "供应商必填", trigger: 'change'}],
+        deliveryType: [{required: true, message: "交付类型必填", trigger: 'change'}],
+        contractPurchasePrice: [{required: true, message: "合同采购价必填", trigger: 'blur'}],
+
       }
     };
   },

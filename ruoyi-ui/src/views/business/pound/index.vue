@@ -430,7 +430,9 @@ export default {
       // 表单参数
       form: {},
       // 表单校验
-      rules: {}
+      rules: {
+        containerNo: [{type: 'string', required: true, message: "集装箱必填!", trigger: 'blur'}],
+      }
     };
   },
   created() {
