@@ -116,7 +116,7 @@ public class CalculateService {
                 .map(Collection::stream)
                 .orElse(Stream.empty())
                 .flatMap(container -> calFeeInfo(
-                        ImmutableMap.of("商品数量", container.getProductCount()),
+                        ImmutableMap.of("商品数量", Optional.of(container).map(Container::getProductCount).orElse(0.0)),
                         parseFeeInfo(container.getFeeInfo()).stream()
                                 .filter(feeInfo -> ownerType.equals(feeInfo.getOwnershipExpenses()))
                                 .collect(Collectors.toList())
@@ -289,7 +289,7 @@ public class CalculateService {
         }
         // 准备参数，将商品数量放入参数Map中
         Map<String, Double> param = ImmutableMap.of(
-                "商品数量", containerWrapper.getProductCount()
+                "商品数量", Optional.of(containerWrapper).map(Container::getProductCount).orElse(0.0)
         );
         // 解析费用信息
         List<FeeInfo> feeInfos = parseFeeInfo(containerWrapper.getFeeInfo());
