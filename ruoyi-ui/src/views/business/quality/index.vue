@@ -118,6 +118,7 @@
       ref="multipleTable"
       v-loading="loading" :data="qualityList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
+      <el-table-column align="center" label="No." prop="qualityId"/>
       <el-table-column align="center" label="集装箱编号" prop="containerNo"/>
       <el-table-column align="center" label="水分" prop="moisture"/>
       <el-table-column align="center" label="容重" prop="testWeight"/>
@@ -161,12 +162,7 @@
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
           <el-col :span="6">
-            <!--            <el-form-item label="集装箱id" prop="containerId">-->
-            <!--              <el-input v-model="form.containerId" placeholder="请输入集装箱id"/>-->
-            <!--            </el-form-item>-->
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="集装箱编号" prop="containerNo">
+            <el-form-item label="编号" prop="containerNo">
               <div @click="selectCompanyClick('0')">
                 <el-input
                   v-model="form.containerNo"
@@ -403,7 +399,9 @@ export default {
       // 表单参数
       form: {},
       // 表单校验
-      rules: {}
+      rules: {
+        containerNo: [{required: true, message: "集装箱编号必填", trigger: 'blur'}],
+      }
     };
   },
   created() {

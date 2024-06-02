@@ -2,11 +2,11 @@
   <div class="app-container">
     <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="85px" size="small"
              v-if="QueryButtonStatus==='1'">
-      <el-form-item label="集装箱编号" prop="containerNo">
+      <el-form-item label="集装箱名" prop="containerNo">
         <el-input
           v-model="queryParams.containerNo"
           clearable
-          placeholder="请输入集装箱编号"
+          placeholder="请输入集装箱名称"
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
@@ -194,7 +194,8 @@
     <el-table ref="multipleTable" v-loading="loading" :data="containerList" @selection-change="handleSelectionChange"
               @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
-      <el-table-column align="center" label="集装箱编号" prop="containerNo" width="220"/>
+      <el-table-column align="center" label="No." prop="containerId"/>
+      <el-table-column align="center" label="集装箱名称" prop="containerNo" width="220"/>
       <el-table-column align="center" label="集装箱封号" prop="sealNumber"/>
       <el-table-column align="center" label="装箱地点" prop="loadingSpot" width="200"/>
       <el-table-column align="center" label="目的港口" prop="targetName" v-if="targetNameDisplayStatus"/>
@@ -250,14 +251,14 @@
       <div slot="title" class="dialog-title">
         <el-row>
           <span class="dialog-title-text">{{ title }}</span>
-          <el-button type="primary" style="margin-left: 20px" @click="generateNumber">生成集装箱编号</el-button>
+          <el-button style="margin-left: 20px" type="primary" @click="generateNumber">生成集装箱名称</el-button>
         </el-row>
       </div>
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
           <el-col :span="6">
-            <el-form-item label="集装箱编号" prop="containerNo" :style="inputWidth">
-              <el-input v-model="form.containerNo" placeholder="请输入集装箱编号"/>
+            <el-form-item :style="inputWidth" label="集装箱名称" prop="containerNo">
+              <el-input v-model="form.containerNo" placeholder="请输入集装箱名称"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -777,12 +778,12 @@ export default {
       form: {},
       // 表单校验
       rules: {
-        containerNo: [{required: true, message: "集装箱编号不能为空!", trigger: 'blur'}],
-        productCount: [{required: true, message: "商品数量不能为空!", trigger: 'blur'}],
-        containerType: [{required: true, message: "集装箱状态不能为空!", trigger: 'change'}],
-        productPurchasePrice: [{required: true, message: "商品采购价不能为空!", trigger: 'blur'}],
-        productSalesPrice: [{required: true, message: "商品销售价不能为空!", trigger: 'blur'}],
-        productName: [{required: true, message: "商品名称必填!", trigger: 'change'}],
+        containerNo: [{required: true, message: "集装箱编号必填", trigger: 'blur'}],
+        productCount: [{required: true, message: "商品数量必填", trigger: 'blur'}],
+        containerType: [{required: true, message: "集装箱状态必填", trigger: 'change'}],
+        productPurchasePrice: [{required: true, message: "商品采购价必填", trigger: 'blur'}],
+        productSalesPrice: [{required: true, message: "商品销售价必填", trigger: 'blur'}],
+        productName: [{required: true, message: "商品名称必填", trigger: 'change'}],
       }
     };
   },
@@ -963,7 +964,7 @@ export default {
     /** 删除按钮操作 */
     handleDelete(row) {
       const containerIds = row.containerId || this.ids;
-      this.$modal.confirm('是否确认删除集装箱编号为"' + row.containerNo + '"的数据项？').then(function () {
+      this.$modal.confirm('是否确认删除集装箱编号为"' + containerIds + '"的数据项？').then(function () {
         return delContainer(containerIds);
       }).then(() => {
         this.getList();

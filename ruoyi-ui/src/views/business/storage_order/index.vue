@@ -97,7 +97,8 @@
               @selection-change="handleSelectionChange"
               @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
-      <el-table-column label="入库单编号" align="center" prop="storageOrderNo" width="220"/>
+      <el-table-column align="center" label="No." prop="storageOrderId"/>
+      <el-table-column align="center" label="入库单名称" prop="storageOrderNo" width="220"/>
       <el-table-column align="center" label="仓库名称" prop="companyName" width="220"/>
       <el-table-column align="center" label="商品名称" prop="productName"/>
       <el-table-column align="center" label="商品总数量" prop="productTotal"/>

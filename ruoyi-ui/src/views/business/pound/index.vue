@@ -119,6 +119,7 @@
 
     <el-table v-loading="loading" :data="poundList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
+      <el-table-column align="center" label="No." prop="poundId"/>
       <el-table-column align="center" label="磅单编号" prop="poundNo"/>
       <el-table-column align="center" label="集装箱箱号" prop="containerNo"/>
       <el-table-column align="center" label="磅重集装箱数量" prop="poundContainerCount"/>
@@ -228,12 +229,23 @@
         <el-row :gutter="20">
 
           <el-col :span="6">
-            <el-form-item label="负责人" prop="responsePersonName">
+            <el-form-item label="负责人" prop="principleName">
               <div @click="selectUserClick('0')" style="width: 220px">
                 <el-input v-model="form.principleName" placeholder="请选择我司负责人名称" readonly/>
               </div>
             </el-form-item>
 
+          </el-col>
+
+          <el-col :span="6">
+            <el-form-item label="磅重数量" prop="poundWeight">
+              <el-input-number v-model="form.poundWeight" placeholder="请输入磅重数量"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="磅重集装箱数量" prop="poundContainerCount">
+              <el-input-number v-model="form.poundContainerCount" placeholder="请输入磅重集装箱数量"/>
+            </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="称重时间" prop="poundDate">
@@ -245,17 +257,6 @@
               </el-date-picker>
             </el-form-item>
 
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="磅重数量" prop="poundWeight">
-              <el-input v-model="form.poundWeight" placeholder="请输入磅重数量"/>
-              <!--              <el-input v-model="form.poundWeight" placeholder="请输入磅重数量"/>-->
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="磅重集装箱数量" prop="poundContainerCount">
-              <el-input v-model="form.poundContainerCount" placeholder="请输入磅重集装箱数量"/>
-            </el-form-item>
           </el-col>
         </el-row>
         <el-row>
@@ -431,7 +432,11 @@ export default {
       form: {},
       // 表单校验
       rules: {
-        containerNo: [{type: 'string', required: true, message: "集装箱必填!", trigger: 'blur'}],
+        poundNo: [{required: true, message: "磅单编号必填", trigger: 'blur'}],
+        containerNo: [{type: 'string', required: true, message: "集装箱编号必填", trigger: 'blur'}],
+        poundType: [{required: true, message: "磅单类型必填", trigger: 'change'}],
+        principleName: [{required: true, message: "负责人必填", trigger: 'change'}],
+        poundWeight: [{required: true, message: "磅重数量必填", trigger: 'blur'}],
       }
     };
   },

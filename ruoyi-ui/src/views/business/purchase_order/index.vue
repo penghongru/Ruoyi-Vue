@@ -2,11 +2,11 @@
   <div class="app-container">
     <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small"
              v-if="QueryButtonStatus==='1'">
-      <el-form-item label="采购单号" prop="purchaseOrderNo">
+      <el-form-item label="采购单名" prop="purchaseOrderNo">
         <el-input
           v-model="queryParams.purchaseOrderNo"
           clearable
-          placeholder="请输入采购单号"
+          placeholder="请输入采购名称"
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
@@ -149,7 +149,8 @@
               @selection-change="handleSelectionChange"
               @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
-      <el-table-column align="center" label="采购单号" prop="purchaseOrderNo" width="220"/>
+      <el-table-column align="center" label="No." prop="purchaseOrderId"/>
+      <el-table-column align="center" label="采购单名称" prop="purchaseOrderNo" width="220"/>
       <el-table-column align="center" label="交付类型" prop="deliveryType">
         <template v-slot="scope">
           <dict-tag :options="dict.type.jiayuhua_purchase_order_delivery_type"
@@ -232,8 +233,8 @@
       <el-form ref="form" :model="form" :rules="rules" label-width="120px">
         <el-row :gutter="20">
           <el-col :span="6">
-            <el-form-item label="采购单号" prop="purchaseOrderNo">
-              <el-input v-model="form.purchaseOrderNo" placeholder="请输入采购单号"/>
+            <el-form-item label="采购单名称" prop="purchaseOrderNo">
+              <el-input v-model="form.purchaseOrderNo" placeholder="请输入采购单名称"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
