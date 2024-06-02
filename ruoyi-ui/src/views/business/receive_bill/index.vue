@@ -106,6 +106,7 @@
     <el-table v-loading="loading" :data="receive_billList" @selection-change="handleSelectionChange"
               @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
+      <el-table-column align="center" label="No." prop="receiveBillId"/>
       <el-table-column label="收款账户" align="center" prop="receiveAccount" width="200"/>
       <el-table-column label="付款公司名称" align="center" prop="companyName" width="200"/>
       <el-table-column label="收款单状态" align="center" prop="receiveStatus">
@@ -312,7 +313,7 @@
                @onSingleSelect="selectPaymentList"/>
     </el-dialog>
     <!-- 添加或修改账户明细对话框 -->
-    <el-dialog title="账户流水" :visible.sync="dialog.paymentWindow" append-to-body width="75vw">
+    <el-dialog :visible.sync="dialog.paymentWindow" title="账户流水" width="75vw">
       <counterPayment ref="CounterPaymentRef"
                       @close="onClose"
                       :counterPaymentData="accountDetailList"></counterPayment>

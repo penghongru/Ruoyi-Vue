@@ -116,6 +116,7 @@
     <el-table v-loading="loading" :data="payment_billList" @selection-change="handleSelectionChange"
               @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55" fixed="left"/>
+      <el-table-column align="center" fixed="left" label="No." prop="paymentBillId"/>
       <el-table-column align="center" label="付款公司名称" prop="companyName" fixed="left" width="220"/>
       <el-table-column label="付款单状态" align="center" prop="paymentStatus" fixed="left" width="100">
         <template v-slot="scope">
