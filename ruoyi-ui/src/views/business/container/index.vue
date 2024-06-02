@@ -769,6 +769,11 @@ export default {
       // 表单校验
       rules: {
         containerNo: [{type: 'string', required: true, message: "集装箱编号不能为空!", trigger: 'blur'}],
+        productCount: [{type: 'string', required: true, message: "商品数量不能为空!", trigger: 'blur'}],
+        containerType: [{type: 'string', required: true, message: "状态不能为空!", trigger: 'change'}],
+        productPurchasePrice: [{type: 'string', required: true, message: "商品采购价不能为空!", trigger: 'blur'}],
+        productSalesPrice: [{type: 'string', required: true, message: "商品销售价不能为空!", trigger: 'blur'}],
+        productName: [{type: 'string', required: true, message: "商品名称必填", trigger: 'change'}],
       }
     };
   },
