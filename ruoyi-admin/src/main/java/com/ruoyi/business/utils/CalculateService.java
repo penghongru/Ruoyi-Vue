@@ -147,7 +147,7 @@ public class CalculateService {
                         .map(StorageOrderWrapper::getContainers)
                         .map(Collection::stream)
                         .orElse(Stream.empty())
-                        .mapToDouble(Container::getProductCount)
+                        .mapToDouble(container -> Optional.of(container).map(Container::getProductCount).orElse(0.0))
                         .sum()
         );
         // 解析费用信息

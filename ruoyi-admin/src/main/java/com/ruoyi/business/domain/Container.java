@@ -1,6 +1,8 @@
 package com.ruoyi.business.domain;
 
 import java.util.Date;
+import java.util.Optional;
+
 import com.fasterxml.jackson.annotation.JsonFormat;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
@@ -86,7 +88,7 @@ public class Container extends BaseEntity {
 
     @Excel(name = "到港日期")
     @ApiModelProperty(value = "到港日期")
-    private Long arrivalDate;
+    private String arrivalDate;
 
     @JsonFormat(pattern = "yyyy-MM-dd")
     @Excel(name = "提货日期", width = 30, dateFormat = "yyyy-MM-dd")
@@ -208,7 +210,7 @@ public class Container extends BaseEntity {
     }
 
     public Double getProductCount() {
-        return productCount;
+        return Optional.ofNullable(productCount).orElse(0.0);
     }
     public void setProductPurchasePrice(Double productPurchasePrice) {
         this.productPurchasePrice = productPurchasePrice;
@@ -231,11 +233,11 @@ public class Container extends BaseEntity {
     public Date getPackageDate() {
         return packageDate;
     }
-    public void setArrivalDate(Long arrivalDate) {
+    public void setArrivalDate(String arrivalDate) {
         this.arrivalDate = arrivalDate;
     }
 
-    public Long getArrivalDate() {
+    public String getArrivalDate() {
         return arrivalDate;
     }
     public void setPickDate(Date pickDate) {
