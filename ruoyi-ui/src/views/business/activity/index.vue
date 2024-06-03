@@ -156,8 +156,8 @@
             <el-form-item label="活动开始时间" prop="startDate">
               <el-date-picker clearable
                               v-model="form.startDate"
-                              type="date"
-                              value-format="yyyy-MM-dd"
+                              type="datetime"
+                              value-format="yyyy-MM-dd HH:mm:ss"
                               placeholder="请选择活动开始时间">
               </el-date-picker>
             </el-form-item>
@@ -166,8 +166,8 @@
             <el-form-item label="活动结束时间" prop="endDate">
               <el-date-picker clearable
                               v-model="form.endDate"
-                              type="date"
-                              value-format="yyyy-MM-dd"
+                              type="datetime"
+                              value-format="yyyy-MM-dd HH:mm:ss"
                               placeholder="请选择活动结束时间">
               </el-date-picker>
             </el-form-item>
