@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
-PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ruoyi.business.mapper.ProductMapper">
-    
+
     <resultMap type="Product" id="ProductResult">
         <result property="productId"    column="product_id"    />
         <result property="productName"    column="product_name"    />
+        <result property="productType"    column="product_type"    />
         <result property="remark"    column="remark"    />
         <result property="createBy"    column="create_by"    />
         <result property="createTime"    column="create_time"    />
@@ -15,17 +16,18 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectProductVo">
-        select product_id, product_name, remark, create_by, create_time, update_by, update_time from jiayuhua_product
+        select product_id, product_name, product_type, remark, create_by, create_time, update_by, update_time from jiayuhua_product
     </sql>
 
     <select id="selectProductList" parameterType="Product" resultMap="ProductResult">
         <include refid="selectProductVo"/>
-        <where>  
+        <where>
             <if test="productName != null  and productName != ''"> and product_name like concat('%', #{productName}, '%')</if>
+            <if test="productType != null  and productType != ''"> and product_type = #{productType}</if>
         </where>
         order by create_time,update_time desc
     </select>
-    
+
     <select id="selectProductByProductId" parameterType="Long" resultMap="ProductResult">
         <include refid="selectProductVo"/>
         where product_id = #{productId}
@@ -43,26 +45,29 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         insert into jiayuhua_product
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="productName != null">product_name,</if>
+            <if test="productType != null">product_type,</if>
             <if test="remark != null">remark,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
             <if test="updateTime != null">update_time,</if>
-         </trim>
+        </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="productName != null">#{productName},</if>
+            <if test="productType != null">#{productType},</if>
             <if test="remark != null">#{remark},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
-         </trim>
+        </trim>
     </insert>
 
     <update id="updateProduct" parameterType="Product">
         update jiayuhua_product
         <trim prefix="SET" suffixOverrides=",">
             <if test="productName != null">product_name = #{productName},</if>
+            <if test="productType != null">product_type = #{productType},</if>
             <if test="remark != null">remark = #{remark},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>
@@ -77,7 +82,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </delete>
 
     <delete id="deleteProductByProductIds" parameterType="String">
-        delete from jiayuhua_product where product_id in 
+        delete from jiayuhua_product where product_id in
         <foreach item="productId" collection="array" open="(" separator="," close=")">
             #{productId}
         </foreach>
