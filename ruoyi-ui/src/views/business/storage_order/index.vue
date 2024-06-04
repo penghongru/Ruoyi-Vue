@@ -97,7 +97,8 @@
               @selection-change="handleSelectionChange"
               @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
-      <el-table-column label="入库单编号" align="center" prop="storageOrderNo" width="220"/>
+      <el-table-column align="center" label="No." prop="storageOrderId"/>
+      <el-table-column align="center" label="入库单名称" prop="storageOrderNo" width="220"/>
       <el-table-column align="center" label="仓库名称" prop="companyName" width="220"/>
       <el-table-column align="center" label="商品名称" prop="productName"/>
       <el-table-column align="center" label="商品总数量" prop="productTotal"/>
@@ -168,7 +169,7 @@
         <el-row :gutter="20">
 
           <el-col :span="6">
-            <el-form-item label="入库单编号" prop="storageOrderNo">
+            <el-form-item label="编号" prop="storageOrderNo">
               <el-input v-model="form.storageOrderNo" placeholder="请输入入库单编号"/>
             </el-form-item>
           </el-col>
@@ -234,7 +235,11 @@
         <el-row :gutter="20">
           <el-col :span="6">
             <el-form-item label="商品总数量" prop="productTotal">
-              <el-input-number v-model="form.productTotal" :min="0"></el-input-number>
+              <el-input-number
+                v-model="form.productTotal"
+                :controls="false"
+                auto-complete="off"
+              ></el-input-number>
             </el-form-item>
           </el-col>
         </el-row>
@@ -441,12 +446,10 @@ export default {
       form: {},
       // 表单校验
       rules: {
-        // storageOrderNo: [{type: 'string', required: true, message: "入库单编号必填", trigger: 'blur'}],
-        // companyName: [{type: 'string', required: true, message: "名称必填", trigger: 'change'}],
-        // productName: [{type: 'string', required: true, message: "名称必填", trigger: 'change'}],
-        // storageDate: [{required: true, message: "请选择入库日期", trigger: 'change'}],
-        // orderStatus: [{type: 'string', required: true, message: "名称必填", trigger: 'change'}],
-
+        storageOrderNo: [{type: 'string', required: true, message: "入库单编号必填", trigger: 'blur'}],
+        companyName: [{type: 'string', required: true, message: "仓库名称必填", trigger: 'change'}],
+        productName: [{type: 'string', required: true, message: "商品必填", trigger: 'change'}],
+        productTotal: [{required: true, message: "商品总数量必填", trigger: 'blur'}],
       }
     };
   },

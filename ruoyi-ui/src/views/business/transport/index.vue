@@ -2,11 +2,11 @@
   <div class="app-container">
     <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small"
              v-if="QueryButtonStatus==='1'">
-      <el-form-item label="运输编号" prop="transportNo">
+      <el-form-item label="运输单名" prop="transportNo">
         <el-input
           v-model="queryParams.transportNo"
           clearable
-          placeholder="请输入运输编号"
+          placeholder="请输入运输名称"
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
@@ -119,8 +119,9 @@
               :data="transportList" @selection-change="handleSelectionChange"
               @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
-      <el-table-column v-if="columns[0].visible" align="center" label="运输编号" prop="transportNo" width="200"/>
-      <!--      <el-table-column align="center" label="运输ID" prop="transportId"/>-->
+      <el-table-column align="center" label="No." prop="transportId"/>
+      <el-table-column v-if="columns[0].visible" align="center" label="运输单名称" prop="transportNo" width="200"/>
+
       <el-table-column v-if="columns[1].visible" align="center" label="运输类型" prop="transportType">
         <template v-slot="scope">
           <dict-tag :options="dict.type.jiayuhua_transport_company_type" :value="scope.row.transportType"/>
@@ -144,7 +145,6 @@
           <span>{{ parseTime(scope.row.endDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <!--      <el-table-column align="center" label="运输公司id" prop="companyId"/>-->
       <el-table-column v-if="columns[7].visible" align="center" label="运输公司名称" prop="companyName"/>
       <el-table-column v-if="columns[8].visible" align="center" label="运价报备" prop="priceReport"/>
       <el-table-column v-if="columns[9].visible" align="center" label="订舱数量" prop="bookContainerCount"/>
@@ -202,8 +202,8 @@
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
           <el-col :span="6">
-            <el-form-item label="运输编号" prop="transportNo">
-              <el-input v-model="form.transportNo" placeholder="请输入运输编号"/>
+            <el-form-item label="运输单" prop="transportNo">
+              <el-input v-model="form.transportNo" placeholder="请输入运输名称"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -238,7 +238,7 @@
           </el-col>
           <el-col :span="6">
             <el-form-item label="订舱数量" prop="bookContainerCount">
-              <el-input v-model="form.bookContainerCount" placeholder="请输入订舱数量"/>
+              <el-input v-model.number="form.bookContainerCount" :min="0" placeholder="请输入订舱数量" type="number"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -490,7 +490,7 @@ export default {
       salesOrdersList: [],
       // 列信息
       columns: [
-        {key: 0, label: `运输编号`, visible: true},
+        {key: 0, label: `运输名称`, visible: true},
         {key: 1, label: `运输类型`, visible: true},
         {key: 2, label: `运输状态`, visible: true},
         {key: 3, label: `起点`, visible: true},
@@ -545,7 +545,15 @@ export default {
       // 表单参数
       form: {},
       // 表单校验
-      rules: {}
+      rules: {
+        transportNo: [{required: true, message: "运输名称必填", trigger: 'blur'}],
+        startPoint: [{required: true, message: "起点名称必填", trigger: 'blur'}],
+        endPoint: [{required: true, message: "终点名称必填", trigger: 'blur'}],
+        transportStatus: [{required: true, message: "运输状态必填", trigger: 'change'}],
+        priceReport: [{required: true, message: "运价报备必填", trigger: 'blur'}],
+        bookContainerCount: [{required: true, message: "订舱数量必填", trigger: 'blur'}],
+        transportType: [{required: true, message: "运输类型必填", trigger: 'change'}],
+      }
     };
   },
   created() {

@@ -2,10 +2,10 @@
   <div class="app-container">
     <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small"
              v-if="QueryButtonStatus==='1'">
-      <el-form-item label="订单编号" prop="salesOrderNo">
+      <el-form-item label="订单名称" prop="salesOrderNo">
         <el-input
           v-model="queryParams.salesOrderNo"
-          placeholder="请输入销售订单编号"
+          placeholder="请输入销售订单名称"
           clearable
           @keyup.enter.native="handleQuery"
         />
@@ -127,7 +127,8 @@
       v-loading="loading" :data="sales_orderList" @selection-change="handleSelectionChange"
       @row-click="onRowClick">
       <el-table-column align="center" fixed="left" type="selection" width="55"/>
-      <el-table-column label="销售订单编号" fixed="left" align="center" prop="salesOrderNo" width="180"/>
+      <el-table-column align="center" fixed="left" label="No." prop="salesOrderId"/>
+      <el-table-column align="center" fixed="left" label="销售订单名称" prop="salesOrderNo" width="180"/>
       <el-table-column align="center" fixed="left" label="销售客户名称" prop="companyName" width="220"/>
       <el-table-column align="center" fixed="left" label="销售订单状态" prop="orderStatus" width="100">
         <template v-slot="scope">
@@ -245,8 +246,8 @@
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
           <el-col :span="6">
-            <el-form-item label="销售订单" prop="salesOrderNo">
-              <el-input v-model="form.salesOrderNo" placeholder="请输入销售订单编号"/>
+            <el-form-item label="订单名称" prop="salesOrderNo">
+              <el-input v-model="form.salesOrderNo" placeholder="请输入销售订单名称"/>
             </el-form-item>
           </el-col>
 
@@ -801,9 +802,24 @@ export default {
       form: {},
       // 表单校验
       rules: {
-        // salesOrderNo: [{type: 'string', required: true, message: "销售订单必填", trigger: 'blur'}],
-        // companyName: [{type: 'string', required: true, message: "名称必填", trigger: 'change'}],
-        // orderStatus: [{type: 'string', required: true, message: "状态必填", trigger: 'change'}],
+        salesOrderNo: [{required: true, message: "销售订单名称必填", trigger: 'blur'}],
+        companyName: [{required: true, message: "销售客户名称必填", trigger: 'change'}],
+        orderStatus: [{required: true, message: "订单状态必填", trigger: 'change'}],
+        deliveryMethod: [{required: true, message: "送货方式必填", trigger: 'change'}],
+        orderDate: [{
+          required: true,
+          message: '请选择订单日期',
+          trigger: 'change'
+        }],
+        dischargeDate: [{
+          required: true,
+          message: '请选择交完日期',
+          trigger: 'change'
+        }],
+        billStatus: [
+          {required: true, message: '请选择发票状态', trigger: 'change'}
+        ],
+
       }
     };
   },
