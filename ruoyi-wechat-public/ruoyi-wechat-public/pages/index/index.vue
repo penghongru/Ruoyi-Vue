@@ -1,27 +1,29 @@
 <template>
   <view class="content">
-    <uni-card style="width: 90%;height: 200px; background-image: url(../../static/bg_card.png); ">
+    <uni-card v-for="activity in activityList" :key="activity.activityId"
+              @click="onCardClick(activity.activityId)"
+              style="width: 90%;height: 200px; background-image: url(../../static/bg_card.png); ">
       <view style="display: flex;flex-direction: column;">
-        <text style="font-weight: bold;color: black;">【小老板圈单身交友会】6.8号晚广州创业者单身交友会</text>
+        <text style="font-weight: bold;color: black;">{{ activity.title }}</text>
         <view style="display: flex;flex-direction: row;">
           <uni-icons type="calendar" style="margin-right: 5px;"></uni-icons>
-          <text style="font-size: 12px;">活动时间：2024年6月8号，周六，晚19:00-22:00</text>
+          <text style="font-size: 12px;">活动时间：{{ activity.startDate }} 至 {{ activity.endDate }}</text>
         </view>
         <view style="display: flex;flex-direction: row;">
           <uni-icons type="location" style="margin-right: 5px;"></uni-icons>
-          <text style="font-size: 12px;">活动地址：越秀</text>
+          <text style="font-size: 12px;">活动地址：{{ activity.address }}</text>
         </view>
         <view style="display: flex;flex-direction: row;">
           <uni-icons type="phone" style="margin-right: 5px;"></uni-icons>
-          <text style="font-size: 12px;">咨询手机：15002015539 微信：15002015539</text>
+          <text style="font-size: 12px;">咨询手机：{{ activity.phone }} 微信：{{ activity.wechat }}</text>
         </view>
         <view style="display: flex;flex-direction: row;">
           <uni-icons type="gear" style="margin-right: 5px;"></uni-icons>
-          <text style="font-size: 12px;">活动类型：室内活动</text>
+          <text style="font-size: 12px;">活动类型：{{ activity.type === '0' ? '室内活动' : '室外活动' }}</text>
         </view>
         <view style="display: flex;flex-direction: row;">
           <uni-icons type="flag" style="margin-right: 5px;"></uni-icons>
-          <text style="font-size: 12px;">活动费用：男 ¥120，女 ¥120</text>
+          <text style="font-size: 12px;">活动费用：男 ¥{{ activity.maleFee }}，女 ¥{{ activity.femaleFee }}</text>
         </view>
       </view>
     </uni-card>
@@ -29,16 +31,45 @@
 </template>
 
 <script>
+import {
+  getActivityList
+} from '../../api'
+
 export default {
   data() {
     return {
-      title: 'Hello'
+      activityList: [],
     }
   },
   onLoad() {
-
+    this.refresh();
   },
-  methods: {}
+  onPullDownRefresh() {
+    this.refresh();
+    setTimeout(function () {
+      uni.stopPullDownRefresh();
+    }, 1000);
+  },
+  methods: {
+    onCardClick(activityId) {
+      console.log(activityId)
+      uni.navigateTo({
+        url: "/pages/activity_content/activity_content?activityId=" + activityId
+      });
+    },
+    refresh() {
+      getActivityList(1, 10).then(res => {
+        console.log(res)
+        if (res.code === 200) {
+          this.activityList = res.rows;
+        } else {
+
+        }
+      }).catch(e => {
+        console.log('获取信息异常', e)
+      })
+    }
+  }
 }
 </script>
 

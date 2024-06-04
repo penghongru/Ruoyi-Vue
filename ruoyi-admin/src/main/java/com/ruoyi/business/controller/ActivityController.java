@@ -64,7 +64,6 @@ public class ActivityController extends BaseController {
 
 
     @ApiOperation("查询活动列表")
-    @PreAuthorize("@ss.hasPermi('business:activity:list')")
     @GetMapping("/list")
     public TableDataInfo list(Activity activity) {
         startPage();
@@ -83,7 +82,6 @@ public class ActivityController extends BaseController {
     }
 
     @ApiOperation("获取活动详细信息")
-    @PreAuthorize("@ss.hasPermi('business:activity:query')")
     @GetMapping(value = "/{activityId}")
     public AjaxResult getInfo(@PathVariable("activityId") Long activityId) {
         return success(activityService.selectActivityByActivityId(activityId));
