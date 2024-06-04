@@ -13,7 +13,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 采购单对象 jiayuhua_purchase_order
  *
  * @author hongru
- * @date 2024-05-09
+ * @date 2024-06-04
  */
 @ApiModel(value = "采购单")
 public class PurchaseOrder extends BaseEntity {
@@ -129,6 +129,22 @@ public class PurchaseOrder extends BaseEntity {
     @Excel(name = "费用信息")
     @ApiModelProperty(value = "费用信息")
     private String feeInfo;
+
+    @Excel(name = "库磅类型,出库磅-0/入库磅-1")
+    @ApiModelProperty(value = "库磅类型,出库磅-0/入库磅-1")
+    private String warehousePoundType;
+
+    @Excel(name = "出库磅数据")
+    @ApiModelProperty(value = "出库磅数据")
+    private Long deliveryPound;
+
+    @Excel(name = "入库磅数据")
+    @ApiModelProperty(value = "入库磅数据")
+    private Long warehousePound;
+
+    @Excel(name = "结算磅类型")
+    @ApiModelProperty(value = "结算磅类型")
+    private String settlementPoundType;
 
     public void setPurchaseOrderId(Long purchaseOrderId) {
         this.purchaseOrderId = purchaseOrderId;
@@ -312,6 +328,34 @@ public class PurchaseOrder extends BaseEntity {
     public String getFeeInfo() {
         return feeInfo;
     }
+    public void setWarehousePoundType(String warehousePoundType) {
+        this.warehousePoundType = warehousePoundType;
+    }
+
+    public String getWarehousePoundType() {
+        return warehousePoundType;
+    }
+    public void setDeliveryPound(Long deliveryPound) {
+        this.deliveryPound = deliveryPound;
+    }
+
+    public Long getDeliveryPound() {
+        return deliveryPound;
+    }
+    public void setWarehousePound(Long warehousePound) {
+        this.warehousePound = warehousePound;
+    }
+
+    public Long getWarehousePound() {
+        return warehousePound;
+    }
+    public void setSettlementPoundType(String settlementPoundType) {
+        this.settlementPoundType = settlementPoundType;
+    }
+
+    public String getSettlementPoundType() {
+        return settlementPoundType;
+    }
 
     @Override
     public String toString() {
@@ -342,6 +386,10 @@ public class PurchaseOrder extends BaseEntity {
                 .append("rankPersonId", getRankPersonId())
                 .append("rankPersonName", getRankPersonName())
                 .append("feeInfo", getFeeInfo())
+                .append("warehousePoundType", getWarehousePoundType())
+                .append("deliveryPound", getDeliveryPound())
+                .append("warehousePound", getWarehousePound())
+                .append("settlementPoundType", getSettlementPoundType())
                 .append("remark", getRemark())
                 .append("createBy", getCreateBy())
                 .append("createTime", getCreateTime())
