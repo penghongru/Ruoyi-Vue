@@ -13,7 +13,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 销售订单对象 jiayuhua_sales_order
  *
  * @author hongru
- * @date 2024-05-09
+ * @date 2024-06-04
  */
 @ApiModel(value = "销售订单")
 public class SalesOrder extends BaseEntity {
@@ -139,6 +139,10 @@ public class SalesOrder extends BaseEntity {
     @Excel(name = "订单日期", width = 30, dateFormat = "yyyy-MM-dd")
     @ApiModelProperty(value = "订单日期")
     private Date orderDate;
+
+    @Excel(name = "结算磅类型")
+    @ApiModelProperty(value = "结算磅类型")
+    private String settlementPoundType;
 
     public void setSalesOrderId(Long salesOrderId) {
         this.salesOrderId = salesOrderId;
@@ -343,6 +347,13 @@ public class SalesOrder extends BaseEntity {
     public Date getOrderDate() {
         return orderDate;
     }
+    public void setSettlementPoundType(String settlementPoundType) {
+        this.settlementPoundType = settlementPoundType;
+    }
+
+    public String getSettlementPoundType() {
+        return settlementPoundType;
+    }
 
     @Override
     public String toString() {
@@ -376,6 +387,7 @@ public class SalesOrder extends BaseEntity {
                 .append("recordDate", getRecordDate())
                 .append("refundDate", getRefundDate())
                 .append("orderDate", getOrderDate())
+                .append("settlementPoundType", getSettlementPoundType())
                 .append("remark", getRemark())
                 .append("createBy", getCreateBy())
                 .append("createTime", getCreateTime())

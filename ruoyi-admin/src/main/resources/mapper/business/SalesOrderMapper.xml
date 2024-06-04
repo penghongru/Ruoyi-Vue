@@ -34,6 +34,7 @@
         <result property="recordDate"    column="record_date"    />
         <result property="refundDate"    column="refund_date"    />
         <result property="orderDate"    column="order_date"    />
+        <result property="settlementPoundType"    column="settlement_pound_type"    />
         <result property="remark"    column="remark"    />
         <result property="createBy"    column="create_by"    />
         <result property="createTime"    column="create_time"    />
@@ -42,7 +43,7 @@
     </resultMap>
 
     <sql id="selectSalesOrderVo">
-        select sales_order_id, sales_order_no, company_id, company_name, order_status, contract_sales_price, fee_info, sales_fee_info, rank_info, discharge_date, delivery_date, box_number, sales_contract, sales_customer_pound, destination_pound, delivery_method, sales_quality_id, deduct, bill_status, bill_date, insurance_status, contract_product_count, target_port_id, target_port_name, transport_fee, port_price, record_date, refund_date, order_date, remark, create_by, create_time, update_by, update_time from jiayuhua_sales_order
+        select sales_order_id, sales_order_no, company_id, company_name, order_status, contract_sales_price, fee_info, sales_fee_info, rank_info, discharge_date, delivery_date, box_number, sales_contract, sales_customer_pound, destination_pound, delivery_method, sales_quality_id, deduct, bill_status, bill_date, insurance_status, contract_product_count, target_port_id, target_port_name, transport_fee, port_price, record_date, refund_date, order_date, settlement_pound_type, remark, create_by, create_time, update_by, update_time from jiayuhua_sales_order
     </sql>
 
     <select id="selectSalesOrderList" parameterType="SalesOrder" resultMap="SalesOrderResult">
@@ -76,6 +77,7 @@
             <if test="recordDate != null "> and record_date = #{recordDate}</if>
             <if test="refundDate != null "> and refund_date = #{refundDate}</if>
             <if test="orderDate != null "> and order_date = #{orderDate}</if>
+            <if test="settlementPoundType != null  and settlementPoundType != ''"> and settlement_pound_type = #{settlementPoundType}</if>
         </where>
         order by create_time,update_time desc
     </select>
@@ -150,6 +152,7 @@
             <if test="recordDate != null">record_date,</if>
             <if test="refundDate != null">refund_date,</if>
             <if test="orderDate != null">order_date,</if>
+            <if test="settlementPoundType != null">settlement_pound_type,</if>
             <if test="remark != null">remark,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
@@ -185,6 +188,7 @@
             <if test="recordDate != null">#{recordDate},</if>
             <if test="refundDate != null">#{refundDate},</if>
             <if test="orderDate != null">#{orderDate},</if>
+            <if test="settlementPoundType != null">#{settlementPoundType},</if>
             <if test="remark != null">#{remark},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
@@ -232,6 +236,7 @@
             <if test="recordDate != null">record_date = #{recordDate},</if>
             <if test="refundDate != null">refund_date = #{refundDate},</if>
             <if test="orderDate != null">order_date = #{orderDate},</if>
+            <if test="settlementPoundType != null">settlement_pound_type = #{settlementPoundType},</if>
             <if test="remark != null">remark = #{remark},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>
