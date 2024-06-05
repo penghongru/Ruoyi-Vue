@@ -4,7 +4,9 @@
     {
       "path": "pages/index/index",
       "style": {
-        "navigationBarTitleText": "周媒人"
+        "navigationBarTitleText": "周媒人",
+        "enablePullDownRefresh": true,
+        "onReachBottomDistance": 100
       }
     },
     {

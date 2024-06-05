@@ -1,7 +1,6 @@
 <template>
   <view class="content">
-    <uni-card v-for="activity in activityList" :key="activity.activityId"
-              @click="onCardClick(activity.activityId)"
+    <uni-card v-for="activity in activityList" :key="activity.activityId" @click="onCardClick(activity.activityId)"
               style="width: 90%;height: 200px; background-image: url(../../static/bg_card.png); ">
       <view style="display: flex;flex-direction: column;">
         <text style="font-weight: bold;color: black;">{{ activity.title }}</text>
@@ -39,6 +38,9 @@ export default {
   data() {
     return {
       activityList: [],
+      pageIndex: 1,
+      pageSize: 10,
+      total: 0,
     }
   },
   onLoad() {
@@ -50,6 +52,18 @@ export default {
       uni.stopPullDownRefresh();
     }, 1000);
   },
+  onReachBottom() {
+    if (this.pageIndex * this.pageSize >= this.total) {
+      return;
+    }
+    getActivityList(++this.pageIndex, this.pageSize).then(res => {
+      if (res.code === 200) {
+        this.activityList = this.activityList.concat(res.rows);
+      } else {
+
+      }
+    })
+  },
   methods: {
     onCardClick(activityId) {
       console.log(activityId)
@@ -58,10 +72,13 @@ export default {
       });
     },
     refresh() {
-      getActivityList(1, 10).then(res => {
+      this.pageIndex = 1;
+      this.pageSize = 10;
+      getActivityList(this.pageIndex, this.pageSize).then(res => {
         console.log(res)
         if (res.code === 200) {
           this.activityList = res.rows;
+          this.total = res.total;
         } else {
 
         }

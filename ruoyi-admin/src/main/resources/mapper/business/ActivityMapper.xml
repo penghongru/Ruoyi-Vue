@@ -52,7 +52,7 @@
             <if test="wechat != null  and wechat != ''">and wechat = #{wechat}</if>
             <if test="type != null  and type != ''">and type = #{type}</if>
         </where>
-        order by create_time,update_time desc
+        order by create_time desc
     </select>
 
     <select id="selectActivityByActivityId" parameterType="Long" resultMap="ActivityResult">
