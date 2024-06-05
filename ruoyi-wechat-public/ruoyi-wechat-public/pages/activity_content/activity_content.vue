@@ -1,12 +1,15 @@
 <template>
   <view style="width: 100vw;height: 100vh;">
     <!-- <rich-text :nodes="activityDetail.content"></rich-text> -->
-    <view style="padding: 10px;" v-html="activityDetail.content"></view>
+    <view class="ql-editor" style="padding: 10px;" v-html="activityDetail.content"></view>
   </view>
 </template>
 
 <script>
 import {getActivityContent} from '../../api/activity'
+import '../../css/quill.core.css'
+import '../../css//quill.snow.css'
+import '../../css//quill.bubble.css'
 
 export default {
   data() {
