@@ -85,17 +85,8 @@ public class PurchaseOrderServiceImpl implements IPurchaseOrderService {
             if (Math.abs(storagePound - portPound) / storagePound > 0.002) {
                 container.setPoundException("0");
             }
-            totalPortPound += portPound;
-            totalSalesPound += pounds.stream()
-                    .filter(pound -> "2".equals(pound.getPoundType()))
-                    .max(Comparator.comparing(Pound::getPoundDate))
-                    .map(Pound::getPoundWeight)
-                    .orElse(0.0);
         }
         purchaseOrderWrapper.setContainers(containers);
-        purchaseOrderWrapper.setPortPoundTotal(totalPortPound);
-        purchaseOrderWrapper.setStoragePoundTotal(totalStoragePound);
-        purchaseOrderWrapper.setSalesPoundTotal(totalSalesPound);
         return purchaseOrderWrapper;
     }
 
