@@ -149,9 +149,9 @@
               @selection-change="handleSelectionChange"
               @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
-      <el-table-column align="center" label="No." prop="purchaseOrderId"/>
-      <el-table-column align="center" label="采购单名称" prop="purchaseOrderNo" width="220"/>
-      <el-table-column align="center" label="交付类型" prop="deliveryType">
+      <el-table-column align="center" fixed label="No." prop="purchaseOrderId"/>
+      <el-table-column align="center" fixed label="采购单名称" prop="purchaseOrderNo" width="220"/>
+      <el-table-column align="center" fixed label="交付类型" prop="deliveryType">
         <template v-slot="scope">
           <dict-tag :options="dict.type.jiayuhua_purchase_order_delivery_type"
                     :value="scope.row.deliveryType"/>
