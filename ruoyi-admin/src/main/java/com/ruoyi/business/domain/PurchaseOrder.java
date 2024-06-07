@@ -13,7 +13,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 采购单对象 jiayuhua_purchase_order
  *
  * @author hongru
- * @date 2024-06-04
+ * @date 2024-06-07
  */
 @ApiModel(value = "采购单")
 public class PurchaseOrder extends BaseEntity {
@@ -65,7 +65,7 @@ public class PurchaseOrder extends BaseEntity {
 
     @Excel(name = "合同采购价")
     @ApiModelProperty(value = "合同采购价")
-    private Long contractPurchasePrice;
+    private Double contractPurchasePrice;
 
     @Excel(name = "吹风: 0-否;1-是")
     @ApiModelProperty(value = "吹风: 0-否;1-是")
@@ -112,7 +112,7 @@ public class PurchaseOrder extends BaseEntity {
 
     @Excel(name = "不符合质量标准扣费")
     @ApiModelProperty(value = "不符合质量标准扣费")
-    private Long deduction;
+    private Double deduction;
 
     @Excel(name = "评分信息")
     @ApiModelProperty(value = "评分信息")
@@ -136,15 +136,27 @@ public class PurchaseOrder extends BaseEntity {
 
     @Excel(name = "出库磅数据")
     @ApiModelProperty(value = "出库磅数据")
-    private Long deliveryPound;
+    private Double deliveryPound;
 
     @Excel(name = "入库磅数据")
     @ApiModelProperty(value = "入库磅数据")
-    private Long warehousePound;
+    private Double warehousePound;
 
     @Excel(name = "结算磅类型")
     @ApiModelProperty(value = "结算磅类型")
     private String settlementPoundType;
+
+    @Excel(name = "总销售磅")
+    @ApiModelProperty(value = "总销售磅")
+    private Double salesPoundTotal;
+
+    @Excel(name = "总库磅")
+    @ApiModelProperty(value = "总库磅")
+    private Double storagePoundTotal;
+
+    @Excel(name = "总港磅")
+    @ApiModelProperty(value = "总港磅")
+    private Double portPoundTotal;
 
     public void setPurchaseOrderId(Long purchaseOrderId) {
         this.purchaseOrderId = purchaseOrderId;
@@ -223,11 +235,11 @@ public class PurchaseOrder extends BaseEntity {
     public Date getProductDate() {
         return productDate;
     }
-    public void setContractPurchasePrice(Long contractPurchasePrice) {
+    public void setContractPurchasePrice(Double contractPurchasePrice) {
         this.contractPurchasePrice = contractPurchasePrice;
     }
 
-    public Long getContractPurchasePrice() {
+    public Double getContractPurchasePrice() {
         return contractPurchasePrice;
     }
     public void setAirDry(String airDry) {
@@ -293,11 +305,11 @@ public class PurchaseOrder extends BaseEntity {
     public Date getStorageDate() {
         return storageDate;
     }
-    public void setDeduction(Long deduction) {
+    public void setDeduction(Double deduction) {
         this.deduction = deduction;
     }
 
-    public Long getDeduction() {
+    public Double getDeduction() {
         return deduction;
     }
     public void setRankInfo(String rankInfo) {
@@ -335,18 +347,18 @@ public class PurchaseOrder extends BaseEntity {
     public String getWarehousePoundType() {
         return warehousePoundType;
     }
-    public void setDeliveryPound(Long deliveryPound) {
+    public void setDeliveryPound(Double deliveryPound) {
         this.deliveryPound = deliveryPound;
     }
 
-    public Long getDeliveryPound() {
+    public Double getDeliveryPound() {
         return deliveryPound;
     }
-    public void setWarehousePound(Long warehousePound) {
+    public void setWarehousePound(Double warehousePound) {
         this.warehousePound = warehousePound;
     }
 
-    public Long getWarehousePound() {
+    public Double getWarehousePound() {
         return warehousePound;
     }
     public void setSettlementPoundType(String settlementPoundType) {
@@ -355,6 +367,27 @@ public class PurchaseOrder extends BaseEntity {
 
     public String getSettlementPoundType() {
         return settlementPoundType;
+    }
+    public void setSalesPoundTotal(Double salesPoundTotal) {
+        this.salesPoundTotal = salesPoundTotal;
+    }
+
+    public Double getSalesPoundTotal() {
+        return salesPoundTotal;
+    }
+    public void setStoragePoundTotal(Double storagePoundTotal) {
+        this.storagePoundTotal = storagePoundTotal;
+    }
+
+    public Double getStoragePoundTotal() {
+        return storagePoundTotal;
+    }
+    public void setPortPoundTotal(Double portPoundTotal) {
+        this.portPoundTotal = portPoundTotal;
+    }
+
+    public Double getPortPoundTotal() {
+        return portPoundTotal;
     }
 
     @Override
@@ -390,6 +423,9 @@ public class PurchaseOrder extends BaseEntity {
                 .append("deliveryPound", getDeliveryPound())
                 .append("warehousePound", getWarehousePound())
                 .append("settlementPoundType", getSettlementPoundType())
+                .append("salesPoundTotal", getSalesPoundTotal())
+                .append("storagePoundTotal", getStoragePoundTotal())
+                .append("portPoundTotal", getPortPoundTotal())
                 .append("remark", getRemark())
                 .append("createBy", getCreateBy())
                 .append("createTime", getCreateTime())
