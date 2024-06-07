@@ -60,7 +60,7 @@ public class PurchaseOrderWrapper extends PurchaseOrder implements IWrapper<Purc
         this.storageOrders = storageOrders;
     }
 
-    public double getStoragePoundTotal() {
+    public Double getStoragePoundTotal() {
         return storagePoundTotal;
     }
 
@@ -68,7 +68,7 @@ public class PurchaseOrderWrapper extends PurchaseOrder implements IWrapper<Purc
         this.storagePoundTotal = storagePoundTotal;
     }
 
-    public double getPortPoundTotal() {
+    public Double getPortPoundTotal() {
         return portPoundTotal;
     }
 
@@ -76,7 +76,7 @@ public class PurchaseOrderWrapper extends PurchaseOrder implements IWrapper<Purc
         this.portPoundTotal = portPoundTotal;
     }
 
-    public double getSalesPoundTotal() {
+    public Double getSalesPoundTotal() {
         return salesPoundTotal;
     }
 
