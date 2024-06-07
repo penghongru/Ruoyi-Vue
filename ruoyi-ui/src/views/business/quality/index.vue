@@ -53,8 +53,8 @@
       </el-form-item>
     </el-form>
 
-    <el-row :gutter="10" class="mb8" v-if="ModifyButtonStatus==='1'">
-      <el-col :span="1.5">
+    <el-row :gutter="10" class="mb8">
+      <el-col v-if="ModifyButtonStatus==='1'" :span="1.5">
         <el-button
           v-hasPermi="['business:quality:add']"
           icon="el-icon-plus"
@@ -65,7 +65,7 @@
         >新增
         </el-button>
       </el-col>
-      <el-col :span="1.5">
+      <el-col v-if="ModifyButtonStatus==='1'" :span="1.5">
         <el-button
           v-hasPermi="['business:quality:edit']"
           :disabled="single"
@@ -77,7 +77,7 @@
         >修改
         </el-button>
       </el-col>
-      <el-col :span="1.5">
+      <el-col v-if="ModifyButtonStatus==='1'" :span="1.5">
         <el-button
           v-hasPermi="['business:quality:remove']"
           :disabled="multiple"
@@ -89,7 +89,7 @@
         >删除
         </el-button>
       </el-col>
-      <el-col :span="1.5">
+      <el-col v-if="ModifyButtonStatus==='1'" :span="1.5">
         <el-button
           v-hasPermi="['business:quality:export']"
           icon="el-icon-download"
@@ -100,7 +100,7 @@
         >导出
         </el-button>
       </el-col>
-      <el-col :span="1.5">
+      <el-col v-if="AddButtonStatus==='1'" :span="1.5">
         <el-button
           :disabled="ButtonState.Compare"
           icon="el-icon-s-unfold"
@@ -111,7 +111,7 @@
         >对比
         </el-button>
       </el-col>
-      <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
+      <right-toolbar v-if="toolbarStatus==='1'" :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
     <el-table
@@ -325,6 +325,10 @@ export default {
 
     //是否是原始页面数据 0/否, 1/是
     originalPage: {
+      type: String,
+      default: '1'
+    },
+    toolbarStatus: {
       type: String,
       default: '1'
     },

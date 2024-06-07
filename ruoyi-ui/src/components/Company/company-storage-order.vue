@@ -60,26 +60,27 @@
               @cell-click="tabClick"
     >
       <el-table-column align="center" type="selection" width="55"/>
-      <el-table-column label="入库单编号" align="center" prop="storageOrderNo" width="220"/>
+      <el-table-column align="center" label="No." prop="storageOrderId"/>
+      <el-table-column align="center" label="入库单名称" prop="storageOrderNo" width="220"/>
       <el-table-column align="center" label="仓库名称" prop="companyName" width="220"/>
       <el-table-column align="center" label="入库日期" prop="storageDate" width="180">
         <template v-slot="scope">
           <span>{{ parseTime(scope.row.storageDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column align="center" label="商品数量" prop="productCount" width="120">
-        <template v-slot="scope">
-            <span v-if="scope.row.index === tabClickIndex && tabClickLabel === '商品数量'">
-              <el-input
-                type="number"
-                v-model="scope.row.productCount"
-                :blur="inputBlur"
+      <el-table-column align="center" label="商品数量" prop="productTotal" width="120">
+        <!--        <template v-slot="scope">-->
+        <!--            <span v-if="scope.row.index === tabClickIndex && tabClickLabel === '商品数量'">-->
+        <!--              <el-input-->
+        <!--                type="number"-->
+        <!--                v-model="scope.row.productCount"-->
+        <!--                :blur="inputBlur"-->
 
-                size="mini"
-                @blur="inputBlur"/>
-            </span>
-          <span v-else>{{ scope.row.productCount || fMoney }}</span>
-        </template>
+        <!--                size="mini"-->
+        <!--                @blur="inputBlur"/>-->
+        <!--            </span>-->
+        <!--          <span v-else>{{ scope.row.productCount || fMoney }}</span>-->
+        <!--        </template>-->
 
 
       </el-table-column>
@@ -298,6 +299,7 @@ export default {
         companyName: null,
         storageDate: null,
         orderStatus: null,
+        productTotal: null,
         feeInfo: null,
         loss: null,
         remark: null,

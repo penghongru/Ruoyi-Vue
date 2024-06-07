@@ -66,8 +66,14 @@
 
     <el-table v-loading="loading" :data="productList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
-      <el-table-column align="center" type="index" label="No."></el-table-column>
+      <el-table-column align="center" label="No." prop="productId"></el-table-column>
       <el-table-column align="center" label="商品名称" prop="productName"/>
+      <el-table-column align="center" label="产品类型" prop="productType">
+        <template v-slot="scope">
+          <dict-tag :options="dict.type.jiayuhua_purchase_order_delivery_type"
+                    :value="scope.row.productType"/>
+        </template>
+      </el-table-column>
       <el-table-column align="center" label="备注" prop="remark"/>
 
       <el-table-column align="center" class-name="small-padding fixed-width" label="操作" v-if="!singleSelect">
@@ -101,14 +107,37 @@
     />
 
     <!-- 添加或修改商品对话框 -->
-    <el-dialog :title="title" :visible.sync="open" append-to-body width="500px">
+    <el-dialog :title="title" :visible.sync="open" append-to-body width="60vw">
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="商品名称" prop="productName">
-          <el-input v-model="form.productName" placeholder="请输入商品名称"/>
-        </el-form-item>
-        <el-form-item label="备注">
-          <el-input v-model="form.remark" :min-height="192"/>
-        </el-form-item>
+        <el-row :gutter="20">
+          <el-col :span="6">
+            <el-form-item label="商品名称" prop="productName">
+              <el-input v-model="form.productName" placeholder="请输入商品名称"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="产品类型" prop="productType">
+              <el-select v-model="form.productType" clearable>
+                <el-option
+                  v-for="dict in dict.type.jiayuhua_purchase_order_delivery_type"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="备注" prop="remark">
+              <el-input
+                v-model="form.remark"
+                :rows="3"
+                placeholder="请输入内容"
+                type="textarea"
+              ></el-input>
+            </el-form-item>
+          </el-col>
+        </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
@@ -129,7 +158,13 @@ export default {
       type: Boolean,
       default: false,
     },
+
+    onProductType: {
+      type: String,
+      default: '0'
+    },
   },
+  dicts: ['jiayuhua_purchase_order_delivery_type'],
   data() {
     return {
       // 遮罩层
@@ -155,12 +190,14 @@ export default {
         pageNum: 1,
         pageSize: 10,
         productName: null,
+        productType: null,
       },
       // 表单参数
       form: {},
       // 表单校验
       rules: {
         productName: [{type: 'string', required: true, message: "名称必填", trigger: 'blur'}],
+        productType: [{required: true, message: "交付类型必填", trigger: 'change'}],
       }
     };
   },
@@ -170,12 +207,22 @@ export default {
   methods: {
     /** 查询商品列表 */
     getList() {
-      this.loading = true;
-      listProduct(this.queryParams).then(response => {
-        this.productList = response.rows;
-        this.total = response.total;
-        this.loading = false;
-      });
+      if (this.onProductType === '0') {
+        this.loading = true;
+        listProduct(this.queryParams).then(response => {
+          this.productList = response.rows;
+          this.total = response.total;
+          this.loading = false;
+        });
+      } else {
+        this.queryParams.productType = this.onProductType
+        listProduct(this.queryParams).then(response => {
+          this.productList = response.rows;
+          this.total = response.total;
+          this.loading = false;
+        });
+      }
+
     },
     // 取消按钮
     cancel() {
@@ -187,6 +234,7 @@ export default {
       this.form = {
         productId: null,
         productName: null,
+        productType: null,
         remark: null,
         createBy: null,
         createTime: null,

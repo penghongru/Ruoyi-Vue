@@ -486,6 +486,8 @@
             <Quality ref="QualityRef"
                      :originalPage="'0'"
                      :QueryButtonStatus="'0'"
+                     :AddButtonStatus="'1'"
+                     :toolbarStatus="'0'"
                      :containerId="this.form.containerId"
                      :containerNo="this.form.containerNo"
                      :qualityOrders='qualityOrdersList'
@@ -495,6 +497,8 @@
             <Pound ref="PoundRef"
                    :originalPage="'0'"
                    :QueryButtonStatus="'0'"
+                   :AddButtonStatus="'1'"
+                   :toolbarStatus="'0'"
                    :containerId="this.form.containerId"
                    :containerNo="this.form.containerNo"
                    :poundOrders='poundOrdersList'
@@ -504,6 +508,8 @@
             <Container_exception ref="ContainerExceptionRef"
                                  :originalPage="'0'"
                                  :QueryButtonStatus="'0'"
+                                 :ControlsButtonStatus="'0'"
+                                 :ModifyButtonStatus="'0'"
                                  :containerId="this.form.containerId"
                                  :containerNo="this.form.containerNo"
             ></Container_exception>
@@ -782,7 +788,6 @@ export default {
         productCount: [{required: true, message: "商品数量必填", trigger: 'blur'}],
         containerType: [{required: true, message: "集装箱状态必填", trigger: 'change'}],
         productPurchasePrice: [{required: true, message: "商品采购价必填", trigger: 'blur'}],
-        productSalesPrice: [{required: true, message: "商品销售价必填", trigger: 'blur'}],
         productName: [{required: true, message: "商品名称必填", trigger: 'change'}],
       }
     };

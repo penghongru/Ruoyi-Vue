@@ -159,6 +159,17 @@
       </el-table-column>
       <el-table-column align="center" label="供应商名称" prop="supplierName" width="220"/>
       <el-table-column align="center" label="商品名称" prop="productName"/>
+      <el-table-column align="center" label="结算磅" prop="settlementPoundType">
+        <template v-slot="scope">
+          <dict-tag :options="dict.type.jiayuhua_container_settlement_pound_type"
+                    :value="scope.row.settlementPoundType"/>
+        </template>
+      </el-table-column>
+      <el-table-column align="center" label="北方港磅" prop="portPoundTotal"/>
+      <el-table-column align="center" label="南方港磅" prop="storagePoundTotal"/>
+      <el-table-column align="center" label="销售磅" prop="salesPoundTotal"/>
+      <el-table-column align="center" label="出库磅" prop="deliveryPound"/>
+      <el-table-column align="center" label="入库磅" prop="warehousePound"/>
       <el-table-column align="center" label="我司入库时间" prop="storageDate" width="180">
         <template v-slot="scope">
           <span>{{ parseTime(scope.row.storageDate, '{y}-{m}-{d}') }}</span>
@@ -211,7 +222,7 @@
         <el-row>
           <el-col :span="12">
             <span class="dialog-title-text">{{ assetInfoDetailTitle }}</span>
-
+            <el-tag v-if="dialog.Overtime" style="margin-left: 5px" type="danger">超时未录入!</el-tag>
           </el-col>
           <el-col :offset="9" :span="3">
             <el-button
@@ -225,8 +236,6 @@
             >创建付款单
             </el-button>
           </el-col>
-
-
         </el-row>
       </div>
 
@@ -266,7 +275,7 @@
           </el-col>
           <el-col :span="6">
             <el-form-item label="交付类型" prop="deliveryType">
-              <el-select v-model="form.deliveryType" clearable>
+              <el-select v-model="form.deliveryType" disabled>
                 <el-option
                   v-for="dict in dict.type.jiayuhua_purchase_order_delivery_type"
                   :key="dict.value"
@@ -379,47 +388,85 @@
                 placeholder="请输入合同采购价"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
-            <el-form-item label="集装箱总数量">
-              <el-input-number v-model="totalCumberContainers"
-                               :controls="false"
-                               :disabled="true"/>
+          <el-col v-show="form.deliveryType==='0'" :span="6">
+            <el-form-item label="结算磅" prop="settlementPoundType">
+              <el-select v-model="form.settlementPoundType" clearable>
+                <el-option
+                  v-for="dict in dict.type.jiayuhua_container_settlement_pound_type"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col v-show="form.deliveryType==='1'" :span="6">
+            <el-form-item label="结算磅" prop="settlementPoundType">
+              <el-select v-model="form.settlementPoundType" clearable>
+                <el-option
+                  v-for="dict in dict.type.jiayuhua_bulk_settlement_pound_type"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                />
+              </el-select>
             </el-form-item>
           </el-col>
 
         </el-row>
-
         <el-row :gutter="20">
           <el-col :span="6">
-            <el-form-item label="港磅数量" prop="portPoundTotal">
+            <el-form-item label="集装箱总数量">
+              <el-input-number :value="totalCumberContainers"
+                               :controls="false"
+                               :disabled="true"/>
+            </el-form-item>
+          </el-col>
+          <el-col v-show="form.deliveryType==='0'" :span="6">
+            <el-form-item label="北方港磅" prop="portPoundTotal">
               <el-input-number v-model="form.portPoundTotal"
                                :controls="false"
                                :disabled="true"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
-            <el-form-item label="销售磅数量" prop="salesPoundTotal">
-              <el-input-number v-model="form.salesPoundTotal"
-                               :controls="false"
-                               :disabled="true"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="库磅数量" prop="storagePoundTotal">
+
+          <el-col v-show="form.deliveryType==='0'" :span="6">
+            <el-form-item label="南方港磅" prop="storagePoundTotal">
               <el-input-number v-model="form.storagePoundTotal"
                                :controls="false"
                                :disabled="true"/>
             </el-form-item>
           </el-col>
-          <el-col v-if="dialog.Overtime" :offset="2" :span="3"
-                  style="height: 36px; display:flex;align-items:center;color: red">
-            <i class="el-icon-warning" style="margin-left: 20px">超时未录入</i>
+          <el-col v-show="form.deliveryType==='0'" :span="6">
+            <el-form-item label="销售磅" prop="salesPoundTotal">
+              <el-input-number v-model="form.salesPoundTotal"
+                               :controls="false"
+                               :disabled="true"/>
+            </el-form-item>
+          </el-col>
+          <el-col v-show="form.deliveryType==='1'||form.deliveryType==='0'" :span="6">
+            <el-form-item label="出库磅" prop="deliveryPound">
+              <el-input-number
+                v-model="form.deliveryPound"
+                :controls="false"
+                :disabled="true"
+              />
+            </el-form-item>
+          </el-col>
+          <el-col v-show="form.deliveryType==='1'" :span="6">
+            <el-form-item label="入库磅" prop="warehousePound">
+              <el-input-number
+                v-model="form.warehousePound"
+                :controls="false"
+                :disabled="true"
+              />
+            </el-form-item>
           </el-col>
 
         </el-row>
         <template>
           <el-tabs v-model="activeName" class="demo-tabs" @tab-click="handleClick">
-            <el-tab-pane label="集装箱" name="Quality">
+            <el-tab-pane label="集装箱" name="container">
               <containerOrder
                 ref="containerRef"
                 :AddButtonStatus="'1'"
@@ -566,7 +613,7 @@ import {
   updatePayment_bill,
   addPaymentOriginId
 } from "@/api/business/payment_bill";
-
+import {addPound, delPound, getPound, listPound, updatePound} from "@/api/business/pound";
 
 import product from "@/views/business/product/index.vue"
 import Company from "@/components/Company/index.vue";
@@ -625,7 +672,7 @@ export default {
     purchaseOrders: Array,
 
   },
-  dicts: ['sys_yes_no', 'jiayuhua_purchase_order_delivery_type'],
+  dicts: ['sys_yes_no', 'jiayuhua_purchase_order_delivery_type', 'jiayuhua_container_settlement_pound_type', 'jiayuhua_warehouse_pound_type', 'jiayuhua_bulk_settlement_pound_type'],
   data() {
     return {
       //弹窗状态
@@ -670,13 +717,13 @@ export default {
       financeAgreementList: [],
 
       SelectPurchaseList: [],
-      //集装箱总数量
-      totalCumberContainers: 0,
+      // //集装箱总数量
+      // totalCumberContainers: 0,
       //入库单数据
       storageOrderList: [],
 
 
-      activeName: 'Quality',
+      activeName: 'container',
       // 遮罩层
       loading: true,
       // 选中数组
@@ -727,6 +774,10 @@ export default {
         rankPersonId: null,
         rankPersonName: null,
         feeInfo: null,
+        deliveryPound: null,
+        warehousePound: null,
+        settlementPoundType: null,
+        warehousePoundType: null,
       },
       // 表单参数
       form: {},
@@ -736,7 +787,7 @@ export default {
         purchaseOrderNo: [{required: true, message: "采购单编号必填", trigger: 'blur'}],
         productName: [{required: true, message: "商品名称必填", trigger: 'change'}],
         supplierName: [{required: true, message: "供应商必填", trigger: 'change'}],
-        deliveryType: [{required: true, message: "交付类型必填", trigger: 'change'}],
+        // deliveryType: [{required: true, message: "交付类型必填", trigger: 'change'}],
         contractPurchasePrice: [{required: true, message: "合同采购价必填", trigger: 'blur'}],
 
       }
@@ -765,11 +816,53 @@ export default {
     },
     containerList: {
       handler(newVal, oldVal) {
-        this.totalCumberContainers = newVal.length
+        for (let i = 0; i < newVal.length; i++) {
+          let queryParams = {
+            containerId: newVal[i].containerId,
+            containerNo: newVal[i].containerNo
+          }
+          listPound(queryParams).then(response => {
+            const poundList = response.rows;
+            let deliveryPound = 0 //出库磅数据
+            let warehousePound = 0 //入库磅数据
+            let salesPoundTotal = 0 //销售磅
+            let storagePoundTotal = 0 //南方港磅
+            let portPoundTotal = 0//北方港磅
+
+            for (let j = 0; j < poundList.length; j++) {
+              console.log(poundList[j])
+              if (poundList[j].poundType === '0') {
+                deliveryPound += poundList[j].poundWeight
+              } else if (poundList[j].poundType === '1') {
+                warehousePound += poundList[j].poundWeight
+              } else if (poundList[j].poundType === '2') {
+                salesPoundTotal += poundList[j].poundWeight
+              } else if (poundList[j].poundType === '3') {
+                storagePoundTotal += poundList[j].poundWeight
+              } else if (poundList[j].poundType === '4') {
+                portPoundTotal += poundList[j].poundWeight
+              } else {
+                return
+              }
+            }
+            this.form.deliveryPound = deliveryPound
+            this.form.warehousePound = warehousePound
+            this.form.salesPoundTotal = salesPoundTotal
+            this.form.storagePoundTotal = storagePoundTotal
+            this.form.portPoundTotal = portPoundTotal
+          });
+        }
+
       },
       deep: true
     },
 
+
+  },
+  computed: {
+    totalCumberContainers() {
+      return this.containerList.length
+    }
 
   },
   methods: {
@@ -830,7 +923,11 @@ export default {
         createBy: null,
         createTime: null,
         updateBy: null,
-        updateTime: null
+        updateTime: null,
+        deliveryPound: null,
+        warehousePound: null,
+        settlementPoundType: null,
+        warehousePoundType: null,
       };
       this.resetForm("form");
     },
@@ -862,6 +959,7 @@ export default {
       this.reset();
       this.markRest();
       this.dataReset();
+      this.dialog.Overtime = false
       this.ButtonState.paymentSlip = true;
       this.open = true;
       this.assetInfoDetailTitle = '添加采购单'
@@ -1007,6 +1105,8 @@ export default {
       if (this.select.input) {
         this.form.productId = row.productId;
         this.form.productName = row.productName;
+        this.form.deliveryType = row.productType
+        this.form.settlementPoundType = null
       }
       if (this.select.query) {
         this.queryParams.productId = row.productId;

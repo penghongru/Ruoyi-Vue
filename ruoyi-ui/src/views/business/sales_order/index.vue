@@ -406,16 +406,27 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
+            <el-form-item label="结算磅" prop="settlementPoundType">
+              <el-select v-model="form.settlementPoundType" clearable>
+                <el-option
+                  v-for="dict in dict.type.jiayuhua_settlement_pound_type"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                />
+              </el-select>
+            </el-form-item>
+          </el-col>
+
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="6">
             <el-form-item label="港磅数量" prop="portPoundTotal">
               <el-input-number v-model="form.portPoundTotal"
                                :controls="false"
                                :disabled="true"/>
             </el-form-item>
           </el-col>
-
-        </el-row>
-        <el-row :gutter="20">
-
 
           <el-col :span="6">
             <el-form-item label="销售磅数量" prop="salesPoundTotal">
@@ -695,7 +706,7 @@ export default {
     },
     CompanySalesData: Array,
   },
-  dicts: ['jiayuhua_sales_order_status', 'jiayuhua_delivery_method', 'jiayuhua_bill_status'],
+  dicts: ['jiayuhua_sales_order_status', 'jiayuhua_delivery_method', 'jiayuhua_bill_status', 'jiayuhua_settlement_pound_type'],
   data() {
     return {
       dialog: {
@@ -797,6 +808,10 @@ export default {
         recordDate: null,
         refundDate: null,
         orderDate: null,
+        portPoundTotal: null,
+        salesPoundTotal: null,
+        storagePoundTotal: null,
+        settlementPoundType: null,
       },
       // 表单参数
       form: {},
@@ -907,7 +922,11 @@ export default {
         createBy: null,
         createTime: null,
         updateBy: null,
-        updateTime: null
+        updateTime: null,
+        portPoundTotal: null,
+        salesPoundTotal: null,
+        storagePoundTotal: null,
+        settlementPoundType: null,
 
       };
       this.resetForm("form");

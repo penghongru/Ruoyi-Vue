@@ -147,7 +147,7 @@
     />
 
     <!-- 添加或修改入库单对话框 -->
-    <el-dialog :visible.sync="open" append-to-body width="75vw">
+    <el-dialog :visible.sync="open" append-to-body width="80vw">
 
       <div slot="title" class="dialog-title">
         <el-row>
@@ -306,7 +306,7 @@
       <storageCompany :singleSelect="true" v-on:StorageCompany='showStorageCompany'/>
     </el-dialog>
     <el-dialog title="选择商品" :visible.sync="dialog.selectProduct" width="60vw" append-to-body>
-      <product :singleSelect="true" @onSingleSelect="onProductSelect"/>
+      <product :onProductType="'1'" :singleSelect="true" @onSingleSelect="onProductSelect"/>
     </el-dialog>
 
 
@@ -456,6 +456,19 @@ export default {
   created() {
     this.getList();
     this.getTemplate()
+  },
+
+  watch: {
+    containerList: {
+      handler(newVal, oldVal) {
+        let productTotal = 0
+        for (let i = 0; i < newVal.length; i++) {
+          productTotal += newVal[i].productCount
+        }
+        this.form.productTotal = productTotal
+      }
+    }
+
   },
   methods: {
     /** 查询入库单列表 */

@@ -57,7 +57,7 @@
     </el-form>
 
     <el-row :gutter="10" class="mb8">
-      <el-col :span="1.5">
+      <el-col v-if="ModifyButtonStatus==='1'" :span="1.5">
         <el-button
           v-hasPermi="['business:pound:add']"
           icon="el-icon-plus"
@@ -68,7 +68,7 @@
         >新增
         </el-button>
       </el-col>
-      <el-col :span="1.5">
+      <el-col v-if="ModifyButtonStatus==='1'" :span="1.5">
         <el-button
           v-hasPermi="['business:pound:edit']"
           :disabled="single"
@@ -80,7 +80,7 @@
         >修改
         </el-button>
       </el-col>
-      <el-col :span="1.5">
+      <el-col v-if="ModifyButtonStatus==='1'" :span="1.5">
         <el-button
           v-hasPermi="['business:pound:remove']"
           :disabled="multiple"
@@ -92,7 +92,7 @@
         >删除
         </el-button>
       </el-col>
-      <el-col :span="1.5">
+      <el-col v-if="ModifyButtonStatus==='1'" :span="1.5">
         <el-button
           v-hasPermi="['business:pound:export']"
           icon="el-icon-download"
@@ -103,7 +103,7 @@
         >导出
         </el-button>
       </el-col>
-      <el-col :span="1.5">
+      <el-col v-if="AddButtonStatus==='1'" :span="1.5">
         <el-button
           :disabled="ButtonState.Compare"
           icon="el-icon-s-unfold"
@@ -114,9 +114,9 @@
         >对比
         </el-button>
       </el-col>
-      <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
-    </el-row>
+      <right-toolbar v-if="toolbarStatus==='1'" :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
 
+    </el-row>
     <el-table v-loading="loading" :data="poundList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
       <el-table-column align="center" label="No." prop="poundId"/>
@@ -143,7 +143,8 @@
       <!--      <el-table-column align="center" label="负责人id" prop="principalId"/>-->
       <el-table-column align="center" label="负责人名称" prop="principleName"/>
       <el-table-column align="center" label="备注" prop="remark"/>
-      <el-table-column align="center" class-name="small-padding fixed-width" label="操作">
+      <el-table-column v-if="ControlsButtonStatus==='1'" align="center" class-name="small-padding fixed-width"
+                       label="操作">
         <template v-slot="scope">
           <el-button
             v-hasPermi="['business:pound:edit']"
@@ -239,12 +240,12 @@
 
           <el-col :span="6">
             <el-form-item label="磅重数量" prop="poundWeight">
-              <el-input-number v-model="form.poundWeight" placeholder="请输入磅重数量"/>
+              <el-input-number v-model="form.poundWeight" :controls="false"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="磅重集装箱数量" prop="poundContainerCount">
-              <el-input-number v-model="form.poundContainerCount" placeholder="请输入磅重集装箱数量"/>
+              <el-input-number v-model="form.poundContainerCount" :controls="false"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -357,6 +358,10 @@ export default {
       type: String,
       default: '1'
     },
+    toolbarStatus: {
+      type: String,
+      default: '1'
+    },
     poundOrders: Array,
 
   },
@@ -437,6 +442,7 @@ export default {
         poundType: [{required: true, message: "磅单类型必填", trigger: 'change'}],
         principleName: [{required: true, message: "负责人必填", trigger: 'change'}],
         poundWeight: [{required: true, message: "磅重数量必填", trigger: 'blur'}],
+        poundDate: [{required: true, message: "日期必填", trigger: 'change'}],
       }
     };
   },
