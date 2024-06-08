@@ -26,6 +26,8 @@
         </view>
       </view>
     </uni-card>
+    <uni-fab :pattern="fabPattern" horizontal="right" vertical="bottom" direction="direction" popMenu="false"
+             @fabClick="onFabClick"></uni-fab>
   </view>
 </template>
 
@@ -41,6 +43,11 @@ export default {
       pageIndex: 1,
       pageSize: 10,
       total: 0,
+      fabPattern: {
+        buttonColor: '#aaaaff',
+        iconColor: '#ffffff',
+        icon: 'person'
+      }
     }
   },
   onLoad() {
@@ -65,6 +72,18 @@ export default {
     })
   },
   methods: {
+    onFabClick() {
+      console.log('点击用户按钮')
+      if (uni.getStorageSync('isLogin') !== true) {
+        uni.navigateTo({
+          url: '/pages/login/login'
+        })
+        return;
+      }
+      uni.navigateTo({
+        url: "/pages/user/user"
+      });
+    },
     onCardClick(activityId) {
       console.log(activityId)
       uni.navigateTo({
