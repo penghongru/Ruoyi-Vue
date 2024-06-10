@@ -2,7 +2,7 @@ package com.ruoyi.common.exception;
 
 /**
  * 业务异常
- *
+ * 
  * @author ruoyi
  */
 public final class ServiceException extends RuntimeException {
@@ -20,7 +20,7 @@ public final class ServiceException extends RuntimeException {
 
     /**
      * 错误明细，内部调试错误
-     * <p>
+     *
      * 和 {@link CommonResult#getDetailMessage()} 一致的设计
      */
     private String detailMessage;
@@ -44,14 +44,13 @@ public final class ServiceException extends RuntimeException {
         return detailMessage;
     }
 
-    public ServiceException setDetailMessage(String detailMessage) {
-        this.detailMessage = detailMessage;
-        return this;
-    }
-
     @Override
     public String getMessage() {
         return message;
+    }
+
+    public Integer getCode() {
+        return code;
     }
 
     public ServiceException setMessage(String message) {
@@ -59,7 +58,8 @@ public final class ServiceException extends RuntimeException {
         return this;
     }
 
-    public Integer getCode() {
-        return code;
+    public ServiceException setDetailMessage(String detailMessage) {
+        this.detailMessage = detailMessage;
+        return this;
     }
 }

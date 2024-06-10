@@ -1,10 +1,8 @@
 package com.ruoyi.common.utils.sign;
 
-import java.util.Arrays;
-
 /**
  * Base64工具类
- *
+ * 
  * @author ruoyi
  */
 public final class Base64 {
@@ -20,7 +18,9 @@ public final class Base64 {
     static final private char[] lookUpBase64Alphabet = new char[LOOKUPLENGTH];
 
     static {
-        Arrays.fill(base64Alphabet, (byte) -1);
+        for (int i = 0; i < BASELENGTH; ++i) {
+            base64Alphabet[i] = -1;
+        }
         for (int i = 'Z'; i >= 'A'; i--) {
             base64Alphabet[i] = (byte) (i - 'A');
         }

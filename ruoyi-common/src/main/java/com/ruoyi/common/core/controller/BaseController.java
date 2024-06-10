@@ -1,5 +1,13 @@
 package com.ruoyi.common.core.controller;
 
+import java.beans.PropertyEditorSupport;
+import java.util.Date;
+import java.util.List;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.web.bind.WebDataBinder;
+import org.springframework.web.bind.annotation.InitBinder;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import com.ruoyi.common.constant.HttpStatus;
@@ -13,18 +21,10 @@ import com.ruoyi.common.utils.PageUtils;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.sql.SqlUtil;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.web.bind.WebDataBinder;
-import org.springframework.web.bind.annotation.InitBinder;
-
-import java.beans.PropertyEditorSupport;
-import java.util.Date;
-import java.util.List;
 
 /**
  * web层通用数据处理
- *
+ * 
  * @author ruoyi
  */
 public class BaseController {
@@ -126,7 +126,7 @@ public class BaseController {
 
     /**
      * 响应返回结果
-     *
+     * 
      * @param rows 影响行数
      * @return 操作结果
      */
@@ -136,7 +136,7 @@ public class BaseController {
 
     /**
      * 响应返回结果
-     *
+     * 
      * @param result 结果
      * @return 操作结果
      */

@@ -14,12 +14,12 @@ import javax.servlet.http.HttpServletRequest;
 public class SpringContextUtils implements ApplicationContextAware {
     private static ApplicationContext applicationContext;
 
-    public static ApplicationContext getApplicationContext() {
-        return applicationContext;
-    }
-
     public void setApplicationContext(ApplicationContext applicationContext) throws BeansException {
         SpringContextUtils.applicationContext = applicationContext;
+    }
+
+    public static ApplicationContext getApplicationContext() {
+        return applicationContext;
     }
 
     public static HttpServletRequest getHttpServletRequest() {

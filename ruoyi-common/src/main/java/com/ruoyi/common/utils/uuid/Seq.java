@@ -1,9 +1,8 @@
 package com.ruoyi.common.utils.uuid;
 
+import java.util.concurrent.atomic.AtomicInteger;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StringUtils;
-
-import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * @author ruoyi 序列生成类
@@ -14,16 +13,19 @@ public class Seq {
 
     // 上传序列类型
     public static final String uploadSeqType = "UPLOAD";
-    // 机器标识
-    private static final String machineCode = "A";
+
     // 通用接口序列数
     private static AtomicInteger commSeq = new AtomicInteger(1);
+
     // 上传接口序列数
     private static AtomicInteger uploadSeq = new AtomicInteger(1);
 
+    // 机器标识
+    private static final String machineCode = "A";
+
     /**
      * 获取通用序列号
-     *
+     * 
      * @return 序列值
      */
     public static String getId() {
@@ -32,7 +34,7 @@ public class Seq {
 
     /**
      * 默认16位序列号 yyMMddHHmmss + 一位机器标识 + 3长度循环递增字符串
-     *
+     * 
      * @return 序列值
      */
     public static String getId(String type) {
@@ -45,9 +47,9 @@ public class Seq {
 
     /**
      * 通用接口序列号 yyMMddHHmmss + 一位机器标识 + length长度循环递增字符串
-     *
+     * 
      * @param atomicInt 序列数
-     * @param length    数值长度
+     * @param length 数值长度
      * @return 序列值
      */
     public static String getId(AtomicInteger atomicInt, int length) {
@@ -59,7 +61,7 @@ public class Seq {
 
     /**
      * 序列循环递增字符串[1, 10 的 (length)幂次方), 用0左补齐length位数
-     *
+     * 
      * @return 序列值
      */
     private synchronized static String getSeq(AtomicInteger atomicInt, int length) {

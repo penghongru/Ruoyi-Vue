@@ -1,14 +1,14 @@
 package com.ruoyi.common.utils.sign;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 /**
  * Md5加密方法
- *
+ * 
  * @author ruoyi
  */
 public class Md5Utils {
@@ -19,8 +19,9 @@ public class Md5Utils {
         try {
             algorithm = MessageDigest.getInstance("MD5");
             algorithm.reset();
-            algorithm.update(s.getBytes(StandardCharsets.UTF_8));
-            return algorithm.digest();
+            algorithm.update(s.getBytes("UTF-8"));
+            byte[] messageDigest = algorithm.digest();
+            return messageDigest;
         } catch (Exception e) {
             log.error("MD5 Error...", e);
         }
@@ -31,7 +32,7 @@ public class Md5Utils {
         if (hash == null) {
             return null;
         }
-        StringBuilder buf = new StringBuilder(hash.length * 2);
+        StringBuffer buf = new StringBuffer(hash.length * 2);
         int i;
 
         for (i = 0; i < hash.length; i++) {

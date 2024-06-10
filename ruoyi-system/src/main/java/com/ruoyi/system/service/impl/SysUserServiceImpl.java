@@ -3,7 +3,8 @@ package com.ruoyi.system.service.impl;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
-import javax.validation.Validator;
+
+import jakarta.validation.Validator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -277,7 +278,7 @@ public class SysUserServiceImpl implements ISysUserService {
 
     /**
      * 用户授权角色
-     *
+     * 
      * @param userId 用户ID
      * @param roleIds 角色组
      */
@@ -376,7 +377,7 @@ public class SysUserServiceImpl implements ISysUserService {
 
     /**
      * 新增用户角色信息
-     *
+     * 
      * @param userId 用户ID
      * @param roleIds 角色组
      */
@@ -432,7 +433,7 @@ public class SysUserServiceImpl implements ISysUserService {
 
     /**
      * 导入用户数据
-     *
+     * 
      * @param userList 用户数据列表
      * @param isUpdateSupport 是否更新支持，如果已存在，则进行更新数据
      * @param operName 操作用户

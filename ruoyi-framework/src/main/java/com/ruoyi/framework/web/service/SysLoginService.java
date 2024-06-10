@@ -1,43 +1,37 @@
 package com.ruoyi.framework.web.service;
 
-import com.ruoyi.common.constant.CacheConstants;
-import com.ruoyi.common.constant.Constants;
-import com.ruoyi.common.constant.UserConstants;
-import com.ruoyi.common.core.domain.entity.SysUser;
-import com.ruoyi.common.core.domain.model.LoginBody;
-import com.ruoyi.common.core.domain.model.LoginUser;
-import com.ruoyi.common.core.domain.model.RegisterBody;
-import com.ruoyi.common.core.redis.RedisCache;
-import com.ruoyi.common.exception.ServiceException;
-import com.ruoyi.common.exception.user.*;
-import com.ruoyi.common.utils.DateUtils;
-import com.ruoyi.common.utils.MessageUtils;
-import com.ruoyi.common.utils.StringUtils;
-import com.ruoyi.common.utils.bean.BeanUtils;
-import com.ruoyi.common.utils.ip.IpUtils;
-import com.ruoyi.common.utils.uuid.UUID;
-import com.ruoyi.framework.manager.AsyncManager;
-import com.ruoyi.framework.manager.factory.AsyncFactory;
-import com.ruoyi.framework.security.context.AuthenticationContextHolder;
-import com.ruoyi.framework.utils.WxAuthLoginUtils;
-import com.ruoyi.system.service.ISysConfigService;
-import com.ruoyi.system.service.ISysUserService;
+import jakarta.annotation.Resource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
-
-import javax.annotation.Resource;
-import java.util.Collection;
-import java.util.Optional;
-import java.util.stream.Stream;
+import com.ruoyi.common.constant.CacheConstants;
+import com.ruoyi.common.constant.Constants;
+import com.ruoyi.common.constant.UserConstants;
+import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.core.domain.model.LoginUser;
+import com.ruoyi.common.core.redis.RedisCache;
+import com.ruoyi.common.exception.ServiceException;
+import com.ruoyi.common.exception.user.BlackListException;
+import com.ruoyi.common.exception.user.CaptchaException;
+import com.ruoyi.common.exception.user.CaptchaExpireException;
+import com.ruoyi.common.exception.user.UserNotExistsException;
+import com.ruoyi.common.exception.user.UserPasswordNotMatchException;
+import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.MessageUtils;
+import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.common.utils.ip.IpUtils;
+import com.ruoyi.framework.manager.AsyncManager;
+import com.ruoyi.framework.manager.factory.AsyncFactory;
+import com.ruoyi.framework.security.context.AuthenticationContextHolder;
+import com.ruoyi.system.service.ISysConfigService;
+import com.ruoyi.system.service.ISysUserService;
 
 /**
  * 登录校验方法
- *
+ * 
  * @author ruoyi
  */
 @Component
@@ -57,25 +51,16 @@ public class SysLoginService {
     @Autowired
     private ISysConfigService configService;
 
-    @Resource
-    private ISysConfigService sysConfigService;
-    @Autowired
-    private SysRegisterService registerService;
-
-    public String login(String username, String password, String code, String uuid) {
-        return login(username, password, code, uuid, "0");
-    }
-
     /**
      * 登录验证
-     *
+     * 
      * @param username 用户名
      * @param password 密码
-     * @param code     验证码
-     * @param uuid     唯一标识
+     * @param code 验证码
+     * @param uuid 唯一标识
      * @return 结果
      */
-    public String login(String username, String password, String code, String uuid, String userType) {
+    public String login(String username, String password, String code, String uuid) {
         // 验证码校验
         validateCaptcha(username, code, uuid);
         // 登录前置校验
@@ -107,10 +92,10 @@ public class SysLoginService {
 
     /**
      * 校验验证码
-     *
+     * 
      * @param username 用户名
-     * @param code     验证码
-     * @param uuid     唯一标识
+     * @param code 验证码
+     * @param uuid 唯一标识
      * @return 结果
      */
     public void validateCaptcha(String username, String code, String uuid) {
@@ -132,7 +117,6 @@ public class SysLoginService {
 
     /**
      * 登录前置校验
-     *
      * @param username 用户名
      * @param password 用户密码
      */
@@ -173,51 +157,5 @@ public class SysLoginService {
         sysUser.setLoginIp(IpUtils.getIpAddr());
         sysUser.setLoginDate(DateUtils.getNowDate());
         userService.updateUserProfile(sysUser);
-    }
-
-    @Transactional
-    public String loginByWxPhone(LoginBody loginBody) {
-        String phone = getWxUserPhone(loginBody.getWxPhoneCode());
-        SysUser userQuery = new SysUser();
-        userQuery.setPhonenumber(phone);
-        SysUser sysUser = Optional.ofNullable(userService.selectUserList(userQuery))
-                .map(Collection::stream)
-                .orElse(Stream.empty())
-                .findFirst()
-                .orElseGet(() -> registerUserByPhone(loginBody, phone));
-        return login(sysUser.getUserName(), sysUser.getPassword(), loginBody.getCode(),
-                loginBody.getUuid());
-    }
-
-    @Transactional
-    public SysUser registerUserByPhone(LoginBody loginBody, String phone) {
-        RegisterBody registerBody = new RegisterBody();
-        registerBody.setUsername("用户_" + UUID.fastUUID());
-        registerBody.setPassword(UUID.fastUUID().toString());
-        BeanUtils.copyBeanProp(registerBody, loginBody);
-        registerService.register(registerBody);
-        SysUser user = userService.selectUserByUserName(registerBody.getUsername());
-        user.setPhonenumber(phone);
-        userService.updateUser(user);
-        return user;
-    }
-
-
-    public String getWxUserPhone(String code) {
-        String appId = sysConfigService.selectConfigByKey("wx.app_id");
-        String appSecret = sysConfigService.selectConfigByKey("wx.app_secret");
-
-        WxAuthLoginUtils wxAuthLoginUtils = new WxAuthLoginUtils();
-        String wxAccessToken = wxAuthLoginUtils.getWxAccessToken(appId, appSecret);
-
-        if (wxAccessToken.equals("error")) {
-            throw new ServiceException("获取Access_Token失败");
-        }
-
-        String phone = wxAuthLoginUtils.getWxUserPhone(wxAccessToken, code);
-        if (phone.equals("error")) {
-            throw new ServiceException("授权获取手机号码失败");
-        }
-        return phone;
     }
 }

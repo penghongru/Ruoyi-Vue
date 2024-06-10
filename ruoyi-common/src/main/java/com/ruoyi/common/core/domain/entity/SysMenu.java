@@ -2,10 +2,10 @@ package com.ruoyi.common.core.domain.entity;
 
 import java.util.ArrayList;
 import java.util.List;
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Size;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import com.ruoyi.common.core.domain.BaseEntity;
@@ -55,7 +55,7 @@ public class SysMenu extends BaseEntity {
 
     /** 显示状态（0显示 1隐藏） */
     private String visible;
-
+    
     /** 菜单状态（0正常 1停用） */
     private String status;
 
@@ -65,9 +65,7 @@ public class SysMenu extends BaseEntity {
     /** 菜单图标 */
     private String icon;
 
-    /**
-     * 子菜单
-     */
+    /** 子菜单 */
     private List<SysMenu> children = new ArrayList<SysMenu>();
 
     public Long getMenuId()

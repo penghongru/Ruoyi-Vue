@@ -1,10 +1,10 @@
 package com.ruoyi.common.core.domain.entity;
 
 import java.util.Set;
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Size;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import com.ruoyi.common.annotation.Excel;
@@ -66,7 +66,8 @@ public class SysRole extends BaseEntity {
     /** 角色菜单权限 */
     private Set<String> permissions;
 
-    public SysRole() {
+    public SysRole()
+    {
 
     }
 
@@ -90,7 +91,8 @@ public class SysRole extends BaseEntity {
         return isAdmin(this.roleId);
     }
 
-    public static boolean isAdmin(Long roleId) {
+    public static boolean isAdmin(Long roleId)
+    {
         return roleId != null && 1L == roleId;
     }
 

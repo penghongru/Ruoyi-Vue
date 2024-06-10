@@ -2,8 +2,8 @@ package com.ruoyi.common.core.domain.entity;
 
 import java.util.Date;
 import java.util.List;
-import javax.validation.constraints.*;
 
+import jakarta.validation.constraints.*;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import com.ruoyi.common.annotation.Excel;
@@ -91,7 +91,8 @@ public class SysUser extends BaseEntity {
     /** 角色ID */
     private Long roleId;
 
-    public SysUser() {
+    public SysUser()
+    {
 
     }
 
@@ -115,7 +116,8 @@ public class SysUser extends BaseEntity {
         return isAdmin(this.userId);
     }
 
-    public static boolean isAdmin(Long userId) {
+    public static boolean isAdmin(Long userId)
+    {
         return userId != null && 1L == userId;
     }
 

@@ -1,7 +1,6 @@
 package com.ruoyi.framework.config;
 
 import java.util.Random;
-
 import com.google.code.kaptcha.text.impl.DefaultTextCreator;
 
 /**
@@ -14,7 +13,7 @@ public class KaptchaTextCreator extends DefaultTextCreator {
 
     @Override
     public String getText() {
-        int result = 0;
+        Integer result = 0;
         Random random = new Random();
         int x = random.nextInt(10);
         int y = random.nextInt(10);
@@ -50,7 +49,7 @@ public class KaptchaTextCreator extends DefaultTextCreator {
                 suChinese.append(CNUMBERS[x]);
             }
         }
-        suChinese.append("=?@").append(result);
+        suChinese.append("=?@" + result);
         return suChinese.toString();
     }
 }

@@ -6,7 +6,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.regex.Pattern;
-
 import org.apache.commons.lang3.RegExUtils;
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.InitializingBean;
@@ -21,15 +20,18 @@ import com.ruoyi.common.annotation.Anonymous;
 
 /**
  * 设置Anonymous注解允许匿名访问的url
- *
+ * 
  * @author ruoyi
  */
 @Configuration
 public class PermitAllUrlProperties implements InitializingBean, ApplicationContextAware {
     private static final Pattern PATTERN = Pattern.compile("\\{(.*?)\\}");
-    public String ASTERISK = "*";
+
     private ApplicationContext applicationContext;
+
     private List<String> urls = new ArrayList<>();
+
+    public String ASTERISK = "*";
 
     @Override
     public void afterPropertiesSet() {
