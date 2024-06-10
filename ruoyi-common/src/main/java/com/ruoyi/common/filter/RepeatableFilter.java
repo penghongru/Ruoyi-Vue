@@ -1,20 +1,25 @@
 package com.ruoyi.common.filter;
 
-import com.ruoyi.common.utils.StringUtils;
-import jakarta.servlet.*;
-import jakarta.servlet.http.HttpServletRequest;
-import org.springframework.http.MediaType;
-
 import java.io.IOException;
+import javax.servlet.Filter;
+import javax.servlet.FilterChain;
+import javax.servlet.FilterConfig;
+import javax.servlet.ServletException;
+import javax.servlet.ServletRequest;
+import javax.servlet.ServletResponse;
+import javax.servlet.http.HttpServletRequest;
+
+import org.springframework.http.MediaType;
+import com.ruoyi.common.utils.StringUtils;
 
 /**
  * Repeatable 过滤器
- *
+ * 
  * @author ruoyi
  */
 public class RepeatableFilter implements Filter {
     @Override
-    public void init(FilterConfig filterConfig) {
+    public void init(FilterConfig filterConfig) throws ServletException {
 
     }
 

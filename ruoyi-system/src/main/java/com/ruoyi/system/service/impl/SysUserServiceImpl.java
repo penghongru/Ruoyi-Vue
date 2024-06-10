@@ -3,8 +3,7 @@ package com.ruoyi.system.service.impl;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
-
-import jakarta.validation.Validator;
+import javax.validation.Validator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,30 +32,37 @@ import com.ruoyi.system.service.ISysUserService;
 
 /**
  * 用户 业务层处理
- *
+ * 
  * @author ruoyi
  */
 @Service
 public class SysUserServiceImpl implements ISysUserService {
     private static final Logger log = LoggerFactory.getLogger(SysUserServiceImpl.class);
-    @Autowired
-    protected Validator validator;
+
     @Autowired
     private SysUserMapper userMapper;
+
     @Autowired
     private SysRoleMapper roleMapper;
+
     @Autowired
     private SysPostMapper postMapper;
+
     @Autowired
     private SysUserRoleMapper userRoleMapper;
+
     @Autowired
     private SysUserPostMapper userPostMapper;
+
     @Autowired
     private ISysConfigService configService;
 
+    @Autowired
+    protected Validator validator;
+
     /**
      * 根据条件分页查询用户列表
-     *
+     * 
      * @param user 用户信息
      * @return 用户信息集合信息
      */
@@ -68,7 +74,7 @@ public class SysUserServiceImpl implements ISysUserService {
 
     /**
      * 根据条件分页查询已分配用户角色列表
-     *
+     * 
      * @param user 用户信息
      * @return 用户信息集合信息
      */
@@ -80,7 +86,7 @@ public class SysUserServiceImpl implements ISysUserService {
 
     /**
      * 根据条件分页查询未分配用户角色列表
-     *
+     * 
      * @param user 用户信息
      * @return 用户信息集合信息
      */
@@ -92,7 +98,7 @@ public class SysUserServiceImpl implements ISysUserService {
 
     /**
      * 通过用户名查询用户
-     *
+     * 
      * @param userName 用户名
      * @return 用户对象信息
      */
@@ -103,7 +109,7 @@ public class SysUserServiceImpl implements ISysUserService {
 
     /**
      * 通过用户ID查询用户
-     *
+     * 
      * @param userId 用户ID
      * @return 用户对象信息
      */
@@ -114,7 +120,7 @@ public class SysUserServiceImpl implements ISysUserService {
 
     /**
      * 查询用户所属角色组
-     *
+     * 
      * @param userName 用户名
      * @return 结果
      */
@@ -129,7 +135,7 @@ public class SysUserServiceImpl implements ISysUserService {
 
     /**
      * 查询用户所属岗位组
-     *
+     * 
      * @param userName 用户名
      * @return 结果
      */
@@ -144,15 +150,15 @@ public class SysUserServiceImpl implements ISysUserService {
 
     /**
      * 校验用户名称是否唯一
-     *
+     * 
      * @param user 用户信息
      * @return 结果
      */
     @Override
     public boolean checkUserNameUnique(SysUser user) {
-        long userId = StringUtils.isNull(user.getUserId()) ? -1L : user.getUserId();
+        Long userId = StringUtils.isNull(user.getUserId()) ? -1L : user.getUserId();
         SysUser info = userMapper.checkUserNameUnique(user.getUserName());
-        if (StringUtils.isNotNull(info) && info.getUserId() != userId) {
+        if (StringUtils.isNotNull(info) && info.getUserId().longValue() != userId.longValue()) {
             return UserConstants.NOT_UNIQUE;
         }
         return UserConstants.UNIQUE;
@@ -166,9 +172,9 @@ public class SysUserServiceImpl implements ISysUserService {
      */
     @Override
     public boolean checkPhoneUnique(SysUser user) {
-        long userId = StringUtils.isNull(user.getUserId()) ? -1L : user.getUserId();
+        Long userId = StringUtils.isNull(user.getUserId()) ? -1L : user.getUserId();
         SysUser info = userMapper.checkPhoneUnique(user.getPhonenumber());
-        if (StringUtils.isNotNull(info) && info.getUserId() != userId) {
+        if (StringUtils.isNotNull(info) && info.getUserId().longValue() != userId.longValue()) {
             return UserConstants.NOT_UNIQUE;
         }
         return UserConstants.UNIQUE;
@@ -182,9 +188,9 @@ public class SysUserServiceImpl implements ISysUserService {
      */
     @Override
     public boolean checkEmailUnique(SysUser user) {
-        long userId = StringUtils.isNull(user.getUserId()) ? -1L : user.getUserId();
+        Long userId = StringUtils.isNull(user.getUserId()) ? -1L : user.getUserId();
         SysUser info = userMapper.checkEmailUnique(user.getEmail());
-        if (StringUtils.isNotNull(info) && info.getUserId() != userId) {
+        if (StringUtils.isNotNull(info) && info.getUserId().longValue() != userId.longValue()) {
             return UserConstants.NOT_UNIQUE;
         }
         return UserConstants.UNIQUE;
@@ -192,7 +198,7 @@ public class SysUserServiceImpl implements ISysUserService {
 
     /**
      * 校验用户是否允许操作
-     *
+     * 
      * @param user 用户信息
      */
     @Override
@@ -204,7 +210,7 @@ public class SysUserServiceImpl implements ISysUserService {
 
     /**
      * 校验用户是否有数据权限
-     *
+     * 
      * @param userId 用户id
      */
     @Override
@@ -221,7 +227,7 @@ public class SysUserServiceImpl implements ISysUserService {
 
     /**
      * 新增保存用户信息
-     *
+     * 
      * @param user 用户信息
      * @return 结果
      */
@@ -239,7 +245,7 @@ public class SysUserServiceImpl implements ISysUserService {
 
     /**
      * 注册用户信息
-     *
+     * 
      * @param user 用户信息
      * @return 结果
      */
@@ -250,7 +256,7 @@ public class SysUserServiceImpl implements ISysUserService {
 
     /**
      * 修改保存用户信息
-     *
+     * 
      * @param user 用户信息
      * @return 结果
      */
@@ -272,7 +278,7 @@ public class SysUserServiceImpl implements ISysUserService {
     /**
      * 用户授权角色
      *
-     * @param userId  用户ID
+     * @param userId 用户ID
      * @param roleIds 角色组
      */
     @Override
@@ -284,7 +290,7 @@ public class SysUserServiceImpl implements ISysUserService {
 
     /**
      * 修改用户状态
-     *
+     * 
      * @param user 用户信息
      * @return 结果
      */
@@ -295,7 +301,7 @@ public class SysUserServiceImpl implements ISysUserService {
 
     /**
      * 修改用户基本信息
-     *
+     * 
      * @param user 用户信息
      * @return 结果
      */
@@ -306,9 +312,9 @@ public class SysUserServiceImpl implements ISysUserService {
 
     /**
      * 修改用户头像
-     *
+     * 
      * @param userName 用户名
-     * @param avatar   头像地址
+     * @param avatar 头像地址
      * @return 结果
      */
     @Override
@@ -318,7 +324,7 @@ public class SysUserServiceImpl implements ISysUserService {
 
     /**
      * 重置用户密码
-     *
+     * 
      * @param user 用户信息
      * @return 结果
      */
@@ -329,7 +335,7 @@ public class SysUserServiceImpl implements ISysUserService {
 
     /**
      * 重置用户密码
-     *
+     * 
      * @param userName 用户名
      * @param password 密码
      * @return 结果
@@ -341,7 +347,7 @@ public class SysUserServiceImpl implements ISysUserService {
 
     /**
      * 新增用户角色信息
-     *
+     * 
      * @param user 用户对象
      */
     public void insertUserRole(SysUser user) {
@@ -350,14 +356,14 @@ public class SysUserServiceImpl implements ISysUserService {
 
     /**
      * 新增用户岗位信息
-     *
+     * 
      * @param user 用户对象
      */
     public void insertUserPost(SysUser user) {
         Long[] posts = user.getPostIds();
         if (StringUtils.isNotEmpty(posts)) {
             // 新增用户与岗位管理
-            List<SysUserPost> list = new ArrayList<>(posts.length);
+            List<SysUserPost> list = new ArrayList<SysUserPost>(posts.length);
             for (Long postId : posts) {
                 SysUserPost up = new SysUserPost();
                 up.setUserId(user.getUserId());
@@ -371,13 +377,13 @@ public class SysUserServiceImpl implements ISysUserService {
     /**
      * 新增用户角色信息
      *
-     * @param userId  用户ID
+     * @param userId 用户ID
      * @param roleIds 角色组
      */
     public void insertUserRole(Long userId, Long[] roleIds) {
         if (StringUtils.isNotEmpty(roleIds)) {
             // 新增用户与角色管理
-            List<SysUserRole> list = new ArrayList<>(roleIds.length);
+            List<SysUserRole> list = new ArrayList<SysUserRole>(roleIds.length);
             for (Long roleId : roleIds) {
                 SysUserRole ur = new SysUserRole();
                 ur.setUserId(userId);
@@ -390,7 +396,7 @@ public class SysUserServiceImpl implements ISysUserService {
 
     /**
      * 通过用户ID删除用户
-     *
+     * 
      * @param userId 用户ID
      * @return 结果
      */
@@ -406,7 +412,7 @@ public class SysUserServiceImpl implements ISysUserService {
 
     /**
      * 批量删除用户信息
-     *
+     * 
      * @param userIds 需要删除的用户ID
      * @return 结果
      */
@@ -427,14 +433,14 @@ public class SysUserServiceImpl implements ISysUserService {
     /**
      * 导入用户数据
      *
-     * @param userList        用户数据列表
+     * @param userList 用户数据列表
      * @param isUpdateSupport 是否更新支持，如果已存在，则进行更新数据
-     * @param operName        操作用户
+     * @param operName 操作用户
      * @return 结果
      */
     @Override
     public String importUser(List<SysUser> userList, Boolean isUpdateSupport, String operName) {
-        if (StringUtils.isNull(userList) || userList.isEmpty()) {
+        if (StringUtils.isNull(userList) || userList.size() == 0) {
             throw new ServiceException("导入用户数据不能为空！");
         }
         int successNum = 0;
@@ -452,7 +458,7 @@ public class SysUserServiceImpl implements ISysUserService {
                     user.setCreateBy(operName);
                     userMapper.insertUser(user);
                     successNum++;
-                    successMsg.append("<br/>").append(successNum).append("、账号 ").append(user.getUserName()).append(" 导入成功");
+                    successMsg.append("<br/>" + successNum + "、账号 " + user.getUserName() + " 导入成功");
                 } else if (isUpdateSupport) {
                     BeanValidators.validateWithException(validator, user);
                     checkUserAllowed(u);
@@ -461,15 +467,15 @@ public class SysUserServiceImpl implements ISysUserService {
                     user.setUpdateBy(operName);
                     userMapper.updateUser(user);
                     successNum++;
-                    successMsg.append("<br/>").append(successNum).append("、账号 ").append(user.getUserName()).append(" 更新成功");
+                    successMsg.append("<br/>" + successNum + "、账号 " + user.getUserName() + " 更新成功");
                 } else {
                     failureNum++;
-                    failureMsg.append("<br/>").append(failureNum).append("、账号 ").append(user.getUserName()).append(" 已存在");
+                    failureMsg.append("<br/>" + failureNum + "、账号 " + user.getUserName() + " 已存在");
                 }
             } catch (Exception e) {
                 failureNum++;
                 String msg = "<br/>" + failureNum + "、账号 " + user.getUserName() + " 导入失败：";
-                failureMsg.append(msg).append(e.getMessage());
+                failureMsg.append(msg + e.getMessage());
                 log.error(msg, e);
             }
         }

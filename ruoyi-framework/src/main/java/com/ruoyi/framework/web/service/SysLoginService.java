@@ -1,44 +1,39 @@
 package com.ruoyi.framework.web.service;
 
-import com.ruoyi.common.core.domain.model.RegisterBody;
-import com.ruoyi.common.utils.bean.BeanUtils;
-import jakarta.annotation.Resource;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
-import org.springframework.stereotype.Component;
 import com.ruoyi.common.constant.CacheConstants;
 import com.ruoyi.common.constant.Constants;
 import com.ruoyi.common.constant.UserConstants;
 import com.ruoyi.common.core.domain.entity.SysUser;
-import com.ruoyi.common.core.domain.model.LoginUser;
-import com.ruoyi.common.core.redis.RedisCache;
 import com.ruoyi.common.core.domain.model.LoginBody;
+import com.ruoyi.common.core.domain.model.LoginUser;
+import com.ruoyi.common.core.domain.model.RegisterBody;
+import com.ruoyi.common.core.redis.RedisCache;
 import com.ruoyi.common.exception.ServiceException;
-import com.ruoyi.common.exception.user.BlackListException;
-import com.ruoyi.common.exception.user.CaptchaException;
-import com.ruoyi.common.exception.user.CaptchaExpireException;
-import com.ruoyi.common.exception.user.UserNotExistsException;
-import com.ruoyi.common.exception.user.UserPasswordNotMatchException;
+import com.ruoyi.common.exception.user.*;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.MessageUtils;
 import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.common.utils.bean.BeanUtils;
 import com.ruoyi.common.utils.ip.IpUtils;
 import com.ruoyi.common.utils.uuid.UUID;
 import com.ruoyi.framework.manager.AsyncManager;
-import com.ruoyi.framework.constants.FieldConstant;
 import com.ruoyi.framework.manager.factory.AsyncFactory;
 import com.ruoyi.framework.security.context.AuthenticationContextHolder;
 import com.ruoyi.framework.utils.WxAuthLoginUtils;
 import com.ruoyi.system.service.ISysConfigService;
 import com.ruoyi.system.service.ISysUserService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.annotation.Resource;
 import java.util.Collection;
 import java.util.Optional;
 import java.util.stream.Stream;
-
 
 /**
  * 登录校验方法
@@ -47,28 +42,28 @@ import java.util.stream.Stream;
  */
 @Component
 public class SysLoginService {
-    @Resource
+    @Autowired
     private TokenService tokenService;
 
     @Resource
     private AuthenticationManager authenticationManager;
 
-    @Resource
+    @Autowired
     private RedisCache redisCache;
 
-    @Resource
+    @Autowired
     private ISysUserService userService;
 
-    @Resource
+    @Autowired
     private ISysConfigService configService;
 
     @Resource
     private ISysConfigService sysConfigService;
-    @Resource
+    @Autowired
     private SysRegisterService registerService;
 
     public String login(String username, String password, String code, String uuid) {
-        return login(username, password, code, uuid, FieldConstant.Userlogin.MANAGE_LOGIN);
+        return login(username, password, code, uuid, "0");
     }
 
     /**
@@ -81,14 +76,12 @@ public class SysLoginService {
      * @return 结果
      */
     public String login(String username, String password, String code, String uuid, String userType) {
-        if (FieldConstant.Userlogin.MANAGE_LOGIN.equals(userType)) {
-            // 验证码校验
-            validateCaptcha(username, code, uuid);
-            // 登录前置校验
-            loginPreCheck(username, password);
-        }
+        // 验证码校验
+        validateCaptcha(username, code, uuid);
+        // 登录前置校验
+        loginPreCheck(username, password);
         // 用户验证
-        Authentication authentication;
+        Authentication authentication = null;
         try {
             UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(username, password);
             AuthenticationContextHolder.setContext(authenticationToken);
@@ -116,8 +109,9 @@ public class SysLoginService {
      * 校验验证码
      *
      * @param username 用户名
-     * @param code 验证码
-     * @param uuid 唯一标识
+     * @param code     验证码
+     * @param uuid     唯一标识
+     * @return 结果
      */
     public void validateCaptcha(String username, String code, String uuid) {
         boolean captchaEnabled = configService.selectCaptchaEnabled();
@@ -191,7 +185,8 @@ public class SysLoginService {
                 .orElse(Stream.empty())
                 .findFirst()
                 .orElseGet(() -> registerUserByPhone(loginBody, phone));
-        return login(sysUser.getUserName(), sysUser.getPassword(),null, loginBody.getUuid(),"1");
+        return login(sysUser.getUserName(), sysUser.getPassword(), loginBody.getCode(),
+                loginBody.getUuid());
     }
 
     @Transactional

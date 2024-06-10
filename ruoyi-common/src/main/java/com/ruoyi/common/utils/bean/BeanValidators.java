@@ -1,14 +1,13 @@
 package com.ruoyi.common.utils.bean;
 
-import jakarta.validation.ConstraintViolation;
-import jakarta.validation.ConstraintViolationException;
-import jakarta.validation.Validator;
-
 import java.util.Set;
+import javax.validation.ConstraintViolation;
+import javax.validation.ConstraintViolationException;
+import javax.validation.Validator;
 
 /**
  * bean对象属性验证
- *
+ * 
  * @author ruoyi
  */
 public class BeanValidators {
