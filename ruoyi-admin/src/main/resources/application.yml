@@ -155,6 +155,8 @@ token:
   secret: ZXWXYzyGzC5HVqvVIKTqDsuvtsmJ5sz4
   # 令牌有效期 (默认30天)
   customerExpireTime: 30
+  expireTime: 21600
+
 
 # MyBatis配置
 mybatis:
