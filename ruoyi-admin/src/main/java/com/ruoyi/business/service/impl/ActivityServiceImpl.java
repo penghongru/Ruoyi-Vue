@@ -2,11 +2,10 @@ package com.ruoyi.business.service.impl;
 
 import java.util.List;
 
-import com.ruoyi.common.core.domain.AjaxResult;
+import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.exception.ServiceException;
-import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.system.mapper.SysUserMapper;
 import jakarta.annotation.Resource;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.business.mapper.ActivityMapper;
@@ -25,6 +24,9 @@ import org.springframework.transaction.annotation.Transactional;
 public class ActivityServiceImpl implements IActivityService {
     @Resource
     private ActivityMapper activityMapper;
+
+    @Resource
+    private SysUserMapper sysUserMapper;
 
     /**
      * 查询活动
@@ -124,5 +126,10 @@ public class ActivityServiceImpl implements IActivityService {
     @Override
     public int levelActivity(long userId, long activityId) {
         return activityMapper.levelActivity(userId, activityId);
+    }
+
+    @Override
+    public List<SysUser> joinCustomerList(Long activityId) {
+        return sysUserMapper.selectUserByActivityId(activityId);
     }
 }
