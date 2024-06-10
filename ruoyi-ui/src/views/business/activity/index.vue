@@ -93,6 +93,7 @@
 
     <el-table v-loading="loading" :data="activityList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center"/>
+      <el-table-column label="No." align="center" prop="activityId"/>
       <el-table-column label="活动标题" align="center" prop="title"/>
       <el-table-column label="活动开始时间" align="center" prop="startDate" width="180">
         <template slot-scope="scope">
@@ -225,7 +226,7 @@
 </template>
 
 <script>
-import {listActivity, getActivity, delActivity, addActivity, updateActivity} from "@/api/business/activity";
+import {listActivity, getActivity, delActivity, addActivity, updateActivity,getJoinCustomerList} from "@/api/business/activity";
 
 export default {
   name: "Activity",
@@ -297,6 +298,7 @@ export default {
   },
   created() {
     this.getList();
+    this.getJoinCustomer()
   },
   methods: {
     /** 查询活动列表 */
@@ -419,7 +421,14 @@ export default {
       this.download('business/activity/export', {
         ...this.queryParams
       }, `activity_${new Date().getTime()}.xlsx`)
-    }
+    },
+    getJoinCustomer(){
+      let arr = 1000000
+      getJoinCustomerList(arr).then(response=>{
+        let arr = response.data
+        console.log(arr)
+      })
+    },
   }
 };
 </script>

@@ -1,5 +1,13 @@
 import request from '@/utils/request'
 
+
+// 查询活动参与的用户
+export function getJoinCustomerList(activityId) {
+  return request({
+    url: '/business/activity/join/customer/'+ activityId,
+    method: 'get',
+  })
+}
 // 查询活动列表
 export function listActivity(query) {
   return request({
@@ -8,6 +16,7 @@ export function listActivity(query) {
     params: query
   })
 }
+
 
 // 查询活动详细
 export function getActivity(activityId) {
