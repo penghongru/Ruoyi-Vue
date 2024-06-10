@@ -29,7 +29,8 @@ public class BeanUtils extends org.springframework.beans.BeanUtils {
      * @param dest 目标对象
      * @param src 源对象
      */
-    public static void copyBeanProp(Object dest, Object src) {
+    public static void copyBeanProp(Object dest, Object src)
+    {
         try
         {
             copyProperties(src, dest);

@@ -45,7 +45,7 @@ public class SysUserOnlineServiceImpl implements ISysUserOnlineService {
 
     /**
      * 通过登录地址/用户名称查询信息
-     *
+     * 
      * @param ipaddr 登录地址
      * @param userName 用户名称
      * @param user 用户信息

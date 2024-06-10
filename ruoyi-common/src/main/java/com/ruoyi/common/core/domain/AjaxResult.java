@@ -2,7 +2,6 @@ package com.ruoyi.common.core.domain;
 
 import java.util.HashMap;
 import java.util.Objects;
-
 import com.ruoyi.common.constant.HttpStatus;
 import com.ruoyi.common.utils.StringUtils;
 
@@ -94,7 +93,7 @@ public class AjaxResult extends HashMap<String, Object> {
 
     /**
      * 返回成功消息
-     *
+     * 
      * @param msg 返回内容
      * @param data 数据对象
      * @return 成功消息
@@ -150,7 +149,7 @@ public class AjaxResult extends HashMap<String, Object> {
 
     /**
      * 返回错误消息
-     *
+     * 
      * @param msg 返回内容
      * @param data 数据对象
      * @return 错误消息

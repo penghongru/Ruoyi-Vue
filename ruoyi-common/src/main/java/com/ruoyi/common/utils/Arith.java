@@ -15,9 +15,7 @@ public class Arith {
      */
     private static final int DEF_DIV_SCALE = 10;
 
-    /**
-     * 这个类不能实例化
-     */
+    /** 这个类不能实例化 */
     private Arith()
     {
     }
@@ -81,7 +79,8 @@ public class Arith {
      * @param scale 表示表示需要精确到小数点以后几位。
      * @return 两个参数的商
      */
-    public static double div(double v1, double v2, int scale) {
+    public static double div(double v1, double v2, int scale)
+    {
         if (scale < 0)
         {
             throw new IllegalArgumentException(
@@ -102,7 +101,8 @@ public class Arith {
      * @param scale 小数点后保留几位
      * @return 四舍五入后的结果
      */
-    public static double round(double v, int scale) {
+    public static double round(double v, int scale)
+    {
         if (scale < 0)
         {
             throw new IllegalArgumentException(

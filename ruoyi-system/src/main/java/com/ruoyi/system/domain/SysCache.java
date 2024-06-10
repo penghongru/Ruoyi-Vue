@@ -22,7 +22,8 @@ public class SysCache {
     /** 备注 */
     private String remark = "";
 
-    public SysCache() {
+    public SysCache()
+    {
 
     }
 

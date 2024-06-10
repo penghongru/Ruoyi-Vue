@@ -399,7 +399,7 @@ public class SysMenuServiceImpl implements ISysMenuService {
 
     /**
      * 根据父节点的ID获取所有子节点
-     *
+     * 
      * @param list 分类表
      * @param parentId 传入的父节点ID
      * @return String

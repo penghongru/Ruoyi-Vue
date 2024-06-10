@@ -1,7 +1,7 @@
 package com.ruoyi.system.domain;
 
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.Size;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import com.ruoyi.common.core.domain.BaseEntity;
@@ -42,7 +42,8 @@ public class SysNotice extends BaseEntity {
         this.noticeId = noticeId;
     }
 
-    public void setNoticeTitle(String noticeTitle) {
+    public void setNoticeTitle(String noticeTitle)
+    {
         this.noticeTitle = noticeTitle;
     }
 
@@ -59,7 +60,8 @@ public class SysNotice extends BaseEntity {
         this.noticeType = noticeType;
     }
 
-    public String getNoticeType() {
+    public String getNoticeType()
+    {
         return noticeType;
     }
 
@@ -68,7 +70,8 @@ public class SysNotice extends BaseEntity {
         this.noticeContent = noticeContent;
     }
 
-    public String getNoticeContent() {
+    public String getNoticeContent()
+    {
         return noticeContent;
     }
 
@@ -77,7 +80,8 @@ public class SysNotice extends BaseEntity {
         this.status = status;
     }
 
-    public String getStatus() {
+    public String getStatus()
+    {
         return status;
     }
 

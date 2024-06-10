@@ -4,7 +4,6 @@ import java.io.Serializable;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
-
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -104,7 +103,8 @@ public class BaseEntity implements Serializable {
         this.remark = remark;
     }
 
-    public Map<String, Object> getParams() {
+    public Map<String, Object> getParams()
+    {
         if (params == null)
         {
             params = new HashMap<>();

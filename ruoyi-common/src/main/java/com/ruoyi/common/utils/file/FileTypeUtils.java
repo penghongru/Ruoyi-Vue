@@ -4,6 +4,8 @@ import java.io.File;
 
 import org.apache.commons.lang3.StringUtils;
 
+import org.apache.commons.lang3.StringUtils;
+
 /**
  * 文件类型工具类
  *

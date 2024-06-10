@@ -1,7 +1,6 @@
 package com.ruoyi.common.core.domain;
 
 import java.io.Serializable;
-
 import com.ruoyi.common.constant.HttpStatus;
 
 /**
@@ -105,11 +104,13 @@ public class R<T> implements Serializable {
         this.data = data;
     }
 
-    public static <T> Boolean isError(R<T> ret) {
+    public static <T> Boolean isError(R<T> ret)
+    {
         return !isSuccess(ret);
     }
 
-    public static <T> Boolean isSuccess(R<T> ret) {
+    public static <T> Boolean isSuccess(R<T> ret)
+    {
         return R.SUCCESS == ret.getCode();
     }
 }
