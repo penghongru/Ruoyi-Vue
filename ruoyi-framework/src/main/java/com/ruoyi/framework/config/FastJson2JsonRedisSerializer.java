@@ -1,6 +1,7 @@
 package com.ruoyi.framework.config;
 
 import java.nio.charset.Charset;
+
 import org.springframework.data.redis.serializer.RedisSerializer;
 import org.springframework.data.redis.serializer.SerializationException;
 import com.alibaba.fastjson2.JSON;
@@ -11,7 +12,7 @@ import com.ruoyi.common.constant.Constants;
 
 /**
  * Redis使用FastJson序列化
- * 
+ *
  * @author ruoyi
  */
 public class FastJson2JsonRedisSerializer<T> implements RedisSerializer<T> {
