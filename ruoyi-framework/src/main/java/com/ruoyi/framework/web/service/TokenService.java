@@ -1,15 +1,5 @@
 package com.ruoyi.framework.web.service;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.concurrent.TimeUnit;
-
-import jakarta.servlet.http.HttpServletRequest;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Component;
 import com.ruoyi.common.constant.CacheConstants;
 import com.ruoyi.common.constant.Constants;
 import com.ruoyi.common.core.domain.model.LoginUser;
@@ -23,6 +13,16 @@ import eu.bitwalker.useragentutils.UserAgent;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
+import javax.servlet.http.HttpServletRequest;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 /**
  * token验证处理
@@ -44,10 +44,17 @@ public class TokenService {
     // 令牌有效期（默认30分钟）
     @Value("${token.expireTime}")
     private int expireTime;
+    // 令牌有效期（默认30分钟）
+    @Value("${token.customerExpireTime}")
+    private int customerExpireTime;
 
     protected static final long MILLIS_SECOND = 1000;
 
     protected static final long MILLIS_MINUTE = 60 * MILLIS_SECOND;
+
+    protected static final long MILLIS_HOUR = 60 * MILLIS_MINUTE;
+
+    protected static final long MILLIS_DAY = 24 * MILLIS_HOUR;
 
     private static final Long MILLIS_MINUTE_TEN = 20 * 60 * 1000L;
 
@@ -96,13 +103,17 @@ public class TokenService {
         }
     }
 
+    public String createToken(LoginUser loginUser) {
+        return createToken(loginUser, "0");
+    }
+
     /**
      * 创建令牌
      *
      * @param loginUser 用户信息
      * @return 令牌
      */
-    public String createToken(LoginUser loginUser) {
+    public String createToken(LoginUser loginUser, String userType) {
         String token = IdUtils.fastUUID();
         loginUser.setToken(token);
         setUserAgent(loginUser);
@@ -127,17 +138,38 @@ public class TokenService {
         }
     }
 
+    public void refreshToken(LoginUser loginUser) {
+        refreshToken(loginUser, "0");
+    }
+
     /**
      * 刷新令牌有效期
      *
      * @param loginUser 登录信息
      */
-    public void refreshToken(LoginUser loginUser) {
+    public void refreshToken(LoginUser loginUser, String userType) {
         loginUser.setLoginTime(System.currentTimeMillis());
-        loginUser.setExpireTime(loginUser.getLoginTime() + expireTime * MILLIS_MINUTE);
+        switch (userType) {
+            case "1":
+                loginUser.setExpireTime(loginUser.getLoginTime() + customerExpireTime * MILLIS_DAY);
+                break;
+            case "0":
+            default:
+                loginUser.setExpireTime(loginUser.getLoginTime() + expireTime * MILLIS_MINUTE);
+                break;
+        }
         // 根据uuid将loginUser缓存
         String userKey = getTokenKey(loginUser.getToken());
-        redisCache.setCacheObject(userKey, loginUser, expireTime, TimeUnit.MINUTES);
+        switch (userType) {
+            case "1":
+                redisCache.setCacheObject(userKey, loginUser, customerExpireTime, TimeUnit.DAYS);
+                break;
+            case "0":
+            default:
+                redisCache.setCacheObject(userKey, loginUser, expireTime, TimeUnit.MINUTES);
+                break;
+
+        }
     }
 
     /**
