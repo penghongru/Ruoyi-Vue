@@ -143,7 +143,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 	</select>
 	<select id="selectUserByActivityId" parameterType="Long" resultMap="SysUserResult">
 		<include refid="selectUserVo"/>
-		where user_id in (select user_id from dp_rel_customer_activity where activity_id = #{activityId})
+		left join dp_rel_customer_activity rel on rel.user_id = u.user_id
+		where rel.activity_id = #{activityId}
 	</select>
 
 	<insert id="insertUser" parameterType="SysUser" useGeneratedKeys="true" keyProperty="userId">
