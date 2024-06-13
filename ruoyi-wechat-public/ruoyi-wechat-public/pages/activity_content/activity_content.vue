@@ -1,54 +1,94 @@
 <template>
-  <view style="width: 100vw;height: 100vh;">
-    <!-- <rich-text :nodes="activityDetail.content"></rich-text> -->
-    <view class="ql-editor" style="padding: 10px;" v-html="activityDetail.content"></view>
-  </view>
+	<view style="width: 100vw;height: 100vh;">
+		<!-- <rich-text :nodes="activityDetail.content"></rich-text> -->
+		<view class="ql-editor" style="padding: 10px;" v-html="activityDetail.content"></view>
+		<view>
+			<button class="homeButton" @click="backHome">返回首页</button>
+			<button class="signButton" @click="backRegistration">我要报名</button>
+
+
+		</view>
+	</view>
 </template>
 
 <script>
-import {getActivityContent} from '../../api/activity'
-import '../../css/quill.core.css'
-import '../../css//quill.snow.css'
-import '../../css//quill.bubble.css'
+	import {
+		getActivityContent
+	} from '../../api/activity'
+	import '../../css/quill.core.css'
+	import '../../css//quill.snow.css'
+	import '../../css//quill.bubble.css'
 
-export default {
-  data() {
-    return {
-      activityId: null,
-      activityDetail: {},
-    }
-  },
-  onLoad(options) {
-    this.activityId = options.activityId
-    this.refresh();
-  },
-  methods: {
-    refresh() {
-      getActivityContent(this.activityId).then(res => {
-        console.log(res);
-        this.activityDetail = res.data
-        this.activityDetail.content = this.formatRichText(this.activityDetail.content);
-      })
-    },
-    formatRichText(html) {
-      let newContent = html.replace(/<img[^>]*>/gi, function (match, capture) {
-        match = match.replace(/style="[^"]+"/gi, '').replace(/style='[^']+'/gi, '');
-        match = match.replace(/width="[^"]+"/gi, '').replace(/width='[^']+'/gi, '');
-        match = match.replace(/height="[^"]+"/gi, '').replace(/height='[^']+'/gi, '');
-        return match;
-      });
-      newContent = newContent.replace(/style="[^"]+"/gi, function (match, capture) {
-        match = match.replace(/width:[^;]+;/gi, 'max-width:100%;').replace(/width:[^;]+;/gi, 'max-width:100%;');
-        return match;
-      });
-      newContent = newContent.replace(/<br[^>]*\/>/gi, '');
-      newContent = newContent.replace(/\<img/gi, '<img style="max-width:100%;height:auto;display:block;margin:10px 0;"');
-      return newContent;
-    }
-  }
-}
+	export default {
+		data() {
+			return {
+				activityId: null,
+				activityDetail: {},
+				nvueWidth: 730,
+				gutter: 10
+			}
+		},
+		onLoad(options) {
+			this.activityId = options.activityId
+			this.refresh();
+		},
+		methods: {
+			refresh() {
+				getActivityContent(this.activityId).then(res => {
+					console.log(res);
+					this.activityDetail = res.data
+					this.activityDetail.content = this.formatRichText(this.activityDetail.content);
+				})
+			},
+			formatRichText(html) {
+				let newContent = html.replace(/<img[^>]*>/gi, function(match, capture) {
+					match = match.replace(/style="[^"]+"/gi, '').replace(/style='[^']+'/gi, '');
+					match = match.replace(/width="[^"]+"/gi, '').replace(/width='[^']+'/gi, '');
+					match = match.replace(/height="[^"]+"/gi, '').replace(/height='[^']+'/gi, '');
+					return match;
+				});
+				newContent = newContent.replace(/style="[^"]+"/gi, function(match, capture) {
+					match = match.replace(/width:[^;]+;/gi, 'max-width:100%;').replace(/width:[^;]+;/gi,
+						'max-width:100%;');
+					return match;
+				});
+				newContent = newContent.replace(/<br[^>]*\/>/gi, '');
+				newContent = newContent.replace(/\<img/gi,
+					'<img style="max-width:100%;height:auto;display:block;margin:10px 0;"');
+				return newContent;
+			},
+			backHome() {
+				uni.navigateTo({
+					url: '/pages/index/index'
+				})
+			},
+			backRegistration() {
+				uni.navigateTo({
+					url: '/pages/registration_activity/registration_activity'
+				})
+			}
+		}
+	}
 </script>
 
-<style>
+<style scoped>
+	.homeButton {
+		position: fixed;
+		bottom: 0;
+		left: 10vw;
+		width: 30vw;
+		background-color: #ab47bc;
+		color: whitesmoke;
+		border-radius: 15px;
+	}
 
+	.signButton {
+		position: fixed;
+		bottom: 0;
+		right: 10vw;
+		width: 30vw;
+		background-color: #ab47bc;
+		color: whitesmoke;
+		border-radius: 15px;
+	}
 </style>
