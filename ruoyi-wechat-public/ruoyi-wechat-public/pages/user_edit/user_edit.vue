@@ -50,6 +50,10 @@
 </template>
 
 <script>
+	import {
+		analyzeIDCard,
+		getSex
+	} from '../../utils/time_util.js'
 	export default {
 		data() {
 			return {
@@ -183,7 +187,7 @@
 	}
 
 	.subButton {
-		background-color: blueviolet;
+		background-color: #ab47bc;
 		color: whitesmoke;
 		border-radius: 15px;
 	}
