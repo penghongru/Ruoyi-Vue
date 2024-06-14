@@ -9,6 +9,14 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
+      <el-form-item label="活动名称" prop="activityName">
+        <el-input
+          v-model="queryParams.activityName"
+          placeholder="请输入活动名称"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
       <el-form-item label="姓名" prop="name">
         <el-input
           v-model="queryParams.name"
@@ -133,6 +141,7 @@
       <el-table-column type="selection" width="55" align="center"/>
       <el-table-column label="活动id" align="center" prop="activityId"/>
       <el-table-column label="活动id" align="center" prop="userId"/>
+      <el-table-column label="活动名称" align="center" prop="activityName"/>
       <el-table-column label="姓名" align="center" prop="name"/>
       <el-table-column label="手机号码" align="center" prop="phone"/>
       <el-table-column label="身份证号码" align="center" prop="licence"/>
@@ -179,6 +188,11 @@
           <el-col :span="6">
             <el-form-item label="活动id" prop="userId">
               <el-input v-model="form.userId" placeholder="请输入活动id"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="活动名称" prop="activityName">
+              <el-input v-model="form.activityName" placeholder="请输入活动名称"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -268,6 +282,7 @@ export default {
         pageNum: 1,
         pageSize: 10,
         userId: null,
+        activityName: null,
         name: null,
         phone: null,
         licence: null,
@@ -311,6 +326,7 @@ export default {
       this.form = {
         activityId: null,
         userId: null,
+        activityName: null,
         name: null,
         phone: null,
         licence: null,

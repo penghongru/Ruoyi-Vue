@@ -7,6 +7,7 @@
     <resultMap type="CustomerActivity" id="CustomerActivityResult">
         <result property="activityId" column="activity_id"/>
         <result property="userId" column="user_id"/>
+        <result property="activityName" column="activity_name"/>
         <result property="name" column="name"/>
         <result property="phone" column="phone"/>
         <result property="licence" column="licence"/>
@@ -25,6 +26,7 @@
     <sql id="selectCustomerActivityVo">
         select activity_id,
                user_id,
+               activity_name,
                name,
                phone,
                licence,
@@ -45,6 +47,7 @@
         <include refid="selectCustomerActivityVo"/>
         <where>
             <if test="userId != null ">and user_id = #{userId}</if>
+            <if test="activityName != null  and activityName != ''">and activity_name like concat('%', #{activityName}, '%')</if>
             <if test="name != null  and name != ''">and name like concat('%', #{name}, '%')</if>
             <if test="phone != null  and phone != ''">and phone = #{phone}</if>
             <if test="licence != null  and licence != ''">and licence = #{licence}</if>
@@ -68,6 +71,7 @@
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="activityId != null">activity_id,</if>
             <if test="userId != null">user_id,</if>
+            <if test="activityName != null">activity_name,</if>
             <if test="name != null">name,</if>
             <if test="phone != null">phone,</if>
             <if test="licence != null">licence,</if>
@@ -85,6 +89,7 @@
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="activityId != null">#{activityId},</if>
             <if test="userId != null">#{userId},</if>
+            <if test="activityName != null">#{activityName},</if>
             <if test="name != null">#{name},</if>
             <if test="phone != null">#{phone},</if>
             <if test="licence != null">#{licence},</if>
@@ -105,6 +110,7 @@
         update dp_rel_customer_activity
         <trim prefix="SET" suffixOverrides=",">
             <if test="userId != null">user_id = #{userId},</if>
+            <if test="activityName != null">activity_name = #{activityName},</if>
             <if test="name != null">name = #{name},</if>
             <if test="phone != null">phone = #{phone},</if>
             <if test="licence != null">licence = #{licence},</if>
@@ -129,7 +135,7 @@
     </delete>
 
     <delete id="deleteCustomerActivityByActivityIds" parameterType="String">
-        delete from dp_rel_customer_activity where activity_id in
+        delete from dp_rel_customer_activity where activity_id in 
         <foreach item="activityId" collection="array" open="(" separator="," close=")">
             #{activityId}
         </foreach>

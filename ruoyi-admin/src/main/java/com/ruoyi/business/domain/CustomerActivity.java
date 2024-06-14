@@ -9,7 +9,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
  * 报名对象 dp_rel_customer_activity
- *
+ * 
  * @author hongru
  * @date 2024-06-14
  */
@@ -23,6 +23,10 @@ public class CustomerActivity extends BaseEntity {
     @Excel(name = "活动id")
     @ApiModelProperty(value = "活动id")
     private Long userId;
+
+    @Excel(name = "活动名称")
+    @ApiModelProperty(value = "活动名称")
+    private String activityName;
 
     @Excel(name = "姓名")
     @ApiModelProperty(value = "姓名")
@@ -67,7 +71,6 @@ public class CustomerActivity extends BaseEntity {
     public Long getActivityId() {
         return activityId;
     }
-
     public void setUserId(Long userId) {
         this.userId = userId;
     }
@@ -76,6 +79,13 @@ public class CustomerActivity extends BaseEntity {
         return userId;
     }
 
+    public void setActivityName(String activityName) {
+        this.activityName = activityName;
+    }
+
+    public String getActivityName() {
+        return activityName;
+    }
     public void setName(String name) {
         this.name = name;
     }
@@ -83,7 +93,6 @@ public class CustomerActivity extends BaseEntity {
     public String getName() {
         return name;
     }
-
     public void setPhone(String phone) {
         this.phone = phone;
     }
@@ -91,7 +100,6 @@ public class CustomerActivity extends BaseEntity {
     public String getPhone() {
         return phone;
     }
-
     public void setLicence(String licence) {
         this.licence = licence;
     }
@@ -99,7 +107,6 @@ public class CustomerActivity extends BaseEntity {
     public String getLicence() {
         return licence;
     }
-
     public void setJob(String job) {
         this.job = job;
     }
@@ -107,7 +114,6 @@ public class CustomerActivity extends BaseEntity {
     public String getJob() {
         return job;
     }
-
     public void setEdu(String edu) {
         this.edu = edu;
     }
@@ -115,7 +121,6 @@ public class CustomerActivity extends BaseEntity {
     public String getEdu() {
         return edu;
     }
-
     public void setHeight(String height) {
         this.height = height;
     }
@@ -123,7 +128,6 @@ public class CustomerActivity extends BaseEntity {
     public String getHeight() {
         return height;
     }
-
     public void setStatus(String status) {
         this.status = status;
     }
@@ -131,7 +135,6 @@ public class CustomerActivity extends BaseEntity {
     public String getStatus() {
         return status;
     }
-
     public void setFee(String fee) {
         this.fee = fee;
     }
@@ -139,7 +142,6 @@ public class CustomerActivity extends BaseEntity {
     public String getFee() {
         return fee;
     }
-
     public void setSign(String sign) {
         this.sign = sign;
     }
@@ -153,6 +155,7 @@ public class CustomerActivity extends BaseEntity {
         return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
                 .append("activityId", getActivityId())
                 .append("userId", getUserId())
+                .append("activityName", getActivityName())
                 .append("name", getName())
                 .append("phone", getPhone())
                 .append("licence", getLicence())
