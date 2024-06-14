@@ -1,7 +1,7 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="活动id" prop="userId">
+      <el-form-item label="活动id" prop="userId" v-show="false">
         <el-input
           v-model="queryParams.userId"
           placeholder="请输入活动id"
@@ -41,45 +41,15 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="职业" prop="job">
-        <el-input
-          v-model="queryParams.job"
-          placeholder="请输入职业"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="学历" prop="edu">
-        <el-input
-          v-model="queryParams.edu"
-          placeholder="请输入学历"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="身高" prop="height">
-        <el-input
-          v-model="queryParams.height"
-          placeholder="请输入身高"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="报名费用" prop="fee">
-        <el-input
-          v-model="queryParams.fee"
-          placeholder="请输入报名费用"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="是否签到" prop="sign">
-        <el-input
-          v-model="queryParams.sign"
-          placeholder="请输入是否签到"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="报名状态" prop="status">
+        <el-select v-model="queryParams.status" placeholder="报名状态" clearable>
+          <el-option
+            v-for="dict in dict.type.dp_activity_sign"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -139,8 +109,9 @@
 
     <el-table v-loading="loading" :data="signList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center"/>
-      <el-table-column label="活动id" align="center" prop="activityId"/>
-      <el-table-column label="活动id" align="center" prop="userId"/>
+
+      <el-table-column label="No." align="center" prop="activityId"/>
+<!--      <el-table-column label="活动id" align="center" prop="userId"/>-->
       <el-table-column label="活动名称" align="center" prop="activityName"/>
       <el-table-column label="姓名" align="center" prop="name"/>
       <el-table-column label="手机号码" align="center" prop="phone"/>
@@ -148,7 +119,11 @@
       <el-table-column label="职业" align="center" prop="job"/>
       <el-table-column label="学历" align="center" prop="edu"/>
       <el-table-column label="身高" align="center" prop="height"/>
-      <el-table-column label="状态: 0-未支付;1-已报名" align="center" prop="status"/>
+      <el-table-column label="报名状态:" align="center" prop="status" >
+        <template slot-scope="scope">
+          <dict-tag :options="dict.type.dp_activity_sign" :value="scope.row.status" @click.native="onStatus(scope.row)"/>
+        </template>
+      </el-table-column>
       <el-table-column label="报名费用" align="center" prop="fee"/>
       <el-table-column label="是否签到" align="center" prop="sign"/>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
@@ -185,11 +160,11 @@
     <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
-          <el-col :span="6">
-            <el-form-item label="活动id" prop="userId">
-              <el-input v-model="form.userId" placeholder="请输入活动id"/>
-            </el-form-item>
-          </el-col>
+<!--          <el-col :span="6">-->
+<!--            <el-form-item label="活动id" prop="userId">-->
+<!--              <el-input v-model="form.userId" placeholder="请输入活动id"/>-->
+<!--            </el-form-item>-->
+<!--          </el-col>-->
           <el-col :span="6">
             <el-form-item label="活动名称" prop="activityName">
               <el-input v-model="form.activityName" placeholder="请输入活动名称"/>
@@ -235,12 +210,62 @@
               <el-input v-model="form.sign" placeholder="请输入是否签到"/>
             </el-form-item>
           </el-col>
+          <el-col :span="6">
+            <el-form-item label="报名状态" prop="status">
+              <el-select v-model="form.status" placeholder="请选择报名状态">
+                <el-option
+                  v-for="dict in dict.type.dp_activity_sign"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
         </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
+    </el-dialog>
+    <el-dialog
+      title="修改状态"
+      :visible.sync="dialog.updateState"
+      width="50%"
+      append-to-body
+      >
+      <el-form :model="form"  label-width="100px">
+        <el-row :gutter="10">
+          <el-col :span="6">
+            <el-form-item label="活动名称" prop="activityName" >
+              <el-input v-model="form.activityName" :disabled="true" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="姓名" prop="name" >
+              <el-input v-model="form.name" :disabled="true"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="报名状态" prop="status">
+              <el-select v-model="registrationStatus">
+                <el-option
+                  v-for="dict in dict.type.dp_activity_sign"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+        </el-row>
+      </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button type="primary" @click="submitStatus">确 定</el-button>
+        <el-button  @click="cancelStatus">取 消</el-button>
+      </div>
+
     </el-dialog>
   </div>
 </template>
@@ -257,10 +282,15 @@ export default {
       default: false,
     },
   },
+  dicts: ['dp_activity_sign'],
   data() {
     return {
       // 遮罩层
       loading: true,
+      dialog: {
+        updateState:false
+      },
+      registrationStatus:null,
       // 选中数组
       ids: [],
       // 非单个禁用
@@ -297,9 +327,9 @@ export default {
       form: {},
       // 表单校验
       rules: {
-        userId: [
-          {required: true, message: "活动id不能为空", trigger: "blur"}
-        ],
+        // userId: [
+        //   {required: true, message: "活动id不能为空", trigger: "blur"}
+        // ],
       }
     };
   },
@@ -417,7 +447,28 @@ export default {
       this.download('business/sign/export', {
         ...this.queryParams
       }, `sign_${new Date().getTime()}.xlsx`)
-    }
+    },
+    onStatus(row){
+      this.form = row
+      this.registrationStatus = row.status
+      this.dialog.updateState = true
+
+    },
+    submitStatus(){
+      if (this.form.activityId != null) {
+        this.form.status = this.registrationStatus
+        updateSign(this.form).then(response => {
+          this.$modal.msgSuccess("修改成功");
+          this.dialog.updateState = false;
+          this.getList();
+        });
+      }
+    },
+    cancelStatus(){
+      this.dialog.updateState = false;
+      this.reset();
+    },
+
   }
 };
 </script>

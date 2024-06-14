@@ -75,7 +75,7 @@
 		methods: {
 			onFabClick() {
 				//console.log('点击用户按钮')
-				if (uni.getStorageSync('userInfo') !== true) {
+				if (uni.getStorageSync('TokenKey') !== true) {
 					uni.navigateTo({
 						url: '/pages/login/login'
 					})
@@ -86,7 +86,13 @@
 				});
 			},
 			onCardClick(activityId) {
-				console.log(activityId)
+				if (uni.getStorageSync('TokenKey') !== true) {
+					uni.navigateTo({
+						url: '/pages/login/login'
+					})
+					return;
+				}
+
 				uni.navigateTo({
 					url: "/pages/activity_content/activity_content?activityId=" + activityId
 				});

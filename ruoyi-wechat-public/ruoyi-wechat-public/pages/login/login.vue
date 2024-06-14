@@ -8,7 +8,7 @@
 		<view class="t-b">{{ title }}</view>
 		<form class="cl">
 
-      <button style="background-color: #ab47bc;" @tap="getWechatCode()">登 录</button>
+			<button style="background-color: #ab47bc;" @tap="getWechatCode()">登 录</button>
 		</form>
 		<view
 			style="width: 80vw;padding: 10px 10px 10px 10px;display: flex;flex-direction: row;justify-content: center;align-items: center;">
@@ -200,7 +200,17 @@
 	</view>
 </template>
 <script>
-	import loginVue from './login.vue';
+	// import loginVue from './login.vue';
+	import {
+		setToken,
+		getToken
+	} from '../../utils/auth.js';
+	import {
+		wxLogin
+	} from '../../api/user.js';
+	import {
+		randomNum
+	} from '../../utils/time_util.js';
 	export default {
 
 		data() {
@@ -208,38 +218,58 @@
 				dialog: {
 					type: 'center'
 				},
-        agree: false,
-        appId: 'wx2a857fae6cc9cbe5',
-
-
-        title: '欢迎回来！',
+				agree: false,
+				appId: 'wx2a857fae6cc9cbe5',
+				title: '欢迎回来！',
 				code: '',
 				state: ''
 			};
 		},
 		onLoad() {
-      this.checkWechatCode();
+			this.checkWechatCode();
 		},
 		methods: {
-      getWechatCode() {
-        console.log(encodeURIComponent(window.location.href))
-        window.location.href =
-            'https://open.weixin.qq.com/connect/oauth2/authorize?appid=' + this.appId +
-            '&redirect_uri=' + encodeURIComponent(window.location.href) +
-            '&response_type=code&scope=snsapi_userinfo&state=STATE#wechat_redirect';
-      },
-      checkWechatCode() {
-        const searchParams = new URLSearchParams(window.location.search);
-        let code = searchParams.get('code');
-        console.log('code: ', code);
-			}
+			getWechatCode() {
+				console.log(encodeURIComponent(window.location.href))
+				window.location.href =
+					'https://open.weixin.qq.com/connect/oauth2/authorize?appid=' + this.appId +
+					'&redirect_uri=' + encodeURIComponent(window.location.href) +
+					'&response_type=code&scope=snsapi_userinfo&state=STATE#wechat_redirect';
+			},
+			checkWechatCode() {
+				const searchParams = new URLSearchParams(window.location.search);
+				let code = searchParams.get('code');
+				console.log('getToken', getToken());
+				console.log('code', code);
+				if (getToken() == null && code == null) {
+					return
+				}
+				let num = randomNum(1, 100000)
+				let uuid = num + Date.parse(new Date());
+				let userDate = {
+					userType: '1',
+					wxPhoneCode: code,
+					uuid: uuid
+				}
+				console.log('userDate:', userDate);
+
+				wxLogin(userDate).then(res => {
+					console.log('res', res);
+				})
+
+
+			},
+			onAgreeClick() {
+				if (this.code !== null) {
+
+				}
+				this.$refs.popup.open(this.dialog.type)
+			},
+			onAgreeChange(event) {
+				this.agree = event.detail.value[0];
+			},
 		},
-		onAgreeClick() {
-			this.$refs.popup.open(this.dialog.type)
-		},
-		onAgreeChange(event) {
-			this.agree = event.detail.value[0];
-		},
+
 	};
 </script>
 <style>
