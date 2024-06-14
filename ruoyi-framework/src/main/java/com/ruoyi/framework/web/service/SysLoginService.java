@@ -31,11 +31,10 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 
 import javax.annotation.Resource;
-import java.util.Collection;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Stream;
 
 /**
@@ -81,12 +80,12 @@ public class SysLoginService {
      * @return 结果
      */
     public String login(String username, String password, String code, String uuid, String userType) {
-        // 验证码校验
         if ("0".equals(userType)) {
+            // 验证码校验
             validateCaptcha(username, code, uuid);
+            // 登录前置校验
+            loginPreCheck(username, password);
         }
-        // 登录前置校验
-        loginPreCheck(username, password);
         // 用户验证
         Authentication authentication = null;
         try {
@@ -149,6 +148,7 @@ public class SysLoginService {
             AsyncManager.me().execute(AsyncFactory.recordLogininfor(username, Constants.LOGIN_FAIL, MessageUtils.message("not.null")));
             throw new UserNotExistsException();
         }
+        LOGGER.error("password: {}", password);
         // 密码如果不在指定范围内 错误
         if (password.length() < UserConstants.PASSWORD_MIN_LENGTH
                 || password.length() > UserConstants.PASSWORD_MAX_LENGTH) {
@@ -249,30 +249,39 @@ public class SysLoginService {
 
     public String loginByPublic(LoginBody loginBody) {
         Map<String, String> userPhoneByPublic = getUserPhoneByPublic(loginBody.getWxPhoneCode());
-        SysUser userQuery = new SysUser();
-        userQuery.setWxOpenId(userPhoneByPublic.get("openid"));
-        SysUser sysUser = Optional.ofNullable(userService.selectUserList(userQuery))
-                .map(Collection::stream)
-                .orElse(Stream.empty())
-                .findFirst()
-                .orElseGet(() -> registerUserByPublic(loginBody, userPhoneByPublic));
+        SysUser sysUser = userService.selectUserByOpenId(userPhoneByPublic.get("openid"));
+        if (Objects.isNull(sysUser)) {
+            sysUser = registerUserByPublic(userPhoneByPublic);
+        } else {
+        }
         return login(sysUser.getUserName(), sysUser.getPassword(), loginBody.getCode(),
                 loginBody.getUuid(), loginBody.getUserType());
     }
 
 
-    public SysUser registerUserByPublic(LoginBody loginBody, Map<String, String> userPhoneByPublic) {
+    public SysUser registerUserByPublic(Map<String, String> userPhoneByPublic) {
         RegisterBody registerBody = new RegisterBody();
-        BeanUtils.copyBeanProp(registerBody, loginBody);
-        registerBody.setUsername("用户_" + UUID.fastUUID());
-        registerBody.setPassword(UUID.fastUUID().toString());
+        registerBody.setUsername("user_" + getRandomString(13));
+        registerBody.setPassword(getRandomString(8));
         String register = registerService.register(registerBody);
         LOGGER.error("register: {}", register);
         SysUser user = userService.selectUserByUserName(registerBody.getUsername());
         user.setNickName(userPhoneByPublic.get("nickname"));
         user.setSex(userPhoneByPublic.get("sex"));
-        user.setAvatar(userPhoneByPublic.get("headimgurl"));
+        user.setWxOpenId(userPhoneByPublic.get("openid"));
         userService.updateUser(user);
+        user.setPassword(registerBody.getPassword());
         return user;
+    }
+
+    public static String getRandomString(int length) {
+        String str = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+        Random random = new Random();
+        StringBuffer sb = new StringBuffer();
+        for (int i = 0; i < length; i++) {
+            int number = random.nextInt(62);
+            sb.append(str.charAt(number));
+        }
+        return sb.toString();
     }
 }

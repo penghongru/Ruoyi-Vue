@@ -125,4 +125,6 @@ public interface SysUserMapper {
     public SysUser checkEmailUnique(String email);
 
     List<SysUser> selectUserByActivityId(@Param("activityId") Long activityId);
+
+    SysUser selectUserByOpenId(@Param("openId") String openid);
 }

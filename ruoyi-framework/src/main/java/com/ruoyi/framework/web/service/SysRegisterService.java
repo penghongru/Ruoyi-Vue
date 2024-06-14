@@ -62,7 +62,9 @@ public class SysRegisterService {
             msg = "保存用户'" + username + "'失败，注册账号已存在";
         } else {
             sysUser.setNickName(username);
-            sysUser.setPassword(SecurityUtils.encryptPassword(password));
+            if ("0".equals(registerBody.getUserType())) {
+                sysUser.setPassword(SecurityUtils.encryptPassword(password));
+            }
             boolean regFlag = userService.registerUser(sysUser);
             if (!regFlag) {
                 msg = "注册失败,请联系系统管理人员";

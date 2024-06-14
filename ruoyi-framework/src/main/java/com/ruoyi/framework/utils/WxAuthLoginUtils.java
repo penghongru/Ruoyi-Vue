@@ -217,7 +217,6 @@ public class WxAuthLoginUtils {
             result.put("sex", jsonObject.getString("sex"));
             result.put("headimgurl", jsonObject.getString("headimgurl"));
             return result;
-
         } catch (Exception e) {
             throw new RuntimeException(e);
         }

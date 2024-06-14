@@ -487,4 +487,9 @@ public class SysUserServiceImpl implements ISysUserService {
         }
         return successMsg.toString();
     }
+
+    @Override
+    public SysUser selectUserByOpenId(String openid) {
+        return userMapper.selectUserByOpenId(openid);
+    }
 }
