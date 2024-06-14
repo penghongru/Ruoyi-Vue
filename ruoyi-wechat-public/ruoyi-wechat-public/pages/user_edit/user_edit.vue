@@ -35,7 +35,7 @@
 					<uni-forms-item name="educational" label="学历">
 						<uni-data-picker v-model="formData.educational" :localdata="educationalData"
 							popup-title="请选择"></uni-data-picker>
-					</uni-forms-item> -->
+					</uni-forms-item>
 					<uni-forms-item label="职业" name="occupation">
 						<uni-easyinput type="text" v-model="formData.occupation" placeholder="请输入" />
 					</uni-forms-item>
@@ -56,7 +56,8 @@
 	} from '../../utils/time_util.js'
 	import {
 		updateUser,
-		getUserProfile
+		getUserProfile,
+		getUserInfor
 	} from '../../api/user.js'
 
 	export default {
@@ -148,11 +149,16 @@
 			}
 		},
 		onLoad() {
-			let userInfo = uin.getStorageSync('userInfo')
-			getUserProfile(userInfo.id).then(res => {
-				console.log(res);
-				this.formData = res.data
+			getUserInfor().then(res => {
+				console.log('当前用户信息', res);
+				// if(res.code===200){
+
+				// }
 			})
+			// getUserProfile(userInfo.id).then(res => {
+			// 	console.log(res);
+			// 	this.formData = res.data
+			// })
 		},
 		methods: {
 			changeUserpic() {
@@ -166,7 +172,7 @@
 						uni.uploadFile({
 							url: "/hospital/user/updateAvatar", // 请求地址
 							header: {
-								type: "client" // 需要带的请求头，token等等
+								token: uni.getStorageSync('token') // 需要带的请求头，token等等
 							},
 
 							success: (res) => { // 成功后的回调

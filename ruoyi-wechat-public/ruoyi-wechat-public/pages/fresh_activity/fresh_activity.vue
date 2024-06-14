@@ -34,7 +34,7 @@
 <script>
 	import {
 		getActivityList
-	} from '../../api'
+	} from '../../api/activity.js'
 
 	export default {
 		data() {

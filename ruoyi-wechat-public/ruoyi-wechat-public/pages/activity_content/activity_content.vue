@@ -75,7 +75,13 @@
 				let activityId = this.activityId
 				getActivityContent(activityId).then(res => {
 					let Nowtime = Date.parse(new Date());
-					let endTime = new Date(res.data.endDate).getTime()
+					let date = res.data.endDate
+					// let date = res.data.endDate.replace(/\-/g, '/')
+					console.log('date:', date);
+					let endTime = new Date(date.replace(/-/g, '/')).getTime()
+					console.log('endTime:', endTime);
+					console.log('Nowtime:', Nowtime);
+					// let endTime = new Date(date).getTime()
 					if (Nowtime > endTime) {
 						this.msgType = 'error'
 						this.messageText = `活动已结束!`

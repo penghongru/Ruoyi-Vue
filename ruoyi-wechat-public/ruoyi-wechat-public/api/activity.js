@@ -15,3 +15,10 @@ export function getUserParticipationList(userId) {
 		method: 'get',
 	})
 }
+
+export function getActivityList() {
+	return request({
+		url: '/business/activity/list',
+		method: 'get',
+	})
+}

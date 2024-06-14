@@ -211,6 +211,9 @@
 	import {
 		randomNum
 	} from '../../utils/time_util.js';
+	import {
+		nonNull
+	} from '../../utils/verify.js';
 	export default {
 
 		data() {
@@ -226,11 +229,12 @@
 			};
 		},
 		onLoad() {
+
 			this.checkWechatCode();
 		},
 		methods: {
 			getWechatCode() {
-				console.log(encodeURIComponent(window.location.href))
+				// console.log(encodeURIComponent(window.location.href))
 				window.location.href =
 					'https://open.weixin.qq.com/connect/oauth2/authorize?appid=' + this.appId +
 					'&redirect_uri=' + encodeURIComponent(window.location.href) +
@@ -239,10 +243,10 @@
 			checkWechatCode() {
 				const searchParams = new URLSearchParams(window.location.search);
 				let code = searchParams.get('code');
-				console.log('getToken', getToken());
-				console.log('code', code);
-				if (getToken() == null && code == null) {
-					return
+				// console.log('getToken', getToken());
+				// console.log('code', code);
+				if (!nonNull(code)) {
+					return;
 				}
 				let num = randomNum(1, 100000)
 				let uuid = num + Date.parse(new Date());
@@ -251,18 +255,23 @@
 					wxPhoneCode: code,
 					uuid: uuid
 				}
-				console.log('userDate:', userDate);
+
 
 				wxLogin(userDate).then(res => {
-					console.log('res', res);
+					if (res.code === 200) {
+            uni.setStorageSync('token', res.token)
+            uni.navigateTo({
+							url: '/pages/index/index'
+						})
+					}
+
+
 				})
 
 
 			},
 			onAgreeClick() {
-				if (this.code !== null) {
 
-				}
 				this.$refs.popup.open(this.dialog.type)
 			},
 			onAgreeChange(event) {

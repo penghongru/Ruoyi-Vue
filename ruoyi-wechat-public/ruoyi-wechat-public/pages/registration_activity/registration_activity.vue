@@ -161,10 +161,10 @@
 			}
 		},
 		onLoad(option) {
-			const userInfo = uni.getStorageSync('userInfo')
-			getActivityContent(option.activityId).then(res => {
-				this.activityData = res.data
-			})
+			// const userInfo = uni.getStorageSync('userInfo')
+			// getActivityContent(option.activityId).then(res => {
+			// 	this.activityData = res.data
+			// })
 			getUserProfile(userInfo.id).then(res => {
 
 				this.formData = res.data

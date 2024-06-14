@@ -34,8 +34,10 @@
 <script>
 	import {
 		getActivityList
-	} from '../../api'
-
+	} from '../../api/activity.js'
+	import {
+		nonNull
+	} from '../../utils/verify.js';
 	export default {
 		data() {
 			return {
@@ -75,7 +77,7 @@
 		methods: {
 			onFabClick() {
 				//console.log('点击用户按钮')
-				if (uni.getStorageSync('TokenKey') !== true) {
+				if (!nonNull(uni.getStorageSync('token'))) {
 					uni.navigateTo({
 						url: '/pages/login/login'
 					})
@@ -86,7 +88,7 @@
 				});
 			},
 			onCardClick(activityId) {
-				if (uni.getStorageSync('TokenKey') !== true) {
+				if (!nonNull(uni.getStorageSync('token'))) {
 					uni.navigateTo({
 						url: '/pages/login/login'
 					})
@@ -101,7 +103,6 @@
 				this.pageIndex = 1;
 				this.pageSize = 10;
 				getActivityList(this.pageIndex, this.pageSize).then(res => {
-
 					if (res.code === 200) {
 						this.activityList = res.rows;
 						this.total = res.total;
