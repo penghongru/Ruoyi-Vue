@@ -5,14 +5,18 @@ import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.model.LoginBody;
+import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.framework.web.service.SysLoginService;
+import com.ruoyi.framework.web.service.TokenService;
 import com.ruoyi.system.service.ISysConfigService;
 import com.ruoyi.system.service.ISysUserService;
+import com.ruoyi.system.service.impl.SysUserServiceImpl;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.RestTemplate;
 
@@ -29,6 +33,10 @@ public class UserController extends BaseController {
     private SysLoginService loginService;
     @Resource
     private ISysUserService userService;
+    @Autowired
+    private TokenService tokenService;
+    @Autowired
+    private SysUserServiceImpl sysUserServiceImpl;
 
 
     @ApiOperation("获取当前用户信息")
@@ -71,7 +79,11 @@ public class UserController extends BaseController {
             return error("修改用户'" + user.getUserName() + "'失败，邮箱账号已存在");
         }
         user.setUpdateBy(getUsername());
-        return toAjax(userService.updateUser(user));
+        int result = userService.updateUser(user);
+        LoginUser loginUser = getLoginUser();
+        loginUser.setUser(sysUserServiceImpl.selectUserById(user.getUserId()));
+        tokenService.refreshToken(getLoginUser());
+        return toAjax(result);
     }
 
 }

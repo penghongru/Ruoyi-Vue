@@ -40,7 +40,6 @@ public class CustomerActivityController extends BaseController {
     private ICustomerActivityService customerActivityService;
 
     @ApiOperation("查询报名列表")
-    @PreAuthorize("@ss.hasPermi('business:sign:list')")
     @GetMapping("/list")
     public TableDataInfo list(CustomerActivity customerActivity) {
         startPage();
@@ -49,7 +48,6 @@ public class CustomerActivityController extends BaseController {
     }
 
     @ApiOperation("导出报名列表")
-    @PreAuthorize("@ss.hasPermi('business:sign:export')")
     @Log(title = "报名", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, CustomerActivity customerActivity) {
@@ -59,14 +57,12 @@ public class CustomerActivityController extends BaseController {
     }
 
     @ApiOperation("获取报名详细信息")
-    @PreAuthorize("@ss.hasPermi('business:sign:query')")
     @GetMapping(value = "/{activityId}")
     public AjaxResult getInfo(@PathVariable("activityId") Long activityId) {
         return success(customerActivityService.selectCustomerActivityByActivityId(activityId));
     }
 
     @ApiOperation("新增报名")
-    @PreAuthorize("@ss.hasPermi('business:sign:add')")
     @Log(title = "报名", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@RequestBody CustomerActivity customerActivity) {
@@ -80,7 +76,6 @@ public class CustomerActivityController extends BaseController {
     }
 
     @ApiOperation("批量新增报名")
-    @PreAuthorize("@ss.hasPermi('business:sign:add')")
     @Log(title = "报名", businessType = BusinessType.INSERT)
     @PostMapping("/batch")
     public AjaxResult addBatch(@RequestBody List<CustomerActivity> customerActivityList) {
@@ -96,7 +91,6 @@ public class CustomerActivityController extends BaseController {
     }
 
     @ApiOperation("修改报名")
-    @PreAuthorize("@ss.hasPermi('business:sign:edit')")
     @Log(title = "报名", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult edit(@RequestBody CustomerActivity customerActivity) {
@@ -108,7 +102,6 @@ public class CustomerActivityController extends BaseController {
     }
 
     @ApiOperation("批量修改报名")
-    @PreAuthorize("@ss.hasPermi('business:sign:edit')")
     @Log(title = "报名", businessType = BusinessType.UPDATE)
     @PutMapping("/batch")
     public AjaxResult editBatch(@RequestBody List<CustomerActivity> customerActivityList) {
@@ -122,7 +115,6 @@ public class CustomerActivityController extends BaseController {
     }
 
     @ApiOperation("删除报名")
-    @PreAuthorize("@ss.hasPermi('business:sign:remove')")
     @Log(title = "报名", businessType = BusinessType.DELETE)
     @DeleteMapping("/{activityIds}")
     public AjaxResult remove(@PathVariable Long[] activityIds) {
