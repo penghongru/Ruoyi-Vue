@@ -6,6 +6,7 @@ export function getActivityContent(activityId) {
 		url: '/business/activity/' + activityId,
 		method: 'get',
 	})
+
 }
 
 export function getUserParticipationList(userId) {
