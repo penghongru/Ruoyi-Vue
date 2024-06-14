@@ -1,7 +1,12 @@
 // 引用网络请求中间件
 import request from './../utils/request';
 
-
+export function wxLogin(phone) {
+    return request({
+        url: '/user/wxLogin/' + phone,
+        method: 'get',
+    })
+}
 //更新用户信息
 export function updateUser(data) {
 	return request({

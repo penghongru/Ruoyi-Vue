@@ -8,7 +8,7 @@
 		<view class="t-b">{{ title }}</view>
 		<form class="cl">
 
-			<button style="background-color: #ab47bc;" @tap="login()">登 录</button>
+      <button style="background-color: #ab47bc;" @tap="getWechatCode()">登 录</button>
 		</form>
 		<view
 			style="width: 80vw;padding: 10px 10px 10px 10px;display: flex;flex-direction: row;justify-content: center;align-items: center;">
@@ -205,84 +205,34 @@
 
 		data() {
 			return {
-				title: '欢迎回来！',
-				appID: 'wx2a857fae6cc9cbe5',
-				agree: false,
-				callBack: 'http://www.zhongchenghunlian.cn/#/pages/login/login',
 				dialog: {
 					type: 'center'
 				},
+        agree: false,
+        appId: 'wx2a857fae6cc9cbe5',
+
+
+        title: '欢迎回来！',
 				code: '',
 				state: ''
 			};
 		},
 		onLoad() {
-			// let vConsole = new Vconsole();
-			let state = this.getUrlCode('state')
-			this.state = this.getUrlCode('state')
-
-			if (uni.getStorageSync('userInfo') !== true) {
-
-			} else {
-				this.getCode(this.code)
-			}
-
+      this.checkWechatCode();
 		},
 		methods: {
-			checkWeChatCode() {
-
+      getWechatCode() {
+        console.log(encodeURIComponent(window.location.href))
+        window.location.href =
+            'https://open.weixin.qq.com/connect/oauth2/authorize?appid=' + this.appId +
+            '&redirect_uri=' + encodeURIComponent(window.location.href) +
+            '&response_type=code&scope=snsapi_userinfo&state=STATE#wechat_redirect';
+      },
+      checkWechatCode() {
+        const searchParams = new URLSearchParams(window.location.search);
+        let code = searchParams.get('code');
+        console.log('code: ', code);
 			}
-		},
-		getUrlCode(name) {
-			return decodeURIComponent((new RegExp('[?|&]' + name + '=' + '([^&;]+?)(&|#|;|$)').exec(location.href) || [,
-				''])[1].replace(/\+/g, '%20')) || null
-		},
-		// 获取code
-		getCode() {
-			console.log('redirect_uri', this.callBack);
-			window.location.href =
-				'https://open.weixin.qq.com/connect/oauth2/authorize?appid=' + this.appID +
-				'&redirect_uri=' + this.callBack +
-				'&response_type=code&scope=snsapi_userinfo&state=' + this.state + '#wechat_redirect';
-
-			//redirect_uri是授权成功后，跳转的url地址，微信会帮我们跳转到该链接，并且通过？的形式拼接code，这里需要用encodeURIComponent对链接进行处理。
-			//如果配置参数一一对应，那么此时已经通过回调地址刷新页面后，你就会再地址栏中看到code了。
-			//https://test.yuruantong.com/pages/loginAndRegister/login/loginH5?code=0312nn200ADR1P1BYh100zp2VL32nn2f&state=1
-		},
-		//登录
-		async getLogin(value) {
-			let params = {
-				code: value,
-				wechartState: this.state
-			}
-			// const res = await xxxx(params)
-			if (res.data.code != 0) {
-				this.$u.toast(res.data.message)
-				return;
-			}
-			if (res.data.rows[0].code == 1) {
-				let obj = res.data.rows;
-				obj.push({
-					wechartState: this.state
-				})
-				let arr = {
-					params: obj,
-					isShow: true
-				}
-				uni.redirectTo({
-					url: '/pages/loginAndRegister/login/login?params=' + JSON.stringify(arr)
-				})
-			} else if (res.data.rows[0].code == 2) { //res.data.rows 返回的是token 跳转对应的页面
-				uni.setStorageSync('userInfo', res.data.rows[0].loginUserVO);
-				uni.redirectTo({
-					url: '/pages/index/index'
-				})
-			} else {}
-		},
-
-		login() {
-			var that = this;
-			this.getCode()
 		},
 		onAgreeClick() {
 			this.$refs.popup.open(this.dialog.type)
@@ -290,10 +240,6 @@
 		onAgreeChange(event) {
 			this.agree = event.detail.value[0];
 		},
-
-
-
-	}
 	};
 </script>
 <style>
