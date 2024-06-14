@@ -30,6 +30,13 @@ public class UserController extends BaseController {
     @Resource
     private ISysUserService userService;
 
+
+    @ApiOperation("获取当前用户信息")
+    @GetMapping("/user/current")
+    public AjaxResult getUserInfo() {
+        return AjaxResult.success(getLoginUser());
+    }
+
     @ApiOperation("微信用户手机号码登录")
 //    @PostMapping("/wx/login/phone")
     public AjaxResult wxLoginByPhone(@RequestBody LoginBody loginBody) {
