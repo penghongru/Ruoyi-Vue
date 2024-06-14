@@ -74,13 +74,13 @@
 		},
 		methods: {
 			onFabClick() {
-				console.log('点击用户按钮')
-				// if (uni.getStorageSync('isLogin') !== true) {
-				//   uni.navigateTo({
-				//     url: '/pages/login/login'
-				//   })
-				//   return;
-				// }
+				//console.log('点击用户按钮')
+				if (uni.getStorageSync('userInfo') !== true) {
+					uni.navigateTo({
+						url: '/pages/login/login'
+					})
+					return;
+				}
 				uni.navigateTo({
 					url: "/pages/user/user"
 				});

@@ -17,25 +17,25 @@
 					<text class="uni-h6">温馨提示：带*星号的信息是必填项</text>
 				</uni-card>
 				<uni-forms ref="form" :modelValue="formData" label-width="80px" :rules="rules">
-					<uni-forms-item style="margin-top: 10px;" :required="true" label="真实姓名" name="name">
-						<uni-easyinput type="text" v-model="formData.name" placeholder="请输入" />
+					<uni-forms-item style="margin-top: 10px;" :required="true" label="真实姓名" name="userName">
+						<uni-easyinput type="text" v-model="formData.userName" placeholder="请输入" />
 					</uni-forms-item>
-					<uni-forms-item label="手机号码" :required="true" name="phoneNumber">
-						<uni-easyinput type="text" v-model="formData.phoneNumber" placeholder="请输入" />
+					<uni-forms-item label="手机号码" :required="true" name="phone">
+						<uni-easyinput type="text" v-model="formData.phone" placeholder="请输入" />
 					</uni-forms-item>
 					<uni-forms-item label="微信" name="wechat">
 						<uni-easyinput type="text" v-model="formData.wechat" placeholder="请输入" />
 					</uni-forms-item>
-					<uni-forms-item label="QQ" name="qq">
+					<!-- <uni-forms-item label="QQ" name="qq">
 						<uni-easyinput type="text" v-model="formData.qq" placeholder="请输入" />
-					</uni-forms-item>
-					<uni-forms-item :required="true" label="身份证号" name="identificationCard">
+					</uni-forms-item> -->
+					<!-- <uni-forms-item :required="true" label="身份证号" name="identificationCard">
 						<uni-easyinput type="text" v-model="formData.identificationCard" placeholder="请输入" />
-					</uni-forms-item>
+					</uni-forms-item> -->
 					<uni-forms-item name="educational" label="学历">
 						<uni-data-picker v-model="formData.educational" :localdata="educationalData"
 							popup-title="请选择"></uni-data-picker>
-					</uni-forms-item>
+					</uni-forms-item> -->
 					<uni-forms-item label="职业" name="occupation">
 						<uni-easyinput type="text" v-model="formData.occupation" placeholder="请输入" />
 					</uni-forms-item>
@@ -54,14 +54,21 @@
 		analyzeIDCard,
 		getSex
 	} from '../../utils/time_util.js'
+	import {
+		updateUser,
+		getUserProfile
+	} from '../../api/user.js'
+
 	export default {
+
 		data() {
 			return {
 				avator: '../../static/default_avator.png',
 				// 表单数据
 				formData: {
-					name: '',
-					phoneNumber: '',
+					userId: '',
+					userName: '',
+					phone: '',
 					wechat: '',
 					qq: '',
 					identificationCard: '',
@@ -93,8 +100,8 @@
 				],
 
 				rules: {
-					// 对name字段进行必填验证
-					name: {
+					// 对userName字段进行必填验证
+					userName: {
 						rules: [{
 								required: true,
 								errorMessage: '请输入姓名',
@@ -106,21 +113,21 @@
 							}
 						]
 					},
-					// phoneNumber: {
-					// 	rules: [{
-					// 		required: true,
-					// 		errorMessage: '请填写手机号码',
-					// 	}, {
-					// 		validateFunction: function(rule, value, data, callback) {
-					// 			let iphoneReg = (
-					// 				/^(13[0-9]|14[1579]|15[0-3,5-9]|16[6]|17[0123456789]|18[0-9]|19[89])\d{8}$/
-					// 			); //手机号码
-					// 			if (!iphoneReg.test(value)) {
-					// 				callback('手机号码格式不正确，请重新填写')
-					// 			}
-					// 		}
-					// 	}]
-					// },
+					phone: {
+						rules: [{
+							required: true,
+							errorMessage: '请填写手机号码',
+						}, {
+							validateFunction: function(rule, value, data, callback) {
+								let iphoneReg = (
+									/^(13[0-9]|14[1579]|15[0-3,5-9]|16[6]|17[0123456789]|18[0-9]|19[89])\d{8}$/
+								); //手机号码
+								if (!iphoneReg.test(value)) {
+									callback('手机号码格式不正确，请重新填写')
+								}
+							}
+						}]
+					},
 					// identificationCard: {
 					// 	rules: [{
 					// 		required: true,
@@ -140,6 +147,13 @@
 				}
 			}
 		},
+		onLoad() {
+			let userInfo = uin.getStorageSync('userInfo')
+			getUserProfile(userInfo.id).then(res => {
+				console.log(res);
+				this.formData = res.data
+			})
+		},
 		methods: {
 			changeUserpic() {
 				// 拍照或者选择本地图片
@@ -149,16 +163,16 @@
 					sourceType: ["album", "camera"],
 					success: (res) => {
 						this.avator = res.tempFilePaths[0]
-						// uni.uploadFile({
-						//                 url: "/hospital/user/updateAvatar", // 请求地址
-						//                 header: {
-						//                     type: "client" // 需要带的请求头，token等等
-						//                 },
+						uni.uploadFile({
+							url: "/hospital/user/updateAvatar", // 请求地址
+							header: {
+								type: "client" // 需要带的请求头，token等等
+							},
 
-						//                 success: (res) => {// 成功后的回调
-						//                     console.log("上传成功");
-						//                 }
-						//             })
+							success: (res) => { // 成功后的回调
+								console.log("上传成功");
+							}
+						})
 
 
 					}
@@ -168,6 +182,7 @@
 			submit() {
 				this.$refs.form.validate().then(res => {
 					console.log('表单数据信息：', res);
+					updateUser(this.formData)
 				}).catch(err => {
 					console.log('表单错误信息：', err);
 				})
