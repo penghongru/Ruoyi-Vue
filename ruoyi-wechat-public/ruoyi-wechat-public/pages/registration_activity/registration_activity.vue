@@ -15,25 +15,25 @@
 				</uni-card>
 				<uni-forms ref="form" :modelValue="formData" label-width="80px" :rules="rules">
 					<uni-forms-item style="margin-top: 10px;padding-left: 10px;padding-right: 10px;" :required="true"
-						label="真实姓名" name="userName">
-						<uni-easyinput type="text" v-model="formData.userName" placeholder="请输入" />
+						label="真实姓名" name="realName">
+						<uni-easyinput type="text" v-model="formData.realName" placeholder="请输入" />
 					</uni-forms-item>
-					<uni-forms-item label="手机号码" class="inButton" :required="true" name="phone">
-						<uni-easyinput type="text" v-model="formData.phone" placeholder="请输入" />
+					<uni-forms-item label="手机号码" class="inButton" :required="true" name="phonenumber">
+						<uni-easyinput type="text" v-model="formData.phonenumber" placeholder="请输入" />
 					</uni-forms-item>
-					<!-- <uni-forms-item :required="true" class="inButton" label="身份证号" name="identificationCard">
-						<uni-easyinput type="text" v-model="formData.identificationCard" placeholder="请输入" />
-					</uni-forms-item> -->
-					<uni-forms-item name="educational" class="inButton" label="学历">
-						<uni-data-picker v-model="formData.educational" :localdata="educationalData"
+					<uni-forms-item :required="true" class="inButton" label="身份证号" name="licenceNumber">
+						<uni-easyinput type="text" v-model="formData.licenceNumber" placeholder="请输入" />
+					</uni-forms-item>
+					<uni-forms-item name="study" class="inButton" label="学历">
+						<uni-data-picker v-model="formData.study" :localdata="educationalData"
 							popup-title="请选择"></uni-data-picker>
 					</uni-forms-item>
-					<uni-forms-item class="inButton" label="职业" name="occupation">
-						<uni-easyinput type="text" v-model="formData.occupation" placeholder="请输入" />
+					<uni-forms-item class="inButton" label="职业" name="job">
+						<uni-easyinput type="text" v-model="formData.job" placeholder="请输入" />
 					</uni-forms-item>
-					<!-- 	<uni-forms-item class="inButton" label="身高" name="height">
+					<uni-forms-item class="inButton" label="身高" name="height">
 						<uni-easyinput type="text" v-model="formData.height" placeholder="请输入" />
-					</uni-forms-item> -->
+					</uni-forms-item>
 					<button class="subButton" @click="submit" style="width: 200px;">提交</button>
 				</uni-forms>
 			</view>
@@ -50,10 +50,11 @@
 		getSex
 	} from '../../utils/time_util.js';
 	import {
-		participateActivities,
-		getUserProfile
+		getUserProfile,
+		getUserInfor
 	} from '../../api/user.js';
 	import {
+		signActivity,
 		getActivityContent
 	} from '../../api/activity.js';
 
@@ -78,14 +79,20 @@
 				},
 				// 表单数据
 				formData: {
-					userId: '',
-					userName: '',
-					phone: '',
-					wechat: '',
-					qq: '',
-					identificationCard: '',
-					educational: '',
-					height: ''
+					userId: null,
+					activityId: null,
+					activityName: null,
+					realName: null,
+					phonenumber: null,
+					wechat: null,
+					wxOpenId: null,
+					qq: null,
+					licenceNumber: null,
+					study: null,
+					job: null,
+					fee: null,
+					sex: null,
+					height: null,
 
 
 				},
@@ -113,8 +120,8 @@
 				],
 
 				rules: {
-					// 对name字段进行必填验证
-					userName: {
+					// 对realName字段进行必填验证
+					realName: {
 						rules: [{
 								required: true,
 								errorMessage: '请输入姓名',
@@ -126,7 +133,7 @@
 							}
 						]
 					},
-					phone: {
+					phonenumber: {
 						rules: [{
 							required: true,
 							errorMessage: '请填写手机号码',
@@ -141,45 +148,72 @@
 							}
 						}]
 					},
-					// identificationCard: {
-					// 	rules: [{
-					// 		required: true,
-					// 		errorMessage: '请填写身份证',
-					// 	}, {
-					// 		validateFunction: function(rule, value, data, callback) {
-					// 			let iphoneReg = (
-					// 				/^[1-9]\d{5}(18|19|([23]\d))\d{2}((0[1-9])|(10|11|12))(([0-2][1-9])|10|20|30|31)\d{3}[0-9Xx]$/
-					// 			); //
-					// 			if (!iphoneReg.test(value)) {
-					// 				callback('身份证格式不正确，请重新填写')
-					// 			}
-					// 		}
-					// 	}, ]
-					// },
+					licenceNumber: {
+						rules: [{
+							required: true,
+							errorMessage: '请填写身份证',
+						}, {
+							validateFunction: function(rule, value, data, callback) {
+								let iphoneReg = (
+									/^[1-9]\d{5}(18|19|([23]\d))\d{2}((0[1-9])|(10|11|12))(([0-2][1-9])|10|20|30|31)\d{3}[0-9Xx]$/
+								); //
+								if (!iphoneReg.test(value)) {
+									callback('身份证格式不正确，请重新填写')
+								}
+							}
+						}, ]
+					},
 
 				}
 			}
 		},
 		onLoad(option) {
-			// const userInfo = uni.getStorageSync('userInfo')
-			// getActivityContent(option.activityId).then(res => {
-			// 	this.activityData = res.data
-			// })
-			getUserProfile(userInfo.id).then(res => {
-
-				this.formData = res.data
+			getActivityContent(option.activityId).then(res => {
+				console.log('activityData', res);
+				this.activityData.title = res.data.title
+				this.activityData.activityId = res.data.activityId
+				this.activityData.femaleFee = res.data.femaleFee
+				this.activityData.maleFee = res.data.maleFee
 			})
+			this.getUserList()
+
 		},
 		methods: {
-
+			getUserList() {
+				getUserInfor().then(res => {
+					console.log('formData', res);
+					this.formData.job = res.data.user.job
+					this.formData.phonenumber = res.data.user.phonenumber
+					this.formData.phone = res.data.user.phonenumber
+					this.formData.licenceNumber = res.data.user.licenceNumber
+					this.formData.realName = res.data.user.realName
+					this.formData.edu = res.data.user.study
+					this.formData.userId = res.data.user.userId
+					this.formData.name = res.data.user.realName
+				})
+			},
 			// 触发提交表单
 			submit() {
+				console.log('报名信息data111111', this.formData);
+				console.log('activityData', this.activityData);
 				this.$refs.form.validate().then(res => {
 
-					getActivityContent()
-					let age = analyzeIDCard(this.formData.identificationCard)
-					let sex = getSex(this.formData.identificationCard)
-					participateActivities(this.formData)
+					if (getSex() === 'woman') {
+						this.formData.sex = '0'
+						this.formData.fee = this.activityData.femaleFee
+
+					} else if (getSex() === 'man') {
+						this.formData.sex = '1'
+						this.formData.fee = this.activityData.maleFee
+					} else {
+						this.formData.sex = '2'
+					}
+					this.formData.activityId = this.activityData.activityId
+					this.formData.activityName = this.activityData.title
+					console.log('报名信息data2222', this.formData);
+					signActivity(this.formData).then(res => {
+						console.log('signActivity', res);
+					})
 				}).catch(err => {
 					console.log('表单错误信息：', err);
 				})

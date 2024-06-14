@@ -62,6 +62,9 @@
 </template>
 
 <script>
+	import {
+		removeToken
+	} from '../../utils/auth.js';
 	export default {
 		data() {
 			return {
@@ -88,6 +91,7 @@
 			logout() {
 				// 清除本地保存的用户信息，然后跳转到登录界面
 				uni.removeStorageSync('token')
+				removeToken()
 				uni.reLaunch({
 					url: '/pages/login/login'
 				})

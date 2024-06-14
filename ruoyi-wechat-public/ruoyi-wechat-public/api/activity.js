@@ -22,3 +22,10 @@ export function getActivityList() {
 		method: 'get',
 	})
 }
+
+export function signActivity(data) {
+	return request({
+		url: '/business/sign',
+		method: 'post',
+	})
+}

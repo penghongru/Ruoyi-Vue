@@ -66,8 +66,8 @@ export function analyzeIDCard(IDCard) {
 
 //根据身份证判断性别
 export function getSex(idCard) {
-	var sexStr = '';
-	if (parseInt(idCard.slice(-2, -1)) % 2 == 1) {
+	let sexStr = '';
+	if (parseInt(idCard.slice(-2, -1)) % 2 === 1) {
 		sexStr = 'man';
 	} else {
 		sexStr = 'woman';

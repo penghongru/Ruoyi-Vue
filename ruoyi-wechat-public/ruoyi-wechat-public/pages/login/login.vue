@@ -234,6 +234,14 @@
 		},
 		methods: {
 			getWechatCode() {
+				if (this.agree === false) {
+					uni.showToast({
+						title: '请先勾选协议',
+						//显示持续时间为 2秒
+						duration: 2000
+					})
+					return;
+				}
 				// console.log(encodeURIComponent(window.location.href))
 				window.location.href =
 					'https://open.weixin.qq.com/connect/oauth2/authorize?appid=' + this.appId +
@@ -259,8 +267,9 @@
 
 				wxLogin(userDate).then(res => {
 					if (res.code === 200) {
-            uni.setStorageSync('token', res.token)
-            uni.navigateTo({
+						uni.setStorageSync('token', res.token)
+						setToken(res.token)
+						uni.navigateTo({
 							url: '/pages/index/index'
 						})
 					}

@@ -17,27 +17,27 @@
 					<text class="uni-h6">温馨提示：带*星号的信息是必填项</text>
 				</uni-card>
 				<uni-forms ref="form" :modelValue="formData" label-width="80px" :rules="rules">
-					<uni-forms-item style="margin-top: 10px;" :required="true" label="真实姓名" name="userName">
-						<uni-easyinput type="text" v-model="formData.userName" placeholder="请输入" />
+					<uni-forms-item style="margin-top: 10px;" :required="true" label="真实姓名" name="realName">
+						<uni-easyinput type="text" v-model="formData.realName" placeholder="请输入" />
 					</uni-forms-item>
-					<uni-forms-item label="手机号码" :required="true" name="phone">
-						<uni-easyinput type="text" v-model="formData.phone" placeholder="请输入" />
+					<uni-forms-item label="手机号码" :required="true" name="phonenumber">
+						<uni-easyinput type="text" v-model="formData.phonenumber" placeholder="请输入" />
 					</uni-forms-item>
 					<uni-forms-item label="微信" name="wechat">
 						<uni-easyinput type="text" v-model="formData.wechat" placeholder="请输入" />
 					</uni-forms-item>
-					<!-- <uni-forms-item label="QQ" name="qq">
+					<uni-forms-item label="QQ" name="qq">
 						<uni-easyinput type="text" v-model="formData.qq" placeholder="请输入" />
-					</uni-forms-item> -->
-					<!-- <uni-forms-item :required="true" label="身份证号" name="identificationCard">
-						<uni-easyinput type="text" v-model="formData.identificationCard" placeholder="请输入" />
-					</uni-forms-item> -->
-					<uni-forms-item name="educational" label="学历">
-						<uni-data-picker v-model="formData.educational" :localdata="educationalData"
+					</uni-forms-item>
+					<uni-forms-item :required="true" label="身份证号" name="licenceNumber">
+						<uni-easyinput type="text" v-model="formData.licenceNumber" placeholder="请输入" />
+					</uni-forms-item>
+					<uni-forms-item name="study" label="学历">
+						<uni-data-picker v-model="formData.study" :localdata="educationalData"
 							popup-title="请选择"></uni-data-picker>
 					</uni-forms-item>
-					<uni-forms-item label="职业" name="occupation">
-						<uni-easyinput type="text" v-model="formData.occupation" placeholder="请输入" />
+					<uni-forms-item label="职业" name="job">
+						<uni-easyinput type="text" v-model="formData.job" placeholder="请输入" />
 					</uni-forms-item>
 					<button class="subButton" @click="submit" style="width: 200px;">提交</button>
 				</uni-forms>
@@ -58,7 +58,8 @@
 		updateUser,
 		getUserProfile,
 		getUserInfor
-	} from '../../api/user.js'
+	} from '../../api/user.js';
+	import env from '../../utils/env.js';
 
 	export default {
 
@@ -67,15 +68,22 @@
 				avator: '../../static/default_avator.png',
 				// 表单数据
 				formData: {
-					userId: '',
-					userName: '',
-					phone: '',
-					wechat: '',
-					qq: '',
-					identificationCard: '',
-					educational: '',
+					userId: null,
+					realName: null,
+					phonenumber: null,
+					wechat: null,
+					wxOpenId: null,
+					qq: null,
+					licenceNumber: null,
+					study: null,
+					job: null,
+					sex: null,
 
 
+
+				},
+				policyUpload: {
+					fileList: [],
 				},
 				// 
 				educationalData: [{
@@ -101,8 +109,8 @@
 				],
 
 				rules: {
-					// 对userName字段进行必填验证
-					userName: {
+					// 对realName字段进行必填验证
+					realName: {
 						rules: [{
 								required: true,
 								errorMessage: '请输入姓名',
@@ -114,7 +122,7 @@
 							}
 						]
 					},
-					phone: {
+					phonenumber: {
 						rules: [{
 							required: true,
 							errorMessage: '请填写手机号码',
@@ -129,38 +137,37 @@
 							}
 						}]
 					},
-					// identificationCard: {
-					// 	rules: [{
-					// 		required: true,
-					// 		errorMessage: '请填写身份证',
-					// 	}, {
-					// 		validateFunction: function(rule, value, data, callback) {
-					// 			let iphoneReg = (
-					// 				/^[1-9]\d{5}(18|19|([23]\d))\d{2}((0[1-9])|(10|11|12))(([0-2][1-9])|10|20|30|31)\d{3}[0-9Xx]$/
-					// 			); //
-					// 			if (!iphoneReg.test(value)) {
-					// 				callback('身份证格式不正确，请重新填写')
-					// 			}
-					// 		}
-					// 	}, ]
-					// },
+					licenceNumber: {
+						rules: [{
+							required: true,
+							errorMessage: '请填写身份证',
+						}, {
+							validateFunction: function(rule, value, data, callback) {
+								let iphoneReg = (
+									/^[1-9]\d{5}(18|19|([23]\d))\d{2}((0[1-9])|(10|11|12))(([0-2][1-9])|10|20|30|31)\d{3}[0-9Xx]$/
+								); //
+								if (!iphoneReg.test(value)) {
+									callback('身份证格式不正确，请重新填写')
+								}
+							}
+						}, ]
+					},
 
 				}
 			}
 		},
 		onLoad() {
-			getUserInfor().then(res => {
-				console.log('当前用户信息', res);
-				// if(res.code===200){
-
-				// }
-			})
-			// getUserProfile(userInfo.id).then(res => {
-			// 	console.log(res);
-			// 	this.formData = res.data
-			// })
+			this.getUserList()
 		},
 		methods: {
+			getUserList() {
+				getUserInfor().then(res => {
+					console.log('当前用户信息', res);
+					if (res.code === 200) {
+						this.formData = res.data.user
+					}
+				})
+			},
 			changeUserpic() {
 				// 拍照或者选择本地图片
 				uni.chooseImage({
@@ -169,15 +176,42 @@
 					sourceType: ["album", "camera"],
 					success: (res) => {
 						this.avator = res.tempFilePaths[0]
-						uni.uploadFile({
-							url: "/hospital/user/updateAvatar", // 请求地址
-							header: {
-								token: uni.getStorageSync('token') // 需要带的请求头，token等等
-							},
-
-							success: (res) => { // 成功后的回调
-								console.log("上传成功");
-							}
+						new Promise((resolve, reject) => {
+							uni.uploadFile({
+								url: env.baseUrl + '/common/upload',
+								filePath: res.tempFilePaths[0],
+								name: 'pdfFile',
+								header: {
+									'authorization': uni.getStorageSync('token'),
+								},
+								success: (res) => {
+									console.log(res)
+									success++;
+									if (success + error === this.policyUpload.fileList
+										.tempFilePaths
+										.length) {
+										// this.popup.upload = false;
+										uni.showToast({
+											icon: 'success',
+											title: '上传成功'
+										})
+									}
+									resolve(res)
+								},
+								fail: (error) => {
+									reject(error)
+									error++;
+									if (success + error === this.policyUpload.fileList
+										.tempFilePaths
+										.length) {
+										this.popup.upload = false;
+										uni.showToast({
+											icon: 'success',
+											title: '导入完成'
+										})
+									}
+								}
+							})
 						})
 
 
@@ -186,9 +220,34 @@
 			},
 			// 触发提交表单
 			submit() {
+				if (getSex() === 'woman') {
+					this.formData.sex = 0
+				} else if (getSex() === 'man') {
+					this.formData.sex = 1
+				} else {
+					this.formData.sex = 2
+				}
 				this.$refs.form.validate().then(res => {
 					console.log('表单数据信息：', res);
-					updateUser(this.formData)
+					updateUser(this.formData).then(res => {
+						if (res.code = 200) {
+							uni.setStorageSync('userInfor', this.formData)
+							uni.showToast({
+								title: '修改资料成功!',
+								icon: 'success',
+								//显示持续时间为 2秒
+								duration: 2000
+							})
+
+						} else {
+							this.getUserList()
+							uni.showToast({
+								title: '修改资料失败!',
+								//显示持续时间为 2秒
+								duration: 2000
+							})
+						}
+					})
 				}).catch(err => {
 					console.log('表单错误信息：', err);
 				})
