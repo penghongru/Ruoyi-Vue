@@ -12,6 +12,7 @@ import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.exception.user.*;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.MessageUtils;
+import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.bean.BeanUtils;
 import com.ruoyi.common.utils.ip.IpUtils;
@@ -252,10 +253,15 @@ public class SysLoginService {
         SysUser sysUser = userService.selectUserByOpenId(userPhoneByPublic.get("openid"));
         if (Objects.isNull(sysUser)) {
             sysUser = registerUserByPublic(userPhoneByPublic);
+            return login(sysUser.getUserName(), sysUser.getPassword(), loginBody.getCode(),
+                    loginBody.getUuid(), loginBody.getUserType());
         } else {
+            LoginUser user = new LoginUser();
+            user.setLoginTime(System.currentTimeMillis());
+            user.setUser(sysUser);
+            user.setUserId(sysUser.getUserId());
+            return tokenService.createToken(user);
         }
-        return login(sysUser.getUserName(), sysUser.getPassword(), loginBody.getCode(),
-                loginBody.getUuid(), loginBody.getUserType());
     }
 
 
