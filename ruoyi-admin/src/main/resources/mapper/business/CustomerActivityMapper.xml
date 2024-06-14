@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.business.mapper.CustomerActivityMapper">
+
+    <resultMap type="CustomerActivity" id="CustomerActivityResult">
+        <result property="activityId" column="activity_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="name" column="name"/>
+        <result property="phone" column="phone"/>
+        <result property="licence" column="licence"/>
+        <result property="job" column="job"/>
+        <result property="edu" column="edu"/>
+        <result property="height" column="height"/>
+        <result property="status" column="status"/>
+        <result property="fee" column="fee"/>
+        <result property="sign" column="sign"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <sql id="selectCustomerActivityVo">
+        select activity_id,
+               user_id,
+               name,
+               phone,
+               licence,
+               job,
+               edu,
+               height,
+               status,
+               fee,
+               sign,
+               create_by,
+               create_time,
+               update_by,
+               update_time
+        from dp_rel_customer_activity
+    </sql>
+
+    <select id="selectCustomerActivityList" parameterType="CustomerActivity" resultMap="CustomerActivityResult">
+        <include refid="selectCustomerActivityVo"/>
+        <where>
+            <if test="userId != null ">and user_id = #{userId}</if>
+            <if test="name != null  and name != ''">and name like concat('%', #{name}, '%')</if>
+            <if test="phone != null  and phone != ''">and phone = #{phone}</if>
+            <if test="licence != null  and licence != ''">and licence = #{licence}</if>
+            <if test="job != null  and job != ''">and job = #{job}</if>
+            <if test="edu != null  and edu != ''">and edu = #{edu}</if>
+            <if test="height != null  and height != ''">and height = #{height}</if>
+            <if test="status != null  and status != ''">and status = #{status}</if>
+            <if test="fee != null  and fee != ''">and fee = #{fee}</if>
+            <if test="sign != null  and sign != ''">and sign = #{sign}</if>
+        </where>
+        order by create_time,update_time desc
+    </select>
+
+    <select id="selectCustomerActivityByActivityId" parameterType="Long" resultMap="CustomerActivityResult">
+        <include refid="selectCustomerActivityVo"/>
+        where activity_id = #{activityId}
+    </select>
+
+    <insert id="insertCustomerActivity" parameterType="CustomerActivity">
+        insert into dp_rel_customer_activity
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="activityId != null">activity_id,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="name != null">name,</if>
+            <if test="phone != null">phone,</if>
+            <if test="licence != null">licence,</if>
+            <if test="job != null">job,</if>
+            <if test="edu != null">edu,</if>
+            <if test="height != null">height,</if>
+            <if test="status != null">status,</if>
+            <if test="fee != null">fee,</if>
+            <if test="sign != null">sign,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="activityId != null">#{activityId},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="name != null">#{name},</if>
+            <if test="phone != null">#{phone},</if>
+            <if test="licence != null">#{licence},</if>
+            <if test="job != null">#{job},</if>
+            <if test="edu != null">#{edu},</if>
+            <if test="height != null">#{height},</if>
+            <if test="status != null">#{status},</if>
+            <if test="fee != null">#{fee},</if>
+            <if test="sign != null">#{sign},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateCustomerActivity" parameterType="CustomerActivity">
+        update dp_rel_customer_activity
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="name != null">name = #{name},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="licence != null">licence = #{licence},</if>
+            <if test="job != null">job = #{job},</if>
+            <if test="edu != null">edu = #{edu},</if>
+            <if test="height != null">height = #{height},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="fee != null">fee = #{fee},</if>
+            <if test="sign != null">sign = #{sign},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where activity_id = #{activityId}
+    </update>
+
+    <delete id="deleteCustomerActivityByActivityId" parameterType="Long">
+        delete
+        from dp_rel_customer_activity
+        where activity_id = #{activityId}
+    </delete>
+
+    <delete id="deleteCustomerActivityByActivityIds" parameterType="String">
+        delete from dp_rel_customer_activity where activity_id in
+        <foreach item="activityId" collection="array" open="(" separator="," close=")">
+            #{activityId}
+        </foreach>
+    </delete>
+</mapper>
