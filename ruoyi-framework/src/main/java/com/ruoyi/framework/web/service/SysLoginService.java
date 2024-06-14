@@ -22,6 +22,8 @@ import com.ruoyi.framework.security.context.AuthenticationContextHolder;
 import com.ruoyi.framework.utils.WxAuthLoginUtils;
 import com.ruoyi.system.service.ISysConfigService;
 import com.ruoyi.system.service.ISysUserService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -32,6 +34,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.util.Collection;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
 
@@ -42,6 +45,8 @@ import java.util.stream.Stream;
  */
 @Component
 public class SysLoginService {
+    private static final Logger LOGGER = LoggerFactory.getLogger(SysLoginService.class);
+
     @Autowired
     private TokenService tokenService;
 
@@ -77,7 +82,9 @@ public class SysLoginService {
      */
     public String login(String username, String password, String code, String uuid, String userType) {
         // 验证码校验
-        validateCaptcha(username, code, uuid);
+        if ("0".equals(userType)) {
+            validateCaptcha(username, code, uuid);
+        }
         // 登录前置校验
         loginPreCheck(username, password);
         // 用户验证
@@ -219,5 +226,53 @@ public class SysLoginService {
             throw new ServiceException("授权获取手机号码失败");
         }
         return phone;
+    }
+
+    public Map<String, String> getUserPhoneByPublic(String code) {
+        String appId = sysConfigService.selectConfigByKey("wx.app_id");
+        String appSecret = sysConfigService.selectConfigByKey("wx.app_secret");
+
+        WxAuthLoginUtils wxAuthLoginUtils = new WxAuthLoginUtils();
+        Map<String, String> wxPublicAccessToken = wxAuthLoginUtils.getWxPublicAccessToken(appId, appSecret, code);
+
+        if (wxPublicAccessToken.isEmpty()) {
+            throw new ServiceException("获取Access_Token失败");
+        }
+
+        Map<String, String> result = wxAuthLoginUtils.getWxUserPhoneByPublic(wxPublicAccessToken, code);
+        if (result.isEmpty()) {
+            throw new ServiceException("授权获取手机号码失败");
+        }
+        return result;
+
+    }
+
+    public String loginByPublic(LoginBody loginBody) {
+        Map<String, String> userPhoneByPublic = getUserPhoneByPublic(loginBody.getWxPhoneCode());
+        SysUser userQuery = new SysUser();
+        userQuery.setWxOpenId(userPhoneByPublic.get("openid"));
+        SysUser sysUser = Optional.ofNullable(userService.selectUserList(userQuery))
+                .map(Collection::stream)
+                .orElse(Stream.empty())
+                .findFirst()
+                .orElseGet(() -> registerUserByPublic(loginBody, userPhoneByPublic));
+        return login(sysUser.getUserName(), sysUser.getPassword(), loginBody.getCode(),
+                loginBody.getUuid(), loginBody.getUserType());
+    }
+
+
+    public SysUser registerUserByPublic(LoginBody loginBody, Map<String, String> userPhoneByPublic) {
+        RegisterBody registerBody = new RegisterBody();
+        BeanUtils.copyBeanProp(registerBody, loginBody);
+        registerBody.setUsername("用户_" + UUID.fastUUID());
+        registerBody.setPassword(UUID.fastUUID().toString());
+        String register = registerService.register(registerBody);
+        LOGGER.error("register: {}", register);
+        SysUser user = userService.selectUserByUserName(registerBody.getUsername());
+        user.setNickName(userPhoneByPublic.get("nickname"));
+        user.setSex(userPhoneByPublic.get("sex"));
+        user.setAvatar(userPhoneByPublic.get("headimgurl"));
+        userService.updateUser(user);
+        return user;
     }
 }

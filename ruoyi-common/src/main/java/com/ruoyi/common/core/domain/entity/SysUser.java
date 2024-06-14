@@ -3,6 +3,9 @@ package com.ruoyi.common.core.domain.entity;
 import java.util.Date;
 import java.util.List;
 import javax.validation.constraints.*;
+
+import com.ruoyi.common.core.domain.entity.SysDept;
+import com.ruoyi.common.core.domain.entity.SysRole;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import com.ruoyi.common.annotation.Excel;
@@ -13,9 +16,10 @@ import com.ruoyi.common.core.domain.BaseEntity;
 import com.ruoyi.common.xss.Xss;
 
 /**
- * 用户对象 sys_user
- * 
- * @author ruoyi
+ * 用户信息对象 sys_user
+ *
+ * @author hongru
+ * @date 2024-06-14
  */
 public class SysUser extends BaseEntity {
     private static final long serialVersionUID = 1L;
@@ -46,7 +50,32 @@ public class SysUser extends BaseEntity {
     @Excel(name = "手机号码")
     private String phonenumber;
 
-    /** 用户性别 */
+    @Excel(name = "真实姓名")
+    private String realName;
+
+    @Excel(name = "微信open_id")
+    private String wxOpenId;
+
+    @Excel(name = "微信")
+    private String wechat;
+
+    @Excel(name = "qq")
+    private String qq;
+
+    @Excel(name = "身份证号码")
+    private String licenceNumber;
+
+    @Excel(name = "学历")
+    private String study;
+
+    @Excel(name = "职业")
+    private String job;
+
+    @Excel(name = "用户等级")
+    private String level;
+    @Excel(name = "用户类型", readConverterExp = "0=0系统用户")
+    private String userType;
+
     @Excel(name = "用户性别", readConverterExp = "0=男,1=女,2=未知")
     private String sex;
 
@@ -142,6 +171,42 @@ public class SysUser extends BaseEntity {
         this.nickName = nickName;
     }
 
+    public String getQq() {
+        return qq;
+    }
+
+    public String getLicenceNumber() {
+        return licenceNumber;
+    }
+
+    public void setLicenceNumber(String licenceNumber) {
+        this.licenceNumber = licenceNumber;
+    }
+
+    public String getStudy() {
+        return study;
+    }
+
+    public void setStudy(String study) {
+        this.study = study;
+    }
+
+    public String getJob() {
+        return job;
+    }
+
+    public void setJob(String job) {
+        this.job = job;
+    }
+
+    public String getLevel() {
+        return level;
+    }
+
+    public void setLevel(String level) {
+        this.level = level;
+    }
+
     @Xss(message = "用户账号不能包含脚本字符")
     @NotBlank(message = "用户账号不能为空")
     @Size(min = 0, max = 30, message = "用户账号长度不能超过30个字符")
@@ -171,6 +236,34 @@ public class SysUser extends BaseEntity {
     public String getPhonenumber()
     {
         return phonenumber;
+    }
+
+    public void setRealName(String realName) {
+        this.realName = realName;
+    }
+
+    public String getRealName() {
+        return realName;
+    }
+
+    public void setWxOpenId(String wxOpenId) {
+        this.wxOpenId = wxOpenId;
+    }
+
+    public String getWxOpenId() {
+        return wxOpenId;
+    }
+
+    public void setWechat(String wechat) {
+        this.wechat = wechat;
+    }
+
+    public String getWechat() {
+        return wechat;
+    }
+
+    public void setQq(String qq) {
+        this.qq = qq;
     }
 
     public void setPhonenumber(String phonenumber)
@@ -305,8 +398,17 @@ public class SysUser extends BaseEntity {
                 .append("deptId", getDeptId())
                 .append("userName", getUserName())
                 .append("nickName", getNickName())
+                .append("userType", getUserType())
                 .append("email", getEmail())
                 .append("phonenumber", getPhonenumber())
+                .append("realName", getRealName())
+                .append("wxOpenId", getWxOpenId())
+                .append("wechat", getWechat())
+                .append("qq", getQq())
+                .append("licenceNumber", getLicenceNumber())
+                .append("study", getStudy())
+                .append("job", getJob())
+                .append("level", getLevel())
                 .append("sex", getSex())
                 .append("avatar", getAvatar())
                 .append("password", getPassword())
@@ -319,7 +421,14 @@ public class SysUser extends BaseEntity {
                 .append("updateBy", getUpdateBy())
                 .append("updateTime", getUpdateTime())
                 .append("remark", getRemark())
-                .append("dept", getDept())
                 .toString();
+    }
+
+    public String getUserType() {
+        return userType;
+    }
+
+    public void setUserType(String userType) {
+        this.userType = userType;
     }
 }

@@ -31,10 +31,20 @@ public class UserController extends BaseController {
     private ISysUserService userService;
 
     @ApiOperation("微信用户手机号码登录")
-    @PostMapping("/wx/login/phone")
+//    @PostMapping("/wx/login/phone")
     public AjaxResult wxLoginByPhone(@RequestBody LoginBody loginBody) {
         AjaxResult ajax = AjaxResult.success();
         String token = loginService.loginByWxPhone(loginBody);
+        ajax.put(Constants.TOKEN, token);
+        return ajax;
+    }
+
+    @ApiOperation("微信公众号登录")
+//    @PostMapping("/wx/public/login")
+    @PostMapping("/wx/login/phone")
+    public AjaxResult wxPublicLogin(@RequestBody LoginBody loginBody) {
+        AjaxResult ajax = AjaxResult.success();
+        String token = loginService.loginByPublic(loginBody);
         ajax.put(Constants.TOKEN, token);
         return ajax;
     }
