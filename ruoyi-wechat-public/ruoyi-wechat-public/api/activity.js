@@ -7,3 +7,10 @@ export function getActivityContent(activityId) {
 		method: 'get',
 	})
 }
+
+export function getUserParticipationList(userId) {
+	return request({
+		url: '/business/activity/owner/list/' + userId,
+		method: 'get',
+	})
+}

@@ -87,7 +87,7 @@
 			},
 			logout() {
 				// 清除本地保存的用户信息，然后跳转到登录界面
-				// uni.removeStorageSync('userInfo')
+				uni.removeStorageSync('userInfo')
 				uni.reLaunch({
 					url: '/pages/login/login'
 				})

@@ -21,7 +21,7 @@
 		</view>
 		<view>
 			<!-- 普通弹窗 -->
-			<uni-popup ref="popup" background-color="#fff" @change="change">
+			<uni-popup ref="popup" background-color="#fff">
 				<view type='center' style="width: 80vw;height: 80vh;padding: 20px;">
 					<scroll-view :scroll-y='true' style="width: 100%;height: 100%;">
 						<pre style="font-size: 10px;text-align:center">
@@ -211,13 +211,86 @@
 				dialog: {
 					type: 'center'
 				},
-				phone: '', //手机号码
-				yzm: '' //验证码
+				code: '',
+				state: ''
 			};
 		},
-		onLoad() {},
+		onLoad() {
+			// let vConsole = new Vconsole();
+			this.state = this.getUrlCode('state')
+			this.checkWeChatCode(this.code)
+		},
 		methods: {
-			//当前登录按钮操作
+			checkWeChatCode() {
+				// 页面一进来先判断是否有code
+				this.code = this.getUrlCode('code')
+				if (this.code) {
+					// 如果有，走登记接口
+					this.getLogin(this.code)
+				} else {
+					// 没有调后端接口获取地址
+					let params = {
+						url: window.location.href, //当前页面的详细地址
+						state: this.state,
+						authType: 0
+					}
+					// xxxx(params).then(res => {
+					// 	if (res.data.code == 0) {
+					// 		window.location.href = res.data.message
+					// 	} else {
+					// 		this.$u.toast(res.data.message)
+					// 	}
+					// })
+					// 根据需求使用 this.getCode()
+				}
+			},
+			getUrlCode(name) {
+				return decodeURIComponent((new RegExp('[?|&]' + name + '=' + '([^&;]+?)(&|#|;|$)').exec(location.href) ||
+				[, ''
+				])[1].replace(/\+/g, '%20')) || null
+			},
+			// 获取code
+			// getCode () {
+			// 	window.location.href = 
+			// 	'https://open.weixin.qq.com/connect/oauth2/authorize?appid=' + this.appID +
+			// 	'&redirect_uri=' + encodeURIComponent(this.callBack) +
+			// 	'&response_type=code&scope=snsapi_userinfo&state=' + this.state + '#wechat_redirect';
+
+			// redirect_uri是授权成功后，跳转的url地址，微信会帮我们跳转到该链接，并且通过？的形式拼接code，这里需要用encodeURIComponent对链接进行处理。
+			// 如果配置参数一一对应，那么此时已经通过回调地址刷新页面后，你就会再地址栏中看到code了。
+			// https://test.yuruantong.com/pages/loginAndRegister/login/loginH5?code=0312nn200ADR1P1BYh100zp2VL32nn2f&state=1
+			// },
+			//登录
+			async getLogin(value) {
+				let params = {
+					code: value,
+					wechartState: this.state
+				}
+				// const res = await xxxx(params)
+				if (res.data.code != 0) {
+					this.$u.toast(res.data.message)
+					return;
+				}
+				if (res.data.rows[0].code == 1) {
+					let obj = res.data.rows;
+					obj.push({
+						wechartState: this.state
+					})
+					let arr = {
+						params: obj,
+						isShow: true
+					}
+					uni.redirectTo({
+						url: '/pages/loginAndRegister/login/login?params=' + JSON.stringify(arr)
+					})
+				} else if (res.data.rows[0].code == 2) { //res.data.rows 返回的是token 跳转对应的页面
+					uni.setStorageSync('userInfo', res.data.rows[0].loginUserVO);
+					uni.redirectTo({
+						url: '/pages/index/index'
+					})
+				} else {}
+			},
+
 			login() {
 				var that = this;
 
@@ -229,9 +302,7 @@
 				this.agree = event.detail.value[0];
 			},
 
-			change() {
-				console.log();
-			},
+
 
 		}
 	};

@@ -8,6 +8,12 @@
 
 
 		</view>
+
+		<!-- 提示信息弹窗 -->
+		<uni-popup ref="message" type="message">
+			<uni-popup-message :type="msgType" :message="messageText" :duration="2000"></uni-popup-message>
+		</uni-popup>
+
 	</view>
 </template>
 
@@ -15,6 +21,7 @@
 	import {
 		getActivityContent
 	} from '../../api/activity'
+
 	import '../../css/quill.core.css'
 	import '../../css//quill.snow.css'
 	import '../../css//quill.bubble.css'
@@ -25,7 +32,11 @@
 				activityId: null,
 				activityDetail: {},
 				nvueWidth: 730,
-				gutter: 10
+				gutter: 10,
+				type: 'center',
+				msgType: 'success',
+				messageText: '这是一条成功提示',
+				value: ''
 			}
 		},
 		onLoad(options) {
@@ -63,9 +74,27 @@
 				})
 			},
 			backRegistration() {
-				uni.navigateTo({
-					url: '/pages/registration_activity/registration_activity'
+				let activityId = this.activityId
+				getActivityContent(activityId).then(res => {
+					let Nowtime = Date.parse(new Date());
+					let endTime = new Date(res.data.endDate).getTime()
+					if (Nowtime > endTime) {
+						this.msgType = 'error'
+						this.messageText = `活动已结束!`
+						return this.$refs.message.open()
+
+					} else {
+						this.activityData = res.data
+						uni.navigateTo({
+							url: "/pages/registration_activity/registration_activity?activityId=" +
+								activityId
+
+						})
+					}
+
+
 				})
+
 			}
 		}
 	}
