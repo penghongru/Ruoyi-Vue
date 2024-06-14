@@ -5,8 +5,6 @@
 		<view>
 			<button class="homeButton" @click="backHome">返回首页</button>
 			<button class="signButton" @click="backRegistration">我要报名</button>
-
-
 		</view>
 
 		<!-- 提示信息弹窗 -->
