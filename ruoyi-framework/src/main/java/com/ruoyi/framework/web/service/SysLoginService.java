@@ -18,14 +18,17 @@ import com.ruoyi.framework.security.context.AuthenticationContextHolder;
 import com.ruoyi.framework.web.domain.WxWebUserInfoResponse;
 import com.ruoyi.system.service.ISysConfigService;
 import com.ruoyi.system.service.ISysUserService;
+import org.apache.commons.collections4.SetUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.util.Objects;
 
 /**
  * 登录校验方法
@@ -161,9 +164,20 @@ public class SysLoginService {
         userService.updateUserProfile(sysUser);
     }
 
+    @Transactional
     public String wxPublicLogin(String code) {
         WxWebUserInfoResponse wxUserInfo = wxService.getWxWebUserInfoByWebCode(code);
-
-        return null;
+        SysUser sysUser = userService.findUserByWxOpenId(wxUserInfo.getOpenId());
+        if (Objects.isNull(sysUser)) {
+            sysUser = new SysUser();
+            sysUser.setWxOpenId(wxUserInfo.getOpenId());
+            sysUser.setNickName(wxUserInfo.getNickname());
+            int count = userService.insertUser(sysUser);
+            if (count <= 0) {
+                throw new ServiceException("注册用户失败");
+            }
+        }
+        LoginUser loginUser = new LoginUser(sysUser, SetUtils.emptySet());
+        return tokenService.createToken(loginUser);
     }
 }

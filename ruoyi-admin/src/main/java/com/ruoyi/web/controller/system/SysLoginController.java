@@ -52,7 +52,6 @@ public class SysLoginController {
         String token = loginService.wxPublicLogin(code);
         ajax.put(Constants.TOKEN, token);
         return ajax;
-
     }
 
     @ApiOperation("获取用户信息")
