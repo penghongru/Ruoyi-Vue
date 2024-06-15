@@ -1,6 +1,9 @@
 package com.ruoyi.business.service.impl;
 
 import java.util.List;
+
+import com.ruoyi.business.mapper.ActivityMapper;
+import com.ruoyi.common.exception.ServiceException;
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.business.mapper.CustomerActivityMapper;
@@ -20,6 +23,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class CustomerActivityServiceImpl implements ICustomerActivityService {
     @Resource
     private CustomerActivityMapper customerActivityMapper;
+    @Resource
+    private ActivityMapper activityMapper;
 
     /**
      * 查询报名
@@ -51,6 +56,9 @@ public class CustomerActivityServiceImpl implements ICustomerActivityService {
      */
     @Override
     public int insertCustomerActivity(CustomerActivity customerActivity) {
+        if (activityMapper.checkUserActivity(customerActivity.getUserId(), customerActivity.getActivityId()) > 0) {
+            throw new ServiceException("用户已参加当前活动");
+        }
         return customerActivityMapper.insertCustomerActivity(customerActivity);
     }
 
