@@ -9,9 +9,9 @@ import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
  * 报名对象 dp_rel_customer_activity
- * 
+ *
  * @author hongru
- * @date 2024-06-14
+ * @date 2024-06-15
  */
 @ApiModel(value = "报名")
 public class CustomerActivity extends BaseEntity {
@@ -39,6 +39,18 @@ public class CustomerActivity extends BaseEntity {
     @Excel(name = "身份证号码")
     @ApiModelProperty(value = "身份证号码")
     private String licence;
+
+    @Excel(name = "婚姻状况: 0-未婚;1-离异")
+    @ApiModelProperty(value = "婚姻状况: 0-未婚;1-离异")
+    private String marry;
+
+    @Excel(name = "微信")
+    @ApiModelProperty(value = "微信")
+    private String wechat;
+
+    @Excel(name = "qq")
+    @ApiModelProperty(value = "qq")
+    private String qq;
 
     @Excel(name = "职业")
     @ApiModelProperty(value = "职业")
@@ -78,7 +90,6 @@ public class CustomerActivity extends BaseEntity {
     public Long getUserId() {
         return userId;
     }
-
     public void setActivityName(String activityName) {
         this.activityName = activityName;
     }
@@ -106,6 +117,30 @@ public class CustomerActivity extends BaseEntity {
 
     public String getLicence() {
         return licence;
+    }
+
+    public void setMarry(String marry) {
+        this.marry = marry;
+    }
+
+    public String getMarry() {
+        return marry;
+    }
+
+    public void setWechat(String wechat) {
+        this.wechat = wechat;
+    }
+
+    public String getWechat() {
+        return wechat;
+    }
+
+    public void setQq(String qq) {
+        this.qq = qq;
+    }
+
+    public String getQq() {
+        return qq;
     }
     public void setJob(String job) {
         this.job = job;
@@ -159,6 +194,9 @@ public class CustomerActivity extends BaseEntity {
                 .append("name", getName())
                 .append("phone", getPhone())
                 .append("licence", getLicence())
+                .append("marry", getMarry())
+                .append("wechat", getWechat())
+                .append("qq", getQq())
                 .append("job", getJob())
                 .append("edu", getEdu())
                 .append("height", getHeight())

@@ -3,7 +3,15 @@
 		<uni-card v-for="activity in activityList" :key="activity.activityId" @click="onCardClick(activity.activityId)"
 			style="width: 90%;height: 200px; background-image: url(../../static/bg_card.png); ">
 			<view style="display: flex;flex-direction: column;">
-				<text style="font-weight: bold;color: black;">{{ activity.activity.title }}</text>
+        <view style="display: flex;flex-direction: row;justify-content: space-between;">
+          <text style="font-weight: bold;color: black;">{{ activity.activity.title }}</text>
+          <text style="font-weight: bold;font-size: 10px;color: #ff557f;"
+                v-show="activity.status === '0'">待确认付款
+          </text>
+          <text style="font-weight: bold;font-size: 10px;color: #aaff7f;"
+                v-show="activity.status === '1'">报名成功
+          </text>
+        </view>
 				<view style="display: flex;flex-direction: row;">
 					<uni-icons type="calendar" style="margin-right: 5px;"></uni-icons>
 					<text style="font-size: 12px;">活动时间：{{ activity.activity.startDate }} 至
@@ -26,11 +34,30 @@
 					<uni-icons type="flag" style="margin-right: 5px;"></uni-icons>
 					<text style="font-size: 12px;">活动费用：男 ¥{{ activity.activity.maleFee }}，女
 						¥{{ activity.activity.femaleFee }}</text>
+        </view>
+        <view style="display: flex;flex-direction: row;justify-content: space-between;margin-top: 10px;">
+          <button size="mini" type="default" style="font-size: 10px;color: black;" @click="showSignInfo(activity)">报名信息</button>
+          <button size="mini" type="default" style="font-size: 10px;color: black;"
+                  v-show="activity.status === '0'" @click="showReceiveCode">支付
+          </button>
 				</view>
 			</view>
 		</uni-card>
 		<uni-fab :pattern="fabPattern" horizontal="right" vertical="bottom" direction="direction" :popMenu="false"
 			@fabClick="onFabClick"></uni-fab>
+    <l-popup :radius="20" :show="signInfoShow" radius="30" @mask="closeSignInfo">
+      <view style="display: flex;flex-direction: column;padding: 20px;">
+        <text style="font-weight: bold;color: black;">{{ signInfo.activity.title }}</text>
+        <text style="font-size: 12px;margin-top: 10px;">活动时间：{{ signInfo.activity.startDate }} 至
+          {{ signInfo.activity.endDate }}
+        </text>
+        <text style="font-size: 12px;margin-top: 10px;">我的号码：{{ signInfo.phone }}</text>
+        <text style="font-size: 12px;margin-top: 10px;">身份证：{{ signInfo.licence }}</text>
+        <text style="font-size: 12px;margin-top: 10px;">活动费用：{{ signInfo.fee }}</text>
+        <text style="font-size: 12px;margin-top: 10px;">报名时间：{{ signInfo.createTime }}</text>
+      </view>
+    </l-popup>
+    <z-pop ref="receiveCode" :maskBg="receiveCodeUrl"></z-pop>
 	</view>
 </template>
 
@@ -40,6 +67,9 @@
 		listSign
 	} from '../../api/activity'
 	import {
+    getConfig
+  } from '../../api/user.js';
+  import {
 		getUserInfor
 	} from '../../api/user.js'
 	export default {
@@ -49,8 +79,10 @@
 				userdata: {
 					userId: null
 				},
+        signInfoShow: false,
+        signInfo: {},
 				datas: [],
-
+        receiveCodeUrl: '',
 				pageIndex: 1,
 				pageSize: 1000000000,
 				total: 0,
@@ -63,33 +95,27 @@
 		},
 		onLoad() {
 			this.getUser()
-
+      getConfig('9').then(res => {
+        this.receiveCodeUrl = 'http://47.113.126.26:8080' + res.data.configValue
+      })
 		},
 
 		methods: {
+      closeSignInfo() {
+        this.signInfoShow = false;
+      },
+      showReceiveCode() {
+        this.$refs.receiveCode.open();
+      },
+      showSignInfo(activity) {
+        this.signInfo = activity;
+        this.signInfoShow = true;
+      },
 			getUser() {
 				getUserInfor().then(res => {
-					console.log('userdata', res);
-
-					this.userdata.userId = res.data.userId
 					listSign(res.data.userId).then(res => {
 						this.activityList = res.rows;
-						// this.activityList = res.rows.activity
-						// this.datas.forEach(data => {
-						// 	getActivityContent(data.activityId).then(res => {
-						// 		this.activityMap.push(res.data.activityId,res.data);
-						// 	})	
-						// })
-
-						console.log('datas', this.datas);
 					})
-					this.JoinedActivityList(res.data.userId)
-				})
-			},
-
-			JoinedActivityList(userId) {
-				listSign(userId).then(res => {
-					console.log('参加报名信息', res);
 				})
 			},
 			onFabClick() {
