@@ -41,6 +41,13 @@
 				style="width: 100%;height: 80vh;display: flex;flex-direction: column;width: 100%;height: 80vh;align-items: center;">
 			</view>
 		</view>
+		<view>
+			<z-pop ref="maskSuccess" :desc="popConfig.desc" :title="popConfig.title" :state="popConfig.state"
+				@submit="submit" @clickImage="clickImage" :maskBg="popConfig.image"></z-pop>
+
+		</view>
+
+
 	</view>
 </template>
 
@@ -51,7 +58,8 @@
 	} from '../../utils/time_util.js';
 	import {
 		getUserProfile,
-		getUserInfor
+		getUserInfor,
+		getConfig
 	} from '../../api/user.js';
 	import {
 		signActivity,
@@ -64,7 +72,13 @@
 		data() {
 			return {
 				avator: '../../static/default_avator.png',
-
+				modalName: null,
+				popConfig: {
+					desc: "车架号上传成功",
+					title: "上传成功",
+					state: "success",
+					image: ""
+				},
 				activityData: {
 					activityId: null,
 					title: null,
@@ -83,6 +97,10 @@
 					activityId: null,
 					activityName: null,
 					realName: null,
+					name: null,
+					phone: null,
+					licence: null,
+					edu: null,
 					phonenumber: null,
 					wechat: null,
 					wxOpenId: null,
@@ -99,23 +117,23 @@
 				// 
 				educationalData: [{
 						text: '高中',
-						value: '10001',
+						value: '1',
 					},
 					{
 						text: '大专',
-						value: '10002',
+						value: '2',
 					},
 					{
 						text: '本科',
-						value: '10003',
+						value: '3',
 					},
 					{
 						text: '硕士',
-						value: '10004',
+						value: '4',
 					},
 					{
 						text: '博士',
-						value: '10005',
+						value: '5',
 					},
 				],
 
@@ -169,55 +187,68 @@
 		},
 		onLoad(option) {
 			getActivityContent(option.activityId).then(res => {
-				console.log('activityData', res);
-				this.activityData.title = res.data.title
-				this.activityData.activityId = res.data.activityId
-				this.activityData.femaleFee = res.data.femaleFee
-				this.activityData.maleFee = res.data.maleFee
+				this.activityData = res.data
 			})
 			this.getUserList()
+			this.getImage()
 
 		},
 		methods: {
+			clickImage() {
+				uni.navigateTo({
+					url: '/pages/user/user'
+				})
+			},
+			getImage() {
+				getConfig('9').then(res => {
+					this.popConfig.image = 'http://47.113.126.26:8080' + res.data.configValue
+
+				})
+			},
+			showModal(e) {
+				this.modalName = e.currentTarget.dataset.target
+			},
+			hideModal(e) {
+				this.modalName = null
+			},
 			getUserList() {
 				getUserInfor().then(res => {
-					console.log('formData', res);
-					this.formData.job = res.data.user.job
-					this.formData.phonenumber = res.data.user.phonenumber
-					this.formData.phone = res.data.user.phonenumber
-					this.formData.licenceNumber = res.data.user.licenceNumber
-					this.formData.realName = res.data.user.realName
-					this.formData.edu = res.data.user.study
-					this.formData.userId = res.data.user.userId
-					this.formData.name = res.data.user.realName
+					this.formData = res.data.user
+
 				})
 			},
 			// 触发提交表单
 			submit() {
-				console.log('报名信息data111111', this.formData);
-				console.log('activityData', this.activityData);
 				this.$refs.form.validate().then(res => {
-
-					if (getSex() === 'woman') {
+					let licenceNumber = this.formData.licenceNumber
+					this.formData.activityId = this.activityData.activityId
+					this.formData.activityName = this.activityData.title
+					this.formData.name = this.formData.realName
+					this.formData.phone = this.formData.phonenumber
+					this.formData.licence = this.formData.licenceNumber
+					this.formData.edu = this.formData.study
+					if (getSex(licenceNumber) === 'woman') {
 						this.formData.sex = '0'
 						this.formData.fee = this.activityData.femaleFee
 
-					} else if (getSex() === 'man') {
+					} else if (getSex(licenceNumber) === 'man') {
 						this.formData.sex = '1'
 						this.formData.fee = this.activityData.maleFee
 					} else {
 						this.formData.sex = '2'
 					}
-					this.formData.activityId = this.activityData.activityId
-					this.formData.activityName = this.activityData.title
-					console.log('报名信息data2222', this.formData);
+
 					signActivity(this.formData).then(res => {
-						console.log('signActivity', res);
+						if (res.code === 200) {
+							this.$refs.maskSuccess.open()
+						}
 					})
 				}).catch(err => {
 					console.log('表单错误信息：', err);
 				})
 			},
+
+
 		}
 	}
 </script>
@@ -248,14 +279,15 @@
 		bottom: -10px;
 	}
 
-	/* .activityTitle {
-		text-align: center;
-		margin: auto;
-		font-size: 20px;
-		height: 7vw;
-		border: 1px solid #000;
+	.cu-form-group .title {
+		min-width: calc(4em + 15px);
+	}
 
-	} */
+	.btn-submit {
+		background-color: #1C2A86;
+		margin: 100upx 20upx;
+		color: #fff;
+	}
 
 	.uni-h6 {
 		font-size: 20px;

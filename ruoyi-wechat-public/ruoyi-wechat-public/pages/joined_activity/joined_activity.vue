@@ -3,26 +3,29 @@
 		<uni-card v-for="activity in activityList" :key="activity.activityId" @click="onCardClick(activity.activityId)"
 			style="width: 90%;height: 200px; background-image: url(../../static/bg_card.png); ">
 			<view style="display: flex;flex-direction: column;">
-				<text style="font-weight: bold;color: black;">{{ activity.title }}</text>
+				<text style="font-weight: bold;color: black;">{{ activity.activity.title }}</text>
 				<view style="display: flex;flex-direction: row;">
 					<uni-icons type="calendar" style="margin-right: 5px;"></uni-icons>
-					<text style="font-size: 12px;">活动时间：{{ activity.startDate }} 至 {{ activity.endDate }}</text>
+					<text style="font-size: 12px;">活动时间：{{ activity.activity.startDate }} 至
+						{{ activity.activity.endDate }}</text>
 				</view>
 				<view style="display: flex;flex-direction: row;">
 					<uni-icons type="location" style="margin-right: 5px;"></uni-icons>
-					<text style="font-size: 12px;">活动地址：{{ activity.address }}</text>
+					<text style="font-size: 12px;">活动地址：{{ activity.activity.address }}</text>
 				</view>
 				<view style="display: flex;flex-direction: row;">
 					<uni-icons type="phone" style="margin-right: 5px;"></uni-icons>
-					<text style="font-size: 12px;">咨询手机：{{ activity.phone }} 微信：{{ activity.wechat }}</text>
+					<text style="font-size: 12px;">咨询手机：{{ activity.activity.phone }}
+						微信：{{ activity.activity.wechat }}</text>
 				</view>
 				<view style="display: flex;flex-direction: row;">
 					<uni-icons type="gear" style="margin-right: 5px;"></uni-icons>
-					<text style="font-size: 12px;">活动类型：{{ activity.type === '0' ? '室内活动' : '室外活动' }}</text>
+					<text style="font-size: 12px;">活动类型：{{ activity.activity.type === '0' ? '室内活动' : '室外活动' }}</text>
 				</view>
 				<view style="display: flex;flex-direction: row;">
 					<uni-icons type="flag" style="margin-right: 5px;"></uni-icons>
-					<text style="font-size: 12px;">活动费用：男 ¥{{ activity.maleFee }}，女 ¥{{ activity.femaleFee }}</text>
+					<text style="font-size: 12px;">活动费用：男 ¥{{ activity.activity.maleFee }}，女
+						¥{{ activity.activity.femaleFee }}</text>
 				</view>
 			</view>
 		</uni-card>
@@ -33,15 +36,23 @@
 
 <script>
 	import {
-		getActivityContent
+		getActivityContent,
+		listSign
 	} from '../../api/activity'
-
+	import {
+		getUserInfor
+	} from '../../api/user.js'
 	export default {
 		data() {
 			return {
 				activityList: [],
+				userdata: {
+					userId: null
+				},
+				datas: [],
+
 				pageIndex: 1,
-				pageSize: 10,
+				pageSize: 1000000000,
 				total: 0,
 				fabPattern: {
 					buttonColor: '#aaaaff',
@@ -51,36 +62,38 @@
 			}
 		},
 		onLoad() {
-			this.refresh();
-		},
-		onPullDownRefresh() {
-			this.refresh();
-			setTimeout(function() {
-				uni.stopPullDownRefresh();
-			}, 1000);
-		},
-		onReachBottom() {
-			if (this.pageIndex * this.pageSize >= this.total) {
-				return;
-			}
-			getActivityContent(++this.pageIndex, this.pageSize).then(res => {
-				if (res.code === 200) {
-					console.log('活动信息', res.rows);
-					this.activityList = this.activityList.concat(res.rows);
-				} else {
+			this.getUser()
 
-				}
-			})
 		},
+
 		methods: {
+			getUser() {
+				getUserInfor().then(res => {
+					console.log('userdata', res);
+
+					this.userdata.userId = res.data.userId
+					listSign(res.data.userId).then(res => {
+						this.activityList = res.rows;
+						// this.activityList = res.rows.activity
+						// this.datas.forEach(data => {
+						// 	getActivityContent(data.activityId).then(res => {
+						// 		this.activityMap.push(res.data.activityId,res.data);
+						// 	})	
+						// })
+
+						console.log('datas', this.datas);
+					})
+					this.JoinedActivityList(res.data.userId)
+				})
+			},
+
+			JoinedActivityList(userId) {
+				listSign(userId).then(res => {
+					console.log('参加报名信息', res);
+				})
+			},
 			onFabClick() {
 				console.log('点击用户按钮')
-				if (uni.getStorageSync('isLogin') !== true) {
-					uni.navigateTo({
-						url: '/pages/login/login'
-					})
-					return;
-				}
 				uni.navigateTo({
 					url: "/pages/user/user"
 				});

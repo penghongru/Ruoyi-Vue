@@ -88,23 +88,23 @@
 				// 
 				educationalData: [{
 						text: '高中',
-						value: '10001',
+						value: '1',
 					},
 					{
 						text: '大专',
-						value: '10002',
+						value: '2',
 					},
 					{
 						text: '本科',
-						value: '10003',
+						value: '3',
 					},
 					{
 						text: '硕士',
-						value: '10004',
+						value: '4',
 					},
 					{
 						text: '博士',
-						value: '10005',
+						value: '5',
 					},
 				],
 
