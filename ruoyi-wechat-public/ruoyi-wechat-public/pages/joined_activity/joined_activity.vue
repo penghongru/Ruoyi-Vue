@@ -36,7 +36,9 @@
 						¥{{ activity.activity.femaleFee }}</text>
         </view>
         <view style="display: flex;flex-direction: row;justify-content: space-between;margin-top: 10px;">
-          <button size="mini" type="default" style="font-size: 10px;color: black;" @click="showSignInfo(activity)">报名信息</button>
+          <button size="mini" type="default" style="font-size: 10px;color: black;"
+                  @click="showSignInfo(activity)">报名信息
+          </button>
           <button size="mini" type="default" style="font-size: 10px;color: black;"
                   v-show="activity.status === '0'" @click="showReceiveCode">支付
           </button>
@@ -72,6 +74,7 @@
   import {
 		getUserInfor
 	} from '../../api/user.js'
+  import * from '../../utils/env.js'
 	export default {
 		data() {
 			return {
@@ -96,7 +99,7 @@
 		onLoad() {
 			this.getUser()
       getConfig('9').then(res => {
-        this.receiveCodeUrl = 'http://47.113.126.26:8080' + res.data.configValue
+        this.receiveCodeUrl = env.baseUrl + res.data.configValue
       })
 		},
 

@@ -1,34 +1,31 @@
 package com.ruoyi.business.controller;
 
-import java.util.Date;
-import java.util.List;
-import javax.annotation.Resource;
-import javax.servlet.http.HttpServletResponse;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import com.ruoyi.business.domain.CustomerActivity;
+import com.ruoyi.business.domain.CustomerActivityWrapper;
+import com.ruoyi.business.mapper.ActivityMapper;
+import com.ruoyi.business.service.ICustomerActivityService;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
+import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.common.utils.poi.ExcelUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
-import com.ruoyi.business.domain.CustomerActivity;
-import com.ruoyi.business.service.ICustomerActivityService;
-import com.ruoyi.common.utils.poi.ExcelUtil;
-import com.ruoyi.common.core.page.TableDataInfo;
+import org.springframework.util.CollectionUtils;
+import org.springframework.web.bind.annotation.*;
+
+import javax.annotation.Resource;
+import javax.servlet.http.HttpServletResponse;
+import java.util.Date;
+import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * 报名Controller
- * 
+ *
  * @author hongru
  * @date 2024-06-14
  */
@@ -38,12 +35,22 @@ import com.ruoyi.common.core.page.TableDataInfo;
 public class CustomerActivityController extends BaseController {
     @Resource
     private ICustomerActivityService customerActivityService;
+    @Resource
+    private ActivityMapper activityMapper;
 
     @ApiOperation("查询报名列表")
     @GetMapping("/list")
     public TableDataInfo list(CustomerActivity customerActivity) {
         startPage();
         List<CustomerActivity> list = customerActivityService.selectCustomerActivityList(customerActivity);
+        if (!CollectionUtils.isEmpty(list)) {
+            return getDataTable(list.stream()
+                    .map(CustomerActivityWrapper::new)
+                    .peek(ca -> {
+                        ca.setActivity(activityMapper.selectActivityByActivityId(ca.getActivityId()));
+                    })
+                    .collect(Collectors.toList()));
+        }
         return getDataTable(list);
     }
 
