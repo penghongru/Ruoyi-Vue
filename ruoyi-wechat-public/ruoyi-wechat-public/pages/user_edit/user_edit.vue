@@ -7,9 +7,9 @@
 					:src="avator" />
 				<view style="display: flex;flex-direction: column;margin-left: 20px;height: 20vw;">
 					<text
-						style="margin-bottom: 30px;background-color: #545464;padding: 8px;border-radius: 20px;font-size: 14px;color: white;font-weight: bold;">普通用户
+						style="margin-bottom: 30px;background-color: #ab47bc;padding: 8px;border-radius: 20px;font-size: 14px;color: white;font-weight: bold; width: 16vw;">普通用户
 					</text>
-					<text style="margin-left: 8px;">手机号码</text>
+					<text style="margin-left: 8px;">手机号码:{{formData.phonenumber}}</text>
 				</view>
 			</view>
 			<view>
@@ -17,26 +17,28 @@
 					<text class="uni-h6">温馨提示：带*星号的信息是必填项</text>
 				</uni-card>
 				<uni-forms ref="form" :modelValue="formData" label-width="80px" :rules="rules">
-					<uni-forms-item style="margin-top: 10px;" :required="true" label="真实姓名" name="realName">
+					<uni-forms-item style="margin-top: 10px;padding-left: 10px;padding-right: 10px;" :required="true"
+						label="真实姓名" name="realName">
 						<uni-easyinput type="text" v-model="formData.realName" placeholder="请输入" />
 					</uni-forms-item>
-					<uni-forms-item label="手机号码" :required="true" name="phonenumber">
+					<uni-forms-item class="inButton" label="手机号码" :required="true" name="phonenumber">
 						<uni-easyinput type="text" v-model="formData.phonenumber" placeholder="请输入" />
 					</uni-forms-item>
-					<uni-forms-item label="微信" name="wechat">
-						<uni-easyinput type="text" v-model="formData.wechat" placeholder="请输入" />
-					</uni-forms-item>
-					<uni-forms-item label="QQ" name="qq">
-						<uni-easyinput type="text" v-model="formData.qq" placeholder="请输入" />
-					</uni-forms-item>
-					<uni-forms-item :required="true" label="身份证号" name="licenceNumber">
+					<uni-forms-item class="inButton" :required="true" label="身份证号" name="licenceNumber">
 						<uni-easyinput type="text" v-model="formData.licenceNumber" placeholder="请输入" />
 					</uni-forms-item>
-					<uni-forms-item name="study" label="学历">
+					<uni-forms-item class="inButton" label="微信" name="wechat">
+						<uni-easyinput type="text" v-model="formData.wechat" placeholder="请输入" />
+					</uni-forms-item>
+					<uni-forms-item class="inButton" label="QQ" name="qq">
+						<uni-easyinput type="text" v-model="formData.qq" placeholder="请输入" />
+					</uni-forms-item>
+
+					<uni-forms-item class="inButton" name="study" label="学历">
 						<uni-data-picker v-model="formData.study" :localdata="educationalData"
 							popup-title="请选择"></uni-data-picker>
 					</uni-forms-item>
-					<uni-forms-item label="职业" name="job">
+					<uni-forms-item class="inButton" label="职业" name="job">
 						<uni-easyinput type="text" v-model="formData.job" placeholder="请输入" />
 					</uni-forms-item>
 					<button class="subButton" @click="submit" style="width: 200px;">提交</button>
@@ -60,7 +62,10 @@
 		getUserInfor
 	} from '../../api/user.js';
 	import env from '../../utils/env.js';
-
+	import {
+		nonNull
+	} from '../../utils/verify.js'
+	let that = null
 	export default {
 
 		data() {
@@ -78,6 +83,7 @@
 					study: null,
 					job: null,
 					sex: null,
+					avatar: null,
 
 
 
@@ -116,7 +122,7 @@
 								errorMessage: '请输入姓名',
 							},
 							{
-								minLength: 3,
+								minLength: 1,
 								maxLength: 25,
 								errorMessage: '姓名长度在 {minLength} 到 {maxLength} 个字符',
 							}
@@ -157,60 +163,52 @@
 			}
 		},
 		onLoad() {
+			that = this
 			this.getUserList()
 		},
 		methods: {
 			getUserList() {
 				getUserInfor().then(res => {
-					console.log('当前用户信息', res);
-					if (res.code === 200) {
-						this.formData = res.data.user
+					//console.log('当前用户信息', res);
+					this.formData = res.data.user
+					if (nonNull(res.data.user.avatar)) {
+						this.avator = env.baseUrl + res.data.user.avatar
 					}
+
 				})
 			},
 			changeUserpic() {
+
 				// 拍照或者选择本地图片
 				uni.chooseImage({
 					count: 1,
 					sizeType: ["compressed"],
 					sourceType: ["album", "camera"],
 					success: (res) => {
-						this.avator = res.tempFilePaths[0]
+						that.avator = res.tempFilePaths[0]
 						new Promise((resolve, reject) => {
 							uni.uploadFile({
 								url: env.baseUrl + '/common/upload',
 								filePath: res.tempFilePaths[0],
-								name: 'pdfFile',
+								name: 'file',
 								header: {
 									'authorization': uni.getStorageSync('token'),
 								},
 								success: (res) => {
-									console.log(res)
-									success++;
-									if (success + error === this.policyUpload.fileList
-										.tempFilePaths
-										.length) {
-										// this.popup.upload = false;
+									let json = JSON.parse(res.data)
+									if (json.code === 200) {
+										that.formData.avatar = json.fileName
 										uni.showToast({
 											icon: 'success',
-											title: '上传成功'
+											title: '上传成功',
+											//显示持续时间为 2秒
+											duration: 1000
 										})
+									} else {
+										resolve(res)
 									}
-									resolve(res)
 								},
-								fail: (error) => {
-									reject(error)
-									error++;
-									if (success + error === this.policyUpload.fileList
-										.tempFilePaths
-										.length) {
-										this.popup.upload = false;
-										uni.showToast({
-											icon: 'success',
-											title: '导入完成'
-										})
-									}
-								}
+
 							})
 						})
 
@@ -220,15 +218,15 @@
 			},
 			// 触发提交表单
 			submit() {
-				if (getSex() === 'woman') {
-					this.formData.sex = 0
-				} else if (getSex() === 'man') {
-					this.formData.sex = 1
-				} else {
-					this.formData.sex = 2
-				}
 				this.$refs.form.validate().then(res => {
-					console.log('表单数据信息：', res);
+					let licenceNumber = this.formData.licenceNumber
+					if (getSex(licenceNumber) === 'woman') {
+						this.formData.sex = '0'
+					} else if (getSex(licenceNumber) === 'man') {
+						this.formData.sex = '1'
+					} else {
+						this.formData.sex = '2'
+					}
 					updateUser(this.formData).then(res => {
 						if (res.code = 200) {
 							uni.setStorageSync('userInfor', this.formData)
@@ -236,7 +234,7 @@
 								title: '修改资料成功!',
 								icon: 'success',
 								//显示持续时间为 2秒
-								duration: 2000
+								duration: 1000
 							})
 
 						} else {
@@ -244,7 +242,7 @@
 							uni.showToast({
 								title: '修改资料失败!',
 								//显示持续时间为 2秒
-								duration: 2000
+								duration: 1000
 							})
 						}
 					})
@@ -265,6 +263,12 @@
 
 		font-weight: bold;
 	}
+
+	.inButton {
+		padding-left: 10px;
+		padding-right: 10px;
+	}
+
 
 	.subButton {
 		background-color: #ab47bc;

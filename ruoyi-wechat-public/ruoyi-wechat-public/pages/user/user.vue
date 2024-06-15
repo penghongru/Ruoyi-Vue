@@ -6,9 +6,9 @@
 				<image style="border-radius: 50%;width: 20vw;height: 20vw;margin-left: 20px;" :src="avator" />
 				<view style="display: flex;flex-direction: column;margin-left: 20px;height: 20vw;">
 					<text
-						style="margin-bottom: 30px;background-color: #545464;padding: 8px;border-radius: 20px;font-size: 14px;color: white;font-weight: bold;">普通用户
+						style="margin-bottom: 30px;background-color: #ab47bc;padding: 8px;border-radius: 20px;font-size: 14px;color: white;font-weight: bold;width: 16vw;">普通用户
 					</text>
-					<text style="margin-left: 8px;">手机号码</text>
+					<text style="margin-left: 8px;">手机号码:{{phonenumber}}</text>
 				</view>
 			</view>
 			<view
@@ -65,13 +65,45 @@
 	import {
 		removeToken
 	} from '../../utils/auth.js';
+	import {
+		getUserInfor
+	} from '../../api/user.js';
+	import env from '../../utils/env.js';
+	import {
+		nonNull
+	} from '../../utils/verify.js'
 	export default {
 		data() {
 			return {
-				avator: '../../static/default_avator.png'
+				avator: '../../static/default_avator.png',
+				phonenumber: null,
 			}
 		},
+		onShow() {
+			let userInfor = uni.getStorageSync('userInfor')
+			if (nonNull(userInfor.phonenumber)) {
+				this.phonenumber = userInfor.phonenumber
+			} else {
+				this.getUserList()
+			}
+			if (nonNull(userInfor.avatar)) {
+				this.avator = env.baseUrl + userInfor.avatar
+			} else {
+				this.getUserList()
+			}
+
+		},
+
 		methods: {
+			getUserList() {
+				getUserInfor().then(res => {
+					if (res.code === 200) {
+						this.phonenumber = res.data.user.phonenumber
+						this.avator = env.baseUrl + res.data.user.avatar
+
+					}
+				})
+			},
 			onUserEditClick() {
 				uni.navigateTo({
 					url: '/pages/user_edit/user_edit'
@@ -79,7 +111,6 @@
 			},
 			onFreshActivityClick() {
 				uni.navigateTo({
-					// url: '/pages/fresh_activity/fresh_activity',
 					url: '/pages/index/index'
 				})
 			},

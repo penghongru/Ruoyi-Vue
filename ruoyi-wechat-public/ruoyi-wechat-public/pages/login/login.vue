@@ -22,9 +22,9 @@
 		<view>
 			<!-- 普通弹窗 -->
 			<uni-popup ref="popup" background-color="#fff">
-				<view type='center' style="width: 80vw;height: 80vh;padding: 20px;">
-					<scroll-view :scroll-y='true' style="width: 100%;height: 100%;">
-						<pre style="font-size: 10px;text-align:center">
+				<view type='center' style="width: 80vw;height: 80vh;padding: 10px;">
+					<scroll-view class="scrollBiew" :scroll-y='true' :scroll-x='true'>
+						<pre class="currBox">
 							本政策仅适用于众成婚恋公众号。 最近更新日期：2024年3月14日
 							本政策将帮助您了解以下内容：
 							一、我们如何收集和使用您的用户信息
@@ -191,7 +191,9 @@
 							电子邮件：664673320@qq.com
 							电　　话：15018912452
 							一般情况下，我们将在三十天内回复。
+							
 						</pre>
+
 					</scroll-view>
 				</view>
 			</uni-popup>
@@ -238,8 +240,7 @@
 				if (this.agree === false) {
 					uni.showToast({
 						title: '请先勾选协议',
-						//显示持续时间为 2秒
-						duration: 2000
+						duration: 1000
 					})
 					return;
 				}
@@ -270,9 +271,10 @@
 					if (res.code === 200) {
 						uni.setStorageSync('token', res.token)
 						setToken(res.token)
-						uni.navigateTo({
-							url: '/pages/index/index'
-						})
+						let url = window.location.href;
+						let newUrl = url.split('?')[0];
+						window.location.href = newUrl;
+
 					}
 
 
@@ -291,7 +293,22 @@
 
 	};
 </script>
-<style>
+<style scoped>
+	.scrollBiew {
+		height: 80vh;
+		width: 80vw;
+
+	}
+
+	.currBox {
+		height: 80vh;
+		width: 80vw;
+		font-size: 10px;
+		text-align: center;
+		white-space: pre-line
+	}
+
+
 	.img-a {
 		position: absolute;
 		width: 100%;

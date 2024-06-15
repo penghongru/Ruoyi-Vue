@@ -24,8 +24,18 @@
 					<uni-forms-item :required="true" class="inButton" label="身份证号" name="licenceNumber">
 						<uni-easyinput type="text" v-model="formData.licenceNumber" placeholder="请输入" />
 					</uni-forms-item>
+					<uni-forms-item class="inButton" label="微信" name="wechat">
+						<uni-easyinput type="text" v-model="formData.wechat" placeholder="请输入" />
+					</uni-forms-item>
+					<uni-forms-item class="inButton" label="QQ" name="qq">
+						<uni-easyinput type="text" v-model="formData.qq" placeholder="请输入" />
+					</uni-forms-item>
+					<uni-forms-item class="inButton" label="婚姻状况" name="marry">
+						<uni-data-picker v-model="formData.marry" :localdata="matrimonySource"
+							popup-title="请选择"></uni-data-picker>
+					</uni-forms-item>
 					<uni-forms-item name="study" class="inButton" label="学历">
-						<uni-data-picker v-model="formData.study" :localdata="educationalData"
+						<uni-data-picker v-model="formData.study" :localdata="educationalSource"
 							popup-title="请选择"></uni-data-picker>
 					</uni-forms-item>
 					<uni-forms-item class="inButton" label="职业" name="job">
@@ -74,8 +84,8 @@
 				avator: '../../static/default_avator.png',
 				modalName: null,
 				popConfig: {
-					desc: "车架号上传成功",
-					title: "上传成功",
+					desc: "上传成功",
+					title: "二维码",
 					state: "success",
 					image: ""
 				},
@@ -104,6 +114,7 @@
 					phonenumber: null,
 					wechat: null,
 					wxOpenId: null,
+					marry: null, //婚姻状况: 0-未婚;1-离异
 					qq: null,
 					licenceNumber: null,
 					study: null,
@@ -114,8 +125,18 @@
 
 
 				},
+
+				matrimonySource: [{
+						text: '未婚',
+						value: '0',
+					},
+					{
+						text: '离异',
+						value: '1',
+					},
+				],
 				// 
-				educationalData: [{
+				educationalSource: [{
 						text: '高中',
 						value: '1',
 					},
@@ -145,7 +166,7 @@
 								errorMessage: '请输入姓名',
 							},
 							{
-								minLength: 3,
+								minLength: 1,
 								maxLength: 25,
 								errorMessage: '姓名长度在 {minLength} 到 {maxLength} 个字符',
 							}
