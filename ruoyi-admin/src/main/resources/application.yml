@@ -187,3 +187,9 @@ xss:
   excludes: /system/notice
   # 匹配链接
   urlPatterns: /system/*,/monitor/*,/tool/*
+# 微信配置
+wx:
+  # 微信公众平台 appId
+  appId: ''
+  # 微信公众平台 appSecret
+  appSecret: ''
