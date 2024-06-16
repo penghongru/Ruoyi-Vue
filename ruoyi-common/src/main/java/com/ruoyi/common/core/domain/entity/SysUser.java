@@ -61,6 +61,11 @@ public class SysUser extends BaseEntity
     @Excel(name = "帐号状态", readConverterExp = "0=正常,1=停用")
     private String status;
 
+    /**
+     * 用户类型
+     */
+    private String userType;
+
     /** 删除标志（0代表存在 2代表删除） */
     private String delFlag;
 
@@ -330,5 +335,13 @@ public class SysUser extends BaseEntity
 
     public void setWxOpenId(String wxOpenId) {
         this.wxOpenId = wxOpenId;
+    }
+
+    public String getUserType() {
+        return userType;
+    }
+
+    public void setUserType(String userType) {
+        this.userType = userType;
     }
 }

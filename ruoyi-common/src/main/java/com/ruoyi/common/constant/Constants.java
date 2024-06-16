@@ -170,4 +170,8 @@ public class Constants
      */
     public static final String[] JOB_ERROR_STR = { "java.net.URL", "javax.naming.InitialContext", "org.yaml.snakeyaml",
             "org.springframework", "org.apache", "com.ruoyi.common.utils.file", "com.ruoyi.common.config", "com.ruoyi.generator" };
+    /**
+     * C端用户类型
+     */
+    public static final String USER_CUSTOMER_TYPE = "01";
 }

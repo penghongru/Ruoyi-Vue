@@ -164,6 +164,12 @@ public class SysLoginService {
         userService.updateUserProfile(sysUser);
     }
 
+    /**
+     * 微信公众号登录
+     *
+     * @param code 微信公众号授权码
+     * @return token
+     */
     @Transactional
     public String wxPublicLogin(String code) {
         WxWebUserInfoResponse wxUserInfo = wxService.getWxWebUserInfoByWebCode(code);
@@ -171,7 +177,11 @@ public class SysLoginService {
         if (Objects.isNull(sysUser)) {
             sysUser = new SysUser();
             sysUser.setWxOpenId(wxUserInfo.getOpenId());
+            sysUser.setUserName("公众号用户_" + System.currentTimeMillis());
+            sysUser.setPassword(String.valueOf(System.currentTimeMillis()));
             sysUser.setNickName(wxUserInfo.getNickname());
+            sysUser.setUserType(Constants.USER_CUSTOMER_TYPE);
+            sysUser.setAvatar(wxUserInfo.getHeadImgUrl());
             int count = userService.insertUser(sysUser);
             if (count <= 0) {
                 throw new ServiceException("注册用户失败");

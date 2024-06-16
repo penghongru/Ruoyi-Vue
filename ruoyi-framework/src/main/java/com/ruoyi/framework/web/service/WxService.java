@@ -10,7 +10,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
 import javax.annotation.Resource;
-import java.util.Objects;
 
 @Service
 public class WxService {
@@ -44,7 +43,7 @@ public class WxService {
      * @param response 微信网页授权返回的数据
      * @return 用户信息
      */
-    public WxWebUserInfoResponse getWxWebUserInfoByAccessToken(WxWebAccessTokenResponse response) {
+    public WxWebUserInfoResponse getWxWebUserInfoByWebAccessToken(WxWebAccessTokenResponse response) {
         String url = "https://api.weixin.qq.com/sns/userinfo?access_token={accessToken}&openid={openId}&lang=zh_CN";
         return restTemplate.getForObject(url, WxWebUserInfoResponse.class, ImmutableMap.of(
                 "accessToken", response.getAccessToken(),
@@ -63,7 +62,7 @@ public class WxService {
         if (StringUtils.isNotEmpty(tokenByWebCode.getErrorCode())) {
             throw new ServiceException(String.format("获取accessToken失败: errorCode: %s, errorMsg: %s", tokenByWebCode.getErrorCode(), tokenByWebCode.getErrorMsg()));
         }
-        WxWebUserInfoResponse infoByAccessToken = getWxWebUserInfoByAccessToken(tokenByWebCode);
+        WxWebUserInfoResponse infoByAccessToken = getWxWebUserInfoByWebAccessToken(tokenByWebCode);
         if (StringUtils.isNotEmpty(infoByAccessToken.getErrorCode())) {
             throw new ServiceException(String.format("获取用户信息失败: errorCode: %s, errorMsg: %s", infoByAccessToken.getErrorCode(), infoByAccessToken.getErrorMsg()));
         }
