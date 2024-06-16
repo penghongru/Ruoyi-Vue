@@ -3,6 +3,7 @@ package com.ruoyi.framework.web.service;
 import com.google.common.collect.ImmutableMap;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.framework.web.domain.WxProgramSessionResponse;
 import com.ruoyi.framework.web.domain.WxWebAccessTokenResponse;
 import com.ruoyi.framework.web.domain.WxWebUserInfoResponse;
 import org.springframework.beans.factory.annotation.Value;
@@ -67,6 +68,17 @@ public class WxService {
             throw new ServiceException(String.format("获取用户信息失败: errorCode: %s, errorMsg: %s", infoByAccessToken.getErrorCode(), infoByAccessToken.getErrorMsg()));
         }
         return infoByAccessToken;
+    }
+
+
+    public WxProgramSessionResponse getSessionByProgramCode(String code) {
+        String url = "https://api.weixin.qq.com/sns/jscode2session?appid={appId}&secret={appSecret}&js_code={code}&grant_type=authorization_code";
+        return restTemplate.getForObject(url, WxProgramSessionResponse.class, ImmutableMap.of(
+                "appId", wxAppId,
+                "appSecret", wxAppSecret,
+                "code", code
+        ));
+
     }
 
 

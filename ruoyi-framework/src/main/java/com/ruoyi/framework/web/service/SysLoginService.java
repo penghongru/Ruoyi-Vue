@@ -15,6 +15,7 @@ import com.ruoyi.common.utils.ip.IpUtils;
 import com.ruoyi.framework.manager.AsyncManager;
 import com.ruoyi.framework.manager.factory.AsyncFactory;
 import com.ruoyi.framework.security.context.AuthenticationContextHolder;
+import com.ruoyi.framework.web.domain.WxProgramSessionResponse;
 import com.ruoyi.framework.web.domain.WxWebUserInfoResponse;
 import com.ruoyi.system.service.ISysConfigService;
 import com.ruoyi.system.service.ISysUserService;
@@ -182,6 +183,23 @@ public class SysLoginService {
             sysUser.setNickName(wxUserInfo.getNickname());
             sysUser.setUserType(Constants.USER_CUSTOMER_TYPE);
             sysUser.setAvatar(wxUserInfo.getHeadImgUrl());
+            int count = userService.insertUser(sysUser);
+            if (count <= 0) {
+                throw new ServiceException("注册用户失败");
+            }
+        }
+        LoginUser loginUser = new LoginUser(sysUser, SetUtils.emptySet());
+        return tokenService.createToken(loginUser);
+    }
+
+    public String wxProgramLogin(String code) {
+        WxProgramSessionResponse session = wxService.getSessionByProgramCode(code);
+        SysUser sysUser = userService.findUserByWxOpenId(session.getOpenId());
+        if (Objects.isNull(sysUser)) {
+            sysUser = new SysUser();
+            sysUser.setUserName("小程序_" + System.currentTimeMillis());
+            sysUser.setPassword(String.valueOf(System.currentTimeMillis()));
+            sysUser.setUserType(Constants.USER_CUSTOMER_TYPE);
             int count = userService.insertUser(sysUser);
             if (count <= 0) {
                 throw new ServiceException("注册用户失败");

@@ -54,6 +54,17 @@ public class SysLoginController {
         return ajax;
     }
 
+    @ApiOperation("微信小程序授权登录")
+    @PostMapping("/wx/program/login/{code}")
+    public AjaxResult wxProgramLogin(@ApiParam("微信小程序授权码") @PathVariable("code") String code) {
+        AjaxResult ajax = AjaxResult.success();
+        // 生成令牌
+        String token = loginService.wxProgramLogin(code);
+        ajax.put(Constants.TOKEN, token);
+        return ajax;
+
+    }
+
     @ApiOperation("获取用户信息")
     @GetMapping("getInfo")
     public AjaxResult getInfo() {
