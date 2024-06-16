@@ -1,0 +1,107 @@
+package com.ruoyi.system.service.impl;
+
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.system.mapper.PlayerMapper;
+import com.ruoyi.system.domain.Player;
+import com.ruoyi.system.service.IPlayerService;
+
+import javax.annotation.Resource;
+
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * 选手Service业务层处理
+ *
+ * @author hongru
+ * @date 2024-06-16
+ */
+@Service
+public class PlayerServiceImpl implements IPlayerService {
+    @Resource
+    private PlayerMapper playerMapper;
+
+    /**
+     * 查询选手
+     *
+     * @param playerId 选手主键
+     * @return 选手
+     */
+    @Override
+    public Player selectPlayerByPlayerId(Long playerId) {
+        return playerMapper.selectPlayerByPlayerId(playerId);
+    }
+
+    /**
+     * 查询选手列表
+     *
+     * @param player 选手
+     * @return 选手
+     */
+    @Override
+    public List<Player> selectPlayerList(Player player) {
+        return playerMapper.selectPlayerList(player);
+    }
+
+    /**
+     * 新增选手
+     *
+     * @param player 选手
+     * @return 结果
+     */
+    @Override
+    public int insertPlayer(Player player) {
+        return playerMapper.insertPlayer(player);
+    }
+
+    @Transactional
+    @Override
+    public int insertPlayerBatch(List<Player> playerList) {
+        return StreamUtil.of(playerList)
+                .mapToInt(this::insertPlayer)
+                .sum();
+    }
+
+    /**
+     * 修改选手
+     *
+     * @param player 选手
+     * @return 结果
+     */
+    @Override
+    public int updatePlayer(Player player) {
+        return playerMapper.updatePlayer(player);
+    }
+
+    @Transactional
+    @Override
+    public int updatePlayerBatch(List<Player> playerList) {
+        return StreamUtil.of(playerList)
+                .mapToInt(this::updatePlayer)
+                .sum();
+    }
+
+    /**
+     * 批量删除选手
+     *
+     * @param playerIds 需要删除的选手主键
+     * @return 结果
+     */
+    @Override
+    public int deletePlayerByPlayerIds(Long[] playerIds) {
+        return playerMapper.deletePlayerByPlayerIds(playerIds);
+    }
+
+    /**
+     * 删除选手信息
+     *
+     * @param playerId 选手主键
+     * @return 结果
+     */
+    @Override
+    public int deletePlayerByPlayerId(Long playerId) {
+        return playerMapper.deletePlayerByPlayerId(playerId);
+    }
+}
