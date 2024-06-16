@@ -55,6 +55,8 @@
 				</text>
 				<text style="font-size: 12px;margin-top: 10px;">我的号码：{{ signInfo.phone }}</text>
 				<text style="font-size: 12px;margin-top: 10px;">身份证：{{ signInfo.licence }}</text>
+				<text v-show="signInfo.sex==='0'" style="font-size: 12px;margin-top: 10px;">性别：男</text>
+				<text v-show="signInfo.sex==='1'" style="font-size: 12px;margin-top: 10px;">性别：女</text>
 				<text style="font-size: 12px;margin-top: 10px;">活动费用：{{ signInfo.fee }}</text>
 				<text style="font-size: 12px;margin-top: 10px;">报名时间：{{ signInfo.createTime }}</text>
 			</view>
@@ -87,7 +89,7 @@
 				datas: [],
 				receiveCodeUrl: '',
 				pageIndex: 1,
-				pageSize: 1000000000,
+				pageSize: 100000,
 				total: 0,
 				fabPattern: {
 					buttonColor: '#aaaaff',
@@ -122,13 +124,13 @@
 				})
 			},
 			onFabClick() {
-				console.log('点击用户按钮')
+				//console.log('点击用户按钮')
 				uni.navigateTo({
 					url: "/pages/user/user"
 				});
 			},
 			onCardClick(activityId) {
-				console.log(activityId)
+				//console.log(activityId)
 				// uni.navigateTo({
 				// 	url: "/pages/activity_content/activity_content?activityId=" + activityId
 				// });

@@ -219,14 +219,6 @@
 			// 触发提交表单
 			submit() {
 				this.$refs.form.validate().then(res => {
-					let licenceNumber = this.formData.licenceNumber
-					if (getSex(licenceNumber) === 'woman') {
-						this.formData.sex = '0'
-					} else if (getSex(licenceNumber) === 'man') {
-						this.formData.sex = '1'
-					} else {
-						this.formData.sex = '2'
-					}
 					updateUser(this.formData).then(res => {
 						if (res.code = 200) {
 							uni.setStorageSync('userInfor', this.formData)

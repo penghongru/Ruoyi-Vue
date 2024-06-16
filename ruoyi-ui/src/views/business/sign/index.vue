@@ -116,6 +116,11 @@
       <el-table-column label="姓名" align="center" prop="name"/>
       <el-table-column label="手机号码" align="center" prop="phone"/>
       <el-table-column label="身份证号码" align="center" prop="licence"/>
+      <el-table-column label="性别" align="center" prop="sex" >
+        <template slot-scope="scope">
+          <dict-tag :options="dict.type.sys_user_sex" :value="scope.row.sex" />
+        </template>
+      </el-table-column>
       <el-table-column label="微信" align="center" prop="wechat" />
       <el-table-column label="qq" align="center" prop="qq" />
       <el-table-column label="职业" align="center" prop="job"/>
@@ -194,6 +199,18 @@
           <el-col :span="6">
             <el-form-item label="身份证号码" prop="licence">
               <el-input v-model="form.licence" placeholder="请输入身份证号码"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="性别" prop="sex">
+              <el-select v-model="form.sex" placeholder="请选择性别">
+                <el-option
+                  v-for="dict in dict.type.sys_user_sex"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -322,7 +339,7 @@ export default {
       default: false,
     },
   },
-  dicts: ['dp_activity_sign','dp_educational_background','dp_marital_status'],
+  dicts: ['dp_activity_sign','dp_educational_background','dp_marital_status','sys_user_sex'],
   data() {
     return {
       // 遮罩层
@@ -363,6 +380,7 @@ export default {
         status: null,
         fee: null,
         sign: null,
+        sex:null,
       },
       // 表单参数
       form: {},
