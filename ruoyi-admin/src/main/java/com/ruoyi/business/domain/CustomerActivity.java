@@ -11,12 +11,13 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 报名对象 dp_rel_customer_activity
  *
  * @author hongru
- * @date 2024-06-15
+ * @date 2024-06-16
  */
 @ApiModel(value = "报名")
 public class CustomerActivity extends BaseEntity {
     private static final long serialVersionUID = 1L;
 
+    @Excel(name = "活动id")
     @ApiModelProperty(value = "活动id")
     private Long activityId;
 
@@ -31,6 +32,10 @@ public class CustomerActivity extends BaseEntity {
     @Excel(name = "姓名")
     @ApiModelProperty(value = "姓名")
     private String name;
+
+    @Excel(name = "性别")
+    @ApiModelProperty(value = "性别")
+    private String sex;
 
     @Excel(name = "手机号码")
     @ApiModelProperty(value = "手机号码")
@@ -104,6 +109,13 @@ public class CustomerActivity extends BaseEntity {
     public String getName() {
         return name;
     }
+    public void setSex(String sex) {
+        this.sex = sex;
+    }
+
+    public String getSex() {
+        return sex;
+    }
     public void setPhone(String phone) {
         this.phone = phone;
     }
@@ -118,7 +130,6 @@ public class CustomerActivity extends BaseEntity {
     public String getLicence() {
         return licence;
     }
-
     public void setMarry(String marry) {
         this.marry = marry;
     }
@@ -126,7 +137,6 @@ public class CustomerActivity extends BaseEntity {
     public String getMarry() {
         return marry;
     }
-
     public void setWechat(String wechat) {
         this.wechat = wechat;
     }
@@ -134,7 +144,6 @@ public class CustomerActivity extends BaseEntity {
     public String getWechat() {
         return wechat;
     }
-
     public void setQq(String qq) {
         this.qq = qq;
     }
@@ -187,11 +196,12 @@ public class CustomerActivity extends BaseEntity {
 
     @Override
     public String toString() {
-        return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
+        return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
                 .append("activityId", getActivityId())
                 .append("userId", getUserId())
                 .append("activityName", getActivityName())
                 .append("name", getName())
+                .append("sex", getSex())
                 .append("phone", getPhone())
                 .append("licence", getLicence())
                 .append("marry", getMarry())

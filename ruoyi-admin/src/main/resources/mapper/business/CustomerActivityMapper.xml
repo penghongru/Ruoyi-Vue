@@ -5,67 +5,51 @@
 <mapper namespace="com.ruoyi.business.mapper.CustomerActivityMapper">
 
     <resultMap type="CustomerActivity" id="CustomerActivityResult">
-        <result property="activityId" column="activity_id"/>
-        <result property="userId" column="user_id"/>
-        <result property="activityName" column="activity_name"/>
-        <result property="name" column="name"/>
-        <result property="phone" column="phone"/>
-        <result property="licence" column="licence"/>
-        <result property="marry" column="marry"/>
-        <result property="wechat" column="wechat"/>
-        <result property="qq" column="qq"/>
-        <result property="job" column="job"/>
-        <result property="edu" column="edu"/>
-        <result property="height" column="height"/>
-        <result property="status" column="status"/>
-        <result property="fee" column="fee"/>
-        <result property="sign" column="sign"/>
-        <result property="createBy" column="create_by"/>
-        <result property="createTime" column="create_time"/>
-        <result property="updateBy" column="update_by"/>
-        <result property="updateTime" column="update_time"/>
+        <result property="activityId"    column="activity_id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="activityName"    column="activity_name"    />
+        <result property="name"    column="name"    />
+        <result property="sex"    column="sex"    />
+        <result property="phone"    column="phone"    />
+        <result property="licence"    column="licence"    />
+        <result property="marry"    column="marry"    />
+        <result property="wechat"    column="wechat"    />
+        <result property="qq"    column="qq"    />
+        <result property="job"    column="job"    />
+        <result property="edu"    column="edu"    />
+        <result property="height"    column="height"    />
+        <result property="status"    column="status"    />
+        <result property="fee"    column="fee"    />
+        <result property="sign"    column="sign"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
     </resultMap>
 
     <sql id="selectCustomerActivityVo">
-        select activity_id,
-               user_id,
-               activity_name,
-               name,
-               phone,
-               licence,
-               marry,
-               wechat,
-               qq,
-               job,
-               edu,
-               height,
-               status,
-               fee,
-               sign,
-               create_by,
-               create_time,
-               update_by,
-               update_time
-        from dp_rel_customer_activity
+        select activity_id, user_id, activity_name, name, sex, phone, licence, marry, wechat, qq, job, edu, height, status, fee, sign, create_by, create_time, update_by, update_time from dp_rel_customer_activity
     </sql>
 
     <select id="selectCustomerActivityList" parameterType="CustomerActivity" resultMap="CustomerActivityResult">
         <include refid="selectCustomerActivityVo"/>
         <where>
-            <if test="userId != null ">and user_id = #{userId}</if>
-            <if test="activityName != null  and activityName != ''">and activity_name like concat('%', #{activityName}, '%')</if>
-            <if test="name != null  and name != ''">and name like concat('%', #{name}, '%')</if>
-            <if test="phone != null  and phone != ''">and phone = #{phone}</if>
-            <if test="licence != null  and licence != ''">and licence = #{licence}</if>
-            <if test="marry != null  and marry != ''">and marry = #{marry}</if>
-            <if test="wechat != null  and wechat != ''">and wechat = #{wechat}</if>
-            <if test="qq != null  and qq != ''">and qq = #{qq}</if>
-            <if test="job != null  and job != ''">and job = #{job}</if>
-            <if test="edu != null  and edu != ''">and edu = #{edu}</if>
-            <if test="height != null  and height != ''">and height = #{height}</if>
-            <if test="status != null  and status != ''">and status = #{status}</if>
-            <if test="fee != null  and fee != ''">and fee = #{fee}</if>
-            <if test="sign != null  and sign != ''">and sign = #{sign}</if>
+            <if test="activityId != null "> and activity_id = #{activityId}</if>
+            <if test="userId != null "> and user_id = #{userId}</if>
+            <if test="activityName != null  and activityName != ''"> and activity_name like concat('%', #{activityName}, '%')</if>
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="sex != null  and sex != ''"> and sex = #{sex}</if>
+            <if test="phone != null  and phone != ''"> and phone = #{phone}</if>
+            <if test="licence != null  and licence != ''"> and licence = #{licence}</if>
+            <if test="marry != null  and marry != ''"> and marry = #{marry}</if>
+            <if test="wechat != null  and wechat != ''"> and wechat = #{wechat}</if>
+            <if test="qq != null  and qq != ''"> and qq = #{qq}</if>
+            <if test="job != null  and job != ''"> and job = #{job}</if>
+            <if test="edu != null  and edu != ''"> and edu = #{edu}</if>
+            <if test="height != null  and height != ''"> and height = #{height}</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+            <if test="fee != null  and fee != ''"> and fee = #{fee}</if>
+            <if test="sign != null  and sign != ''"> and sign = #{sign}</if>
         </where>
         order by create_time,update_time desc
     </select>
@@ -82,6 +66,7 @@
             <if test="userId != null">user_id,</if>
             <if test="activityName != null">activity_name,</if>
             <if test="name != null">name,</if>
+            <if test="sex != null">sex,</if>
             <if test="phone != null">phone,</if>
             <if test="licence != null">licence,</if>
             <if test="marry != null">marry,</if>
@@ -103,6 +88,7 @@
             <if test="userId != null">#{userId},</if>
             <if test="activityName != null">#{activityName},</if>
             <if test="name != null">#{name},</if>
+            <if test="sex != null">#{sex},</if>
             <if test="phone != null">#{phone},</if>
             <if test="licence != null">#{licence},</if>
             <if test="marry != null">#{marry},</if>
@@ -127,6 +113,7 @@
             <if test="userId != null">user_id = #{userId},</if>
             <if test="activityName != null">activity_name = #{activityName},</if>
             <if test="name != null">name = #{name},</if>
+            <if test="sex != null">sex = #{sex},</if>
             <if test="phone != null">phone = #{phone},</if>
             <if test="licence != null">licence = #{licence},</if>
             <if test="marry != null">marry = #{marry},</if>
@@ -147,9 +134,7 @@
     </update>
 
     <delete id="deleteCustomerActivityByActivityId" parameterType="Long">
-        delete
-        from dp_rel_customer_activity
-        where activity_id = #{activityId}
+        delete from dp_rel_customer_activity where activity_id = #{activityId}
     </delete>
 
     <delete id="deleteCustomerActivityByActivityIds" parameterType="String">
