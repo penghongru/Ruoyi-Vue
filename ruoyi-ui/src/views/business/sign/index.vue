@@ -116,8 +116,19 @@
       <el-table-column label="姓名" align="center" prop="name"/>
       <el-table-column label="手机号码" align="center" prop="phone"/>
       <el-table-column label="身份证号码" align="center" prop="licence"/>
+      <el-table-column label="微信" align="center" prop="wechat" />
+      <el-table-column label="qq" align="center" prop="qq" />
       <el-table-column label="职业" align="center" prop="job"/>
-      <el-table-column label="学历" align="center" prop="edu"/>
+      <el-table-column label="学历" align="center" prop="edu">
+        <template slot-scope="scope">
+          <dict-tag :options="dict.type.dp_educational_background" :value="scope.row.edu" />
+        </template>
+      </el-table-column>
+      <el-table-column label="婚姻状况" align="center" prop="marry" >
+        <template slot-scope="scope">
+          <dict-tag :options="dict.type.dp_marital_status" :value="scope.row.marry" />
+        </template>
+      </el-table-column>
       <el-table-column label="身高" align="center" prop="height"/>
       <el-table-column label="报名状态:" align="center" prop="status" >
         <template slot-scope="scope">
@@ -186,23 +197,52 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
+            <el-form-item label="婚姻状况:" prop="marry">
+              <el-select v-model="form.marry" placeholder="请选择婚姻状况">
+                <el-option
+                  v-for="dict in dict.type.dp_marital_status"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="微信" prop="wechat">
+              <el-input v-model="form.wechat" placeholder="请输入微信" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="qq" prop="qq">
+              <el-input v-model="form.qq" placeholder="请输入qq" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
             <el-form-item label="职业" prop="job">
               <el-input v-model="form.job" placeholder="请输入职业"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="学历" prop="edu">
-              <el-input v-model="form.edu" placeholder="请输入学历"/>
+              <el-select v-model="form.edu" placeholder="请选择学历">
+                <el-option
+                  v-for="dict in dict.type.dp_educational_background"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="身高" prop="height">
-              <el-input v-model="form.height" placeholder="请输入身高"/>
+              <el-input type="number" v-model.number="form.height" min="0" placeholder="请输入身高"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="报名费用" prop="fee">
-              <el-input v-model="form.fee" placeholder="请输入报名费用"/>
+              <el-input type="number" v-model.number="form.fee" placeholder="请输入报名费用"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -282,7 +322,7 @@ export default {
       default: false,
     },
   },
-  dicts: ['dp_activity_sign'],
+  dicts: ['dp_activity_sign','dp_educational_background','dp_marital_status'],
   data() {
     return {
       // 遮罩层
@@ -309,13 +349,14 @@ export default {
       open: false,
       // 查询参数
       queryParams: {
-        pageNum: 1,
-        pageSize: 10,
         userId: null,
         activityName: null,
         name: null,
         phone: null,
         licence: null,
+        marry: null,
+        wechat: null,
+        qq: null,
         job: null,
         edu: null,
         height: null,
@@ -327,9 +368,24 @@ export default {
       form: {},
       // 表单校验
       rules: {
-        // userId: [
-        //   {required: true, message: "活动id不能为空", trigger: "blur"}
-        // ],
+        activityName: [
+          {required: true, message: "活动名称不能为空", trigger: "blur"}
+        ],
+        name: [
+          {required: true, message: "姓名不能为空", trigger: "blur"}
+        ],
+        phone: [
+          {required: true, message: "手机号码不能为空", trigger: "blur"}
+        ],
+        licence: [
+          {required: true, message: "身份证号码不能为空", trigger: "blur"}
+        ],
+        status: [
+          {required: true, message: "支付状态不能为空", trigger: "change"}
+        ],
+        marry: [
+          {required: true, message: "婚姻状况不能为空", trigger: "change"}
+        ],
       }
     };
   },
@@ -354,12 +410,14 @@ export default {
     // 表单重置
     reset() {
       this.form = {
-        activityId: null,
         userId: null,
         activityName: null,
         name: null,
         phone: null,
         licence: null,
+        marry: null,
+        wechat: null,
+        qq: null,
         job: null,
         edu: null,
         height: null,

@@ -74,7 +74,7 @@
 	import {
 		getUserInfor
 	} from '../../api/user.js'
-	import * from '../../utils/env.js'
+	import env from '../../utils/env.js'
 	export default {
 		data() {
 			return {

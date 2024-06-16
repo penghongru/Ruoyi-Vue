@@ -173,29 +173,14 @@
               </el-date-picker>
             </el-form-item>
           </el-col>
-          <el-col :span="24">
-            <el-form-item label="活动地址" prop="address">
-              <el-input v-model="form.address" type="textarea" placeholder="请输入内容"/>
-            </el-form-item>
-          </el-col>
           <el-col :span="6">
             <el-form-item label="咨询手机" prop="phone">
               <el-input v-model="form.phone" placeholder="请输入咨询手机"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
-            <el-form-item label="微信" prop="wechat">
-              <el-input v-model="form.wechat" placeholder="请输入微信"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="男士费用" prop="maleFee">
-              <el-input type="number" v-model="form.maleFee" placeholder="请输入男士费用"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="女士费用" prop="femaleFee">
-              <el-input type="number" v-model="form.femaleFee" placeholder="请输入女士费用"/>
+          <el-col :span="24">
+            <el-form-item label="活动地址" prop="address">
+              <el-input v-model="form.address" type="textarea" placeholder="请输入内容"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -210,6 +195,22 @@
               </el-select>
             </el-form-item>
           </el-col>
+          <el-col :span="6">
+            <el-form-item label="微信" prop="wechat">
+              <el-input v-model="form.wechat" placeholder="请输入微信"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="男士费用" prop="maleFee">
+              <el-input type="number" v-model.number="form.maleFee" placeholder="请输入男士费用"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="女士费用" prop="femaleFee">
+              <el-input type="number" v-model.number="form.femaleFee" placeholder="请输入女士费用"/>
+            </el-form-item>
+          </el-col>
+
           <el-col :span="24">
             <el-form-item label="活动内容" prop="content">
               <editor v-model="form.content" :min-height="192"/>
@@ -290,6 +291,9 @@ export default {
         wechat: [
           {required: true, message: "微信不能为空", trigger: "blur"}
         ],
+        type: [
+          {required: true, message: "类型不能为空", trigger: "change"}
+        ],
         content: [
           {required: true, message: "活动内容不能为空", trigger: "blur"}
         ],
@@ -298,7 +302,7 @@ export default {
   },
   created() {
     this.getList();
-    this.getJoinCustomer()
+    // this.getJoinCustomer()
   },
   methods: {
     /** 查询活动列表 */
@@ -422,13 +426,13 @@ export default {
         ...this.queryParams
       }, `activity_${new Date().getTime()}.xlsx`)
     },
-    getJoinCustomer(){
-      let arr = 1000000
-      getJoinCustomerList(arr).then(response=>{
-        let arr = response.data
-        console.log(arr)
-      })
-    },
+    // getJoinCustomer(){
+    //   let arr = 1000000
+    //   getJoinCustomerList(arr).then(response=>{
+    //     let arr = response.data
+    //     console.log(arr)
+    //   })
+    // },
   }
 };
 </script>
