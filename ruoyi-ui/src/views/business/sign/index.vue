@@ -509,7 +509,7 @@ export default {
     },
     /** 删除按钮操作 */
     handleDelete(row) {
-      const activityIds = row.activityId || this.ids;
+      const activityIds = row.userId || this.ids;
       this.$modal.confirm('是否确认删除报名编号为"' + activityIds + '"的数据项？').then(function () {
         return delSign(activityIds);
       }).then(() => {
