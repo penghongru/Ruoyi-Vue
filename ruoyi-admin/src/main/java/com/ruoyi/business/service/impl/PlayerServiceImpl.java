@@ -1,12 +1,11 @@
-package com.ruoyi.system.service.impl;
+package com.ruoyi.business.service.impl;
 
 import java.util.List;
-
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
-import com.ruoyi.system.mapper.PlayerMapper;
-import com.ruoyi.system.domain.Player;
-import com.ruoyi.system.service.IPlayerService;
+import com.ruoyi.business.mapper.PlayerMapper;
+import com.ruoyi.business.domain.Player;
+import com.ruoyi.business.service.IPlayerService;
 
 import javax.annotation.Resource;
 
@@ -14,9 +13,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 选手Service业务层处理
- *
+ * 
  * @author hongru
- * @date 2024-06-16
+ * @date 2024-06-18
  */
 @Service
 public class PlayerServiceImpl implements IPlayerService {
@@ -25,7 +24,7 @@ public class PlayerServiceImpl implements IPlayerService {
 
     /**
      * 查询选手
-     *
+     * 
      * @param playerId 选手主键
      * @return 选手
      */
@@ -36,7 +35,7 @@ public class PlayerServiceImpl implements IPlayerService {
 
     /**
      * 查询选手列表
-     *
+     * 
      * @param player 选手
      * @return 选手
      */
@@ -47,7 +46,7 @@ public class PlayerServiceImpl implements IPlayerService {
 
     /**
      * 新增选手
-     *
+     * 
      * @param player 选手
      * @return 结果
      */
@@ -66,7 +65,7 @@ public class PlayerServiceImpl implements IPlayerService {
 
     /**
      * 修改选手
-     *
+     * 
      * @param player 选手
      * @return 结果
      */
@@ -85,7 +84,7 @@ public class PlayerServiceImpl implements IPlayerService {
 
     /**
      * 批量删除选手
-     *
+     * 
      * @param playerIds 需要删除的选手主键
      * @return 结果
      */
@@ -96,7 +95,7 @@ public class PlayerServiceImpl implements IPlayerService {
 
     /**
      * 删除选手信息
-     *
+     * 
      * @param playerId 选手主键
      * @return 结果
      */

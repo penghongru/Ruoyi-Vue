@@ -1,4 +1,4 @@
-package com.ruoyi.system.domain;
+package com.ruoyi.business.domain;
 
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
@@ -11,7 +11,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 选手对象 tn_player
  *
  * @author hongru
- * @date 2024-06-16
+ * @date 2024-06-18
  */
 @ApiModel(value = "选手")
 public class Player extends BaseEntity {

@@ -1,19 +1,19 @@
-package com.ruoyi.system.service;
+package com.ruoyi.business.service;
 
 import java.util.List;
 
-import com.ruoyi.system.domain.Player;
+import com.ruoyi.business.domain.Player;
 
 /**
  * 选手Service接口
- *
+ * 
  * @author hongru
- * @date 2024-06-16
+ * @date 2024-06-18
  */
 public interface IPlayerService {
     /**
      * 查询选手
-     *
+     * 
      * @param playerId 选手主键
      * @return 选手
      */
@@ -21,7 +21,7 @@ public interface IPlayerService {
 
     /**
      * 查询选手列表
-     *
+     * 
      * @param player 选手
      * @return 选手集合
      */
@@ -29,7 +29,7 @@ public interface IPlayerService {
 
     /**
      * 新增选手
-     *
+     * 
      * @param player 选手
      * @return 结果
      */
@@ -45,7 +45,7 @@ public interface IPlayerService {
 
     /**
      * 修改选手
-     *
+     * 
      * @param player 选手
      * @return 结果
      */
@@ -61,7 +61,7 @@ public interface IPlayerService {
 
     /**
      * 批量删除选手
-     *
+     * 
      * @param playerIds 需要删除的选手主键集合
      * @return 结果
      */
@@ -69,7 +69,7 @@ public interface IPlayerService {
 
     /**
      * 删除选手信息
-     *
+     * 
      * @param playerId 选手主键
      * @return 结果
      */
