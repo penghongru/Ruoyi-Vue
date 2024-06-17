@@ -193,3 +193,5 @@ wx:
   appId: ''
   # 微信公众平台 appSecret
   appSecret: ''
+auto:
+  increase: 1.01

@@ -174,4 +174,8 @@ public class Constants
      * C端用户类型
      */
     public static final String USER_CUSTOMER_TYPE = "01";
+    /**
+     * 投票自动增长
+     */
+    public static final String NOTE_AUTO_INCREASE = "1";
 }
