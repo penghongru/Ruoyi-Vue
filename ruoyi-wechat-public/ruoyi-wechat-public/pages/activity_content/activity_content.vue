@@ -85,8 +85,9 @@
 					} else {
 						this.activityData = res.data
 						uni.navigateTo({
-							url: "/pages/registration_activity/registration_activity?activityId=" +
-								activityId
+
+							url: "/pages/disclaimer/disclaimer?activityId=" +
+								this.activityId
 
 						})
 					}

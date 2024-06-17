@@ -2,27 +2,35 @@
 	<view class="content">
 		<uni-card v-for="activity in activityList" :key="activity.activityId" @click="onCardClick(activity.activityId)"
 			style="width: 90%;height: 200px; background-image: url(../../static/bg_card.png); ">
-			<view style="display: flex;flex-direction: column;">
-				<text style="font-weight: bold;color: black;">{{ activity.title }}</text>
-				<view style="display: flex;flex-direction: row;">
-					<uni-icons type="calendar" style="margin-right: 5px;"></uni-icons>
-					<text style="font-size: 12px;">活动时间：{{ activity.startDate }} 至 {{ activity.endDate }}</text>
+			<view style="display: flex;flex-direction: column;position: relative;">
+				<text
+					style="font-weight: bold;color: black; font-size: 22px;margin-top: 10px;">{{ activity.title }}</text>
+				<view style="display: flex;flex-direction: row;margin-top: 10px;">
+					<uni-icons type="calendar" style="margin-right: 5px; "></uni-icons>
+					<text style="font-size: 16px;">活动时间：{{ activity.startDate }} 至 {{ activity.endDate }}</text>
 				</view>
-				<view style="display: flex;flex-direction: row;">
+				<view style="display: flex;flex-direction: row;margin-top: 4px;">
 					<uni-icons type="location" style="margin-right: 5px;"></uni-icons>
-					<text style="font-size: 12px;">活动地址：{{ activity.address }}</text>
+					<text style="font-size: 19px;">主办单位地址：{{ activity.address }}</text>
 				</view>
 				<view style="display: flex;flex-direction: row;">
-					<uni-icons type="phone" style="margin-right: 5px;"></uni-icons>
-					<text style="font-size: 12px;">咨询手机：{{ activity.phone }} 微信：{{ activity.wechat }}</text>
+					<uni-icons type="phone" style="margin-right: 5px;margin-top: 4px;"></uni-icons>
+					<text style="font-size: 19px; margin-top: 4px;">咨询手机：{{ activity.phone }}
+						微信：{{ activity.wechat }}</text>
 				</view>
 				<view style="display: flex;flex-direction: row;">
-					<uni-icons type="gear" style="margin-right: 5px;"></uni-icons>
-					<text style="font-size: 12px;">活动类型：{{ activity.type === '0' ? '室内活动' : '室外活动' }}</text>
+					<uni-icons type="gear" style="margin-right: 5px;margin-top: 4px;"></uni-icons>
+					<text
+						style="font-size: 19px;margin-top: 4px;">活动类型：{{ activity.type === '0' ? '室内活动' : '室外活动' }}</text>
 				</view>
 				<view style="display: flex;flex-direction: row;">
-					<uni-icons type="flag" style="margin-right: 5px;"></uni-icons>
-					<text style="font-size: 12px;">活动费用：男 ¥{{ activity.maleFee }}，女 ¥{{ activity.femaleFee }}</text>
+					<uni-icons type="flag" style="margin-right: 5px;margin-top: 4px;"></uni-icons>
+					<text style="font-size: 19px;margin-top: 4px;">活动费用：男 ¥{{ activity.maleFee }}，女
+						¥{{ activity.femaleFee }}</text>
+				</view>
+				<view style=" position: absolute; bottom: 0;
+        right: 0;">
+					<button type="primary" plain="true">马上报名</button>
 				</view>
 			</view>
 		</uni-card>

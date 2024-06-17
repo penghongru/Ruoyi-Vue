@@ -27,7 +27,7 @@
 					<uni-forms-item class="inButton" :required="true" label="身份证号" name="licenceNumber">
 						<uni-easyinput type="text" v-model="formData.licenceNumber" placeholder="请输入" />
 					</uni-forms-item>
-					<uni-forms-item class="inButton" label="微信" name="wechat">
+					<uni-forms-item class="inButton" :required="true" label="微信" name="wechat">
 						<uni-easyinput type="text" v-model="formData.wechat" placeholder="请输入" />
 					</uni-forms-item>
 					<uni-forms-item class="inButton" label="QQ" name="qq">
@@ -128,6 +128,13 @@
 							}
 						]
 					},
+					wechat: {
+						rules: [{
+							required: true,
+							errorMessage: '请输入微信'
+						}]
+					},
+
 					phonenumber: {
 						rules: [{
 							required: true,
