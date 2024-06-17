@@ -28,23 +28,28 @@
 				       1、本协议一式两份，甲乙双方各持一份，具有同等法律效力。
 				       2、本协议的签订、生效、解释、争议和解决均适用于中国法律，本协议自双方签订后视为已知悉并产生法律效应。
 				        3、本协议未尽事宜由甲乙双方协商解决，双方同意一致修改、补充内容作为本协议的补充条款。
+				     		<view
+				     			style="width: 80vw;padding: 10px 10px 10px 10px;display: flex; justify-content: center;align-items: center;">		
+												<view><checkbox-group @change="onAgreeChange">
+																				<label>
+																					<checkbox :checked="agree" color="#000" style="transform:scale(0.7)" />
+																				</label>
+																			</checkbox-group>
+												</view>
+										
+				     			<view style="font-size: 12px;color: #4ac6ff;">我已同意并知悉</view>
 				     		
-							<view style="width: 50vw;">
-								<button @click="onPayment">付款</button>
+				     		</view>
+							<view style="width: 100%;display: flex;margin-top: -75px;
+    align-items: center;">
+								<button style="width: 200px;background-color: #ab47bc;
+		color: whitesmoke;
+		border-radius: 15px;" @click="onPayment">参加</button>
 							</view>
 								</pre>
 		</view>
 
-		<view
-			style="width: 80vw;padding: 10px 10px 10px 10px;display: flex;flex-direction: row;justify-content: center;text-align: center;margin-left: 30vw;">
-			<checkbox-group @change="onAgreeChange">
-				<label>
-					<checkbox :checked="agree" color="#3effb5" style="transform:scale(0.7)" />
-				</label>
-			</checkbox-group>
-			<view style="font-size: 12px;color: #4ac6ff;">我已同意并知悉</view>
 
-		</view>
 	</view>
 </template>
 
@@ -52,6 +57,9 @@
 	import {
 		getActivityContent
 	} from '../../api/activity.js';
+	import {
+		isNull
+	} from '../../utils/verify.js'
 	export default {
 		data() {
 			return {
@@ -74,7 +82,8 @@
 				this.agree = event.detail.value[0];
 			},
 			onPayment() {
-				if (this.agree === false) {
+
+				if (this.agree === false || this.agree === undefined) {
 					uni.showToast({
 						title: '请勾选协议',
 						duration: 1000
@@ -94,7 +103,7 @@
 <style scoped>
 	.currBox {
 		height: 80vh;
-		width: 80vw;
+		width: 100vw;
 		font-size: 20px;
 		text-align: center;
 		white-space: pre-line
