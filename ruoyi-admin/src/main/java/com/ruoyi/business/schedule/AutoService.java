@@ -6,6 +6,7 @@ import com.ruoyi.business.mapper.NoteMapper;
 import com.ruoyi.business.service.IPlayerService;
 import com.ruoyi.common.constant.Constants;
 import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.system.service.ISysConfigService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,16 +17,19 @@ import java.util.stream.Collectors;
 @Component("autoService")
 public class AutoService {
 
-    @Value("${auto.increase}")
-    private double increaseUnit;
-
+    @Resource
+    private ISysConfigService configService;
     @Resource
     private NoteMapper noteMapper;
     @Resource
     private IPlayerService playerService;
 
+    /**
+     * 自动投票定时任务
+     */
     @Transactional
     public void increaseFakeNote() {
+        String increaseUnit = configService.selectConfigByKey("tn_auto_increase_unit");
         playerService.updatePlayerBatch(StreamUtil.of(noteMapper.selectNoteList(new Note()))
                 .filter(note -> Constants.NOTE_AUTO_INCREASE.equals(note.getIsAuto()))
                 .flatMap(note -> {
@@ -34,13 +38,13 @@ public class AutoService {
                     return StreamUtil.of(playerService.selectPlayerList(query));
                 })
                 .peek(player -> {
-                    player.setFakeNote(increaseFakeNote(player.getFakeNote()));
+                    player.setFakeNote(increaseFakeNote(Double.parseDouble(increaseUnit), player.getFakeNote()));
                 })
                 .collect(Collectors.toList()));
     }
 
 
-    private double increaseFakeNote(double fakeNote) {
+    private double increaseFakeNote(double increaseUnit, double fakeNote) {
         return fakeNote * increaseUnit + (int) (Math.random() * 10);
     }
 
