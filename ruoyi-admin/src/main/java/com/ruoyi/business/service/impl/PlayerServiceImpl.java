@@ -1,6 +1,10 @@
 package com.ruoyi.business.service.impl;
 
 import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+import com.ruoyi.business.domain.wrapper.PlayerWrapper;
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.business.mapper.PlayerMapper;
@@ -40,8 +44,11 @@ public class PlayerServiceImpl implements IPlayerService {
      * @return 选手
      */
     @Override
-    public List<Player> selectPlayerList(Player player) {
-        return playerMapper.selectPlayerList(player);
+    public List<PlayerWrapper> selectPlayerList(Player player) {
+        return StreamUtil.of(playerMapper.selectPlayerList(player))
+                .map(PlayerWrapper::new)
+                .peek(wrapper -> wrapper.setRealNote(playerMapper.countNote(player)))
+                .collect(Collectors.toList());
     }
 
     /**

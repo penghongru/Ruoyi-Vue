@@ -25,6 +25,14 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
+      <el-form-item label="虚构投票" prop="fakeNote">
+        <el-input
+          v-model="queryParams.fakeNote"
+          placeholder="请输入虚构投票"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -91,6 +99,7 @@
       <el-table-column label="选手介绍" align="center" prop="introduce"/>
       <el-table-column label="备注" align="center" prop="remark"/>
       <el-table-column label="选手状态: 0-正常;1-取消投票资格;2-禁止钻石投票;3-禁止普通投票" align="center" prop="status"/>
+      <el-table-column label="虚构投票" align="center" prop="fakeNote"/>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -142,6 +151,9 @@
         <el-form-item label="备注" prop="remark">
           <el-input v-model="form.remark" type="textarea" placeholder="请输入内容"/>
         </el-form-item>
+        <el-form-item label="虚构投票" prop="fakeNote">
+          <el-input v-model="form.fakeNote" placeholder="请输入虚构投票"/>
+        </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
@@ -186,6 +198,7 @@ export default {
         face: null,
         introduce: null,
         status: null,
+        fakeNote: null,
       },
       // 表单参数
       form: {},
@@ -226,6 +239,7 @@ export default {
         introduce: null,
         remark: null,
         status: null,
+        fakeNote: null,
         createBy: null,
         createTime: null,
         updateBy: null,

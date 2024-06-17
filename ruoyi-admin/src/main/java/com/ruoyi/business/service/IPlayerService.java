@@ -1,8 +1,8 @@
 package com.ruoyi.business.service;
 
 import java.util.List;
-
 import com.ruoyi.business.domain.Player;
+import com.ruoyi.business.domain.wrapper.PlayerWrapper;
 
 /**
  * 选手Service接口
@@ -25,7 +25,7 @@ public interface IPlayerService {
      * @param player 选手
      * @return 选手集合
      */
-    List<Player> selectPlayerList(Player player);
+    List<PlayerWrapper> selectPlayerList(Player player);
 
     /**
      * 新增选手

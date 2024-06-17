@@ -1,6 +1,7 @@
 package com.ruoyi.business.controller;
 
 import com.ruoyi.business.domain.Player;
+import com.ruoyi.business.domain.wrapper.PlayerWrapper;
 import com.ruoyi.business.service.IPlayerService;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
@@ -38,7 +39,7 @@ public class PlayerController extends BaseController {
     @GetMapping("/list")
     public TableDataInfo list(Player player) {
         startPage();
-        List<Player> list = playerService.selectPlayerList(player);
+        List<PlayerWrapper> list = playerService.selectPlayerList(player);
         return getDataTable(list);
     }
 
@@ -47,8 +48,8 @@ public class PlayerController extends BaseController {
     @Log(title = "选手", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, Player player) {
-        List<Player> list = playerService.selectPlayerList(player);
-        ExcelUtil<Player> util = new ExcelUtil<Player>(Player.class);
+        List<PlayerWrapper> list = playerService.selectPlayerList(player);
+        ExcelUtil<PlayerWrapper> util = new ExcelUtil<>(PlayerWrapper.class);
         util.exportExcel(response, list, "选手数据");
     }
 

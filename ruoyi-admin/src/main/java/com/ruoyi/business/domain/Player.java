@@ -1,11 +1,11 @@
 package com.ruoyi.business.domain;
 
-import org.apache.commons.lang3.builder.ToStringBuilder;
-import org.apache.commons.lang3.builder.ToStringStyle;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import org.apache.commons.lang3.builder.ToStringBuilder;
+import org.apache.commons.lang3.builder.ToStringStyle;
 
 /**
  * 选手对象 tn_player
@@ -43,6 +43,10 @@ public class Player extends BaseEntity {
     @Excel(name = "选手状态: 0-正常;1-取消投票资格;2-禁止钻石投票;3-禁止普通投票")
     @ApiModelProperty(value = "选手状态: 0-正常;1-取消投票资格;2-禁止钻石投票;3-禁止普通投票")
     private String status;
+
+    @Excel(name = "虚构投票")
+    @ApiModelProperty(value = "虚构投票")
+    private Double fakeNote;
 
     public void setPlayerId(Long playerId) {
         this.playerId = playerId;
@@ -100,6 +104,14 @@ public class Player extends BaseEntity {
         return status;
     }
 
+    public void setFakeNote(Double fakeNote) {
+        this.fakeNote = fakeNote;
+    }
+
+    public Double getFakeNote() {
+        return fakeNote;
+    }
+
     @Override
     public String toString() {
         return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
@@ -111,6 +123,7 @@ public class Player extends BaseEntity {
                 .append("introduce", getIntroduce())
                 .append("remark", getRemark())
                 .append("status", getStatus())
+                .append("fakeNote", getFakeNote())
                 .append("createBy", getCreateBy())
                 .append("createTime", getCreateTime())
                 .append("updateBy", getUpdateBy())

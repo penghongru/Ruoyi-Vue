@@ -1,8 +1,8 @@
 package com.ruoyi.business.mapper;
 
 import java.util.List;
-
 import com.ruoyi.business.domain.Player;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 选手Mapper接口
@@ -58,4 +58,6 @@ public interface PlayerMapper {
      * @return 结果
      */
     int deletePlayerByPlayerIds(Long[] playerIds);
+
+    int countNote(@Param("player") Player player);
 }
