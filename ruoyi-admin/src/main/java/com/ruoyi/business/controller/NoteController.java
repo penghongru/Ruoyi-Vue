@@ -5,6 +5,7 @@ import java.util.List;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 
+import com.ruoyi.business.domain.wrapper.NoteWrapper;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -45,7 +46,7 @@ public class NoteController extends BaseController {
     @GetMapping("/list")
     public TableDataInfo list(Note note) {
         startPage();
-        List<Note> list = noteService.selectNoteList(note);
+        List<NoteWrapper> list = noteService.selectNoteList(note);
         return getDataTable(list);
     }
 
@@ -54,8 +55,8 @@ public class NoteController extends BaseController {
     @Log(title = "投票", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, Note note) {
-        List<Note> list = noteService.selectNoteList(note);
-        ExcelUtil<Note> util = new ExcelUtil<Note>(Note.class);
+        List<NoteWrapper> list = noteService.selectNoteList(note);
+        ExcelUtil<NoteWrapper> util = new ExcelUtil<NoteWrapper>(NoteWrapper.class);
         util.exportExcel(response, list, "投票数据");
     }
 

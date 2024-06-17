@@ -3,6 +3,7 @@ package com.ruoyi.business.service;
 import java.util.List;
 
 import com.ruoyi.business.domain.Note;
+import com.ruoyi.business.domain.wrapper.NoteWrapper;
 
 /**
  * 投票Service接口
@@ -25,7 +26,7 @@ public interface INoteService {
      * @param note 投票
      * @return 投票集合
      */
-    List<Note> selectNoteList(Note note);
+    List<NoteWrapper> selectNoteList(Note note);
 
     /**
      * 新增投票

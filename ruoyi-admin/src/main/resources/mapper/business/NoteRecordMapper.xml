@@ -58,6 +58,16 @@
         <include refid="selectNoteRecordVo"/>
         where record_id = #{recordId}
     </select>
+    <select id="sumDiamond" resultType="java.lang.Double">
+        select sum(diamond_count)
+        from tn_note_record
+        where note_id = #{query.noteId}
+    </select>
+    <select id="countRealNote" resultType="java.lang.Double">
+        select count(0)
+        from tn_note_record
+        where note_id = #{query.noteId}
+    </select>
 
     <insert id="insertNoteRecord" parameterType="NoteRecord" useGeneratedKeys="true" keyProperty="recordId">
         insert into tn_note_record

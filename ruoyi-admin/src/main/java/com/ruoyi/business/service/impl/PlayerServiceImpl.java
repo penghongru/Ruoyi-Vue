@@ -4,7 +4,10 @@ import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import com.ruoyi.business.domain.NoteRecord;
 import com.ruoyi.business.domain.wrapper.PlayerWrapper;
+import com.ruoyi.business.mapper.NoteRecordMapper;
+import com.ruoyi.common.utils.DateUtils;
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.business.mapper.PlayerMapper;
@@ -25,6 +28,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class PlayerServiceImpl implements IPlayerService {
     @Resource
     private PlayerMapper playerMapper;
+    @Resource
+    private NoteRecordMapper recordMapper;
 
     /**
      * 查询选手
@@ -47,7 +52,20 @@ public class PlayerServiceImpl implements IPlayerService {
     public List<PlayerWrapper> selectPlayerList(Player player) {
         return StreamUtil.of(playerMapper.selectPlayerList(player))
                 .map(PlayerWrapper::new)
-                .peek(wrapper -> wrapper.setRealNote(playerMapper.countNote(player)))
+                .peek(wrapper -> {
+                    NoteRecord query = new NoteRecord();
+                    query.setPlayerId(wrapper.getPlayerId());
+                    query.setNoteId(wrapper.getNoteId());
+                    List<NoteRecord> noteRecords = recordMapper.selectNoteRecordList(query);
+                    wrapper.setRealNote(StreamUtil.of(noteRecords).count());
+                    wrapper.setTotalDiamond(StreamUtil.of(noteRecords).mapToDouble(NoteRecord::getDiamondCount).sum());
+                    wrapper.setTodayDiamond(
+                            StreamUtil.of(noteRecords)
+                                    .filter(record -> DateUtils.isToday(record.getCreateTime().getTime()))
+                                    .mapToDouble(NoteRecord::getDiamondCount)
+                                    .sum()
+                    );
+                })
                 .collect(Collectors.toList());
     }
 

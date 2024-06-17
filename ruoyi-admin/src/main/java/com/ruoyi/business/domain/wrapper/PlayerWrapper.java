@@ -15,11 +15,31 @@ public class PlayerWrapper extends Player {
     @Excel(name = "真实得票")
     private double realNote;
 
+    private double totalDiamond;
+
+    private double todayDiamond;
+
     public double getRealNote() {
         return realNote;
     }
 
     public void setRealNote(double realNote) {
         this.realNote = realNote;
+    }
+
+    public double getTotalDiamond() {
+        return totalDiamond;
+    }
+
+    public void setTotalDiamond(double totalDiamond) {
+        this.totalDiamond = totalDiamond;
+    }
+
+    public double getTodayDiamond() {
+        return todayDiamond;
+    }
+
+    public void setTodayDiamond(double todayDiamond) {
+        this.todayDiamond = todayDiamond;
     }
 }

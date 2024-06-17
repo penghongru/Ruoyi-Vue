@@ -3,6 +3,7 @@ package com.ruoyi.business.mapper;
 import java.util.List;
 
 import com.ruoyi.business.domain.NoteRecord;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 投票记录Mapper接口
@@ -58,4 +59,8 @@ public interface NoteRecordMapper {
      * @return 结果
      */
     int deleteNoteRecordByRecordIds(Long[] recordIds);
+
+    double sumDiamond(@Param("query") NoteRecord query);
+
+    double countRealNote(@Param("query") NoteRecord query);
 }
