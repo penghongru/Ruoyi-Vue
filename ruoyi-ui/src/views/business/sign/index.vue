@@ -1,6 +1,14 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+      <el-form-item label="活动id" prop="activityId" v-show="false">
+        <el-input
+          v-model="queryParams.activityId"
+          placeholder="请输入活动id"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
       <el-form-item label="活动id" prop="userId" v-show="false">
         <el-input
           v-model="queryParams.userId"
@@ -33,7 +41,7 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="身份证号码" prop="licence">
+      <el-form-item label="身份证" prop="licence">
         <el-input
           v-model="queryParams.licence"
           placeholder="请输入身份证号码"
@@ -109,33 +117,28 @@
 
     <el-table v-loading="loading" :data="signList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center"/>
-
-      <el-table-column label="No." align="center" prop="activityId"/>
-<!--      <el-table-column label="活动id" align="center" prop="userId"/>-->
       <el-table-column label="活动名称" align="center" prop="activityName"/>
       <el-table-column label="姓名" align="center" prop="name"/>
-      <el-table-column label="手机号码" align="center" prop="phone"/>
-      <el-table-column label="身份证号码" align="center" prop="licence"/>
-      <el-table-column label="性别" align="center" prop="sex" >
+      <el-table-column label="性别" align="center" prop="sex">
         <template slot-scope="scope">
-          <dict-tag :options="dict.type.sys_user_sex" :value="scope.row.sex" />
+          <dict-tag :options="dict.type.sys_user_sex" :value="scope.row.sex"/>
         </template>
       </el-table-column>
-      <el-table-column label="微信" align="center" prop="wechat" />
-      <el-table-column label="qq" align="center" prop="qq" />
+      <el-table-column label="微信" align="center" prop="wechat"/>
+      <el-table-column label="qq" align="center" prop="qq"/>
       <el-table-column label="职业" align="center" prop="job"/>
       <el-table-column label="学历" align="center" prop="edu">
         <template slot-scope="scope">
-          <dict-tag :options="dict.type.dp_educational_background" :value="scope.row.edu" />
+          <dict-tag :options="dict.type.dp_educational_background" :value="scope.row.edu"/>
         </template>
       </el-table-column>
-      <el-table-column label="婚姻状况" align="center" prop="marry" >
+      <el-table-column label="婚姻状况" align="center" prop="marry">
         <template slot-scope="scope">
-          <dict-tag :options="dict.type.dp_marital_status" :value="scope.row.marry" />
+          <dict-tag :options="dict.type.dp_marital_status" :value="scope.row.marry"/>
         </template>
       </el-table-column>
       <el-table-column label="身高" align="center" prop="height"/>
-      <el-table-column label="报名状态:" align="center" prop="status" >
+      <el-table-column label="报名状态:" align="center" prop="status">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.dp_activity_sign" :value="scope.row.status" @click.native="onStatus(scope.row)"/>
         </template>
@@ -176,11 +179,11 @@
     <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
-<!--          <el-col :span="6">-->
-<!--            <el-form-item label="活动id" prop="userId">-->
-<!--              <el-input v-model="form.userId" placeholder="请输入活动id"/>-->
-<!--            </el-form-item>-->
-<!--          </el-col>-->
+          <!--          <el-col :span="6">-->
+          <!--            <el-form-item label="活动id" prop="userId">-->
+          <!--              <el-input v-model="form.userId" placeholder="请输入活动id"/>-->
+          <!--            </el-form-item>-->
+          <!--          </el-col>-->
           <el-col :span="6">
             <el-form-item label="活动名称" prop="activityName">
               <el-input v-model="form.activityName" placeholder="请输入活动名称"/>
@@ -227,12 +230,12 @@
           </el-col>
           <el-col :span="6">
             <el-form-item label="微信" prop="wechat">
-              <el-input v-model="form.wechat" placeholder="请输入微信" />
+              <el-input v-model="form.wechat" placeholder="请输入微信"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="qq" prop="qq">
-              <el-input v-model="form.qq" placeholder="请输入qq" />
+              <el-input v-model="form.qq" placeholder="请输入qq"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -291,16 +294,16 @@
       :visible.sync="dialog.updateState"
       width="50%"
       append-to-body
-      >
-      <el-form :model="form"  label-width="100px">
+    >
+      <el-form :model="form" label-width="100px">
         <el-row :gutter="10">
           <el-col :span="6">
-            <el-form-item label="活动名称" prop="activityName" >
-              <el-input v-model="form.activityName" :disabled="true" />
+            <el-form-item label="活动名称" prop="activityName">
+              <el-input v-model="form.activityName" :disabled="true"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="姓名" prop="name" >
+            <el-form-item label="姓名" prop="name">
               <el-input v-model="form.name" :disabled="true"/>
             </el-form-item>
           </el-col>
@@ -320,7 +323,7 @@
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitStatus">确 定</el-button>
-        <el-button  @click="cancelStatus">取 消</el-button>
+        <el-button @click="cancelStatus">取 消</el-button>
       </div>
 
     </el-dialog>
@@ -328,7 +331,7 @@
 </template>
 
 <script>
-import {listSign, getSign, delSign, addSign, updateSign} from "@/api/business/sign";
+import {addSign, delSign, getSign, listSign, updateSign} from "@/api/business/sign";
 
 export default {
   name: "Sign",
@@ -339,15 +342,15 @@ export default {
       default: false,
     },
   },
-  dicts: ['dp_activity_sign','dp_educational_background','dp_marital_status','sys_user_sex'],
+  dicts: ['dp_activity_sign', 'dp_educational_background', 'dp_marital_status', 'sys_user_sex'],
   data() {
     return {
       // 遮罩层
       loading: true,
       dialog: {
-        updateState:false
+        updateState: false
       },
-      registrationStatus:null,
+      registrationStatus: null,
       // 选中数组
       ids: [],
       // 非单个禁用
@@ -366,9 +369,13 @@ export default {
       open: false,
       // 查询参数
       queryParams: {
+        pageNum: 1,
+        pageSize: 10,
+        activityId: null,
         userId: null,
         activityName: null,
         name: null,
+        sex: null,
         phone: null,
         licence: null,
         marry: null,
@@ -380,7 +387,6 @@ export default {
         status: null,
         fee: null,
         sign: null,
-        sex:null,
       },
       // 表单参数
       form: {},
@@ -428,9 +434,12 @@ export default {
     // 表单重置
     reset() {
       this.form = {
+        relId: null,
+        activityId: null,
         userId: null,
         activityName: null,
         name: null,
+        sex: null,
         phone: null,
         licence: null,
         marry: null,
@@ -461,7 +470,7 @@ export default {
     },
     // 多选框选中数据
     handleSelectionChange(selection) {
-      this.ids = selection.map(item => item.activityId)
+      this.ids = selection.map(item => item.relId)
       this.single = selection.length !== 1
       this.multiple = !selection.length
     },
@@ -480,8 +489,8 @@ export default {
     /** 修改按钮操作 */
     handleUpdate(row) {
       this.reset();
-      const activityId = row.activityId || this.ids
-      getSign(activityId).then(response => {
+      const relId = row.relId || this.ids
+      getSign(relId).then(response => {
         this.form = response.data;
         this.open = true;
         this.title = "修改报名";
@@ -491,7 +500,7 @@ export default {
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
-          if (this.form.activityId != null) {
+          if (this.form.relId != null) {
             updateSign(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");
               this.open = false;
@@ -509,9 +518,9 @@ export default {
     },
     /** 删除按钮操作 */
     handleDelete(row) {
-      const activityIds = row.activityId || this.ids;
-      this.$modal.confirm('是否确认删除报名编号为"' + activityIds + '"的数据项？').then(function () {
-        return delSign(activityIds);
+      const relIds = row.relId || this.ids;
+      this.$modal.confirm('是否确认删除报名编号为"' + relIds + '"的数据项？').then(function () {
+        return delSign(relIds);
       }).then(() => {
         this.getList();
         this.$modal.msgSuccess("删除成功");
@@ -524,13 +533,13 @@ export default {
         ...this.queryParams
       }, `sign_${new Date().getTime()}.xlsx`)
     },
-    onStatus(row){
+    onStatus(row) {
       this.form = row
       this.registrationStatus = row.status
       this.dialog.updateState = true
 
     },
-    submitStatus(){
+    submitStatus() {
       if (this.form.activityId != null) {
         this.form.status = this.registrationStatus
         updateSign(this.form).then(response => {
@@ -540,11 +549,10 @@ export default {
         });
       }
     },
-    cancelStatus(){
+    cancelStatus() {
       this.dialog.updateState = false;
       this.reset();
     },
-
   }
 };
 </script>

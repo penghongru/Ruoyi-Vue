@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
-        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ruoyi.business.mapper.CustomerActivityMapper">
-
+    
     <resultMap type="CustomerActivity" id="CustomerActivityResult">
+        <result property="relId"    column="rel_id"    />
         <result property="activityId"    column="activity_id"    />
         <result property="userId"    column="user_id"    />
         <result property="activityName"    column="activity_name"    />
@@ -28,12 +29,12 @@
     </resultMap>
 
     <sql id="selectCustomerActivityVo">
-        select activity_id, user_id, activity_name, name, sex, phone, licence, marry, wechat, qq, job, edu, height, status, fee, sign, create_by, create_time, update_by, update_time from dp_rel_customer_activity
+        select rel_id, activity_id, user_id, activity_name, name, sex, phone, licence, marry, wechat, qq, job, edu, height, status, fee, sign, create_by, create_time, update_by, update_time from dp_rel_customer_activity
     </sql>
 
     <select id="selectCustomerActivityList" parameterType="CustomerActivity" resultMap="CustomerActivityResult">
         <include refid="selectCustomerActivityVo"/>
-        <where>
+        <where>  
             <if test="activityId != null "> and activity_id = #{activityId}</if>
             <if test="userId != null "> and user_id = #{userId}</if>
             <if test="activityName != null  and activityName != ''"> and activity_name like concat('%', #{activityName}, '%')</if>
@@ -53,15 +54,16 @@
         </where>
         order by create_time,update_time desc
     </select>
-
-    <select id="selectCustomerActivityByActivityId" parameterType="Long" resultMap="CustomerActivityResult">
+    
+    <select id="selectCustomerActivityByRelId" parameterType="Long" resultMap="CustomerActivityResult">
         <include refid="selectCustomerActivityVo"/>
-        where activity_id = #{activityId}
+        where rel_id = #{relId}
     </select>
-
+        
     <insert id="insertCustomerActivity" parameterType="CustomerActivity">
         insert into dp_rel_customer_activity
         <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="relId != null">rel_id,</if>
             <if test="activityId != null">activity_id,</if>
             <if test="userId != null">user_id,</if>
             <if test="activityName != null">activity_name,</if>
@@ -82,8 +84,9 @@
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
             <if test="updateTime != null">update_time,</if>
-        </trim>
+         </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="relId != null">#{relId},</if>
             <if test="activityId != null">#{activityId},</if>
             <if test="userId != null">#{userId},</if>
             <if test="activityName != null">#{activityName},</if>
@@ -104,12 +107,13 @@
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
-        </trim>
+         </trim>
     </insert>
 
     <update id="updateCustomerActivity" parameterType="CustomerActivity">
         update dp_rel_customer_activity
         <trim prefix="SET" suffixOverrides=",">
+            <if test="activityId != null">activity_id = #{activityId},</if>
             <if test="userId != null">user_id = #{userId},</if>
             <if test="activityName != null">activity_name = #{activityName},</if>
             <if test="name != null">name = #{name},</if>
@@ -130,17 +134,17 @@
             <if test="updateBy != null">update_by = #{updateBy},</if>
             <if test="updateTime != null">update_time = #{updateTime},</if>
         </trim>
-        where activity_id = #{activityId}
+        where rel_id = #{relId}
     </update>
 
-    <delete id="deleteCustomerActivityByActivityId" parameterType="Long">
-        delete from dp_rel_customer_activity where activity_id = #{activityId}
+    <delete id="deleteCustomerActivityByRelId" parameterType="Long">
+        delete from dp_rel_customer_activity where rel_id = #{relId}
     </delete>
 
-    <delete id="deleteCustomerActivityByActivityIds" parameterType="String">
-        delete from dp_rel_customer_activity where activity_id in
-        <foreach item="activityId" collection="array" open="(" separator="," close=")">
-            #{activityId}
+    <delete id="deleteCustomerActivityByRelIds" parameterType="String">
+        delete from dp_rel_customer_activity where rel_id in 
+        <foreach item="relId" collection="array" open="(" separator="," close=")">
+            #{relId}
         </foreach>
     </delete>
 </mapper>

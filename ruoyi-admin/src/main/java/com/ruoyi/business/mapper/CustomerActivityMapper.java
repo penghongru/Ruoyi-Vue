@@ -7,16 +7,16 @@ import com.ruoyi.business.domain.CustomerActivity;
  * 报名Mapper接口
  * 
  * @author hongru
- * @date 2024-06-14
+ * @date 2024-06-17
  */
 public interface CustomerActivityMapper {
     /**
      * 查询报名
      * 
-     * @param activityId 报名主键
+     * @param relId 报名主键
      * @return 报名
      */
-    CustomerActivity selectCustomerActivityByActivityId(Long activityId);
+    CustomerActivity selectCustomerActivityByRelId(Long relId);
 
     /**
      * 查询报名列表
@@ -45,16 +45,16 @@ public interface CustomerActivityMapper {
     /**
      * 删除报名
      * 
-     * @param activityId 报名主键
+     * @param relId 报名主键
      * @return 结果
      */
-    int deleteCustomerActivityByActivityId(Long activityId);
+    int deleteCustomerActivityByRelId(Long relId);
 
     /**
      * 批量删除报名
      * 
-     * @param activityIds 需要删除的数据主键集合
+     * @param relIds 需要删除的数据主键集合
      * @return 结果
      */
-    int deleteCustomerActivityByActivityIds(Long[] activityIds);
+    int deleteCustomerActivityByRelIds(Long[] relIds);
 }

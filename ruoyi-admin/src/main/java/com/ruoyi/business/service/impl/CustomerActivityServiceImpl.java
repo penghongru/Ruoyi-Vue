@@ -17,7 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
  * 报名Service业务层处理
  * 
  * @author hongru
- * @date 2024-06-14
+ * @date 2024-06-17
  */
 @Service
 public class CustomerActivityServiceImpl implements ICustomerActivityService {
@@ -29,12 +29,12 @@ public class CustomerActivityServiceImpl implements ICustomerActivityService {
     /**
      * 查询报名
      * 
-     * @param activityId 报名主键
+     * @param relId 报名主键
      * @return 报名
      */
     @Override
-    public CustomerActivity selectCustomerActivityByActivityId(Long activityId) {
-        return customerActivityMapper.selectCustomerActivityByActivityId(activityId);
+    public CustomerActivity selectCustomerActivityByRelId(Long relId) {
+        return customerActivityMapper.selectCustomerActivityByRelId(relId);
     }
 
     /**
@@ -92,22 +92,22 @@ public class CustomerActivityServiceImpl implements ICustomerActivityService {
     /**
      * 批量删除报名
      * 
-     * @param activityIds 需要删除的报名主键
+     * @param relIds 需要删除的报名主键
      * @return 结果
      */
     @Override
-    public int deleteCustomerActivityByActivityIds(Long[] activityIds) {
-        return customerActivityMapper.deleteCustomerActivityByActivityIds(activityIds);
+    public int deleteCustomerActivityByRelIds(Long[] relIds) {
+        return customerActivityMapper.deleteCustomerActivityByRelIds(relIds);
     }
 
     /**
      * 删除报名信息
      * 
-     * @param activityId 报名主键
+     * @param relId 报名主键
      * @return 结果
      */
     @Override
-    public int deleteCustomerActivityByActivityId(Long activityId) {
-        return customerActivityMapper.deleteCustomerActivityByActivityId(activityId);
+    public int deleteCustomerActivityByRelId(Long relId) {
+        return customerActivityMapper.deleteCustomerActivityByRelId(relId);
     }
 }

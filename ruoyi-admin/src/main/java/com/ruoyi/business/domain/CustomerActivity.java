@@ -9,13 +9,16 @@ import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
  * 报名对象 dp_rel_customer_activity
- *
+ * 
  * @author hongru
- * @date 2024-06-16
+ * @date 2024-06-17
  */
 @ApiModel(value = "报名")
 public class CustomerActivity extends BaseEntity {
     private static final long serialVersionUID = 1L;
+
+    @ApiModelProperty(value = "报名id")
+    private Long relId;
 
     @Excel(name = "活动id")
     @ApiModelProperty(value = "活动id")
@@ -81,6 +84,13 @@ public class CustomerActivity extends BaseEntity {
     @ApiModelProperty(value = "是否签到")
     private String sign;
 
+    public void setRelId(Long relId) {
+        this.relId = relId;
+    }
+
+    public Long getRelId() {
+        return relId;
+    }
     public void setActivityId(Long activityId) {
         this.activityId = activityId;
     }
@@ -197,26 +207,27 @@ public class CustomerActivity extends BaseEntity {
     @Override
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
-                .append("activityId", getActivityId())
-                .append("userId", getUserId())
-                .append("activityName", getActivityName())
-                .append("name", getName())
-                .append("sex", getSex())
-                .append("phone", getPhone())
-                .append("licence", getLicence())
-                .append("marry", getMarry())
-                .append("wechat", getWechat())
-                .append("qq", getQq())
-                .append("job", getJob())
-                .append("edu", getEdu())
-                .append("height", getHeight())
-                .append("status", getStatus())
-                .append("fee", getFee())
-                .append("sign", getSign())
-                .append("createBy", getCreateBy())
-                .append("createTime", getCreateTime())
-                .append("updateBy", getUpdateBy())
-                .append("updateTime", getUpdateTime())
-                .toString();
+            .append("relId", getRelId())
+            .append("activityId", getActivityId())
+            .append("userId", getUserId())
+            .append("activityName", getActivityName())
+            .append("name", getName())
+            .append("sex", getSex())
+            .append("phone", getPhone())
+            .append("licence", getLicence())
+            .append("marry", getMarry())
+            .append("wechat", getWechat())
+            .append("qq", getQq())
+            .append("job", getJob())
+            .append("edu", getEdu())
+            .append("height", getHeight())
+            .append("status", getStatus())
+            .append("fee", getFee())
+            .append("sign", getSign())
+            .append("createBy", getCreateBy())
+            .append("createTime", getCreateTime())
+            .append("updateBy", getUpdateBy())
+            .append("updateTime", getUpdateTime())
+            .toString();
     }
 }

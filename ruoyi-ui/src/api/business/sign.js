@@ -10,9 +10,9 @@ export function listSign(query) {
 }
 
 // 查询报名详细
-export function getSign(activityId) {
+export function getSign(relId) {
   return request({
-    url: '/business/sign/' + activityId,
+    url: '/business/sign/' + relId,
     method: 'get'
   })
 }
@@ -54,9 +54,9 @@ export function updateSignBatch(data) {
 }
 
 // 删除报名
-export function delSign(activityId) {
+export function delSign(relId) {
   return request({
-    url: '/business/sign/' + activityId,
+    url: '/business/sign/' + relId,
     method: 'delete'
   })
 }

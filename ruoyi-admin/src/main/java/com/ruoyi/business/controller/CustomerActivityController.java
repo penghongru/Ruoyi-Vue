@@ -25,9 +25,9 @@ import java.util.stream.Collectors;
 
 /**
  * 报名Controller
- *
+ * 
  * @author hongru
- * @date 2024-06-14
+ * @date 2024-06-17
  */
 @Api(tags = "报名")
 @RestController
@@ -64,9 +64,9 @@ public class CustomerActivityController extends BaseController {
     }
 
     @ApiOperation("获取报名详细信息")
-    @GetMapping(value = "/{activityId}")
-    public AjaxResult getInfo(@PathVariable("activityId") Long activityId) {
-        return success(customerActivityService.selectCustomerActivityByActivityId(activityId));
+    @GetMapping(value = "/{relId}")
+    public AjaxResult getInfo(@PathVariable("relId") Long relId) {
+        return success(customerActivityService.selectCustomerActivityByRelId(relId));
     }
 
     @ApiOperation("新增报名")
@@ -123,8 +123,8 @@ public class CustomerActivityController extends BaseController {
 
     @ApiOperation("删除报名")
     @Log(title = "报名", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{activityIds}")
-    public AjaxResult remove(@PathVariable Long[] activityIds) {
-        return toAjax(customerActivityService.deleteCustomerActivityByActivityIds(activityIds));
+	@DeleteMapping("/{relIds}")
+    public AjaxResult remove(@PathVariable Long[] relIds) {
+        return toAjax(customerActivityService.deleteCustomerActivityByRelIds(relIds));
     }
 }
