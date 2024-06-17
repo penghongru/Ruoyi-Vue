@@ -1,6 +1,7 @@
 <template>
 	<view class="content">
 		<view style="width: 100%;height: 100vh;">
+			<h1 style="text-align: center;">签订 免责协议声明</h1>
 			<pre class="currBox">
 				本协议，主办方为本服务中心（称为甲方），参加相亲的男女双方（统称为乙方），乙方与乙方之间或乙方与不参加相亲会之外的其他人之间的关系（统称第三方关系）。  
 				     鉴于，甲方组织了本次相亲会活动，并邀请乙方参加，在此，甲乙双方就举办相亲会活动的个人安全问题达成以下协议 ：

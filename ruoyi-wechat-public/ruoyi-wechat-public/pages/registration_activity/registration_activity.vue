@@ -51,19 +51,17 @@
 			</view>
 
 			<view>
-				<z-pop ref="maskSuccess" :desc="popConfig.desc" :title="popConfig.title" :state="popConfig.state"
-					@submit="submit" @clickImage="clickImage" :maskBg="popConfig.image"></z-pop>
-			</view>
-
-			<!-- <view>
-				
-				<uni-popup ref="popup" background-color="#fff">
-					<view type='center' style="width: 80vw;height: 80vh;padding: 10px;">
-						<scroll-view class="scrollBiew" :scroll-y='true' :scroll-x='true'>
-						</scroll-view>
-					</view>
+				<!-- <z-pop ref="maskSuccess" :desc="popConfig.desc" :title="popConfig.title" :state="popConfig.state"
+					@submit="submit" @clickImage="clickImage" :maskBg="popConfig.image"></z-pop> -->
+				<!-- 输入框示例 -->
+				<uni-popup ref="inputDialog" type="dialog">
+					<uni-popup-dialog ref="inputClose" mode="input" title="长按二维码付款" @close="close"
+						@confirm="dialogInputConfirm">
+						<cover-image :src="popConfig.image" mode="widthFix"></cover-image>
+					</uni-popup-dialog>
 				</uni-popup>
-			</view> -->
+
+			</view>
 		</view>
 	</view>
 </template>
@@ -246,9 +244,11 @@
 
 		},
 		methods: {
+			close() {
+				this.$refs.inputDialog.close()
+			},
 
-
-			clickImage() {
+			dialogInputConfirm() {
 				uni.navigateTo({
 					url: '/pages/user/user'
 				})
@@ -293,7 +293,7 @@
 					}
 					signActivity(this.formData).then(res => {
 						if (res.code === 200) {
-							this.$refs.maskSuccess.open()
+							this.$refs.inputDialog.open()
 						}
 					})
 				}).catch(err => {

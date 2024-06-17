@@ -61,7 +61,16 @@
 				<text style="font-size: 12px;margin-top: 10px;">报名时间：{{ signInfo.createTime }}</text>
 			</view>
 		</l-popup>
-		<z-pop ref="receiveCode" :maskBg="receiveCodeUrl"></z-pop>
+		<!-- <z-pop ref="receiveCode" :maskBg="receiveCodeUrl"></z-pop> -->
+		<view>
+			<!-- 输入框示例 -->
+			<uni-popup ref="inputDialog" type="dialog">
+				<uni-popup-dialog ref="inputClose" mode="input" title="长按二维码付款" @close="close"
+					@confirm="dialogInputConfirm">
+					<cover-image :src="receiveCodeUrl" mode="widthFix"></cover-image>
+				</uni-popup-dialog>
+			</uni-popup>
+		</view>
 	</view>
 </template>
 
@@ -106,11 +115,19 @@
 		},
 
 		methods: {
+			close() {
+				this.$refs.inputDialog.close()
+			},
+			dialogInputConfirm() {
+				uni.navigateTo({
+					url: '/pages/user/user'
+				})
+			},
 			closeSignInfo() {
 				this.signInfoShow = false;
 			},
 			showReceiveCode() {
-				this.$refs.receiveCode.open();
+				this.$refs.inputDialog.open();
 			},
 			showSignInfo(activity) {
 				this.signInfo = activity;
