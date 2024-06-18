@@ -816,19 +816,20 @@ export default {
     },
     containerList: {
       handler(newVal, oldVal) {
+        let deliveryPound = 0 //出库磅数据
+        let warehousePound = 0 //入库磅数据
+        let salesPoundTotal = 0 //销售磅
+        let storagePoundTotal = 0 //南方港磅
+        let portPoundTotal = 0//北方港磅
         for (let i = 0; i < newVal.length; i++) {
           let queryParams = {
             containerId: newVal[i].containerId,
-            containerNo: newVal[i].containerNo
+            containerNo: newVal[i].containerNo,
+            pageNum: 1,
+            pageSize: 1000,
           }
           listPound(queryParams).then(response => {
             const poundList = response.rows;
-            let deliveryPound = 0 //出库磅数据
-            let warehousePound = 0 //入库磅数据
-            let salesPoundTotal = 0 //销售磅
-            let storagePoundTotal = 0 //南方港磅
-            let portPoundTotal = 0//北方港磅
-
             for (let j = 0; j < poundList.length; j++) {
               console.log(poundList[j])
               if (poundList[j].poundType === '0') {
