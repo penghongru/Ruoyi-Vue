@@ -14,7 +14,6 @@ import ${packageName}.domain.${ClassName};
 import ${packageName}.service.I${ClassName}Service;
 
 import javax.annotation.Resource;
-
 import org.springframework.transaction.annotation.Transactional;
 
 /**

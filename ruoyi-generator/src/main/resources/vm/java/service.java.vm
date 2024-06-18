@@ -52,7 +52,7 @@ public interface I${ClassName}Service {
 
     /**
      * 批量修改${functionName}
-     *
+     * 
      * @param ${className}List ${functionName}集合
      * @return 结果
      */
