@@ -178,4 +178,36 @@ public class Constants
      * 投票自动增长
      */
     public static final String NOTE_AUTO_INCREASE = "1";
+    /**
+     * 选手真实投票数
+     */
+    public static final String PLAYER_REAL_NOTE = "player_real_note_%s_%s";
+    /**
+     * 选手总钻石
+     */
+    public static final String PLAYER_TOTAL_DIAMOND = "player_total_diamond_%s_%s";
+    /**
+     * 选手今日钻石
+     */
+    public static final String PLAYER_TODAY_NOTE = "player_today_diamond_%s_%s_%s";
+    /**
+     * 投票活动总投票数
+     */
+    public static final String NOTE_REAL_NOTE = "note_real_note_%s";
+    /**
+     * 投票活动总钻石数
+     */
+    public static final String NOTE_TOTAL_DIAMOND = "note_total_diamond_%s";
+    /**
+     * 投票活动今日钻石数
+     */
+    public static final String NOTE_TODAY_DIAMOND = "note_today_diamond_%s_%s";
+    /**
+     * 投票活动今日投票
+     */
+    public static final String NOTE_TODAY_NOTE = "note_today_note_%s_%s";
+    /**
+     * 投票活动虚构投票
+     */
+    public static final String NOTE_FAKE_NOTE = "note_fake_note_%s";
 }

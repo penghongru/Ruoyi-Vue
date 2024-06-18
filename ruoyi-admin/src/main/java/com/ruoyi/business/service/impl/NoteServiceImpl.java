@@ -1,5 +1,6 @@
 package com.ruoyi.business.service.impl;
 
+import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -8,6 +9,8 @@ import com.ruoyi.business.domain.Player;
 import com.ruoyi.business.domain.wrapper.NoteWrapper;
 import com.ruoyi.business.mapper.NoteRecordMapper;
 import com.ruoyi.business.mapper.PlayerMapper;
+import com.ruoyi.common.constant.Constants;
+import com.ruoyi.common.core.redis.RedisCache;
 import com.ruoyi.common.utils.DateUtils;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
@@ -31,10 +34,7 @@ public class NoteServiceImpl implements INoteService {
     @Resource
     private NoteMapper noteMapper;
     @Resource
-    private PlayerMapper playerMapper;
-
-    @Resource
-    private NoteRecordMapper recordMapper;
+    private RedisCache redisCache;
 
     /**
      * 查询投票
@@ -58,34 +58,15 @@ public class NoteServiceImpl implements INoteService {
         return StreamUtil.of(noteMapper.selectNoteList(note))
                 .map(NoteWrapper::new)
                 .peek(wrapper -> {
-                    NoteRecord query = new NoteRecord();
-                    query.setNoteId(wrapper.getNoteId());
-                    List<NoteRecord> noteRecords = recordMapper.selectNoteRecordList(query);
-                    wrapper.setTotalRealNote((int) StreamUtil.of(noteRecords).count());
-                    wrapper.setTotalDiamond(
-                            StreamUtil.of(noteRecords)
-                                    .mapToDouble(NoteRecord::getDiamondCount)
-                                    .sum()
-                    );
-                    Player playerQuery = new Player();
-                    playerQuery.setNoteId(wrapper.getNoteId());
-                    List<Player> players = playerMapper.selectPlayerList(playerQuery);
+                    wrapper.setTotalRealNote(redisCache.getCacheObject(String.format(Constants.NOTE_REAL_NOTE, wrapper.getNoteId())));
+                    wrapper.setTotalDiamond(redisCache.getCacheObject(String.format(Constants.NOTE_TOTAL_DIAMOND, wrapper.getNoteId())));
+                    wrapper.setTodayCash(redisCache.getCacheObject(String.format(Constants.NOTE_TODAY_DIAMOND, wrapper.getNoteId(), DateUtils.parseDateToStr("yyyy-MM-dd", new Date()))));
+                    wrapper.setTodayNote(redisCache.getCacheObject(String.format(Constants.NOTE_TODAY_NOTE, wrapper.getNoteId(), DateUtils.parseDateToStr("yyyy-MM-dd", new Date()))));
                     wrapper.setTotalNote(
-                            wrapper.getTotalRealNote()
+                            (Double) redisCache.getCacheObject(String.format(Constants.NOTE_FAKE_NOTE, wrapper.getNoteId()))
                                     +
-                                    StreamUtil.of(players)
-                                            .mapToDouble(Player::getFakeNote)
-                                            .sum()
+                                    wrapper.getTotalRealNote()
                     );
-                    List<NoteRecord> todayNotes = StreamUtil.of(noteRecords)
-                            .filter(record -> DateUtils.isToday(record.getCreateTime().getTime()))
-                            .collect(Collectors.toList());
-                    wrapper.setTodayCash(
-                            StreamUtil.of(todayNotes)
-                                    .mapToDouble(NoteRecord::getDiamondCount)
-                                    .sum()
-                    );
-                    wrapper.setTodayNote(todayNotes.size());
                 })
                 .collect(Collectors.toList());
     }
