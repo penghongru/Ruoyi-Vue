@@ -26,8 +26,14 @@ public class AutoService {
      * 自动投票定时任务
      */
     @Transactional
-    public void increaseFakeNote() {
-        String increaseUnit = configService.selectConfigByKey("tn_auto_increase_unit");
+    public void increaseFakeNoteDefault() {
+        increaseFakeNote(configService.selectConfigByKey("tn_auto_increase_unit"));
+    }
+    /**
+     * 自动投票定时任务
+     */
+    @Transactional
+    public void increaseFakeNote(String increaseUnit) {
         playerService.updatePlayerBatch(StreamUtil.of(noteMapper.selectNoteList(new Note()))
                 .filter(note -> Constants.NOTE_AUTO_INCREASE.equals(note.getIsAuto()))
                 .flatMap(note -> {
