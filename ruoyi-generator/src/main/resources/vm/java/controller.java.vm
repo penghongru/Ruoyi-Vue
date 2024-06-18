@@ -35,18 +35,18 @@ import com.ruoyi.common.core.page.TableDataInfo;
  * @author ${author}
  * @date ${datetime}
  */
-@Api(tags = "${functionName}" )
+@Api(tags = "${functionName}")
 @RestController
 @RequestMapping("/${moduleName}/${businessName}")
 public class ${ClassName}Controller extends BaseController {
     @Resource
     private I${ClassName}Service ${className}Service;
 
-@ApiOperation("查询${functionName}列表" )
+    @ApiOperation("查询${functionName}列表")
     @PreAuthorize("@ss.hasPermi('${permissionPrefix}:list')")
     @GetMapping("/list")
 #if($table.crud || $table.sub)
-public TableDataInfo list(${ClassName} ${className}) {
+    public TableDataInfo list(${ClassName} ${className}) {
         startPage();
         List<${ClassName}> list = ${className}Service.select${ClassName}List(${className});
         return getDataTable(list);
@@ -58,7 +58,7 @@ public TableDataInfo list(${ClassName} ${className}) {
     }
 #end
 
-    @ApiOperation("导出${functionName}列表" )
+    @ApiOperation("导出${functionName}列表")
     @PreAuthorize("@ss.hasPermi('${permissionPrefix}:export')")
     @Log(title = "${functionName}", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
@@ -68,14 +68,14 @@ public TableDataInfo list(${ClassName} ${className}) {
         util.exportExcel(response, list, "${functionName}数据");
     }
 
-    @ApiOperation("获取${functionName}详细信息" )
+    @ApiOperation("获取${functionName}详细信息")
     @PreAuthorize("@ss.hasPermi('${permissionPrefix}:query')")
     @GetMapping(value = "/{${pkColumn.javaField}}")
-    public AjaxResult getInfo(@PathVariable("${pkColumn.javaField}" ) ${pkColumn.javaType} ${pkColumn.javaField}) {
+    public AjaxResult getInfo(@PathVariable("${pkColumn.javaField}") ${pkColumn.javaType} ${pkColumn.javaField}) {
         return success(${className}Service.select${ClassName}By${pkColumn.capJavaField}(${pkColumn.javaField}));
     }
 
-    @ApiOperation("新增${functionName}" )
+    @ApiOperation("新增${functionName}")
     @PreAuthorize("@ss.hasPermi('${permissionPrefix}:add')")
     @Log(title = "${functionName}", businessType = BusinessType.INSERT)
     @PostMapping
@@ -89,14 +89,14 @@ public TableDataInfo list(${ClassName} ${className}) {
         return toAjax(${className}Service.insert${ClassName}(${className}));
     }
 
-    @ApiOperation("批量新增${functionName}" )
-    @PreAuthorize("@ss.hasPermi('${permissionPrefix}:add')" )
-    @Log(title = "${functionName}" , businessType = BusinessType.INSERT)
-    @PostMapping("/batch" )
+    @ApiOperation("批量新增${functionName}")
+    @PreAuthorize("@ss.hasPermi('${permissionPrefix}:add')")
+    @Log(title = "${functionName}", businessType = BusinessType.INSERT)
+    @PostMapping("/batch")
     public AjaxResult addBatch(@RequestBody List<${ClassName}> ${className}List) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
-        StreamUtil.of(${className}List).forEach(${className} ->{
+        StreamUtil.of(${className}List).forEach(${className} -> {
             ${className}.setCreateBy(username);
             ${className}.setCreateTime(nowDate);
             ${className}.setUpdateBy(username);
@@ -105,7 +105,7 @@ public TableDataInfo list(${ClassName} ${className}) {
         return toAjax(${className}Service.insert${ClassName}Batch(${className}List));
     }
 
-    @ApiOperation("修改${functionName}" )
+    @ApiOperation("修改${functionName}")
     @PreAuthorize("@ss.hasPermi('${permissionPrefix}:edit')")
     @Log(title = "${functionName}", businessType = BusinessType.UPDATE)
     @PutMapping
@@ -117,21 +117,21 @@ public TableDataInfo list(${ClassName} ${className}) {
         return toAjax(${className}Service.update${ClassName}(${className}));
     }
 
-    @ApiOperation("批量修改${functionName}" )
-    @PreAuthorize("@ss.hasPermi('${permissionPrefix}:edit')" )
-    @Log(title = "${functionName}" , businessType = BusinessType.UPDATE)
-    @PutMapping("/batch" )
+    @ApiOperation("批量修改${functionName}")
+    @PreAuthorize("@ss.hasPermi('${permissionPrefix}:edit')")
+    @Log(title = "${functionName}", businessType = BusinessType.UPDATE)
+    @PutMapping("/batch")
     public AjaxResult editBatch(@RequestBody List<${ClassName}> ${className}List) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
-        StreamUtil.of(${className}List).forEach(${className} ->{
+        StreamUtil.of(${className}List).forEach(${className} -> {
             ${className}.setUpdateBy(username);
             ${className}.setUpdateTime(nowDate);
         });
         return toAjax(${className}Service.update${ClassName}Batch(${className}List));
     }
 
-    @ApiOperation("删除${functionName}" )
+    @ApiOperation("删除${functionName}")
     @PreAuthorize("@ss.hasPermi('${permissionPrefix}:remove')")
     @Log(title = "${functionName}", businessType = BusinessType.DELETE)
 	@DeleteMapping("/{${pkColumn.javaField}s}")
