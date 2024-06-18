@@ -831,7 +831,7 @@ export default {
           listPound(queryParams).then(response => {
             const poundList = response.rows;
             for (let j = 0; j < poundList.length; j++) {
-              console.log(poundList[j])
+              // console.log(poundList[j])
               if (poundList[j].poundType === '0') {
                 deliveryPound += poundList[j].poundWeight
               } else if (poundList[j].poundType === '1') {
