@@ -34,7 +34,7 @@
                 #elseif(($column.htmlType == "select" || $column.htmlType == "radio") && $dictType)
                   <el-form-item label="${comment}" prop="${column.javaField}">
                     <el-select v-model="queryParams.${column.javaField}" placeholder="请选择${comment}" clearable>
-                      <el-option label="请选择字典生成" value=""/>
+                      <el-option label="请选择字典生成" value="" />
                     </el-select>
                   </el-form-item>
                 #elseif($column.htmlType == "datetime" && $column.queryType != "BETWEEN")
@@ -124,7 +124,7 @@
                 #set($comment=$column.columnComment)
             #end
             #if($column.pk)
-              <el-table-column label="${comment}" align="center" prop="${javaField}"/>
+              <el-table-column label="${comment}" align="center" prop="${javaField}" />
             #elseif($column.list && $column.htmlType == "datetime")
               <el-table-column label="${comment}" align="center" prop="${javaField}" width="180">
                 <template slot-scope="scope">
@@ -148,7 +148,7 @@
                 </template>
               </el-table-column>
             #elseif($column.list && "" != $javaField)
-              <el-table-column label="${comment}" align="center" prop="${javaField}"/>
+              <el-table-column label="${comment}" align="center" prop="${javaField}" />
             #end
         #end
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
@@ -197,7 +197,7 @@
                         #if($column.htmlType == "input")
                           <el-col :span="6">
                             <el-form-item label="${comment}" prop="${field}">
-                              <el-input v-model="form.${field}" placeholder="请输入${comment}"/>
+                              <el-input v-model="form.${field}" placeholder="请输入${comment}" />
                             </el-form-item>
                           </el-col>
                         #elseif($column.htmlType == "imageUpload")
@@ -239,7 +239,7 @@
                           <el-col :span="6">
                             <el-form-item label="${comment}" prop="${field}">
                               <el-select v-model="form.${field}" placeholder="请选择${comment}">
-                                <el-option label="请选择字典生成" value=""/>
+                                <el-option label="请选择字典生成" value="" />
                               </el-select>
                             </el-form-item>
                           </el-col>
@@ -276,8 +276,7 @@
                                     #else
                                     :label="dict.value"
                                     #end
-                                >{{dict.label}}
-                                </el-radio>
+                                >{{dict.label}}</el-radio>
                               </el-radio-group>
                             </el-form-item>
                           </el-col>
@@ -303,7 +302,7 @@
                         #elseif($column.htmlType == "textarea")
                           <el-col :span="24">
                             <el-form-item label="${comment}" prop="${field}">
-                              <el-input v-model="form.${field}" type="textarea" placeholder="请输入内容"/>
+                              <el-input v-model="form.${field}" type="textarea" placeholder="请输入内容" />
                             </el-form-item>
                           </el-col>
                         #end
@@ -322,7 +321,7 @@
               </el-col>
             </el-row>
             <el-table :data="${subclassName}List" :row-class-name="row${subClassName}Index" @selection-change="handle${subClassName}SelectionChange" ref="${subclassName}">
-              <el-table-column type="selection" width="50" align="center"/>
+              <el-table-column type="selection" width="50" align="center" />
               <el-table-column label="序号" align="center" prop="index" width="50"/>
                 #foreach($column in $subTable.columns)
                     #set($javaField=$column.javaField)
@@ -336,13 +335,13 @@
                     #elseif($column.list && $column.htmlType == "input")
                       <el-table-column label="$comment" prop="${javaField}" width="150">
                         <template slot-scope="scope">
-                          <el-input v-model="scope.row.$javaField" placeholder="请输入$comment"/>
+                          <el-input v-model="scope.row.$javaField" placeholder="请输入$comment" />
                         </template>
                       </el-table-column>
                     #elseif($column.list && $column.htmlType == "datetime")
                       <el-table-column label="$comment" prop="${javaField}" width="240">
                         <template slot-scope="scope">
-                          <el-date-picker clearable v-model="scope.row.$javaField" type="date" value-format="yyyy-MM-dd" placeholder="请选择$comment"/>
+                          <el-date-picker clearable v-model="scope.row.$javaField" type="date" value-format="yyyy-MM-dd" placeholder="请选择$comment" />
                         </template>
                       </el-table-column>
                     #elseif($column.list && ($column.htmlType == "select" || $column.htmlType == "radio") && "" != $column.dictType)
@@ -362,7 +361,7 @@
                       <el-table-column label="$comment" prop="${javaField}" width="150">
                         <template slot-scope="scope">
                           <el-select v-model="scope.row.$javaField" placeholder="请选择$comment">
-                            <el-option label="请选择字典生成" value=""/>
+                            <el-option label="请选择字典生成" value="" />
                           </el-select>
                         </template>
                       </el-table-column>
@@ -380,7 +379,7 @@
 </template>
 
 <script>
-  import {list${BusinessName}, get${BusinessName}, del${BusinessName}, add${BusinessName}, update${BusinessName}} from "@/api/${moduleName}/${businessName}";
+  import { list${BusinessName}, get${BusinessName}, del${BusinessName}, add${BusinessName}, update${BusinessName} } from "@/api/${moduleName}/${businessName}";
 
   export default {
     name: "${BusinessName}",
@@ -452,7 +451,7 @@
                         #set($comment=$column.columnComment)
                     #end
                         $column.javaField: [
-                    {required: true, message: "$comment不能为空", trigger: #if($column.htmlType == "select" || $column.htmlType == "radio")"change"#else"blur"#end }
+                    { required: true, message: "$comment不能为空", trigger: #if($column.htmlType == "select" || $column.htmlType == "radio")"change"#else"blur"#end }
                   ]#if($foreach.count != $columns.size()),#end
                 #end
             #end
@@ -527,14 +526,14 @@
       // 多选框选中数据
       handleSelectionChange(selection) {
         this.ids = selection.map(item => item.${pkColumn.javaField})
-        this.single = selection.length !== 1
+        this.single = selection.length!==1
         this.multiple = !selection.length
       },
-      onRowClick(row) {
+      onRowClick(row){
         if (!this.singleSelect) {
           return;
         }
-        this.$emit('onSingleSelect', row)
+        this.$emit('onSingleSelect',row)
       },
       /** 新增按钮操作 */
       handleAdd() {
@@ -562,65 +561,25 @@
       },
       /** 提交按钮 */
       submitForm() {
-        this.
-      #
-        [[$]]
-        #refs["form"].validate(valid => {
+        this.#[[$]]#refs["form"].validate(valid => {
           if (valid) {
-            #foreach($column in $columns)
+            #foreach ($column in $columns)
             #if($column.htmlType == "checkbox")
-            this.form.$column.javaField = this.form.$
-            {
-              column.javaField
-            }
-          .
-            join(",");
+            this.form.$column.javaField = this.form.${column.javaField}.join(",");
             #end
             #end
             #if($table.sub)
-            this.form.$
-            {
-              subclassName
-            }
-            List = this.$
-            {
-              subclassName
-            }
-            List;
+            this.form.${subclassName}List = this.${subclassName}List;
             #end
-            if (this.form.${
-              pkColumn.javaField
-            }
-          !=
-            null
-          )
-            {
-              update$
-              {
-                BusinessName
-              }
-              (this.form).then(response => {
-                this.
-              #
-                [[$modal]]
-              #.
-                msgSuccess("修改成功");
+            if (this.form.${pkColumn.javaField} != null) {
+              update${BusinessName}(this.form).then(response => {
+                this.#[[$modal]]#.msgSuccess("修改成功");
                 this.open = false;
                 this.getList();
               });
-            }
-          else
-            {
-              add$
-              {
-                BusinessName
-              }
-              (this.form).then(response => {
-                this.
-              #
-                [[$modal]]
-              #.
-                msgSuccess("新增成功");
+            } else {
+              add${BusinessName}(this.form).then(response => {
+                this.#[[$modal]]#.msgSuccess("新增成功");
                 this.open = false;
                 this.getList();
               });
@@ -630,51 +589,21 @@
       },
       /** 删除按钮操作 */
       handleDelete(row) {
-        const ${pkColumn.javaField}s = row.$
-        {
-          pkColumn.javaField
-        }
-      ||
-        this.ids;
-        this.
-      #
-        [[$modal]]
-      #.
-        confirm('是否确认删除${functionName}编号为"' + ${pkColumn.javaField}s + '"的数据项？').then(function () {
-          return del$
-          {
-            BusinessName
-          }
-          (${pkColumn.javaField}s);
+        const ${pkColumn.javaField}s = row.${pkColumn.javaField} || this.ids;
+        this.#[[$modal]]#.confirm('是否确认删除${functionName}编号为"' + ${pkColumn.javaField}s + '"的数据项？').then(function() {
+          return del${BusinessName}(${pkColumn.javaField}s);
         }).then(() => {
           this.getList();
-          this.
-        #
-          [[$modal]]
-        #.
-          msgSuccess("删除成功");
-        }).catch(() => {
-        });
+          this.#[[$modal]]#.msgSuccess("删除成功");
+        }).catch(() => {});
       },
-      #if($table.sub
-  )
+      #if($table.sub)
   /** ${subTable.functionName}序号 */
-  row$
-  {
-    subClassName
-  }
-  Index({row, rowIndex})
-  {
+  row${subClassName}Index({ row, rowIndex }) {
     row.index = rowIndex + 1;
-  }
-  ,
+  },
   /** ${subTable.functionName}添加按钮操作 */
-  handleAdd$
-  {
-    subClassName
-  }
-  ()
-  {
+  handleAdd${subClassName}() {
     let obj = {};
     #foreach($column in $subTable.columns)
     #if($column.pk || $column.javaField == ${subTableFkclassName})
@@ -682,87 +611,31 @@
     obj.$column.javaField = "";
     #end
     #end
-    this.$
-    {
-      subclassName
-    }
-    List.push(obj);
-  }
-  ,
+    this.${subclassName}List.push(obj);
+  },
   /** ${subTable.functionName}删除按钮操作 */
-  handleDelete$
-  {
-    subClassName
-  }
-  ()
-  {
-    if (this.checked${
-      subClassName
-    }
-  .
-    length == 0
-  )
-    {
-      this.
-    #
-      [[$modal]]
-    #.
-      msgError("请先选择要删除的${subTable.functionName}数据");
-    }
-  else
-    {
-      const ${subclassName}List = this.$
-      {
-        subclassName
-      }
-      List;
-      const checked$
-      {
-        subClassName
-      }
-      = this.checked$
-      {
-        subClassName
-      }
-      ;
-      this.$
-      {
-        subclassName
-      }
-      List = ${subclassName}List.filter(function (item) {
-        return checked$
-        {
-          subClassName
-        }
-      .
-        indexOf(item.index) == -1
+  handleDelete${subClassName}() {
+    if (this.checked${subClassName}.length == 0) {
+      this.#[[$modal]]#.msgError("请先选择要删除的${subTable.functionName}数据");
+    } else {
+      const ${subclassName}List = this.${subclassName}List;
+      const checked${subClassName} = this.checked${subClassName};
+      this.${subclassName}List = ${subclassName}List.filter(function(item) {
+        return checked${subClassName}.indexOf(item.index) == -1
       });
     }
-  }
-  ,
+  },
   /** 复选框选中数据 */
-  handle$
-  {
-    subClassName
-  }
-  SelectionChange(selection)
-  {
-    this.checked$
-    {
-      subClassName
-    }
-    = selection.map(item => item.index)
-  }
-  ,
+  handle${subClassName}SelectionChange(selection) {
+    this.checked${subClassName} = selection.map(item => item.index)
+  },
   #end
   /** 导出按钮操作 */
-  handleExport()
-  {
+  handleExport() {
     this.download('${moduleName}/${businessName}/export', {
       ...this.queryParams
     }, `${businessName}_#[[${new Date().getTime()}]]#.xlsx`)
   }
   }
-  }
-  ;
+  };
 </script>
