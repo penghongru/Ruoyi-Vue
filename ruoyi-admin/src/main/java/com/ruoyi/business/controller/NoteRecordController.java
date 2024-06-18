@@ -77,6 +77,7 @@ public class NoteRecordController extends BaseController {
         noteRecord.setCreateTime(nowDate);
         noteRecord.setUpdateBy(username);
         noteRecord.setUpdateTime(nowDate);
+        noteRecord.setIp(getLoginUser().getIpaddr());
         return toAjax(noteRecordService.insertNoteRecord(noteRecord));
     }
 
