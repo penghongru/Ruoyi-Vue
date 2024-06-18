@@ -25,8 +25,8 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="选手状态: 0-正常;1-取消投票资格;2-禁止钻石投票;3-禁止普通投票" prop="status">
-        <el-select v-model="queryParams.status" placeholder="请选择选手状态: 0-正常;1-取消投票资格;2-禁止钻石投票;3-禁止普通投票" clearable>
+      <el-form-item label="状态" prop="status">
+        <el-select v-model="queryParams.status" placeholder="请选择状态" clearable>
           <el-option
             v-for="dict in dict.type.tn_player_status"
             :key="dict.value"
@@ -110,9 +110,8 @@
           <image-preview :src="scope.row.face" :width="50" :height="50"/>
         </template>
       </el-table-column>
-      <el-table-column label="选手介绍" align="center" prop="introduce"/>
       <el-table-column label="备注" align="center" prop="remark"/>
-      <el-table-column label="选手状态: 0-正常;1-取消投票资格;2-禁止钻石投票;3-禁止普通投票" align="center" prop="status">
+      <el-table-column label="状态" align="center" prop="status">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.tn_player_status" :value="scope.row.status"/>
         </template>
@@ -183,8 +182,8 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="选手状态: 0-正常;1-取消投票资格;2-禁止钻石投票;3-禁止普通投票" prop="status">
-              <el-select v-model="form.status" placeholder="请选择选手状态: 0-正常;1-取消投票资格;2-禁止钻石投票;3-禁止普通投票">
+            <el-form-item label="状态" prop="status">
+              <el-select v-model="form.status" placeholder="请选择状态">
                 <el-option
                   v-for="dict in dict.type.tn_player_status"
                   :key="dict.value"

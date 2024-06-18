@@ -65,8 +65,8 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="支付状态: 0-未支付;1-已支付" prop="status">
-        <el-select v-model="queryParams.status" placeholder="请选择支付状态: 0-未支付;1-已支付" clearable>
+      <el-form-item label="支付" prop="status">
+        <el-select v-model="queryParams.status" placeholder="请选择支付" clearable>
           <el-option
             v-for="dict in dict.type.sys_yes_no"
             :key="dict.value"
@@ -142,7 +142,7 @@
       <el-table-column label="钻石" align="center" prop="diamondCount"/>
       <el-table-column label="微信订单号" align="center" prop="wechatOrderId"/>
       <el-table-column label="IP" align="center" prop="ip"/>
-      <el-table-column label="支付状态: 0-未支付;1-已支付" align="center" prop="status">
+      <el-table-column label="支付" align="center" prop="status">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.sys_yes_no" :value="scope.row.status"/>
         </template>
@@ -222,8 +222,8 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="支付状态: 0-未支付;1-已支付" prop="status">
-              <el-select v-model="form.status" placeholder="请选择支付状态: 0-未支付;1-已支付">
+            <el-form-item label="支付" prop="status">
+              <el-select v-model="form.status" placeholder="请选择支付">
                 <el-option
                   v-for="dict in dict.type.sys_yes_no"
                   :key="dict.value"

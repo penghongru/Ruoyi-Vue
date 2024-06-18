@@ -9,64 +9,8 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="报名开始时间" prop="joinStartDate">
-        <el-date-picker clearable
-                        v-model="queryParams.joinStartDate"
-                        type="date"
-                        value-format="yyyy-MM-dd"
-                        placeholder="请选择报名开始时间">
-        </el-date-picker>
-      </el-form-item>
-      <el-form-item label="报名结束时间" prop="joinEndDate">
-        <el-date-picker clearable
-                        v-model="queryParams.joinEndDate"
-                        type="date"
-                        value-format="yyyy-MM-dd"
-                        placeholder="请选择报名结束时间">
-        </el-date-picker>
-      </el-form-item>
-      <el-form-item label="投票开始时间" prop="noteStartDate">
-        <el-date-picker clearable
-                        v-model="queryParams.noteStartDate"
-                        type="date"
-                        value-format="yyyy-MM-dd"
-                        placeholder="请选择投票开始时间">
-        </el-date-picker>
-      </el-form-item>
-      <el-form-item label="投票结束时间" prop="noteEndDate">
-        <el-date-picker clearable
-                        v-model="queryParams.noteEndDate"
-                        type="date"
-                        value-format="yyyy-MM-dd"
-                        placeholder="请选择投票结束时间">
-        </el-date-picker>
-      </el-form-item>
-      <el-form-item label="每人最多投票数量" prop="personNoteMaxCount">
-        <el-input
-          v-model="queryParams.personNoteMaxCount"
-          placeholder="请输入每人最多投票数量"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="每人每天最多投票数量" prop="personDayNoteMaxCount">
-        <el-input
-          v-model="queryParams.personDayNoteMaxCount"
-          placeholder="请输入每人每天最多投票数量"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="每人对一选手最多投票数量" prop="personOneNoteMaxCount">
-        <el-input
-          v-model="queryParams.personOneNoteMaxCount"
-          placeholder="请输入每人对一选手最多投票数量"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="报名是否需要审核: 0-不需要;1-需要" prop="needSure">
-        <el-select v-model="queryParams.needSure" placeholder="请选择报名是否需要审核: 0-不需要;1-需要" clearable>
+      <el-form-item label="审核" prop="needSure">
+        <el-select v-model="queryParams.needSure" placeholder="请选择审核" clearable>
           <el-option
             v-for="dict in dict.type.sys_yes_no"
             :key="dict.value"
@@ -75,16 +19,8 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="排序权重" prop="sortWeight">
-        <el-input
-          v-model="queryParams.sortWeight"
-          placeholder="请输入排序权重"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="是否自动增长: 0-不自动;1-自动" prop="isAuto">
-        <el-select v-model="queryParams.isAuto" placeholder="请选择是否自动增长: 0-不自动;1-自动" clearable>
+      <el-form-item label="自动" prop="isAuto">
+        <el-select v-model="queryParams.isAuto" placeholder="请选择自动" clearable>
           <el-option
             v-for="dict in dict.type.sys_yes_no"
             :key="dict.value"
@@ -93,8 +29,8 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="是否可访问: 0-可访问;1-不可访问" prop="isVisible">
-        <el-select v-model="queryParams.isVisible" placeholder="请选择是否可访问: 0-可访问;1-不可访问" clearable>
+      <el-form-item label="访问" prop="isVisible">
+        <el-select v-model="queryParams.isVisible" placeholder="请选择访问" clearable>
           <el-option
             v-for="dict in dict.type.sys_yes_no"
             :key="dict.value"
@@ -103,15 +39,7 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="业务员ID" prop="businessId">
-        <el-input
-          v-model="queryParams.businessId"
-          placeholder="请输入业务员ID"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="业务员名称" prop="businessName">
+      <el-form-item label="业务员" prop="businessName">
         <el-input
           v-model="queryParams.businessName"
           placeholder="请输入业务员名称"
@@ -177,7 +105,6 @@
 
     <el-table v-loading="loading" :data="noteList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center"/>
-      <el-table-column label="投票id" align="center" prop="noteId"/>
       <el-table-column label="轮播图" align="center" prop="banner" width="100">
         <template slot-scope="scope">
           <image-preview :src="scope.row.banner" :width="50" :height="50"/>
@@ -204,30 +131,21 @@
           <span>{{ parseTime(scope.row.noteEndDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="每人最多投票数量" align="center" prop="personNoteMaxCount"/>
-      <el-table-column label="每人每天最多投票数量" align="center" prop="personDayNoteMaxCount"/>
-      <el-table-column label="每人对一选手最多投票数量" align="center" prop="personOneNoteMaxCount"/>
-      <el-table-column label="报名是否需要审核: 0-不需要;1-需要" align="center" prop="needSure">
+      <el-table-column label="审核" align="center" prop="needSure">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.sys_yes_no" :value="scope.row.needSure"/>
         </template>
       </el-table-column>
-      <el-table-column label="公告内容" align="center" prop="notice"/>
-      <el-table-column label="投票内容介绍" align="center" prop="introduce"/>
-      <el-table-column label="奖品设置" align="center" prop="prizeSet"/>
-      <el-table-column label="备注" align="center" prop="remark"/>
-      <el-table-column label="排序权重" align="center" prop="sortWeight"/>
-      <el-table-column label="是否自动增长: 0-不自动;1-自动" align="center" prop="isAuto">
+      <el-table-column label="自动" align="center" prop="isAuto">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.sys_yes_no" :value="scope.row.isAuto"/>
         </template>
       </el-table-column>
-      <el-table-column label="是否可访问: 0-可访问;1-不可访问" align="center" prop="isVisible">
+      <el-table-column label="访问" align="center" prop="isVisible">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.sys_yes_no" :value="scope.row.isVisible"/>
         </template>
       </el-table-column>
-      <el-table-column label="业务员ID" align="center" prop="businessId"/>
       <el-table-column label="业务员名称" align="center" prop="businessName"/>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
@@ -329,8 +247,8 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="报名是否需要审核: 0-不需要;1-需要" prop="needSure">
-              <el-select v-model="form.needSure" placeholder="请选择报名是否需要审核: 0-不需要;1-需要">
+            <el-form-item label="审核" prop="needSure">
+              <el-select v-model="form.needSure" placeholder="请选择审核">
                 <el-option
                   v-for="dict in dict.type.sys_yes_no"
                   :key="dict.value"
@@ -366,8 +284,8 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="是否自动增长: 0-不自动;1-自动" prop="isAuto">
-              <el-select v-model="form.isAuto" placeholder="请选择是否自动增长: 0-不自动;1-自动">
+            <el-form-item label="自动" prop="isAuto">
+              <el-select v-model="form.isAuto" placeholder="请选择自动">
                 <el-option
                   v-for="dict in dict.type.sys_yes_no"
                   :key="dict.value"
@@ -378,8 +296,8 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="是否可访问: 0-可访问;1-不可访问" prop="isVisible">
-              <el-select v-model="form.isVisible" placeholder="请选择是否可访问: 0-可访问;1-不可访问">
+            <el-form-item label="访问" prop="isVisible">
+              <el-select v-model="form.isVisible" placeholder="请选择访问">
                 <el-option
                   v-for="dict in dict.type.sys_yes_no"
                   :key="dict.value"
@@ -395,7 +313,7 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="业务员名称" prop="businessName">
+            <el-form-item label="业务员" prop="businessName">
               <el-input v-model="form.businessName" placeholder="请输入业务员名称"/>
             </el-form-item>
           </el-col>
