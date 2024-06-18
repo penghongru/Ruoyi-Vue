@@ -7,7 +7,6 @@ import com.ruoyi.business.service.IPlayerService;
 import com.ruoyi.common.constant.Constants;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.system.service.ISysConfigService;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,7 +15,6 @@ import java.util.stream.Collectors;
 
 @Component("autoService")
 public class AutoService {
-
     @Resource
     private ISysConfigService configService;
     @Resource
@@ -37,9 +35,7 @@ public class AutoService {
                     query.setNoteId(note.getNoteId());
                     return StreamUtil.of(playerService.selectPlayerList(query));
                 })
-                .peek(player -> {
-                    player.setFakeNote(increaseFakeNote(Double.parseDouble(increaseUnit), player.getFakeNote()));
-                })
+                .peek(player -> player.setFakeNote(increaseFakeNote(Double.parseDouble(increaseUnit), player.getFakeNote())))
                 .collect(Collectors.toList()));
     }
 

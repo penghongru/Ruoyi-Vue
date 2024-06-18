@@ -1,7 +1,10 @@
 package com.ruoyi.web.controller.system;
 
+import com.ruoyi.business.domain.NoteRecord;
+import com.ruoyi.business.service.INoteRecordService;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.utils.RequestUtil;
+import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.web.service.WxPayService;
 import com.wechat.pay.java.core.notification.NotificationParser;
 import com.wechat.pay.java.service.partnerpayments.jsapi.model.Transaction;
@@ -9,6 +12,8 @@ import com.wechat.pay.java.service.refund.model.Refund;
 import com.wechat.pay.java.service.refund.model.Status;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -21,39 +26,40 @@ import java.io.InputStream;
 import java.math.BigDecimal;
 import java.util.Map;
 
-@Api(tags = "微信支付接口")
+@Api(tags = "微信支付接口" )
 @RestController
-@RequestMapping("/wx/pay")
+@RequestMapping("/wx/pay" )
 public class WxPayController {
+    private static final Logger LOGGER = LoggerFactory.getLogger(WxPayController.class);
     @Resource
     private WxPayService wxPayService;
+    @Resource
+    private INoteRecordService recordService;
 
-    @ApiOperation("创建预支付订单")
-    @PostMapping("/prepay")
+    @ApiOperation("创建预支付订单" )
+    @PostMapping("/prepay" )
     public Object prepay(@RequestBody Map<String, Object> params) throws Exception {
         String openId = "xxxx";
-        String orderID = String.valueOf(params.get("orderID"));
-        BigDecimal payAmount = new BigDecimal(String.valueOf(params.get("payAmount")));
+        String orderID = String.valueOf(params.get("orderID" ));
+        BigDecimal payAmount = new BigDecimal(String.valueOf(params.get("payAmount" )));
         String payDes = "支付测试";
         return wxPayService.getPreparePayInfo(openId, orderID, payAmount, payDes);
     }
 
-    @ApiOperation("订单支付回调")
-    @PostMapping("/pay_notify")
+    @ApiOperation("订单支付回调" )
+    @PostMapping("/pay_notify" )
     public void pay_notify(HttpServletRequest request, HttpServletResponse response) throws Exception {
         //获取报文
         String body = RequestUtil.getRequestBody(request);
         //随机串
-        String nonceStr = request.getHeader("Wechatpay-Nonce");
+        String nonceStr = request.getHeader("Wechatpay-Nonce" );
         //微信传递过来的签名
-        String signature = request.getHeader("Wechatpay-Signature");
+        String signature = request.getHeader("Wechatpay-Signature" );
         //证书序列号（微信平台）
-        String serialNo = request.getHeader("Wechatpay-Serial");
+        String serialNo = request.getHeader("Wechatpay-Serial" );
         //时间戳
-        String timestamp = request.getHeader("Wechatpay-Timestamp");
-        InputStream is = null;
-        try {
-            is = request.getInputStream();
+        String timestamp = request.getHeader("Wechatpay-Timestamp" );
+        try (InputStream is = request.getInputStream()) {
             // 构造 RequestParam
             com.wechat.pay.java.core.notification.RequestParam requestParam = new com.wechat.pay.java.core.notification.RequestParam.Builder()
                     .serialNumber(serialNo)
@@ -70,30 +76,28 @@ public class WxPayController {
             //记录日志信息
             Transaction.TradeStateEnum state = transaction.getTradeState();
             String orderNo = transaction.getOutTradeNo();
-            System.out.println("订单号：" + orderNo);
+            LOGGER.info("订单号：{}" , orderNo);
             if (state == Transaction.TradeStateEnum.SUCCESS) {
-                System.out.println("支付成功");
+                LOGGER.info("支付成功" );
                 //TODO------
                 //根据自己的需求处理相应的业务逻辑,异步
-
+                recordService.setRecordPayStatus(orderNo,true);
                 //通知微信回调成功
-                response.getWriter().write("<xml><return_code><![CDATA[SUCCESS]]></return_code></xml>");
+                response.getWriter().write("<xml><return_code><![CDATA[SUCCESS]]></return_code></xml>" );
             } else {
-                System.out.println("微信回调失败,JsapiPayController.payNotify.transaction：" + transaction.toString());
+                LOGGER.info("微信回调失败,JsapiPayController.payNotify.transaction：" + transaction);
                 //通知微信回调失败
-                response.getWriter().write("<xml><return_code><![CDATA[FAIL]]></return_code></xml>");
+                response.getWriter().write("<xml><return_code><![CDATA[FAIL]]></return_code></xml>" );
             }
         } catch (Exception e) {
-            e.printStackTrace();
-        } finally {
-            is.close();
+            LOGGER.error(e.getMessage());
         }
     }
 
-    @ApiOperation("查询支付结果")
-    @PostMapping("/pay_check")
+    @ApiOperation("查询支付结果" )
+    @PostMapping("/pay_check" )
     public Object pay_check(@RequestBody Map<String, Object> params) throws Exception {
-        String orderID = String.valueOf(params.get("orderID"));
+        String orderID = String.valueOf(params.get("orderID" ));
         com.wechat.pay.java.service.payments.model.Transaction transaction = wxPayService.getPayOrderInfo(orderID);
         com.wechat.pay.java.service.payments.model.Transaction.TradeStateEnum state = transaction.getTradeState();
         if (state == com.wechat.pay.java.service.payments.model.Transaction.TradeStateEnum.SUCCESS) {
@@ -103,32 +107,30 @@ public class WxPayController {
         }
     }
 
-    @ApiOperation("申请退款")
-    @PostMapping("/back")
+    @ApiOperation("申请退款" )
+    @PostMapping("/back" )
     public Object back(@RequestBody Map<String, Object> params) throws Exception {
-        String orderID = String.valueOf(params.get("orderID"));
-        String backID = String.valueOf(params.get("backID"));
-        BigDecimal backAmount = new BigDecimal(String.valueOf(params.get("backAmount")));
+        String orderID = String.valueOf(params.get("orderID" ));
+        String backID = String.valueOf(params.get("backID" ));
+        BigDecimal backAmount = new BigDecimal(String.valueOf(params.get("backAmount" )));
         wxPayService.applyRefund(orderID, backID, backAmount);
         return AjaxResult.success();
     }
 
-    @ApiOperation("退款回调")
-    @PostMapping("/back_notify")
+    @ApiOperation("退款回调" )
+    @PostMapping("/back_notify" )
     public void back_notify(HttpServletRequest request, HttpServletResponse response) throws Exception {
         //获取报文
         String body = RequestUtil.getRequestBody(request);
         //随机串
-        String nonceStr = request.getHeader("Wechatpay-Nonce");
+        String nonceStr = request.getHeader("Wechatpay-Nonce" );
         //微信传递过来的签名
-        String signature = request.getHeader("Wechatpay-Signature");
+        String signature = request.getHeader("Wechatpay-Signature" );
         //证书序列号（微信平台）
-        String serialNo = request.getHeader("Wechatpay-Serial");
+        String serialNo = request.getHeader("Wechatpay-Serial" );
         //时间戳
-        String timestamp = request.getHeader("Wechatpay-Timestamp");
-        InputStream is = null;
-        try {
-            is = request.getInputStream();
+        String timestamp = request.getHeader("Wechatpay-Timestamp" );
+        try (InputStream is = request.getInputStream()) {
             // 构造 RequestParam
             com.wechat.pay.java.core.notification.RequestParam requestParam = new com.wechat.pay.java.core.notification.RequestParam.Builder()
                     .serialNumber(serialNo)
@@ -146,45 +148,43 @@ public class WxPayController {
             Status state = refund.getStatus();
             String orderID = refund.getOutTradeNo();
             String backID = refund.getOutRefundNo();
-            System.out.println("订单ID：" + orderID);
-            System.out.println("退款ID：" + backID);
+            LOGGER.info("订单ID：{}" , orderID);
+            LOGGER.info("退款ID：{}" , backID);
             if (state == Status.PROCESSING) {
                 //TODO------
                 //根据自己的需求处理相应的业务逻辑,异步
 
                 //通知微信回调成功
-                response.getWriter().write("<xml><return_code><![CDATA[SUCCESS]]></return_code></xml>");
-                System.out.println("退款处理中");
+                response.getWriter().write("<xml><return_code><![CDATA[SUCCESS]]></return_code></xml>" );
+                LOGGER.info("退款处理中" );
             } else if (state == Status.SUCCESS) {
                 //TODO------
                 //根据自己的需求处理相应的业务逻辑,异步
+                recordService.setRecordPayStatus(orderID,false);
 
                 //通知微信回调成功
-                response.getWriter().write("<xml><return_code><![CDATA[SUCCESS]]></return_code></xml>");
-                System.out.println("退款完成");
+                response.getWriter().write("<xml><return_code><![CDATA[SUCCESS]]></return_code></xml>" );
+                LOGGER.info("退款完成" );
             } else {
-                System.out.println("微信回调失败,JsapiPayController.Refund：" + state.toString());
+                LOGGER.info("微信回调失败,JsapiPayController.Refund：{}" , state.toString());
                 //通知微信回调失败
-                response.getWriter().write("<xml><return_code><![CDATA[FAIL]]></return_code></xml>");
+                response.getWriter().write("<xml><return_code><![CDATA[FAIL]]></return_code></xml>" );
             }
-
         } catch (Exception e) {
-            e.printStackTrace();
-        } finally {
-            is.close();
+            LOGGER.error(e.getMessage());
         }
     }
 
-    @ApiOperation("查询退款状态")
-    @PostMapping("/back_check")
+    @ApiOperation("查询退款状态" )
+    @PostMapping("/back_check" )
     public Object back_check(@RequestBody Map<String, Object> params) throws Exception {
-        String backID = String.valueOf(params.get("backID"));
+        String backID = String.valueOf(params.get("backID" ));
         Refund refund = wxPayService.getRefundOrderInfo(backID);
         if (refund.getStatus() == Status.SUCCESS) {
             return AjaxResult.success(refund);
         }
         if (refund.getStatus() == Status.PROCESSING) {
-            return AjaxResult.success("退款处理中", refund);
+            return AjaxResult.success("退款处理中" , refund);
         } else {
             return AjaxResult.error(refund.toString());
         }

@@ -74,4 +74,6 @@ public interface INoteRecordService {
      * @return 结果
      */
     int deleteNoteRecordByRecordId(Long recordId);
+
+    void setRecordPayStatus(String wxOrderNo,boolean paySuccess);
 }

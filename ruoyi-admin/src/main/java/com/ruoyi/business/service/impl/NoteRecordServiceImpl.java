@@ -11,7 +11,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -82,7 +81,7 @@ public class NoteRecordServiceImpl implements INoteRecordService {
         }
         redisCache.setCacheObject(totalDiamondCacheKey, cacheTotalDiamond + 1);
         // 缓存选手今日钻石数
-        String todayDiamondCacheKey = String.format(Constants.PLAYER_TODAY_NOTE, noteRecord.getNoteId(), noteRecord.getPlayerId(), DateUtils.parseDateToStr("yyyy-MM-dd", new Date()));
+        String todayDiamondCacheKey = String.format(Constants.PLAYER_TODAY_NOTE, noteRecord.getNoteId(), noteRecord.getPlayerId(), DateUtils.parseDateToStr("yyyy-MM-dd" , new Date()));
         Double cacheTodayDiamond = redisCache.getCacheObject(todayDiamondCacheKey);
         if (cacheTodayDiamond == null) {
             cacheTodayDiamond = 0.0;
@@ -103,14 +102,14 @@ public class NoteRecordServiceImpl implements INoteRecordService {
         }
         redisCache.setCacheObject(groupTotalDiamondCacheKey, cacheGroupTotalDiamond + 1);
         // 缓存投票今日钻石
-        String groupTodayDiamondCacheKey = String.format(Constants.NOTE_TODAY_DIAMOND, noteRecord.getNoteId(), DateUtils.parseDateToStr("yyyy-MM-dd", new Date()));
+        String groupTodayDiamondCacheKey = String.format(Constants.NOTE_TODAY_DIAMOND, noteRecord.getNoteId(), DateUtils.parseDateToStr("yyyy-MM-dd" , new Date()));
         Double cacheGroupTodayDiamond = redisCache.getCacheObject(groupTodayDiamondCacheKey);
         if (cacheGroupTodayDiamond == null) {
             cacheGroupTodayDiamond = 0.0;
         }
         redisCache.setCacheObject(groupTodayDiamondCacheKey, cacheGroupTodayDiamond + 1, 1, TimeUnit.DAYS);
         // 缓存投票今日投票
-        String groupTodayNoteCacheKey = String.format(Constants.NOTE_TODAY_NOTE, noteRecord.getNoteId(), DateUtils.parseDateToStr("yyyy-MM-dd", new Date()));
+        String groupTodayNoteCacheKey = String.format(Constants.NOTE_TODAY_NOTE, noteRecord.getNoteId(), DateUtils.parseDateToStr("yyyy-MM-dd" , new Date()));
         Double cacheGroupTodayNote = redisCache.getCacheObject(groupTodayNoteCacheKey);
         if (cacheGroupTodayNote == null) {
             cacheGroupTodayNote = 0.0;
@@ -165,5 +164,18 @@ public class NoteRecordServiceImpl implements INoteRecordService {
     @Override
     public int deleteNoteRecordByRecordId(Long recordId) {
         return noteRecordMapper.deleteNoteRecordByRecordId(recordId);
+    }
+
+    @Override
+    public void setRecordPayStatus(String wxOrderNo,boolean paySuccess) {
+        NoteRecord query = new NoteRecord();
+        query.setWechatOrderId(wxOrderNo);
+        StreamUtil.of(selectNoteRecordList(query))
+                .findFirst()
+                .ifPresent(record -> {
+                    record.setStatus(paySuccess ? "1" : "0");
+                    updateNoteRecord(record);
+                });
+
     }
 }
