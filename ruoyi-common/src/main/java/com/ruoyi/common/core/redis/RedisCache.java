@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.BoundSetOperations;
 import org.springframework.data.redis.core.HashOperations;
@@ -264,5 +265,33 @@ public class RedisCache
     public Collection<String> keys(final String pattern)
     {
         return redisTemplate.keys(pattern);
+    }
+
+    public <T> void getAndSetCacheObject(String key, ValueChange<T> valueSet, int timeout, TimeUnit timeUnit) {
+        T value = getCacheObject(key);
+        if (value == null) {
+            return;
+        }
+        T change = valueSet.change(value);
+        if (change == null) {
+            return;
+        }
+        setCacheObject(key, change,timeout,timeUnit);
+    }
+    public <T> void getAndSetCacheObject(String key, ValueChange<T> valueSet) {
+        T value = getCacheObject(key);
+        if (value == null) {
+            return;
+        }
+        T change = valueSet.change(value);
+        if (change == null) {
+            return;
+        }
+        setCacheObject(key, change);
+    }
+
+    @FunctionalInterface
+    public static interface ValueChange<T>{
+        T change(T t);
     }
 }
