@@ -501,7 +501,7 @@
                    :toolbarStatus="'0'"
                    :containerId="this.form.containerId"
                    :containerNo="this.form.containerNo"
-                   :poundOrders='poundOrdersList'
+                   @selectPoundOrdersData="SelectPoundOrdersListList"
             ></Pound>
           </el-tab-pane>
           <el-tab-pane label="集装箱异常" name="abnormal">
@@ -600,6 +600,7 @@ import StorageOrder from "@/views/business/storage_order/index.vue";
 import User from "@/views/system/user/index.vue";
 import port from "@/views/business/port/index.vue";
 import {getNewDate, isNull, randomNum} from "@/utils/validate";
+import log from "@/views/monitor/job/log.vue";
 
 
 export default {
@@ -754,6 +755,7 @@ export default {
       title: "",
       // 是否显示弹出层
       open: false,
+      settlementPoundType: '10000',//结算磅类型
       // 查询参数
       queryParams: {
         pageNum: 1,
@@ -799,9 +801,33 @@ export default {
   watch: {
     ContainerData(val) {
       this.containerList = val
+    },
+    purchaseOrdersList: {
+
+      handler(newVal, oldVal) {
+        if (newVal.length >= 1) {
+          this.settlementPoundType = newVal[0].settlementPoundType
+        } else {
+          this.settlementPoundType = '10000'
+          this.form.productCount = 0
+        }
+      }
+
+    },
+    poundOrdersList: {
+      handler(newVal) {
+        let productCount = 0
+        for (let i = 0; i < newVal.length; i++) {
+          if (this.settlementPoundType === newVal[i].poundType) {
+            productCount += newVal[i].poundWeight
+          }
+        }
+        this.form.productCount = productCount
+      }
     }
 
   },
+
 
   methods: {
     /** 查询集装箱列表 */
@@ -1011,6 +1037,7 @@ export default {
 
     SelectPurchaseList(data) {
       this.form.purchaseOrders = data
+      this.purchaseOrdersList = data
     },
 
     SelectStorageOrderList(data) {
@@ -1026,6 +1053,11 @@ export default {
     SelectSalesOrderList(data) {
 
       this.form.salesOrders = data
+    },
+
+    SelectPoundOrdersListList(data) {
+      this.poundOrdersList = data
+
     },
 
     /**清除选中的数据**/

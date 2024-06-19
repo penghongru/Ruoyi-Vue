@@ -472,7 +472,9 @@ export default {
       this.queryParams.containerId = this.containerId
       this.queryParams.containerNo = this.containerNo
       listPound(this.queryParams).then(response => {
-        this.poundList = response.rows;
+        let poundList = response.rows
+        this.poundList = poundList;
+        this.$emit('selectPoundOrdersData', poundList)
         this.total = response.total;
         this.loading = false;
       });

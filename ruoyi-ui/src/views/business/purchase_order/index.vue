@@ -586,11 +586,9 @@
       <user :singleSelect="true" @onSingleSelect="onUserSelect"/>
     </el-dialog>
     <el-dialog title="选择采购单" :visible.sync="dialog.selectPurchaseOrder" width="80vw" append-to-body>
-      <Purchase_order ref='purOrder' :singleSelect="true" @listPurchaseOrder="SelectPurchaseIds"></Purchase_order>
-      <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="submitSelectForm">提交</el-button>
-        <el-button @click="cancelSelect">取 消</el-button>
-      </div>
+      <customSinglePurchase ref='purOrder' :singleSelect="true"
+                            @onSingleSelect="SelectPurchaseRow"
+      ></customSinglePurchase>
     </el-dialog>
   </div>
 </template>
@@ -605,15 +603,9 @@ import {
   updatePurchase_order
 } from "@/api/business/purchase_order";
 
-import {
-  addPayment_bill,
-  delPayment_bill,
-  getPayment_bill,
-  listPayment_bill,
-  updatePayment_bill,
-  addPaymentOriginId
-} from "@/api/business/payment_bill";
-import {addPound, delPound, getPound, listPound, updatePound} from "@/api/business/pound";
+import {addPaymentOriginId} from "@/api/business/payment_bill";
+import customSinglePurchase from "@/components/Custom/custom_single_purchase.vue"
+import {listPound} from "@/api/business/pound";
 
 import product from "@/views/business/product/index.vue"
 import Company from "@/components/Company/index.vue";
@@ -624,12 +616,13 @@ import Finance_agreement from "@/views/business/finance_agreement/index.vue";
 import Container from "@/views/business/container/index.vue";
 import CompanyStorageOrder from "@/components/Company/company-storage-order.vue";
 import {daysDistance, isNull, today} from "@/utils/validate";
-import Log from "@/views/monitor/job/log.vue";
+
 
 export default {
   name: "Purchase_order",
   components: {
     CompanyStorageOrder,
+    customSinglePurchase,
     Container,
     User, CalculateExpense, Company, product,
     Finance_agreement,
@@ -1234,24 +1227,21 @@ export default {
     },
 
     //移除选择
-    handleRemove(row) {
-      let _that = this
-      const purchaseOrderIds = row.purchaseOrderId || this.ids;
-      _that.$modal.confirm('是否确认移除?').then(function () {
-        _that.purchase_orderList = _that.purchase_orderList.filter(item => {
-          return !purchaseOrderIds.includes(item.purchaseOrderId)
-        })
-        _that.$emit('selectPurchaseData', _that.purchase_orderList)
-      }).then(() => {
-
-        this.$modal.msgSuccess("移除成功");
-      }).catch(() => {
-      });
+    handleRemove() {
+      this.SelectPurchaseList = []
+      this.$emit('selectPurchaseData', this.SelectPurchaseList)
     },
 
     SelectPurchaseIds(data) {
       this.SelectPurchaseList = data
-
+    },
+    SelectPurchaseRow(row) {
+      console.log('点击', row)
+      this.dialog.selectPurchaseOrder = false;
+      this.$set(this.SelectPurchaseList, 0, row)
+      //this.SelectPurchaseList[0] = row
+      console.log('SelectPurchaseList', this.SelectPurchaseList)
+      this.$emit('selectPurchaseData', this.SelectPurchaseList)
     },
     SelectStorageOrderList(data) {
       this.form.storageOrders = data
