@@ -48,6 +48,7 @@
             <if test="status != null  and status != ''">and status = #{status}</if>
             <if test="fakeNote != null ">and fake_note = #{fakeNote}</if>
         </where>
+        order by create_time desc
     </select>
 
     <select id="selectPlayerByPlayerId" parameterType="Long" resultMap="PlayerResult">

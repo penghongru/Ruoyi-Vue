@@ -81,6 +81,7 @@
             <if test="businessId != null ">and business_id = #{businessId}</if>
             <if test="businessName != null  and businessName != ''">and business_name like concat('%', #{businessName}, '%')</if>
         </where>
+        order by sort_weight,create_time desc
     </select>
 
     <select id="selectNoteByNoteId" parameterType="Long" resultMap="NoteResult">

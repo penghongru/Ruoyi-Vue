@@ -52,6 +52,7 @@
             <if test="ip != null  and ip != ''">and ip = #{ip}</if>
             <if test="status != null  and status != ''">and status = #{status}</if>
         </where>
+        order by create_time desc
     </select>
 
     <select id="selectNoteRecordByRecordId" parameterType="Long" resultMap="NoteRecordResult">
