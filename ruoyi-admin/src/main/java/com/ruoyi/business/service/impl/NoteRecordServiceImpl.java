@@ -79,13 +79,17 @@ public class NoteRecordServiceImpl implements INoteRecordService {
         if (note == null) {
             throw new ServiceException("当前投票活动不存在");
         }
+        Date nowDate = DateUtils.getNowDate();
+        if (nowDate.before(note.getNoteStartDate()) || nowDate.after(note.getNoteEndDate())) {
+            throw new ServiceException("当前不在投票时间");
+        }
         Long userId = SecurityUtils.getUserId();
         String userNoteCountKey = String.format(Constants.USER_NOTE_COUNT, noteId, userId);
         long userNoteCount = redisCache.getCacheObject(userNoteCountKey);
         if (userNoteCount == note.getPersonNoteMaxCount()) {
             throw new ServiceException("您的达到投票上限, 无法继续投票");
         }
-        String todayStr = DateUtils.parseDateToStr("yyyy-MM-dd", new Date());
+        String todayStr = DateUtils.parseDateToStr("yyyy-MM-dd",nowDate);
         String userDayNoteCountKey = String.format(Constants.USER_DAY_NOTE_COUNT, noteId, userId, todayStr);
         long userDayNoteCount = redisCache.getCacheObject(userDayNoteCountKey);
         if (userDayNoteCount == note.getPersonDayNoteMaxCount()) {
