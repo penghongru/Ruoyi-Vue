@@ -110,52 +110,31 @@ public class NoteRecordServiceImpl implements INoteRecordService {
     private void cachePlayerInfo(NoteRecord noteRecord) {
         // 缓存选手真实投票数
         String realNoteCacheKey = String.format(Constants.PLAYER_REAL_NOTE, noteRecord.getNoteId(), noteRecord.getPlayerId());
-        Double cacheRealNote = redisCache.getCacheObject(realNoteCacheKey);
-        if (cacheRealNote == null) {
-            cacheRealNote = 0.0;
-        }
+        int cacheRealNote = redisCache.getCacheObject(realNoteCacheKey);
         redisCache.setCacheObject(realNoteCacheKey, cacheRealNote + 1);
         // 缓存选手总钻石数
         String totalDiamondCacheKey = String.format(Constants.PLAYER_TOTAL_DIAMOND, noteRecord.getNoteId(), noteRecord.getPlayerId());
-        Double cacheTotalDiamond = redisCache.getCacheObject(totalDiamondCacheKey);
-        if (cacheTotalDiamond == null) {
-            cacheTotalDiamond = 0.0;
-        }
+        int cacheTotalDiamond = redisCache.getCacheObject(totalDiamondCacheKey);
         redisCache.setCacheObject(totalDiamondCacheKey, cacheTotalDiamond + 1);
         // 缓存选手今日钻石数
         String todayDiamondCacheKey = String.format(Constants.PLAYER_TODAY_NOTE, noteRecord.getNoteId(), noteRecord.getPlayerId(), DateUtils.parseDateToStr("yyyy-MM-dd" , new Date()));
-        Double cacheTodayDiamond = redisCache.getCacheObject(todayDiamondCacheKey);
-        if (cacheTodayDiamond == null) {
-            cacheTodayDiamond = 0.0;
-        }
+        int cacheTodayDiamond = redisCache.getCacheObject(todayDiamondCacheKey);
         redisCache.setCacheObject(todayDiamondCacheKey, cacheTodayDiamond + 1, 1, TimeUnit.DAYS);
         // 缓存投票真实投票数
         String groupRealNoteCacheKey = String.format(Constants.NOTE_REAL_NOTE, noteRecord.getNoteId());
-        Double cacheGroupRealNote = redisCache.getCacheObject(groupRealNoteCacheKey);
-        if (cacheGroupRealNote == null) {
-            cacheGroupRealNote = 0.0;
-        }
+        int cacheGroupRealNote = redisCache.getCacheObject(groupRealNoteCacheKey);
         redisCache.setCacheObject(groupRealNoteCacheKey, cacheGroupRealNote + 1);
         // 缓存投票总钻石数
         String groupTotalDiamondCacheKey = String.format(Constants.NOTE_TOTAL_DIAMOND, noteRecord.getNoteId());
-        Double cacheGroupTotalDiamond = redisCache.getCacheObject(groupTotalDiamondCacheKey);
-        if (cacheGroupTotalDiamond == null) {
-            cacheGroupTotalDiamond = 0.0;
-        }
+        int cacheGroupTotalDiamond = redisCache.getCacheObject(groupTotalDiamondCacheKey);
         redisCache.setCacheObject(groupTotalDiamondCacheKey, cacheGroupTotalDiamond + 1);
         // 缓存投票今日钻石
         String groupTodayDiamondCacheKey = String.format(Constants.NOTE_TODAY_DIAMOND, noteRecord.getNoteId(), DateUtils.parseDateToStr("yyyy-MM-dd" , new Date()));
-        Double cacheGroupTodayDiamond = redisCache.getCacheObject(groupTodayDiamondCacheKey);
-        if (cacheGroupTodayDiamond == null) {
-            cacheGroupTodayDiamond = 0.0;
-        }
+        int cacheGroupTodayDiamond = redisCache.getCacheObject(groupTodayDiamondCacheKey);
         redisCache.setCacheObject(groupTodayDiamondCacheKey, cacheGroupTodayDiamond + 1, 1, TimeUnit.DAYS);
         // 缓存投票今日投票
         String groupTodayNoteCacheKey = String.format(Constants.NOTE_TODAY_NOTE, noteRecord.getNoteId(), DateUtils.parseDateToStr("yyyy-MM-dd" , new Date()));
-        Double cacheGroupTodayNote = redisCache.getCacheObject(groupTodayNoteCacheKey);
-        if (cacheGroupTodayNote == null) {
-            cacheGroupTodayNote = 0.0;
-        }
+        int cacheGroupTodayNote = redisCache.getCacheObject(groupTodayNoteCacheKey);
         redisCache.setCacheObject(groupTodayNoteCacheKey, cacheGroupTodayNote + 1, 1, TimeUnit.DAYS);
     }
 
