@@ -1,11 +1,15 @@
 package com.ruoyi.business.service.impl;
 
+import com.ruoyi.business.domain.Note;
 import com.ruoyi.business.domain.NoteRecord;
+import com.ruoyi.business.mapper.NoteMapper;
 import com.ruoyi.business.mapper.NoteRecordMapper;
 import com.ruoyi.business.service.INoteRecordService;
 import com.ruoyi.common.constant.Constants;
 import com.ruoyi.common.core.redis.RedisCache;
+import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StreamUtil;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.Resource;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -23,7 +28,8 @@ import java.util.concurrent.TimeUnit;
  */
 @Service
 public class NoteRecordServiceImpl implements INoteRecordService {
-
+    @Resource
+    private NoteMapper noteMapper;
     @Resource
     private NoteRecordMapper noteRecordMapper;
     @Resource
@@ -59,10 +65,41 @@ public class NoteRecordServiceImpl implements INoteRecordService {
      */
     @Override
     public int insertNoteRecord(NoteRecord noteRecord) {
+        // 检查投票是否有效
+        checkNoteAble(noteRecord);
         // 缓存选手投票信息
         cachePlayerInfo(noteRecord);
         // 缓存投票信息
         return noteRecordMapper.insertNoteRecord(noteRecord);
+    }
+
+    private void checkNoteAble(NoteRecord noteRecord) {
+        Long noteId = noteRecord.getNoteId();
+        Note note = noteMapper.selectNoteByNoteId(noteId);
+        if (note == null) {
+            throw new ServiceException("当前投票活动不存在");
+        }
+        Long userId = SecurityUtils.getUserId();
+        String userNoteCountKey = String.format(Constants.USER_NOTE_COUNT, noteId, userId);
+        long userNoteCount = redisCache.getCacheObject(userNoteCountKey);
+        if (userNoteCount == note.getPersonNoteMaxCount()) {
+            throw new ServiceException("您的达到投票上限, 无法继续投票");
+        }
+        String todayStr = DateUtils.parseDateToStr("yyyy-MM-dd", new Date());
+        String userDayNoteCountKey = String.format(Constants.USER_DAY_NOTE_COUNT, noteId, userId, todayStr);
+        long userDayNoteCount = redisCache.getCacheObject(userDayNoteCountKey);
+        if (userDayNoteCount == note.getPersonDayNoteMaxCount()) {
+            throw new ServiceException("已达到该活动今日投票上限");
+        }
+        Long playerId = noteRecord.getPlayerId();
+        String userPlayerNoteCountKey = String.format(Constants.USER_PLAY_NOTE_COUNT, noteId, userId, playerId);
+        long userPlayerNoteCount = redisCache.getCacheObject(userPlayerNoteCountKey);
+        if (userPlayerNoteCount == note.getPersonOneNoteMaxCount()) {
+            throw new ServiceException("已达到该选手的投票上限");
+        }
+        redisCache.setCacheObject(userNoteCountKey,userNoteCount + 1);
+        redisCache.setCacheObject(userDayNoteCountKey,userDayNoteCount + 1);
+        redisCache.setCacheObject(userPlayerNoteCountKey,userPlayerNoteCount + 1);
     }
 
     private void cachePlayerInfo(NoteRecord noteRecord) {

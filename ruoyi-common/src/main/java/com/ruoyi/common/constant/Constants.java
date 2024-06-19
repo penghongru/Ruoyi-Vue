@@ -210,4 +210,16 @@ public class Constants
      * 投票活动虚构投票
      */
     public static final String NOTE_FAKE_NOTE = "note_fake_note_%s";
+    /**
+     * 用户活动投票数量
+     */
+    public static final String USER_NOTE_COUNT = "user_note_count_%s_%s";
+    /**
+     * 用户每日活动投票数量
+     */
+    public static final String USER_DAY_NOTE_COUNT = "user_day_note_count_%s_%s_%s";
+    /**
+     * 用户对选手的投票数量
+     */
+    public static final String USER_PLAY_NOTE_COUNT = "user_player_note_count_%s_%s_%s";
 }
