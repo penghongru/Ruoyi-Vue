@@ -1064,7 +1064,6 @@ export default {
     clearCheck() {
       this.$refs.multipleTable.clearSelection();
     },
-
     dataReset() {
       this.purchaseOrdersList = []
       this.storageOrderList = []
