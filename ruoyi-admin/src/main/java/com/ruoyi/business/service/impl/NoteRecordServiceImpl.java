@@ -97,9 +97,10 @@ public class NoteRecordServiceImpl implements INoteRecordService {
         if (userPlayerNoteCount == note.getPersonOneNoteMaxCount()) {
             throw new ServiceException("已达到该选手的投票上限");
         }
-        redisCache.setCacheObject(userNoteCountKey,userNoteCount + 1);
-        redisCache.setCacheObject(userDayNoteCountKey,userDayNoteCount + 1);
-        redisCache.setCacheObject(userPlayerNoteCountKey,userPlayerNoteCount + 1);
+        int offset = (int) ((note.getNoteEndDate().getTime() - new Date().getTime()) / 1000);
+        redisCache.setCacheObject(userNoteCountKey,userNoteCount + 1,offset,TimeUnit.SECONDS);
+        redisCache.setCacheObject(userDayNoteCountKey,userDayNoteCount + 1,1,TimeUnit.DAYS);
+        redisCache.setCacheObject(userPlayerNoteCountKey,userPlayerNoteCount + 1,offset,TimeUnit.SECONDS);
     }
 
     private void cachePlayerInfo(NoteRecord noteRecord) {
