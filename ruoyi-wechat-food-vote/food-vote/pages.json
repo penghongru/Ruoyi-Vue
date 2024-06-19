@@ -3,13 +3,82 @@
 		{
 			"path": "pages/index/index",
 			"style": {
-				"navigationBarTitleText": "uni-app"
+				"navigationBarTitleText": "首页"
+			}
+		},
+		{
+			"path": "pages/ranking/ranking",
+			"style": {
+				"navigationBarTitleText": "排名"
+			}
+		},
+		{
+			"path": "pages/prize/prize",
+			"style": {
+				"navigationBarTitleText": "奖品"
+			}
+		},
+		{
+			"path": "pages/signUp/signUp",
+			"style": {
+				"navigationBarTitleText": "报名"
+			}
+		},
+		{
+			"path": "pages/complain/complain",
+			"style": {
+				"navigationBarTitleText": "投诉"
 			}
 		}
+
+
+
 	],
+	"tabBar": {
+		"color": "#7A7E83", // tab 上的文字默认颜色
+		"selectedColor": "#e43d33", // tab 上的文字选中时的颜色
+		"borderStyle": "black", // tabbar 上边框的颜色，可选值 black/white
+		"backgroundColor": "#ffffff", // tab 的背景色
+		"fontSize": "12px", //字体大小
+		"spacing": "5px", //字体到图标的距离
+		"height": "70px", //底部高
+
+		"list": [{ // 最少2个、最多5个 tab
+				"pagePath": "pages/index/index", // 页面路径，必须在 pages 中先定义
+				"iconPath": "static/tabbar/index.png", // 图片路径，icon 大小限制为40kb，建议尺寸为 81px * 81px
+				"selectedIconPath": "static/tabbar/index_fill.png", // 选中时的图片路径
+				"text": "首页" // tab 上按钮文字
+			}, {
+				"pagePath": "pages/ranking/ranking",
+				"iconPath": "static/tabbar/Ranking.png",
+				"selectedIconPath": "static/tabbar/Ranking_fill.png",
+				"text": "排名"
+			},
+			{
+				"pagePath": "pages/prize/prize",
+				"iconPath": "static/tabbar/prize.png",
+				"selectedIconPath": "static/tabbar/prize_fill.png",
+				"text": "奖品"
+			},
+			{
+				"pagePath": "pages/signUp/signUp",
+				"iconPath": "static/tabbar/sign.png",
+				"selectedIconPath": "static/tabbar/sign_fill.png",
+				"text": "报名"
+			},
+			{
+				"pagePath": "pages/complain/complain",
+				"iconPath": "static/tabbar/customer.png",
+				"selectedIconPath": "static/tabbar/customer_fill.png",
+				"text": "客服"
+			}
+		]
+	},
+
 	"globalStyle": {
 		"navigationBarTextStyle": "black",
 		"navigationBarTitleText": "uni-app",
+		"navigationStyle": "custom",
 		"navigationBarBackgroundColor": "#F8F8F8",
 		"backgroundColor": "#F8F8F8"
 	},
