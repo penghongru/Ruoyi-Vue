@@ -36,7 +36,7 @@ public class AutoService {
      */
     @Transactional
     public void increaseFakeNote(String increaseUnit) {
-        increaseFakeNote(increaseUnit, "10");
+        increaseFakeNote(increaseUnit, configService.selectConfigByKey("tn_auto_increase_random_unit"));
     }
 
     @Transactional
