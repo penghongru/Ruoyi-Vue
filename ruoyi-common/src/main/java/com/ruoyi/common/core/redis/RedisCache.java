@@ -265,4 +265,32 @@ public class RedisCache
     {
         return redisTemplate.keys(pattern);
     }
+
+    public <T> void getAndSetCacheObject(String key, ValueChange<T> valueSet, int timeout, TimeUnit timeUnit) {
+        T value = getCacheObject(key);
+        if (value == null) {
+            return;
+        }
+        T change = valueSet.change(value);
+        if (change == null) {
+            return;
+        }
+        setCacheObject(key, change,timeout,timeUnit);
+    }
+    public <T> void getAndSetCacheObject(String key, ValueChange<T> valueSet) {
+        T value = getCacheObject(key);
+        if (value == null) {
+            return;
+        }
+        T change = valueSet.change(value);
+        if (change == null) {
+            return;
+        }
+        setCacheObject(key, change);
+    }
+
+    @FunctionalInterface
+    public static interface ValueChange<T>{
+        T change(T t);
+    }
 }
