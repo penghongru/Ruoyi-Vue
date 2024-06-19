@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.util.Date;
 import java.util.stream.Collectors;
 
 @Component("autoService")
@@ -29,25 +30,34 @@ public class AutoService {
     public void increaseFakeNoteDefault() {
         increaseFakeNote(configService.selectConfigByKey("tn_auto_increase_unit"));
     }
+
     /**
      * 自动投票定时任务
      */
     @Transactional
     public void increaseFakeNote(String increaseUnit) {
+        increaseFakeNote(increaseUnit, "10");
+    }
+
+    @Transactional
+    public void increaseFakeNote(String increaseUnit, String randomUnit) {
         playerService.updatePlayerBatch(StreamUtil.of(noteMapper.selectNoteList(new Note()))
+                // 过滤未开启自动的活动
                 .filter(note -> Constants.NOTE_AUTO_INCREASE.equals(note.getIsAuto()))
+                // 过滤已过投票期的活动
+                .filter(note -> new Date().before(note.getNoteEndDate()))
                 .flatMap(note -> {
                     Player query = new Player();
                     query.setNoteId(note.getNoteId());
                     return StreamUtil.of(playerService.selectPlayerList(query));
                 })
-                .peek(player -> player.setFakeNote(increaseFakeNote(Double.parseDouble(increaseUnit), player.getFakeNote())))
+                .peek(player -> player.setFakeNote(increaseFakeNote(Double.parseDouble(increaseUnit), player.getFakeNote(), Integer.parseInt(randomUnit))))
                 .collect(Collectors.toList()));
     }
 
 
-    private double increaseFakeNote(double increaseUnit, double fakeNote) {
-        return fakeNote * increaseUnit + (int) (Math.random() * 10);
+    private double increaseFakeNote(double increaseUnit, double fakeNote, int randomUint) {
+        return fakeNote * increaseUnit + (int) (Math.random() * randomUint);
     }
 
 
