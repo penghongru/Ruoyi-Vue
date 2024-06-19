@@ -291,7 +291,7 @@ public class RedisCache
     }
 
     @FunctionalInterface
-    public static interface ValueChange<T>{
+    public  interface ValueChange<T>{
         T change(T t);
     }
 }
