@@ -47,7 +47,7 @@
             <if test="customerId != null ">and customer_id = #{customerId}</if>
             <if test="playerName != null  and playerName != ''">and player_name like concat('%', #{playerName}, '%')</if>
             <if test="noteName != null  and noteName != ''">and note_name like concat('%', #{noteName}, '%')</if>
-            <if test="diamondCount != null ">and diamond_count = #{diamondCount}</if>
+            <if test="diamondCount != null "> and diamond_count &gt; #{diamondCount}</if>
             <if test="wechatOrderId != null  and wechatOrderId != ''">and wechat_order_id = #{wechatOrderId}</if>
             <if test="ip != null  and ip != ''">and ip = #{ip}</if>
             <if test="status != null  and status != ''">and status = #{status}</if>
