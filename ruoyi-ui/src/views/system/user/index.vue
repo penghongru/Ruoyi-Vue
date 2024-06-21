@@ -136,7 +136,9 @@
           <right-toolbar :showSearch.sync="showSearch" @queryTable="getList" :columns="columns"></right-toolbar>
         </el-row>
 
-        <el-table v-loading="loading" :data="userList" @selection-change="handleSelectionChange">
+        <el-table v-loading="loading" :data="userList" @selection-change="handleSelectionChange"
+                  @row-click="onRowClick"
+        >
           <el-table-column type="selection" width="50" align="center" />
           <el-table-column label="用户编号" align="center" key="userId" prop="userId" v-if="columns[0].visible" />
           <el-table-column label="用户名称" align="center" key="userName" prop="userName" v-if="columns[1].visible" :show-overflow-tooltip="true" />
@@ -348,6 +350,12 @@ import "@riophae/vue-treeselect/dist/vue-treeselect.css";
 
 export default {
   name: "User",
+  props: {
+    singleSelect: {
+      type: Boolean,
+      default: false,
+    },
+  },
   dicts: ['sys_normal_disable', 'sys_user_sex'],
   components: { Treeselect },
   data() {
@@ -467,6 +475,13 @@ export default {
     });
   },
   methods: {
+    onRowClick(row) {
+
+      if (!this.singleSelect) {
+        return;
+      }
+      this.$emit('onSingleSelect', row)
+    },
     /** 查询用户列表 */
     getList() {
       this.loading = true;

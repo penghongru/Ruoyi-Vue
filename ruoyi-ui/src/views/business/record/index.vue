@@ -1,54 +1,36 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="选手id" prop="playerId">
-        <el-input
-          v-model="queryParams.playerId"
-          placeholder="请输入选手id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="选手编号" prop="playerId">
+        <div @click="selectCustomPlayerClick('1')">
+          <el-input v-model="queryParams.playerId" placeholder="请选择选手编号"
+          />
+        </div>
+
       </el-form-item>
-      <el-form-item label="投票id" prop="noteId">
-        <el-input
-          v-model="queryParams.noteId"
-          placeholder="请输入投票id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="投票编号" prop="noteId">
+        <div @click="selectCustomNoteClick('1')">
+          <el-input v-model="queryParams.noteId" placeholder="请选择投票编号"
+          />
+        </div>
       </el-form-item>
-      <el-form-item label="用户id" prop="customerId">
-        <el-input
-          v-model="queryParams.customerId"
-          placeholder="请输入用户id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="选手名称" prop="playerName">
-        <el-input
-          v-model="queryParams.playerName"
-          placeholder="请输入选手名称"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="投票名称" prop="noteName">
-        <el-input
-          v-model="queryParams.noteName"
-          placeholder="请输入投票名称"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="钻石" prop="diamondCount">
-        <el-input
-          v-model="queryParams.diamondCount"
-          placeholder="请输入钻石"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
+<!--      <el-form-item label="选手名称" prop="playerName">-->
+<!--        <el-input-->
+<!--          v-model="queryParams.playerName"-->
+<!--          placeholder="请输入选手名称"-->
+<!--          clearable-->
+<!--          @keyup.enter.native="handleQuery"-->
+<!--        />-->
+<!--      </el-form-item>-->
+<!--      <el-form-item label="投票名称" prop="noteName">-->
+<!--        <el-input-->
+<!--          v-model="queryParams.noteName"-->
+<!--          placeholder="请输入投票名称"-->
+<!--          clearable-->
+<!--          @keyup.enter.native="handleQuery"-->
+<!--        />-->
+<!--      </el-form-item>-->
+
       <el-form-item label="微信订单号" prop="wechatOrderId">
         <el-input
           v-model="queryParams.wechatOrderId"
@@ -65,7 +47,7 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="支付" prop="status">
+      <el-form-item label="是否支付" prop="status">
         <el-select v-model="queryParams.status" placeholder="请选择支付" clearable>
           <el-option
             v-for="dict in dict.type.sys_yes_no"
@@ -133,16 +115,16 @@
 
     <el-table v-loading="loading" :data="recordList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center"/>
-      <el-table-column label="记录id" align="center" prop="recordId"/>
-      <el-table-column label="选手id" align="center" prop="playerId"/>
-      <el-table-column label="投票id" align="center" prop="noteId"/>
-      <el-table-column label="用户id" align="center" prop="customerId"/>
+      <el-table-column label="记录编号" align="center" prop="recordId"/>
+      <el-table-column label="选手编号" align="center" prop="playerId"/>
       <el-table-column label="选手名称" align="center" prop="playerName"/>
+      <el-table-column label="投票编号" align="center" prop="noteId"/>
+      <el-table-column label="用户id" align="center" prop="customerId"/>
       <el-table-column label="投票名称" align="center" prop="noteName"/>
       <el-table-column label="钻石" align="center" prop="diamondCount"/>
       <el-table-column label="微信订单号" align="center" prop="wechatOrderId"/>
       <el-table-column label="IP" align="center" prop="ip"/>
-      <el-table-column label="支付" align="center" prop="status">
+      <el-table-column label="是否支付" align="center" prop="status">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.sys_yes_no" :value="scope.row.status"/>
         </template>
@@ -182,13 +164,17 @@
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
           <el-col :span="6">
-            <el-form-item label="选手id" prop="playerId">
-              <el-input v-model="form.playerId" placeholder="请输入选手id"/>
+            <el-form-item label="选手编号" prop="playerId">
+              <div @click="selectCustomPlayerClick('0')" >
+                <el-input v-model="form.playerId" placeholder="请选择投票编号" readonly/>
+              </div>
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="投票id" prop="noteId">
-              <el-input v-model="form.noteId" placeholder="请输入投票id"/>
+            <el-form-item label="投票编号" prop="noteId">
+              <div @click="selectCustomNoteClick('0')" >
+                <el-input v-model="form.noteId" placeholder="请选择投票编号" readonly/>
+              </div>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -198,12 +184,12 @@
           </el-col>
           <el-col :span="6">
             <el-form-item label="选手名称" prop="playerName">
-              <el-input v-model="form.playerName" placeholder="请输入选手名称"/>
+              <el-input v-model="form.playerName" placeholder="请输入选手名称" :readonly="true"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="投票名称" prop="noteName">
-              <el-input v-model="form.noteName" placeholder="请输入投票名称"/>
+              <el-input v-model="form.noteName" placeholder="请输入投票名称" :readonly="true"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -222,7 +208,7 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="支付" prop="status">
+            <el-form-item label="是否支付" prop="status">
               <el-select v-model="form.status" placeholder="请选择支付">
                 <el-option
                   v-for="dict in dict.type.sys_yes_no"
@@ -240,14 +226,22 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
+    <el-dialog title="选择投票编号" :visible.sync="dialog.selectCustomNote" width="60vw" append-to-body>
+      <customNote :singleSelect="true" @onSingleSelect="onCustomNoteSelect"></customNote>
+    </el-dialog>
+    <el-dialog title="选择选手编号" :visible.sync="dialog.selectCustomPlayer" width="60vw" append-to-body>
+      <customPlayer :singleSelect="true" @onSingleSelect="onCustomPlayerSelect"></customPlayer>
+    </el-dialog>
   </div>
 </template>
 
 <script>
 import {listRecord, getRecord, delRecord, addRecord, updateRecord} from "@/api/business/record";
-
+import customNote from "@/components/CustomComponent/customNote.vue";
+import customPlayer from "@/components/CustomComponent/customPlayer.vue";
 export default {
   name: "Record",
+  components: {customNote,customPlayer},
   props: {
     // 数量限制
     singleSelect: {
@@ -258,6 +252,14 @@ export default {
   dicts: ['sys_yes_no'],
   data() {
     return {
+      dialog: {
+        selectCustomNote: false,
+        selectCustomPlayer:false,
+      },
+      select: {
+        input: false,
+        query: false,
+      },
       // 遮罩层
       loading: true,
       // 选中数组
@@ -295,10 +297,10 @@ export default {
       // 表单校验
       rules: {
         playerId: [
-          {required: true, message: "选手id不能为空", trigger: "blur"}
+          {required: true, message: "选手编号不能为空", trigger: "change"}
         ],
         noteId: [
-          {required: true, message: "投票id不能为空", trigger: "blur"}
+          {required: true, message: "投票编号不能为空", trigger: "change"}
         ],
         customerId: [
           {required: true, message: "用户id不能为空", trigger: "blur"}
@@ -418,6 +420,52 @@ export default {
       this.download('business/record/export', {
         ...this.queryParams
       }, `record_${new Date().getTime()}.xlsx`)
+    },
+    onCustomNoteSelect(row) {
+
+      if (this.select.input) {
+        this.form.noteId = row.noteId;
+        this.form.noteName = row.title;
+      }
+      if (this.select.query) {
+        this.queryParams.noteId = row.noteId;
+         this.queryParams.noteName = row.title;
+      }
+      this.dialog.selectCustomNote = false;
+      this.select.input = false;
+      this.select.query = false;
+    },
+
+    onCustomPlayerSelect(row){
+
+      if (this.select.input) {
+        this.form.playerId = row.playerId;
+        this.form.playerName = row.playerName;
+      }
+      if (this.select.query) {
+        this.queryParams.playerId = row.playerId;
+        this.queryParams.playerName = row.playerName;
+      }
+      this.dialog.selectCustomPlayer = false;
+      this.select.input = false;
+      this.select.query = false;
+    },
+    selectCustomNoteClick(type) {
+      if (type === '0') {
+        this.select.input = true;
+      } else if (type === '1') {
+        this.select.query = true;
+      }
+      this.dialog.selectCustomNote = true;
+    },
+
+    selectCustomPlayerClick(type){
+      if (type === '0') {
+        this.select.input = true;
+      } else if (type === '1') {
+        this.select.query = true;
+      }
+      this.dialog.selectCustomPlayer = true;
     }
   }
 };

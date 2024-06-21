@@ -1,14 +1,13 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="投票id" prop="noteId">
-        <el-input
-          v-model="queryParams.noteId"
-          placeholder="请输入投票id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="投票编号" prop="noteId">
+        <div @click="selectCustomNoteClick('1')">
+          <el-input v-model="queryParams.noteId" placeholder="请选择投票编号"
+          />
+        </div>
       </el-form-item>
+
       <el-form-item label="选手名称" prop="playerName">
         <el-input
           v-model="queryParams.playerName"
@@ -101,8 +100,8 @@
 
     <el-table v-loading="loading" :data="playerList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center"/>
-      <el-table-column label="选手id" align="center" prop="playerId"/>
-      <el-table-column label="投票id" align="center" prop="noteId"/>
+      <el-table-column label="选手编号" align="center" prop="playerId"/>
+      <el-table-column label="投票编号" align="center" prop="noteId"/>
       <el-table-column label="选手名称" align="center" prop="playerName"/>
       <el-table-column label="联系方式" align="center" prop="contract"/>
       <el-table-column label="选手图片" align="center" prop="face" width="100">
@@ -152,8 +151,10 @@
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
           <el-col :span="6">
-            <el-form-item label="投票id" prop="noteId">
-              <el-input v-model="form.noteId" placeholder="请输入投票id"/>
+            <el-form-item label="投票编号" prop="noteId">
+              <div @click="selectCustomNoteClick('0')" >
+                <el-input v-model="form.noteId" placeholder="请选择投票编号" readonly/>
+              </div>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -205,14 +206,19 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
+    <el-dialog title="选择投票编号" :visible.sync="dialog.selectCustomNote" width="60vw" append-to-body>
+      <customNote :singleSelect="true" @onSingleSelect="onCustomNoteSelect"></customNote>
+    </el-dialog>
   </div>
 </template>
 
 <script>
 import {listPlayer, getPlayer, delPlayer, addPlayer, updatePlayer} from "@/api/business/player";
+import customNote from "@/components/CustomComponent/customNote.vue";
 
 export default {
   name: "Player",
+  components: {customNote},
   props: {
     // 数量限制
     singleSelect: {
@@ -223,6 +229,14 @@ export default {
   dicts: ['tn_player_status'],
   data() {
     return {
+      dialog: {
+        selectCustomNote: false,
+      },
+      select: {
+        input: false,
+        query: false,
+      },
+
       // 遮罩层
       loading: true,
       // 选中数组
@@ -258,7 +272,7 @@ export default {
       // 表单校验
       rules: {
         noteId: [
-          {required: true, message: "投票id不能为空", trigger: "blur"}
+          {required: true, message: "投票编号不能为空", trigger: "blur"}
         ],
       }
     };
@@ -374,7 +388,30 @@ export default {
       this.download('business/player/export', {
         ...this.queryParams
       }, `player_${new Date().getTime()}.xlsx`)
-    }
+    },
+    onCustomNoteSelect(row) {
+
+      if (this.select.input) {
+        this.form.noteId = row.noteId;
+        // this.form.businessName = row.userName;
+      }
+      if (this.select.query) {
+        this.queryParams.noteId = row.noteId;
+        // this.queryParams.businessName = row.userName;
+      }
+      this.dialog.selectCustomNote = false;
+      this.select.input = false;
+      this.select.query = false;
+    },
+
+    selectCustomNoteClick(type) {
+      if (type === '0') {
+        this.select.input = true;
+      } else if (type === '1') {
+        this.select.query = true;
+      }
+      this.dialog.selectCustomNote = true;
+    },
   }
 };
 </script>

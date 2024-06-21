@@ -12,7 +12,7 @@
       <el-form-item label="审核" prop="needSure">
         <el-select v-model="queryParams.needSure" placeholder="请选择审核" clearable>
           <el-option
-            v-for="dict in dict.type.sys_yes_no"
+            v-for="dict in dict.type.tn_examine"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
@@ -39,13 +39,19 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="业务员" prop="businessName">
+      <el-form-item label="业务员ID" prop="businessId" v-show="false">
         <el-input
-          v-model="queryParams.businessName"
-          placeholder="请输入业务员名称"
+          v-model="queryParams.businessId"
+          placeholder="请输入业务员ID"
           clearable
           @keyup.enter.native="handleQuery"
         />
+      </el-form-item>
+      <el-form-item label="业务员" prop="businessName">
+          <div @click="selectUserClick('1')">
+              <el-input v-model="queryParams.businessName" placeholder="请选择我司负责人名称"
+                        />
+          </div>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -105,6 +111,7 @@
 
     <el-table v-loading="loading" :data="noteList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center"/>
+      <el-table-column label="编号" prop="noteId" align="center"></el-table-column>
       <el-table-column label="轮播图" align="center" prop="banner" width="100">
         <template slot-scope="scope">
           <image-preview :src="scope.row.banner" :width="50" :height="50"/>
@@ -133,7 +140,7 @@
       </el-table-column>
       <el-table-column label="审核" align="center" prop="needSure">
         <template slot-scope="scope">
-          <dict-tag :options="dict.type.sys_yes_no" :value="scope.row.needSure"/>
+          <dict-tag :options="dict.type.tn_examine" :value="scope.row.needSure"/>
         </template>
       </el-table-column>
       <el-table-column label="自动" align="center" prop="isAuto">
@@ -248,14 +255,11 @@
           </el-col>
           <el-col :span="6">
             <el-form-item label="审核" prop="needSure">
-              <el-select v-model="form.needSure" placeholder="请选择审核">
-                <el-option
-                  v-for="dict in dict.type.sys_yes_no"
-                  :key="dict.value"
-                  :label="dict.label"
-                  :value="dict.value"
-                ></el-option>
-              </el-select>
+              <el-radio-group v-model="form.needSure">
+                <el-radio :label="'0'">不需要</el-radio>
+                <el-radio :label="'1'">需要</el-radio>
+
+              </el-radio-group>
             </el-form-item>
           </el-col>
           <el-col :span="24">
@@ -308,14 +312,14 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="业务员ID" prop="businessId">
-              <el-input v-model="form.businessId" placeholder="请输入业务员ID"/>
+            <el-form-item label="负责人" prop="businessName">
+              <div @click="selectUserClick('0')" >
+                <el-input v-model="form.businessName" placeholder="请选择业务员名称" readonly/>
+              </div>
             </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="业务员" prop="businessName">
-              <el-input v-model="form.businessName" placeholder="请输入业务员名称"/>
-            </el-form-item>
+<!--            <el-form-item label="业务员" prop="businessName">-->
+<!--              <el-input v-model="form.businessName" placeholder="请输入业务员名称"/>-->
+<!--            </el-form-item>-->
           </el-col>
         </el-row>
       </el-form>
@@ -324,14 +328,18 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
+    <el-dialog title="选择参与人" :visible.sync="dialog.selectUser" width="60vw" append-to-body>
+      <User :singleSelect="true" @onSingleSelect="onUserSelect"/>
+    </el-dialog>
   </div>
 </template>
 
 <script>
 import {listNote, getNote, delNote, addNote, updateNote} from "@/api/business/note";
-
+import User from "@/views/system/user/index.vue";
 export default {
   name: "Note",
+  components: {User},
   props: {
     // 数量限制
     singleSelect: {
@@ -339,9 +347,18 @@ export default {
       default: false,
     },
   },
-  dicts: ['sys_yes_no'],
+  dicts: ['sys_yes_no','tn_examine'],
   data() {
+
     return {
+
+      dialog: {
+        selectUser: false,
+      },
+      select: {
+        input: false,
+        query: false,
+      },
       // 遮罩层
       loading: true,
       // 选中数组
@@ -398,6 +415,7 @@ export default {
       this.loading = true;
       listNote(this.queryParams).then(response => {
         this.noteList = response.rows;
+        console.log('投票列表',response.rows)
         this.total = response.total;
         this.loading = false;
       });
@@ -511,7 +529,28 @@ export default {
       this.download('business/note/export', {
         ...this.queryParams
       }, `note_${new Date().getTime()}.xlsx`)
-    }
+    },
+    onUserSelect(row) {
+      if (this.select.input) {
+        this.form.businessId = row.userId;
+        this.form.businessName = row.userName;
+      }
+      if (this.select.query) {
+        this.queryParams.businessId = row.userId;
+        this.queryParams.businessName = row.userName;
+      }
+      this.dialog.selectUser = false;
+      this.select.input = false;
+      this.select.query = false;
+    },
+    selectUserClick(type) {
+      if (type === '0') {
+        this.select.input = true;
+      } else if (type === '1') {
+        this.select.query = true;
+      }
+      this.dialog.selectUser = true;
+    },
   }
 };
 </script>
