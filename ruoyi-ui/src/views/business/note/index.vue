@@ -113,49 +113,65 @@
       <el-table-column type="selection" width="55" align="center"/>
       <el-table-column label="编号" prop="noteId" align="center"></el-table-column>
       <el-table-column label="轮播图" align="center" prop="banner" width="100">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <image-preview :src="scope.row.banner" :width="50" :height="50"/>
         </template>
       </el-table-column>
       <el-table-column label="标题" align="center" prop="title"/>
       <el-table-column label="报名开始时间" align="center" prop="joinStartDate" width="180">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <span>{{ parseTime(scope.row.joinStartDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
       <el-table-column label="报名结束时间" align="center" prop="joinEndDate" width="180">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <span>{{ parseTime(scope.row.joinEndDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
       <el-table-column label="投票开始时间" align="center" prop="noteStartDate" width="180">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <span>{{ parseTime(scope.row.noteStartDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
       <el-table-column label="投票结束时间" align="center" prop="noteEndDate" width="180">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <span>{{ parseTime(scope.row.noteEndDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
       <el-table-column label="审核" align="center" prop="needSure">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <dict-tag :options="dict.type.tn_examine" :value="scope.row.needSure"/>
         </template>
       </el-table-column>
       <el-table-column label="自动" align="center" prop="isAuto">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <dict-tag :options="dict.type.sys_yes_no" :value="scope.row.isAuto"/>
         </template>
       </el-table-column>
       <el-table-column label="访问" align="center" prop="isVisible">
-        <template slot-scope="scope">
+        <template v-slot="scope">
           <dict-tag :options="dict.type.sys_yes_no" :value="scope.row.isVisible"/>
         </template>
       </el-table-column>
       <el-table-column label="业务员名称" align="center" prop="businessName"/>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
-        <template slot-scope="scope">
+      <el-table-column align="center" class-name="small-padding fixed-width" label="操作" width="220">
+        <template v-slot="scope">
+          <el-button
+            v-hasPermi="['business:note:edit']"
+            icon="el-icon-s-promotion"
+            size="mini"
+            type="text"
+            @click="onLink(scope.row)"
+          >链接
+          </el-button>
+          <el-button
+            v-hasPermi="['business:note:edit']"
+            icon="el-icon-circle-plus"
+            size="mini"
+            type="text"
+            @click="onSignUp"
+          >报名
+          </el-button>
           <el-button
             size="mini"
             type="text"
@@ -331,15 +347,28 @@
     <el-dialog title="选择参与人" :visible.sync="dialog.selectUser" width="60vw" append-to-body>
       <User :singleSelect="true" @onSingleSelect="onUserSelect"/>
     </el-dialog>
+    <el-dialog :visible.sync="dialog.selectLink" append-to-body title="链接信息" width="35vw">
+      <div style="margin-left: 20px">
+        <vue-qr :logoScale="0.3" :margin="0" :size="200" :text="downloadData.url" colorDark="#000000" colorLight="#fff"></vue-qr>
+      </div>
+      <div style="margin-top: 20px">
+        <el-input />
+      </div>
+      <div slot="footer" class="dialog-footer">
+        <el-button @click="onOff">取 消</el-button>
+        <el-button type="primary" @click="onOff">确 定</el-button>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
 <script>
 import {listNote, getNote, delNote, addNote, updateNote} from "@/api/business/note";
 import User from "@/views/system/user/index.vue";
+import vueQr from 'vue-qr'
 export default {
   name: "Note",
-  components: {User},
+  components: {User,vueQr},
   props: {
     // 数量限制
     singleSelect: {
@@ -351,9 +380,13 @@ export default {
   data() {
 
     return {
-
+      downloadData: {
+        // url: 'https://www.baidu.com/',   // 扫码访问的链接地址
+        url: process.env.VUE_APP_BASE_API
+      },
       dialog: {
         selectUser: false,
+        selectLink:false,
       },
       select: {
         input: false,
@@ -551,6 +584,17 @@ export default {
       }
       this.dialog.selectUser = true;
     },
+    onSignUp(){
+      this.$router.push("/note/player")
+    },
+    onLink(row){
+      // console.log('row1111',row)
+      // console.log('url',this.downloadData.url)
+      this.dialog.selectLink = true
+    },
+    onOff(){
+      this.dialog.selectLink = false
+    }
   }
 };
 </script>
