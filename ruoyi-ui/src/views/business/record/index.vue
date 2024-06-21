@@ -182,6 +182,7 @@
               <el-input v-model="form.customerId" placeholder="请输入用户id"/>
             </el-form-item>
           </el-col>
+
           <el-col :span="6">
             <el-form-item label="选手名称" prop="playerName">
               <el-input v-model="form.playerName" placeholder="请输入选手名称" :readonly="true"/>
