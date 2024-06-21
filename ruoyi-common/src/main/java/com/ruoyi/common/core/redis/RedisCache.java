@@ -1,10 +1,6 @@
 package com.ruoyi.common.core.redis;
 
-import java.util.Collection;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.concurrent.TimeUnit;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.BoundSetOperations;
@@ -106,6 +102,15 @@ public class RedisCache
     {
         ValueOperations<String, T> operation = redisTemplate.opsForValue();
         return operation.get(key);
+    }
+    public <T> T getCacheObjectOrDefault(final String key, T def)
+    {
+        ValueOperations<String, T> operation = redisTemplate.opsForValue();
+        T result = operation.get(key);
+        if (Objects.isNull(result)) {
+            return def;
+        }
+        return result;
     }
 
     /**

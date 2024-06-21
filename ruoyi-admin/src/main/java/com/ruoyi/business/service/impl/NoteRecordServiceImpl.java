@@ -84,19 +84,19 @@ public class NoteRecordServiceImpl implements INoteRecordService {
         }
         Long userId = SecurityUtils.getUserId();
         String userNoteCountKey = String.format(Constants.USER_NOTE_COUNT, noteId, userId);
-        long userNoteCount = redisCache.getCacheObject(userNoteCountKey);
+        long userNoteCount = redisCache.getCacheObjectOrDefault(userNoteCountKey,0);
         if (userNoteCount == note.getPersonNoteMaxCount()) {
             throw new ServiceException("您的达到投票上限, 无法继续投票");
         }
         String todayStr = DateUtils.parseDateToStr("yyyy-MM-dd",nowDate);
         String userDayNoteCountKey = String.format(Constants.USER_DAY_NOTE_COUNT, noteId, userId, todayStr);
-        long userDayNoteCount = redisCache.getCacheObject(userDayNoteCountKey);
+        long userDayNoteCount = redisCache.getCacheObjectOrDefault(userDayNoteCountKey,0);
         if (userDayNoteCount == note.getPersonDayNoteMaxCount()) {
             throw new ServiceException("已达到该活动今日投票上限");
         }
         Long playerId = noteRecord.getPlayerId();
         String userPlayerNoteCountKey = String.format(Constants.USER_PLAY_NOTE_COUNT, noteId, userId, playerId);
-        long userPlayerNoteCount = redisCache.getCacheObject(userPlayerNoteCountKey);
+        long userPlayerNoteCount = redisCache.getCacheObjectOrDefault(userPlayerNoteCountKey,0);
         if (userPlayerNoteCount == note.getPersonOneNoteMaxCount()) {
             throw new ServiceException("已达到该选手的投票上限");
         }

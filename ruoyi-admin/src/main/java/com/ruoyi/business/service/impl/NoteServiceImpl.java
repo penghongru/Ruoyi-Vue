@@ -58,12 +58,13 @@ public class NoteServiceImpl implements INoteService {
         return StreamUtil.of(noteMapper.selectNoteList(note))
                 .map(NoteWrapper::new)
                 .peek(wrapper -> {
-                    wrapper.setTotalRealNote(redisCache.getCacheObject(String.format(Constants.NOTE_REAL_NOTE, wrapper.getNoteId())));
-                    wrapper.setTotalDiamond(redisCache.getCacheObject(String.format(Constants.NOTE_TOTAL_DIAMOND, wrapper.getNoteId())));
-                    wrapper.setTodayCash(redisCache.getCacheObject(String.format(Constants.NOTE_TODAY_DIAMOND, wrapper.getNoteId(), DateUtils.parseDateToStr("yyyy-MM-dd", new Date()))));
-                    wrapper.setTodayNote(redisCache.getCacheObject(String.format(Constants.NOTE_TODAY_NOTE, wrapper.getNoteId(), DateUtils.parseDateToStr("yyyy-MM-dd", new Date()))));
+                    String todayStr = DateUtils.parseDateToStr("yyyy-MM-dd", new Date());
+                    wrapper.setTotalRealNote(redisCache.getCacheObjectOrDefault(String.format(Constants.NOTE_REAL_NOTE, wrapper.getNoteId()),0));
+                    wrapper.setTotalDiamond(redisCache.getCacheObjectOrDefault(String.format(Constants.NOTE_TOTAL_DIAMOND, wrapper.getNoteId()),0));
+                    wrapper.setTodayCash(redisCache.getCacheObjectOrDefault(String.format(Constants.NOTE_TODAY_DIAMOND, wrapper.getNoteId(), todayStr),0));
+                    wrapper.setTodayNote(redisCache.getCacheObjectOrDefault(String.format(Constants.NOTE_TODAY_NOTE, wrapper.getNoteId(), todayStr),0));
                     wrapper.setTotalNote(
-                            (Double) redisCache.getCacheObject(String.format(Constants.NOTE_FAKE_NOTE, wrapper.getNoteId()))
+                            (Double) redisCache.getCacheObjectOrDefault(String.format(Constants.NOTE_FAKE_NOTE, wrapper.getNoteId()),0.0)
                                     +
                                     wrapper.getTotalRealNote()
                     );
