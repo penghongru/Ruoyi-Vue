@@ -161,7 +161,7 @@
       <el-table-column align="center" label="商品名称" prop="productName"/>
       <el-table-column align="center" label="结算磅" prop="settlementPoundType">
         <template v-slot="scope">
-          <dict-tag :options="dict.type.jiayuhua_container_settlement_pound_type"
+          <dict-tag :options="dict.type.jiayuhua_pound_type"
                     :value="scope.row.settlementPoundType"/>
         </template>
       </el-table-column>
@@ -665,7 +665,8 @@ export default {
     purchaseOrders: Array,
 
   },
-  dicts: ['sys_yes_no', 'jiayuhua_purchase_order_delivery_type', 'jiayuhua_container_settlement_pound_type', 'jiayuhua_warehouse_pound_type', 'jiayuhua_bulk_settlement_pound_type'],
+  dicts: ['sys_yes_no', 'jiayuhua_purchase_order_delivery_type', 'jiayuhua_container_settlement_pound_type', 'jiayuhua_warehouse_pound_type', 'jiayuhua_bulk_settlement_pound_type',
+    'jiayuhua_pound_type'],
   data() {
     return {
       //弹窗状态
@@ -830,20 +831,20 @@ export default {
               } else if (poundList[j].poundType === '1') {
                 warehousePound += poundList[j].poundWeight
               } else if (poundList[j].poundType === '2') {
-                salesPoundTotal += poundList[j].poundWeight
-              } else if (poundList[j].poundType === '3') {
                 storagePoundTotal += poundList[j].poundWeight
-              } else if (poundList[j].poundType === '4') {
+              } else if (poundList[j].poundType === '3') {
                 portPoundTotal += poundList[j].poundWeight
+              } else if (poundList[j].poundType === '4') {
+                salesPoundTotal += poundList[j].poundWeight
               } else {
                 return
               }
             }
-            this.form.deliveryPound = deliveryPound
-            this.form.warehousePound = warehousePound
-            this.form.salesPoundTotal = salesPoundTotal
-            this.form.storagePoundTotal = storagePoundTotal
-            this.form.portPoundTotal = portPoundTotal
+            this.form.deliveryPound = deliveryPound.toFixed(2)
+            this.form.warehousePound = warehousePound.toFixed(2)
+            this.form.salesPoundTotal = salesPoundTotal.toFixed(2)
+            this.form.storagePoundTotal = storagePoundTotal.toFixed(2)
+            this.form.portPoundTotal = portPoundTotal.toFixed(2)
           });
         }
 
