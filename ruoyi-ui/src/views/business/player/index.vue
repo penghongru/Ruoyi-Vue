@@ -100,7 +100,7 @@
 
     <el-table v-loading="loading" :data="playerList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center"/>
-      <el-table-column label="选手编号" align="center" prop="playerId"/>
+<!--      <el-table-column label="选手编号" align="center" prop="playerId"/>-->
       <el-table-column label="投票编号" align="center" prop="noteId"/>
       <el-table-column label="选手名称" align="center" prop="playerName"/>
       <el-table-column label="联系方式" align="center" prop="contract"/>
@@ -241,6 +241,7 @@ export default {
       loading: true,
       // 选中数组
       ids: [],
+      players:[],
       // 非单个禁用
       single: true,
       // 非多个禁用
@@ -278,6 +279,7 @@ export default {
     };
   },
   created() {
+
     this.getList();
   },
   methods: {
@@ -327,6 +329,7 @@ export default {
     // 多选框选中数据
     handleSelectionChange(selection) {
       this.ids = selection.map(item => item.playerId)
+      this.players = selection.map(item => item.playerName)
       this.single = selection.length !== 1
       this.multiple = !selection.length
     },
@@ -375,7 +378,8 @@ export default {
     /** 删除按钮操作 */
     handleDelete(row) {
       const playerIds = row.playerId || this.ids;
-      this.$modal.confirm('是否确认删除选手编号为"' + playerIds + '"的数据项？').then(function () {
+      const players = row.playerName || this.players;
+      this.$modal.confirm('是否确认删除选手为"' + players + '"的数据项？').then(function () {
         return delPlayer(playerIds);
       }).then(() => {
         this.getList();

@@ -16,6 +16,7 @@
 			"path": "pages/prize/prize",
 			"style": {
 				"navigationBarTitleText": "奖品"
+
 			}
 		},
 		{
@@ -28,6 +29,13 @@
 			"path": "pages/complain/complain",
 			"style": {
 				"navigationBarTitleText": "投诉"
+			}
+		},
+		{
+			"path" : "pages/activity-end/activity-end",
+			"style" : 
+			{
+				"navigationBarTitleText" : ""
 			}
 		}
 

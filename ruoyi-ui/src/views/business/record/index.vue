@@ -115,7 +115,7 @@
 
     <el-table v-loading="loading" :data="recordList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center"/>
-      <el-table-column label="记录编号" align="center" prop="recordId"/>
+<!--      <el-table-column label="记录编号" align="center" prop="recordId"/>-->
       <el-table-column label="选手编号" align="center" prop="playerId"/>
       <el-table-column label="选手名称" align="center" prop="playerName"/>
       <el-table-column label="投票编号" align="center" prop="noteId"/>
@@ -467,7 +467,12 @@ export default {
         this.select.query = true;
       }
       this.dialog.selectCustomPlayer = true;
-    }
+    },
+
+    // 刷新当前页签
+    // this.$tab.refreshPage();
+
+
   }
 };
 </script>
