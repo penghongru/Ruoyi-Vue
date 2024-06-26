@@ -132,9 +132,9 @@ create table jiayuhua_container
 drop table if exists jiayuhua_rel_sales_storage;
 create table jiayuhua_rel_sales_storage
 (
-    storage_id bigint(20) comment '入库单id',
-    sales_id  bigint(20) comment '销售单id',
-    create_time  datetime comment '创建时间',
+    storage_id  bigint(20) comment '入库单id',
+    sales_id    bigint(20) comment '销售单id',
+    create_time datetime comment '创建时间',
     primary key (storage_id, sales_id)
 
 ) engine = innodb
@@ -145,8 +145,8 @@ drop table if exists jiayuhua_rel_sales_outbound;
 create table jiayuhua_rel_sales_outbound
 (
     outbound_id bigint(20) comment '出库单id',
-    sales_id  bigint(20) comment '销售单id',
-    create_time  datetime comment '创建时间',
+    sales_id    bigint(20) comment '销售单id',
+    create_time datetime comment '创建时间',
     primary key (outbound_id, sales_id)
 
 ) engine = innodb
@@ -156,9 +156,9 @@ create table jiayuhua_rel_sales_outbound
 drop table if exists jiayuhua_rel_purchase_storage;
 create table jiayuhua_rel_purchase_storage
 (
-    storage_id bigint(20) comment '集装箱id',
-    purchase_id  bigint(20) comment '采购id',
-    create_time  datetime comment '创建时间',
+    storage_id  bigint(20) comment '集装箱id',
+    purchase_id bigint(20) comment '采购id',
+    create_time datetime comment '创建时间',
     primary key (storage_id, purchase_id)
 
 ) engine = innodb
@@ -473,7 +473,7 @@ create table jiayuhua_sales_order
     order_status   varchar(8) comment '销售订单状态',
     fee_info       text comment '费用信息',
     sales_fee_info text comment '销售费用信息',
-    rank_info              text comment '评分信息',
+    rank_info      text comment '评分信息',
     remark         blob comment '备注',
     create_by      varchar(64) default '' comment '创建者',
     create_time    datetime comment '创建时间',
@@ -492,6 +492,7 @@ create table jiayuhua_receive_account
     account_name       varchar(64) comment '账户名称',
     full_name          varchar(128) comment '账户全称',
     open_bank          varchar(128) comment '开户行',
+    amount             double comment '当前金额',
     remark             blob comment '备注',
     create_by          varchar(64) default '' comment '创建者',
     create_time        datetime comment '创建时间',
