@@ -1,17 +1,17 @@
 package com.ruoyi.business.domain;
 
-import com.ruoyi.common.annotation.Excel;
-import com.ruoyi.common.core.domain.BaseEntity;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import com.ruoyi.common.annotation.Excel;
+import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
  * 质量对象 jiayuhua_quality
  *
  * @author hongru
- * @date 2024-03-14
+ * @date 2024-06-26
  */
 @ApiModel(value = "质量")
 public class Quality extends BaseEntity {
@@ -42,79 +42,72 @@ public class Quality extends BaseEntity {
 
     @Excel(name = "毒素")
     @ApiModelProperty(value = "毒素")
-    private String toxin;
+    private Double toxin;
 
     @Excel(name = "费用信息")
     @ApiModelProperty(value = "费用信息")
     private String feeInfo;
 
+    public void setQualityId(Long qualityId) {
+        this.qualityId = qualityId;
+    }
+
     public Long getQualityId() {
         return qualityId;
     }
-
-    public void setQualityId(Long qualityId) {
-        this.qualityId = qualityId;
+    public void setContainerId(Long containerId) {
+        this.containerId = containerId;
     }
 
     public Long getContainerId() {
         return containerId;
     }
-
-    public void setContainerId(Long containerId) {
-        this.containerId = containerId;
+    public void setContainerNo(String containerNo) {
+        this.containerNo = containerNo;
     }
 
     public String getContainerNo() {
         return containerNo;
     }
-
-    public void setContainerNo(String containerNo) {
-        this.containerNo = containerNo;
+    public void setMoisture(Double moisture) {
+        this.moisture = moisture;
     }
 
     public Double getMoisture() {
         return moisture;
     }
-
-    public void setMoisture(Double moisture) {
-        this.moisture = moisture;
+    public void setTestWeight(Double testWeight) {
+        this.testWeight = testWeight;
     }
 
     public Double getTestWeight() {
         return testWeight;
     }
-
-    public void setTestWeight(Double testWeight) {
-        this.testWeight = testWeight;
+    public void setMildew(Double mildew) {
+        this.mildew = mildew;
     }
 
     public Double getMildew() {
         return mildew;
     }
-
-    public void setMildew(Double mildew) {
-        this.mildew = mildew;
+    public void setToxin(Double toxin) {
+        this.toxin = toxin;
     }
 
-    public String getToxin() {
+    public Double getToxin() {
         return toxin;
     }
-
-    public void setToxin(String toxin) {
-        this.toxin = toxin;
+    public void setFeeInfo(String feeInfo) {
+        this.feeInfo = feeInfo;
     }
 
     public String getFeeInfo() {
         return feeInfo;
     }
 
-    public void setFeeInfo(String feeInfo) {
-        this.feeInfo = feeInfo;
-    }
-
     @Override
     public String toString() {
-        return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
+        return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
                 .append("qualityId", getQualityId())
                 .append("containerId", getContainerId())
                 .append("containerNo", getContainerNo())

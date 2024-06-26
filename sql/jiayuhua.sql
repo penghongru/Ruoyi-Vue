@@ -412,7 +412,7 @@ create table jiayuhua_quality
     moisture     double comment '水分',
     test_weight  double comment '容重',
     mildew       double comment '霉变',
-    toxin        varchar(512) comment '毒素',
+    toxin        double comment '毒素',
     fee_info     text comment '费用信息',
     remark       blob comment '备注',
     create_by    varchar(64) default '' comment '创建者',
