@@ -52,7 +52,7 @@
     <select id="selectPurchaseOrderList" parameterType="PurchaseOrder" resultMap="PurchaseOrderResult">
         <include refid="selectPurchaseOrderVo"/>
         <where>
-            <if test="purchaseOrderNo != null  and purchaseOrderNo != ''"> and purchase_order_no = #{purchaseOrderNo}</if>
+            <if test="purchaseOrderNo != null  and purchaseOrderNo != ''"> and purchase_order_no like concat('%', #{purchaseOrderNo}, '%')</if>
             <if test="deliveryType != null  and deliveryType != ''"> and delivery_type = #{deliveryType}</if>
             <if test="purchaseFee != null  and purchaseFee != ''"> and purchase_fee = #{purchaseFee}</if>
             <if test="supplierId != null "> and supplier_id = #{supplierId}</if>

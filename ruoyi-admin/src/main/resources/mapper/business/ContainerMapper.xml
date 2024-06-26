@@ -64,7 +64,7 @@
                 </if>
                 )
             </if>
-            <if test="containerNo != null  and containerNo != ''"> and container_no = #{containerNo}</if>
+            <if test="containerNo != null  and containerNo != ''"> and container_no like concat('%', #{containerNo}, '%')</if>
             <if test="containerType != null  and containerType != ''"> and container_type = #{containerType}</if>
             <if test="sealNumber != null  and sealNumber != ''"> and seal_number = #{sealNumber}</if>
             <if test="packingSupervisor != null  and packingSupervisor != ''"> and packing_supervisor = #{packingSupervisor}</if>

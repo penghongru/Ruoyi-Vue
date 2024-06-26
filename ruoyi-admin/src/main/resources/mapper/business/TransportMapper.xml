@@ -62,7 +62,7 @@
         <where>
             <if test="transportType != null  and transportType != ''"> and transport_type = #{transportType}</if>
             <if test="transportStatus != null  and transportStatus != ''"> and transport_status = #{transportStatus}</if>
-            <if test="transportNo != null  and transportNo != ''"> and transport_no = #{transportNo}</if>
+            <if test="transportNo != null  and transportNo != ''"> and transport_no like concat('%', #{transportNo}, '%')</if>
             <if test="shipName != null  and shipName != ''"> and ship_name like concat('%', #{shipName}, '%')</if>
             <if test="voyage != null  and voyage != ''"> and voyage = #{voyage}</if>
             <if test="carPlate != null  and carPlate != ''"> and car_plate = #{carPlate}</if>

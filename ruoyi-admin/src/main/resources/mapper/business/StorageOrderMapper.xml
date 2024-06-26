@@ -71,7 +71,7 @@
     <select id="selectStorageOrderList" parameterType="StorageOrder" resultMap="StorageOrderResult">
         <include refid="selectStorageOrderVo"/>
         <where>
-            <if test="storageOrderNo != null  and storageOrderNo != ''"> and storage_order_no = #{storageOrderNo}</if>
+            <if test="storageOrderNo != null  and storageOrderNo != ''"> and storage_order_no like concat('%', #{storageOrderNo}, '%')</if>
             <if test="companyId != null "> and company_id = #{companyId}</if>
             <if test="companyName != null  and companyName != ''"> and company_name like concat('%', #{companyName}, '%')</if>
             <if test="productId != null "> and product_id = #{productId}</if>

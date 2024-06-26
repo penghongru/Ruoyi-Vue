@@ -69,7 +69,7 @@
     <select id="selectOutboundOrderList" parameterType="OutboundOrder" resultMap="OutboundOrderResult">
         <include refid="selectOutboundOrderVo"/>
         <where>
-            <if test="outboundOrderNo != null  and outboundOrderNo != ''"> and outbound_order_no = #{outboundOrderNo}</if>
+            <if test="outboundOrderNo != null  and outboundOrderNo != ''"> and outbound_order_no like concat('%', #{outboundOrderNo}, '%')</if>
             <if test="companyId != null "> and company_id = #{companyId}</if>
             <if test="companyName != null  and companyName != ''"> and company_name like concat('%', #{companyName}, '%')</if>
             <if test="productId != null "> and product_id = #{productId}</if>
