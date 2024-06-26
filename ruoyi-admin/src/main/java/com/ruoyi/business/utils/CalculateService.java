@@ -8,7 +8,9 @@ import com.ruoyi.business.domain.parse.FeeInfo;
 import com.ruoyi.business.domain.parse.StepFeeInfo;
 import com.ruoyi.business.domain.parse.SumFeeInfo;
 import com.ruoyi.business.domain.request.body.*;
+import com.ruoyi.business.mapper.PoundMapper;
 import com.ruoyi.business.mapper.StorageAgreementMapper;
+import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.StringUtils;
 import org.springframework.stereotype.Component;
 
@@ -22,6 +24,8 @@ public class CalculateService {
 
     @Resource
     private StorageAgreementMapper storageAgreementMapper;
+    @Resource
+    private PoundMapper poundMapper;
 
     /**
      * 统计采购单费用信息
@@ -329,7 +333,11 @@ public class CalculateService {
                         .map(SalesOrderWrapper::getContainers)
                         .map(Collection::stream)
                         .orElse(Stream.empty())
-                        .mapToDouble(Container::getProductCount)
+                        .mapToDouble(container -> StreamUtil.of(poundMapper.selectPoundByContainerId(container.getContainerId()))
+                                .filter(pound -> "2".equals(pound.getPoundType()))
+                                .map(Pound::getPoundWeight)
+                                .findFirst()
+                                .orElse(0.0))
                         .sum()
         );
 

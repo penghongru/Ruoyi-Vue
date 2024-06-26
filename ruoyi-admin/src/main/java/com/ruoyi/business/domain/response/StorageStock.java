@@ -6,7 +6,6 @@ import com.ruoyi.business.utils.impl.IWrapper;
 import io.swagger.annotations.ApiModel;
 
 import java.util.List;
-import java.util.Map;
 
 @ApiModel("仓储库存模型")
 public class StorageStock extends Company implements IWrapper<Company> {
