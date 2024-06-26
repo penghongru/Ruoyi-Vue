@@ -473,6 +473,8 @@
                 :QueryButtonStatus="'0'"
                 :ModifyButtonStatus="'0'"
                 :originalPage="'0'"
+                :PurchasePrice="this.form.contractPurchasePrice"
+                :pageType="'Purchase'"
                 :poundExceptionDisplayStatus="true"
                 :ContainerData='containerList'
                 @selectContainerData='SelectContainerList'
@@ -827,15 +829,15 @@ export default {
             for (let j = 0; j < poundList.length; j++) {
               // console.log(poundList[j])
               if (poundList[j].poundType === '0') {
-                deliveryPound += poundList[j].poundWeight
+                deliveryPound += Number(poundList[j].poundWeight)
               } else if (poundList[j].poundType === '1') {
-                warehousePound += poundList[j].poundWeight
+                warehousePound += Number(poundList[j].poundWeight)
               } else if (poundList[j].poundType === '2') {
-                storagePoundTotal += poundList[j].poundWeight
+                storagePoundTotal += Number(poundList[j].poundWeight)
               } else if (poundList[j].poundType === '3') {
-                portPoundTotal += poundList[j].poundWeight
+                portPoundTotal += Number(poundList[j].poundWeight)
               } else if (poundList[j].poundType === '4') {
-                salesPoundTotal += poundList[j].poundWeight
+                salesPoundTotal += Number(poundList[j].poundWeight)
               } else {
                 return
               }

@@ -289,9 +289,30 @@
 
     <el-table v-loading="loading"
               ref="multipleTable"
+              row-key="companyId"
               :data="companyList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center" fixed="left"/>
-      <el-table-column label="公司名称" align="center" prop="companyName" width="220" fixed="left"/>
+      <el-table-column align="center" fixed="left" label="公司名称" prop="companyName" width="220">
+      </el-table-column>
+      <el-table-column type="expand">
+        <template v-slot="props">
+          <el-table
+            :data="props.row.productStocks"
+            :summary-method="getSummaries"
+            show-summary
+          >
+            <el-table-column align="center" label="产品编号" prop="productId" width="220"/>
+            <el-table-column align="center" label="产品名称" prop="productName" width="220"/>
+            <el-table-column align="center" label="产品类型" prop="productType" width="220">
+              <template v-slot="scope">
+                <dict-tag :options="dict.type.jiayuhua_purchase_order_delivery_type"
+                          :value="scope.row.productType"/>
+              </template>
+            </el-table-column>
+            <el-table-column align="center" label="商品数量" prop="stock" width="220"/>
+          </el-table>
+        </template>
+      </el-table-column>
       <el-table-column label="公司性质" align="center" prop="companyNature">
         <template v-slot="scope">
           <dict-tag :options="dict.type.jiayuhua_company_nature" :value="scope.row.companyNature"/>
@@ -746,7 +767,7 @@ export default {
       default: '1',
     },
   },
-  dicts: ['jiayuhua_company_nature', 'jiayuhua_company_type', 'jiayuhua_company_belong', 'jiayuhua_licence_available_type'],
+  dicts: ['jiayuhua_company_nature', 'jiayuhua_company_type', 'jiayuhua_company_belong', 'jiayuhua_licence_available_type', 'jiayuhua_purchase_order_delivery_type'],
   data() {
     return {
 
@@ -1091,6 +1112,38 @@ export default {
     clearCheck() {
       this.$refs.multipleTable.clearSelection();
     },
+
+    getSummaries(param) {
+      const {columns, data} = param
+      const len = columns.length
+      const sums = []
+      columns.forEach((column, index) => {
+        //如果是第一列，则最后一行展示为“总计”两个字
+        if (index === 0) {
+          sums[index] = '总计'
+          //如果是最后一列，索引为列数-1，则显示计算总和
+        } else if (index === len - 1) {
+          const values = data.map(item => Number(item[column.property]))
+          if (!values.every(value => isNaN(value))) {
+            sums[index] = values.reduce((prev, curr) => {
+              const value = Number(curr)
+              if (!isNaN(value)) {
+                return prev + curr
+              } else {
+                return prev
+              }
+            }, 0)
+          } else {
+            sums[index] = 'N/A'
+          }
+          //如果是除了第一列和最后一列的其他列，则显示为空
+        } else {
+          sums[index] = ''
+        }
+      })
+      return sums
+    },
+
   }
 };
 </script>

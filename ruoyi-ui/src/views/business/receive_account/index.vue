@@ -95,6 +95,7 @@
       <el-table-column align="center" label="账户名称" prop="accountName"/>
       <el-table-column align="center" label="账户全称" prop="fullName"/>
       <el-table-column align="center" label="开户行" prop="openBank"/>
+      <el-table-column align="center" label="当前金额" prop="amount"/>
       <el-table-column align="center" class-name="small-padding fixed-width" label="操作">
         <template v-slot="scope">
           <el-button
@@ -148,6 +149,11 @@
           <el-col :span="6">
             <el-form-item label="开户行" prop="openBank">
               <el-input v-model="form.openBank" placeholder="请输入开户行"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="当前金额" prop="amount">
+              <el-input v-model="form.amount" :readonly="true" placeholder="请输入当前金额"/>
             </el-form-item>
           </el-col>
         </el-row>
@@ -215,6 +221,7 @@ export default {
         accountName: null,
         fullName: null,
         openBank: null,
+        amount: null,
       },
       // 表单参数
       form: {},
@@ -252,7 +259,8 @@ export default {
         createBy: null,
         createTime: null,
         updateBy: null,
-        updateTime: null
+        updateTime: null,
+        amount: null,
       };
       this.resetForm("form");
     },

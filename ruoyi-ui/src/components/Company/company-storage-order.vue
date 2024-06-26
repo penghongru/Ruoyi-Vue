@@ -439,9 +439,9 @@ export default {
 
       getRecommended(data)
         .then(response => {
-          this.storage_orderList = response.data
-          this.$emit('selectStorageData', this.storage_orderList)
-          this.$refs['stoOrder'].clearCheck()
+          // this.storage_orderList = response.data
+          this.$emit('selectStorageData', response)
+          // this.$refs['stoOrder'].clearCheck()
         })
     },
   }
