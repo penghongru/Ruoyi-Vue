@@ -34,7 +34,7 @@ public class ReceiveBillController extends BaseController {
     @Resource
     private IReceiveBillService receiveBillService;
 
-    @ApiOperation("根据单创建付款单")
+    @ApiOperation("根据单创建收款单")
     @PostMapping("/from/order/{originId}")
     public AjaxResult createPaymentByOrder(
             @ApiParam("销售订单id")

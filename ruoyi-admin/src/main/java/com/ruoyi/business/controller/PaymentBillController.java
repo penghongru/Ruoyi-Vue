@@ -41,7 +41,7 @@ public class PaymentBillController extends BaseController {
             @PathVariable("paymentType") String paymentType,
             @ApiParam("来源单id")
             @PathVariable("originId") Long originId) {
-        return AjaxResult.success(paymentBillService.createPaymentBillByOrder(paymentType,originId));
+        return paymentBillService.createPaymentBillByOrder(paymentType,originId);
     }
 
     @ApiOperation("刷新付款单费用信息")

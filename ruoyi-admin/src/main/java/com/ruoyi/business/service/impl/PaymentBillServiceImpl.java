@@ -1,11 +1,13 @@
 package com.ruoyi.business.service.impl;
 
+import com.google.common.collect.ImmutableMap;
 import com.ruoyi.business.domain.PaymentBill;
 import com.ruoyi.business.domain.PurchaseOrder;
 import com.ruoyi.business.domain.parse.SumFeeInfo;
 import com.ruoyi.business.domain.request.body.*;
 import com.ruoyi.business.mapper.PaymentBillMapper;
 import com.ruoyi.business.service.*;
+import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.StringUtils;
 import org.apache.commons.collections.CollectionUtils;
@@ -39,7 +41,7 @@ public class PaymentBillServiceImpl implements IPaymentBillService {
 
     @Override
     @Transactional
-    public int createPaymentBillByOrder(String paymentType, Long originId) {
+    public AjaxResult createPaymentBillByOrder(String paymentType, Long originId) {
         String originName;
         List<SumFeeInfo> feeInfos;
         switch (paymentType) {
@@ -76,7 +78,8 @@ public class PaymentBillServiceImpl implements IPaymentBillService {
         Map<Long, List<SumFeeInfo>> sumFeeInfoMap = feeInfos.stream()
                 .filter(feeInfo -> !"总计".equals(feeInfo.getFeeName()))
                 .collect(Collectors.groupingBy(SumFeeInfo::getOriginId));
-        int count = 0;
+        int createCount = 0;
+        int refreshCount = 0;
         for (List<SumFeeInfo> sumFeeInfos : sumFeeInfoMap.values()) {
             PaymentBill paymentBill = new PaymentBill();
             paymentBill.setPaymentType(paymentType);
@@ -88,16 +91,17 @@ public class PaymentBillServiceImpl implements IPaymentBillService {
             paymentBill.setTotalAmount(sumFeeInfos.stream().mapToDouble(SumFeeInfo::getValue).sum());
             if (CollectionUtils.isEmpty(paymentBills)) {
                 insertPaymentBill(paymentBill);
+                createCount++;
             } else {
                 PaymentBill oldBill = paymentBills.get(0);
                 if (!"2".equals(oldBill.getPaymentStatus())) {
                     paymentBill.setPaymentBillId(paymentBills.get(0).getPaymentBillId());
                     paymentBillMapper.updatePaymentBill(paymentBill);
+                    refreshCount++;
                 }
             }
-            count++;
         }
-        return count;
+        return AjaxResult.success(ImmutableMap.of("createCount", createCount, "refreshCount", refreshCount));
     }
 
     /**
