@@ -301,7 +301,6 @@ export default {
       this.loading = true;
       if (null != this.queryParams.createTime && '' != this.queryParams.createTime) {
         this.queryParams["createTime"] = this.queryParams.createTime;
-
       }
       listAccount_detail(this.queryParams).then(response => {
         this.account_detailList = response.rows;
