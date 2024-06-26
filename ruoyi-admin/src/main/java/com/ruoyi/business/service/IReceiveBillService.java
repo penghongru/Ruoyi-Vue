@@ -1,6 +1,7 @@
 package com.ruoyi.business.service;
 
 import com.ruoyi.business.domain.ReceiveBill;
+import com.ruoyi.common.core.domain.AjaxResult;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -13,7 +14,7 @@ import java.util.List;
  */
 public interface IReceiveBillService {
     @Transactional
-    int createReceiveBillByOrder(Long orderId);
+    AjaxResult createReceiveBillByOrder(Long orderId);
 
     /**
      * 查询收款单
