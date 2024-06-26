@@ -36,6 +36,7 @@
             <if test="receiveName != null  and receiveName != ''"> and receive_name like concat('%', #{receiveName}, '%')</if>
             <if test="amount != null "> and amount = #{amount}</if>
             <if test="currentBalance != null "> and current_balance = #{currentBalance}</if>
+            <if test="params.beginCreateTime != null and params.beginCreateTime != '' and params.endCreateTime != null and params.endCreateTime != ''"> and create_time between #{params.beginCreateTime} and #{params.endCreateTime}</if>
         </where>
         order by create_time,update_time desc
     </select>

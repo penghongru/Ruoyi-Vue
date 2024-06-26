@@ -34,6 +34,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="mildew != null "> and mildew = #{mildew}</if>
             <if test="toxin != null  and toxin != ''"> and toxin = #{toxin}</if>
             <if test="feeInfo != null  and feeInfo != ''"> and fee_info = #{feeInfo}</if>
+            <if test="params.beginToxin != null and params.beginToxin != '' and params.endToxin != null and params.endToxin != ''"> and toxin between #{params.beginToxin} and #{params.endToxin}</if>
         </where>
         order by create_time,update_time desc
     </select>
