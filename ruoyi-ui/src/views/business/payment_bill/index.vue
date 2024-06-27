@@ -155,6 +155,8 @@
           <span>{{ parseTime(scope.row.endDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
+
+      <el-table-column align="center" label="备注" prop="remark"/>
       <el-table-column align="center" fixed="right" class-name="small-padding fixed-width" label="操作" width="180">
         <template v-slot="scope">
           <el-button

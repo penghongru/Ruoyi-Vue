@@ -1209,16 +1209,16 @@ export default {
         originId: _that.form.salesOrderId,
       }
       addPaymentOriginId(paymentData).then(response => {
-        if (response.data)
-          _that.$modal.msgSuccess("新增成功");
+        _that.$modal.msgSuccess("创建付款单次数:" + response.data.createCount + "," + "刷新付款单次数:" + response.data.refreshCount);
       })
     },
 
     //创建收款单
     addReceipt() {
+      let _that = this
       let originId = this.form.salesOrderId
-      addReceiptOriginId(originId).then(Response => {
-        this.$modal.msgSuccess("新增成功")
+      addReceiptOriginId(originId).then(response => {
+        _that.$modal.msgSuccess("创建收款单次数:" + response.data.createCount + "," + "刷新收款单次数:" + response.data.refreshCount);
       })
 
 
