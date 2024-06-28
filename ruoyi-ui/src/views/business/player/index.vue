@@ -279,8 +279,8 @@ export default {
     };
   },
   created() {
-
-    this.getList();
+        this.getList();
+    console.log('接受',this.$route.query.row)
   },
   methods: {
     /** 查询选手列表 */

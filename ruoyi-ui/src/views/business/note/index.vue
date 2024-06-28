@@ -447,6 +447,7 @@ export default {
       loading: true,
       // 选中数组
       ids: [],
+      minSortWeight:null,//当前页面最小权重
       titles:[],
       // 非单个禁用
       single: true,
@@ -500,7 +501,14 @@ export default {
       this.loading = true;
       listNote(this.queryParams).then(response => {
         let noteList = response.rows;
-        //console.log('投票列表',response.rows)
+        let bb = [];
+        for (let i = 0; i <noteList.length ; i++) {
+          bb.push(noteList[i].sortWeight);
+        }
+        let min=Math.min(...bb);
+        this.minSortWeight = min
+        console.log('投票列表max',min)
+        console.log('投票列表',response.rows)
         this.noteList =  this.getRegistrationStatus(noteList)
         this.total = response.total;
         this.loading = false;
@@ -511,7 +519,6 @@ export default {
       //registrationStatus 1/投票已结束,2/投票进行时.3/投票未开始
       let noteList = data
       let nDate =  new Date().getTime();
-      console.log('nDate',nDate)
       for (let i = 0; i <noteList.length ; i++) {
         let  noteStartDate =  Date.parse(noteList[i].noteStartDate)
         let noteEndDate = Date.parse(noteList[i].noteEndDate)
@@ -665,7 +672,13 @@ export default {
     },
     onSignUp(row){
       // this.$router.push("/note/player")
-       this.$router.push({ path: "/note/player", query: {row:row} });
+
+        this.$router.push({ path: "registrationManagement",
+          query: {noteId:row.noteId,
+                  title:row.title,
+            joinEndDate:row.joinEndDate
+        } });
+      //this.$router.push("/business/registrationManagement/index/" + row.noteId);
       // this.$router.resolve({path:"/note/player",query: {row:row} })
     },
     onLink(row){
@@ -703,7 +716,27 @@ export default {
     },
 
     onPinned(row){
-      console.log('置顶row',row)
+      // let values = this.noteList;//这个是表格数据
+      // let value = row;
+      // let res = [value].concat(values.filter(item => item != value));//concat() 方法用于连接两个或多个数组
+      // console.log(res);
+      // this.noteList = res;
+
+
+      let sortWeight = 0
+      if (this.minSortWeight >= 1){
+        sortWeight =  row.sortWeight + 1
+      }
+      let que={
+        noteId:row.noteId,
+        sortWeight:sortWeight
+      }
+      updateNote(que).then(response => {
+        // this.$modal.msgSuccess("修改成功");
+        // this.open = false;
+        this.getList();
+      });
+
     },
 
   }
