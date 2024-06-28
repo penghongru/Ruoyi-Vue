@@ -42,21 +42,6 @@ export const constantRoutes = [
     ]
   },
 
-  // {
-  //   path: '/registrationManagement',
-  //   component: Layout,
-  //   hidden: true,
-  //   children: [
-  //     {
-  //       path: 'registrationManagement/index/:noteId',
-  //       component: (resolve) => require(['@/views/business/registrationManagement/index'], resolve),
-  //       name: 'registrationManagement',
-  //       meta: {title: '报名管理', icon: ''}
-  //     }
-  //   ]
-  // },
-
-
   {
     path: '/login',
     component: () => import('@/views/login'),
