@@ -60,3 +60,13 @@ export function delPlayer(playerId) {
     method: 'delete'
   })
 }
+// 随机加票
+export function randomAddition(noteId) {
+  return request({
+    url: '/business/player/random/add/total/'+noteId,
+    method: 'post',
+
+  })
+}
+
+

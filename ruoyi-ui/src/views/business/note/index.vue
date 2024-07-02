@@ -119,12 +119,15 @@
       </el-table-column>
       <el-table-column align="center" label="标题" prop="title" width="250">
         <template v-slot="scope">
-          <span>{{scope.row.title}}</span>
+          <el-link @click="onSignUp(scope.row)">{{scope.row.title}}</el-link>
           <el-link  v-if="scope.row.sortWeight >= 0"  style="margin-left: 5px" @click="onPinned(scope.row)">置顶</el-link>
           <el-link v-if="scope.row.sortWeight < 0" style="margin-left: 5px;color: red" @click="untopPinned(scope.row)">置顶</el-link>
         </template>
 
       </el-table-column>
+      <el-table-column align="center" label="人气" prop="totalNote">
+      </el-table-column>
+
       <el-table-column align="center" label="报名时间" prop="joinStartDate" width="180">
         <template v-slot="scope">
           <span>{{ parseTime(scope.row.joinStartDate, '{y}-{m}-{d} {h}:{i}:{s}') }}</span>
@@ -152,6 +155,25 @@
 
         </template>
       </el-table-column>
+      <el-table-column align="center" label="钻石" prop="totalDiamond" width="200" >
+        <template v-slot="scope">
+          <span style="font-size: 20px ;font-weight: bold; color: red">{{scope.row.totalDiamond}} </span>
+          <br/>
+          <span >今日普票:{{scope.row.todayNote}} </span>
+          <br/>
+          <span >今日金额:{{scope.row.todayCash}} </span>
+        </template>
+      </el-table-column>
+      <el-table-column align="center" label="投票" prop="totalNote" >
+      </el-table-column>
+<!--      <el-table-column label="今日金额" prop="todayCash">-->
+<!--      </el-table-column>-->
+<!--      <el-table-column label="总票数" prop="totalNote">-->
+<!--      </el-table-column>-->
+<!--      <el-table-column label="真实得票" prop="realNote" >-->
+<!--      </el-table-column>-->
+<!--      <el-table-column label="总真实得票" prop="totalRealNote" width="120">-->
+<!--      </el-table-column>-->
       <el-table-column label="审核" align="center" prop="needSure">
         <template v-slot="scope">
           <dict-tag :options="dict.type.tn_examine" :value="scope.row.needSure"/>
@@ -162,12 +184,8 @@
           <dict-tag :options="dict.type.sys_yes_no" :value="scope.row.isAuto"/>
         </template>
       </el-table-column>
-      <el-table-column label="访问" align="center" prop="isVisible">
-        <template v-slot="scope">
-          <dict-tag :options="dict.type.sys_yes_no" :value="scope.row.isVisible"/>
-        </template>
-      </el-table-column>
-      <el-table-column label="业务员名称" align="center" prop="businessName"/>
+
+      <el-table-column align="center" label="业务员" prop="businessName"/>
       <el-table-column  align="center" class-name="small-padding fixed-width" label="操作" width="280">
         <template v-slot="scope">
           <el-button
@@ -477,6 +495,12 @@ export default {
         personNoteMaxCount: null,
         personDayNoteMaxCount: null,
         personOneNoteMaxCount: null,
+        totalDiamond:null,//总钻石
+        todayNote:null,//今日投票
+        todayCash:null,//今日金额
+        totalNote:null,//总票数
+        totalRealNote:null,//总真实得票
+        realNote:null,//真实得票
         needSure: null,
         notice: null,
         introduce: null,
@@ -508,8 +532,8 @@ export default {
         }
         let min=Math.min(...bb);
         this.minSortWeight = min
-        console.log('投票列表max',min)
-        console.log('投票列表',response.rows)
+        // console.log('投票列表max',min)
+        // console.log('投票列表',response.rows)
         this.noteList =  this.getRegistrationStatus(noteList)
         this.total = response.total;
         this.loading = false;
@@ -556,6 +580,12 @@ export default {
         personNoteMaxCount: null,
         personDayNoteMaxCount: null,
         personOneNoteMaxCount: null,
+        totalDiamond:null,//总钻石
+        todayNote:null,//今日投票
+        todayCash:null,//今日金额
+        totalNote:null,//总票数
+        totalRealNote:null,//总真实得票
+        realNote:null,//真实得票
         needSure: null,
         notice: null,
         introduce: null,

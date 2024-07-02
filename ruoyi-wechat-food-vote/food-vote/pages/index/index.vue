@@ -18,8 +18,8 @@
 				title: 'Hello'
 			}
 		},
-		onLoad() {
-
+		onLoad(option) {
+			let noteId = option.noteId;
 		},
 		methods: {
 

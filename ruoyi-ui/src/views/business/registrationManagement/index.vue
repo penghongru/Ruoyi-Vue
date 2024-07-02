@@ -2,7 +2,8 @@
   <div class="app-container">
     <el-row :gutter="20" style="margin-bottom: 10px">
       <el-col :span="6">
-        报名管理-{{noteParams.title}}
+        报名管理 <el-link :underline="false" @click="onRandom">--</el-link>{{noteParams.title}}
+
       </el-col>
     </el-row>
     <el-row :gutter="20" style="margin-bottom: 10px">
@@ -109,6 +110,9 @@
       <el-col :span="1.5">
         <el-button plain size="mini" @click="getList">刷新({{displayTime}})</el-button>
       </el-col>
+      <el-col v-show="dialog.ticketRandom" :span="1.5">
+        <el-button plain size="mini" @click="addRandomTicket">随机加票</el-button>
+      </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
@@ -129,7 +133,31 @@
           <dict-tag :options="dict.type.tn_player_status" :value="scope.row.status"/>
         </template>
       </el-table-column>
-      <el-table-column align="center" label="虚构投票" prop="fakeNote"/>
+      <el-table-column align="center" label="人气">
+        <template v-slot="scope">
+          <span>{{scope.row.fakeNote+scope.row.realNote}}</span>
+        </template>
+
+      </el-table-column>
+      <el-table-column align="center" label="总票数" prop="fakeNote" width="320">
+        <template v-slot="scope">
+          <span>{{scope.row.fakeNote+scope.row.realNote}}</span>
+          <el-row >
+            <el-col :span="6" style="width: 120px"><el-input-number v-show="dialog.ticketRandom" v-model="scope.row.addfakeNote" :min="0"  controls-position="right" size="small" ></el-input-number>
+            </el-col>
+            <el-col :span="6">
+              <el-button v-show="dialog.ticketRandom" type="success" @click="addRandomNote(scope.row)">+</el-button>
+            </el-col>
+          </el-row>
+        </template>
+      </el-table-column>
+      <el-table-column align="center" label="钻石">
+        <template v-slot="scope">
+          <span style="font-size: 20px ;font-weight: bold; color: red">{{scope.row.totalDiamond}} </span>
+          <br/>
+          <span >{{scope.row.todayDiamond}} </span>
+        </template>
+      </el-table-column>
       <el-table-column align="center" class-name="small-padding fixed-width" label="操作">
         <template v-slot="scope">
           <el-button
@@ -208,11 +236,11 @@
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
-            <el-form-item label="虚构投票" prop="fakeNote">
-              <el-input v-model="form.fakeNote" placeholder="请输入虚构投票"/>
-            </el-form-item>
-          </el-col>
+<!--          <el-col :span="6">-->
+<!--            <el-form-item label="虚构投票" prop="fakeNote">-->
+<!--              <el-input v-model="form.fakeNote" placeholder="请输入虚构投票"/>-->
+<!--            </el-form-item>-->
+<!--          </el-col>-->
         </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -227,7 +255,7 @@
 </template>
 
 <script>
-import {listPlayer, getPlayer, delPlayer, addPlayer, updatePlayer} from "@/api/business/player";
+import {listPlayer, getPlayer, delPlayer, addPlayer, updatePlayer,randomAddition} from "@/api/business/player";
 import customNote from "@/components/CustomComponent/customNote.vue";
 
 import  countdown from "@/components/Countdown/index.vue"
@@ -245,8 +273,11 @@ export default {
   dicts: ['tn_player_status'],
   data() {
     return {
+      num:null,
+
       dialog: {
         selectCustomNote: false,
+        ticketRandom:false,
       },
       select: {
         input: false,
@@ -493,9 +524,33 @@ export default {
 
     changeSelect(val){
       this.displayTime = val
-    }
+    },
 
+    onRandom(){
+        this.dialog.ticketRandom = !this.dialog.ticketRandom
+    },
 
+    addRandomNote(row){
+
+      let ques={
+        playerId:row.playerId,
+        fakeNote:row.addfakeNote
+      }
+      updatePlayer(ques).then(response => {
+        this.$modal.msgSuccess("增加成功");
+        this.getList();
+      });
+    },
+
+    addRandomTicket(){
+      let noteId = this.noteParams.noteId
+      randomAddition(noteId).then(response=>{
+        if (response.code===200){
+          this.$modal.msgSuccess("增加成功");
+          this.getList()
+        }
+      })
+    },
 
 
 }
