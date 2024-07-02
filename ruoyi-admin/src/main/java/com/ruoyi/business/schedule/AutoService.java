@@ -52,15 +52,15 @@ public class AutoService {
                     return StreamUtil.of(playerService.selectPlayerList(query));
                 })
                 .peek(player -> {
-                    player.setFakeNote(increaseFakeNote(Double.parseDouble(increaseUnit), player.getFakeNote(), Integer.parseInt(randomUnit)));
+                    player.setFakeNote((double) (increaseFakeNote(Double.parseDouble(increaseUnit), player.getFakeNote(), Integer.parseInt(randomUnit))));
                     playerService.updatePlayer(player);
                 })
                 .collect(Collectors.toList()));
     }
 
 
-    public double increaseFakeNote(double increaseUnit, double fakeNote, int randomUint) {
-        return fakeNote * increaseUnit + (int) (Math.random() * randomUint);
+    public int increaseFakeNote(double increaseUnit, double fakeNote, int randomUint) {
+        return (int) (fakeNote * increaseUnit + (int) (Math.random() * randomUint));
     }
 
 

@@ -141,12 +141,12 @@ public class PlayerServiceImpl implements IPlayerService {
         query.setNoteId(noteId);
         StreamUtil.of(playerMapper.selectPlayerList(query))
                 .forEach(player -> {
-                    double newFakeNote = autoService.increaseFakeNote(
+                    int newFakeNote = autoService.increaseFakeNote(
                             Double.parseDouble(increaseUnit),
                             player.getFakeNote(),
                             Integer.parseInt(randomUnit)
                     );
-                    player.setFakeNote(newFakeNote);
+                    player.setFakeNote((double)newFakeNote);
                     playerMapper.updatePlayer(player);
                 });
         return "success";
