@@ -120,7 +120,8 @@
       <el-table-column align="center" label="标题" prop="title" width="250">
         <template v-slot="scope">
           <span>{{scope.row.title}}</span>
-          <el-link style="margin-left: 5px" @click="onPinned(scope.row)">置顶</el-link>
+          <el-link  v-if="scope.row.sortWeight >= 0"  style="margin-left: 5px" @click="onPinned(scope.row)">置顶</el-link>
+          <el-link v-if="scope.row.sortWeight < 0" style="margin-left: 5px;color: red" @click="untopPinned(scope.row)">置顶</el-link>
         </template>
 
       </el-table-column>
@@ -230,7 +231,7 @@
                   icon="el-icon-refresh-left"
                   size="mini"
                   type="text"
-                  @click=""
+                  @click="untopPinned(scope.row)"
                 >取消置顶
                 </el-button>
                 </el-dropdown-item>
@@ -716,20 +717,10 @@ export default {
     },
 
     onPinned(row){
-      // let values = this.noteList;//这个是表格数据
-      // let value = row;
-      // let res = [value].concat(values.filter(item => item != value));//concat() 方法用于连接两个或多个数组
-      // console.log(res);
-      // this.noteList = res;
-
-
-      let sortWeight = 0
-      if (this.minSortWeight >= 1){
-        sortWeight =  row.sortWeight + 1
-      }
+      let minSortWeight = this.minSortWeight
       let que={
         noteId:row.noteId,
-        sortWeight:sortWeight
+        sortWeight: minSortWeight - 1
       }
       updateNote(que).then(response => {
         // this.$modal.msgSuccess("修改成功");
@@ -738,6 +729,17 @@ export default {
       });
 
     },
+    untopPinned(row){
+      let que={
+        noteId:row.noteId,
+        sortWeight: 0
+      }
+      updateNote(que).then(response => {
+        // this.$modal.msgSuccess("修改成功");
+        // this.open = false;
+        this.getList();
+      });
+    }
 
   }
 };
