@@ -51,12 +51,15 @@ public class AutoService {
                     query.setNoteId(note.getNoteId());
                     return StreamUtil.of(playerService.selectPlayerList(query));
                 })
-                .peek(player -> player.setFakeNote(increaseFakeNote(Double.parseDouble(increaseUnit), player.getFakeNote(), Integer.parseInt(randomUnit))))
+                .peek(player -> {
+                    player.setFakeNote(increaseFakeNote(Double.parseDouble(increaseUnit), player.getFakeNote(), Integer.parseInt(randomUnit)));
+                    playerService.updatePlayer(player);
+                })
                 .collect(Collectors.toList()));
     }
 
 
-    private double increaseFakeNote(double increaseUnit, double fakeNote, int randomUint) {
+    public double increaseFakeNote(double increaseUnit, double fakeNote, int randomUint) {
         return fakeNote * increaseUnit + (int) (Math.random() * randomUint);
     }
 

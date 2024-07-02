@@ -74,4 +74,6 @@ public interface IPlayerService {
      * @return 结果
      */
     int deletePlayerByPlayerId(Long playerId);
+
+    String randomAddTotal(long noteId);
 }

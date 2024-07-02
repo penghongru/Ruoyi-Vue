@@ -3,11 +3,13 @@ package com.ruoyi.business.service.impl;
 import com.ruoyi.business.domain.Player;
 import com.ruoyi.business.domain.wrapper.PlayerWrapper;
 import com.ruoyi.business.mapper.PlayerMapper;
+import com.ruoyi.business.schedule.AutoService;
 import com.ruoyi.business.service.IPlayerService;
 import com.ruoyi.common.constant.Constants;
 import com.ruoyi.common.core.redis.RedisCache;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.system.service.ISysConfigService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,6 +30,10 @@ public class PlayerServiceImpl implements IPlayerService {
     private PlayerMapper playerMapper;
     @Resource
     private RedisCache redisCache;
+    @Resource
+    private AutoService autoService;
+    @Resource
+    private ISysConfigService configService;
 
     /**
      * 查询选手
@@ -125,5 +131,24 @@ public class PlayerServiceImpl implements IPlayerService {
     @Override
     public int deletePlayerByPlayerId(Long playerId) {
         return playerMapper.deletePlayerByPlayerId(playerId);
+    }
+
+    @Override
+    public String randomAddTotal(long noteId) {
+        Player query = new Player();
+        String increaseUnit = configService.selectConfigByKey("tn_auto_increase_unit");
+        String randomUnit = configService.selectConfigByKey("tn_auto_increase_random_unit");
+        query.setNoteId(noteId);
+        StreamUtil.of(playerMapper.selectPlayerList(query))
+                .forEach(player -> {
+                    double newFakeNote = autoService.increaseFakeNote(
+                            Double.parseDouble(increaseUnit),
+                            player.getFakeNote(),
+                            Integer.parseInt(randomUnit)
+                    );
+                    player.setFakeNote(newFakeNote);
+                    playerMapper.updatePlayer(player);
+                });
+        return "success";
     }
 }

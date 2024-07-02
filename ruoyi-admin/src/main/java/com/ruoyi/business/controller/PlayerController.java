@@ -34,6 +34,12 @@ public class PlayerController extends BaseController {
     @Resource
     private IPlayerService playerService;
 
+    @ApiOperation("所有选手随机加票")
+    @PostMapping("/random/add/total/{noteId}")
+    public AjaxResult randomTotal(@PathVariable("noteId") String noteId) {
+        return AjaxResult.success(playerService.randomAddTotal(Long.parseLong(noteId)));
+    }
+
     @ApiOperation("查询选手列表")
     @PreAuthorize("@ss.hasPermi('business:player:list')" )
     @GetMapping("/list")
