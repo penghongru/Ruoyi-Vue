@@ -119,7 +119,7 @@
       </el-table-column>
       <el-table-column align="center" label="标题" prop="title" width="250">
         <template v-slot="scope">
-          <el-link @click="onSignUp(scope.row)">{{scope.row.title}}</el-link>
+          <el-link :underline="false" @click="onSignUp(scope.row)">{{scope.row.title}}</el-link>
           <el-link  v-if="scope.row.sortWeight >= 0"  style="margin-left: 5px" @click="onPinned(scope.row)">置顶</el-link>
           <el-link v-if="scope.row.sortWeight < 0" style="margin-left: 5px;color: red" @click="untopPinned(scope.row)">置顶</el-link>
         </template>
@@ -159,13 +159,18 @@
         <template v-slot="scope">
           <span style="font-size: 20px ;font-weight: bold; color: red">{{scope.row.totalDiamond}} </span>
           <br/>
-          <span >今日普票:{{scope.row.todayNote}} </span>
+          今日普票:<span style="color: #1C00FF">{{scope.row.todayNote}} </span>
           <br/>
-          <span >今日金额:{{scope.row.todayCash}} </span>
+          今日金额:<span  style="color: #1C00FF">{{scope.row.todayCash}} </span>
         </template>
       </el-table-column>
       <el-table-column align="center" label="投票" prop="totalNote" >
       </el-table-column>
+            <el-table-column align="center" label="-" prop="totalRealNote" >
+              <template v-slot="scope">
+                <span style="font-size: 18px ;color: #1C00FF;font-weight: bold;">{{scope.row.totalRealNote}}</span>
+              </template>
+            </el-table-column>
 <!--      <el-table-column label="今日金额" prop="todayCash">-->
 <!--      </el-table-column>-->
 <!--      <el-table-column label="总票数" prop="totalNote">-->
