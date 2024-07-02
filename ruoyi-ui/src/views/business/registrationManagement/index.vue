@@ -107,7 +107,7 @@
         </el-select>
       </el-col>
       <el-col :span="1.5">
-        <el-button plain size="mini">刷新({{displayTime}})</el-button>
+        <el-button plain size="mini" @click="getList">刷新({{displayTime}})</el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
@@ -325,40 +325,33 @@ export default {
 
   },
   watch:{
-    timeValue:{
+    displayTime:{
       handler(newValue,oldValue){
-
-
+        this.displayTime = newValue
       }
 
     }
 
-    // timeValue(newValue){
-    //   let timeValue = newValue
-    //   setInterval(()=>{
-    //     console.log("时间",new Date())
-    //     console.log("timeValue",timeValue)
-    //   },newValue * 1000)
-    // },
-    // immediate: true,
-    // deep:true
+
   },
 
-  // mounted(){
-  //   let timeValue = this.timeValue
-  //
-  //   setInterval(()=>{
-  //     console.log("时间",new Date())
-  //     console.log('timeValue',timeValue)
-  //   },timeValue * 1000)
-  // },
+  mounted(){
+     let max = this.displayTime
+    setInterval(()=>{
+      if (this.displayTime===0){
+        // this.getList()
+        this.displayTime = this.timeValue
+      }
+     this.displayTime--
+    }, 1000)
+  },
 
   methods: {
     /** 查询选手列表 */
     getList() {
       this.loading = true;
       this.queryParams.noteId = this.noteParams.noteId
-      console.log('noteId',this.noteParams.noteId)
+      // console.log('noteId',this.noteParams.noteId)
       listPlayer(this.queryParams).then(response => {
         this.playerList = response.rows;
         this.total = response.total;
@@ -493,14 +486,9 @@ export default {
 
     getParams(){
       this.noteParams = this.$route.query
-
       let timestamp = moment( this.noteParams.joinEndDate).format('X');
-
       let time = moment(timestamp * 1000).format('YYYY-MM-DD HH:mm:ss');
-      console.log('time',time)
       this.orderInfo.orderAddtime = time
-
-      console.log('活动参数',this.noteParams)
     },
 
     changeSelect(val){

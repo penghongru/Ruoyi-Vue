@@ -222,7 +222,7 @@
                   icon="el-icon-thumb"
                   size="mini"
                   type="text"
-                  @click=""
+                  @click="onVote(scope.row)"
                 >投票
                 </el-button>
               </el-dropdown-item>
@@ -673,7 +673,6 @@ export default {
     },
     onSignUp(row){
       // this.$router.push("/note/player")
-
         this.$router.push({ path: "registrationManagement",
           query: {noteId:row.noteId,
                   title:row.title,
@@ -682,6 +681,11 @@ export default {
       //this.$router.push("/business/registrationManagement/index/" + row.noteId);
       // this.$router.resolve({path:"/note/player",query: {row:row} })
     },
+
+    onVote(row){
+       this.$router.push("/note/record")
+    },
+
     onLink(row){
       //let host = window.location.href.replace('/note/note','')
       let host = 'http://www.zhongchenghunliang.cn/#/';
@@ -735,8 +739,6 @@ export default {
         sortWeight: 0
       }
       updateNote(que).then(response => {
-        // this.$modal.msgSuccess("修改成功");
-        // this.open = false;
         this.getList();
       });
     }
