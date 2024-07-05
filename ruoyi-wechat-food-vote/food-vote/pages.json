@@ -32,10 +32,15 @@
 			}
 		},
 		{
-			"path" : "pages/activity-end/activity-end",
-			"style" : 
-			{
-				"navigationBarTitleText" : ""
+			"path": "pages/activity-end/activity-end",
+			"style": {
+				"navigationBarTitleText": ""
+			}
+		},
+		{
+			"path": "pages/vote/vote",
+			"style": {
+				"navigationBarTitleText": ""
 			}
 		}
 

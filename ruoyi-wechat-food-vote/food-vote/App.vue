@@ -14,7 +14,10 @@
 
 <style>
 	/*每个页面公共css */
-	page {
+	@import url("/static/font/iconfont.css");
+
+	/*每个页面公共css */
+	/* page {
 		background-color: #f2f2f2;
-	}
+	} */
 </style>

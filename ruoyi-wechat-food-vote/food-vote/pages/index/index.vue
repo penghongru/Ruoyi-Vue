@@ -8,7 +8,8 @@
 		<view class="text-area">
 			<view class="banner">
 				<swiper :duration="500" :interval="3000" autoplay="true" circular="true" easing-function="true"
-					indicator-active-color="#fff" indicator-dots='true' @change="swiperChange" @transition="onSelectRotograph">
+					indicator-active-color="#fff" indicator-dots='true' @change="swiperChange"
+					@transition="onSelectRotograph">
 					<!-- <swiper-item v-for="(item, index) in bannerList" :key="index">
 						<image :src="item.url"></image>
 					</swiper-item> -->
@@ -172,11 +173,16 @@
 				console.log('searchValue', this.searchValue);
 			},
 			submit() {
-
+				uni.switchTab({
+					url: "/pages/signUp/signUp"
+				});
 			},
 			onPlayerVote() {
+				uni.navigateTo({
+					url: "/pages/vote/vote"
+				})
+			},
 
-			}
 
 		}
 	}

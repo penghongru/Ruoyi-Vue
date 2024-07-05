@@ -1,0 +1,36 @@
+/* 在线链接服务仅供平台体验和调试使用，平台不承诺服务的稳定性，企业客户需下载字体包自行发布使用并做好备份。 */
+@font-face {
+  font-family: 'iconfont';  /* Project id 4611694 */
+  src: url('//at.alicdn.com/t/c/font_4611694_n8ig1uyj15s.woff2?t=1720178448379') format('woff2'),
+  url('//at.alicdn.com/t/c/font_4611694_n8ig1uyj15s.woff?t=1720178448379') format('woff'),
+  url('//at.alicdn.com/t/c/font_4611694_n8ig1uyj15s.ttf?t=1720178448379') format('truetype');
+}
+
+.iconfont {
+  font-family: "iconfont" !important;
+  font-size: 16px;
+  font-style: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.icon-jiangpin01-L:before {
+  content: "\e625";
+}
+
+.icon-mn_paiming:before {
+  content: "\e600";
+}
+
+.icon-icon_tianjia:before {
+  content: "\eb89";
+}
+
+.icon-kefu:before {
+  content: "\e657";
+}
+
+.icon-shouye:before {
+  content: "\e637";
+}
+
