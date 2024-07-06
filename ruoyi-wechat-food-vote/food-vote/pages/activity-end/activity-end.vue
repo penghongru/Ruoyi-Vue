@@ -35,9 +35,6 @@
 				</view>
 
 
-
-
-
 			</view>
 
 			<view style="background-color: #fff;margin-top: 20px;">
