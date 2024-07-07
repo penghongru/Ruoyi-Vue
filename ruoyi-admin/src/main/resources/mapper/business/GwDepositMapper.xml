@@ -6,11 +6,8 @@
 
     <resultMap type="GwDeposit" id="GwDepositResult">
         <result property="depositId" column="deposit_id"/>
-        <result property="provinceId" column="province_id"/>
         <result property="provinceName" column="province_name"/>
-        <result property="areaId" column="area_id"/>
         <result property="areaName" column="area_name"/>
-        <result property="storeId" column="store_id"/>
         <result property="storeName" column="store_name"/>
         <result property="type" column="type"/>
         <result property="content" column="content"/>
@@ -28,11 +25,8 @@
 
     <sql id="selectGwDepositVo">
         select deposit_id,
-               province_id,
                province_name,
-               area_id,
                area_name,
-               store_id,
                store_name,
                type,
                content,
@@ -52,11 +46,8 @@
     <select id="selectGwDepositList" parameterType="GwDeposit" resultMap="GwDepositResult">
         <include refid="selectGwDepositVo"/>
         <where>
-            <if test="provinceId != null ">and province_id = #{provinceId}</if>
             <if test="provinceName != null  and provinceName != ''">and province_name like concat('%', #{provinceName}, '%')</if>
-            <if test="areaId != null ">and area_id = #{areaId}</if>
             <if test="areaName != null  and areaName != ''">and area_name like concat('%', #{areaName}, '%')</if>
-            <if test="storeId != null ">and store_id = #{storeId}</if>
             <if test="storeName != null  and storeName != ''">and store_name like concat('%', #{storeName}, '%')</if>
             <if test="type != null  and type != ''">and type = #{type}</if>
             <if test="content != null  and content != ''">and content = #{content}</if>
@@ -77,11 +68,8 @@
     <insert id="insertGwDeposit" parameterType="GwDeposit" useGeneratedKeys="true" keyProperty="depositId">
         insert into gw_deposit
         <trim prefix="(" suffix=")" suffixOverrides=",">
-            <if test="provinceId != null">province_id,</if>
             <if test="provinceName != null and provinceName != ''">province_name,</if>
-            <if test="areaId != null">area_id,</if>
             <if test="areaName != null and areaName != ''">area_name,</if>
-            <if test="storeId != null">store_id,</if>
             <if test="storeName != null and storeName != ''">store_name,</if>
             <if test="type != null">type,</if>
             <if test="content != null">content,</if>
@@ -97,11 +85,8 @@
             <if test="updateTime != null">update_time,</if>
         </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
-            <if test="provinceId != null">#{provinceId},</if>
             <if test="provinceName != null and provinceName != ''">#{provinceName},</if>
-            <if test="areaId != null">#{areaId},</if>
             <if test="areaName != null and areaName != ''">#{areaName},</if>
-            <if test="storeId != null">#{storeId},</if>
             <if test="storeName != null and storeName != ''">#{storeName},</if>
             <if test="type != null">#{type},</if>
             <if test="content != null">#{content},</if>
@@ -121,11 +106,8 @@
     <update id="updateGwDeposit" parameterType="GwDeposit">
         update gw_deposit
         <trim prefix="SET" suffixOverrides=",">
-            <if test="provinceId != null">province_id = #{provinceId},</if>
             <if test="provinceName != null and provinceName != ''">province_name = #{provinceName},</if>
-            <if test="areaId != null">area_id = #{areaId},</if>
             <if test="areaName != null and areaName != ''">area_name = #{areaName},</if>
-            <if test="storeId != null">store_id = #{storeId},</if>
             <if test="storeName != null and storeName != ''">store_name = #{storeName},</if>
             <if test="type != null">type = #{type},</if>
             <if test="content != null">content = #{content},</if>
@@ -150,7 +132,7 @@
     </delete>
 
     <delete id="deleteGwDepositByDepositIds" parameterType="String">
-        delete from gw_deposit where deposit_id in
+        delete from gw_deposit where deposit_id in 
         <foreach item="depositId" collection="array" open="(" separator="," close=")">
             #{depositId}
         </foreach>

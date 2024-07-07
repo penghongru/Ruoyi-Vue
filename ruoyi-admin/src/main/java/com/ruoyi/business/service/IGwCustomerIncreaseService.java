@@ -1,19 +1,18 @@
 package com.ruoyi.business.service;
 
 import java.util.List;
-
 import com.ruoyi.business.domain.GwCustomerIncrease;
 
 /**
  * 会员增长Service接口
- *
+ * 
  * @author hongru
  * @date 2024-07-08
  */
 public interface IGwCustomerIncreaseService {
     /**
      * 查询会员增长
-     *
+     * 
      * @param customerIncreaseId 会员增长主键
      * @return 会员增长
      */
@@ -21,7 +20,7 @@ public interface IGwCustomerIncreaseService {
 
     /**
      * 查询会员增长列表
-     *
+     * 
      * @param gwCustomerIncrease 会员增长
      * @return 会员增长集合
      */
@@ -29,7 +28,7 @@ public interface IGwCustomerIncreaseService {
 
     /**
      * 新增会员增长
-     *
+     * 
      * @param gwCustomerIncrease 会员增长
      * @return 结果
      */
@@ -45,7 +44,7 @@ public interface IGwCustomerIncreaseService {
 
     /**
      * 修改会员增长
-     *
+     * 
      * @param gwCustomerIncrease 会员增长
      * @return 结果
      */
@@ -53,7 +52,7 @@ public interface IGwCustomerIncreaseService {
 
     /**
      * 批量修改会员增长
-     *
+     * 
      * @param gwCustomerIncreaseList 会员增长集合
      * @return 结果
      */
@@ -61,7 +60,7 @@ public interface IGwCustomerIncreaseService {
 
     /**
      * 批量删除会员增长
-     *
+     * 
      * @param customerIncreaseIds 需要删除的会员增长主键集合
      * @return 结果
      */
@@ -69,7 +68,7 @@ public interface IGwCustomerIncreaseService {
 
     /**
      * 删除会员增长信息
-     *
+     * 
      * @param customerIncreaseId 会员增长主键
      * @return 结果
      */

@@ -1,7 +1,6 @@
 package com.ruoyi.business.service.impl;
 
 import java.util.List;
-
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.business.mapper.GwCustomerIncreaseMapper;
@@ -9,12 +8,11 @@ import com.ruoyi.business.domain.GwCustomerIncrease;
 import com.ruoyi.business.service.IGwCustomerIncreaseService;
 
 import javax.annotation.Resource;
-
 import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 会员增长Service业务层处理
- *
+ * 
  * @author hongru
  * @date 2024-07-08
  */
@@ -25,7 +23,7 @@ public class GwCustomerIncreaseServiceImpl implements IGwCustomerIncreaseService
 
     /**
      * 查询会员增长
-     *
+     * 
      * @param customerIncreaseId 会员增长主键
      * @return 会员增长
      */
@@ -36,7 +34,7 @@ public class GwCustomerIncreaseServiceImpl implements IGwCustomerIncreaseService
 
     /**
      * 查询会员增长列表
-     *
+     * 
      * @param gwCustomerIncrease 会员增长
      * @return 会员增长
      */
@@ -47,7 +45,7 @@ public class GwCustomerIncreaseServiceImpl implements IGwCustomerIncreaseService
 
     /**
      * 新增会员增长
-     *
+     * 
      * @param gwCustomerIncrease 会员增长
      * @return 结果
      */
@@ -66,7 +64,7 @@ public class GwCustomerIncreaseServiceImpl implements IGwCustomerIncreaseService
 
     /**
      * 修改会员增长
-     *
+     * 
      * @param gwCustomerIncrease 会员增长
      * @return 结果
      */
@@ -85,7 +83,7 @@ public class GwCustomerIncreaseServiceImpl implements IGwCustomerIncreaseService
 
     /**
      * 批量删除会员增长
-     *
+     * 
      * @param customerIncreaseIds 需要删除的会员增长主键
      * @return 结果
      */
@@ -96,7 +94,7 @@ public class GwCustomerIncreaseServiceImpl implements IGwCustomerIncreaseService
 
     /**
      * 删除会员增长信息
-     *
+     * 
      * @param customerIncreaseId 会员增长主键
      * @return 结果
      */

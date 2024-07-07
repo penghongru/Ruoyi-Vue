@@ -1,19 +1,18 @@
 package com.ruoyi.business.service;
 
 import java.util.List;
-
 import com.ruoyi.business.domain.GwDeposit;
 
 /**
  * 押金Service接口
- *
+ * 
  * @author hongru
  * @date 2024-07-08
  */
 public interface IGwDepositService {
     /**
      * 查询押金
-     *
+     * 
      * @param depositId 押金主键
      * @return 押金
      */
@@ -21,7 +20,7 @@ public interface IGwDepositService {
 
     /**
      * 查询押金列表
-     *
+     * 
      * @param gwDeposit 押金
      * @return 押金集合
      */
@@ -29,7 +28,7 @@ public interface IGwDepositService {
 
     /**
      * 新增押金
-     *
+     * 
      * @param gwDeposit 押金
      * @return 结果
      */
@@ -45,7 +44,7 @@ public interface IGwDepositService {
 
     /**
      * 修改押金
-     *
+     * 
      * @param gwDeposit 押金
      * @return 结果
      */
@@ -53,7 +52,7 @@ public interface IGwDepositService {
 
     /**
      * 批量修改押金
-     *
+     * 
      * @param gwDepositList 押金集合
      * @return 结果
      */
@@ -61,7 +60,7 @@ public interface IGwDepositService {
 
     /**
      * 批量删除押金
-     *
+     * 
      * @param depositIds 需要删除的押金主键集合
      * @return 结果
      */
@@ -69,7 +68,7 @@ public interface IGwDepositService {
 
     /**
      * 删除押金信息
-     *
+     * 
      * @param depositId 押金主键
      * @return 结果
      */

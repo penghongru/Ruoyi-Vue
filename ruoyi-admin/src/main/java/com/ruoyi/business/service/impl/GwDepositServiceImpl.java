@@ -1,7 +1,6 @@
 package com.ruoyi.business.service.impl;
 
 import java.util.List;
-
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.business.mapper.GwDepositMapper;
@@ -9,12 +8,11 @@ import com.ruoyi.business.domain.GwDeposit;
 import com.ruoyi.business.service.IGwDepositService;
 
 import javax.annotation.Resource;
-
 import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 押金Service业务层处理
- *
+ * 
  * @author hongru
  * @date 2024-07-08
  */
@@ -25,7 +23,7 @@ public class GwDepositServiceImpl implements IGwDepositService {
 
     /**
      * 查询押金
-     *
+     * 
      * @param depositId 押金主键
      * @return 押金
      */
@@ -36,7 +34,7 @@ public class GwDepositServiceImpl implements IGwDepositService {
 
     /**
      * 查询押金列表
-     *
+     * 
      * @param gwDeposit 押金
      * @return 押金
      */
@@ -47,7 +45,7 @@ public class GwDepositServiceImpl implements IGwDepositService {
 
     /**
      * 新增押金
-     *
+     * 
      * @param gwDeposit 押金
      * @return 结果
      */
@@ -66,7 +64,7 @@ public class GwDepositServiceImpl implements IGwDepositService {
 
     /**
      * 修改押金
-     *
+     * 
      * @param gwDeposit 押金
      * @return 结果
      */
@@ -85,7 +83,7 @@ public class GwDepositServiceImpl implements IGwDepositService {
 
     /**
      * 批量删除押金
-     *
+     * 
      * @param depositIds 需要删除的押金主键
      * @return 结果
      */
@@ -96,7 +94,7 @@ public class GwDepositServiceImpl implements IGwDepositService {
 
     /**
      * 删除押金信息
-     *
+     * 
      * @param depositId 押金主键
      * @return 结果
      */
