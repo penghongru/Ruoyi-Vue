@@ -1,7 +1,7 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="省" prop="provinceName">
+      <el-form-item label="省" prop="provinceName" v-if="locationLimit.province">
         <el-select v-model="queryParams.provinceName" placeholder="请选择省" clearable>
           <el-option
             v-for="dict in queryData.provinces"
@@ -11,7 +11,7 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="区域" prop="areaName">
+      <el-form-item label="区域" prop="areaName" v-if="locationLimit.area">
         <el-select v-model="queryParams.areaName" placeholder="请选择区域" clearable>
           <el-option
             v-for="dict in queryData.areas"
@@ -21,7 +21,7 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="门店" prop="storeName">
+      <el-form-item label="门店" prop="storeName" v-if="locationLimit.store">
         <el-select v-model="queryParams.storeName" placeholder="请选择门店" clearable>
           <el-option
             v-for="dict in queryData.stores"
@@ -198,7 +198,7 @@
     <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
-          <el-col :span="6">
+          <el-col :span="6" v-if="locationLimit.province">
             <el-form-item label="省" prop="provinceName">
               <el-select v-model="form.provinceName" placeholder="请选择省" clearable>
                 <el-option
@@ -210,7 +210,7 @@
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="6" v-if="locationLimit.area">
             <el-form-item label="区域" prop="areaName">
               <el-select v-model="form.areaName" placeholder="请选择区域" clearable>
                 <el-option
@@ -222,7 +222,7 @@
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="6" v-if="locationLimit.store">
             <el-form-item label="门店" prop="storeName">
               <el-select v-model="form.storeName" placeholder="请选择门店" clearable>
                 <el-option
@@ -300,8 +300,8 @@
 
 <script>
 import {addIo_detail, delIo_detail, getIo_detail, listIo_detail, updateIo_detail} from "@/api/business/io_detail";
-import {listDept} from "@/api/system/dept";
-import {listUser} from "@/api/system/user";
+import {getDept, listDept} from "@/api/system/dept";
+import {getUserProfile, listUser} from "@/api/system/user";
 
 export default {
   name: "Io_detail",
@@ -315,6 +315,18 @@ export default {
   dicts: ['gw_io_type', 'gw_audit_status'],
   data() {
     return {
+      locationLimit: {
+        province: true,
+        area: true,
+        store: true,
+        provinceName: null,
+        areaName: null,
+        storeName: null,
+      },
+      userInfo: {
+        roles: [],
+        dept: {},
+      },
       location: {},
       queryData: {
         provinces: [],
@@ -349,11 +361,8 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        provinceId: null,
         provinceName: null,
-        areaId: null,
         areaName: null,
-        storeId: null,
         storeName: null,
         type: null,
         content: null,
@@ -364,7 +373,11 @@ export default {
         provinceManage: null,
       },
       // 表单参数
-      form: {},
+      form: {
+        provinceName: null,
+        areaName: null,
+        storeName: null,
+      },
       // 表单校验
       rules: {
         provinceId: [
@@ -389,7 +402,6 @@ export default {
     };
   },
   created() {
-    this.getList();
     this.initLocation();
   },
   watch: {
@@ -460,11 +472,53 @@ export default {
         deptList[0].children.forEach(item => {
           if (item.deptName === '分公司') {
             this.location = item;
+            this.queryData.provinces = this.location.children;
+            this.formData.provinces = this.location.children;
+            this.initLimit();
           }
         })
-        this.queryData.provinces = this.location.children;
-        this.formData.provinces = this.location.children;
       })
+    },
+    initLimit() {
+      getUserProfile().then(response => {
+        this.userInfo.roles = response.data.roles.map(role => role.roleName);
+        this.userInfo.dept = response.data.dept;
+        this.setLimit();
+      })
+    },
+    setLimit() {
+      if (this.userInfo.roles.indexOf('省总经理') > -1) {
+        this.locationLimit.province = false;
+        this.queryParams.provinceName = this.userInfo.dept.deptName;
+        this.locationLimit.provinceName = this.userInfo.dept.deptName;
+      } else if (this.userInfo.roles.indexOf('区域经理') > -1) {
+        this.locationLimit.province = false;
+        this.locationLimit.area = false;
+        getDept(this.userInfo.dept.parentId).then(response => {
+          this.queryParams.provinceName = response.data.deptName;
+          this.locationLimit.provinceName = response.data.deptName;
+          this.queryParams.areaName = this.userInfo.dept.deptName;
+          this.locationLimit.areaName = this.userInfo.dept.deptName;
+
+        })
+      } else if (this.userInfo.roles.indexOf('单店店长') > -1) {
+        this.locationLimit.province = false;
+        this.locationLimit.area = false;
+        this.locationLimit.store = false;
+        getDept(this.userInfo.dept.parentId).then(response => {
+          let mid = response.data;
+          getDept(mid.parentId).then(response => {
+            this.queryParams.provinceName = response.data.deptName;
+            this.queryParams.areaName = mid.deptName;
+            this.queryParams.storeName = this.userInfo.dept.deptName;
+            this.locationLimit.provinceName = response.data.deptName;
+            this.locationLimit.areaName = mid.deptName;
+            this.locationLimit.storeName = this.userInfo.dept.deptName;
+            console.log(this.locationLimit)
+          })
+        })
+      }
+      this.getList();
     },
     /** 查询收支明细列表 */
     getList() {
@@ -484,12 +538,9 @@ export default {
     reset() {
       this.form = {
         ioDetailId: null,
-        provinceId: null,
-        provinceName: null,
-        areaId: null,
-        areaName: null,
-        storeId: null,
-        storeName: null,
+        provinceName: this.locationLimit.provinceName,
+        areaName: this.locationLimit.areaName,
+        storeName: this.locationLimit.storeName,
         type: null,
         content: null,
         recordDate: null,
