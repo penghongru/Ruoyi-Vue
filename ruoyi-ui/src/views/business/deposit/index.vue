@@ -133,7 +133,6 @@
 
     <el-table v-loading="loading" :data="depositList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center"/>
-      <el-table-column label="押金id" align="center" prop="depositId"/>
       <el-table-column label="省名" align="center" prop="provinceName"/>
       <el-table-column label="区域名称" align="center" prop="areaName"/>
       <el-table-column label="门店名称" align="center" prop="storeName"/>
@@ -161,6 +160,26 @@
         </template>
       </el-table-column>
       <el-table-column label="备注" align="center" prop="remark"/>
+      <el-table-column label="审核" align="center" class-name="small-padding fixed-width" v-hasPermi="['business:io_detail:audit']">
+        <template slot-scope="scope">
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-edit"
+            @click="auditAction(scope.row,'2')"
+            v-hasPermi="['business:deposit:audit']"
+          >驳回
+          </el-button>
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-delete"
+            @click="auditAction(scope.row,'1')"
+            v-hasPermi="['business:deposit:audit']"
+          >通过
+          </el-button>
+        </template>
+      </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
