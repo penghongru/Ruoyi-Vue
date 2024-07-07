@@ -243,22 +243,29 @@
           </el-col>
           <el-col :span="6">
             <el-form-item label="金额" prop="amount">
-              <el-input type="number" v-model="form.amount" placeholder="请输入金额"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="凭证/发票" prop="append">
-              <image-upload v-model="form.append"/>
+              <el-input-number v-model="form.amount" placeholder="请输入金额"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="省总经理" prop="provinceManage">
-              <el-input v-model="form.provinceManage" placeholder="请输入省总经理"/>
+              <el-select v-model="form.provinceManage" placeholder="请选择省总经理" clearable>
+                <el-option
+                  v-for="dict in formData.provinceManages"
+                  :key="dict.userId"
+                  :label="dict.nickName"
+                  :value="dict.nickName"
+                />
+              </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="24">
             <el-form-item label="备注" prop="remark">
               <el-input v-model="form.remark" type="textarea" placeholder="请输入内容"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="凭证/发票" prop="append">
+              <image-upload v-model="form.append"/>
             </el-form-item>
           </el-col>
         </el-row>
@@ -274,6 +281,7 @@
 <script>
 import {addIo_detail, delIo_detail, getIo_detail, listIo_detail, updateIo_detail} from "@/api/business/io_detail";
 import {listDept} from "@/api/system/dept";
+import {listUser} from "@/api/system/user";
 
 export default {
   name: "Io_detail",
@@ -297,6 +305,7 @@ export default {
         provinces: [],
         areas: [],
         stores: [],
+        provinceManages: [],
       },
       // 遮罩层
       loading: true,
@@ -387,6 +396,13 @@ export default {
         this.formData.provinces.forEach(province => {
           if (province.deptName === newValue) {
             this.formData.areas = province.children;
+            listUser({
+              pageNum: 1,
+              pageSize: 100,
+              deptId: province.deptId,
+            }).then(res => {
+              this.formData.provinceManages = res.rows;
+            })
           }
         })
       }
