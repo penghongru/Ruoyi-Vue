@@ -55,6 +55,10 @@ public class GwIoDetail extends BaseEntity {
     @ApiModelProperty(value = "凭证/发票")
     private String append;
 
+    @Excel(name = "部门")
+    @ApiModelProperty(value = "部门")
+    private String dept;
+
     @Excel(name = "审核状态")
     @ApiModelProperty(value = "审核状态")
     private String audit;
@@ -112,7 +116,6 @@ public class GwIoDetail extends BaseEntity {
     public Date getRecordDate() {
         return recordDate;
     }
-
     public void setAmount(Long amount) {
         this.amount = amount;
     }
@@ -126,6 +129,14 @@ public class GwIoDetail extends BaseEntity {
 
     public String getAppend() {
         return append;
+    }
+
+    public void setDept(String dept) {
+        this.dept = dept;
+    }
+
+    public String getDept() {
+        return dept;
     }
     public void setAudit(String audit) {
         this.audit = audit;
@@ -154,6 +165,7 @@ public class GwIoDetail extends BaseEntity {
                 .append("recordDate", getRecordDate())
                 .append("amount", getAmount())
                 .append("append", getAppend())
+                .append("dept", getDept())
                 .append("audit", getAudit())
                 .append("provinceManage", getProvinceManage())
                 .append("remark", getRemark())

@@ -41,6 +41,16 @@
           />
         </el-select>
       </el-form-item>
+      <el-form-item label="部门" prop="dept">
+        <el-select v-model="queryParams.dept" placeholder="请选择部门" clearable>
+          <el-option
+            v-for="dict in dict.type.gw_detail_dept"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
       <el-form-item label="审核状态" prop="audit">
         <el-select v-model="queryParams.audit" placeholder="请选择审核状态" clearable>
           <el-option
@@ -135,6 +145,11 @@
       <el-table-column label="凭证/发票" align="center" prop="append" width="100">
         <template slot-scope="scope">
           <image-preview :src="scope.row.append" :width="50" :height="50"/>
+        </template>
+      </el-table-column>
+      <el-table-column label="部门" align="center" prop="dept">
+        <template slot-scope="scope">
+          <dict-tag :options="dict.type.gw_detail_dept" :value="scope.row.dept"/>
         </template>
       </el-table-column>
       <el-table-column label="审核状态" align="center" prop="audit">
@@ -247,6 +262,18 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
+            <el-form-item label="部门" prop="dept">
+              <el-select v-model="form.dept" placeholder="请选择部门">
+                <el-option
+                  v-for="dict in dict.type.gw_detail_dept"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
             <el-form-item label="明细" prop="content">
               <el-input v-model="form.content" placeholder="请输入明细"/>
             </el-form-item>
@@ -312,7 +339,7 @@ export default {
       default: false,
     },
   },
-  dicts: ['gw_io_type', 'gw_audit_status'],
+  dicts: ['gw_detail_dept', 'gw_io_type', 'gw_audit_status'],
   data() {
     return {
       locationLimit: {

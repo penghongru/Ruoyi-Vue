@@ -13,6 +13,7 @@ create table gw_io_detail
     record_date     datetime comment '收支日期',
     amount          double       default 0.0 comment '金额',
     append          longtext comment '凭证/发票',
+    dept varchar(4) default '' comment '部门',
     audit           varchar(4)   default '' comment '审核状态',
     province_manage varchar(64)  default '' comment '省总经理',
     remark          varchar(256) default '' comment '备注',
