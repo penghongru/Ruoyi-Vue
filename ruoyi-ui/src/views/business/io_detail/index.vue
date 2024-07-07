@@ -144,6 +144,26 @@
       </el-table-column>
       <el-table-column label="省总经理" align="center" prop="provinceManage"/>
       <el-table-column label="备注" align="center" prop="remark"/>
+      <el-table-column label="审核" align="center" class-name="small-padding fixed-width" v-hasPermi="['business:io_detail:audit']">
+        <template slot-scope="scope">
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-edit"
+            @click="auditAction(scope.row,'2')"
+            v-hasPermi="['business:io_detail:audit']"
+          >驳回
+          </el-button>
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-delete"
+            @click="auditAction(scope.row,'1')"
+            v-hasPermi="['business:io_detail:audit']"
+          >通过
+          </el-button>
+        </template>
+      </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -418,6 +438,19 @@ export default {
     }
   },
   methods: {
+    auditAction(row, status) {
+      this.reset();
+      const ioDetailId = row.ioDetailId
+      getIo_detail(ioDetailId).then(response => {
+        this.form = response.data;
+        this.form.audit = status;
+        updateIo_detail(this.form).then(response => {
+          this.$modal.msgSuccess("修改成功");
+          this.open = false;
+          this.getList();
+        });
+      });
+    },
     /**
      * 初始化位置信息
      */
