@@ -5,11 +5,8 @@ drop table if exists gw_io_detail;
 create table gw_io_detail
 (
     io_detail_id    bigint(20)  not null auto_increment comment '收支明细id',
-    province_id     bigint(20)  not null comment '省id',
     province_name   varchar(64) not null comment '省名',
-    area_id         bigint(20)  not null comment '区域id',
     area_name       varchar(64) not null comment '区域名称',
-    store_id        bigint(20)  not null comment '门店id',
     store_name      varchar(64) not null comment '门店名称',
     type            varchar(4)   default '' comment '收支类型',
     content         varchar(64)  default '' comment '明细',
@@ -34,11 +31,8 @@ drop table if exists gw_deposit;
 create table gw_deposit
 (
     deposit_id    bigint(20)  not null auto_increment comment '押金id',
-    province_id   bigint(20)  not null comment '省id',
     province_name varchar(64) not null comment '省名',
-    area_id       bigint(20)  not null comment '区域id',
     area_name     varchar(64) not null comment '区域名称',
-    store_id      bigint(20)  not null comment '门店id',
     store_name    varchar(64) not null comment '门店名称',
     type          varchar(4)   default '' comment '收支类型',
     content       varchar(64)  default '' comment '明细',
@@ -62,11 +56,8 @@ drop table if exists gw_customer_increase;
 create table gw_customer_increase
 (
     customer_increase_id bigint(20)  not null auto_increment comment '会员增长id',
-    province_id          bigint(20)  not null comment '省id',
     province_name        varchar(64) not null comment '省名',
-    area_id              bigint(20)  not null comment '区域id',
     area_name            varchar(64) not null comment '区域名称',
-    store_id             bigint(20)  not null comment '门店id',
     store_name           varchar(64) not null comment '门店名称',
     record_date          datetime comment '汇总日期',
     increase_count       double       default 0.0 comment '增长数量',

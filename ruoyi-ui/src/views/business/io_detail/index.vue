@@ -1,53 +1,35 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="省id" prop="provinceId">
-        <el-input
-          v-model="queryParams.provinceId"
-          placeholder="请输入省id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="省" prop="provinceName">
+        <el-select v-model="queryParams.provinceName" placeholder="请选择省" clearable>
+          <el-option
+            v-for="dict in queryData.provinces"
+            :key="dict.deptId"
+            :label="dict.deptName"
+            :value="dict.deptName"
+          />
+        </el-select>
       </el-form-item>
-      <el-form-item label="省名" prop="provinceName">
-        <el-input
-          v-model="queryParams.provinceName"
-          placeholder="请输入省名"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="区域" prop="areaName">
+        <el-select v-model="queryParams.areaName" placeholder="请选择区域" clearable>
+          <el-option
+            v-for="dict in queryData.areas"
+            :key="dict.deptId"
+            :label="dict.deptName"
+            :value="dict.deptName"
+          />
+        </el-select>
       </el-form-item>
-      <el-form-item label="区域id" prop="areaId">
-        <el-input
-          v-model="queryParams.areaId"
-          placeholder="请输入区域id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="区域名称" prop="areaName">
-        <el-input
-          v-model="queryParams.areaName"
-          placeholder="请输入区域名称"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="门店id" prop="storeId">
-        <el-input
-          v-model="queryParams.storeId"
-          placeholder="请输入门店id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="门店名称" prop="storeName">
-        <el-input
-          v-model="queryParams.storeName"
-          placeholder="请输入门店名称"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="门店" prop="storeName">
+        <el-select v-model="queryParams.storeName" placeholder="请选择门店" clearable>
+          <el-option
+            v-for="dict in queryData.stores"
+            :key="dict.deptId"
+            :label="dict.deptName"
+            :value="dict.deptName"
+          />
+        </el-select>
       </el-form-item>
       <el-form-item label="收支类型" prop="type">
         <el-select v-model="queryParams.type" placeholder="请选择收支类型" clearable>
@@ -58,30 +40,6 @@
             :value="dict.value"
           />
         </el-select>
-      </el-form-item>
-      <el-form-item label="明细" prop="content">
-        <el-input
-          v-model="queryParams.content"
-          placeholder="请输入明细"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="收支日期" prop="recordDate">
-        <el-date-picker clearable
-                        v-model="queryParams.recordDate"
-                        type="date"
-                        value-format="yyyy-MM-dd"
-                        placeholder="请选择收支日期">
-        </el-date-picker>
-      </el-form-item>
-      <el-form-item label="金额" prop="amount">
-        <el-input
-          v-model="queryParams.amount"
-          placeholder="请输入金额"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
       </el-form-item>
       <el-form-item label="审核状态" prop="audit">
         <el-select v-model="queryParams.audit" placeholder="请选择审核状态" clearable>
@@ -159,13 +117,9 @@
 
     <el-table v-loading="loading" :data="io_detailList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center"/>
-      <el-table-column label="收支明细id" align="center" prop="ioDetailId"/>
-      <el-table-column label="省id" align="center" prop="provinceId"/>
-      <el-table-column label="省名" align="center" prop="provinceName"/>
-      <el-table-column label="区域id" align="center" prop="areaId"/>
-      <el-table-column label="区域名称" align="center" prop="areaName"/>
-      <el-table-column label="门店id" align="center" prop="storeId"/>
-      <el-table-column label="门店名称" align="center" prop="storeName"/>
+      <el-table-column label="省" align="center" prop="provinceName"/>
+      <el-table-column label="区域" align="center" prop="areaName"/>
+      <el-table-column label="门店" align="center" prop="storeName"/>
       <el-table-column label="收支类型" align="center" prop="type">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.gw_io_type" :value="scope.row.type"/>
@@ -225,33 +179,39 @@
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
           <el-col :span="6">
-            <el-form-item label="省id" prop="provinceId">
-              <el-input v-model="form.provinceId" placeholder="请输入省id"/>
+            <el-form-item label="省" prop="provinceName">
+              <el-select v-model="form.provinceName" placeholder="请选择省" clearable>
+                <el-option
+                  v-for="dict in formData.provinces"
+                  :key="dict.deptId"
+                  :label="dict.deptName"
+                  :value="dict.deptName"
+                />
+              </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="省名" prop="provinceName">
-              <el-input v-model="form.provinceName" placeholder="请输入省名"/>
+            <el-form-item label="区域" prop="areaName">
+              <el-select v-model="form.areaName" placeholder="请选择区域" clearable>
+                <el-option
+                  v-for="dict in formData.areas"
+                  :key="dict.deptId"
+                  :label="dict.deptName"
+                  :value="dict.deptName"
+                />
+              </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="区域id" prop="areaId">
-              <el-input v-model="form.areaId" placeholder="请输入区域id"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="区域名称" prop="areaName">
-              <el-input v-model="form.areaName" placeholder="请输入区域名称"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="门店id" prop="storeId">
-              <el-input v-model="form.storeId" placeholder="请输入门店id"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="门店名称" prop="storeName">
-              <el-input v-model="form.storeName" placeholder="请输入门店名称"/>
+            <el-form-item label="门店" prop="storeName">
+              <el-select v-model="form.storeName" placeholder="请选择门店" clearable>
+                <el-option
+                  v-for="dict in formData.stores"
+                  :key="dict.deptId"
+                  :label="dict.deptName"
+                  :value="dict.deptName"
+                />
+              </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -283,24 +243,12 @@
           </el-col>
           <el-col :span="6">
             <el-form-item label="金额" prop="amount">
-              <el-input v-model="form.amount" placeholder="请输入金额"/>
+              <el-input type="number" v-model="form.amount" placeholder="请输入金额"/>
             </el-form-item>
           </el-col>
           <el-col :span="24">
             <el-form-item label="凭证/发票" prop="append">
               <image-upload v-model="form.append"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="审核状态" prop="audit">
-              <el-select v-model="form.audit" placeholder="请选择审核状态">
-                <el-option
-                  v-for="dict in dict.type.gw_audit_status"
-                  :key="dict.value"
-                  :label="dict.label"
-                  :value="dict.value"
-                ></el-option>
-              </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -324,7 +272,8 @@
 </template>
 
 <script>
-import {listIo_detail, getIo_detail, delIo_detail, addIo_detail, updateIo_detail} from "@/api/business/io_detail";
+import {addIo_detail, delIo_detail, getIo_detail, listIo_detail, updateIo_detail} from "@/api/business/io_detail";
+import {listDept} from "@/api/system/dept";
 
 export default {
   name: "Io_detail",
@@ -338,6 +287,17 @@ export default {
   dicts: ['gw_io_type', 'gw_audit_status'],
   data() {
     return {
+      location: {},
+      queryData: {
+        provinces: [],
+        areas: [],
+        stores: [],
+      },
+      formData: {
+        provinces: [],
+        areas: [],
+        stores: [],
+      },
       // 遮罩层
       loading: true,
       // 选中数组
@@ -401,8 +361,62 @@ export default {
   },
   created() {
     this.getList();
+    this.initLocation();
+  },
+  watch: {
+    'queryParams.provinceName': {
+      handler(newValue, oldValue) {
+        this.queryData.provinces.forEach(province => {
+          if (province.deptName === newValue) {
+            this.queryData.areas = province.children;
+          }
+        })
+      }
+    },
+    'queryParams.areaName': {
+      handler(newValue, oldValue) {
+        this.queryData.areas.forEach(area => {
+          if (area.deptName === newValue) {
+            this.queryData.stores = area.children;
+          }
+        })
+      }
+    },
+    'form.provinceName': {
+      handler(newValue, oldValue) {
+        this.formData.provinces.forEach(province => {
+          if (province.deptName === newValue) {
+            this.formData.areas = province.children;
+          }
+        })
+      }
+    },
+    'form.areaName': {
+      handler(newValue, oldValue) {
+        this.formData.areas.forEach(area => {
+          if (area.deptName === newValue) {
+            this.formData.stores = area.children;
+          }
+        })
+      }
+    }
   },
   methods: {
+    /**
+     * 初始化位置信息
+     */
+    initLocation() {
+      listDept().then(res => {
+        let deptList = this.handleTree(res.data, "deptId");
+        deptList[0].children.forEach(item => {
+          if (item.deptName === '分公司') {
+            this.location = item;
+          }
+        })
+        this.queryData.provinces = this.location.children;
+        this.formData.provinces = this.location.children;
+      })
+    },
     /** 查询收支明细列表 */
     getList() {
       this.loading = true;
@@ -432,7 +446,7 @@ export default {
         recordDate: null,
         amount: null,
         append: null,
-        audit: null,
+        audit: '0',
         provinceManage: null,
         remark: null,
         createBy: null,
