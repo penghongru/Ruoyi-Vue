@@ -262,7 +262,7 @@
           <el-button style="margin-left: 20px" type="primary" @click="generateNumber">生成集装箱名称</el-button>
         </el-row>
       </div>
-      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
+      <el-form ref="form" :model="form" :rules="rules" label-position="right" label-width="130px">
         <el-row :gutter="20">
           <el-col :span="6">
             <el-form-item :style="inputWidth" label="集装箱名称" prop="containerNo">
@@ -303,6 +303,11 @@
 
         </el-row>
         <el-row :gutter="20">
+          <!--          <el-col :span="6">-->
+          <!--            <el-form-item label="采购单名称" prop="purchaseName" :style="inputWidth">-->
+          <!--              <el-input v-model="form.purchaseName" :disabled="true"></el-input>-->
+          <!--            </el-form-item>-->
+          <!--          </el-col>-->
           <el-col :span="6">
             <el-form-item :style="inputWidth" label="商品销售价(计算)" prop="productSalesPrice">
               <el-input-number
@@ -328,11 +333,7 @@
                 auto-complete="off" placeholder="请输入商品采购价"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
-            <el-form-item label="装货地点" prop="loadingSpot" :style="inputWidth">
-              <el-input v-model="form.loadingSpot" placeholder="请输入装货地点"/>
-            </el-form-item>
-          </el-col>
+
         </el-row>
         <el-row>
           <el-col :span="6">
@@ -425,7 +426,11 @@
                   :value="dict.value"
                 />
               </el-select>
-
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item :style="inputWidth" label="装货地点" prop="loadingSpot">
+              <el-input v-model="form.loadingSpot" placeholder="请输入装货地点"/>
             </el-form-item>
           </el-col>
         </el-row>
@@ -601,6 +606,7 @@ import {
   getContainerTemplate,
   updateContainerBatchStatus
 } from "@/api/business/container";
+import {delPoundContainerIds} from "@/api/business/pound";
 import FeeEdit from "@/components/FeeEdit/index.vue";
 import CalculateExpense from "@/components/CalculateExpense/index.vue";
 import outboundOrder from "@/views/business/outbound_order/index.vue";
@@ -644,7 +650,7 @@ export default {
     },
     poundExceptionDisplayStatus: {
       type: Boolean,
-      default: false,
+      default: true,
     },
 
     // 操作按钮状态 0/隐藏, 1/显示
@@ -759,6 +765,8 @@ export default {
       loading: true,
       // 选中数组
       ids: [],
+      //选中名称数据
+      containerNos: [],
       // 非单个禁用
       single: true,
       // 非多个禁用
@@ -799,6 +807,7 @@ export default {
         productCount: null,
         productPurchasePrice: null,
         productSalesPrice: null,
+        purchaseName: null,
       },
       // 表单参数
       form: {},
@@ -824,10 +833,8 @@ export default {
 
       handler(newVal, oldVal) {
         if (newVal.length >= 1) {
+          this.form.purchaseName = newVal[0].purchaseOrderNo
           this.settlementPoundType = newVal[0].settlementPoundType
-        } else {
-          this.settlementPoundType = '10000'
-          this.form.productCount = 0
         }
       }
 
@@ -898,6 +905,7 @@ export default {
         packageDate: null,
         arrivalDate: null,
         pickDate: null,
+        purchaseName: null,
       };
       this.resetForm("form");
     },
@@ -914,6 +922,7 @@ export default {
     // 多选框选中数据
     handleSelectionChange(selection) {
       this.ids = selection.map(item => item.containerId)
+      this.containerNos = selection.map(item => item.containerNo)
       this.single = selection.length !== 1
       this.multiple = !selection.length
 
@@ -1013,9 +1022,13 @@ export default {
     /** 删除按钮操作 */
     handleDelete(row) {
       const containerIds = row.containerId || this.ids;
-      this.$modal.confirm('是否确认删除集装箱编号为"' + containerIds + '"的数据项？').then(function () {
+      const containerNos = row.containerNo || this.containerNos
+      console.log('containerIds', containerIds)
+      this.$modal.confirm('是否确认删除集装箱名称为"' + containerNos + '"的数据项？').then(function () {
+        delPoundContainerIds(containerIds)
         return delContainer(containerIds);
       }).then(() => {
+
         this.getList();
         this.$modal.msgSuccess("删除成功");
       }).catch(() => {

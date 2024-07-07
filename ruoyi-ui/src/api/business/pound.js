@@ -60,3 +60,13 @@ export function delPound(poundId) {
     method: 'delete'
   })
 }
+
+// 通过集装箱ID批量删除磅单
+export function delPoundContainerIds(containerIds) {
+  return request({
+    url: '/business/pound/by/container/' + containerIds,
+    method: 'delete'
+  })
+}
+
+

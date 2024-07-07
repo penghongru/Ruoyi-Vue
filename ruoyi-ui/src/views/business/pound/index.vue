@@ -576,7 +576,9 @@ export default {
     /** 删除按钮操作 */
     handleDelete(row) {
       const poundIds = row.poundId || this.ids;
+      console.log('poundIds', poundIds)
       this.$modal.confirm('是否确认删除磅单编号为"' + poundIds + '"的数据项？').then(function () {
+
         return delPound(poundIds);
       }).then(() => {
         this.getList();
@@ -601,7 +603,6 @@ export default {
     },
 
     selectContainerList(row) {
-      console.log('row', row)
       if (this.select.input) {
 
         this.form.containerId = row.containerId;
@@ -609,7 +610,6 @@ export default {
 
       }
       if (this.select.query) {
-        this.queryParams.containerId = row.containerId;
         this.queryParams.containerNo = row.containerNo;
       }
       this.dialog.selectContainer = false;
