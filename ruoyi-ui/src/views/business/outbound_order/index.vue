@@ -589,6 +589,7 @@ export default {
         this.form = data;
         this.purchaseOrdersList = data.purchaseOrders;
         this.storageOrderList = data.storageWrappers;
+        console.log('storageOrderList', data.storageWrappers)
         this.containerList = data.containers;
         this.storageOrderProductId = data.productId;
         this.storageOrderCompanyId = data.companyId;
@@ -719,6 +720,7 @@ export default {
     },
     SelectStorageOrderList(data) {
       this.form.storageWrappers = data
+      console.log('data', data)
 
     },
 

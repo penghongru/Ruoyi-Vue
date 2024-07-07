@@ -146,7 +146,6 @@
             <el-dropdown-menu>
               <el-dropdown-item command="toLeadInto">导入</el-dropdown-item>
               <el-dropdown-item command="batchChangeStatus">批量修改状态</el-dropdown-item>
-
             </el-dropdown-menu>
           </template>
         </el-dropdown>
@@ -212,7 +211,16 @@
         </template>
       </el-table-column>
       <el-table-column align="center" label="商品数量" prop="productCount"/>
-      <el-table-column align="center" label="商品采购价" prop="productPurchasePrice"/>
+      <el-table-column align="center" label="商品采购价" prop="productPurchasePrice">
+        <template v-slot="scope">
+          <span v-if="pageType==='Purchase' && PurchasePrice!== scope.row.productPurchasePrice"
+                style="color: red">{{ scope.row.productPurchasePrice }}</span>
+          <span v-else>{{
+              scope.row.productPurchasePrice
+            }}</span>
+        </template>
+
+      </el-table-column>
       <el-table-column align="center" label="商品销售价" prop="productSalesPrice"/>
       <el-table-column align="center" label="备注" prop="remark"/>
       <el-table-column align="center" class-name="small-padding fixed-width" label="操作"
@@ -296,7 +304,7 @@
         </el-row>
         <el-row :gutter="20">
           <el-col :span="6">
-            <el-form-item label="商品销售价" prop="productSalesPrice" :style="inputWidth">
+            <el-form-item :style="inputWidth" label="商品销售价(计算)" prop="productSalesPrice">
               <el-input-number
                 v-model="form.productSalesPrice"
                 :controls="false"
@@ -304,7 +312,7 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="商品数量" prop="productCount" :style="inputWidth">
+            <el-form-item :style="inputWidth" label="商品数量(计算)" prop="productCount">
               <el-input-number
                 v-model="form.productCount"
                 :controls="false"
@@ -313,7 +321,7 @@
           </el-col>
 
           <el-col :span="6">
-            <el-form-item label="商品采购价" prop="productPurchasePrice" :style="inputWidth">
+            <el-form-item :style="inputWidth" label="商品采购价(展示)" prop="productPurchasePrice">
               <el-input-number
                 v-model="form.productPurchasePrice"
                 :controls="false"
@@ -664,6 +672,16 @@ export default {
       type: String,
       default: '1'
     },
+    pageType: {
+      type: String,
+      default: ''
+    },
+
+    PurchasePrice: {
+      type: Number,
+      default: 0
+    },
+
     ContainerData: Array,
 
   },

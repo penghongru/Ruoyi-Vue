@@ -215,7 +215,7 @@
     />
 
     <!-- 添加或修改销售订单对话框 -->
-    <el-dialog :visible.sync="open" append-to-body width="75vw">
+    <el-dialog :visible.sync="open" append-to-body width="80vw">
       <div slot="title" class="dialog-title">
         <el-row>
           <span class="dialog-title-text" style="padding-right: 70%">{{ assetInfoDetailTitle }}</span>
@@ -243,7 +243,7 @@
         </el-row>
       </div>
 
-      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
+      <el-form ref="form" :model="form" :rules="rules" label-width="120px">
         <el-row :gutter="20">
           <el-col :span="6">
             <el-form-item label="订单名称" prop="salesOrderNo">
@@ -517,15 +517,15 @@
                 :purchaseOrders='purchaseOrdersList'></purchaseOrder>
             </el-tab-pane>
             <el-tab-pane label="费用信息" name="sumFeeInfos">
-              <fee-edit ref="feeInfo" :fee-template="feeTemplate"/>
+              <feeEexpense ref="feeInfo" :fee-template="feeTemplate"/>
             </el-tab-pane>
             <el-tab-pane label="费用统计" name="expenseStatistics">
               <CalculateExpense ref="CalculateExpenseRef"></CalculateExpense>
             </el-tab-pane>
             <el-tab-pane label="销售应收货款" name="salesFeeInfo">
-              <FeeEditSales ref="salesFeeInfoRef" :fee-template="feeSalesTemplate"/>
+              <Feesell ref="salesFeeInfoRef" :fee-template="feeSalesTemplate"/>
             </el-tab-pane>
-            <el-tab-pane label="费用收入统计" name="sumSalesFeeInfos">
+            <el-tab-pane label="应收货款统计" name="sumSalesFeeInfos">
               <CalculateExpenseSales ref="sumSalesFeeInfosRef"></CalculateExpenseSales>
             </el-tab-pane>
 
@@ -631,12 +631,12 @@ import {
   getSalesInfoTemplate,
 } from "@/api/business/sales_order";
 import Company from "@/components/Company/index.vue";
-import FeeEditSales from "@/components/FeeEdit/index.vue";
+import feeEexpense from "@/components/FeeEdit/index.vue";
+import Feesell from "@/components/FeeEdit/index.vue";
 import FeeEdit from "@/components/FeeEdit/index.vue";
 import CalculateExpense from "@/components/CalculateExpense/index.vue";
 import CalculateExpenseSales from "@/components/CalculateExpense/index.vue";
 import User from "@/views/system/user/index.vue";
-import {getTransportTemplate} from "@/api/business/transport";
 
 import {
   addPayment_bill,
@@ -665,8 +665,9 @@ export default {
     User,
     CalculateExpense,
     CalculateExpenseSales,
+    feeEexpense,
+    Feesell,
     FeeEdit,
-    FeeEditSales,
     Company,
     containerOrder: () => import ("@/views/business/container/index.vue"),
     companyStorageOrder: () => import ("@/components/Company/company-storage-order.vue"),
@@ -821,6 +822,8 @@ export default {
         companyName: [{required: true, message: "销售客户名称必填", trigger: 'change'}],
         orderStatus: [{required: true, message: "订单状态必填", trigger: 'change'}],
         deliveryMethod: [{required: true, message: "送货方式必填", trigger: 'change'}],
+        contractProductCount: [{required: true, message: "合同商品数量必填", trigger: 'blur'}],
+        contractSalesPrice: [{required: true, message: "合同销售价必填", trigger: 'blur'}],
         orderDate: [{
           required: true,
           message: '请选择订单日期',
@@ -1206,15 +1209,16 @@ export default {
         originId: _that.form.salesOrderId,
       }
       addPaymentOriginId(paymentData).then(response => {
-        _that.$modal.msgSuccess("新增成功");
+        _that.$modal.msgSuccess("创建付款单次数:" + response.data.createCount + "," + "刷新付款单次数:" + response.data.refreshCount);
       })
     },
 
     //创建收款单
     addReceipt() {
+      let _that = this
       let originId = this.form.salesOrderId
-      addReceiptOriginId(originId).then(Response => {
-        this.$modal.msgSuccess("新增成功")
+      addReceiptOriginId(originId).then(response => {
+        _that.$modal.msgSuccess("创建收款单次数:" + response.data.createCount + "," + "刷新收款单次数:" + response.data.refreshCount);
       })
 
 

@@ -35,6 +35,14 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
+      <el-form-item label="创建时间" prop="createTime">
+        <el-date-picker v-model="queryParams.createTime"
+                        clearable
+                        placeholder="请选择创建日期"
+                        type="date"
+                        value-format="yyyy-MM-dd">
+        </el-date-picker>
+      </el-form-item>
       <el-form-item>
         <el-button icon="el-icon-search" size="mini" type="primary" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -103,6 +111,12 @@
         </template>
       </el-table-column>
       <el-table-column align="center" label="金额/单位￥" prop="amount"/>
+      <el-table-column align="center" label="当前账户余额" prop="currentBalance"/>
+      <el-table-column align="center" label="创建日期" prop="createTime" width="180">
+        <template v-slot="scope">
+          <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d}') }}</span>
+        </template>
+      </el-table-column>
       <el-table-column align="center" class-name="small-padding fixed-width" label="操作"
                        v-if="ControlsButtonStatus==='1'">
         <template v-slot="scope">
@@ -266,6 +280,8 @@ export default {
         pageNum: 1,
         pageSize: 10,
         paymentAccount: null,
+        currentBalance: null,
+        createTime: null,
         paymentName: null,
         receiveAccount: null,
         receiveName: null,
@@ -283,6 +299,9 @@ export default {
     /** 查询账户明细列表 */
     getList() {
       this.loading = true;
+      if (null != this.queryParams.createTime && '' != this.queryParams.createTime) {
+        this.queryParams["createTime"] = this.queryParams.createTime;
+      }
       listAccount_detail(this.queryParams).then(response => {
         this.account_detailList = response.rows;
         this.total = response.total;
@@ -302,12 +321,14 @@ export default {
         paymentName: null,
         receiveAccount: null,
         receiveName: null,
+        currentBalance: null,
         amount: null,
         remark: null,
         createBy: null,
         createTime: null,
         updateBy: null,
-        updateTime: null
+        updateTime: null,
+
       };
       this.resetForm("form");
     },
