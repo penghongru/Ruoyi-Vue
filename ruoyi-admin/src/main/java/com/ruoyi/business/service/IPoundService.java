@@ -74,4 +74,6 @@ public interface IPoundService {
      * @return 结果
      */
     int deletePoundByPoundId(Long poundId);
+
+    int deletePoundByContainerIds(Long[] containerIds);
 }

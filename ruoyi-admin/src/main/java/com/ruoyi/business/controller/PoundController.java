@@ -122,4 +122,12 @@ public class PoundController extends BaseController {
     public AjaxResult remove(@PathVariable Long[] poundIds) {
         return toAjax(poundService.deletePoundByPoundIds(poundIds));
     }
+
+    @ApiOperation("通过集装箱ID批量删除磅单")
+    @PreAuthorize("@ss.hasPermi('business:pound:remove')")
+    @Log(title = "磅单", businessType = BusinessType.DELETE)
+    @DeleteMapping("/by/container/{containerIds}")
+    public AjaxResult removeByContainer(@PathVariable Long[] containerIds) {
+        return toAjax(poundService.deletePoundByContainerIds(containerIds));
+    }
 }

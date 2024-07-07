@@ -61,4 +61,6 @@ public interface PoundMapper {
     int deletePoundByPoundIds(Long[] poundIds);
 
     List<Pound> selectPoundByContainerId(@Param("containerId") Long containerId);
+
+    int deletePoundByContainerIds(@Param("containerIds") Long[] containerIds);
 }

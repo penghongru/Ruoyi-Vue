@@ -102,4 +102,9 @@ public class PoundServiceImpl implements IPoundService {
     public int deletePoundByPoundId(Long poundId) {
         return poundMapper.deletePoundByPoundId(poundId);
     }
+
+    @Override
+    public int deletePoundByContainerIds(Long[] containerIds) {
+        return poundMapper.deletePoundByContainerIds(containerIds);
+    }
 }

@@ -129,4 +129,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             #{poundId}
         </foreach>
     </delete>
+    <delete id="deletePoundByContainerIds" parameterType="String">
+        delete from jiayuhua_pound where container_id in
+        <foreach item="containerId" collection="containerIds" open="(" separator="," close=")">
+            #{containerId}
+        </foreach>
+
+    </delete>
 </mapper>

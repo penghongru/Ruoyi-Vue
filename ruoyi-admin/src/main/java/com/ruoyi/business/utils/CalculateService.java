@@ -379,7 +379,9 @@ public class CalculateService {
         // 统计总费用
         SumFeeInfo salesTotal = new SumFeeInfo();
         salesTotal.setFeeName("总计");
-        salesTotal.setValue(sumSalesFeeInfos.stream().mapToDouble(SumFeeInfo::getValue).sum());
+        salesTotal.setValue(sumSalesFeeInfos.stream().mapToDouble(info -> Optional.of(info)
+                .map(SumFeeInfo::getValue)
+                .orElse(0.0)).sum());
         sumSalesFeeInfos.add(salesTotal);
 
         // 设置销售单的总销售费用信息
