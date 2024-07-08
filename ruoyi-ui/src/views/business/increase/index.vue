@@ -1,8 +1,8 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="省" prop="provinceName" v-if="locationLimit.province">
-        <el-select v-model="queryParams.provinceName" placeholder="请选择省" clearable>
+      <el-form-item label="省" prop="provinceName">
+        <el-select v-model="queryParams.provinceName" placeholder="请选择省" clearable :disabled="!locationLimit.province">
           <el-option
             v-for="dict in queryData.provinces"
             :key="dict.deptId"
@@ -11,8 +11,8 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="区域" prop="areaName" v-if="locationLimit.area">
-        <el-select v-model="queryParams.areaName" placeholder="请选择区域" clearable>
+      <el-form-item label="区域" prop="areaName">
+        <el-select v-model="queryParams.areaName" placeholder="请选择区域" clearable :disabled="!locationLimit.area">
           <el-option
             v-for="dict in queryData.areas"
             :key="dict.deptId"
@@ -21,8 +21,8 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="门店" prop="storeName" v-if="locationLimit.store">
-        <el-select v-model="queryParams.storeName" placeholder="请选择门店" clearable>
+      <el-form-item label="门店" prop="storeName">
+        <el-select v-model="queryParams.storeName" placeholder="请选择门店" clearable :disabled="!locationLimit.store">
           <el-option
             v-for="dict in queryData.stores"
             :key="dict.deptId"
@@ -30,22 +30,6 @@
             :value="dict.deptName"
           />
         </el-select>
-      </el-form-item>
-      <el-form-item label="汇总日期" prop="recordDate">
-        <el-date-picker clearable
-                        v-model="queryParams.recordDate"
-                        type="date"
-                        value-format="yyyy-MM-dd"
-                        placeholder="请选择汇总日期">
-        </el-date-picker>
-      </el-form-item>
-      <el-form-item label="增长数量" prop="increaseCount">
-        <el-input
-          v-model="queryParams.increaseCount"
-          placeholder="请输入增长数量"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -105,9 +89,6 @@
 
     <el-table v-loading="loading" :data="increaseList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center"/>
-      <el-table-column label="省名" align="center" prop="provinceName"/>
-      <el-table-column label="区域名称" align="center" prop="areaName"/>
-      <el-table-column label="门店名称" align="center" prop="storeName"/>
       <el-table-column label="汇总日期" align="center" prop="recordDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.recordDate, '{y}-{m}-{d}') }}</span>
@@ -149,9 +130,9 @@
     <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
-          <el-col :span="6" v-if="locationLimit.province">
+          <el-col :span="6">
             <el-form-item label="省" prop="provinceName">
-              <el-select v-model="form.provinceName" placeholder="请选择省" clearable>
+              <el-select v-model="form.provinceName" placeholder="请选择省" clearable :disabled="!locationLimit.province">
                 <el-option
                   v-for="dict in formData.provinces"
                   :key="dict.deptId"
@@ -161,9 +142,9 @@
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col :span="6" v-if="locationLimit.area">
+          <el-col :span="6">
             <el-form-item label="区域" prop="areaName">
-              <el-select v-model="form.areaName" placeholder="请选择区域" clearable>
+              <el-select v-model="form.areaName" placeholder="请选择区域" clearable :disabled="!locationLimit.area">
                 <el-option
                   v-for="dict in formData.areas"
                   :key="dict.deptId"
@@ -173,9 +154,9 @@
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col :span="6" v-if="locationLimit.store">
+          <el-col :span="6">
             <el-form-item label="门店" prop="storeName">
-              <el-select v-model="form.storeName" placeholder="请选择门店" clearable>
+              <el-select v-model="form.storeName" placeholder="请选择门店" clearable :disabled="!locationLimit.store">
                 <el-option
                   v-for="dict in formData.stores"
                   :key="dict.deptId"

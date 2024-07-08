@@ -1,87 +1,315 @@
 <template>
-  <div class="app-container home">
-
+  <div class="app-container">
+    <el-scrollbar style="height:100%">
+      <el-row :gutter="20">
+        <el-col :span="24" style="background-color: #1ab394;height: 10vh">
+          <el-row :gutter="20">
+            <el-col :span="1.5" style="height: 10vh">
+              <el-image style="height: 10vh;padding-left: 30px;padding-top: 30px;padding-bottom: 30px" :src="require('@/assets/logo/store.png')"/>
+            </el-col>
+            <el-col :span="12" style="height: 10vh">
+              <el-row :gutter="20">
+                <el-col :span="24" style="color: white;font-size: 28px;margin-top: 2vh;margin-left: 1vw">
+                  店仓运营每月报销审核表
+                </el-col>
+                <el-col :span="24" style="color: white;font-size: 16px;margin-top: 1vh">
+                  <el-row :gutter="20">
+                    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" label-width="68px" class="item">
+                      <el-form-item label="省" prop="provinceName">
+                        <el-select v-model="queryParams.provinceName" placeholder="请选择省" clearable :disabled="!locationLimit.province">
+                          <el-option
+                            v-for="dict in queryData.provinces"
+                            :key="dict.deptId"
+                            :label="dict.deptName"
+                            :value="dict.deptName"
+                          />
+                        </el-select>
+                      </el-form-item>
+                      <el-form-item label="区域" prop="areaName">
+                        <el-select v-model="queryParams.areaName" placeholder="请选择区域" clearable :disabled="!locationLimit.area">
+                          <el-option
+                            v-for="dict in queryData.areas"
+                            :key="dict.deptId"
+                            :label="dict.deptName"
+                            :value="dict.deptName"
+                          />
+                        </el-select>
+                      </el-form-item>
+                      <el-form-item label="门店" prop="storeName">
+                        <el-select v-model="queryParams.storeName" placeholder="请选择门店" clearable :disabled="!locationLimit.store">
+                          <el-option
+                            v-for="dict in queryData.stores"
+                            :key="dict.deptId"
+                            :label="dict.deptName"
+                            :value="dict.deptName"
+                          />
+                        </el-select>
+                      </el-form-item>
+                    </el-form>
+                  </el-row>
+                </el-col>
+              </el-row>
+            </el-col>
+            <el-col :span="8" style="height: 10vh">
+              <div style="color: white;font-size: 22px;height: 10vh;display: flex;align-items: center;justify-content: center;">
+                用户:{{ userInfo.userName }} 部门: {{ userInfo.deptName }} 角色: {{ userInfo.roleName }}
+              </div>
+            </el-col>
+          </el-row>
+        </el-col>
+        <el-col :span="24" style="height: 20vh">
+          <el-row :gutter="20" style="height: 20vh">
+            <el-col :span="6" style="padding: 1.5vw;height: 20vh">
+              <el-card style="height: 100%;width: 100%;background-color: #f1f1c6">
+                <el-row :gutter="20">
+                  <el-col :span="18" style="padding-left: 2vw">
+                    <el-row :gutter="20">
+                      <el-col :span="24" style="color: green;font-size: 28px;margin-top: 2vh">
+                        本月销售额
+                      </el-col>
+                      <el-col :span="24" style="color: gray;font-size: 24px;margin-top: 1vh">
+                        {{ statistics.sales }}
+                      </el-col>
+                    </el-row>
+                  </el-col>
+                  <el-col :span="6">
+                    <el-image :src="require('@/assets/logo/sales.png')" style="height: 10vh;padding-left: 30px;padding-top: 30px;padding-bottom: 30px"/>
+                  </el-col>
+                </el-row>
+              </el-card>
+            </el-col>
+            <el-col :span="6" style="padding: 1.5vw;height: 20vh">
+              <el-card style="height: 100%;width: 100%;background-color: #f1f1c6">
+                <el-row :gutter="20">
+                  <el-col :span="18" style="padding-left: 2vw">
+                    <el-row :gutter="20">
+                      <el-col :span="24" style="color: green;font-size: 28px;margin-top: 2vh">
+                        本月桶押金|30元/个
+                      </el-col>
+                      <el-col :span="24" style="color: gray;font-size: 24px;margin-top: 1vh">
+                        {{ statistics.deposit }}
+                      </el-col>
+                    </el-row>
+                  </el-col>
+                  <el-col :span="6">
+                    <el-image :src="require('@/assets/logo/deposit.png')" style="height: 10vh;padding-left: 30px;padding-top: 30px;padding-bottom: 30px"/>
+                  </el-col>
+                </el-row>
+              </el-card>
+            </el-col>
+            <el-col :span="6" style="padding: 1.5vw;height: 20vh">
+              <el-card style="height: 100%;width: 100%;background-color: #f1f1c6">
+                <el-row :gutter="20">
+                  <el-col :span="18" style="padding-left: 2vw">
+                    <el-row :gutter="20">
+                      <el-col :span="24" style="color: green;font-size: 28px;margin-top: 2vh">
+                        本月会员部收/支
+                      </el-col>
+                      <el-col :span="24" style="color: gray;font-size: 24px;margin-top: 1vh">
+                        +{{ statistics.customerIn }}/-{{ statistics.customerOut }}
+                      </el-col>
+                    </el-row>
+                  </el-col>
+                  <el-col :span="6">
+                    <el-image :src="require('@/assets/logo/customer.png')" style="height: 10vh;padding-left: 30px;padding-top: 30px;padding-bottom: 30px"/>
+                  </el-col>
+                </el-row>
+              </el-card>
+            </el-col>
+            <el-col :span="6" style="padding: 1.5vw;height: 20vh">
+              <el-card style="height: 100%;width: 100%;background-color: #f1f1c6">
+                <el-row :gutter="20">
+                  <el-col :span="18" style="padding-left: 2vw">
+                    <el-row :gutter="20">
+                      <el-col :span="24" style="color: green;font-size: 28px;margin-top: 2vh">
+                        本月配送部收/支
+                      </el-col>
+                      <el-col :span="24" style="color: gray;font-size: 24px;margin-top: 1vh">
+                        +{{ statistics.deliveryIn }}/-{{ statistics.deliveryOut }}
+                      </el-col>
+                    </el-row>
+                  </el-col>
+                  <el-col :span="6">
+                    <el-image :src="require('@/assets/logo/delivery.png')" style="height: 10vh;padding-left: 30px;padding-top: 30px;padding-bottom: 30px"/>
+                  </el-col>
+                </el-row>
+              </el-card>
+            </el-col>
+          </el-row>
+        </el-col>
+        <el-col :span="24">
+          <el-divider/>
+        </el-col>
+        <el-col :span="12" style="height: 30vh">
+          <line-chart chart-data=""/>
+        </el-col>
+        <el-col :span="12" style="height: 30vh;">
+          <line-chart chart-data=""/>
+        </el-col>
+        <el-col :span="24">
+          <el-divider>店仓收支明细表</el-divider>
+          <io_detail/>
+        </el-col>
+        <el-col :span="18">
+          <el-divider>每月桶押金收支明细</el-divider>
+          <deposit/>
+        </el-col>
+        <el-col :span="6">
+          <el-divider>每月会员增长汇总</el-divider>
+          <increase/>
+        </el-col>
+      </el-row>
+    </el-scrollbar>
   </div>
 </template>
 
 <script>
+import ScrollPane from "@/layout/components/TagsView/ScrollPane.vue";
+import {getUserProfile} from "@/api/system/user";
+import {getDept, listDept} from "@/api/system/dept";
+import LineChart from "@/views/dashboard/LineChart.vue";
+import Io_detail from "@/views/business/io_detail/index.vue";
+import Deposit from "@/views/business/deposit/index.vue";
+import Increase from "@/views/business/increase/index.vue";
+
 export default {
   name: "Index",
+  components: {Increase, Deposit, Io_detail, LineChart, ScrollPane},
   data() {
     return {
-      // 版本号
-      version: "3.8.7"
+      statistics: {
+        sales: 0,
+        deposit: 0,
+        customerIn: 0,
+        customerOut: 0,
+        deliveryIn: 0,
+        deliveryOut: 0,
+      },
+      locationLimit: {
+        province: true,
+        area: true,
+        store: true,
+        provinceName: null,
+        areaName: null,
+        storeName: null,
+      },
+      userInfo: {
+        userName: null,
+        roleName: null,
+        deptName: null,
+        roles: [],
+        dept: {},
+      },
+      location: {},
+      queryData: {
+        provinces: [],
+        areas: [],
+        stores: [],
+      },
+      formData: {
+        provinces: [],
+        areas: [],
+        stores: [],
+        provinceManages: [],
+      },
+      // 查询参数
+      queryParams: {
+        provinceName: null,
+        areaName: null,
+        storeName: null,
+      },
     };
   },
+  created() {
+    this.initLocation();
+  },
+  watch: {
+    'queryParams.provinceName': {
+      handler(newValue, oldValue) {
+        this.queryData.provinces.forEach(province => {
+          if (province.deptName === newValue) {
+            this.queryData.areas = province.children;
+          }
+        })
+      }
+    },
+    'queryParams.areaName': {
+      handler(newValue, oldValue) {
+        this.queryData.areas.forEach(area => {
+          if (area.deptName === newValue) {
+            this.queryData.stores = area.children;
+          }
+        })
+      }
+    },
+  },
   methods: {
-    goTarget(href) {
-      window.open(href, "_blank");
-    }
+    /**
+     * 初始化位置信息
+     */
+    initLocation() {
+      listDept().then(res => {
+        let deptList = this.handleTree(res.data, "deptId");
+        deptList[0].children.forEach(item => {
+          if (item.deptName === '分公司') {
+            this.location = item;
+            this.queryData.provinces = this.location.children;
+            this.formData.provinces = this.location.children;
+            this.initLimit();
+          }
+        })
+      })
+    },
+    initLimit() {
+      getUserProfile().then(response => {
+        this.userInfo.roles = response.data.roles.map(role => role.roleName);
+        this.userInfo.dept = response.data.dept;
+        this.userInfo.userName = response.data.nickName;
+        this.userInfo.deptName = response.data.dept.deptName;
+        this.userInfo.roleName = response.data.roles[0].roleName;
+        this.setLimit();
+      })
+    },
+    setLimit() {
+      if (this.userInfo.roles.indexOf('省总经理') > -1) {
+        this.locationLimit.province = false;
+        this.queryParams.provinceName = this.userInfo.dept.deptName;
+        this.locationLimit.provinceName = this.userInfo.dept.deptName;
+      } else if (this.userInfo.roles.indexOf('区域经理') > -1) {
+        this.locationLimit.province = false;
+        this.locationLimit.area = false;
+        getDept(this.userInfo.dept.parentId).then(response => {
+          this.queryParams.provinceName = response.data.deptName;
+          this.locationLimit.provinceName = response.data.deptName;
+          this.queryParams.areaName = this.userInfo.dept.deptName;
+          this.locationLimit.areaName = this.userInfo.dept.deptName;
+
+        })
+      } else if (this.userInfo.roles.indexOf('单店店长') > -1) {
+        this.locationLimit.province = false;
+        this.locationLimit.area = false;
+        this.locationLimit.store = false;
+        getDept(this.userInfo.dept.parentId).then(response => {
+          let mid = response.data;
+          getDept(mid.parentId).then(response => {
+            this.queryParams.provinceName = response.data.deptName;
+            this.queryParams.areaName = mid.deptName;
+            this.queryParams.storeName = this.userInfo.dept.deptName;
+            this.locationLimit.provinceName = response.data.deptName;
+            this.locationLimit.areaName = mid.deptName;
+            this.locationLimit.storeName = this.userInfo.dept.deptName;
+            console.log(this.locationLimit)
+          })
+        })
+      }
+    },
   }
 };
 </script>
 
-<style scoped lang="scss">
-.home {
-  blockquote {
-    padding: 10px 20px;
-    margin: 0 0 20px;
-    font-size: 17.5px;
-    border-left: 5px solid #eee;
-  }
-  hr {
-    margin-top: 20px;
-    margin-bottom: 20px;
-    border: 0;
-    border-top: 1px solid #eee;
-  }
-  .col-item {
-    margin-bottom: 20px;
-  }
-
-  ul {
-    padding: 0;
-    margin: 0;
-  }
-
-  font-family: "open sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  font-size: 13px;
-  color: #676a6c;
-  overflow-x: hidden;
-
-  ul {
-    list-style-type: none;
-  }
-
-  h4 {
-    margin-top: 0px;
-  }
-
-  h2 {
-    margin-top: 10px;
-    font-size: 26px;
-    font-weight: 100;
-  }
-
-  p {
-    margin-top: 10px;
-
-    b {
-      font-weight: 700;
-    }
-  }
-
-  .update-log {
-    ol {
-      display: block;
-      list-style-type: decimal;
-      margin-block-start: 1em;
-      margin-block-end: 1em;
-      margin-inline-start: 0;
-      margin-inline-end: 0;
-      padding-inline-start: 40px;
-    }
-  }
+<style lang="scss">
+.item .el-form-item__label {
+  color: white;
 }
 </style>
 
