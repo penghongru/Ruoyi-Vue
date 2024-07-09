@@ -2,7 +2,7 @@
   <div class="app-container">
     <el-scrollbar style="height:100%">
       <el-row :gutter="20">
-        <el-col :span="24" style="background-color: #1ab394;height: 10vh">
+        <el-col :span="24" style="background-color: #6dcaee;height: 10vh">
           <el-row :gutter="20">
             <el-col :span="1.5" style="height: 10vh">
               <el-image style="height: 10vh;padding-left: 30px;padding-top: 30px;padding-bottom: 30px" :src="require('@/assets/logo/store.png')"/>
@@ -60,11 +60,11 @@
         <el-col :span="24" style="height: 20vh">
           <el-row :gutter="20" style="height: 20vh">
             <el-col :span="6" style="padding: 1.5vw;height: 20vh">
-              <el-card style="height: 100%;width: 100%;background-color: #f1f1c6">
+              <el-card style="height: 100%;width: 100%;background-color: #f1e6ba">
                 <el-row :gutter="20">
                   <el-col :span="18" style="padding-left: 2vw">
                     <el-row :gutter="20">
-                      <el-col :span="24" style="color: green;font-size: 28px;margin-top: 2vh">
+                      <el-col :span="24" style="color: #7ce3e0;font-size: 28px;margin-top: 2vh">
                         本月销售额
                       </el-col>
                       <el-col :span="24" style="color: gray;font-size: 24px;margin-top: 1vh">
@@ -79,11 +79,11 @@
               </el-card>
             </el-col>
             <el-col :span="6" style="padding: 1.5vw;height: 20vh">
-              <el-card style="height: 100%;width: 100%;background-color: #f1f1c6">
+              <el-card style="height: 100%;width: 100%;background-color: #f1e6ba">
                 <el-row :gutter="20">
                   <el-col :span="18" style="padding-left: 2vw">
                     <el-row :gutter="20">
-                      <el-col :span="24" style="color: green;font-size: 28px;margin-top: 2vh">
+                      <el-col :span="24" style="color: #7ce3e0;font-size: 28px;margin-top: 2vh">
                         本月桶押金|30元/个
                       </el-col>
                       <el-col :span="24" style="color: gray;font-size: 24px;margin-top: 1vh">
@@ -98,11 +98,11 @@
               </el-card>
             </el-col>
             <el-col :span="6" style="padding: 1.5vw;height: 20vh">
-              <el-card style="height: 100%;width: 100%;background-color: #f1f1c6">
+              <el-card style="height: 100%;width: 100%;background-color: #f1e6ba">
                 <el-row :gutter="20">
                   <el-col :span="18" style="padding-left: 2vw">
                     <el-row :gutter="20">
-                      <el-col :span="24" style="color: green;font-size: 28px;margin-top: 2vh">
+                      <el-col :span="24" style="color: #7ce3e0;font-size: 28px;margin-top: 2vh">
                         本月会员部收/支
                       </el-col>
                       <el-col :span="24" style="color: gray;font-size: 24px;margin-top: 1vh">
@@ -117,11 +117,11 @@
               </el-card>
             </el-col>
             <el-col :span="6" style="padding: 1.5vw;height: 20vh">
-              <el-card style="height: 100%;width: 100%;background-color: #f1f1c6">
+              <el-card style="height: 100%;width: 100%;background-color: #f1e6ba">
                 <el-row :gutter="20">
                   <el-col :span="18" style="padding-left: 2vw">
                     <el-row :gutter="20">
-                      <el-col :span="24" style="color: green;font-size: 28px;margin-top: 2vh">
+                      <el-col :span="24" style="color: #7ce3e0;font-size: 28px;margin-top: 2vh">
                         本月配送部收/支
                       </el-col>
                       <el-col :span="24" style="color: gray;font-size: 24px;margin-top: 1vh">
