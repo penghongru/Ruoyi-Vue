@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.doc.mapper.ProductMapper">
+
+    <resultMap type="Product" id="ProductResult">
+        <result property="id" column="id"/>
+        <result property="storeSku" column="store_sku"/>
+        <result property="sku" column="sku"/>
+        <result property="productNo" column="product_no"/>
+        <result property="jan" column="jan"/>
+        <result property="unitPrice" column="unit_price"/>
+        <result property="year" column="year"/>
+        <result property="typeId" column="type_id"/>
+        <result property="typeName" column="type_name"/>
+        <result property="categoryId" column="category_id"/>
+        <result property="categoryName" column="category_name"/>
+        <result property="img" column="img"/>
+        <result property="remark" column="remark"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <sql id="selectProductVo">
+        select id,
+               store_sku,
+               sku,
+               product_no,
+               jan,
+               unit_price,
+               year,
+               type_id,
+               type_name,
+               category_id,
+               category_name,
+               img,
+               remark,
+               create_by,
+               create_time,
+               update_by,
+               update_time
+        from ym_product
+    </sql>
+
+    <select id="selectProductList" parameterType="Product" resultMap="ProductResult">
+        <include refid="selectProductVo"/>
+        <where>
+            <if test="storeSku != null  and storeSku != ''">and store_sku = #{storeSku}</if>
+            <if test="sku != null  and sku != ''">and sku = #{sku}</if>
+            <if test="productNo != null  and productNo != ''">and product_no = #{productNo}</if>
+            <if test="jan != null  and jan != ''">and jan = #{jan}</if>
+            <if test="unitPrice != null ">and unit_price = #{unitPrice}</if>
+            <if test="year != null  and year != ''">and year = #{year}</if>
+            <if test="typeId != null ">and type_id = #{typeId}</if>
+            <if test="typeName != null  and typeName != ''">and type_name like concat('%', #{typeName}, '%')</if>
+            <if test="categoryId != null ">and category_id = #{categoryId}</if>
+            <if test="categoryName != null  and categoryName != ''">and category_name like concat('%', #{categoryName}, '%')</if>
+            <if test="img != null  and img != ''">and img = #{img}</if>
+        </where>
+        order by create_time,update_time desc
+    </select>
+
+    <select id="selectProductById" parameterType="Long" resultMap="ProductResult">
+        <include refid="selectProductVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertProduct" parameterType="Product" useGeneratedKeys="true" keyProperty="id">
+        insert into ym_product
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="storeSku != null and storeSku != ''">store_sku,</if>
+            <if test="sku != null and sku != ''">sku,</if>
+            <if test="productNo != null and productNo != ''">product_no,</if>
+            <if test="jan != null and jan != ''">jan,</if>
+            <if test="unitPrice != null">unit_price,</if>
+            <if test="year != null">year,</if>
+            <if test="typeId != null">type_id,</if>
+            <if test="typeName != null">type_name,</if>
+            <if test="categoryId != null">category_id,</if>
+            <if test="categoryName != null">category_name,</if>
+            <if test="img != null">img,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="storeSku != null and storeSku != ''">#{storeSku},</if>
+            <if test="sku != null and sku != ''">#{sku},</if>
+            <if test="productNo != null and productNo != ''">#{productNo},</if>
+            <if test="jan != null and jan != ''">#{jan},</if>
+            <if test="unitPrice != null">#{unitPrice},</if>
+            <if test="year != null">#{year},</if>
+            <if test="typeId != null">#{typeId},</if>
+            <if test="typeName != null">#{typeName},</if>
+            <if test="categoryId != null">#{categoryId},</if>
+            <if test="categoryName != null">#{categoryName},</if>
+            <if test="img != null">#{img},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateProduct" parameterType="Product">
+        update ym_product
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="storeSku != null and storeSku != ''">store_sku = #{storeSku},</if>
+            <if test="sku != null and sku != ''">sku = #{sku},</if>
+            <if test="productNo != null and productNo != ''">product_no = #{productNo},</if>
+            <if test="jan != null and jan != ''">jan = #{jan},</if>
+            <if test="unitPrice != null">unit_price = #{unitPrice},</if>
+            <if test="year != null">year = #{year},</if>
+            <if test="typeId != null">type_id = #{typeId},</if>
+            <if test="typeName != null">type_name = #{typeName},</if>
+            <if test="categoryId != null">category_id = #{categoryId},</if>
+            <if test="categoryName != null">category_name = #{categoryName},</if>
+            <if test="img != null">img = #{img},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteProductById" parameterType="Long">
+        delete
+        from ym_product
+        where id = #{id}
+    </delete>
+
+    <delete id="deleteProductByIds" parameterType="String">
+        delete from ym_product where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

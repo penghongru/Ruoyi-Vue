@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.doc.mapper.StoreMapper">
+
+    <resultMap type="Store" id="StoreResult">
+        <result property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="address" column="address"/>
+        <result property="contractPerson" column="contract_person"/>
+        <result property="contractPhone" column="contract_phone"/>
+        <result property="type" column="type"/>
+        <result property="remark" column="remark"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <resultMap id="StoreStoreProductResult" type="Store" extends="StoreResult">
+        <collection property="storeProductList" notNullColumn="sub_id" javaType="java.util.List" resultMap="StoreProductResult"/>
+    </resultMap>
+
+    <resultMap type="StoreProduct" id="StoreProductResult">
+        <result property="id" column="sub_id"/>
+        <result property="storeId" column="sub_store_id"/>
+        <result property="productId" column="sub_product_id"/>
+        <result property="storeSku" column="sub_store_sku"/>
+        <result property="sku" column="sub_sku"/>
+        <result property="productNo" column="sub_product_no"/>
+        <result property="jan" column="sub_jan"/>
+        <result property="unitPrice" column="sub_unit_price"/>
+        <result property="year" column="sub_year"/>
+        <result property="typeId" column="sub_type_id"/>
+        <result property="typeName" column="sub_type_name"/>
+        <result property="categoryId" column="sub_category_id"/>
+        <result property="categoryName" column="sub_category_name"/>
+        <result property="img" column="sub_img"/>
+        <result property="createBy" column="sub_create_by"/>
+        <result property="createTime" column="sub_create_time"/>
+        <result property="updateBy" column="sub_update_by"/>
+        <result property="updateTime" column="sub_update_time"/>
+    </resultMap>
+
+    <sql id="selectStoreVo">
+        select id,
+               name,
+               address,
+               contract_person,
+               contract_phone,
+               type,
+               remark,
+               create_by,
+               create_time,
+               update_by,
+               update_time
+        from ym_store
+    </sql>
+
+    <select id="selectStoreList" parameterType="Store" resultMap="StoreResult">
+        <include refid="selectStoreVo"/>
+        <where>
+            <if test="name != null  and name != ''">and name like concat('%', #{name}, '%')</if>
+            <if test="address != null  and address != ''">and address = #{address}</if>
+            <if test="contractPerson != null  and contractPerson != ''">and contract_person = #{contractPerson}</if>
+            <if test="contractPhone != null  and contractPhone != ''">and contract_phone = #{contractPhone}</if>
+            <if test="type != null  and type != ''">and type = #{type}</if>
+        </where>
+        order by create_time,update_time desc
+    </select>
+
+    <select id="selectStoreById" parameterType="Long" resultMap="StoreStoreProductResult">
+        select a.id,
+               a.name,
+               a.address,
+               a.contract_person,
+               a.contract_phone,
+               a.type,
+               a.remark,
+               a.create_by,
+               a.create_time,
+               a.update_by,
+               a.update_time,
+               b.id            as sub_id,
+               b.store_id      as sub_store_id,
+               b.product_id    as sub_product_id,
+               b.store_sku     as sub_store_sku,
+               b.sku           as sub_sku,
+               b.product_no    as sub_product_no,
+               b.jan           as sub_jan,
+               b.unit_price    as sub_unit_price,
+               b.year          as sub_year,
+               b.type_id       as sub_type_id,
+               b.type_name     as sub_type_name,
+               b.category_id   as sub_category_id,
+               b.category_name as sub_category_name,
+               b.img           as sub_img,
+               b.create_by     as sub_create_by,
+               b.create_time   as sub_create_time,
+               b.update_by     as sub_update_by,
+               b.update_time   as sub_update_time
+        from ym_store a
+                 left join ym_store_product b on b.store_id = a.id
+        where a.id = #{id}
+    </select>
+
+    <insert id="insertStore" parameterType="Store" useGeneratedKeys="true" keyProperty="id">
+        insert into ym_store
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="name != null and name != ''">name,</if>
+            <if test="address != null and address != ''">address,</if>
+            <if test="contractPerson != null">contract_person,</if>
+            <if test="contractPhone != null">contract_phone,</if>
+            <if test="type != null">type,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="name != null and name != ''">#{name},</if>
+            <if test="address != null and address != ''">#{address},</if>
+            <if test="contractPerson != null">#{contractPerson},</if>
+            <if test="contractPhone != null">#{contractPhone},</if>
+            <if test="type != null">#{type},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateStore" parameterType="Store">
+        update ym_store
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="address != null and address != ''">address = #{address},</if>
+            <if test="contractPerson != null">contract_person = #{contractPerson},</if>
+            <if test="contractPhone != null">contract_phone = #{contractPhone},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteStoreById" parameterType="Long">
+        delete
+        from ym_store
+        where id = #{id}
+    </delete>
+
+    <delete id="deleteStoreByIds" parameterType="String">
+        delete from ym_store where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <delete id="deleteStoreProductByStoreIds" parameterType="String">
+        delete from ym_store_product where store_id in
+        <foreach item="storeId" collection="array" open="(" separator="," close=")">
+            #{storeId}
+        </foreach>
+    </delete>
+
+    <delete id="deleteStoreProductByStoreId" parameterType="Long">
+        delete
+        from ym_store_product
+        where store_id = #{storeId}
+    </delete>
+
+    <insert id="batchStoreProduct">
+        insert into ym_store_product( id, store_id, product_id, store_sku, sku, product_no, jan, unit_price, year, type_id, type_name, category_id, category_name, img, create_by, create_time, update_by, update_time) values
+        <foreach item="item" index="index" collection="list" separator=",">
+            ( #{item.id}, #{item.storeId}, #{item.productId}, #{item.storeSku}, #{item.sku}, #{item.productNo}, #{item.jan}, #{item.unitPrice}, #{item.year}, #{item.typeId}, #{item.typeName}, #{item.categoryId}, #{item.categoryName}, #{item.img}, #{item.createBy}, #{item.createTime},
+            #{item.updateBy}, #{item.updateTime})
+        </foreach>
+    </insert>
+</mapper>
