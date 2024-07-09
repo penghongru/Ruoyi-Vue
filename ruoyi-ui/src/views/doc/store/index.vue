@@ -319,7 +319,6 @@ export default {
   },
   methods: {
     onSelectProductClick(row) {
-      console.log(row)
       this.productSelect.current = row;
       this.productSelect.open = true;
     },

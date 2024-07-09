@@ -1,45 +1,27 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="订单id" prop="orderId">
-        <el-input
-          v-model="queryParams.orderId"
-          placeholder="请输入订单id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
       <el-form-item label="订单编号" prop="orderNo">
-        <el-input
-          v-model="queryParams.orderNo"
-          placeholder="请输入订单编号"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+        <div @click="onOrderSelectClick(queryParams)">
+          <el-input
+            v-model="queryParams.orderNo"
+            placeholder="请选择订单编号"
+            clearable
+            readonly
+            @keyup.enter.native="handleQuery"
+          />
+        </div>
       </el-form-item>
-      <el-form-item label="冲销日期" prop="writeOffDate">
-        <el-date-picker clearable
-                        v-model="queryParams.writeOffDate"
-                        type="date"
-                        value-format="yyyy-MM-dd"
-                        placeholder="请选择冲销日期">
-        </el-date-picker>
-      </el-form-item>
-      <el-form-item label="商品id" prop="productId">
-        <el-input
-          v-model="queryParams.productId"
-          placeholder="请输入商品id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="店铺SKU" prop="storeSku">
-        <el-input
-          v-model="queryParams.storeSku"
-          placeholder="请输入店铺SKU"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="商品" prop="productNo">
+        <div @click="onProductSelectClick(queryParams)">
+          <el-input
+            v-model="queryParams.productNo"
+            placeholder="请选择商品"
+            clearable
+            readonly
+            @keyup.enter.native="handleQuery"
+          />
+        </div>
       </el-form-item>
       <el-form-item label="sku" prop="sku">
         <el-input
@@ -53,70 +35,6 @@
         <el-input
           v-model="queryParams.productNo"
           placeholder="请输入商品编号"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="正规JAN" prop="jan">
-        <el-input
-          v-model="queryParams.jan"
-          placeholder="请输入正规JAN"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="单价" prop="unitPrice">
-        <el-input
-          v-model="queryParams.unitPrice"
-          placeholder="请输入单价"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="年份" prop="year">
-        <el-input
-          v-model="queryParams.year"
-          placeholder="请输入年份"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="类别id" prop="typeId">
-        <el-input
-          v-model="queryParams.typeId"
-          placeholder="请输入类别id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="类别名称" prop="typeName">
-        <el-input
-          v-model="queryParams.typeName"
-          placeholder="请输入类别名称"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="分类id" prop="categoryId">
-        <el-input
-          v-model="queryParams.categoryId"
-          placeholder="请输入分类id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="分类名称" prop="categoryName">
-        <el-input
-          v-model="queryParams.categoryName"
-          placeholder="请输入分类名称"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="冲销数量" prop="count">
-        <el-input
-          v-model="queryParams.count"
-          placeholder="请输入冲销数量"
           clearable
           @keyup.enter.native="handleQuery"
         />
@@ -179,26 +97,18 @@
 
     <el-table v-loading="loading" :data="order_write_offList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center"/>
-      <el-table-column label="主键id" align="center" prop="id"/>
-      <el-table-column label="订单id" align="center" prop="orderId"/>
       <el-table-column label="订单编号" align="center" prop="orderNo"/>
       <el-table-column label="冲销日期" align="center" prop="writeOffDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.writeOffDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="商品id" align="center" prop="productId"/>
       <el-table-column label="店铺SKU" align="center" prop="storeSku"/>
       <el-table-column label="sku" align="center" prop="sku"/>
       <el-table-column label="商品编号" align="center" prop="productNo"/>
       <el-table-column label="正规JAN" align="center" prop="jan"/>
       <el-table-column label="单价" align="center" prop="unitPrice"/>
       <el-table-column label="年份" align="center" prop="year"/>
-      <el-table-column label="类别id" align="center" prop="typeId"/>
-      <el-table-column label="类别名称" align="center" prop="typeName"/>
-      <el-table-column label="分类id" align="center" prop="categoryId"/>
-      <el-table-column label="分类名称" align="center" prop="categoryName"/>
-      <el-table-column label="图片" align="center" prop="img"/>
       <el-table-column label="冲销数量" align="center" prop="count"/>
       <el-table-column label="备注" align="center" prop="remark"/>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
@@ -236,28 +146,17 @@
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
           <el-col :span="6">
-            <el-form-item label="订单id" prop="orderId">
-              <el-input v-model="form.orderId" placeholder="请输入订单id"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
             <el-form-item label="订单编号" prop="orderNo">
-              <el-input v-model="form.orderNo" placeholder="请输入订单编号"/>
+              <div @click="onOrderSelectClick(form)">
+                <el-input v-model="form.orderNo" placeholder="请选择订单" readonly/>
+              </div>
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="冲销日期" prop="writeOffDate">
-              <el-date-picker clearable
-                              v-model="form.writeOffDate"
-                              type="date"
-                              value-format="yyyy-MM-dd"
-                              placeholder="请选择冲销日期">
-              </el-date-picker>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="商品id" prop="productId">
-              <el-input v-model="form.productId" placeholder="请输入商品id"/>
+            <el-form-item label="商品" prop="productId">
+              <div @click="onProductSelectClick(form)">
+                <el-input v-model="form.productId" placeholder="请选择商品" readonly/>
+              </div>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -291,18 +190,8 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="类别id" prop="typeId">
-              <el-input v-model="form.typeId" placeholder="请输入类别id"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
             <el-form-item label="类别名称" prop="typeName">
               <el-input v-model="form.typeName" placeholder="请输入类别名称"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="分类id" prop="categoryId">
-              <el-input v-model="form.categoryId" placeholder="请输入分类id"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -310,14 +199,19 @@
               <el-input v-model="form.categoryName" placeholder="请输入分类名称"/>
             </el-form-item>
           </el-col>
-          <el-col :span="24">
-            <el-form-item label="图片" prop="img">
-              <el-input v-model="form.img" type="textarea" placeholder="请输入内容"/>
+          <el-col :span="6">
+            <el-form-item label="冲销日期" prop="writeOffDate">
+              <el-date-picker clearable
+                              v-model="form.writeOffDate"
+                              type="date"
+                              value-format="yyyy-MM-dd"
+                              placeholder="请选择冲销日期">
+              </el-date-picker>
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="冲销数量" prop="count">
-              <el-input v-model="form.count" placeholder="请输入冲销数量"/>
+              <el-input-number v-model="form.count" placeholder="请输入冲销数量"/>
             </el-form-item>
           </el-col>
           <el-col :span="24">
@@ -332,14 +226,25 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
+    <!-- 选择订单对话框 -->
+    <el-dialog title="选择订单" :visible.sync="orderSelect.open" width="80vw" append-to-body>
+      <order :single-select="true" @onSingleSelect="onOrderResponse"/>
+    </el-dialog>
+    <!-- 选择商品对话框 -->
+    <el-dialog title="选择商品" :visible.sync="productSelect.open" width="80vw" append-to-body>
+      <product :single-select="true" @onSingleSelect="onProductResponse"/>
+    </el-dialog>
   </div>
 </template>
 
 <script>
 import {listOrder_write_off, getOrder_write_off, delOrder_write_off, addOrder_write_off, updateOrder_write_off} from "@/api/order/order_write_off";
+import Order from "@/views/order/order/index.vue";
+import Product from "@/views/doc/product/index.vue";
 
 export default {
   name: "Order_write_off",
+  components: {Product, Order},
   props: {
     // 数量限制
     singleSelect: {
@@ -349,6 +254,14 @@ export default {
   },
   data() {
     return {
+      productSelect: {
+        open: false,
+        current: {},
+      },
+      orderSelect: {
+        open: false,
+        current: {},
+      },
       // 遮罩层
       loading: true,
       // 选中数组
@@ -426,6 +339,34 @@ export default {
     this.getList();
   },
   methods: {
+    onOrderSelectClick(row) {
+      this.orderSelect.current = row;
+      this.orderSelect.open = true;
+    },
+    onOrderResponse(data) {
+      this.orderSelect.current.orderId = data.id;
+      this.orderSelect.current.orderNo = data.orderNo;
+      this.orderSelect.open = false;
+    },
+    onProductSelectClick(row) {
+      this.productSelect.current = row;
+      this.productSelect.open = true;
+    },
+    onProductResponse(data) {
+      this.productSelect.current.categoryId = data.categoryId;
+      this.productSelect.current.categoryName = data.categoryName;
+      this.productSelect.current.productId = data.id;
+      this.productSelect.current.img = data.img;
+      this.productSelect.current.jan = data.jan;
+      this.productSelect.current.productNo = data.productNo;
+      this.productSelect.current.sku = data.sku;
+      this.productSelect.current.storeSku = data.storeSku;
+      this.productSelect.current.typeId = data.typeId;
+      this.productSelect.current.typeName = data.typeName;
+      this.productSelect.current.unitPrice = data.unitPrice;
+      this.productSelect.current.year = data.year;
+      this.productSelect.open = false;
+    },
     /** 查询订单冲销列表 */
     getList() {
       this.loading = true;
