@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="80px">
       <el-form-item label="店铺SKU" prop="storeSku">
         <el-input
           v-model="queryParams.storeSku"
@@ -191,7 +191,7 @@
           </el-col>
           <el-col :span="6">
             <el-form-item label="单价" prop="unitPrice">
-              <el-input v-model="form.unitPrice" placeholder="请输入单价"/>
+              <el-input-number v-model="form.unitPrice" placeholder="请输入单价"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">

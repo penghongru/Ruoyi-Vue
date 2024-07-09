@@ -17,10 +17,10 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="联系人电话" prop="contractPhone">
+      <el-form-item label="电话" prop="contractPhone">
         <el-input
           v-model="queryParams.contractPhone"
-          placeholder="请输入联系人电话"
+          placeholder="请输入电话"
           clearable
           @keyup.enter.native="handleQuery"
         />
@@ -243,7 +243,7 @@
     </el-dialog>
     <!-- 选择商品对话框 -->
     <el-dialog title="选择商品" :visible.sync="productSelect.open" width="80vw" append-to-body>
-      <product :single-select="true" @onSingleSelect="onSingleSelect"/>
+      <product :single-select="true" @onSingleSelect="onProductResponse"/>
     </el-dialog>
   </div>
 </template>
@@ -319,11 +319,26 @@ export default {
   },
   methods: {
     onSelectProductClick(row) {
+      console.log(row)
       this.productSelect.current = row;
       this.productSelect.open = true;
     },
-    onSingleSelect(data) {
-      this.productSelect.current = data;
+    onProductResponse(data) {
+      console.log(data)
+      this.productSelect.current.categoryId = data.categoryId;
+      this.productSelect.current.categoryName = data.categoryName;
+      this.productSelect.current.productId = data.id;
+      this.productSelect.current.img = data.img;
+      this.productSelect.current.jan = data.jan;
+      this.productSelect.current.productName = data.productName;
+      this.productSelect.current.productNo = data.productNo;
+      this.productSelect.current.sku = data.sku;
+      this.productSelect.current.storeSku = data.storeSku;
+      this.productSelect.current.typeId = data.typeId;
+      this.productSelect.current.typeName = data.typeName;
+      this.productSelect.current.unitPrice = data.unitPrice;
+      this.productSelect.current.year = data.year;
+      this.productSelect.open = false;
     },
     /** 查询店铺列表 */
     getList() {
