@@ -33,14 +33,6 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="单价" prop="unitPrice">
-        <el-input
-          v-model="queryParams.unitPrice"
-          placeholder="请输入单价"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
       <el-form-item label="年份" prop="year">
         <el-input
           v-model="queryParams.year"
@@ -49,37 +41,27 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="类别id" prop="typeId">
-        <el-input
-          v-model="queryParams.typeId"
-          placeholder="请输入类别id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="类别" prop="typeName">
+        <div @click="onTypeSelectClick(queryParams)">
+          <el-input
+            v-model="queryParams.typeName"
+            placeholder="请选择类别"
+            clearable
+            readonly
+            @keyup.enter.native="handleQuery"
+          />
+        </div>
       </el-form-item>
-      <el-form-item label="类别名称" prop="typeName">
-        <el-input
-          v-model="queryParams.typeName"
-          placeholder="请输入类别名称"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="分类id" prop="categoryId">
-        <el-input
-          v-model="queryParams.categoryId"
-          placeholder="请输入分类id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="分类名称" prop="categoryName">
-        <el-input
-          v-model="queryParams.categoryName"
-          placeholder="请输入分类名称"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="分类" prop="categoryName">
+        <div @click="onCategorySelectClick(queryParams)">
+          <el-input
+            v-model="queryParams.categoryName"
+            placeholder="请选择分类"
+            clearable
+            readonly
+            @keyup.enter.native="handleQuery"
+          />
+        </div>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -139,16 +121,13 @@
 
     <el-table v-loading="loading" :data="productList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center"/>
-      <el-table-column label="主键id" align="center" prop="id"/>
       <el-table-column label="店铺SKU" align="center" prop="storeSku"/>
       <el-table-column label="sku" align="center" prop="sku"/>
       <el-table-column label="商品编号" align="center" prop="productNo"/>
       <el-table-column label="正规JAN" align="center" prop="jan"/>
       <el-table-column label="单价" align="center" prop="unitPrice"/>
       <el-table-column label="年份" align="center" prop="year"/>
-      <el-table-column label="类别id" align="center" prop="typeId"/>
       <el-table-column label="类别名称" align="center" prop="typeName"/>
-      <el-table-column label="分类id" align="center" prop="categoryId"/>
       <el-table-column label="分类名称" align="center" prop="categoryName"/>
       <el-table-column label="图片" align="center" prop="img" width="100">
         <template slot-scope="scope">
@@ -221,23 +200,17 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="类别id" prop="typeId">
-              <el-input v-model="form.typeId" placeholder="请输入类别id"/>
+            <el-form-item label="类别" prop="typeName">
+              <div @click="onTypeSelectClick(form)">
+                <el-input v-model="form.typeName" placeholder="请选择类别" readonly/>
+              </div>
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="类别名称" prop="typeName">
-              <el-input v-model="form.typeName" placeholder="请输入类别名称"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="分类id" prop="categoryId">
-              <el-input v-model="form.categoryId" placeholder="请输入分类id"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="分类名称" prop="categoryName">
-              <el-input v-model="form.categoryName" placeholder="请输入分类名称"/>
+            <el-form-item label="分类" prop="categoryName">
+              <div @click="onCategorySelectClick(form)">
+                <el-input v-model="form.categoryName" placeholder="请选择分类" readonly/>
+              </div>
             </el-form-item>
           </el-col>
           <el-col :span="24">
@@ -257,14 +230,26 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
+
+    <!-- 选择商品类别对话框 -->
+    <el-dialog title="选择商品类别" :visible.sync="typeSelect.open" width="80vw" append-to-body>
+      <product_type :single-select="true" @onSingleSelect="onTypeResponse"/>
+    </el-dialog>
+    <!-- 选择商品分类对话框 -->
+    <el-dialog title="选择商品分类" :visible.sync="categorySelect.open" width="80vw" append-to-body>
+      <product_category :single-select="true" @onSingleSelect="onCategoryResponse"/>
+    </el-dialog>
   </div>
 </template>
 
 <script>
-import {listProduct, getProduct, delProduct, addProduct, updateProduct} from "@/api/doc/product";
+import {addProduct, delProduct, getProduct, listProduct, updateProduct} from "@/api/doc/product";
+import Product_type from "@/views/doc/product_type/index.vue";
+import Product_category from "@/views/doc/product_category/index.vue";
 
 export default {
   name: "Product",
+  components: {Product_category, Product_type},
   props: {
     // 数量限制
     singleSelect: {
@@ -274,6 +259,14 @@ export default {
   },
   data() {
     return {
+      categorySelect: {
+        open: false,
+        current: {},
+      },
+      typeSelect: {
+        open: false,
+        current: {},
+      },
       // 遮罩层
       loading: true,
       // 选中数组
@@ -331,6 +324,24 @@ export default {
     this.getList();
   },
   methods: {
+    onTypeSelectClick(row) {
+      this.typeSelect.current = row;
+      this.typeSelect.open = true;
+    },
+    onCategorySelectClick(row) {
+      this.categorySelect.current = row;
+      this.categorySelect.open = true;
+    },
+    onTypeResponse(data) {
+      this.typeSelect.current.typeId = data.id;
+      this.typeSelect.current.typeName = data.name;
+      this.typeSelect.open = false;
+    },
+    onCategoryResponse(data) {
+      this.categorySelect.current.categoryId = data.id;
+      this.categorySelect.current.categoryName = data.name;
+      this.categorySelect.open = false;
+    },
     /** 查询商品列表 */
     getList() {
       this.loading = true;

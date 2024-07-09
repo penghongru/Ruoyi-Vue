@@ -9,14 +9,6 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="地址" prop="address">
-        <el-input
-          v-model="queryParams.address"
-          placeholder="请输入地址"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
       <el-form-item label="联系人" prop="contractPerson">
         <el-input
           v-model="queryParams.contractPerson"
@@ -32,6 +24,16 @@
           clearable
           @keyup.enter.native="handleQuery"
         />
+      </el-form-item>
+      <el-form-item label="类型" prop="type">
+        <el-select v-model="queryParams.type" placeholder="请选择类型" clearable>
+          <el-option
+            v-for="dict in dict.type.ym_store_type"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -91,12 +93,15 @@
 
     <el-table v-loading="loading" :data="storeList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center"/>
-      <el-table-column label="主键id" align="center" prop="id"/>
       <el-table-column label="店名" align="center" prop="name"/>
       <el-table-column label="地址" align="center" prop="address"/>
       <el-table-column label="联系人" align="center" prop="contractPerson"/>
       <el-table-column label="联系人电话" align="center" prop="contractPhone"/>
-      <el-table-column label="类型" align="center" prop="type"/>
+      <el-table-column label="类型" align="center" prop="type">
+        <template slot-scope="scope">
+          <dict-tag :options="dict.type.ym_store_type" :value="scope.row.type"/>
+        </template>
+      </el-table-column>
       <el-table-column label="备注" align="center" prop="remark"/>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
@@ -152,6 +157,18 @@
               <el-input v-model="form.contractPhone" placeholder="请输入联系人电话"/>
             </el-form-item>
           </el-col>
+          <el-col :span="6">
+            <el-form-item label="类型" prop="type">
+              <el-select v-model="form.type" placeholder="请选择类型">
+                <el-option
+                  v-for="dict in dict.type.ym_store_type"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
           <el-col :span="24">
             <el-form-item label="备注" prop="remark">
               <el-input v-model="form.remark" type="textarea" placeholder="请输入内容"/>
@@ -170,9 +187,11 @@
         <el-table :data="storeProductList" :row-class-name="rowStoreProductIndex" @selection-change="handleStoreProductSelectionChange" ref="storeProduct">
           <el-table-column type="selection" width="50" align="center"/>
           <el-table-column label="序号" align="center" prop="index" width="50"/>
-          <el-table-column label="商品id" prop="productId" width="150">
+          <el-table-column label="商品" prop="productId" width="150">
             <template slot-scope="scope">
-              <el-input v-model="scope.row.productId" placeholder="请输入商品id"/>
+              <div @click="onSelectProductClick(scope.row)">
+                <el-input v-model="scope.row.productId" placeholder="请选择商品" readonly/>
+              </div>
             </template>
           </el-table-column>
           <el-table-column label="店铺SKU" prop="storeSku" width="150">
@@ -205,19 +224,9 @@
               <el-input v-model="scope.row.year" placeholder="请输入年份"/>
             </template>
           </el-table-column>
-          <el-table-column label="类别id" prop="typeId" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.typeId" placeholder="请输入类别id"/>
-            </template>
-          </el-table-column>
           <el-table-column label="类别名称" prop="typeName" width="150">
             <template slot-scope="scope">
               <el-input v-model="scope.row.typeName" placeholder="请输入类别名称"/>
-            </template>
-          </el-table-column>
-          <el-table-column label="分类id" prop="categoryId" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.categoryId" placeholder="请输入分类id"/>
             </template>
           </el-table-column>
           <el-table-column label="分类名称" prop="categoryName" width="150">
@@ -232,14 +241,20 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
+    <!-- 选择商品对话框 -->
+    <el-dialog title="选择商品" :visible.sync="productSelect.open" width="80vw" append-to-body>
+      <product :single-select="true" @onSingleSelect="onSingleSelect"/>
+    </el-dialog>
   </div>
 </template>
 
 <script>
 import {listStore, getStore, delStore, addStore, updateStore} from "@/api/doc/store";
+import Product from "@/views/doc/product/index.vue";
 
 export default {
   name: "Store",
+  components: {Product},
   props: {
     // 数量限制
     singleSelect: {
@@ -247,8 +262,13 @@ export default {
       default: false,
     },
   },
+  dicts: ['ym_store_type'],
   data() {
     return {
+      productSelect: {
+        open: false,
+        current: {},
+      },
       // 遮罩层
       loading: true,
       // 选中数组
@@ -298,6 +318,13 @@ export default {
     this.getList();
   },
   methods: {
+    onSelectProductClick(row) {
+      this.productSelect.current = row;
+      this.productSelect.open = true;
+    },
+    onSingleSelect(data) {
+      this.productSelect.current = data;
+    },
     /** 查询店铺列表 */
     getList() {
       this.loading = true;
