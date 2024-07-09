@@ -1,0 +1,132 @@
+package com.ruoyi.storage.controller;
+
+import java.util.Date;
+import java.util.List;
+import javax.annotation.Resource;
+import javax.servlet.http.HttpServletResponse;
+
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import com.ruoyi.common.annotation.Log;
+import com.ruoyi.common.core.controller.BaseController;
+import com.ruoyi.common.core.domain.AjaxResult;
+import com.ruoyi.common.enums.BusinessType;
+import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.StreamUtil;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import com.ruoyi.storage.domain.Packing;
+import com.ruoyi.storage.service.IPackingService;
+import com.ruoyi.common.utils.poi.ExcelUtil;
+import com.ruoyi.common.core.page.TableDataInfo;
+
+/**
+ * 装箱Controller
+ *
+ * @author hongru
+ * @date 2024-07-10
+ */
+@Api(tags = "装箱")
+@RestController
+@RequestMapping("/storage/packing")
+public class PackingController extends BaseController {
+    @Resource
+    private IPackingService packingService;
+
+    @ApiOperation("查询装箱列表")
+    @PreAuthorize("@ss.hasPermi('storage:packing:list')")
+    @GetMapping("/list")
+    public TableDataInfo list(Packing packing) {
+        startPage();
+        List<Packing> list = packingService.selectPackingList(packing);
+        return getDataTable(list);
+    }
+
+    @ApiOperation("导出装箱列表")
+    @PreAuthorize("@ss.hasPermi('storage:packing:export')")
+    @Log(title = "装箱", businessType = BusinessType.EXPORT)
+    @PostMapping("/export")
+    public void export(HttpServletResponse response, Packing packing) {
+        List<Packing> list = packingService.selectPackingList(packing);
+        ExcelUtil<Packing> util = new ExcelUtil<Packing>(Packing.class);
+        util.exportExcel(response, list, "装箱数据");
+    }
+
+    @ApiOperation("获取装箱详细信息")
+    @PreAuthorize("@ss.hasPermi('storage:packing:query')")
+    @GetMapping(value = "/{id}")
+    public AjaxResult getInfo(@PathVariable("id") Long id) {
+        return success(packingService.selectPackingById(id));
+    }
+
+    @ApiOperation("新增装箱")
+    @PreAuthorize("@ss.hasPermi('storage:packing:add')")
+    @Log(title = "装箱", businessType = BusinessType.INSERT)
+    @PostMapping
+    public AjaxResult add(@RequestBody Packing packing) {
+        String username = getUsername();
+        Date nowDate = DateUtils.getNowDate();
+        packing.setCreateBy(username);
+        packing.setCreateTime(nowDate);
+        packing.setUpdateBy(username);
+        packing.setUpdateTime(nowDate);
+        return toAjax(packingService.insertPacking(packing));
+    }
+
+    @ApiOperation("批量新增装箱")
+    @PreAuthorize("@ss.hasPermi('storage:packing:add')")
+    @Log(title = "装箱", businessType = BusinessType.INSERT)
+    @PostMapping("/batch")
+    public AjaxResult addBatch(@RequestBody List<Packing> packingList) {
+        String username = getUsername();
+        Date nowDate = DateUtils.getNowDate();
+        StreamUtil.of(packingList).forEach(packing -> {
+            packing.setCreateBy(username);
+            packing.setCreateTime(nowDate);
+            packing.setUpdateBy(username);
+            packing.setUpdateTime(nowDate);
+        });
+        return toAjax(packingService.insertPackingBatch(packingList));
+    }
+
+    @ApiOperation("修改装箱")
+    @PreAuthorize("@ss.hasPermi('storage:packing:edit')")
+    @Log(title = "装箱", businessType = BusinessType.UPDATE)
+    @PutMapping
+    public AjaxResult edit(@RequestBody Packing packing) {
+        String username = getUsername();
+        Date nowDate = DateUtils.getNowDate();
+        packing.setUpdateBy(username);
+        packing.setUpdateTime(nowDate);
+        return toAjax(packingService.updatePacking(packing));
+    }
+
+    @ApiOperation("批量修改装箱")
+    @PreAuthorize("@ss.hasPermi('storage:packing:edit')")
+    @Log(title = "装箱", businessType = BusinessType.UPDATE)
+    @PutMapping("/batch")
+    public AjaxResult editBatch(@RequestBody List<Packing> packingList) {
+        String username = getUsername();
+        Date nowDate = DateUtils.getNowDate();
+        StreamUtil.of(packingList).forEach(packing -> {
+            packing.setUpdateBy(username);
+            packing.setUpdateTime(nowDate);
+        });
+        return toAjax(packingService.updatePackingBatch(packingList));
+    }
+
+    @ApiOperation("删除装箱")
+    @PreAuthorize("@ss.hasPermi('storage:packing:remove')")
+    @Log(title = "装箱", businessType = BusinessType.DELETE)
+    @DeleteMapping("/{ids}")
+    public AjaxResult remove(@PathVariable Long[] ids) {
+        return toAjax(packingService.deletePackingByIds(ids));
+    }
+}

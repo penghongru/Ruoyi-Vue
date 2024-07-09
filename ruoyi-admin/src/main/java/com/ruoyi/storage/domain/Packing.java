@@ -1,0 +1,215 @@
+package com.ruoyi.storage.domain;
+
+import java.util.List;
+import java.util.Date;
+
+import com.fasterxml.jackson.annotation.JsonFormat;
+import org.apache.commons.lang3.builder.ToStringBuilder;
+import org.apache.commons.lang3.builder.ToStringStyle;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import com.ruoyi.common.annotation.Excel;
+import com.ruoyi.common.core.domain.BaseEntity;
+
+/**
+ * 装箱对象 ym_packing
+ *
+ * @author hongru
+ * @date 2024-07-10
+ */
+@ApiModel(value = "装箱")
+public class Packing extends BaseEntity {
+    private static final long serialVersionUID = 1L;
+
+    @ApiModelProperty(value = "主键id")
+    private Long id;
+
+    @Excel(name = "出库单号")
+    @ApiModelProperty(value = "出库单号")
+    private String packingNo;
+
+    @Excel(name = "箱号")
+    @ApiModelProperty(value = "箱号")
+    private String packageNo;
+
+    @Excel(name = "重量")
+    @ApiModelProperty(value = "重量")
+    private String weight;
+
+    @Excel(name = "发货方式")
+    @ApiModelProperty(value = "发货方式")
+    private String deliveryType;
+
+    @Excel(name = "仓库id")
+    @ApiModelProperty(value = "仓库id")
+    private Long storehouseId;
+
+    @Excel(name = "仓库名称")
+    @ApiModelProperty(value = "仓库名称")
+    private String storehouseName;
+
+    @Excel(name = "负责人id")
+    @ApiModelProperty(value = "负责人id")
+    private Long responseId;
+
+    @Excel(name = "负责人名称")
+    @ApiModelProperty(value = "负责人名称")
+    private String responseName;
+
+    @Excel(name = "店铺id")
+    @ApiModelProperty(value = "店铺id")
+    private Long storeId;
+
+    @Excel(name = "店铺名称")
+    @ApiModelProperty(value = "店铺名称")
+    private String storeName;
+
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    @Excel(name = "出库日期", width = 30, dateFormat = "yyyy-MM-dd")
+    @ApiModelProperty(value = "出库日期")
+    private Date outboundDate;
+
+    @Excel(name = "状态")
+    @ApiModelProperty(value = "状态")
+    private String status;
+
+    @ApiModelProperty(value = "装箱详情")
+    private List<PackingDetail> packingDetailList;
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setPackingNo(String packingNo) {
+        this.packingNo = packingNo;
+    }
+
+    public String getPackingNo() {
+        return packingNo;
+    }
+
+    public void setPackageNo(String packageNo) {
+        this.packageNo = packageNo;
+    }
+
+    public String getPackageNo() {
+        return packageNo;
+    }
+
+    public void setWeight(String weight) {
+        this.weight = weight;
+    }
+
+    public String getWeight() {
+        return weight;
+    }
+
+    public void setDeliveryType(String deliveryType) {
+        this.deliveryType = deliveryType;
+    }
+
+    public String getDeliveryType() {
+        return deliveryType;
+    }
+
+    public void setStorehouseId(Long storehouseId) {
+        this.storehouseId = storehouseId;
+    }
+
+    public Long getStorehouseId() {
+        return storehouseId;
+    }
+
+    public void setStorehouseName(String storehouseName) {
+        this.storehouseName = storehouseName;
+    }
+
+    public String getStorehouseName() {
+        return storehouseName;
+    }
+
+    public void setResponseId(Long responseId) {
+        this.responseId = responseId;
+    }
+
+    public Long getResponseId() {
+        return responseId;
+    }
+
+    public void setResponseName(String responseName) {
+        this.responseName = responseName;
+    }
+
+    public String getResponseName() {
+        return responseName;
+    }
+
+    public void setStoreId(Long storeId) {
+        this.storeId = storeId;
+    }
+
+    public Long getStoreId() {
+        return storeId;
+    }
+
+    public void setStoreName(String storeName) {
+        this.storeName = storeName;
+    }
+
+    public String getStoreName() {
+        return storeName;
+    }
+
+    public void setOutboundDate(Date outboundDate) {
+        this.outboundDate = outboundDate;
+    }
+
+    public Date getOutboundDate() {
+        return outboundDate;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public List<PackingDetail> getPackingDetailList() {
+        return packingDetailList;
+    }
+
+    public void setPackingDetailList(List<PackingDetail> packingDetailList) {
+        this.packingDetailList = packingDetailList;
+    }
+
+    @Override
+    public String toString() {
+        return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
+                .append("id", getId())
+                .append("packingNo", getPackingNo())
+                .append("packageNo", getPackageNo())
+                .append("weight", getWeight())
+                .append("deliveryType", getDeliveryType())
+                .append("storehouseId", getStorehouseId())
+                .append("storehouseName", getStorehouseName())
+                .append("responseId", getResponseId())
+                .append("responseName", getResponseName())
+                .append("storeId", getStoreId())
+                .append("storeName", getStoreName())
+                .append("outboundDate", getOutboundDate())
+                .append("status", getStatus())
+                .append("remark", getRemark())
+                .append("createBy", getCreateBy())
+                .append("createTime", getCreateTime())
+                .append("updateBy", getUpdateBy())
+                .append("updateTime", getUpdateTime())
+                .append("packingDetailList", getPackingDetailList())
+                .toString();
+    }
+}

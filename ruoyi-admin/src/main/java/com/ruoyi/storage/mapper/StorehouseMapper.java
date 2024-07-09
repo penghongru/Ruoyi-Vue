@@ -1,0 +1,87 @@
+package com.ruoyi.storage.mapper;
+
+import java.util.List;
+
+import com.ruoyi.storage.domain.Storehouse;
+import com.ruoyi.storage.domain.StorehouseStock;
+
+/**
+ * 仓库Mapper接口
+ *
+ * @author hongru
+ * @date 2024-07-10
+ */
+public interface StorehouseMapper {
+    /**
+     * 查询仓库
+     *
+     * @param id 仓库主键
+     * @return 仓库
+     */
+    Storehouse selectStorehouseById(Long id);
+
+    /**
+     * 查询仓库列表
+     *
+     * @param storehouse 仓库
+     * @return 仓库集合
+     */
+    List<Storehouse> selectStorehouseList(Storehouse storehouse);
+
+    /**
+     * 新增仓库
+     *
+     * @param storehouse 仓库
+     * @return 结果
+     */
+    int insertStorehouse(Storehouse storehouse);
+
+    /**
+     * 修改仓库
+     *
+     * @param storehouse 仓库
+     * @return 结果
+     */
+    int updateStorehouse(Storehouse storehouse);
+
+    /**
+     * 删除仓库
+     *
+     * @param id 仓库主键
+     * @return 结果
+     */
+    int deleteStorehouseById(Long id);
+
+    /**
+     * 批量删除仓库
+     *
+     * @param ids 需要删除的数据主键集合
+     * @return 结果
+     */
+    int deleteStorehouseByIds(Long[] ids);
+
+    /**
+     * 批量删除库存
+     *
+     * @param ids 需要删除的数据主键集合
+     * @return 结果
+     */
+    int deleteStorehouseStockByStorehouseIds(Long[] ids);
+
+    /**
+     * 批量新增库存
+     *
+     * @param storehouseStockList 库存列表
+     * @return 结果
+     */
+    int batchStorehouseStock(List<StorehouseStock> storehouseStockList);
+
+
+    /**
+     * 通过仓库主键删除库存信息
+     *
+     * @param id 仓库ID
+     * @return 结果
+     */
+    int deleteStorehouseStockByStorehouseId(Long id);
+}

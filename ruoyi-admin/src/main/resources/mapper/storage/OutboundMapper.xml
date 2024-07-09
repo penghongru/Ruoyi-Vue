@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.storage.mapper.OutboundMapper">
+
+    <resultMap type="Outbound" id="OutboundResult">
+        <result property="id" column="id"/>
+        <result property="outboundNo" column="outbound_no"/>
+        <result property="packageNo" column="package_no"/>
+        <result property="weight" column="weight"/>
+        <result property="deliveryType" column="delivery_type"/>
+        <result property="storehouseId" column="storehouse_id"/>
+        <result property="storehouseName" column="storehouse_name"/>
+        <result property="responseId" column="response_id"/>
+        <result property="responseName" column="response_name"/>
+        <result property="storeId" column="store_id"/>
+        <result property="storeName" column="store_name"/>
+        <result property="outboundDate" column="outbound_date"/>
+        <result property="remark" column="remark"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <resultMap id="OutboundOutboundDetailResult" type="Outbound" extends="OutboundResult">
+        <collection property="outboundDetailList" notNullColumn="sub_id" javaType="java.util.List" resultMap="OutboundDetailResult"/>
+    </resultMap>
+
+    <resultMap type="OutboundDetail" id="OutboundDetailResult">
+        <result property="id" column="sub_id"/>
+        <result property="outboundId" column="sub_outbound_id"/>
+        <result property="productId" column="sub_product_id"/>
+        <result property="storeSku" column="sub_store_sku"/>
+        <result property="sku" column="sub_sku"/>
+        <result property="productNo" column="sub_product_no"/>
+        <result property="jan" column="sub_jan"/>
+        <result property="unitPrice" column="sub_unit_price"/>
+        <result property="year" column="sub_year"/>
+        <result property="typeId" column="sub_type_id"/>
+        <result property="typeName" column="sub_type_name"/>
+        <result property="categoryId" column="sub_category_id"/>
+        <result property="categoryName" column="sub_category_name"/>
+        <result property="img" column="sub_img"/>
+        <result property="count" column="sub_count"/>
+        <result property="remark" column="sub_remark"/>
+        <result property="createBy" column="sub_create_by"/>
+        <result property="createTime" column="sub_create_time"/>
+        <result property="updateBy" column="sub_update_by"/>
+        <result property="updateTime" column="sub_update_time"/>
+    </resultMap>
+
+    <sql id="selectOutboundVo">
+        select id,
+               outbound_no,
+               package_no,
+               weight,
+               delivery_type,
+               storehouse_id,
+               storehouse_name,
+               response_id,
+               response_name,
+               store_id,
+               store_name,
+               outbound_date,
+               remark,
+               create_by,
+               create_time,
+               update_by,
+               update_time
+        from ym_outbound
+    </sql>
+
+    <select id="selectOutboundList" parameterType="Outbound" resultMap="OutboundResult">
+        <include refid="selectOutboundVo"/>
+        <where>
+            <if test="outboundNo != null  and outboundNo != ''">and outbound_no = #{outboundNo}</if>
+            <if test="packageNo != null  and packageNo != ''">and package_no = #{packageNo}</if>
+            <if test="weight != null  and weight != ''">and weight = #{weight}</if>
+            <if test="deliveryType != null  and deliveryType != ''">and delivery_type = #{deliveryType}</if>
+            <if test="storehouseId != null ">and storehouse_id = #{storehouseId}</if>
+            <if test="storehouseName != null  and storehouseName != ''">and storehouse_name like concat('%', #{storehouseName}, '%')</if>
+            <if test="responseId != null ">and response_id = #{responseId}</if>
+            <if test="responseName != null  and responseName != ''">and response_name like concat('%', #{responseName}, '%')</if>
+            <if test="storeId != null ">and store_id = #{storeId}</if>
+            <if test="storeName != null  and storeName != ''">and store_name like concat('%', #{storeName}, '%')</if>
+            <if test="outboundDate != null ">and outbound_date = #{outboundDate}</if>
+        </where>
+        order by create_time,update_time desc
+    </select>
+
+    <select id="selectOutboundById" parameterType="Long" resultMap="OutboundOutboundDetailResult">
+        select a.id,
+               a.outbound_no,
+               a.package_no,
+               a.weight,
+               a.delivery_type,
+               a.storehouse_id,
+               a.storehouse_name,
+               a.response_id,
+               a.response_name,
+               a.store_id,
+               a.store_name,
+               a.outbound_date,
+               a.remark,
+               a.create_by,
+               a.create_time,
+               a.update_by,
+               a.update_time,
+               b.id            as sub_id,
+               b.outbound_id   as sub_outbound_id,
+               b.product_id    as sub_product_id,
+               b.store_sku     as sub_store_sku,
+               b.sku           as sub_sku,
+               b.product_no    as sub_product_no,
+               b.jan           as sub_jan,
+               b.unit_price    as sub_unit_price,
+               b.year          as sub_year,
+               b.type_id       as sub_type_id,
+               b.type_name     as sub_type_name,
+               b.category_id   as sub_category_id,
+               b.category_name as sub_category_name,
+               b.img           as sub_img,
+               b.count         as sub_count,
+               b.remark        as sub_remark,
+               b.create_by     as sub_create_by,
+               b.create_time   as sub_create_time,
+               b.update_by     as sub_update_by,
+               b.update_time   as sub_update_time
+        from ym_outbound a
+                 left join ym_outbound_detail b on b.outbound_id = a.id
+        where a.id = #{id}
+    </select>
+
+    <insert id="insertOutbound" parameterType="Outbound" useGeneratedKeys="true" keyProperty="id">
+        insert into ym_outbound
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="outboundNo != null and outboundNo != ''">outbound_no,</if>
+            <if test="packageNo != null">package_no,</if>
+            <if test="weight != null">weight,</if>
+            <if test="deliveryType != null and deliveryType != ''">delivery_type,</if>
+            <if test="storehouseId != null">storehouse_id,</if>
+            <if test="storehouseName != null and storehouseName != ''">storehouse_name,</if>
+            <if test="responseId != null">response_id,</if>
+            <if test="responseName != null and responseName != ''">response_name,</if>
+            <if test="storeId != null">store_id,</if>
+            <if test="storeName != null and storeName != ''">store_name,</if>
+            <if test="outboundDate != null">outbound_date,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="outboundNo != null and outboundNo != ''">#{outboundNo},</if>
+            <if test="packageNo != null">#{packageNo},</if>
+            <if test="weight != null">#{weight},</if>
+            <if test="deliveryType != null and deliveryType != ''">#{deliveryType},</if>
+            <if test="storehouseId != null">#{storehouseId},</if>
+            <if test="storehouseName != null and storehouseName != ''">#{storehouseName},</if>
+            <if test="responseId != null">#{responseId},</if>
+            <if test="responseName != null and responseName != ''">#{responseName},</if>
+            <if test="storeId != null">#{storeId},</if>
+            <if test="storeName != null and storeName != ''">#{storeName},</if>
+            <if test="outboundDate != null">#{outboundDate},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateOutbound" parameterType="Outbound">
+        update ym_outbound
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="outboundNo != null and outboundNo != ''">outbound_no = #{outboundNo},</if>
+            <if test="packageNo != null">package_no = #{packageNo},</if>
+            <if test="weight != null">weight = #{weight},</if>
+            <if test="deliveryType != null and deliveryType != ''">delivery_type = #{deliveryType},</if>
+            <if test="storehouseId != null">storehouse_id = #{storehouseId},</if>
+            <if test="storehouseName != null and storehouseName != ''">storehouse_name = #{storehouseName},</if>
+            <if test="responseId != null">response_id = #{responseId},</if>
+            <if test="responseName != null and responseName != ''">response_name = #{responseName},</if>
+            <if test="storeId != null">store_id = #{storeId},</if>
+            <if test="storeName != null and storeName != ''">store_name = #{storeName},</if>
+            <if test="outboundDate != null">outbound_date = #{outboundDate},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteOutboundById" parameterType="Long">
+        delete
+        from ym_outbound
+        where id = #{id}
+    </delete>
+
+    <delete id="deleteOutboundByIds" parameterType="String">
+        delete from ym_outbound where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <delete id="deleteOutboundDetailByOutboundIds" parameterType="String">
+        delete from ym_outbound_detail where outbound_id in
+        <foreach item="outboundId" collection="array" open="(" separator="," close=")">
+            #{outboundId}
+        </foreach>
+    </delete>
+
+    <delete id="deleteOutboundDetailByOutboundId" parameterType="Long">
+        delete
+        from ym_outbound_detail
+        where outbound_id = #{outboundId}
+    </delete>
+
+    <insert id="batchOutboundDetail">
+        insert into ym_outbound_detail( id, outbound_id, product_id, store_sku, sku, product_no, jan, unit_price, year, type_id, type_name, category_id, category_name, img, count, remark, create_by, create_time, update_by, update_time) values
+        <foreach item="item" index="index" collection="list" separator=",">
+            ( #{item.id}, #{item.outboundId}, #{item.productId}, #{item.storeSku}, #{item.sku}, #{item.productNo}, #{item.jan}, #{item.unitPrice}, #{item.year}, #{item.typeId}, #{item.typeName}, #{item.categoryId}, #{item.categoryName}, #{item.img}, #{item.count}, #{item.remark}, #{item.createBy},
+            #{item.createTime}, #{item.updateBy}, #{item.updateTime})
+        </foreach>
+    </insert>
+</mapper>
