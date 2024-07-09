@@ -1,7 +1,6 @@
 package com.ruoyi.order.domain;
 
 import java.util.Date;
-
 import com.fasterxml.jackson.annotation.JsonFormat;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
@@ -12,7 +11,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
  * 订单冲销对象 ym_order_write_off
- *
+ * 
  * @author hongru
  * @date 2024-07-10
  */
@@ -95,7 +94,6 @@ public class OrderWriteOff extends BaseEntity {
     public Long getId() {
         return id;
     }
-
     public void setOrderId(Long orderId) {
         this.orderId = orderId;
     }
@@ -103,7 +101,6 @@ public class OrderWriteOff extends BaseEntity {
     public Long getOrderId() {
         return orderId;
     }
-
     public void setOrderNo(String orderNo) {
         this.orderNo = orderNo;
     }
@@ -111,7 +108,6 @@ public class OrderWriteOff extends BaseEntity {
     public String getOrderNo() {
         return orderNo;
     }
-
     public void setWriteOffDate(Date writeOffDate) {
         this.writeOffDate = writeOffDate;
     }
@@ -119,7 +115,6 @@ public class OrderWriteOff extends BaseEntity {
     public Date getWriteOffDate() {
         return writeOffDate;
     }
-
     public void setProductId(Long productId) {
         this.productId = productId;
     }
@@ -127,7 +122,6 @@ public class OrderWriteOff extends BaseEntity {
     public Long getProductId() {
         return productId;
     }
-
     public void setStoreSku(String storeSku) {
         this.storeSku = storeSku;
     }
@@ -135,7 +129,6 @@ public class OrderWriteOff extends BaseEntity {
     public String getStoreSku() {
         return storeSku;
     }
-
     public void setSku(String sku) {
         this.sku = sku;
     }
@@ -143,7 +136,6 @@ public class OrderWriteOff extends BaseEntity {
     public String getSku() {
         return sku;
     }
-
     public void setProductNo(String productNo) {
         this.productNo = productNo;
     }
@@ -151,7 +143,6 @@ public class OrderWriteOff extends BaseEntity {
     public String getProductNo() {
         return productNo;
     }
-
     public void setJan(String jan) {
         this.jan = jan;
     }
@@ -159,7 +150,6 @@ public class OrderWriteOff extends BaseEntity {
     public String getJan() {
         return jan;
     }
-
     public void setUnitPrice(Double unitPrice) {
         this.unitPrice = unitPrice;
     }
@@ -167,7 +157,6 @@ public class OrderWriteOff extends BaseEntity {
     public Double getUnitPrice() {
         return unitPrice;
     }
-
     public void setYear(String year) {
         this.year = year;
     }
@@ -175,7 +164,6 @@ public class OrderWriteOff extends BaseEntity {
     public String getYear() {
         return year;
     }
-
     public void setTypeId(Long typeId) {
         this.typeId = typeId;
     }
@@ -183,7 +171,6 @@ public class OrderWriteOff extends BaseEntity {
     public Long getTypeId() {
         return typeId;
     }
-
     public void setTypeName(String typeName) {
         this.typeName = typeName;
     }
@@ -191,7 +178,6 @@ public class OrderWriteOff extends BaseEntity {
     public String getTypeName() {
         return typeName;
     }
-
     public void setCategoryId(Long categoryId) {
         this.categoryId = categoryId;
     }
@@ -199,7 +185,6 @@ public class OrderWriteOff extends BaseEntity {
     public Long getCategoryId() {
         return categoryId;
     }
-
     public void setCategoryName(String categoryName) {
         this.categoryName = categoryName;
     }
@@ -207,7 +192,6 @@ public class OrderWriteOff extends BaseEntity {
     public String getCategoryName() {
         return categoryName;
     }
-
     public void setImg(String img) {
         this.img = img;
     }
@@ -215,7 +199,6 @@ public class OrderWriteOff extends BaseEntity {
     public String getImg() {
         return img;
     }
-
     public void setCount(Long count) {
         this.count = count;
     }

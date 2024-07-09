@@ -21,93 +21,69 @@ public class OrderDetail extends
      */
     private Long id;
 
-    /**
-     * 订单id
-     */
+    /** 订单id */
     @Excel(name = "订单id")
     private Long orderId;
 
-    /**
-     * 商品id
-     */
+    /** 商品id */
     @Excel(name = "商品id")
     private Long productId;
 
-    /**
-     * 店铺SKU
-     */
+    /** 店铺SKU */
     @Excel(name = "店铺SKU")
     private String storeSku;
 
-    /**
-     * sku
-     */
+    /** sku */
     @Excel(name = "sku")
     private String sku;
 
-    /**
-     * 商品编号
-     */
+    /** 商品编号 */
     @Excel(name = "商品编号")
     private String productNo;
 
-    /**
-     * 正规JAN
-     */
+    /** 正规JAN */
     @Excel(name = "正规JAN")
     private String jan;
 
-    /**
-     * 单价
-     */
+    /** 单价 */
     @Excel(name = "单价")
     private Long unitPrice;
 
-    /**
-     * 年份
-     */
+    /** 年份 */
     @Excel(name = "年份")
     private String year;
 
-    /**
-     * 类别id
-     */
+    /** 类别id */
     @Excel(name = "类别id")
     private Long typeId;
 
-    /**
-     * 类别名称
-     */
+    /** 类别名称 */
     @Excel(name = "类别名称")
     private String typeName;
 
-    /**
-     * 分类id
-     */
+    /** 分类id */
     @Excel(name = "分类id")
     private Long categoryId;
 
-    /**
-     * 分类名称
-     */
+    /** 分类名称 */
     @Excel(name = "分类名称")
     private String categoryName;
 
-    /**
-     * 图片
-     */
+    /** 图片 */
     @Excel(name = "图片")
     private String img;
 
-    /**
-     * 数量
-     */
+    /** 数量 */
     @Excel(name = "数量")
     private Long count;
 
     /**
-     * 状态
+     * 待出库数量
      */
+    @Excel(name = "待出库数量")
+    private Long preOutCount;
+
+    /** 状态 */
     @Excel(name = "状态")
     private String status;
 
@@ -118,7 +94,6 @@ public class OrderDetail extends
     public Long getId() {
         return id;
     }
-
     public void setOrderId(Long orderId) {
         this.orderId = orderId;
     }
@@ -126,7 +101,6 @@ public class OrderDetail extends
     public Long getOrderId() {
         return orderId;
     }
-
     public void setProductId(Long productId) {
         this.productId = productId;
     }
@@ -134,7 +108,6 @@ public class OrderDetail extends
     public Long getProductId() {
         return productId;
     }
-
     public void setStoreSku(String storeSku) {
         this.storeSku = storeSku;
     }
@@ -142,7 +115,6 @@ public class OrderDetail extends
     public String getStoreSku() {
         return storeSku;
     }
-
     public void setSku(String sku) {
         this.sku = sku;
     }
@@ -150,7 +122,6 @@ public class OrderDetail extends
     public String getSku() {
         return sku;
     }
-
     public void setProductNo(String productNo) {
         this.productNo = productNo;
     }
@@ -158,7 +129,6 @@ public class OrderDetail extends
     public String getProductNo() {
         return productNo;
     }
-
     public void setJan(String jan) {
         this.jan = jan;
     }
@@ -166,7 +136,6 @@ public class OrderDetail extends
     public String getJan() {
         return jan;
     }
-
     public void setUnitPrice(Long unitPrice) {
         this.unitPrice = unitPrice;
     }
@@ -174,7 +143,6 @@ public class OrderDetail extends
     public Long getUnitPrice() {
         return unitPrice;
     }
-
     public void setYear(String year) {
         this.year = year;
     }
@@ -182,7 +150,6 @@ public class OrderDetail extends
     public String getYear() {
         return year;
     }
-
     public void setTypeId(Long typeId) {
         this.typeId = typeId;
     }
@@ -190,7 +157,6 @@ public class OrderDetail extends
     public Long getTypeId() {
         return typeId;
     }
-
     public void setTypeName(String typeName) {
         this.typeName = typeName;
     }
@@ -198,7 +164,6 @@ public class OrderDetail extends
     public String getTypeName() {
         return typeName;
     }
-
     public void setCategoryId(Long categoryId) {
         this.categoryId = categoryId;
     }
@@ -206,7 +171,6 @@ public class OrderDetail extends
     public Long getCategoryId() {
         return categoryId;
     }
-
     public void setCategoryName(String categoryName) {
         this.categoryName = categoryName;
     }
@@ -214,7 +178,6 @@ public class OrderDetail extends
     public String getCategoryName() {
         return categoryName;
     }
-
     public void setImg(String img) {
         this.img = img;
     }
@@ -222,7 +185,6 @@ public class OrderDetail extends
     public String getImg() {
         return img;
     }
-
     public void setCount(Long count) {
         this.count = count;
     }
@@ -231,6 +193,13 @@ public class OrderDetail extends
         return count;
     }
 
+    public void setPreOutCount(Long preOutCount) {
+        this.preOutCount = preOutCount;
+    }
+
+    public Long getPreOutCount() {
+        return preOutCount;
+    }
     public void setStatus(String status) {
         this.status = status;
     }
@@ -257,6 +226,7 @@ public class OrderDetail extends
                 .append("categoryName", getCategoryName())
                 .append("img", getImg())
                 .append("count", getCount())
+                .append("preOutCount", getPreOutCount())
                 .append("status", getStatus())
                 .append("createBy", getCreateBy())
                 .append("createTime", getCreateTime())

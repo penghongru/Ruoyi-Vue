@@ -1,7 +1,7 @@
 package com.ruoyi.order.domain;
 
+import java.util.List;
 import java.util.Date;
-
 import com.fasterxml.jackson.annotation.JsonFormat;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
@@ -12,7 +12,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
  * 采购单对象 ym_purchase
- *
+ * 
  * @author hongru
  * @date 2024-07-10
  */
@@ -44,6 +44,9 @@ public class Purchase extends BaseEntity {
     @ApiModelProperty(value = "状态")
     private String status;
 
+    @ApiModelProperty(value = "采购单详情")
+    private List<PurchaseDetail> purchaseDetailList;
+
     public void setId(Long id) {
         this.id = id;
     }
@@ -51,7 +54,6 @@ public class Purchase extends BaseEntity {
     public Long getId() {
         return id;
     }
-
     public void setPurchaseDate(Date purchaseDate) {
         this.purchaseDate = purchaseDate;
     }
@@ -59,7 +61,6 @@ public class Purchase extends BaseEntity {
     public Date getPurchaseDate() {
         return purchaseDate;
     }
-
     public void setPurchaseOrder(String purchaseOrder) {
         this.purchaseOrder = purchaseOrder;
     }
@@ -67,7 +68,6 @@ public class Purchase extends BaseEntity {
     public String getPurchaseOrder() {
         return purchaseOrder;
     }
-
     public void setSupplierId(Long supplierId) {
         this.supplierId = supplierId;
     }
@@ -75,7 +75,6 @@ public class Purchase extends BaseEntity {
     public Long getSupplierId() {
         return supplierId;
     }
-
     public void setSupplierName(String supplierName) {
         this.supplierName = supplierName;
     }
@@ -83,13 +82,20 @@ public class Purchase extends BaseEntity {
     public String getSupplierName() {
         return supplierName;
     }
-
     public void setStatus(String status) {
         this.status = status;
     }
 
     public String getStatus() {
         return status;
+    }
+
+    public List<PurchaseDetail> getPurchaseDetailList() {
+        return purchaseDetailList;
+    }
+
+    public void setPurchaseDetailList(List<PurchaseDetail> purchaseDetailList) {
+        this.purchaseDetailList = purchaseDetailList;
     }
 
     @Override
@@ -106,6 +112,7 @@ public class Purchase extends BaseEntity {
                 .append("createTime", getCreateTime())
                 .append("updateBy", getUpdateBy())
                 .append("updateTime", getUpdateTime())
+                .append("purchaseDetailList", getPurchaseDetailList())
                 .toString();
     }
 }

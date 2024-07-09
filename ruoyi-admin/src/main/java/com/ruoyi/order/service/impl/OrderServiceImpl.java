@@ -1,12 +1,9 @@
 package com.ruoyi.order.service.impl;
 
 import java.util.List;
-
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
-
 import java.util.ArrayList;
-
 import com.ruoyi.common.utils.StringUtils;
 import org.springframework.transaction.annotation.Transactional;
 import com.ruoyi.order.domain.OrderDetail;
@@ -15,12 +12,11 @@ import com.ruoyi.order.domain.Order;
 import com.ruoyi.order.service.IOrderService;
 
 import javax.annotation.Resource;
-
 import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 订单Service业务层处理
- *
+ * 
  * @author hongru
  * @date 2024-07-10
  */
@@ -31,7 +27,7 @@ public class OrderServiceImpl implements IOrderService {
 
     /**
      * 查询订单
-     *
+     * 
      * @param id 订单主键
      * @return 订单
      */
@@ -42,7 +38,7 @@ public class OrderServiceImpl implements IOrderService {
 
     /**
      * 查询订单列表
-     *
+     * 
      * @param order 订单
      * @return 订单
      */
@@ -53,7 +49,7 @@ public class OrderServiceImpl implements IOrderService {
 
     /**
      * 新增订单
-     *
+     * 
      * @param order 订单
      * @return 结果
      */
@@ -75,7 +71,7 @@ public class OrderServiceImpl implements IOrderService {
 
     /**
      * 修改订单
-     *
+     * 
      * @param order 订单
      * @return 结果
      */
@@ -97,7 +93,7 @@ public class OrderServiceImpl implements IOrderService {
 
     /**
      * 批量删除订单
-     *
+     * 
      * @param ids 需要删除的订单主键
      * @return 结果
      */
@@ -110,7 +106,7 @@ public class OrderServiceImpl implements IOrderService {
 
     /**
      * 删除订单信息
-     *
+     * 
      * @param id 订单主键
      * @return 结果
      */
@@ -123,7 +119,7 @@ public class OrderServiceImpl implements IOrderService {
 
     /**
      * 新增订单详情信息
-     *
+     * 
      * @param order 订单对象
      */
     public void insertOrderDetail(Order order) {

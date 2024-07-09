@@ -168,7 +168,7 @@
     </delete>
 
     <delete id="deleteOrderWriteOffByIds" parameterType="String">
-        delete from ym_order_write_off where id in
+        delete from ym_order_write_off where id in 
         <foreach item="id" collection="array" open="(" separator="," close=")">
             #{id}
         </foreach>

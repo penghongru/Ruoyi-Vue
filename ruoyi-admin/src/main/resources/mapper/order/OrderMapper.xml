@@ -42,6 +42,7 @@
         <result property="categoryName" column="sub_category_name"/>
         <result property="img" column="sub_img"/>
         <result property="count" column="sub_count"/>
+        <result property="preOutCount" column="sub_pre_out_count"/>
         <result property="status" column="sub_status"/>
         <result property="createBy" column="sub_create_by"/>
         <result property="createTime" column="sub_create_time"/>
@@ -115,6 +116,7 @@
                b.category_name as sub_category_name,
                b.img           as sub_img,
                b.count         as sub_count,
+               b.pre_out_count as sub_pre_out_count,
                b.status        as sub_status,
                b.create_by     as sub_create_by,
                b.create_time   as sub_create_time,
@@ -209,10 +211,10 @@
     </delete>
 
     <insert id="batchOrderDetail">
-        insert into ym_order_detail( id, order_id, product_id, store_sku, sku, product_no, jan, unit_price, year, type_id, type_name, category_id, category_name, img, count, status, create_by, create_time, update_by, update_time) values
+        insert into ym_order_detail( id, order_id, product_id, store_sku, sku, product_no, jan, unit_price, year, type_id, type_name, category_id, category_name, img, count, pre_out_count, status, create_by, create_time, update_by, update_time) values
         <foreach item="item" index="index" collection="list" separator=",">
-            ( #{item.id}, #{item.orderId}, #{item.productId}, #{item.storeSku}, #{item.sku}, #{item.productNo}, #{item.jan}, #{item.unitPrice}, #{item.year}, #{item.typeId}, #{item.typeName}, #{item.categoryId}, #{item.categoryName}, #{item.img}, #{item.count}, #{item.status}, #{item.createBy},
-            #{item.createTime}, #{item.updateBy}, #{item.updateTime})
+            ( #{item.id}, #{item.orderId}, #{item.productId}, #{item.storeSku}, #{item.sku}, #{item.productNo}, #{item.jan}, #{item.unitPrice}, #{item.year}, #{item.typeId}, #{item.typeName}, #{item.categoryId}, #{item.categoryName}, #{item.img}, #{item.count}, #{item.preOutCount}, #{item.status},
+            #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime})
         </foreach>
     </insert>
 </mapper>

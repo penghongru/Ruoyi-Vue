@@ -291,6 +291,11 @@
               <el-input-number v-model="scope.row.count" placeholder="请输入数量"/>
             </template>
           </el-table-column>
+          <el-table-column label="待出库数量" prop="preOutCount" width="250">
+            <template slot-scope="scope">
+              <el-input-number v-model="scope.row.preOutCount" placeholder="请输入待出库数量"/>
+            </template>
+          </el-table-column>
         </el-table>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -558,6 +563,7 @@ export default {
       obj.img = "";
       obj.count = "";
       obj.status = "";
+      obj.preOutCount = "";
       this.orderDetailList.push(obj);
     },
     /** 订单详情删除按钮操作 */

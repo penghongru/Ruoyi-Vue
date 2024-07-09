@@ -2,7 +2,6 @@ package com.ruoyi.order.domain;
 
 import java.util.List;
 import java.util.Date;
-
 import com.fasterxml.jackson.annotation.JsonFormat;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
@@ -13,7 +12,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
  * 订单对象 ym_order
- *
+ * 
  * @author hongru
  * @date 2024-07-10
  */
@@ -72,7 +71,6 @@ public class Order extends BaseEntity {
     public Long getId() {
         return id;
     }
-
     public void setOrderDate(Date orderDate) {
         this.orderDate = orderDate;
     }
@@ -80,7 +78,6 @@ public class Order extends BaseEntity {
     public Date getOrderDate() {
         return orderDate;
     }
-
     public void setOrderNo(String orderNo) {
         this.orderNo = orderNo;
     }
@@ -88,7 +85,6 @@ public class Order extends BaseEntity {
     public String getOrderNo() {
         return orderNo;
     }
-
     public void setDeliveryDate(Date deliveryDate) {
         this.deliveryDate = deliveryDate;
     }
@@ -96,7 +92,6 @@ public class Order extends BaseEntity {
     public Date getDeliveryDate() {
         return deliveryDate;
     }
-
     public void setStoreId(Long storeId) {
         this.storeId = storeId;
     }
@@ -104,7 +99,6 @@ public class Order extends BaseEntity {
     public Long getStoreId() {
         return storeId;
     }
-
     public void setStoreName(String storeName) {
         this.storeName = storeName;
     }
@@ -112,7 +106,6 @@ public class Order extends BaseEntity {
     public String getStoreName() {
         return storeName;
     }
-
     public void setResponseId(Long responseId) {
         this.responseId = responseId;
     }
@@ -120,7 +113,6 @@ public class Order extends BaseEntity {
     public Long getResponseId() {
         return responseId;
     }
-
     public void setResponseName(String responseName) {
         this.responseName = responseName;
     }
@@ -128,7 +120,6 @@ public class Order extends BaseEntity {
     public String getResponseName() {
         return responseName;
     }
-
     public void setType(String type) {
         this.type = type;
     }
@@ -136,7 +127,6 @@ public class Order extends BaseEntity {
     public String getType() {
         return type;
     }
-
     public void setStatus(String status) {
         this.status = status;
     }
