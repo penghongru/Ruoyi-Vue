@@ -1,61 +1,26 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="订单日期" prop="orderDate">
-        <el-date-picker clearable
-                        v-model="queryParams.orderDate"
-                        type="date"
-                        value-format="yyyy-MM-dd"
-                        placeholder="请选择订单日期">
-        </el-date-picker>
+      <el-form-item label="店铺" prop="storeName">
+        <div @click="onStoreSelectClick(queryParams)">
+          <el-input
+            v-model="queryParams.storeName"
+            placeholder="请选择店铺"
+            clearable
+            @keyup.enter.native="handleQuery"
+          />
+        </div>
       </el-form-item>
-      <el-form-item label="单号" prop="orderNo">
-        <el-input
-          v-model="queryParams.orderNo"
-          placeholder="请输入单号"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="交货日期" prop="deliveryDate">
-        <el-date-picker clearable
-                        v-model="queryParams.deliveryDate"
-                        type="date"
-                        value-format="yyyy-MM-dd"
-                        placeholder="请选择交货日期">
-        </el-date-picker>
-      </el-form-item>
-      <el-form-item label="店铺id" prop="storeId">
-        <el-input
-          v-model="queryParams.storeId"
-          placeholder="请输入店铺id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="店铺名称" prop="storeName">
-        <el-input
-          v-model="queryParams.storeName"
-          placeholder="请输入店铺名称"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="负责人id" prop="responseId">
-        <el-input
-          v-model="queryParams.responseId"
-          placeholder="请输入负责人id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="负责人名称" prop="responseName">
-        <el-input
-          v-model="queryParams.responseName"
-          placeholder="请输入负责人名称"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="负责人" prop="responseName">
+        <div @click="onResponseSelectClick(queryParams)">
+          <el-input
+            v-model="queryParams.responseName"
+            placeholder="请选择负责人"
+            clearable
+            readonly
+            @keyup.enter.native="handleQuery"
+          />
+        </div>
       </el-form-item>
       <el-form-item label="订单类型" prop="type">
         <el-select v-model="queryParams.type" placeholder="请选择订单类型" clearable>
@@ -135,7 +100,6 @@
 
     <el-table v-loading="loading" :data="orderList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center"/>
-      <el-table-column label="主键id" align="center" prop="id"/>
       <el-table-column label="订单日期" align="center" prop="orderDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.orderDate, '{y}-{m}-{d}') }}</span>
@@ -147,9 +111,7 @@
           <span>{{ parseTime(scope.row.deliveryDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="店铺id" align="center" prop="storeId"/>
       <el-table-column label="店铺名称" align="center" prop="storeName"/>
-      <el-table-column label="负责人id" align="center" prop="responseId"/>
       <el-table-column label="负责人名称" align="center" prop="responseName"/>
       <el-table-column label="订单类型" align="center" prop="type">
         <template slot-scope="scope">
@@ -222,23 +184,17 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="店铺id" prop="storeId">
-              <el-input v-model="form.storeId" placeholder="请输入店铺id"/>
+            <el-form-item label="店铺" prop="storeName">
+              <div @click="onStoreSelectClick(form)">
+                <el-input v-model="form.storeName" placeholder="请选择店铺" readonly/>
+              </div>
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="店铺名称" prop="storeName">
-              <el-input v-model="form.storeName" placeholder="请输入店铺名称"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="负责人id" prop="responseId">
-              <el-input v-model="form.responseId" placeholder="请输入负责人id"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="负责人名称" prop="responseName">
-              <el-input v-model="form.responseName" placeholder="请输入负责人名称"/>
+            <el-form-item label="负责人" prop="responseName">
+              <div @click="onResponseSelectClick(form)">
+                <el-input v-model="form.responseName" placeholder="请选择负责人" readonly/>
+              </div>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -283,9 +239,11 @@
         <el-table :data="orderDetailList" :row-class-name="rowOrderDetailIndex" @selection-change="handleOrderDetailSelectionChange" ref="orderDetail">
           <el-table-column type="selection" width="50" align="center"/>
           <el-table-column label="序号" align="center" prop="index" width="50"/>
-          <el-table-column label="商品id" prop="productId" width="150">
+          <el-table-column label="商品" prop="productId" width="150">
             <template slot-scope="scope">
-              <el-input v-model="scope.row.productId" placeholder="请输入商品id"/>
+              <div @click="onProductSelectClick(scope.row)">
+                <el-input v-model="scope.row.productId" placeholder="请选择商品" readonly/>
+              </div>
             </template>
           </el-table-column>
           <el-table-column label="店铺SKU" prop="storeSku" width="150">
@@ -318,19 +276,9 @@
               <el-input v-model="scope.row.year" placeholder="请输入年份"/>
             </template>
           </el-table-column>
-          <el-table-column label="类别id" prop="typeId" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.typeId" placeholder="请输入类别id"/>
-            </template>
-          </el-table-column>
           <el-table-column label="类别名称" prop="typeName" width="150">
             <template slot-scope="scope">
               <el-input v-model="scope.row.typeName" placeholder="请输入类别名称"/>
-            </template>
-          </el-table-column>
-          <el-table-column label="分类id" prop="categoryId" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.categoryId" placeholder="请输入分类id"/>
             </template>
           </el-table-column>
           <el-table-column label="分类名称" prop="categoryName" width="150">
@@ -338,16 +286,9 @@
               <el-input v-model="scope.row.categoryName" placeholder="请输入分类名称"/>
             </template>
           </el-table-column>
-          <el-table-column label="数量" prop="count" width="150">
+          <el-table-column label="数量" prop="count" width="250">
             <template slot-scope="scope">
-              <el-input v-model="scope.row.count" placeholder="请输入数量"/>
-            </template>
-          </el-table-column>
-          <el-table-column label="状态" prop="status" width="150">
-            <template slot-scope="scope">
-              <el-select v-model="scope.row.status" placeholder="请选择状态">
-                <el-option label="请选择字典生成" value=""/>
-              </el-select>
+              <el-input-number v-model="scope.row.count" placeholder="请输入数量"/>
             </template>
           </el-table-column>
         </el-table>
@@ -357,14 +298,33 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
+    <!-- 选择店铺对话框 -->
+    <el-dialog title="选择店铺" :visible.sync="storeSelect.open" width="80vw" append-to-body>
+      <store :single-select="true" @onSingleSelect="onStoreResponse"/>
+    </el-dialog>
+
+    <!-- 选择负责人对话框 -->
+    <el-dialog title="选择负责人" :visible.sync="responseSelect.open" width="80vw" append-to-body>
+      <user :single-select="true" @onSingleSelect="onResponseResponse"/>
+    </el-dialog>
+
+    <!-- 选择商品对话框 -->
+    <el-dialog title="选择商品" :visible.sync="productSelect.open" width="80vw" append-to-body>
+      <product :single-select="true" @onSingleSelect="onProductResponse"/>
+    </el-dialog>
+
   </div>
 </template>
 
 <script>
-import {listOrder, getOrder, delOrder, addOrder, updateOrder} from "@/api/order/order";
+import {addOrder, delOrder, getOrder, listOrder, updateOrder} from "@/api/order/order";
+import Store from "@/views/doc/store/index.vue";
+import User from "@/views/system/user/index.vue";
+import Product from "@/views/doc/product/index.vue";
 
 export default {
   name: "Order",
+  components: {Product, User, Store},
   props: {
     // 数量限制
     singleSelect: {
@@ -375,6 +335,18 @@ export default {
   dicts: ['ym_order_status', 'ym_order_type'],
   data() {
     return {
+      storeSelect: {
+        open: false,
+        current: {},
+      },
+      responseSelect: {
+        open: false,
+        current: {},
+      },
+      productSelect: {
+        open: false,
+        current: {},
+      },
       // 遮罩层
       loading: true,
       // 选中数组
@@ -421,6 +393,43 @@ export default {
     this.getList();
   },
   methods: {
+    onStoreSelectClick(row) {
+      this.storeSelect.current = row;
+      this.storeSelect.open = true;
+    },
+    onStoreResponse(data) {
+      this.storeSelect.current.storeId = data.id;
+      this.storeSelect.current.storeName = data.name;
+      this.storeSelect.open = false;
+    },
+    onResponseSelectClick(row) {
+      this.responseSelect.current = row;
+      this.responseSelect.open = true;
+    },
+    onResponseResponse(data) {
+      this.responseSelect.current.responseId = data.userId;
+      this.responseSelect.current.responseName = data.nickName;
+      this.responseSelect.open = false;
+    },
+    onProductSelectClick(row) {
+      this.productSelect.current = row;
+      this.productSelect.open = true;
+    },
+    onProductResponse(data) {
+      this.productSelect.current.categoryId = data.categoryId;
+      this.productSelect.current.categoryName = data.categoryName;
+      this.productSelect.current.productId = data.id;
+      this.productSelect.current.img = data.img;
+      this.productSelect.current.jan = data.jan;
+      this.productSelect.current.productNo = data.productNo;
+      this.productSelect.current.sku = data.sku;
+      this.productSelect.current.storeSku = data.storeSku;
+      this.productSelect.current.typeId = data.typeId;
+      this.productSelect.current.typeName = data.typeName;
+      this.productSelect.current.unitPrice = data.unitPrice;
+      this.productSelect.current.year = data.year;
+      this.productSelect.open = false;
+    },
     /** 查询订单列表 */
     getList() {
       this.loading = true;

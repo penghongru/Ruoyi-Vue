@@ -324,13 +324,11 @@ export default {
       this.productSelect.open = true;
     },
     onProductResponse(data) {
-      console.log(data)
       this.productSelect.current.categoryId = data.categoryId;
       this.productSelect.current.categoryName = data.categoryName;
       this.productSelect.current.productId = data.id;
       this.productSelect.current.img = data.img;
       this.productSelect.current.jan = data.jan;
-      this.productSelect.current.productName = data.productName;
       this.productSelect.current.productNo = data.productNo;
       this.productSelect.current.sku = data.sku;
       this.productSelect.current.storeSku = data.storeSku;
