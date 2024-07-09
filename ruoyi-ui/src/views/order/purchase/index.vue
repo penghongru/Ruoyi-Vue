@@ -1,14 +1,6 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="采购日期" prop="purchaseDate">
-        <el-date-picker clearable
-                        v-model="queryParams.purchaseDate"
-                        type="date"
-                        value-format="yyyy-MM-dd"
-                        placeholder="请选择采购日期">
-        </el-date-picker>
-      </el-form-item>
       <el-form-item label="采购单号" prop="purchaseOrder">
         <el-input
           v-model="queryParams.purchaseOrder"
@@ -17,21 +9,16 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="供应商id" prop="supplierId">
-        <el-input
-          v-model="queryParams.supplierId"
-          placeholder="请输入供应商id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="供应商名称" prop="supplierName">
-        <el-input
-          v-model="queryParams.supplierName"
-          placeholder="请输入供应商名称"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="供应商" prop="supplierName">
+        <div @click="onSupplierSelectClick(queryParams)">
+          <el-input
+            v-model="queryParams.supplierName"
+            placeholder="请选择供应商"
+            clearable
+            readonly
+            @keyup.enter.native="handleQuery"
+          />
+        </div>
       </el-form-item>
       <el-form-item label="状态" prop="status">
         <el-select v-model="queryParams.status" placeholder="请选择状态" clearable>
@@ -101,14 +88,12 @@
 
     <el-table v-loading="loading" :data="purchaseList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center"/>
-      <el-table-column label="主键id" align="center" prop="id"/>
       <el-table-column label="采购日期" align="center" prop="purchaseDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.purchaseDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
       <el-table-column label="采购单号" align="center" prop="purchaseOrder"/>
-      <el-table-column label="供应商id" align="center" prop="supplierId"/>
       <el-table-column label="供应商名称" align="center" prop="supplierName"/>
       <el-table-column label="状态" align="center" prop="status">
         <template slot-scope="scope">
@@ -166,13 +151,10 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="供应商id" prop="supplierId">
-              <el-input v-model="form.supplierId" placeholder="请输入供应商id"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="供应商名称" prop="supplierName">
-              <el-input v-model="form.supplierName" placeholder="请输入供应商名称"/>
+            <el-form-item label="供应商" prop="supplierName">
+              <div @click="onSupplierSelectClick(form)">
+                <el-input v-model="form.supplierName" placeholder="请选择供应商" readonly/>
+              </div>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -205,24 +187,19 @@
         <el-table :data="purchaseDetailList" :row-class-name="rowPurchaseDetailIndex" @selection-change="handlePurchaseDetailSelectionChange" ref="purchaseDetail">
           <el-table-column type="selection" width="50" align="center"/>
           <el-table-column label="序号" align="center" prop="index" width="50"/>
-          <el-table-column label="采购单号" prop="purchaseNo" width="150">
+          <el-table-column label="数量" prop="count" width="250">
             <template slot-scope="scope">
-              <el-input v-model="scope.row.purchaseNo" placeholder="请输入采购单号"/>
+              <el-input-number v-model="scope.row.count" placeholder="请输入数量"/>
             </template>
           </el-table-column>
-          <el-table-column label="数量" prop="count" width="150">
+          <el-table-column label="待入库数量" prop="preInCount" width="250">
             <template slot-scope="scope">
-              <el-input v-model="scope.row.count" placeholder="请输入数量"/>
+              <el-input-number v-model="scope.row.preInCount" placeholder="请输入待入库数量"/>
             </template>
           </el-table-column>
-          <el-table-column label="待入库数量" prop="preInCount" width="150">
+          <el-table-column label="总价" prop="totalPrice" width="250">
             <template slot-scope="scope">
-              <el-input v-model="scope.row.preInCount" placeholder="请输入待入库数量"/>
-            </template>
-          </el-table-column>
-          <el-table-column label="总价" prop="totalPrice" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.totalPrice" placeholder="请输入总价"/>
+              <el-input-number v-model="scope.row.totalPrice" placeholder="请输入总价"/>
             </template>
           </el-table-column>
           <el-table-column label="交货日期" prop="deliveryDate" width="240">
@@ -233,18 +210,20 @@
           <el-table-column label="状态" prop="status" width="150">
             <template slot-scope="scope">
               <el-select v-model="scope.row.status" placeholder="请选择状态">
-                <el-option label="请选择字典生成" value=""/>
+                <el-option
+                  v-for="dict in dict.type.ym_puchase_detail_status"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
               </el-select>
             </template>
           </el-table-column>
-          <el-table-column label="商品id" prop="productId" width="150">
+          <el-table-column label="商品" prop="productId" width="150">
             <template slot-scope="scope">
-              <el-input v-model="scope.row.productId" placeholder="请输入商品id"/>
-            </template>
-          </el-table-column>
-          <el-table-column label="店铺SKU" prop="storeSku" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.storeSku" placeholder="请输入店铺SKU"/>
+              <div @click="onProductSelectClick(scope.row)">
+                <el-input v-model="scope.row.productId" placeholder="请选择商品" readonly/>
+              </div>
             </template>
           </el-table-column>
           <el-table-column label="sku" prop="sku" width="150">
@@ -257,39 +236,9 @@
               <el-input v-model="scope.row.productNo" placeholder="请输入商品编号"/>
             </template>
           </el-table-column>
-          <el-table-column label="正规JAN" prop="jan" width="150">
+          <el-table-column label="单价" prop="unitPrice" width="250">
             <template slot-scope="scope">
-              <el-input v-model="scope.row.jan" placeholder="请输入正规JAN"/>
-            </template>
-          </el-table-column>
-          <el-table-column label="单价" prop="unitPrice" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.unitPrice" placeholder="请输入单价"/>
-            </template>
-          </el-table-column>
-          <el-table-column label="年份" prop="year" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.year" placeholder="请输入年份"/>
-            </template>
-          </el-table-column>
-          <el-table-column label="类别id" prop="typeId" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.typeId" placeholder="请输入类别id"/>
-            </template>
-          </el-table-column>
-          <el-table-column label="类别名称" prop="typeName" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.typeName" placeholder="请输入类别名称"/>
-            </template>
-          </el-table-column>
-          <el-table-column label="分类id" prop="categoryId" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.categoryId" placeholder="请输入分类id"/>
-            </template>
-          </el-table-column>
-          <el-table-column label="分类名称" prop="categoryName" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.categoryName" placeholder="请输入分类名称"/>
+              <el-input-number v-model="scope.row.unitPrice" placeholder="请输入单价"/>
             </template>
           </el-table-column>
         </el-table>
@@ -299,14 +248,25 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
+    <!-- 选择供应商对话框 -->
+    <el-dialog title="选择供应商" :visible.sync="supplierSelect.open" width="80vw" append-to-body>
+      <supplier :single-select="true" @onSingleSelect="onSupplierResponse"/>
+    </el-dialog>
+    <!-- 选择商品对话框 -->
+    <el-dialog title="选择商品" :visible.sync="productSelect.open" width="80vw" append-to-body>
+      <product :single-select="true" @onSingleSelect="onProductResponse"/>
+    </el-dialog>
   </div>
 </template>
 
 <script>
 import {listPurchase, getPurchase, delPurchase, addPurchase, updatePurchase} from "@/api/order/purchase";
+import Supplier from "@/views/doc/supplier/index.vue";
+import Product from "@/views/doc/product/index.vue";
 
 export default {
   name: "Purchase",
+  components: {Product, Supplier},
   props: {
     // 数量限制
     singleSelect: {
@@ -314,9 +274,17 @@ export default {
       default: false,
     },
   },
-  dicts: ['ym_puchase_status'],
+  dicts: ['ym_puchase_status', 'ym_puchase_detail_status'],
   data() {
     return {
+      supplierSelect: {
+        open: false,
+        current: {},
+      },
+      productSelect: {
+        open: false,
+        current: {},
+      },
       // 遮罩层
       loading: true,
       // 选中数组
@@ -372,6 +340,34 @@ export default {
     this.getList();
   },
   methods: {
+    onSupplierSelectClick(row) {
+      this.supplierSelect.current = row;
+      this.supplierSelect.open = true;
+    },
+    onSupplierResponse(data) {
+      this.supplierSelect.current.supplierId = data.id;
+      this.supplierSelect.current.supplierName = data.name;
+      this.supplierSelect.open = false;
+    },
+    onProductSelectClick(row) {
+      this.productSelect.current = row;
+      this.productSelect.open = true;
+    },
+    onProductResponse(data) {
+      this.productSelect.current.categoryId = data.categoryId;
+      this.productSelect.current.categoryName = data.categoryName;
+      this.productSelect.current.productId = data.id;
+      this.productSelect.current.img = data.img;
+      this.productSelect.current.jan = data.jan;
+      this.productSelect.current.productNo = data.productNo;
+      this.productSelect.current.sku = data.sku;
+      this.productSelect.current.storeSku = data.storeSku;
+      this.productSelect.current.typeId = data.typeId;
+      this.productSelect.current.typeName = data.typeName;
+      this.productSelect.current.unitPrice = data.unitPrice;
+      this.productSelect.current.year = data.year;
+      this.productSelect.open = false;
+    },
     /** 查询采购单列表 */
     getList() {
       this.loading = true;
