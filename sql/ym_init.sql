@@ -368,7 +368,7 @@ create table ym_storehouse_stock
     update_time   datetime comment '更新时间',
     primary key (id)
 ) engine = innodb
-  auto_increment = 200 comment = '仓库表';
+  auto_increment = 200 comment = '库存表';
 
 -- ----------------------------
 -- 16、配货表
