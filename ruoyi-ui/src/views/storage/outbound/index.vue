@@ -124,9 +124,9 @@
           <dict-tag :options="dict.type.ym_out_delivery_method" :value="scope.row.deliveryType"/>
         </template>
       </el-table-column>
-      <el-table-column label="仓库名称" align="center" prop="storehouseName"/>
-      <el-table-column label="负责人名称" align="center" prop="responseName"/>
-      <el-table-column label="店铺名称" align="center" prop="storeName"/>
+      <el-table-column label="仓库" align="center" prop="storehouseName"/>
+      <el-table-column label="负责人" align="center" prop="responseName"/>
+      <el-table-column label="店铺" align="center" prop="storeName"/>
       <el-table-column label="出库日期" align="center" prop="outboundDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.outboundDate, '{y}-{m}-{d}') }}</span>
