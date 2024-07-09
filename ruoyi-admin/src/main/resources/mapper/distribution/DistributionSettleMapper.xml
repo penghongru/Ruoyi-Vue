@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.distribution.mapper.DistributionSettleMapper">
+
+    <resultMap type="DistributionSettle" id="DistributionSettleResult">
+        <result property="id" column="id"/>
+        <result property="startDay" column="start_day"/>
+        <result property="endDay" column="end_day"/>
+        <result property="method" column="method"/>
+        <result property="remark" column="remark"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <sql id="selectDistributionSettleVo">
+        select id,
+               start_day,
+               end_day,
+               method,
+               remark,
+               create_by,
+               create_time,
+               update_by,
+               update_time
+        from ym_distribution_settle
+    </sql>
+
+    <select id="selectDistributionSettleList" parameterType="DistributionSettle" resultMap="DistributionSettleResult">
+        <include refid="selectDistributionSettleVo"/>
+        <where>
+            <if test="startDay != null ">and start_day = #{startDay}</if>
+            <if test="endDay != null ">and end_day = #{endDay}</if>
+            <if test="method != null  and method != ''">and method = #{method}</if>
+        </where>
+        order by create_time,update_time desc
+    </select>
+
+    <select id="selectDistributionSettleById" parameterType="Long" resultMap="DistributionSettleResult">
+        <include refid="selectDistributionSettleVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertDistributionSettle" parameterType="DistributionSettle" useGeneratedKeys="true" keyProperty="id">
+        insert into ym_distribution_settle
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="startDay != null">start_day,</if>
+            <if test="endDay != null">end_day,</if>
+            <if test="method != null and method != ''">method,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="startDay != null">#{startDay},</if>
+            <if test="endDay != null">#{endDay},</if>
+            <if test="method != null and method != ''">#{method},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateDistributionSettle" parameterType="DistributionSettle">
+        update ym_distribution_settle
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="startDay != null">start_day = #{startDay},</if>
+            <if test="endDay != null">end_day = #{endDay},</if>
+            <if test="method != null and method != ''">method = #{method},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteDistributionSettleById" parameterType="Long">
+        delete
+        from ym_distribution_settle
+        where id = #{id}
+    </delete>
+
+    <delete id="deleteDistributionSettleByIds" parameterType="String">
+        delete from ym_distribution_settle where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
