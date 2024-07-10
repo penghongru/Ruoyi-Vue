@@ -202,6 +202,11 @@
         </trim>
         where id = #{id}
     </update>
+    <select id="countIncrease" resultType="java.lang.Integer">
+        select count(0)
+        from ym_packing
+        where create_time between #{startDate} and #{endDate}
+    </select>
 
     <delete id="deletePackingById" parameterType="Long">
         delete

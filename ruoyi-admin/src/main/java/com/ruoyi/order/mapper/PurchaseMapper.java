@@ -1,5 +1,6 @@
 package com.ruoyi.order.mapper;
 
+import java.util.Date;
 import java.util.List;
 import com.ruoyi.order.domain.Purchase;
 import com.ruoyi.order.domain.PurchaseDetail;
@@ -88,4 +89,6 @@ public interface PurchaseMapper {
     List<PurchaseDetail> selectPurchaseDetailByProductId(@Param("productId") Long productId);
 
     int updatePurchaseDetail(PurchaseDetail purchaseDetail);
+
+    int countIncrease(@Param("startDate") Date startDate, @Param("endDate") Date endDate);
 }

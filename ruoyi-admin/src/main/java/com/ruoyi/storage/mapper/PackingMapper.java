@@ -1,9 +1,11 @@
 package com.ruoyi.storage.mapper;
 
+import java.util.Date;
 import java.util.List;
 
 import com.ruoyi.storage.domain.Packing;
 import com.ruoyi.storage.domain.PackingDetail;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 装箱Mapper接口
@@ -84,4 +86,6 @@ public interface PackingMapper {
      * @return 结果
      */
     int deletePackingDetailByPackingId(Long id);
+
+    int countIncrease(@Param("startDate") Date startDate, @Param("endDate") Date endDate);
 }

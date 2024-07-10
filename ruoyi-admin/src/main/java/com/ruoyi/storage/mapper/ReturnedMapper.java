@@ -1,9 +1,11 @@
 package com.ruoyi.storage.mapper;
 
+import java.util.Date;
 import java.util.List;
 
 import com.ruoyi.storage.domain.Returned;
 import com.ruoyi.storage.domain.ReturnedDetail;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 退货Mapper接口
@@ -84,4 +86,6 @@ public interface ReturnedMapper {
      * @return 结果
      */
     int deleteReturnedDetailByReturnedId(Long id);
+
+    int countIncrease(@Param("startDate") Date startDate, @Param("endDate") Date endDate);
 }

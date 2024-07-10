@@ -1,22 +1,87 @@
 <template>
   <div class="app-container home">
-
+    <el-card>
+      <el-row :gutter="20">
+        <el-col :span="4">
+          <div>
+            <el-statistic
+              :value="statistics.orderIncrease"
+              title="今日新增订单"
+            >
+            </el-statistic>
+          </div>
+        </el-col>
+        <el-col :span="4">
+          <div>
+            <el-statistic title="今日新增采购单" :value="statistics.purchaseIncrease">
+            </el-statistic>
+          </div>
+        </el-col>
+        <el-col :span="4">
+          <div>
+            <el-statistic
+              :value="statistics.outboundIncrease"
+              title="今日新增出库单">
+            </el-statistic>
+          </div>
+        </el-col>
+        <el-col :span="4">
+          <div>
+            <el-statistic
+              :value="statistics.storageIncrease"
+              title="今日新增入库单">
+            </el-statistic>
+          </div>
+        </el-col>
+        <el-col :span="4">
+          <div>
+            <el-statistic
+              :value="statistics.packageIncrease"
+              title="今日新增装箱单">
+            </el-statistic>
+          </div>
+        </el-col>
+        <el-col :span="4">
+          <div>
+            <el-statistic
+              :value="statistics.returnedIncrease"
+              title="今日新增退货单">
+            </el-statistic>
+          </div>
+        </el-col>
+      </el-row>
+    </el-card>
   </div>
 </template>
 
 <script>
+import {indexStatistics} from "@/api/business";
+
 export default {
   name: "Index",
   data() {
     return {
-      // 版本号
-      version: "3.8.7"
+      statistics: {
+        "orderIncrease": 0,
+        "purchaseIncrease": 0,
+        "storageIncrease": 0,
+        "outboundIncrease": 0,
+        "packageIncrease": 0,
+        "returnedIncrease": 0
+      }
+
     };
   },
+  created() {
+    this.getInfo();
+  },
   methods: {
-    goTarget(href) {
-      window.open(href, "_blank");
-    }
+    getInfo() {
+      indexStatistics().then(response => {
+        console.log(response)
+        this.statistics = response.data;
+      })
+    },
   }
 };
 </script>
@@ -29,12 +94,14 @@ export default {
     font-size: 17.5px;
     border-left: 5px solid #eee;
   }
+
   hr {
     margin-top: 20px;
     margin-bottom: 20px;
     border: 0;
     border-top: 1px solid #eee;
   }
+
   .col-item {
     margin-bottom: 20px;
   }

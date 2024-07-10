@@ -122,6 +122,11 @@
         where product_id = #{productId}
           and pre_in_count &gt; 0
     </select>
+    <select id="countIncrease" resultType="java.lang.Integer">
+        select count(0)
+        from ym_purchase
+        where create_time between #{startDate} and #{endDate}
+    </select>
 
     <insert id="insertPurchase" parameterType="Purchase" useGeneratedKeys="true" keyProperty="id">
         insert into ym_purchase

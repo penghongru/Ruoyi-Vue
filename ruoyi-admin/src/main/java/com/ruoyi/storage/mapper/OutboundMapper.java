@@ -1,9 +1,11 @@
 package com.ruoyi.storage.mapper;
 
+import java.util.Date;
 import java.util.List;
 
 import com.ruoyi.storage.domain.Outbound;
 import com.ruoyi.storage.domain.OutboundDetail;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 出库Mapper接口
@@ -84,4 +86,6 @@ public interface OutboundMapper {
      * @return 结果
      */
     int deleteOutboundDetailByOutboundId(Long id);
+
+    int countIncrease(@Param("startDate") Date startDate, @Param("endDate") Date endDate);
 }

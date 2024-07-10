@@ -1,9 +1,11 @@
 package com.ruoyi.storage.mapper;
 
+import java.util.Date;
 import java.util.List;
 
 import com.ruoyi.storage.domain.Storage;
 import com.ruoyi.storage.domain.StorageDetail;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 入库Mapper接口
@@ -84,4 +86,6 @@ public interface StorageMapper {
      * @return 结果
      */
     int deleteStorageDetailByStorageId(Long id);
+
+    int countIncrease(@Param("startDate") Date startDate, @Param("endDate") Date endDate);
 }

@@ -120,6 +120,11 @@
                  left join ym_returned_detail b on b.returned_id = a.id
         where a.id = #{id}
     </select>
+    <select id="countIncrease" resultType="java.lang.Integer">
+        select count(0)
+        from ym_returned
+        where create_time between #{startDate} and #{endDate}
+    </select>
 
     <insert id="insertReturned" parameterType="Returned" useGeneratedKeys="true" keyProperty="id">
         insert into ym_returned
