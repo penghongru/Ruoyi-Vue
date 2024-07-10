@@ -103,7 +103,7 @@ public class OutboundDetail extends
      * 数量
      */
     @Excel(name = "数量")
-    private Long count;
+    private Double count;
 
     public void setId(Long id) {
         this.id = id;
@@ -217,11 +217,11 @@ public class OutboundDetail extends
         return img;
     }
 
-    public void setCount(Long count) {
+    public void setCount(Double count) {
         this.count = count;
     }
 
-    public Long getCount() {
+    public Double getCount() {
         return count;
     }
 

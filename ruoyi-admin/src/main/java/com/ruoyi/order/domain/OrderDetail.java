@@ -75,13 +75,13 @@ public class OrderDetail extends
 
     /** 数量 */
     @Excel(name = "数量")
-    private Long count;
+    private Double count;
 
     /**
      * 待出库数量
      */
     @Excel(name = "待出库数量")
-    private Long preOutCount;
+    private Double preOutCount;
 
     /** 状态 */
     @Excel(name = "状态")
@@ -185,19 +185,20 @@ public class OrderDetail extends
     public String getImg() {
         return img;
     }
-    public void setCount(Long count) {
+
+    public void setCount(Double count) {
         this.count = count;
     }
 
-    public Long getCount() {
+    public Double getCount() {
         return count;
     }
 
-    public void setPreOutCount(Long preOutCount) {
+    public void setPreOutCount(Double preOutCount) {
         this.preOutCount = preOutCount;
     }
 
-    public Long getPreOutCount() {
+    public Double getPreOutCount() {
         return preOutCount;
     }
     public void setStatus(String status) {

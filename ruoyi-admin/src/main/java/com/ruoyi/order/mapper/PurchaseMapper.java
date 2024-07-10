@@ -3,6 +3,7 @@ package com.ruoyi.order.mapper;
 import java.util.List;
 import com.ruoyi.order.domain.Purchase;
 import com.ruoyi.order.domain.PurchaseDetail;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 采购单Mapper接口
@@ -83,4 +84,8 @@ public interface PurchaseMapper {
      * @return 结果
      */
     int deletePurchaseDetailByPurchaseId(Long id);
+
+    List<PurchaseDetail> selectPurchaseDetailByProductId(@Param("productId") Long productId);
+
+    int updatePurchaseDetail(PurchaseDetail purchaseDetail);
 }

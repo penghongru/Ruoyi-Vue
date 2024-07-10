@@ -116,6 +116,12 @@
                  left join ym_purchase_detail b on b.purchase_id = a.id
         where a.id = #{id}
     </select>
+    <select id="selectPurchaseDetailByProductId" parameterType="Long" resultMap="PurchaseDetailResult">
+        select *
+        from ym_purchase_detail
+        where product_id = #{productId}
+          and pre_in_count &gt; 0
+    </select>
 
     <insert id="insertPurchase" parameterType="Purchase" useGeneratedKeys="true" keyProperty="id">
         insert into ym_purchase
@@ -161,6 +167,36 @@
         </trim>
         where id = #{id}
     </update>
+    <update id="updatePurchaseDetail" parameterType="PurchaseDetail">
+        update ym_purchase_detail
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="purchaseId != null">purchase_id = #{purchaseId},</if>
+            <if test="purchaseNo != null and purchaseNo != ''">purchase_no = #{purchaseNo},</if>
+            <if test="count != null">count = #{count},</if>
+            <if test="preInCount != null">pre_in_count = #{preInCount},</if>
+            <if test="totalPrice != null">total_price = #{totalPrice},</if>
+            <if test="deliveryDate != null">delivery_date = #{deliveryDate},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="productId != null">product_id = #{productId},</if>
+            <if test="storeSku != null and storeSku != ''">store_sku = #{storeSku},</if>
+            <if test="sku != null and sku != ''">sku = #{sku},</if>
+            <if test="productNo != null and productNo != ''">product_no = #{productNo},</if>
+            <if test="jan != null and jan != ''">jan = #{jan},</if>
+            <if test="unitPrice != null">unit_price = #{unitPrice},</if>
+            <if test="year != null">year = #{year},</if>
+            <if test="typeId != null">type_id = #{typeId},</if>
+            <if test="typeName != null">type_name = #{typeName},</if>
+            <if test="categoryId != null">category_id = #{categoryId},</if>
+            <if test="categoryName != null">category_name = #{categoryName},</if>
+            <if test="img != null">img = #{img},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
 
     <delete id="deletePurchaseById" parameterType="Long">
         delete

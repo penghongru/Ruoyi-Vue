@@ -1,22 +1,22 @@
 package com.ruoyi.storage.service.impl;
 
-import java.util.List;
-
-import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
-
-import java.util.ArrayList;
-
 import com.ruoyi.common.utils.StringUtils;
-import org.springframework.transaction.annotation.Transactional;
+import com.ruoyi.order.domain.OrderDetail;
+import com.ruoyi.order.domain.PurchaseDetail;
+import com.ruoyi.order.mapper.OrderMapper;
+import com.ruoyi.storage.domain.Outbound;
 import com.ruoyi.storage.domain.OutboundDetail;
 import com.ruoyi.storage.mapper.OutboundMapper;
-import com.ruoyi.storage.domain.Outbound;
 import com.ruoyi.storage.service.IOutboundService;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-
-import org.springframework.transaction.annotation.Transactional;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * 出库Service业务层处理
@@ -28,6 +28,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class OutboundServiceImpl implements IOutboundService {
     @Resource
     private OutboundMapper outboundMapper;
+    @Resource
+    private OrderMapper orderMapper;
 
     /**
      * 查询出库
@@ -60,9 +62,38 @@ public class OutboundServiceImpl implements IOutboundService {
     @Transactional
     @Override
     public int insertOutbound(Outbound outbound) {
+        reactOrder(outbound);
         int rows = outboundMapper.insertOutbound(outbound);
         insertOutboundDetail(outbound);
         return rows;
+    }
+
+    @Transactional
+    public void reactOrder(Outbound outbound) {
+        StreamUtil.of(outbound.getOutboundDetailList())
+                .forEach(this::reactOrderDetail);
+    }
+
+    @Transactional
+    public void reactOrderDetail(OutboundDetail detail) {
+        List<OrderDetail> orderDetails = StreamUtil.of(orderMapper.selectOrderDetailByProductId(detail.getProductId()))
+                .sorted(Comparator.comparing(OrderDetail::getId))
+                .collect(Collectors.toList());
+        for (OrderDetail orderDetail : orderDetails) {
+            if (detail.getCount() <= 0) {
+                break;
+            }
+            if (orderDetail.getPreOutCount() <= detail.getCount()) {
+                detail.setCount(detail.getCount() - orderDetail.getPreOutCount());
+                orderDetail.setPreOutCount(0.0);
+            } else {
+                orderDetail.setPreOutCount(orderDetail.getPreOutCount() - detail.getCount());
+                detail.setCount(0.0);
+            }
+            orderMapper.updateOrderDetail(orderDetail);
+        }
+
+
     }
 
     @Transactional

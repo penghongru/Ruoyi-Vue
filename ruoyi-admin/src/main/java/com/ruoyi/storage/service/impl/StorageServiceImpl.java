@@ -1,11 +1,16 @@
 package com.ruoyi.storage.service.impl;
 
+import java.util.Comparator;
 import java.util.List;
 
+import com.ruoyi.order.domain.OrderDetail;
+import com.ruoyi.order.domain.PurchaseDetail;
+import com.ruoyi.order.mapper.PurchaseMapper;
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
 
 import java.util.ArrayList;
+import java.util.stream.Collectors;
 
 import com.ruoyi.common.utils.StringUtils;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,6 +33,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class StorageServiceImpl implements IStorageService {
     @Resource
     private StorageMapper storageMapper;
+    @Resource
+    private PurchaseMapper purchaseMapper;
 
     /**
      * 查询入库
@@ -60,9 +67,37 @@ public class StorageServiceImpl implements IStorageService {
     @Transactional
     @Override
     public int insertStorage(Storage storage) {
+        reactPurchase(storage);
         int rows = storageMapper.insertStorage(storage);
         insertStorageDetail(storage);
         return rows;
+    }
+
+    @Transactional
+    public void reactPurchase(Storage storage) {
+        StreamUtil.of(storage.getStorageDetailList())
+                .forEach(this::reactPurchase);
+
+    }
+
+    @Transactional
+    public void reactPurchase(StorageDetail detail) {
+        List<PurchaseDetail> purchaseDetails = StreamUtil.of(purchaseMapper.selectPurchaseDetailByProductId(detail.getProductId()))
+                .sorted(Comparator.comparing(PurchaseDetail::getId))
+                .collect(Collectors.toList());
+        for (PurchaseDetail purchaseDetail : purchaseDetails) {
+            if (detail.getCount() <= 0) {
+                break;
+            }
+            if (purchaseDetail.getPreInCount() <= detail.getCount()) {
+                detail.setCount(detail.getCount() - purchaseDetail.getPreInCount());
+                purchaseDetail.setPreInCount(0.0);
+            } else {
+                purchaseDetail.setPreInCount(purchaseDetail.getPreInCount() - detail.getCount());
+                detail.setCount(0.0);
+            }
+            purchaseMapper.updatePurchaseDetail(purchaseDetail);
+        }
     }
 
     @Transactional

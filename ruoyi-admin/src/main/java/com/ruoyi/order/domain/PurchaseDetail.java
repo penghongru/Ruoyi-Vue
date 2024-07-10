@@ -40,19 +40,19 @@ public class PurchaseDetail extends
      * 数量
      */
     @Excel(name = "数量")
-    private Long count;
+    private Double count;
 
     /**
      * 待入库数量
      */
     @Excel(name = "待入库数量")
-    private Long preInCount;
+    private Double preInCount;
 
     /**
      * 总价
      */
     @Excel(name = "总价")
-    private Long totalPrice;
+    private Double totalPrice;
 
     /**
      * 交货日期
@@ -163,27 +163,27 @@ public class PurchaseDetail extends
         return purchaseNo;
     }
 
-    public void setCount(Long count) {
+    public void setCount(Double count) {
         this.count = count;
     }
 
-    public Long getCount() {
+    public Double getCount() {
         return count;
     }
 
-    public void setPreInCount(Long preInCount) {
+    public void setPreInCount(Double preInCount) {
         this.preInCount = preInCount;
     }
 
-    public Long getPreInCount() {
+    public Double getPreInCount() {
         return preInCount;
     }
 
-    public void setTotalPrice(Long totalPrice) {
+    public void setTotalPrice(Double totalPrice) {
         this.totalPrice = totalPrice;
     }
 
-    public Long getTotalPrice() {
+    public Double getTotalPrice() {
         return totalPrice;
     }
 
