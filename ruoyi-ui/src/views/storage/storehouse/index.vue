@@ -192,6 +192,17 @@
               <el-input-number v-model="scope.row.count" placeholder="请输入数量"/>
             </template>
           </el-table-column>
+          <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+            <template slot-scope="scope">
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-edit"
+                @click="onDeliveryClick(scope.row)"
+              >配货
+              </el-button>
+            </template>
+          </el-table-column>
         </el-table>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -203,16 +214,129 @@
     <el-dialog title="选择商品" :visible.sync="productSelect.open" width="80vw" append-to-body>
       <product :single-select="true" @onSingleSelect="onProductResponse"/>
     </el-dialog>
+    <!-- 添加配货对话框 -->
+    <el-dialog title="配货" :visible.sync="deliveryInsert.open" width="80vw" append-to-body>
+      <el-form ref="form" :model="deliverForm" :rules="rules" label-width="100px">
+        <el-row :gutter="20">
+          <el-col :span="6">
+            <el-form-item label="配货日期" prop="distributionDate">
+              <el-date-picker clearable
+                              v-model="deliverForm.distributionDate"
+                              type="date"
+                              value-format="yyyy-MM-dd"
+                              placeholder="请选择配货日期">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="仓库" prop="storehouseName">
+              <div>
+                <el-input v-model="deliverForm.storehouseName" placeholder="请选择仓库" disabled/>
+              </div>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="订单编号" prop="orderNo">
+              <div @click="onOrderSelectClick(deliverForm)">
+                <el-input v-model="deliverForm.orderNo" placeholder="请选择订单" readonly/>
+              </div>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="配货方式" prop="distributionType">
+              <el-select v-model="deliverForm.distributionType" placeholder="请选择配货方式">
+                <el-option
+                  v-for="dict in dict.type.ym_distribution_deliver_method"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="负责人" prop="responseName">
+              <div @click="onResponseSelectClick(deliverForm)">
+                <el-input v-model="deliverForm.responseName" placeholder="请选择负责人" readonly/>
+              </div>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="商品" prop="productId">
+              <div>
+                <el-input v-model="deliverForm.productId" placeholder="请选择商品" disabled/>
+              </div>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="店铺SKU" prop="storeSku">
+              <el-input v-model="deliverForm.storeSku" placeholder="请输入店铺SKU" disabled/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="sku" prop="sku">
+              <el-input v-model="deliverForm.sku" placeholder="请输入sku" disabled/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="商品编号" prop="productNo">
+              <el-input v-model="deliverForm.productNo" placeholder="请输入商品编号" disabled/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="正规JAN" prop="jan">
+              <el-input v-model="deliverForm.jan" placeholder="请输入正规JAN" disabled/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="单价" prop="unitPrice">
+              <el-input-number v-model="deliverForm.unitPrice" placeholder="请输入单价" disabled/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="库存" prop="count">
+              <el-input-number v-model="deliverForm.stock" placeholder="请输入数量" disabled/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="数量" prop="count">
+              <el-input-number v-model="deliverForm.count" placeholder="请输入数量"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="备注" prop="remark">
+              <el-input v-model="deliverForm.remark" type="textarea" placeholder="请输入内容"/>
+            </el-form-item>
+          </el-col>
+        </el-row>
+      </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button type="primary" @click="submitDeliveryForm">确 定</el-button>
+        <el-button @click="deliveryCancel">取 消</el-button>
+      </div>
+    </el-dialog>
+    <!-- 选择订单对话框 -->
+    <el-dialog title="选择订单" :visible.sync="orderSelect.open" width="80vw" append-to-body>
+      <order :single-select="true" @onSingleSelect="onOrderResponse"/>
+    </el-dialog>
+
+    <!-- 选择负责人对话框 -->
+    <el-dialog title="选择负责人" :visible.sync="responseSelect.open" width="80vw" append-to-body>
+      <user :single-select="true" @onSingleSelect="onResponseResponse"/>
+    </el-dialog>
   </div>
 </template>
 
 <script>
-import {listStorehouse, getStorehouse, delStorehouse, addStorehouse, updateStorehouse} from "@/api/storage/storehouse";
+import {addStorehouse, delStorehouse, getStorehouse, listStorehouse, updateStorehouse} from "@/api/storage/storehouse";
 import Product from "@/views/doc/product/index.vue";
+import User from "@/views/system/user/index.vue";
+import Order from "@/views/order/order/index.vue";
+import {addDistribution, updateDistribution} from "@/api/distribution/distribution";
 
 export default {
   name: "Storehouse",
-  components: {Product},
+  components: {Order, User, Product},
   props: {
     // 数量限制
     singleSelect: {
@@ -220,8 +344,20 @@ export default {
       default: false,
     },
   },
+  dicts: ['ym_distribution_deliver_method'],
   data() {
     return {
+      responseSelect: {
+        open: false,
+        current: {},
+      },
+      orderSelect: {
+        open: false,
+        current: {},
+      },
+      deliveryInsert: {
+        open: false,
+      },
       productSelect: {
         open: false,
         current: {},
@@ -257,6 +393,7 @@ export default {
         contractPerson: null,
         contractPhone: null,
       },
+      deliverForm: {},
       // 表单参数
       form: {},
       // 表单校验
@@ -274,6 +411,69 @@ export default {
     this.getList();
   },
   methods: {
+    // 取消按钮
+    deliveryCancel() {
+      this.deliveryInsert.open = false;
+      this.deliverReset();
+    },
+    /** 提交按钮 */
+    submitDeliveryForm() {
+      this.$refs["form"].validate(valid => {
+        if (valid) {
+          if (this.deliverForm.id != null) {
+            updateDistribution(this.deliverForm).then(response => {
+              this.$modal.msgSuccess("修改成功");
+              this.deliveryInsert.open = false;
+              this.getList();
+            });
+          } else {
+            addDistribution(this.deliverForm).then(response => {
+              this.$modal.msgSuccess("新增成功");
+              this.deliveryInsert.open = false;
+              this.getList();
+            });
+          }
+        }
+      });
+    },
+    onDeliveryClick(row) {
+      this.deliverReset();
+      this.deliverForm.storehouseId = this.form.id;
+      this.deliverForm.storehouseName = this.form.name;
+      this.deliverForm.distributionType = row.distributionType;
+      this.deliverForm.categoryName = row.categoryName;
+      this.deliverForm.productId = row.id;
+      this.deliverForm.img = row.img;
+      this.deliverForm.jan = row.jan;
+      this.deliverForm.productNo = row.productNo;
+      this.deliverForm.sku = row.sku;
+      this.deliverForm.storeSku = row.storeSku;
+      this.deliverForm.typeId = row.typeId;
+      this.deliverForm.typeName = row.typeName;
+      this.deliverForm.unitPrice = row.unitPrice;
+      this.deliverForm.year = row.year;
+      this.deliverForm.stock = row.count;
+      this.deliverForm.count = 0;
+      this.deliveryInsert.open = true;
+    },
+    onOrderSelectClick(row) {
+      this.orderSelect.current = row;
+      this.orderSelect.open = true;
+    },
+    onOrderResponse(data) {
+      this.orderSelect.current.orderId = data.id;
+      this.orderSelect.current.orderNo = data.orderNo;
+      this.orderSelect.open = false;
+    },
+    onResponseSelectClick(row) {
+      this.responseSelect.current = row;
+      this.responseSelect.open = true;
+    },
+    onResponseResponse(data) {
+      this.responseSelect.current.responseId = data.userId;
+      this.responseSelect.current.responseName = data.nickName;
+      this.responseSelect.open = false;
+    },
     onProductSelectClick(row) {
       this.productSelect.current = row;
       this.productSelect.open = true;
@@ -306,6 +506,38 @@ export default {
     cancel() {
       this.open = false;
       this.reset();
+    },
+    // 表单重置
+    deliverReset() {
+      this.deliverForm = {
+        id: null,
+        storehouseId: null,
+        storehouseName: null,
+        orderId: null,
+        orderNo: null,
+        distributionType: null,
+        responseId: null,
+        responseName: null,
+        productId: null,
+        storeSku: null,
+        sku: null,
+        productNo: null,
+        jan: null,
+        unitPrice: null,
+        year: null,
+        typeId: null,
+        typeName: null,
+        categoryId: null,
+        categoryName: null,
+        img: null,
+        count: null,
+        remark: null,
+        createBy: null,
+        createTime: null,
+        updateBy: null,
+        updateTime: null
+      };
+      this.resetForm("form");
     },
     // 表单重置
     reset() {
