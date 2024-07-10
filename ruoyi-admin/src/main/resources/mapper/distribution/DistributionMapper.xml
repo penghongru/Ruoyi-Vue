@@ -6,6 +6,7 @@
 
     <resultMap type="Distribution" id="DistributionResult">
         <result property="id" column="id"/>
+        <result property="distributionDate" column="distribution_date"/>
         <result property="storehouseId" column="storehouse_id"/>
         <result property="storehouseName" column="storehouse_name"/>
         <result property="orderId" column="order_id"/>
@@ -35,6 +36,7 @@
 
     <sql id="selectDistributionVo">
         select id,
+               distribution_date,
                storehouse_id,
                storehouse_name,
                order_id,
@@ -66,6 +68,7 @@
     <select id="selectDistributionList" parameterType="Distribution" resultMap="DistributionResult">
         <include refid="selectDistributionVo"/>
         <where>
+            <if test="distributionDate != null ">and distribution_date = #{distributionDate}</if>
             <if test="storehouseId != null ">and storehouse_id = #{storehouseId}</if>
             <if test="storehouseName != null  and storehouseName != ''">and storehouse_name like concat('%', #{storehouseName}, '%')</if>
             <if test="orderId != null ">and order_id = #{orderId}</if>
@@ -98,6 +101,7 @@
     <insert id="insertDistribution" parameterType="Distribution" useGeneratedKeys="true" keyProperty="id">
         insert into ym_distribution
         <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="distributionDate != null">distribution_date,</if>
             <if test="storehouseId != null">storehouse_id,</if>
             <if test="storehouseName != null">storehouse_name,</if>
             <if test="orderId != null">order_id,</if>
@@ -125,6 +129,7 @@
             <if test="updateTime != null">update_time,</if>
         </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="distributionDate != null">#{distributionDate},</if>
             <if test="storehouseId != null">#{storehouseId},</if>
             <if test="storehouseName != null">#{storehouseName},</if>
             <if test="orderId != null">#{orderId},</if>
@@ -156,6 +161,7 @@
     <update id="updateDistribution" parameterType="Distribution">
         update ym_distribution
         <trim prefix="SET" suffixOverrides=",">
+            <if test="distributionDate != null">distribution_date = #{distributionDate},</if>
             <if test="storehouseId != null">storehouse_id = #{storehouseId},</if>
             <if test="storehouseName != null">storehouse_name = #{storehouseName},</if>
             <if test="orderId != null">order_id = #{orderId},</if>

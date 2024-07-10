@@ -112,6 +112,11 @@
 
     <el-table v-loading="loading" :data="distributionList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center"/>
+      <el-table-column label="配货日期" align="center" prop="distributionDate" width="180">
+        <template slot-scope="scope">
+          <span>{{ parseTime(scope.row.distributionDate, '{y}-{m}-{d}') }}</span>
+        </template>
+      </el-table-column>
       <el-table-column label="仓库" align="center" prop="storehouseName"/>
       <el-table-column label="订单编号" align="center" prop="orderNo"/>
       <el-table-column label="配货方式" align="center" prop="distributionType">
@@ -161,6 +166,16 @@
     <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
+          <el-col :span="6">
+            <el-form-item label="配货日期" prop="distributionDate">
+              <el-date-picker clearable
+                              v-model="form.distributionDate"
+                              type="date"
+                              value-format="yyyy-MM-dd"
+                              placeholder="请选择配货日期">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
           <el-col :span="6">
             <el-form-item label="仓库" prop="storehouseName">
               <div @click="onStorehouseSelectClick(form)">

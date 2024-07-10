@@ -159,7 +159,7 @@ create table ym_order_detail
 (
     id            bigint(20)  not null auto_increment comment '主键id',
     order_id      bigint(20)  not null comment '订单id',
-    product_id bigint(20) not null comment '商品id',
+    product_id    bigint(20) not null comment '商品id',
     store_sku     varchar(64) not null default '' comment '店铺SKU',
     sku           varchar(64) not null default '' comment 'sku',
     product_no    varchar(64) not null default '' comment '商品编号',
@@ -249,7 +249,7 @@ create table ym_purchase_detail
     total_price   double      not null default 0.0 comment '总价',
     delivery_date datetime    not null comment '交货日期',
     status        varchar(4)           default '' comment '状态',
-    product_id bigint(20) not null comment '商品id',
+    product_id   bigint(20) not null comment '商品id',
     store_sku     varchar(64) not null default '' comment '店铺SKU',
     sku           varchar(64) not null default '' comment 'sku',
     product_no    varchar(64) not null default '' comment '商品编号',
@@ -377,6 +377,7 @@ drop table if exists ym_distribution;
 create table ym_distribution
 (
     id                bigint(20)  not null auto_increment comment '主键id',
+    distribution_date datetime not null comment '配货日期',
     storehouse_id     bigint(20)  not null comment '仓库id',
     storehouse_name   varchar(64)          default '' comment '仓库名称',
     order_id          bigint(20)  not null comment '订单id',
