@@ -125,6 +125,11 @@
         from ym_storage
         where create_time between #{startDate} and #{endDate}
     </select>
+    <select id="sumProductStorage" resultType="java.lang.Double">
+        select sum(count)
+        from ym_storage_detail
+        where product_id = #{productId}
+    </select>
 
     <insert id="insertStorage" parameterType="Storage" useGeneratedKeys="true" keyProperty="id">
         insert into ym_storage

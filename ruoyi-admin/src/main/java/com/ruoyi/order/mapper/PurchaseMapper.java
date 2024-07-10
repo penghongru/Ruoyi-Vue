@@ -2,6 +2,8 @@ package com.ruoyi.order.mapper;
 
 import java.util.Date;
 import java.util.List;
+
+import com.ruoyi.business.domain.BusinessStatisticsQuery;
 import com.ruoyi.order.domain.Purchase;
 import com.ruoyi.order.domain.PurchaseDetail;
 import org.apache.ibatis.annotations.Param;
@@ -91,4 +93,6 @@ public interface PurchaseMapper {
     int updatePurchaseDetail(PurchaseDetail purchaseDetail);
 
     int countIncrease(@Param("startDate") Date startDate, @Param("endDate") Date endDate);
+
+    List<PurchaseDetail> selectPurchaseDetailByProductIdBetweenDate(BusinessStatisticsQuery query);
 }

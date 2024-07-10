@@ -88,4 +88,6 @@ public interface OutboundMapper {
     int deleteOutboundDetailByOutboundId(Long id);
 
     int countIncrease(@Param("startDate") Date startDate, @Param("endDate") Date endDate);
+
+    Double sumProductOutbound(@Param("productId") Long productId);
 }

@@ -88,4 +88,6 @@ public interface StorageMapper {
     int deleteStorageDetailByStorageId(Long id);
 
     int countIncrease(@Param("startDate") Date startDate, @Param("endDate") Date endDate);
+
+    Double sumProductStorage(@Param("productId") Long productId);
 }

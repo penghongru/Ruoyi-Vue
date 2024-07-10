@@ -7,3 +7,12 @@ export function indexStatistics() {
     method: 'get',
   })
 }
+
+// 查询配货列表
+export function businessStatistics(query) {
+  return request({
+    url: '/index/business/statistics',
+    method: 'post',
+    data: query
+  })
+}

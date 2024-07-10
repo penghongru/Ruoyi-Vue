@@ -21,6 +21,32 @@
     <resultMap id="PurchasePurchaseDetailResult" type="Purchase" extends="PurchaseResult">
         <collection property="purchaseDetailList" notNullColumn="sub_id" javaType="java.util.List" resultMap="PurchaseDetailResult"/>
     </resultMap>
+    <resultMap type="PurchaseDetail" id="PurchaseDetailRes">
+        <result property="id" column="id"/>
+        <result property="purchaseId" column="purchase_id"/>
+        <result property="purchaseNo" column="purchase_no"/>
+        <result property="count" column="count"/>
+        <result property="preInCount" column="pre_in_count"/>
+        <result property="totalPrice" column="total_price"/>
+        <result property="deliveryDate" column="delivery_date"/>
+        <result property="status" column="status"/>
+        <result property="productId" column="product_id"/>
+        <result property="storeSku" column="store_sku"/>
+        <result property="sku" column="sku"/>
+        <result property="productNo" column="product_no"/>
+        <result property="jan" column="jan"/>
+        <result property="unitPrice" column="unit_price"/>
+        <result property="year" column="year"/>
+        <result property="typeId" column="type_id"/>
+        <result property="typeName" column="type_name"/>
+        <result property="categoryId" column="category_id"/>
+        <result property="categoryName" column="category_name"/>
+        <result property="img" column="img"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
 
     <resultMap type="PurchaseDetail" id="PurchaseDetailResult">
         <result property="id" column="sub_id"/>
@@ -126,6 +152,17 @@
         select count(0)
         from ym_purchase
         where create_time between #{startDate} and #{endDate}
+    </select>
+    <select id="selectPurchaseDetailByProductIdBetweenDate" parameterType="businessStatisticsQuery" resultMap="PurchaseDetailRes">
+        select *
+        from ym_purchase_detail
+        <where>
+            <if test="productId != '' and productId != null">
+                product_id = #{productId}
+            </if>
+            <if test="startDate != null ">and create_time &gt; #{startDate}</if>
+            <if test="endDate != null ">and create_time &lt; #{endDate}</if>
+        </where>
     </select>
 
     <insert id="insertPurchase" parameterType="Purchase" useGeneratedKeys="true" keyProperty="id">

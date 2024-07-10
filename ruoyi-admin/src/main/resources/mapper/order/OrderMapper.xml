@@ -50,6 +50,31 @@
         <result property="updateTime" column="sub_update_time"/>
     </resultMap>
 
+    <resultMap type="OrderDetail" id="OrderDetailRes">
+        <result property="id" column="id"/>
+        <result property="orderId" column="order_id"/>
+        <result property="productId" column="product_id"/>
+        <result property="storeSku" column="store_sku"/>
+        <result property="sku" column="sku"/>
+        <result property="productNo" column="product_no"/>
+        <result property="jan" column="jan"/>
+        <result property="unitPrice" column="unit_price"/>
+        <result property="year" column="year"/>
+        <result property="typeId" column="type_id"/>
+        <result property="typeName" column="type_name"/>
+        <result property="categoryId" column="category_id"/>
+        <result property="categoryName" column="category_name"/>
+        <result property="img" column="img"/>
+        <result property="count" column="count"/>
+        <result property="preOutCount" column="pre_out_count"/>
+        <result property="status" column="status"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+
     <sql id="selectOrderVo">
         select id,
                order_date,
@@ -136,6 +161,17 @@
         select count(0)
         from ym_order
         where create_time between #{startDate} and #{endDate}
+    </select>
+    <select id="selectOrderDetailByProductIdBetweenDate" parameterType="businessStatisticsQuery" resultMap="OrderDetailRes">
+        select *
+        from ym_order_detail
+        <where>
+            <if test="productId != '' and productId != null">
+                product_id = #{productId}
+            </if>
+            <if test="startDate != null ">and create_time &gt; #{startDate}</if>
+            <if test="endDate != null ">and create_time &lt; #{endDate}</if>
+        </where>
     </select>
 
     <insert id="insertOrder" parameterType="Order" useGeneratedKeys="true" keyProperty="id">

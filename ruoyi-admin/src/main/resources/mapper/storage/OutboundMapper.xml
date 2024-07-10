@@ -137,6 +137,11 @@
         from ym_outbound
         where create_time between #{startDate} and #{endDate}
     </select>
+    <select id="sumProductOutbound" resultType="java.lang.Double">
+        select sum(count)
+        from ym_outbound_detail
+        where product_id = #{productId}
+    </select>
 
     <insert id="insertOutbound" parameterType="Outbound" useGeneratedKeys="true" keyProperty="id">
         insert into ym_outbound
