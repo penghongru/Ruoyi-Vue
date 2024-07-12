@@ -109,6 +109,8 @@
       <el-table-column align="center" label="No." prop="receiveBillId"/>
       <el-table-column label="收款账户" align="center" prop="receiveAccount" width="200"/>
       <el-table-column label="付款公司名称" align="center" prop="companyName" width="200"/>
+
+      <el-table-column align="center" label="付款人银行账户" prop="payingBank" width="200"/>
       <el-table-column label="收款单状态" align="center" prop="receiveStatus">
         <template v-slot="scope">
           <dict-tag :options="dict.type.jiayuhua_receive_status" :value="scope.row.receiveStatus"/>
@@ -196,12 +198,18 @@
               <div @click="selectPaymentClick('0')">
                 <el-input
                   v-model="form.companyName"
-                  placeholder="请选择付款账户名称"
+                  placeholder="请选择付款名称"
                   clearable
                   readonly
                   @keyup.enter.native="handleQuery"
                 />
               </div>
+            </el-form-item>
+          </el-col>
+
+          <el-col :span="6">
+            <el-form-item label="付款人账户" prop="payingBank">
+              <el-input v-model="form.payingBank" placeholder="请选择付款人账户"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -400,6 +408,7 @@ export default {
         documenterId: null,
         endDate: null,
         receiveStatus: null,
+        payingBank: null,//付款人银行账户
       },
       // 表单参数
       form: {},
@@ -458,6 +467,8 @@ export default {
         updateBy: null,
         updateTime: null,
         receiveStatus: null,
+        payingBank: null,
+
       };
       this.resetForm("form");
     },
@@ -571,15 +582,16 @@ export default {
     },
 
     selectPaymentList(row) {
+      console.log('row', row)
       if (this.select.input) {
         this.form.companyId = row.companyId;
         this.form.companyName = row.companyName;
-
+        this.form.payingBank = row.bankAccount;
       }
       if (this.select.query) {
         this.queryParams.companyId = row.companyId;
         this.queryParams.companyName = row.companyName;
-
+        this.queryParams.payingBank = row.bankAccount;
       }
       this.dialog.selectPayment = false;
       this.select.input = false;

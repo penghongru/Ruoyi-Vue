@@ -147,6 +147,10 @@
       <el-table-column label="销售客户磅" align="center" prop="salesCustomerPound" width="180"/>
       <el-table-column label="合同商品数量" align="center" prop="contractProductCount" width="180"/>
       <el-table-column label="目的港磅" align="center" prop="destinationPound" width="180"/>
+      <el-table-column align="center" label="箱数" prop="cartonNumber"></el-table-column>
+      <!--      <el-table-column label="港磅数量" align="center" prop="portPoundTotal"></el-table-column>-->
+      <!--      <el-table-column label="销售磅数量" align="center" prop="salesPoundTotal"></el-table-column>-->
+      <!--      <el-table-column label="库磅数量" align="center" prop="storagePoundTotal"></el-table-column>-->
       <el-table-column label="送货方式" align="center" prop="deliveryMethod" width="180">
         <template v-slot="scope">
           <dict-tag :options="dict.type.jiayuhua_delivery_method" :value="scope.row.deliveryMethod"/>
@@ -406,17 +410,11 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="结算磅" prop="settlementPoundType">
-              <el-select v-model="form.settlementPoundType" clearable>
-                <el-option
-                  v-for="dict in dict.type.jiayuhua_settlement_pound_type"
-                  :key="dict.value"
-                  :label="dict.label"
-                  :value="dict.value"
-                />
-              </el-select>
+            <el-form-item label="箱数" prop="cartonNumber">
+              <el-input v-model="form.cartonNumber" placeholder="清输入箱数"/>
             </el-form-item>
           </el-col>
+
 
         </el-row>
         <el-row :gutter="20">
@@ -440,6 +438,18 @@
               <el-input-number v-model="form.storagePoundTotal"
                                :controls="false"
                                :disabled="true"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="结算磅" prop="settlementPoundType">
+              <el-select v-model="form.settlementPoundType" clearable>
+                <el-option
+                  v-for="dict in dict.type.jiayuhua_pound_type"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                />
+              </el-select>
             </el-form-item>
           </el-col>
         </el-row>
@@ -656,6 +666,7 @@ import {
   addReceiptOriginId
 } from "@/api/business/receive_bill";
 import outboundOrder from "@/views/business/outbound_order/index.vue";
+import {listPound} from "@/api/business/pound";
 
 export default {
   name: "Sales_order",
@@ -707,7 +718,7 @@ export default {
     },
     CompanySalesData: Array,
   },
-  dicts: ['jiayuhua_sales_order_status', 'jiayuhua_delivery_method', 'jiayuhua_bill_status', 'jiayuhua_settlement_pound_type'],
+  dicts: ['jiayuhua_sales_order_status', 'jiayuhua_delivery_method', 'jiayuhua_bill_status', 'jiayuhua_pound_type'],
   data() {
     return {
       dialog: {
@@ -813,6 +824,7 @@ export default {
         salesPoundTotal: null,
         storagePoundTotal: null,
         settlementPoundType: null,
+        cartonNumber: null,//箱数
       },
       // 表单参数
       form: {},
@@ -863,7 +875,54 @@ export default {
     },
     CompanySalesData(val) {
       this.sales_orderList = val
-    }
+    },
+    containerList: {
+      handler(newVal, oldVal) {
+        let deliveryPound = 0 //出库磅数据
+        let warehousePound = 0 //入库磅数据
+        let salesPoundTotal = 0 //销售磅
+        let storagePoundTotal = 0 //南方港磅
+        let portPoundTotal = 0//北方港磅
+        for (let i = 0; i < newVal.length; i++) {
+          let queryParams = {
+            containerId: newVal[i].containerId,
+            containerNo: newVal[i].containerNo,
+            pageNum: 1,
+            pageSize: 1000,
+          }
+          listPound(queryParams).then(response => {
+            const poundList = response.rows;
+            console.log('poundList', poundList)
+            for (let j = 0; j < poundList.length; j++) {
+              // console.log(poundList[j])
+              if (poundList[j].poundType === '0') {
+                deliveryPound += Number(poundList[j].poundWeight)
+              } else if (poundList[j].poundType === '1') {
+                warehousePound += Number(poundList[j].poundWeight)
+              } else if (poundList[j].poundType === '2') {
+                storagePoundTotal += Number(poundList[j].poundWeight)
+              } else if (poundList[j].poundType === '3') {
+                portPoundTotal += Number(poundList[j].poundWeight)
+              } else if (poundList[j].poundType === '4') {
+                salesPoundTotal += Number(poundList[j].poundWeight)
+              } else {
+                return
+              }
+            }
+            //库磅
+            this.form.storagePoundTotal = deliveryPound.toFixed(2)
+            //销售磅数量
+            this.form.salesPoundTotal = salesPoundTotal.toFixed(2)
+            //港磅数量
+            this.form.portPoundTotal = portPoundTotal.toFixed(2)
+            // this.form.warehousePound = warehousePound.toFixed(2)
+            // this.form.storagePoundTotal = storagePoundTotal.toFixed(2)
+          });
+        }
+
+      },
+      deep: true
+    },
 
   },
 
@@ -930,6 +989,7 @@ export default {
         salesPoundTotal: null,
         storagePoundTotal: null,
         settlementPoundType: null,
+        cartonNumber: null,
 
       };
       this.resetForm("form");
@@ -980,51 +1040,53 @@ export default {
       this.markRest();
       const salesOrderId = row.salesOrderId || this.ids;
       getSales_order(salesOrderId).then(response => {
-        this.form = response.data;
-        this.containerList = response.data.containers;
-        this.purchaseOrdersList = response.data.purchaseOrders;
-        this.transportList = response.data.transports;
+        let _that = this
+        _that.form = response.data;
+        console.log('form', _that.form)
+        _that.containerList = response.data.containers;
+        _that.purchaseOrdersList = response.data.purchaseOrders;
+        _that.transportList = response.data.transports;
         // 如果rankInfo字段不存在，则将所有字段标记为已修改状态
-        if (!this.form.rankInfo) {
+        if (!_that.form.rankInfo) {
           this.markRest();
         } else {
           // 将字符串类型的rankInfo字段解析为JSON对象，并将所有字段标记为已分配状态
-          this.markAssign(JSON.parse(this.form.rankInfo));
+          this.markAssign(JSON.parse(_that.form.rankInfo));
         }
 
         // 如果feeInfo字段不存在，则将默认的费用信息列表赋值给费用信息组件
 
-        if (JSON.parse(this.form.feeInfo) === null || JSON.parse(this.form.feeInfo).length === 0) {
+        if (JSON.parse(_that.form.feeInfo) === null || JSON.parse(_that.form.feeInfo).length === 0) {
           this.$nextTick(() => {
-            this.$refs.feeInfo.setFeeInfoList(this.defaultFeeInfoList);
+            this.$refs.feeInfo.setFeeInfoList(_that.defaultFeeInfoList);
             this.$refs.CalculateExpenseRef.setSumFeeInfos(null);
           });
         } else {
           // 将字符串类型的feeInfo字段解析为JSON对象，并赋值给费用信息组件
-          this.$nextTick(() => {
-            this.$refs.feeInfo.setFeeInfoList(JSON.parse(this.form.feeInfo));
-            this.$refs.CalculateExpenseRef.setSumFeeInfos(this.form.sumFeeInfos);
+          _that.$nextTick(() => {
+            this.$refs.feeInfo.setFeeInfoList(JSON.parse(_that.form.feeInfo));
+            this.$refs.CalculateExpenseRef.setSumFeeInfos(_that.form.sumFeeInfos);
           });
         }
 
-        if (JSON.parse(this.form.salesFeeInfo) === null || JSON.parse(this.form.salesFeeInfo).length === 0) {
+        if (JSON.parse(_that.form.salesFeeInfo) === null || JSON.parse(_that.form.salesFeeInfo).length === 0) {
           this.$nextTick(() => {
-            this.$refs.salesFeeInfoRef.setFeeInfoList(this.defaultFeeSalesInfoList);
+            this.$refs.salesFeeInfoRef.setFeeInfoList(_that.defaultFeeSalesInfoList);
             this.$refs.sumSalesFeeInfosRef.setSumFeeInfos(null);
           });
         } else {
           // 将字符串类型的salesFeeInfo字段解析为JSON对象，并赋值给销售费用信息组件
           this.$nextTick(() => {
-            this.$refs.salesFeeInfoRef.setFeeInfoList(JSON.parse(this.form.salesFeeInfo));
-            this.$refs.sumSalesFeeInfosRef.setSumFeeInfos(this.form.sumSalesFeeInfos);
+            this.$refs.salesFeeInfoRef.setFeeInfoList(JSON.parse(_that.form.salesFeeInfo));
+            this.$refs.sumSalesFeeInfosRef.setSumFeeInfos(_that.form.sumSalesFeeInfos);
           });
         }
 
 
-        this.ButtonState.paymentSlip = false;
-        this.ButtonState.receiptSlip = false;
-        this.open = true;
-        this.assetInfoDetailTitle = '修改销售订单'
+        _that.ButtonState.paymentSlip = false;
+        _that.ButtonState.receiptSlip = false;
+        _that.open = true;
+        _that.assetInfoDetailTitle = '修改销售订单'
 
       });
     },
@@ -1032,36 +1094,44 @@ export default {
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
-          //this.form.feeInfo = JSON.stringify(this.$refs.feeInfo.getFeeInfo());
-          //this.form.salesFeeInfo = JSON.stringify(this.$refs.salesFeeInfoRef.getFeeInfo());
-          let feeInfo = this.$refs.feeInfo.validationFeeInfoParameter()
+          let feeInfo = this.$refs.feeInfo.validationFeeInfoParameter();
           if (feeInfo.success) {
-            this.form.feeInfo = JSON.stringify(this.$refs.feeInfo.getFeeInfo());
+            let feeInfoValue = this.$refs.feeInfo.getFeeInfo();
+            if (feeInfoValue) {
+              this.form.feeInfo = JSON.stringify(feeInfoValue);
+            } else {
+              return this.$modal.alertError('费用信息页签里不存在费用信息');
+            }
           } else {
-            return this.$modal.alertError('费用信息页签里' + feeInfo.msg)
+            return this.$modal.alertError('费用信息页签里' + feeInfo.msg);
           }
 
-          let salesFeeInfo = this.$refs.salesFeeInfoRef.validationFeeInfoParameter()
+          let salesFeeInfo = this.$refs.salesFeeInfoRef.validationFeeInfoParameter();
           if (salesFeeInfo.success) {
-            this.form.salesFeeInfo = JSON.stringify(this.$refs.salesFeeInfoRef.getFeeInfo());
+            let salesFeeInfoValue = this.$refs.salesFeeInfoRef.getFeeInfo();
+            if (salesFeeInfoValue) {
+              this.form.salesFeeInfo = JSON.stringify(salesFeeInfoValue);
+            } else {
+              return this.$modal.alertError('费用收入页签里不存在费用信息');
+            }
           } else {
-            return this.$modal.alertError('费用收入页签里' + salesFeeInfo.msg)
+            return this.$modal.alertError('费用收入页签里' + salesFeeInfo.msg);
           }
 
 
-          this.form.rankInfo = JSON.stringify(this.markList)
-          if (this.form.salesOrderId != null) {
+          this.form.rankInfo = JSON.stringify(this.markList);
+          if (this.form.salesOrderId) {
             updateSales_order(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");
               this.open = false;
-              this.dataReset()
+              this.dataReset();
               this.getList();
             });
           } else {
             addSales_order(this.form).then(response => {
               this.$modal.msgSuccess("新增成功");
               this.open = false;
-              this.dataReset()
+              this.dataReset();
               this.getList();
             });
           }
@@ -1116,6 +1186,7 @@ export default {
 
     SelectContainerList(data) {
       this.form.containers = data
+      this.containerList = data
     },
 
     SelectOutboundOrderList(data) {
