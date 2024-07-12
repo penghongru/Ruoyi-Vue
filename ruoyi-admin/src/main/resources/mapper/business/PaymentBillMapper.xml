@@ -8,6 +8,7 @@
         <result property="paymentBillId"    column="payment_bill_id"    />
         <result property="companyId"    column="company_id"    />
         <result property="companyName"    column="company_name"    />
+        <result property="payingBank"    column="paying_bank"    />
         <result property="paymentType"    column="payment_type"    />
         <result property="paymentStatus"    column="payment_status"    />
         <result property="paymentAccountId"    column="payment_account_id"    />
@@ -31,7 +32,7 @@
     </resultMap>
 
     <sql id="selectPaymentBillVo">
-        select payment_bill_id, company_id, company_name, payment_type, payment_status, payment_account_id, payment_account_name, receive_account, receive_account_owner, payment_method, documenter, origin_id, origin_name, total_amount, receive_amount, bill_status, bill_date, end_date, remark, create_by, create_time, update_by, update_time from jiayuhua_payment_bill
+        select payment_bill_id, company_id, company_name, paying_bank, payment_type, payment_status, payment_account_id, payment_account_name, receive_account, receive_account_owner, payment_method, documenter, origin_id, origin_name, total_amount, receive_amount, bill_status, bill_date, end_date, remark, create_by, create_time, update_by, update_time from jiayuhua_payment_bill
     </sql>
 
     <select id="selectPaymentBillList" parameterType="PaymentBill" resultMap="PaymentBillResult">
@@ -39,6 +40,7 @@
         <where>
             <if test="companyId != null "> and company_id = #{companyId}</if>
             <if test="companyName != null  and companyName != ''"> and company_name like concat('%', #{companyName}, '%')</if>
+            <if test="payingBank != null  and payingBank != ''"> and paying_bank = #{payingBank}</if>
             <if test="paymentType != null  and paymentType != ''"> and payment_type = #{paymentType}</if>
             <if test="paymentStatus != null  and paymentStatus != ''"> and payment_status = #{paymentStatus}</if>
             <if test="paymentAccountId != null "> and payment_account_id = #{paymentAccountId}</if>
@@ -68,6 +70,7 @@
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="companyId != null">company_id,</if>
             <if test="companyName != null">company_name,</if>
+            <if test="payingBank != null">paying_bank,</if>
             <if test="paymentType != null">payment_type,</if>
             <if test="paymentStatus != null">payment_status,</if>
             <if test="paymentAccountId != null">payment_account_id,</if>
@@ -92,6 +95,7 @@
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="companyId != null">#{companyId},</if>
             <if test="companyName != null">#{companyName},</if>
+            <if test="payingBank != null">#{payingBank},</if>
             <if test="paymentType != null">#{paymentType},</if>
             <if test="paymentStatus != null">#{paymentStatus},</if>
             <if test="paymentAccountId != null">#{paymentAccountId},</if>
@@ -120,6 +124,7 @@
         <trim prefix="SET" suffixOverrides=",">
             <if test="companyId != null">company_id = #{companyId},</if>
             <if test="companyName != null">company_name = #{companyName},</if>
+            <if test="payingBank != null">paying_bank = #{payingBank},</if>
             <if test="paymentType != null">payment_type = #{paymentType},</if>
             <if test="paymentStatus != null">payment_status = #{paymentStatus},</if>
             <if test="paymentAccountId != null">payment_account_id = #{paymentAccountId},</if>

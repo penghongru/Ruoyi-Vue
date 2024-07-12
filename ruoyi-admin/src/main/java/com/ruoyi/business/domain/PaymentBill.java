@@ -13,7 +13,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 付款单对象 jiayuhua_payment_bill
  *
  * @author hongru
- * @date 2024-05-09
+ * @date 2024-07-12
  */
 @ApiModel(value = "付款单")
 public class PaymentBill extends BaseEntity {
@@ -41,8 +41,12 @@ public class PaymentBill extends BaseEntity {
     @ApiModelProperty(value = "付款公司名称")
     private String companyName;
 
-    @Excel(name = "来源类型: 0-采购单;1-入库单;2-出库单;3-运输;4-销售;")
-    @ApiModelProperty(value = "来源类型: 0-采购单;1-入库单;2-出库单;3-运输;4-销售;")
+    @Excel(name = "付款银行")
+    @ApiModelProperty(value = "付款银行")
+    private String payingBank;
+
+    @Excel(name = "付款类型: 0-采购费用;1-仓库租金;2-入库费用;3-出库费用;4-陆运费用;5-海运费用;6-代订费用;7-港口费用")
+    @ApiModelProperty(value = "付款类型: 0-采购费用;1-仓库租金;2-入库费用;3-出库费用;4-陆运费用;5-海运费用;6-代订费用;7-港口费用")
     private String paymentType;
 
     @Excel(name = "付款单状态")
@@ -123,6 +127,13 @@ public class PaymentBill extends BaseEntity {
 
     public String getCompanyName() {
         return companyName;
+    }
+    public void setPayingBank(String payingBank) {
+        this.payingBank = payingBank;
+    }
+
+    public String getPayingBank() {
+        return payingBank;
     }
     public void setPaymentType(String paymentType) {
         this.paymentType = paymentType;
@@ -236,6 +247,7 @@ public class PaymentBill extends BaseEntity {
                 .append("paymentBillId", getPaymentBillId())
                 .append("companyId", getCompanyId())
                 .append("companyName", getCompanyName())
+                .append("payingBank", getPayingBank())
                 .append("paymentType", getPaymentType())
                 .append("paymentStatus", getPaymentStatus())
                 .append("paymentAccountId", getPaymentAccountId())
