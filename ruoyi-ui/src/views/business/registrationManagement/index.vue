@@ -531,10 +531,14 @@ export default {
     },
 
     addRandomNote(row){
-
+      if (row.addfakeNote===null||row.addfakeNote===undefined||row.addfakeNote===''){
+        this.$modal.msgError('请输入要增加的数据')
+        return
+      }
+      let fakeNote = row.fakeNote + row.addfakeNote
       let ques={
         playerId:row.playerId,
-        fakeNote:row.addfakeNote
+        fakeNote:fakeNote
       }
       updatePlayer(ques).then(response => {
         this.$modal.msgSuccess("增加成功");

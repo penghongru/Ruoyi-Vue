@@ -41,6 +41,7 @@
 	.background {
 		width: 100%;
 		height: 300px;
+		margin-top: -30px;
 		background-color: #3FE5FC;
 		background-size: contain;
 		background-repeat: no-repeat;

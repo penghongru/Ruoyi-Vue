@@ -44,6 +44,7 @@
 	page {
 		width: 100%;
 		height: 100%;
+		margin-top: -20px;
 		background-color: #F68902;
 	}
 </style>
