@@ -533,9 +533,9 @@
           <el-tab-pane label="费用统计" name="expenseStatistics">
             <CalculateExpense ref="CalculateExpenseRef"></CalculateExpense>
           </el-tab-pane>
-          <el-tab-pane label="应收货款" name="receiveFeeinfo">
-            <fee-edit ref="receiveFeeinfoRef" :fee-template="feeTemplate"/>
-          </el-tab-pane>
+          <!--          <el-tab-pane label="应收货款" name="receiveFeeinfo">-->
+          <!--            <fee-edit ref="receiveFeeinfoRef" :fee-template="feeTemplate"/>-->
+          <!--          </el-tab-pane>-->
 
         </el-tabs>
       </el-form>
