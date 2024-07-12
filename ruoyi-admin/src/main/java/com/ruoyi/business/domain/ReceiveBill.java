@@ -13,7 +13,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 收款单对象 jiayuhua_receive_bill
  *
  * @author hongru
- * @date 2024-05-09
+ * @date 2024-07-12
  */
 @ApiModel(value = "收款单")
 public class ReceiveBill extends BaseEntity {
@@ -83,6 +83,10 @@ public class ReceiveBill extends BaseEntity {
     @Excel(name = "收款截止日期", width = 30, dateFormat = "yyyy-MM-dd")
     @ApiModelProperty(value = "收款截止日期")
     private Date endDate;
+
+    @Excel(name = "付款人银行")
+    @ApiModelProperty(value = "付款人银行")
+    private String payingBank;
 
     public void setReceiveBillId(Long receiveBillId) {
         this.receiveBillId = receiveBillId;
@@ -196,6 +200,13 @@ public class ReceiveBill extends BaseEntity {
     public Date getEndDate() {
         return endDate;
     }
+    public void setPayingBank(String payingBank) {
+        this.payingBank = payingBank;
+    }
+
+    public String getPayingBank() {
+        return payingBank;
+    }
 
     @Override
     public String toString() {
@@ -216,6 +227,7 @@ public class ReceiveBill extends BaseEntity {
                 .append("documenter", getDocumenter())
                 .append("documenterId", getDocumenterId())
                 .append("endDate", getEndDate())
+                .append("payingBank", getPayingBank())
                 .append("remark", getRemark())
                 .append("createBy", getCreateBy())
                 .append("createTime", getCreateTime())

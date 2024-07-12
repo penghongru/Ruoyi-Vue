@@ -21,6 +21,7 @@
         <result property="documenter"    column="documenter"    />
         <result property="documenterId"    column="documenter_id"    />
         <result property="endDate"    column="end_date"    />
+        <result property="payingBank"    column="paying_bank"    />
         <result property="remark"    column="remark"    />
         <result property="createBy"    column="create_by"    />
         <result property="createTime"    column="create_time"    />
@@ -29,7 +30,7 @@
     </resultMap>
 
     <sql id="selectReceiveBillVo">
-        select receive_bill_id, origin_id, origin_name, company_id, company_name, receive_status, receive_account_id, receive_account, total_amount, receive_amount, bill_status, bill_date, receive_type, documenter, documenter_id, end_date, remark, create_by, create_time, update_by, update_time from jiayuhua_receive_bill
+        select receive_bill_id, origin_id, origin_name, company_id, company_name, receive_status, receive_account_id, receive_account, total_amount, receive_amount, bill_status, bill_date, receive_type, documenter, documenter_id, end_date, paying_bank, remark, create_by, create_time, update_by, update_time from jiayuhua_receive_bill
     </sql>
 
     <select id="selectReceiveBillList" parameterType="ReceiveBill" resultMap="ReceiveBillResult">
@@ -50,6 +51,7 @@
             <if test="documenter != null  and documenter != ''"> and documenter = #{documenter}</if>
             <if test="documenterId != null "> and documenter_id = #{documenterId}</if>
             <if test="params.beginEndDate != null and params.beginEndDate != '' and params.endEndDate != null and params.endEndDate != ''"> and end_date between #{params.beginEndDate} and #{params.endEndDate}</if>
+            <if test="payingBank != null  and payingBank != ''"> and paying_bank = #{payingBank}</if>
         </where>
         order by create_time,update_time desc
     </select>
@@ -77,6 +79,7 @@
             <if test="documenter != null">documenter,</if>
             <if test="documenterId != null">documenter_id,</if>
             <if test="endDate != null">end_date,</if>
+            <if test="payingBank != null">paying_bank,</if>
             <if test="remark != null">remark,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
@@ -99,6 +102,7 @@
             <if test="documenter != null">#{documenter},</if>
             <if test="documenterId != null">#{documenterId},</if>
             <if test="endDate != null">#{endDate},</if>
+            <if test="payingBank != null">#{payingBank},</if>
             <if test="remark != null">#{remark},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
@@ -125,6 +129,7 @@
             <if test="documenter != null">documenter = #{documenter},</if>
             <if test="documenterId != null">documenter_id = #{documenterId},</if>
             <if test="endDate != null">end_date = #{endDate},</if>
+            <if test="payingBank != null">paying_bank = #{payingBank},</if>
             <if test="remark != null">remark = #{remark},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>
