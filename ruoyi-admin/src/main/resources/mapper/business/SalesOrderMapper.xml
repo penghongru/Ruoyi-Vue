@@ -23,6 +23,7 @@
         <result property="deliveryMethod"    column="delivery_method"    />
         <result property="salesQualityId"    column="sales_quality_id"    />
         <result property="deduct"    column="deduct"    />
+        <result property="cartonNumber"    column="carton_number"    />
         <result property="billStatus"    column="bill_status"    />
         <result property="billDate"    column="bill_date"    />
         <result property="insuranceStatus"    column="insurance_status"    />
@@ -43,7 +44,7 @@
     </resultMap>
 
     <sql id="selectSalesOrderVo">
-        select sales_order_id, sales_order_no, company_id, company_name, order_status, contract_sales_price, fee_info, sales_fee_info, rank_info, discharge_date, delivery_date, box_number, sales_contract, sales_customer_pound, destination_pound, delivery_method, sales_quality_id, deduct, bill_status, bill_date, insurance_status, contract_product_count, target_port_id, target_port_name, transport_fee, port_price, record_date, refund_date, order_date, settlement_pound_type, remark, create_by, create_time, update_by, update_time from jiayuhua_sales_order
+        select sales_order_id, sales_order_no, company_id, company_name, order_status, contract_sales_price, fee_info, sales_fee_info, rank_info, discharge_date, delivery_date, box_number, sales_contract, sales_customer_pound, destination_pound, delivery_method, sales_quality_id, deduct, carton_number, bill_status, bill_date, insurance_status, contract_product_count, target_port_id, target_port_name, transport_fee, port_price, record_date, refund_date, order_date, settlement_pound_type, remark, create_by, create_time, update_by, update_time from jiayuhua_sales_order
     </sql>
 
     <select id="selectSalesOrderList" parameterType="SalesOrder" resultMap="SalesOrderResult">
@@ -66,6 +67,7 @@
             <if test="deliveryMethod != null  and deliveryMethod != ''"> and delivery_method = #{deliveryMethod}</if>
             <if test="salesQualityId != null "> and sales_quality_id = #{salesQualityId}</if>
             <if test="deduct != null "> and deduct = #{deduct}</if>
+            <if test="cartonNumber != null "> and carton_number = #{cartonNumber}</if>
             <if test="billStatus != null  and billStatus != ''"> and bill_status = #{billStatus}</if>
             <if test="billDate != null "> and bill_date = #{billDate}</if>
             <if test="insuranceStatus != null  and insuranceStatus != ''"> and insurance_status = #{insuranceStatus}</if>
@@ -141,6 +143,7 @@
             <if test="deliveryMethod != null">delivery_method,</if>
             <if test="salesQualityId != null">sales_quality_id,</if>
             <if test="deduct != null">deduct,</if>
+            <if test="cartonNumber != null">carton_number,</if>
             <if test="billStatus != null">bill_status,</if>
             <if test="billDate != null">bill_date,</if>
             <if test="insuranceStatus != null">insurance_status,</if>
@@ -177,6 +180,7 @@
             <if test="deliveryMethod != null">#{deliveryMethod},</if>
             <if test="salesQualityId != null">#{salesQualityId},</if>
             <if test="deduct != null">#{deduct},</if>
+            <if test="cartonNumber != null">#{cartonNumber},</if>
             <if test="billStatus != null">#{billStatus},</if>
             <if test="billDate != null">#{billDate},</if>
             <if test="insuranceStatus != null">#{insuranceStatus},</if>
@@ -225,6 +229,7 @@
             <if test="deliveryMethod != null">delivery_method = #{deliveryMethod},</if>
             <if test="salesQualityId != null">sales_quality_id = #{salesQualityId},</if>
             <if test="deduct != null">deduct = #{deduct},</if>
+            <if test="cartonNumber != null">carton_number = #{cartonNumber},</if>
             <if test="billStatus != null">bill_status = #{billStatus},</if>
             <if test="billDate != null">bill_date = #{billDate},</if>
             <if test="insuranceStatus != null">insurance_status = #{insuranceStatus},</if>

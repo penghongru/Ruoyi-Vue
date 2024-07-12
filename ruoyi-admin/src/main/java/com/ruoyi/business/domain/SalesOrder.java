@@ -13,7 +13,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 销售订单对象 jiayuhua_sales_order
  *
  * @author hongru
- * @date 2024-06-04
+ * @date 2024-07-12
  */
 @ApiModel(value = "销售订单")
 public class SalesOrder extends BaseEntity {
@@ -90,7 +90,11 @@ public class SalesOrder extends BaseEntity {
 
     @Excel(name = "扣款")
     @ApiModelProperty(value = "扣款")
-    private Long deduct;
+    private Double deduct;
+
+    @Excel(name = "箱数")
+    @ApiModelProperty(value = "箱数")
+    private Double cartonNumber;
 
     @Excel(name = "开票情况")
     @ApiModelProperty(value = "开票情况")
@@ -107,7 +111,7 @@ public class SalesOrder extends BaseEntity {
 
     @Excel(name = "合同商品数量")
     @ApiModelProperty(value = "合同商品数量")
-    private Long contractProductCount;
+    private Double contractProductCount;
 
     @Excel(name = "目的港口id")
     @ApiModelProperty(value = "目的港口id")
@@ -263,12 +267,19 @@ public class SalesOrder extends BaseEntity {
     public Long getSalesQualityId() {
         return salesQualityId;
     }
-    public void setDeduct(Long deduct) {
+    public void setDeduct(Double deduct) {
         this.deduct = deduct;
     }
 
-    public Long getDeduct() {
+    public Double getDeduct() {
         return deduct;
+    }
+    public void setCartonNumber(Double cartonNumber) {
+        this.cartonNumber = cartonNumber;
+    }
+
+    public Double getCartonNumber() {
+        return cartonNumber;
     }
     public void setBillStatus(String billStatus) {
         this.billStatus = billStatus;
@@ -291,11 +302,11 @@ public class SalesOrder extends BaseEntity {
     public String getInsuranceStatus() {
         return insuranceStatus;
     }
-    public void setContractProductCount(Long contractProductCount) {
+    public void setContractProductCount(Double contractProductCount) {
         this.contractProductCount = contractProductCount;
     }
 
-    public Long getContractProductCount() {
+    public Double getContractProductCount() {
         return contractProductCount;
     }
     public void setTargetPortId(Long targetPortId) {
@@ -376,6 +387,7 @@ public class SalesOrder extends BaseEntity {
                 .append("deliveryMethod", getDeliveryMethod())
                 .append("salesQualityId", getSalesQualityId())
                 .append("deduct", getDeduct())
+                .append("cartonNumber", getCartonNumber())
                 .append("billStatus", getBillStatus())
                 .append("billDate", getBillDate())
                 .append("insuranceStatus", getInsuranceStatus())
