@@ -190,16 +190,16 @@ xss:
 # 微信配置
 wx:
   # 微信公众平台 appId
-  appId: ''
+  appId: wxf321a474573eb7a0
   # 微信公众平台 appSecret
-  appSecret: ''
+  appSecret: dacd906c1369a9a95cd35531f522b699
   # 公众号中微信支付绑定的商户的商户号
-  mchId: xxxx
+  mchId: 1680965626
   # 商户apiV3Keyz密钥
-  apiV3Key: xxxx
+  apiV3Key: mhpw2ywkab245y28hyklyj5qam8rvnbt
   #商户证书序列号
-  merchantSerialNumber: xxxx
+  merchantSerialNumber: 2C5AB3D6C2E8855119B17EA8C5F7D4C83A166255
   # 支付回调地址
-  v3PayNotifyUrl: http://xxxxxx/wechatpay/pay_notify
+  v3PayNotifyUrl: http://47.115.57.62:8080/wx/pay/pay_notify
   # 退款回调地址
-  v3BackNotifyUrl: http://xxxxx/wechatpay/back_notify
+  v3BackNotifyUrl: http://47.115.57.62:8080/wx/pay/back_notify
