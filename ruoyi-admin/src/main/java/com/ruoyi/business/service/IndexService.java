@@ -57,10 +57,10 @@ public class IndexService {
 
     private Map<String, Object> staticsChartData(IndexQuery query) {
         Map<String, Object> result = new HashMap<>();
-        HashMap<Object, Object> salesMap = new HashMap<>();
-        HashMap<Object, Object> increaseMap = new HashMap<>();
-        result.put("sales", salesMap);
-        result.put("increase", increaseMap);
+        List<Object> salesList = new ArrayList<>();
+        List<Object> increaseList = new ArrayList<>();
+        result.put("sales", salesList);
+        result.put("increase", increaseList);
         Calendar cal = Calendar.getInstance();
         for (int i = 0; i < 12; i++) {
             cal.setTime(DateUtils.getNowDate());
@@ -70,9 +70,17 @@ public class IndexService {
             cal.add(Calendar.MONTH, 1);
             cal.set(Calendar.HOUR_OF_DAY, 0);
             Date end = cal.getTime();
-            salesMap.put(DateUtils.parseDateToStr("yyyy-MM", start), staticsMonthSalesData(query, start, end));
-            increaseMap.put(DateUtils.parseDateToStr("yyyy-MM", start), staticsMonthIncreaseData(query, start, end));
+            salesList.add(ImmutableMap.of(
+                    "date", DateUtils.parseDateToStr("yyyy-MM", start),
+                    "value", staticsMonthSalesData(query, start, end))
+            );
+            increaseList.add(ImmutableMap.of(
+                    "date", DateUtils.parseDateToStr("yyyy-MM", start),
+                    "value", staticsMonthIncreaseData(query, start, end))
+            );
         }
+        Collections.reverse(salesList);
+        Collections.reverse(increaseList);
         return result;
     }
 

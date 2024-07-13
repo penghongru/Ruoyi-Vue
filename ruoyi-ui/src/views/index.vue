@@ -45,6 +45,9 @@
                           />
                         </el-select>
                       </el-form-item>
+                      <el-form-item>
+                        <el-button type="primary" icon="el-icon-search" size="mini" @click="getInfo">搜索</el-button>
+                      </el-form-item>
                     </el-form>
                   </el-row>
                 </el-col>
@@ -140,11 +143,11 @@
         <el-col :span="24">
           <el-divider/>
         </el-col>
-        <el-col :span="12" style="height: 30vh">
-          <!--          <line-chart chart-data=""/>-->
+        <el-col :span="12" style="height: 30vh;padding: 10px">
+          <sales-line-chart :chart-data="statistics.sales"/>
         </el-col>
         <el-col :span="12" style="height: 30vh;">
-          <!--          <line-chart chart-data=""/>-->
+          <customer-increase-line-chart :chart-data="statistics.increase"/>
         </el-col>
         <el-col :span="24">
           <el-divider>店仓收支明细表</el-divider>
@@ -172,41 +175,17 @@ import Io_detail from "@/views/business/io_detail/index.vue";
 import Deposit from "@/views/business/deposit/index.vue";
 import Increase from "@/views/business/increase/index.vue";
 import {indexInfo} from "@/api/business";
+import SalesLineChart from "@/views/dashboard/SalesLineChart.vue";
+import CustomerIncreaseLineChart from "@/views/dashboard/CustomerIncreaseLineChart.vue";
 
 export default {
   name: "Index",
-  components: {Increase, Deposit, Io_detail, LineChart, ScrollPane},
+  components: {CustomerIncreaseLineChart, SalesLineChart, Increase, Deposit, Io_detail, LineChart, ScrollPane},
   data() {
     return {
       statistics: {
-        "increase": {
-          "2023-10": 0,
-          "2024-02": 0,
-          "2023-11": 0,
-          "2024-01": 0,
-          "2023-12": 0,
-          "2024-04": 0,
-          "2024-03": 0,
-          "2024-06": 0,
-          "2024-05": 0,
-          "2024-07": 0,
-          "2023-08": 0,
-          "2023-09": 0
-        },
-        "sales": {
-          "2023-10": 0,
-          "2024-02": 0,
-          "2023-11": 0,
-          "2024-01": 0,
-          "2023-12": 0,
-          "2024-04": 0,
-          "2024-03": 0,
-          "2024-06": 0,
-          "2024-05": 0,
-          "2024-07": 0,
-          "2023-08": 0,
-          "2023-09": 0
-        },
+        "increase": [],
+        "sales": [],
         "statistics": {
           "sales": 0,
           "deposit": 0,
@@ -277,11 +256,15 @@ export default {
         })
       }
     },
+    'queryParams.storeName': {
+      handler(newValue, oldValue) {
+      }
+    },
   },
   methods: {
     getInfo() {
       indexInfo(this.locationLimit).then(res => {
-        console.log(res)
+        this.statistics = res.data;
       })
     },
     /**
@@ -344,8 +327,6 @@ export default {
             this.getInfo();
           })
         });
-      } else {
-        this.getInfo();
       }
     },
   }
