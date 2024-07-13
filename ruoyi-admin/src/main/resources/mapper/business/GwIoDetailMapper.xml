@@ -59,6 +59,7 @@
             <if test="dept != null  and dept != ''">and dept = #{dept}</if>
             <if test="audit != null  and audit != ''">and audit = #{audit}</if>
             <if test="provinceManage != null  and provinceManage != ''">and province_manage = #{provinceManage}</if>
+            <if test="params.beginCreateTime != null and params.beginCreateTime != '' and params.endCreateTime != null and params.endCreateTime != ''">and create_time between #{params.beginCreateTime} and #{params.endCreateTime}</if>
         </where>
         order by create_time,update_time desc
     </select>

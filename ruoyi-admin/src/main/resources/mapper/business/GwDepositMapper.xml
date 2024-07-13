@@ -56,6 +56,7 @@
             <if test="append != null  and append != ''">and append = #{append}</if>
             <if test="reportPerson != null  and reportPerson != ''">and report_person = #{reportPerson}</if>
             <if test="audit != null  and audit != ''">and audit = #{audit}</if>
+            <if test="params.beginCreateTime != null and params.beginCreateTime != '' and params.endCreateTime != null and params.endCreateTime != ''">and create_time between #{params.beginCreateTime} and #{params.endCreateTime}</if>
         </where>
         order by create_time,update_time desc
     </select>
@@ -132,7 +133,7 @@
     </delete>
 
     <delete id="deleteGwDepositByDepositIds" parameterType="String">
-        delete from gw_deposit where deposit_id in 
+        delete from gw_deposit where deposit_id in
         <foreach item="depositId" collection="array" open="(" separator="," close=")">
             #{depositId}
         </foreach>

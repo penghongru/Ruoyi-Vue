@@ -1,6 +1,7 @@
 package com.ruoyi.business.controller;
 
 import com.ruoyi.business.domain.GwCustomerIncrease;
+import com.ruoyi.business.domain.query.IndexQuery;
 import com.ruoyi.business.service.IGwCustomerIncreaseService;
 import com.ruoyi.business.service.IndexService;
 import com.ruoyi.common.annotation.Log;
@@ -34,9 +35,9 @@ public class IndexController extends BaseController {
     @Resource
     private IndexService indexService;
 
-    @GetMapping("/info")
-    public AjaxResult info() {
-        return AjaxResult.success(indexService.info());
+    @PostMapping("/info")
+    public AjaxResult info(@RequestBody IndexQuery query) {
+        return AjaxResult.success(indexService.info(query));
     }
 
 }

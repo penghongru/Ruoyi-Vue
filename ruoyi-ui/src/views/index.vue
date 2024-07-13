@@ -68,7 +68,7 @@
                         本月销售额
                       </el-col>
                       <el-col :span="24" style="color: gray;font-size: 24px;margin-top: 1vh">
-                        {{ statistics.sales }}
+                        {{ statistics.statistics.sales }}
                       </el-col>
                     </el-row>
                   </el-col>
@@ -87,7 +87,7 @@
                         本月桶押金|30元/个
                       </el-col>
                       <el-col :span="24" style="color: gray;font-size: 24px;margin-top: 1vh">
-                        {{ statistics.deposit }}
+                        {{ statistics.statistics.deposit }}
                       </el-col>
                     </el-row>
                   </el-col>
@@ -106,7 +106,7 @@
                         本月会员部收/支
                       </el-col>
                       <el-col :span="24" style="color: gray;font-size: 24px;margin-top: 1vh">
-                        +{{ statistics.customerIn }}/-{{ statistics.customerOut }}
+                        +{{ statistics.statistics.customer.receive }}/-{{ statistics.statistics.customer.pay }}
                       </el-col>
                     </el-row>
                   </el-col>
@@ -125,7 +125,7 @@
                         本月配送部收/支
                       </el-col>
                       <el-col :span="24" style="color: gray;font-size: 24px;margin-top: 1vh">
-                        +{{ statistics.deliveryIn }}/-{{ statistics.deliveryOut }}
+                        +{{ statistics.statistics.delivery.receive }}/-{{ statistics.statistics.delivery.pay }}
                       </el-col>
                     </el-row>
                   </el-col>
@@ -141,10 +141,10 @@
           <el-divider/>
         </el-col>
         <el-col :span="12" style="height: 30vh">
-          <line-chart chart-data=""/>
+          <!--          <line-chart chart-data=""/>-->
         </el-col>
         <el-col :span="12" style="height: 30vh;">
-          <line-chart chart-data=""/>
+          <!--          <line-chart chart-data=""/>-->
         </el-col>
         <el-col :span="24">
           <el-divider>店仓收支明细表</el-divider>
@@ -171,6 +171,7 @@ import LineChart from "@/views/dashboard/LineChart.vue";
 import Io_detail from "@/views/business/io_detail/index.vue";
 import Deposit from "@/views/business/deposit/index.vue";
 import Increase from "@/views/business/increase/index.vue";
+import {indexInfo} from "@/api/business";
 
 export default {
   name: "Index",
@@ -178,12 +179,46 @@ export default {
   data() {
     return {
       statistics: {
-        sales: 0,
-        deposit: 0,
-        customerIn: 0,
-        customerOut: 0,
-        deliveryIn: 0,
-        deliveryOut: 0,
+        "increase": {
+          "2023-10": 0,
+          "2024-02": 0,
+          "2023-11": 0,
+          "2024-01": 0,
+          "2023-12": 0,
+          "2024-04": 0,
+          "2024-03": 0,
+          "2024-06": 0,
+          "2024-05": 0,
+          "2024-07": 0,
+          "2023-08": 0,
+          "2023-09": 0
+        },
+        "sales": {
+          "2023-10": 0,
+          "2024-02": 0,
+          "2023-11": 0,
+          "2024-01": 0,
+          "2023-12": 0,
+          "2024-04": 0,
+          "2024-03": 0,
+          "2024-06": 0,
+          "2024-05": 0,
+          "2024-07": 0,
+          "2023-08": 0,
+          "2023-09": 0
+        },
+        "statistics": {
+          "sales": 0,
+          "deposit": 0,
+          "customer": {
+            "pay": 0,
+            "receive": 0
+          },
+          "delivery": {
+            "pay": 0,
+            "receive": 0
+          }
+        }
       },
       locationLimit: {
         province: true,
@@ -244,6 +279,11 @@ export default {
     },
   },
   methods: {
+    getInfo() {
+      indexInfo(this.locationLimit).then(res => {
+        console.log(res)
+      })
+    },
     /**
      * 初始化位置信息
      */
@@ -256,6 +296,8 @@ export default {
             this.queryData.provinces = this.location.children;
             this.formData.provinces = this.location.children;
             this.initLimit();
+          } else {
+            this.getInfo();
           }
         })
       })
@@ -275,6 +317,7 @@ export default {
         this.locationLimit.province = false;
         this.queryParams.provinceName = this.userInfo.dept.deptName;
         this.locationLimit.provinceName = this.userInfo.dept.deptName;
+        this.getInfo();
       } else if (this.userInfo.roles.indexOf('区域经理') > -1) {
         this.locationLimit.province = false;
         this.locationLimit.area = false;
@@ -283,7 +326,7 @@ export default {
           this.locationLimit.provinceName = response.data.deptName;
           this.queryParams.areaName = this.userInfo.dept.deptName;
           this.locationLimit.areaName = this.userInfo.dept.deptName;
-
+          this.getInfo();
         })
       } else if (this.userInfo.roles.indexOf('单店店长') > -1) {
         this.locationLimit.province = false;
@@ -298,9 +341,11 @@ export default {
             this.locationLimit.provinceName = response.data.deptName;
             this.locationLimit.areaName = mid.deptName;
             this.locationLimit.storeName = this.userInfo.dept.deptName;
-            console.log(this.locationLimit)
+            this.getInfo();
           })
-        })
+        });
+      } else {
+        this.getInfo();
       }
     },
   }
