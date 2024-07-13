@@ -877,51 +877,68 @@ export default {
       this.sales_orderList = val
     },
     containerList: {
-      handler(newVal, oldVal) {
-        let deliveryPound = 0 //出库磅数据
-        let warehousePound = 0 //入库磅数据
-        let salesPoundTotal = 0 //销售磅
-        let storagePoundTotal = 0 //南方港磅
-        let portPoundTotal = 0//北方港磅
-        for (let i = 0; i < newVal.length; i++) {
-          let queryParams = {
-            containerId: newVal[i].containerId,
-            containerNo: newVal[i].containerNo,
-            pageNum: 1,
-            pageSize: 1000,
-          }
-          listPound(queryParams).then(response => {
+      handler(newVal) {
+        let deliveryPound = 0; // 出库磅数据
+        let warehousePound = 0; // 入库磅数据
+        let salesPoundTotal = 0; // 销售磅
+        let storagePoundTotal = 0; // 南方港磅
+        let portPoundTotal = 0; // 北方港磅
+        async function handleContainer(container) {
+          try {
+            const queryParams = {
+              containerId: container.containerId,
+              containerNo: container.containerNo,
+              pageNum: 1,
+              pageSize: 1000,
+            };
+            const response = await listPound(queryParams);
             const poundList = response.rows;
-            console.log('poundList', poundList)
-            for (let j = 0; j < poundList.length; j++) {
-              // console.log(poundList[j])
-              if (poundList[j].poundType === '0') {
-                deliveryPound += Number(poundList[j].poundWeight)
-              } else if (poundList[j].poundType === '1') {
-                warehousePound += Number(poundList[j].poundWeight)
-              } else if (poundList[j].poundType === '2') {
-                storagePoundTotal += Number(poundList[j].poundWeight)
-              } else if (poundList[j].poundType === '3') {
-                portPoundTotal += Number(poundList[j].poundWeight)
-              } else if (poundList[j].poundType === '4') {
-                salesPoundTotal += Number(poundList[j].poundWeight)
-              } else {
-                return
+
+            poundList.forEach((item) => {
+              const poundWeight = Number(item.poundWeight);
+              if (isNaN(poundWeight)) return; // 检查数据有效性
+              switch (item.poundType) {
+                case '0':
+                  deliveryPound += poundWeight;
+                  break;
+                case '1':
+                  warehousePound += poundWeight;
+                  break;
+                case '2':
+                  storagePoundTotal += poundWeight;
+                  break;
+                case '3':
+                  portPoundTotal += poundWeight;
+                  break;
+                case '4':
+                  salesPoundTotal += poundWeight;
+                  break;
+                default:
+                  // 静默处理未知类型
+                  break;
               }
-            }
-            //库磅
-            this.form.storagePoundTotal = deliveryPound.toFixed(2)
-            //销售磅数量
-            this.form.salesPoundTotal = salesPoundTotal.toFixed(2)
-            //港磅数量
-            this.form.portPoundTotal = portPoundTotal.toFixed(2)
-            // this.form.warehousePound = warehousePound.toFixed(2)
-            // this.form.storagePoundTotal = storagePoundTotal.toFixed(2)
-          });
+            });
+          } catch (error) {
+            // console.error('Error fetching pound data for container:', error);
+            // 可以在这里添加错误处理逻辑，例如用户提示
+          }
         }
 
+        const promises = newVal.map(handleContainer);
+        Promise.all(promises)
+          .then(() => {
+
+            this.form.storagePoundTotal = deliveryPound.toFixed(2);
+            this.form.salesPoundTotal = salesPoundTotal.toFixed(2);
+            this.form.portPoundTotal = portPoundTotal.toFixed(2);
+
+          })
+          .catch((error) => {
+            //console.error('Error processing containers:', error);
+            // 可以在这里添加错误处理逻辑，例如用户提示
+          });
       },
-      deep: true
+      deep: true,
     },
 
   },
