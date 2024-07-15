@@ -200,6 +200,6 @@ wx:
   #商户证书序列号
   merchantSerialNumber: 2C5AB3D6C2E8855119B17EA8C5F7D4C83A166255
   # 支付回调地址
-  v3PayNotifyUrl: http://47.115.57.62:8080/wx/pay/pay_notify
+  v3PayNotifyUrl: http://tongchengnewss.com/:8080/wx/pay/pay_notify
   # 退款回调地址
-  v3BackNotifyUrl: http://47.115.57.62:8080/wx/pay/back_notify
+  v3BackNotifyUrl: http://tongchengnewss.com/:8080/wx/pay/back_notify
