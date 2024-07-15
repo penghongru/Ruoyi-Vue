@@ -2,12 +2,12 @@
   <div class="app-container">
     <el-scrollbar style="height:100%">
       <el-row :gutter="20">
-        <el-col :span="24" style="background-color: #6dcaee;height: 10vh">
+        <el-col :span="24" style="background-color: #6dcaee;height: 12vh">
           <el-row :gutter="20">
-            <el-col :span="1.5" style="height: 10vh">
+            <el-col :span="1.5">
               <el-image style="height: 10vh;padding-left: 30px;padding-top: 30px;padding-bottom: 30px" :src="require('@/assets/logo/store.png')"/>
             </el-col>
-            <el-col :span="12" style="height: 10vh">
+            <el-col :span="16">
               <el-row :gutter="20">
                 <el-col :span="24" style="color: white;font-size: 28px;margin-top: 2vh;margin-left: 1vw">
                   店仓运营每月报销审核表
@@ -53,7 +53,7 @@
                 </el-col>
               </el-row>
             </el-col>
-            <el-col :span="8" style="height: 10vh">
+            <el-col :span="6">
               <div style="color: white;font-size: 22px;height: 10vh;display: flex;align-items: center;justify-content: center;">
                 用户:{{ userInfo.userName }} 部门: {{ userInfo.deptName }} 角色: {{ userInfo.roleName }}
               </div>
@@ -67,7 +67,7 @@
                 <el-row :gutter="20">
                   <el-col :span="18" style="padding-left: 2vw">
                     <el-row :gutter="20">
-                      <el-col :span="24" style="color: #7ce3e0;font-size: 28px;margin-top: 2vh">
+                      <el-col :span="24" style="color: #7ce3e0;font-size: 24px;margin-top: 2vh">
                         本月销售额
                       </el-col>
                       <el-col :span="24" style="color: gray;font-size: 24px;margin-top: 1vh">
@@ -86,7 +86,7 @@
                 <el-row :gutter="20">
                   <el-col :span="18" style="padding-left: 2vw">
                     <el-row :gutter="20">
-                      <el-col :span="24" style="color: #7ce3e0;font-size: 28px;margin-top: 2vh">
+                      <el-col :span="24" style="color: #7ce3e0;font-size: 24px;margin-top: 2vh">
                         本月桶押金|30元/个
                       </el-col>
                       <el-col :span="24" style="color: gray;font-size: 24px;margin-top: 1vh">
@@ -105,7 +105,7 @@
                 <el-row :gutter="20">
                   <el-col :span="18" style="padding-left: 2vw">
                     <el-row :gutter="20">
-                      <el-col :span="24" style="color: #7ce3e0;font-size: 28px;margin-top: 2vh">
+                      <el-col :span="24" style="color: #7ce3e0;font-size: 24px;margin-top: 2vh">
                         本月会员部收/支
                       </el-col>
                       <el-col :span="24" style="color: gray;font-size: 24px;margin-top: 1vh">
@@ -124,7 +124,7 @@
                 <el-row :gutter="20">
                   <el-col :span="18" style="padding-left: 2vw">
                     <el-row :gutter="20">
-                      <el-col :span="24" style="color: #7ce3e0;font-size: 28px;margin-top: 2vh">
+                      <el-col :span="24" style="color: #7ce3e0;font-size: 24px;margin-top: 2vh">
                         本月配送部收/支
                       </el-col>
                       <el-col :span="24" style="color: gray;font-size: 24px;margin-top: 1vh">
