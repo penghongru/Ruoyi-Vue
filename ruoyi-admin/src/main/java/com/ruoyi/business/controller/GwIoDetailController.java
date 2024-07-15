@@ -40,6 +40,7 @@ public class GwIoDetailController extends BaseController {
     @Resource
     private IGwIoDetailService gwIoDetailService;
 
+
     @ApiOperation("查询收支明细列表")
     @PreAuthorize("@ss.hasPermi('business:io_detail:list')")
     @GetMapping("/list")

@@ -287,18 +287,6 @@
               <el-input v-model="form.reportPerson" placeholder="请输入报单人"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
-            <el-form-item label="审核状态" prop="audit">
-              <el-select v-model="form.audit" placeholder="请选择审核状态">
-                <el-option
-                  v-for="dict in dict.type.gw_audit_status"
-                  :key="dict.value"
-                  :label="dict.label"
-                  :value="dict.value"
-                ></el-option>
-              </el-select>
-            </el-form-item>
-          </el-col>
           <el-col :span="24">
             <el-form-item label="备注" prop="remark">
               <el-input v-model="form.remark" type="textarea" placeholder="请输入内容"/>
@@ -323,7 +311,6 @@
 import {listDeposit, getDeposit, delDeposit, addDeposit, updateDeposit} from "@/api/business/deposit";
 import {getDept, listDept} from "@/api/system/dept";
 import {getUserProfile, listUser} from "@/api/system/user";
-import {getIo_detail, updateIo_detail} from "@/api/business/io_detail";
 export default {
   name: "Deposit",
   props: {
@@ -460,11 +447,20 @@ export default {
   methods: {
     auditAction(row, status) {
       this.reset();
-      const ioDetailId = row.ioDetailId
-      getIo_detail(ioDetailId).then(response => {
+      const depositId = row.depositId
+      getDeposit(depositId).then(response => {
         this.form = response.data;
-        this.form.audit = status;
-        updateIo_detail(this.form).then(response => {
+        if (this.userInfo.roles.indexOf('省总经理') > -1 && this.form.audit === '1') {
+          this.$modal.msgWarning("无操作权限")
+          return;
+        }
+        if (this.userInfo.roles.indexOf('省总经理') > -1) {
+          this.form.audit = status === '1' ? '1' : '3';
+        }
+        if (this.userInfo.roles.indexOf('admin')) {
+          this.form.audit = status === '1' ? '2' : '3';
+        }
+        updateDeposit(this.form).then(response => {
           this.$modal.msgSuccess("修改成功");
           this.open = false;
           this.getList();
@@ -555,7 +551,7 @@ export default {
         amount: null,
         append: null,
         reportPerson: null,
-        audit: null,
+        audit: '0',
         remark: null,
         createBy: null,
         createTime: null,

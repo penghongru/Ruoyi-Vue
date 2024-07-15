@@ -293,18 +293,6 @@
               <el-input-number v-model="form.amount" placeholder="请输入金额"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
-            <el-form-item label="省总经理" prop="provinceManage">
-              <el-select v-model="form.provinceManage" placeholder="请选择省总经理" clearable>
-                <el-option
-                  v-for="dict in formData.provinceManages"
-                  :key="dict.userId"
-                  :label="dict.nickName"
-                  :value="dict.nickName"
-                />
-              </el-select>
-            </el-form-item>
-          </el-col>
           <el-col :span="24">
             <el-form-item label="备注" prop="remark">
               <el-input v-model="form.remark" type="textarea" placeholder="请输入内容"/>
@@ -351,6 +339,7 @@ export default {
         storeName: null,
       },
       userInfo: {
+        nickName: '',
         roles: [],
         dept: {},
       },
@@ -482,7 +471,17 @@ export default {
       const ioDetailId = row.ioDetailId
       getIo_detail(ioDetailId).then(response => {
         this.form = response.data;
-        this.form.audit = status;
+        if (this.userInfo.roles.indexOf('省总经理') > -1 && this.form.audit === '1') {
+          this.$modal.msgWarning("无操作权限")
+          return;
+        }
+        if (this.userInfo.roles.indexOf('省总经理') > -1) {
+          this.form.provinceManage = this.userInfo.nickName
+          this.form.audit = status === '1' ? '1' : '3';
+        }
+        if (this.userInfo.roles.indexOf('admin')) {
+          this.form.audit = status === '1' ? '2' : '3';
+        }
         updateIo_detail(this.form).then(response => {
           this.$modal.msgSuccess("修改成功");
           this.open = false;
@@ -508,6 +507,7 @@ export default {
     },
     initLimit() {
       getUserProfile().then(response => {
+        this.userInfo.nickName = response.data.nickName;
         this.userInfo.roles = response.data.roles.map(role => role.roleName);
         this.userInfo.dept = response.data.dept;
         this.setLimit();

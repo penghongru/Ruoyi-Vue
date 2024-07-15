@@ -39,6 +39,7 @@ public class IndexService {
         detailQuery.setProvinceName(query.getProvinceName());
         detailQuery.setAreaName(query.getAreaName());
         detailQuery.setStoreName(query.getStoreName());
+        detailQuery.setAudit("2");
         detailQuery.getParams().put("beginCreateTime", DateUtils.parseDateToStr("yyyy-MM-dd hh:mm:ss", firstDate));
         detailQuery.getParams().put("endCreateTime", DateUtils.parseDateToStr("yyyy-MM-dd hh:mm:ss", lastDate));
         List<GwIoDetail> details = gwIoDetailMapper.selectGwIoDetailList(detailQuery);
@@ -104,6 +105,7 @@ public class IndexService {
         detailQuery.getParams().put("beginCreateTime", DateUtils.parseDateToStr("yyyy-MM-dd hh:mm:ss", start));
         detailQuery.getParams().put("endCreateTime", DateUtils.parseDateToStr("yyyy-MM-dd hh:mm:ss", end));
         detailQuery.setType("0");
+        detailQuery.setAudit("2");
         return StreamUtil.of(gwIoDetailMapper.selectGwIoDetailList(detailQuery))
                 .mapToDouble(GwIoDetail::getAmount)
                 .sum();
