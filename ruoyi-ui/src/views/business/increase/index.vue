@@ -209,17 +209,17 @@ export default {
       type: Boolean,
       default: false,
     },
+    locationLimit: {
+      province: true,
+      area: true,
+      store: true,
+      provinceName: null,
+      areaName: null,
+      storeName: null,
+    },
   },
   data() {
     return {
-      locationLimit: {
-        province: true,
-        area: true,
-        store: true,
-        provinceName: null,
-        areaName: null,
-        storeName: null,
-      },
       userInfo: {
         roles: [],
         dept: {},
@@ -329,6 +329,18 @@ export default {
     }
   },
   methods: {
+    setProvinceName(name) {
+      this.locationLimit.provinceName = name;
+      this.queryParams.provinceName = name;
+    },
+    setAreaName(name) {
+      this.locationLimit.areaName = name;
+      this.queryParams.areaName = name;
+    },
+    setStoreName(name) {
+      this.locationLimit.storeName = name;
+      this.queryParams.storeName = name;
+    },
     auditAction(row, status) {
       this.reset();
       const ioDetailId = row.ioDetailId

@@ -150,16 +150,16 @@
           <customer-increase-line-chart :chart-data="statistics.increase"/>
         </el-col>
         <el-col :span="24">
-          <el-divider>店仓收支明细表</el-divider>
-          <io_detail/>
+          <el-divider>每月流水明细</el-divider>
+          <io_detail :location-limit="locationLimit" ref="ioDetail"/>
         </el-col>
         <el-col :span="18">
           <el-divider>每月桶押金收支明细</el-divider>
-          <deposit/>
+          <deposit :location-limit="locationLimit" ref="deposit"/>
         </el-col>
         <el-col :span="6">
           <el-divider>每月会员增长汇总</el-divider>
-          <increase/>
+          <increase :location-limit="locationLimit" ref="increase"/>
         </el-col>
       </el-row>
     </el-scrollbar>
@@ -240,6 +240,9 @@ export default {
   watch: {
     'queryParams.provinceName': {
       handler(newValue, oldValue) {
+        this.$refs.ioDetail.setProvinceName(newValue);
+        this.$refs.deposit.setProvinceName(newValue);
+        this.$refs.increase.setProvinceName(newValue);
         this.locationLimit.provinceName = newValue;
         this.queryData.provinces.forEach(province => {
           if (province.deptName === newValue) {
@@ -250,6 +253,9 @@ export default {
     },
     'queryParams.areaName': {
       handler(newValue, oldValue) {
+        this.$refs.ioDetail.setAreaName(newValue);
+        this.$refs.deposit.setAreaName(newValue);
+        this.$refs.increase.setAreaName(newValue);
         this.locationLimit.areaName = newValue
         this.queryData.areas.forEach(area => {
           if (area.deptName === newValue) {
@@ -260,6 +266,9 @@ export default {
     },
     'queryParams.storeName': {
       handler(newValue, oldValue) {
+        this.$refs.ioDetail.setStoreName(newValue);
+        this.$refs.deposit.setStoreName(newValue);
+        this.$refs.increase.setStoreName(newValue);
         this.locationLimit.storeName = newValue;
       }
     },
@@ -269,6 +278,9 @@ export default {
       indexInfo(this.locationLimit).then(res => {
         this.statistics = res.data;
       })
+      this.$refs.ioDetail.getList();
+      this.$refs.deposit.getList();
+      this.$refs.increase.getList();
     },
     /**
      * 初始化位置信息
