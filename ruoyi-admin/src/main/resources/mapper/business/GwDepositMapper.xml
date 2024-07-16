@@ -16,6 +16,7 @@
         <result property="append" column="append"/>
         <result property="reportPerson" column="report_person"/>
         <result property="audit" column="audit"/>
+        <result property="provinceManage" column="province_manage"/>
         <result property="remark" column="remark"/>
         <result property="createBy" column="create_by"/>
         <result property="createTime" column="create_time"/>
@@ -35,6 +36,7 @@
                append,
                report_person,
                audit,
+               province_manage,
                remark,
                create_by,
                create_time,
@@ -56,7 +58,7 @@
             <if test="append != null  and append != ''">and append = #{append}</if>
             <if test="reportPerson != null  and reportPerson != ''">and report_person = #{reportPerson}</if>
             <if test="audit != null  and audit != ''">and audit = #{audit}</if>
-            <if test="params.beginCreateTime != null and params.beginCreateTime != '' and params.endCreateTime != null and params.endCreateTime != ''">and create_time between #{params.beginCreateTime} and #{params.endCreateTime}</if>
+            <if test="provinceManage != null  and provinceManage != ''">and province_manage = #{provinceManage}</if>
         </where>
         order by create_time,update_time desc
     </select>
@@ -79,6 +81,7 @@
             <if test="append != null">append,</if>
             <if test="reportPerson != null">report_person,</if>
             <if test="audit != null">audit,</if>
+            <if test="provinceManage != null">province_manage,</if>
             <if test="remark != null">remark,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
@@ -96,6 +99,7 @@
             <if test="append != null">#{append},</if>
             <if test="reportPerson != null">#{reportPerson},</if>
             <if test="audit != null">#{audit},</if>
+            <if test="provinceManage != null">#{provinceManage},</if>
             <if test="remark != null">#{remark},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
@@ -117,6 +121,7 @@
             <if test="append != null">append = #{append},</if>
             <if test="reportPerson != null">report_person = #{reportPerson},</if>
             <if test="audit != null">audit = #{audit},</if>
+            <if test="provinceManage != null">province_manage = #{provinceManage},</if>
             <if test="remark != null">remark = #{remark},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>

@@ -11,9 +11,9 @@ import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
  * 会员增长对象 gw_customer_increase
- * 
+ *
  * @author hongru
- * @date 2024-07-08
+ * @date 2024-07-16
  */
 @ApiModel(value = "会员增长")
 public class GwCustomerIncrease extends BaseEntity {
@@ -42,6 +42,14 @@ public class GwCustomerIncrease extends BaseEntity {
     @Excel(name = "增长数量")
     @ApiModelProperty(value = "增长数量")
     private Long increaseCount;
+
+    @Excel(name = "审核状态")
+    @ApiModelProperty(value = "审核状态")
+    private String audit;
+
+    @Excel(name = "省总经理")
+    @ApiModelProperty(value = "省总经理")
+    private String provinceManage;
 
     public void setCustomerIncreaseId(Long customerIncreaseId) {
         this.customerIncreaseId = customerIncreaseId;
@@ -78,13 +86,28 @@ public class GwCustomerIncrease extends BaseEntity {
     public Date getRecordDate() {
         return recordDate;
     }
-
     public void setIncreaseCount(Long increaseCount) {
         this.increaseCount = increaseCount;
     }
 
     public Long getIncreaseCount() {
         return increaseCount;
+    }
+
+    public void setAudit(String audit) {
+        this.audit = audit;
+    }
+
+    public String getAudit() {
+        return audit;
+    }
+
+    public void setProvinceManage(String provinceManage) {
+        this.provinceManage = provinceManage;
+    }
+
+    public String getProvinceManage() {
+        return provinceManage;
     }
 
     @Override
@@ -96,6 +119,8 @@ public class GwCustomerIncrease extends BaseEntity {
                 .append("storeName", getStoreName())
                 .append("recordDate", getRecordDate())
                 .append("increaseCount", getIncreaseCount())
+                .append("audit", getAudit())
+                .append("provinceManage", getProvinceManage())
                 .append("remark", getRemark())
                 .append("createBy", getCreateBy())
                 .append("createTime", getCreateTime())

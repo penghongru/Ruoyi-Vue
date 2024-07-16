@@ -159,23 +159,26 @@
           <dict-tag :options="dict.type.gw_audit_status" :value="scope.row.audit"/>
         </template>
       </el-table-column>
+      <el-table-column label="省总经理" align="center" prop="provinceManage"/>
       <el-table-column label="备注" align="center" prop="remark"/>
-      <el-table-column label="审核" align="center" class-name="small-padding fixed-width" v-hasPermi="['business:io_detail:audit']">
+      <el-table-column label="审核" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
+            :disabled="scope.row.audit === '2' || scope.row.audit === '3'"
             size="mini"
             type="text"
             icon="el-icon-edit"
             @click="auditAction(scope.row,'2')"
-            v-hasPermi="['business:deposit:audit']"
+            v-hasPermi="['business:io_detail:audit']"
           >驳回
           </el-button>
           <el-button
+            :disabled="scope.row.audit === '2' || scope.row.audit === '3'"
             size="mini"
             type="text"
             icon="el-icon-delete"
             @click="auditAction(scope.row,'1')"
-            v-hasPermi="['business:deposit:audit']"
+            v-hasPermi="['business:io_detail:audit']"
           >通过
           </el-button>
         </template>
@@ -308,9 +311,10 @@
 </template>
 
 <script>
-import {listDeposit, getDeposit, delDeposit, addDeposit, updateDeposit} from "@/api/business/deposit";
+import {addDeposit, delDeposit, getDeposit, listDeposit, updateDeposit} from "@/api/business/deposit";
 import {getDept, listDept} from "@/api/system/dept";
 import {getUserProfile, listUser} from "@/api/system/user";
+
 export default {
   name: "Deposit",
   props: {
@@ -320,18 +324,22 @@ export default {
       default: false,
     },
     locationLimit: {
-      province: true,
-      area: true,
-      store: true,
-      provinceName: null,
-      areaName: null,
-      storeName: null,
+      type: Object,
+      default: () => ({
+        province: true,
+        area: true,
+        store: true,
+        provinceName: null,
+        areaName: null,
+        storeName: null,
+      })
     },
   },
   dicts: ['gw_deposit_type', 'gw_audit_status'],
   data() {
     return {
       userInfo: {
+        nickName: '',
         roles: [],
         dept: {},
       },
@@ -467,9 +475,9 @@ export default {
           return;
         }
         if (this.userInfo.roles.indexOf('省总经理') > -1) {
+          this.form.provinceManage = this.userInfo.nickName
           this.form.audit = status === '1' ? '1' : '3';
-        }
-        if (this.userInfo.roles.indexOf('admin')) {
+        } else if (this.userInfo.roles.indexOf('admin')) {
           this.form.audit = status === '1' ? '2' : '3';
         }
         updateDeposit(this.form).then(response => {
@@ -497,6 +505,7 @@ export default {
     },
     initLimit() {
       getUserProfile().then(response => {
+        this.userInfo.nickName = response.data.nickName;
         this.userInfo.roles = response.data.roles.map(role => role.roleName);
         this.userInfo.dept = response.data.dept;
         this.setLimit();
@@ -564,6 +573,7 @@ export default {
         append: null,
         reportPerson: null,
         audit: '0',
+        provinceManage: null,
         remark: null,
         createBy: null,
         createTime: null,

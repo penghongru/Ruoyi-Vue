@@ -153,11 +153,11 @@
           <el-divider>每月流水明细</el-divider>
           <io_detail :location-limit="locationLimit" ref="ioDetail"/>
         </el-col>
-        <el-col :span="18">
+        <el-col :span="14">
           <el-divider>每月桶押金收支明细</el-divider>
           <deposit :location-limit="locationLimit" ref="deposit"/>
         </el-col>
-        <el-col :span="6">
+        <el-col :span="10">
           <el-divider>每月会员增长汇总</el-divider>
           <increase :location-limit="locationLimit" ref="increase"/>
         </el-col>

@@ -95,7 +95,35 @@
         </template>
       </el-table-column>
       <el-table-column label="增长数量" align="center" prop="increaseCount"/>
+      <el-table-column label="审核状态" align="center" prop="audit">
+        <template slot-scope="scope">
+          <dict-tag :options="dict.type.gw_audit_status" :value="scope.row.audit"/>
+        </template>
+      </el-table-column>
+      <el-table-column label="省总经理" align="center" prop="provinceManage"/>
       <el-table-column label="备注" align="center" prop="remark"/>
+      <el-table-column label="审核" align="center" class-name="small-padding fixed-width">
+        <template slot-scope="scope">
+          <el-button
+            :disabled="scope.row.audit === '2' || scope.row.audit === '3'"
+            size="mini"
+            type="text"
+            icon="el-icon-edit"
+            @click="auditAction(scope.row,'2')"
+            v-hasPermi="['business:io_detail:audit']"
+          >驳回
+          </el-button>
+          <el-button
+            :disabled="scope.row.audit === '2' || scope.row.audit === '3'"
+            size="mini"
+            type="text"
+            icon="el-icon-delete"
+            @click="auditAction(scope.row,'1')"
+            v-hasPermi="['business:io_detail:audit']"
+          >通过
+          </el-button>
+        </template>
+      </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -197,10 +225,11 @@
 </template>
 
 <script>
-import {listIncrease, getIncrease, delIncrease, addIncrease, updateIncrease} from "@/api/business/increase";
+import {addIncrease, delIncrease, getIncrease, listIncrease, updateIncrease} from "@/api/business/increase";
 import {getDept, listDept} from "@/api/system/dept";
 import {getUserProfile, listUser} from "@/api/system/user";
-import {getIo_detail, updateIo_detail} from "@/api/business/io_detail";
+import {getDeposit, updateDeposit} from "@/api/business/deposit";
+
 export default {
   name: "Increase",
   props: {
@@ -210,17 +239,22 @@ export default {
       default: false,
     },
     locationLimit: {
-      province: true,
-      area: true,
-      store: true,
-      provinceName: null,
-      areaName: null,
-      storeName: null,
+      type: Object,
+      default: () => ({
+        province: true,
+        area: true,
+        store: true,
+        provinceName: null,
+        areaName: null,
+        storeName: null,
+      })
     },
   },
+  dicts: ['gw_audit_status'],
   data() {
     return {
       userInfo: {
+        nickName: '',
         roles: [],
         dept: {},
       },
@@ -343,15 +377,25 @@ export default {
     },
     auditAction(row, status) {
       this.reset();
-      const ioDetailId = row.ioDetailId
-      getIo_detail(ioDetailId).then(response => {
+      const customerIncreaseId = row.customerIncreaseId
+      getIncrease(customerIncreaseId).then(response => {
         this.form = response.data;
-        this.form.audit = status;
-        updateIo_detail(this.form).then(response => {
+        if (this.userInfo.roles.indexOf('省总经理') > -1 && this.form.audit === '1') {
+          this.$modal.msgWarning("无操作权限")
+          return;
+        }
+        if (this.userInfo.roles.indexOf('省总经理') > -1) {
+          console.log(this.userInfo.nickName)
+          this.form.provinceManage = this.userInfo.nickName
+          this.form.audit = status === '1' ? '1' : '3';
+        } else if (this.userInfo.roles.indexOf('admin')) {
+          this.form.audit = status === '1' ? '2' : '3';
+        }
+        updateIncrease(this.form).then(response => {
           this.$modal.msgSuccess("修改成功");
           this.open = false;
           this.getList();
-        });
+        })
       });
     },
     /**
@@ -372,6 +416,7 @@ export default {
     },
     initLimit() {
       getUserProfile().then(response => {
+        this.userInfo.nickName = response.data.nickName;
         this.userInfo.roles = response.data.roles.map(role => role.roleName);
         this.userInfo.dept = response.data.dept;
         this.setLimit();
@@ -435,6 +480,8 @@ export default {
         recordDate: null,
         increaseCount: null,
         remark: null,
+        audit: '0',
+        provinceManage: null,
         createBy: null,
         createTime: null,
         updateBy: null,

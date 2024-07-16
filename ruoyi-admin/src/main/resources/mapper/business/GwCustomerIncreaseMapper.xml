@@ -11,6 +11,8 @@
         <result property="storeName" column="store_name"/>
         <result property="recordDate" column="record_date"/>
         <result property="increaseCount" column="increase_count"/>
+        <result property="audit" column="audit"/>
+        <result property="provinceManage" column="province_manage"/>
         <result property="remark" column="remark"/>
         <result property="createBy" column="create_by"/>
         <result property="createTime" column="create_time"/>
@@ -25,6 +27,8 @@
                store_name,
                record_date,
                increase_count,
+               audit,
+               province_manage,
                remark,
                create_by,
                create_time,
@@ -41,6 +45,8 @@
             <if test="storeName != null  and storeName != ''">and store_name like concat('%', #{storeName}, '%')</if>
             <if test="recordDate != null ">and record_date = #{recordDate}</if>
             <if test="increaseCount != null ">and increase_count = #{increaseCount}</if>
+            <if test="audit != null  and audit != ''">and audit = #{audit}</if>
+            <if test="provinceManage != null  and provinceManage != ''">and province_manage = #{provinceManage}</if>
         </where>
         order by create_time,update_time desc
     </select>
@@ -58,6 +64,8 @@
             <if test="storeName != null and storeName != ''">store_name,</if>
             <if test="recordDate != null">record_date,</if>
             <if test="increaseCount != null">increase_count,</if>
+            <if test="audit != null">audit,</if>
+            <if test="provinceManage != null">province_manage,</if>
             <if test="remark != null">remark,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
@@ -70,6 +78,8 @@
             <if test="storeName != null and storeName != ''">#{storeName},</if>
             <if test="recordDate != null">#{recordDate},</if>
             <if test="increaseCount != null">#{increaseCount},</if>
+            <if test="audit != null">#{audit},</if>
+            <if test="provinceManage != null">#{provinceManage},</if>
             <if test="remark != null">#{remark},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
@@ -86,6 +96,8 @@
             <if test="storeName != null and storeName != ''">store_name = #{storeName},</if>
             <if test="recordDate != null">record_date = #{recordDate},</if>
             <if test="increaseCount != null">increase_count = #{increaseCount},</if>
+            <if test="audit != null">audit = #{audit},</if>
+            <if test="provinceManage != null">province_manage = #{provinceManage},</if>
             <if test="remark != null">remark = #{remark},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>
@@ -102,7 +114,7 @@
     </delete>
 
     <delete id="deleteGwCustomerIncreaseByCustomerIncreaseIds" parameterType="String">
-        delete from gw_customer_increase where customer_increase_id in 
+        delete from gw_customer_increase where customer_increase_id in
         <foreach item="customerIncreaseId" collection="array" open="(" separator="," close=")">
             #{customerIncreaseId}
         </foreach>

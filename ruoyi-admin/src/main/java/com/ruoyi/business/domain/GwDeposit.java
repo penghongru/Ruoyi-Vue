@@ -11,9 +11,9 @@ import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
  * 押金对象 gw_deposit
- * 
+ *
  * @author hongru
- * @date 2024-07-08
+ * @date 2024-07-16
  */
 @ApiModel(value = "押金")
 public class GwDeposit extends BaseEntity {
@@ -62,6 +62,10 @@ public class GwDeposit extends BaseEntity {
     @Excel(name = "审核状态")
     @ApiModelProperty(value = "审核状态")
     private String audit;
+
+    @Excel(name = "省总经理")
+    @ApiModelProperty(value = "省总经理")
+    private String provinceManage;
 
     public void setDepositId(Long depositId) {
         this.depositId = depositId;
@@ -112,7 +116,6 @@ public class GwDeposit extends BaseEntity {
     public Date getRecordDate() {
         return recordDate;
     }
-
     public void setAmount(Long amount) {
         this.amount = amount;
     }
@@ -142,6 +145,14 @@ public class GwDeposit extends BaseEntity {
         return audit;
     }
 
+    public void setProvinceManage(String provinceManage) {
+        this.provinceManage = provinceManage;
+    }
+
+    public String getProvinceManage() {
+        return provinceManage;
+    }
+
     @Override
     public String toString() {
         return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
@@ -156,6 +167,7 @@ public class GwDeposit extends BaseEntity {
                 .append("append", getAppend())
                 .append("reportPerson", getReportPerson())
                 .append("audit", getAudit())
+                .append("provinceManage", getProvinceManage())
                 .append("remark", getRemark())
                 .append("createBy", getCreateBy())
                 .append("createTime", getCreateTime())

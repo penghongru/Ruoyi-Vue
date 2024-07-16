@@ -159,9 +159,10 @@
       </el-table-column>
       <el-table-column label="省总经理" align="center" prop="provinceManage"/>
       <el-table-column label="备注" align="center" prop="remark"/>
-      <el-table-column label="审核" align="center" class-name="small-padding fixed-width" v-hasPermi="['business:io_detail:audit']">
+      <el-table-column label="审核" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
+            :disabled="scope.row.audit === '2' || scope.row.audit === '3'"
             size="mini"
             type="text"
             icon="el-icon-edit"
@@ -170,6 +171,7 @@
           >驳回
           </el-button>
           <el-button
+            :disabled="scope.row.audit === '2' || scope.row.audit === '3'"
             size="mini"
             type="text"
             icon="el-icon-delete"
@@ -293,6 +295,18 @@
               <el-input-number v-model="form.amount" placeholder="请输入金额"/>
             </el-form-item>
           </el-col>
+          <el-col :span="6" v-hasPermi="['business:io_detail:audit']">
+            <el-form-item label="审核状态" prop="audit">
+              <el-select v-model="form.audit" placeholder="请选择审核状态">
+                <el-option
+                  v-for="dict in dict.type.gw_audit_status"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
           <el-col :span="24">
             <el-form-item label="备注" prop="remark">
               <el-input v-model="form.remark" type="textarea" placeholder="请输入内容"/>
@@ -327,12 +341,15 @@ export default {
       default: false,
     },
     locationLimit: {
-      province: true,
-      area: true,
-      store: true,
-      provinceName: null,
-      areaName: null,
-      storeName: null,
+      type: Object,
+      default: () => ({
+        province: true,
+        area: true,
+        store: true,
+        provinceName: null,
+        areaName: null,
+        storeName: null,
+      })
     },
   },
   dicts: ['gw_detail_dept', 'gw_io_type', 'gw_audit_status'],
@@ -490,8 +507,7 @@ export default {
         if (this.userInfo.roles.indexOf('省总经理') > -1) {
           this.form.provinceManage = this.userInfo.nickName
           this.form.audit = status === '1' ? '1' : '3';
-        }
-        if (this.userInfo.roles.indexOf('admin')) {
+        } else if (this.userInfo.roles.indexOf('admin')) {
           this.form.audit = status === '1' ? '2' : '3';
         }
         updateIo_detail(this.form).then(response => {
