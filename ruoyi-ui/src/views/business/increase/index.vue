@@ -369,6 +369,7 @@ export default {
       if (this.userInfo.roles.indexOf('省总经理') > -1) {
         this.locationLimit.province = false;
         this.queryParams.provinceName = this.userInfo.dept.deptName;
+        this.queryParams.provinceName = this.userInfo.dept.deptName;
         this.locationLimit.provinceName = this.userInfo.dept.deptName;
       } else if (this.userInfo.roles.indexOf('区域经理') > -1) {
         this.locationLimit.province = false;
@@ -393,7 +394,6 @@ export default {
             this.locationLimit.provinceName = response.data.deptName;
             this.locationLimit.areaName = mid.deptName;
             this.locationLimit.storeName = this.userInfo.dept.deptName;
-            console.log(this.locationLimit)
           })
         })
       }
@@ -417,9 +417,9 @@ export default {
     reset() {
       this.form = {
         customerIncreaseId: null,
-        provinceName: null,
-        areaName: null,
-        storeName: null,
+        provinceName: this.locationLimit.provinceName,
+        areaName: this.locationLimit.areaName,
+        storeName: this.locationLimit.storeName,
         recordDate: null,
         increaseCount: null,
         remark: null,

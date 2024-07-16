@@ -541,7 +541,6 @@ export default {
             this.locationLimit.provinceName = response.data.deptName;
             this.locationLimit.areaName = mid.deptName;
             this.locationLimit.storeName = this.userInfo.dept.deptName;
-            console.log(this.locationLimit)
           })
         })
       }
