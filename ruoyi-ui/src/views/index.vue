@@ -240,6 +240,7 @@ export default {
   watch: {
     'queryParams.provinceName': {
       handler(newValue, oldValue) {
+        this.locationLimit.provinceName = newValue;
         this.queryData.provinces.forEach(province => {
           if (province.deptName === newValue) {
             this.queryData.areas = province.children;
@@ -249,6 +250,7 @@ export default {
     },
     'queryParams.areaName': {
       handler(newValue, oldValue) {
+        this.locationLimit.areaName = newValue
         this.queryData.areas.forEach(area => {
           if (area.deptName === newValue) {
             this.queryData.stores = area.children;
@@ -258,6 +260,7 @@ export default {
     },
     'queryParams.storeName': {
       handler(newValue, oldValue) {
+        this.locationLimit.storeName = newValue;
       }
     },
   },
