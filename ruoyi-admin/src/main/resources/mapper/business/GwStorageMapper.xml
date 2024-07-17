@@ -72,7 +72,7 @@
             <if test="bottled != null ">and bottled = #{bottled}</if>
             <if test="tray != null ">and tray = #{tray}</if>
         </where>
-        order by create_time,update_time desc
+        order by create_time desc
     </select>
 
     <select id="selectGwStorageByStorageId" parameterType="Long" resultMap="GwStorageResult">

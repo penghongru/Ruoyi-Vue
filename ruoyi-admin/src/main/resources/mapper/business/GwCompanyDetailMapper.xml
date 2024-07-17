@@ -57,7 +57,7 @@
             <if test="bill != null  and bill != ''">and bill = #{bill}</if>
             <if test="audit != null  and audit != ''">and audit = #{audit}</if>
         </where>
-        order by create_time,update_time desc
+        order by create_time desc
     </select>
 
     <select id="selectGwCompanyDetailByStorageId" parameterType="Long" resultMap="GwCompanyDetailResult">
