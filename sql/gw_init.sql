@@ -31,23 +31,23 @@ create table gw_io_detail
 drop table if exists gw_deposit;
 create table gw_deposit
 (
-    deposit_id    bigint(20)  not null auto_increment comment '押金id',
-    province_name varchar(64) not null comment '省名',
-    area_name     varchar(64) not null comment '区域名称',
-    store_name    varchar(64) not null comment '门店名称',
-    type          varchar(4)   default '' comment '收支类型',
-    content       varchar(64)  default '' comment '明细',
-    record_date   datetime comment '收支日期',
-    amount        double       default 0.0 comment '金额',
-    append        longtext comment '凭证/发票',
-    report_person varchar(64)  default '' comment '报单人',
-    audit           varchar(4)  default '' comment '审核状态',
-    province_manage varchar(64) default '' comment '省总经理',
-    remark        varchar(256) default '' comment '备注',
-    create_by     varchar(64)  default '' comment '创建者',
-    create_time   datetime comment '创建时间',
-    update_by     varchar(64)  default '' comment '更新者',
-    update_time   datetime comment '更新时间',
+    deposit_id      bigint(20)  not null auto_increment comment '押金id',
+    province_name   varchar(64) not null comment '省名',
+    area_name       varchar(64) not null comment '区域名称',
+    store_name      varchar(64) not null comment '门店名称',
+    type            varchar(4)   default '' comment '收支类型',
+    content         varchar(64)  default '' comment '明细',
+    record_date     datetime comment '收支日期',
+    amount          double       default 0.0 comment '金额',
+    append          longtext comment '凭证/发票',
+    report_person   varchar(64)  default '' comment '报单人',
+    audit           varchar(4)   default '' comment '审核状态',
+    province_manage varchar(64)  default '' comment '省总经理',
+    remark          varchar(256) default '' comment '备注',
+    create_by       varchar(64)  default '' comment '创建者',
+    create_time     datetime comment '创建时间',
+    update_by       varchar(64)  default '' comment '更新者',
+    update_time     datetime comment '更新时间',
     primary key (deposit_id)
 ) engine = innodb
   auto_increment = 200 comment = '押金表';
@@ -103,3 +103,28 @@ create table gw_storage
     primary key (storage_id)
 ) engine = innodb
   auto_increment = 200 comment = '出入库表';
+-- ----------------------------
+-- 4、公司明细表
+-- ----------------------------
+drop table if exists gw_company_detail;
+create table gw_company_detail
+(
+    storage_id    bigint(20)  not null auto_increment comment '仓储id',
+    province_name varchar(64) not null comment '省名',
+    area_name     varchar(64) not null comment '区域名称',
+    store_name    varchar(64) not null comment '门店名称',
+    type          varchar(4)  not null comment '收支类型',
+    storage_date  datetime    not null comment '日期',
+    amount        double       default 0.0 comment '金额',
+    append        longtext comment '凭证/发票',
+    detail        varchar(64)  default '' comment '明细',
+    bill          varchar(4)   default '' comment '是否有发票',
+    audit         varchar(4)   default '' comment '审核状态',
+    remark        varchar(256) default '' comment '备注',
+    create_by     varchar(64)  default '' comment '创建者',
+    create_time   datetime comment '创建时间',
+    update_by     varchar(64)  default '' comment '更新者',
+    update_time   datetime comment '更新时间',
+    primary key (storage_id)
+) engine = innodb
+  auto_increment = 200 comment = '公司明细表';

@@ -44,7 +44,7 @@
           v-model="dateRangeStorageDate"
           style="width: 240px"
           value-format="yyyy-MM-dd"
-          type="dateRange"
+          type="daterange"
           range-separator="-"
           start-placeholder="开始日期"
           end-placeholder="结束日期"
