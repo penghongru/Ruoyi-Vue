@@ -64,6 +64,33 @@
         <include refid="selectGwCompanyDetailVo"/>
         where storage_id = #{storageId}
     </select>
+    <select id="sumReceive" resultType="java.lang.Double">
+        select sum(amount) from gw_company_detail
+        where type = '0'
+        <if test="provinceName != null  and provinceName != ''">and province_name like concat('%', #{provinceName}, '%')</if>
+        <if test="areaName != null  and areaName != ''">and area_name like concat('%', #{areaName}, '%')</if>
+        <if test="storeName != null  and storeName != ''">and store_name like concat('%', #{storeName}, '%')</if>
+        <if test="params.beginStorageDate != null and params.beginStorageDate != '' and params.endStorageDate != null and params.endStorageDate != ''">and storage_date between #{params.beginStorageDate} and #{params.endStorageDate}</if>
+        <if test="amount != null ">and amount = #{amount}</if>
+        <if test="append != null  and append != ''">and append = #{append}</if>
+        <if test="detail != null  and detail != ''">and detail = #{detail}</if>
+        <if test="bill != null  and bill != ''">and bill = #{bill}</if>
+        <if test="audit != null  and audit != ''">and audit = #{audit}</if>
+    </select>
+    <select id="sumPay" resultType="java.lang.Double">
+        select sum(amount) from gw_company_detail
+        where type = '1'
+        <if test="provinceName != null  and provinceName != ''">and province_name like concat('%', #{provinceName}, '%')</if>
+        <if test="areaName != null  and areaName != ''">and area_name like concat('%', #{areaName}, '%')</if>
+        <if test="storeName != null  and storeName != ''">and store_name like concat('%', #{storeName}, '%')</if>
+        <if test="params.beginStorageDate != null and params.beginStorageDate != '' and params.endStorageDate != null and params.endStorageDate != ''">and storage_date between #{params.beginStorageDate} and #{params.endStorageDate}</if>
+        <if test="amount != null ">and amount = #{amount}</if>
+        <if test="append != null  and append != ''">and append = #{append}</if>
+        <if test="detail != null  and detail != ''">and detail = #{detail}</if>
+        <if test="bill != null  and bill != ''">and bill = #{bill}</if>
+        <if test="audit != null  and audit != ''">and audit = #{audit}</if>
+
+    </select>
 
     <insert id="insertGwCompanyDetail" parameterType="GwCompanyDetail" useGeneratedKeys="true" keyProperty="storageId">
         insert into gw_company_detail

@@ -58,4 +58,8 @@ public interface GwCompanyDetailMapper {
      * @return 结果
      */
     int deleteGwCompanyDetailByStorageIds(Long[] storageIds);
+
+    Double sumReceive(GwCompanyDetail gwCompanyDetail);
+
+    Double sumPay(GwCompanyDetail gwCompanyDetail);
 }

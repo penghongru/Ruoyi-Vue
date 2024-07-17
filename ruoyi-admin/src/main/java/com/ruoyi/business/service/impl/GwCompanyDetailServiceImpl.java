@@ -107,16 +107,9 @@ public class GwCompanyDetailServiceImpl implements IGwCompanyDetailService {
 
     @Override
     public Map<String, Object> sumTotal(GwCompanyDetail gwCompanyDetail) {
-        List<GwCompanyDetail> gwCompanyDetails = gwCompanyDetailMapper.selectGwCompanyDetailList(gwCompanyDetail);
         return ImmutableMap.of(
-                "receive", StreamUtil.of(gwCompanyDetails)
-                        .filter(detail -> "0".equals(detail.getType()))
-                        .mapToDouble(GwCompanyDetail::getAmount)
-                        .sum(),
-                "pay", StreamUtil.of(gwCompanyDetails)
-                        .filter(detail -> "1".equals(detail.getType()))
-                        .mapToDouble(GwCompanyDetail::getAmount)
-                        .sum()
+                "receive", gwCompanyDetailMapper.sumReceive(gwCompanyDetail),
+                "pay", gwCompanyDetailMapper.sumPay(gwCompanyDetail)
         );
     }
 }
