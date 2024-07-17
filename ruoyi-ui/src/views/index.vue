@@ -150,16 +150,28 @@
           <customer-increase-line-chart :chart-data="statistics.increase"/>
         </el-col>
         <el-col :span="24">
-          <el-divider>每月流水明细</el-divider>
-          <io_detail :location-limit="locationLimit" ref="ioDetail"/>
+          <el-card>
+            <div slot="header">
+              <span style="font-weight: bold;font-size: 28px">每月流水明细</span>
+            </div>
+            <io_detail :location-limit="locationLimit" ref="ioDetail"/>
+          </el-card>
         </el-col>
-        <el-col :span="14">
-          <el-divider>每月桶押金收支明细</el-divider>
-          <deposit :location-limit="locationLimit" ref="deposit"/>
+        <el-col :span="15" style="margin-top: 20px">
+          <el-card>
+            <div slot="header">
+              <span style="font-weight: bold;font-size: 28px">桶押金收支汇总</span>
+            </div>
+            <deposit :location-limit="locationLimit" ref="deposit"/>
+          </el-card>
         </el-col>
-        <el-col :span="10">
-          <el-divider>每月会员增长汇总</el-divider>
-          <increase :location-limit="locationLimit" ref="increase"/>
+        <el-col :span="9" style="margin-top: 20px">
+          <el-card>
+            <div slot="header">
+              <span style="font-weight: bold;font-size: 28px">会员增长汇总</span>
+            </div>
+            <increase :location-limit="locationLimit" ref="increase"/>
+          </el-card>
         </el-col>
       </el-row>
     </el-scrollbar>

@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.business.mapper.GwStorageMapper">
+
+    <resultMap type="GwStorage" id="GwStorageResult">
+        <result property="storageId" column="storage_id"/>
+        <result property="provinceName" column="province_name"/>
+        <result property="areaName" column="area_name"/>
+        <result property="storeName" column="store_name"/>
+        <result property="productName" column="product_name"/>
+        <result property="storageDate" column="storage_date"/>
+        <result property="barreled1Storage" column="barreled_1_storage"/>
+        <result property="barreled2Storage" column="barreled_2_storage"/>
+        <result property="barreled3Storage" column="barreled_3_storage"/>
+        <result property="barreled4Storage" column="barreled_4_storage"/>
+        <result property="barreled1Outbound" column="barreled_1_outbound"/>
+        <result property="barreled2Outbound" column="barreled_2_outbound"/>
+        <result property="barreled3Outbound" column="barreled_3_outbound"/>
+        <result property="barreled4Outbound" column="barreled_4_outbound"/>
+        <result property="bottled" column="bottled"/>
+        <result property="tray" column="tray"/>
+        <result property="remark" column="remark"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <sql id="selectGwStorageVo">
+        select storage_id,
+               province_name,
+               area_name,
+               store_name,
+               product_name,
+               storage_date,
+               barreled_1_storage,
+               barreled_2_storage,
+               barreled_3_storage,
+               barreled_4_storage,
+               barreled_1_outbound,
+               barreled_2_outbound,
+               barreled_3_outbound,
+               barreled_4_outbound,
+               bottled,
+               tray,
+               remark,
+               create_by,
+               create_time,
+               update_by,
+               update_time
+        from gw_storage
+    </sql>
+
+    <select id="selectGwStorageList" parameterType="GwStorage" resultMap="GwStorageResult">
+        <include refid="selectGwStorageVo"/>
+        <where>
+            <if test="provinceName != null  and provinceName != ''">and province_name like concat('%', #{provinceName}, '%')</if>
+            <if test="areaName != null  and areaName != ''">and area_name like concat('%', #{areaName}, '%')</if>
+            <if test="storeName != null  and storeName != ''">and store_name like concat('%', #{storeName}, '%')</if>
+            <if test="productName != null  and productName != ''">and product_name like concat('%', #{productName}, '%')</if>
+            <if test="params.beginStorageDate != null and params.beginStorageDate != '' and params.endStorageDate != null and params.endStorageDate != ''">and storage_date between #{params.beginStorageDate} and #{params.endStorageDate}</if>
+            <if test="barreled1Storage != null ">and barreled_1_storage = #{barreled1Storage}</if>
+            <if test="barreled2Storage != null ">and barreled_2_storage = #{barreled2Storage}</if>
+            <if test="barreled3Storage != null ">and barreled_3_storage = #{barreled3Storage}</if>
+            <if test="barreled4Storage != null ">and barreled_4_storage = #{barreled4Storage}</if>
+            <if test="barreled1Outbound != null ">and barreled_1_outbound = #{barreled1Outbound}</if>
+            <if test="barreled2Outbound != null ">and barreled_2_outbound = #{barreled2Outbound}</if>
+            <if test="barreled3Outbound != null ">and barreled_3_outbound = #{barreled3Outbound}</if>
+            <if test="barreled4Outbound != null ">and barreled_4_outbound = #{barreled4Outbound}</if>
+            <if test="bottled != null ">and bottled = #{bottled}</if>
+            <if test="tray != null ">and tray = #{tray}</if>
+        </where>
+        order by create_time,update_time desc
+    </select>
+
+    <select id="selectGwStorageByStorageId" parameterType="Long" resultMap="GwStorageResult">
+        <include refid="selectGwStorageVo"/>
+        where storage_id = #{storageId}
+    </select>
+
+    <insert id="insertGwStorage" parameterType="GwStorage" useGeneratedKeys="true" keyProperty="storageId">
+        insert into gw_storage
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="provinceName != null and provinceName != ''">province_name,</if>
+            <if test="areaName != null and areaName != ''">area_name,</if>
+            <if test="storeName != null and storeName != ''">store_name,</if>
+            <if test="productName != null and productName != ''">product_name,</if>
+            <if test="storageDate != null">storage_date,</if>
+            <if test="barreled1Storage != null">barreled_1_storage,</if>
+            <if test="barreled2Storage != null">barreled_2_storage,</if>
+            <if test="barreled3Storage != null">barreled_3_storage,</if>
+            <if test="barreled4Storage != null">barreled_4_storage,</if>
+            <if test="barreled1Outbound != null">barreled_1_outbound,</if>
+            <if test="barreled2Outbound != null">barreled_2_outbound,</if>
+            <if test="barreled3Outbound != null">barreled_3_outbound,</if>
+            <if test="barreled4Outbound != null">barreled_4_outbound,</if>
+            <if test="bottled != null">bottled,</if>
+            <if test="tray != null">tray,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="provinceName != null and provinceName != ''">#{provinceName},</if>
+            <if test="areaName != null and areaName != ''">#{areaName},</if>
+            <if test="storeName != null and storeName != ''">#{storeName},</if>
+            <if test="productName != null and productName != ''">#{productName},</if>
+            <if test="storageDate != null">#{storageDate},</if>
+            <if test="barreled1Storage != null">#{barreled1Storage},</if>
+            <if test="barreled2Storage != null">#{barreled2Storage},</if>
+            <if test="barreled3Storage != null">#{barreled3Storage},</if>
+            <if test="barreled4Storage != null">#{barreled4Storage},</if>
+            <if test="barreled1Outbound != null">#{barreled1Outbound},</if>
+            <if test="barreled2Outbound != null">#{barreled2Outbound},</if>
+            <if test="barreled3Outbound != null">#{barreled3Outbound},</if>
+            <if test="barreled4Outbound != null">#{barreled4Outbound},</if>
+            <if test="bottled != null">#{bottled},</if>
+            <if test="tray != null">#{tray},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateGwStorage" parameterType="GwStorage">
+        update gw_storage
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="provinceName != null and provinceName != ''">province_name = #{provinceName},</if>
+            <if test="areaName != null and areaName != ''">area_name = #{areaName},</if>
+            <if test="storeName != null and storeName != ''">store_name = #{storeName},</if>
+            <if test="productName != null and productName != ''">product_name = #{productName},</if>
+            <if test="storageDate != null">storage_date = #{storageDate},</if>
+            <if test="barreled1Storage != null">barreled_1_storage = #{barreled1Storage},</if>
+            <if test="barreled2Storage != null">barreled_2_storage = #{barreled2Storage},</if>
+            <if test="barreled3Storage != null">barreled_3_storage = #{barreled3Storage},</if>
+            <if test="barreled4Storage != null">barreled_4_storage = #{barreled4Storage},</if>
+            <if test="barreled1Outbound != null">barreled_1_outbound = #{barreled1Outbound},</if>
+            <if test="barreled2Outbound != null">barreled_2_outbound = #{barreled2Outbound},</if>
+            <if test="barreled3Outbound != null">barreled_3_outbound = #{barreled3Outbound},</if>
+            <if test="barreled4Outbound != null">barreled_4_outbound = #{barreled4Outbound},</if>
+            <if test="bottled != null">bottled = #{bottled},</if>
+            <if test="tray != null">tray = #{tray},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where storage_id = #{storageId}
+    </update>
+
+    <delete id="deleteGwStorageByStorageId" parameterType="Long">
+        delete
+        from gw_storage
+        where storage_id = #{storageId}
+    </delete>
+
+    <delete id="deleteGwStorageByStorageIds" parameterType="String">
+        delete from gw_storage where storage_id in
+        <foreach item="storageId" collection="array" open="(" separator="," close=")">
+            #{storageId}
+        </foreach>
+    </delete>
+</mapper>

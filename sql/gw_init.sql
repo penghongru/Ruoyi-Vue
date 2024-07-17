@@ -73,3 +73,33 @@ create table gw_customer_increase
     primary key (customer_increase_id)
 ) engine = innodb
   auto_increment = 200 comment = '会员增长表';
+-- ----------------------------
+-- 4、出入库表
+-- ----------------------------
+drop table if exists gw_storage;
+create table gw_storage
+(
+    storage_id          bigint(20)  not null auto_increment comment '仓储id',
+    province_name       varchar(64) not null comment '省名',
+    area_name           varchar(64) not null comment '区域名称',
+    store_name          varchar(64) not null comment '门店名称',
+    product_name        varchar(64) not null comment '物品名称',
+    storage_date        datetime    not null comment '日期',
+    barreled_1_storage  double       default 0.0 comment '5L*4桶装',
+    barreled_2_storage  double       default 0.0 comment '12升装',
+    barreled_3_storage  double       default 0.0 comment '15升装',
+    barreled_4_storage  double       default 0.0 comment '18.9升装',
+    barreled_1_outbound double       default 0.0 comment '5L*4桶装',
+    barreled_2_outbound double       default 0.0 comment '12升装',
+    barreled_3_outbound double       default 0.0 comment '15升装',
+    barreled_4_outbound double       default 0.0 comment '18.9升装',
+    bottled             double       default 0.0 comment '小瓶水(箱)',
+    tray                double       default 0.0 comment '托盘(个)',
+    remark              varchar(256) default '' comment '备注',
+    create_by           varchar(64)  default '' comment '创建者',
+    create_time         datetime comment '创建时间',
+    update_by           varchar(64)  default '' comment '更新者',
+    update_time         datetime comment '更新时间',
+    primary key (storage_id)
+) engine = innodb
+  auto_increment = 200 comment = '出入库表';
