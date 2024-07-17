@@ -110,7 +110,7 @@
             type="text"
             icon="el-icon-edit"
             @click="auditAction(scope.row,'2')"
-            v-hasPermi="['business:io_detail:audit']"
+            v-hasPermi="['business:increase:audit']"
           >驳回
           </el-button>
           <el-button
@@ -119,7 +119,7 @@
             type="text"
             icon="el-icon-delete"
             @click="auditAction(scope.row,'1')"
-            v-hasPermi="['business:io_detail:audit']"
+            v-hasPermi="['business:increase:audit']"
           >通过
           </el-button>
         </template>
@@ -207,6 +207,18 @@
           <el-col :span="6">
             <el-form-item label="增长数量" prop="increaseCount">
               <el-input v-model="form.increaseCount" placeholder="请输入增长数量"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6" v-hasPermi="['business:increase:audit']">
+            <el-form-item label="审核状态" prop="audit">
+              <el-select v-model="form.audit" placeholder="请选择审核状态">
+                <el-option
+                  v-for="dict in dict.type.gw_audit_status"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="6">

@@ -169,7 +169,7 @@
             type="text"
             icon="el-icon-edit"
             @click="auditAction(scope.row,'2')"
-            v-hasPermi="['business:io_detail:audit']"
+            v-hasPermi="['business:deposit:audit']"
           >驳回
           </el-button>
           <el-button
@@ -178,7 +178,7 @@
             type="text"
             icon="el-icon-delete"
             @click="auditAction(scope.row,'1')"
-            v-hasPermi="['business:io_detail:audit']"
+            v-hasPermi="['business:deposit:audit']"
           >通过
           </el-button>
         </template>
@@ -288,6 +288,18 @@
           <el-col :span="6">
             <el-form-item label="报单人" prop="reportPerson">
               <el-input v-model="form.reportPerson" placeholder="请输入报单人"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6" v-hasPermi="['business:deposit:audit']">
+            <el-form-item label="审核状态" prop="audit">
+              <el-select v-model="form.audit" placeholder="请选择审核状态">
+                <el-option
+                  v-for="dict in dict.type.gw_audit_status"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="24">

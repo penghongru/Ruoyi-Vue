@@ -78,7 +78,33 @@
       </el-form-item>
     </el-form>
 
-    <el-row :gutter="10" class="mb8">
+    <template>
+      <div>
+        <el-row :gutter="20">
+          <el-col :span="6">
+            <el-card>
+              <el-statistic
+                group-separator=","
+                :precision="2"
+                :value="attrs.receive"
+                title="收入统计"
+              ></el-statistic>
+            </el-card>
+          </el-col>
+          <el-col :span="6">
+            <el-card>
+              <el-statistic
+                group-separator=","
+                :precision="2"
+                :value="attrs.pay"
+                title="支出统计"
+              ></el-statistic>
+            </el-card>
+          </el-col>
+        </el-row>
+      </div>
+    </template>
+    <el-row :gutter="10" class="mb8" style="margin-top: 20px">
       <el-col :span="1.5">
         <el-button
           type="primary"
@@ -169,7 +195,7 @@
             type="text"
             icon="el-icon-edit"
             @click="auditAction(scope.row,'2')"
-            v-hasPermi="['business:io_detail:audit']"
+            v-hasPermi="['business:company_detail:audit']"
           >驳回
           </el-button>
           <el-button
@@ -178,7 +204,7 @@
             type="text"
             icon="el-icon-delete"
             @click="auditAction(scope.row,'1')"
-            v-hasPermi="['business:io_detail:audit']"
+            v-hasPermi="['business:company_detail:audit']"
           >通过
           </el-button>
         </template>
@@ -303,7 +329,7 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="审核状态" prop="audit">
+            <el-form-item label="审核状态" prop="audit" v-hasPermi="['business:company_detail:audit']">
               <el-select v-model="form.audit" placeholder="请选择审核状态">
                 <el-option
                   v-for="dict in dict.type.gw_audit_status"
@@ -358,6 +384,10 @@ export default {
   dicts: ['sys_yes_no', 'gw_io_type', 'gw_audit_status'],
   data() {
     return {
+      attrs: {
+        receive: 0,
+        pay: 0,
+      },
       userInfo: {
         nickName: '',
         roles: [],
@@ -581,6 +611,7 @@ export default {
         this.queryParams.params["endStorageDate"] = this.dateRangeStorageDate[1];
       }
       listCompany_detail(this.queryParams).then(response => {
+        this.attrs = response.attrs;
         this.company_detailList = response.rows;
         this.total = response.total;
         this.loading = false;
@@ -594,17 +625,17 @@ export default {
     // 表单重置
     reset() {
       this.form = {
-        storageId: null,
-        provinceName: null,
-        areaName: null,
-        storeName: null,
+        ioDetailId: null,
+        provinceName: this.locationLimit.provinceName,
+        areaName: this.locationLimit.areaName,
+        storeName: this.locationLimit.storeName,
         type: null,
-        storageDate: null,
+        content: null,
+        recordDate: null,
         amount: null,
         append: null,
-        detail: null,
-        bill: null,
-        audit: null,
+        audit: '1',
+        provinceManage: null,
         remark: null,
         createBy: null,
         createTime: null,

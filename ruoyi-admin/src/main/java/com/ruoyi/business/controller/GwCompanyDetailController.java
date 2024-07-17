@@ -46,7 +46,7 @@ public class GwCompanyDetailController extends BaseController {
     public TableDataInfo list(GwCompanyDetail gwCompanyDetail) {
         startPage();
         List<GwCompanyDetail> list = gwCompanyDetailService.selectGwCompanyDetailList(gwCompanyDetail);
-        return getDataTable(list);
+        return getDataTable(list, gwCompanyDetailService.sumTotal(gwCompanyDetail));
     }
 
     @ApiOperation("导出公司明细列表")
