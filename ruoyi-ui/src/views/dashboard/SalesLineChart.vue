@@ -102,7 +102,7 @@ export default {
           {
             name: '销售额',
             smooth: true,
-            type: 'line',
+            type: 'bar',
             itemStyle: {
               normal: {
                 color: '#3888fa',

@@ -47,6 +47,7 @@ public class IndexService {
         depositQuery.setProvinceName(query.getProvinceName());
         depositQuery.setAreaName(query.getAreaName());
         depositQuery.setStoreName(query.getStoreName());
+        depositQuery.setAudit("2");
         depositQuery.getParams().put("beginCreateTime", DateUtils.parseDateToStr("yyyy-MM-dd hh:mm:ss", firstDate));
         depositQuery.getParams().put("endCreateTime", DateUtils.parseDateToStr("yyyy-MM-dd hh:mm:ss", lastDate));
         List<GwDeposit> deposits = gwDepositMapper.selectGwDepositList(depositQuery);
@@ -90,6 +91,7 @@ public class IndexService {
         increaseQuery.setProvinceName(query.getProvinceName());
         increaseQuery.setAreaName(query.getAreaName());
         increaseQuery.setStoreName(query.getStoreName());
+        increaseQuery.setAudit("2");
         increaseQuery.getParams().put("beginCreateTime", DateUtils.parseDateToStr("yyyy-MM-dd hh:mm:ss", start));
         increaseQuery.getParams().put("endCreateTime", DateUtils.parseDateToStr("yyyy-MM-dd hh:mm:ss", end));
         return StreamUtil.of(gwCustomerIncreaseMapper.selectGwCustomerIncreaseList(increaseQuery))
