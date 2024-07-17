@@ -100,6 +100,15 @@ public class IndexService {
     }
 
     public double staticsMonthSalesData(IndexQuery query, Date start, Date end) {
+        GwDeposit depositQuery = new GwDeposit();
+        depositQuery.setProvinceName(query.getProvinceName());
+        depositQuery.setAreaName(query.getAreaName());
+        depositQuery.setStoreName(query.getStoreName());
+        depositQuery.setType("0");
+        depositQuery.setAudit("2");
+        depositQuery.getParams().put("beginCreateTime", DateUtils.parseDateToStr("yyyy-MM-dd hh:mm:ss", start));
+        depositQuery.getParams().put("endCreateTime", DateUtils.parseDateToStr("yyyy-MM-dd hh:mm:ss", end));
+        List<GwDeposit> deposits = gwDepositMapper.selectGwDepositList(depositQuery);
         GwIoDetail detailQuery = new GwIoDetail();
         detailQuery.setProvinceName(query.getProvinceName());
         detailQuery.setAreaName(query.getAreaName());
@@ -110,7 +119,11 @@ public class IndexService {
         detailQuery.setAudit("2");
         return StreamUtil.of(gwIoDetailMapper.selectGwIoDetailList(detailQuery))
                 .mapToDouble(GwIoDetail::getAmount)
-                .sum();
+                .sum()
+                +
+                StreamUtil.of(deposits)
+                        .mapToDouble(GwDeposit::getAmount)
+                        .sum();
     }
 
 
