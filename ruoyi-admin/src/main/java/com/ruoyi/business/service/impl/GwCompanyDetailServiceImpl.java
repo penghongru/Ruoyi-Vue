@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.Resource;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * 公司明细Service业务层处理
@@ -108,8 +109,8 @@ public class GwCompanyDetailServiceImpl implements IGwCompanyDetailService {
     @Override
     public Map<String, Object> sumTotal(GwCompanyDetail gwCompanyDetail) {
         return ImmutableMap.of(
-                "receive", gwCompanyDetailMapper.sumReceive(gwCompanyDetail),
-                "pay", gwCompanyDetailMapper.sumPay(gwCompanyDetail)
+                "receive", Optional.ofNullable(gwCompanyDetailMapper.sumReceive(gwCompanyDetail)).orElse(0.0),
+                "pay", Optional.ofNullable(gwCompanyDetailMapper.sumPay(gwCompanyDetail)).orElse(0.0)
         );
     }
 }
