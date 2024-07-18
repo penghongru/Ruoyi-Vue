@@ -96,7 +96,7 @@ export default {
           }
         },
         legend: {
-          data: ['用户增长']
+          data: ['会员增长']
         },
         series: [
           {
