@@ -153,17 +153,6 @@
         from ym_purchase
         where create_time between #{startDate} and #{endDate}
     </select>
-    <select id="selectPurchaseDetailByProductIdBetweenDate" parameterType="businessStatisticsQuery" resultMap="PurchaseDetailRes">
-        select *
-        from ym_purchase_detail
-        <where>
-            <if test="productId != '' and productId != null">
-                product_id = #{productId}
-            </if>
-            <if test="startDate != null ">and create_time &gt; #{startDate}</if>
-            <if test="endDate != null ">and create_time &lt; #{endDate}</if>
-        </where>
-    </select>
 
     <insert id="insertPurchase" parameterType="Purchase" useGeneratedKeys="true" keyProperty="id">
         insert into ym_purchase
@@ -247,7 +236,7 @@
     </delete>
 
     <delete id="deletePurchaseByIds" parameterType="String">
-        delete from ym_purchase where id in 
+        delete from ym_purchase where id in
         <foreach item="id" collection="array" open="(" separator="," close=")">
             #{id}
         </foreach>

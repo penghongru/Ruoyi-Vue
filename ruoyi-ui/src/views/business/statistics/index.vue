@@ -118,8 +118,8 @@ export default {
       this.handleQuery();
     },
     queryStatistics() {
+
       businessStatistics(this.queryParams).then(response => {
-        console.log(response);
         this.dataList = response.data;
       })
     },

@@ -1,11 +1,15 @@
 package com.ruoyi.business.domain;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+
 import java.util.Date;
 
 
-public class BusinessStatisticsQuery {
+public class ProductBusinessQuery {
     private Long productId;
+    @JsonFormat(pattern = "yyyy-MM-dd")
     private Date startDate;
+    @JsonFormat(pattern = "yyyy-MM-dd")
     private Date endDate;
 
     public Long getProductId() {

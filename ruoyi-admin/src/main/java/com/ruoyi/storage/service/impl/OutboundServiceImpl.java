@@ -164,6 +164,7 @@ public class OutboundServiceImpl implements IOutboundService {
             List<OutboundDetail> list = new ArrayList<OutboundDetail>();
             for (OutboundDetail outboundDetail : outboundDetailList) {
                 outboundDetail.setOutboundId(id);
+                outboundDetail.setCreateTime(outbound.getOutboundDate());
                 list.add(outboundDetail);
             }
             if (!list.isEmpty()) {

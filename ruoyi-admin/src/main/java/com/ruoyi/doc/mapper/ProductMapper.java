@@ -2,6 +2,8 @@ package com.ruoyi.doc.mapper;
 
 import java.util.List;
 
+import com.ruoyi.business.domain.ProductBusinessQuery;
+import com.ruoyi.business.domain.ProductBusinessStatistic;
 import com.ruoyi.business.domain.StockSum;
 import com.ruoyi.doc.domain.Product;
 
@@ -62,4 +64,5 @@ public interface ProductMapper {
 
     List<StockSum> sumProductStock();
 
+    List<ProductBusinessStatistic> statisticBusiness(ProductBusinessQuery query);
 }

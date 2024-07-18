@@ -18,7 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 采购单Service业务层处理
- * 
+ *
  * @author hongru
  * @date 2024-07-10
  */
@@ -29,7 +29,7 @@ public class PurchaseServiceImpl implements IPurchaseService {
 
     /**
      * 查询采购单
-     * 
+     *
      * @param id 采购单主键
      * @return 采购单
      */
@@ -40,7 +40,7 @@ public class PurchaseServiceImpl implements IPurchaseService {
 
     /**
      * 查询采购单列表
-     * 
+     *
      * @param purchase 采购单
      * @return 采购单
      */
@@ -51,7 +51,7 @@ public class PurchaseServiceImpl implements IPurchaseService {
 
     /**
      * 新增采购单
-     * 
+     *
      * @param purchase 采购单
      * @return 结果
      */
@@ -73,7 +73,7 @@ public class PurchaseServiceImpl implements IPurchaseService {
 
     /**
      * 修改采购单
-     * 
+     *
      * @param purchase 采购单
      * @return 结果
      */
@@ -95,7 +95,7 @@ public class PurchaseServiceImpl implements IPurchaseService {
 
     /**
      * 批量删除采购单
-     * 
+     *
      * @param ids 需要删除的采购单主键
      * @return 结果
      */
@@ -108,7 +108,7 @@ public class PurchaseServiceImpl implements IPurchaseService {
 
     /**
      * 删除采购单信息
-     * 
+     *
      * @param id 采购单主键
      * @return 结果
      */
@@ -131,6 +131,7 @@ public class PurchaseServiceImpl implements IPurchaseService {
             List<PurchaseDetail> list = new ArrayList<PurchaseDetail>();
             for (PurchaseDetail purchaseDetail : purchaseDetailList) {
                 purchaseDetail.setPurchaseId(id);
+                purchaseDetail.setCreateTime(purchase.getPurchaseDate());
                 list.add(purchaseDetail);
             }
             if (!list.isEmpty()) {

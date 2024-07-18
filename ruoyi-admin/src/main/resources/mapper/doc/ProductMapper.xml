@@ -44,6 +44,29 @@
         <result property="stock" column="stock"/>
     </resultMap>
 
+    <resultMap type="com.ruoyi.business.domain.ProductBusinessStatistic" id="businessResult">
+        <result property="id" column="id"/>
+        <result property="storeSku" column="store_sku"/>
+        <result property="sku" column="sku"/>
+        <result property="productNo" column="product_no"/>
+        <result property="jan" column="jan"/>
+        <result property="unitPrice" column="unit_price"/>
+        <result property="year" column="year"/>
+        <result property="typeId" column="type_id"/>
+        <result property="typeName" column="type_name"/>
+        <result property="categoryId" column="category_id"/>
+        <result property="categoryName" column="category_name"/>
+        <result property="img" column="img"/>
+        <result property="remark" column="remark"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="orderCount" column="order_count"/>
+        <result property="purchaseCount" column="purchase_count"/>
+        <result property="stockCount" column="stock_count"/>
+    </resultMap>
+
     <sql id="selectProductVo">
         select id,
                store_sku,
@@ -95,6 +118,49 @@
                    (select sum(count) from ym_outbound_detail where ym_outbound_detail.product_id = ym_product.id)
                    ) as stock
         from ym_product
+    </select>
+    <select id="statisticBusiness" resultMap="businessResult" parameterType="productBusinessQuery">
+        select
+        ym_product.*,
+        (
+        select count( distinct ym_order_detail.order_id) from ym_order_detail where ym_order_detail.product_id = ym_product.id
+        <if test="startDate != null">
+            and ym_order_detail.create_time &gt; #{startDate}
+        </if>
+        <if test="endDate != null">
+            and ym_order_detail.create_time &lt; #{endDate}
+        </if>
+        ) as order_count,
+        (
+        select count(distinct ym_purchase_detail.purchase_id) from ym_purchase_detail where ym_purchase_detail.product_id = ym_product.id
+        <if test="startDate != null">
+            and ym_purchase_detail.create_time &gt; #{startDate,jdbcType=TIMESTAMP}
+        </if>
+        <if test="endDate != null">
+            and ym_purchase_detail.create_time &lt; #{endDate,jdbcType=TIMESTAMP}
+        </if>
+        ) as purchase_count,
+        (
+        (select sum(count) from ym_storage_detail where ym_storage_detail.product_id = ym_product.id
+        <if test="startDate != null">
+            and ym_storage_detail.create_time &gt; #{startDate,jdbcType=TIMESTAMP}
+        </if>
+        <if test="endDate != null">
+            and ym_storage_detail.create_time &lt; #{endDate,jdbcType=TIMESTAMP}
+        </if>)
+        -
+        (select sum(count) from ym_outbound_detail where ym_outbound_detail.product_id = ym_product.id
+        <if test="startDate != null">
+            and ym_outbound_detail.create_time &gt; #{startDate,jdbcType=TIMESTAMP}
+        </if>
+        <if test="endDate != null">
+            and ym_outbound_detail.create_time &lt; #{endDate,jdbcType=TIMESTAMP}
+        </if>)
+        ) as stock_count
+        from ym_product
+        <where>
+            <if test="productId != null">and ym_product.id = #{productId}</if>
+        </where>
     </select>
 
     <insert id="insertProduct" parameterType="Product" useGeneratedKeys="true" keyProperty="id">

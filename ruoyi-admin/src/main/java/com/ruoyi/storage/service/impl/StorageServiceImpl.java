@@ -168,6 +168,7 @@ public class StorageServiceImpl implements IStorageService {
             List<StorageDetail> list = new ArrayList<StorageDetail>();
             for (StorageDetail storageDetail : storageDetailList) {
                 storageDetail.setStorageId(id);
+                storageDetail.setCreateTime(storage.getStorageDate());
                 list.add(storageDetail);
             }
             if (!list.isEmpty()) {

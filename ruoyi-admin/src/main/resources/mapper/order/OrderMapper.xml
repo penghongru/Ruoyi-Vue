@@ -157,22 +157,6 @@
         where product_id = #{productId}
           and pre_out_count &gt; 0
     </select>
-    <select id="countIncrease" resultType="java.lang.Integer">
-        select count(0)
-        from ym_order
-        where create_time between #{startDate} and #{endDate}
-    </select>
-    <select id="selectOrderDetailByProductIdBetweenDate" parameterType="businessStatisticsQuery" resultMap="OrderDetailRes">
-        select *
-        from ym_order_detail
-        <where>
-            <if test="productId != '' and productId != null">
-                product_id = #{productId}
-            </if>
-            <if test="startDate != null ">and create_time &gt; #{startDate}</if>
-            <if test="endDate != null ">and create_time &lt; #{endDate}</if>
-        </where>
-    </select>
 
     <insert id="insertOrder" parameterType="Order" useGeneratedKeys="true" keyProperty="id">
         insert into ym_order
