@@ -21,16 +21,6 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="门店" prop="storeName">
-        <el-select v-model="queryParams.storeName" placeholder="请选择门店" clearable :disabled="!locationLimit.store">
-          <el-option
-            v-for="dict in queryData.stores"
-            :key="dict.deptId"
-            :label="dict.deptName"
-            :value="dict.deptName"
-          />
-        </el-select>
-      </el-form-item>
       <el-form-item label="收支类型" prop="type">
         <el-select v-model="queryParams.type" placeholder="请选择收支类型" clearable>
           <el-option
@@ -158,7 +148,6 @@
       <el-table-column type="selection" width="55" align="center"/>
       <el-table-column label="省名" align="center" prop="provinceName"/>
       <el-table-column label="区域名称" align="center" prop="areaName"/>
-      <el-table-column label="门店名称" align="center" prop="storeName"/>
       <el-table-column label="收支类型" align="center" prop="type">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.gw_io_type" :value="scope.row.type"/>
@@ -260,18 +249,6 @@
               <el-select v-model="form.areaName" placeholder="请选择区域" clearable :disabled="!locationLimit.area">
                 <el-option
                   v-for="dict in formData.areas"
-                  :key="dict.deptId"
-                  :label="dict.deptName"
-                  :value="dict.deptName"
-                />
-              </el-select>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="门店" prop="storeName">
-              <el-select v-model="form.storeName" placeholder="请选择门店" clearable :disabled="!locationLimit.store">
-                <el-option
-                  v-for="dict in formData.stores"
                   :key="dict.deptId"
                   :label="dict.deptName"
                   :value="dict.deptName"
@@ -447,12 +424,6 @@ export default {
         provinceName: [
           {required: true, message: "省名不能为空", trigger: "blur"}
         ],
-        areaName: [
-          {required: true, message: "区域名称不能为空", trigger: "blur"}
-        ],
-        storeName: [
-          {required: true, message: "门店名称不能为空", trigger: "blur"}
-        ],
         type: [
           {required: true, message: "收支类型不能为空", trigger: "change"}
         ],
@@ -554,6 +525,10 @@ export default {
         deptList[0].children.forEach(item => {
           if (item.deptName === '分公司') {
             this.location = item;
+            this.location.children.push({
+              deptId: -1,
+              deptName: '总部'
+            })
             this.queryData.provinces = this.location.children;
             this.formData.provinces = this.location.children;
             this.initLimit();
