@@ -290,7 +290,7 @@
               <el-input v-model="form.reportPerson" placeholder="请输入报单人"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6" v-hasPermi="['business:deposit:audit']">
+          <el-col :span="6" v-hasRole="['admin']">
             <el-form-item label="审核状态" prop="audit">
               <el-select v-model="form.audit" placeholder="请选择审核状态">
                 <el-option

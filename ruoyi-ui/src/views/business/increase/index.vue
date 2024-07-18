@@ -209,7 +209,7 @@
               <el-input v-model="form.increaseCount" placeholder="请输入增长数量"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6" v-hasPermi="['business:increase:audit']">
+          <el-col :span="6" v-hasRole="['admin']">
             <el-form-item label="审核状态" prop="audit">
               <el-select v-model="form.audit" placeholder="请选择审核状态">
                 <el-option

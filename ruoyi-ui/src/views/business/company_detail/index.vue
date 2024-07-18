@@ -306,7 +306,7 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="审核状态" prop="audit" v-hasPermi="['business:company_detail:audit']">
+            <el-form-item label="审核状态" prop="audit" v-hasRole="['admin']">
               <el-select v-model="form.audit" placeholder="请选择审核状态">
                 <el-option
                   v-for="dict in dict.type.gw_audit_status"
