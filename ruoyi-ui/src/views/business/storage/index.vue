@@ -122,15 +122,17 @@
         <el-table-column label="12升装" align="center" prop="barreled2Storage"/>
         <el-table-column label="15升装" align="center" prop="barreled3Storage"/>
         <el-table-column label="18.9升装" align="center" prop="barreled4Storage"/>
+        <el-table-column label="小瓶水(箱)" align="center" prop="bottledStorage"/>
+        <el-table-column label="托盘(个)" align="center" prop="trayStorage"/>
       </el-table-column>
       <el-table-column label="出库信息">
         <el-table-column label="5L*4桶装" align="center" prop="barreled1Outbound"/>
         <el-table-column label="12升装" align="center" prop="barreled2Outbound"/>
         <el-table-column label="15升装" align="center" prop="barreled3Outbound"/>
         <el-table-column label="18.9升装" align="center" prop="barreled4Outbound"/>
+        <el-table-column label="小瓶水(箱)" align="center" prop="bottledOutbound"/>
+        <el-table-column label="托盘(个)" align="center" prop="trayOutbound"/>
       </el-table-column>
-      <el-table-column label="小瓶水(箱)" align="center" prop="bottled"/>
-      <el-table-column label="托盘(个)" align="center" prop="tray"/>
       <el-table-column label="备注" align="center" prop="remark"/>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
@@ -217,16 +219,6 @@
               <el-input v-model="form.productName" placeholder="请输入物品名称"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
-            <el-form-item label="小瓶水(箱)" prop="bottled">
-              <el-input-number v-model="form.bottled" placeholder="请输入小瓶水(箱)"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="托盘(个)" prop="tray">
-              <el-input-number v-model="form.tray" placeholder="请输入小瓶水(箱)"/>
-            </el-form-item>
-          </el-col>
           <el-col :span="24">
             <el-form-item label="备注" prop="remark">
               <el-input v-model="form.remark" type="textarea" placeholder="请输入内容"/>
@@ -255,6 +247,16 @@
               <el-input-number v-model="form.barreled4Storage" placeholder="请输入18.9升装"/>
             </el-form-item>
           </el-col>
+          <el-col :span="6">
+            <el-form-item label="小瓶水(箱)" prop="bottled">
+              <el-input-number v-model="form.bottledStorage" placeholder="请输入小瓶水(箱)"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="托盘(个)" prop="tray">
+              <el-input-number v-model="form.trayStorage" placeholder="请输入小瓶水(箱)"/>
+            </el-form-item>
+          </el-col>
           <el-col :span="24">
             <el-divider>出库信息</el-divider>
           </el-col>
@@ -276,6 +278,16 @@
           <el-col :span="6">
             <el-form-item label="18.9升装" prop="barreled4Outbound">
               <el-input-number v-model="form.barreled4Outbound" placeholder="请输入18.9升装"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="小瓶水(箱)" prop="bottled">
+              <el-input-number v-model="form.bottledOutbound" placeholder="请输入小瓶水(箱)"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="托盘(个)" prop="tray">
+              <el-input-number v-model="form.trayOutbound" placeholder="请输入小瓶水(箱)"/>
             </el-form-item>
           </el-col>
         </el-row>
@@ -566,16 +578,18 @@ export default {
         storeName: null,
         productName: null,
         storageDate: null,
-        barreled1Storage: null,
-        barreled2Storage: null,
-        barreled3Storage: null,
-        barreled4Storage: null,
-        barreled1Outbound: null,
-        barreled2Outbound: null,
-        barreled3Outbound: null,
-        barreled4Outbound: null,
-        bottled: null,
-        tray: null,
+        barreled1Storage: 0,
+        barreled2Storage: 0,
+        barreled3Storage: 0,
+        barreled4Storage: 0,
+        barreled1Outbound: 0,
+        barreled2Outbound: 0,
+        barreled3Outbound: 0,
+        barreled4Outbound: 0,
+        bottledStorage: 0,
+        trayStorage: 0,
+        bottledOutbound: 0,
+        trayOutbound: 0,
         remark: null,
         createBy: null,
         createTime: null,

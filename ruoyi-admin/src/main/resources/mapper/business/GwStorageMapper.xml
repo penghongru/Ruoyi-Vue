@@ -19,8 +19,10 @@
         <result property="barreled2Outbound" column="barreled_2_outbound"/>
         <result property="barreled3Outbound" column="barreled_3_outbound"/>
         <result property="barreled4Outbound" column="barreled_4_outbound"/>
-        <result property="bottled" column="bottled"/>
-        <result property="tray" column="tray"/>
+        <result property="bottledStorage" column="bottled_storage"/>
+        <result property="trayStorage" column="tray_storage"/>
+        <result property="bottledOutbound" column="bottled_outbound"/>
+        <result property="trayOutbound" column="tray_outbound"/>
         <result property="remark" column="remark"/>
         <result property="createBy" column="create_by"/>
         <result property="createTime" column="create_time"/>
@@ -43,8 +45,10 @@
                barreled_2_outbound,
                barreled_3_outbound,
                barreled_4_outbound,
-               bottled,
-               tray,
+               bottled_storage,
+               tray_storage,
+               bottled_outbound,
+               tray_outbound,
                remark,
                create_by,
                create_time,
@@ -69,10 +73,12 @@
             <if test="barreled2Outbound != null ">and barreled_2_outbound = #{barreled2Outbound}</if>
             <if test="barreled3Outbound != null ">and barreled_3_outbound = #{barreled3Outbound}</if>
             <if test="barreled4Outbound != null ">and barreled_4_outbound = #{barreled4Outbound}</if>
-            <if test="bottled != null ">and bottled = #{bottled}</if>
-            <if test="tray != null ">and tray = #{tray}</if>
+            <if test="bottledStorage != null ">and bottled_storage = #{bottledStorage}</if>
+            <if test="trayStorage != null ">and tray_storage = #{trayStorage}</if>
+            <if test="bottledOutbound != null ">and bottled_outbound = #{bottledOutbound}</if>
+            <if test="trayOutbound != null ">and tray_outbound = #{trayOutbound}</if>
         </where>
-        order by create_time desc
+        order by create_time,update_time desc
     </select>
 
     <select id="selectGwStorageByStorageId" parameterType="Long" resultMap="GwStorageResult">
@@ -96,8 +102,10 @@
             <if test="barreled2Outbound != null">barreled_2_outbound,</if>
             <if test="barreled3Outbound != null">barreled_3_outbound,</if>
             <if test="barreled4Outbound != null">barreled_4_outbound,</if>
-            <if test="bottled != null">bottled,</if>
-            <if test="tray != null">tray,</if>
+            <if test="bottledStorage != null">bottled_storage,</if>
+            <if test="trayStorage != null">tray_storage,</if>
+            <if test="bottledOutbound != null">bottled_outbound,</if>
+            <if test="trayOutbound != null">tray_outbound,</if>
             <if test="remark != null">remark,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
@@ -118,8 +126,10 @@
             <if test="barreled2Outbound != null">#{barreled2Outbound},</if>
             <if test="barreled3Outbound != null">#{barreled3Outbound},</if>
             <if test="barreled4Outbound != null">#{barreled4Outbound},</if>
-            <if test="bottled != null">#{bottled},</if>
-            <if test="tray != null">#{tray},</if>
+            <if test="bottledStorage != null">#{bottledStorage},</if>
+            <if test="trayStorage != null">#{trayStorage},</if>
+            <if test="bottledOutbound != null">#{bottledOutbound},</if>
+            <if test="trayOutbound != null">#{trayOutbound},</if>
             <if test="remark != null">#{remark},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
@@ -144,8 +154,10 @@
             <if test="barreled2Outbound != null">barreled_2_outbound = #{barreled2Outbound},</if>
             <if test="barreled3Outbound != null">barreled_3_outbound = #{barreled3Outbound},</if>
             <if test="barreled4Outbound != null">barreled_4_outbound = #{barreled4Outbound},</if>
-            <if test="bottled != null">bottled = #{bottled},</if>
-            <if test="tray != null">tray = #{tray},</if>
+            <if test="bottledStorage != null">bottled_storage = #{bottledStorage},</if>
+            <if test="trayStorage != null">tray_storage = #{trayStorage},</if>
+            <if test="bottledOutbound != null">bottled_outbound = #{bottledOutbound},</if>
+            <if test="trayOutbound != null">tray_outbound = #{trayOutbound},</if>
             <if test="remark != null">remark = #{remark},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>

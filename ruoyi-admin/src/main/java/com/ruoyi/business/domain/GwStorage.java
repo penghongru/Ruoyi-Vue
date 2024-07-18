@@ -1,7 +1,6 @@
 package com.ruoyi.business.domain;
 
 import java.util.Date;
-
 import com.fasterxml.jackson.annotation.JsonFormat;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
@@ -14,7 +13,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 出入库对象 gw_storage
  *
  * @author hongru
- * @date 2024-07-17
+ * @date 2024-07-18
  */
 @ApiModel(value = "出入库")
 public class GwStorage extends BaseEntity {
@@ -46,43 +45,51 @@ public class GwStorage extends BaseEntity {
 
     @Excel(name = "5L*4桶装")
     @ApiModelProperty(value = "5L*4桶装")
-    private Double barreled1Storage;
+    private Long barreled1Storage;
 
     @Excel(name = "12升装")
     @ApiModelProperty(value = "12升装")
-    private Double barreled2Storage;
+    private Long barreled2Storage;
 
     @Excel(name = "15升装")
     @ApiModelProperty(value = "15升装")
-    private Double barreled3Storage;
+    private Long barreled3Storage;
 
     @Excel(name = "18.9升装")
     @ApiModelProperty(value = "18.9升装")
-    private Double barreled4Storage;
+    private Long barreled4Storage;
 
     @Excel(name = "5L*4桶装")
     @ApiModelProperty(value = "5L*4桶装")
-    private Double barreled1Outbound;
+    private Long barreled1Outbound;
 
     @Excel(name = "12升装")
     @ApiModelProperty(value = "12升装")
-    private Double barreled2Outbound;
+    private Long barreled2Outbound;
 
     @Excel(name = "15升装")
     @ApiModelProperty(value = "15升装")
-    private Double barreled3Outbound;
+    private Long barreled3Outbound;
 
     @Excel(name = "18.9升装")
     @ApiModelProperty(value = "18.9升装")
-    private Double barreled4Outbound;
+    private Long barreled4Outbound;
 
     @Excel(name = "小瓶水(箱)")
     @ApiModelProperty(value = "小瓶水(箱)")
-    private Double bottled;
+    private Long bottledStorage;
+
+    @Excel(name = "托盘(个)")
+    @ApiModelProperty(value = "托盘(个)")
+    private Long trayStorage;
 
     @Excel(name = "小瓶水(箱)")
     @ApiModelProperty(value = "小瓶水(箱)")
-    private Double tray;
+    private Long bottledOutbound;
+
+    @Excel(name = "托盘(个)")
+    @ApiModelProperty(value = "托盘(个)")
+    private Long trayOutbound;
 
     public void setStorageId(Long storageId) {
         this.storageId = storageId;
@@ -91,7 +98,6 @@ public class GwStorage extends BaseEntity {
     public Long getStorageId() {
         return storageId;
     }
-
     public void setProvinceName(String provinceName) {
         this.provinceName = provinceName;
     }
@@ -99,7 +105,6 @@ public class GwStorage extends BaseEntity {
     public String getProvinceName() {
         return provinceName;
     }
-
     public void setAreaName(String areaName) {
         this.areaName = areaName;
     }
@@ -107,7 +112,6 @@ public class GwStorage extends BaseEntity {
     public String getAreaName() {
         return areaName;
     }
-
     public void setStoreName(String storeName) {
         this.storeName = storeName;
     }
@@ -116,6 +120,13 @@ public class GwStorage extends BaseEntity {
         return storeName;
     }
 
+    public void setProductName(String productName) {
+        this.productName = productName;
+    }
+
+    public String getProductName() {
+        return productName;
+    }
     public void setStorageDate(Date storageDate) {
         this.storageDate = storageDate;
     }
@@ -124,84 +135,100 @@ public class GwStorage extends BaseEntity {
         return storageDate;
     }
 
-    public void setBarreled1Storage(Double barreled1Storage) {
+    public void setBarreled1Storage(Long barreled1Storage) {
         this.barreled1Storage = barreled1Storage;
     }
 
-    public Double getBarreled1Storage() {
+    public Long getBarreled1Storage() {
         return barreled1Storage;
     }
 
-    public void setBarreled2Storage(Double barreled2Storage) {
+    public void setBarreled2Storage(Long barreled2Storage) {
         this.barreled2Storage = barreled2Storage;
     }
 
-    public Double getBarreled2Storage() {
+    public Long getBarreled2Storage() {
         return barreled2Storage;
     }
 
-    public void setBarreled3Storage(Double barreled3Storage) {
+    public void setBarreled3Storage(Long barreled3Storage) {
         this.barreled3Storage = barreled3Storage;
     }
 
-    public Double getBarreled3Storage() {
+    public Long getBarreled3Storage() {
         return barreled3Storage;
     }
 
-    public void setBarreled4Storage(Double barreled4Storage) {
+    public void setBarreled4Storage(Long barreled4Storage) {
         this.barreled4Storage = barreled4Storage;
     }
 
-    public Double getBarreled4Storage() {
+    public Long getBarreled4Storage() {
         return barreled4Storage;
     }
 
-    public void setBarreled1Outbound(Double barreled1Outbound) {
+    public void setBarreled1Outbound(Long barreled1Outbound) {
         this.barreled1Outbound = barreled1Outbound;
     }
 
-    public Double getBarreled1Outbound() {
+    public Long getBarreled1Outbound() {
         return barreled1Outbound;
     }
 
-    public void setBarreled2Outbound(Double barreled2Outbound) {
+    public void setBarreled2Outbound(Long barreled2Outbound) {
         this.barreled2Outbound = barreled2Outbound;
     }
 
-    public Double getBarreled2Outbound() {
+    public Long getBarreled2Outbound() {
         return barreled2Outbound;
     }
 
-    public void setBarreled3Outbound(Double barreled3Outbound) {
+    public void setBarreled3Outbound(Long barreled3Outbound) {
         this.barreled3Outbound = barreled3Outbound;
     }
 
-    public Double getBarreled3Outbound() {
+    public Long getBarreled3Outbound() {
         return barreled3Outbound;
     }
 
-    public void setBarreled4Outbound(Double barreled4Outbound) {
+    public void setBarreled4Outbound(Long barreled4Outbound) {
         this.barreled4Outbound = barreled4Outbound;
     }
 
-    public Double getBarreled4Outbound() {
+    public Long getBarreled4Outbound() {
         return barreled4Outbound;
     }
 
-    public void setBottled(Double bottled) {
-        this.bottled = bottled;
+    public void setBottledStorage(Long bottledStorage) {
+        this.bottledStorage = bottledStorage;
     }
 
-    public Double getBottled() {
-        return bottled;
+    public Long getBottledStorage() {
+        return bottledStorage;
     }
 
-    public void setTray(Double tray) {
-        this.tray = tray;
+    public void setTrayStorage(Long trayStorage) {
+        this.trayStorage = trayStorage;
     }
 
-    public Double getTray() {
-        return tray;
+    public Long getTrayStorage() {
+        return trayStorage;
+    }
+
+    public void setBottledOutbound(Long bottledOutbound) {
+        this.bottledOutbound = bottledOutbound;
+    }
+
+    public Long getBottledOutbound() {
+        return bottledOutbound;
+    }
+
+    public void setTrayOutbound(Long trayOutbound) {
+        this.trayOutbound = trayOutbound;
+    }
+
+    public Long getTrayOutbound() {
+        return trayOutbound;
     }
 
     @Override
@@ -211,6 +238,7 @@ public class GwStorage extends BaseEntity {
                 .append("provinceName", getProvinceName())
                 .append("areaName", getAreaName())
                 .append("storeName", getStoreName())
+                .append("productName", getProductName())
                 .append("storageDate", getStorageDate())
                 .append("barreled1Storage", getBarreled1Storage())
                 .append("barreled2Storage", getBarreled2Storage())
@@ -220,21 +248,15 @@ public class GwStorage extends BaseEntity {
                 .append("barreled2Outbound", getBarreled2Outbound())
                 .append("barreled3Outbound", getBarreled3Outbound())
                 .append("barreled4Outbound", getBarreled4Outbound())
-                .append("bottled", getBottled())
-                .append("tray", getTray())
+                .append("bottledStorage", getBottledStorage())
+                .append("trayStorage", getTrayStorage())
+                .append("bottledOutbound", getBottledOutbound())
+                .append("trayOutbound", getTrayOutbound())
                 .append("remark", getRemark())
                 .append("createBy", getCreateBy())
                 .append("createTime", getCreateTime())
                 .append("updateBy", getUpdateBy())
                 .append("updateTime", getUpdateTime())
                 .toString();
-    }
-
-    public String getProductName() {
-        return productName;
-    }
-
-    public void setProductName(String productName) {
-        this.productName = productName;
     }
 }
