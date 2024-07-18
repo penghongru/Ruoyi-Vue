@@ -2,6 +2,7 @@ package com.ruoyi.doc.mapper;
 
 import java.util.List;
 
+import com.ruoyi.business.domain.StockSum;
 import com.ruoyi.doc.domain.Product;
 
 /**
@@ -58,4 +59,7 @@ public interface ProductMapper {
      * @return 结果
      */
     int deleteProductByIds(Long[] ids);
+
+    List<StockSum> sumProductStock();
+
 }

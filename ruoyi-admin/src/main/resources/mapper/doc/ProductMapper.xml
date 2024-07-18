@@ -23,6 +23,26 @@
         <result property="updateBy" column="update_by"/>
         <result property="updateTime" column="update_time"/>
     </resultMap>
+    <resultMap type="com.ruoyi.business.domain.StockSum" id="stockSum">
+        <result property="id" column="id"/>
+        <result property="storeSku" column="store_sku"/>
+        <result property="sku" column="sku"/>
+        <result property="productNo" column="product_no"/>
+        <result property="jan" column="jan"/>
+        <result property="unitPrice" column="unit_price"/>
+        <result property="year" column="year"/>
+        <result property="typeId" column="type_id"/>
+        <result property="typeName" column="type_name"/>
+        <result property="categoryId" column="category_id"/>
+        <result property="categoryName" column="category_name"/>
+        <result property="img" column="img"/>
+        <result property="remark" column="remark"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="stock" column="stock"/>
+    </resultMap>
 
     <sql id="selectProductVo">
         select id,
@@ -66,6 +86,15 @@
     <select id="selectProductById" parameterType="Long" resultMap="ProductResult">
         <include refid="selectProductVo"/>
         where id = #{id}
+    </select>
+    <select id="sumProductStock" resultMap="stockSum">
+        select ym_product.*,
+               (
+                   (select sum(count) from ym_storage_detail where ym_storage_detail.product_id = ym_product.id)
+                       -
+                   (select sum(count) from ym_outbound_detail where ym_outbound_detail.product_id = ym_product.id)
+                   ) as stock
+        from ym_product
     </select>
 
     <insert id="insertProduct" parameterType="Product" useGeneratedKeys="true" keyProperty="id">

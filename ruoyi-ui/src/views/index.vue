@@ -1,56 +1,51 @@
 <template>
   <div class="app-container home">
-    <el-card>
-      <el-row :gutter="20">
-        <el-col :span="4">
-          <div>
-            <el-statistic
-              :value="statistics.orderIncrease"
-              title="今日新增订单"
-            >
-            </el-statistic>
+    <el-row :gutter="20">
+      <el-col :span="6">
+        <el-card>
+          <div slot="header" class="clearfix" style="margin-bottom: 10px">
+            <span style="font-weight: bold;font-size: 28px">店铺订单统计</span>
           </div>
-        </el-col>
-        <el-col :span="4">
-          <div>
-            <el-statistic title="今日新增采购单" :value="statistics.purchaseIncrease">
-            </el-statistic>
+          <el-table :data="statistics.store">
+            <el-table-column label="名称" align="center" prop="name"/>
+            <el-table-column label="备货订单" align="center" prop="preCount"/>
+            <el-table-column label="缺货订单" align="center" prop="outCount"/>
+          </el-table>
+        </el-card>
+      </el-col>
+      <el-col :span="6">
+        <el-card>
+          <div slot="header" class="clearfix" style="margin-bottom: 10px">
+            <span style="font-weight: bold;font-size: 28px">供应商统计</span>
           </div>
-        </el-col>
-        <el-col :span="4">
-          <div>
-            <el-statistic
-              :value="statistics.outboundIncrease"
-              title="今日新增出库单">
-            </el-statistic>
+          <el-table :data="statistics.supplier">
+            <el-table-column label="名称" align="center" prop="name"/>
+            <el-table-column label="生产数量" align="center" prop="productCount"/>
+            <el-table-column label="入库数量" align="center" prop="storageCount"/>
+          </el-table>
+        </el-card>
+      </el-col>
+      <el-col :span="12">
+        <el-card>
+          <div slot="header" class="clearfix" style="margin-bottom: 10px">
+            <span style="font-weight: bold;font-size: 28px">库存统计</span>
           </div>
-        </el-col>
-        <el-col :span="4">
-          <div>
-            <el-statistic
-              :value="statistics.storageIncrease"
-              title="今日新增入库单">
-            </el-statistic>
-          </div>
-        </el-col>
-        <el-col :span="4">
-          <div>
-            <el-statistic
-              :value="statistics.packageIncrease"
-              title="今日新增装箱单">
-            </el-statistic>
-          </div>
-        </el-col>
-        <el-col :span="4">
-          <div>
-            <el-statistic
-              :value="statistics.returnedIncrease"
-              title="今日新增退货单">
-            </el-statistic>
-          </div>
-        </el-col>
-      </el-row>
-    </el-card>
+          <el-table :data="statistics.stock">
+            <el-table-column label="图片" align="center" prop="img" width="100">
+              <template slot-scope="scope">
+                <image-preview :src="scope.row.img" :width="50" :height="50"/>
+              </template>
+            </el-table-column>
+            <el-table-column label="产品编号" align="center" prop="productNo"/>
+            <el-table-column label="sku" align="center" prop="sku"/>
+            <el-table-column label="店铺sku" align="center" prop="storeSku"/>
+            <el-table-column label="jan" align="center" prop="jan"/>
+            <el-table-column label="单价" align="center" prop="unitPrice"/>
+            <el-table-column label="库存数量" align="center" prop="stock"/>
+          </el-table>
+        </el-card>
+      </el-col>
+    </el-row>
   </div>
 </template>
 
@@ -62,12 +57,42 @@ export default {
   data() {
     return {
       statistics: {
-        "orderIncrease": 0,
-        "purchaseIncrease": 0,
-        "storageIncrease": 0,
-        "outboundIncrease": 0,
-        "packageIncrease": 0,
-        "returnedIncrease": 0
+        "store": [
+          {
+            "name": "0",
+            "preCount": 0,
+            "outCount": 0
+          }
+        ],
+        "supplier": [
+          {
+            "name": "",
+            "productCount": 0,
+            "storageCount": 0
+          }
+        ],
+        "stock": [
+          {
+            "createBy": "0",
+            "createTime": "0",
+            "updateBy": "0",
+            "updateTime": "0",
+            "remark": "",
+            "id": 0,
+            "storeSku": "0",
+            "sku": "0",
+            "productNo": "0",
+            "jan": "0",
+            "unitPrice": 0,
+            "year": "0",
+            "typeId": 0,
+            "typeName": "0",
+            "categoryId": 0,
+            "categoryName": "0",
+            "img": "",
+            "stock": 0
+          }
+        ]
       }
 
     };

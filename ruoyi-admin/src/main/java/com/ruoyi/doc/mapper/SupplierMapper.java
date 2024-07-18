@@ -2,6 +2,7 @@ package com.ruoyi.doc.mapper;
 
 import java.util.List;
 
+import com.ruoyi.business.domain.SupplierSum;
 import com.ruoyi.doc.domain.Supplier;
 
 /**
@@ -58,4 +59,7 @@ public interface SupplierMapper {
      * @return 结果
      */
     int deleteSupplierByIds(Long[] ids);
+
+    List<SupplierSum> sumSupplierPurchase();
+
 }

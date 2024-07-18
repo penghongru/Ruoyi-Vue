@@ -2,6 +2,7 @@ package com.ruoyi.doc.mapper;
 
 import java.util.List;
 
+import com.ruoyi.business.domain.StoreSum;
 import com.ruoyi.doc.domain.Store;
 import com.ruoyi.doc.domain.StoreProduct;
 
@@ -84,4 +85,7 @@ public interface StoreMapper {
      * @return 结果
      */
     int deleteStoreProductByStoreId(Long id);
+
+    List<StoreSum> sumStoreOrder();
+
 }

@@ -43,6 +43,12 @@
         <result property="updateTime" column="sub_update_time"/>
     </resultMap>
 
+    <resultMap type="com.ruoyi.business.domain.StoreSum" id="storeSum">
+        <result property="name" column="name"/>
+        <result property="outCount" column="out_count"/>
+        <result property="preCount" column="pre_count"/>
+    </resultMap>
+
     <sql id="selectStoreVo">
         select id,
                name,
@@ -103,6 +109,12 @@
         from ym_store a
                  left join ym_store_product b on b.store_id = a.id
         where a.id = #{id}
+    </select>
+    <select id="sumStoreOrder" resultMap="storeSum">
+        select ym_store.name                                                                                  as name,
+               (select count(id) from ym_order where ym_order.store_id = ym_store.id and ym_order.type = '0') as pre_count,
+               (select count(id) from ym_order where ym_order.store_id = ym_store.id and ym_order.type = '1') as out_count
+        from ym_store
     </select>
 
     <insert id="insertStore" parameterType="Store" useGeneratedKeys="true" keyProperty="id">
