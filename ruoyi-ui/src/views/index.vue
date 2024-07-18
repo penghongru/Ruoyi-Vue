@@ -46,7 +46,7 @@
                         </el-select>
                       </el-form-item>
                       <el-form-item>
-                        <el-button type="primary" icon="el-icon-search" size="mini" @click="getInfo">搜索</el-button>
+                        <el-button type="primary" icon="el-icon-search" size="mini" @click="search">搜索</el-button>
                       </el-form-item>
                     </el-form>
                   </el-row>
@@ -60,118 +60,122 @@
             </el-col>
           </el-row>
         </el-col>
-        <el-col :span="24" style="height: 20vh">
-          <el-row :gutter="20" style="height: 20vh">
-            <el-col :span="6" style="padding: 1.5vw;height: 20vh">
-              <el-card style="height: 100%;width: 100%;background-color: #f1e6ba">
-                <el-row :gutter="20">
-                  <el-col :span="18" style="padding-left: 2vw">
+        <el-col ref="dataBoard" :span="24" v-show="dataShow">
+          <el-row :gutter="20">
+            <el-col :span="24" style="height: 20vh">
+              <el-row :gutter="20" style="height: 20vh">
+                <el-col :span="6" style="padding: 1.5vw;height: 20vh">
+                  <el-card style="height: 100%;width: 100%;background-color: #f1e6ba">
                     <el-row :gutter="20">
-                      <el-col :span="24" style="color: #7ce3e0;font-size: 24px;margin-top: 2vh">
-                        本月销售额
+                      <el-col :span="18" style="padding-left: 2vw">
+                        <el-row :gutter="20">
+                          <el-col :span="24" style="color: #7ce3e0;font-size: 24px;margin-top: 2vh">
+                            本月销售额
+                          </el-col>
+                          <el-col :span="24" style="color: gray;font-size: 24px;margin-top: 1vh">
+                            {{ statistics.statistics.sales }}
+                          </el-col>
+                        </el-row>
                       </el-col>
-                      <el-col :span="24" style="color: gray;font-size: 24px;margin-top: 1vh">
-                        {{ statistics.statistics.sales }}
+                      <el-col :span="6">
+                        <el-image :src="require('@/assets/logo/sales.png')" style="height: 10vh;padding-left: 30px;padding-top: 30px;padding-bottom: 30px"/>
                       </el-col>
                     </el-row>
-                  </el-col>
-                  <el-col :span="6">
-                    <el-image :src="require('@/assets/logo/sales.png')" style="height: 10vh;padding-left: 30px;padding-top: 30px;padding-bottom: 30px"/>
-                  </el-col>
-                </el-row>
+                  </el-card>
+                </el-col>
+                <el-col :span="6" style="padding: 1.5vw;height: 20vh">
+                  <el-card style="height: 100%;width: 100%;background-color: #f1e6ba">
+                    <el-row :gutter="20">
+                      <el-col :span="18" style="padding-left: 2vw">
+                        <el-row :gutter="20">
+                          <el-col :span="24" style="color: #7ce3e0;font-size: 24px;margin-top: 2vh">
+                            本月桶押金|30元/个
+                          </el-col>
+                          <el-col :span="24" style="color: gray;font-size: 24px;margin-top: 1vh">
+                            {{ statistics.statistics.deposit }}
+                          </el-col>
+                        </el-row>
+                      </el-col>
+                      <el-col :span="6">
+                        <el-image :src="require('@/assets/logo/deposit.png')" style="height: 10vh;padding-left: 30px;padding-top: 30px;padding-bottom: 30px"/>
+                      </el-col>
+                    </el-row>
+                  </el-card>
+                </el-col>
+                <el-col :span="6" style="padding: 1.5vw;height: 20vh">
+                  <el-card style="height: 100%;width: 100%;background-color: #f1e6ba">
+                    <el-row :gutter="20">
+                      <el-col :span="18" style="padding-left: 2vw">
+                        <el-row :gutter="20">
+                          <el-col :span="24" style="color: #7ce3e0;font-size: 24px;margin-top: 2vh">
+                            本月会员部收/支
+                          </el-col>
+                          <el-col :span="24" style="color: gray;font-size: 24px;margin-top: 1vh">
+                            +{{ statistics.statistics.customer.receive }}/-{{ statistics.statistics.customer.pay }}
+                          </el-col>
+                        </el-row>
+                      </el-col>
+                      <el-col :span="6">
+                        <el-image :src="require('@/assets/logo/customer.png')" style="height: 10vh;padding-left: 30px;padding-top: 30px;padding-bottom: 30px"/>
+                      </el-col>
+                    </el-row>
+                  </el-card>
+                </el-col>
+                <el-col :span="6" style="padding: 1.5vw;height: 20vh">
+                  <el-card style="height: 100%;width: 100%;background-color: #f1e6ba">
+                    <el-row :gutter="20">
+                      <el-col :span="18" style="padding-left: 2vw">
+                        <el-row :gutter="20">
+                          <el-col :span="24" style="color: #7ce3e0;font-size: 24px;margin-top: 2vh">
+                            本月配送部收/支
+                          </el-col>
+                          <el-col :span="24" style="color: gray;font-size: 24px;margin-top: 1vh">
+                            +{{ statistics.statistics.delivery.receive }}/-{{ statistics.statistics.delivery.pay }}
+                          </el-col>
+                        </el-row>
+                      </el-col>
+                      <el-col :span="6">
+                        <el-image :src="require('@/assets/logo/delivery.png')" style="height: 10vh;padding-left: 30px;padding-top: 30px;padding-bottom: 30px"/>
+                      </el-col>
+                    </el-row>
+                  </el-card>
+                </el-col>
+              </el-row>
+            </el-col>
+            <el-col :span="24">
+              <el-divider/>
+            </el-col>
+            <el-col :span="12" style="height: 30vh;padding: 10px">
+              <sales-line-chart ref="salesLineChart" :chart-data="statistics.sales"/>
+            </el-col>
+            <el-col :span="12" style="height: 30vh;">
+              <customer-increase-line-chart ref="customerIncreaseLineChart" :chart-data="statistics.increase"/>
+            </el-col>
+            <el-col :span="24">
+              <el-card>
+                <div slot="header">
+                  <span style="font-weight: bold;font-size: 28px">每月流水明细</span>
+                </div>
+                <io_detail :location-limit="locationLimit" ref="ioDetail"/>
               </el-card>
             </el-col>
-            <el-col :span="6" style="padding: 1.5vw;height: 20vh">
-              <el-card style="height: 100%;width: 100%;background-color: #f1e6ba">
-                <el-row :gutter="20">
-                  <el-col :span="18" style="padding-left: 2vw">
-                    <el-row :gutter="20">
-                      <el-col :span="24" style="color: #7ce3e0;font-size: 24px;margin-top: 2vh">
-                        本月桶押金|30元/个
-                      </el-col>
-                      <el-col :span="24" style="color: gray;font-size: 24px;margin-top: 1vh">
-                        {{ statistics.statistics.deposit }}
-                      </el-col>
-                    </el-row>
-                  </el-col>
-                  <el-col :span="6">
-                    <el-image :src="require('@/assets/logo/deposit.png')" style="height: 10vh;padding-left: 30px;padding-top: 30px;padding-bottom: 30px"/>
-                  </el-col>
-                </el-row>
+            <el-col :span="15" style="margin-top: 20px">
+              <el-card>
+                <div slot="header">
+                  <span style="font-weight: bold;font-size: 28px">桶押金收支汇总</span>
+                </div>
+                <deposit :location-limit="locationLimit" ref="deposit"/>
               </el-card>
             </el-col>
-            <el-col :span="6" style="padding: 1.5vw;height: 20vh">
-              <el-card style="height: 100%;width: 100%;background-color: #f1e6ba">
-                <el-row :gutter="20">
-                  <el-col :span="18" style="padding-left: 2vw">
-                    <el-row :gutter="20">
-                      <el-col :span="24" style="color: #7ce3e0;font-size: 24px;margin-top: 2vh">
-                        本月会员部收/支
-                      </el-col>
-                      <el-col :span="24" style="color: gray;font-size: 24px;margin-top: 1vh">
-                        +{{ statistics.statistics.customer.receive }}/-{{ statistics.statistics.customer.pay }}
-                      </el-col>
-                    </el-row>
-                  </el-col>
-                  <el-col :span="6">
-                    <el-image :src="require('@/assets/logo/customer.png')" style="height: 10vh;padding-left: 30px;padding-top: 30px;padding-bottom: 30px"/>
-                  </el-col>
-                </el-row>
-              </el-card>
-            </el-col>
-            <el-col :span="6" style="padding: 1.5vw;height: 20vh">
-              <el-card style="height: 100%;width: 100%;background-color: #f1e6ba">
-                <el-row :gutter="20">
-                  <el-col :span="18" style="padding-left: 2vw">
-                    <el-row :gutter="20">
-                      <el-col :span="24" style="color: #7ce3e0;font-size: 24px;margin-top: 2vh">
-                        本月配送部收/支
-                      </el-col>
-                      <el-col :span="24" style="color: gray;font-size: 24px;margin-top: 1vh">
-                        +{{ statistics.statistics.delivery.receive }}/-{{ statistics.statistics.delivery.pay }}
-                      </el-col>
-                    </el-row>
-                  </el-col>
-                  <el-col :span="6">
-                    <el-image :src="require('@/assets/logo/delivery.png')" style="height: 10vh;padding-left: 30px;padding-top: 30px;padding-bottom: 30px"/>
-                  </el-col>
-                </el-row>
+            <el-col :span="9" style="margin-top: 20px">
+              <el-card>
+                <div slot="header">
+                  <span style="font-weight: bold;font-size: 28px">会员增长汇总</span>
+                </div>
+                <increase :location-limit="locationLimit" ref="increase"/>
               </el-card>
             </el-col>
           </el-row>
-        </el-col>
-        <el-col :span="24">
-          <el-divider/>
-        </el-col>
-        <el-col :span="12" style="height: 30vh;padding: 10px">
-          <sales-line-chart :chart-data="statistics.sales"/>
-        </el-col>
-        <el-col :span="12" style="height: 30vh;">
-          <customer-increase-line-chart :chart-data="statistics.increase"/>
-        </el-col>
-        <el-col :span="24">
-          <el-card>
-            <div slot="header">
-              <span style="font-weight: bold;font-size: 28px">每月流水明细</span>
-            </div>
-            <io_detail :location-limit="locationLimit" ref="ioDetail"/>
-          </el-card>
-        </el-col>
-        <el-col :span="15" style="margin-top: 20px">
-          <el-card>
-            <div slot="header">
-              <span style="font-weight: bold;font-size: 28px">桶押金收支汇总</span>
-            </div>
-            <deposit :location-limit="locationLimit" ref="deposit"/>
-          </el-card>
-        </el-col>
-        <el-col :span="9" style="margin-top: 20px">
-          <el-card>
-            <div slot="header">
-              <span style="font-weight: bold;font-size: 28px">会员增长汇总</span>
-            </div>
-            <increase :location-limit="locationLimit" ref="increase"/>
-          </el-card>
         </el-col>
       </el-row>
     </el-scrollbar>
@@ -195,6 +199,10 @@ export default {
   components: {CustomerIncreaseLineChart, SalesLineChart, Increase, Deposit, Io_detail, LineChart, ScrollPane},
   data() {
     return {
+      dataShow: false,
+      dataBoardStyle: {
+        visibility: 'hidden',
+      },
       statistics: {
         "increase": [],
         "sales": [],
@@ -286,7 +294,16 @@ export default {
     },
   },
   methods: {
+    search() {
+      this.dataShow = true;
+      this.$nextTick(() => {
+        this.getInfo();
+        this.$refs.salesLineChart.initChart();
+        this.$refs.customerIncreaseLineChart.initChart();
+      })
+    },
     getInfo() {
+      this.dataBoardStyle.visibility = 'visible';
       indexInfo(this.locationLimit).then(res => {
         this.statistics = res.data;
       })
@@ -363,6 +380,15 @@ export default {
 <style lang="scss">
 .item .el-form-item__label {
   color: white;
+}
+
+.invisible {
+
+  visibility: hidden;
+}
+
+.show {
+  visibility: visible;
 }
 </style>
 
