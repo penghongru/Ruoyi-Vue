@@ -97,9 +97,9 @@
     <select id="selectOrderList" parameterType="Order" resultMap="OrderResult">
         <include refid="selectOrderVo"/>
         <where>
-            <if test="orderDate != null ">and order_date = #{orderDate}</if>
+            <if test="params.beginOrderDate != null and params.endOrderDate != null">and order_date between #{params.beginOrderDate} and #{params.endOrderDate}</if>
             <if test="orderNo != null  and orderNo != ''">and order_no = #{orderNo}</if>
-            <if test="deliveryDate != null ">and delivery_date = #{deliveryDate}</if>
+            <if test="params.beginDeliveryDate != null and params.endDeliveryDate != null">and delivery_date between #{params.beginDeliveryDate} and #{params.endDeliveryDate}</if>
             <if test="storeId != null ">and store_id = #{storeId}</if>
             <if test="storeName != null  and storeName != ''">and store_name like concat('%', #{storeName}, '%')</if>
             <if test="responseId != null ">and response_id = #{responseId}</if>
@@ -107,7 +107,7 @@
             <if test="type != null  and type != ''">and type = #{type}</if>
             <if test="status != null  and status != ''">and status = #{status}</if>
         </where>
-        order by create_time,update_time desc
+        order by create_time desc
     </select>
 
     <select id="selectOrderById" parameterType="Long" resultMap="OrderOrderDetailResult">
