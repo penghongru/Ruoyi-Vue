@@ -60,3 +60,11 @@ export function delOutbound(id) {
     method: 'delete'
   })
 }
+
+// 删除订单
+export function importOutbound(filePath) {
+  return request({
+    url: '/storage/outbound/import?filePath=' + filePath,
+    method: 'post'
+  })
+}

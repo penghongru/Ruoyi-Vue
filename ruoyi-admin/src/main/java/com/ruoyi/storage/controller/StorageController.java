@@ -1,14 +1,21 @@
 package com.ruoyi.storage.controller;
 
 import com.ruoyi.common.annotation.Log;
+import com.ruoyi.common.config.RuoYiConfig;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.common.utils.bean.BeanUtils;
 import com.ruoyi.common.utils.poi.ExcelUtil;
+import com.ruoyi.order.domain.Order;
+import com.ruoyi.order.domain.OrderDetail;
+import com.ruoyi.order.domain.OrderImport;
 import com.ruoyi.storage.domain.Storage;
+import com.ruoyi.storage.domain.StorageDetail;
+import com.ruoyi.storage.domain.StorageImport;
 import com.ruoyi.storage.service.IStorageService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -17,8 +24,10 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
-import java.util.Date;
-import java.util.List;
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.util.*;
 
 /**
  * 入库Controller
@@ -50,6 +59,42 @@ public class StorageController extends BaseController {
         List<Storage> list = storageService.selectStorageList(storage);
         ExcelUtil<Storage> util = new ExcelUtil<Storage>(Storage.class);
         util.exportExcel(response, list, "入库数据");
+    }
+
+    @ApiOperation("导入入库单列表")
+    @PostMapping("/import")
+    public AjaxResult importProduct(@RequestParam String filePath) throws IOException {
+        String fileUrl = RuoYiConfig.getProfile() + filePath.replace("/profile", "");
+        File file = new File(fileUrl);
+        ExcelUtil<StorageImport> util = new ExcelUtil<>(StorageImport.class);
+        List<StorageImport> importList = util.importExcel(Files.newInputStream(file.toPath()));
+        return AjaxResult.success(storageService.insertStorageBatch(reactImportData(importList)));
+    }
+
+    private List<Storage> reactImportData(List<StorageImport> importList) {
+        Map<String, Storage> orderMap = new HashMap<>();
+        for (StorageImport orderImport : importList) {
+            Storage order;
+            if (orderMap.containsKey(orderImport.getStorageNo())) {
+                order = orderMap.get(orderImport.getStorageNo());
+            } else {
+                order = new Storage();
+                BeanUtils.copyBeanProp(order, orderImport);
+                order.setStorageDetailList(new ArrayList<>());
+                orderMap.put(order.getStorageNo(), order);
+            }
+            StorageDetail orderDetail = new StorageDetail();
+            BeanUtils.copyBeanProp(orderDetail, orderImport);
+            order.getStorageDetailList().add(orderDetail);
+        }
+        return new ArrayList<>(orderMap.values());
+    }
+
+    @ApiOperation("导入入库单列表模版")
+    @PostMapping("/import/template")
+    public void importProductTemplate(HttpServletResponse response) {
+        ExcelUtil<StorageImport> util = new ExcelUtil<StorageImport>(StorageImport.class);
+        util.exportExcel(response, new ArrayList<>(), "入库单导入模版");
     }
 
     @ApiOperation("获取入库详细信息")

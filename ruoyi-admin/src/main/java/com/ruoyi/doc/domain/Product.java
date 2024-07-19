@@ -2,6 +2,7 @@ package com.ruoyi.doc.domain;
 
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
+import com.ruoyi.common.utils.bean.BeanUtils;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import org.apache.commons.lang3.builder.ToStringBuilder;
@@ -15,6 +16,14 @@ import org.apache.commons.lang3.builder.ToStringStyle;
  */
 @ApiModel(value = "商品")
 public class Product extends BaseEntity {
+
+    public Product() {
+    }
+
+    public Product(ProductImport productImport) {
+        BeanUtils.copyBeanProp(this, productImport);
+    }
+
     private static final long serialVersionUID = 1L;
 
     @ApiModelProperty(value = "主键id")

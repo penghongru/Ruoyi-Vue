@@ -60,3 +60,11 @@ export function delProduct(id) {
     method: 'delete'
   })
 }
+
+// 删除商品
+export function importProduct(filePath) {
+  return request({
+    url: '/doc/product/import?filePath=' + filePath,
+    method: 'post'
+  })
+}

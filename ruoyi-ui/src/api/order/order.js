@@ -60,3 +60,11 @@ export function delOrder(id) {
     method: 'delete'
   })
 }
+
+// 删除订单
+export function importOrder(filePath) {
+  return request({
+    url: '/order/order/import?filePath=' + filePath,
+    method: 'post'
+  })
+}

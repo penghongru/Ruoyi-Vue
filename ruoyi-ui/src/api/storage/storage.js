@@ -60,3 +60,11 @@ export function delStorage(id) {
     method: 'delete'
   })
 }
+
+// 删除入库
+export function importStorage(filePath) {
+  return request({
+    url: '/storage/storage/import?filePath=' + filePath,
+    method: 'post'
+  })
+}

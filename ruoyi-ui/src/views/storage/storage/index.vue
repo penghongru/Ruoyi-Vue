@@ -105,6 +105,26 @@
         >导出
         </el-button>
       </el-col>
+      <el-col :span="1.5">
+        <el-button
+          type="primary"
+          plain
+          icon="el-icon-download"
+          size="mini"
+          @click="handleImportTemplate"
+        >下载导入模版
+        </el-button>
+      </el-col>
+      <el-col :span="1.5">
+        <el-button
+          type="primary"
+          plain
+          icon="el-icon-download"
+          size="mini"
+          @click="onImportClick"
+        >导入数据
+        </el-button>
+      </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
@@ -269,15 +289,28 @@
     <el-dialog title="选择负责人" :visible.sync="responseSelect.open" width="80vw" append-to-body>
       <user :single-select="true" @onSingleSelect="onResponseResponse"/>
     </el-dialog>
+    <!-- 选择商品分类对话框 -->
+    <el-dialog title="导入数据" :visible.sync="importDialog.open" width="40vw" append-to-body>
+      <file-upload
+        :file-type="importDialog.fileType"
+        v-model="importDialog.fileUrl"
+        :limit="importDialog.limit"
+      />
+      <div slot="footer" class="dialog-footer">
+        <el-button type="primary" @click="importData">确 定</el-button>
+        <el-button @click="cancelImport">取 消</el-button>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
 <script>
-import {listStorage, getStorage, delStorage, addStorage, updateStorage} from "@/api/storage/storage";
+import {listStorage, getStorage, delStorage, addStorage, updateStorage, importStorage} from "@/api/storage/storage";
 import User from "@/views/system/user/index.vue";
 import Storehouse from "@/views/storage/storehouse/index.vue";
 import Supplier from "@/views/doc/supplier/index.vue";
 import Product from "@/views/doc/product/index.vue";
+import {importOutbound} from "@/api/storage/outbound";
 
 export default {
   name: "Storage",
@@ -291,6 +324,12 @@ export default {
   },
   data() {
     return {
+      importDialog: {
+        fileUrl: '',
+        limit: 1,
+        fileType: ['xlsx'],
+        open: false,
+      },
       storehouseSelect: {
         open: false,
         current: {},
@@ -379,6 +418,19 @@ export default {
     this.getList();
   },
   methods: {
+    importData() {
+      importStorage(this.importDialog.fileUrl).then(res => {
+        this.importDialog.open = false;
+        this.importDialog.fileUrl = '';
+        this.getList();
+      })
+    },
+    cancelImport() {
+      this.importDialog.open = false;
+    },
+    onImportClick() {
+      this.importDialog.open = true;
+    },
     onStorehouseSelectClick(row) {
       this.storehouseSelect.current = row;
       this.storehouseSelect.open = true;
@@ -578,6 +630,12 @@ export default {
     /** 导出按钮操作 */
     handleExport() {
       this.download('storage/storage/export', {
+        ...this.queryParams
+      }, `storage_${new Date().getTime()}.xlsx`)
+    },
+    /** 导出按钮操作 */
+    handleImportTemplate() {
+      this.download('storage/storage/import/template', {
         ...this.queryParams
       }, `storage_${new Date().getTime()}.xlsx`)
     }

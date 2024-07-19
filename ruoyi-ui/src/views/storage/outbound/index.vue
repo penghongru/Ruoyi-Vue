@@ -122,6 +122,26 @@
         >导出
         </el-button>
       </el-col>
+      <el-col :span="1.5">
+        <el-button
+          type="primary"
+          plain
+          icon="el-icon-download"
+          size="mini"
+          @click="handleImportTemplate"
+        >下载导入模版
+        </el-button>
+      </el-col>
+      <el-col :span="1.5">
+        <el-button
+          type="primary"
+          plain
+          icon="el-icon-download"
+          size="mini"
+          @click="onImportClick"
+        >导入出库单数据
+        </el-button>
+      </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
@@ -316,15 +336,28 @@
     <el-dialog title="选择商品" :visible.sync="productSelect.open" width="80vw" append-to-body>
       <product :single-select="true" @onSingleSelect="onProductResponse"/>
     </el-dialog>
+    <!-- 选择商品分类对话框 -->
+    <el-dialog title="导入数据" :visible.sync="importDialog.open" width="40vw" append-to-body>
+      <file-upload
+        :file-type="importDialog.fileType"
+        v-model="importDialog.fileUrl"
+        :limit="importDialog.limit"
+      />
+      <div slot="footer" class="dialog-footer">
+        <el-button type="primary" @click="importData">确 定</el-button>
+        <el-button @click="cancelImport">取 消</el-button>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
 <script>
-import {addOutbound, delOutbound, getOutbound, listOutbound, updateOutbound} from "@/api/storage/outbound";
+import {addOutbound, delOutbound, getOutbound, importOutbound, listOutbound, updateOutbound} from "@/api/storage/outbound";
 import Product from "@/views/doc/product/index.vue";
 import User from "@/views/system/user/index.vue";
 import Store from "@/views/doc/store/index.vue";
 import Storehouse from "@/views/storage/storehouse/index.vue";
+import {importPurchase} from "@/api/order/purchase";
 
 export default {
   name: "Outbound",
@@ -339,6 +372,12 @@ export default {
   dicts: ['ym_out_delivery_method'],
   data() {
     return {
+      importDialog: {
+        fileUrl: '',
+        limit: 1,
+        fileType: ['xlsx'],
+        open: false,
+      },
       storehouseSelect: {
         open: false,
         current: {},
@@ -433,6 +472,19 @@ export default {
     this.getList();
   },
   methods: {
+    importData() {
+      importOutbound(this.importDialog.fileUrl).then(res => {
+        this.importDialog.open = false;
+        this.importDialog.fileUrl = '';
+        this.getList();
+      })
+    },
+    cancelImport() {
+      this.importDialog.open = false;
+    },
+    onImportClick() {
+      this.importDialog.open = true;
+    },
     onStorehouseSelectClick(row) {
       this.storehouseSelect.current = row;
       this.storehouseSelect.open = true;
@@ -635,6 +687,12 @@ export default {
     /** 导出按钮操作 */
     handleExport() {
       this.download('storage/outbound/export', {
+        ...this.queryParams
+      }, `outbound_${new Date().getTime()}.xlsx`)
+    },
+    /** 导出按钮操作 */
+    handleImportTemplate() {
+      this.download('storage/outbound/import/template', {
         ...this.queryParams
       }, `outbound_${new Date().getTime()}.xlsx`)
     }

@@ -60,3 +60,11 @@ export function delPacking(id) {
     method: 'delete'
   })
 }
+
+// 删除订单
+export function importPacking(filePath) {
+  return request({
+    url: '/storage/packing/import?filePath=' + filePath,
+    method: 'post'
+  })
+}

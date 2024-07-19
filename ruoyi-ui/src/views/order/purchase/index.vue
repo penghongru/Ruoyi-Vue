@@ -94,6 +94,26 @@
         >导出
         </el-button>
       </el-col>
+      <el-col :span="1.5">
+        <el-button
+          type="primary"
+          plain
+          icon="el-icon-download"
+          size="mini"
+          @click="handleImportTemplate"
+        >下载导入模版
+        </el-button>
+      </el-col>
+      <el-col :span="1.5">
+        <el-button
+          type="primary"
+          plain
+          icon="el-icon-download"
+          size="mini"
+          @click="onImportClick"
+        >导入采购单数据
+        </el-button>
+      </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
@@ -267,13 +287,26 @@
     <el-dialog title="选择商品" :visible.sync="productSelect.open" width="80vw" append-to-body>
       <product :single-select="true" @onSingleSelect="onProductResponse"/>
     </el-dialog>
+    <!-- 选择商品分类对话框 -->
+    <el-dialog title="导入商品" :visible.sync="importDialog.open" width="40vw" append-to-body>
+      <file-upload
+        :file-type="importDialog.fileType"
+        v-model="importDialog.fileUrl"
+        :limit="importDialog.limit"
+      />
+      <div slot="footer" class="dialog-footer">
+        <el-button type="primary" @click="importData">确 定</el-button>
+        <el-button @click="cancelImport">取 消</el-button>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
 <script>
-import {listPurchase, getPurchase, delPurchase, addPurchase, updatePurchase} from "@/api/order/purchase";
+import {listPurchase, getPurchase, delPurchase, addPurchase, updatePurchase, importPurchase} from "@/api/order/purchase";
 import Supplier from "@/views/doc/supplier/index.vue";
 import Product from "@/views/doc/product/index.vue";
+import {importOrder} from "@/api/order/order";
 
 export default {
   name: "Purchase",
@@ -288,6 +321,12 @@ export default {
   dicts: ['ym_puchase_status', 'ym_puchase_detail_status'],
   data() {
     return {
+      importDialog: {
+        fileUrl: '',
+        limit: 1,
+        fileType: ['xlsx'],
+        open: false,
+      },
       supplierSelect: {
         open: false,
         current: {},
@@ -353,6 +392,20 @@ export default {
     this.getList();
   },
   methods: {
+    importData() {
+      console.log(this.importDialog.fileUrl)
+      importPurchase(this.importDialog.fileUrl).then(res => {
+        this.importDialog.open = false;
+        this.importDialog.fileUrl = '';
+        this.getList();
+      })
+    },
+    cancelImport() {
+      this.importDialog.open = false;
+    },
+    onImportClick() {
+      this.importDialog.open = true;
+    },
     onSupplierSelectClick(row) {
       this.supplierSelect.current = row;
       this.supplierSelect.open = true;
@@ -535,6 +588,12 @@ export default {
     /** 导出按钮操作 */
     handleExport() {
       this.download('order/purchase/export', {
+        ...this.queryParams
+      }, `purchase_${new Date().getTime()}.xlsx`)
+    },
+    /** 导出按钮操作 */
+    handleImportTemplate() {
+      this.download('order/purchase/import/template', {
         ...this.queryParams
       }, `purchase_${new Date().getTime()}.xlsx`)
     }
