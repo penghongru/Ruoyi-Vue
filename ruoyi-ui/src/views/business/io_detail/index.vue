@@ -600,7 +600,7 @@ export default {
         recordDate: null,
         amount: null,
         append: null,
-        audit: '1',
+        audit: '0',
         provinceManage: null,
         remark: null,
         createBy: null,

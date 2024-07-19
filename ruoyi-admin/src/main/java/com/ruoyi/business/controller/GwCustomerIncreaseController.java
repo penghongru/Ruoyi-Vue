@@ -4,6 +4,8 @@ import java.util.Date;
 import java.util.List;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
+
+import com.google.common.collect.ImmutableMap;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -28,7 +30,7 @@ import com.ruoyi.common.core.page.TableDataInfo;
 
 /**
  * 会员增长Controller
- * 
+ *
  * @author hongru
  * @date 2024-07-08
  */
@@ -45,7 +47,7 @@ public class GwCustomerIncreaseController extends BaseController {
     public TableDataInfo list(GwCustomerIncrease gwCustomerIncrease) {
         startPage();
         List<GwCustomerIncrease> list = gwCustomerIncreaseService.selectGwCustomerIncreaseList(gwCustomerIncrease);
-        return getDataTable(list);
+        return getDataTable(list, ImmutableMap.of("increaseTotal", gwCustomerIncreaseService.sumIncreaseTotal(gwCustomerIncrease)));
     }
 
     @ApiOperation("导出会员增长列表")

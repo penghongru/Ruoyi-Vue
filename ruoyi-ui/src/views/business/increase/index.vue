@@ -31,6 +31,16 @@
           />
         </el-select>
       </el-form-item>
+      <el-form-item label="审核状态" prop="audit">
+        <el-select v-model="queryParams.audit" placeholder="请选择审核状态" clearable>
+          <el-option
+            v-for="dict in dict.type.gw_simple_audit_status"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -84,6 +94,9 @@
         >导出
         </el-button>
       </el-col>
+      <el-col :span="3">
+        总计: {{ increaseTotal }}
+      </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
@@ -95,12 +108,12 @@
         </template>
       </el-table-column>
       <el-table-column label="增长数量" align="center" prop="increaseCount"/>
+      <el-table-column label="门店" align="center" prop="storeName"/>
       <el-table-column label="审核状态" align="center" prop="audit">
         <template slot-scope="scope">
-          <dict-tag :options="dict.type.gw_audit_status" :value="scope.row.audit"/>
+          <dict-tag :options="dict.type.gw_simple_audit_status" :value="scope.row.audit"/>
         </template>
       </el-table-column>
-      <el-table-column label="省总经理" align="center" prop="provinceManage"/>
       <el-table-column label="备注" align="center" prop="remark"/>
       <el-table-column label="审核" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
@@ -213,7 +226,7 @@
             <el-form-item label="审核状态" prop="audit">
               <el-select v-model="form.audit" placeholder="请选择审核状态">
                 <el-option
-                  v-for="dict in dict.type.gw_audit_status"
+                  v-for="dict in dict.type.gw_simple_audit_status"
                   :key="dict.value"
                   :label="dict.label"
                   :value="dict.value"
@@ -262,7 +275,7 @@ export default {
       })
     },
   },
-  dicts: ['gw_audit_status'],
+  dicts: ['gw_simple_audit_status'],
   data() {
     return {
       userInfo: {
@@ -294,6 +307,7 @@ export default {
       showSearch: true,
       // 总条数
       total: 0,
+      increaseTotal: 0,
       // 会员增长表格数据
       increaseList: [],
       // 弹出层标题
@@ -472,6 +486,7 @@ export default {
     getList() {
       this.loading = true;
       listIncrease(this.queryParams).then(response => {
+        this.increaseTotal = response.attrs.increaseTotal;
         this.increaseList = response.rows;
         this.total = response.total;
         this.loading = false;

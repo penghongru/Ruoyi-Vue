@@ -68,7 +68,7 @@
       <el-form-item label="审核状态" prop="audit">
         <el-select v-model="queryParams.audit" placeholder="请选择审核状态" clearable>
           <el-option
-            v-for="dict in dict.type.gw_audit_status"
+            v-for="dict in dict.type.gw_simple_audit_status"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
@@ -156,10 +156,9 @@
       <el-table-column label="报单人" align="center" prop="reportPerson"/>
       <el-table-column label="审核状态" align="center" prop="audit">
         <template slot-scope="scope">
-          <dict-tag :options="dict.type.gw_audit_status" :value="scope.row.audit"/>
+          <dict-tag :options="dict.type.gw_simple_audit_status" :value="scope.row.audit"/>
         </template>
       </el-table-column>
-      <el-table-column label="省总经理" align="center" prop="provinceManage"/>
       <el-table-column label="备注" align="center" prop="remark"/>
       <el-table-column label="审核" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
@@ -294,7 +293,7 @@
             <el-form-item label="审核状态" prop="audit">
               <el-select v-model="form.audit" placeholder="请选择审核状态">
                 <el-option
-                  v-for="dict in dict.type.gw_audit_status"
+                  v-for="dict in dict.type.gw_simple_audit_status"
                   :key="dict.value"
                   :label="dict.label"
                   :value="dict.value"
@@ -347,7 +346,7 @@ export default {
       })
     },
   },
-  dicts: ['gw_deposit_type', 'gw_audit_status'],
+  dicts: ['gw_deposit_type', 'gw_simple_audit_status'],
   data() {
     return {
       userInfo: {
