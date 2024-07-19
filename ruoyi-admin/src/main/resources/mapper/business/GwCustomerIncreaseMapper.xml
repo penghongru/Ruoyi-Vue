@@ -43,11 +43,11 @@
             <if test="provinceName != null  and provinceName != ''">and province_name like concat('%', #{provinceName}, '%')</if>
             <if test="areaName != null  and areaName != ''">and area_name like concat('%', #{areaName}, '%')</if>
             <if test="storeName != null  and storeName != ''">and store_name like concat('%', #{storeName}, '%')</if>
-            <if test="recordDate != null ">and record_date = #{recordDate}</if>
             <if test="increaseCount != null ">and increase_count = #{increaseCount}</if>
             <if test="audit != null  and audit != ''">and audit = #{audit}</if>
             <if test="provinceManage != null  and provinceManage != ''">and province_manage = #{provinceManage}</if>
-            <if test="params.beginCreateTime != null and params.beginCreateTime != '' and params.endCreateTime != null and params.endCreateTime != ''">and record_date between #{params.beginCreateTime} and #{params.endCreateTime}</if>
+            <if test="params.beginRecordDate != null">and record_date &gt; #{params.beginRecordDate}</if>
+            <if test="params.endRecordDate != null">and record_date &lt; #{params.endRecordDate}</if>
         </where>
         order by create_time desc
     </select>

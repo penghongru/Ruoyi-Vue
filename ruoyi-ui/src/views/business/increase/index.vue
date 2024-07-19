@@ -41,6 +41,17 @@
           />
         </el-select>
       </el-form-item>
+      <el-form-item label="汇总日期">
+        <el-date-picker
+          v-model="dateRangeRecordDate"
+          style="width: 240px"
+          value-format="yyyy-MM-dd"
+          type="daterange"
+          range-separator="-"
+          start-placeholder="开始日期"
+          end-placeholder="结束日期"
+        ></el-date-picker>
+      </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -314,6 +325,8 @@ export default {
       title: "",
       // 是否显示弹出层
       open: false,
+      // 备注时间范围
+      dateRangeRecordDate: [],
       // 查询参数
       queryParams: {
         pageNum: 1,
@@ -485,6 +498,11 @@ export default {
     /** 查询会员增长列表 */
     getList() {
       this.loading = true;
+      this.queryParams.params = {};
+      if (null != this.dateRangeRecordDate && '' != this.dateRangeRecordDate) {
+        this.queryParams.params["beginRecordDate"] = this.dateRangeRecordDate[0];
+        this.queryParams.params["endRecordDate"] = this.dateRangeRecordDate[1];
+      }
       listIncrease(this.queryParams).then(response => {
         this.increaseTotal = response.attrs.increaseTotal;
         this.increaseList = response.rows;
