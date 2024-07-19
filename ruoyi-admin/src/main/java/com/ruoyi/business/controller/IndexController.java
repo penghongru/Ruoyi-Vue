@@ -35,7 +35,7 @@ public class IndexController {
         return AjaxResult.success(indexService.orderStatistics(query));
     }
 
-    @ApiOperation("导出订单列表")
+    @ApiOperation("导出订单统计列表")
     @PostMapping("/order/statistics/export")
     public void orderStatisticsExport(HttpServletResponse response, OrderStatisticsQuery query) {
         List<OrderStatisticsRes> list = indexService.orderStatistics(query);
@@ -52,7 +52,7 @@ public class IndexController {
         return AjaxResult.success(indexService.purchaseStatistics(query));
     }
 
-    @ApiOperation("导出订单列表")
+    @ApiOperation("导出采购单统计列表")
     @PostMapping("/purchase/statistics/export")
     public void purchaseStatisticsExport(HttpServletResponse response, PurchaseStatisticsQuery query) {
         List<PurchaseStatisticsRes> list = indexService.purchaseStatistics(query);
