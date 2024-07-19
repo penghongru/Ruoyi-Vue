@@ -93,6 +93,4 @@ public interface PurchaseMapper {
     int updatePurchaseDetail(PurchaseDetail purchaseDetail);
 
     int countIncrease(@Param("startDate") Date startDate, @Param("endDate") Date endDate);
-
-    List<PurchaseDetail> selectPurchaseDetailByProductIdBetweenDate(ProductBusinessQuery query);
 }

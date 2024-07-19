@@ -9,6 +9,28 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
+      <el-form-item label="订单日期">
+        <el-date-picker
+          v-model="dateRangeOrderDate"
+          style="width: 240px"
+          value-format="yyyy-MM-dd"
+          type="daterange"
+          range-separator="-"
+          start-placeholder="开始日期"
+          end-placeholder="结束日期"
+        ></el-date-picker>
+      </el-form-item>
+      <el-form-item label="交货日期">
+        <el-date-picker
+          v-model="dateRangeDeliveryDate"
+          style="width: 240px"
+          value-format="yyyy-MM-dd"
+          type="daterange"
+          range-separator="-"
+          start-placeholder="开始日期"
+          end-placeholder="结束日期"
+        ></el-date-picker>
+      </el-form-item>
       <el-form-item label="店铺" prop="storeName">
         <div @click="onStoreSelectClick(queryParams)">
           <el-input
@@ -380,6 +402,10 @@ export default {
       orderDetailList: [],
       // 弹出层标题
       title: "",
+      // 更新时间时间范围
+      dateRangeOrderDate: [],
+      // 更新时间时间范围
+      dateRangeDeliveryDate: [],
       // 是否显示弹出层
       open: false,
       // 查询参数
@@ -446,6 +472,15 @@ export default {
     /** 查询订单列表 */
     getList() {
       this.loading = true;
+      this.queryParams.params = {};
+      if (null != this.dateRangeOrderDate && '' != this.dateRangeOrderDate) {
+        this.queryParams.params["beginOrderDate"] = this.dateRangeOrderDate[0];
+        this.queryParams.params["endOrderDate"] = this.dateRangeOrderDate[1];
+      }
+      if (null != this.dateRangeDeliveryDate && '' != this.dateRangeDeliveryDate) {
+        this.queryParams.params["beginDeliveryDate"] = this.dateRangeDeliveryDate[0];
+        this.queryParams.params["endDeliveryDate"] = this.dateRangeDeliveryDate[1];
+      }
       listOrder(this.queryParams).then(response => {
         this.orderList = response.rows;
         this.total = response.total;

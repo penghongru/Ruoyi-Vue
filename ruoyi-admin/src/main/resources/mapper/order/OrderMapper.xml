@@ -151,7 +151,7 @@
                  left join ym_order_detail b on b.order_id = a.id
         where a.id = #{id}
     </select>
-    <select id="selectOrderDetailByProductId" parameterType="Long" resultMap="OrderDetailResult">
+    <select id="selectOrderDetailByProductId" parameterType="Long" resultMap="OrderDetailRes">
         select *
         from ym_order_detail
         where product_id = #{productId}
