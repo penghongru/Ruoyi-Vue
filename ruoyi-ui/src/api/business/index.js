@@ -70,3 +70,12 @@ export function orderAnalyze(query) {
     data: query
   })
 }
+
+// 查询配货列表
+export function purchaseAnalyze(query) {
+  return request({
+    url: '/index/purchase/analyze',
+    method: 'post',
+    data: query
+  })
+}

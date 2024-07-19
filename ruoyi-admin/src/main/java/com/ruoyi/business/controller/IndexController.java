@@ -121,5 +121,22 @@ public class IndexController {
         util.exportExcel(response, list, "订单分析数据");
     }
 
+    @PostMapping("/purchase/analyze")
+    public AjaxResult getPurchaseAnalyze(@RequestBody PurchaseAnalyzeQuery query) {
+        return AjaxResult.success(indexService.purchaseAnalyze(query));
+    }
+
+    @ApiOperation("导出入库单统计列表")
+    @PostMapping("/purchase/analyze/export")
+    public void purchaseAnalyzeExport(HttpServletResponse response, PurchaseAnalyzeQuery query) {
+        List<PurchaseAnalyzeRes> list = indexService.purchaseAnalyze(query);
+        StreamUtil.of(list)
+                .forEach(res -> {
+                    res.setUnFinishCount(res.getPurchaseCount() - res.getStorageCount());
+                });
+        ExcelUtil<PurchaseAnalyzeRes> util = new ExcelUtil<PurchaseAnalyzeRes>(PurchaseAnalyzeRes.class);
+        util.exportExcel(response, list, "采购单分析数据");
+    }
+
 
 }

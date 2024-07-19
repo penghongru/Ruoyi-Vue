@@ -1,5 +1,7 @@
 package com.ruoyi.order.mapper;
 
+import com.ruoyi.business.domain.PurchaseAnalyzeQuery;
+import com.ruoyi.business.domain.PurchaseAnalyzeRes;
 import com.ruoyi.business.domain.PurchaseStatisticsQuery;
 import com.ruoyi.business.domain.PurchaseStatisticsRes;
 import com.ruoyi.order.domain.Purchase;
@@ -96,4 +98,6 @@ public interface PurchaseMapper {
     int countIncrease(@Param("startDate") Date startDate, @Param("endDate") Date endDate);
 
     List<PurchaseStatisticsRes> purchaseStatistics(PurchaseStatisticsQuery query);
+
+    List<PurchaseAnalyzeRes> purchaseAnalyze(PurchaseAnalyzeQuery query);
 }
