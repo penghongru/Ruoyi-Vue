@@ -75,7 +75,7 @@
             <if test="img != null  and img != ''">and img = #{img}</if>
             <if test="count != null ">and count = #{count}</if>
         </where>
-        order by create_time,update_time desc
+        order by create_time desc
     </select>
 
     <select id="selectOrderWriteOffById" parameterType="Long" resultMap="OrderWriteOffResult">
@@ -168,7 +168,7 @@
     </delete>
 
     <delete id="deleteOrderWriteOffByIds" parameterType="String">
-        delete from ym_order_write_off where id in 
+        delete from ym_order_write_off where id in
         <foreach item="id" collection="array" open="(" separator="," close=")">
             #{id}
         </foreach>

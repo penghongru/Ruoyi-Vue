@@ -90,7 +90,7 @@
             <if test="outboundDate != null ">and outbound_date = #{outboundDate}</if>
             <if test="status != null  and status != ''">and status = #{status}</if>
         </where>
-        order by create_time,update_time desc
+        order by create_time desc
     </select>
 
     <select id="selectPackingById" parameterType="Long" resultMap="PackingPackingDetailResult">

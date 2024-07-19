@@ -73,7 +73,7 @@
             <if test="contractPhone != null  and contractPhone != ''">and contract_phone = #{contractPhone}</if>
             <if test="type != null  and type != ''">and type = #{type}</if>
         </where>
-        order by create_time,update_time desc
+        order by create_time desc
     </select>
 
     <select id="selectStoreById" parameterType="Long" resultMap="StoreStoreProductResult">

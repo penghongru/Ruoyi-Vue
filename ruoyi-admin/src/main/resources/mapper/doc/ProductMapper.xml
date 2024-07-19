@@ -103,7 +103,7 @@
             <if test="categoryName != null  and categoryName != ''">and category_name like concat('%', #{categoryName}, '%')</if>
             <if test="img != null  and img != ''">and img = #{img}</if>
         </where>
-        order by create_time,update_time desc
+        order by create_time desc
     </select>
 
     <select id="selectProductById" parameterType="Long" resultMap="ProductResult">

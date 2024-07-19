@@ -96,7 +96,7 @@
             <if test="supplierName != null  and supplierName != ''">and supplier_name like concat('%', #{supplierName}, '%')</if>
             <if test="params.beginStorageDate != null and params.beginStorageDate != '' and params.endStorageDate != null and params.endStorageDate != ''">and storage_date between #{params.beginStorageDate} and #{params.endStorageDate}</if>
         </where>
-        order by create_time,update_time desc
+        order by create_time desc
     </select>
 
     <select id="selectStorageById" parameterType="Long" resultMap="StorageStorageDetailResult">

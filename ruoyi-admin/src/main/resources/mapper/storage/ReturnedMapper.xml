@@ -88,7 +88,7 @@
             <if test="supplierName != null  and supplierName != ''">and supplier_name like concat('%', #{supplierName}, '%')</if>
             <if test="params.beginReturnedDate != null and params.beginReturnedDate != '' and params.endReturnedDate != null and params.endReturnedDate != ''">and returned_date between #{params.beginReturnedDate} and #{params.endReturnedDate}</if>
         </where>
-        order by create_time,update_time desc
+        order by create_time desc
     </select>
 
     <select id="selectReturnedById" parameterType="Long" resultMap="ReturnedReturnedDetailResult">

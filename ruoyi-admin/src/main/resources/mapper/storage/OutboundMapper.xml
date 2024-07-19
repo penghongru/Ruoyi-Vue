@@ -103,7 +103,7 @@
             <if test="storeName != null  and storeName != ''">and store_name like concat('%', #{storeName}, '%')</if>
             <if test="params.beginOutboundDate != null and params.beginOutboundDate != '' and params.endOutboundDate != null and params.endOutboundDate != ''">and outbound_date between #{params.beginOutboundDate} and #{params.endOutboundDate}</if>
         </where>
-        order by create_time,update_time desc
+        order by create_time desc
     </select>
 
     <select id="selectOutboundById" parameterType="Long" resultMap="OutboundOutboundDetailResult">

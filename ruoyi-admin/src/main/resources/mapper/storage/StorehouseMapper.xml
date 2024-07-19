@@ -66,7 +66,7 @@
             <if test="contractPerson != null  and contractPerson != ''">and contract_person = #{contractPerson}</if>
             <if test="contractPhone != null  and contractPhone != ''">and contract_phone = #{contractPhone}</if>
         </where>
-        order by create_time,update_time desc
+        order by create_time desc
     </select>
 
     <select id="selectStorehouseById" parameterType="Long" resultMap="StorehouseStorehouseStockResult">

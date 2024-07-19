@@ -36,7 +36,7 @@
             <if test="endDay != null ">and end_day = #{endDay}</if>
             <if test="method != null  and method != ''">and method = #{method}</if>
         </where>
-        order by create_time,update_time desc
+        order by create_time desc
     </select>
 
     <select id="selectDistributionSettleById" parameterType="Long" resultMap="DistributionSettleResult">
