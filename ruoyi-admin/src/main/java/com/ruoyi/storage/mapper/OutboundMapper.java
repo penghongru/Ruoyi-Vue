@@ -1,5 +1,7 @@
 package com.ruoyi.storage.mapper;
 
+import com.ruoyi.business.domain.OutboundStatisticsQuery;
+import com.ruoyi.business.domain.OutboundStatisticsRes;
 import com.ruoyi.storage.domain.Outbound;
 import com.ruoyi.storage.domain.OutboundDetail;
 import org.apache.ibatis.annotations.Param;
@@ -90,4 +92,6 @@ public interface OutboundMapper {
     int countIncrease(@Param("startDate") Date startDate, @Param("endDate") Date endDate);
 
     Double sumProductOutbound(@Param("productId") Long productId);
+
+    List<OutboundStatisticsRes> outboundStatistics(OutboundStatisticsQuery query);
 }

@@ -43,3 +43,12 @@ export function storageStatistics(query) {
     data: query
   })
 }
+
+// 查询配货列表
+export function outboundStatistics(query) {
+  return request({
+    url: '/index/outbound/statistics',
+    method: 'post',
+    data: query
+  })
+}

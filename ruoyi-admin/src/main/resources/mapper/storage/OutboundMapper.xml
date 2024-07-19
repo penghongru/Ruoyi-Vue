@@ -51,6 +51,22 @@
         <result property="updateTime" column="sub_update_time"/>
     </resultMap>
 
+    <resultMap type="outboundStatisticsRes" id="OutboundStatistics">
+        <result property="outboundNo" column="outbound_no"/>
+        <result property="outboundDate" column="outbound_date"/>
+        <result property="storehouseName" column="storehouse_name"/>
+        <result property="responseName" column="response_name"/>
+        <result property="sku" column="sku"/>
+        <result property="productNo" column="product_no"/>
+        <result property="jan" column="jan"/>
+        <result property="count" column="count"/>
+        <result property="remark" column="remark"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
     <sql id="selectOutboundVo">
         select id,
                outbound_no,
@@ -85,7 +101,7 @@
             <if test="responseName != null  and responseName != ''">and response_name like concat('%', #{responseName}, '%')</if>
             <if test="storeId != null ">and store_id = #{storeId}</if>
             <if test="storeName != null  and storeName != ''">and store_name like concat('%', #{storeName}, '%')</if>
-            <if test="outboundDate != null ">and outbound_date = #{outboundDate}</if>
+            <if test="params.beginOutboundDate != null and params.beginOutboundDate != '' and params.endOutboundDate != null and params.endOutboundDate != ''">and outbound_date between #{params.beginOutboundDate} and #{params.endOutboundDate}</if>
         </where>
         order by create_time,update_time desc
     </select>
@@ -141,6 +157,45 @@
         select sum(count)
         from ym_outbound_detail
         where product_id = #{productId}
+    </select>
+    <select id="outboundStatistics" parameterType="outboundStatisticsQuery" resultMap="OutboundStatistics">
+        select
+        ym_outbound.outbound_no as outbound_no,
+        ym_outbound.outbound_date as outbound_date,
+        ym_outbound.storehouse_name as storehouse_name,
+        ym_outbound.response_name as response_name,
+        ym_outbound_detail.product_no as product_no,
+        ym_outbound_detail.sku as sku,
+        ym_outbound_detail.jan as jan,
+        ym_outbound_detail.count as count
+        from ym_outbound_detail
+        left join ym_outbound on ym_outbound.id = ym_outbound_detail.outbound_id
+        <where>
+            <if test="outboundNo != null and outboundNo != ''">
+                and ym_outbound.outbound_no = #{outboundNo}
+            </if>
+            <if test="storehouseName != null and storehouseName != ''">
+                and ym_outbound.storehouse_name = #{storehouseName}
+            </if>
+            <if test="responseName != null and responseName != ''">
+                and ym_outbound.response_name = #{responseName}
+            </if>
+            <if test="productNo != null and productNo != ''">
+                and ym_outbound_detail.product_no = #{productNo}
+            </if>
+            <if test="sku != null and sku != ''">
+                and ym_outbound_detail.sku = #{sku}
+            </if>
+            <if test="jan != null and jan != ''">
+                and ym_outbound_detail.jan = #{jan}
+            </if>
+            <if test="params.beginOutboundDate != null">
+                and ym_outbound.outbound_date &gt; #{params.beginOutboundDate}
+            </if>
+            <if test="params.endOutboundDate != null">
+                and ym_outbound.outbound_date &lt; #{params.endOutboundDate}
+            </if>
+        </where>
     </select>
 
     <insert id="insertOutbound" parameterType="Outbound" useGeneratedKeys="true" keyProperty="id">

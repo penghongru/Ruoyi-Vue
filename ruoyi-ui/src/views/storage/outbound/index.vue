@@ -58,6 +58,17 @@
           />
         </div>
       </el-form-item>
+      <el-form-item label="出库日期">
+        <el-date-picker
+          v-model="dateRangeOutboundDate"
+          style="width: 240px"
+          value-format="yyyy-MM-dd"
+          type="daterange"
+          range-separator="-"
+          start-placeholder="开始日期"
+          end-placeholder="结束日期"
+        ></el-date-picker>
+      </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -366,6 +377,8 @@ export default {
       title: "",
       // 是否显示弹出层
       open: false,
+      // 更新时间时间范围
+      dateRangeOutboundDate: [],
       // 查询参数
       queryParams: {
         pageNum: 1,
@@ -469,6 +482,11 @@ export default {
     /** 查询出库列表 */
     getList() {
       this.loading = true;
+      this.queryParams.params = {};
+      if (null != this.dateRangeOutboundDate && '' != this.dateRangeOutboundDate) {
+        this.queryParams.params["beginOutboundDate"] = this.dateRangeOutboundDate[0];
+        this.queryParams.params["endOutboundDate"] = this.dateRangeOutboundDate[1];
+      }
       listOutbound(this.queryParams).then(response => {
         this.outboundList = response.rows;
         this.total = response.total;
