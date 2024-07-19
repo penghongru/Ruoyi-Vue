@@ -53,13 +53,13 @@
             <if test="storeName != null  and storeName != ''">and store_name like concat('%', #{storeName}, '%')</if>
             <if test="type != null  and type != ''">and type = #{type}</if>
             <if test="content != null  and content != ''">and content = #{content}</if>
-            <if test="recordDate != null ">and record_date = #{recordDate}</if>
             <if test="amount != null ">and amount = #{amount}</if>
             <if test="append != null  and append != ''">and append = #{append}</if>
             <if test="reportPerson != null  and reportPerson != ''">and report_person = #{reportPerson}</if>
             <if test="audit != null  and audit != ''">and audit = #{audit}</if>
             <if test="provinceManage != null  and provinceManage != ''">and province_manage = #{provinceManage}</if>
-            <if test="params.beginCreateTime != null and params.beginCreateTime != '' and params.endCreateTime != null and params.endCreateTime != ''">and record_date between #{params.beginCreateTime} and #{params.endCreateTime}</if>
+            <if test="params.beginRecordDate != null">and record_date &gt; #{params.beginRecordDate}</if>
+            <if test="params.endRecordDate != null">and record_date &lt; #{params.endRecordDate}</if>
         </where>
         order by create_time desc
     </select>
