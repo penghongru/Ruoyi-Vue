@@ -96,6 +96,16 @@
         <result property="updateBy" column="update_by"/>
         <result property="updateTime" column="update_time"/>
     </resultMap>
+    <resultMap type="com.ruoyi.business.domain.OrderAnalyzeRes" id="OrderAnalyzeRes">
+        <result property="storeName" column="store_name"/>
+        <result property="orderDate" column="order_date"/>
+        <result property="deliveryDate" column="delivery_date"/>
+        <result property="productNo" column="product_no"/>
+        <result property="sku" column="sku"/>
+        <result property="storeSku" column="store_sku"/>
+        <result property="orderCount" column="order_count"/>
+        <result property="outboundCount" column="outbound_count"/>
+    </resultMap>
 
 
     <sql id="selectOrderVo">
@@ -218,6 +228,49 @@
             </if>
             <if test="status != null and status != ''">
                 and ym_order.status = #{status}
+            </if>
+            <if test="params.beginOrderDate != null">
+                and ym_order.order_date &gt; #{params.beginOrderDate}
+            </if>
+            <if test="params.endOrderDate != null">
+                and ym_order.order_date &lt; #{params.endOrderDate}
+            </if>
+            <if test="params.beginDeliveryDate != null">
+                and ym_order.delivery_date &gt; #{params.beginDeliveryDate}
+            </if>
+            <if test="params.endDeliveryDate != null">
+                and ym_order.delivery_date &lt; #{params.endDeliveryDate}
+            </if>
+        </where>
+    </select>
+    <select id="orderAnalyze" parameterType="orderAnalyzeQuery" resultMap="OrderAnalyzeRes">
+        select
+        ym_order.store_name as store_name,
+        ym_order.order_date as order_date,
+        ym_order.delivery_date as delivery_date,
+        ym_order_detail.product_no as product_no,
+        ym_order_detail.sku as sku,
+        ym_order_detail.store_sku as store_sku,
+        (
+        select sum(yod.count) from ym_order_detail yod where yod.product_id = ym_order_detail.product_id
+        ) as order_count,
+        (
+        select sum(ym_outbound_detail.count) from ym_outbound_detail where ym_outbound_detail.product_id = ym_order_detail.product_id
+        ) as outbound_count
+        from ym_order_detail
+        left join ym_order on ym_order.id = ym_order_detail.order_id
+        <where>
+            <if test="storeName != null and storeName != ''">
+                and ym_order.store_name = #{storeName}
+            </if>
+            <if test="sku != null and sku != ''">
+                and ym_order_detail.sku = #{sku}
+            </if>
+            <if test="storeSku != null and storeSku != ''">
+                and ym_order_detail.store_sku = #{storeSku}
+            </if>
+            <if test="productNo != null and productNo != ''">
+                and ym_order_detail.product_no = #{productNo}
             </if>
             <if test="params.beginOrderDate != null">
                 and ym_order.order_date &gt; #{params.beginOrderDate}

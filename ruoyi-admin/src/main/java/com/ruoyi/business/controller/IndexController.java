@@ -104,5 +104,22 @@ public class IndexController {
         util.exportExcel(response, list, "退货单统计数据");
     }
 
+    @PostMapping("/order/analyze")
+    public AjaxResult getOrderAnalyze(@RequestBody OrderAnalyzeQuery query) {
+        return AjaxResult.success(indexService.orderAnalyze(query));
+    }
+
+    @ApiOperation("导出入库单统计列表")
+    @PostMapping("/order/analyze/export")
+    public void orderAnalyzeExport(HttpServletResponse response, OrderAnalyzeQuery query) {
+        List<OrderAnalyzeRes> list = indexService.orderAnalyze(query);
+        StreamUtil.of(list)
+                .forEach(res -> {
+                    res.setUnFinishCount(res.getOrderCount() - res.getOutboundCount());
+                });
+        ExcelUtil<OrderAnalyzeRes> util = new ExcelUtil<OrderAnalyzeRes>(OrderAnalyzeRes.class);
+        util.exportExcel(response, list, "订单分析数据");
+    }
+
 
 }

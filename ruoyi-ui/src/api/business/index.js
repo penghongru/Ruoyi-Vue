@@ -61,3 +61,12 @@ export function returnedStatistics(query) {
     data: query
   })
 }
+
+// 查询配货列表
+export function orderAnalyze(query) {
+  return request({
+    url: '/index/order/analyze',
+    method: 'post',
+    data: query
+  })
+}

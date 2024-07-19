@@ -69,4 +69,8 @@ public class IndexService {
     public List<ReturnedStatisticsRes> returnedStatistics(ReturnedStatisticsQuery query) {
         return returnedMapper.returnedStatistics(query);
     }
+
+    public List<OrderAnalyzeRes> orderAnalyze(OrderAnalyzeQuery query) {
+        return orderMapper.orderAnalyze(query);
+    }
 }

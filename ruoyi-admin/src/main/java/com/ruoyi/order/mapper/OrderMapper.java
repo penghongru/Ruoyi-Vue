@@ -1,5 +1,7 @@
 package com.ruoyi.order.mapper;
 
+import com.ruoyi.business.domain.OrderAnalyzeQuery;
+import com.ruoyi.business.domain.OrderAnalyzeRes;
 import com.ruoyi.business.domain.OrderStatisticsQuery;
 import com.ruoyi.business.domain.OrderStatisticsRes;
 import com.ruoyi.order.domain.Order;
@@ -93,4 +95,6 @@ public interface OrderMapper {
     int updateOrderDetail(OrderDetail orderDetail);
 
     List<OrderStatisticsRes> orderStatistics(OrderStatisticsQuery query);
+
+    List<OrderAnalyzeRes> orderAnalyze(OrderAnalyzeQuery query);
 }
