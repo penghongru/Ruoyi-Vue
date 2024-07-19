@@ -584,7 +584,7 @@ export default {
         amount: null,
         append: null,
         reportPerson: null,
-        audit: '0',
+        audit: '1',
         provinceManage: null,
         remark: null,
         createBy: null,

@@ -492,7 +492,7 @@ export default {
         recordDate: null,
         increaseCount: null,
         remark: null,
-        audit: '0',
+        audit: '1',
         provinceManage: null,
         createBy: null,
         createTime: null,
