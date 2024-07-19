@@ -1,6 +1,7 @@
 package com.ruoyi.order.service;
 
 import com.ruoyi.order.domain.Order;
+import com.ruoyi.order.domain.OrderImport;
 
 import java.util.List;
 
@@ -74,4 +75,6 @@ public interface IOrderService {
      * @return 结果
      */
     int deleteOrderById(Long id);
+
+    List<Order> reactImportData(List<OrderImport> importList);
 }

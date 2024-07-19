@@ -1,0 +1,90 @@
+package com.ruoyi.business.service;
+
+import com.ruoyi.common.core.domain.entity.SysDictData;
+import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.exception.ServiceException;
+import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.doc.domain.Product;
+import com.ruoyi.doc.mapper.ProductMapper;
+import com.ruoyi.storage.domain.Storehouse;
+import com.ruoyi.storage.mapper.StorehouseMapper;
+import com.ruoyi.system.mapper.SysDictDataMapper;
+import com.ruoyi.system.mapper.SysUserMapper;
+import org.springframework.stereotype.Service;
+
+import javax.annotation.Resource;
+import java.util.List;
+
+@Service
+public class ImportService {
+    @Resource
+    private SysUserMapper sysUserMapper;
+    @Resource
+    private StorehouseMapper storehouseMapper;
+    @Resource
+    private SysDictDataMapper sysDictDataMapper;
+    @Resource
+    private ProductMapper productMapper;
+
+
+    public SysUser getResponseUserByNickName(String responseName) {
+        SysUser userQuery = new SysUser();
+        userQuery.setNickName(responseName);
+        SysUser sysUser = StreamUtil.of(sysUserMapper.selectUserList(userQuery))
+                .findFirst()
+                .orElse(new SysUser());
+        if (sysUser.getUserId() == null) {
+            throw new ServiceException("未找到责任人: " + responseName + " 对应的用户");
+        }
+        return sysUser;
+    }
+
+    public Storehouse getStorehouseByName(String storehouseName) {
+        Storehouse storehouseQuery = new Storehouse();
+        storehouseQuery.setName(storehouseName);
+        Storehouse storehouse = StreamUtil.of(storehouseMapper.selectStorehouseList(storehouseQuery))
+                .findFirst()
+                .orElse(new Storehouse());
+        if (storehouse.getId() == null) {
+            throw new ServiceException("未找到 " + storehouseName + "对应的仓库");
+        }
+        return storehouse;
+    }
+
+    public String getOrderStatusKey(String orderStatusTag) {
+        List<SysDictData> ymOrderStatus = sysDictDataMapper.selectDictDataByType("ym_order_status");
+        for (SysDictData orderStatus : ymOrderStatus) {
+            if (orderStatus.getDictLabel().equals(orderStatusTag)) {
+                return orderStatus.getDictValue();
+            }
+        }
+        throw new ServiceException("未找到对应:" + orderStatusTag + " 的订单状态");
+    }
+
+    public String getOrderTypeKey(String orderTypeTag) {
+        List<SysDictData> ymOrderType = sysDictDataMapper.selectDictDataByType("ym_order_type");
+        for (SysDictData dictData : ymOrderType) {
+            if (dictData.getDictLabel().equals(orderTypeTag)) {
+                return dictData.getDictValue();
+            }
+        }
+        throw new ServiceException("未找到对应:" + orderTypeTag + " 的订单类型");
+    }
+
+    public Product getProductBySerialNo(String productNo, String storeSku, String sku, String jan) {
+        Product productQuery = new Product();
+        productQuery.setProductNo(productNo);
+        productQuery.setStoreSku(storeSku);
+        productQuery.setSku(sku);
+        productQuery.setJan(jan);
+        Product product = StreamUtil.of(productMapper.selectProductList(productQuery))
+                .findFirst()
+                .orElse(new Product());
+        if (product.getId() == null) {
+            throw new ServiceException("未找到对应 商品编号:" + productNo + " sku:" + sku + " 店铺sku:" + storeSku + " jan:" + jan + "对应的商品");
+        }
+        return product;
+
+
+    }
+}

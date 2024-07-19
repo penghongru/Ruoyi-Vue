@@ -68,26 +68,7 @@ public class OrderController extends BaseController {
         File file = new File(fileUrl);
         ExcelUtil<OrderImport> util = new ExcelUtil<>(OrderImport.class);
         List<OrderImport> importList = util.importExcel(Files.newInputStream(file.toPath()));
-        return AjaxResult.success(orderService.insertOrderBatch(reactImportData(importList)));
-    }
-
-    private List<Order> reactImportData(List<OrderImport> importList) {
-        Map<String, Order> orderMap = new HashMap<>();
-        for (OrderImport orderImport : importList) {
-            Order order;
-            if (orderMap.containsKey(orderImport.getOrderNo())) {
-                order = orderMap.get(orderImport.getOrderNo());
-            } else {
-                order = new Order();
-                BeanUtils.copyBeanProp(order, orderImport);
-                order.setOrderDetailList(new ArrayList<>());
-                orderMap.put(order.getOrderNo(), order);
-            }
-            OrderDetail orderDetail = new OrderDetail();
-            BeanUtils.copyBeanProp(orderDetail, orderImport);
-            order.getOrderDetailList().add(orderDetail);
-        }
-        return new ArrayList<>(orderMap.values());
+        return AjaxResult.success(orderService.insertOrderBatch(orderService.reactImportData(importList)));
     }
 
     @ApiOperation("导入订单列表模版")

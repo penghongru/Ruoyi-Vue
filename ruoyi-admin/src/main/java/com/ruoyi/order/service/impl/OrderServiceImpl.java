@@ -1,17 +1,27 @@
 package com.ruoyi.order.service.impl;
 
+import com.ruoyi.business.service.ImportService;
+import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.common.utils.bean.BeanUtils;
+import com.ruoyi.doc.domain.Product;
 import com.ruoyi.order.domain.Order;
 import com.ruoyi.order.domain.OrderDetail;
+import com.ruoyi.order.domain.OrderImport;
 import com.ruoyi.order.mapper.OrderMapper;
 import com.ruoyi.order.service.IOrderService;
+import com.ruoyi.storage.domain.Storehouse;
+import com.ruoyi.system.mapper.SysUserMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 订单Service业务层处理
@@ -23,6 +33,8 @@ import java.util.List;
 public class OrderServiceImpl implements IOrderService {
     @Resource
     private OrderMapper orderMapper;
+    @Resource
+    private ImportService importService;
 
     /**
      * 查询订单
@@ -115,6 +127,49 @@ public class OrderServiceImpl implements IOrderService {
         orderMapper.deleteOrderDetailByOrderId(id);
         return orderMapper.deleteOrderById(id);
     }
+
+    @Override
+    public List<Order> reactImportData(List<OrderImport> importList) {
+        Map<String, Order> orderMap = new HashMap<>();
+        for (OrderImport orderImport : importList) {
+            Order order;
+            if (orderMap.containsKey(orderImport.getOrderNo())) {
+                order = orderMap.get(orderImport.getOrderNo());
+            } else {
+                order = new Order();
+                order.setOrderDate(orderImport.getOrderDate());
+                order.setOrderNo(orderImport.getOrderNo());
+                order.setDeliveryDate(orderImport.getDeliveryDate());
+                SysUser user = importService.getResponseUserByNickName(orderImport.getResponseName());
+                order.setResponseId(user.getUserId());
+                order.setResponseName(user.getNickName());
+                Storehouse storehouse = importService.getStorehouseByName(orderImport.getStoreName());
+                order.setStoreId(storehouse.getId());
+                order.setStoreName(storehouse.getName());
+                order.setStatus(importService.getOrderStatusKey(orderImport.getStatus()));
+                order.setType(importService.getOrderTypeKey(orderImport.getType()));
+                order.setOrderDetailList(new ArrayList<>());
+                orderMap.put(order.getOrderNo(), order);
+            }
+            OrderDetail orderDetail = new OrderDetail();
+            Product product = importService.getProductBySerialNo(orderImport.getProductNo(), orderImport.getStoreSku(), orderImport.getSku(), orderImport.getJan());
+            orderDetail.setProductId(product.getId());
+            orderDetail.setStoreSku(product.getStoreSku());
+            orderDetail.setSku(product.getSku());
+            orderDetail.setJan(product.getJan());
+            orderDetail.setUnitPrice(product.getUnitPrice());
+            orderDetail.setYear(product.getYear());
+            orderDetail.setTypeId(product.getTypeId());
+            orderDetail.setTypeName(product.getTypeName());
+            orderDetail.setCategoryId(product.getCategoryId());
+            orderDetail.setCategoryName(product.getCategoryName());
+            orderDetail.setCount(orderImport.getCount());
+            orderDetail.setPreOutCount(orderImport.getPreOutCount());
+            order.getOrderDetailList().add(orderDetail);
+        }
+        return new ArrayList<>(orderMap.values());
+    }
+
 
     /**
      * 新增订单详情信息
