@@ -5,8 +5,10 @@ import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.doc.domain.Product;
+import com.ruoyi.doc.domain.Store;
 import com.ruoyi.doc.domain.Supplier;
 import com.ruoyi.doc.mapper.ProductMapper;
+import com.ruoyi.doc.mapper.StoreMapper;
 import com.ruoyi.doc.mapper.SupplierMapper;
 import com.ruoyi.storage.domain.Storehouse;
 import com.ruoyi.storage.mapper.StorehouseMapper;
@@ -29,6 +31,19 @@ public class ImportService {
     private ProductMapper productMapper;
     @Resource
     private SupplierMapper supplierMapper;
+
+    @Resource
+    private StoreMapper storeMapper;
+
+    public String getOutboundDeliveryMethodKey(String outboundDeliveryMethodTag) {
+        List<SysDictData> ymOrderType = sysDictDataMapper.selectDictDataByType("ym_out_delivery_method");
+        for (SysDictData dictData : ymOrderType) {
+            if (dictData.getDictLabel().equals(outboundDeliveryMethodTag)) {
+                return dictData.getDictValue();
+            }
+        }
+        throw new ServiceException("未找到对应:" + outboundDeliveryMethodTag + " 的出库单发货方式");
+    }
 
     public String getPurchaseStatusKey(String purchaseStatusTag) {
         List<SysDictData> ymOrderType = sysDictDataMapper.selectDictDataByType("ym_puchase_status");
@@ -76,6 +91,20 @@ public class ImportService {
         }
         return storehouse;
     }
+
+    public Store getStoreByName(String storeName) {
+        Store storeQuery = new Store();
+        storeQuery.setName(storeName);
+        Store store = StreamUtil.of(storeMapper.selectStoreList(storeQuery))
+                .findFirst()
+                .orElse(new Store());
+        if (store.getId() == null) {
+            throw new ServiceException("未找到 " + storeName + "对应的店铺");
+        }
+        return store;
+
+    }
+
 
     public String getOrderStatusKey(String orderStatusTag) {
         List<SysDictData> ymOrderStatus = sysDictDataMapper.selectDictDataByType("ym_order_status");

@@ -61,7 +61,7 @@ public class OutboundDetail extends
      * 单价
      */
     @Excel(name = "单价")
-    private Long unitPrice;
+    private Double unitPrice;
 
     /**
      * 年份
@@ -161,11 +161,11 @@ public class OutboundDetail extends
         this.jan = jan;
     }
 
-    public Long getUnitPrice() {
+    public Double getUnitPrice() {
         return unitPrice;
     }
 
-    public void setUnitPrice(Long unitPrice) {
+    public void setUnitPrice(Double unitPrice) {
         this.unitPrice = unitPrice;
     }
 

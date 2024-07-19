@@ -7,6 +7,7 @@ import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.bean.BeanUtils;
 import com.ruoyi.doc.domain.Product;
+import com.ruoyi.doc.domain.Store;
 import com.ruoyi.order.domain.Order;
 import com.ruoyi.order.domain.OrderDetail;
 import com.ruoyi.order.domain.OrderImport;
@@ -143,7 +144,7 @@ public class OrderServiceImpl implements IOrderService {
                 SysUser user = importService.getResponseUserByNickName(orderImport.getResponseName());
                 order.setResponseId(user.getUserId());
                 order.setResponseName(user.getNickName());
-                Storehouse storehouse = importService.getStorehouseByName(orderImport.getStoreName());
+                Store storehouse = importService.getStoreByName(orderImport.getStoreName());
                 order.setStoreId(storehouse.getId());
                 order.setStoreName(storehouse.getName());
                 order.setStatus(importService.getOrderStatusKey(orderImport.getStatus()));

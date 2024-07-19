@@ -1,20 +1,25 @@
 package com.ruoyi.storage.service.impl;
 
+import com.ruoyi.business.service.ImportService;
+import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.common.utils.bean.BeanUtils;
+import com.ruoyi.doc.domain.Product;
+import com.ruoyi.doc.domain.Store;
 import com.ruoyi.order.domain.OrderDetail;
 import com.ruoyi.order.mapper.OrderMapper;
 import com.ruoyi.storage.domain.Outbound;
 import com.ruoyi.storage.domain.OutboundDetail;
+import com.ruoyi.storage.domain.OutboundImport;
+import com.ruoyi.storage.domain.Storehouse;
 import com.ruoyi.storage.mapper.OutboundMapper;
 import com.ruoyi.storage.service.IOutboundService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -29,6 +34,8 @@ public class OutboundServiceImpl implements IOutboundService {
     private OutboundMapper outboundMapper;
     @Resource
     private OrderMapper orderMapper;
+    @Resource
+    private ImportService importService;
 
     /**
      * 查询出库
@@ -149,6 +156,50 @@ public class OutboundServiceImpl implements IOutboundService {
     public int deleteOutboundById(Long id) {
         outboundMapper.deleteOutboundDetailByOutboundId(id);
         return outboundMapper.deleteOutboundById(id);
+    }
+
+    @Override
+    public List<Outbound> reactImportData(List<OutboundImport> importList) {
+        Map<String, Outbound> outboundMap = new HashMap<>();
+        for (OutboundImport outboundImport : importList) {
+            Outbound outbound;
+            if (outboundMap.containsKey(outboundImport.getOutboundNo())) {
+                outbound = outboundMap.get(outboundImport.getOutboundNo());
+            } else {
+                outbound = new Outbound();
+                outbound.setOutboundNo(outboundImport.getOutboundNo());
+                outbound.setPackageNo(outboundImport.getPackageNo());
+                outbound.setWeight(outboundImport.getWeight());
+                Storehouse storehouse = importService.getStorehouseByName(outboundImport.getStorehouseName());
+                outbound.setStorehouseId(storehouse.getId());
+                outbound.setStorehouseName(storehouse.getName());
+                SysUser response = importService.getResponseUserByNickName(outboundImport.getResponseName());
+                outbound.setResponseId(response.getUserId());
+                outbound.setResponseName(response.getNickName());
+                Store store = importService.getStoreByName(outboundImport.getStoreName());
+                outbound.setStoreId(store.getId());
+                outbound.setStoreName(store.getName());
+                outbound.setDeliveryType(importService.getOutboundDeliveryMethodKey(outboundImport.getDeliveryType()));
+                outbound.setOutboundDate(outboundImport.getOutboundDate());
+                outbound.setOutboundDetailList(new ArrayList<>());
+                outboundMap.put(outbound.getOutboundNo(), outbound);
+            }
+            OutboundDetail outboundDetail = new OutboundDetail();
+            Product product = importService.getProductBySerialNo(outboundImport.getProductNo(), outboundImport.getStoreSku(), outboundImport.getSku(), outboundImport.getJan());
+            outboundDetail.setProductId(product.getId());
+            outboundDetail.setStoreSku(product.getStoreSku());
+            outboundDetail.setSku(product.getSku());
+            outboundDetail.setJan(product.getJan());
+            outboundDetail.setUnitPrice(product.getUnitPrice());
+            outboundDetail.setYear(product.getYear());
+            outboundDetail.setTypeId(product.getTypeId());
+            outboundDetail.setTypeName(product.getTypeName());
+            outboundDetail.setCategoryId(product.getCategoryId());
+            outboundDetail.setCategoryName(product.getCategoryName());
+            outboundDetail.setCount(outboundImport.getCount());
+            outbound.getOutboundDetailList().add(outboundDetail);
+        }
+        return new ArrayList<>(outboundMap.values());
     }
 
     /**

@@ -68,26 +68,7 @@ public class OutboundController extends BaseController {
         File file = new File(fileUrl);
         ExcelUtil<OutboundImport> util = new ExcelUtil<>(OutboundImport.class);
         List<OutboundImport> importList = util.importExcel(Files.newInputStream(file.toPath()));
-        return AjaxResult.success(outboundService.insertOutboundBatch(reactImportData(importList)));
-    }
-
-    private List<Outbound> reactImportData(List<OutboundImport> importList) {
-        Map<String, Outbound> outboundMap = new HashMap<>();
-        for (OutboundImport outboundImport : importList) {
-            Outbound outbound;
-            if (outboundMap.containsKey(outboundImport.getOutboundNo())) {
-                outbound = outboundMap.get(outboundImport.getOutboundNo());
-            } else {
-                outbound = new Outbound();
-                BeanUtils.copyBeanProp(outbound, outboundImport);
-                outbound.setOutboundDetailList(new ArrayList<>());
-                outboundMap.put(outbound.getOutboundNo(), outbound);
-            }
-            OutboundDetail outboundDetail = new OutboundDetail();
-            BeanUtils.copyBeanProp(outboundDetail, outboundImport);
-            outbound.getOutboundDetailList().add(outboundDetail);
-        }
-        return new ArrayList<>(outboundMap.values());
+        return AjaxResult.success(outboundService.insertOutboundBatch(outboundService.reactImportData(importList)));
     }
 
     @ApiOperation("导入出库单列表模版")
