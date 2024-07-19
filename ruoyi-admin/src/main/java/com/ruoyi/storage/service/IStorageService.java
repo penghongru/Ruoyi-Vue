@@ -1,6 +1,7 @@
 package com.ruoyi.storage.service;
 
 import com.ruoyi.storage.domain.Storage;
+import com.ruoyi.storage.domain.StorageImport;
 
 import java.util.List;
 
@@ -74,4 +75,6 @@ public interface IStorageService {
      * @return 结果
      */
     int deleteStorageById(Long id);
+
+    List<Storage> reactImportData(List<StorageImport> importList);
 }

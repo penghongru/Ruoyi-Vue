@@ -1,20 +1,25 @@
 package com.ruoyi.storage.service.impl;
 
+import com.ruoyi.business.service.ImportService;
+import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.common.utils.bean.BeanUtils;
+import com.ruoyi.doc.domain.Product;
+import com.ruoyi.doc.domain.Supplier;
 import com.ruoyi.order.domain.PurchaseDetail;
 import com.ruoyi.order.mapper.PurchaseMapper;
 import com.ruoyi.storage.domain.Storage;
 import com.ruoyi.storage.domain.StorageDetail;
+import com.ruoyi.storage.domain.StorageImport;
+import com.ruoyi.storage.domain.Storehouse;
 import com.ruoyi.storage.mapper.StorageMapper;
 import com.ruoyi.storage.service.IStorageService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -29,6 +34,8 @@ public class StorageServiceImpl implements IStorageService {
     private StorageMapper storageMapper;
     @Resource
     private PurchaseMapper purchaseMapper;
+    @Resource
+    private ImportService importService;
 
     /**
      * 查询入库
@@ -148,6 +155,46 @@ public class StorageServiceImpl implements IStorageService {
     public int deleteStorageById(Long id) {
         storageMapper.deleteStorageDetailByStorageId(id);
         return storageMapper.deleteStorageById(id);
+    }
+
+    @Override
+    public List<Storage> reactImportData(List<StorageImport> importList) {
+        Map<String, Storage> storageMap = new HashMap<>();
+        for (StorageImport storageImport : importList) {
+            Storage storage;
+            if (storageMap.containsKey(storageImport.getStorageNo())) {
+                storage = storageMap.get(storageImport.getStorageNo());
+            } else {
+                storage = new Storage();
+                storage.setStorageNo(storageImport.getStorageNo());
+                storage.setStorageDate(storageImport.getStorageDate());
+                Storehouse storehouse = importService.getStorehouseByName(storageImport.getStorehouseName());
+                storage.setStorehouseId(storehouse.getId());
+                storage.setStorehouseName(storehouse.getName());
+                SysUser user = importService.getResponseUserByNickName(storageImport.getResponseName());
+                storage.setResponseId(user.getUserId());
+                storage.setResponseName(user.getNickName());
+                Supplier supplier = importService.getSupplierByName(storageImport.getSupplierName());
+                storage.setSupplierId(supplier.getId());
+                storage.setSupplierName(supplier.getName());
+                storageMap.put(storage.getStorageNo(), storage);
+            }
+            StorageDetail storageDetail = new StorageDetail();
+            Product product = importService.getProductBySerialNo(storageImport.getProductNo(), storageImport.getStoreSku(), storageImport.getSku(), storageImport.getJan());
+            storageDetail.setProductId(product.getId());
+            storageDetail.setStoreSku(product.getStoreSku());
+            storageDetail.setSku(product.getSku());
+            storageDetail.setJan(product.getJan());
+            storageDetail.setUnitPrice(product.getUnitPrice());
+            storageDetail.setYear(product.getYear());
+            storageDetail.setTypeId(product.getTypeId());
+            storageDetail.setTypeName(product.getTypeName());
+            storageDetail.setCategoryId(product.getCategoryId());
+            storageDetail.setCategoryName(product.getCategoryName());
+            storageDetail.setCount(storageImport.getCount());
+            storage.getStorageDetailList().add(storageDetail);
+        }
+        return new ArrayList<>(storageMap.values());
     }
 
     /**

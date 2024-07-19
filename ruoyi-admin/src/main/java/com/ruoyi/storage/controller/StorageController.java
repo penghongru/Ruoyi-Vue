@@ -68,26 +68,7 @@ public class StorageController extends BaseController {
         File file = new File(fileUrl);
         ExcelUtil<StorageImport> util = new ExcelUtil<>(StorageImport.class);
         List<StorageImport> importList = util.importExcel(Files.newInputStream(file.toPath()));
-        return AjaxResult.success(storageService.insertStorageBatch(reactImportData(importList)));
-    }
-
-    private List<Storage> reactImportData(List<StorageImport> importList) {
-        Map<String, Storage> orderMap = new HashMap<>();
-        for (StorageImport orderImport : importList) {
-            Storage order;
-            if (orderMap.containsKey(orderImport.getStorageNo())) {
-                order = orderMap.get(orderImport.getStorageNo());
-            } else {
-                order = new Storage();
-                BeanUtils.copyBeanProp(order, orderImport);
-                order.setStorageDetailList(new ArrayList<>());
-                orderMap.put(order.getStorageNo(), order);
-            }
-            StorageDetail orderDetail = new StorageDetail();
-            BeanUtils.copyBeanProp(orderDetail, orderImport);
-            order.getStorageDetailList().add(orderDetail);
-        }
-        return new ArrayList<>(orderMap.values());
+        return AjaxResult.success(storageService.insertStorageBatch(storageService.reactImportData(importList)));
     }
 
     @ApiOperation("导入入库单列表模版")
