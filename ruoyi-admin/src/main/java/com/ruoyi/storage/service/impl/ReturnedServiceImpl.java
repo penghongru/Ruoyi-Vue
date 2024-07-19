@@ -1,9 +1,16 @@
 package com.ruoyi.storage.service.impl;
 
+import com.ruoyi.business.service.ImportService;
+import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.common.utils.bean.BeanUtils;
+import com.ruoyi.doc.domain.Product;
+import com.ruoyi.doc.domain.Supplier;
 import com.ruoyi.storage.domain.Returned;
 import com.ruoyi.storage.domain.ReturnedDetail;
+import com.ruoyi.storage.domain.ReturnedImport;
+import com.ruoyi.storage.domain.Storehouse;
 import com.ruoyi.storage.mapper.ReturnedMapper;
 import com.ruoyi.storage.service.IReturnedService;
 import org.springframework.stereotype.Service;
@@ -11,7 +18,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 退货Service业务层处理
@@ -23,6 +32,8 @@ import java.util.List;
 public class ReturnedServiceImpl implements IReturnedService {
     @Resource
     private ReturnedMapper returnedMapper;
+    @Resource
+    private ImportService importService;
 
     /**
      * 查询退货
@@ -114,6 +125,47 @@ public class ReturnedServiceImpl implements IReturnedService {
     public int deleteReturnedById(Long id) {
         returnedMapper.deleteReturnedDetailByReturnedId(id);
         return returnedMapper.deleteReturnedById(id);
+    }
+
+    @Override
+    public List<Returned> reactImportData(List<ReturnedImport> importList) {
+        Map<String, Returned> returnedMap = new HashMap<>();
+        for (ReturnedImport returnedImport : importList) {
+            Returned returned;
+            if (returnedMap.containsKey(returnedImport.getReturnedNo())) {
+                returned = returnedMap.get(returnedImport.getReturnedNo());
+            } else {
+                returned = new Returned();
+                returned.setReturnedNo(returnedImport.getReturnedNo());
+                returned.setReturnedDate(returnedImport.getReturnedDate());
+                Storehouse storehouse = importService.getStorehouseByName(returnedImport.getStorehouseName());
+                returned.setStorehouseId(storehouse.getId());
+                returned.setStorehouseName(storehouse.getName());
+                SysUser user = importService.getResponseUserByNickName(returnedImport.getResponseName());
+                returned.setResponseId(user.getUserId());
+                returned.setResponseName(user.getNickName());
+                Supplier supplier = importService.getSupplierByName(returnedImport.getSupplierName());
+                returned.setSupplierId(supplier.getId());
+                returned.setSupplierName(supplier.getName());
+                returned.setReturnedDetailList(new ArrayList<>());
+                returnedMap.put(returned.getReturnedNo(), returned);
+            }
+            ReturnedDetail returnedDetail = new ReturnedDetail();
+            Product product = importService.getProductBySerialNo(returnedImport.getProductNo(), returnedImport.getStoreSku(), returnedImport.getSku(), returnedImport.getJan());
+            returnedDetail.setProductId(product.getId());
+            returnedDetail.setStoreSku(product.getStoreSku());
+            returnedDetail.setSku(product.getSku());
+            returnedDetail.setJan(product.getJan());
+            returnedDetail.setUnitPrice(product.getUnitPrice());
+            returnedDetail.setYear(product.getYear());
+            returnedDetail.setTypeId(product.getTypeId());
+            returnedDetail.setTypeName(product.getTypeName());
+            returnedDetail.setCategoryId(product.getCategoryId());
+            returnedDetail.setCategoryName(product.getCategoryName());
+            returnedDetail.setCount(returnedImport.getCount());
+            returned.getReturnedDetailList().add(returnedDetail);
+        }
+        return new ArrayList<>(returnedMap.values());
     }
 
     /**
