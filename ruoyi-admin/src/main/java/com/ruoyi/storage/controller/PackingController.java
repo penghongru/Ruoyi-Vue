@@ -68,26 +68,7 @@ public class PackingController extends BaseController {
         File file = new File(fileUrl);
         ExcelUtil<PackingImport> util = new ExcelUtil<>(PackingImport.class);
         List<PackingImport> importList = util.importExcel(Files.newInputStream(file.toPath()));
-        return AjaxResult.success(packingService.insertPackingBatch(reactImportData(importList)));
-    }
-
-    private List<Packing> reactImportData(List<PackingImport> importList) {
-        Map<String, Packing> orderMap = new HashMap<>();
-        for (PackingImport orderImport : importList) {
-            Packing order;
-            if (orderMap.containsKey(orderImport.getPackingNo())) {
-                order = orderMap.get(orderImport.getPackingNo());
-            } else {
-                order = new Packing();
-                BeanUtils.copyBeanProp(order, orderImport);
-                order.setPackingDetailList(new ArrayList<>());
-                orderMap.put(order.getPackingNo(), order);
-            }
-            PackingDetail orderDetail = new PackingDetail();
-            BeanUtils.copyBeanProp(orderDetail, orderImport);
-            order.getPackingDetailList().add(orderDetail);
-        }
-        return new ArrayList<>(orderMap.values());
+        return AjaxResult.success(packingService.insertPackingBatch(packingService.reactImportData(importList)));
     }
 
     @ApiOperation("导入装箱列表模版")

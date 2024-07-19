@@ -35,6 +35,16 @@ public class ImportService {
     @Resource
     private StoreMapper storeMapper;
 
+    public String getPackingDeliveryMethodKey(String packingDeliveryMethodTag) {
+        List<SysDictData> ymOrderType = sysDictDataMapper.selectDictDataByType("ym_packing_deliver_method");
+        for (SysDictData dictData : ymOrderType) {
+            if (dictData.getDictLabel().equals(packingDeliveryMethodTag)) {
+                return dictData.getDictValue();
+            }
+        }
+        throw new ServiceException("未找到对应:" + packingDeliveryMethodTag + " 的装箱单单发货方式");
+    }
+
     public String getOutboundDeliveryMethodKey(String outboundDeliveryMethodTag) {
         List<SysDictData> ymOrderType = sysDictDataMapper.selectDictDataByType("ym_out_delivery_method");
         for (SysDictData dictData : ymOrderType) {

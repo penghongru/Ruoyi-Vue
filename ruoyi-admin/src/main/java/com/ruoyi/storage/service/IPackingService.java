@@ -1,6 +1,7 @@
 package com.ruoyi.storage.service;
 
 import com.ruoyi.storage.domain.Packing;
+import com.ruoyi.storage.domain.PackingImport;
 
 import java.util.List;
 
@@ -74,4 +75,6 @@ public interface IPackingService {
      * @return 结果
      */
     int deletePackingById(Long id);
+
+    List<Packing> reactImportData(List<PackingImport> importList);
 }

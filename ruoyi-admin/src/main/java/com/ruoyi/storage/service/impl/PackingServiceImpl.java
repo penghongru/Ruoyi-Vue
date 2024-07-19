@@ -1,9 +1,16 @@
 package com.ruoyi.storage.service.impl;
 
+import com.ruoyi.business.service.ImportService;
+import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.common.utils.bean.BeanUtils;
+import com.ruoyi.doc.domain.Product;
+import com.ruoyi.doc.domain.Store;
 import com.ruoyi.storage.domain.Packing;
 import com.ruoyi.storage.domain.PackingDetail;
+import com.ruoyi.storage.domain.PackingImport;
+import com.ruoyi.storage.domain.Storehouse;
 import com.ruoyi.storage.mapper.PackingMapper;
 import com.ruoyi.storage.service.IPackingService;
 import org.springframework.stereotype.Service;
@@ -11,7 +18,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 装箱Service业务层处理
@@ -23,6 +32,8 @@ import java.util.List;
 public class PackingServiceImpl implements IPackingService {
     @Resource
     private PackingMapper packingMapper;
+    @Resource
+    private ImportService importService;
 
     /**
      * 查询装箱
@@ -114,6 +125,51 @@ public class PackingServiceImpl implements IPackingService {
     public int deletePackingById(Long id) {
         packingMapper.deletePackingDetailByPackingId(id);
         return packingMapper.deletePackingById(id);
+    }
+
+    @Override
+    public List<Packing> reactImportData(List<PackingImport> importList) {
+        Map<String, Packing> packingMap = new HashMap<>();
+        for (PackingImport packingImport : importList) {
+            Packing packing;
+            if (packingMap.containsKey(packingImport.getPackingNo())) {
+                packing = packingMap.get(packingImport.getPackingNo());
+            } else {
+                packing = new Packing();
+                packing.setPackingNo(packingImport.getPackingNo());
+                packing.setPackageNo(packingImport.getPackageNo());
+                packing.setWeight(packingImport.getWeight());
+                packing.setDeliveryType(importService.getOutboundDeliveryMethodKey(packingImport.getDeliveryType()));
+                Storehouse storehouse = importService.getStorehouseByName(packingImport.getStorehouseName());
+                packing.setStorehouseId(storehouse.getId());
+                packing.setStorehouseName(storehouse.getName());
+                SysUser user = importService.getResponseUserByNickName(packingImport.getResponseName());
+                packing.setResponseId(user.getUserId());
+                packing.setResponseName(user.getNickName());
+                Store store = importService.getStoreByName(packingImport.getStoreName());
+                packing.setStoreId(store.getId());
+                packing.setStoreName(store.getName());
+                packing.setOutboundDate(packingImport.getOutboundDate());
+                packing.setDeliveryType(importService.getPackingDeliveryMethodKey(packingImport.getDeliveryType()));
+                packing.setPackingDetailList(new ArrayList<>());
+                packingMap.put(packing.getPackingNo(), packing);
+            }
+            PackingDetail packingDetail = new PackingDetail();
+            Product product = importService.getProductBySerialNo(packingImport.getProductNo(), packingImport.getStoreSku(), packingImport.getSku(), packingImport.getJan());
+            packingDetail.setProductId(product.getId());
+            packingDetail.setStoreSku(product.getStoreSku());
+            packingDetail.setSku(product.getSku());
+            packingDetail.setJan(product.getJan());
+            packingDetail.setUnitPrice(product.getUnitPrice());
+            packingDetail.setYear(product.getYear());
+            packingDetail.setTypeId(product.getTypeId());
+            packingDetail.setTypeName(product.getTypeName());
+            packingDetail.setCategoryId(product.getCategoryId());
+            packingDetail.setCategoryName(product.getCategoryName());
+            packingDetail.setCount(packingImport.getCount());
+            packing.getPackingDetailList().add(packingDetail);
+        }
+        return new ArrayList<>(packingMap.values());
     }
 
     /**
