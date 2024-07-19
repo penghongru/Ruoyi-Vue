@@ -477,6 +477,10 @@ export default {
     }
   },
   methods: {
+    setDataRange(start, end) {
+      this.dateRangeRecordDate[0] = start;
+      this.dateRangeRecordDate[1] = end;
+    },
     setProvinceName(name) {
       this.locationLimit.provinceName = name;
       this.queryParams.provinceName = name;

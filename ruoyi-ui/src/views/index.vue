@@ -45,6 +45,18 @@
                           />
                         </el-select>
                       </el-form-item>
+                      <el-form-item label="日期">
+                        <el-date-picker
+                          @change="onDatePickChange"
+                          v-model="dateRangeRecordDate"
+                          style="width: 240px"
+                          value-format="yyyy-MM-dd"
+                          type="daterange"
+                          range-separator="-"
+                          start-placeholder="开始日期"
+                          end-placeholder="结束日期"
+                        ></el-date-picker>
+                      </el-form-item>
                       <el-form-item>
                         <el-button type="primary" icon="el-icon-search" size="mini" @click="search">搜索</el-button>
                       </el-form-item>
@@ -200,6 +212,8 @@ export default {
   data() {
     return {
       dataShow: false,
+      // 备注时间范围
+      dateRangeRecordDate: [],
       dataBoardStyle: {
         visibility: 'hidden',
       },
@@ -294,6 +308,11 @@ export default {
     },
   },
   methods: {
+    onDatePickChange(data) {
+      this.$refs.ioDetail.setDataRange(data[0], data[1]);
+      this.$refs.deposit.setDataRange(data[0], data[1]);
+      this.$refs.increase.setDataRange(data[0], data[1]);
+    },
     search() {
       this.dataShow = true;
       this.$nextTick(() => {

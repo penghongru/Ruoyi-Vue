@@ -61,6 +61,17 @@
           />
         </el-select>
       </el-form-item>
+      <el-form-item label="收支日期">
+        <el-date-picker
+          v-model="dateRangeRecordDate"
+          style="width: 240px"
+          value-format="yyyy-MM-dd"
+          type="daterange"
+          range-separator="-"
+          start-placeholder="开始日期"
+          end-placeholder="结束日期"
+        ></el-date-picker>
+      </el-form-item>
       <el-form-item label="省总经理" prop="provinceManage">
         <el-input
           v-model="queryParams.provinceManage"
@@ -390,6 +401,8 @@ export default {
       title: "",
       // 是否显示弹出层
       open: false,
+      // 备注时间范围
+      dateRangeRecordDate: [],
       // 查询参数
       queryParams: {
         pageNum: 1,
@@ -483,6 +496,10 @@ export default {
     },
   },
   methods: {
+    setDataRange(start, end) {
+      this.dateRangeRecordDate[0] = start;
+      this.dateRangeRecordDate[1] = end;
+    },
     setProvinceName(name) {
       this.locationLimit.provinceName = name;
       this.queryParams.provinceName = name;
@@ -577,6 +594,11 @@ export default {
     /** 查询收支明细列表 */
     getList() {
       this.loading = true;
+      this.queryParams.params = {};
+      if (null != this.dateRangeRecordDate && '' != this.dateRangeRecordDate) {
+        this.queryParams.params["beginRecordDate"] = this.dateRangeRecordDate[0];
+        this.queryParams.params["endRecordDate"] = this.dateRangeRecordDate[1];
+      }
       listIo_detail(this.queryParams).then(response => {
         this.io_detailList = response.rows;
         this.total = response.total;
