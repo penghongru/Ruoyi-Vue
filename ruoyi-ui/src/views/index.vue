@@ -168,7 +168,7 @@
                 <div slot="header">
                   <span style="font-weight: bold;font-size: 28px">每月流水明细</span>
                 </div>
-                <io_detail :location-limit="locationLimit" ref="ioDetail"/>
+                <io_detail :location-limit="locationLimit" ref="ioDetail" :desktop="true"/>
               </el-card>
             </el-col>
             <el-col :span="15" style="margin-top: 20px">
@@ -176,7 +176,7 @@
                 <div slot="header">
                   <span style="font-weight: bold;font-size: 28px">桶押金收支汇总</span>
                 </div>
-                <deposit :location-limit="locationLimit" ref="deposit"/>
+                <deposit :location-limit="locationLimit" ref="deposit" :desktop="true"/>
               </el-card>
             </el-col>
             <el-col :span="9" style="margin-top: 20px">
@@ -184,7 +184,7 @@
                 <div slot="header">
                   <span style="font-weight: bold;font-size: 28px">会员增长汇总</span>
                 </div>
-                <increase :location-limit="locationLimit" ref="increase"/>
+                <increase :location-limit="locationLimit" ref="increase" :desktop="true"/>
               </el-card>
             </el-col>
           </el-row>

@@ -61,7 +61,7 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="收支日期">
+      <el-form-item label="收支日期" v-if="!desktop">
         <el-date-picker
           v-model="dateRangeRecordDate"
           style="width: 240px"
@@ -348,6 +348,10 @@ export default {
   props: {
     // 数量限制
     singleSelect: {
+      type: Boolean,
+      default: false,
+    },
+    desktop: {
       type: Boolean,
       default: false,
     },
