@@ -19,8 +19,11 @@ public class OrderStatisticsRes extends Order {
     @ApiModelProperty(value = "正规JAN")
     private String jan;
 
+    @Excel(name = "数量")
     private Integer count;
+    @Excel(name = "冲销数量")
     private Integer writeOffCount;
+    @Excel(name = "实际数量")
     private Integer actualCount;
 
 

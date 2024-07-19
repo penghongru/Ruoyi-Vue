@@ -1,13 +1,21 @@
 package com.ruoyi.business.controller;
 
-import com.ruoyi.business.domain.OrderStatisticsQuery;
-import com.ruoyi.business.domain.ProductBusinessQuery;
+import com.ruoyi.business.domain.*;
 import com.ruoyi.business.service.IndexService;
+import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.domain.AjaxResult;
+import com.ruoyi.common.enums.BusinessType;
+import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.common.utils.poi.ExcelUtil;
+import com.ruoyi.order.domain.Order;
 import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletResponse;
+import java.util.List;
 
 @Api(tags = "首页")
 @RestController
@@ -30,5 +38,37 @@ public class IndexController {
     public AjaxResult getOrderStatistics(@RequestBody OrderStatisticsQuery query) {
         return AjaxResult.success(indexService.orderStatistics(query));
     }
+
+    @ApiOperation("导出订单列表")
+    @PostMapping("/order/statistics/export")
+    public void orderStatisticsExport(HttpServletResponse response, OrderStatisticsQuery query) {
+        List<OrderStatisticsRes> list = indexService.orderStatistics(query);
+        StreamUtil.of(list)
+                .forEach(res -> {
+                    res.setActualCount(res.getCount() - res.getWriteOffCount());
+                });
+        ExcelUtil<OrderStatisticsRes> util = new ExcelUtil<OrderStatisticsRes>(OrderStatisticsRes.class);
+        util.exportExcel(response, list, "订单统计数据");
+    }
+
+    @PostMapping("/purchase/statistics")
+    public AjaxResult getPurchaseStatistics(@RequestBody PurchaseStatisticsQuery query) {
+        return AjaxResult.success(indexService.purchaseStatistics(query));
+    }
+
+    @ApiOperation("导出订单列表")
+    @PostMapping("/purchase/statistics/export")
+    public void purchaseStatisticsExport(HttpServletResponse response, PurchaseStatisticsQuery query) {
+        List<PurchaseStatisticsRes> list = indexService.purchaseStatistics(query);
+        StreamUtil.of(list)
+                .forEach(res -> {
+                    res.setTotalPrice(res.getCount() * res.getUnitPrice());
+                    res.setActualCount(res.getCount() - res.getWriteOffCount());
+                });
+        ExcelUtil<PurchaseStatisticsRes> util = new ExcelUtil<PurchaseStatisticsRes>(PurchaseStatisticsRes.class);
+        util.exportExcel(response, list, "采购单统计数据");
+    }
+
+
 
 }

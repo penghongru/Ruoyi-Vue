@@ -348,7 +348,7 @@ export default {
     },
     /** 导出按钮操作 */
     handleExport() {
-      this.download('order/order/export', {
+      this.download('index/order/statistics/export', {
         ...this.queryParams
       }, `order_${new Date().getTime()}.xlsx`)
     }

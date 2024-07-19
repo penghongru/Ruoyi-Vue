@@ -30,6 +30,17 @@
           />
         </el-select>
       </el-form-item>
+      <el-form-item label="采购日期">
+        <el-date-picker
+          v-model="dateRangePurchaseDate"
+          style="width: 240px"
+          value-format="yyyy-MM-dd"
+          type="daterange"
+          range-separator="-"
+          start-placeholder="开始日期"
+          end-placeholder="结束日期"
+        ></el-date-picker>
+      </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -307,6 +318,8 @@ export default {
       title: "",
       // 是否显示弹出层
       open: false,
+      // 更新时间时间范围
+      dateRangePurchaseDate: [],
       // 查询参数
       queryParams: {
         pageNum: 1,
@@ -371,6 +384,11 @@ export default {
     /** 查询采购单列表 */
     getList() {
       this.loading = true;
+      this.queryParams.params = {};
+      if (null != this.dateRangePurchaseDate && '' != this.dateRangePurchaseDate) {
+        this.queryParams.params["beginPurchaseDate"] = this.dateRangePurchaseDate[0];
+        this.queryParams.params["endPurchaseDate"] = this.dateRangePurchaseDate[1];
+      }
       listPurchase(this.queryParams).then(response => {
         this.purchaseList = response.rows;
         this.total = response.total;

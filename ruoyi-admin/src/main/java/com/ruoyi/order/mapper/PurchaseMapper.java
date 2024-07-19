@@ -4,6 +4,8 @@ import java.util.Date;
 import java.util.List;
 
 import com.ruoyi.business.domain.ProductBusinessQuery;
+import com.ruoyi.business.domain.PurchaseStatisticsQuery;
+import com.ruoyi.business.domain.PurchaseStatisticsRes;
 import com.ruoyi.order.domain.Purchase;
 import com.ruoyi.order.domain.PurchaseDetail;
 import org.apache.ibatis.annotations.Param;
@@ -93,4 +95,6 @@ public interface PurchaseMapper {
     int updatePurchaseDetail(PurchaseDetail purchaseDetail);
 
     int countIncrease(@Param("startDate") Date startDate, @Param("endDate") Date endDate);
+
+    List<PurchaseStatisticsRes> purchaseStatistics(PurchaseStatisticsQuery query);
 }
