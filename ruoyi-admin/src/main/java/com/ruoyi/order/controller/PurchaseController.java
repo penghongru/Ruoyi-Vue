@@ -63,26 +63,7 @@ public class PurchaseController extends BaseController {
         File file = new File(fileUrl);
         ExcelUtil<PurchaseImport> util = new ExcelUtil<>(PurchaseImport.class);
         List<PurchaseImport> importList = util.importExcel(Files.newInputStream(file.toPath()));
-        return AjaxResult.success(purchaseService.insertPurchaseBatch(reactImportData(importList)));
-    }
-
-    private List<Purchase> reactImportData(List<PurchaseImport> importList) {
-        Map<String, Purchase> purchaseMap = new HashMap<>();
-        for (PurchaseImport purchaseImport : importList) {
-            Purchase purchase;
-            if (purchaseMap.containsKey(purchaseImport.getPurchaseOrder())) {
-                purchase = purchaseMap.get(purchaseImport.getPurchaseOrder());
-            } else {
-                purchase = new Purchase();
-                BeanUtils.copyBeanProp(purchase, purchaseImport);
-                purchase.setPurchaseDetailList(new ArrayList<>());
-                purchaseMap.put(purchase.getPurchaseOrder(), purchase);
-            }
-            PurchaseDetail orderDetail = new PurchaseDetail();
-            BeanUtils.copyBeanProp(orderDetail, purchaseImport);
-            purchase.getPurchaseDetailList().add(orderDetail);
-        }
-        return new ArrayList<>(purchaseMap.values());
+        return AjaxResult.success(purchaseService.insertPurchaseBatch(purchaseService.reactImportData(importList)));
     }
 
     @ApiOperation("导入采购单列表模版")

@@ -1,9 +1,14 @@
 package com.ruoyi.order.service.impl;
 
+import com.ruoyi.business.service.ImportService;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.common.utils.bean.BeanUtils;
+import com.ruoyi.doc.domain.Product;
+import com.ruoyi.doc.domain.Supplier;
 import com.ruoyi.order.domain.Purchase;
 import com.ruoyi.order.domain.PurchaseDetail;
+import com.ruoyi.order.domain.PurchaseImport;
 import com.ruoyi.order.mapper.PurchaseMapper;
 import com.ruoyi.order.service.IPurchaseService;
 import org.springframework.stereotype.Service;
@@ -11,7 +16,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 采购单Service业务层处理
@@ -23,6 +30,8 @@ import java.util.List;
 public class PurchaseServiceImpl implements IPurchaseService {
     @Resource
     private PurchaseMapper purchaseMapper;
+    @Resource
+    private ImportService importService;
 
     /**
      * 查询采购单
@@ -114,6 +123,43 @@ public class PurchaseServiceImpl implements IPurchaseService {
     public int deletePurchaseById(Long id) {
         purchaseMapper.deletePurchaseDetailByPurchaseId(id);
         return purchaseMapper.deletePurchaseById(id);
+    }
+
+    @Override
+    public List<Purchase> reactImportData(List<PurchaseImport> importList) {
+        Map<String, Purchase> purchaseMap = new HashMap<>();
+        for (PurchaseImport purchaseImport : importList) {
+            Purchase purchase;
+            if (purchaseMap.containsKey(purchaseImport.getPurchaseOrder())) {
+                purchase = purchaseMap.get(purchaseImport.getPurchaseOrder());
+            } else {
+                purchase = new Purchase();
+                purchase.setPurchaseDate(purchaseImport.getPurchaseDate());
+                purchase.setPurchaseOrder(purchaseImport.getPurchaseOrder());
+                Supplier supplier = importService.getSupplierByName(purchaseImport.getSupplierName());
+                purchase.setSupplierId(supplier.getId());
+                purchase.setSupplierName(supplier.getName());
+                purchase.setStatus(importService.getPurchaseStatusKey(purchaseImport.getStatus()));
+                purchase.setPurchaseDetailList(new ArrayList<>());
+                purchaseMap.put(purchase.getPurchaseOrder(), purchase);
+            }
+            PurchaseDetail purchaseDetail = new PurchaseDetail();
+            Product product = importService.getProductBySerialNo(purchaseImport.getProductNo(), purchaseImport.getStoreSku(), purchaseImport.getSku(), purchaseImport.getJan());
+            purchaseDetail.setProductId(product.getId());
+            purchaseDetail.setStoreSku(product.getStoreSku());
+            purchaseDetail.setSku(product.getSku());
+            purchaseDetail.setJan(product.getJan());
+            purchaseDetail.setUnitPrice(product.getUnitPrice());
+            purchaseDetail.setYear(product.getYear());
+            purchaseDetail.setTypeId(product.getTypeId());
+            purchaseDetail.setTypeName(product.getTypeName());
+            purchaseDetail.setCategoryId(product.getCategoryId());
+            purchaseDetail.setCategoryName(product.getCategoryName());
+            purchaseDetail.setCount(purchaseImport.getCount());
+            purchaseDetail.setPreInCount(purchaseImport.getPreInCount());
+            purchase.getPurchaseDetailList().add(purchaseDetail);
+        }
+        return new ArrayList<>(purchaseMap.values());
     }
 
     /**

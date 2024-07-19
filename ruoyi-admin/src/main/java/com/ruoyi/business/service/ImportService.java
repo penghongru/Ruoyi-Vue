@@ -5,7 +5,9 @@ import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.doc.domain.Product;
+import com.ruoyi.doc.domain.Supplier;
 import com.ruoyi.doc.mapper.ProductMapper;
+import com.ruoyi.doc.mapper.SupplierMapper;
 import com.ruoyi.storage.domain.Storehouse;
 import com.ruoyi.storage.mapper.StorehouseMapper;
 import com.ruoyi.system.mapper.SysDictDataMapper;
@@ -25,6 +27,30 @@ public class ImportService {
     private SysDictDataMapper sysDictDataMapper;
     @Resource
     private ProductMapper productMapper;
+    @Resource
+    private SupplierMapper supplierMapper;
+
+    public String getPurchaseStatusKey(String purchaseStatusTag) {
+        List<SysDictData> ymOrderType = sysDictDataMapper.selectDictDataByType("ym_puchase_status");
+        for (SysDictData dictData : ymOrderType) {
+            if (dictData.getDictLabel().equals(purchaseStatusTag)) {
+                return dictData.getDictValue();
+            }
+        }
+        throw new ServiceException("未找到对应:" + purchaseStatusTag + " 的采购单状态");
+    }
+
+    public Supplier getSupplierByName(String supplierName) {
+        Supplier supplierQuery = new Supplier();
+        supplierQuery.setName(supplierName);
+        Supplier supplier = StreamUtil.of(supplierMapper.selectSupplierList(supplierQuery))
+                .findFirst()
+                .orElse(new Supplier());
+        if (supplier.getId() == null) {
+            throw new ServiceException("未找到 " + supplierName + " 对应的供应商");
+        }
+        return supplier;
+    }
 
 
     public SysUser getResponseUserByNickName(String responseName) {
@@ -84,7 +110,5 @@ public class ImportService {
             throw new ServiceException("未找到对应 商品编号:" + productNo + " sku:" + sku + " 店铺sku:" + storeSku + " jan:" + jan + "对应的商品");
         }
         return product;
-
-
     }
 }

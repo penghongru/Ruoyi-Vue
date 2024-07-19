@@ -1,6 +1,7 @@
 package com.ruoyi.order.service;
 
 import com.ruoyi.order.domain.Purchase;
+import com.ruoyi.order.domain.PurchaseImport;
 
 import java.util.List;
 
@@ -74,4 +75,6 @@ public interface IPurchaseService {
      * @return 结果
      */
     int deletePurchaseById(Long id);
+
+    List<Purchase> reactImportData(List<PurchaseImport> importList);
 }
