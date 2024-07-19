@@ -10,7 +10,8 @@ import com.ruoyi.order.mapper.PurchaseMapper;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
-import java.util.*;
+import java.util.List;
+import java.util.Map;
 
 @Service
 public class IndexService {

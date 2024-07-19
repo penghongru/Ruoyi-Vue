@@ -1,17 +1,18 @@
 package com.ruoyi.order.domain;
 
-import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import org.apache.commons.lang3.builder.ToStringBuilder;
-import org.apache.commons.lang3.builder.ToStringStyle;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import org.apache.commons.lang3.builder.ToStringBuilder;
+import org.apache.commons.lang3.builder.ToStringStyle;
+
+import java.util.Date;
 
 /**
  * 采购冲销对象 ym_purchase_write_off
- * 
+ *
  * @author hongru
  * @date 2024-07-10
  */
@@ -87,124 +88,140 @@ public class PurchaseWriteOff extends BaseEntity {
     @ApiModelProperty(value = "冲销数量")
     private Long count;
 
-    public void setId(Long id) {
-        this.id = id;
-    }
-
     public Long getId() {
         return id;
     }
-    public void setPurchaseId(Long purchaseId) {
-        this.purchaseId = purchaseId;
+
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public Long getPurchaseId() {
         return purchaseId;
     }
-    public void setPurchaseNo(String purchaseNo) {
-        this.purchaseNo = purchaseNo;
+
+    public void setPurchaseId(Long purchaseId) {
+        this.purchaseId = purchaseId;
     }
 
     public String getPurchaseNo() {
         return purchaseNo;
     }
-    public void setWriteOffDate(Date writeOffDate) {
-        this.writeOffDate = writeOffDate;
+
+    public void setPurchaseNo(String purchaseNo) {
+        this.purchaseNo = purchaseNo;
     }
 
     public Date getWriteOffDate() {
         return writeOffDate;
     }
-    public void setProductId(Long productId) {
-        this.productId = productId;
+
+    public void setWriteOffDate(Date writeOffDate) {
+        this.writeOffDate = writeOffDate;
     }
 
     public Long getProductId() {
         return productId;
     }
-    public void setStoreSku(String storeSku) {
-        this.storeSku = storeSku;
+
+    public void setProductId(Long productId) {
+        this.productId = productId;
     }
 
     public String getStoreSku() {
         return storeSku;
     }
-    public void setSku(String sku) {
-        this.sku = sku;
+
+    public void setStoreSku(String storeSku) {
+        this.storeSku = storeSku;
     }
 
     public String getSku() {
         return sku;
     }
-    public void setProductNo(String productNo) {
-        this.productNo = productNo;
+
+    public void setSku(String sku) {
+        this.sku = sku;
     }
 
     public String getProductNo() {
         return productNo;
     }
-    public void setJan(String jan) {
-        this.jan = jan;
+
+    public void setProductNo(String productNo) {
+        this.productNo = productNo;
     }
 
     public String getJan() {
         return jan;
     }
-    public void setUnitPrice(Long unitPrice) {
-        this.unitPrice = unitPrice;
+
+    public void setJan(String jan) {
+        this.jan = jan;
     }
 
     public Long getUnitPrice() {
         return unitPrice;
     }
-    public void setYear(String year) {
-        this.year = year;
+
+    public void setUnitPrice(Long unitPrice) {
+        this.unitPrice = unitPrice;
     }
 
     public String getYear() {
         return year;
     }
-    public void setTypeId(Long typeId) {
-        this.typeId = typeId;
+
+    public void setYear(String year) {
+        this.year = year;
     }
 
     public Long getTypeId() {
         return typeId;
     }
-    public void setTypeName(String typeName) {
-        this.typeName = typeName;
+
+    public void setTypeId(Long typeId) {
+        this.typeId = typeId;
     }
 
     public String getTypeName() {
         return typeName;
     }
-    public void setCategoryId(Long categoryId) {
-        this.categoryId = categoryId;
+
+    public void setTypeName(String typeName) {
+        this.typeName = typeName;
     }
 
     public Long getCategoryId() {
         return categoryId;
     }
-    public void setCategoryName(String categoryName) {
-        this.categoryName = categoryName;
+
+    public void setCategoryId(Long categoryId) {
+        this.categoryId = categoryId;
     }
 
     public String getCategoryName() {
         return categoryName;
     }
-    public void setImg(String img) {
-        this.img = img;
+
+    public void setCategoryName(String categoryName) {
+        this.categoryName = categoryName;
     }
 
     public String getImg() {
         return img;
     }
-    public void setCount(Long count) {
-        this.count = count;
+
+    public void setImg(String img) {
+        this.img = img;
     }
 
     public Long getCount() {
         return count;
+    }
+
+    public void setCount(Long count) {
+        this.count = count;
     }
 
     @Override

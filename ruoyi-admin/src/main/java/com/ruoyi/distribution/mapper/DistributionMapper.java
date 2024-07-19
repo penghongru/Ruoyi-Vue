@@ -1,8 +1,8 @@
 package com.ruoyi.distribution.mapper;
 
-import java.util.List;
-
 import com.ruoyi.distribution.domain.Distribution;
+
+import java.util.List;
 
 /**
  * 配货Mapper接口

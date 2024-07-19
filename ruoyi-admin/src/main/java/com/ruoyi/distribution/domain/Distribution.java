@@ -1,14 +1,14 @@
 package com.ruoyi.distribution.domain;
 
-import java.util.Date;
-
 import com.fasterxml.jackson.annotation.JsonFormat;
-import org.apache.commons.lang3.builder.ToStringBuilder;
-import org.apache.commons.lang3.builder.ToStringStyle;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import org.apache.commons.lang3.builder.ToStringBuilder;
+import org.apache.commons.lang3.builder.ToStringStyle;
+
+import java.util.Date;
 
 /**
  * 配货对象 ym_distribution
@@ -108,162 +108,180 @@ public class Distribution extends BaseEntity {
     @ApiModelProperty(value = "数量")
     private Long count;
 
+    public Long getId() {
+        return id;
+    }
+
     public void setId(Long id) {
         this.id = id;
     }
 
-    public Long getId() {
-        return id;
+    public Date getDistributionDate() {
+        return distributionDate;
     }
 
     public void setDistributionDate(Date distributionDate) {
         this.distributionDate = distributionDate;
     }
 
-    public Date getDistributionDate() {
-        return distributionDate;
-    }
-    public void setStorehouseId(Long storehouseId) {
-        this.storehouseId = storehouseId;
-    }
-
     public Long getStorehouseId() {
         return storehouseId;
     }
-    public void setStorehouseName(String storehouseName) {
-        this.storehouseName = storehouseName;
+
+    public void setStorehouseId(Long storehouseId) {
+        this.storehouseId = storehouseId;
     }
 
     public String getStorehouseName() {
         return storehouseName;
     }
-    public void setOrderId(Long orderId) {
-        this.orderId = orderId;
+
+    public void setStorehouseName(String storehouseName) {
+        this.storehouseName = storehouseName;
     }
 
     public Long getOrderId() {
         return orderId;
     }
-    public void setOrderNo(String orderNo) {
-        this.orderNo = orderNo;
+
+    public void setOrderId(Long orderId) {
+        this.orderId = orderId;
     }
 
     public String getOrderNo() {
         return orderNo;
     }
-    public void setDistributionType(String distributionType) {
-        this.distributionType = distributionType;
+
+    public void setOrderNo(String orderNo) {
+        this.orderNo = orderNo;
     }
 
     public String getDistributionType() {
         return distributionType;
     }
-    public void setResponseId(Long responseId) {
-        this.responseId = responseId;
+
+    public void setDistributionType(String distributionType) {
+        this.distributionType = distributionType;
     }
 
     public Long getResponseId() {
         return responseId;
     }
-    public void setResponseName(String responseName) {
-        this.responseName = responseName;
+
+    public void setResponseId(Long responseId) {
+        this.responseId = responseId;
     }
 
     public String getResponseName() {
         return responseName;
     }
-    public void setProductId(Long productId) {
-        this.productId = productId;
+
+    public void setResponseName(String responseName) {
+        this.responseName = responseName;
     }
 
     public Long getProductId() {
         return productId;
     }
-    public void setStoreSku(String storeSku) {
-        this.storeSku = storeSku;
+
+    public void setProductId(Long productId) {
+        this.productId = productId;
     }
 
     public String getStoreSku() {
         return storeSku;
     }
-    public void setSku(String sku) {
-        this.sku = sku;
+
+    public void setStoreSku(String storeSku) {
+        this.storeSku = storeSku;
     }
 
     public String getSku() {
         return sku;
     }
-    public void setProductNo(String productNo) {
-        this.productNo = productNo;
+
+    public void setSku(String sku) {
+        this.sku = sku;
     }
 
     public String getProductNo() {
         return productNo;
     }
-    public void setJan(String jan) {
-        this.jan = jan;
+
+    public void setProductNo(String productNo) {
+        this.productNo = productNo;
     }
 
     public String getJan() {
         return jan;
     }
 
-    public void setUnitPrice(Long unitPrice) {
-        this.unitPrice = unitPrice;
+    public void setJan(String jan) {
+        this.jan = jan;
     }
 
     public Long getUnitPrice() {
         return unitPrice;
     }
-    public void setYear(String year) {
-        this.year = year;
+
+    public void setUnitPrice(Long unitPrice) {
+        this.unitPrice = unitPrice;
     }
 
     public String getYear() {
         return year;
     }
-    public void setTypeId(Long typeId) {
-        this.typeId = typeId;
+
+    public void setYear(String year) {
+        this.year = year;
     }
 
     public Long getTypeId() {
         return typeId;
     }
-    public void setTypeName(String typeName) {
-        this.typeName = typeName;
+
+    public void setTypeId(Long typeId) {
+        this.typeId = typeId;
     }
 
     public String getTypeName() {
         return typeName;
     }
-    public void setCategoryId(Long categoryId) {
-        this.categoryId = categoryId;
+
+    public void setTypeName(String typeName) {
+        this.typeName = typeName;
     }
 
     public Long getCategoryId() {
         return categoryId;
     }
-    public void setCategoryName(String categoryName) {
-        this.categoryName = categoryName;
+
+    public void setCategoryId(Long categoryId) {
+        this.categoryId = categoryId;
     }
 
     public String getCategoryName() {
         return categoryName;
     }
-    public void setImg(String img) {
-        this.img = img;
+
+    public void setCategoryName(String categoryName) {
+        this.categoryName = categoryName;
     }
 
     public String getImg() {
         return img;
     }
 
-    public void setCount(Long count) {
-        this.count = count;
+    public void setImg(String img) {
+        this.img = img;
     }
 
     public Long getCount() {
         return count;
+    }
+
+    public void setCount(Long count) {
+        this.count = count;
     }
 
     @Override

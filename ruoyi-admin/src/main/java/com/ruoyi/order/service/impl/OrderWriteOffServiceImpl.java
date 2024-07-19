@@ -1,18 +1,18 @@
 package com.ruoyi.order.service.impl;
 
-import java.util.List;
-import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
-import com.ruoyi.order.mapper.OrderWriteOffMapper;
 import com.ruoyi.order.domain.OrderWriteOff;
+import com.ruoyi.order.mapper.OrderWriteOffMapper;
 import com.ruoyi.order.service.IOrderWriteOffService;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
 
 /**
  * 订单冲销Service业务层处理
- * 
+ *
  * @author hongru
  * @date 2024-07-10
  */
@@ -23,7 +23,7 @@ public class OrderWriteOffServiceImpl implements IOrderWriteOffService {
 
     /**
      * 查询订单冲销
-     * 
+     *
      * @param id 订单冲销主键
      * @return 订单冲销
      */
@@ -34,7 +34,7 @@ public class OrderWriteOffServiceImpl implements IOrderWriteOffService {
 
     /**
      * 查询订单冲销列表
-     * 
+     *
      * @param orderWriteOff 订单冲销
      * @return 订单冲销
      */
@@ -45,7 +45,7 @@ public class OrderWriteOffServiceImpl implements IOrderWriteOffService {
 
     /**
      * 新增订单冲销
-     * 
+     *
      * @param orderWriteOff 订单冲销
      * @return 结果
      */
@@ -64,7 +64,7 @@ public class OrderWriteOffServiceImpl implements IOrderWriteOffService {
 
     /**
      * 修改订单冲销
-     * 
+     *
      * @param orderWriteOff 订单冲销
      * @return 结果
      */
@@ -83,7 +83,7 @@ public class OrderWriteOffServiceImpl implements IOrderWriteOffService {
 
     /**
      * 批量删除订单冲销
-     * 
+     *
      * @param ids 需要删除的订单冲销主键
      * @return 结果
      */
@@ -94,7 +94,7 @@ public class OrderWriteOffServiceImpl implements IOrderWriteOffService {
 
     /**
      * 删除订单冲销信息
-     * 
+     *
      * @param id 订单冲销主键
      * @return 结果
      */

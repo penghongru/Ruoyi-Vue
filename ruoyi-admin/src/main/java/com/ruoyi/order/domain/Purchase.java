@@ -1,18 +1,19 @@
 package com.ruoyi.order.domain;
 
-import java.util.List;
-import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import org.apache.commons.lang3.builder.ToStringBuilder;
-import org.apache.commons.lang3.builder.ToStringStyle;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import org.apache.commons.lang3.builder.ToStringBuilder;
+import org.apache.commons.lang3.builder.ToStringStyle;
+
+import java.util.Date;
+import java.util.List;
 
 /**
  * 采购单对象 ym_purchase
- * 
+ *
  * @author hongru
  * @date 2024-07-10
  */
@@ -47,47 +48,52 @@ public class Purchase extends BaseEntity {
     @ApiModelProperty(value = "采购单详情")
     private List<PurchaseDetail> purchaseDetailList;
 
-    public void setId(Long id) {
-        this.id = id;
-    }
-
     public Long getId() {
         return id;
     }
-    public void setPurchaseDate(Date purchaseDate) {
-        this.purchaseDate = purchaseDate;
+
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public Date getPurchaseDate() {
         return purchaseDate;
     }
-    public void setPurchaseOrder(String purchaseOrder) {
-        this.purchaseOrder = purchaseOrder;
+
+    public void setPurchaseDate(Date purchaseDate) {
+        this.purchaseDate = purchaseDate;
     }
 
     public String getPurchaseOrder() {
         return purchaseOrder;
     }
-    public void setSupplierId(Long supplierId) {
-        this.supplierId = supplierId;
+
+    public void setPurchaseOrder(String purchaseOrder) {
+        this.purchaseOrder = purchaseOrder;
     }
 
     public Long getSupplierId() {
         return supplierId;
     }
-    public void setSupplierName(String supplierName) {
-        this.supplierName = supplierName;
+
+    public void setSupplierId(Long supplierId) {
+        this.supplierId = supplierId;
     }
 
     public String getSupplierName() {
         return supplierName;
     }
-    public void setStatus(String status) {
-        this.status = status;
+
+    public void setSupplierName(String supplierName) {
+        this.supplierName = supplierName;
     }
 
     public String getStatus() {
         return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
     }
 
     public List<PurchaseDetail> getPurchaseDetailList() {

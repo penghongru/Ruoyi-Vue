@@ -1,16 +1,14 @@
 package com.ruoyi.doc.service.impl;
 
-import java.util.List;
-
-import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
-import com.ruoyi.doc.mapper.ProductTypeMapper;
 import com.ruoyi.doc.domain.ProductType;
+import com.ruoyi.doc.mapper.ProductTypeMapper;
 import com.ruoyi.doc.service.IProductTypeService;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-
-import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
 
 /**
  * 商品类别Service业务层处理

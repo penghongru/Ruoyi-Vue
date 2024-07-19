@@ -1,10 +1,10 @@
 package com.ruoyi.doc.mapper;
 
-import java.util.List;
-
 import com.ruoyi.business.domain.StoreSum;
 import com.ruoyi.doc.domain.Store;
 import com.ruoyi.doc.domain.StoreProduct;
+
+import java.util.List;
 
 /**
  * 店铺Mapper接口

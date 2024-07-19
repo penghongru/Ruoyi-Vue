@@ -1,14 +1,12 @@
 package com.ruoyi.order.mapper;
 
-import java.util.Date;
-import java.util.List;
-
 import com.ruoyi.business.domain.OrderStatisticsQuery;
 import com.ruoyi.business.domain.OrderStatisticsRes;
-import com.ruoyi.business.domain.ProductBusinessQuery;
 import com.ruoyi.order.domain.Order;
 import com.ruoyi.order.domain.OrderDetail;
 import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
 
 /**
  * 订单Mapper接口

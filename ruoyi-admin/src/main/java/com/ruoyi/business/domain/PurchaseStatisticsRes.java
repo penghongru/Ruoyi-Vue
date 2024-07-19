@@ -2,7 +2,6 @@ package com.ruoyi.business.domain;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ruoyi.common.annotation.Excel;
-import com.ruoyi.order.domain.Order;
 import com.ruoyi.order.domain.Purchase;
 import io.swagger.annotations.ApiModelProperty;
 

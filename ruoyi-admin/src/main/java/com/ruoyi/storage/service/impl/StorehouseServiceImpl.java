@@ -1,22 +1,17 @@
 package com.ruoyi.storage.service.impl;
 
-import java.util.List;
-
-import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
-
-import java.util.ArrayList;
-
 import com.ruoyi.common.utils.StringUtils;
-import org.springframework.transaction.annotation.Transactional;
+import com.ruoyi.storage.domain.Storehouse;
 import com.ruoyi.storage.domain.StorehouseStock;
 import com.ruoyi.storage.mapper.StorehouseMapper;
-import com.ruoyi.storage.domain.Storehouse;
 import com.ruoyi.storage.service.IStorehouseService;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-
-import org.springframework.transaction.annotation.Transactional;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * 仓库Service业务层处理

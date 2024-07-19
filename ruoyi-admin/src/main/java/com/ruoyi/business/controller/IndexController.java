@@ -2,15 +2,11 @@ package com.ruoyi.business.controller;
 
 import com.ruoyi.business.domain.*;
 import com.ruoyi.business.service.IndexService;
-import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.domain.AjaxResult;
-import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.poi.ExcelUtil;
-import com.ruoyi.order.domain.Order;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
@@ -68,7 +64,6 @@ public class IndexController {
         ExcelUtil<PurchaseStatisticsRes> util = new ExcelUtil<PurchaseStatisticsRes>(PurchaseStatisticsRes.class);
         util.exportExcel(response, list, "采购单统计数据");
     }
-
 
 
 }

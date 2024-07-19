@@ -1,11 +1,11 @@
 package com.ruoyi.distribution.domain;
 
-import org.apache.commons.lang3.builder.ToStringBuilder;
-import org.apache.commons.lang3.builder.ToStringStyle;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import org.apache.commons.lang3.builder.ToStringBuilder;
+import org.apache.commons.lang3.builder.ToStringStyle;
 
 /**
  * 配货设置对象 ym_distribution_settle
@@ -32,36 +32,36 @@ public class DistributionSettle extends BaseEntity {
     @ApiModelProperty(value = "配货方式")
     private String method;
 
-    public void setId(Long id) {
-        this.id = id;
-    }
-
     public Long getId() {
         return id;
     }
 
-    public void setStartDay(Long startDay) {
-        this.startDay = startDay;
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public Long getStartDay() {
         return startDay;
     }
 
-    public void setEndDay(Long endDay) {
-        this.endDay = endDay;
+    public void setStartDay(Long startDay) {
+        this.startDay = startDay;
     }
 
     public Long getEndDay() {
         return endDay;
     }
 
-    public void setMethod(String method) {
-        this.method = method;
+    public void setEndDay(Long endDay) {
+        this.endDay = endDay;
     }
 
     public String getMethod() {
         return method;
+    }
+
+    public void setMethod(String method) {
+        this.method = method;
     }
 
     @Override

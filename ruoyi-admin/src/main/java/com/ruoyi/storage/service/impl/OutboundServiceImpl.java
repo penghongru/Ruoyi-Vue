@@ -3,7 +3,6 @@ package com.ruoyi.storage.service.impl;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.order.domain.OrderDetail;
-import com.ruoyi.order.domain.PurchaseDetail;
 import com.ruoyi.order.mapper.OrderMapper;
 import com.ruoyi.storage.domain.Outbound;
 import com.ruoyi.storage.domain.OutboundDetail;

@@ -1,15 +1,15 @@
 package com.ruoyi.storage.domain;
 
-import java.util.List;
-import java.util.Date;
-
 import com.fasterxml.jackson.annotation.JsonFormat;
-import org.apache.commons.lang3.builder.ToStringBuilder;
-import org.apache.commons.lang3.builder.ToStringStyle;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import org.apache.commons.lang3.builder.ToStringBuilder;
+import org.apache.commons.lang3.builder.ToStringStyle;
+
+import java.util.Date;
+import java.util.List;
 
 /**
  * 装箱对象 ym_packing
@@ -76,108 +76,108 @@ public class Packing extends BaseEntity {
     @ApiModelProperty(value = "装箱详情")
     private List<PackingDetail> packingDetailList;
 
-    public void setId(Long id) {
-        this.id = id;
-    }
-
     public Long getId() {
         return id;
     }
 
-    public void setPackingNo(String packingNo) {
-        this.packingNo = packingNo;
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public String getPackingNo() {
         return packingNo;
     }
 
-    public void setPackageNo(String packageNo) {
-        this.packageNo = packageNo;
+    public void setPackingNo(String packingNo) {
+        this.packingNo = packingNo;
     }
 
     public String getPackageNo() {
         return packageNo;
     }
 
-    public void setWeight(String weight) {
-        this.weight = weight;
+    public void setPackageNo(String packageNo) {
+        this.packageNo = packageNo;
     }
 
     public String getWeight() {
         return weight;
     }
 
-    public void setDeliveryType(String deliveryType) {
-        this.deliveryType = deliveryType;
+    public void setWeight(String weight) {
+        this.weight = weight;
     }
 
     public String getDeliveryType() {
         return deliveryType;
     }
 
-    public void setStorehouseId(Long storehouseId) {
-        this.storehouseId = storehouseId;
+    public void setDeliveryType(String deliveryType) {
+        this.deliveryType = deliveryType;
     }
 
     public Long getStorehouseId() {
         return storehouseId;
     }
 
-    public void setStorehouseName(String storehouseName) {
-        this.storehouseName = storehouseName;
+    public void setStorehouseId(Long storehouseId) {
+        this.storehouseId = storehouseId;
     }
 
     public String getStorehouseName() {
         return storehouseName;
     }
 
-    public void setResponseId(Long responseId) {
-        this.responseId = responseId;
+    public void setStorehouseName(String storehouseName) {
+        this.storehouseName = storehouseName;
     }
 
     public Long getResponseId() {
         return responseId;
     }
 
-    public void setResponseName(String responseName) {
-        this.responseName = responseName;
+    public void setResponseId(Long responseId) {
+        this.responseId = responseId;
     }
 
     public String getResponseName() {
         return responseName;
     }
 
-    public void setStoreId(Long storeId) {
-        this.storeId = storeId;
+    public void setResponseName(String responseName) {
+        this.responseName = responseName;
     }
 
     public Long getStoreId() {
         return storeId;
     }
 
-    public void setStoreName(String storeName) {
-        this.storeName = storeName;
+    public void setStoreId(Long storeId) {
+        this.storeId = storeId;
     }
 
     public String getStoreName() {
         return storeName;
     }
 
-    public void setOutboundDate(Date outboundDate) {
-        this.outboundDate = outboundDate;
+    public void setStoreName(String storeName) {
+        this.storeName = storeName;
     }
 
     public Date getOutboundDate() {
         return outboundDate;
     }
 
-    public void setStatus(String status) {
-        this.status = status;
+    public void setOutboundDate(Date outboundDate) {
+        this.outboundDate = outboundDate;
     }
 
     public String getStatus() {
         return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
     }
 
     public List<PackingDetail> getPackingDetailList() {

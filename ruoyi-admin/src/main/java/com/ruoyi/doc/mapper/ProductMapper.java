@@ -1,11 +1,11 @@
 package com.ruoyi.doc.mapper;
 
-import java.util.List;
-
 import com.ruoyi.business.domain.ProductBusinessQuery;
 import com.ruoyi.business.domain.ProductBusinessStatistic;
 import com.ruoyi.business.domain.StockSum;
 import com.ruoyi.doc.domain.Product;
+
+import java.util.List;
 
 /**
  * 商品Mapper接口

@@ -21,6 +21,7 @@ import java.util.Set;
 /**
  * 登录验证
  * 参考文章:https://www.cnblogs.com/HumorChen/p/18039415
+ *
  * @author ruoyi
  */
 @Api(tags = "用户登录")

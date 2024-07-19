@@ -1,8 +1,8 @@
 package com.ruoyi.doc.mapper;
 
-import java.util.List;
-
 import com.ruoyi.doc.domain.ProductType;
+
+import java.util.List;
 
 /**
  * 商品类别Mapper接口

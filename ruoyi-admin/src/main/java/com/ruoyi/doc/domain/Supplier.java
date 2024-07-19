@@ -1,11 +1,11 @@
 package com.ruoyi.doc.domain;
 
-import org.apache.commons.lang3.builder.ToStringBuilder;
-import org.apache.commons.lang3.builder.ToStringStyle;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import org.apache.commons.lang3.builder.ToStringBuilder;
+import org.apache.commons.lang3.builder.ToStringStyle;
 
 /**
  * 供应商对象 ym_supplier
@@ -36,44 +36,44 @@ public class Supplier extends BaseEntity {
     @ApiModelProperty(value = "联系人电话")
     private String contractPhone;
 
-    public void setId(Long id) {
-        this.id = id;
-    }
-
     public Long getId() {
         return id;
     }
 
-    public void setName(String name) {
-        this.name = name;
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public String getName() {
         return name;
     }
 
-    public void setAddress(String address) {
-        this.address = address;
+    public void setName(String name) {
+        this.name = name;
     }
 
     public String getAddress() {
         return address;
     }
 
-    public void setContractPerson(String contractPerson) {
-        this.contractPerson = contractPerson;
+    public void setAddress(String address) {
+        this.address = address;
     }
 
     public String getContractPerson() {
         return contractPerson;
     }
 
-    public void setContractPhone(String contractPhone) {
-        this.contractPhone = contractPhone;
+    public void setContractPerson(String contractPerson) {
+        this.contractPerson = contractPerson;
     }
 
     public String getContractPhone() {
         return contractPhone;
+    }
+
+    public void setContractPhone(String contractPhone) {
+        this.contractPhone = contractPhone;
     }
 
     @Override

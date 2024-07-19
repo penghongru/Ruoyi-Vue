@@ -1,8 +1,8 @@
 package com.ruoyi.storage.service;
 
-import java.util.List;
-
 import com.ruoyi.storage.domain.Storehouse;
+
+import java.util.List;
 
 /**
  * 仓库Service接口

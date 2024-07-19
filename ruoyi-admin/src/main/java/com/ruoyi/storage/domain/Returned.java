@@ -1,15 +1,15 @@
 package com.ruoyi.storage.domain;
 
-import java.util.List;
-import java.util.Date;
-
 import com.fasterxml.jackson.annotation.JsonFormat;
-import org.apache.commons.lang3.builder.ToStringBuilder;
-import org.apache.commons.lang3.builder.ToStringStyle;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import org.apache.commons.lang3.builder.ToStringBuilder;
+import org.apache.commons.lang3.builder.ToStringStyle;
+
+import java.util.Date;
+import java.util.List;
 
 /**
  * 退货对象 ym_returned
@@ -60,76 +60,76 @@ public class Returned extends BaseEntity {
     @ApiModelProperty(value = "退货详情")
     private List<ReturnedDetail> returnedDetailList;
 
-    public void setId(Long id) {
-        this.id = id;
-    }
-
     public Long getId() {
         return id;
     }
 
-    public void setReturnedNo(String returnedNo) {
-        this.returnedNo = returnedNo;
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public String getReturnedNo() {
         return returnedNo;
     }
 
-    public void setStorehouseId(Long storehouseId) {
-        this.storehouseId = storehouseId;
+    public void setReturnedNo(String returnedNo) {
+        this.returnedNo = returnedNo;
     }
 
     public Long getStorehouseId() {
         return storehouseId;
     }
 
-    public void setStorehouseName(String storehouseName) {
-        this.storehouseName = storehouseName;
+    public void setStorehouseId(Long storehouseId) {
+        this.storehouseId = storehouseId;
     }
 
     public String getStorehouseName() {
         return storehouseName;
     }
 
-    public void setResponseId(Long responseId) {
-        this.responseId = responseId;
+    public void setStorehouseName(String storehouseName) {
+        this.storehouseName = storehouseName;
     }
 
     public Long getResponseId() {
         return responseId;
     }
 
-    public void setResponseName(String responseName) {
-        this.responseName = responseName;
+    public void setResponseId(Long responseId) {
+        this.responseId = responseId;
     }
 
     public String getResponseName() {
         return responseName;
     }
 
-    public void setSupplierId(Long supplierId) {
-        this.supplierId = supplierId;
+    public void setResponseName(String responseName) {
+        this.responseName = responseName;
     }
 
     public Long getSupplierId() {
         return supplierId;
     }
 
-    public void setSupplierName(String supplierName) {
-        this.supplierName = supplierName;
+    public void setSupplierId(Long supplierId) {
+        this.supplierId = supplierId;
     }
 
     public String getSupplierName() {
         return supplierName;
     }
 
-    public void setReturnedDate(Date returnedDate) {
-        this.returnedDate = returnedDate;
+    public void setSupplierName(String supplierName) {
+        this.supplierName = supplierName;
     }
 
     public Date getReturnedDate() {
         return returnedDate;
+    }
+
+    public void setReturnedDate(Date returnedDate) {
+        this.returnedDate = returnedDate;
     }
 
     public List<ReturnedDetail> getReturnedDetailList() {

@@ -1,8 +1,8 @@
 package com.ruoyi.doc.service;
 
-import java.util.List;
-
 import com.ruoyi.doc.domain.Product;
+
+import java.util.List;
 
 /**
  * 商品Service接口

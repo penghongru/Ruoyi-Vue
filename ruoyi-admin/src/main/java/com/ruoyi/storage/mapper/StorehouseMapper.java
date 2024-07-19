@@ -1,9 +1,9 @@
 package com.ruoyi.storage.mapper;
 
-import java.util.List;
-
 import com.ruoyi.storage.domain.Storehouse;
 import com.ruoyi.storage.domain.StorehouseStock;
+
+import java.util.List;
 
 /**
  * 仓库Mapper接口

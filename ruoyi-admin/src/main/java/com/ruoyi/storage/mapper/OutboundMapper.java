@@ -1,11 +1,11 @@
 package com.ruoyi.storage.mapper;
 
-import java.util.Date;
-import java.util.List;
-
 import com.ruoyi.storage.domain.Outbound;
 import com.ruoyi.storage.domain.OutboundDetail;
 import org.apache.ibatis.annotations.Param;
+
+import java.util.Date;
+import java.util.List;
 
 /**
  * 出库Mapper接口

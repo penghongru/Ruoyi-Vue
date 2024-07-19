@@ -1,8 +1,8 @@
 package com.ruoyi.distribution.service;
 
-import java.util.List;
-
 import com.ruoyi.distribution.domain.DistributionSettle;
+
+import java.util.List;
 
 /**
  * 配货设置Service接口

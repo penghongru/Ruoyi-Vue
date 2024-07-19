@@ -1,9 +1,9 @@
 package com.ruoyi.doc.mapper;
 
-import java.util.List;
-
 import com.ruoyi.business.domain.SupplierSum;
 import com.ruoyi.doc.domain.Supplier;
+
+import java.util.List;
 
 /**
  * 供应商Mapper接口

@@ -1,18 +1,19 @@
 package com.ruoyi.order.domain;
 
-import java.util.List;
-import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import org.apache.commons.lang3.builder.ToStringBuilder;
-import org.apache.commons.lang3.builder.ToStringStyle;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import org.apache.commons.lang3.builder.ToStringBuilder;
+import org.apache.commons.lang3.builder.ToStringStyle;
+
+import java.util.Date;
+import java.util.List;
 
 /**
  * 订单对象 ym_order
- * 
+ *
  * @author hongru
  * @date 2024-07-10
  */
@@ -64,75 +65,84 @@ public class Order extends BaseEntity {
     @ApiModelProperty(value = "订单详情")
     private List<OrderDetail> orderDetailList;
 
-    public void setId(Long id) {
-        this.id = id;
-    }
-
     public Long getId() {
         return id;
     }
-    public void setOrderDate(Date orderDate) {
-        this.orderDate = orderDate;
+
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public Date getOrderDate() {
         return orderDate;
     }
-    public void setOrderNo(String orderNo) {
-        this.orderNo = orderNo;
+
+    public void setOrderDate(Date orderDate) {
+        this.orderDate = orderDate;
     }
 
     public String getOrderNo() {
         return orderNo;
     }
-    public void setDeliveryDate(Date deliveryDate) {
-        this.deliveryDate = deliveryDate;
+
+    public void setOrderNo(String orderNo) {
+        this.orderNo = orderNo;
     }
 
     public Date getDeliveryDate() {
         return deliveryDate;
     }
-    public void setStoreId(Long storeId) {
-        this.storeId = storeId;
+
+    public void setDeliveryDate(Date deliveryDate) {
+        this.deliveryDate = deliveryDate;
     }
 
     public Long getStoreId() {
         return storeId;
     }
-    public void setStoreName(String storeName) {
-        this.storeName = storeName;
+
+    public void setStoreId(Long storeId) {
+        this.storeId = storeId;
     }
 
     public String getStoreName() {
         return storeName;
     }
-    public void setResponseId(Long responseId) {
-        this.responseId = responseId;
+
+    public void setStoreName(String storeName) {
+        this.storeName = storeName;
     }
 
     public Long getResponseId() {
         return responseId;
     }
-    public void setResponseName(String responseName) {
-        this.responseName = responseName;
+
+    public void setResponseId(Long responseId) {
+        this.responseId = responseId;
     }
 
     public String getResponseName() {
         return responseName;
     }
-    public void setType(String type) {
-        this.type = type;
+
+    public void setResponseName(String responseName) {
+        this.responseName = responseName;
     }
 
     public String getType() {
         return type;
     }
-    public void setStatus(String status) {
-        this.status = status;
+
+    public void setType(String type) {
+        this.type = type;
     }
 
     public String getStatus() {
         return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
     }
 
     public List<OrderDetail> getOrderDetailList() {
