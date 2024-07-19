@@ -52,7 +52,7 @@
                         v-model="dateRange${AttrName}"
                         style="width: 240px"
                         value-format="yyyy-MM-dd"
-                        type="dateRange"
+                        type="daterange"
                         range-separator="-"
                         start-placeholder="开始日期"
                         end-placeholder="结束日期"
@@ -399,10 +399,10 @@
         loading: true,
         // 选中数组
         ids: [],
-          #if($table.sub)
-            // 子表选中数据
-            checked${subClassName}: [],
-          #end
+        #if($table.sub)
+        // 子表选中数据
+        checked${subClassName}: [],
+        #end
         // 非单个禁用
         single: true,
         // 非多个禁用
@@ -412,22 +412,22 @@
         // 总条数
         total: 0,
         // ${functionName}表格数据
-              ${businessName}List: [],
-          #if($table.sub)
-            // ${subTable.functionName}表格数据
-                  ${subclassName}List: [],
-          #end
+        ${businessName}List: [],
+        #if($table.sub)
+        // ${subTable.functionName}表格数据
+        ${subclassName}List: [],
+        #end
         // 弹出层标题
         title: "",
         // 是否显示弹出层
         open: false,
-          #foreach ($column in $columns)
-              #if($column.htmlType == "datetime" && $column.queryType == "BETWEEN")
-                  #set($AttrName=$column.javaField.substring(0,1).toUpperCase() + ${column.javaField.substring(1)})
-                // $comment时间范围
-                dateRange${AttrName}: [],
-              #end
-          #end
+        #foreach ($column in $columns)
+        #if($column.htmlType == "datetime" && $column.queryType == "BETWEEN")
+        #set($AttrName=$column.javaField.substring(0,1).toUpperCase() + ${column.javaField.substring(1)})
+        // $comment时间范围
+        dateRange${AttrName}: [],
+        #end
+        #end
         // 查询参数
         queryParams: {
           pageNum: 1,
@@ -465,21 +465,21 @@
       /** 查询${functionName}列表 */
       getList() {
         this.loading = true;
-          #foreach ($column in $columns)
-              #if($column.htmlType == "datetime" && $column.queryType == "BETWEEN")
-                this.queryParams.params = {};
-                  #break
-              #end
-          #end
-          #foreach ($column in $columns)
-              #if($column.htmlType == "datetime" && $column.queryType == "BETWEEN")
-                  #set($AttrName=$column.javaField.substring(0,1).toUpperCase() + ${column.javaField.substring(1)})
-                if (null != this.dateRange${AttrName} && '' != this.dateRange${AttrName}) {
-                  this.queryParams.params["begin${AttrName}"] = this.dateRange${AttrName}[0];
-                  this.queryParams.params["end${AttrName}"] = this.dateRange${AttrName}[1];
-                }
-              #end
-          #end
+        #foreach ($column in $columns)
+        #if($column.htmlType == "datetime" && $column.queryType == "BETWEEN")
+        this.queryParams.params = {};
+        #break
+        #end
+        #end
+        #foreach ($column in $columns)
+        #if($column.htmlType == "datetime" && $column.queryType == "BETWEEN")
+        #set($AttrName=$column.javaField.substring(0,1).toUpperCase() + ${column.javaField.substring(1)})
+        if (null != this.dateRange${AttrName} && '' != this.dateRange${AttrName}) {
+          this.queryParams.params["begin${AttrName}"] = this.dateRange${AttrName}[0];
+          this.queryParams.params["end${AttrName}"] = this.dateRange${AttrName}[1];
+        }
+        #end
+        #end
         list${BusinessName}(this.queryParams).then(response => {
           this.${businessName}List = response.rows;
           this.total = response.total;
@@ -514,12 +514,12 @@
       },
       /** 重置按钮操作 */
       resetQuery() {
-          #foreach ($column in $columns)
-              #if($column.htmlType == "datetime" && $column.queryType == "BETWEEN")
-                  #set($AttrName=$column.javaField.substring(0,1).toUpperCase() + ${column.javaField.substring(1)})
-                this.dateRange${AttrName} = [];
-              #end
-          #end
+        #foreach ($column in $columns)
+        #if($column.htmlType == "datetime" && $column.queryType == "BETWEEN")
+        #set($AttrName=$column.javaField.substring(0,1).toUpperCase() + ${column.javaField.substring(1)})
+        this.dateRange${AttrName} = [];
+        #end
+        #end
         this.resetForm("queryForm");
         this.handleQuery();
       },
@@ -547,14 +547,14 @@
         const ${pkColumn.javaField} = row.${pkColumn.javaField} || this.ids
         get${BusinessName}(${pkColumn.javaField}).then(response => {
           this.form = response.data;
-            #foreach ($column in $columns)
-                #if($column.htmlType == "checkbox")
-                  this.form.$column.javaField = this.form.${column.javaField}.split(",");
-                #end
-            #end
-            #if($table.sub)
-              this.${subclassName}List = response.data.${subclassName}List;
-            #end
+          #foreach ($column in $columns)
+          #if($column.htmlType == "checkbox")
+          this.form.$column.javaField = this.form.${column.javaField}.split(",");
+          #end
+          #end
+          #if($table.sub)
+          this.${subclassName}List = response.data.${subclassName}List;
+          #end
           this.open = true;
           this.title = "修改${functionName}";
         });
