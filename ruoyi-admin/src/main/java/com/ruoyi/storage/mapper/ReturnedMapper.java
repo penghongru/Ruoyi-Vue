@@ -1,5 +1,7 @@
 package com.ruoyi.storage.mapper;
 
+import com.ruoyi.business.domain.ReturnedStatisticsQuery;
+import com.ruoyi.business.domain.ReturnedStatisticsRes;
 import com.ruoyi.storage.domain.Returned;
 import com.ruoyi.storage.domain.ReturnedDetail;
 import org.apache.ibatis.annotations.Param;
@@ -88,4 +90,6 @@ public interface ReturnedMapper {
     int deleteReturnedDetailByReturnedId(Long id);
 
     int countIncrease(@Param("startDate") Date startDate, @Param("endDate") Date endDate);
+
+    List<ReturnedStatisticsRes> returnedStatistics(ReturnedStatisticsQuery query);
 }

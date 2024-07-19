@@ -41,6 +41,17 @@
           />
         </div>
       </el-form-item>
+      <el-form-item label="退货日期">
+        <el-date-picker
+          v-model="dateRangeReturnedDate"
+          style="width: 240px"
+          value-format="yyyy-MM-dd"
+          type="daterange"
+          range-separator="-"
+          start-placeholder="开始日期"
+          end-placeholder="结束日期"
+        ></el-date-picker>
+      </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -318,6 +329,8 @@ export default {
       title: "",
       // 是否显示弹出层
       open: false,
+      // 更新时间时间范围
+      dateRangeReturnedDate: [],
       // 查询参数
       queryParams: {
         pageNum: 1,
@@ -415,6 +428,11 @@ export default {
     /** 查询退货列表 */
     getList() {
       this.loading = true;
+      this.queryParams.params = {};
+      if (null != this.dateRangeReturnedDate && '' != this.dateRangeReturnedDate) {
+        this.queryParams.params["beginReturnedDate"] = this.dateRangeReturnedDate[0];
+        this.queryParams.params["endReturnedDate"] = this.dateRangeReturnedDate[1];
+      }
       listReturned(this.queryParams).then(response => {
         this.returnedList = response.rows;
         this.total = response.total;

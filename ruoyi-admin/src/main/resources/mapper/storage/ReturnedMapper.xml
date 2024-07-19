@@ -47,6 +47,16 @@
         <result property="updateBy" column="sub_update_by"/>
         <result property="updateTime" column="sub_update_time"/>
     </resultMap>
+    <resultMap type="com.ruoyi.business.domain.ReturnedStatisticsRes" id="ReturnedStatistics">
+        <result property="returnedNo" column="returned_no"/>
+        <result property="returnedDate" column="returned_date"/>
+        <result property="storehouseName" column="storehouse_name"/>
+        <result property="responseName" column="response_name"/>
+        <result property="productNo" column="product_no"/>
+        <result property="sku" column="sku"/>
+        <result property="jan" column="jan"/>
+        <result property="count" column="count"/>
+    </resultMap>
 
     <sql id="selectReturnedVo">
         select id,
@@ -76,7 +86,7 @@
             <if test="responseName != null  and responseName != ''">and response_name like concat('%', #{responseName}, '%')</if>
             <if test="supplierId != null ">and supplier_id = #{supplierId}</if>
             <if test="supplierName != null  and supplierName != ''">and supplier_name like concat('%', #{supplierName}, '%')</if>
-            <if test="returnedDate != null ">and returned_date = #{returnedDate}</if>
+            <if test="params.beginReturnedDate != null and params.beginReturnedDate != '' and params.endReturnedDate != null and params.endReturnedDate != ''">and returned_date between #{params.beginReturnedDate} and #{params.endReturnedDate}</if>
         </where>
         order by create_time,update_time desc
     </select>
@@ -124,6 +134,45 @@
         select count(0)
         from ym_returned
         where create_time between #{startDate} and #{endDate}
+    </select>
+    <select id="returnedStatistics" parameterType="returnedStatisticsQuery" resultMap="ReturnedStatistics">
+        select
+        ym_returned.returned_no as returned_no,
+        ym_returned.returned_date as returned_date,
+        ym_returned.storehouse_name as storehouse_name,
+        ym_returned.response_name as response_name,
+        ym_returned_detail.product_no as product_no,
+        ym_returned_detail.sku as sku,
+        ym_returned_detail.jan as jan,
+        ym_returned_detail.count as count
+        from ym_returned_detail
+        left join ym_returned on ym_returned.id = ym_returned_detail.returned_id
+        <where>
+            <if test="returnedNo != null and returned != ''">
+                and ym_returned.returned_no = #{returnedNo}
+            </if>
+            <if test="storehouseName != null and storehouseName != ''">
+                and ym_returned.storehouse_name = #{storehouseName}
+            </if>
+            <if test="responseName != null and responseName != ''">
+                and ym_returned.response_name = #{responseName}
+            </if>
+            <if test="productNo != null and productNo != ''">
+                and ym_returned_detail.product_no = #{productNo}
+            </if>
+            <if test="sku != null and sku != ''">
+                and ym_returned_detail.sku = #{sku}
+            </if>
+            <if test="jan != null and jan != ''">
+                and ym_returned_detail.sku = #{jan}
+            </if>
+            <if test="params.beginReturnedDate != null">
+                and ym_returned.returned_date &gt; #{params.beginReturnedDate}
+            </if>
+            <if test="params.endReturnedDate != null">
+                and ym_returned.returned_date &lt; #{params.endReturnedDate}
+            </if>
+        </where>
     </select>
 
     <insert id="insertReturned" parameterType="Returned" useGeneratedKeys="true" keyProperty="id">

@@ -91,5 +91,18 @@ public class IndexController {
         util.exportExcel(response, list, "出库单统计数据");
     }
 
+    @PostMapping("/returned/statistics")
+    public AjaxResult getReturnedStatistics(@RequestBody ReturnedStatisticsQuery query) {
+        return AjaxResult.success(indexService.returnedStatistics(query));
+    }
+
+    @ApiOperation("导出入库单统计列表")
+    @PostMapping("/returned/statistics/export")
+    public void returnedStatisticsExport(HttpServletResponse response, ReturnedStatisticsQuery query) {
+        List<ReturnedStatisticsRes> list = indexService.returnedStatistics(query);
+        ExcelUtil<ReturnedStatisticsRes> util = new ExcelUtil<ReturnedStatisticsRes>(ReturnedStatisticsRes.class);
+        util.exportExcel(response, list, "退货单统计数据");
+    }
+
 
 }
