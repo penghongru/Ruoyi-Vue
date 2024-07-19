@@ -65,5 +65,18 @@ public class IndexController {
         util.exportExcel(response, list, "采购单统计数据");
     }
 
+    @PostMapping("/storage/statistics")
+    public AjaxResult getStorageStatistics(@RequestBody StorageStatisticsQuery query) {
+        return AjaxResult.success(indexService.storageStatistics(query));
+    }
+
+    @ApiOperation("导出入库单统计列表")
+    @PostMapping("/storage/statistics/export")
+    public void storageStatisticsExport(HttpServletResponse response, StorageStatisticsQuery query) {
+        List<StorageStatisticsRes> list = indexService.storageStatistics(query);
+        ExcelUtil<StorageStatisticsRes> util = new ExcelUtil<StorageStatisticsRes>(StorageStatisticsRes.class);
+        util.exportExcel(response, list, "入库单统计数据");
+    }
+
 
 }

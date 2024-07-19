@@ -7,6 +7,7 @@ import com.ruoyi.doc.mapper.StoreMapper;
 import com.ruoyi.doc.mapper.SupplierMapper;
 import com.ruoyi.order.mapper.OrderMapper;
 import com.ruoyi.order.mapper.PurchaseMapper;
+import com.ruoyi.storage.mapper.StorageMapper;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -25,6 +26,8 @@ public class IndexService {
     private OrderMapper orderMapper;
     @Resource
     private PurchaseMapper purchaseMapper;
+    @Resource
+    private StorageMapper storageMapper;
 
     public Map<String, Object> statistics() {
         List<StoreSum> storeSums = storeMapper.sumStoreOrder();
@@ -47,5 +50,9 @@ public class IndexService {
 
     public List<PurchaseStatisticsRes> purchaseStatistics(PurchaseStatisticsQuery query) {
         return purchaseMapper.purchaseStatistics(query);
+    }
+
+    public List<StorageStatisticsRes> storageStatistics(StorageStatisticsQuery query) {
+        return storageMapper.storageStatistics(query);
     }
 }

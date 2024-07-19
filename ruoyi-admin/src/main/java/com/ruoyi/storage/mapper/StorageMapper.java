@@ -1,5 +1,7 @@
 package com.ruoyi.storage.mapper;
 
+import com.ruoyi.business.domain.StorageStatisticsQuery;
+import com.ruoyi.business.domain.StorageStatisticsRes;
 import com.ruoyi.storage.domain.Storage;
 import com.ruoyi.storage.domain.StorageDetail;
 import org.apache.ibatis.annotations.Param;
@@ -90,4 +92,6 @@ public interface StorageMapper {
     int countIncrease(@Param("startDate") Date startDate, @Param("endDate") Date endDate);
 
     Double sumProductStorage(@Param("productId") Long productId);
+
+    List<StorageStatisticsRes> storageStatistics(StorageStatisticsQuery query);
 }

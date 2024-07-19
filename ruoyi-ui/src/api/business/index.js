@@ -34,3 +34,12 @@ export function purchaseStatistics(query) {
     data: query
   })
 }
+
+// 查询配货列表
+export function storageStatistics(query) {
+  return request({
+    url: '/index/storage/statistics',
+    method: 'post',
+    data: query
+  })
+}

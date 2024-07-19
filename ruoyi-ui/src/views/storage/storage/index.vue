@@ -41,6 +41,17 @@
           />
         </div>
       </el-form-item>
+      <el-form-item label="入库日期">
+        <el-date-picker
+          v-model="dateRangeStorageDate"
+          style="width: 240px"
+          value-format="yyyy-MM-dd"
+          type="daterange"
+          range-separator="-"
+          start-placeholder="开始日期"
+          end-placeholder="结束日期"
+        ></el-date-picker>
+      </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -317,6 +328,8 @@ export default {
       // 弹出层标题
       title: "",
       // 是否显示弹出层
+      // 更新时间时间范围
+      dateRangeStorageDate: [],
       open: false,
       // 查询参数
       queryParams: {
@@ -415,6 +428,11 @@ export default {
     /** 查询入库列表 */
     getList() {
       this.loading = true;
+      this.queryParams.params = {};
+      if (null != this.dateRangeStorageDate && '' != this.dateRangeStorageDate) {
+        this.queryParams.params["beginStorageDate"] = this.dateRangeStorageDate[0];
+        this.queryParams.params["endStorageDate"] = this.dateRangeStorageDate[1];
+      }
       listStorage(this.queryParams).then(response => {
         this.storageList = response.rows;
         this.total = response.total;
