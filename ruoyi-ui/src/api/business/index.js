@@ -16,3 +16,12 @@ export function businessStatistics(query) {
     data: query
   })
 }
+
+// 查询配货列表
+export function orderStatistics(query) {
+  return request({
+    url: '/index/order/statistics',
+    method: 'post',
+    data: query
+  })
+}

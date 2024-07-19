@@ -1,5 +1,6 @@
 package com.ruoyi.business.controller;
 
+import com.ruoyi.business.domain.OrderStatisticsQuery;
 import com.ruoyi.business.domain.ProductBusinessQuery;
 import com.ruoyi.business.service.IndexService;
 import com.ruoyi.common.core.domain.AjaxResult;
@@ -23,6 +24,11 @@ public class IndexController {
     @PostMapping("/business/statistics")
     public AjaxResult getBusinessStatistics(@RequestBody ProductBusinessQuery query) {
         return AjaxResult.success(indexService.businessStatistics(query));
+    }
+
+    @PostMapping("/order/statistics")
+    public AjaxResult getOrderStatistics(@RequestBody OrderStatisticsQuery query) {
+        return AjaxResult.success(indexService.orderStatistics(query));
     }
 
 }

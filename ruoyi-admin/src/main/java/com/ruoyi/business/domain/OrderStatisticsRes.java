@@ -1,0 +1,74 @@
+package com.ruoyi.business.domain;
+
+import com.ruoyi.common.annotation.Excel;
+import com.ruoyi.order.domain.Order;
+import io.swagger.annotations.ApiModelProperty;
+
+public class OrderStatisticsRes extends Order {
+
+
+    @Excel(name = "sku")
+    @ApiModelProperty(value = "sku")
+    private String sku;
+
+    @Excel(name = "商品编号")
+    @ApiModelProperty(value = "商品编号")
+    private String productNo;
+
+    @Excel(name = "正规JAN")
+    @ApiModelProperty(value = "正规JAN")
+    private String jan;
+
+    private Integer count;
+    private Integer writeOffCount;
+    private Integer actualCount;
+
+
+    public String getSku() {
+        return sku;
+    }
+
+    public void setSku(String sku) {
+        this.sku = sku;
+    }
+
+    public String getProductNo() {
+        return productNo;
+    }
+
+    public void setProductNo(String productNo) {
+        this.productNo = productNo;
+    }
+
+    public String getJan() {
+        return jan;
+    }
+
+    public void setJan(String jan) {
+        this.jan = jan;
+    }
+
+    public Integer getCount() {
+        return count;
+    }
+
+    public void setCount(Integer count) {
+        this.count = count;
+    }
+
+    public Integer getWriteOffCount() {
+        return writeOffCount;
+    }
+
+    public void setWriteOffCount(Integer writeOffCount) {
+        this.writeOffCount = writeOffCount;
+    }
+
+    public Integer getActualCount() {
+        return actualCount;
+    }
+
+    public void setActualCount(Integer actualCount) {
+        this.actualCount = actualCount;
+    }
+}
