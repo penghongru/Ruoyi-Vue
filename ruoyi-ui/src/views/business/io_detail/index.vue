@@ -72,14 +72,6 @@
           end-placeholder="结束日期"
         ></el-date-picker>
       </el-form-item>
-      <el-form-item label="省总经理" prop="provinceManage">
-        <el-input
-          v-model="queryParams.provinceManage"
-          placeholder="请输入省总经理"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -550,6 +542,8 @@ export default {
             this.queryData.provinces = this.location.children;
             this.formData.provinces = this.location.children;
             this.initLimit();
+          } else {
+            this.getList();
           }
         })
       })

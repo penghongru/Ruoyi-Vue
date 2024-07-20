@@ -501,6 +501,8 @@ export default {
             this.queryData.provinces = this.location.children;
             this.formData.provinces = this.location.children;
             this.initLimit();
+          } else {
+            this.getList();
           }
         })
       })

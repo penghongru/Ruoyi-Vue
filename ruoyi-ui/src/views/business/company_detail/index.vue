@@ -11,16 +11,6 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="区域" prop="areaName">
-        <el-select v-model="queryParams.areaName" placeholder="请选择区域" clearable :disabled="!locationLimit.area">
-          <el-option
-            v-for="dict in queryData.areas"
-            :key="dict.deptId"
-            :label="dict.deptName"
-            :value="dict.deptName"
-          />
-        </el-select>
-      </el-form-item>
       <el-form-item label="收支类型" prop="type">
         <el-select v-model="queryParams.type" placeholder="请选择收支类型" clearable>
           <el-option
@@ -147,7 +137,6 @@
     <el-table v-loading="loading" :data="company_detailList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center"/>
       <el-table-column label="省名" align="center" prop="provinceName"/>
-      <el-table-column label="区域名称" align="center" prop="areaName"/>
       <el-table-column label="收支类型" align="center" prop="type">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.gw_io_type" :value="scope.row.type"/>
@@ -237,18 +226,6 @@
               <el-select v-model="form.provinceName" placeholder="请选择省" clearable :disabled="!locationLimit.province">
                 <el-option
                   v-for="dict in formData.provinces"
-                  :key="dict.deptId"
-                  :label="dict.deptName"
-                  :value="dict.deptName"
-                />
-              </el-select>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="区域" prop="areaName">
-              <el-select v-model="form.areaName" placeholder="请选择区域" clearable :disabled="!locationLimit.area">
-                <el-option
-                  v-for="dict in formData.areas"
                   :key="dict.deptId"
                   :label="dict.deptName"
                   :value="dict.deptName"
@@ -531,6 +508,13 @@ export default {
             this.queryData.provinces = this.location.children;
             this.formData.provinces = this.location.children;
             this.initLimit();
+          } else if (item.deptName === '总部') {
+            this.locationLimit.province = false;
+            this.queryParams.provinceName = '总部';
+            this.locationLimit.provinceName = '总部';
+            this.getList();
+          } else {
+            this.getList();
           }
         })
       })
@@ -544,7 +528,7 @@ export default {
       })
     },
     setLimit() {
-      if (this.userInfo.roles.indexOf('省总经理') > -1) {
+      if (this.userInfo.roles.indexOf('省总经理') > -1 || this.userInfo.roles.indexOf('观察董事') > -1) {
         this.locationLimit.province = false;
         this.queryParams.provinceName = this.userInfo.dept.deptName;
         this.locationLimit.provinceName = this.userInfo.dept.deptName;

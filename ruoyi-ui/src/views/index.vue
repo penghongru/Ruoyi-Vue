@@ -9,10 +9,10 @@
             </el-col>
             <el-col :span="16">
               <el-row :gutter="20">
-                <el-col :span="24" style="color: white;font-size: 28px;margin-top: 2vh;margin-left: 1vw">
+                <el-col :span="24" style="color: white;font-size: 28px;margin-top: 2vh;margin-left: 1vw" v-show="indexShow">
                   店仓运营每月报销审核表
                 </el-col>
-                <el-col :span="24" style="color: white;font-size: 16px;margin-top: 1vh">
+                <el-col :span="24" style="color: white;font-size: 16px;margin-top: 1vh" v-show="indexShow">
                   <el-row :gutter="20">
                     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" label-width="68px" class="item">
                       <el-form-item label="省" prop="provinceName">
@@ -223,6 +223,7 @@ export default {
   components: {CustomerIncreaseLineChart, SalesLineChart, Increase, Deposit, Io_detail, LineChart, ScrollPane},
   data() {
     return {
+      indexShow: true,
       dataShow: false,
       dataBoardStyle: {
         visibility: 'hidden',
@@ -379,7 +380,9 @@ export default {
       })
     },
     setLimit() {
-      if (this.userInfo.roles.indexOf('省总经理') > -1) {
+      if (this.userInfo.roles.indexOf('观察董事') > -1) {
+        this.indexShow = false;
+      } else if (this.userInfo.roles.indexOf('省总经理') > -1) {
         this.locationLimit.province = false;
         this.queryParams.provinceName = this.userInfo.dept.deptName;
         this.locationLimit.provinceName = this.userInfo.dept.deptName;
