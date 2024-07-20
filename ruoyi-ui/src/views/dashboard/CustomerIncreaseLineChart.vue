@@ -97,7 +97,7 @@ export default {
         },
         series: [
           {
-            name: '用户增长',
+            name: '会员增长',
             smooth: true,
             type: 'line',
             itemStyle: {

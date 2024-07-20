@@ -16,6 +16,7 @@ import javax.annotation.Resource;
 import java.time.LocalDate;
 import java.time.temporal.TemporalAdjusters;
 import java.util.*;
+import java.util.stream.DoubleStream;
 
 @Service
 public class IndexService {
@@ -29,27 +30,21 @@ public class IndexService {
 
     public Map<String, Object> info(IndexQuery query) {
         LocalDate today = LocalDate.now();
-        //本月的第一天
-        LocalDate firstDay = LocalDate.of(today.getYear(), today.getMonth(), 1);
-        //本月的最后一天
-        LocalDate lastDay = today.with(TemporalAdjusters.lastDayOfMonth());
-        Date firstDate = DateUtils.parseDate(firstDay + " 00:00:00");
-        Date lastDate = DateUtils.parseDate(lastDay + " 23:59:59");
         GwIoDetail detailQuery = new GwIoDetail();
         detailQuery.setProvinceName(query.getProvinceName());
         detailQuery.setAreaName(query.getAreaName());
         detailQuery.setStoreName(query.getStoreName());
         detailQuery.setAudit("2");
-        detailQuery.getParams().put("beginCreateTime", DateUtils.parseDateToStr("yyyy-MM-dd hh:mm:ss", firstDate));
-        detailQuery.getParams().put("endCreateTime", DateUtils.parseDateToStr("yyyy-MM-dd hh:mm:ss", lastDate));
+        detailQuery.getParams().put("beginCreateTime", DateUtils.parseDateToStr("yyyy-MM-dd hh:mm:ss", query.getStart()));
+        detailQuery.getParams().put("endCreateTime", DateUtils.parseDateToStr("yyyy-MM-dd hh:mm:ss", query.getEnd()));
         List<GwIoDetail> details = gwIoDetailMapper.selectGwIoDetailList(detailQuery);
         GwDeposit depositQuery = new GwDeposit();
         depositQuery.setProvinceName(query.getProvinceName());
         depositQuery.setAreaName(query.getAreaName());
         depositQuery.setStoreName(query.getStoreName());
         depositQuery.setAudit("2");
-        depositQuery.getParams().put("beginCreateTime", DateUtils.parseDateToStr("yyyy-MM-dd hh:mm:ss", firstDate));
-        depositQuery.getParams().put("endCreateTime", DateUtils.parseDateToStr("yyyy-MM-dd hh:mm:ss", lastDate));
+        depositQuery.getParams().put("beginCreateTime", DateUtils.parseDateToStr("yyyy-MM-dd hh:mm:ss", query.getStart()));
+        depositQuery.getParams().put("endCreateTime", DateUtils.parseDateToStr("yyyy-MM-dd hh:mm:ss", query.getEnd()));
         List<GwDeposit> deposits = gwDepositMapper.selectGwDepositList(depositQuery);
         Map<String, Object> result = new HashMap<>();
         result.putAll(staticsHead(deposits, details));
@@ -104,7 +99,6 @@ public class IndexService {
         depositQuery.setProvinceName(query.getProvinceName());
         depositQuery.setAreaName(query.getAreaName());
         depositQuery.setStoreName(query.getStoreName());
-        depositQuery.setType("0");
         depositQuery.setAudit("2");
         depositQuery.getParams().put("beginCreateTime", DateUtils.parseDateToStr("yyyy-MM-dd hh:mm:ss", start));
         depositQuery.getParams().put("endCreateTime", DateUtils.parseDateToStr("yyyy-MM-dd hh:mm:ss", end));
@@ -115,7 +109,6 @@ public class IndexService {
         detailQuery.setStoreName(query.getStoreName());
         detailQuery.getParams().put("beginCreateTime", DateUtils.parseDateToStr("yyyy-MM-dd hh:mm:ss", start));
         detailQuery.getParams().put("endCreateTime", DateUtils.parseDateToStr("yyyy-MM-dd hh:mm:ss", end));
-        detailQuery.setType("0");
         detailQuery.setAudit("2");
         return StreamUtil.of(gwIoDetailMapper.selectGwIoDetailList(detailQuery))
                 .mapToDouble(GwIoDetail::getAmount)
@@ -128,49 +121,53 @@ public class IndexService {
 
 
     public Map<String, Object> staticsHead(List<GwDeposit> deposits, List<GwIoDetail> details) {
-        double depositReceiveSum = StreamUtil.of(deposits).filter(deposit -> "0".equals(deposit.getType())).mapToDouble(GwDeposit::getAmount).sum();
-        double detailReceiveSum = StreamUtil.of(details).filter(detail -> "0".equals(detail.getType())).mapToDouble(GwIoDetail::getAmount).sum();
-        double deliveryReceiveSum = StreamUtil.of(deposits)
-                .filter(deposit -> "0".equals(deposit.getType()))
-                .mapToDouble(GwDeposit::getAmount)
-                .sum()
-                +
-                StreamUtil.of(details)
-                        .filter(detail -> "1".equals(detail.getDept()))
-                        .filter(detail -> "0".equals(detail.getType()))
-                        .mapToDouble(GwIoDetail::getAmount)
-                        .sum();
-        double deliveryPaySum = StreamUtil.of(deposits)
-                .filter(deposit -> "1".equals(deposit.getType()))
-                .mapToDouble(GwDeposit::getAmount)
-                .sum()
-                +
-                StreamUtil.of(details)
-                        .filter(detail -> "1".equals(detail.getDept()))
-                        .filter(detail -> "1".equals(detail.getType()))
-                        .mapToDouble(GwIoDetail::getAmount)
-                        .sum();
-        double customerReceiveSum = StreamUtil.of(details)
-                .filter(detail -> "0".equals(detail.getDept()))
+        double detailReceive = StreamUtil.of(details)
                 .filter(detail -> "0".equals(detail.getType()))
                 .mapToDouble(GwIoDetail::getAmount)
                 .sum();
-        double customerPaySum = StreamUtil.of(details)
-                .filter(detail -> "0".equals(detail.getDept()))
+        double detailPay = StreamUtil.of(details)
                 .filter(detail -> "1".equals(detail.getType()))
+                .mapToDouble(GwIoDetail::getAmount)
+                .sum();
+        double depositReceive = StreamUtil.of(deposits)
+                .filter(deposit -> "0".equals(deposit.getType()))
+                .mapToDouble(GwDeposit::getAmount)
+                .sum();
+        double depositPay = StreamUtil.of(deposits)
+                .filter(deposit -> "1".equals(deposit.getType()))
+                .mapToDouble(GwDeposit::getAmount)
+                .sum();
+        double customerReceive = StreamUtil.of(details)
+                .filter(detail -> "0".equals(detail.getType()))
+                .filter(detail -> "0".equals(detail.getDept()))
+                .mapToDouble(GwIoDetail::getAmount)
+                .sum();
+        double customerPay = StreamUtil.of(details)
+                .filter(detail -> "1".equals(detail.getType()))
+                .filter(detail -> "0".equals(detail.getDept()))
+                .mapToDouble(GwIoDetail::getAmount)
+                .sum();
+        double deliveryReceive = StreamUtil.of(details)
+                .filter(detail -> "0".equals(detail.getType()))
+                .filter(detail -> "1".equals(detail.getDept()))
+                .mapToDouble(GwIoDetail::getAmount)
+                .sum();
+        double deliveryPay = StreamUtil.of(details)
+                .filter(detail -> "1".equals(detail.getType()))
+                .filter(detail -> "1".equals(detail.getDept()))
                 .mapToDouble(GwIoDetail::getAmount)
                 .sum();
         return ImmutableMap.of(
                 "statistics", ImmutableMap.of(
-                        "sales", depositReceiveSum + detailReceiveSum,
-                        "deposit", depositReceiveSum,
+                        "sales", detailReceive - detailPay,
+                        "deposit", depositReceive - depositPay,
                         "customer", ImmutableMap.of(
-                                "pay", customerPaySum,
-                                "receive", customerReceiveSum
+                                "pay", customerPay,
+                                "receive", customerReceive
                         ),
                         "delivery", ImmutableMap.of(
-                                "pay", deliveryPaySum,
-                                "receive", deliveryReceiveSum
+                                "pay", deliveryPay,
+                                "receive", deliveryReceive
                         )
                 ));
     }

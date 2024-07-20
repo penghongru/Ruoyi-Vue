@@ -45,17 +45,11 @@
                           />
                         </el-select>
                       </el-form-item>
-                      <el-form-item label="日期">
-                        <el-date-picker
-                          @change="onDatePickChange"
-                          v-model="dateRangeRecordDate"
-                          style="width: 240px"
-                          value-format="yyyy-MM-dd"
-                          type="daterange"
-                          range-separator="-"
-                          start-placeholder="开始日期"
-                          end-placeholder="结束日期"
-                        ></el-date-picker>
+                      <el-form-item label="年">
+                        <el-input-number v-model="queryParams.year"/>
+                      </el-form-item>
+                      <el-form-item label="月">
+                        <el-input-number v-model="queryParams.month"/>
                       </el-form-item>
                       <el-form-item>
                         <el-button type="primary" icon="el-icon-search" size="mini" @click="search">搜索</el-button>
@@ -206,14 +200,30 @@ import {indexInfo} from "@/api/business";
 import SalesLineChart from "@/views/dashboard/SalesLineChart.vue";
 import CustomerIncreaseLineChart from "@/views/dashboard/CustomerIncreaseLineChart.vue";
 
+function getLastDay(year, month) {
+  const isLeapYear = ((year % 4) == 0) && ((year % 100) != 0) || ((year % 400) == 0)
+  const maxDays = [1, 3, 5, 7, 8, 10, 12]
+  const middleDays = [4, 6, 9, 11]
+  month = Number(month)
+  if (month == 2) {
+    if (isLeapYear) {
+      return 29
+    } else {
+      return 28
+    }
+  } else if (maxDays.includes(month)) {
+    return 31
+  } else if (middleDays.includes(month)) {
+    return 30
+  }
+}
+
 export default {
   name: "Index",
   components: {CustomerIncreaseLineChart, SalesLineChart, Increase, Deposit, Io_detail, LineChart, ScrollPane},
   data() {
     return {
       dataShow: false,
-      // 备注时间范围
-      dateRangeRecordDate: [],
       dataBoardStyle: {
         visibility: 'hidden',
       },
@@ -240,6 +250,8 @@ export default {
         provinceName: null,
         areaName: null,
         storeName: null,
+        start: null,
+        end: null,
       },
       userInfo: {
         userName: null,
@@ -262,6 +274,8 @@ export default {
       },
       // 查询参数
       queryParams: {
+        year: '',
+        month: '',
         provinceName: null,
         areaName: null,
         storeName: null,
@@ -269,6 +283,9 @@ export default {
     };
   },
   created() {
+    var now = new Date();
+    this.queryParams.year = now.getFullYear();
+    this.queryParams.month = now.getMonth() + 1;
     this.initLocation();
   },
   watch: {
@@ -308,11 +325,6 @@ export default {
     },
   },
   methods: {
-    onDatePickChange(data) {
-      this.$refs.ioDetail.setDataRange(data[0], data[1]);
-      this.$refs.deposit.setDataRange(data[0], data[1]);
-      this.$refs.increase.setDataRange(data[0], data[1]);
-    },
     search() {
       this.dataShow = true;
       this.$nextTick(() => {
@@ -323,6 +335,13 @@ export default {
     },
     getInfo() {
       this.dataBoardStyle.visibility = 'visible';
+      var start = this.queryParams.year + '-' + this.queryParams.month + '-01 00:00:00';
+      var end = this.queryParams.year + '-' + this.queryParams.month + '-' + getLastDay(this.queryParams.year, this.queryParams.month) + ' 23:59:59'
+      this.locationLimit.start = start;
+      this.locationLimit.end = end;
+      this.$refs.ioDetail.setDataRange(start, end);
+      this.$refs.deposit.setDataRange(start, end);
+      this.$refs.increase.setDataRange(start, end);
       indexInfo(this.locationLimit).then(res => {
         this.statistics = res.data;
       })
@@ -330,6 +349,7 @@ export default {
       this.$refs.deposit.getList();
       this.$refs.increase.getList();
     },
+
     /**
      * 初始化位置信息
      */

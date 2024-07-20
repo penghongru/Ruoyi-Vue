@@ -41,14 +41,6 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="收支日期" prop="recordDate" v-if="!desktop">
-        <el-date-picker clearable
-                        v-model="queryParams.recordDate"
-                        type="date"
-                        value-format="yyyy-MM-dd"
-                        placeholder="请选择收支日期">
-        </el-date-picker>
-      </el-form-item>
       <el-form-item label="金额" prop="amount">
         <el-input
           v-model="queryParams.amount"
