@@ -540,6 +540,7 @@ export default {
         this.locationLimit.province = false;
         this.queryParams.provinceName = this.userInfo.dept.deptName;
         this.locationLimit.provinceName = this.userInfo.dept.deptName;
+        this.getList();
       } else if (this.userInfo.roles.indexOf('区域经理') > -1) {
         this.locationLimit.province = false;
         this.locationLimit.area = false;
@@ -548,7 +549,7 @@ export default {
           this.locationLimit.provinceName = response.data.deptName;
           this.queryParams.areaName = this.userInfo.dept.deptName;
           this.locationLimit.areaName = this.userInfo.dept.deptName;
-
+          this.getList();
         })
       } else if (this.userInfo.roles.indexOf('单店店长') > -1) {
         this.locationLimit.province = false;
@@ -563,11 +564,10 @@ export default {
             this.locationLimit.provinceName = response.data.deptName;
             this.locationLimit.areaName = mid.deptName;
             this.locationLimit.storeName = this.userInfo.dept.deptName;
-            console.log(this.locationLimit)
+            this.getList();
           })
         })
       }
-      this.getList();
     },
     /** 查询押金列表 */
     getList() {

@@ -2,7 +2,7 @@
   <div class="app-container">
     <el-scrollbar style="height:100%">
       <el-row :gutter="20">
-        <el-col :span="24" style="background-color: #6dcaee;height: 12vh">
+        <el-col :span="24" style="background-color: #6dcaee;">
           <el-row :gutter="20">
             <el-col :span="1.5">
               <el-image style="height: 10vh;padding-left: 30px;padding-top: 30px;padding-bottom: 30px" :src="require('@/assets/logo/store.png')"/>
@@ -68,9 +68,9 @@
         </el-col>
         <el-col ref="dataBoard" :span="24" v-show="dataShow">
           <el-row :gutter="20">
-            <el-col :span="24" style="height: 20vh">
-              <el-row :gutter="20" style="height: 20vh">
-                <el-col :span="6" style="padding: 1.5vw;height: 20vh">
+            <el-col :span="24">
+              <el-row :gutter="20">
+                <el-col :span="6" style="padding: 1.5vw;">
                   <el-card style="height: 100%;width: 100%;background-color: #f1e6ba">
                     <el-row :gutter="20">
                       <el-col :span="18" style="padding-left: 2vw">
@@ -89,7 +89,7 @@
                     </el-row>
                   </el-card>
                 </el-col>
-                <el-col :span="6" style="padding: 1.5vw;height: 20vh">
+                <el-col :span="6" style="padding: 1.5vw;">
                   <el-card style="height: 100%;width: 100%;background-color: #f1e6ba">
                     <el-row :gutter="20">
                       <el-col :span="18" style="padding-left: 2vw">
@@ -108,7 +108,7 @@
                     </el-row>
                   </el-card>
                 </el-col>
-                <el-col :span="6" style="padding: 1.5vw;height: 20vh">
+                <el-col :span="6" style="padding: 1.5vw;">
                   <el-card style="height: 100%;width: 100%;background-color: #f1e6ba">
                     <el-row :gutter="20">
                       <el-col :span="18" style="padding-left: 2vw">
@@ -127,7 +127,7 @@
                     </el-row>
                   </el-card>
                 </el-col>
-                <el-col :span="6" style="padding: 1.5vw;height: 20vh">
+                <el-col :span="6" style="padding: 1.5vw;">
                   <el-card style="height: 100%;width: 100%;background-color: #f1e6ba">
                     <el-row :gutter="20">
                       <el-col :span="18" style="padding-left: 2vw">

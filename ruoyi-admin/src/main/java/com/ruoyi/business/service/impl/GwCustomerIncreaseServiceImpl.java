@@ -1,6 +1,8 @@
 package com.ruoyi.business.service.impl;
 
 import java.util.List;
+import java.util.Optional;
+
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.business.mapper.GwCustomerIncreaseMapper;
@@ -105,6 +107,6 @@ public class GwCustomerIncreaseServiceImpl implements IGwCustomerIncreaseService
 
     @Override
     public Integer sumIncreaseTotal(GwCustomerIncrease gwCustomerIncrease) {
-        return gwCustomerIncreaseMapper.sumIncreaseTotal(gwCustomerIncrease);
+        return Optional.ofNullable(gwCustomerIncreaseMapper.sumIncreaseTotal(gwCustomerIncrease)).orElse(0);
     }
 }
