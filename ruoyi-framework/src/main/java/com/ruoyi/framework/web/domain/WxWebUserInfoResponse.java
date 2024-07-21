@@ -4,7 +4,7 @@ import com.alibaba.fastjson2.annotation.JSONField;
 
 public class WxWebUserInfoResponse {
     @JSONField(name = "openid")
-    private String openId;
+    private String openid;
     @JSONField(name = "nickname")
     private String nickname;
     @JSONField(name = "sex")
@@ -16,20 +16,20 @@ public class WxWebUserInfoResponse {
     @JSONField(name = "country")
     private String country;
     @JSONField(name = "headimgurl")
-    private String headImgUrl;
+    private String headimgurl;
     @JSONField(name = "unionid")
-    private String unionId;
+    private String unionid;
     @JSONField(name = "errcode")
-    private String errorCode;
+    private String errcode;
     @JSONField(name = "errmsg")
-    private String errorMsg;
+    private String errmsg;
 
-    public String getOpenId() {
-        return openId;
+    public String getOpenid() {
+        return openid;
     }
 
-    public void setOpenId(String openId) {
-        this.openId = openId;
+    public void setOpenid(String openid) {
+        this.openid = openid;
     }
 
     public String getNickname() {
@@ -72,35 +72,35 @@ public class WxWebUserInfoResponse {
         this.country = country;
     }
 
-    public String getHeadImgUrl() {
-        return headImgUrl;
+    public String getHeadimgurl() {
+        return headimgurl;
     }
 
-    public void setHeadImgUrl(String headImgUrl) {
-        this.headImgUrl = headImgUrl;
+    public void setHeadimgurl(String headimgurl) {
+        this.headimgurl = headimgurl;
     }
 
-    public String getUnionId() {
-        return unionId;
+    public String getUnionid() {
+        return unionid;
     }
 
-    public void setUnionId(String unionId) {
-        this.unionId = unionId;
+    public void setUnionid(String unionid) {
+        this.unionid = unionid;
     }
 
-    public String getErrorCode() {
-        return errorCode;
+    public String getErrcode() {
+        return errcode;
     }
 
-    public void setErrorCode(String errorCode) {
-        this.errorCode = errorCode;
+    public void setErrcode(String errcode) {
+        this.errcode = errcode;
     }
 
-    public String getErrorMsg() {
-        return errorMsg;
+    public String getErrmsg() {
+        return errmsg;
     }
 
-    public void setErrorMsg(String errorMsg) {
-        this.errorMsg = errorMsg;
+    public void setErrmsg(String errmsg) {
+        this.errmsg = errmsg;
     }
 }

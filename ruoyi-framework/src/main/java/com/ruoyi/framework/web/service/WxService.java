@@ -1,11 +1,14 @@
 package com.ruoyi.framework.web.service;
 
+import com.alibaba.fastjson2.JSONObject;
 import com.google.common.collect.ImmutableMap;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.framework.web.domain.WxProgramSessionResponse;
 import com.ruoyi.framework.web.domain.WxWebAccessTokenResponse;
 import com.ruoyi.framework.web.domain.WxWebUserInfoResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
@@ -14,6 +17,7 @@ import javax.annotation.Resource;
 
 @Service
 public class WxService {
+    public static final Logger LOGGER = LoggerFactory.getLogger(WxService.class);
 
     @Value("${wx.appId}")
     private String wxAppId;
@@ -47,8 +51,8 @@ public class WxService {
     public WxWebUserInfoResponse getWxWebUserInfoByWebAccessToken(WxWebAccessTokenResponse response) {
         String url = "https://api.weixin.qq.com/sns/userinfo?access_token={accessToken}&openid={openId}&lang=zh_CN";
         return restTemplate.getForObject(url, WxWebUserInfoResponse.class, ImmutableMap.of(
-                "accessToken", response.getAccessToken(),
-                "openId", response.getOpenId()
+                "accessToken", response.getAccess_token(),
+                "openId", response.getOpenid()
         ));
     }
 
@@ -60,12 +64,12 @@ public class WxService {
      */
     public WxWebUserInfoResponse getWxWebUserInfoByWebCode(String code) {
         WxWebAccessTokenResponse tokenByWebCode = getAccessTokenByWebCode(code);
-        if (StringUtils.isNotEmpty(tokenByWebCode.getErrorCode())) {
-            throw new ServiceException(String.format("获取accessToken失败: errorCode: %s, errorMsg: %s", tokenByWebCode.getErrorCode(), tokenByWebCode.getErrorMsg()));
+        if (StringUtils.isNotEmpty(tokenByWebCode.getErrcode())) {
+            throw new ServiceException(String.format("获取accessToken失败: errorCode: %s, errorMsg: %s", tokenByWebCode.getErrcode(), tokenByWebCode.getErrmsg()));
         }
         WxWebUserInfoResponse infoByAccessToken = getWxWebUserInfoByWebAccessToken(tokenByWebCode);
-        if (StringUtils.isNotEmpty(infoByAccessToken.getErrorCode())) {
-            throw new ServiceException(String.format("获取用户信息失败: errorCode: %s, errorMsg: %s", infoByAccessToken.getErrorCode(), infoByAccessToken.getErrorMsg()));
+        if (StringUtils.isNotEmpty(infoByAccessToken.getErrcode())) {
+            throw new ServiceException(String.format("获取用户信息失败: errorCode: %s, errorMsg: %s", infoByAccessToken.getErrcode(), infoByAccessToken.getErrmsg()));
         }
         return infoByAccessToken;
     }

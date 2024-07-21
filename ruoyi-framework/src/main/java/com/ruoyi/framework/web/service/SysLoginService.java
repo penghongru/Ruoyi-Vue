@@ -174,15 +174,15 @@ public class SysLoginService {
     @Transactional
     public String wxPublicLogin(String code) {
         WxWebUserInfoResponse wxUserInfo = wxService.getWxWebUserInfoByWebCode(code);
-        SysUser sysUser = userService.findUserByWxOpenId(wxUserInfo.getOpenId());
+        SysUser sysUser = userService.findUserByWxOpenId(wxUserInfo.getOpenid());
         if (Objects.isNull(sysUser)) {
             sysUser = new SysUser();
-            sysUser.setWxOpenId(wxUserInfo.getOpenId());
+            sysUser.setWxOpenId(wxUserInfo.getOpenid());
             sysUser.setUserName("公众号用户_" + System.currentTimeMillis());
             sysUser.setPassword(String.valueOf(System.currentTimeMillis()));
             sysUser.setNickName(wxUserInfo.getNickname());
             sysUser.setUserType(Constants.USER_CUSTOMER_TYPE);
-            sysUser.setAvatar(wxUserInfo.getHeadImgUrl());
+            sysUser.setAvatar(wxUserInfo.getHeadimgurl());
             int count = userService.insertUser(sysUser);
             if (count <= 0) {
                 throw new ServiceException("注册用户失败");

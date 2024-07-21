@@ -3,53 +3,55 @@ package com.ruoyi.framework.web.domain;
 import com.alibaba.fastjson2.annotation.JSONField;
 
 public class WxWebAccessTokenResponse {
+
+
     @JSONField(name = "access_token")
-    private String accessToken;
+    private String access_token;
     @JSONField(name = "expires_in")
-    private int expiresIn;
+    private int expires_in;
     @JSONField(name = "refresh_token")
-    private String refreshToken;
+    private String refresh_token;
     @JSONField(name = "openid")
-    private String openId;
+    private String openid;
     @JSONField(name = "scope")
     private String scope;
     @JSONField(name = "unionid")
-    private String unionId;
+    private String unionid;
     @JSONField(name = "errcode")
-    private String errorCode;
+    private String errcode;
     @JSONField(name = "errmsg")
-    private String errorMsg;
+    private String errmsg;
 
-    public String getAccessToken() {
-        return accessToken;
+    public String getAccess_token() {
+        return access_token;
     }
 
-    public void setAccessToken(String accessToken) {
-        this.accessToken = accessToken;
+    public void setAccess_token(String access_token) {
+        this.access_token = access_token;
     }
 
-    public int getExpiresIn() {
-        return expiresIn;
+    public int getExpires_in() {
+        return expires_in;
     }
 
-    public void setExpiresIn(int expiresIn) {
-        this.expiresIn = expiresIn;
+    public void setExpires_in(int expires_in) {
+        this.expires_in = expires_in;
     }
 
-    public String getRefreshToken() {
-        return refreshToken;
+    public String getRefresh_token() {
+        return refresh_token;
     }
 
-    public void setRefreshToken(String refreshToken) {
-        this.refreshToken = refreshToken;
+    public void setRefresh_token(String refresh_token) {
+        this.refresh_token = refresh_token;
     }
 
-    public String getOpenId() {
-        return openId;
+    public String getOpenid() {
+        return openid;
     }
 
-    public void setOpenId(String openId) {
-        this.openId = openId;
+    public void setOpenid(String openid) {
+        this.openid = openid;
     }
 
     public String getScope() {
@@ -60,27 +62,27 @@ public class WxWebAccessTokenResponse {
         this.scope = scope;
     }
 
-    public String getUnionId() {
-        return unionId;
+    public String getUnionid() {
+        return unionid;
     }
 
-    public void setUnionId(String unionId) {
-        this.unionId = unionId;
+    public void setUnionid(String unionid) {
+        this.unionid = unionid;
     }
 
-    public String getErrorCode() {
-        return errorCode;
+    public String getErrcode() {
+        return errcode;
     }
 
-    public void setErrorCode(String errorCode) {
-        this.errorCode = errorCode;
+    public void setErrcode(String errcode) {
+        this.errcode = errcode;
     }
 
-    public String getErrorMsg() {
-        return errorMsg;
+    public String getErrmsg() {
+        return errmsg;
     }
 
-    public void setErrorMsg(String errorMsg) {
-        this.errorMsg = errorMsg;
+    public void setErrmsg(String errmsg) {
+        this.errmsg = errmsg;
     }
 }
