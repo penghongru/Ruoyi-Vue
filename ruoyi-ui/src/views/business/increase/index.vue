@@ -551,7 +551,15 @@ export default {
     },
     /** 重置按钮操作 */
     resetQuery() {
-      this.resetForm("queryForm");
+      this.queryParams = {
+        pageNum: 1,
+        pageSize: 10,
+        provinceName: this.locationLimit.provinceName,
+        areaName: this.locationLimit.areaName,
+        storeName: this.locationLimit.storeName,
+        recordDate: null,
+        increaseCount: null,
+      }
       this.handleQuery();
     },
     // 多选框选中数据

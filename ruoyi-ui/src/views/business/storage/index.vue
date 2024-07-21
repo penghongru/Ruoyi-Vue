@@ -626,9 +626,9 @@ export default {
     reset() {
       this.form = {
         storageId: null,
-        provinceName: null,
-        areaName: null,
-        storeName: null,
+        provinceName: this.locationLimit.provinceName,
+        areaName: this.locationLimit.areaName,
+        storeName: this.locationLimit.storeName,
         productName: null,
         storageDate: null,
         barreled1Storage: 0,
@@ -661,7 +661,25 @@ export default {
     resetQuery() {
       this.dateRangeStorageDate = [];
       this.dateRangeCreateTime = [];
-      this.resetForm("queryForm");
+      this.queryParams = {
+        pageNum: 1,
+        pageSize: 10,
+        provinceName: this.locationLimit.provinceName,
+        areaName: this.locationLimit.areaName,
+        storeName: this.locationLimit.storeName,
+        productName: null,
+        storageDate: null,
+        barreled1Storage: null,
+        barreled2Storage: null,
+        barreled3Storage: null,
+        barreled4Storage: null,
+        barreled1Outbound: null,
+        barreled2Outbound: null,
+        barreled3Outbound: null,
+        barreled4Outbound: null,
+        bottled: null,
+        tray: null,
+      }
       this.handleQuery();
     },
     // 多选框选中数据
