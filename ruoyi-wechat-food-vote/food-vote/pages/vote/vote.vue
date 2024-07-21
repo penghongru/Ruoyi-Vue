@@ -71,7 +71,6 @@
 						<span>首页</span>
 					</view>
 
-
 				</uni-col>
 
 				<uni-col :span="4" style="color: black;margin-left: 2vw;">
