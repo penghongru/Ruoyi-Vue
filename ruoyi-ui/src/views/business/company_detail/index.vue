@@ -310,9 +310,8 @@
 </template>
 
 <script>
-import {listCompany_detail, getCompany_detail, delCompany_detail, addCompany_detail, updateCompany_detail} from "@/api/business/company_detail";
+import {addCompany_detail, delCompany_detail, getCompany_detail, listCompany_detail, updateCompany_detail} from "@/api/business/company_detail";
 import {getUserProfile, listUser} from "@/api/system/user";
-import {getIo_detail, updateIo_detail} from "@/api/business/io_detail";
 import {getDept, listDept} from "@/api/system/dept";
 
 export default {
@@ -508,13 +507,6 @@ export default {
             this.queryData.provinces = this.location.children;
             this.formData.provinces = this.location.children;
             this.initLimit();
-          } else if (item.deptName === '总部') {
-            this.locationLimit.province = false;
-            this.queryParams.provinceName = '总部';
-            this.locationLimit.provinceName = '总部';
-            this.getList();
-          } else {
-            this.getList();
           }
         })
       })
@@ -528,7 +520,12 @@ export default {
       })
     },
     setLimit() {
-      if (this.userInfo.roles.indexOf('省总经理') > -1 || this.userInfo.roles.indexOf('观察董事') > -1) {
+      if (this.userInfo.roles.indexOf('超级管理员') > -1 || this.userInfo.roles.indexOf("总部财务") > -1) {
+        this.locationLimit.province = false;
+        this.queryParams.provinceName = '总部';
+        this.locationLimit.provinceName = '总部';
+        this.getList();
+      } else if (this.userInfo.roles.indexOf('省总经理') > -1 || this.userInfo.roles.indexOf('观察董事') > -1) {
         this.locationLimit.province = false;
         this.queryParams.provinceName = this.userInfo.dept.deptName;
         this.locationLimit.provinceName = this.userInfo.dept.deptName;

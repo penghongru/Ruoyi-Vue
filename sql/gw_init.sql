@@ -97,6 +97,7 @@ create table gw_storage
     tray_storage     double default 0.0 comment '托盘(个)',
     bottled_outbound double default 0.0 comment '小瓶水(箱)',
     tray_outbound    double default 0.0 comment '托盘(个)',
+    audit varchar(4) default '' comment '审核状态',
     remark              varchar(256) default '' comment '备注',
     create_by           varchar(64)  default '' comment '创建者',
     create_time         datetime comment '创建时间',

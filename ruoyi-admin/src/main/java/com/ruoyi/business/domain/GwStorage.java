@@ -13,7 +13,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 出入库对象 gw_storage
  *
  * @author hongru
- * @date 2024-07-18
+ * @date 2024-07-21
  */
 @ApiModel(value = "出入库")
 public class GwStorage extends BaseEntity {
@@ -45,51 +45,55 @@ public class GwStorage extends BaseEntity {
 
     @Excel(name = "5L*4桶装")
     @ApiModelProperty(value = "5L*4桶装")
-    private Long barreled1Storage;
+    private Double barreled1Storage;
 
     @Excel(name = "12升装")
     @ApiModelProperty(value = "12升装")
-    private Long barreled2Storage;
+    private Double barreled2Storage;
 
     @Excel(name = "15升装")
     @ApiModelProperty(value = "15升装")
-    private Long barreled3Storage;
+    private Double barreled3Storage;
 
     @Excel(name = "18.9升装")
     @ApiModelProperty(value = "18.9升装")
-    private Long barreled4Storage;
+    private Double barreled4Storage;
 
     @Excel(name = "5L*4桶装")
     @ApiModelProperty(value = "5L*4桶装")
-    private Long barreled1Outbound;
+    private Double barreled1Outbound;
 
     @Excel(name = "12升装")
     @ApiModelProperty(value = "12升装")
-    private Long barreled2Outbound;
+    private Double barreled2Outbound;
 
     @Excel(name = "15升装")
     @ApiModelProperty(value = "15升装")
-    private Long barreled3Outbound;
+    private Double barreled3Outbound;
 
     @Excel(name = "18.9升装")
     @ApiModelProperty(value = "18.9升装")
-    private Long barreled4Outbound;
+    private Double barreled4Outbound;
 
     @Excel(name = "小瓶水(箱)")
     @ApiModelProperty(value = "小瓶水(箱)")
-    private Long bottledStorage;
+    private Double bottledStorage;
 
     @Excel(name = "托盘(个)")
     @ApiModelProperty(value = "托盘(个)")
-    private Long trayStorage;
+    private Double trayStorage;
 
     @Excel(name = "小瓶水(箱)")
     @ApiModelProperty(value = "小瓶水(箱)")
-    private Long bottledOutbound;
+    private Double bottledOutbound;
 
     @Excel(name = "托盘(个)")
     @ApiModelProperty(value = "托盘(个)")
-    private Long trayOutbound;
+    private Double trayOutbound;
+
+    @Excel(name = "审核状态")
+    @ApiModelProperty(value = "审核状态")
+    private String audit;
 
     public void setStorageId(Long storageId) {
         this.storageId = storageId;
@@ -119,7 +123,6 @@ public class GwStorage extends BaseEntity {
     public String getStoreName() {
         return storeName;
     }
-
     public void setProductName(String productName) {
         this.productName = productName;
     }
@@ -135,100 +138,108 @@ public class GwStorage extends BaseEntity {
         return storageDate;
     }
 
-    public void setBarreled1Storage(Long barreled1Storage) {
+    public void setBarreled1Storage(Double barreled1Storage) {
         this.barreled1Storage = barreled1Storage;
     }
 
-    public Long getBarreled1Storage() {
+    public Double getBarreled1Storage() {
         return barreled1Storage;
     }
 
-    public void setBarreled2Storage(Long barreled2Storage) {
+    public void setBarreled2Storage(Double barreled2Storage) {
         this.barreled2Storage = barreled2Storage;
     }
 
-    public Long getBarreled2Storage() {
+    public Double getBarreled2Storage() {
         return barreled2Storage;
     }
 
-    public void setBarreled3Storage(Long barreled3Storage) {
+    public void setBarreled3Storage(Double barreled3Storage) {
         this.barreled3Storage = barreled3Storage;
     }
 
-    public Long getBarreled3Storage() {
+    public Double getBarreled3Storage() {
         return barreled3Storage;
     }
 
-    public void setBarreled4Storage(Long barreled4Storage) {
+    public void setBarreled4Storage(Double barreled4Storage) {
         this.barreled4Storage = barreled4Storage;
     }
 
-    public Long getBarreled4Storage() {
+    public Double getBarreled4Storage() {
         return barreled4Storage;
     }
 
-    public void setBarreled1Outbound(Long barreled1Outbound) {
+    public void setBarreled1Outbound(Double barreled1Outbound) {
         this.barreled1Outbound = barreled1Outbound;
     }
 
-    public Long getBarreled1Outbound() {
+    public Double getBarreled1Outbound() {
         return barreled1Outbound;
     }
 
-    public void setBarreled2Outbound(Long barreled2Outbound) {
+    public void setBarreled2Outbound(Double barreled2Outbound) {
         this.barreled2Outbound = barreled2Outbound;
     }
 
-    public Long getBarreled2Outbound() {
+    public Double getBarreled2Outbound() {
         return barreled2Outbound;
     }
 
-    public void setBarreled3Outbound(Long barreled3Outbound) {
+    public void setBarreled3Outbound(Double barreled3Outbound) {
         this.barreled3Outbound = barreled3Outbound;
     }
 
-    public Long getBarreled3Outbound() {
+    public Double getBarreled3Outbound() {
         return barreled3Outbound;
     }
 
-    public void setBarreled4Outbound(Long barreled4Outbound) {
+    public void setBarreled4Outbound(Double barreled4Outbound) {
         this.barreled4Outbound = barreled4Outbound;
     }
 
-    public Long getBarreled4Outbound() {
+    public Double getBarreled4Outbound() {
         return barreled4Outbound;
     }
 
-    public void setBottledStorage(Long bottledStorage) {
+    public void setBottledStorage(Double bottledStorage) {
         this.bottledStorage = bottledStorage;
     }
 
-    public Long getBottledStorage() {
+    public Double getBottledStorage() {
         return bottledStorage;
     }
 
-    public void setTrayStorage(Long trayStorage) {
+    public void setTrayStorage(Double trayStorage) {
         this.trayStorage = trayStorage;
     }
 
-    public Long getTrayStorage() {
+    public Double getTrayStorage() {
         return trayStorage;
     }
 
-    public void setBottledOutbound(Long bottledOutbound) {
+    public void setBottledOutbound(Double bottledOutbound) {
         this.bottledOutbound = bottledOutbound;
     }
 
-    public Long getBottledOutbound() {
+    public Double getBottledOutbound() {
         return bottledOutbound;
     }
 
-    public void setTrayOutbound(Long trayOutbound) {
+    public void setTrayOutbound(Double trayOutbound) {
         this.trayOutbound = trayOutbound;
     }
 
-    public Long getTrayOutbound() {
+    public Double getTrayOutbound() {
         return trayOutbound;
+    }
+
+    public void setAudit(String audit) {
+        this.audit = audit;
+    }
+
+    public String getAudit() {
+        return audit;
     }
 
     @Override
@@ -252,6 +263,7 @@ public class GwStorage extends BaseEntity {
                 .append("trayStorage", getTrayStorage())
                 .append("bottledOutbound", getBottledOutbound())
                 .append("trayOutbound", getTrayOutbound())
+                .append("audit", getAudit())
                 .append("remark", getRemark())
                 .append("createBy", getCreateBy())
                 .append("createTime", getCreateTime())

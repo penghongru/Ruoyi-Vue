@@ -523,8 +523,6 @@ export default {
             this.queryData.provinces = this.location.children;
             this.formData.provinces = this.location.children;
             this.initLimit();
-          } else {
-            this.getList();
           }
         })
       })
@@ -538,7 +536,9 @@ export default {
       })
     },
     setLimit() {
-      if (this.userInfo.roles.indexOf('省总经理') > -1) {
+      if (this.userInfo.roles.indexOf('超级管理员') > -1 || this.userInfo.roles.indexOf("总部财务") > -1) {
+        this.getList();
+      } else if (this.userInfo.roles.indexOf('省总经理') > -1) {
         this.locationLimit.province = false;
         this.queryParams.provinceName = this.userInfo.dept.deptName;
         this.locationLimit.provinceName = this.userInfo.dept.deptName;

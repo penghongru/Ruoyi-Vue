@@ -23,6 +23,7 @@
         <result property="trayStorage" column="tray_storage"/>
         <result property="bottledOutbound" column="bottled_outbound"/>
         <result property="trayOutbound" column="tray_outbound"/>
+        <result property="audit" column="audit"/>
         <result property="remark" column="remark"/>
         <result property="createBy" column="create_by"/>
         <result property="createTime" column="create_time"/>
@@ -49,6 +50,7 @@
                tray_storage,
                bottled_outbound,
                tray_outbound,
+               audit,
                remark,
                create_by,
                create_time,
@@ -64,7 +66,8 @@
             <if test="areaName != null  and areaName != ''">and area_name like concat('%', #{areaName}, '%')</if>
             <if test="storeName != null  and storeName != ''">and store_name like concat('%', #{storeName}, '%')</if>
             <if test="productName != null  and productName != ''">and product_name like concat('%', #{productName}, '%')</if>
-            <if test="params.beginStorageDate != null and params.beginStorageDate != '' and params.endStorageDate != null and params.endStorageDate != ''">and storage_date between #{params.beginStorageDate} and #{params.endStorageDate}</if>
+            <if test="params.beginStorageDate != null">and storage_date &gt; #{params.beginStorageDate}</if>
+            <if test="params.endStorageDate != null">and storage_date &lt; #{params.endStorageDate}</if>
             <if test="barreled1Storage != null ">and barreled_1_storage = #{barreled1Storage}</if>
             <if test="barreled2Storage != null ">and barreled_2_storage = #{barreled2Storage}</if>
             <if test="barreled3Storage != null ">and barreled_3_storage = #{barreled3Storage}</if>
@@ -77,8 +80,9 @@
             <if test="trayStorage != null ">and tray_storage = #{trayStorage}</if>
             <if test="bottledOutbound != null ">and bottled_outbound = #{bottledOutbound}</if>
             <if test="trayOutbound != null ">and tray_outbound = #{trayOutbound}</if>
+            <if test="audit != null  and audit != ''">and audit = #{audit}</if>
         </where>
-        order by create_time,update_time desc
+        order by create_time desc
     </select>
 
     <select id="selectGwStorageByStorageId" parameterType="Long" resultMap="GwStorageResult">
@@ -106,6 +110,7 @@
             <if test="trayStorage != null">tray_storage,</if>
             <if test="bottledOutbound != null">bottled_outbound,</if>
             <if test="trayOutbound != null">tray_outbound,</if>
+            <if test="audit != null">audit,</if>
             <if test="remark != null">remark,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
@@ -130,6 +135,7 @@
             <if test="trayStorage != null">#{trayStorage},</if>
             <if test="bottledOutbound != null">#{bottledOutbound},</if>
             <if test="trayOutbound != null">#{trayOutbound},</if>
+            <if test="audit != null">#{audit},</if>
             <if test="remark != null">#{remark},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
@@ -158,6 +164,7 @@
             <if test="trayStorage != null">tray_storage = #{trayStorage},</if>
             <if test="bottledOutbound != null">bottled_outbound = #{bottledOutbound},</if>
             <if test="trayOutbound != null">tray_outbound = #{trayOutbound},</if>
+            <if test="audit != null">audit = #{audit},</if>
             <if test="remark != null">remark = #{remark},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>

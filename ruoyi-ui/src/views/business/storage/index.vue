@@ -50,6 +50,16 @@
           end-placeholder="结束日期"
         ></el-date-picker>
       </el-form-item>
+      <el-form-item label="审核状态" prop="audit">
+        <el-select v-model="queryParams.audit" placeholder="请选择审核状态" clearable>
+          <el-option
+            v-for="dict in dict.type.gw_simple_audit_status"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -133,7 +143,34 @@
         <el-table-column label="小瓶水(箱)" align="center" prop="bottledOutbound"/>
         <el-table-column label="托盘(个)" align="center" prop="trayOutbound"/>
       </el-table-column>
+      <el-table-column label="审核状态" align="center" prop="audit">
+        <template slot-scope="scope">
+          <dict-tag :options="dict.type.gw_simple_audit_status" :value="scope.row.audit"/>
+        </template>
+      </el-table-column>
       <el-table-column label="备注" align="center" prop="remark"/>
+      <el-table-column label="审核" align="center" class-name="small-padding fixed-width">
+        <template slot-scope="scope">
+          <el-button
+            :disabled="scope.row.audit === '2' || scope.row.audit === '3'"
+            size="mini"
+            type="text"
+            icon="el-icon-edit"
+            @click="auditAction(scope.row,'2')"
+            v-hasPermi="['business:storage:audit']"
+          >驳回
+          </el-button>
+          <el-button
+            :disabled="scope.row.audit === '2' || scope.row.audit === '3'"
+            size="mini"
+            type="text"
+            icon="el-icon-delete"
+            @click="auditAction(scope.row,'1')"
+            v-hasPermi="['business:storage:audit']"
+          >通过
+          </el-button>
+        </template>
+      </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -217,6 +254,18 @@
           <el-col :span="6">
             <el-form-item label="物品名称" prop="productName">
               <el-input v-model="form.productName" placeholder="请输入物品名称"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="审核状态" prop="audit" v-hasRole="['admin']">
+              <el-select v-model="form.audit" placeholder="请选择审核状态">
+                <el-option
+                  v-for="dict in dict.type.gw_simple_audit_status"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="24">
@@ -326,6 +375,7 @@ export default {
       })
     },
   },
+  dicts: ['sys_yes_no', 'gw_io_type', 'gw_simple_audit_status'],
   data() {
     return {
       userInfo: {
@@ -501,8 +551,6 @@ export default {
             this.queryData.provinces = this.location.children;
             this.formData.provinces = this.location.children;
             this.initLimit();
-          } else {
-            this.getList();
           }
         })
       })
@@ -516,7 +564,9 @@ export default {
       })
     },
     setLimit() {
-      if (this.userInfo.roles.indexOf('省总经理') > -1) {
+      if (this.userInfo.roles.indexOf('超级管理员') > -1 || this.userInfo.roles.indexOf("总部财务") > -1) {
+        this.getList();
+      } else if (this.userInfo.roles.indexOf('省总经理') > -1) {
         this.locationLimit.province = false;
         this.queryParams.provinceName = this.userInfo.dept.deptName;
         this.locationLimit.provinceName = this.userInfo.dept.deptName;
@@ -530,7 +580,6 @@ export default {
           this.queryParams.areaName = this.userInfo.dept.deptName;
           this.locationLimit.areaName = this.userInfo.dept.deptName;
           this.getList();
-
         })
       } else if (this.userInfo.roles.indexOf('单店店长') > -1) {
         this.locationLimit.province = false;
@@ -594,6 +643,7 @@ export default {
         trayStorage: 0,
         bottledOutbound: 0,
         trayOutbound: 0,
+        audit: '1',
         remark: null,
         createBy: null,
         createTime: null,
