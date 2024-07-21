@@ -721,20 +721,18 @@ export default {
        this.$router.push("/note/record")
     },
 
-    onLink(row){
-      //let host = window.location.href.replace('/note/note','')
-      //let host = 'http://www.tongchengnewss.com/#/';
 
-      //let host = 'https://www.tongchengnewss.com/';
-      let host = 'https://47.115.57.62:1024'
-      let url = host + '/dev-api/business/note/' + row.noteId;
-      let url22 =  '/page/index/index?noteId=' + row.noteId;
-      // console.log('row1111',row)
-      // console.log('url',this.downloadData.url)
-      this.downloadData.url = url
-      this.downloadData.linkAddress = url
-      this.dialog.selectLink = true
-    },
+onLink(row) {
+  if (!row || typeof row.noteId !== 'number') {
+    return;
+  }
+  const host = 'http://app.tongchengnewss.com';
+  const url = `${host}/page/index/index?noteId=${encodeURIComponent(row.noteId)}`;
+  this.downloadData.url = url;
+  this.downloadData.linkAddress = url;
+  this.dialog.selectLink = true;
+},
+
     onOff(){
       this.dialog.selectLink = false
     },

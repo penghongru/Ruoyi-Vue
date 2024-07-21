@@ -1,27 +1,21 @@
 <template>
 	<view class="content">
 		<view class="notice">
-			<uni-notice-bar :speed="30" background-color="#9E9E9E9E" color="#FFFFFF" opacity="0.2" scrollable show-icon
-				text="本活动由同城点评网协同全国几千家本地权威新闻媒体共同联合举办，只要是 沧州市 都可以参与，活动全程免费参加，如想报名可在链接下方处报名或者添加官方微信报名即可，如遇到海报无法打开，请联系我们工作人员重新获取！！！！！
-" />
+			<uni-notice-bar :speed="20" :text="noteList.title" background-color="#9E9E9E9E" color="#FFFFFF" opacity="0.2" scrollable
+				show-icon />
 		</view>
 		<view class="text-area">
 			<view class="banner">
 				<swiper :duration="500" :interval="3000" autoplay="true" circular="true" easing-function="true"
 					indicator-active-color="#fff" indicator-dots='true' @change="swiperChange"
 					@transition="onSelectRotograph">
-					<!-- <swiper-item v-for="(item, index) in bannerList" :key="index">
-						<image :src="item.url"></image>
-					</swiper-item> -->
-					<swiper-item>
+					<swiper-item v-for="(item, index) in bannerList" :key="index">
+						<cover-image :src="item" mode="aspectFit"></cover-image>
+					</swiper-item>
+					<!-- <swiper-item>
 						<view>22222</view>
-					</swiper-item>
-					<swiper-item>
-						<view>333333</view>
-					</swiper-item>
-					<swiper-item>
-						<view>4444444</view>
-					</swiper-item>
+					</swiper-item> -->
+
 				</swiper>
 			</view>
 			<view class="Statistics">
@@ -44,15 +38,15 @@
 				</uni-row>
 			</view>
 			<view class="search">
-				<view style="margin-top: 20px;">
-					<span>时间: 2024-07-03到2024-07-05</span>
+				<view style="margin-top: 10px;">
+					<span>时间: {{noteList.noteStartDate}}到{{noteList.noteEndDate}}</span>
 				</view>
-				<view style="margin-left: 14vw;margin-top: 6px;">
+				<view style="margin-left: 14vw;margin-top: 5px;">
 					<uni-row>
-						<uni-col :span="6">倒计时:</uni-col>
+						<uni-col :span="6" style="font-size: 16px;">倒计时:</uni-col>
 						<uni-col :span="10">
-							<uni-countdown :day="1" :font-size="18" :hour="2" :minute="30" :second="0"
-								:show-colon="false" />
+							<uni-countdown :day="countdown.days" :font-size="16" :hour="countdown.hours"
+								:minute="countdown.minutes" :second="0" :show-colon="false" />
 						</uni-col>
 					</uni-row>
 				</view>
@@ -121,43 +115,102 @@
 
 
 			</view>
-			<view class="active">活动信息</view>
+			<view class="active">
+				<uni-card>
+					<text></text>
+				</uni-card>
+			</view>
 		</view>
 	</view>
 </template>
 
 <script>
+	import {
+		isNull,
+		interceptString
+	} from '../../utils/verify.js';
+
+	import {
+		calculateDifference,
+		addTimeToDateString
+	} from '../../utils/time_util.js'
+
+	import {
+		getVotingInformation
+	} from '../../api/note.js'
 	export default {
 		data() {
 			return {
+				carouselTitle: '',
 				gutter: 0,
 				nvueWidth: 730,
 				searchValue: null,
-				bannerList: [{
-						url: 'https://img-blog.csdnimg.cn/37fa214c6c744e4ba0fcb2233017c8f4.png',
-						color: 'red'
-					},
-					{
-						url: 'https://img-blog.csdnimg.cn/8717f0e8d2b64efebcdc9c506a39bd61.png',
-						color: 'green'
-					},
-					{
-						url: 'https://img-blog.csdnimg.cn/ae94ba1d709744e2a6e36eb7d981f0a9.png',
-						color: 'blue'
-					},
-					{
-						url: 'https://img-blog.csdnimg.cn/6cc01905e7e942bdadb574af1079ae15.png',
-						color: '#F0AD4E'
-					}
-				],
+				noteList: {
+					title: null,
+					joinStartDate: null,
+					joinEndDate: null,
+					noteStartDate: null,
+					noteEndDate: null,
+					personNoteMaxCount: null,
+					personDayNoteMaxCount: null,
+					personOneNoteMaxCount: null,
+					needSure: null,
+					notice: null,
+					introduce: null,
+					prizeSet: null,
+					sortWeight: null,
+					isAuto: null,
+					isVisible: null,
+					businessId: null,
+					businessName: null,
+
+				},
+				countdown: {
+					days: null,
+					hours: null,
+					minutes: null
+				},
+				bannerList: [],
+
 				backColor: '',
 			}
 		},
 		onLoad(option) {
-			let noteId = option.noteId;
+
+			const urlParams = new URLSearchParams(window.location.search);
+			const noteIdValue = urlParams.get('noteId');
+			if (!isNull(noteIdValue)) {
+				uni.setStorageSync('noteId', noteIdValue)
+			}
+
+			if (isNull(uni.getStorageSync('token'))) {
+				uni.navigateTo({
+					url: '/pages/login/login'
+				})
+			} else {
+				const noteId = uni.getStorageSync('noteId')
+				console.log('noteId', noteId);
+				getVotingInformation(noteId).then(res => {
+					if (res.code === 200) {
+						this.noteList = res.data
+						let imgUrList = interceptString(res.data.banner)
+						if (!isNull(res.data.noteEndDate)) {
+							let noteEndDate = addTimeToDateString(res.data.noteEndDate)
+							const difference = calculateDifference(noteEndDate);
+							this.countdown = difference
+						}
+
+
+						this.bannerList = imgUrList
+						console.log('res', res);
+					}
+				})
+			}
+
+
 		},
 		mounted() {
-			this.backColor = this.bannerList[0].color;
+			// this.backColor = this.bannerList[0].color;
 		},
 
 		methods: {
@@ -178,6 +231,12 @@
 				});
 			},
 			onPlayerVote() {
+				if (isNull(uni.getStorageSync('token'))) {
+					uni.navigateTo({
+						url: "/pages/login/login"
+					})
+					return;
+				}
 				uni.navigateTo({
 					url: "/pages/vote/vote"
 				})

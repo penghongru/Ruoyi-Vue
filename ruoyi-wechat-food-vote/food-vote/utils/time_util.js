@@ -105,3 +105,33 @@ export function randomNum(m, n) {
 	var num = Math.floor(Math.random() * (m - n) + n);
 	return num;
 }
+
+
+//计算日期和当前日期相差天数、小时数、分钟数
+export function calculateDifference(dateStr) {
+	const targetDate = new Date(dateStr);
+	const now = new Date();
+
+	// 计算两个日期之间的毫秒差
+	const diffInMs = Math.abs(targetDate - now);
+
+	// 计算天数
+	const days = Math.floor(diffInMs / (1000 * 60 * 60 * 24));
+	// 计算剩余小时数（除去天数后的毫秒数转换为小时）
+	const hours = Math.floor((diffInMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+	// 计算剩余分钟数（除去天数和小时数后的毫秒数转换为分钟）
+	const minutes = Math.floor((diffInMs % (1000 * 60 * 60)) / (1000 * 60));
+
+	return {
+		days: days,
+		hours: hours,
+		minutes: minutes
+	};
+}
+
+//日期后面添加时间格式
+export function addTimeToDateString(dateStr) {
+	const dateObj = new Date(dateStr);
+	const formattedDateStr = dateObj.toISOString().slice(0, 19);
+	return formattedDateStr;
+}

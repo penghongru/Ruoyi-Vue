@@ -74,7 +74,7 @@
 	}
 
 	.prizeBottom {
-		ext-align: center;
+		text-align: center;
 		background-color: aliceblue;
 		width: 80vw;
 		height: 300px;
