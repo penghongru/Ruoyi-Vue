@@ -14,12 +14,12 @@
 			<h2 style="margin-left: 10px;">请填写报名信息</H2>
 			<view style="background-color: #fff;">
 				<uni-forms ref="baseForm" :modelValue="baseFormData" :rules="rules" label-width="80px">
-					<uni-forms-item :required="true" label="名称"
-						name="playerName" style="margin-top: 10px;padding-left: 10px;padding-right: 10px;">
+					<uni-forms-item :required="true" label="名称" name="playerName"
+						style="margin-top: 10px;padding-left: 10px;padding-right: 10px;">
 						<uni-easyinput v-model="baseFormData.playerName" placeholder="请输入名称或者姓名" />
 					</uni-forms-item>
-					<uni-forms-item :required="true" label="手机号码"
-						name="contract" style="margin-top: 10px;padding-left: 10px;padding-right: 10px;">
+					<uni-forms-item :required="true" label="手机号码" name="contract"
+						style="margin-top: 10px;padding-left: 10px;padding-right: 10px;">
 						<uni-easyinput v-model="baseFormData.contract" placeholder="请输入真实的联系电话" />
 					</uni-forms-item>
 					<uni-forms-item label="介绍内容" name="introduce"
@@ -28,9 +28,9 @@
 					</uni-forms-item>
 					<uni-section style="margin-left: 10px;" title="报名图片" type="line">
 						<view class="example-body" style="margin-bottom: 10px;">
-							<uni-file-picker ref="files" v-model="filePathsList" :auto-upload="false" :sizeType="sizeType"
-								file-mediatype="image" limit="9" mode="grid" title=" " @delete="handleDelete"
-								@select="select"></uni-file-picker>
+							<uni-file-picker ref="files" v-model="filePathsList" :auto-upload="false"
+								:sizeType="sizeType" file-mediatype="image" limit="9" mode="grid" title=" "
+								@delete="handleDelete" @select="select"></uni-file-picker>
 						</view>
 					</uni-section>
 				</uni-forms>
@@ -171,6 +171,12 @@
 </script>
 
 <style scoped>
+	.notice {
+		position: sticky;
+		z-index: 100;
+		top: 0;
+	}
+
 	.subButton {
 		margin-top: 10px;
 		margin-bottom: 20px;

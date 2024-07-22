@@ -1,20 +1,16 @@
 <template>
 	<view class="content">
 		<view class="notice">
-			<uni-notice-bar :speed="20" :text="noteList.title" background-color="#9E9E9E9E" color="#FFFFFF" opacity="0.2" scrollable
-				show-icon />
+			<uni-notice-bar :speed="15" :text="noteList.notice" background-color="#9E9E9E9E" color="#FFFFFF"
+				opacity="0.2" scrollable show-icon />
 		</view>
 		<view class="text-area">
 			<view class="banner">
 				<swiper :duration="500" :interval="3000" autoplay="true" circular="true" easing-function="true"
-					indicator-active-color="#fff" indicator-dots='true' @change="swiperChange"
-					@transition="onSelectRotograph">
+					indicator-active-color="#fff" indicator-dots='true'>
 					<swiper-item v-for="(item, index) in bannerList" :key="index">
 						<cover-image :src="item" mode="aspectFit"></cover-image>
 					</swiper-item>
-					<!-- <swiper-item>
-						<view>22222</view>
-					</swiper-item> -->
 
 				</swiper>
 			</view>
@@ -54,7 +50,7 @@
 					<uni-row :gutter="20">
 						<uni-col :offset="1" :span="10">
 							<view style="width: 60vw;">
-								<uni-search-bar v-model="searchValue" cancelButton="none" placeholder="请输入选手编号或者名称"
+								<uni-search-bar v-model="searchValue" cancelButton="none" placeholder="请输入选手编号"
 									radius=100>
 								</uni-search-bar>
 							</view>
@@ -80,34 +76,22 @@
 			<view class="voteList">
 				<uni-list>
 					<uni-row :gutter="20">
-						<uni-col :span="12">
+						<uni-col v-for="(player,index) in playerList" :key="player.playerId" :span="12">
 							<uni-list-item>
 								<view class="shopInformation">
 									<view style="height: 15vh;border-radius: 10px 10px 10px 10px;">
-										<cover-image mode="heightFix" src="../../static/41065.jpg"></cover-image>
-										<span class="published-text">1号</span>
+										<cover-image :src="player.face" mode="heightFix"></cover-image>
+										<span class="published-text">{{player.playerId}}号</span>
 									</view>
-									<span>幸福小吃店</span>
+									<span>{{player.playerName}}</span>
 									<br>
-									<span style="font-size: 20px; font-weight: 800;color: #E54D42;">539票</span>
-									<button class="playerVote" @click="onPlayerVote">投票</button>
+									<span
+										style="font-size: 20px; font-weight: 800;color: #E54D42;">{{player.fakeNote}}票</span>
+									<button class="playerVote" @click="onPlayerVote(player,index+1)">投票</button>
 								</view>
 							</uni-list-item>
 						</uni-col>
-						<uni-col :span="12">
-							<uni-list-item>
-								<view class="shopInformation">
-									<view style="width: 100%;height: 15vh;">
-										<cover-image mode="heightFix" src="../../static/41065.jpg"></cover-image>
-										<span class="published-text">2号</span>
-									</view>
-									<span>幸福小吃店</span>
-									<br>
-									<span style="font-size: 20px; font-weight: 800;color: #E54D42;">539票</span>
-									<button class="playerVote">投票</button>
-								</view>
-							</uni-list-item>
-						</uni-col>
+
 					</uni-row>
 
 
@@ -117,7 +101,7 @@
 			</view>
 			<view class="active">
 				<uni-card>
-					<text></text>
+					<rich-text :nodes="formatRichText(noteList.introduce)"></rich-text>
 				</uni-card>
 			</view>
 		</view>
@@ -127,17 +111,21 @@
 <script>
 	import {
 		isNull,
-		interceptString
+		interceptString,
+		getFirstPartBeforeComma
 	} from '../../utils/verify.js';
-
 	import {
 		calculateDifference,
 		addTimeToDateString
-	} from '../../utils/time_util.js'
-
+	} from '../../utils/time_util.js';
 	import {
 		getVotingInformation
-	} from '../../api/note.js'
+	} from '../../api/note.js';
+	import env from '../../utils/env.js';
+	import {
+		listPlayer
+	} from '../../api/player.js';
+
 	export default {
 		data() {
 			return {
@@ -163,88 +151,124 @@
 					isVisible: null,
 					businessId: null,
 					businessName: null,
-
 				},
 				countdown: {
 					days: null,
 					hours: null,
-					minutes: null
+					minutes: null,
 				},
 				bannerList: [],
-
+				playerList: [],
 				backColor: '',
-			}
+			};
 		},
-		onLoad(option) {
-
+		onShow(option) {
 			const urlParams = new URLSearchParams(window.location.search);
 			const noteIdValue = urlParams.get('noteId');
 			if (!isNull(noteIdValue)) {
-				uni.setStorageSync('noteId', noteIdValue)
+				uni.setStorageSync('noteId', noteIdValue);
 			}
 
 			if (isNull(uni.getStorageSync('token'))) {
 				uni.navigateTo({
-					url: '/pages/login/login'
-				})
-			} else {
-				const noteId = uni.getStorageSync('noteId')
-				console.log('noteId', noteId);
-				getVotingInformation(noteId).then(res => {
-					if (res.code === 200) {
-						this.noteList = res.data
-						let imgUrList = interceptString(res.data.banner)
-						if (!isNull(res.data.noteEndDate)) {
-							let noteEndDate = addTimeToDateString(res.data.noteEndDate)
-							const difference = calculateDifference(noteEndDate);
-							this.countdown = difference
-						}
-
-
-						this.bannerList = imgUrList
-						console.log('res', res);
-					}
-				})
+					url: '/pages/login/login',
+				});
+				return;
 			}
 
-
+			const noteId = uni.getStorageSync('noteId');
+			getVotingInformation(noteId).then((res) => {
+				if (res.code === 200) {
+					if (res.data.isVisible === 'N') {
+						uni.showToast({
+							title: '请确认活动是否存在!',
+							icon: 'none',
+							duration: 2000,
+						});
+						return;
+					}
+					this.noteList = res.data;
+					let imgUrList = interceptString(res.data.banner);
+					if (!isNull(res.data.noteEndDate)) {
+						let noteEndDate = addTimeToDateString(res.data.noteEndDate);
+						const difference = calculateDifference(noteEndDate);
+						this.countdown = difference;
+					}
+					let queryParams = {
+						noteId: noteId,
+					};
+					listPlayer(queryParams).then((res) => {
+						const data = res.rows.sort((a, b) => b.fakeNote - a.fakeNote);
+						for (let i = 0; i < data.length; i++) {
+							data[i].face = env.baseUrl + getFirstPartBeforeComma(data[i].face);
+						}
+						this.playerList = data;
+						this.bannerList = imgUrList;
+					});
+				}
+			});
 		},
-		mounted() {
-			// this.backColor = this.bannerList[0].color;
-		},
-
 		methods: {
-			//轮播图切换修改背景色
+
 			swiperChange(e) {
-				// const index = e.detail.current;
-				// this.backColor = this.bannerList[index].color;
+				// 省略具体实现
 			},
 			onSelectRotograph() {
-
+				// 省略具体实现
 			},
 			onSearch() {
-				console.log('searchValue', this.searchValue);
+				let playerId = Number(this.searchValue.trim());
+
+				if (!playerId) return;
+				let queryParams = {
+					pageNum: 1,
+					pageSize: 10,
+					playerId: playerId,
+				};
+				console.log('queryParams', queryParams);
+				listPlayer(queryParams).then((res) => {
+					const data = res.rows;
+					console.log('查询选手data', data);
+					for (let i = 0; i < data.length; i++) {
+						data[i].face = env.baseUrl + getFirstPartBeforeComma(data[i].face);
+					}
+					this.playerList = data;
+				});
 			},
 			submit() {
 				uni.switchTab({
-					url: "/pages/signUp/signUp"
+					url: "/pages/signUp/signUp",
 				});
 			},
-			onPlayerVote() {
-				if (isNull(uni.getStorageSync('token'))) {
+			onPlayerVote(player, index) {
+				if (!uni.getStorageSync('token')) {
 					uni.navigateTo({
-						url: "/pages/login/login"
-					})
+						url: "/pages/login/login",
+					});
 					return;
 				}
+				var dataObject = {
+					noteId: player.noteId,
+					playerId: player.playerId,
+					fakeNote: player.fakeNote,
+					ranking: index,
+				};
+				var dataObjectJson = JSON.stringify(dataObject);
 				uni.navigateTo({
-					url: "/pages/vote/vote"
-				})
+					url: "/pages/vote/vote?dataObjectJson=" + encodeURIComponent(dataObjectJson),
+				});
 			},
 
+			formatRichText(html) { // 富文本内容格式化
 
-		}
-	}
+				return html && html.replace(/<img[^>]*>/gi, function(match, capture) {
+					return match.replace(/style=".*"/gi, '').replace(/style='.*'/gi, '')
+				}).replace(/\<img/gi, '<img style="width:100%;"').replace(/  /g,
+					'<span style="margin-left: 8px"></span>')
+			},
+
+		},
+	};
 </script>
 
 <style scoped>
@@ -256,6 +280,7 @@
 	} */
 	.notice {
 		position: sticky;
+		z-index: 100;
 		top: 0;
 	}
 
@@ -362,7 +387,7 @@
 
 	.published-text {
 		position: absolute;
-		width: 35px;
+		width: 40px;
 		/* right: 48px; */
 		left: 0px;
 		background-color: #E54D42;

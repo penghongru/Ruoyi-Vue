@@ -53,6 +53,7 @@
 	.notice {
 		position: sticky;
 		top: 0;
+		z-index: 100;
 		/* 或者其它相应的距离值 */
 	}
 

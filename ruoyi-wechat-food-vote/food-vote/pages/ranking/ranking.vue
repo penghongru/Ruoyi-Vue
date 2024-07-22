@@ -35,6 +35,7 @@
 <style scoped>
 	.notice {
 		position: sticky;
+		z-index: 100;
 		top: 0;
 	}
 

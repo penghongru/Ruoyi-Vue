@@ -26,3 +26,17 @@ export function interceptString(string) {
 		return targetArray
 	}
 }
+
+//获取第一个逗号前的数据
+export function getFirstPartBeforeComma(str) {
+
+	// 使用 indexOf 找到第一个逗号的位置
+
+	const commaIndex = str.indexOf(',');
+
+
+	// 如果找到了逗号，则截取逗号前的字符串；否则返回原字符串
+
+	return commaIndex !== -1 ? str.substring(0, commaIndex) : str;
+
+}
