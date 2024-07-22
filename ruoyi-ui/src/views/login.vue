@@ -7,7 +7,7 @@
       <el-col :span="24">
         <div class="login" style="margin-top: 20vh">
           <el-form ref="loginForm" :model="loginForm" :rules="loginRules" class="login-form">
-            <h3 class="title">好水不贵后台管理系统</h3>
+            <h3 class="title">财务管理系统</h3>
             <el-form-item prop="username">
               <el-input
                 v-model="loginForm.username"
@@ -24,8 +24,7 @@
                 type="password"
                 auto-complete="off"
                 placeholder="密码"
-                @keyup.enter.native="handleLogin"
-              >
+                @keyup.enter.native="handleLogin">
                 <svg-icon slot="prefix" icon-class="password" class="el-input__icon input-icon"/>
               </el-input>
             </el-form-item>

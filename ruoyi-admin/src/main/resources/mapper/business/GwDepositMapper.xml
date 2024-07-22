@@ -62,7 +62,7 @@
             <if test="params.endRecordDate != null">and record_date &lt; #{params.endRecordDate}</if>
             <if test="params.beginCreateTime != null and params.beginCreateTime != '' and params.endCreateTime != null and params.endCreateTime != ''">and record_date between #{params.beginCreateTime} and #{params.endCreateTime}</if>
         </where>
-        order by create_time desc
+        order by record_date desc
     </select>
 
     <select id="selectGwDepositByDepositId" parameterType="Long" resultMap="GwDepositResult">

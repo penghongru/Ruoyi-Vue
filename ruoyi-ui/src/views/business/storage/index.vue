@@ -519,8 +519,8 @@ export default {
     },
     auditAction(row, status) {
       this.reset();
-      const ioDetailId = row.ioDetailId
-      getIo_detail(ioDetailId).then(response => {
+      const storageId = row.storageId
+      getStorage(storageId).then(response => {
         this.form = response.data;
         if (this.userInfo.roles.indexOf('省总经理') > -1 && this.form.audit === '1') {
           this.$modal.msgWarning("无操作权限")
@@ -532,7 +532,7 @@ export default {
         } else if (this.userInfo.roles.indexOf('admin')) {
           this.form.audit = status === '1' ? '2' : '3';
         }
-        updateIo_detail(this.form).then(response => {
+        updateStorage(this.form).then(response => {
           this.$modal.msgSuccess("修改成功");
           this.open = false;
           this.getList();
