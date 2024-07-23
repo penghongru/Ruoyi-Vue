@@ -1059,7 +1059,6 @@ export default {
       getSales_order(salesOrderId).then(response => {
         let _that = this
         _that.form = response.data;
-        console.log('form', _that.form)
         _that.containerList = response.data.containers;
         _that.purchaseOrdersList = response.data.purchaseOrders;
         _that.transportList = response.data.transports;
