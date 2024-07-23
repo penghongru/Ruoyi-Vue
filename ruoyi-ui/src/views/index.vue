@@ -9,8 +9,17 @@
             </el-col>
             <el-col :span="16">
               <el-row :gutter="20">
-                <el-col :span="24" style="color: white;font-size: 28px;margin-top: 2vh;margin-left: 1vw" v-show="indexShow">
+                <el-col :span="6" style="color: white;font-size: 28px;margin-top: 2vh;margin-left: 1vw" v-show="indexShow">
                   店仓运营每月报销审核表
+                </el-col>
+                <el-col :span="3" style="color: white;font-size: 16px;margin-top: 3vh;margin-left: 1vw" v-show="indexShow">
+                  收支明细待审核: {{ statistics.auditInfo.detail }}
+                </el-col>
+                <el-col :span="3" style="color: white;font-size: 16px;margin-top: 3vh;margin-left: 1vw" v-show="indexShow">
+                  桶押金待审核: {{ statistics.auditInfo.deposit }}
+                </el-col>
+                <el-col :span="3" style="color: white;font-size: 16px;margin-top: 3vh;margin-left: 1vw" v-show="indexShow">
+                  用户增长待审核: {{ statistics.auditInfo.increase }}
                 </el-col>
                 <el-col :span="24" style="color: white;font-size: 16px;margin-top: 1vh" v-show="indexShow">
                   <el-row :gutter="20">
@@ -229,6 +238,11 @@ export default {
         visibility: 'hidden',
       },
       statistics: {
+        auditInfo: {
+          "detail": 0,
+          "deposit": 0,
+          "increase": 0
+        },
         "increase": [],
         "sales": [],
         "statistics": {

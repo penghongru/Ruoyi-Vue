@@ -520,7 +520,9 @@ export default {
       })
     },
     setLimit() {
-      if (this.userInfo.roles.indexOf('超级管理员') > -1 || this.userInfo.roles.indexOf("总部财务") > -1) {
+      if (this.userInfo.roles.indexOf('超级管理员') > -1) {
+        this.getList();
+      } else if (this.userInfo.roles.indexOf("总部财务") > -1) {
         this.locationLimit.province = false;
         this.queryParams.provinceName = '总部';
         this.locationLimit.provinceName = '总部';
@@ -539,7 +541,7 @@ export default {
           this.queryParams.areaName = this.userInfo.dept.deptName;
           this.locationLimit.areaName = this.userInfo.dept.deptName;
           this.getList();
-        })
+        });
       } else if (this.userInfo.roles.indexOf('单店店长') > -1) {
         this.locationLimit.province = false;
         this.locationLimit.area = false;
@@ -555,7 +557,7 @@ export default {
             this.locationLimit.storeName = this.userInfo.dept.deptName;
             this.getList();
           })
-        })
+        });
       }
     },
     /** 查询公司明细列表 */

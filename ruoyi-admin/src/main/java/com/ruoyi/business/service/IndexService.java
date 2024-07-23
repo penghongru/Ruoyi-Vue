@@ -8,8 +8,13 @@ import com.ruoyi.business.domain.query.IndexQuery;
 import com.ruoyi.business.mapper.GwCustomerIncreaseMapper;
 import com.ruoyi.business.mapper.GwDepositMapper;
 import com.ruoyi.business.mapper.GwIoDetailMapper;
+import com.ruoyi.common.core.domain.entity.SysRole;
+import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.system.mapper.SysUserMapper;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -27,6 +32,8 @@ public class IndexService {
     private GwDepositMapper gwDepositMapper;
     @Resource
     private GwCustomerIncreaseMapper gwCustomerIncreaseMapper;
+    @Resource
+    private SysUserMapper sysUserMapper;
 
     public Map<String, Object> info(IndexQuery query) {
         LocalDate today = LocalDate.now();
@@ -49,7 +56,42 @@ public class IndexService {
         Map<String, Object> result = new HashMap<>();
         result.putAll(staticsHead(deposits, details));
         result.putAll(staticsChartData(query));
+        result.putAll(auditStatistics(query));
         return result;
+    }
+
+    private Map<String, Object> auditStatistics(IndexQuery query) {
+        List<SysRole> sysRoles = Optional.ofNullable(sysUserMapper.selectUserById(SecurityUtils.getUserId()))
+                .map(SysUser::getRoles)
+                .orElse(Collections.emptyList());
+        GwIoDetail detailQuery = new GwIoDetail();
+        detailQuery.setProvinceName(query.getProvinceName());
+        detailQuery.setAreaName(query.getAreaName());
+        detailQuery.setStoreName(query.getStoreName());
+        GwDeposit depositQuery = new GwDeposit();
+        depositQuery.setProvinceName(query.getProvinceName());
+        depositQuery.setAreaName(query.getAreaName());
+        depositQuery.setStoreName(query.getStoreName());
+        GwCustomerIncrease customerIncreaseQuery = new GwCustomerIncrease();
+        customerIncreaseQuery.setProvinceName(query.getProvinceName());
+        customerIncreaseQuery.setAreaName(query.getAreaName());
+        customerIncreaseQuery.setStoreName(query.getStoreName());
+        if (StreamUtil.of(sysRoles).map(SysRole::getRoleName).anyMatch("省总经理"::equals)) {
+            detailQuery.setAudit("0");
+            depositQuery.setAudit("0");
+            customerIncreaseQuery.setAudit("0");
+        } else if (StreamUtil.of(sysRoles).map(SysRole::getRoleName).anyMatch("超级管理员"::equals)) {
+            detailQuery.setAudit("1");
+            depositQuery.setAudit("1");
+            customerIncreaseQuery.setAudit("1");
+        }
+        return ImmutableMap.of(
+                "auditInfo", ImmutableMap.of(
+                        "detail", Optional.ofNullable(gwIoDetailMapper.selectGwIoDetailList(detailQuery)).map(List::size).orElse(0),
+                        "deposit", Optional.ofNullable(gwDepositMapper.selectGwDepositList(depositQuery)).map(List::size).orElse(0),
+                        "increase", Optional.ofNullable(gwCustomerIncreaseMapper.selectGwCustomerIncreaseList(customerIncreaseQuery)).map(List::size).orElse(0)
+                )
+        );
     }
 
     private Map<String, Object> staticsChartData(IndexQuery query) {
