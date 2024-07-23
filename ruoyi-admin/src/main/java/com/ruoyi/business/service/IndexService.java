@@ -84,6 +84,14 @@ public class IndexService {
             detailQuery.setAudit("1");
             depositQuery.setAudit("1");
             customerIncreaseQuery.setAudit("1");
+        } else {
+            return ImmutableMap.of(
+                    "auditInfo", ImmutableMap.of(
+                            "detail", 0,
+                            "deposit", 0,
+                            "increase", 0
+                    )
+            );
         }
         return ImmutableMap.of(
                 "auditInfo", ImmutableMap.of(
