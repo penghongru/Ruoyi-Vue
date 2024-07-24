@@ -83,7 +83,7 @@
 				}
 
 				this.playerList = data;
-				console.log('playerList', this.playerList);
+
 			},
 
 		},

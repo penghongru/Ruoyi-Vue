@@ -145,7 +145,7 @@
 					}) => {
 						if (status === 'fulfilled') {
 
-							console.log('图片data', value);
+
 							this.filePathsList.push(value.fileName);
 						} else {
 
