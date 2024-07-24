@@ -2,16 +2,26 @@
 	<view class="content">
 
 		<view class="notice">
-			<uni-notice-bar show-icon scrollable :speed="30" background-color="#9E9E9E9E" color="#f7f7f7f7" text="本活动由同城点评网协同全国几千家本地权威新闻媒体共同联合举办，只要是 沧州市 都可以参与，活动全程免费参加，如想报名可在链接下方处报名或者添加官方微信报名即可，如遇到海报无法打开，请联系我们工作人员重新获取！！！！！
-" />
+			<uni-notice-bar :speed="30" :text="notice" background-color="#9E9E9E9E" color="#FFFFFF" opacity="0.2"
+				scrollable show-icon />
+
 		</view>
 		<view>
 			<cover-image class='background' mode="aspectFill" src="../../static/paihan_top.png"></cover-image>
 		</view>
 		<view class="prizeTop">
-			<h3 style="color: red;text-align: center;">排名</h3>
+			<h3 style="color: red;text-align: center;padding-bottom: 10px;">排名</h3>
 			<view>
-				<text>2222222222</text>
+				<uni-list :border="true">
+					<uni-list-chat v-for="(item, index) in playerList" :key="index" :avatar="item.face"
+						:avatar-circle="true" :note="item.playerName" :title="item.TotalPlayerVotes">
+						<view class="chat-custom-right">
+							<text class="chat-custom-text" style="color: red;">第{{item.ranking}}名</text>
+
+						</view>
+					</uni-list-chat>
+
+				</uni-list>
 			</view>
 		</view>
 
@@ -20,15 +30,66 @@
 </template>
 
 <script>
+	import {
+		isNull,
+		interceptString,
+		getFirstPartBeforeComma
+	} from '../../utils/verify.js';
+	import {
+		getVotingInformation,
+		listNote
+	} from '../../api/note.js';
+	import {
+		listPlayer
+	} from '../../api/player.js';
+	import env from '../../utils/env.js';
+
 	export default {
 		data() {
 			return {
-
+				playerList: [],
+				avator: '../../static/default_avator.png',
+				MAX_PAGE_SIZE: 100000, // 优化分页大小
+				notice: null,
 			}
 		},
+		onShow() {
+			this.loadVotingInformation()
+		},
 		methods: {
+			async loadVotingInformation() {
+				const noteId = uni.getStorageSync('noteId');
+				this.notice = uni.getStorageSync('carouselTitle');
 
-		}
+				const queryParams = {
+					pageNum: 1,
+					pageSize: this.MAX_PAGE_SIZE,
+					noteId: noteId,
+				};
+				const resPlayers = await listPlayer(queryParams);
+				this.processPlayers(resPlayers.rows);
+			},
+			processPlayers(players) {
+
+				let data = players.sort((a, b) => b.fakeNote - a.fakeNote);
+				for (let i = 0; i < data.length; i++) {
+					let TotalPlayerVotes = 0
+					if (!isNaN(data[i].fakeNote)) { // 确保fakeNote是数字
+						data[i].face = env.baseUrl + getFirstPartBeforeComma(data[i].face);
+						TotalPlayerVotes += data[i].fakeNote + (data[i].realNote || 0);
+						data[i].ranking = i + 1;
+						data[i].TotalPlayerVotes = `${TotalPlayerVotes}票`
+					}
+				}
+
+				this.playerList = data;
+				console.log('playerList', this.playerList);
+			},
+
+		},
+
+
+
 	}
 </script>
 
@@ -41,7 +102,7 @@
 
 	.background {
 		width: 100%;
-		height: 300px;
+		height: 100%;
 		margin-top: -30px;
 		background-color: #3FE5FC;
 		background-size: contain;
@@ -52,9 +113,9 @@
 	.prizeTop {
 		text-align: center;
 		background-color: aliceblue;
-		width: 80vw;
-		height: 300px;
-		margin-left: 10vw;
+		width: 94vw;
+		height: 100%;
+		margin-left: 3vw;
 		border-radius: 15px;
 	}
 

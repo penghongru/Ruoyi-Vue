@@ -18,3 +18,12 @@ export function listPlayer(query) {
 		params: query
 	})
 }
+
+// 新增选手
+export function addPlayer(data) {
+	return request({
+		url: '/business/player',
+		method: 'post',
+		data: data
+	})
+}

@@ -17,17 +17,17 @@
 			<view class="Statistics">
 				<uni-row :gutter="20" style="padding-top: 2vh;">
 					<uni-col :span="8">
-						<span>13</span>
+						<span>{{playersNumber}}</span>
 						<br>
 						<span class="typeface">选手</span>
 					</uni-col>
 					<uni-col :span="8">
-						<span>13</span>
+						<span>{{totalVotes}}</span>
 						<br>
 						<span class="typeface">总票数</span>
 					</uni-col>
 					<uni-col :span="8">
-						<span>13</span>
+						<span>{{viewPages}}</span>
 						<br>
 						<span class="typeface">访问量</span>
 					</uni-col>
@@ -50,8 +50,8 @@
 					<uni-row :gutter="20">
 						<uni-col :offset="1" :span="10">
 							<view style="width: 60vw;">
-								<uni-search-bar v-model="searchValue" cancelButton="none" placeholder="请输入选手编号"
-									radius=100>
+								<uni-search-bar v-model="searchValue" cancelButton="none" placeholder="请输入选手编号或者名称"
+									radius=100 @clear="clearAway">
 								</uni-search-bar>
 							</view>
 						</uni-col>
@@ -74,28 +74,26 @@
 				</view>
 			</view>
 			<view class="voteList">
-				<uni-list>
-					<uni-row :gutter="20">
-						<uni-col v-for="(player,index) in playerList" :key="player.playerId" :span="12">
-							<uni-list-item>
-								<view class="shopInformation">
-									<view style="height: 15vh;border-radius: 10px 10px 10px 10px;">
-										<cover-image :src="player.face" mode="heightFix"></cover-image>
-										<span class="published-text">{{player.playerId}}号</span>
-									</view>
-									<span>{{player.playerName}}</span>
-									<br>
-									<span
-										style="font-size: 20px; font-weight: 800;color: #E54D42;">{{player.fakeNote}}票</span>
-									<button class="playerVote" @click="onPlayerVote(player,index+1)">投票</button>
-								</view>
-							</uni-list-item>
-						</uni-col>
+				<uni-row :gutter="20">
+					<uni-col v-for="(player,index) in playerList" :key="index" :span="12">
+						<view class="shopInformation">
+							<view style="height: 15vh;border-radius: 10px 10px 10px 10px;">
+								<cover-image :src="player.face" mode="heightFix"></cover-image>
+								<span class="published-text">{{player.playerId}}号</span>
+							</view>
+							<span>{{player.playerName}}</span>
+							<br>
+							<span
+								style="font-size: 20px; font-weight: 800;color: #E54D42;">{{player.fakeNote+player.realNote}}票</span>
+							<button class="playerVote" @click="onPlayerVote(player,index+1)">投票</button>
+						</view>
 
-					</uni-row>
+					</uni-col>
+
+				</uni-row>
 
 
-				</uni-list>
+
 
 
 			</view>
@@ -115,11 +113,15 @@
 		getFirstPartBeforeComma
 	} from '../../utils/verify.js';
 	import {
+		getView
+	} from '../../api/index.js'
+	import {
 		calculateDifference,
 		addTimeToDateString
 	} from '../../utils/time_util.js';
 	import {
-		getVotingInformation
+		getVotingInformation,
+		listNote
 	} from '../../api/note.js';
 	import env from '../../utils/env.js';
 	import {
@@ -133,6 +135,12 @@
 				gutter: 0,
 				nvueWidth: 730,
 				searchValue: null,
+				viewPages: null,
+				totalVotes: 0,
+				playersNumber: 0,
+				// 假设这些是已定义的常量
+				MAX_PAGE_SIZE: 100000, // 优化分页大小
+				DURATION: 2000,
 				noteList: {
 					title: null,
 					joinStartDate: null,
@@ -144,6 +152,7 @@
 					personOneNoteMaxCount: null,
 					needSure: null,
 					notice: null,
+					totalNote: null,
 					introduce: null,
 					prizeSet: null,
 					sortWeight: null,
@@ -162,53 +171,102 @@
 				backColor: '',
 			};
 		},
-		onShow(option) {
+		onLoad() {
 			const urlParams = new URLSearchParams(window.location.search);
 			const noteIdValue = urlParams.get('noteId');
-			if (!isNull(noteIdValue)) {
-				uni.setStorageSync('noteId', noteIdValue);
-			}
-
-			if (isNull(uni.getStorageSync('token'))) {
-				uni.navigateTo({
-					url: '/pages/login/login',
-				});
-				return;
-			}
-
-			const noteId = uni.getStorageSync('noteId');
-			getVotingInformation(noteId).then((res) => {
-				if (res.code === 200) {
-					if (res.data.isVisible === 'N') {
-						uni.showToast({
-							title: '请确认活动是否存在!',
-							icon: 'none',
-							duration: 2000,
-						});
-						return;
-					}
-					this.noteList = res.data;
-					let imgUrList = interceptString(res.data.banner);
-					if (!isNull(res.data.noteEndDate)) {
-						let noteEndDate = addTimeToDateString(res.data.noteEndDate);
-						const difference = calculateDifference(noteEndDate);
-						this.countdown = difference;
-					}
-					let queryParams = {
-						noteId: noteId,
-					};
-					listPlayer(queryParams).then((res) => {
-						const data = res.rows.sort((a, b) => b.fakeNote - a.fakeNote);
-						for (let i = 0; i < data.length; i++) {
-							data[i].face = env.baseUrl + getFirstPartBeforeComma(data[i].face);
-						}
-						this.playerList = data;
-						this.bannerList = imgUrList;
-					});
-				}
-			});
+			this.getPageview(noteIdValue)
+		},
+		onShow() {
+			this.extractNoteIdFromUrl();
+			this.ensureUserLoggedIn();
+			this.loadVotingInformation();
 		},
 		methods: {
+			extractNoteIdFromUrl() {
+				const urlParams = new URLSearchParams(window.location.search);
+				const noteIdValue = urlParams.get('noteId');
+
+				// 增加了对noteIdValue的校验，确保其为安全有效的值
+				if (noteIdValue && /^[a-zA-Z0-9\-_]+$/.test(noteIdValue)) {
+					uni.setStorageSync('noteId', noteIdValue);
+				}
+			},
+			ensureUserLoggedIn() {
+				if (isNull(uni.getStorageSync('token'))) {
+					uni.navigateTo({
+						url: '/pages/login/login',
+					});
+					return;
+				}
+			},
+			async loadVotingInformation() {
+				const noteId = uni.getStorageSync('noteId');
+				try {
+					const res = await getVotingInformation(noteId);
+					if (res.code === 200) {
+						if (res.data && res.data.isVisible === 'N') {
+							uni.showToast({
+								title: '请确认活动是否存在!',
+								icon: 'none',
+								duration: this.DURATION,
+							});
+							return;
+						}
+						this.noteList = res.data;
+						console.log('活动详细信息', res.data);
+						uni.setStorageSync('carouselTitle', res.data.notice);
+						this.processBanner(res.data.banner);
+						this.processEndDate(res.data.noteEndDate);
+
+						const queryParams = {
+							pageNum: 1,
+							pageSize: this.MAX_PAGE_SIZE,
+							noteId: noteId,
+						};
+						const resPlayers = await listPlayer(queryParams);
+						this.processPlayers(resPlayers.rows);
+					}
+				} catch (error) {
+					console.error('加载投票信息失败', error);
+					uni.showToast({
+						title: '加载失败，请稍后重试',
+						icon: 'none',
+					});
+				}
+			},
+			processBanner(banner) {
+				let imgUrList = interceptString(banner);
+				this.bannerList = imgUrList;
+			},
+			processEndDate(noteEndDate) {
+				if (noteEndDate) {
+					let noteEndDateObj = addTimeToDateString(noteEndDate);
+					const difference = calculateDifference(noteEndDateObj);
+					this.countdown = difference;
+				}
+			},
+			processPlayers(players) {
+				let totalVotes = 0;
+				let playerList = players.sort((a, b) => b.fakeNote - a.fakeNote);
+				for (let i = 0; i < playerList.length; i++) {
+					if (!isNaN(playerList[i].fakeNote)) { // 确保fakeNote是数字
+						playerList[i].face = env.baseUrl + getFirstPartBeforeComma(playerList[i].face);
+						totalVotes += playerList[i].fakeNote + (playerList[i].realNote || 0);
+						playerList[i].ranking = i + 1;
+					}
+				}
+				this.totalVotes = totalVotes;
+				this.playersNumber = playerList.length;
+				this.playerList = playerList;
+				console.log('playerList2222', this.playerList);
+			},
+
+			getPageview(noteId) {
+				getView(noteId).then(res => {
+					this.viewPages = res.data
+
+				})
+			},
 
 			swiperChange(e) {
 				// 省略具体实现
@@ -216,25 +274,31 @@
 			onSelectRotograph() {
 				// 省略具体实现
 			},
-			onSearch() {
-				let playerId = Number(this.searchValue.trim());
+			clearAway() {
 
-				if (!playerId) return;
-				let queryParams = {
-					pageNum: 1,
-					pageSize: 10,
-					playerId: playerId,
-				};
-				console.log('queryParams', queryParams);
-				listPlayer(queryParams).then((res) => {
-					const data = res.rows;
-					console.log('查询选手data', data);
-					for (let i = 0; i < data.length; i++) {
-						data[i].face = env.baseUrl + getFirstPartBeforeComma(data[i].face);
-					}
-					this.playerList = data;
-				});
+				this.loadVotingInformation();
 			},
+			onSearch() {
+				let searchValue = this.searchValue.trim();
+				if (isNull(searchValue)) {
+					return;
+				}
+
+				let playerList = this.playerList.filter(item =>
+					item.playerId.toString() === searchValue || item.playerName === searchValue
+				);
+
+				if (playerList.length === 0) {
+					return uni.showToast({
+						title: `未找到编号${searchValue}为或名称为${searchValue}的选手`,
+						icon: 'none',
+						duration: 2000,
+					});
+				}
+
+				this.playerList = playerList;
+			},
+
 			submit() {
 				uni.switchTab({
 					url: "/pages/signUp/signUp",
@@ -251,7 +315,7 @@
 					noteId: player.noteId,
 					playerId: player.playerId,
 					fakeNote: player.fakeNote,
-					ranking: index,
+					ranking: player.ranking,
 				};
 				var dataObjectJson = JSON.stringify(dataObject);
 				uni.navigateTo({
@@ -272,12 +336,6 @@
 </script>
 
 <style scoped>
-	/* .content {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		justify-content: center;
-	} */
 	.notice {
 		position: sticky;
 		z-index: 100;

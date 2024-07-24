@@ -2,54 +2,83 @@
 	<view class="content">
 
 		<view class="notice">
-			<uni-notice-bar show-icon scrollable :speed="30" background-color="#9E9E9E9E" color="#f7f7f7f7" text="本活动由同城点评网协同全国几千家本地权威新闻媒体共同联合举办，只要是 沧州市 都可以参与，活动全程免费参加，如想报名可在链接下方处报名或者添加官方微信报名即可，如遇到海报无法打开，请联系我们工作人员重新获取！！！！！
-" />
+			<uni-notice-bar :speed="20" :text="noteList.notice" background-color="#9E9E9E9E" color="#f7f7f7f7" scrollable
+				show-icon />
 		</view>
 		<view>
 			<cover-image class='background' mode="aspectFill" src="../../static/prize_top.png"></cover-image>
 		</view>
 		<view class="prizeTop">
 			<h3 style="color: red;text-align: center;">活动奖品</h3>
-			<view>
-				<text>2222222222</text>
+			<view class="active">
+				<rich-text :nodes="formatRichText(noteList.prizeSet)"></rich-text>
 			</view>
 		</view>
-		<view class="prizeBottom">
-			<view style="margin-left: 2vw; margin-top: 10px;">
-				<text>2222222222</text>
-			</view>
-
-			<view style="margin-left: 2vw; margin-top: 10px;">
-				<text>2222222222</text>
-			</view>
-		</view>
-
 	</view>
+
+
 </template>
 
 <script>
+	import {
+		getVotingInformation,
+		listNote
+	} from '../../api/note.js';
+	import {
+		listPlayer
+	} from "../../api/player";
 	export default {
 		data() {
 			return {
-
+				noteList: {},
 			}
 		},
+		onLoad() {
+			this.loadVotingInformation()
+		},
 		methods: {
+			async loadVotingInformation() {
+				const noteId = uni.getStorageSync('noteId');
+				try {
+					const res = await getVotingInformation(noteId);
+					if (res.code === 200) {
+						if (res.data && res.data.isVisible === 'N') {
+							uni.showToast({
+								title: '请确认活动是否存在!',
+								icon: 'none',
+								duration: this.DURATION,
+							});
+							return;
+						}
+						this.noteList = res.data;
+					}
+				} catch (error) {
+					console.error('加载投票信息失败', error);
+					uni.showToast({
+						title: '加载失败，请稍后重试',
+						icon: 'none',
+					});
+				}
+			},
+			formatRichText(html) { // 富文本内容格式化
+
+				return html && html.replace(/<img[^>]*>/gi, function(match, capture) {
+					return match.replace(/style=".*"/gi, '').replace(/style='.*'/gi, '')
+				}).replace(/\<img/gi, '<img style="width:100%;"').replace(/  /g,
+					'<span style="margin-left: 8px"></span>')
+			},
 
 		}
 	}
 </script>
 
-<style>
-	page {
-		width: 100%;
-		height: 100%;
-		margin-top: -20px;
-		background-color: #F68902;
-	}
-</style>
+
 
 <style scoped>
+	.content {
+		background-color: #F68902;
+	}
+
 	.notice {
 		position: sticky;
 		top: 0;
@@ -59,40 +88,28 @@
 
 	.background {
 		width: 100%;
-		height: 300px;
+		height: 100%;
 		background-size: contain;
 		background-repeat: no-repeat;
 		z-index: -1;
 	}
 
 	.prizeTop {
-		text-align: center;
+
 		background-color: aliceblue;
-		width: 80vw;
-		height: 300px;
-		margin-left: 10vw;
+		width: 95vw;
+		height: 100%;
+		margin-left: 3vw;
 		border-radius: 15px;
 	}
 
-	.prizeBottom {
-		text-align: center;
-		background-color: aliceblue;
-		width: 80vw;
-		height: 300px;
-		margin-left: 10vw;
-		margin-top: 10px;
-		margin-bottom: 20px;
-		border-radius: 15px;
-	}
 
-	/* .activity {
-		background-image: url(../../static/prize_top.png);
-		width: 100vw;
-		height: 300px;
-		margin-top: -2px;
-		background-size: contain;
-		background-repeat: no-repeat;
-		vertical-align: middle;
-		background-position: top;
-	} */
+
+	.active {
+		width: 96vw;
+		margin-top: 6px;
+		background-color: #ffffff;
+		border: 1px solid #F2F2F2;
+		border-radius: 10px 10px 10px 10px;
+	}
 </style>

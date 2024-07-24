@@ -9,3 +9,11 @@ export function getVotingInformation(noteId) {
 		method: 'get',
 	})
 }
+
+export function listNote(query) {
+	return request({
+		url: '/business/note/list',
+		method: 'get',
+		params: query
+	})
+}

@@ -1,8 +1,8 @@
 <template>
 	<view class="content">
 		<view class="notice">
-			<uni-notice-bar :speed="15" :text="noteList.notice" background-color="#9E9E9E9E" color="#FFFFFF" opacity="0.2" scrollable
-				show-icon />
+			<uni-notice-bar :speed="15" :text="noteList.notice" background-color="#9E9E9E9E" color="#FFFFFF"
+				opacity="0.2" scrollable show-icon />
 		</view>
 		<view class="text-area">
 
@@ -52,7 +52,7 @@
 		</view>
 
 		<view class="footer">
-			<button type="primary">提交</button>
+			<button type="primary">投票</button>
 
 			<uni-row :gutter="50" style="margin-top: 20px;padding-bottom: 10px;">
 				<uni-col :span="4" style="color: black; margin-left: 5vw;">
