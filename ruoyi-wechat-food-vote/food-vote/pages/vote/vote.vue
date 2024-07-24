@@ -177,7 +177,7 @@
 					})
 				}
 				getPlayerInformation(dataObject.playerId).then(res => {
-					console.log('选手信息', res);
+
 					this.playerData = res.data
 					this.playerData.imgUrl = env.baseUrl + getFirstPartBeforeComma(res.data.face)
 				})

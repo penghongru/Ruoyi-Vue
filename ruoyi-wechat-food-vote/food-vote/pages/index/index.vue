@@ -213,7 +213,7 @@
 							return;
 						}
 						this.noteList = res.data;
-						console.log('活动详细信息', res.data);
+
 						uni.setStorageSync('carouselTitle', res.data.notice);
 						this.processBanner(res.data.banner);
 						this.processEndDate(res.data.noteEndDate);
@@ -258,7 +258,7 @@
 				this.totalVotes = totalVotes;
 				this.playersNumber = playerList.length;
 				this.playerList = playerList;
-				console.log('playerList2222', this.playerList);
+
 			},
 
 			getPageview(noteId) {
