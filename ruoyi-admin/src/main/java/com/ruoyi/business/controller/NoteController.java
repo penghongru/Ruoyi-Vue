@@ -6,6 +6,7 @@ import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 
 import com.ruoyi.business.domain.wrapper.NoteWrapper;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -27,6 +28,7 @@ import com.ruoyi.business.domain.Note;
 import com.ruoyi.business.service.INoteService;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.common.core.page.TableDataInfo;
+import org.springframework.web.client.RestTemplate;
 
 /**
  * 投票Controller
@@ -40,6 +42,17 @@ import com.ruoyi.common.core.page.TableDataInfo;
 public class NoteController extends BaseController {
     @Resource
     private INoteService noteService;
+    @Resource
+    private RedisTemplate redisTemplate;
+
+
+    @ApiOperation("获取投票访问量")
+    @PostMapping("/view/increase/{noteId}")
+    public AjaxResult increaseView(@PathVariable("noteId")String noteId) {
+        String key = "note_view_" + noteId;
+        Long viewCount = redisTemplate.opsForValue().increment(key, 1L);
+        return AjaxResult.success(viewCount);
+    }
 
     @ApiOperation("查询投票列表")
     @PreAuthorize("@ss.hasPermi('business:note:list')")

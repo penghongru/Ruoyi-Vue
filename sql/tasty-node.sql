@@ -28,7 +28,7 @@ create table tn_note
     update_time               datetime comment '更新时间',
     primary key (note_id)
 ) engine = innodb
-  auto_increment = 1000000 comment = '投票表';
+  auto_increment = 0 comment = '投票表';
 #--------------------------------------------------------------------------------------------------------------------------------------------
 #-------------------------------- 选手表 ----------------------------------------------------------------------------------------------------
 drop table if exists tn_player;
@@ -49,7 +49,7 @@ create table tn_player
     update_time datetime comment '更新时间',
     primary key (player_id)
 ) engine = innodb
-  auto_increment = 1000000 comment = '选手表';
+  auto_increment = 0 comment = '选手表';
 #--------------------------------------------------------------------------------------------------------------------------------------------
 #-------------------------------- 投票记录表 ----------------------------------------------------------------------------------------------------
 drop table if exists tn_note_record;
@@ -71,7 +71,7 @@ create table tn_note_record
     update_time     datetime comment '更新时间',
     primary key (record_id)
 ) engine = innodb
-  auto_increment = 1000000 comment = '投票记录表';
+  auto_increment = 0 comment = '投票记录表';
 #--------------------------------------------------------------------------------------------------------------------------------------------
 #-------------------------------- 投诉表 ----------------------------------------------------------------------------------------------------
 drop table if exists tn_suggestion;
@@ -86,5 +86,5 @@ create table tn_suggestion
     update_time   datetime comment '更新时间',
     primary key (suggestion_id)
 ) engine = innodb
-  auto_increment = 1000000 comment = '投诉表';
+  auto_increment = 0 comment = '投诉表';
 #--------------------------------------------------------------------------------------------------------------------------------------------

@@ -18,7 +18,7 @@ public interface INoteService {
      * @param noteId 投票主键
      * @return 投票
      */
-    Note selectNoteByNoteId(Long noteId);
+    NoteWrapper selectNoteByNoteId(Long noteId);
 
     /**
      * 查询投票列表

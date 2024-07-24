@@ -43,8 +43,23 @@ public class NoteServiceImpl implements INoteService {
      * @return 投票
      */
     @Override
-    public Note selectNoteByNoteId(Long noteId) {
-        return noteMapper.selectNoteByNoteId(noteId);
+    public NoteWrapper selectNoteByNoteId(Long noteId) {
+        return wrapper(noteMapper.selectNoteByNoteId(noteId));
+    }
+
+    public NoteWrapper wrapper(Note note) {
+        NoteWrapper wrapper = new NoteWrapper(note);
+        String todayStr = DateUtils.parseDateToStr("yyyy-MM-dd", new Date());
+        wrapper.setTotalRealNote(redisCache.getCacheObjectOrDefault(String.format(Constants.NOTE_REAL_NOTE, wrapper.getNoteId()),0));
+        wrapper.setTotalDiamond(redisCache.getCacheObjectOrDefault(String.format(Constants.NOTE_TOTAL_DIAMOND, wrapper.getNoteId()),0));
+        wrapper.setTodayCash(redisCache.getCacheObjectOrDefault(String.format(Constants.NOTE_TODAY_DIAMOND, wrapper.getNoteId(), todayStr),0));
+        wrapper.setTodayNote(redisCache.getCacheObjectOrDefault(String.format(Constants.NOTE_TODAY_NOTE, wrapper.getNoteId(), todayStr),0));
+        wrapper.setTotalNote(
+                (Double) redisCache.getCacheObjectOrDefault(String.format(Constants.NOTE_FAKE_NOTE, wrapper.getNoteId()),0.0)
+                        +
+                        wrapper.getTotalRealNote()
+        );
+        return wrapper;
     }
 
     /**
@@ -56,19 +71,7 @@ public class NoteServiceImpl implements INoteService {
     @Override
     public List<NoteWrapper> selectNoteList(Note note) {
         return StreamUtil.of(noteMapper.selectNoteList(note))
-                .map(NoteWrapper::new)
-                .peek(wrapper -> {
-                    String todayStr = DateUtils.parseDateToStr("yyyy-MM-dd", new Date());
-                    wrapper.setTotalRealNote(redisCache.getCacheObjectOrDefault(String.format(Constants.NOTE_REAL_NOTE, wrapper.getNoteId()),0));
-                    wrapper.setTotalDiamond(redisCache.getCacheObjectOrDefault(String.format(Constants.NOTE_TOTAL_DIAMOND, wrapper.getNoteId()),0));
-                    wrapper.setTodayCash(redisCache.getCacheObjectOrDefault(String.format(Constants.NOTE_TODAY_DIAMOND, wrapper.getNoteId(), todayStr),0));
-                    wrapper.setTodayNote(redisCache.getCacheObjectOrDefault(String.format(Constants.NOTE_TODAY_NOTE, wrapper.getNoteId(), todayStr),0));
-                    wrapper.setTotalNote(
-                            (Double) redisCache.getCacheObjectOrDefault(String.format(Constants.NOTE_FAKE_NOTE, wrapper.getNoteId()),0.0)
-                                    +
-                                    wrapper.getTotalRealNote()
-                    );
-                })
+                .map(this::wrapper)
                 .collect(Collectors.toList());
     }
 
