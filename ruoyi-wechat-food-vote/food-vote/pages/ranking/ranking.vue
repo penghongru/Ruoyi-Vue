@@ -70,7 +70,6 @@
 				this.processPlayers(resPlayers.rows);
 			},
 			processPlayers(players) {
-
 				let data = players.sort((a, b) => b.fakeNote - a.fakeNote);
 				for (let i = 0; i < data.length; i++) {
 					let TotalPlayerVotes = 0
