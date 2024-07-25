@@ -1,10 +1,10 @@
 "use strict";
 // 变量可自行添加修改
 export default { //存放变量的容器
-	appid: 'wxf321a474573eb7a0',
-	// baseUrl: 'https://www.hkcartocn.com/prod-api/app'
-	baseUrl: 'http://localhost:8080'
-	//baseUrl: 'http://47.113.126.26:8080'
+	appid: 'wxa4f0bceb77a32895',
+	baseUrl: 'http://tongchengnewss.com/prod-api'
+	//baseUrl: 'http://localhost:8080'
+	//baseUrl: 'http://47.115.57.62:8080'
 }
 /**
  *    appid : 		小程序appid

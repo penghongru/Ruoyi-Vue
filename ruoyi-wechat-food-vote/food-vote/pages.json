@@ -1,5 +1,5 @@
 {
-	"pages": [ //pages数组中第一项表示应用启动页，参考：https://uniapp.dcloud.io/collocation/pages
+	"pages": [
 		{
 			"path": "pages/index/index",
 			"style": {
@@ -42,25 +42,33 @@
 			"style": {
 				"navigationBarTitleText": ""
 			}
+		},
+
+		{
+			"path": "pages/login/login",
+			"style": {
+				"navigationBarTitleText": ""
+			}
 		}
+
 
 
 
 	],
 	"tabBar": {
-		"color": "#7A7E83", // tab 上的文字默认颜色
-		"selectedColor": "#e43d33", // tab 上的文字选中时的颜色
-		"borderStyle": "black", // tabbar 上边框的颜色，可选值 black/white
-		"backgroundColor": "#ffffff", // tab 的背景色
-		"fontSize": "12px", //字体大小
-		"spacing": "5px", //字体到图标的距离
-		"height": "70px", //底部高
+		"color": "#7A7E83",
+		"selectedColor": "#e43d33",
+		"borderStyle": "black",
+		"backgroundColor": "#ffffff",
+		"fontSize": "12px",
+		"spacing": "5px",
+		"height": "70px",
 
-		"list": [{ // 最少2个、最多5个 tab
-				"pagePath": "pages/index/index", // 页面路径，必须在 pages 中先定义
-				"iconPath": "static/tabbar/index.png", // 图片路径，icon 大小限制为40kb，建议尺寸为 81px * 81px
-				"selectedIconPath": "static/tabbar/index_fill.png", // 选中时的图片路径
-				"text": "首页" // tab 上按钮文字
+		"list": [{
+				"pagePath": "pages/index/index",
+				"iconPath": "static/tabbar/index.png",
+				"selectedIconPath": "static/tabbar/index_fill.png",
+				"text": "首页"
 			}, {
 				"pagePath": "pages/ranking/ranking",
 				"iconPath": "static/tabbar/Ranking.png",
@@ -85,6 +93,7 @@
 				"selectedIconPath": "static/tabbar/customer_fill.png",
 				"text": "客服"
 			}
+
 		]
 	},
 

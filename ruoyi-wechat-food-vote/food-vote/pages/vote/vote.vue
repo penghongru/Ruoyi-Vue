@@ -1,9 +1,8 @@
 <template>
 	<view class="content">
 		<view class="notice">
-			<uni-notice-bar :speed="30" background-color="#9E9E9E9E" color="#FFFFFF" opacity="0.2" scrollable show-icon
-				text="本活动由同城点评网协同全国几千家本地权威新闻媒体共同联合举办，只要是 沧州市 都可以参与，活动全程免费参加，如想报名可在链接下方处报名或者添加官方微信报名即可，如遇到海报无法打开，请联系我们工作人员重新获取！！！！！
-" />
+			<uni-notice-bar :speed="15" :text="noteList.notice" background-color="#9E9E9E9E" color="#FFFFFF"
+				opacity="0.2" scrollable show-icon />
 		</view>
 		<view class="text-area">
 
@@ -12,34 +11,25 @@
 				<swiper :duration="500" :interval="3000" autoplay="true" circular="true" easing-function="true"
 					indicator-active-color="#fff" indicator-dots='true' @change="swiperChange"
 					@transition="onSelectRotograph">
-					<!-- <swiper-item v-for="(item, index) in bannerList" :key="index">
-						<image :src="item.url"></image>
-					</swiper-item> -->
-					<swiper-item>
-						<view>22222</view>
-					</swiper-item>
-					<swiper-item>
-						<view>333333</view>
-					</swiper-item>
-					<swiper-item>
-						<view>4444444</view>
+					<swiper-item v-for="(item, index) in bannerList" :key="index">
+						<cover-image :src="item" mode="aspectFit"></cover-image>
 					</swiper-item>
 				</swiper>
 			</view>
 			<view class="Statistics">
 				<uni-row :gutter="20" style="padding-top: 2vh;">
 					<uni-col :span="8">
-						<span class="typefaceFont">3</span>
+						<span class="typefaceFont">{{playerData.playerId}}</span>
 						<br>
 						<span class="typeface">编号</span>
 					</uni-col>
 					<uni-col :span="8">
-						<span class="typefaceFont">132</span>
+						<span class="typefaceFont">{{playerData.fakeNote}}</span>
 						<br>
 						<span class="typeface">票数</span>
 					</uni-col>
 					<uni-col :span="8">
-						<span class="typefaceFont">1</span>
+						<span class="typefaceFont">{{PlayerProfile.ranking}}</span>
 						<br>
 						<span class="typeface">排名</span>
 					</uni-col>
@@ -49,11 +39,11 @@
 				<view class="information">
 					<h2>选手信息</h2>
 					<h3 class="parameterName">名称</h3>
-					<h3 class="argument">九田家烧烤熏酱</h3>
+					<h3 class="argument">{{playerData.playerName}}</h3>
 					<h3 class="parameterName">编号</h3>
-					<h3 class="argument">46号</h3>
-					<span>阜新市细河区龙泽雅苑西门西北170米</span>
-					<cover-image src="../../static/41065.jpg"></cover-image>
+					<h3 class="argument">{{playerData.playerId}}</h3>
+					<rich-text :nodes="playerData.introduce"></rich-text>
+					<cover-image :src="playerData.imgUrl" mode="heightFix"></cover-image>
 				</view>
 
 
@@ -62,7 +52,7 @@
 		</view>
 
 		<view class="footer">
-			<button type="primary">提交</button>
+			<button type="primary">投票</button>
 
 			<uni-row :gutter="50" style="margin-top: 20px;padding-bottom: 10px;">
 				<uni-col :span="4" style="color: black; margin-left: 5vw;">
@@ -70,7 +60,6 @@
 						<br>
 						<span>首页</span>
 					</view>
-
 
 				</uni-col>
 
@@ -114,43 +103,87 @@
 </template>
 
 <script>
+	import {
+		getVotingInformation,
+
+	} from '../../api/note.js'
+
+	import {
+		getPlayerInformation,
+		listPlayer
+	} from '../../api/player.js';
+	import env from '../../utils/env.js';
+	import {
+		isNull,
+		interceptString,
+		getFirstPartBeforeComma
+	} from '../../utils/verify.js'
 	export default {
 
 		data() {
 			return {
+				noteList: {
+					title: null,
+					joinStartDate: null,
+					joinEndDate: null,
+					noteStartDate: null,
+					noteEndDate: null,
+					personNoteMaxCount: null,
+					personDayNoteMaxCount: null,
+					personOneNoteMaxCount: null,
+					needSure: null,
+					notice: null,
+					introduce: null,
+					prizeSet: null,
+					sortWeight: null,
+					isAuto: null,
+					isVisible: null,
+					businessId: null,
+					businessName: null,
 
-				selIndex: "0",
+				},
+				PlayerProfile: {
+					noteId: null,
+					fakeNote: null, //票数
+					ranking: null, //排名
+					playerId: null,
+				},
 				gutter: 0,
 				nvueWidth: 730,
 				searchValue: null,
-				bannerList: [{
-						url: 'https://img-blog.csdnimg.cn/37fa214c6c744e4ba0fcb2233017c8f4.png',
-						color: 'red'
-					},
-					{
-						url: 'https://img-blog.csdnimg.cn/8717f0e8d2b64efebcdc9c506a39bd61.png',
-						color: 'green'
-					},
-					{
-						url: 'https://img-blog.csdnimg.cn/ae94ba1d709744e2a6e36eb7d981f0a9.png',
-						color: 'blue'
-					},
-					{
-						url: 'https://img-blog.csdnimg.cn/6cc01905e7e942bdadb574af1079ae15.png',
-						color: '#F0AD4E'
-					}
-				],
+				bannerList: [],
+				playerData: {},
 				backColor: '',
 			}
 		},
-		onLoad(option) {
-			let noteId = option.noteId;
-		},
-		mounted() {
-			this.backColor = this.bannerList[0].color;
+		onLoad(options) {
+			var jsonString = decodeURIComponent(options.dataObjectJson);
+			var dataObject = JSON.parse(jsonString);
+			this.votelist(dataObject)
+
 		},
 
+
 		methods: {
+
+			votelist(dataObject) {
+				this.PlayerProfile = dataObject
+				if (!isNull(dataObject.noteId)) {
+					getVotingInformation(dataObject.noteId).then(res => {
+						if (res.code === 200) {
+							this.noteList = res.data
+							this.bannerList = interceptString(res.data.banner)
+						}
+					})
+				}
+				getPlayerInformation(dataObject.playerId).then(res => {
+
+					this.playerData = res.data
+					this.playerData.imgUrl = env.baseUrl + getFirstPartBeforeComma(res.data.face)
+				})
+
+			},
+
 			//轮播图切换修改背景色
 			swiperChange(e) {
 				// const index = e.detail.current;
@@ -159,12 +192,7 @@
 			onSelectRotograph() {
 
 			},
-			// 按钮点击事件
-			menuClick(tag) {
-				// 点击序列赋值
-				this.selIndex = tag;
 
-			},
 			onNavigation(type) {
 				if (type === 1) {
 					uni.switchTab({
@@ -209,6 +237,7 @@
 
 	.notice {
 		position: sticky;
+		z-index: 100;
 		top: 0;
 	}
 
@@ -277,7 +306,7 @@
 		margin-bottom: 10px;
 	}
 
-	.playerInformation .information span {
+	.playerInformation .information rich-text {
 		color: #8f8f94;
 
 	}
