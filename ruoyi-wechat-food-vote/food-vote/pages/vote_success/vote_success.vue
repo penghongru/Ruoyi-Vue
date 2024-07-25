@@ -28,9 +28,7 @@
 						<br>
 						<span>首页</span>
 					</view>
-
 				</uni-col>
-
 				<uni-col :span="4" style="color: black;margin-left: 2vw;">
 					<view @click="onNavigation(2)">
 						<text class="iconfont icon-mn_paiming" style="font-size: 30px;"></text>
