@@ -108,6 +108,7 @@ public class GwCompanyDetailServiceImpl implements IGwCompanyDetailService {
 
     @Override
     public Map<String, Object> sumTotal(GwCompanyDetail gwCompanyDetail) {
+        gwCompanyDetail.setAudit("2");
         return ImmutableMap.of(
                 "receive", Optional.ofNullable(gwCompanyDetailMapper.sumReceive(gwCompanyDetail)).orElse(0.0),
                 "pay", Optional.ofNullable(gwCompanyDetailMapper.sumPay(gwCompanyDetail)).orElse(0.0)

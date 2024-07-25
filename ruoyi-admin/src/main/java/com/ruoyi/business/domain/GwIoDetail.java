@@ -49,7 +49,7 @@ public class GwIoDetail extends BaseEntity {
 
     @Excel(name = "金额")
     @ApiModelProperty(value = "金额")
-    private Long amount;
+    private Double amount;
 
     @Excel(name = "凭证/发票")
     @ApiModelProperty(value = "凭证/发票")
@@ -116,11 +116,12 @@ public class GwIoDetail extends BaseEntity {
     public Date getRecordDate() {
         return recordDate;
     }
-    public void setAmount(Long amount) {
+
+    public void setAmount(Double amount) {
         this.amount = amount;
     }
 
-    public Long getAmount() {
+    public Double getAmount() {
         return amount;
     }
     public void setAppend(String append) {

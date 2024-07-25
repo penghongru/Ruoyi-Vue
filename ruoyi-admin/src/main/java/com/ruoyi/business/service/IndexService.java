@@ -164,16 +164,8 @@ public class IndexService {
                 .filter(detail -> "0".equals(detail.getType()))
                 .mapToDouble(GwIoDetail::getAmount)
                 .sum();
-        double detailPay = StreamUtil.of(details)
-                .filter(detail -> "1".equals(detail.getType()))
-                .mapToDouble(GwIoDetail::getAmount)
-                .sum();
         double depositReceive = StreamUtil.of(deposits)
                 .filter(deposit -> "0".equals(deposit.getType()))
-                .mapToDouble(GwDeposit::getAmount)
-                .sum();
-        double depositPay = StreamUtil.of(deposits)
-                .filter(deposit -> "1".equals(deposit.getType()))
                 .mapToDouble(GwDeposit::getAmount)
                 .sum();
         double customerReceive = StreamUtil.of(details)
@@ -198,8 +190,8 @@ public class IndexService {
                 .sum();
         return ImmutableMap.of(
                 "statistics", ImmutableMap.of(
-                        "sales", detailReceive - detailPay,
-                        "deposit", depositReceive - depositPay,
+                        "sales", detailReceive,
+                        "deposit", depositReceive,
                         "customer", ImmutableMap.of(
                                 "pay", customerPay,
                                 "receive", customerReceive
