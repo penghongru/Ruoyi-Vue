@@ -46,13 +46,12 @@
 					<cover-image :src="playerData.imgUrl" mode="heightFix"></cover-image>
 				</view>
 
-
 			</view>
 
 		</view>
 
 		<view class="footer">
-			<button type="primary" @click="onVoteClick">投票</button>
+			<button style="background-color:#E54D42 ;" type="primary" @click="onVoteClick">投票</button>
 
 			<uni-row :gutter="50" style="margin-top: 20px;padding-bottom: 10px;">
 				<uni-col :span="4" style="color: black; margin-left: 5vw;">
@@ -112,7 +111,9 @@
 		getPlayerInformation,
 		listPlayer
 	} from '../../api/player.js';
-import { addRecord } from '../../api/record.js';
+	import {
+		addRecord
+	} from '../../api/record.js';
 	import env from '../../utils/env.js';
 	import {
 		isNull,
@@ -155,12 +156,13 @@ import { addRecord } from '../../api/record.js';
 				bannerList: [],
 				playerData: {},
 				backColor: '',
+				dataObject: {},
 			}
 		},
 		onLoad(options) {
 			var jsonString = decodeURIComponent(options.dataObjectJson);
-			var dataObject = JSON.parse(jsonString);
-			this.votelist(dataObject)
+			this.dataObject = JSON.parse(jsonString);
+			this.votelist(this.dataObject)
 
 		},
 
@@ -171,7 +173,8 @@ import { addRecord } from '../../api/record.js';
 				addRecord({
 					playerId: this.playerData.playerId,
 					noteId: this.playerData.noteId,
-					playerName: this.playerData.playerName
+					playerName: this.playerData.playerName,
+					customerId: this.dataObject.customerId,
 				}).then(res => {
 					console.log(res)
 					uni.navigateTo({

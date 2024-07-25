@@ -13,7 +13,7 @@
 </template>
 <script>
 	import env from '../../utils/env.js';
-	import 'url-search-params-polyfill';
+	// import 'url-search-params-polyfill';
 	import {
 		setToken,
 		getToken
