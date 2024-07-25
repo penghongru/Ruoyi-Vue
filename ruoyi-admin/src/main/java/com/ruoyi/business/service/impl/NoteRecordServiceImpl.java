@@ -64,6 +64,8 @@ public class NoteRecordServiceImpl implements INoteRecordService {
      */
     @Override
     public int insertNoteRecord(NoteRecord noteRecord) {
+        noteRecord.setCustomerId(SecurityUtils.getUserId());
+        noteRecord.setNoteName(noteMapper.selectNoteByNoteId(noteRecord.getNoteId()).getTitle());
         // 检查投票是否有效
         checkNoteAble(noteRecord);
         // 缓存选手投票信息

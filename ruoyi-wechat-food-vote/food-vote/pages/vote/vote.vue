@@ -52,7 +52,7 @@
 		</view>
 
 		<view class="footer">
-			<button type="primary">投票</button>
+			<button type="primary" @click="onVoteClick">投票</button>
 
 			<uni-row :gutter="50" style="margin-top: 20px;padding-bottom: 10px;">
 				<uni-col :span="4" style="color: black; margin-left: 5vw;">
@@ -112,6 +112,7 @@
 		getPlayerInformation,
 		listPlayer
 	} from '../../api/player.js';
+import { addRecord } from '../../api/record.js';
 	import env from '../../utils/env.js';
 	import {
 		isNull,
@@ -165,6 +166,19 @@
 
 
 		methods: {
+			onVoteClick() {
+				console.log(this.playerData);
+				addRecord({
+					playerId: this.playerData.playerId,
+					noteId: this.playerData.noteId,
+					playerName: this.playerData.playerName
+				}).then(res => {
+					console.log(res)
+					uni.navigateTo({
+						url: '/pages/vote_success/vote_success'
+					})
+				})
+			},
 
 			votelist(dataObject) {
 				this.PlayerProfile = dataObject
