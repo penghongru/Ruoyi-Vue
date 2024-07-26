@@ -322,7 +322,7 @@
 					return;
 				}
 				getUserInfo().then(res => {
-					console.log('用户信息res', res);
+
 					let userId = res.data.userId
 					var dataObject = {
 						noteId: player.noteId,
