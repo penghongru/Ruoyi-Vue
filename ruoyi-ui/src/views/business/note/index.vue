@@ -106,6 +106,54 @@
         >导出
         </el-button>
       </el-col>
+      <el-col :span="1.5">
+        <el-button
+          v-hasPermi="['business:note:add']"
+          size="mini"
+          @click="timeQuery('0')"
+        >所有
+        </el-button>
+      </el-col>
+      <el-col :span="1.5">
+        <el-button
+          v-hasPermi="['business:note:add']"
+          size="mini"
+          @click="timeQuery('1')"
+        >未开始
+        </el-button>
+      </el-col>
+      <el-col :span="1.5">
+        <el-button
+          v-hasPermi="['business:note:add']"
+          size="mini"
+          @click="timeQuery('2')"
+        >进行中
+        </el-button>
+      </el-col>
+      <el-col :span="1.5">
+        <el-button
+          v-hasPermi="['business:note:add']"
+          size="mini"
+          @click="timeQuery('3')"
+        >已结束
+        </el-button>
+      </el-col>
+      <el-col :span="1.5">
+        <el-button
+          v-hasPermi="['business:note:add']"
+          size="mini"
+          @click="timeQuery('4')"
+        >今日开始
+        </el-button>
+      </el-col>
+      <el-col :span="1.5">
+        <el-button
+          v-hasPermi="['business:note:add']"
+          size="mini"
+          @click="timeQuery('5')"
+        >今日结束
+        </el-button>
+      </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
@@ -406,9 +454,7 @@
                 <el-input v-model="form.businessName" placeholder="请选择业务员名称" readonly/>
               </div>
             </el-form-item>
-<!--            <el-form-item label="业务员" prop="businessName">-->
-<!--              <el-input v-model="form.businessName" placeholder="请输入业务员名称"/>-->
-<!--            </el-form-item>-->
+
           </el-col>
         </el-row>
       </el-form>
@@ -439,7 +485,7 @@
 import {listNote, getNote, delNote, addNote, updateNote} from "@/api/business/note";
 import User from "@/views/system/user/index.vue";
 import vueQr from 'vue-qr'
-import {getNowDate} from "@/utils/ruoyi";
+
 export default {
   name: "Note",
   components: {User,vueQr},
@@ -455,7 +501,7 @@ export default {
 
     return {
       downloadData: {
-        // url: 'https://www.baidu.com/',   // 扫码访问的链接地址
+
         url: '',
         linkAddress:null,
       },
@@ -493,6 +539,7 @@ export default {
         pageSize: 10,
         banner: null,
         title: null,
+        dateType:null,
         joinStartDate: null,
         joinEndDate: null,
         noteStartDate: null,
@@ -538,15 +585,38 @@ export default {
         let min=Math.min(...bb);
         this.minSortWeight = min
         // console.log('投票列表max',min)
-        // console.log('投票列表',response.rows)
+         console.log('投票列表',response.rows)
         this.noteList =  this.getRegistrationStatus(noteList)
         this.total = response.total;
         this.loading = false;
       });
     },
 
+    timeQuery(actions){
+      if (actions==='1'){
+        this.queryParams.dateType = '1'
+
+      }else if (actions==='2'){
+        this.queryParams.dateType = '2'
+
+      }else if (actions==='3'){
+        this.queryParams.dateType = '3'
+
+      }else if (actions==='4'){
+        this.queryParams.dateType = '4'
+
+      }else if (actions==='5'){
+        this.queryParams.dateType = '5'
+
+      }
+      else {
+        this.queryParams.dateType = null
+      }
+      this.getList()
+    },
+
     getRegistrationStatus(data){
-      //registrationStatus 1/投票已结束,2/投票进行时.3/投票未开始
+      //registrationStatus 1/投票已结束,2/投票进行时.3/投票未开始 ,4/投票今天开始,5/投票今天结束
       let noteList = data
       let nDate =  new Date().getTime();
       for (let i = 0; i <noteList.length ; i++) {
@@ -582,6 +652,7 @@ export default {
         joinEndDate: null,
         noteStartDate: null,
         noteEndDate: null,
+        dateType:null,
         personNoteMaxCount: null,
         personDayNoteMaxCount: null,
         personOneNoteMaxCount: null,
