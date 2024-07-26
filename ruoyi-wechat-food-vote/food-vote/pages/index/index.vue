@@ -128,6 +128,10 @@
 		listPlayer
 	} from '../../api/player.js';
 
+	import {
+		getUserInfo
+	} from '../../api/user.js'
+
 	export default {
 		data() {
 			return {
@@ -174,7 +178,11 @@
 		onLoad() {
 			const urlParams = new URLSearchParams(window.location.search);
 			const noteIdValue = urlParams.get('noteId');
-			this.getPageview(noteIdValue)
+			if (!isNull(noteIdValue)) {
+				uni.setStorageSync('noteId', noteIdValue)
+			}
+			this.getPageview()
+
 		},
 		onShow() {
 			this.extractNoteIdFromUrl();
@@ -261,7 +269,8 @@
 
 			},
 
-			getPageview(noteId) {
+			getPageview() {
+				let noteId = uni.getStorageSync('noteId')
 				getView(noteId).then(res => {
 					this.viewPages = res.data
 
@@ -305,22 +314,30 @@
 				});
 			},
 			onPlayerVote(player, index) {
+
 				if (!uni.getStorageSync('token')) {
 					uni.navigateTo({
 						url: "/pages/login/login",
 					});
 					return;
 				}
-				var dataObject = {
-					noteId: player.noteId,
-					playerId: player.playerId,
-					fakeNote: player.fakeNote,
-					ranking: player.ranking,
-				};
-				var dataObjectJson = JSON.stringify(dataObject);
-				uni.navigateTo({
-					url: "/pages/vote/vote?dataObjectJson=" + encodeURIComponent(dataObjectJson),
-				});
+				getUserInfo().then(res => {
+					console.log('用户信息res', res);
+					let userId = res.data.userId
+					var dataObject = {
+						noteId: player.noteId,
+						playerId: player.playerId,
+						fakeNote: player.fakeNote,
+						ranking: player.ranking,
+						customerId: userId,
+					};
+					uni.setStorageSync('wxOpenId', res.data.wxOpenId)
+					var dataObjectJson = JSON.stringify(dataObject);
+					uni.navigateTo({
+						url: "/pages/vote/vote?dataObjectJson=" + encodeURIComponent(dataObjectJson),
+					});
+				})
+
 			},
 
 			formatRichText(html) { // 富文本内容格式化

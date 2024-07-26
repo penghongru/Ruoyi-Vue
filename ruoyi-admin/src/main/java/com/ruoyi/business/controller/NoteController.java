@@ -5,6 +5,7 @@ import java.util.List;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 
+import com.ruoyi.business.domain.NoteQuery;
 import com.ruoyi.business.domain.wrapper.NoteWrapper;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -57,7 +58,7 @@ public class NoteController extends BaseController {
     @ApiOperation("查询投票列表")
     @PreAuthorize("@ss.hasPermi('business:note:list')")
     @GetMapping("/list")
-    public TableDataInfo list(Note note) {
+    public TableDataInfo list(NoteQuery note) {
         startPage();
         List<NoteWrapper> list = noteService.selectNoteList(note);
         return getDataTable(list);
@@ -67,7 +68,7 @@ public class NoteController extends BaseController {
     @PreAuthorize("@ss.hasPermi('business:note:export')")
     @Log(title = "投票", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
-    public void export(HttpServletResponse response, Note note) {
+    public void export(HttpServletResponse response, NoteQuery note) {
         List<NoteWrapper> list = noteService.selectNoteList(note);
         ExcelUtil<NoteWrapper> util = new ExcelUtil<NoteWrapper>(NoteWrapper.class);
         util.exportExcel(response, list, "投票数据");

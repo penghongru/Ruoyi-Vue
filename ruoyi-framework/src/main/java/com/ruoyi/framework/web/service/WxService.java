@@ -35,11 +35,13 @@ public class WxService {
      */
     public WxWebAccessTokenResponse getAccessTokenByWebCode(String code) {
         String url = "https://api.weixin.qq.com/sns/oauth2/access_token?appid={appId}&secret={appSecret}&code={code}&grant_type=authorization_code";
-        return restTemplate.getForObject(url, WxWebAccessTokenResponse.class, ImmutableMap.of(
+        String forObject = restTemplate.getForObject(url, String.class, ImmutableMap.of(
                 "appId", wxAppId,
                 "appSecret", wxAppSecret,
                 "code", code
         ));
+        LOGGER.info("获取 accessToken: {}",forObject);
+        return JSONObject.parseObject(forObject, WxWebAccessTokenResponse.class);
     }
 
     /**
@@ -50,10 +52,11 @@ public class WxService {
      */
     public WxWebUserInfoResponse getWxWebUserInfoByWebAccessToken(WxWebAccessTokenResponse response) {
         String url = "https://api.weixin.qq.com/sns/userinfo?access_token={accessToken}&openid={openId}&lang=zh_CN";
-        return restTemplate.getForObject(url, WxWebUserInfoResponse.class, ImmutableMap.of(
+        String forObject = restTemplate.getForObject(url, String.class, ImmutableMap.of(
                 "accessToken", response.getAccess_token(),
                 "openId", response.getOpenid()
         ));
+        return JSONObject.parseObject(forObject, WxWebUserInfoResponse.class);
     }
 
     /**
@@ -71,6 +74,7 @@ public class WxService {
         if (StringUtils.isNotEmpty(infoByAccessToken.getErrcode())) {
             throw new ServiceException(String.format("获取用户信息失败: errorCode: %s, errorMsg: %s", infoByAccessToken.getErrcode(), infoByAccessToken.getErrmsg()));
         }
+        infoByAccessToken.setOpenid(tokenByWebCode.getOpenid());
         return infoByAccessToken;
     }
 

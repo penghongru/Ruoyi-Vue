@@ -4,6 +4,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import com.ruoyi.business.domain.NoteQuery;
 import com.ruoyi.business.domain.NoteRecord;
 import com.ruoyi.business.domain.Player;
 import com.ruoyi.business.domain.wrapper.NoteWrapper;
@@ -69,7 +70,7 @@ public class NoteServiceImpl implements INoteService {
      * @return 投票
      */
     @Override
-    public List<NoteWrapper> selectNoteList(Note note) {
+    public List<NoteWrapper> selectNoteList(NoteQuery note) {
         return StreamUtil.of(noteMapper.selectNoteList(note))
                 .map(this::wrapper)
                 .collect(Collectors.toList());

@@ -64,7 +64,6 @@ public class NoteRecordServiceImpl implements INoteRecordService {
      */
     @Override
     public int insertNoteRecord(NoteRecord noteRecord) {
-        noteRecord.setCustomerId(SecurityUtils.getUserId());
         noteRecord.setNoteName(noteMapper.selectNoteByNoteId(noteRecord.getNoteId()).getTitle());
         // 检查投票是否有效
         checkNoteAble(noteRecord);
@@ -86,19 +85,19 @@ public class NoteRecordServiceImpl implements INoteRecordService {
         }
         Long userId = SecurityUtils.getUserId();
         String userNoteCountKey = String.format(Constants.USER_NOTE_COUNT, noteId, userId);
-        long userNoteCount = redisCache.getCacheObjectOrDefault(userNoteCountKey,0);
+        Long userNoteCount = redisCache.getCacheObjectOrDefault(userNoteCountKey,0L);
         if (userNoteCount == note.getPersonNoteMaxCount()) {
             throw new ServiceException("您的达到投票上限, 无法继续投票");
         }
         String todayStr = DateUtils.parseDateToStr("yyyy-MM-dd",nowDate);
         String userDayNoteCountKey = String.format(Constants.USER_DAY_NOTE_COUNT, noteId, userId, todayStr);
-        long userDayNoteCount = redisCache.getCacheObjectOrDefault(userDayNoteCountKey,0);
+        Long userDayNoteCount = redisCache.getCacheObjectOrDefault(userDayNoteCountKey,0L);
         if (userDayNoteCount == note.getPersonDayNoteMaxCount()) {
             throw new ServiceException("已达到该活动今日投票上限");
         }
         Long playerId = noteRecord.getPlayerId();
         String userPlayerNoteCountKey = String.format(Constants.USER_PLAY_NOTE_COUNT, noteId, userId, playerId);
-        long userPlayerNoteCount = redisCache.getCacheObjectOrDefault(userPlayerNoteCountKey,0);
+        Long userPlayerNoteCount = redisCache.getCacheObjectOrDefault(userPlayerNoteCountKey,0L);
         if (userPlayerNoteCount == note.getPersonOneNoteMaxCount()) {
             throw new ServiceException("已达到该选手的投票上限");
         }

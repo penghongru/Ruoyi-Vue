@@ -32,22 +32,22 @@ public class Note extends BaseEntity {
     private String title;
 
     @JsonFormat(pattern = "yyyy-MM-dd")
-    @Excel(name = "报名开始时间", width = 30, dateFormat = "yyyy-MM-dd")
+    @Excel(name = "报名开始时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
     @ApiModelProperty(value = "报名开始时间")
     private Date joinStartDate;
 
     @JsonFormat(pattern = "yyyy-MM-dd")
-    @Excel(name = "报名结束时间", width = 30, dateFormat = "yyyy-MM-dd")
+    @Excel(name = "报名结束时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
     @ApiModelProperty(value = "报名结束时间")
     private Date joinEndDate;
 
     @JsonFormat(pattern = "yyyy-MM-dd")
-    @Excel(name = "投票开始时间", width = 30, dateFormat = "yyyy-MM-dd")
+    @Excel(name = "投票开始时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
     @ApiModelProperty(value = "投票开始时间")
     private Date noteStartDate;
 
     @JsonFormat(pattern = "yyyy-MM-dd")
-    @Excel(name = "投票结束时间", width = 30, dateFormat = "yyyy-MM-dd")
+    @Excel(name = "投票结束时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
     @ApiModelProperty(value = "投票结束时间")
     private Date noteEndDate;
 

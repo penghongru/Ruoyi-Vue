@@ -2,9 +2,12 @@ package com.ruoyi.web.controller.system;
 
 import com.ruoyi.business.domain.NoteRecord;
 import com.ruoyi.business.service.INoteRecordService;
+import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
+import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.utils.RequestUtil;
 import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.system.mapper.SysUserMapper;
 import com.ruoyi.web.service.WxPayService;
 import com.wechat.pay.java.core.notification.NotificationParser;
 import com.wechat.pay.java.service.partnerpayments.jsapi.model.Transaction;
@@ -25,22 +28,25 @@ import javax.servlet.http.HttpServletResponse;
 import java.io.InputStream;
 import java.math.BigDecimal;
 import java.util.Map;
+import java.util.UUID;
 
 @Api(tags = "微信支付接口" )
 @RestController
 @RequestMapping("/wx/pay" )
-public class WxPayController {
+public class WxPayController  extends BaseController {
     private static final Logger LOGGER = LoggerFactory.getLogger(WxPayController.class);
     @Resource
     private WxPayService wxPayService;
     @Resource
     private INoteRecordService recordService;
+    @Resource
+    private SysUserMapper sysUserMapper;
 
     @ApiOperation("创建预支付订单" )
     @PostMapping("/prepay" )
     public Object prepay(@RequestBody Map<String, Object> params) throws Exception {
-        String openId = "xxxx";
-        String orderID = String.valueOf(params.get("orderID" ));
+        String openId = String.valueOf(params.get("wxOpenId"));
+        String orderID = UUID.randomUUID().toString().replace("-", "");
         BigDecimal payAmount = new BigDecimal(String.valueOf(params.get("payAmount" )));
         String payDes = "支付测试";
         return wxPayService.getPreparePayInfo(openId, orderID, payAmount, payDes);

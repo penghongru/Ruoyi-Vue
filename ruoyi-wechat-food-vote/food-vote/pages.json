@@ -1,6 +1,5 @@
 {
-	"pages": [
-		{
+	"pages": [{
 			"path": "pages/index/index",
 			"style": {
 				"navigationBarTitleText": "首页"
@@ -39,6 +38,12 @@
 		},
 		{
 			"path": "pages/vote/vote",
+			"style": {
+				"navigationBarTitleText": ""
+			}
+		},
+		{
+			"path": "pages/vote_success/vote_success",
 			"style": {
 				"navigationBarTitleText": ""
 			}

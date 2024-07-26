@@ -80,6 +80,21 @@
             <if test="isVisible != null  and isVisible != ''">and is_visible = #{isVisible}</if>
             <if test="businessId != null ">and business_id = #{businessId}</if>
             <if test="businessName != null  and businessName != ''">and business_name like concat('%', #{businessName}, '%')</if>
+            <if test="dateType == '1'">
+                and join_start_date &gt; now()
+            </if>
+            <if test="dateType == '2'">
+                and join_start_date &gt; now() and join_end_date &lt; now()
+            </if>
+            <if test="dateType == '3'">
+                and join_end_date &lt; now()
+            </if>
+            <if test="dateType == '4'">
+                and date_format(join_start_date, '%Y-%m-%d') == date_format(now(),'%Y-%m-%d')
+            </if>
+            <if test="dateType == '5'">
+                and date_format(join_start_date, '%Y-%m-%d') == date_format(now(),'%Y-%m-%d')
+            </if>
         </where>
         order by sort_weight,create_time desc
     </select>

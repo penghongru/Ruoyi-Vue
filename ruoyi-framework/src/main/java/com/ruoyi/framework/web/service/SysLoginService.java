@@ -206,6 +206,8 @@ public class SysLoginService {
             }
         }
         LoginUser loginUser = new LoginUser(sysUser, SetUtils.emptySet());
-        return tokenService.createToken(loginUser);
+        String token = tokenService.createToken(loginUser);
+        tokenService.refreshToken(loginUser);
+        return token;
     }
 }

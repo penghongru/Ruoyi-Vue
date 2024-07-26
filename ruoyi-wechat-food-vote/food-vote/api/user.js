@@ -53,3 +53,11 @@ export function getConfig(configId) {
 		method: 'get'
 	})
 }
+
+// 查询用户个人信息
+export function getUserInfo() {
+	return request({
+		url: '/system/user/profile',
+		method: 'get'
+	})
+}
