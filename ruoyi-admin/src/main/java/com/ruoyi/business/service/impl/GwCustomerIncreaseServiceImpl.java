@@ -107,6 +107,7 @@ public class GwCustomerIncreaseServiceImpl implements IGwCustomerIncreaseService
 
     @Override
     public Integer sumIncreaseTotal(GwCustomerIncrease gwCustomerIncrease) {
+        gwCustomerIncrease.setAudit("2");
         return Optional.ofNullable(gwCustomerIncreaseMapper.sumIncreaseTotal(gwCustomerIncrease)).orElse(0);
     }
 }
