@@ -50,7 +50,12 @@
             <if test="areaName != null  and areaName != ''">and area_name like concat('%', #{areaName}, '%')</if>
             <if test="storeName != null  and storeName != ''">and store_name like concat('%', #{storeName}, '%')</if>
             <if test="type != null  and type != ''">and type = #{type}</if>
-            <if test="params.beginStorageDate != null and params.beginStorageDate != '' and params.endStorageDate != null and params.endStorageDate != ''">and storage_date between #{params.beginStorageDate} and #{params.endStorageDate}</if>
+            <if test="params.beginStorageDate != null">
+                and storage_date &gt;= #{params.beginStorageDate}
+            </if>
+            <if test="params.endStorageDate != null">
+                and storage_date &lt;= #{params.endStorageDate != null}
+            </if>
             <if test="amount != null ">and amount = #{amount}</if>
             <if test="append != null  and append != ''">and append = #{append}</if>
             <if test="detail != null  and detail != ''">and detail = #{detail}</if>
@@ -70,7 +75,12 @@
         <if test="provinceName != null  and provinceName != ''">and province_name like concat('%', #{provinceName}, '%')</if>
         <if test="areaName != null  and areaName != ''">and area_name like concat('%', #{areaName}, '%')</if>
         <if test="storeName != null  and storeName != ''">and store_name like concat('%', #{storeName}, '%')</if>
-        <if test="params.beginStorageDate != null and params.beginStorageDate != '' and params.endStorageDate != null and params.endStorageDate != ''">and storage_date between #{params.beginStorageDate} and #{params.endStorageDate}</if>
+        <if test="params.beginStorageDate != null">
+            and storage_date &gt;= #{params.beginStorageDate}
+        </if>
+        <if test="params.endStorageDate != null">
+            and storage_date &lt;= #{params.endStorageDate != null}
+        </if>
         <if test="amount != null ">and amount = #{amount}</if>
         <if test="append != null  and append != ''">and append = #{append}</if>
         <if test="detail != null  and detail != ''">and detail = #{detail}</if>
@@ -83,7 +93,12 @@
         <if test="provinceName != null  and provinceName != ''">and province_name like concat('%', #{provinceName}, '%')</if>
         <if test="areaName != null  and areaName != ''">and area_name like concat('%', #{areaName}, '%')</if>
         <if test="storeName != null  and storeName != ''">and store_name like concat('%', #{storeName}, '%')</if>
-        <if test="params.beginStorageDate != null and params.beginStorageDate != '' and params.endStorageDate != null and params.endStorageDate != ''">and storage_date between #{params.beginStorageDate} and #{params.endStorageDate}</if>
+        <if test="params.beginStorageDate != null">
+            and storage_date &gt;= #{params.beginStorageDate}
+        </if>
+        <if test="params.endStorageDate != null">
+            and storage_date &lt;= #{params.endStorageDate != null}
+        </if>
         <if test="amount != null ">and amount = #{amount}</if>
         <if test="append != null  and append != ''">and append = #{append}</if>
         <if test="detail != null  and detail != ''">and detail = #{detail}</if>

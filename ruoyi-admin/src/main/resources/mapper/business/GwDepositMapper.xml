@@ -58,9 +58,14 @@
             <if test="reportPerson != null  and reportPerson != ''">and report_person = #{reportPerson}</if>
             <if test="audit != null  and audit != ''">and audit = #{audit}</if>
             <if test="provinceManage != null  and provinceManage != ''">and province_manage = #{provinceManage}</if>
-            <if test="params.beginRecordDate != null">and record_date &gt; #{params.beginRecordDate}</if>
-            <if test="params.endRecordDate != null">and record_date &lt; #{params.endRecordDate}</if>
-            <if test="params.beginCreateTime != null and params.beginCreateTime != '' and params.endCreateTime != null and params.endCreateTime != ''">and record_date between #{params.beginCreateTime} and #{params.endCreateTime}</if>
+            <if test="params.beginRecordDate != null">and record_date &gt;= #{params.beginRecordDate}</if>
+            <if test="params.endRecordDate != null">and record_date &lt;= #{params.endRecordDate}</if>
+            <if test="params.beginCreateTime != null">
+                and record_date &gt;= #{params.beginCreateTime}
+            </if>
+            <if test="params.endCreateTime != null">
+                and record_date &lt;= #{params.endCreateTime}
+            </if>
         </where>
         order by record_date desc
     </select>

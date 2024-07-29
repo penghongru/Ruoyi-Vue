@@ -37,24 +37,8 @@ public class IndexService {
 
     public Map<String, Object> info(IndexQuery query) {
         LocalDate today = LocalDate.now();
-        GwIoDetail detailQuery = new GwIoDetail();
-        detailQuery.setProvinceName(query.getProvinceName());
-        detailQuery.setAreaName(query.getAreaName());
-        detailQuery.setStoreName(query.getStoreName());
-        detailQuery.setAudit("2");
-        detailQuery.getParams().put("beginCreateTime", DateUtils.parseDateToStr("yyyy-MM-dd hh:mm:ss", query.getStart()));
-        detailQuery.getParams().put("endCreateTime", DateUtils.parseDateToStr("yyyy-MM-dd hh:mm:ss", query.getEnd()));
-        List<GwIoDetail> details = gwIoDetailMapper.selectGwIoDetailList(detailQuery);
-        GwDeposit depositQuery = new GwDeposit();
-        depositQuery.setProvinceName(query.getProvinceName());
-        depositQuery.setAreaName(query.getAreaName());
-        depositQuery.setStoreName(query.getStoreName());
-        depositQuery.setAudit("2");
-        depositQuery.getParams().put("beginCreateTime", DateUtils.parseDateToStr("yyyy-MM-dd hh:mm:ss", query.getStart()));
-        depositQuery.getParams().put("endCreateTime", DateUtils.parseDateToStr("yyyy-MM-dd hh:mm:ss", query.getEnd()));
-        List<GwDeposit> deposits = gwDepositMapper.selectGwDepositList(depositQuery);
         Map<String, Object> result = new HashMap<>();
-        result.putAll(staticsHead(deposits, details));
+        result.putAll(staticsHead(query));
         result.putAll(staticsChartData(query));
         result.putAll(auditStatistics(query));
         return result;
@@ -137,8 +121,8 @@ public class IndexService {
         increaseQuery.setAreaName(query.getAreaName());
         increaseQuery.setStoreName(query.getStoreName());
         increaseQuery.setAudit("2");
-        increaseQuery.getParams().put("beginCreateTime", DateUtils.parseDateToStr("yyyy-MM-dd hh:mm:ss", start));
-        increaseQuery.getParams().put("endCreateTime", DateUtils.parseDateToStr("yyyy-MM-dd hh:mm:ss", end));
+        increaseQuery.getParams().put("beginCreateTime", getDayStart(start));
+        increaseQuery.getParams().put("endCreateTime", getDayEnd(end));
         return StreamUtil.of(gwCustomerIncreaseMapper.selectGwCustomerIncreaseList(increaseQuery))
                 .mapToDouble(GwCustomerIncrease::getIncreaseCount)
                 .sum();
@@ -149,8 +133,8 @@ public class IndexService {
         detailQuery.setProvinceName(query.getProvinceName());
         detailQuery.setAreaName(query.getAreaName());
         detailQuery.setStoreName(query.getStoreName());
-        detailQuery.getParams().put("beginCreateTime", DateUtils.parseDateToStr("yyyy-MM-dd hh:mm:ss", start));
-        detailQuery.getParams().put("endCreateTime", DateUtils.parseDateToStr("yyyy-MM-dd hh:mm:ss", end));
+        detailQuery.getParams().put("beginCreateTime", getDayStart(start));
+        detailQuery.getParams().put("endCreateTime", getDayEnd(end));
         detailQuery.setAudit("2");
         detailQuery.setType("0");
         return StreamUtil.of(gwIoDetailMapper.selectGwIoDetailList(detailQuery))
@@ -159,7 +143,23 @@ public class IndexService {
     }
 
 
-    public Map<String, Object> staticsHead(List<GwDeposit> deposits, List<GwIoDetail> details) {
+    public Map<String, Object> staticsHead(IndexQuery query) {
+        GwIoDetail detailQuery = new GwIoDetail();
+        detailQuery.setProvinceName(query.getProvinceName());
+        detailQuery.setAreaName(query.getAreaName());
+        detailQuery.setStoreName(query.getStoreName());
+        detailQuery.setAudit("2");
+        detailQuery.getParams().put("beginRecordDate", getDayStart(query.getStart()));
+        detailQuery.getParams().put("endRecordDate", getDayEnd(query.getEnd()));
+        List<GwIoDetail> details = gwIoDetailMapper.selectGwIoDetailList(detailQuery);
+        GwDeposit depositQuery = new GwDeposit();
+        depositQuery.setProvinceName(query.getProvinceName());
+        depositQuery.setAreaName(query.getAreaName());
+        depositQuery.setStoreName(query.getStoreName());
+        depositQuery.setAudit("2");
+        depositQuery.getParams().put("beginRecordDate", getDayStart(query.getStart()));
+        depositQuery.getParams().put("endRecordDate", getDayEnd(query.getEnd()));
+        List<GwDeposit> deposits = gwDepositMapper.selectGwDepositList(depositQuery);
         double detailReceive = StreamUtil.of(details)
                 .filter(detail -> "0".equals(detail.getType()))
                 .mapToDouble(GwIoDetail::getAmount)
@@ -190,17 +190,25 @@ public class IndexService {
                 .sum();
         return ImmutableMap.of(
                 "statistics", ImmutableMap.of(
-                        "sales", detailReceive,
-                        "deposit", depositReceive,
+                        "sales", String.format("%.2f", detailReceive),
+                        "deposit", String.format("%.2f", depositReceive),
                         "customer", ImmutableMap.of(
-                                "pay", customerPay,
-                                "receive", customerReceive
+                                "pay", String.format("%.2f", customerPay),
+                                "receive", String.format("%.2f", customerReceive)
                         ),
                         "delivery", ImmutableMap.of(
-                                "pay", deliveryPay,
-                                "receive", deliveryReceive
+                                "pay", String.format("%.2f", deliveryPay),
+                                "receive", String.format("%.2f", deliveryReceive)
                         )
                 ));
+    }
+
+    private String getDayStart(Date date) {
+        return DateUtils.parseDateToStr("yyyy-MM-dd", date) + " 00:00:00";
+    }
+
+    private String getDayEnd(Date date) {
+        return DateUtils.parseDateToStr("yyyy-MM-dd", date) + " 23:59:59";
     }
 
 }
