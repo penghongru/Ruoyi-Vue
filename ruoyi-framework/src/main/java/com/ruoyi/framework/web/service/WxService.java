@@ -26,7 +26,7 @@ public class WxService {
     private ISysConfigService configService;
 
     public PublicSettle getPublicSettle() {
-        return JSONObject.parseObject(configService.selectConfigById(102L).getConfigKey(), PublicSettle.class);
+        return JSONObject.parseObject(configService.selectConfigById(102L).getConfigValue(), PublicSettle.class);
     }
 
     /**

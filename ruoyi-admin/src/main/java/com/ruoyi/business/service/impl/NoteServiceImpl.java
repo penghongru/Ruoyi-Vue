@@ -4,6 +4,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.business.domain.NoteQuery;
 import com.ruoyi.business.domain.NoteRecord;
 import com.ruoyi.business.domain.Player;
@@ -13,6 +14,8 @@ import com.ruoyi.business.mapper.PlayerMapper;
 import com.ruoyi.common.constant.Constants;
 import com.ruoyi.common.core.redis.RedisCache;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.framework.web.domain.PublicSettle;
+import com.ruoyi.system.service.ISysConfigService;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
@@ -36,6 +39,13 @@ public class NoteServiceImpl implements INoteService {
     private NoteMapper noteMapper;
     @Resource
     private RedisCache redisCache;
+    @Resource
+    private ISysConfigService configService;
+
+
+    public PublicSettle getPublicSettle() {
+        return JSONObject.parseObject(configService.selectConfigById(102L).getConfigValue(), PublicSettle.class);
+    }
 
     /**
      * 查询投票
@@ -50,6 +60,7 @@ public class NoteServiceImpl implements INoteService {
 
     public NoteWrapper wrapper(Note note) {
         NoteWrapper wrapper = new NoteWrapper(note);
+        PublicSettle publicSettle = getPublicSettle();
         String todayStr = DateUtils.parseDateToStr("yyyy-MM-dd", new Date());
         wrapper.setTotalRealNote(redisCache.getCacheObjectOrDefault(String.format(Constants.NOTE_REAL_NOTE, wrapper.getNoteId()),0));
         wrapper.setTotalDiamond(redisCache.getCacheObjectOrDefault(String.format(Constants.NOTE_TOTAL_DIAMOND, wrapper.getNoteId()),0));
@@ -59,6 +70,8 @@ public class NoteServiceImpl implements INoteService {
                 (Double) redisCache.getCacheObjectOrDefault(String.format(Constants.NOTE_FAKE_NOTE, wrapper.getNoteId()),0.0)
                         +
                         wrapper.getTotalRealNote()
+                        +
+                        wrapper.getTotalDiamond() * Double.parseDouble(publicSettle.getDiamondProp())
         );
         return wrapper;
     }
