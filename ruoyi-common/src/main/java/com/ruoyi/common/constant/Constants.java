@@ -5,7 +5,7 @@ import io.jsonwebtoken.Claims;
 
 /**
  * 通用常量信息
- * 
+ *
  * @author ruoyi
  */
 public class Constants
@@ -177,7 +177,7 @@ public class Constants
     /**
      * 投票自动增长
      */
-    public static final String NOTE_AUTO_INCREASE = "1";
+    public static final String NOTE_AUTO_INCREASE = "Y";
     /**
      * 选手真实投票数
      */

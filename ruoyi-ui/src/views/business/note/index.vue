@@ -159,7 +159,6 @@
 
     <el-table v-loading="loading" :data="noteList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center"/>
-      <!--      <el-table-column label="编号" prop="noteId" align="center"></el-table-column>-->
       <el-table-column label="轮播图" align="center" prop="banner" width="100">
         <template v-slot="scope">
           <image-preview :src="scope.row.banner" :width="50" :height="50"/>
@@ -171,7 +170,6 @@
           <el-link v-if="scope.row.sortWeight >= 0" style="margin-left: 5px" @click="onPinned(scope.row)">置顶</el-link>
           <el-link v-if="scope.row.sortWeight < 0" style="margin-left: 5px;color: red" @click="untopPinned(scope.row)">置顶</el-link>
         </template>
-
       </el-table-column>
       <el-table-column align="center" label="人气" prop="totalNote">
       </el-table-column>
@@ -384,7 +382,6 @@
               <el-radio-group v-model="form.needSure">
                 <el-radio :label="'0'">不需要</el-radio>
                 <el-radio :label="'1'">需要</el-radio>
-
               </el-radio-group>
             </el-form-item>
           </el-col>
@@ -443,7 +440,6 @@
                 <el-input v-model="form.businessName" placeholder="请选择业务员名称" readonly/>
               </div>
             </el-form-item>
-
           </el-col>
         </el-row>
       </el-form>
