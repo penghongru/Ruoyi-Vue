@@ -24,8 +24,18 @@
           </el-form-item>
         </el-col>
         <el-col :span="24">
+          <el-form-item label="商户证书序列号" prop="merchantSerialNumber">
+            <el-input v-model="form.merchantSerialNumber"  placeholder="请输入商户证书序列号"/>
+          </el-form-item>
+        </el-col>
+        <el-col :span="24">
           <el-form-item label="微信支付通知URL" prop="wxPayNotifyUrl">
-            <el-input v-model="form.wxPayNotifyUrl"  placeholder="请输入wxPayNotifyUrl"/>
+            <el-input v-model="form.wxPayNotifyUrl"  placeholder="请输入微信支付通知URL"/>
+          </el-form-item>
+        </el-col>
+        <el-col :span="24">
+          <el-form-item label="退款通知URL" prop="v3BackNotifyUrl">
+            <el-input v-model="form.v3BackNotifyUrl"  placeholder="请输入退款通知URL"/>
           </el-form-item>
         </el-col>
         <el-col :span="24">
@@ -71,7 +81,7 @@ export default {
       this.data.configValue = JSON.stringify(this.form)
       updateConfig(this.data).then(res => {
         refreshCache().then(res => {
-
+          this.$modal.msgSuccess("保存成功")
         })
       })
     }
