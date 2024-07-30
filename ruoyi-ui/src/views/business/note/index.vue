@@ -48,10 +48,10 @@
         />
       </el-form-item>
       <el-form-item label="业务员" prop="businessName">
-          <div @click="selectUserClick('1')">
-              <el-input v-model="queryParams.businessName" placeholder="请选择我司负责人名称"
-                        />
-          </div>
+        <div @click="selectUserClick('1')">
+          <el-input v-model="queryParams.businessName" placeholder="请选择我司负责人名称"
+          />
+        </div>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -157,9 +157,9 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="noteList"  @selection-change="handleSelectionChange" @row-click="onRowClick">
+    <el-table v-loading="loading" :data="noteList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center"/>
-<!--      <el-table-column label="编号" prop="noteId" align="center"></el-table-column>-->
+      <!--      <el-table-column label="编号" prop="noteId" align="center"></el-table-column>-->
       <el-table-column label="轮播图" align="center" prop="banner" width="100">
         <template v-slot="scope">
           <image-preview :src="scope.row.banner" :width="50" :height="50"/>
@@ -167,8 +167,8 @@
       </el-table-column>
       <el-table-column align="center" label="标题" prop="title" width="250">
         <template v-slot="scope">
-          <el-link :underline="false" @click="onSignUp(scope.row)">{{scope.row.title}}</el-link>
-          <el-link  v-if="scope.row.sortWeight >= 0"  style="margin-left: 5px" @click="onPinned(scope.row)">置顶</el-link>
+          <el-link :underline="false" @click="onSignUp(scope.row)">{{ scope.row.title }}</el-link>
+          <el-link v-if="scope.row.sortWeight >= 0" style="margin-left: 5px" @click="onPinned(scope.row)">置顶</el-link>
           <el-link v-if="scope.row.sortWeight < 0" style="margin-left: 5px;color: red" @click="untopPinned(scope.row)">置顶</el-link>
         </template>
 
@@ -185,7 +185,7 @@
       </el-table-column>
       <el-table-column align="center" label="投票时间" prop="noteStartDate" width="180">
         <template v-slot="scope">
-          <div  v-if="scope.row.registrationStatus==='1'" style="background-color: red">
+          <div v-if="scope.row.registrationStatus==='1'" style="background-color: red">
             <span>{{ parseTime(scope.row.noteStartDate, '{y}-{m}-{d} {h}:{i}:{s}') }}</span>
             <br/>
             <span>{{ parseTime(scope.row.noteEndDate, '{y}-{m}-{d} {h}:{i}:{s}') }}</span>
@@ -203,43 +203,24 @@
 
         </template>
       </el-table-column>
-      <el-table-column align="center" label="钻石" prop="totalDiamond" width="200" >
+      <el-table-column align="center" label="钻石" prop="totalDiamond" width="200">
         <template v-slot="scope">
-          <span style="font-size: 20px ;font-weight: bold; color: red">{{scope.row.totalDiamond}} </span>
+          <span style="font-size: 20px ;font-weight: bold; color: red">{{ scope.row.totalDiamond }} </span>
           <br/>
-          今日普票:<span style="color: #1C00FF">{{scope.row.todayNote}} </span>
+          今日普票:<span style="color: #1C00FF">{{ scope.row.todayNote }} </span>
           <br/>
-          今日金额:<span  style="color: #1C00FF">{{scope.row.todayCash}} </span>
+          今日金额:<span style="color: #1C00FF">{{ scope.row.todayCash }} </span>
         </template>
       </el-table-column>
-      <el-table-column align="center" label="投票" prop="totalNote" >
+      <el-table-column align="center" label="投票" prop="totalNote">
       </el-table-column>
-            <el-table-column align="center" label="-" prop="totalRealNote" >
-              <template v-slot="scope">
-                <span style="font-size: 18px ;color: #1C00FF;font-weight: bold;">{{scope.row.totalRealNote}}</span>
-              </template>
-            </el-table-column>
-<!--      <el-table-column label="今日金额" prop="todayCash">-->
-<!--      </el-table-column>-->
-<!--      <el-table-column label="总票数" prop="totalNote">-->
-<!--      </el-table-column>-->
-<!--      <el-table-column label="真实得票" prop="realNote" >-->
-<!--      </el-table-column>-->
-<!--      <el-table-column label="总真实得票" prop="totalRealNote" width="120">-->
-<!--      </el-table-column>-->
-      <el-table-column label="审核" align="center" prop="needSure">
+      <el-table-column align="center" label="-" prop="totalRealNote">
         <template v-slot="scope">
-          <dict-tag :options="dict.type.tn_examine" :value="scope.row.needSure"/>
+          <span style="font-size: 18px ;color: #1C00FF;font-weight: bold;">{{ scope.row.totalRealNote }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="自动" align="center" prop="isAuto">
-        <template v-slot="scope">
-          <dict-tag :options="dict.type.sys_yes_no" :value="scope.row.isAuto"/>
-        </template>
-      </el-table-column>
-
       <el-table-column align="center" label="业务员" prop="businessName"/>
-      <el-table-column  align="center" class-name="small-padding fixed-width" label="操作" width="280">
+      <el-table-column align="center" class-name="small-padding fixed-width" label="操作" width="420">
         <template v-slot="scope">
           <el-button
             v-hasPermi="['business:note:edit']"
@@ -266,8 +247,16 @@
           >修改
           </el-button>
           <template>
-            <el-button  v-if="scope.row.isVisible==='Y'"  size="small" type="success" @click="updateIsVisible(scope.row)">可访问</el-button>
-            <el-button  v-if="scope.row.isVisible==='N'" size="small" type="danger" @click="updateIsVisible(scope.row)">已关闭</el-button>
+            <el-button v-if="scope.row.isVisible==='Y'" size="small" type="success" @click="updateIsVisible(scope.row)">可访问</el-button>
+            <el-button v-if="scope.row.isVisible==='N'" size="small" type="danger" @click="updateIsVisible(scope.row)">已关闭</el-button>
+          </template>
+          <template>
+            <el-button v-if="scope.row.needSure==='1'" size="small" type="success" @click="updateAudit(scope.row)">审核</el-button>
+            <el-button v-if="scope.row.needSure==='0'" size="small" type="danger" @click="updateAudit(scope.row)">审核</el-button>
+          </template>
+          <template>
+            <el-button v-if="scope.row.isAuto==='Y'" size="small" type="success" @click="updateIsAuto(scope.row)">自动</el-button>
+            <el-button v-if="scope.row.isAuto==='N'" size="small" type="danger" @click="updateIsAuto(scope.row)">自动</el-button>
           </template>
 
           <el-dropdown>
@@ -277,18 +266,18 @@
               <el-icon class="el-icon--right">
               </el-icon>
             </el-button>
-            <el-dropdown-menu >
-              <el-dropdown-item >
-                            <el-button
-                              v-hasPermi="['business:note:remove']"
-                              icon="el-icon-delete"
-                              size="mini"
-                              type="text"
-                              @click="handleDelete(scope.row)"
-                            >删除
-                            </el-button>
+            <el-dropdown-menu>
+              <el-dropdown-item>
+                <el-button
+                  v-hasPermi="['business:note:remove']"
+                  icon="el-icon-delete"
+                  size="mini"
+                  type="text"
+                  @click="handleDelete(scope.row)"
+                >删除
+                </el-button>
               </el-dropdown-item>
-              <el-dropdown-item >
+              <el-dropdown-item>
                 <el-button
                   icon="el-icon-thumb"
                   size="mini"
@@ -297,7 +286,7 @@
                 >投票
                 </el-button>
               </el-dropdown-item>
-              <el-dropdown-item >
+              <el-dropdown-item>
                 <el-button
                   icon="el-icon-refresh-left"
                   size="mini"
@@ -305,7 +294,7 @@
                   @click="untopPinned(scope.row)"
                 >取消置顶
                 </el-button>
-                </el-dropdown-item>
+              </el-dropdown-item>
             </el-dropdown-menu>
           </el-dropdown>
 
@@ -450,7 +439,7 @@
           </el-col>
           <el-col :span="6">
             <el-form-item label="负责人" prop="businessName">
-              <div @click="selectUserClick('0')" >
+              <div @click="selectUserClick('0')">
                 <el-input v-model="form.businessName" placeholder="请选择业务员名称" readonly/>
               </div>
             </el-form-item>
@@ -471,7 +460,7 @@
         <vue-qr :logoScale="0.3" :margin="0" :size="200" :text="downloadData.url" colorDark="#000000" colorLight="#fff"></vue-qr>
       </div>
       <div style="margin-top: 20px">
-        <el-input  v-model="downloadData.linkAddress"/>
+        <el-input v-model="downloadData.linkAddress"/>
       </div>
       <div slot="footer" class="dialog-footer">
         <el-button @click="onOff">取 消</el-button>
@@ -482,13 +471,13 @@
 </template>
 
 <script>
-import {listNote, getNote, delNote, addNote, updateNote} from "@/api/business/note";
+import {addNote, delNote, getNote, listNote, updateNote} from "@/api/business/note";
 import User from "@/views/system/user/index.vue";
 import vueQr from 'vue-qr'
 
 export default {
   name: "Note",
-  components: {User,vueQr},
+  components: {User, vueQr},
   props: {
     // 数量限制
     singleSelect: {
@@ -496,18 +485,18 @@ export default {
       default: false,
     },
   },
-  dicts: ['sys_yes_no','tn_examine'],
+  dicts: ['sys_yes_no', 'tn_examine'],
   data() {
 
     return {
       downloadData: {
 
         url: '',
-        linkAddress:null,
+        linkAddress: null,
       },
       dialog: {
         selectUser: false,
-        selectLink:false,
+        selectLink: false,
       },
       select: {
         input: false,
@@ -517,8 +506,8 @@ export default {
       loading: true,
       // 选中数组
       ids: [],
-      minSortWeight:null,//当前页面最小权重
-      titles:[],
+      minSortWeight: null,//当前页面最小权重
+      titles: [],
       // 非单个禁用
       single: true,
       // 非多个禁用
@@ -539,7 +528,7 @@ export default {
         pageSize: 10,
         banner: null,
         title: null,
-        dateType:null,
+        dateType: null,
         joinStartDate: null,
         joinEndDate: null,
         noteStartDate: null,
@@ -547,12 +536,12 @@ export default {
         personNoteMaxCount: null,
         personDayNoteMaxCount: null,
         personOneNoteMaxCount: null,
-        totalDiamond:null,//总钻石
-        todayNote:null,//今日投票
-        todayCash:null,//今日金额
-        totalNote:null,//总票数
-        totalRealNote:null,//总真实得票
-        realNote:null,//真实得票
+        totalDiamond: null,//总钻石
+        todayNote: null,//今日投票
+        todayCash: null,//今日金额
+        totalNote: null,//总票数
+        totalRealNote: null,//总真实得票
+        realNote: null,//真实得票
         needSure: null,
         notice: null,
         introduce: null,
@@ -573,62 +562,95 @@ export default {
     this.getList();
   },
   methods: {
+    updateAudit(row) {
+      let needSure = ''
+      if (row.needSure === '1') {
+        needSure = '0'
+      }
+      if (row.needSure === '0') {
+        needSure = '1'
+      }
+      let qes = {
+        noteId: row.noteId,
+        needSure: needSure
+      }
+      updateNote(qes).then(response => {
+        // this.$modal.msgSuccess("修改成功");
+        this.getList();
+      });
+    },
+    updateIsAuto(row) {
+      let isAuto = ''
+      if (row.isAuto === 'Y') {
+        isAuto = 'N'
+      }
+      if (row.isAuto === 'N') {
+        isAuto = 'Y'
+      }
+      let qes = {
+        noteId: row.noteId,
+        isAuto: isAuto
+      }
+      updateNote(qes).then(response => {
+        // this.$modal.msgSuccess("修改成功");
+        this.getList();
+      });
+    },
     /** 查询投票列表 */
     getList() {
       this.loading = true;
       listNote(this.queryParams).then(response => {
         let noteList = response.rows;
         let bb = [];
-        for (let i = 0; i <noteList.length ; i++) {
+        for (let i = 0; i < noteList.length; i++) {
           bb.push(noteList[i].sortWeight);
         }
-        let min=Math.min(...bb);
+        let min = Math.min(...bb);
         this.minSortWeight = min
         // console.log('投票列表max',min)
-         console.log('投票列表',response.rows)
-        this.noteList =  this.getRegistrationStatus(noteList)
+        console.log('投票列表', response.rows)
+        this.noteList = this.getRegistrationStatus(noteList)
         this.total = response.total;
         this.loading = false;
       });
     },
 
-    timeQuery(actions){
-      if (actions==='1'){
+    timeQuery(actions) {
+      if (actions === '1') {
         this.queryParams.dateType = '1'
 
-      }else if (actions==='2'){
+      } else if (actions === '2') {
         this.queryParams.dateType = '2'
 
-      }else if (actions==='3'){
+      } else if (actions === '3') {
         this.queryParams.dateType = '3'
 
-      }else if (actions==='4'){
+      } else if (actions === '4') {
         this.queryParams.dateType = '4'
 
-      }else if (actions==='5'){
+      } else if (actions === '5') {
         this.queryParams.dateType = '5'
 
-      }
-      else {
+      } else {
         this.queryParams.dateType = null
       }
       this.getList()
     },
 
-    getRegistrationStatus(data){
+    getRegistrationStatus(data) {
       //registrationStatus 1/投票已结束,2/投票进行时.3/投票未开始 ,4/投票今天开始,5/投票今天结束
       let noteList = data
-      let nDate =  new Date().getTime();
-      for (let i = 0; i <noteList.length ; i++) {
-        let  noteStartDate =  Date.parse(noteList[i].noteStartDate)
+      let nDate = new Date().getTime();
+      for (let i = 0; i < noteList.length; i++) {
+        let noteStartDate = Date.parse(noteList[i].noteStartDate)
         let noteEndDate = Date.parse(noteList[i].noteEndDate)
-        if (nDate > noteStartDate && nDate > noteEndDate){
+        if (nDate > noteStartDate && nDate > noteEndDate) {
           noteList[i].registrationStatus = '1'
         }
-        if(nDate > noteStartDate && nDate<=noteEndDate){
+        if (nDate > noteStartDate && nDate <= noteEndDate) {
           noteList[i].registrationStatus = '2'
         }
-        if (nDate < noteStartDate && nDate < noteEndDate){
+        if (nDate < noteStartDate && nDate < noteEndDate) {
           noteList[i].registrationStatus = '3'
         }
 
@@ -652,16 +674,16 @@ export default {
         joinEndDate: null,
         noteStartDate: null,
         noteEndDate: null,
-        dateType:null,
+        dateType: null,
         personNoteMaxCount: null,
         personDayNoteMaxCount: null,
         personOneNoteMaxCount: null,
-        totalDiamond:null,//总钻石
-        todayNote:null,//今日投票
-        todayCash:null,//今日金额
-        totalNote:null,//总票数
-        totalRealNote:null,//总真实得票
-        realNote:null,//真实得票
+        totalDiamond: null,//总钻石
+        todayNote: null,//今日投票
+        todayCash: null,//今日金额
+        totalNote: null,//总票数
+        totalRealNote: null,//总真实得票
+        realNote: null,//真实得票
         needSure: null,
         notice: null,
         introduce: null,
@@ -777,48 +799,51 @@ export default {
       }
       this.dialog.selectUser = true;
     },
-    onSignUp(row){
+    onSignUp(row) {
       // this.$router.push("/note/player")
-        this.$router.push({ path: "registrationManagement",
-          query: {noteId:row.noteId,
-                  title:row.title,
-            joinEndDate:row.joinEndDate
-        } });
+      this.$router.push({
+        path: "registrationManagement",
+        query: {
+          noteId: row.noteId,
+          title: row.title,
+          joinEndDate: row.joinEndDate
+        }
+      });
       //this.$router.push("/business/registrationManagement/index/" + row.noteId);
       // this.$router.resolve({path:"/note/player",query: {row:row} })
     },
 
-    onVote(row){
-       this.$router.push("/note/record")
+    onVote(row) {
+      this.$router.push("/note/record")
     },
 
 
-onLink(row) {
-  if (!row || typeof row.noteId !== 'number') {
-    return;
-  }
-  const host = 'http://app.tongchengnewss.com';
-  const url = `${host}/page/index/index?noteId=${encodeURIComponent(row.noteId)}`;
-  this.downloadData.url = url;
-  this.downloadData.linkAddress = url;
-  this.dialog.selectLink = true;
-},
+    onLink(row) {
+      if (!row || typeof row.noteId !== 'number') {
+        return;
+      }
+      const host = 'http://app.tongchengnewss.com';
+      const url = `${host}/page/index/index?noteId=${encodeURIComponent(row.noteId)}`;
+      this.downloadData.url = url;
+      this.downloadData.linkAddress = url;
+      this.dialog.selectLink = true;
+    },
 
-    onOff(){
+    onOff() {
       this.dialog.selectLink = false
     },
 
-    updateIsVisible(row){
+    updateIsVisible(row) {
       let isVisible = ''
-      if(row.isVisible==='Y'){
-        isVisible='N'
+      if (row.isVisible === 'Y') {
+        isVisible = 'N'
       }
-      if(row.isVisible==='N'){
-        isVisible='Y'
+      if (row.isVisible === 'N') {
+        isVisible = 'Y'
       }
-      let qes={
-        noteId:row.noteId,
-        isVisible:isVisible
+      let qes = {
+        noteId: row.noteId,
+        isVisible: isVisible
       }
       updateNote(qes).then(response => {
         // this.$modal.msgSuccess("修改成功");
@@ -827,10 +852,10 @@ onLink(row) {
 
     },
 
-    onPinned(row){
+    onPinned(row) {
       let minSortWeight = this.minSortWeight
-      let que={
-        noteId:row.noteId,
+      let que = {
+        noteId: row.noteId,
         sortWeight: minSortWeight - 1
       }
       updateNote(que).then(response => {
@@ -840,9 +865,9 @@ onLink(row) {
       });
 
     },
-    untopPinned(row){
-      let que={
-        noteId:row.noteId,
+    untopPinned(row) {
+      let que = {
+        noteId: row.noteId,
         sortWeight: 0
       }
       updateNote(que).then(response => {
