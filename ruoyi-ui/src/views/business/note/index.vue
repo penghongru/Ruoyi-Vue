@@ -483,10 +483,8 @@ export default {
   },
   dicts: ['sys_yes_no', 'tn_examine'],
   data() {
-
     return {
       downloadData: {
-
         url: '',
         linkAddress: null,
       },

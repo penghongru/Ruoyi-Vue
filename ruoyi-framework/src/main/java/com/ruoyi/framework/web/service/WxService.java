@@ -4,9 +4,11 @@ import com.alibaba.fastjson2.JSONObject;
 import com.google.common.collect.ImmutableMap;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.framework.web.domain.PublicSettle;
 import com.ruoyi.framework.web.domain.WxProgramSessionResponse;
 import com.ruoyi.framework.web.domain.WxWebAccessTokenResponse;
 import com.ruoyi.framework.web.domain.WxWebUserInfoResponse;
+import com.ruoyi.system.service.ISysConfigService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -18,14 +20,14 @@ import javax.annotation.Resource;
 @Service
 public class WxService {
     public static final Logger LOGGER = LoggerFactory.getLogger(WxService.class);
-
-    @Value("${wx.appId}")
-    private String wxAppId;
-    @Value("${wx.appSecret}")
-    private String wxAppSecret;
-
     @Resource
     private RestTemplate restTemplate;
+    @Resource
+    private ISysConfigService configService;
+
+    public PublicSettle getPublicSettle() {
+        return JSONObject.parseObject(configService.selectConfigById(102L).getConfigKey(), PublicSettle.class);
+    }
 
     /**
      * 通过微信网页授权码获取用户的accessToken;
@@ -34,10 +36,11 @@ public class WxService {
      * @return 返回信息
      */
     public WxWebAccessTokenResponse getAccessTokenByWebCode(String code) {
+        PublicSettle publicSettle = getPublicSettle();
         String url = "https://api.weixin.qq.com/sns/oauth2/access_token?appid={appId}&secret={appSecret}&code={code}&grant_type=authorization_code";
         String forObject = restTemplate.getForObject(url, String.class, ImmutableMap.of(
-                "appId", wxAppId,
-                "appSecret", wxAppSecret,
+                "appId", publicSettle.getAppId(),
+                "appSecret", publicSettle.getAppSecret(),
                 "code", code
         ));
         LOGGER.info("获取 accessToken: {}",forObject);
@@ -80,10 +83,11 @@ public class WxService {
 
 
     public WxProgramSessionResponse getSessionByProgramCode(String code) {
+        PublicSettle publicSettle = getPublicSettle();
         String url = "https://api.weixin.qq.com/sns/jscode2session?appid={appId}&secret={appSecret}&js_code={code}&grant_type=authorization_code";
         return restTemplate.getForObject(url, WxProgramSessionResponse.class, ImmutableMap.of(
-                "appId", wxAppId,
-                "appSecret", wxAppSecret,
+                "appId", publicSettle.getAppId(),
+                "appSecret", publicSettle.getAppSecret(),
                 "code", code
         ));
 

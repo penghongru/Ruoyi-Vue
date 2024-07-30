@@ -1,5 +1,8 @@
 package com.ruoyi.web.service;
 
+import com.alibaba.fastjson2.JSONObject;
+import com.ruoyi.framework.web.domain.PublicSettle;
+import com.ruoyi.system.service.ISysConfigService;
 import com.wechat.pay.java.core.RSAAutoCertificateConfig;
 import com.wechat.pay.java.service.partnerpayments.jsapi.model.Transaction;
 import com.wechat.pay.java.service.payments.jsapi.JsapiServiceExtension;
@@ -14,25 +17,15 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 
+import javax.annotation.Resource;
 import java.io.File;
 import java.io.InputStream;
 import java.math.BigDecimal;
 
 @Service
 public class WxPayService {
-
-    @Value("${wx.appId}")
-    private String appId;
-    @Value("${wx.mchId}")
-    private String mchId;
-    @Value("${wx.apiV3Key}")
-    private String apiV3Key;
-    @Value("${wx.merchantSerialNumber}")
-    private String merchantSerialNumber;
-    @Value("${wx.v3PayNotifyUrl}")
-    private String v3PayNotifyUrl;
-    @Value("${wx.v3BackNotifyUrl}")
-    private String v3BackNotifyUrl;
+    @Resource
+    private ISysConfigService configService;
 
     public static RSAAutoCertificateConfig config = null;
     public static JsapiServiceExtension service = null;
@@ -55,15 +48,20 @@ public class WxPayService {
     }
 
     private void initConfig() {
+        PublicSettle publicSettle = getPublicSettle();
         String filePath = getFilePath("apiclient_key.pem");
         if (config == null) {
             config = new RSAAutoCertificateConfig.Builder()
-                    .merchantId(mchId)
+                    .merchantId(publicSettle.getMchId())
                     .privateKeyFromPath(filePath)
-                    .merchantSerialNumber(merchantSerialNumber)
-                    .apiV3Key(apiV3Key)
+                    .merchantSerialNumber(publicSettle.getMerchantSerialNumber())
+                    .apiV3Key(publicSettle.getApiV3Key())
                     .build();
         }
+    }
+
+    public PublicSettle getPublicSettle() {
+        return JSONObject.parseObject(configService.selectConfigById(102L).getConfigKey(), PublicSettle.class);
     }
 
     public RSAAutoCertificateConfig getConfig() {
@@ -121,6 +119,7 @@ public class WxPayService {
     //支付前的准备参数，供前端调用
     public PrepayWithRequestPaymentResponse getPreparePayInfo(String openid, String orderID, BigDecimal payAmount, String payDes) {
         initPayConfig();
+        PublicSettle publicSettle = getPublicSettle();
         //元转换为分
         Integer amountInteger = (payAmount.multiply(new BigDecimal(100))).intValue();
         //组装预约支付的实体
@@ -132,9 +131,9 @@ public class WxPayService {
         amount.setCurrency("CNY");
         request.setAmount(amount);
         //公众号appId
-        request.setAppid(appId);
+        request.setAppid(publicSettle.getAppId());
         //商户号
-        request.setMchid(mchId);
+        request.setMchid(publicSettle.getMchId());
         //支付者信息
         Payer payer = new Payer();
         payer.setOpenid(openid);
@@ -143,22 +142,23 @@ public class WxPayService {
         request.setDescription(payDes);
         //微信回调地址，需要是https://开头的，必须外网可以正常访问
         //本地测试可以使用内网穿透工具，网上很多的
-        request.setNotifyUrl(v3PayNotifyUrl);
+        request.setNotifyUrl(publicSettle.getWxPayNotifyUrl());
         //订单号
         request.setOutTradeNo(orderID);
         // 加密
         PrepayWithRequestPaymentResponse payment = service.prepayWithRequestPayment(request);
         //默认加密类型为RSA
         payment.setSignType("MD5");
-        payment.setAppId(appId);
+        payment.setAppId(publicSettle.getAppId());
         return payment;
     }
 
     //获取订单支付结果信息
     public com.wechat.pay.java.service.payments.model.Transaction getPayOrderInfo(String orderID) {
         initPayConfig();
+        PublicSettle publicSettle = getPublicSettle();
         QueryOrderByOutTradeNoRequest request = new QueryOrderByOutTradeNoRequest();
-        request.setMchid(mchId);
+        request.setMchid(publicSettle.getMchId());
         request.setOutTradeNo(orderID);
         com.wechat.pay.java.service.payments.model.Transaction transaction = service.queryOrderByOutTradeNo(request);
         return transaction;
@@ -168,13 +168,14 @@ public class WxPayService {
     public void applyRefund(String orderID, String backID, BigDecimal backAmount) {
         initPayConfig();
         initBackConfig();
+        PublicSettle publicSettle = getPublicSettle();
         QueryOrderByOutTradeNoRequest payRequest = new QueryOrderByOutTradeNoRequest();
-        payRequest.setMchid(mchId);
+        payRequest.setMchid(publicSettle.getMchId());
         payRequest.setOutTradeNo(orderID);
         com.wechat.pay.java.service.payments.model.Transaction transaction = service.queryOrderByOutTradeNo(payRequest);
         CreateRequest request = new CreateRequest();
         request.setTransactionId(transaction.getTransactionId());
-        request.setNotifyUrl(v3BackNotifyUrl);
+        request.setNotifyUrl(publicSettle.getV3BackNotifyUrl());
         request.setOutTradeNo(transaction.getOutTradeNo());
         request.setOutRefundNo(backID);
         request.setReason("测试退款");
