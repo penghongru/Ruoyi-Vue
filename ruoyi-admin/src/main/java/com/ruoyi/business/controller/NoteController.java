@@ -44,7 +44,7 @@ public class NoteController extends BaseController {
     @PostMapping("/view/increase/{noteId}")
     public AjaxResult increaseView(@PathVariable("noteId")String noteId) {
         String key = "note_view_" + noteId;
-        Long viewCount = redisTemplate.opsForValue().increment(key, 1L);
+        Long viewCount = redisTemplate.opsForValue().increment(key, 10L);
         return AjaxResult.success(viewCount);
     }
 
