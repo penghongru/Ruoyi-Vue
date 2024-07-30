@@ -4,7 +4,6 @@ public class PublicSettle {
     private String appId;
     private String appSecret;
     private String mchId;
-    private String wxPayKey;
     private String wxPayNotifyUrl;
     private String diamondProp;
     private String notify;
@@ -58,14 +57,6 @@ public class PublicSettle {
 
     public void setMchId(String mchId) {
         this.mchId = mchId;
-    }
-
-    public String getWxPayKey() {
-        return wxPayKey;
-    }
-
-    public void setWxPayKey(String wxPayKey) {
-        this.wxPayKey = wxPayKey;
     }
 
     public String getWxPayNotifyUrl() {

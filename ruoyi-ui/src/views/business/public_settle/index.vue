@@ -19,8 +19,8 @@
           </el-form-item>
         </el-col>
         <el-col :span="24">
-          <el-form-item label="微信支付安全密钥" prop="wxPayKey">
-            <el-input v-model="form.wxPayKey"  placeholder="请输入wxPayKey"/>
+          <el-form-item label="微信支付安全密钥" prop="apiV3Key">
+            <el-input v-model="form.apiV3Key"  placeholder="请输入微信支付安全密钥"/>
           </el-form-item>
         </el-col>
         <el-col :span="24">
