@@ -4,7 +4,6 @@
 		<view class="notice">
 			<uni-notice-bar :speed="30" :text="notice" background-color="#9E9E9E9E" color="#FFFFFF" opacity="0.2"
 				scrollable show-icon />
-
 		</view>
 		<view>
 			<cover-image class='background' mode="aspectFill" src="../../static/paihan_top.png"></cover-image>
@@ -17,15 +16,15 @@
 						:avatar-circle="true" :note="item.playerName" :title="item.TotalPlayerVotes">
 						<view class="chat-custom-right">
 							<text class="chat-custom-text" style="color: red;">第{{item.ranking}}名</text>
-
+						</view>
+						<view class="chat-custom-right">
+							<div style="font-size: 12px" v-if="item.distance !== undefined">距离上一名差
+								<text style="font-size: 12px;color: red;">{{item.distance}}</text>票</div>
 						</view>
 					</uni-list-chat>
-
 				</uni-list>
 			</view>
 		</view>
-
-
 	</view>
 </template>
 
@@ -43,7 +42,6 @@
 		listPlayer
 	} from '../../api/player.js';
 	import env from '../../utils/env.js';
-
 	export default {
 		data() {
 			return {
@@ -60,7 +58,6 @@
 			async loadVotingInformation() {
 				const noteId = uni.getStorageSync('noteId');
 				this.notice = uni.getStorageSync('carouselTitle');
-
 				const queryParams = {
 					pageNum: 1,
 					pageSize: this.MAX_PAGE_SIZE,
@@ -77,18 +74,16 @@
 						data[i].face = env.baseUrl + getFirstPartBeforeComma(data[i].face);
 						TotalPlayerVotes += data[i].fakeNote + (data[i].realNote || 0);
 						data[i].ranking = i + 1;
+						data[i].totalNoteCount = TotalPlayerVotes
 						data[i].TotalPlayerVotes = `${TotalPlayerVotes}票`
 					}
+					if (i !== 0) {
+						data[i].distance = data[i-1].totalNoteCount - data[i].totalNoteCount
+					}
 				}
-
 				this.playerList = data;
-
 			},
-
 		},
-
-
-
 	}
 </script>
 

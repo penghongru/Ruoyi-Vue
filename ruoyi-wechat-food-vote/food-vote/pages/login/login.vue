@@ -40,34 +40,17 @@
 		},
 		methods: {
 			getWechatCode() {
-
-				//console.log(encodeURIComponent(window.location.href))
-
-
-
 				window.location.href =
 					'https://open.weixin.qq.com/connect/oauth2/authorize?appid=' + this.appid +
 					'&redirect_uri=' + encodeURIComponent(window.location.href) +
 					'&response_type=code&scope=snsapi_userinfo&state=STATE#wechat_redirect';
-
 			},
 			checkWechatCode() {
 				const searchParams = new URLSearchParams(window.location.search);
 				let code = searchParams.get('code');
-				// console.log('getToken', getToken());
-				console.log('code', code);
 				if (!nonNull(code)) {
 					return;
 				}
-				// let num = randomNum(1, 100000)
-				// let uuid = num + Date.parse(new Date());
-				// let userDate = {
-				// 	userType: '1',
-				// 	wxPhoneCode: code,
-				// 	uuid: uuid
-				// }
-
-
 				wxLogin(code).then(res => {
 					if (res.code === 200) {
 						uni.setStorageSync('token', res.token)
@@ -75,11 +58,7 @@
 						let url = window.location.href;
 						let newUrl = url.split('?')[0];
 						window.location.href = newUrl;
-
 					}
-
-
-
 				})
 			},
 		},
