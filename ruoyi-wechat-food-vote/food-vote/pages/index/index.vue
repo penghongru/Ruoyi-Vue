@@ -26,7 +26,7 @@
 						<span class="typeface">总票数</span>
 					</uni-col>
 					<uni-col :span="8">
-						<span>{{Math.round((totalVotes * 13.7564)}}</span>
+						<span>{{Math.round(totalVotes * 13.7564)}}</span>
 						<br>
 						<span class="typeface">访问量</span>
 					</uni-col>
