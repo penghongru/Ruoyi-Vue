@@ -72,16 +72,17 @@
 			<view class="voteList">
 				<uni-row :gutter="20">
 					<uni-col v-for="(player,index) in playerList" :key="index" :span="12">
-						<view class="shopInformation">
+						<view class="shopInformation" @click="onPlayerVote(player,index+1)">
 							<view style="height: 15vh;border-radius: 10px 10px 10px 10px;">
 								<cover-image :src="player.face" mode="heightFix"></cover-image>
 								<span class="published-text">{{player.playerId}}号</span>
 							</view>
-							<span style="display: -webkit-box;-webkit-box-orient: vertical;-webkit-line-clamp: 1;overflow: hidden;">{{player.playerName}}</span>
+							<span
+								style="display: -webkit-box;-webkit-box-orient: vertical;-webkit-line-clamp: 1;overflow: hidden;">{{player.playerName}}</span>
 							<br>
 							<span
 								style="font-size: 20px; font-weight: 800;color: #E54D42;">{{player.fakeNote+player.realNote}}票</span>
-							<button class="playerVote" @click="onPlayerVote(player,index+1)">投票</button>
+							<button class="playerVote" @click="justNote(player,index+1)">投票</button>
 						</view>
 					</uni-col>
 				</uni-row>
@@ -120,6 +121,9 @@
 	import {
 		getUserInfo
 	} from '../../api/user.js'
+	import {
+		addRecord
+	} from "../../api/record";
 
 	export default {
 		data() {
@@ -154,6 +158,7 @@
 					businessId: null,
 					businessName: null,
 				},
+				userInfo: {},
 				countdown: {
 					days: null,
 					hours: null,
@@ -174,15 +179,32 @@
 
 		},
 		onShow() {
+			this.initUserInfo();
 			this.extractNoteIdFromUrl();
 			this.ensureUserLoggedIn();
 			this.loadVotingInformation();
 		},
 		methods: {
+			initUserInfo() {
+				getUserInfo().then(res => {
+					this.userInfo = res.data;
+				})
+			},
+			justNote(player, index) {
+				addRecord({
+					playerId: player.playerId,
+					noteId: player.noteId,
+					playerName: player.playerName,
+					customerId: this.userInfo.userId,
+				}).then(res => {
+					uni.navigateTo({
+						url: '/pages/vote_success/vote_success'
+					})
+				})
+			},
 			extractNoteIdFromUrl() {
 				const urlParams = new URLSearchParams(window.location.search);
 				const noteIdValue = urlParams.get('noteId');
-
 				// 增加了对noteIdValue的校验，确保其为安全有效的值
 				if (noteIdValue && /^[a-zA-Z0-9\-_]+$/.test(noteIdValue)) {
 					uni.setStorageSync('noteId', noteIdValue);
@@ -211,11 +233,9 @@
 							return;
 						}
 						this.noteList = res.data;
-
 						uni.setStorageSync('carouselTitle', res.data.notice);
 						this.processBanner(res.data.banner);
 						this.processEndDate(res.data.noteEndDate);
-
 						const queryParams = {
 							pageNum: 1,
 							pageSize: this.MAX_PAGE_SIZE,
@@ -263,18 +283,9 @@
 				let noteId = uni.getStorageSync('noteId')
 				getView(noteId).then(res => {
 					this.viewPages = res.data
-
 				})
 			},
-
-			swiperChange(e) {
-				// 省略具体实现
-			},
-			onSelectRotograph() {
-				// 省略具体实现
-			},
 			clearAway() {
-
 				this.loadVotingInformation();
 			},
 			onSearch() {
@@ -282,11 +293,9 @@
 				if (isNull(searchValue)) {
 					return;
 				}
-
 				let playerList = this.playerList.filter(item =>
 					item.playerId.toString() === searchValue || item.playerName === searchValue
 				);
-
 				if (playerList.length === 0) {
 					return uni.showToast({
 						title: `未找到编号${searchValue}为或名称为${searchValue}的选手`,
@@ -294,50 +303,39 @@
 						duration: 2000,
 					});
 				}
-
 				this.playerList = playerList;
 			},
-
 			submit() {
 				uni.switchTab({
 					url: "/pages/signUp/signUp",
 				});
 			},
 			onPlayerVote(player, index) {
-
 				if (!uni.getStorageSync('token')) {
 					uni.navigateTo({
 						url: "/pages/login/login",
 					});
 					return;
 				}
-				getUserInfo().then(res => {
-
-					let userId = res.data.userId
-					var dataObject = {
-						noteId: player.noteId,
-						playerId: player.playerId,
-						fakeNote: player.fakeNote,
-						ranking: player.ranking,
-						customerId: userId,
-					};
-					uni.setStorageSync('wxOpenId', res.data.wxOpenId)
-					var dataObjectJson = JSON.stringify(dataObject);
-					uni.navigateTo({
-						url: "/pages/vote/vote?dataObjectJson=" + encodeURIComponent(dataObjectJson),
-					});
-				})
-
+				var dataObject = {
+					noteId: player.noteId,
+					playerId: player.playerId,
+					fakeNote: player.fakeNote,
+					ranking: player.ranking,
+					customerId: this.userInfo.userId,
+				};
+				uni.setStorageSync('wxOpenId', res.data.wxOpenId)
+				var dataObjectJson = JSON.stringify(dataObject);
+				uni.navigateTo({
+					url: "/pages/vote/vote?dataObjectJson=" + encodeURIComponent(dataObjectJson),
+				});
 			},
-
 			formatRichText(html) { // 富文本内容格式化
-
 				return html && html.replace(/<img[^>]*>/gi, function(match, capture) {
 					return match.replace(/style=".*"/gi, '').replace(/style='.*'/gi, '')
 				}).replace(/\<img/gi, '<img style="width:100%;"').replace(/  /g,
 					'<span style="margin-left: 8px"></span>')
 			},
-
 		},
 	};
 </script>

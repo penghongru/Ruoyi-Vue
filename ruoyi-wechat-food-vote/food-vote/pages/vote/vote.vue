@@ -5,8 +5,6 @@
 				opacity="0.2" scrollable show-icon />
 		</view>
 		<view class="text-area">
-
-
 			<view class="banner">
 				<swiper :duration="500" :interval="3000" autoplay="true" circular="true" easing-function="true"
 					indicator-active-color="#fff" indicator-dots='true' @change="swiperChange"
@@ -45,30 +43,23 @@
 					<rich-text :nodes="playerData.introduce"></rich-text>
 					<cover-image :src="playerData.imgUrl" mode="heightFix"></cover-image>
 				</view>
-
 			</view>
-
 		</view>
-
 		<view class="footer">
 			<button style="background-color:#E54D42 ;" type="primary" @click="onVoteClick">投票</button>
-
 			<uni-row :gutter="50" style="margin-top: 20px;padding-bottom: 10px;">
 				<uni-col :span="4" style="color: black; margin-left: 5vw;">
 					<view @click="onNavigation(1)"><text class="iconfont icon-shouye" style="font-size: 30px;"></text>
 						<br>
 						<span>首页</span>
 					</view>
-
 				</uni-col>
-
 				<uni-col :span="4" style="color: black;margin-left: 2vw;">
 					<view @click="onNavigation(2)">
 						<text class="iconfont icon-mn_paiming" style="font-size: 30px;"></text>
 						<br>
 						<span>排名</span>
 					</view>
-
 				</uni-col>
 				<uni-col :span="4" style="color: black;margin-left: 2vw;">
 					<view @click="onNavigation(3)">
@@ -76,7 +67,6 @@
 						<br>
 						<span>奖杯</span>
 					</view>
-
 				</uni-col>
 				<uni-col :span="4" style="color: black;margin-left: 2vw;">
 					<view @click="onNavigation(4)">
@@ -84,7 +74,6 @@
 						<br>
 						<span>报名</span>
 					</view>
-
 				</uni-col>
 				<uni-col :span="4" style="color: black;margin-left: 2vw;">
 					<view @click="onNavigation(5)">
@@ -92,11 +81,8 @@
 						<br>
 						<span>客服</span>
 					</view>
-
 				</uni-col>
-
 			</uni-row>
-
 		</view>
 	</view>
 </template>
@@ -121,7 +107,6 @@
 		getFirstPartBeforeComma
 	} from '../../utils/verify.js'
 	export default {
-
 		data() {
 			return {
 				noteList: {
@@ -163,10 +148,7 @@
 			var jsonString = decodeURIComponent(options.dataObjectJson);
 			this.dataObject = JSON.parse(jsonString);
 			this.votelist(this.dataObject)
-
 		},
-
-
 		methods: {
 			onVoteClick() {
 				console.log(this.playerData);
@@ -182,7 +164,6 @@
 					})
 				})
 			},
-
 			votelist(dataObject) {
 				this.PlayerProfile = dataObject
 				if (!isNull(dataObject.noteId)) {
@@ -194,22 +175,17 @@
 					})
 				}
 				getPlayerInformation(dataObject.playerId).then(res => {
-
 					this.playerData = res.data
 					this.playerData.imgUrl = env.baseUrl + getFirstPartBeforeComma(res.data.face)
 				})
-
 			},
-
 			//轮播图切换修改背景色
 			swiperChange(e) {
 				// const index = e.detail.current;
 				// this.backColor = this.bannerList[index].color;
 			},
 			onSelectRotograph() {
-
 			},
-
 			onNavigation(type) {
 				if (type === 1) {
 					uni.switchTab({
@@ -234,12 +210,7 @@
 				} else {
 					return
 				}
-
 			}
-
-
-
-
 		}
 	}
 </script>
