@@ -19,6 +19,7 @@
                     :base-path="route.path"
                 />
             </el-menu>
+          <record-view style="width: 100%;height: 40vh;margin-top: 30vh"/>
         </el-scrollbar>
     </div>
 </template>
@@ -28,9 +29,10 @@ import { mapGetters, mapState } from "vuex";
 import Logo from "./Logo";
 import SidebarItem from "./SidebarItem";
 import variables from "@/assets/styles/variables.scss";
+import RecordView from "@/views/business/record/view.vue";
 
 export default {
-    components: { SidebarItem, Logo },
+    components: {RecordView, SidebarItem, Logo },
     computed: {
         ...mapState(["settings"]),
         ...mapGetters(["sidebarRouters", "sidebar"]),
