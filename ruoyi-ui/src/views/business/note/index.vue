@@ -218,6 +218,7 @@
         </template>
       </el-table-column>
       <el-table-column align="center" label="业务员" prop="businessName"/>
+      <el-table-column label="录单员" align="center" prop="recordName" />
       <el-table-column align="center" class-name="small-padding fixed-width" label="操作" width="420">
         <template v-slot="scope">
           <el-button
@@ -291,6 +292,24 @@
                   type="text"
                   @click="untopPinned(scope.row)"
                 >取消置顶
+                </el-button>
+              </el-dropdown-item>
+              <el-dropdown-item>
+                <el-button
+                  icon="el-icon-user-solid"
+                  size="mini"
+                  type="text"
+                  @click="selectUserSettleClick(scope.row,'0')"
+                >授权业务员
+                </el-button>
+              </el-dropdown-item>
+              <el-dropdown-item>
+                <el-button
+                  icon="el-icon-user"
+                  size="mini"
+                  type="text"
+                  @click="selectUserSettleClick(scope.row,'2')"
+                >授权录单员
                 </el-button>
               </el-dropdown-item>
             </el-dropdown-menu>
@@ -435,9 +454,16 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="负责人" prop="businessName">
+            <el-form-item label="业务员" prop="businessName">
               <div @click="selectUserClick('0')">
                 <el-input v-model="form.businessName" placeholder="请选择业务员名称" readonly/>
+              </div>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="录单员" prop="recordName">
+              <div @click="selectUserClick('2')">
+              <el-input v-model="form.recordName" placeholder="请输入录单员名称" readonly/>
               </div>
             </el-form-item>
           </el-col>
@@ -448,8 +474,11 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
-    <el-dialog title="选择参与人" :visible.sync="dialog.selectUser" width="60vw" append-to-body>
+    <el-dialog title="选择人员" :visible.sync="dialog.selectUser" width="60vw" append-to-body>
       <User :singleSelect="true" @onSingleSelect="onUserSelect"/>
+    </el-dialog>
+    <el-dialog title="选择人员" :visible.sync="dialog.selectUserSettle" width="60vw" append-to-body>
+      <User :singleSelect="true" @onSingleSelect="onUserSettle"/>
     </el-dialog>
     <el-dialog :visible.sync="dialog.selectLink" append-to-body title="链接信息" width="35vw">
       <div style="margin-left: 20px">
@@ -491,10 +520,12 @@ export default {
       dialog: {
         selectUser: false,
         selectLink: false,
+        selectUserSettle: false,
       },
       select: {
         input: false,
         query: false,
+        record: false,
       },
       // 遮罩层
       loading: true,
@@ -556,6 +587,9 @@ export default {
     this.getList();
   },
   methods: {
+    settlePeople(row,type){
+
+    },
     updateAudit(row) {
       let needSure = ''
       if (row.needSure === '1') {
@@ -647,11 +681,8 @@ export default {
         if (nDate < noteStartDate && nDate < noteEndDate) {
           noteList[i].registrationStatus = '3'
         }
-
       }
-
       return noteList
-
     },
     // 取消按钮
     cancel() {
@@ -688,6 +719,8 @@ export default {
         isVisible: null,
         businessId: null,
         businessName: null,
+        recordId: null,
+        recordName: null,
         createBy: null,
         createTime: null,
         updateBy: null,
@@ -781,20 +814,56 @@ export default {
         this.queryParams.businessId = row.userId;
         this.queryParams.businessName = row.userName;
       }
+      if (this.select.record) {
+        this.form.recordId = row.userId;
+        this.form.recordName = row.userName;
+      }
       this.dialog.selectUser = false;
+      this.dialog.selectRecord = false;
       this.select.input = false;
       this.select.query = false;
+      this.select.record = false;
+    },
+    onUserSettle(row) {
+      if (this.select.input) {
+        this.form.businessId = row.userId;
+        this.form.businessName = row.userName;
+      }
+      if (this.select.record) {
+        this.form.recordId = row.userId;
+        this.form.recordName = row.userName;
+      }
+      this.dialog.selectUserSettle = false;
+      this.dialog.selectRecord = false;
+      this.select.input = false;
+      this.select.query = false;
+      this.select.record = false;
+      updateNote(this.form).then(res => {
+        this.$modal.msgSuccess("授权成功")
+      })
     },
     selectUserClick(type) {
       if (type === '0') {
         this.select.input = true;
       } else if (type === '1') {
         this.select.query = true;
+      } else if (type === '2') {
+        this.select.record = true;
       }
       this.dialog.selectUser = true;
     },
+    selectUserSettleClick(row,type) {
+      if (type === '0') {
+        this.select.input = true;
+      } else if (type === '1') {
+        this.select.query = true;
+      } else if (type === '2') {
+        this.select.record = true;
+      }
+      this.form = row;
+      this.dialog.selectUserSettle = true;
+    },
     onSignUp(row) {
-      // this.$router.push("/note/player")
       this.$router.push({
         path: "registrationManagement",
         query: {
@@ -803,15 +872,10 @@ export default {
           joinEndDate: row.joinEndDate
         }
       });
-      //this.$router.push("/business/registrationManagement/index/" + row.noteId);
-      // this.$router.resolve({path:"/note/player",query: {row:row} })
     },
-
     onVote(row) {
       this.$router.push("/note/record")
     },
-
-
     onLink(row) {
       if (!row || typeof row.noteId !== 'number') {
         return;
@@ -822,11 +886,9 @@ export default {
       this.downloadData.linkAddress = url;
       this.dialog.selectLink = true;
     },
-
     onOff() {
       this.dialog.selectLink = false
     },
-
     updateIsVisible(row) {
       let isVisible = ''
       if (row.isVisible === 'Y') {
@@ -843,9 +905,7 @@ export default {
         // this.$modal.msgSuccess("修改成功");
         this.getList();
       });
-
     },
-
     onPinned(row) {
       let minSortWeight = this.minSortWeight
       let que = {
@@ -853,8 +913,6 @@ export default {
         sortWeight: minSortWeight - 1
       }
       updateNote(que).then(response => {
-        // this.$modal.msgSuccess("修改成功");
-        // this.open = false;
         this.getList();
       });
 
