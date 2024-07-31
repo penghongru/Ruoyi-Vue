@@ -13,7 +13,7 @@
 			<view>
 				<uni-list :border="true">
 					<uni-list-chat v-for="(item, index) in playerList" :key="index" :avatar="item.face"
-						:avatar-circle="true" :note="item.playerName" :title="item.TotalPlayerVotes">
+						:avatar-circle="true" :note="item.TotalPlayerVotes" :title="item.playerName">
 						<view class="chat-custom-right">
 							<text class="chat-custom-text" style="color: red;">第{{item.ranking}}名</text>
 						</view>
