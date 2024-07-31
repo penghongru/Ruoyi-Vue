@@ -217,7 +217,7 @@
         </template>
       </el-table-column>
       <el-table-column align="center" label="业务员" prop="businessName"/>
-      <el-table-column label="录单员" align="center" prop="recordName" />
+      <el-table-column label="录单员" align="center" prop="recordName"/>
       <el-table-column align="center" class-name="small-padding fixed-width" label="操作" width="420">
         <template v-slot="scope">
           <el-button
@@ -282,6 +282,15 @@
                   type="text"
                   @click="onVote(scope.row)"
                 >投票
+                </el-button>
+              </el-dropdown-item>
+              <el-dropdown-item>
+                <el-button
+                  icon="el-icon-thumb"
+                  size="mini"
+                  type="text"
+                  @click="copyInfo(scope.row)"
+                >复制
                 </el-button>
               </el-dropdown-item>
               <el-dropdown-item>
@@ -462,7 +471,7 @@
           <el-col :span="6">
             <el-form-item label="录单员" prop="recordName">
               <div @click="selectUserClick('2')">
-              <el-input v-model="form.recordName" placeholder="请输入录单员名称" readonly/>
+                <el-input v-model="form.recordName" placeholder="请输入录单员名称" readonly/>
               </div>
             </el-form-item>
           </el-col>
@@ -576,6 +585,41 @@ export default {
         businessId: null,
         businessName: null,
       },
+      copyBoard: {
+        noteId: null,
+        banner: null,
+        title: null,
+        joinStartDate: null,
+        joinEndDate: null,
+        noteStartDate: null,
+        noteEndDate: null,
+        dateType: null,
+        personNoteMaxCount: null,
+        personDayNoteMaxCount: null,
+        personOneNoteMaxCount: null,
+        totalDiamond: null,//总钻石
+        todayNote: null,//今日投票
+        todayCash: null,//今日金额
+        totalNote: null,//总票数
+        totalRealNote: null,//总真实得票
+        realNote: null,//真实得票
+        needSure: null,
+        notice: null,
+        introduce: null,
+        prizeSet: null,
+        remark: null,
+        sortWeight: null,
+        isAuto: null,
+        isVisible: null,
+        businessId: null,
+        businessName: null,
+        recordId: null,
+        recordName: null,
+        createBy: null,
+        createTime: null,
+        updateBy: null,
+        updateTime: null
+      },
       // 表单参数
       form: {},
       // 表单校验
@@ -586,8 +630,9 @@ export default {
     this.getList();
   },
   methods: {
-    settlePeople(row,type){
-
+    copyInfo(row) {
+      this.copyBoard = row;
+      this.$modal.msgSuccess("复制成功");
     },
     updateAudit(row) {
       let needSure = ''
@@ -690,42 +735,8 @@ export default {
     },
     // 表单重置
     reset() {
-      this.form = {
-        noteId: null,
-        banner: null,
-        title: null,
-        joinStartDate: null,
-        joinEndDate: null,
-        noteStartDate: null,
-        noteEndDate: null,
-        dateType: null,
-        personNoteMaxCount: null,
-        personDayNoteMaxCount: null,
-        personOneNoteMaxCount: null,
-        totalDiamond: null,//总钻石
-        todayNote: null,//今日投票
-        todayCash: null,//今日金额
-        totalNote: null,//总票数
-        totalRealNote: null,//总真实得票
-        realNote: null,//真实得票
-        needSure: null,
-        notice: null,
-        introduce: null,
-        prizeSet: null,
-        remark: null,
-        sortWeight: null,
-        isAuto: null,
-        isVisible: null,
-        businessId: null,
-        businessName: null,
-        recordId: null,
-        recordName: null,
-        createBy: null,
-        createTime: null,
-        updateBy: null,
-        updateTime: null
-      };
       this.resetForm("form");
+      this.form = this.copyBoard;
     },
     /** 搜索按钮操作 */
     handleQuery() {
@@ -851,7 +862,7 @@ export default {
       }
       this.dialog.selectUser = true;
     },
-    selectUserSettleClick(row,type) {
+    selectUserSettleClick(row, type) {
       if (type === '0') {
         this.select.input = true;
       } else if (type === '1') {
