@@ -77,7 +77,7 @@
 								<cover-image :src="player.face" mode="heightFix"></cover-image>
 								<span class="published-text">{{player.playerId}}号</span>
 							</view>
-							<span>{{player.playerName}}</span>
+							<span style="display: -webkit-box;-webkit-box-orient: vertical;-webkit-line-clamp: 1;overflow: hidden;">{{player.playerName}}</span>
 							<br>
 							<span
 								style="font-size: 20px; font-weight: 800;color: #E54D42;">{{player.fakeNote+player.realNote}}票</span>
