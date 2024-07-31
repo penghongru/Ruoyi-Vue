@@ -246,15 +246,15 @@
           </el-button>
           <template>
             <el-button v-if="scope.row.isVisible==='Y'" size="small" type="success" @click="updateIsVisible(scope.row)">可访问</el-button>
-            <el-button v-if="scope.row.isVisible==='N'" size="small" type="danger" @click="updateIsVisible(scope.row)">已关闭</el-button>
+            <el-button v-if="scope.row.isVisible==='N'" size="small" type="info" @click="updateIsVisible(scope.row)">已关闭</el-button>
           </template>
           <template>
             <el-button v-if="scope.row.needSure==='1'" size="small" type="success" @click="updateAudit(scope.row)">审核</el-button>
-            <el-button v-if="scope.row.needSure==='0'" size="small" type="danger" @click="updateAudit(scope.row)">审核</el-button>
+            <el-button v-if="scope.row.needSure==='0'" size="small" type="info" @click="updateAudit(scope.row)">审核</el-button>
           </template>
           <template>
             <el-button v-if="scope.row.isAuto==='Y'" size="small" type="success" @click="updateIsAuto(scope.row)">自动</el-button>
-            <el-button v-if="scope.row.isAuto==='N'" size="small" type="danger" @click="updateIsAuto(scope.row)">自动</el-button>
+            <el-button v-if="scope.row.isAuto==='N'" size="small" type="info" @click="updateIsAuto(scope.row)">自动</el-button>
           </template>
 
           <el-dropdown>
@@ -277,7 +277,7 @@
               </el-dropdown-item>
               <el-dropdown-item>
                 <el-button
-                  icon="el-icon-thumb"
+                  icon="el-icon-s-claim"
                   size="mini"
                   type="text"
                   @click="onVote(scope.row)"
