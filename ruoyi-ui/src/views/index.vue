@@ -33,10 +33,10 @@
           <el-col :span="12" v-for="data in info.businessData">
             <el-card>
               <div slot="header" class="clearfix">
-                <span>{{data.userName}}</span>
-                <span style="float: right; padding: 3px 0" type="text">业务量: {{ data.length }}</span>
+                <span>{{data.username}}</span>
+                <span style="float: right; padding: 3px 0" type="text">业务量: {{ data.noteList.length }}</span>
               </div>
-              <el-table :data="data.businessData">
+              <el-table :data="data.noteList">
                 <el-table-column label="投票" align="center" prop="title"/>
                 <el-table-column align="center" label="结束时间" prop="endDate" width="180">
                   <template v-slot="scope">
@@ -58,10 +58,10 @@
             <el-col :span="12" v-for="data in info.recordData">
               <el-card>
                 <div slot="header" class="clearfix">
-                  <span>{{data.userName}}</span>
-                  <span style="float: right; padding: 3px 0" type="text">业务量: {{ data.length }}</span>
+                  <span>{{data.username}}</span>
+                  <span style="float: right; padding: 3px 0" type="text">业务量: {{ data.noteList.length }}</span>
                 </div>
-                <el-table :data="data.recordData">
+                <el-table :data="data.noteList">
                   <el-table-column label="投票" align="center" prop="title"/>
                   <el-table-column align="center" label="结束时间" prop="endDate" width="180">
                     <template v-slot="scope">

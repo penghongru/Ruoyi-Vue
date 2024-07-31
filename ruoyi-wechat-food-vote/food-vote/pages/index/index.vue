@@ -11,7 +11,6 @@
 					<swiper-item v-for="(item, index) in bannerList" :key="index">
 						<cover-image :src="item" mode="aspectFit"></cover-image>
 					</swiper-item>
-
 				</swiper>
 			</view>
 			<view class="Statistics">
@@ -27,7 +26,7 @@
 						<span class="typeface">总票数</span>
 					</uni-col>
 					<uni-col :span="8">
-						<span>{{viewPages}}</span>
+						<span>{{Math.round((totalVotes * 13.7564)}}</span>
 						<br>
 						<span class="typeface">访问量</span>
 					</uni-col>
@@ -59,10 +58,8 @@
 							<view style="padding-top: 9px;">
 								<button class="searchButton" @click="onSearch">搜索</button>
 							</view>
-
 						</uni-col>
 					</uni-row>
-
 				</view>
 				<view>
 					<uni-row :gutter="20">
@@ -70,7 +67,6 @@
 							<button class="subButton" @click="submit">报名</button>
 						</uni-col>
 					</uni-row>
-
 				</view>
 			</view>
 			<view class="voteList">
@@ -87,15 +83,8 @@
 								style="font-size: 20px; font-weight: 800;color: #E54D42;">{{player.fakeNote+player.realNote}}票</span>
 							<button class="playerVote" @click="onPlayerVote(player,index+1)">投票</button>
 						</view>
-
 					</uni-col>
-
 				</uni-row>
-
-
-
-
-
 			</view>
 			<view class="active">
 				<uni-card>
@@ -197,7 +186,7 @@
 				// 增加了对noteIdValue的校验，确保其为安全有效的值
 				if (noteIdValue && /^[a-zA-Z0-9\-_]+$/.test(noteIdValue)) {
 					uni.setStorageSync('noteId', noteIdValue);
-					window.location.href = window.location.href.replace('?noteId=' + noteIdValue,'');
+					window.location.href = window.location.href.replace('?noteId=' + noteIdValue, '');
 				}
 			},
 			ensureUserLoggedIn() {

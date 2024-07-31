@@ -54,9 +54,9 @@ spring:
     druid:
       # 主库数据源
       master:
-        url: jdbc:mysql://rm-bp1098qk1l7boqsuiso.mysql.rds.aliyuncs.com:3306/tasty_note?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
-        username: adminDev
-        password: Admin123
+        url: jdbc:mysql://47.115.57.62:3306/tasy_note?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
+        username: tasy_note
+        password: E4Y8AaaYrmyxbPEG
       # 从库数据源
       slave:
         # 从数据源开关/默认关闭

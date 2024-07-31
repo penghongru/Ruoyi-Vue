@@ -9,10 +9,7 @@ import com.ruoyi.common.utils.StreamUtil;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -33,11 +30,17 @@ public class IndexService {
     public List<Map<String,Object>> statisticBusiness() {
         List<Map<String, Object>> result = new ArrayList<>();
         List<BusinessStatistic> business = noteRecordMapper.statisticBusiness();
-        StreamUtil.of(business).collect(Collectors.groupingBy(BusinessStatistic::getUserName)).forEach((username, noteList) -> {
-            Map<String, List<BusinessStatistic>> noteMap = StreamUtil.of(noteList).collect(Collectors.groupingBy(BusinessStatistic::getTitle));
+        StreamUtil.of(business)
+                .filter(data -> Objects.nonNull(data.getUserName()))
+                .collect(Collectors.groupingBy(BusinessStatistic::getUserName)).forEach((username, noteList) -> {
+            Map<String, List<BusinessStatistic>> noteMap = StreamUtil.of(noteList)
+                    .filter(data -> Objects.nonNull(data.getTitle()))
+                    .collect(Collectors.groupingBy(BusinessStatistic::getTitle));
             List<Map<String, Object>> noteInfo = new ArrayList<>();
             noteMap.forEach((title, recordList) -> {
-                double sum = StreamUtil.of(recordList).mapToDouble(BusinessStatistic::getDiamondCount).sum();
+                double sum = StreamUtil.of(recordList)
+                        .filter(record -> Objects.nonNull(record.getDiamondCount()))
+                        .mapToDouble(BusinessStatistic::getDiamondCount).sum();
                 if (!recordList.isEmpty()) {
                     noteInfo.add(ImmutableMap.of(
                             "title", title,
@@ -57,8 +60,12 @@ public class IndexService {
     public List<Map<String,Object>> statisticRecord() {
         List<Map<String, Object>> result = new ArrayList<>();
         List<RecordStatistic> record = noteRecordMapper.statisticRecord();
-        StreamUtil.of(record).collect(Collectors.groupingBy(RecordStatistic::getUserName)).forEach((username, noteList) -> {
-            Map<String, List<RecordStatistic>> noteMap = StreamUtil.of(noteList).collect(Collectors.groupingBy(RecordStatistic::getTitle));
+        StreamUtil.of(record)
+                .filter(data -> Objects.nonNull(data.getUserName()))
+                .collect(Collectors.groupingBy(RecordStatistic::getUserName)).forEach((username, noteList) -> {
+            Map<String, List<RecordStatistic>> noteMap = StreamUtil.of(noteList)
+                    .filter(data -> Objects.nonNull(data.getTitle()))
+                    .collect(Collectors.groupingBy(RecordStatistic::getTitle));
             List<Map<String, Object>> noteInfo = new ArrayList<>();
             noteMap.forEach((title, recordList) -> {
                 if (!recordList.isEmpty()) {
