@@ -19,7 +19,7 @@
                     :base-path="route.path"
                 />
             </el-menu>
-          <record-view style="width: 100%;height: 40vh;margin-top: 30vh"/>
+          <record-view style="width: 100%;height: 40vh;"/>
         </el-scrollbar>
     </div>
 </template>

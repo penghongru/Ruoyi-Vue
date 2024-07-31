@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.Resource;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -194,5 +195,10 @@ public class NoteRecordServiceImpl implements INoteRecordService {
                     updateNoteRecord(record);
                 });
 
+    }
+
+    @Override
+    public Double sumTotalReceive(NoteRecord noteRecord) {
+        return Optional.ofNullable(noteRecordMapper.sumTotalReceive(noteRecord)).orElse(0.0);
     }
 }

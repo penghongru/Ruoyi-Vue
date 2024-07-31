@@ -5,6 +5,7 @@ import java.util.List;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 
+import com.google.common.collect.ImmutableMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -49,7 +50,9 @@ public class NoteRecordController extends BaseController {
     public TableDataInfo list(NoteRecord noteRecord) {
         startPage();
         List<NoteRecord> list = noteRecordService.selectNoteRecordList(noteRecord);
-        return getDataTable(list);
+        return getDataTable(list, ImmutableMap.of(
+                "total", noteRecordService.sumTotalReceive(noteRecord)
+        ));
     }
 
     @ApiOperation("导出投票记录列表")

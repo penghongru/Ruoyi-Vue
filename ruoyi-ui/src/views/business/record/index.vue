@@ -22,14 +22,14 @@
 <!--          @keyup.enter.native="handleQuery"-->
 <!--        />-->
 <!--      </el-form-item>-->
-<!--      <el-form-item label="投票名称" prop="noteName">-->
-<!--        <el-input-->
-<!--          v-model="queryParams.noteName"-->
-<!--          placeholder="请输入投票名称"-->
-<!--          clearable-->
-<!--          @keyup.enter.native="handleQuery"-->
-<!--        />-->
-<!--      </el-form-item>-->
+      <el-form-item label="投票名称" prop="noteName">
+        <el-input
+          v-model="queryParams.noteName"
+          placeholder="请输入投票名称"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
 
       <el-form-item label="微信订单号" prop="wechatOrderId">
         <el-input
@@ -109,6 +109,9 @@
           v-hasPermi="['business:record:export']"
         >导出
         </el-button>
+      </el-col>
+      <el-col :span="3">
+        <div>总计: {{totalReceive}}</div>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
@@ -261,6 +264,7 @@ export default {
         input: false,
         query: false,
       },
+      totalReceive:0,
       // 遮罩层
       loading: true,
       // 选中数组
@@ -318,6 +322,7 @@ export default {
       this.loading = true;
       listRecord(this.queryParams).then(response => {
         this.recordList = response.rows;
+        this.totalReceive = response.attrs.total;
         this.total = response.total;
         this.loading = false;
       });

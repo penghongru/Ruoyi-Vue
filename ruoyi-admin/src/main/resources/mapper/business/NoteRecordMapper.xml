@@ -115,6 +115,20 @@
                 left join tn_note on tn_note.record_id = sys_user.user_id
         where sys_role.role_name = '录单员'
     </select>
+    <select id="sumTotalReceive" resultType="java.lang.Double">
+        select sum(diamond_count) from tn_note_record
+        <where>
+            <if test="playerId != null ">and player_id = #{playerId}</if>
+            <if test="noteId != null ">and note_id = #{noteId}</if>
+            <if test="customerId != null ">and customer_id = #{customerId}</if>
+            <if test="playerName != null  and playerName != ''">and player_name like concat('%', #{playerName}, '%')</if>
+            <if test="noteName != null  and noteName != ''">and note_name like concat('%', #{noteName}, '%')</if>
+            <if test="diamondCount != null "> and diamond_count &gt; #{diamondCount}</if>
+            <if test="wechatOrderId != null  and wechatOrderId != ''">and wechat_order_id = #{wechatOrderId}</if>
+            <if test="ip != null  and ip != ''">and ip = #{ip}</if>
+            <if test="status != null  and status != ''">and status = #{status}</if>
+        </where>
+    </select>
 
     <insert id="insertNoteRecord" parameterType="NoteRecord" useGeneratedKeys="true" keyProperty="recordId">
         insert into tn_note_record

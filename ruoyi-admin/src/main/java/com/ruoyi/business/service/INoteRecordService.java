@@ -76,4 +76,6 @@ public interface INoteRecordService {
     int deleteNoteRecordByRecordId(Long recordId);
 
     void setRecordPayStatus(String wxOrderNo,boolean paySuccess);
+
+    Double sumTotalReceive(NoteRecord noteRecord);
 }

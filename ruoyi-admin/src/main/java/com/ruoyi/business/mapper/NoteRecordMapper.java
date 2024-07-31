@@ -74,4 +74,7 @@ public interface NoteRecordMapper {
     List<BusinessStatistic> statisticBusiness();
 
     List<RecordStatistic> statisticRecord();
+
+    Double sumTotalReceive(NoteRecord noteRecord);
+
 }
