@@ -1,7 +1,6 @@
 package com.ruoyi.business.domain;
 
 import java.util.Date;
-
 import com.fasterxml.jackson.annotation.JsonFormat;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
@@ -14,7 +13,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 投票对象 tn_note
  *
  * @author hongru
- * @date 2024-06-16
+ * @date 2024-08-01
  */
 @ApiModel(value = "投票")
 public class Note extends BaseEntity {
@@ -99,6 +98,14 @@ public class Note extends BaseEntity {
     @ApiModelProperty(value = "业务员名称")
     private String businessName;
 
+    @Excel(name = "录单员id")
+    @ApiModelProperty(value = "录单员id")
+    private Long recordId;
+
+    @Excel(name = "录单员名称")
+    @ApiModelProperty(value = "录单员名称")
+    private String recordName;
+
     public void setNoteId(Long noteId) {
         this.noteId = noteId;
     }
@@ -106,7 +113,6 @@ public class Note extends BaseEntity {
     public Long getNoteId() {
         return noteId;
     }
-
     public void setBanner(String banner) {
         this.banner = banner;
     }
@@ -114,7 +120,6 @@ public class Note extends BaseEntity {
     public String getBanner() {
         return banner;
     }
-
     public void setTitle(String title) {
         this.title = title;
     }
@@ -122,7 +127,6 @@ public class Note extends BaseEntity {
     public String getTitle() {
         return title;
     }
-
     public void setJoinStartDate(Date joinStartDate) {
         this.joinStartDate = joinStartDate;
     }
@@ -130,7 +134,6 @@ public class Note extends BaseEntity {
     public Date getJoinStartDate() {
         return joinStartDate;
     }
-
     public void setJoinEndDate(Date joinEndDate) {
         this.joinEndDate = joinEndDate;
     }
@@ -138,7 +141,6 @@ public class Note extends BaseEntity {
     public Date getJoinEndDate() {
         return joinEndDate;
     }
-
     public void setNoteStartDate(Date noteStartDate) {
         this.noteStartDate = noteStartDate;
     }
@@ -146,7 +148,6 @@ public class Note extends BaseEntity {
     public Date getNoteStartDate() {
         return noteStartDate;
     }
-
     public void setNoteEndDate(Date noteEndDate) {
         this.noteEndDate = noteEndDate;
     }
@@ -154,7 +155,6 @@ public class Note extends BaseEntity {
     public Date getNoteEndDate() {
         return noteEndDate;
     }
-
     public void setPersonNoteMaxCount(Long personNoteMaxCount) {
         this.personNoteMaxCount = personNoteMaxCount;
     }
@@ -162,7 +162,6 @@ public class Note extends BaseEntity {
     public Long getPersonNoteMaxCount() {
         return personNoteMaxCount;
     }
-
     public void setPersonDayNoteMaxCount(Long personDayNoteMaxCount) {
         this.personDayNoteMaxCount = personDayNoteMaxCount;
     }
@@ -170,7 +169,6 @@ public class Note extends BaseEntity {
     public Long getPersonDayNoteMaxCount() {
         return personDayNoteMaxCount;
     }
-
     public void setPersonOneNoteMaxCount(Long personOneNoteMaxCount) {
         this.personOneNoteMaxCount = personOneNoteMaxCount;
     }
@@ -178,7 +176,6 @@ public class Note extends BaseEntity {
     public Long getPersonOneNoteMaxCount() {
         return personOneNoteMaxCount;
     }
-
     public void setNeedSure(String needSure) {
         this.needSure = needSure;
     }
@@ -186,7 +183,6 @@ public class Note extends BaseEntity {
     public String getNeedSure() {
         return needSure;
     }
-
     public void setNotice(String notice) {
         this.notice = notice;
     }
@@ -194,7 +190,6 @@ public class Note extends BaseEntity {
     public String getNotice() {
         return notice;
     }
-
     public void setIntroduce(String introduce) {
         this.introduce = introduce;
     }
@@ -202,7 +197,6 @@ public class Note extends BaseEntity {
     public String getIntroduce() {
         return introduce;
     }
-
     public void setPrizeSet(String prizeSet) {
         this.prizeSet = prizeSet;
     }
@@ -210,7 +204,6 @@ public class Note extends BaseEntity {
     public String getPrizeSet() {
         return prizeSet;
     }
-
     public void setSortWeight(Long sortWeight) {
         this.sortWeight = sortWeight;
     }
@@ -218,7 +211,6 @@ public class Note extends BaseEntity {
     public Long getSortWeight() {
         return sortWeight;
     }
-
     public void setIsAuto(String isAuto) {
         this.isAuto = isAuto;
     }
@@ -226,7 +218,6 @@ public class Note extends BaseEntity {
     public String getIsAuto() {
         return isAuto;
     }
-
     public void setIsVisible(String isVisible) {
         this.isVisible = isVisible;
     }
@@ -234,7 +225,6 @@ public class Note extends BaseEntity {
     public String getIsVisible() {
         return isVisible;
     }
-
     public void setBusinessId(Long businessId) {
         this.businessId = businessId;
     }
@@ -242,7 +232,6 @@ public class Note extends BaseEntity {
     public Long getBusinessId() {
         return businessId;
     }
-
     public void setBusinessName(String businessName) {
         this.businessName = businessName;
     }
@@ -250,10 +239,24 @@ public class Note extends BaseEntity {
     public String getBusinessName() {
         return businessName;
     }
+    public void setRecordId(Long recordId) {
+        this.recordId = recordId;
+    }
+
+    public Long getRecordId() {
+        return recordId;
+    }
+    public void setRecordName(String recordName) {
+        this.recordName = recordName;
+    }
+
+    public String getRecordName() {
+        return recordName;
+    }
 
     @Override
     public String toString() {
-        return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
+        return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
                 .append("noteId", getNoteId())
                 .append("banner", getBanner())
                 .append("title", getTitle())
@@ -278,6 +281,8 @@ public class Note extends BaseEntity {
                 .append("createTime", getCreateTime())
                 .append("updateBy", getUpdateBy())
                 .append("updateTime", getUpdateTime())
+                .append("recordId", getRecordId())
+                .append("recordName", getRecordName())
                 .toString();
     }
 }

@@ -98,7 +98,6 @@
 		</view>
 	</view>
 </template>
-
 <script>
 	import {
 		prePay
@@ -108,7 +107,6 @@
 		isNull
 	} from '../../utils/verify.js'
 	export default {
-
 		data() {
 			return {
 				notice: null,
@@ -122,15 +120,11 @@
 					borderColor: '#2979FF',
 					height: '28px'
 				}
-
 			}
 		},
 		onLoad(options) {
 			this.loadVotingInformation()
-
 		},
-
-
 		methods: {
 			loadVotingInformation() {
 				this.notice = uni.getStorageSync('carouselTitle');
@@ -143,33 +137,23 @@
 				// open 方法传入参数 等同在 uni-popup 组件上绑定 type属性
 				this.$refs.popup.open(type)
 			},
-
 			handleButtonClick(action) {
-
 				if (action === '确认') {
 					if (!isNull(this.customAmount) && this.customAmount !== '0') {
 						this.submitWeChatPay(Number(this.customAmount))
 					}
 					return
-
 				} else if (action === '取消') {
 					this.customAmount = ''
 					this.$refs.popup.close()
-
 				}
 				this.$refs.popup.close()
-
 			},
 			onPay(payAmount) {
-
 				this.submitWeChatPay(payAmount)
 			},
 			submitWeChatPay(payAmount) {
 				if (typeof WeixinJSBridge != "undefined") {
-					// var param = {
-					// 	orderID: orderID,
-					// 	payAmount: payAmount
-					// }
 					let wxOpenId = uni.getStorageSync('wxOpenId')
 					prePay({
 						wxOpenId: wxOpenId,
@@ -197,17 +181,14 @@
 									title: "支付失败"
 								})
 							}
-
 							console.log('支付返回', ress);
 						});
 						console.log('支付信息res', res);
 					})
-
 				} else {
 					alert("非微信环境")
 				}
 			},
-
 			onNavigation(type) {
 				if (type === 1) {
 					uni.switchTab({
@@ -232,12 +213,7 @@
 				} else {
 					return
 				}
-
 			}
-
-
-
-
 		}
 	}
 </script>

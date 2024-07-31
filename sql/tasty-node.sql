@@ -22,6 +22,8 @@ create table tn_note
     is_visible                varchar(4)   default '1' comment '是否可访问: 0-可访问;1-不可访问',
     business_id               bigint(20) comment '业务员ID',
     business_name             varchar(64) comment '业务员名称',
+    record_id                 bigint(20) comment '录单员ID',
+    record_name               varchar(64) comment '录单员名称',
     create_by                 varchar(64)  default '' comment '创建者',
     create_time               datetime comment '创建时间',
     update_by                 varchar(64)  default '' comment '更新者',

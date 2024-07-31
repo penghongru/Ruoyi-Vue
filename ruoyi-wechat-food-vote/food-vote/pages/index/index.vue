@@ -197,6 +197,7 @@
 				// 增加了对noteIdValue的校验，确保其为安全有效的值
 				if (noteIdValue && /^[a-zA-Z0-9\-_]+$/.test(noteIdValue)) {
 					uni.setStorageSync('noteId', noteIdValue);
+					window.location.href = window.location.href.replace('?noteId=' + noteIdValue,'');
 				}
 			},
 			ensureUserLoggedIn() {

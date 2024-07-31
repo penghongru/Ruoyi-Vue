@@ -5,81 +5,61 @@
 <mapper namespace="com.ruoyi.business.mapper.NoteMapper">
 
     <resultMap type="Note" id="NoteResult">
-        <result property="noteId" column="note_id"/>
-        <result property="banner" column="banner"/>
-        <result property="title" column="title"/>
-        <result property="joinStartDate" column="join_start_date"/>
-        <result property="joinEndDate" column="join_end_date"/>
-        <result property="noteStartDate" column="note_start_date"/>
-        <result property="noteEndDate" column="note_end_date"/>
-        <result property="personNoteMaxCount" column="person_note_max_count"/>
-        <result property="personDayNoteMaxCount" column="person_day_note_max_count"/>
-        <result property="personOneNoteMaxCount" column="person_one_note_max_count"/>
-        <result property="needSure" column="need_sure"/>
-        <result property="notice" column="notice"/>
-        <result property="introduce" column="introduce"/>
-        <result property="prizeSet" column="prize_set"/>
-        <result property="remark" column="remark"/>
-        <result property="sortWeight" column="sort_weight"/>
-        <result property="isAuto" column="is_auto"/>
-        <result property="isVisible" column="is_visible"/>
-        <result property="businessId" column="business_id"/>
-        <result property="businessName" column="business_name"/>
-        <result property="createBy" column="create_by"/>
-        <result property="createTime" column="create_time"/>
-        <result property="updateBy" column="update_by"/>
-        <result property="updateTime" column="update_time"/>
+        <result property="noteId"    column="note_id"    />
+        <result property="banner"    column="banner"    />
+        <result property="title"    column="title"    />
+        <result property="joinStartDate"    column="join_start_date"    />
+        <result property="joinEndDate"    column="join_end_date"    />
+        <result property="noteStartDate"    column="note_start_date"    />
+        <result property="noteEndDate"    column="note_end_date"    />
+        <result property="personNoteMaxCount"    column="person_note_max_count"    />
+        <result property="personDayNoteMaxCount"    column="person_day_note_max_count"    />
+        <result property="personOneNoteMaxCount"    column="person_one_note_max_count"    />
+        <result property="needSure"    column="need_sure"    />
+        <result property="notice"    column="notice"    />
+        <result property="introduce"    column="introduce"    />
+        <result property="prizeSet"    column="prize_set"    />
+        <result property="remark"    column="remark"    />
+        <result property="sortWeight"    column="sort_weight"    />
+        <result property="isAuto"    column="is_auto"    />
+        <result property="isVisible"    column="is_visible"    />
+        <result property="businessId"    column="business_id"    />
+        <result property="businessName"    column="business_name"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="recordId"    column="record_id"    />
+        <result property="recordName"    column="record_name"    />
     </resultMap>
 
     <sql id="selectNoteVo">
-        select note_id,
-               banner,
-               title,
-               join_start_date,
-               join_end_date,
-               note_start_date,
-               note_end_date,
-               person_note_max_count,
-               person_day_note_max_count,
-               person_one_note_max_count,
-               need_sure,
-               notice,
-               introduce,
-               prize_set,
-               remark,
-               sort_weight,
-               is_auto,
-               is_visible,
-               business_id,
-               business_name,
-               create_by,
-               create_time,
-               update_by,
-               update_time
-        from tn_note
+        select note_id, banner, title, join_start_date, join_end_date, note_start_date, note_end_date, person_note_max_count, person_day_note_max_count, person_one_note_max_count, need_sure, notice, introduce, prize_set, remark, sort_weight, is_auto, is_visible, business_id, business_name, create_by, create_time, update_by, update_time, record_id, record_name from tn_note
     </sql>
 
     <select id="selectNoteList" parameterType="NoteQuery" resultMap="NoteResult">
         <include refid="selectNoteVo"/>
         <where>
-            <if test="banner != null  and banner != ''">and banner = #{banner}</if>
-            <if test="title != null  and title != ''">and title = #{title}</if>
-            <if test="joinStartDate != null ">and join_start_date = #{joinStartDate}</if>
-            <if test="joinEndDate != null ">and join_end_date = #{joinEndDate}</if>
-            <if test="noteStartDate != null ">and note_start_date = #{noteStartDate}</if>
-            <if test="noteEndDate != null ">and note_end_date = #{noteEndDate}</if>
-            <if test="personNoteMaxCount != null ">and person_note_max_count = #{personNoteMaxCount}</if>
-            <if test="personDayNoteMaxCount != null ">and person_day_note_max_count = #{personDayNoteMaxCount}</if>
-            <if test="personOneNoteMaxCount != null ">and person_one_note_max_count = #{personOneNoteMaxCount}</if>
-            <if test="needSure != null  and needSure != ''">and need_sure = #{needSure}</if>
-            <if test="notice != null  and notice != ''">and notice = #{notice}</if>
-            <if test="introduce != null  and introduce != ''">and introduce = #{introduce}</if>
-            <if test="prizeSet != null  and prizeSet != ''">and prize_set = #{prizeSet}</if>
-            <if test="sortWeight != null ">and sort_weight = #{sortWeight}</if>
-            <if test="isAuto != null  and isAuto != ''">and is_auto = #{isAuto}</if>
-            <if test="isVisible != null  and isVisible != ''">and is_visible = #{isVisible}</if>
-            <if test="businessId != null ">and business_id = #{businessId}</if>
-            <if test="businessName != null  and businessName != ''">and business_name like concat('%', #{businessName}, '%')</if>
+            <if test="banner != null  and banner != ''"> and banner = #{banner}</if>
+            <if test="title != null  and title != ''"> and title like concat('%', #{title}, '%')</if>
+            <if test="joinStartDate != null "> and join_start_date = #{joinStartDate}</if>
+            <if test="joinEndDate != null "> and join_end_date = #{joinEndDate}</if>
+            <if test="noteStartDate != null "> and note_start_date = #{noteStartDate}</if>
+            <if test="noteEndDate != null "> and note_end_date = #{noteEndDate}</if>
+            <if test="personNoteMaxCount != null "> and person_note_max_count = #{personNoteMaxCount}</if>
+            <if test="personDayNoteMaxCount != null "> and person_day_note_max_count = #{personDayNoteMaxCount}</if>
+            <if test="personOneNoteMaxCount != null "> and person_one_note_max_count = #{personOneNoteMaxCount}</if>
+            <if test="needSure != null  and needSure != ''"> and need_sure = #{needSure}</if>
+            <if test="notice != null  and notice != ''"> and notice = #{notice}</if>
+            <if test="introduce != null  and introduce != ''"> and introduce = #{introduce}</if>
+            <if test="prizeSet != null  and prizeSet != ''"> and prize_set = #{prizeSet}</if>
+            <if test="sortWeight != null "> and sort_weight = #{sortWeight}</if>
+            <if test="isAuto != null  and isAuto != ''"> and is_auto = #{isAuto}</if>
+            <if test="isVisible != null  and isVisible != ''"> and is_visible = #{isVisible}</if>
+            <if test="businessId != null "> and business_id = #{businessId}</if>
+            <if test="businessName != null  and businessName != ''"> and business_name like concat('%', #{businessName}, '%')</if>
+            <if test="recordId != null "> and record_id = #{recordId}</if>
+            <if test="recordName != null  and recordName != ''"> and record_name like concat('%', #{recordName}, '%')</if>
             <if test="dateType != null">
                 <if test="dateType == '1'.toString()">
                     and note_start_date &gt; now()
@@ -132,6 +112,8 @@
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
             <if test="updateTime != null">update_time,</if>
+            <if test="recordId != null">record_id,</if>
+            <if test="recordName != null">record_name,</if>
         </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="banner != null">#{banner},</if>
@@ -157,6 +139,8 @@
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
+            <if test="recordId != null">#{recordId},</if>
+            <if test="recordName != null">#{recordName},</if>
         </trim>
     </insert>
 
@@ -186,14 +170,14 @@
             <if test="createTime != null">create_time = #{createTime},</if>
             <if test="updateBy != null">update_by = #{updateBy},</if>
             <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="recordId != null">record_id = #{recordId},</if>
+            <if test="recordName != null">record_name = #{recordName},</if>
         </trim>
         where note_id = #{noteId}
     </update>
 
     <delete id="deleteNoteByNoteId" parameterType="Long">
-        delete
-        from tn_note
-        where note_id = #{noteId}
+        delete from tn_note where note_id = #{noteId}
     </delete>
 
     <delete id="deleteNoteByNoteIds" parameterType="String">
