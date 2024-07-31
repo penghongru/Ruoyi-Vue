@@ -17,10 +17,6 @@
 						<view class="chat-custom-right">
 							<text class="chat-custom-text" style="color: red;">第{{item.ranking}}名</text>
 						</view>
-						<view class="chat-custom-right">
-							<div style="font-size: 12px" v-if="item.distance !== undefined">距离上一名差
-								<text style="font-size: 12px;color: red;">{{item.distance}}</text>票</div>
-						</view>
 					</uni-list-chat>
 				</uni-list>
 			</view>
@@ -76,9 +72,6 @@
 						data[i].ranking = i + 1;
 						data[i].totalNoteCount = TotalPlayerVotes
 						data[i].TotalPlayerVotes = `${TotalPlayerVotes}票`
-					}
-					if (i !== 0) {
-						data[i].distance = data[i-1].totalNoteCount - data[i].totalNoteCount
 					}
 				}
 				this.playerList = data;
