@@ -1,23 +1,16 @@
 <template>
   <div class="app-container" style="background-color: whitesmoke">
     <el-row :gutter="20">
-      <template v-for="record in recordList">
-        <el-col :span="4.5">
-          {{record.noteName}}
-        </el-col>
-        <el-col :span="4.5">
-          {{record.diamondCount}}
-        </el-col>
-        <el-col :span="4.5">
-          {{record.wechatOrderId}}
-        </el-col>
-        <el-col :span="4.5">
-          {{record.noteName}}
-        </el-col>
-        <el-col :span="4.5">
-          <dict-tag :options="dict.type.sys_yes_no" :value="record.status"/>
-        </el-col>
-      </template>
+      <el-table v-loading="loading" :data="recordList">
+        <el-table-column label="投票名称" align="center" prop="noteName"/>
+        <el-table-column label="钻石" align="center" prop="diamondCount"/>
+        <el-table-column label="微信订单号" align="center" prop="wechatOrderId"/>
+        <el-table-column label="是否支付" align="center" prop="status">
+          <template slot-scope="scope">
+            <dict-tag :options="dict.type.sys_yes_no" :value="scope.row.status"/>
+          </template>
+        </el-table-column>
+      </el-table>
     </el-row>
   </div>
 </template>
@@ -74,7 +67,7 @@ export default {
         customerId: null,
         playerName: null,
         noteName: null,
-        diamondCount: null,
+        diamondCount: 0,
         wechatOrderId: null,
         ip: null,
         status: null,
