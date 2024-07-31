@@ -63,4 +63,9 @@ public interface NoteRecordMapper {
     double sumDiamond(@Param("query") NoteRecord query);
 
     double countRealNote(@Param("query") NoteRecord query);
+
+    Double statisticTotalReceive();
+
+
+    Double statisticTodayReceive(@Param("start") String start,@Param("end") String end);
 }

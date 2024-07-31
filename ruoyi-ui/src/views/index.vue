@@ -1,21 +1,60 @@
 <template>
   <div class="app-container home">
+    <el-row :gutter="20">
+      <el-col :span="24">
+        <el-row :gutter="20">
+          <el-col :span="3">
+            <el-card>
+              <div slot="header" class="clearfix">
+                <span>历史总收入</span>
+              </div>
+              <div style="font-size: 22px">
+                {{info.totalReceive}}
+              </div>
+            </el-card>
+          </el-col>
+          <el-col :span="3">
+            <el-card>
+              <div slot="header" class="clearfix">
+                <span>今日收入</span>
+              </div>
+              <div style="font-size: 22px">
+                {{info.todayReceive}}
+              </div>
+            </el-card>
+          </el-col>
+        </el-row>
 
+
+
+      </el-col>
+
+
+    </el-row>
   </div>
 </template>
 
 <script>
+import {indexInfo} from "@/api";
+
 export default {
   name: "Index",
   data() {
     return {
-      // 版本号
-      version: "3.8.7"
+      info: {
+        totalReceive: 0,
+        todayReceive: 0,
+      }
     };
   },
+  created() {
+    this.getIndexInfo();
+  },
   methods: {
-    goTarget(href) {
-      window.open(href, "_blank");
+    getIndexInfo() {
+      indexInfo().then(res => {
+        this.info = res;
+      })
     }
   }
 };
