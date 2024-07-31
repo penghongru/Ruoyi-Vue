@@ -19,6 +19,8 @@ public class IndexController {
         AjaxResult result = AjaxResult.success();
         result.put("totalReceive", indexService.statisticTotalReceive());
         result.put("todayReceive", indexService.statisticTodayReceive());
+        result.put("businessData", indexService.statisticBusiness());
+        result.put("recordData", indexService.statisticRecord());
         return result;
     }
 }

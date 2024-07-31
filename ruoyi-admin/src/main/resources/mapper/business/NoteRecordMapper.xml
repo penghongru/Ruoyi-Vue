@@ -20,6 +20,17 @@
         <result property="updateBy" column="update_by"/>
         <result property="updateTime" column="update_time"/>
     </resultMap>
+    <resultMap type="com.ruoyi.business.domain.BusinessStatistic" id="BusinessStatistic">
+        <result property="userName" column="user_name"/>
+        <result property="title" column="title"/>
+        <result property="endDate" column="end_date"/>
+        <result property="diamondCount" column="diamond_count"/>
+    </resultMap>
+    <resultMap type="com.ruoyi.business.domain.RecordStatistic" id="RecordStatistic">
+        <result property="userName" column="user_name"/>
+        <result property="title" column="title"/>
+        <result property="endDate" column="end_date"/>
+    </resultMap>
 
     <sql id="selectNoteRecordVo">
         select record_id,
@@ -77,6 +88,32 @@
         from tn_note_record
         where create_time &gt;= #{start}
           and create_time &lt;= #{end}
+    </select>
+    <select id="statisticBusiness" resultMap="BusinessStatistic">
+        SELECT
+            sys_user.user_name as user_name,
+            tn_note.title as title,
+            tn_note.note_end_date as end_date,
+            tn_note_record.diamond_count as diamond_count
+        FROM
+            sys_role
+                left join sys_user_role on sys_user_role.role_id = sys_role.role_id
+                left join sys_user on sys_user.user_id = sys_user_role.user_id
+                left join tn_note on tn_note.business_id = sys_user.user_id
+                left join tn_note_record on tn_note_record.note_id = tn_note.note_id
+        where sys_role.role_name = '业务员'
+    </select>
+    <select id="statisticRecord" resultMap="RecordStatistic">
+        SELECT
+            sys_user.user_name as user_name,
+            tn_note.title as title,
+            tn_note.note_end_date as end_date
+        FROM
+            sys_role
+                left join sys_user_role on sys_user_role.role_id = sys_role.role_id
+                left join sys_user on sys_user.user_id = sys_user_role.user_id
+                left join tn_note on tn_note.record_id = sys_user.user_id
+        where sys_role.role_name = '录单员'
     </select>
 
     <insert id="insertNoteRecord" parameterType="NoteRecord" useGeneratedKeys="true" keyProperty="recordId">

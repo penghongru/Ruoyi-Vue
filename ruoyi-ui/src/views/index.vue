@@ -24,9 +24,57 @@
             </el-card>
           </el-col>
         </el-row>
-
-
-
+      </el-col>
+      <el-col :span="12">
+        <el-row :gutter="20">
+          <el-col :span="24">
+            <el-divider>业务员统计</el-divider>
+          </el-col>
+          <el-col :span="12" v-for="data in info.businessData">
+            <el-card>
+              <div slot="header" class="clearfix">
+                <span>{{data.userName}}</span>
+                <span style="float: right; padding: 3px 0" type="text">业务量: {{ data.length }}</span>
+              </div>
+              <el-table :data="data.businessData">
+                <el-table-column label="投票" align="center" prop="title"/>
+                <el-table-column align="center" label="结束时间" prop="endDate" width="180">
+                  <template v-slot="scope">
+                    <div >
+                      <span>{{ parseTime(scope.row.endDate, '{y}-{m}-{d} {h}:{i}:{s}') }}</span>
+                    </div>
+                  </template>
+                </el-table-column>
+                <el-table-column label="总收入" align="center" prop="diamondCount"/>
+              </el-table>
+            </el-card>
+          </el-col>
+        </el-row>
+      </el-col>
+      <el-col :span="12">
+        <el-row :gutter="20">
+          <el-col :span="24">
+            <el-divider>录单员统计</el-divider>
+            <el-col :span="12" v-for="data in info.recordData">
+              <el-card>
+                <div slot="header" class="clearfix">
+                  <span>{{data.userName}}</span>
+                  <span style="float: right; padding: 3px 0" type="text">业务量: {{ data.length }}</span>
+                </div>
+                <el-table :data="data.recordData">
+                  <el-table-column label="投票" align="center" prop="title"/>
+                  <el-table-column align="center" label="结束时间" prop="endDate" width="180">
+                    <template v-slot="scope">
+                      <div >
+                        <span>{{ parseTime(scope.row.endDate, '{y}-{m}-{d} {h}:{i}:{s}') }}</span>
+                      </div>
+                    </template>
+                  </el-table-column>
+                </el-table>
+              </el-card>
+            </el-col>
+          </el-col>
+        </el-row>
       </el-col>
 
 
@@ -44,6 +92,8 @@ export default {
       info: {
         totalReceive: 0,
         todayReceive: 0,
+        businessData: [],
+        recordData: [],
       }
     };
   },

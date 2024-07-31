@@ -2,7 +2,9 @@ package com.ruoyi.business.mapper;
 
 import java.util.List;
 
+import com.ruoyi.business.domain.BusinessStatistic;
 import com.ruoyi.business.domain.NoteRecord;
+import com.ruoyi.business.domain.RecordStatistic;
 import org.apache.ibatis.annotations.Param;
 
 /**
@@ -68,4 +70,8 @@ public interface NoteRecordMapper {
 
 
     Double statisticTodayReceive(@Param("start") String start,@Param("end") String end);
+
+    List<BusinessStatistic> statisticBusiness();
+
+    List<RecordStatistic> statisticRecord();
 }
