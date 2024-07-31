@@ -158,6 +158,7 @@
           <span >{{scope.row.todayDiamond}} </span>
         </template>
       </el-table-column>
+      <el-table-column label="距离上一名差值" align="center" prop="distance"/>
       <el-table-column align="center" class-name="small-padding fixed-width" label="操作">
         <template v-slot="scope">
           <el-button
@@ -236,11 +237,6 @@
               </el-select>
             </el-form-item>
           </el-col>
-<!--          <el-col :span="6">-->
-<!--            <el-form-item label="虚构投票" prop="fakeNote">-->
-<!--              <el-input v-model="form.fakeNote" placeholder="请输入虚构投票"/>-->
-<!--            </el-form-item>-->
-<!--          </el-col>-->
         </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -360,12 +356,8 @@ export default {
       handler(newValue,oldValue){
         this.displayTime = newValue
       }
-
     }
-
-
   },
-
   mounted(){
      let max = this.displayTime
     setInterval(()=>{
@@ -385,6 +377,16 @@ export default {
       // console.log('noteId',this.noteParams.noteId)
       listPlayer(this.queryParams).then(response => {
         this.playerList = response.rows;
+        this.playerList.sort((a,b) => {
+          return (b.fakeNote + b.realNote) - (a.fakeNote + a.realNote)
+        })
+        for (let i = 0; i < this.playerList.length; i++) {
+          if (i === 0) {
+            this.playerList[i].distance = '-';
+          } else {
+            this.playerList[i].distance = (this.playerList[i-1].fakeNote + this.playerList[i-1].realNote) - (this.playerList[i].fakeNote + this.playerList[i].realNote);
+          }
+        }
         this.total = response.total;
         this.loading = false;
       });

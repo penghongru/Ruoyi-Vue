@@ -100,7 +100,6 @@
 
     <el-table v-loading="loading" :data="playerList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center"/>
-<!--      <el-table-column label="选手编号" align="center" prop="playerId"/>-->
       <el-table-column label="投票编号" align="center" prop="noteId"/>
       <el-table-column label="选手名称" align="center" prop="playerName"/>
       <el-table-column label="联系方式" align="center" prop="contract"/>
