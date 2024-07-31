@@ -48,6 +48,23 @@
             <el-input v-model="form.notify"  placeholder="请输入警报值,选手在一分钟内投票数超过时,系统自动对选手禁止投票"/>
           </el-form-item>
         </el-col>
+        <el-col :span="24">
+          <el-form-item label="客服微信二维码" prop="notify">
+            <image-upload
+              :limit="1"
+              v-model="form.serviceCode"/>
+          </el-form-item>
+        </el-col>
+        <el-col :span="24">
+          <el-form-item label="最大支付金额" prop="notify">
+            <el-input v-model="form.maxPay"  placeholder="请输入最大支付金额"/>
+          </el-form-item>
+        </el-col>
+        <el-col :span="24">
+          <el-form-item label="人民币兑换钻石" prop="notify">
+            <el-input v-model="form.RMB2Diamond"  placeholder="请输入人民币兑换钻石"/>
+          </el-form-item>
+        </el-col>
       </el-row>
     </el-form>
     <div slot="footer" class="dialog-footer">

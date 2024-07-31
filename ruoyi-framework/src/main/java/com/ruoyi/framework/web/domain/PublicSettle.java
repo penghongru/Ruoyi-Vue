@@ -10,6 +10,33 @@ public class PublicSettle {
     private String merchantSerialNumber;
     private String apiV3Key;
     private String v3BackNotifyUrl;
+    private String serviceCode;
+    private String maxPay;
+    private String RMB2Diamond;
+
+    public String getServiceCode() {
+        return serviceCode;
+    }
+
+    public void setServiceCode(String serviceCode) {
+        this.serviceCode = serviceCode;
+    }
+
+    public String getMaxPay() {
+        return maxPay;
+    }
+
+    public void setMaxPay(String maxPay) {
+        this.maxPay = maxPay;
+    }
+
+    public String getRMB2Diamond() {
+        return RMB2Diamond;
+    }
+
+    public void setRMB2Diamond(String RMB2Diamond) {
+        this.RMB2Diamond = RMB2Diamond;
+    }
 
     public String getMerchantSerialNumber() {
         return merchantSerialNumber;
