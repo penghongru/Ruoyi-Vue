@@ -1,12 +1,17 @@
 package com.ruoyi.business.controller;
 
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 
 import com.ruoyi.business.domain.NoteQuery;
 import com.ruoyi.business.domain.wrapper.NoteWrapper;
+import com.ruoyi.common.core.domain.entity.SysRole;
+import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.core.domain.model.LoginUser;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -53,6 +58,24 @@ public class NoteController extends BaseController {
     @GetMapping("/list")
     public TableDataInfo list(NoteQuery note) {
         startPage();
+        if (Optional.of(getLoginUser())
+                .map(LoginUser::getUser)
+                .map(SysUser::getRoles)
+                .orElse(Collections.emptyList())
+                .stream()
+                .map(SysRole::getRoleName)
+                .anyMatch("业务员"::equals)) {
+            note.setBusinessName(getUsername());
+        }
+        if (Optional.of(getLoginUser())
+                .map(LoginUser::getUser)
+                .map(SysUser::getRoles)
+                .orElse(Collections.emptyList())
+                .stream()
+                .map(SysRole::getRoleName)
+                .anyMatch("录单员"::equals)) {
+            note.setRecordName(getUsername());
+        }
         List<NoteWrapper> list = noteService.selectNoteList(note);
         return getDataTable(list);
     }
