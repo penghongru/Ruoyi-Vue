@@ -82,7 +82,7 @@
 							<br>
 							<span
 								style="font-size: 20px; font-weight: 800;color: #E54D42;">{{player.fakeNote+player.realNote}}票</span>
-							<button class="playerVote" @click="justNote(player,index+1)">投票</button>
+							<button class="playerVote" @click.stop="justNote(player,index+1)">投票</button>
 						</view>
 					</uni-col>
 				</uni-row>
@@ -93,6 +93,11 @@
 				</uni-card>
 			</view>
 		</view>
+
+		<uni-popup ref="alertDialog" type="dialog">
+			<uni-popup-dialog type="info" cancelText="关闭" confirmText="送钻石" title="投票提醒" content="当前已无法再投普通票"
+				@confirm="dialogConfirm" @close="dialogClose"></uni-popup-dialog>
+		</uni-popup>
 	</view>
 </template>
 
@@ -128,6 +133,8 @@
 	export default {
 		data() {
 			return {
+				messageText: '',
+				noteErrorMsg: '',
 				carouselTitle: '',
 				gutter: 0,
 				nvueWidth: 730,
@@ -176,7 +183,6 @@
 				uni.setStorageSync('noteId', noteIdValue)
 			}
 			this.getPageview()
-
 		},
 		onShow() {
 			this.initUserInfo();
@@ -185,6 +191,12 @@
 			this.loadVotingInformation();
 		},
 		methods: {
+			dialogConfirm() {
+				console.log("点击送钻石")
+			},
+			dialogClose() {
+				console.log('点击关闭')
+			},
 			initUserInfo() {
 				getUserInfo().then(res => {
 					this.userInfo = res.data;
@@ -200,6 +212,9 @@
 					uni.navigateTo({
 						url: '/pages/vote_success/vote_success'
 					})
+				}).catch(e => {
+					this.messageText = '当前已无法再投普通票'
+					this.$refs.alertDialog.open();
 				})
 			},
 			extractNoteIdFromUrl() {
@@ -365,6 +380,15 @@
 		border: 1px solid #F2F2F2;
 		border-radius: 10px 10px 10px 10px;
 		text-align: center;
+
+	}
+
+	.popup-content {
+		display: flex;
+		padding: 20px;
+		align-items: center;
+		justify-content: center;
+		background-color: #fff;
 
 	}
 

@@ -16,11 +16,13 @@ function service(options = {}) {
             // 如果请求回来的状态码不是200则执行以下操作
             if (res.data.code !== 200) {
                 // 非成功状态码弹窗
-                uni.showToast({
-                    icon: 'none',
-                    duration: 3000,
-                    title: `${res.data.msg}`
-                });
+				if(res.data.code !== 500) {
+					uni.showToast({
+					    icon: 'none',
+					    duration: 3000,
+					    title: `${res.data.msg}`
+					});
+				}
                 // 登陆失效
                 if (res.data.code === 403) {
                     // 清除本地token

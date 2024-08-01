@@ -5,7 +5,6 @@
 				scrollable show-icon />
 		</view>
 		<view class="text-area">
-
 			<view class="Statistics">
 				<h1>投票成功</h1>
 			</view>
@@ -13,15 +12,11 @@
 				<view class="information">
 					<view>
 						<button type="warn" @click="toggle('center')">钻石投票</button>
-
 					</view>
 				</view>
-
 			</view>
-
 		</view>
 		<view class="footer">
-
 			<uni-row :gutter="50" style="margin-top: 20px;padding-bottom: 10px;">
 				<uni-col :span="4" style="color: black; margin-left: 5vw;">
 					<view @click="onNavigation(1)"><text class="iconfont icon-shouye" style="font-size: 30px;"></text>
@@ -59,21 +54,17 @@
 						<br>
 						<span>客服</span>
 					</view>
-
 				</uni-col>
-
 			</uni-row>
-
 		</view>
 		<view>
-			<uni-popup ref="popup" position="center" type="info">
+			<uni-popup ref="popup" position="center" type="center">
 				<view class="popup-content">
 					<uni-row :gutter="20">
 						<uni-col :span="5">
 							<button size="mini" type="primary" @click="onPay(10)"><text
 									class="button-text">10</text></button>
 						</uni-col>
-
 						<uni-col :span="6">
 							<button size="mini" type="primary" @click="onPay(50)"><text
 									class="button-text">50</text></button>
@@ -87,13 +78,11 @@
 								type="digit"></uni-easyinput>
 						</uni-col>
 					</uni-row>
-
 				</view>
 				<view class="popup-buttons">
 					<button type="primary" @click="handleButtonClick('确认')">确认</button>
 					<button @click="handleButtonClick('取消')">取消</button>
 				</view>
-
 			</uni-popup>
 		</view>
 	</view>
