@@ -26,78 +26,37 @@
 			</uni-col>
 			<uni-col :span="24">
 				<div style="display: flex;flex-direction: column;align-items: center;margin-top: 10px;">
-					<button type="default" style="padding-left: 20vw;padding-right: 20vw;" @click="onBackClick">返回</button>
+					<button type="default" style="padding-left: 20vw;padding-right: 20vw;"
+						@click="onBackClick">返回</button>
 				</div>
 			</uni-col>
 		</uni-row>
-		<view class="footer">
-			<uni-row :gutter="50" style="margin-top: 20px;padding-bottom: 10px;">
-				<uni-col :span="4" style="color: black; margin-left: 5vw;">
-					<view @click="onNavigation(1)"><text class="iconfont icon-shouye" style="font-size: 30px;"></text>
-						<br>
-						<span>首页</span>
-					</view>
-				</uni-col>
-				<uni-col :span="4" style="color: black;margin-left: 2vw;">
-					<view @click="onNavigation(2)">
-						<text class="iconfont icon-mn_paiming" style="font-size: 30px;"></text>
-						<br>
-						<span>排名</span>
-					</view>
-
-				</uni-col>
-				<uni-col :span="4" style="color: black;margin-left: 2vw;">
-					<view @click="onNavigation(3)">
-						<text class="iconfont icon-jiangpin01-L" style="font-size: 30px;"></text>
-						<br>
-						<span>奖杯</span>
-					</view>
-				</uni-col>
-				<uni-col :span="4" style="color: black;margin-left: 2vw;">
-					<view @click="onNavigation(4)">
-						<text class="iconfont icon-icon_tianjia" style="font-size: 30px;"></text>
-						<br>
-						<span>报名</span>
-					</view>
-
-				</uni-col>
-				<uni-col :span="4" style="color: black;margin-left: 2vw;">
-					<view @click="onNavigation(5)">
-						<text class="iconfont icon-kefu" style="font-size: 30px;"></text>
-						<br>
-						<span>客服</span>
-					</view>
-				</uni-col>
-			</uni-row>
-		</view>
-		<view>
-			<uni-popup ref="popup" position="center" type="center">
-				<view class="popup-content">
-					<uni-row :gutter="20">
-						<uni-col :span="5">
-							<button size="mini" type="primary" @click="onPay(10)"><text
-									class="button-text">10</text></button>
-						</uni-col>
-						<uni-col :span="6">
-							<button size="mini" type="primary" @click="onPay(50)"><text
-									class="button-text">50</text></button>
-						</uni-col>
-						<uni-col :span="6">
-							<button size="mini" type="primary" @click="onPay(100)"><text
-									class="button-text">100</text></button>
-						</uni-col>
-						<uni-col :span="7">
-							<uni-easyinput v-model="customAmount" :styles="styles" placeholder="自定义金额"
-								type="digit"></uni-easyinput>
-						</uni-col>
-					</uni-row>
-				</view>
-				<view class="popup-buttons">
-					<button type="primary" @click="handleButtonClick('确认')">确认</button>
-					<button @click="handleButtonClick('取消')">取消</button>
-				</view>
-			</uni-popup>
-		</view>
+		<uni-popup ref="popup" position="center" type="center">
+			<view class="popup-content">
+				<uni-row :gutter="20">
+					<uni-col :span="5">
+						<button size="mini" type="primary" @click="onPay(10)"><text
+								class="button-text">10</text></button>
+					</uni-col>
+					<uni-col :span="6">
+						<button size="mini" type="primary" @click="onPay(50)"><text
+								class="button-text">50</text></button>
+					</uni-col>
+					<uni-col :span="6">
+						<button size="mini" type="primary" @click="onPay(100)"><text
+								class="button-text">100</text></button>
+					</uni-col>
+					<uni-col :span="7">
+						<uni-easyinput v-model="customAmount" :styles="styles" placeholder="自定义金额"
+							type="digit"></uni-easyinput>
+					</uni-col>
+				</uni-row>
+			</view>
+			<view class="popup-buttons">
+				<button type="primary" @click="handleButtonClick('确认')">确认</button>
+				<button @click="handleButtonClick('取消')">取消</button>
+			</view>
+		</uni-popup>
 	</view>
 </template>
 <script>

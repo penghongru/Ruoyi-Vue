@@ -1,5 +1,5 @@
 <template>
-	<div class="content">
+	<div class="content" style="height: 100%;">
 		<uni-row :gutter="0">
 			<uni-col :span="24">
 				<div style="display: flex;flex-direction: column;align-items: center;margin-top: 2vh;">
@@ -107,13 +107,16 @@
 			</uni-row>
 		</view>
 		<uni-popup ref="inputDialog" type="dialog">
-			<uni-popup-dialog ref="inputClose" mode="input" title="自定义钻石数量" value="1000" :placeholder="maxDiamondPlaceHolder"
-				@confirm="dialogInputConfirm"></uni-popup-dialog>
+			<uni-popup-dialog ref="inputClose" mode="input" title="自定义钻石数量" value="1000"
+				:placeholder="maxDiamondPlaceHolder" @confirm="dialogInputConfirm"></uni-popup-dialog>
 		</uni-popup>
 	</div>
 </template>
 
 <script>
+	import {
+		prePay
+	} from '../../api/pay.js'
 	import {
 		isNull,
 		interceptString,
@@ -126,6 +129,9 @@
 	import {
 		getUserInfo
 	} from '../../api/user.js'
+	import {
+		addRecord
+	} from '../../api/record.js';
 	export default {
 		data() {
 			return {
@@ -137,7 +143,7 @@
 				diamond2Note: 3,
 				selectDiamond: 30,
 				maxPay: 2000,
-				userInfo:{},
+				userInfo: {},
 			}
 		},
 		onLoad(options) {
@@ -148,7 +154,7 @@
 				this.diamond2Note = settle.diamondProp;
 				this.RMB2Diamond = settle.RMB2Diamond;
 				this.maxPay = settle.maxPay;
-				this.maxDiamondPlaceHolder = "最大" + this.maxPay*this.RMB2Diamond + "钻"
+				this.maxDiamondPlaceHolder = "最大" + this.maxPay * this.RMB2Diamond + "钻"
 			})
 			getUserInfo().then(res => {
 				this.userInfo = res.data;
@@ -156,13 +162,23 @@
 		},
 		methods: {
 			wechatPay() {
+				let that = this;
 				if (typeof WeixinJSBridge != "undefined") {
 					prePay({
 						wxOpenId: this.userInfo.wxOpenId,
-						payAmount: 1,
+						payAmount: this.selectDiamond / this.RMB2Diamond,
 					}).then(res => {
-						WeixinJSBridge.invoke('getBrandWCPayRequest', res.data, function(ress) {
+						res.data
+						WeixinJSBridge.invoke('getBrandWCPayRequest', {
+							appId: res.data.appId,
+							nonceStr: res.data.nonceStr,
+							package: res.data.packageVal,
+							paySign: res.data.paySign,
+							signType: res.data.signType,
+							timeStamp: res.data.timeStamp,
+						}, function(ress) {
 							if (ress.err_msg == "get_brand_wcpay_request:ok") {
+								that.addDimondNote(res.data.packageVal.replace('prepay_id=', ''), '1')
 								uni.showToast({
 									icon: 'success',
 									title: '支付成功'
@@ -173,11 +189,13 @@
 									})
 								}, 500);
 							} else if (ress.err_msg == "get_brand_wcpay_request:cancel") {
+								that.addDimondNote(res.data.packageVal.replace('prepay_id=', ''), '0')
 								uni.showToast({
 									icon: "none",
-									title: "'已取消支付"
+									title: "已取消支付"
 								})
 							} else {
+								that.addDimondNote(res.data.packageVal.replace('prepay_id=', ''), '0')
 								uni.showToast({
 									icon: "none",
 									title: "支付失败"
@@ -190,6 +208,23 @@
 				} else {
 					alert("非微信环境")
 				}
+			},
+			addDimondNote(prePayId, status) {
+				addRecord({
+					playerId: this.playerData.playerId,
+					noteId: this.playerData.noteId,
+					playerName: this.playerData.playerName,
+					customerId: this.userInfo.userId,
+					wechatOrderId: prePayId,
+					diamondCount: this.selectDiamond,
+					status: status,
+				}).then(res => {
+					console.log(res)
+					uni.navigateTo({
+						url: '/pages/vote_success/vote_success?playerData=' + encodeURIComponent(JSON
+							.stringify(this.playerData))
+					})
+				})
 			},
 			dialogInputConfirm(count) {
 				if (count / this.RMB2Diamond > this.maxPay) {

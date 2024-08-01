@@ -49,7 +49,7 @@ public class WxPayController  extends BaseController {
         String orderID = UUID.randomUUID().toString().replace("-", "");
         BigDecimal payAmount = new BigDecimal(String.valueOf(params.get("payAmount" )));
         String payDes = "支付测试";
-        return wxPayService.getPreparePayInfo(openId, orderID, payAmount, payDes);
+        return AjaxResult.success(wxPayService.getPreparePayInfo(openId, orderID, payAmount, payDes));
     }
 
     @ApiOperation("订单支付回调" )

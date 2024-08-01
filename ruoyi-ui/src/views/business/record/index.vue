@@ -50,7 +50,7 @@
       <el-form-item label="是否支付" prop="status">
         <el-select v-model="queryParams.status" placeholder="请选择支付" clearable>
           <el-option
-            v-for="dict in dict.type.sys_yes_no"
+            v-for="dict in dict.type.tn_yes_no"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
@@ -129,7 +129,7 @@
       <el-table-column label="IP" align="center" prop="ip"/>
       <el-table-column label="是否支付" align="center" prop="status">
         <template slot-scope="scope">
-          <dict-tag :options="dict.type.sys_yes_no" :value="scope.row.status"/>
+          <dict-tag :options="dict.type.tn_yes_no" :value="scope.row.status"/>
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
@@ -215,7 +215,7 @@
             <el-form-item label="是否支付" prop="status">
               <el-select v-model="form.status" placeholder="请选择支付">
                 <el-option
-                  v-for="dict in dict.type.sys_yes_no"
+                  v-for="dict in dict.type.tn_yes_no"
                   :key="dict.value"
                   :label="dict.label"
                   :value="dict.value"
@@ -253,7 +253,7 @@ export default {
       default: false,
     },
   },
-  dicts: ['sys_yes_no'],
+  dicts: ['tn_yes_no'],
   data() {
     return {
       dialog: {

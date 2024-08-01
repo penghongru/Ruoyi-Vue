@@ -7,7 +7,7 @@
         <el-table-column label="微信订单号" align="center" prop="wechatOrderId"/>
         <el-table-column label="是否支付" align="center" prop="status">
           <template slot-scope="scope">
-            <dict-tag :options="dict.type.sys_yes_no" :value="scope.row.status"/>
+            <dict-tag :options="dict.type.tn_yes_no" :value="scope.row.status"/>
           </template>
         </el-table-column>
       </el-table>
@@ -29,7 +29,7 @@ export default {
       default: false,
     },
   },
-  dicts: ['sys_yes_no'],
+  dicts: ['tn_yes_no'],
   data() {
     return {
       dialog: {
