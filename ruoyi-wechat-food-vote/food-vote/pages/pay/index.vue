@@ -3,57 +3,67 @@
 		<uni-row :gutter="0">
 			<uni-col :span="24">
 				<div style="display: flex;flex-direction: column;align-items: center;margin-top: 2vh;">
-					<image style="border-radius: 50%;background-color: lightgray;width: 20vw;height: 20vw;"></image>
+					<image style="border-radius: 50%;background-color: lightgray;width: 20vw;height: 20vw;"
+						:src="playerData.face"></image>
 				</div>
 			</uni-col>
 			<uni-col :span="24">
 				<div style="display: flex;flex-direction: column;align-items: center;margin-top: 2vh;">
-					<div style="font-size: 22px;font-weight: bold;">{{playerName}}</div>
+					<div style="font-size: 22px;font-weight: bold;">{{playerData.playerName}}</div>
 				</div>
 			</uni-col>
 			<uni-col :span="24">
-					<div style="color: black;font-size: 18px;display: flex;flex-direction: row;justify-content: center;margin-top: 10px;">
-						<div>正在给{{playerId}}号赠送</div><div style="color: skyblue;margin-left: 5px;">{{selectDiamond}}钻={{selectDiamond * diamond2Note}}票</div>
+				<div
+					style="color: black;font-size: 18px;display: flex;flex-direction: row;justify-content: center;margin-top: 10px;">
+					<div>正在给{{playerData.playerId}}号赠送</div>
+					<div style="color: skyblue;margin-left: 5px;">{{selectDiamond}}钻={{selectDiamond * diamond2Note}}票
 					</div>
+				</div>
 			</uni-col>
 			<uni-col :span="12" style="margin-top: 20px;">
-				<div style="width: 100%;height: 16vh;border: 2rpx solid #dddddd;display: flex;flex-direction: column;align-items: center;justify-content: center;">
+				<div @click="onDiamondSelect('10')"
+					style="width: 100%;height: 16vh;border: 2rpx solid #dddddd;display: flex;flex-direction: column;align-items: center;justify-content: center;">
 					<image src="../../static/icon_pay.png" style="width: 10vw;height: 10vw;"></image>
 					<div style="margin-top: 10px;font-size: 24px;color: orange;">10钻</div>
 				</div>
 			</uni-col>
 			<uni-col :span="12" style="margin-top: 20px;">
-				<div style="width: 100%;height: 16vh;border: 2rpx solid #dddddd;display: flex;flex-direction: column;align-items: center;justify-content: center;">
+				<div @click="onDiamondSelect('30')"
+					style="width: 100%;height: 16vh;border: 2rpx solid #dddddd;display: flex;flex-direction: column;align-items: center;justify-content: center;">
 					<image src="../../static/icon_pay.png" style="width: 10vw;height: 10vw;"></image>
 					<div style="margin-top: 10px;font-size: 24px;color: orange;">30钻</div>
 				</div>
 			</uni-col>
 			<uni-col :span="12">
-				<div style="width: 100%;height: 16vh;border: 2rpx solid #dddddd;display: flex;flex-direction: column;align-items: center;justify-content: center;">
+				<div @click="onDiamondSelect('50')"
+					style="width: 100%;height: 16vh;border: 2rpx solid #dddddd;display: flex;flex-direction: column;align-items: center;justify-content: center;">
 					<image src="../../static/icon_pay.png" style="width: 10vw;height: 10vw;"></image>
 					<div style="margin-top: 10px;font-size: 24px;color: orange;">50钻</div>
 				</div>
 			</uni-col>
 			<uni-col :span="12">
-				<div style="width: 100%;height: 16vh;border: 2rpx solid #dddddd;display: flex;flex-direction: column;align-items: center;justify-content: center;">
+				<div @click="onDiamondSelect('100')"
+					style="width: 100%;height: 16vh;border: 2rpx solid #dddddd;display: flex;flex-direction: column;align-items: center;justify-content: center;">
 					<image src="../../static/icon_pay.png" style="width: 10vw;height: 10vw;"></image>
 					<div style="margin-top: 10px;font-size: 24px;color: orange;">100钻</div>
 				</div>
 			</uni-col>
 			<uni-col :span="12">
-				<div style="width: 100%;height: 16vh;border: 2rpx solid #dddddd;display: flex;flex-direction: column;align-items: center;justify-content: center;">
+				<div @click="onDiamondSelect('500')"
+					style="width: 100%;height: 16vh;border: 2rpx solid #dddddd;display: flex;flex-direction: column;align-items: center;justify-content: center;">
 					<image src="../../static/icon_pay.png" style="width: 10vw;height: 10vw;"></image>
 					<div style="margin-top: 10px;font-size: 24px;color: orange;">500钻</div>
 				</div>
 			</uni-col>
 			<uni-col :span="12">
-				<div style="width: 100%;height: 16vh;border: 2rpx solid #dddddd;display: flex;flex-direction: column;align-items: center;justify-content: center;">
+				<div @click="onCustomerSelect()"
+					style="width: 100%;height: 16vh;border: 2rpx solid #dddddd;display: flex;flex-direction: column;align-items: center;justify-content: center;">
 					<image src="../../static/icon_pay.png" style="width: 10vw;height: 10vw;"></image>
 					<div style="margin-top: 10px;font-size: 24px;color: orange;">自定义</div>
 				</div>
 			</uni-col>
 			<uni-col :span="24" style="margin-top: 10px;">
-				<button style="background-color: green;color: white;">立即微信支付</button>
+				<button style="background-color: green;color: white;" @click="wechatPay">立即微信支付</button>
 			</uni-col>
 		</uni-row>
 		<view class="footer">
@@ -96,21 +106,108 @@
 				</uni-col>
 			</uni-row>
 		</view>
+		<uni-popup ref="inputDialog" type="dialog">
+			<uni-popup-dialog ref="inputClose" mode="input" title="自定义钻石数量" value="1000" :placeholder="maxDiamondPlaceHolder"
+				@confirm="dialogInputConfirm"></uni-popup-dialog>
+		</uni-popup>
 	</div>
 </template>
 
 <script>
+	import {
+		isNull,
+		interceptString,
+		getFirstPartBeforeComma
+	} from '../../utils/verify.js';
+	import env from '../../utils/env.js';
+	import {
+		getConfig
+	} from '../../api/system_settle.js';
+	import {
+		getUserInfo
+	} from '../../api/user.js'
 	export default {
 		data() {
 			return {
-				playerName:'街角麻辣烫',
+				maxDiamondPlaceHolder: 0,
+				playerData: {},
+				playerName: '街角麻辣烫',
 				playerId: '100',
 				RMB2Diamond: 3,
-				diamond2Note:3,
+				diamond2Note: 3,
 				selectDiamond: 30,
+				maxPay: 2000,
+				userInfo:{},
 			}
 		},
+		onLoad(options) {
+			var jsonString = decodeURIComponent(options.playerData);
+			this.playerData = JSON.parse(jsonString);
+			getConfig(102).then(res => {
+				var settle = JSON.parse(res.data.configValue);
+				this.diamond2Note = settle.diamondProp;
+				this.RMB2Diamond = settle.RMB2Diamond;
+				this.maxPay = settle.maxPay;
+				this.maxDiamondPlaceHolder = "最大" + this.maxPay*this.RMB2Diamond + "钻"
+			})
+			getUserInfo().then(res => {
+				this.userInfo = res.data;
+			})
+		},
 		methods: {
+			wechatPay() {
+				if (typeof WeixinJSBridge != "undefined") {
+					prePay({
+						wxOpenId: this.userInfo.wxOpenId,
+						payAmount: 1,
+					}).then(res => {
+						WeixinJSBridge.invoke('getBrandWCPayRequest', res.data, function(ress) {
+							if (ress.err_msg == "get_brand_wcpay_request:ok") {
+								uni.showToast({
+									icon: 'success',
+									title: '支付成功'
+								})
+								setTimeout(() => {
+									uni.navigateBack({
+										delta: 2
+									})
+								}, 500);
+							} else if (ress.err_msg == "get_brand_wcpay_request:cancel") {
+								uni.showToast({
+									icon: "none",
+									title: "'已取消支付"
+								})
+							} else {
+								uni.showToast({
+									icon: "none",
+									title: "支付失败"
+								})
+							}
+							console.log('支付返回', ress);
+						});
+						console.log('支付信息res', res);
+					})
+				} else {
+					alert("非微信环境")
+				}
+			},
+			dialogInputConfirm(count) {
+				if (count / this.RMB2Diamond > this.maxPay) {
+					uni.showToast({
+						icon: 'error',
+						title: '最多支付' + this.maxPay * this.RMB2Diamond,
+						duration: 2000
+					});
+				} else {
+					this.selectDiamond = count;
+				}
+			},
+			onCustomerSelect() {
+				this.$refs.inputDialog.open();
+			},
+			onDiamondSelect(count) {
+				this.selectDiamond = count;
+			},
 			onNavigation(type) {
 				if (type === 1) {
 					uni.switchTab({

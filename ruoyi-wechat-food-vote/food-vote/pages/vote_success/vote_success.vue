@@ -8,22 +8,25 @@
 			</uni-col>
 			<uni-col :span="24" style="margin-top: 10px;">
 				<div style="color: black;font-size: 18px;display: flex;flex-direction: row;justify-content: center;">
-					<div>恭喜! 您已给{{playerId}}号</div><div style="color: skyblue;">{{playerName}}</div><div>投票成功</div>
+					<div>恭喜! 您已给{{playerData.playerId}}号</div>
+					<div style="color: skyblue;">{{playerData.playerName}}</div>
+					<div>投票成功</div>
 				</div>
 			</uni-col>
 			<uni-col :span="24">
 				<div style="display: flex;flex-direction: column;align-items: center;">
-					<image src="../../static/icon_diamond.png" style="width: 10vw;height: 10vw;margin-top: 10px;"></image>
+					<image src="../../static/icon_diamond.png" style="width: 10vw;height: 10vw;margin-top: 10px;">
+					</image>
 				</div>
 			</uni-col>
 			<uni-col :span="24">
 				<div style="display: flex;flex-direction: column;align-items: center;margin-top: 10px;">
-					<button style="background-color: limegreen;color: white;">亲,再给我送个钻石呗!</button>
+					<button style="background-color: limegreen;color: white;" @click="onPayClick">亲,再给我送个钻石呗!</button>
 				</div>
 			</uni-col>
 			<uni-col :span="24">
 				<div style="display: flex;flex-direction: column;align-items: center;margin-top: 10px;">
-					<button type="default" style="padding-left: 20vw;padding-right: 20vw;">返回</button>
+					<button type="default" style="padding-left: 20vw;padding-right: 20vw;" @click="onBackClick">返回</button>
 				</div>
 			</uni-col>
 		</uni-row>
@@ -108,6 +111,7 @@
 	export default {
 		data() {
 			return {
+				playerData: {},
 				playerId: 100,
 				playerName: '路边甘肃麻辣烫',
 				notice: null,
@@ -124,9 +128,21 @@
 			}
 		},
 		onLoad(options) {
+			var jsonString = decodeURIComponent(options.playerData);
+			this.playerData = JSON.parse(jsonString);
 			this.loadVotingInformation()
 		},
 		methods: {
+			onPayClick() {
+				uni.navigateTo({
+					url: '/pages/pay/index?playerData=' + encodeURIComponent(JSON.stringify(this.playerData))
+				})
+			},
+			onBackClick() {
+				uni.switchTab({
+					url: '/pages/index/index'
+				})
+			},
 			loadVotingInformation() {
 				this.notice = uni.getStorageSync('carouselTitle');
 			},
@@ -152,43 +168,6 @@
 			},
 			onPay(payAmount) {
 				this.submitWeChatPay(payAmount)
-			},
-			submitWeChatPay(payAmount) {
-				if (typeof WeixinJSBridge != "undefined") {
-					let wxOpenId = uni.getStorageSync('wxOpenId')
-					prePay({
-						wxOpenId: wxOpenId,
-						payAmount: 1,
-					}).then(res => {
-						WeixinJSBridge.invoke('getBrandWCPayRequest', res.data, function(ress) {
-							if (ress.err_msg == "get_brand_wcpay_request:ok") {
-								uni.showToast({
-									icon: 'success',
-									title: '支付成功'
-								})
-								setTimeout(() => {
-									uni.navigateBack({
-										delta: 2
-									})
-								}, 500);
-							} else if (ress.err_msg == "get_brand_wcpay_request:cancel") {
-								uni.showToast({
-									icon: "none",
-									title: "'已取消支付"
-								})
-							} else {
-								uni.showToast({
-									icon: "none",
-									title: "支付失败"
-								})
-							}
-							console.log('支付返回', ress);
-						});
-						console.log('支付信息res', res);
-					})
-				} else {
-					alert("非微信环境")
-				}
 			},
 			onNavigation(type) {
 				if (type === 1) {

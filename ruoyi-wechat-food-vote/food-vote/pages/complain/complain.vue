@@ -30,6 +30,7 @@
 </template>
 
 <script>
+	import env from '../../utils/env.js'
 	import {
 		getVotingInformation,
 		listNote
@@ -43,6 +44,9 @@
 	import {
 		addSuggestion
 	} from '../../api/suggestion.js'
+	import {
+		getConfig
+	} from '../../api/system_settle.js';
 	export default {
 		data() {
 			return {
@@ -86,6 +90,10 @@
 		},
 		onLoad() {
 			this.getComplain()
+			getConfig(102).then(res => {
+				var settle = JSON.parse(res.data.configValue);
+				this.image= env.baseUrl + settle.serviceCode;
+			})
 		},
 
 		methods: {

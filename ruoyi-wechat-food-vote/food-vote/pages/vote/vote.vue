@@ -84,6 +84,10 @@
 				</uni-col>
 			</uni-row>
 		</view>
+		<uni-popup ref="alertDialog" type="dialog">
+			<uni-popup-dialog type="info" cancelText="好的" confirmText="送钻石" title="投票提醒" content="当前已无法再投普通票"
+				@confirm="dialogConfirm" @close="dialogClose"></uni-popup-dialog>
+		</uni-popup>
 	</view>
 </template>
 
@@ -92,7 +96,6 @@
 		getVotingInformation,
 
 	} from '../../api/note.js'
-
 	import {
 		getPlayerInformation,
 		listPlayer
@@ -150,6 +153,14 @@
 			this.votelist(this.dataObject)
 		},
 		methods: {
+			dialogConfirm() {
+				uni.navigateTo({
+					url: '/pages/pay/index?playerData=' + encodeURIComponent(JSON.stringify(this.playerData))
+				})
+			},
+			dialogClose() {
+				
+			},
 			onVoteClick() {
 				console.log(this.playerData);
 				addRecord({
@@ -160,8 +171,11 @@
 				}).then(res => {
 					console.log(res)
 					uni.navigateTo({
-						url: '/pages/vote_success/vote_success'
+						url: '/pages/vote_success/vote_success?playerData=' + encodeURIComponent(JSON.stringify(this.playerData))
 					})
+				}).catch(e => {
+					this.messageText = '当前已无法再投普通票'
+					this.$refs.alertDialog.open();
 				})
 			},
 			votelist(dataObject) {
@@ -177,6 +191,7 @@
 				getPlayerInformation(dataObject.playerId).then(res => {
 					this.playerData = res.data
 					this.playerData.imgUrl = env.baseUrl + getFirstPartBeforeComma(res.data.face)
+					this.playerData.face = env.baseUrl + getFirstPartBeforeComma(res.data.face)
 				})
 			},
 			//轮播图切换修改背景色

@@ -133,6 +133,7 @@
 	export default {
 		data() {
 			return {
+				currentPlayer:{},
 				messageText: '',
 				noteErrorMsg: '',
 				carouselTitle: '',
@@ -192,10 +193,12 @@
 		},
 		methods: {
 			dialogConfirm() {
-				console.log("点击送钻石")
+				uni.navigateTo({
+					url: '/pages/pay/index?playerData=' + encodeURIComponent(JSON.stringify(this.currentPlayer))
+				})
 			},
 			dialogClose() {
-				console.log('点击关闭')
+				
 			},
 			initUserInfo() {
 				getUserInfo().then(res => {
@@ -210,9 +213,10 @@
 					customerId: this.userInfo.userId,
 				}).then(res => {
 					uni.navigateTo({
-						url: '/pages/vote_success/vote_success'
+						url: '/pages/vote_success/vote_success?playerData=' + encodeURIComponent(JSON.stringify(player))
 					})
 				}).catch(e => {
+					this.currentPlayer = player;
 					this.messageText = '当前已无法再投普通票'
 					this.$refs.alertDialog.open();
 				})
@@ -339,10 +343,8 @@
 					ranking: player.ranking,
 					customerId: this.userInfo.userId,
 				};
-				uni.setStorageSync('wxOpenId', res.data.wxOpenId)
-				var dataObjectJson = JSON.stringify(dataObject);
 				uni.navigateTo({
-					url: "/pages/vote/vote?dataObjectJson=" + encodeURIComponent(dataObjectJson),
+					url: "/pages/vote/vote?dataObjectJson=" + encodeURIComponent(JSON.stringify(dataObject)),
 				});
 			},
 			formatRichText(html) { // 富文本内容格式化
