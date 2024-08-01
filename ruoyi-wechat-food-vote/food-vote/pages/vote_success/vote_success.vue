@@ -1,21 +1,32 @@
 <template>
 	<view class="content">
-		<view class="notice">
-			<uni-notice-bar :speed="15" :text="notice" background-color="#9E9E9E9E" color="#FFFFFF" opacity="0.2"
-				scrollable show-icon />
-		</view>
-		<view class="text-area">
-			<view class="Statistics">
-				<h1>投票成功</h1>
-			</view>
-			<view class="playerInformation">
-				<view class="information">
-					<view>
-						<button type="warn" @click="toggle('center')">钻石投票</button>
-					</view>
-				</view>
-			</view>
-		</view>
+		<uni-row :gutter="20">
+			<uni-col :span="24">
+				<div style="display: flex;flex-direction: column;align-items: center;">
+					<image src="../../static/icon_sure.png" style="width: 10vw;height: 10vw;margin-top: 5vh;"></image>
+				</div>
+			</uni-col>
+			<uni-col :span="24" style="margin-top: 10px;">
+				<div style="color: black;font-size: 18px;display: flex;flex-direction: row;justify-content: center;">
+					<div>恭喜! 您已给{{playerId}}号</div><div style="color: skyblue;">{{playerName}}</div><div>投票成功</div>
+				</div>
+			</uni-col>
+			<uni-col :span="24">
+				<div style="display: flex;flex-direction: column;align-items: center;">
+					<image src="../../static/icon_diamond.png" style="width: 10vw;height: 10vw;margin-top: 10px;"></image>
+				</div>
+			</uni-col>
+			<uni-col :span="24">
+				<div style="display: flex;flex-direction: column;align-items: center;margin-top: 10px;">
+					<button style="background-color: limegreen;color: white;">亲,再给我送个钻石呗!</button>
+				</div>
+			</uni-col>
+			<uni-col :span="24">
+				<div style="display: flex;flex-direction: column;align-items: center;margin-top: 10px;">
+					<button type="default" style="padding-left: 20vw;padding-right: 20vw;">返回</button>
+				</div>
+			</uni-col>
+		</uni-row>
 		<view class="footer">
 			<uni-row :gutter="50" style="margin-top: 20px;padding-bottom: 10px;">
 				<uni-col :span="4" style="color: black; margin-left: 5vw;">
@@ -38,7 +49,6 @@
 						<br>
 						<span>奖杯</span>
 					</view>
-
 				</uni-col>
 				<uni-col :span="4" style="color: black;margin-left: 2vw;">
 					<view @click="onNavigation(4)">
@@ -98,6 +108,8 @@
 	export default {
 		data() {
 			return {
+				playerId: 100,
+				playerName: '路边甘肃麻辣烫',
 				notice: null,
 				payAmount: 0.1,
 				customAmount: '',

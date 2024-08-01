@@ -54,6 +54,13 @@
 			"style": {
 				"navigationBarTitleText": ""
 			}
+		},
+
+		{
+			"path": "pages/pay/index",
+			"style": {
+				"navigationBarTitleText": ""
+			}
 		}
 
 
