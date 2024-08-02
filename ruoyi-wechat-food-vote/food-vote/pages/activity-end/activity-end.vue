@@ -50,18 +50,18 @@
 							<uni-col :span="15" style="padding-left: 30px;margin-top: 10px;">
 								<uni-row :gutter="20">
 									<uni-col :span="24">
-										<span style="font-size: 18px;float: left;color: orange;">{{item.playerName}}</span>
+										<span style="font-size: 18px;float: left;color: #FFCC9D;">{{item.playerName}}</span>
 									</uni-col>
 									<uni-col :span="24">
 										<span
-											style="font-size: 12px;color: orange;margin-top: 10px;float: left;">{{item.TotalPlayerVotes}}</span>
+											style="font-size: 12px;color: #FFCC9D;margin-top: 10px;float: left;">{{item.TotalPlayerVotes}}</span>
 									</uni-col>
 								</uni-row>
 							</uni-col>
 							<uni-col :span="5" style="margin-top: 10px;">
 								<div
 									style="display: flex;flex-direction: column;padding-right: 10px;align-items: center;">
-									<span style="margin-top: 10px;">{{item.ranking}}</span>
+									<span style="margin-top: 10px;color: #FFCC9D;">{{item.ranking}}</span>
 								</div>
 							</uni-col>
 						</uni-row>
