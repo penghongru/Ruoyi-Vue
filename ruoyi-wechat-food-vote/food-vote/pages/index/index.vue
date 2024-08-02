@@ -268,6 +268,14 @@
 							});
 							return;
 						}
+						var now = new Date();
+						var endDate = new Date(res.data.noteEndDate);
+						if (res.data && Date.parse(now) > Date.parse(endDate)) {
+							uni.navigateTo({
+								url: '/pages/activity-end/activity-end',
+							});
+							return;
+						}
 						this.noteList = res.data;
 						uni.setStorageSync('carouselTitle', res.data.notice);
 						this.processBanner(res.data.banner);

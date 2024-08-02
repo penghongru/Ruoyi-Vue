@@ -2,69 +2,153 @@
 	<view class="content">
 
 		<view class="notice">
-			<uni-notice-bar :speed="30" background-color="#9E9E9E9E" color="#f7f7f7f7" scrollable show-icon text="本活动由同城点评网协同全国几千家本地权威新闻媒体共同联合举办，只要是 沧州市 都可以参与，活动全程免费参加，如想报名可在链接下方处报名或者添加官方微信报名即可，如遇到海报无法打开，请联系我们工作人员重新获取！！！！！
-" />
+			<uni-notice-bar :speed="30" background-color="#9E9E9E9E" color="#f7f7f7f7" scrollable show-icon :text="notice" />
 		</view>
 		<view class="tidings">
-			<cover-image class='background' mode="aspectFill"
-				src="../../static/activity/activity_end.jpg"></cover-image>
-			<view class="tidingDetails">
-				<span>活动已结束</span>
-				<h2 style="color: #FFCC9D;margin-top: 10px; font-weight: bold;">热烈祝贺</h2>
-				<image :src="avator" style="border-radius: 50%;width: 20vw;height: 20vw;margin-left: 20px;" />
-				<h3 style="color: #FFF592;">九田家烧烤熏酱</h3>
-				<span
-					style="font-size: 18px; font-weight: bold; color: #FFCC9D;margin-top: 10px;margin-bottom: 10px;">夺得本次活动冠军</span>
-				<br>
-				<span style=" font-size:22px ; font-weight: bold;">前10名排行榜</span>
-			</view>
-			<view style="background-color: #FF7966;">
-
-				<view style="display: flex;align-items: center;justify-content:center;height: 142px; width: 100vw;">
-					<view style="margin-left: 10px;">
-						<image :src="avator" style="border-radius: 50%;width: 20vw;height: 20vw;line-height: 20vw;" />
+			<uni-row :gutter="20">
+				<uni-col :span="24">
+					<cover-image class='background' mode="aspectFill" style="width: 100%;height: 30vh;"
+						src="../../static/activity/activity_end.jpg"></cover-image>
+				</uni-col>
+				<uni-col :span="24">
+					<div style="display: flex;flex-direction: column;align-items: center;margin-top: 20px;">
+						<span style="font-weight: bold;font-size: 20px;">活动已结束</span>
+					</div>
+				</uni-col>
+				<uni-col :span="24">
+					<div style="display: flex;flex-direction: column;align-items: center;">
+						<h2 style="color: #FFCC9D;margin-top: 10px; font-weight: bold;font-size: 26px;">热烈祝贺</h2>
+					</div>
+				</uni-col>
+				<uni-col :span="24">
+					<div style="display: flex;flex-direction: column;align-items: center;margin-top: 20px;">
+						<image :src="headFace" style="border-radius: 50%;width: 20vw;height: 20vw;" />
+					</div>
+				</uni-col>
+				<uni-col :span="24">
+					<div style="display: flex;flex-direction: column;align-items: center;margin-top: 10px;">
+						<h3 style="color: #FFF592;">{{headName}}</h3>
+					</div>
+				</uni-col>
+				<uni-col :span="24">
+					<div style="display: flex;flex-direction: column;align-items: center;">
+						<span
+							style="font-size: 18px; font-weight: bold; color: #FFCC9D;margin-top: 10px;margin-bottom: 10px;">夺得本次活动冠军</span>
+					</div>
+				</uni-col>
+				<uni-col :span="24">
+					<div style="display: flex;flex-direction: column;align-items: center;">
+						<span style=" font-size:22px ; font-weight: bold;">前10名排行榜</span>
+					</div>
+				</uni-col>
+				<uni-col :span="24" style="background-color: #FF7966; margin-top: 10px;">
+					<div v-for="(item, index) in playerList" :key="index" style="padding-left: 10px;padding-right: 10px;">
+						<uni-row :gutter="1" style="padding-top: 10px;">
+							<uni-col :span="4">
+								<image style="border-radius: 50%;width: 18vw;height: 18vw;" :src="item.face"></image>
+							</uni-col>
+							<uni-col :span="15" style="padding-left: 30px;margin-top: 10px;">
+								<uni-row :gutter="20">
+									<uni-col :span="24">
+										<span style="font-size: 18px;float: left;color: orange;">{{item.playerName}}</span>
+									</uni-col>
+									<uni-col :span="24">
+										<span
+											style="font-size: 12px;color: orange;margin-top: 10px;float: left;">{{item.TotalPlayerVotes}}</span>
+									</uni-col>
+								</uni-row>
+							</uni-col>
+							<uni-col :span="5" style="margin-top: 10px;">
+								<div
+									style="display: flex;flex-direction: column;padding-right: 10px;align-items: center;">
+									<span style="margin-top: 10px;">{{item.ranking}}</span>
+								</div>
+							</uni-col>
+						</uni-row>
+					</div>
+				</uni-col>
+				<uni-col :span="24">
+					<view style="background-color: #fff;padding-top: 20px;">
+						<view style="text-align: center;margin-top: 18px; ">
+							<image :src="serviceCode" mode="heightFix"
+								style="object-fit: cover;height: 30vw; width: 30vw;margin-top: 20px;"></image>
+						</view>
+						<view style="text-align: center;margin-top: 10px;padding-bottom: 10px;">
+							<span>温馨提示：请获奖选手联系客服完成兑奖事宜。</span>
+						</view>
 					</view>
-					<view style="margin-left: 10px;font-weight: bold; color: #FFEFC5;">
-						<span>陈家烧烤(京都购物广场店)</span>
-						<br>
-						<span>467票</span>
-					</view>
-					<view style="margin-left: 9vw;font-weight: bold; color: #FFEFC5;">
-						<span>第2名</span>
-					</view>
-				</view>
-
-
-			</view>
-
-			<view style="background-color: #fff;margin-top: 20px;">
-
-				<view style="text-align: center;margin-top: 18px; ">
-					<image :src="image" mode="heightFix"
-						style="object-fit: cover;height: 30vw; width: 30vw;margin-top: 20px;"></image>
-				</view>
-				<view style="text-align: center;margin-top: 10px;padding-bottom: 10px;">
-					<span>温馨提示：请获奖选手联系客服完成兑奖事宜。</span>
-				</view>
-			</view>
-
+				</uni-col>
+			</uni-row>
 		</view>
-
-
-
 	</view>
 </template>
 
 <script>
+	import {
+		isNull,
+		interceptString,
+		getFirstPartBeforeComma
+	} from '../../utils/verify.js';
+	import {
+		getVotingInformation,
+		listNote
+	} from '../../api/note.js';
+	import env from '../../utils/env.js';
+	import {
+		listPlayer
+	} from '../../api/player.js';
+	import {
+		getConfig
+	} from '../../api/system_settle.js';
 	export default {
 		data() {
 			return {
+				playerList: [],
 				avator: '../../static/default_avator.png',
+				MAX_PAGE_SIZE: 100000, // 优化分页大小
+				notice: null,
 				image: '../../static/Customer.png',
+				headFace: '../../static/default_avator.png',
+				headName: '',
+				serviceCode: '',
 			}
 		},
+		onShow() {
+			this.loadVotingInformation();
+			getConfig(102).then(res => {
+				var settle = JSON.parse(res.data.configValue);
+				this.serviceCode = env.baseUrl + settle.serviceCode;
+			})
+		},
 		methods: {
-
+			async loadVotingInformation() {
+				const noteId = uni.getStorageSync('noteId');
+				this.notice = uni.getStorageSync('carouselTitle');
+				const queryParams = {
+					pageNum: 1,
+					pageSize: this.MAX_PAGE_SIZE,
+					noteId: noteId,
+				};
+				const resPlayers = await listPlayer(queryParams);
+				this.processPlayers(resPlayers.rows);
+			},
+			processPlayers(players) {
+				let data = players.sort((a, b) => b.fakeNote - a.fakeNote);
+				for (let i = 0; i < data.length; i++) {
+					let TotalPlayerVotes = 0
+					if (!isNaN(data[i].fakeNote)) { // 确保fakeNote是数字
+						data[i].face = env.baseUrl + getFirstPartBeforeComma(data[i].face);
+						TotalPlayerVotes += data[i].fakeNote + (data[i].realNote || 0);
+						data[i].ranking = i + 1;
+						data[i].totalNoteCount = TotalPlayerVotes
+						data[i].TotalPlayerVotes = `${TotalPlayerVotes}票`
+					}
+				}
+				this.playerList = data;
+				this.headFace = this.playerList[0].face;
+				this.headName = this.playerList[0].playerName;
+				this.playerList = this.playerList.slice(1, 10);
+			},
 		}
 	}
 </script>
@@ -91,9 +175,7 @@
 	}
 
 	.tidings {
-		height: 80vh;
 		width: 100%;
-		position: absolute;
 	}
 
 
