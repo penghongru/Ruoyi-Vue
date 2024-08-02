@@ -9,15 +9,41 @@
 			<cover-image class='background' mode="aspectFill" src="../../static/paihan_top.png"></cover-image>
 		</view>
 		<view class="prizeTop">
-			<h3 style="color: red;text-align: center;padding-bottom: 10px;">排名</h3>
 			<view>
 				<uni-list :border="true">
-					<uni-list-chat v-for="(item, index) in playerList" :key="index" :avatar="item.face"
-						:avatar-circle="true" :note="item.TotalPlayerVotes" :title="item.playerName">
-						<view class="chat-custom-right">
-							<text class="chat-custom-text" style="color: red;">第{{item.ranking}}名</text>
-						</view>
-					</uni-list-chat>
+					<div v-for="(item, index) in playerList" :key="index">
+						<uni-row :gutter="1" style="padding-top: 10px;">
+							<uni-col :span="4">
+								<image style="border-radius: 50%;width: 18vw;height: 18vw;" :src="item.face"></image>
+							</uni-col>
+							<uni-col :span="15" style="padding-left: 30px;margin-top: 10px;">
+								<uni-row :gutter="20">
+									<uni-col :span="24">
+										<span style="font-size: 18px;float: left;">{{item.playerName}}</span>
+									</uni-col>
+									<uni-col :span="24">
+										<span
+											style="font-size: 12px;color: steelblue;margin-top: 10px;float: left;">{{item.TotalPlayerVotes}}</span>
+									</uni-col>
+								</uni-row>
+							</uni-col>
+							<uni-col :span="5" style="margin-top: 10px;">
+								<div
+									style="display: flex;flex-direction: column;padding-right: 10px;align-items: center;">
+									<image style="width: 8vw;height: 8vw;" src="../../static/paihan_one.png"
+										v-if="item.ranking === 1"></image>
+									<image style="width: 8vw;height: 8vw;" src="../../static/paihan_two.png"
+										v-if="item.ranking === 2"></image>
+									<image style="width: 8vw;height: 8vw;" src="../../static/paihan_three.png"
+										v-if="item.ranking === 3"></image>
+									<span style="margin-top: 10px;">{{item.ranking}}</span>
+								</div>
+							</uni-col>
+							<uni-col :span="24" style="margin-top: 10px;">
+								<div style="width: 100%;height: 1px;background-color: lightgray;"></div>
+							</uni-col>
+						</uni-row>
+					</div>
 				</uni-list>
 			</view>
 		</view>

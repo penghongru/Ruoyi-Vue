@@ -71,19 +71,37 @@
 			</view>
 			<view class="voteList">
 				<uni-row :gutter="20">
-					<uni-col v-for="(player,index) in playerList" :key="index" :span="12">
-						<view class="shopInformation" @click="onPlayerVote(player,index+1)">
-							<view style="height: 15vh;border-radius: 10px 10px 10px 10px;">
-								<cover-image :src="player.face" style="width: 100%;height: 20vh;"></cover-image>
-								<span class="published-text">{{player.playerId}}号</span>
-							</view>
-							<span
-								style="display: -webkit-box;-webkit-box-orient: vertical;-webkit-line-clamp: 1;overflow: hidden;">{{player.playerName}}</span>
-							<br>
-							<span
-								style="font-size: 20px; font-weight: 800;color: #E54D42;">{{player.fakeNote+player.realNote}}票</span>
-							<button class="playerVote" @click.stop="justNote(player,index+1)">投票</button>
-						</view>
+					<uni-col v-for="(player,index) in playerList" :key="index" :span="12" style="margin-bottom: 10px;">
+						<uni-row :gutter="0" style="background-color: whitesmoke;padding-bottom: 10px;">
+							<uni-col :span="24">
+								<view class="shopInformation" @click="onPlayerVote(player,index+1)">
+									<view style="height: 15vh;border-radius: 10px 10px 10px 10px;">
+										<cover-image :src="player.face" style="width: 100%;height: 20vh;"></cover-image>
+										<span class="published-text">{{player.playerId}}号</span>
+									</view>
+								</view>
+							</uni-col>
+							<uni-col :span="24">
+								<div style="display: flex;flex-direction: column;align-items: center;">
+									<span style="
+										display: -webkit-box;
+										-webkit-box-orient: vertical;
+										-webkit-line-clamp: 1;
+										overflow: hidden;">{{player.playerName}}</span>
+								</div>
+							</uni-col>
+							<uni-col :span="24">
+								<div style="display: flex;flex-direction: column;align-items: center;">
+									<span style="
+										font-size: 18px; 
+										font-weight: bold;
+										color: #E54D42;">{{player.fakeNote+player.realNote}}票</span>
+								</div>
+							</uni-col>
+							<uni-col :span="24">
+								<button class="playerVote" @click.stop="justNote(player,index+1)">投票</button>
+							</uni-col>
+						</uni-row>
 					</uni-col>
 				</uni-row>
 			</view>
@@ -131,7 +149,7 @@
 	export default {
 		data() {
 			return {
-				currentPlayer:{},
+				currentPlayer: {},
 				messageText: '',
 				noteErrorMsg: '',
 				carouselTitle: '',
@@ -196,7 +214,7 @@
 				})
 			},
 			dialogClose() {
-				
+
 			},
 			initUserInfo() {
 				getUserInfo().then(res => {
@@ -211,7 +229,8 @@
 					customerId: this.userInfo.userId,
 				}).then(res => {
 					uni.navigateTo({
-						url: '/pages/vote_success/vote_success?playerData=' + encodeURIComponent(JSON.stringify(player))
+						url: '/pages/vote_success/vote_success?playerData=' + encodeURIComponent(JSON
+							.stringify(player))
 					})
 				}).catch(e => {
 					this.currentPlayer = player;
@@ -454,6 +473,9 @@
 	.playerVote {
 		color: #ffffff;
 		font-weight: bold;
+		font-size: 18px;
+		margin-left: 10px;
+		margin-right: 10px;
 		background-color: #E54D42;
 	}
 
