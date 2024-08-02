@@ -46,7 +46,16 @@
 			</view>
 		</view>
 		<view class="footer">
-			<button style="background-color:#E54D42 ;" type="primary" @click="onVoteClick">投票</button>
+			<uni-row>
+				<uni-col :span="12">
+					<button style="background-color:#2264ff;margin-right: 5px;margin-left: 15px;" type="primary"
+						@click="onVoteClick">投票</button>
+				</uni-col>
+				<uni-col :span="12">
+					<button style="background-color:#55aa00;margin-left: 5px;margin-right: 15px;" type="primary"
+						@click="dialogConfirm">送钻石</button>
+				</uni-col>
+			</uni-row>
 			<uni-row :gutter="50" style="margin-top: 20px;padding-bottom: 10px;">
 				<uni-col :span="4" style="color: black; margin-left: 5vw;">
 					<view @click="onNavigation(1)"><text class="iconfont icon-shouye" style="font-size: 30px;"></text>
@@ -159,7 +168,7 @@
 				})
 			},
 			dialogClose() {
-				
+
 			},
 			onVoteClick() {
 				console.log(this.playerData);
@@ -171,7 +180,8 @@
 				}).then(res => {
 					console.log(res)
 					uni.navigateTo({
-						url: '/pages/vote_success/vote_success?playerData=' + encodeURIComponent(JSON.stringify(this.playerData))
+						url: '/pages/vote_success/vote_success?playerData=' + encodeURIComponent(JSON
+							.stringify(this.playerData))
 					})
 				}).catch(e => {
 					this.messageText = '当前已无法再投普通票'
@@ -199,8 +209,7 @@
 				// const index = e.detail.current;
 				// this.backColor = this.bannerList[index].color;
 			},
-			onSelectRotograph() {
-			},
+			onSelectRotograph() {},
 			onNavigation(type) {
 				if (type === 1) {
 					uni.switchTab({

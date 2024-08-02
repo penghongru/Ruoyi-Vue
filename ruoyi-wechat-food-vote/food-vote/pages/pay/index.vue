@@ -21,44 +21,69 @@
 				</div>
 			</uni-col>
 			<uni-col :span="12" style="margin-top: 20px;">
-				<div @click="onDiamondSelect('10')"
+				<div @click="onDiamondSelect('10')" v-if="selectDiamond !== '10'"
 					style="width: 100%;height: 16vh;border: 2rpx solid #dddddd;display: flex;flex-direction: column;align-items: center;justify-content: center;">
-					<image src="../../static/icon_pay.png" style="width: 10vw;height: 10vw;"></image>
+					<image src="../../static/10-01.png" style="width: 13vw;height: 10vw;"></image>
+					<div style="margin-top: 10px;font-size: 24px;color: orange;">10钻</div>
+				</div>
+				<div v-if="selectDiamond === '10'"
+					style="width: 100%;height: 16vh;border: 2rpx solid #dddddd;display: flex;flex-direction: column;align-items: center;justify-content: center;background-color: #23d3c8;">
+					<image src="../../static/10-01.png" style="width: 13vw;height: 10vw;"></image>
 					<div style="margin-top: 10px;font-size: 24px;color: orange;">10钻</div>
 				</div>
 			</uni-col>
 			<uni-col :span="12" style="margin-top: 20px;">
-				<div @click="onDiamondSelect('30')"
+				<div @click="onDiamondSelect('30')" v-if="selectDiamond !== '30'"
 					style="width: 100%;height: 16vh;border: 2rpx solid #dddddd;display: flex;flex-direction: column;align-items: center;justify-content: center;">
-					<image src="../../static/icon_pay.png" style="width: 10vw;height: 10vw;"></image>
+					<image src="../../static/9-01.png" style="width: 13vw;height: 10vw;"></image>
+					<div style="margin-top: 10px;font-size: 24px;color: orange;">30钻</div>
+				</div>
+				<div v-if="selectDiamond === '30'"
+					style="width: 100%;height: 16vh;border: 2rpx solid #dddddd;display: flex;flex-direction: column;align-items: center;justify-content: center;background-color: #23d3c8;">
+					<image src="../../static/9-01.png" style="width: 13vw;height: 10vw;"></image>
 					<div style="margin-top: 10px;font-size: 24px;color: orange;">30钻</div>
 				</div>
 			</uni-col>
 			<uni-col :span="12">
-				<div @click="onDiamondSelect('50')"
+				<div @click="onDiamondSelect('50')" v-if="selectDiamond !== '50'"
 					style="width: 100%;height: 16vh;border: 2rpx solid #dddddd;display: flex;flex-direction: column;align-items: center;justify-content: center;">
-					<image src="../../static/icon_pay.png" style="width: 10vw;height: 10vw;"></image>
+					<image src="../../static/6-01.png" style="width: 13vw;height: 10vw;"></image>
+					<div style="margin-top: 10px;font-size: 24px;color: orange;">50钻</div>
+				</div>
+				<div v-if="selectDiamond === '50'"
+					style="width: 100%;height: 16vh;border: 2rpx solid #dddddd;display: flex;flex-direction: column;align-items: center;justify-content: center;background-color: #23d3c8;">
+					<image src="../../static/6-01.png" style="width: 13vw;height: 10vw;"></image>
 					<div style="margin-top: 10px;font-size: 24px;color: orange;">50钻</div>
 				</div>
 			</uni-col>
 			<uni-col :span="12">
-				<div @click="onDiamondSelect('100')"
+				<div @click="onDiamondSelect('100')" v-if="selectDiamond !== '100'"
 					style="width: 100%;height: 16vh;border: 2rpx solid #dddddd;display: flex;flex-direction: column;align-items: center;justify-content: center;">
-					<image src="../../static/icon_pay.png" style="width: 10vw;height: 10vw;"></image>
+					<image src="../../static/8-01.png" style="width: 13vw;height: 10vw;"></image>
+					<div style="margin-top: 10px;font-size: 24px;color: orange;">100钻</div>
+				</div>
+				<div v-if="selectDiamond === '100'"
+					style="width: 100%;height: 16vh;border: 2rpx solid #dddddd;display: flex;flex-direction: column;align-items: center;justify-content: center;background-color: #23d3c8;">
+					<image src="../../static/8-01.png" style="width: 13vw;height: 10vw;"></image>
 					<div style="margin-top: 10px;font-size: 24px;color: orange;">100钻</div>
 				</div>
 			</uni-col>
 			<uni-col :span="12">
-				<div @click="onDiamondSelect('500')"
+				<div @click="onDiamondSelect('500')" v-if="selectDiamond !== '500'"
 					style="width: 100%;height: 16vh;border: 2rpx solid #dddddd;display: flex;flex-direction: column;align-items: center;justify-content: center;">
-					<image src="../../static/icon_pay.png" style="width: 10vw;height: 10vw;"></image>
+					<image src="../../static/7-01.png" style="width: 13vw;height: 10vw;"></image>
+					<div style="margin-top: 10px;font-size: 24px;color: orange;">500钻</div>
+				</div>
+				<div v-if="selectDiamond === '500'"
+					style="width: 100%;height: 16vh;border: 2rpx solid #dddddd;display: flex;flex-direction: column;align-items: center;justify-content: center;background-color: #23d3c8;">
+					<image src="../../static/7-01.png" style="width: 13vw;height: 10vw;"></image>
 					<div style="margin-top: 10px;font-size: 24px;color: orange;">500钻</div>
 				</div>
 			</uni-col>
 			<uni-col :span="12">
 				<div @click="onCustomerSelect()"
 					style="width: 100%;height: 16vh;border: 2rpx solid #dddddd;display: flex;flex-direction: column;align-items: center;justify-content: center;">
-					<image src="../../static/icon_pay.png" style="width: 10vw;height: 10vw;"></image>
+					<image src="../../static/10-01.png" style="width: 13vw;height: 10vw;"></image>
 					<div style="margin-top: 10px;font-size: 24px;color: orange;">自定义</div>
 				</div>
 			</uni-col>
@@ -141,7 +166,7 @@
 				playerId: '100',
 				RMB2Diamond: 3,
 				diamond2Note: 3,
-				selectDiamond: 30,
+				selectDiamond: '30',
 				maxPay: 2000,
 				userInfo: {},
 			}
