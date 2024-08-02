@@ -282,6 +282,7 @@ public class RedisCache
         }
         setCacheObject(key, change,timeout,timeUnit);
     }
+
     public <T> void getAndSetCacheObject(String key, ValueChange<T> valueSet) {
         T value = getCacheObject(key);
         if (value == null) {
@@ -292,6 +293,30 @@ public class RedisCache
             return;
         }
         setCacheObject(key, change);
+    }
+    public  void getAndSetCacheLong(String key, ValueChange<Long> valueSet) {
+        Long value = getCacheObject(key);
+        if (value == null) {
+            value = 0L;
+        }
+        Long change = valueSet.change(value);
+        if (change == null) {
+            return;
+        }
+        setCacheObject(key, change);
+    }
+
+
+    public  void getAndSetCacheLong(String key, ValueChange<Long> valueSet, int timeout, TimeUnit timeUnit) {
+        Long value = getCacheObject(key);
+        if (value == null) {
+            value = 0L;
+        }
+        Long change = valueSet.change(value);
+        if (change == null) {
+            return;
+        }
+        setCacheObject(key, change,timeout,timeUnit);
     }
 
     @FunctionalInterface

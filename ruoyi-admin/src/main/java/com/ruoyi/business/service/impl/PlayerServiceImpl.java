@@ -57,10 +57,9 @@ public class PlayerServiceImpl implements IPlayerService {
         return StreamUtil.of(playerMapper.selectPlayerList(player))
                 .map(PlayerWrapper::new)
                 .peek(wrapper -> {
-                    wrapper.setRealNote(redisCache.getCacheObjectOrDefault(String.format(Constants.PLAYER_REAL_NOTE, wrapper.getNoteId(), wrapper.getPlayerId()), 0));
-                    wrapper.setTotalDiamond(redisCache.getCacheObjectOrDefault(String.format(Constants.PLAYER_TOTAL_DIAMOND, wrapper.getNoteId(), wrapper.getPlayerId()), 0));
-                    wrapper.setTodayDiamond(redisCache.getCacheObjectOrDefault(String.format(Constants.PLAYER_TODAY_NOTE, wrapper.getNoteId(), wrapper.getPlayerId(), DateUtils.parseDateToStr("yyyy-MM-dd", new Date())), 0));
-                })
+                    wrapper.setRealNote(redisCache.getCacheObjectOrDefault(String.format(Constants.PLAYER_REAL_NOTE, wrapper.getNoteId(), wrapper.getPlayerId()), 0L));
+                    wrapper.setTotalDiamond(redisCache.getCacheObjectOrDefault(String.format(Constants.PLAYER_TOTAL_DIAMOND, wrapper.getNoteId(), wrapper.getPlayerId()), 0L));
+                    wrapper.setTodayDiamond(redisCache.getCacheObjectOrDefault(String.format(Constants.PLAYER_TODAY_NOTE, wrapper.getNoteId(), wrapper.getPlayerId(), DateUtils.parseDateToStr("yyyy-MM-dd", new Date())), 0L));                })
                 .collect(Collectors.toList());
     }
 
