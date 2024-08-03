@@ -189,7 +189,7 @@ public class Constants
     /**
      * 选手今日钻石
      */
-    public static final String PLAYER_TODAY_NOTE = "player_today_diamond_%s_%s_%s";
+    public static final String PLAYER_TODAY_NOTE = "player_today_note_%s_%s_%s";
     /**
      * 投票活动总投票数
      */
@@ -222,4 +222,5 @@ public class Constants
      * 用户对选手的投票数量
      */
     public static final String USER_PLAY_NOTE_COUNT = "user_player_note_count_%s_%s_%s";
+    public static final String PLAYER_TODAY_DIAMOND = "player_today_diamond_%s_%s_%s";
 }

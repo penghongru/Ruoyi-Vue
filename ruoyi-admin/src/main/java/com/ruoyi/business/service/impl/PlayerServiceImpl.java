@@ -59,7 +59,7 @@ public class PlayerServiceImpl implements IPlayerService {
                 .peek(wrapper -> {
                     wrapper.setRealNote(redisCache.getCacheObjectOrDefault(String.format(Constants.PLAYER_REAL_NOTE, wrapper.getNoteId(), wrapper.getPlayerId()), 0L));
                     wrapper.setTotalDiamond(redisCache.getCacheObjectOrDefault(String.format(Constants.PLAYER_TOTAL_DIAMOND, wrapper.getNoteId(), wrapper.getPlayerId()), 0L));
-                    wrapper.setTodayDiamond(redisCache.getCacheObjectOrDefault(String.format(Constants.PLAYER_TODAY_NOTE, wrapper.getNoteId(), wrapper.getPlayerId(), DateUtils.parseDateToStr("yyyy-MM-dd", new Date())), 0L));                })
+                    wrapper.setTodayDiamond(redisCache.getCacheObjectOrDefault(String.format(Constants.PLAYER_TODAY_DIAMOND, wrapper.getNoteId(), wrapper.getPlayerId(), DateUtils.parseDateToStr("yyyy-MM-dd", new Date())), 0L));                })
                 .collect(Collectors.toList());
     }
 

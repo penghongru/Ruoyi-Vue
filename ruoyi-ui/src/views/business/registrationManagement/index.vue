@@ -270,7 +270,6 @@ export default {
   data() {
     return {
       num:null,
-
       dialog: {
         selectCustomNote: false,
         ticketRandom:false,
@@ -301,10 +300,7 @@ export default {
         value: 30,
         label: '30'
       }],
-
-
       noteParams:{},
-
       // 遮罩层
       loading: true,
       // 选中数组
@@ -362,7 +358,7 @@ export default {
      let max = this.displayTime
     setInterval(()=>{
       if (this.displayTime===0){
-        // this.getList()
+        this.getList()
         this.displayTime = this.timeValue
       }
      this.displayTime--
