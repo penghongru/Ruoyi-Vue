@@ -45,18 +45,46 @@
 				</view>
 			</view>
 		</view>
-		<view class="footer">
-			<uni-row>
-				<uni-col :span="12">
-					<button style="background-color:#2264ff;margin-right: 5px;margin-left: 15px;" type="primary"
-						@click="onVoteClick">投票</button>
-				</uni-col>
-				<uni-col :span="12">
-					<button style="background-color:#55aa00;margin-left: 5px;margin-right: 15px;" type="primary"
-						@click="dialogConfirm">送钻石</button>
-				</uni-col>
-			</uni-row>
-			<uni-row :gutter="50" style="margin-top: 20px;padding-bottom: 10px;">
+		<view class="footer" style="display: flex;flex-direction: column;">
+			<div style="position:absolute; width: 100%;height: 12vh;">
+				<div
+					style="width: 100%;height: 5vh;background-color: lightgray;display: flex;flex-direction: row;align-items: center;justify-content: center;">
+					<div style="
+				margin-right: 15vw;
+				border-radius: 3px;
+				width: 20vw;
+				height: 2.5vh; 
+				display: flex;
+				flex-direction: row;
+				align-items: center;
+				background-color: white;
+				justify-content: center;" @click="onVoteClick">
+						<image src="../../static/icon_note.png" style="width: 4vw;height: 4vw;"></image>
+						<div style="color: black;font-size: 12px;color: gray;margin-left: 5px;">投票</div>
+					</div>
+					<div style="
+				visibility: hidden;
+				margin-left: 15vw;
+				border-radius: 3px;
+				width: 20vw;
+				height: 2.5vh; 
+				display: flex;
+				flex-direction: row;
+				align-items: center;
+				background-color: white;
+				justify-content: center;" @click="dialogConfirm">
+						<image src="../../static/icon_send_diamond.png" style="width: 4vw;height: 4vw;"></image>
+						<div style="color: black;font-size: 12px;color: gray;margin-left: 5px;">送钻石</div>
+					</div>
+				</div>
+				<div
+					style="width: 20vw;height: 12vh;margin-top: -12vh;margin-left: 40vw;display: flex;flex-direction: column;align-items: center;">
+					<image src="../../static/gift_background_1.png" style="width: 20vw;height: 20vw;"></image>
+					<div style="color: black;font-size: 14px;color: gray;">送钻石</div>
+
+				</div>
+			</div>
+			<uni-row :gutter="50" style="margin-top: 12vw;padding-bottom: 10px;">
 				<uni-col :span="4" style="color: black; margin-left: 5vw;">
 					<view @click="onNavigation(1)"><text class="iconfont icon-shouye" style="font-size: 30px;"></text>
 						<br>

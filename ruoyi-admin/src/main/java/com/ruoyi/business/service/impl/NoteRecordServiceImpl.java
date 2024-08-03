@@ -9,7 +9,6 @@ import com.ruoyi.common.constant.Constants;
 import com.ruoyi.common.core.redis.RedisCache;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.DateUtils;
-import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StreamUtil;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -86,26 +85,26 @@ public class NoteRecordServiceImpl implements INoteRecordService {
         }
         Long userId = noteRecord.getCustomerId();
         String userNoteCountKey = String.format(Constants.USER_NOTE_COUNT, noteId, userId);
-        Long userNoteCount = redisCache.getCacheObjectOrDefault(userNoteCountKey,0L);
+        Long userNoteCount = redisCache.getCacheObjectOrDefault(userNoteCountKey, 0L);
         if (userNoteCount >= note.getPersonNoteMaxCount() && noteRecord.getDiamondCount() == null) {
             throw new ServiceException("您的达到投票上限, 无法继续投票");
         }
-        String todayStr = DateUtils.parseDateToStr("yyyy-MM-dd",nowDate);
+        String todayStr = DateUtils.parseDateToStr("yyyy-MM-dd", nowDate);
         String userDayNoteCountKey = String.format(Constants.USER_DAY_NOTE_COUNT, noteId, userId, todayStr);
-        Long userDayNoteCount = redisCache.getCacheObjectOrDefault(userDayNoteCountKey,0L);
+        Long userDayNoteCount = redisCache.getCacheObjectOrDefault(userDayNoteCountKey, 0L);
         if (userDayNoteCount >= note.getPersonDayNoteMaxCount() && noteRecord.getDiamondCount() == null) {
             throw new ServiceException("已达到该活动今日投票上限");
         }
         Long playerId = noteRecord.getPlayerId();
         String userPlayerNoteCountKey = String.format(Constants.USER_PLAY_NOTE_COUNT, noteId, userId, playerId);
-        Long userPlayerNoteCount = redisCache.getCacheObjectOrDefault(userPlayerNoteCountKey,0L);
+        Long userPlayerNoteCount = redisCache.getCacheObjectOrDefault(userPlayerNoteCountKey, 0L);
         if (userPlayerNoteCount >= note.getPersonOneNoteMaxCount() && noteRecord.getDiamondCount() == null) {
             throw new ServiceException("已达到该选手的投票上限");
         }
         int timeout = (int) ((note.getNoteEndDate().getTime() - new Date().getTime()) / 1000);
-        redisCache.setCacheObject(userNoteCountKey,userNoteCount + 1,timeout,TimeUnit.SECONDS);
-        redisCache.setCacheObject(userDayNoteCountKey,userDayNoteCount + 1,1,TimeUnit.DAYS);
-        redisCache.setCacheObject(userPlayerNoteCountKey,userPlayerNoteCount + 1,timeout,TimeUnit.SECONDS);
+        redisCache.setCacheObject(userNoteCountKey, userNoteCount + 1, timeout, TimeUnit.SECONDS);
+        redisCache.setCacheObject(userDayNoteCountKey, userDayNoteCount + 1, 1, TimeUnit.DAYS);
+        redisCache.setCacheObject(userPlayerNoteCountKey, userPlayerNoteCount + 1, timeout, TimeUnit.SECONDS);
     }
 
     private void cachePlayerInfo(NoteRecord noteRecord) {
@@ -115,24 +114,26 @@ public class NoteRecordServiceImpl implements INoteRecordService {
         // 缓存选手真实投票数
         String realNoteCacheKey = String.format(Constants.PLAYER_REAL_NOTE, noteId, playerId);
         redisCache.getAndSetCacheLong(realNoteCacheKey, value -> value + 1);
-        // 缓存选手总钻石数
-        String totalDiamondCacheKey = String.format(Constants.PLAYER_TOTAL_DIAMOND, noteId, playerId);
-        redisCache.getAndSetCacheLong(totalDiamondCacheKey, value -> value + 1);
         // 缓存选手今日投票数
         String todayNoteCacheKey = String.format(Constants.PLAYER_TODAY_NOTE, noteId, playerId, todayStr);
         redisCache.getAndSetCacheLong(todayNoteCacheKey, value -> value + 1, 1, TimeUnit.DAYS);
         // 缓存选手今日钻石数
-        String todayDiamondCacheKey = String.format(Constants.PLAYER_TODAY_DIAMOND, noteId, playerId, todayStr);
-        redisCache.getAndSetCacheLong(todayDiamondCacheKey, value -> value + Optional.of(noteRecord).map(NoteRecord::getDiamondCount).orElse(0L), 1, TimeUnit.DAYS);
+        if (Optional.of(noteRecord).map(NoteRecord::getDiamondCount).orElse(0L) > 0) {
+            // 缓存投票今日钻石
+            String groupTodayDiamondCacheKey = String.format(Constants.NOTE_TODAY_DIAMOND, noteId, todayStr);
+            redisCache.getAndSetCacheLong(groupTodayDiamondCacheKey, value -> value + Optional.of(noteRecord).map(NoteRecord::getDiamondCount).orElse(0L), 1, TimeUnit.DAYS);
+            // 缓存投票总钻石数
+            String groupTotalDiamondCacheKey = String.format(Constants.NOTE_TOTAL_DIAMOND, noteId);
+            redisCache.getAndSetCacheLong(groupTotalDiamondCacheKey, value -> value + Optional.of(noteRecord).map(NoteRecord::getDiamondCount).orElse(0L));
+            // 缓存选手总钻石数
+            String totalDiamondCacheKey = String.format(Constants.PLAYER_TOTAL_DIAMOND, noteId, playerId);
+            redisCache.getAndSetCacheLong(totalDiamondCacheKey, value -> value + Optional.of(noteRecord).map(NoteRecord::getDiamondCount).orElse(0L));
+            String todayDiamondCacheKey = String.format(Constants.PLAYER_TODAY_DIAMOND, noteId, playerId, todayStr);
+            redisCache.getAndSetCacheLong(todayDiamondCacheKey, value -> value + Optional.of(noteRecord).map(NoteRecord::getDiamondCount).orElse(0L), 1, TimeUnit.DAYS);
+        }
         // 缓存投票真实投票数
         String groupRealNoteCacheKey = String.format(Constants.NOTE_REAL_NOTE, noteId);
         redisCache.getAndSetCacheLong(groupRealNoteCacheKey, value -> value + 1);
-        // 缓存投票总钻石数
-        String groupTotalDiamondCacheKey = String.format(Constants.NOTE_TOTAL_DIAMOND, noteId);
-        redisCache.getAndSetCacheLong(groupTotalDiamondCacheKey, value -> value + 1);
-        // 缓存投票今日钻石
-        String groupTodayDiamondCacheKey = String.format(Constants.NOTE_TODAY_DIAMOND, noteId, todayStr);
-        redisCache.getAndSetCacheLong(groupTodayDiamondCacheKey, value -> value + 1, 1, TimeUnit.DAYS);
         // 缓存投票今日投票
         String groupTodayNoteCacheKey = String.format(Constants.NOTE_TODAY_NOTE, noteId, todayStr);
         redisCache.getAndSetCacheLong(groupTodayNoteCacheKey, value -> value + 1, 1, TimeUnit.DAYS);
@@ -188,7 +189,7 @@ public class NoteRecordServiceImpl implements INoteRecordService {
     }
 
     @Override
-    public void setRecordPayStatus(String wxOrderNo,boolean paySuccess) {
+    public void setRecordPayStatus(String wxOrderNo, boolean paySuccess) {
         NoteRecord query = new NoteRecord();
         query.setWechatOrderId(wxOrderNo);
         StreamUtil.of(selectNoteRecordList(query))

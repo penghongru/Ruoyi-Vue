@@ -4,12 +4,12 @@
 			<uni-notice-bar :speed="15" :text="noteList.notice" background-color="#9E9E9E9E" color="#FFFFFF"
 				opacity="0.2" scrollable show-icon />
 		</view>
-		<view class="text-area">
-			<view class="banner">
+		<view style="width: 100%;">
+			<view style="width: 100%;">
 				<swiper :duration="500" :interval="3000" autoplay="true" circular="true" easing-function="true"
-					indicator-active-color="#fff" indicator-dots='true'>
+					indicator-active-color="#fff" indicator-dots='true' style="width: 100%;height: 28vh;">
 					<swiper-item v-for="(item, index) in bannerList" :key="index">
-						<cover-image :src="item" mode="aspectFit"></cover-image>
+						<cover-image :src="item" mode="aspectFit" style="width: 100%;height: 28vh;"></cover-image>
 					</swiper-item>
 				</swiper>
 			</view>
@@ -34,14 +34,15 @@
 			</view>
 			<view class="search">
 				<view style="margin-top: 10px;">
-					<span>时间: {{noteList.noteStartDate}}到{{noteList.noteEndDate}}</span>
+					<span style="font-size: 14px;font-weight: 300;">时间:
+						{{noteList.noteStartDate}}到{{noteList.noteEndDate}}</span>
 				</view>
 				<view style="margin-left: 14vw;margin-top: 5px;">
 					<uni-row>
-						<uni-col :span="6" style="font-size: 16px;">倒计时:</uni-col>
+						<uni-col :span="6" style="font-size: 14px;color: gray;">倒计时:</uni-col>
 						<uni-col :span="10">
-							<uni-countdown :day="countdown.days" :font-size="16" :hour="countdown.hours"
-								:minute="countdown.minutes" :second="0" :show-colon="false" />
+							<uni-countdown :day="countdown.days" :font-size="14" :hour="countdown.hours"
+								style="font-weight: 300;" :minute="countdown.minutes" :second="0" :show-colon="false" />
 						</uni-col>
 					</uni-row>
 				</view>
@@ -56,7 +57,8 @@
 						</uni-col>
 						<uni-col :offset="6" :span="6">
 							<view style="padding-top: 9px;">
-								<button class="searchButton" @click="onSearch">搜索</button>
+								<button class="searchButton" @click="onSearch"
+									style="font-size: 14px;font-weight: 300;">搜索</button>
 							</view>
 						</uni-col>
 					</uni-row>
@@ -64,7 +66,8 @@
 				<view>
 					<uni-row :gutter="20">
 						<uni-col :offset="1" :span="22">
-							<button class="subButton" @click="submit">报名</button>
+							<button class="subButton" @click="submit"
+								style="font-size: 14px;font-weight: 300;">报名</button>
 						</uni-col>
 					</uni-row>
 				</view>
@@ -72,7 +75,7 @@
 			<view class="voteList">
 				<uni-row :gutter="20">
 					<uni-col v-for="(player,index) in playerList" :key="index" :span="12" style="margin-bottom: 10px;">
-						<uni-row :gutter="0" style="background-color: whitesmoke;padding-bottom: 10px;">
+						<uni-row :gutter="0" style="background-color: whitesmoke;">
 							<uni-col :span="24">
 								<view class="shopInformation" @click="onPlayerVote(player,index+1)">
 									<view style="height: 15vh;border-radius: 10px 10px 10px 10px;">
@@ -84,22 +87,20 @@
 							<uni-col :span="24">
 								<div style="display: flex;flex-direction: column;align-items: center;">
 									<span style="
-										display: -webkit-box;
-										-webkit-box-orient: vertical;
-										-webkit-line-clamp: 1;
-										overflow: hidden;">{{player.playerName}}</span>
+									font-size: 14px;
+									color: gray;">{{player.playerName}}</span>
 								</div>
 							</uni-col>
 							<uni-col :span="24">
 								<div style="display: flex;flex-direction: column;align-items: center;">
 									<span style="
-										font-size: 18px; 
-										font-weight: bold;
+										font-size: 16px; 
 										color: #E54D42;">{{player.fakeNote+player.realNote}}票</span>
 								</div>
 							</uni-col>
 							<uni-col :span="24">
-								<button class="playerVote" @click.stop="justNote(player,index+1)">投票</button>
+								<button class="playerVote" @click.stop="justNote(player,index+1)"
+									style="font-size: 14px;font-weight: 300;border-radius: 0px 0px 10px 10px;">投票</button>
 							</uni-col>
 						</uni-row>
 					</uni-col>
@@ -407,7 +408,6 @@
 		border: 1px solid #F2F2F2;
 		border-radius: 10px 10px 10px 10px;
 		text-align: center;
-
 	}
 
 	.popup-content {
@@ -421,7 +421,7 @@
 
 	.search {
 		width: 88vw;
-		height: 30vh;
+		height: 24vh;
 		margin-top: 6px;
 		align-content: center;
 		margin-left: 5vw;
@@ -432,7 +432,7 @@
 	}
 
 	.typeface {
-		font-weight: bold;
+		color: gray;
 	}
 
 	.searchButton {
@@ -455,16 +455,11 @@
 	}
 
 	.voteList {
-		/* display: flex; */
-		/* 使用 flex 布局 */
-		/* justify-content: space-between; */
-		/* position: relative; */
 		width: 88vw;
 		height: 100%;
 		margin-top: 6px;
 		margin-left: 5vw;
 		background-color: #ffffff;
-		border: 1px solid #F2F2F2;
 		border-radius: 10px 10px 10px 10px;
 	}
 
@@ -480,10 +475,6 @@
 
 	.playerVote {
 		color: #ffffff;
-		font-weight: bold;
-		font-size: 18px;
-		margin-left: 10px;
-		margin-right: 10px;
 		background-color: #E54D42;
 	}
 
@@ -513,11 +504,6 @@
 		font-size: 10px;
 		color: #ffffff;
 	}
-
-	/* 	.text-area {
-		display: flex;
-		justify-content: center;
-	} */
 
 	.title {
 		font-size: 36rpx;

@@ -1,23 +1,46 @@
 <template>
   <div class="app-container" style="background-color: whitesmoke">
+
+    <el-row :gutter="10" class="mb8">
+      <el-col :span="1.5">
+        <el-select v-model="timeValue" size="mini" style="width: 70px;" @change="changeSelect">
+          <el-option
+            v-for="item in refreshTime"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+          >
+          </el-option>
+        </el-select>
+      </el-col>
+      <el-col :span="1.5">
+        <el-button plain size="mini" @click="getList">刷新({{displayTime}})</el-button>
+      </el-col>
+    </el-row>
     <el-row :gutter="20">
       <el-table v-loading="loading" :data="recordList">
-        <el-table-column label="投票名称" align="center" prop="noteName"/>
+        <el-table-column label="选手名称" align="center" prop="playerName">
+          <template slot-scope="scope">
+            <div @click="jump2Register(scope.row)">{{scope.row.playerName}}</div>
+          </template>
+        </el-table-column>
         <el-table-column label="钻石" align="center" prop="diamondCount"/>
         <el-table-column label="是否支付" align="center" prop="status">
           <template slot-scope="scope">
             <dict-tag :options="dict.type.tn_yes_no" :value="scope.row.status"/>
+            <span>{{ parseTime(scope.row.createTime, '{d} {h}:{m}') }}</span>
           </template>
         </el-table-column>
       </el-table>
     </el-row>
   </div>
 </template>
-
 <script>
 import {listRecord, getRecord, delRecord, addRecord, updateRecord} from "@/api/business/record";
 import customNote from "@/components/CustomComponent/customNote.vue";
 import customPlayer from "@/components/CustomComponent/customPlayer.vue";
+import {getNote} from "@/api/business/note";
+import path from 'path'
 export default {
   name: "RecordView",
   components: {customNote,customPlayer},
@@ -31,6 +54,24 @@ export default {
   dicts: ['tn_yes_no'],
   data() {
     return {
+      timeValue:5,
+      displayTime:5,
+      refreshTime: [{
+        value: 5,
+        label: '5'
+      }, {
+        value: 10,
+        label: '10'
+      }, {
+        value: 15,
+        label: '15'
+      }, {
+        value: 20,
+        label: '20'
+      }, {
+        value: 30,
+        label: '30'
+      }],
       dialog: {
         selectCustomNote: false,
         selectCustomPlayer:false,
@@ -60,7 +101,7 @@ export default {
       // 查询参数
       queryParams: {
         pageNum: 1,
-        pageSize: 10,
+        pageSize: 30,
         playerId: null,
         noteId: null,
         customerId: null,
@@ -90,7 +131,40 @@ export default {
   created() {
     this.getList();
   },
+  watch:{
+    displayTime:{
+      handler(newValue,oldValue){
+        this.displayTime = newValue
+      }
+    }
+  },
+  mounted(){
+    let max = this.displayTime
+    setInterval(()=>{
+      if (this.displayTime===0){
+        this.getList()
+        this.displayTime = this.timeValue
+      }
+      this.displayTime--
+    }, 1000)
+  },
   methods: {
+    jump2Register(row){
+      let that = this;
+      getNote(row.noteId).then(res => {
+        that.$router.push({
+          path: "http://localhost/business/registrationManagement/index",
+          query: {
+            noteId: res.data.noteId,
+            title: res.data.title,
+            joinEndDate: res.data.joinEndDate
+          }
+        })
+      })
+    },
+    changeSelect(val){
+      this.displayTime = val
+    },
     /** 查询投票记录列表 */
     getList() {
       this.loading = true;

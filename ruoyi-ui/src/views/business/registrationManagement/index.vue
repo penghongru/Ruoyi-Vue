@@ -119,8 +119,17 @@
     <el-table v-loading="loading" :data="playerList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
       <!--      <el-table-column label="选手编号" align="center" prop="playerId"/>-->
-      <el-table-column align="center" label="投票编号" prop="noteId"/>
-      <el-table-column align="center" label="选手名称" prop="playerName"/>
+      <el-table-column align="center" label="投票编号" prop="noteId"/><el-table-column label="选手名称" align="center" prop="playerName">
+      <template slot-scope="scope">
+        <div>
+          <div>{{scope.row.playerName}}</div>
+          <div style="display: flex;flex-direction: row;">
+            <dict-tag :options="dict.type.tn_yes_no" :value="scope.row.status"/>
+            <span style="margin-left: 10px">{{ parseTime(scope.row.createTime, '{d} {h}:{m}') }}</span>
+          </div>
+        </div>
+      </template>
+    </el-table-column>
       <el-table-column align="center" label="联系方式" prop="contract"/>
       <el-table-column align="center" label="选手图片" prop="face" width="100">
         <template v-slot="scope">
@@ -137,7 +146,11 @@
         <template v-slot="scope">
           <span>{{scope.row.fakeNote+scope.row.realNote}}</span>
         </template>
-
+      </el-table-column>
+      <el-table-column align="center" label="真实投票">
+        <template v-slot="scope">
+          <span>{{scope.row.realNote}}</span>
+        </template>
       </el-table-column>
       <el-table-column align="center" label="总票数" prop="fakeNote" width="320">
         <template v-slot="scope">
@@ -266,7 +279,7 @@ export default {
       default: false,
     },
   },
-  dicts: ['tn_player_status'],
+  dicts: ['tn_player_status','tn_yes_no'],
   data() {
     return {
       num:null,

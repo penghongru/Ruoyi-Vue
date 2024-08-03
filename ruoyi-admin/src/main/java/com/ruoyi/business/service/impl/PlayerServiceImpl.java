@@ -1,7 +1,9 @@
 package com.ruoyi.business.service.impl;
 
+import com.ruoyi.business.domain.NoteRecord;
 import com.ruoyi.business.domain.Player;
 import com.ruoyi.business.domain.wrapper.PlayerWrapper;
+import com.ruoyi.business.mapper.NoteRecordMapper;
 import com.ruoyi.business.mapper.PlayerMapper;
 import com.ruoyi.business.schedule.AutoService;
 import com.ruoyi.business.service.IPlayerService;
@@ -16,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.Resource;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
@@ -34,6 +37,8 @@ public class PlayerServiceImpl implements IPlayerService {
     private AutoService autoService;
     @Resource
     private ISysConfigService configService;
+    @Resource
+    private NoteRecordMapper noteRecordMapper;
 
     /**
      * 查询选手
@@ -57,9 +62,20 @@ public class PlayerServiceImpl implements IPlayerService {
         return StreamUtil.of(playerMapper.selectPlayerList(player))
                 .map(PlayerWrapper::new)
                 .peek(wrapper -> {
+                    NoteRecord recordQuery = new NoteRecord();
+                    recordQuery.setPlayerId(wrapper.getPlayerId());
+                    recordQuery.setNoteId(wrapper.getNoteId());
+                    StreamUtil.of(noteRecordMapper.selectNoteRecordList(recordQuery))
+                            .filter(record -> Optional.of(record).map(NoteRecord::getDiamondCount).orElse(0L) > 0)
+                            .findFirst()
+                            .ifPresent(record -> {
+                                wrapper.setPayStatus(record.getStatus());
+                                wrapper.setPayDate(record.getCreateTime());
+                            });
                     wrapper.setRealNote(redisCache.getCacheObjectOrDefault(String.format(Constants.PLAYER_REAL_NOTE, wrapper.getNoteId(), wrapper.getPlayerId()), 0L));
                     wrapper.setTotalDiamond(redisCache.getCacheObjectOrDefault(String.format(Constants.PLAYER_TOTAL_DIAMOND, wrapper.getNoteId(), wrapper.getPlayerId()), 0L));
-                    wrapper.setTodayDiamond(redisCache.getCacheObjectOrDefault(String.format(Constants.PLAYER_TODAY_DIAMOND, wrapper.getNoteId(), wrapper.getPlayerId(), DateUtils.parseDateToStr("yyyy-MM-dd", new Date())), 0L));                })
+                    wrapper.setTodayDiamond(redisCache.getCacheObjectOrDefault(String.format(Constants.PLAYER_TODAY_DIAMOND, wrapper.getNoteId(), wrapper.getPlayerId(), DateUtils.parseDateToStr("yyyy-MM-dd", new Date())), 0L));
+                })
                 .collect(Collectors.toList());
     }
 
@@ -93,7 +109,7 @@ public class PlayerServiceImpl implements IPlayerService {
         Player oldData = playerMapper.selectPlayerByPlayerId(player.getPlayerId());
         if (Double.compare(oldData.getFakeNote(), player.getFakeNote()) != 0) {
             String noteFakeCacheKey = String.format(Constants.NOTE_FAKE_NOTE, player.getNoteId());
-            Double fakeNote = redisCache.getCacheObjectOrDefault(noteFakeCacheKey,0.0);
+            Double fakeNote = redisCache.getCacheObjectOrDefault(noteFakeCacheKey, 0.0);
             if (fakeNote == null) {
                 fakeNote = 0.0;
             }
@@ -145,7 +161,7 @@ public class PlayerServiceImpl implements IPlayerService {
                             player.getFakeNote(),
                             Integer.parseInt(randomUnit)
                     );
-                    player.setFakeNote((double)newFakeNote);
+                    player.setFakeNote((double) newFakeNote);
                     playerMapper.updatePlayer(player);
                 });
         return "success";

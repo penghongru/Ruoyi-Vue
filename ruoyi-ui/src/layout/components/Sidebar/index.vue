@@ -19,7 +19,7 @@
                     :base-path="route.path"
                 />
             </el-menu>
-          <record-view style="width: 100%;height: 30vh;"/>
+          <record-view v-hasPermi="['business:record:list']" style="width: 100%;height: 30vh;"/>
         </el-scrollbar>
     </div>
 </template>
