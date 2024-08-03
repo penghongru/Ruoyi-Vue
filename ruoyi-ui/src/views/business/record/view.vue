@@ -150,16 +150,15 @@ export default {
   },
   methods: {
     jump2Register(row){
-      let that = this;
       getNote(row.noteId).then(res => {
-        that.$router.push({
-          path: "http://localhost/business/registrationManagement/index",
-          query: {
-            noteId: res.data.noteId,
-            title: res.data.title,
-            joinEndDate: res.data.joinEndDate
-          }
-        })
+        let url = window.location.origin
+          + '/note/registrationManagement?noteId='
+          + res.data.noteId
+          +'&title='
+          + res.data.title
+          +'&joinEndDate='
+          + res.data.joinEndDate;
+        window.location.href = url;
       })
     },
     changeSelect(val){
