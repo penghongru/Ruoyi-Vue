@@ -818,15 +818,15 @@ export default {
     onUserSelect(row) {
       if (this.select.input) {
         this.form.businessId = row.userId;
-        this.form.businessName = row.userName;
+        this.form.businessName = row.nickName;
       }
       if (this.select.query) {
         this.queryParams.businessId = row.userId;
-        this.queryParams.businessName = row.userName;
+        this.queryParams.businessName = row.nickName;
       }
       if (this.select.record) {
         this.form.recordId = row.userId;
-        this.form.recordName = row.userName;
+        this.form.recordName = row.nickName;
       }
       this.dialog.selectUser = false;
       this.dialog.selectRecord = false;
@@ -837,11 +837,11 @@ export default {
     onUserSettle(row) {
       if (this.select.input) {
         this.form.businessId = row.userId;
-        this.form.businessName = row.userName;
+        this.form.businessName = row.nickName;
       }
       if (this.select.record) {
         this.form.recordId = row.userId;
-        this.form.recordName = row.userName;
+        this.form.recordName = row.nickName;
       }
       this.dialog.selectUserSettle = false;
       this.dialog.selectRecord = false;
