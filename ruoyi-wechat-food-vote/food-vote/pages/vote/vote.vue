@@ -4,7 +4,7 @@
 			<uni-notice-bar :speed="15" :text="noteList.notice" background-color="#9E9E9E9E" color="#FFFFFF"
 				opacity="0.2" scrollable show-icon />
 		</view>
-		<view class="text-area">
+		<view class="text-area" style="padding-bottom: 20vh;">
 			<view class="banner">
 				<swiper :duration="500" :interval="3000" autoplay="true" circular="true" easing-function="true"
 					indicator-active-color="#fff" indicator-dots='true' @change="swiperChange"
@@ -45,11 +45,12 @@
 				</view>
 			</view>
 		</view>
-		<view class="footer" style="display: flex;flex-direction: column;">
-			<div style="position:absolute; width: 100%;height: 12vh;">
-				<div
-					style="width: 100%;height: 5vh;background-color: lightgray;display: flex;flex-direction: row;align-items: center;justify-content: center;">
-					<div style="
+		<l-floating-panel :content-draggable="contentDraggable" :anchors="anchors">
+			<view class="footer" style="display: flex;flex-direction: column;">
+				<div style="position:absolute; width: 100%;height: 12vh;">
+					<div
+						style="width: 100%;height: 5vh;background-color: lightgray;display: flex;flex-direction: row;align-items: center;justify-content: center;">
+						<div style="
 				margin-right: 15vw;
 				border-radius: 3px;
 				width: 20vw;
@@ -59,11 +60,10 @@
 				align-items: center;
 				background-color: white;
 				justify-content: center;" @click="onVoteClick">
-						<image src="../../static/icon_note.png" style="width: 4vw;height: 4vw;"></image>
-						<div style="color: black;font-size: 12px;color: gray;margin-left: 5px;">投票</div>
-					</div>
-					<div style="
-				visibility: hidden;
+							<image src="../../static/icon_note.png" style="width: 4vw;height: 4vw;"></image>
+							<div style="color: black;font-size: 12px;color: gray;margin-left: 5px;">投票</div>
+						</div>
+						<div style="
 				margin-left: 15vw;
 				border-radius: 3px;
 				width: 20vw;
@@ -72,55 +72,57 @@
 				flex-direction: row;
 				align-items: center;
 				background-color: white;
-				justify-content: center;" @click="dialogConfirm">
-						<image src="../../static/icon_send_diamond.png" style="width: 4vw;height: 4vw;"></image>
-						<div style="color: black;font-size: 12px;color: gray;margin-left: 5px;">送钻石</div>
+				justify-content: center;" @click="onVoteClick">
+							<image src="../../static/icon_send_diamond.png" style="width: 4vw;height: 4vw;"></image>
+							<div style="color: black;font-size: 12px;color: gray;margin-left: 5px;">感谢支持</div>
+						</div>
+					</div>
+					<div  @click="dialogConfirm"
+						style="width: 20vw;height: 12vh;margin-top: -12vh;margin-left: 40vw;display: flex;flex-direction: column;align-items: center;">
+						<image src="../../static/gift_background_1.png" style="width: 20vw;height: 20vw;"></image>
+						<div style="color: black;font-size: 14px;color: gray;">送钻石</div>
+
 					</div>
 				</div>
-				<div
-					style="width: 20vw;height: 12vh;margin-top: -12vh;margin-left: 40vw;display: flex;flex-direction: column;align-items: center;">
-					<image src="../../static/gift_background_1.png" style="width: 20vw;height: 20vw;"></image>
-					<div style="color: black;font-size: 14px;color: gray;">送钻石</div>
-
-				</div>
-			</div>
-			<uni-row :gutter="50" style="margin-top: 12vw;padding-bottom: 10px;">
-				<uni-col :span="4" style="color: black; margin-left: 5vw;">
-					<view @click="onNavigation(1)"><text class="iconfont icon-shouye" style="font-size: 30px;"></text>
-						<br>
-						<span>首页</span>
-					</view>
-				</uni-col>
-				<uni-col :span="4" style="color: black;margin-left: 2vw;">
-					<view @click="onNavigation(2)">
-						<text class="iconfont icon-mn_paiming" style="font-size: 30px;"></text>
-						<br>
-						<span>排名</span>
-					</view>
-				</uni-col>
-				<uni-col :span="4" style="color: black;margin-left: 2vw;">
-					<view @click="onNavigation(3)">
-						<text class="iconfont icon-jiangpin01-L" style="font-size: 30px;"></text>
-						<br>
-						<span>奖杯</span>
-					</view>
-				</uni-col>
-				<uni-col :span="4" style="color: black;margin-left: 2vw;">
-					<view @click="onNavigation(4)">
-						<text class="iconfont icon-icon_tianjia" style="font-size: 30px;"></text>
-						<br>
-						<span>报名</span>
-					</view>
-				</uni-col>
-				<uni-col :span="4" style="color: black;margin-left: 2vw;">
-					<view @click="onNavigation(5)">
-						<text class="iconfont icon-kefu" style="font-size: 30px;"></text>
-						<br>
-						<span>客服</span>
-					</view>
-				</uni-col>
-			</uni-row>
-		</view>
+				<uni-row :gutter="50" style="margin-top: 12vw;padding-bottom: 10px;">
+					<uni-col :span="4" style="color: black; margin-left: 5vw;">
+						<view @click="onNavigation(1)"><text class="iconfont icon-shouye"
+								style="font-size: 30px;"></text>
+							<br>
+							<span>首页</span>
+						</view>
+					</uni-col>
+					<uni-col :span="4" style="color: black;margin-left: 2vw;">
+						<view @click="onNavigation(2)">
+							<text class="iconfont icon-mn_paiming" style="font-size: 30px;"></text>
+							<br>
+							<span>排名</span>
+						</view>
+					</uni-col>
+					<uni-col :span="4" style="color: black;margin-left: 2vw;">
+						<view @click="onNavigation(3)">
+							<text class="iconfont icon-jiangpin01-L" style="font-size: 30px;"></text>
+							<br>
+							<span>奖杯</span>
+						</view>
+					</uni-col>
+					<uni-col :span="4" style="color: black;margin-left: 2vw;">
+						<view @click="onNavigation(4)">
+							<text class="iconfont icon-icon_tianjia" style="font-size: 30px;"></text>
+							<br>
+							<span>报名</span>
+						</view>
+					</uni-col>
+					<uni-col :span="4" style="color: black;margin-left: 2vw;">
+						<view @click="onNavigation(5)">
+							<text class="iconfont icon-kefu" style="font-size: 30px;"></text>
+							<br>
+							<span>客服</span>
+						</view>
+					</uni-col>
+				</uni-row>
+			</view>
+		</l-floating-panel>
 		<uni-popup ref="alertDialog" type="dialog">
 			<uni-popup-dialog type="info" cancelText="好的" confirmText="送钻石" title="投票提醒" content="当前已无法再投普通票"
 				@confirm="dialogConfirm" @close="dialogClose"></uni-popup-dialog>
@@ -149,6 +151,10 @@
 	export default {
 		data() {
 			return {
+				anchors: [
+					140,
+				],
+				contentDraggable: false,
 				noteList: {
 					title: null,
 					joinStartDate: null,
