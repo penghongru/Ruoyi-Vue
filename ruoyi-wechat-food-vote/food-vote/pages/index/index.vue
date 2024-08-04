@@ -281,12 +281,11 @@
 						uni.setStorageSync('carouselTitle', res.data.notice);
 						this.processBanner(res.data.banner);
 						this.processEndDate(res.data.noteEndDate);
-						const queryParams = {
+						const resPlayers = await listPlayer({
 							pageNum: 1,
 							pageSize: this.MAX_PAGE_SIZE,
 							noteId: noteId,
-						};
-						const resPlayers = await listPlayer(queryParams);
+						});
 						this.processPlayers(resPlayers.rows);
 					}
 				} catch (error) {
@@ -310,7 +309,7 @@
 			},
 			processPlayers(players) {
 				let totalVotes = 0;
-				let playerList = players.sort((a, b) => b.fakeNote - a.fakeNote);
+				let playerList = players.sort((a, b) => (b.fakeNote + b.realNote) - (a.fakeNote + b.realNote));
 				for (let i = 0; i < playerList.length; i++) {
 					if (!isNaN(playerList[i].fakeNote)) { // 确保fakeNote是数字
 						playerList[i].face = env.baseUrl + getFirstPartBeforeComma(playerList[i].face);
@@ -320,8 +319,8 @@
 				}
 				this.totalVotes = totalVotes;
 				this.playersNumber = playerList.length;
-				this.playerList = playerList;
-
+				var new_arr = playerList.filter(item => item.status !== '4');
+				this.playerList = new_arr;
 			},
 
 			getPageview() {
