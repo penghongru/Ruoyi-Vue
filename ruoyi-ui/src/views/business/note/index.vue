@@ -351,6 +351,7 @@
           <el-col :span="6">
             <el-form-item label="报名开始时间" prop="joinStartDate">
               <el-date-picker clearable
+                              :disabled="!checkRole(['admin'])"
                               v-model="form.joinStartDate"
                               type="datetime"
                               value-format="yyyy-MM-dd HH:mm:ss"
@@ -361,6 +362,7 @@
           <el-col :span="6">
             <el-form-item label="报名结束时间" prop="joinEndDate">
               <el-date-picker clearable
+                              :disabled="!checkRole(['admin'])"
                               v-model="form.joinEndDate"
                               type="datetime"
                               value-format="yyyy-MM-dd HH:mm:ss"
@@ -371,6 +373,7 @@
           <el-col :span="6">
             <el-form-item label="投票开始时间" prop="noteStartDate">
               <el-date-picker clearable
+                              :disabled="!checkRole(['admin'])"
                               v-model="form.noteStartDate"
                               type="datetime"
                               value-format="yyyy-MM-dd HH:mm:ss"
@@ -381,6 +384,7 @@
           <el-col :span="6">
             <el-form-item label="投票结束时间" prop="noteEndDate">
               <el-date-picker clearable
+                              :disabled="!checkRole(['admin'])"
                               v-model="form.noteEndDate"
                               type="datetime"
                               value-format="yyyy-MM-dd HH:mm:ss"
@@ -507,6 +511,7 @@
 import {addNote, delNote, getNote, listNote, updateNote} from "@/api/business/note";
 import User from "@/views/system/user/index.vue";
 import vueQr from 'vue-qr'
+import {checkRole} from "@/utils/permission";
 
 export default {
   name: "Note",
@@ -630,6 +635,7 @@ export default {
     this.getList();
   },
   methods: {
+    checkRole,
     copyInfo(row) {
       this.copyBoard = row;
       this.$modal.msgSuccess("复制成功");
