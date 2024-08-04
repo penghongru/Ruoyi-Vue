@@ -129,14 +129,9 @@
 						this.countdown = difference;
 					}
 				})
-
-
 			},
-
-
 			async select(e) {
 				try {
-
 					const results = await Promise.allSettled(e.tempFilePaths.map(tempFilePath => this.uploadFiles(
 						tempFilePath)));
 					results.forEach(({
@@ -144,11 +139,8 @@
 						value
 					}) => {
 						if (status === 'fulfilled') {
-
-
 							this.filePathsList.push(value.fileName);
 						} else {
-
 							console.error('上传失败', value);
 						}
 					});

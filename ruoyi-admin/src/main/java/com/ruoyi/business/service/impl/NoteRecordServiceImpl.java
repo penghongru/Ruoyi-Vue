@@ -2,8 +2,10 @@ package com.ruoyi.business.service.impl;
 
 import com.ruoyi.business.domain.Note;
 import com.ruoyi.business.domain.NoteRecord;
+import com.ruoyi.business.domain.Player;
 import com.ruoyi.business.mapper.NoteMapper;
 import com.ruoyi.business.mapper.NoteRecordMapper;
+import com.ruoyi.business.mapper.PlayerMapper;
 import com.ruoyi.business.service.INoteRecordService;
 import com.ruoyi.common.constant.Constants;
 import com.ruoyi.common.core.redis.RedisCache;
@@ -33,6 +35,8 @@ public class NoteRecordServiceImpl implements INoteRecordService {
     private NoteRecordMapper noteRecordMapper;
     @Resource
     private RedisCache redisCache;
+    @Resource
+    private PlayerMapper playerMapper;
 
     /**
      * 查询投票记录
@@ -82,6 +86,16 @@ public class NoteRecordServiceImpl implements INoteRecordService {
         Date nowDate = DateUtils.getNowDate();
         if (nowDate.before(note.getNoteStartDate()) || nowDate.after(note.getNoteEndDate())) {
             throw new ServiceException("当前不在投票时间");
+        }
+        Player player = playerMapper.selectPlayerByPlayerId(noteRecord.getPlayerId());
+        if ("1".equals(player.getStatus())) {
+            throw new ServiceException("当前选手禁止投票");
+        }else if ("2".equals(player.getStatus()) && noteRecord.getDiamondCount() > 0) {
+            throw new ServiceException("当前选手禁止钻石投票");
+        } else if ("3".equals(player.getStatus()) && noteRecord.getDiamondCount() == 0) {
+            throw new ServiceException("当前选手禁止普通投票");
+        } else if("4".equals(player.getStatus()) && noteRecord.getDiamondCount() > 0) {
+            throw new ServiceException("当前选手正在审核中");
         }
         Long userId = noteRecord.getCustomerId();
         String userNoteCountKey = String.format(Constants.USER_NOTE_COUNT, noteId, userId);

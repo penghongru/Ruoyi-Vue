@@ -164,7 +164,7 @@
       <el-table-column align="center" class-name="small-padding fixed-width" label="操作">
         <template v-slot="scope">
           <el-button
-            v-hasPermi="['business:player:edit']"
+            v-hasPermi="['business:registrationManagement:edit']"
             icon="el-icon-edit"
             size="mini"
             type="text"
@@ -172,7 +172,7 @@
           >修改
           </el-button>
           <el-button
-            v-hasPermi="['business:player:remove']"
+            v-hasPermi="['business:registrationManagement:remove']"
             icon="el-icon-delete"
             size="mini"
             type="text"
@@ -228,7 +228,7 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="状态" prop="status">
+            <el-form-item label="状态" prop="status" v-hasPermi="['business:registrationManagement:audit']">
               <el-select v-model="form.status" placeholder="请选择状态">
                 <el-option
                   v-for="dict in dict.type.tn_player_status"

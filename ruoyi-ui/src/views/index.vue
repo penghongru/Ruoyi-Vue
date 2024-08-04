@@ -30,7 +30,7 @@
           <el-col :span="24">
             <el-divider>业务员统计</el-divider>
           </el-col>
-          <el-col :span="12" v-for="data in info.businessData">
+          <el-col :span="12" v-for="(data,index) in info.businessData" :key="index">
             <el-card>
               <div slot="header" class="clearfix">
                 <span>{{data.username}}</span>
@@ -55,7 +55,7 @@
         <el-row :gutter="20">
           <el-col :span="24">
             <el-divider>录单员统计</el-divider>
-            <el-col :span="12" v-for="data in info.recordData">
+            <el-col :span="12" v-for="(data,index) in info.recordData" :key="index">
               <el-card>
                 <div slot="header" class="clearfix">
                   <span>{{data.username}}</span>

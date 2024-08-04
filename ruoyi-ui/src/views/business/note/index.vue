@@ -353,8 +353,8 @@
             <el-form-item label="报名开始时间" prop="joinStartDate">
               <el-date-picker clearable
                               v-model="form.joinStartDate"
-                              type="date"
-                              value-format="yyyy-MM-dd"
+                              type="datetime"
+                              value-format="yyyy-MM-dd HH:mm:ss"
                               placeholder="请选择报名开始时间">
               </el-date-picker>
             </el-form-item>
@@ -363,8 +363,8 @@
             <el-form-item label="报名结束时间" prop="joinEndDate">
               <el-date-picker clearable
                               v-model="form.joinEndDate"
-                              type="date"
-                              value-format="yyyy-MM-dd"
+                              type="datetime"
+                              value-format="yyyy-MM-dd HH:mm:ss"
                               placeholder="请选择报名结束时间">
               </el-date-picker>
             </el-form-item>
@@ -373,8 +373,8 @@
             <el-form-item label="投票开始时间" prop="noteStartDate">
               <el-date-picker clearable
                               v-model="form.noteStartDate"
-                              type="date"
-                              value-format="yyyy-MM-dd"
+                              type="datetime"
+                              value-format="yyyy-MM-dd HH:mm:ss"
                               placeholder="请选择投票开始时间">
               </el-date-picker>
             </el-form-item>
@@ -383,8 +383,8 @@
             <el-form-item label="投票结束时间" prop="noteEndDate">
               <el-date-picker clearable
                               v-model="form.noteEndDate"
-                              type="date"
-                              value-format="yyyy-MM-dd"
+                              type="datetime"
+                              value-format="yyyy-MM-dd HH:mm:ss"
                               placeholder="请选择投票结束时间">
               </el-date-picker>
             </el-form-item>

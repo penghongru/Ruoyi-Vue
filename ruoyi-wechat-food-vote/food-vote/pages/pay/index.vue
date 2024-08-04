@@ -174,6 +174,17 @@
 		onLoad(options) {
 			var jsonString = decodeURIComponent(options.playerData);
 			this.playerData = JSON.parse(jsonString);
+			if(this.playerData.status === '2') {
+				uni.showToast({
+					icon: 'error',
+					title: '当前用户不能钻石投票'
+				})
+				setTimeout(() => {
+					uni.navigateBack({
+						delta: 2
+					})
+				}, 500);
+			}
 			getConfig(102).then(res => {
 				var settle = JSON.parse(res.data.configValue);
 				this.diamond2Note = settle.diamondProp;

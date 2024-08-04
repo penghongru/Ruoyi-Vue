@@ -1,8 +1,10 @@
 package com.ruoyi.business.service.impl;
 
+import com.ruoyi.business.domain.Note;
 import com.ruoyi.business.domain.NoteRecord;
 import com.ruoyi.business.domain.Player;
 import com.ruoyi.business.domain.wrapper.PlayerWrapper;
+import com.ruoyi.business.mapper.NoteMapper;
 import com.ruoyi.business.mapper.NoteRecordMapper;
 import com.ruoyi.business.mapper.PlayerMapper;
 import com.ruoyi.business.schedule.AutoService;
@@ -39,6 +41,8 @@ public class PlayerServiceImpl implements IPlayerService {
     private ISysConfigService configService;
     @Resource
     private NoteRecordMapper noteRecordMapper;
+    @Resource
+    private NoteMapper noteMapper;
 
     /**
      * 查询选手
@@ -87,6 +91,10 @@ public class PlayerServiceImpl implements IPlayerService {
      */
     @Override
     public int insertPlayer(Player player) {
+        Note note = noteMapper.selectNoteByNoteId(player.getNoteId());
+        if ("1".equals(note.getNeedSure())) {
+            player.setStatus("4");
+        }
         return playerMapper.insertPlayer(player);
     }
 
