@@ -74,7 +74,7 @@ public class NoteController extends BaseController {
                 .stream()
                 .map(SysRole::getRoleName)
                 .anyMatch("录单员"::equals)) {
-            note.setRecordName(getUsername());
+            note.setRecordName(getLoginUser().getUser().getNickName());
         }
         List<NoteWrapper> list = noteService.selectNoteList(note);
         return getDataTable(list);

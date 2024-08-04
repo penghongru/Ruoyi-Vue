@@ -31,6 +31,7 @@ public class IndexService {
         List<Map<String, Object>> result = new ArrayList<>();
         List<BusinessStatistic> business = noteRecordMapper.statisticBusiness();
         StreamUtil.of(business)
+                .filter(Objects::nonNull)
                 .filter(data -> Objects.nonNull(data.getUserName()))
                 .collect(Collectors.groupingBy(BusinessStatistic::getUserName)).forEach((username, noteList) -> {
             Map<String, List<BusinessStatistic>> noteMap = StreamUtil.of(noteList)
@@ -39,6 +40,7 @@ public class IndexService {
             List<Map<String, Object>> noteInfo = new ArrayList<>();
             noteMap.forEach((title, recordList) -> {
                 double sum = StreamUtil.of(recordList)
+                        .filter(Objects::nonNull)
                         .filter(record -> Objects.nonNull(record.getDiamondCount()))
                         .mapToDouble(BusinessStatistic::getDiamondCount).sum();
                 if (!recordList.isEmpty()) {
@@ -61,6 +63,7 @@ public class IndexService {
         List<Map<String, Object>> result = new ArrayList<>();
         List<RecordStatistic> record = noteRecordMapper.statisticRecord();
         StreamUtil.of(record)
+                .filter(Objects::nonNull)
                 .filter(data -> Objects.nonNull(data.getUserName()))
                 .collect(Collectors.groupingBy(RecordStatistic::getUserName)).forEach((username, noteList) -> {
             Map<String, List<RecordStatistic>> noteMap = StreamUtil.of(noteList)
