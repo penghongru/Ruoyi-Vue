@@ -229,7 +229,7 @@
           >链接
           </el-button>
           <el-button
-            v-hasPermi="['business:note:edit']"
+            v-hasPermi="['business:registrationManagement:list']"
             icon="el-icon-circle-plus"
             size="mini"
             type="text"
