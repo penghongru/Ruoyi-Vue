@@ -111,7 +111,7 @@
       <template slot-scope="scope">
         <div>
           <div>{{scope.row.playerName}}</div>
-          <div style="display: flex;flex-direction: row;">
+          <div style="display: flex;flex-direction: row;" v-if="scope.row.payStatus !== null">
             <dict-tag :options="dict.type.tn_yes_no" :value="scope.row.payStatus"/>
             <span style="margin-left: 10px">{{ parseTime(scope.row.createTime, '{d} {h}:{m}') }}</span>
           </div>
