@@ -41,6 +41,7 @@ public class IndexService {
             noteMap.forEach((title, recordList) -> {
                 double sum = StreamUtil.of(recordList)
                         .filter(Objects::nonNull)
+                        .filter(data -> "Y".equals(data.getStatus()))
                         .filter(record -> Objects.nonNull(record.getDiamondCount()))
                         .mapToDouble(BusinessStatistic::getDiamondCount).sum();
                 if (!recordList.isEmpty()) {

@@ -7,6 +7,7 @@ public class BusinessStatistic {
     private String title;
     private Date endDate;
     private Double diamondCount;
+    private String status;
 
     public String getUserName() {
         return userName;
@@ -38,5 +39,13 @@ public class BusinessStatistic {
 
     public void setDiamondCount(Double diamondCount) {
         this.diamondCount = diamondCount;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
     }
 }

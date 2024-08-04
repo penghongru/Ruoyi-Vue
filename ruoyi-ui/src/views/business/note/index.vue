@@ -337,7 +337,7 @@
 
     <!-- 添加或修改投票对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
+      <el-form ref="form" :model="form" :rules="rules" label-width="130px">
         <el-row :gutter="20">
           <el-col :span="24">
             <el-form-item label="轮播图" prop="banner">
@@ -400,7 +400,7 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="每人对一选手最多投票数量" prop="personOneNoteMaxCount">
+            <el-form-item label="每人每天对同一商户最多投票数量" prop="personOneNoteMaxCount">
               <el-input v-model="form.personOneNoteMaxCount" placeholder="请输入每人对一选手最多投票数量"/>
             </el-form-item>
           </el-col>

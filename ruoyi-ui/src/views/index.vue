@@ -1,5 +1,5 @@
 <template>
-  <div class="app-container home">
+  <div class="app-container home" v-hasRole="['admin']">
     <el-row :gutter="20">
       <el-col :span="24">
         <el-row :gutter="20">
