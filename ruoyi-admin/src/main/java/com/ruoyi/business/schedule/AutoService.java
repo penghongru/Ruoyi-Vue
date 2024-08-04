@@ -1,6 +1,7 @@
 package com.ruoyi.business.schedule;
 
 import com.ruoyi.business.domain.Note;
+import com.ruoyi.business.domain.NoteQuery;
 import com.ruoyi.business.domain.Player;
 import com.ruoyi.business.mapper.NoteMapper;
 import com.ruoyi.business.service.IPlayerService;
@@ -41,11 +42,10 @@ public class AutoService {
 
     @Transactional
     public void increaseFakeNote(String increaseUnit, String randomUnit) {
-        playerService.updatePlayerBatch(StreamUtil.of(noteMapper.selectNoteList(new Note()))
-                // 过滤未开启自动的活动
-                .filter(note -> Constants.NOTE_AUTO_INCREASE.equals(note.getIsAuto()))
-                // 过滤已过投票期的活动
-                .filter(note -> new Date().before(note.getNoteEndDate()))
+        NoteQuery noteQuery = new NoteQuery();
+        noteQuery.setIsAuto(Constants.NOTE_AUTO_INCREASE);
+        noteQuery.setDateType("3");
+        playerService.updatePlayerBatch(StreamUtil.of(noteMapper.selectNoteList(noteQuery))
                 .flatMap(note -> {
                     Player query = new Player();
                     query.setNoteId(note.getNoteId());

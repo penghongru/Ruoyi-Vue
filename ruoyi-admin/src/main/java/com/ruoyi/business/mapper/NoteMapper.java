@@ -3,6 +3,7 @@ package com.ruoyi.business.mapper;
 import java.util.List;
 
 import com.ruoyi.business.domain.Note;
+import com.ruoyi.business.domain.NoteQuery;
 
 /**
  * 投票Mapper接口
@@ -25,7 +26,7 @@ public interface NoteMapper {
      * @param note 投票
      * @return 投票集合
      */
-    List<Note> selectNoteList(Note note);
+    List<Note> selectNoteList(NoteQuery note);
 
     /**
      * 新增投票
