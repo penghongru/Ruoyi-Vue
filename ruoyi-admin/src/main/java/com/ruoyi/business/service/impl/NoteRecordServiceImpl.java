@@ -118,7 +118,7 @@ public class NoteRecordServiceImpl implements INoteRecordService {
         String todayNoteCacheKey = String.format(Constants.PLAYER_TODAY_NOTE, noteId, playerId, todayStr);
         redisCache.getAndSetCacheLong(todayNoteCacheKey, value -> value + 1, 1, TimeUnit.DAYS);
         // 缓存选手今日钻石数
-        if (Optional.of(noteRecord).map(NoteRecord::getDiamondCount).orElse(0L) > 0) {
+        if (Optional.of(noteRecord).map(NoteRecord::getDiamondCount).orElse(0L) > 0 && "Y".equals(Optional.of(noteRecord).map(NoteRecord::getStatus).orElse("N"))) {
             // 缓存投票今日钻石
             String groupTodayDiamondCacheKey = String.format(Constants.NOTE_TODAY_DIAMOND, noteId, todayStr);
             redisCache.getAndSetCacheLong(groupTodayDiamondCacheKey, value -> value + Optional.of(noteRecord).map(NoteRecord::getDiamondCount).orElse(0L), 1, TimeUnit.DAYS);
