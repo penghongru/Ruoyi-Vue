@@ -27,7 +27,7 @@
         <el-table-column label="是否支付" align="center" prop="status">
           <template slot-scope="scope">
             <dict-tag :options="dict.type.tn_yes_no" :value="scope.row.status"/>
-            <span>{{ parseTime(scope.row.createTime, '{d} {h}:{m}') }}</span>
+            <span>{{ parseTime(scope.row.createTime, '{d} {h}:{i}') }}</span>
           </template>
         </el-table-column>
       </el-table>
