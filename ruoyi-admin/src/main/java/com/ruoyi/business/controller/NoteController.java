@@ -65,7 +65,7 @@ public class NoteController extends BaseController {
                 .stream()
                 .map(SysRole::getRoleName)
                 .anyMatch("业务员"::equals)) {
-            note.setBusinessName(getUsername());
+            note.setBusinessName(getLoginUser().getUser().getNickName());
         }
         if (Optional.of(getLoginUser())
                 .map(LoginUser::getUser)

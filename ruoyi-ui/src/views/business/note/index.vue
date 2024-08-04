@@ -244,15 +244,15 @@
             v-hasPermi="['business:note:edit']"
           >修改
           </el-button>
-          <template>
+          <template  v-hasPermi="['business:note:view_edit']">
             <el-button v-if="scope.row.isVisible==='Y'" size="small" type="success" @click="updateIsVisible(scope.row)">可访问</el-button>
             <el-button v-if="scope.row.isVisible==='N'" size="small" type="info" @click="updateIsVisible(scope.row)">已关闭</el-button>
           </template>
-          <template>
+          <template  v-hasPermi="['business:note:audit']">
             <el-button v-if="scope.row.needSure==='1'" size="small" type="success" @click="updateAudit(scope.row)">审核</el-button>
             <el-button v-if="scope.row.needSure==='0'" size="small" type="info" @click="updateAudit(scope.row)">审核</el-button>
           </template>
-          <template>
+          <template  v-hasPermi="['business:note:auto_add']">
             <el-button v-if="scope.row.isAuto==='Y'" size="small" type="success" @click="updateIsAuto(scope.row)">自动</el-button>
             <el-button v-if="scope.row.isAuto==='N'" size="small" type="info" @click="updateIsAuto(scope.row)">自动</el-button>
           </template>
@@ -404,7 +404,7 @@
               <el-input v-model="form.personOneNoteMaxCount" placeholder="请输入每人对一选手最多投票数量"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="6"  v-hasPermi="['business:note:audit']">
             <el-form-item label="审核" prop="needSure">
               <el-radio-group v-model="form.needSure">
                 <el-radio :label="'0'">不需要</el-radio>
@@ -437,7 +437,7 @@
               <el-input v-model="form.sortWeight" placeholder="请输入排序权重"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="6"  v-hasPermi="['business:note:auto_add']">
             <el-form-item label="自动" prop="isAuto">
               <el-select v-model="form.isAuto" placeholder="请选择自动">
                 <el-option
@@ -449,7 +449,7 @@
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="6"  v-hasPermi="['business:note:view_edit']">
             <el-form-item label="访问" prop="isVisible">
               <el-select v-model="form.isVisible" placeholder="请选择访问">
                 <el-option
@@ -461,14 +461,14 @@
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="6" v-hasRole="['admin']">
             <el-form-item label="业务员" prop="businessName">
               <div @click="selectUserClick('0')">
                 <el-input v-model="form.businessName" placeholder="请选择业务员名称" readonly/>
               </div>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="6" v-hasRole="['admin']">
             <el-form-item label="录单员" prop="recordName">
               <div @click="selectUserClick('2')">
                 <el-input v-model="form.recordName" placeholder="请输入录单员名称" readonly/>

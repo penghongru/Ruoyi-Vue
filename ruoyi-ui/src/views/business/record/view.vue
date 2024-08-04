@@ -1,6 +1,5 @@
 <template>
   <div class="app-container" style="background-color: whitesmoke">
-
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
         <el-select v-model="timeValue" size="mini" style="width: 70px;" @change="changeSelect">
@@ -21,7 +20,7 @@
       <el-table v-loading="loading" :data="recordList">
         <el-table-column label="选手名称" align="center" prop="playerName">
           <template slot-scope="scope">
-            <div @click="jump2Register(scope.row)">{{scope.row.playerName}}</div>
+            <div style="cursor:pointer" @click="jump2Register(scope.row)">{{scope.row.playerName}}</div>
           </template>
         </el-table-column>
         <el-table-column label="钻石" align="center" prop="diamondCount"/>

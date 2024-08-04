@@ -51,7 +51,7 @@
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
         <el-button
-          v-hasPermi="['business:player:add']"
+          v-hasPermi="['business:registrationManagement:add']"
           icon="el-icon-plus"
           plain
           size="mini"
@@ -62,7 +62,7 @@
       </el-col>
       <el-col :span="1.5">
         <el-button
-          v-hasPermi="['business:player:edit']"
+          v-hasPermi="['business:registrationManagement:edit']"
           :disabled="single"
           icon="el-icon-edit"
           plain
@@ -74,7 +74,7 @@
       </el-col>
       <el-col :span="1.5">
         <el-button
-          v-hasPermi="['business:player:remove']"
+          v-hasPermi="['business:registrationManagement:remove']"
           :disabled="multiple"
           icon="el-icon-delete"
           plain
@@ -82,17 +82,6 @@
           type="danger"
           @click="handleDelete"
         >删除
-        </el-button>
-      </el-col>
-      <el-col :span="1.5">
-        <el-button
-          v-hasPermi="['business:player:export']"
-          icon="el-icon-download"
-          plain
-          size="mini"
-          type="warning"
-          @click="handleExport"
-        >导出
         </el-button>
       </el-col>
       <el-col :span="1.5">
