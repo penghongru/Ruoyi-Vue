@@ -638,6 +638,7 @@ export default {
     checkRole,
     copyInfo(row) {
       this.copyBoard = row;
+      this.copyBoard.noteId = null;
       this.$modal.msgSuccess("复制成功");
     },
     updateAudit(row) {

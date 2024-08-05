@@ -55,9 +55,7 @@
 					if (res.code === 200) {
 						uni.setStorageSync('token', res.token)
 						setToken(res.token)
-						let url = window.location.href;
-						let newUrl = url.split('?')[0];
-						window.location.href = newUrl;
+						window.location.href = window.location.origin + '/page/index/index?noteId=' + uni.getStorageSync('noteId');
 					}
 				})
 			},

@@ -19,6 +19,13 @@ export function listPlayer(query) {
 	})
 }
 
+// 查询选手列表
+export function getPlayerList(noteId) {
+	return request({
+		url: '/business/player/list?noteId=' + noteId,
+		method: 'get'
+	})
+}
 // 新增选手
 export function addPlayer(data) {
 	return request({

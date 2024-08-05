@@ -125,9 +125,6 @@
 		getFirstPartBeforeComma
 	} from '../../utils/verify.js';
 	import {
-		getView
-	} from '../../api/index.js'
-	import {
 		calculateDifference,
 		addTimeToDateString
 	} from '../../utils/time_util.js';
@@ -137,7 +134,7 @@
 	} from '../../api/note.js';
 	import env from '../../utils/env.js';
 	import {
-		listPlayer
+		getPlayerList
 	} from '../../api/player.js';
 
 	import {
@@ -195,18 +192,10 @@
 			};
 		},
 		onLoad() {
-			const urlParams = new URLSearchParams(window.location.search);
-			const noteIdValue = urlParams.get('noteId');
-			if (!isNull(noteIdValue)) {
-				uni.setStorageSync('noteId', noteIdValue)
-			}
-			this.getPageview()
+			this.extractNoteIdFromUrl();
 		},
 		onShow() {
-			this.initUserInfo();
-			this.extractNoteIdFromUrl();
 			this.ensureUserLoggedIn();
-			this.loadVotingInformation();
 		},
 		methods: {
 			dialogConfirm() {
@@ -245,7 +234,6 @@
 				// 增加了对noteIdValue的校验，确保其为安全有效的值
 				if (noteIdValue && /^[a-zA-Z0-9\-_]+$/.test(noteIdValue)) {
 					uni.setStorageSync('noteId', noteIdValue);
-					window.location.href = window.location.href.replace('?noteId=' + noteIdValue, '');
 				}
 			},
 			ensureUserLoggedIn() {
@@ -254,46 +242,49 @@
 						url: '/pages/login/login',
 					});
 					return;
+				} else {
+					this.initUserInfo();
+					this.loadVotingInformation();
 				}
 			},
 			async loadVotingInformation() {
 				const noteId = uni.getStorageSync('noteId');
 				try {
-					const res = await getVotingInformation(noteId);
-					if (res.code === 200) {
-						if (res.data && res.data.isVisible === 'N') {
-							uni.showToast({
-								title: '请确认活动是否存在!',
-								icon: 'none',
-								duration: this.DURATION,
-							});
-							return;
+					getVotingInformation(noteId).then(res => {
+						console.log('res', res);
+						if (res.code === 200) {
+							if (res.data && res.data.isVisible === 'N') {
+								uni.showToast({
+									title: '请确认活动是否存在!',
+									icon: 'none',
+									duration: this.DURATION,
+								});
+								return;
+							}
+							var now = new Date();
+							var endDate = new Date(res.data.noteEndDate);
+							if (res.data && Date.parse(now) > Date.parse(endDate)) {
+								uni.navigateTo({
+									url: '/pages/activity-end/activity-end',
+								});
+								return;
+							}
+							this.noteList = res.data;
+							uni.setStorageSync('carouselTitle', res.data.notice);
+							this.processBanner(res.data.banner);
+							this.processEndDate(res.data.noteEndDate);
+							getPlayerList(noteId).then(resPlayer => {
+								console.log("resPlayer", resPlayer)
+								this.processPlayers(resPlayer.rows);
+							})
 						}
-						var now = new Date();
-						var endDate = new Date(res.data.noteEndDate);
-						if (res.data && Date.parse(now) > Date.parse(endDate)) {
-							uni.navigateTo({
-								url: '/pages/activity-end/activity-end',
-							});
-							return;
-						}
-						this.noteList = res.data;
-						uni.setStorageSync('carouselTitle', res.data.notice);
-						this.processBanner(res.data.banner);
-						this.processEndDate(res.data.noteEndDate);
-						const resPlayers = await listPlayer({
-							pageNum: 1,
-							pageSize: this.MAX_PAGE_SIZE,
-							noteId: noteId,
-						});
-						this.processPlayers(resPlayers.rows);
-					}
+					})
 				} catch (error) {
-					console.error('加载投票信息失败', error);
-					uni.showToast({
-						title: '加载失败，请稍后重试',
-						icon: 'none',
-					});
+					// uni.removeStorageSync('noteId');
+					// uni.navigateTo({
+					// 	url: '/pages/login/login',
+					// });
+					// return;
 				}
 			},
 			processBanner(banner) {
@@ -321,13 +312,6 @@
 				this.playersNumber = playerList.length;
 				var new_arr = playerList.filter(item => item.status !== '4');
 				this.playerList = new_arr;
-			},
-
-			getPageview() {
-				let noteId = uni.getStorageSync('noteId')
-				getView(noteId).then(res => {
-					this.viewPages = res.data
-				})
 			},
 			clearAway() {
 				this.loadVotingInformation();
