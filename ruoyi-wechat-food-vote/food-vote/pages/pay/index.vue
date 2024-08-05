@@ -88,49 +88,10 @@
 				</div>
 			</uni-col>
 			<uni-col :span="24" style="margin-top: 10px;">
-				<button style="background-color: green;color: white;" @click="wechatPay">立即微信支付</button>
+				<button style="background-color: green;color: white;margin-left: 10vw;margin-right: 10vw;"
+					@click="wechatPay">立即微信支付</button>
 			</uni-col>
 		</uni-row>
-		<view class="footer">
-			<uni-row :gutter="50" style="margin-top: 20px;padding-bottom: 10px;">
-				<uni-col :span="4" style="color: black; margin-left: 5vw;">
-					<view @click="onNavigation(1)"><text class="iconfont icon-shouye" style="font-size: 30px;"></text>
-						<br>
-						<span>首页</span>
-					</view>
-				</uni-col>
-				<uni-col :span="4" style="color: black;margin-left: 2vw;">
-					<view @click="onNavigation(2)">
-						<text class="iconfont icon-mn_paiming" style="font-size: 30px;"></text>
-						<br>
-						<span>排名</span>
-					</view>
-
-				</uni-col>
-				<uni-col :span="4" style="color: black;margin-left: 2vw;">
-					<view @click="onNavigation(3)">
-						<text class="iconfont icon-jiangpin01-L" style="font-size: 30px;"></text>
-						<br>
-						<span>奖杯</span>
-					</view>
-				</uni-col>
-				<uni-col :span="4" style="color: black;margin-left: 2vw;">
-					<view @click="onNavigation(4)">
-						<text class="iconfont icon-icon_tianjia" style="font-size: 30px;"></text>
-						<br>
-						<span>报名</span>
-					</view>
-
-				</uni-col>
-				<uni-col :span="4" style="color: black;margin-left: 2vw;">
-					<view @click="onNavigation(5)">
-						<text class="iconfont icon-kefu" style="font-size: 30px;"></text>
-						<br>
-						<span>客服</span>
-					</view>
-				</uni-col>
-			</uni-row>
-		</view>
 		<uni-popup ref="inputDialog" type="dialog">
 			<uni-popup-dialog ref="inputClose" mode="input" title="自定义钻石数量" value="1000"
 				:placeholder="maxDiamondPlaceHolder" @confirm="dialogInputConfirm"></uni-popup-dialog>
@@ -174,7 +135,7 @@
 		onLoad(options) {
 			var jsonString = decodeURIComponent(options.playerData);
 			this.playerData = JSON.parse(jsonString);
-			if(this.playerData.status === '2') {
+			if (this.playerData.status === '2') {
 				uni.showToast({
 					icon: 'error',
 					title: '当前用户不能钻石投票'
@@ -204,7 +165,6 @@
 						wxOpenId: this.userInfo.wxOpenId,
 						payAmount: this.selectDiamond / this.RMB2Diamond,
 					}).then(res => {
-						res.data
 						WeixinJSBridge.invoke('getBrandWCPayRequest', {
 							appId: res.data.appId,
 							nonceStr: res.data.nonceStr,
@@ -237,12 +197,13 @@
 									title: "支付失败"
 								})
 							}
-							console.log('支付返回', ress);
 						});
-						console.log('支付信息res', res);
 					})
 				} else {
-					alert("非微信环境")
+					uni.showToast({
+						icon: "none",
+						title: "非微信环境"
+					})
 				}
 			},
 			addDimondNote(prePayId, status) {

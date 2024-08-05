@@ -43,7 +43,7 @@
 				window.location.href =
 					'https://open.weixin.qq.com/connect/oauth2/authorize?appid=' + this.appid +
 					'&redirect_uri=' + encodeURIComponent(window.location.href) +
-					'&response_type=code&scope=snsapi_userinfo&state=STATE#wechat_redirect';
+					'&response_type=code&scope=snsapi_base&state=STATE#wechat_redirect';
 			},
 			checkWechatCode() {
 				const searchParams = new URLSearchParams(window.location.search);

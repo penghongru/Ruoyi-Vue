@@ -120,6 +120,10 @@
 
 <script>
 	import {
+		setToken,
+		getToken
+	} from '../../utils/auth.js';
+	import {
 		isNull,
 		interceptString,
 		getFirstPartBeforeComma
@@ -141,8 +145,14 @@
 		getUserInfo
 	} from '../../api/user.js'
 	import {
+		wxLogin
+	} from '../../api/user.js';
+	import {
 		addRecord
 	} from "../../api/record";
+	import {
+		nonNull
+	} from '../../utils/verify.js';
 
 	export default {
 		data() {
@@ -192,7 +202,24 @@
 			};
 		},
 		onLoad() {
-			this.extractNoteIdFromUrl();
+			const searchParams = new URLSearchParams(window.location.search);
+			const code = searchParams.get('code');
+			console.log("code",code)
+			if (nonNull(code)) {
+				wxLogin(code).then(res => {
+					if (res.code === 200) {
+						uni.setStorageSync('token', res.token)
+						setToken(res.token)
+						window.location.href = window.location.origin + '/page/index/index';
+					}
+				})
+			}
+			const noteId = searchParams.get('noteId');
+			console.log("noteId",noteId)
+			// 增加了对noteIdValue的校验，确保其为安全有效的值
+			if (noteId && /^[a-zA-Z0-9\-_]+$/.test(noteId)) {
+				uni.setStorageSync('noteId', noteId);
+			}
 		},
 		onShow() {
 			this.ensureUserLoggedIn();
@@ -228,20 +255,14 @@
 					this.$refs.alertDialog.open();
 				})
 			},
-			extractNoteIdFromUrl() {
-				const urlParams = new URLSearchParams(window.location.search);
-				const noteIdValue = urlParams.get('noteId');
-				// 增加了对noteIdValue的校验，确保其为安全有效的值
-				if (noteIdValue && /^[a-zA-Z0-9\-_]+$/.test(noteIdValue)) {
-					uni.setStorageSync('noteId', noteIdValue);
-				}
-			},
 			ensureUserLoggedIn() {
+				console.log("token",uni.getStorageSync('token'))
+				console.log("token",isNull(uni.getStorageSync('token')))
 				if (isNull(uni.getStorageSync('token'))) {
-					uni.navigateTo({
-						url: '/pages/login/login',
-					});
-					return;
+					window.location.href =
+					'https://open.weixin.qq.com/connect/oauth2/authorize?appid=' + env.appid
+					+ '&redirect_uri=' + encodeURIComponent(window.location.origin + '/pages/index/index?noteId=' + uni.getStorageSync('noteId'))
+					+ '&response_type=code&scope=snsapi_base&state=123#wechat_redirect'
 				} else {
 					this.initUserInfo();
 					this.loadVotingInformation();
@@ -279,13 +300,7 @@
 							})
 						}
 					})
-				} catch (error) {
-					// uni.removeStorageSync('noteId');
-					// uni.navigateTo({
-					// 	url: '/pages/login/login',
-					// });
-					// return;
-				}
+				} catch (error) {}
 			},
 			processBanner(banner) {
 				let imgUrList = interceptString(banner);
@@ -340,9 +355,7 @@
 			},
 			onPlayerVote(player, index) {
 				if (!uni.getStorageSync('token')) {
-					uni.navigateTo({
-						url: "/pages/login/login",
-					});
+					this.getWechatCode()
 					return;
 				}
 				var dataObject = {
