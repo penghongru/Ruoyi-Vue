@@ -311,7 +311,8 @@ export default {
         createBy: null,
         createTime: null,
         updateBy: null,
-        updateTime: null
+        updateTime: null,
+        insertType: "0",
       };
       this.resetForm("form");
     },

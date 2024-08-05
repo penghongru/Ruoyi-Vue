@@ -181,6 +181,7 @@
 				console.log('baseFormData', this.baseFormData);
 				this.baseFormData.face = this.filePathsList.join()
 				this.baseFormData.noteId = uni.getStorageSync('noteId');
+				this.baseFormData.insertType = "1";
 				this.$refs.baseForm.validate().then(res => {
 					addPlayer(this.baseFormData).then(res => {
 						if (res.code === 200) {

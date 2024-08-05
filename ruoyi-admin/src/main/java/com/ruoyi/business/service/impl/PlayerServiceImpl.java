@@ -3,6 +3,7 @@ package com.ruoyi.business.service.impl;
 import com.ruoyi.business.domain.Note;
 import com.ruoyi.business.domain.NoteRecord;
 import com.ruoyi.business.domain.Player;
+import com.ruoyi.business.domain.wrapper.PlayerInsert;
 import com.ruoyi.business.domain.wrapper.PlayerWrapper;
 import com.ruoyi.business.mapper.NoteMapper;
 import com.ruoyi.business.mapper.NoteRecordMapper;
@@ -90,17 +91,19 @@ public class PlayerServiceImpl implements IPlayerService {
      * @return 结果
      */
     @Override
-    public int insertPlayer(Player player) {
+    public int insertPlayer(PlayerInsert player) {
         Note note = noteMapper.selectNoteByNoteId(player.getNoteId());
-        if ("1".equals(note.getNeedSure())) {
+        if ("1".equals(note.getNeedSure()) && "1".equals(player.getInsertType())) {
             player.setStatus("4");
+        } else {
+            player.setStatus("0");
         }
         return playerMapper.insertPlayer(player);
     }
 
     @Transactional
     @Override
-    public int insertPlayerBatch(List<Player> playerList) {
+    public int insertPlayerBatch(List<PlayerInsert> playerList) {
         return StreamUtil.of(playerList)
                 .mapToInt(this::insertPlayer)
                 .sum();

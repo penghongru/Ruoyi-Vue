@@ -1,6 +1,7 @@
 package com.ruoyi.business.controller;
 
 import com.ruoyi.business.domain.Player;
+import com.ruoyi.business.domain.wrapper.PlayerInsert;
 import com.ruoyi.business.domain.wrapper.PlayerWrapper;
 import com.ruoyi.business.service.IPlayerService;
 import com.ruoyi.common.annotation.Log;
@@ -70,7 +71,7 @@ public class PlayerController extends BaseController {
     @PreAuthorize("@ss.hasPermi('business:player:add')" )
     @Log(title = "选手", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@RequestBody Player player) {
+    public AjaxResult add(@RequestBody PlayerInsert player) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
         player.setCreateBy(username);
@@ -84,7 +85,7 @@ public class PlayerController extends BaseController {
     @PreAuthorize("@ss.hasPermi('business:player:add')" )
     @Log(title = "选手", businessType = BusinessType.INSERT)
     @PostMapping("/batch")
-    public AjaxResult addBatch(@RequestBody List<Player> playerList) {
+    public AjaxResult addBatch(@RequestBody List<PlayerInsert> playerList) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
         StreamUtil.of(playerList).forEach(player -> {
