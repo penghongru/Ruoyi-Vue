@@ -9,6 +9,13 @@ export function wxLogin(code) {
 		method: 'post'
 	})
 }
+//微信公众号登录
+export function wxSign(url) {
+	return request({
+		url: '/wx/public/sign?url=' + url,
+		method: 'get'
+	})
+}
 //更新用户信息
 export function updateUser(data) {
 	return request({

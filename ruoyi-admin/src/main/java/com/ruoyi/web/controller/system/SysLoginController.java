@@ -8,6 +8,7 @@ import com.ruoyi.common.core.domain.model.LoginBody;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.framework.web.service.SysLoginService;
 import com.ruoyi.framework.web.service.SysPermissionService;
+import com.ruoyi.framework.web.service.WxService;
 import com.ruoyi.system.service.ISysMenuService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -33,6 +34,9 @@ public class SysLoginController {
     @Resource
     private SysPermissionService permissionService;
 
+    @Resource
+    private WxService wxService;
+
     @ApiOperation("登录方法")
     @PostMapping("/login")
     public AjaxResult login(@RequestBody LoginBody loginBody) {
@@ -52,6 +56,12 @@ public class SysLoginController {
         String token = loginService.wxPublicLogin(code);
         ajax.put(Constants.TOKEN, token);
         return ajax;
+    }
+
+    @ApiOperation("获取微信公众号分享签名")
+    @GetMapping("/wx/public/sign")
+    public AjaxResult wxPublicSign(@RequestParam("url") String url) {
+        return AjaxResult.success(wxService.getWechatJSShare(url));
     }
 
     @ApiOperation("微信小程序授权登录")

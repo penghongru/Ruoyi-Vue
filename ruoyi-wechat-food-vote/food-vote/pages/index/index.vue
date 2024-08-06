@@ -74,7 +74,8 @@
 			</view>
 			<view class="voteList">
 				<uni-row :gutter="20">
-					<uni-col v-for="(player,index) in playerList" :key="index" :span="12" style="margin-bottom: 10px;margin-top: 20px;">
+					<uni-col v-for="(player,index) in playerList" :key="index" :span="12"
+						style="margin-bottom: 10px;margin-top: 20px;">
 						<uni-row :gutter="0" style="background-color: whitesmoke;">
 							<uni-col :span="24">
 								<view class="shopInformation" @click="onPlayerVote(player,index+1)">
@@ -119,6 +120,7 @@
 </template>
 
 <script>
+	import jweixin from "weixin-js-sdk";
 	import {
 		setToken,
 		getToken
@@ -145,7 +147,8 @@
 		getUserInfo
 	} from '../../api/user.js'
 	import {
-		wxLogin
+		wxLogin,
+		wxSign
 	} from '../../api/user.js';
 	import {
 		addRecord
@@ -224,6 +227,42 @@
 			this.ensureUserLoggedIn();
 		},
 		methods: {
+			setShareData() {
+				var that = this;
+				wxSign(window.location.href).then(res => {
+					console.log("res", res)
+					if (res.code == 200) {
+						jweixin.config({
+							debug: false, //测试时候用true 能看见wx.config的状态是否是config:ok
+							appId: res.data.appId, // 必填，公众号的唯一标识（公众号的APPid）
+							timestamp: res.data.timestamp, // 必填，生成签名的时间戳
+							nonceStr: res.data.nonceStr, // 必填，生成签名的随机串
+							signature: res.data.signature, // 必填，签名
+							jsApiList: [
+								'updateAppMessageShareData',
+								'updateTimelineShareData'
+							]
+						});
+						jweixin.ready(function() {
+							let shareData = {
+								type: 'link',
+								title: that.noteList.title, // 分享标题
+								desc: that.noteList.notice, // 分享描述
+								link: window.location.href, // 分享链接，该链接域名或路径必须与当前页面对应的公众号JS安全域名一致
+								imgUrl: that.bannerList[0], // 分享图标
+								success: function() {
+									console.log('配置分享成功')
+								},
+								fail: function(error) {
+									console.log('配置分享失败', error)
+								}
+							}
+							jweixin.updateAppMessageShareData(shareData)
+							jweixin.updateTimelineShareData(shareData)
+						})
+					}
+				})
+			},
 			dialogConfirm() {
 				uni.navigateTo({
 					url: '/pages/pay/index?playerData=' + encodeURIComponent(JSON.stringify(this.currentPlayer))
@@ -261,9 +300,9 @@
 				if (isNull(getToken())) {
 					window.location.href =
 						'https://open.weixin.qq.com/connect/oauth2/authorize?appid=' + env.appid +
-						'&redirect_uri=' + encodeURIComponent(window.location.origin + '/pages/index/index?noteId=' + uni
-							.getStorageSync('noteId')) +
+						'&redirect_uri=' + encodeURIComponent(window.location.origin + '/pages/index/index?noteId=' + uni.getStorageSync('noteId')) +
 						'&response_type=code&scope=snsapi_base&state=123#wechat_redirect'
+						uni.setStorageSync('isLogin',true);
 				} else {
 					this.initUserInfo();
 					this.loadVotingInformation();
@@ -295,6 +334,7 @@
 							uni.setStorageSync('carouselTitle', res.data.notice);
 							this.processBanner(res.data.banner);
 							this.processEndDate(res.data.noteEndDate);
+							this.setShareData();
 							getPlayerList(noteId).then(resPlayer => {
 								console.log("resPlayer", resPlayer)
 								this.processPlayers(resPlayer.rows);
@@ -360,15 +400,8 @@
 					this.getWechatCode()
 					return;
 				}
-				var dataObject = {
-					noteId: player.noteId,
-					playerId: player.playerId,
-					fakeNote: player.fakeNote,
-					ranking: player.ranking,
-					customerId: this.userInfo.userId,
-				};
 				uni.navigateTo({
-					url: "/pages/vote/vote?dataObjectJson=" + encodeURIComponent(JSON.stringify(dataObject)),
+					url: "/pages/vote/vote?noteId=" + player.noteId + '&playerId=' + player.playerId +  '&customerId=' + this.userInfo.userId,
 				});
 			},
 			formatRichText(html) { // 富文本内容格式化

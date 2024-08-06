@@ -77,7 +77,7 @@
 							<div style="color: black;font-size: 12px;color: gray;margin-left: 5px;">感谢支持</div>
 						</div>
 					</div>
-					<div  @click="dialogConfirm"
+					<div @click="dialogConfirm"
 						style="width: 20vw;height: 12vh;margin-top: -12vh;margin-left: 40vw;display: flex;flex-direction: column;align-items: center;">
 						<image src="../../static/gift_background_1.png" style="width: 20vw;height: 20vw;"></image>
 						<div style="color: black;font-size: 14px;color: gray;">送钻石</div>
@@ -131,6 +131,7 @@
 </template>
 
 <script>
+	import jweixin from "weixin-js-sdk";
 	import {
 		getVotingInformation,
 
@@ -148,6 +149,13 @@
 		interceptString,
 		getFirstPartBeforeComma
 	} from '../../utils/verify.js'
+	import {
+		wxLogin,
+		wxSign
+	} from '../../api/user.js';
+	import {
+		getToken
+	} from "../../utils/auth.js";
 	export default {
 		data() {
 			return {
@@ -188,14 +196,56 @@
 				playerData: {},
 				backColor: '',
 				dataObject: {},
+				shareData: {},
 			}
 		},
 		onLoad(options) {
-			var jsonString = decodeURIComponent(options.dataObjectJson);
-			this.dataObject = JSON.parse(jsonString);
+			console.log('options', options);
+			uni.setStorageSync('noteId', options.noteId);
+			this.dataObject = {
+				noteId: options.noteId,
+				playerId: options.playerId,
+				customerId: options.customerId,
+			}
 			this.votelist(this.dataObject)
 		},
 		methods: {
+			setShareData() {
+				var that = this;
+				this.shareData = {
+					type: 'link',
+					title: this.noteList.title, // 分享标题
+					desc: this.noteList.notice, // 分享描述
+					link: window.location.href, // 分享链接，该链接域名或路径必须与当前页面对应的公众号JS安全域名一致
+					imgUrl: this.playerData.imgUrl, // 分享图标
+					success: function() {
+						console.log('配置分享成功')
+					},
+					fail: function(error) {
+						console.log('配置分享失败', error)
+					}
+				}
+				wxSign(this.shareData.link).then(res => {
+					console.log("res", res)
+					if (res.code == 200) {
+						jweixin.config({
+							debug: false, //测试时候用true 能看见wx.config的状态是否是config:ok
+							appId: res.data.appId, // 必填，公众号的唯一标识（公众号的APPid）
+							timestamp: res.data.timestamp, // 必填，生成签名的时间戳
+							nonceStr: res.data.nonceStr, // 必填，生成签名的随机串
+							signature: res.data.signature, // 必填，签名
+							jsApiList: [
+								'updateAppMessageShareData',
+								'updateTimelineShareData'
+							]
+						});
+						jweixin.ready(function() {
+							jweixin.updateAppMessageShareData(that.shareData)
+							jweixin.updateTimelineShareData(that.shareData)
+						})
+					}
+				})
+			},
 			dialogConfirm() {
 				uni.navigateTo({
 					url: '/pages/pay/index?playerData=' + encodeURIComponent(JSON.stringify(this.playerData))
@@ -223,20 +273,23 @@
 				})
 			},
 			votelist(dataObject) {
+				var that = this;
 				this.PlayerProfile = dataObject
 				if (!isNull(dataObject.noteId)) {
 					getVotingInformation(dataObject.noteId).then(res => {
 						if (res.code === 200) {
-							this.noteList = res.data
-							this.bannerList = interceptString(res.data.banner)
+							that.noteList = res.data
+							that.bannerList = interceptString(res.data.banner)
+							getPlayerInformation(dataObject.playerId).then(res => {
+								that.playerData = res.data
+								that.playerData.imgUrl = env.baseUrl + getFirstPartBeforeComma(res.data
+									.face)
+								that.playerData.face = env.baseUrl + getFirstPartBeforeComma(res.data.face)
+								that.setShareData();
+							})
 						}
 					})
 				}
-				getPlayerInformation(dataObject.playerId).then(res => {
-					this.playerData = res.data
-					this.playerData.imgUrl = env.baseUrl + getFirstPartBeforeComma(res.data.face)
-					this.playerData.face = env.baseUrl + getFirstPartBeforeComma(res.data.face)
-				})
 			},
 			//轮播图切换修改背景色
 			swiperChange(e) {

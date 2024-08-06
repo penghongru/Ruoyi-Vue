@@ -1,9 +1,12 @@
 package com.ruoyi.framework.web.service;
 
+import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
 import com.google.common.collect.ImmutableMap;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.framework.utils.Digests;
+import com.ruoyi.framework.utils.WechatToken;
 import com.ruoyi.framework.web.domain.PublicSettle;
 import com.ruoyi.framework.web.domain.WxProgramSessionResponse;
 import com.ruoyi.framework.web.domain.WxWebAccessTokenResponse;
@@ -16,6 +19,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
 import javax.annotation.Resource;
+import java.util.Iterator;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 public class WxService {
@@ -27,6 +35,46 @@ public class WxService {
 
     public PublicSettle getPublicSettle() {
         return JSONObject.parseObject(configService.selectConfigById(102L).getConfigValue(), PublicSettle.class);
+    }
+
+    public Map<String,Object> getWechatJSShare(String url) {
+        try {
+            PublicSettle publicSettle = getPublicSettle();
+            String token = WechatToken.getAccessToken(publicSettle.getAppId(), publicSettle.getAppSecret());
+            LOGGER.info("微信H5页面分享 当次获得到的 token={}",token);
+            String jsapiTicket = WechatToken.getJsapiTicket(token);
+            LOGGER.info("微信H5页面分享 当次获得到的 jsapiTicket={}",jsapiTicket);
+            UUID uuid = UUID.randomUUID();
+            String nonceStr = String.valueOf(uuid);
+            long timeMillis = System.currentTimeMillis()/1000;
+
+            ConcurrentHashMap objectObjectConcurrentHashMap = new ConcurrentHashMap<>(4);
+            objectObjectConcurrentHashMap.put("noncestr", nonceStr);
+            objectObjectConcurrentHashMap.put("timestamp", timeMillis);
+            objectObjectConcurrentHashMap.put("jsapi_ticket", jsapiTicket);
+            objectObjectConcurrentHashMap.put("url",url);
+            TreeMap stringObjectTreeMap = new TreeMap<>();
+            stringObjectTreeMap.putAll(objectObjectConcurrentHashMap);
+
+            Iterator iterator = stringObjectTreeMap.entrySet().iterator();
+            StringBuilder stringBuilder = new StringBuilder();
+            while (iterator.hasNext() == true) {
+                Map.Entry mapMiddle = (Map.Entry) iterator.next();
+                stringBuilder.append(mapMiddle.getKey());
+                stringBuilder.append("=");
+                stringBuilder.append(mapMiddle.getValue());
+                stringBuilder.append("&");
+            }
+            String str = stringBuilder.toString();
+            str = str.substring(0, str.length() - 1);
+            System.out.println("str = " + str);
+            byte[] bytes = Digests.sha1(str.getBytes("UTF-8"));
+            String signature = Digests.byteToHex(bytes);
+            return ImmutableMap.of("appId", publicSettle.getAppId(), "timestamp", timeMillis, "nonceStr", nonceStr, "signature", signature);
+        } catch (Exception e) {
+            LOGGER.info("微信H5页面分享 获取参数失败 e={}",e.getMessage());
+            throw new ServiceException("获取参数失败");
+        }
     }
 
     /**
