@@ -120,7 +120,6 @@
 </template>
 
 <script>
-	import jweixin from "weixin-js-sdk";
 	import {
 		setToken,
 		getToken
@@ -147,8 +146,7 @@
 		getUserInfo
 	} from '../../api/user.js'
 	import {
-		wxLogin,
-		wxSign
+		wxLogin
 	} from '../../api/user.js';
 	import {
 		addRecord
@@ -156,6 +154,11 @@
 	import {
 		nonNull
 	} from '../../utils/verify.js';
+	import {
+		checkLogin,
+		parseCode,
+		setShareData
+	} from '../../utils/wxUtils.js';
 
 	export default {
 		data() {
@@ -208,15 +211,9 @@
 		onLoad() {
 			const searchParams = new URLSearchParams(window.location.search);
 			const code = searchParams.get('code');
-			if (nonNull(code)) {
-				this.isLogin = true;
-				wxLogin(code).then(res => {
-					if (res.code === 200) {
-						setToken(res.token)
-						window.location.href = window.location.origin + '/page/index/index';
-					}
-				})
-			}
+			parseCode(code,window.location.href,() => {
+				this.ensureUserLoggedIn();
+			});
 			const noteId = searchParams.get('noteId');
 			// 增加了对noteIdValue的校验，确保其为安全有效的值
 			if (noteId && /^[a-zA-Z0-9\-_]+$/.test(noteId)) {
@@ -227,42 +224,6 @@
 			this.ensureUserLoggedIn();
 		},
 		methods: {
-			setShareData() {
-				var that = this;
-				wxSign(window.location.href).then(res => {
-					console.log("res", res)
-					if (res.code == 200) {
-						jweixin.config({
-							debug: false, //测试时候用true 能看见wx.config的状态是否是config:ok
-							appId: res.data.appId, // 必填，公众号的唯一标识（公众号的APPid）
-							timestamp: res.data.timestamp, // 必填，生成签名的时间戳
-							nonceStr: res.data.nonceStr, // 必填，生成签名的随机串
-							signature: res.data.signature, // 必填，签名
-							jsApiList: [
-								'updateAppMessageShareData',
-								'updateTimelineShareData'
-							]
-						});
-						jweixin.ready(function() {
-							let shareData = {
-								type: 'link',
-								title: that.noteList.title, // 分享标题
-								desc: that.noteList.notice, // 分享描述
-								link: window.location.href, // 分享链接，该链接域名或路径必须与当前页面对应的公众号JS安全域名一致
-								imgUrl: that.bannerList[0], // 分享图标
-								success: function() {
-									console.log('配置分享成功')
-								},
-								fail: function(error) {
-									console.log('配置分享失败', error)
-								}
-							}
-							jweixin.updateAppMessageShareData(shareData)
-							jweixin.updateTimelineShareData(shareData)
-						})
-					}
-				})
-			},
 			dialogConfirm() {
 				uni.navigateTo({
 					url: '/pages/pay/index?playerData=' + encodeURIComponent(JSON.stringify(this.currentPlayer))
@@ -294,19 +255,10 @@
 				})
 			},
 			ensureUserLoggedIn() {
-				if (this.isLogin) {
-					return;
-				}
-				if (isNull(getToken())) {
-					window.location.href =
-						'https://open.weixin.qq.com/connect/oauth2/authorize?appid=' + env.appid +
-						'&redirect_uri=' + encodeURIComponent(window.location.origin + '/pages/index/index?noteId=' + uni.getStorageSync('noteId')) +
-						'&response_type=code&scope=snsapi_base&state=123#wechat_redirect'
-						uni.setStorageSync('isLogin',true);
-				} else {
+				checkLogin(window.location.href,() => {
 					this.initUserInfo();
 					this.loadVotingInformation();
-				}
+				})
 			},
 			loadVotingInformation() {
 				const noteId = uni.getStorageSync('noteId');
@@ -334,7 +286,14 @@
 							uni.setStorageSync('carouselTitle', res.data.notice);
 							this.processBanner(res.data.banner);
 							this.processEndDate(res.data.noteEndDate);
-							this.setShareData();
+							let shareData = {
+								type: 'link',
+								title: this.noteList.title, // 分享标题
+								desc: this.noteList.notice, // 分享描述
+								link: window.location.href, // 分享链接，该链接域名或路径必须与当前页面对应的公众号JS安全域名一致
+								imgUrl: this.bannerList[0],
+							}
+							setShareData(shareData);
 							getPlayerList(noteId).then(resPlayer => {
 								console.log("resPlayer", resPlayer)
 								this.processPlayers(resPlayer.rows);
@@ -401,7 +360,8 @@
 					return;
 				}
 				uni.navigateTo({
-					url: "/pages/vote/vote?noteId=" + player.noteId + '&playerId=' + player.playerId +  '&customerId=' + this.userInfo.userId,
+					url: "/pages/vote/vote?noteId=" + player.noteId + '&playerId=' + player.playerId +
+						'&customerId=' + this.userInfo.userId,
 				});
 			},
 			formatRichText(html) { // 富文本内容格式化

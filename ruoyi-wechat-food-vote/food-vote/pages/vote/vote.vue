@@ -131,10 +131,8 @@
 </template>
 
 <script>
-	import jweixin from "weixin-js-sdk";
 	import {
 		getVotingInformation,
-
 	} from '../../api/note.js'
 	import {
 		getPlayerInformation,
@@ -150,12 +148,16 @@
 		getFirstPartBeforeComma
 	} from '../../utils/verify.js'
 	import {
-		wxLogin,
-		wxSign
+		wxLogin
 	} from '../../api/user.js';
 	import {
 		getToken
 	} from "../../utils/auth.js";
+	import {
+		checkLogin,
+		parseCode,
+		setShareData
+	} from '../../utils/wxUtils.js';
 	export default {
 		data() {
 			return {
@@ -200,6 +202,11 @@
 			}
 		},
 		onLoad(options) {
+			const searchParams = new URLSearchParams(window.location.search);
+			const code = searchParams.get('code');
+			parseCode(code, window.location.href, () => {
+				this.votelist(this.dataObject)
+			});
 			console.log('options', options);
 			uni.setStorageSync('noteId', options.noteId);
 			this.dataObject = {
@@ -207,45 +214,13 @@
 				playerId: options.playerId,
 				customerId: options.customerId,
 			}
-			this.votelist(this.dataObject)
+		},
+		onShow() {
+			checkLogin(window.location.href, () => {
+				this.votelist(this.dataObject)
+			})
 		},
 		methods: {
-			setShareData() {
-				var that = this;
-				this.shareData = {
-					type: 'link',
-					title: this.noteList.title, // 分享标题
-					desc: this.noteList.notice, // 分享描述
-					link: window.location.href, // 分享链接，该链接域名或路径必须与当前页面对应的公众号JS安全域名一致
-					imgUrl: this.playerData.imgUrl, // 分享图标
-					success: function() {
-						console.log('配置分享成功')
-					},
-					fail: function(error) {
-						console.log('配置分享失败', error)
-					}
-				}
-				wxSign(this.shareData.link).then(res => {
-					console.log("res", res)
-					if (res.code == 200) {
-						jweixin.config({
-							debug: false, //测试时候用true 能看见wx.config的状态是否是config:ok
-							appId: res.data.appId, // 必填，公众号的唯一标识（公众号的APPid）
-							timestamp: res.data.timestamp, // 必填，生成签名的时间戳
-							nonceStr: res.data.nonceStr, // 必填，生成签名的随机串
-							signature: res.data.signature, // 必填，签名
-							jsApiList: [
-								'updateAppMessageShareData',
-								'updateTimelineShareData'
-							]
-						});
-						jweixin.ready(function() {
-							jweixin.updateAppMessageShareData(that.shareData)
-							jweixin.updateTimelineShareData(that.shareData)
-						})
-					}
-				})
-			},
 			dialogConfirm() {
 				uni.navigateTo({
 					url: '/pages/pay/index?playerData=' + encodeURIComponent(JSON.stringify(this.playerData))
@@ -285,7 +260,20 @@
 								that.playerData.imgUrl = env.baseUrl + getFirstPartBeforeComma(res.data
 									.face)
 								that.playerData.face = env.baseUrl + getFirstPartBeforeComma(res.data.face)
-								that.setShareData();
+								let shareData = {
+									type: 'link',
+									title: this.noteList.title, // 分享标题
+									desc: this.noteList.notice, // 分享描述
+									link: window.location.href, // 分享链接，该链接域名或路径必须与当前页面对应的公众号JS安全域名一致
+									imgUrl: this.playerData.imgUrl, // 分享图标
+									success: function() {
+										console.log('配置分享成功')
+									},
+									fail: function(error) {
+										console.log('配置分享失败', error)
+									}
+								}
+								setShareData(shareData);
 							})
 						}
 					})
