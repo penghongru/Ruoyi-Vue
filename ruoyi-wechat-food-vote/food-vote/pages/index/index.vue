@@ -94,8 +94,8 @@
 							<uni-col :span="24">
 								<div style="display: flex;flex-direction: column;align-items: center;">
 									<span style="
-										font-size: 16px; 
-										color: #E54D42;">{{player.fakeNote+player.realNote}}票</span>
+										font-size: 16px;
+										color: #E54D42;">{{player.fakeNote + player.realNote}}票</span>
 								</div>
 							</uni-col>
 							<uni-col :span="24">

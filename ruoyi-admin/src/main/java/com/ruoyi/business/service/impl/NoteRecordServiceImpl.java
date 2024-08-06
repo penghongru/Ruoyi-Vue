@@ -182,7 +182,6 @@ public class NoteRecordServiceImpl implements INoteRecordService {
         redisCache.getAndSetCacheLong(totalDiamondCacheKey, value -> value + diamondCount);
         String todayDiamondCacheKey = String.format(Constants.PLAYER_TODAY_DIAMOND, noteId, playerId, todayStr);
         redisCache.getAndSetCacheLong(todayDiamondCacheKey, value -> value + diamondCount, 1, TimeUnit.DAYS);
-
     }
 
     @Transactional
