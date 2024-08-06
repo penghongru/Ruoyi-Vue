@@ -82,14 +82,14 @@
         where note_id = #{query.noteId}
     </select>
     <select id="statisticTotalReceive" resultType="java.lang.Double">
-        select sum(diamond_count) from tn_note_record where status = 'Y';
+        select sum(diamond_count) from tn_note_record where status = '1';
     </select>
     <select id="statisticTodayReceive" resultType="java.lang.Double">
         select sum(diamond_count)
         from tn_note_record
         where create_time &gt;= #{start}
           and create_time &lt;= #{end}
-          and status = 'Y'
+          and status = '1'
     </select>
     <select id="statisticBusiness" resultMap="BusinessStatistic">
         SELECT
