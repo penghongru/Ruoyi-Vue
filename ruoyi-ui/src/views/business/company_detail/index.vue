@@ -21,6 +21,14 @@
           />
         </el-select>
       </el-form-item>
+      <el-form-item label="明细搜索" prop="detail">
+        <el-input
+          v-model="queryParams.detail"
+          placeholder="请输入明细"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
       <el-form-item label="日期">
         <el-date-picker
           v-model="dateRangeStorageDate"

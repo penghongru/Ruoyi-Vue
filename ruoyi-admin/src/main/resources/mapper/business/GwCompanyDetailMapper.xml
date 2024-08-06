@@ -58,7 +58,7 @@
             </if>
             <if test="amount != null ">and amount = #{amount}</if>
             <if test="append != null  and append != ''">and append = #{append}</if>
-            <if test="detail != null  and detail != ''">and detail = #{detail}</if>
+            <if test="detail != null  and detail != ''">and detail like concat('%', #{detail}, '%')</if>
             <if test="bill != null  and bill != ''">and bill = #{bill}</if>
             <if test="audit != null  and audit != ''">and audit = #{audit}</if>
         </where>
