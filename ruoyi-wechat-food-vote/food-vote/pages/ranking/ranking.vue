@@ -61,6 +61,7 @@
 		listNote
 	} from '../../api/note.js';
 	import {
+		getPlayerList,
 		listPlayer
 	} from '../../api/player.js';
 	import env from '../../utils/env.js';
@@ -80,16 +81,12 @@
 			async loadVotingInformation() {
 				const noteId = uni.getStorageSync('noteId');
 				this.notice = uni.getStorageSync('carouselTitle');
-				const queryParams = {
-					pageNum: 1,
-					pageSize: this.MAX_PAGE_SIZE,
-					noteId: noteId,
-				};
-				const resPlayers = await listPlayer(queryParams);
+				const resPlayers = await getPlayerList(noteId);
 				this.processPlayers(resPlayers.rows);
 			},
 			processPlayers(players) {
 				let data = players.sort((a, b) => b.fakeNote - a.fakeNote);
+				data = data.filter(item => '4' !== item.status)
 				for (let i = 0; i < data.length; i++) {
 					let TotalPlayerVotes = 0
 					if (!isNaN(data[i].fakeNote)) { // 确保fakeNote是数字

@@ -74,7 +74,7 @@
 			</view>
 			<view class="voteList">
 				<uni-row :gutter="20">
-					<uni-col v-for="(player,index) in playerList" :key="index" :span="12" style="margin-bottom: 10px;">
+					<uni-col v-for="(player,index) in playerList" :key="index" :span="12" style="margin-bottom: 10px;margin-top: 20px;">
 						<uni-row :gutter="0" style="background-color: whitesmoke;">
 							<uni-col :span="24">
 								<view class="shopInformation" @click="onPlayerVote(player,index+1)">
@@ -269,7 +269,7 @@
 					this.loadVotingInformation();
 				}
 			},
-			async loadVotingInformation() {
+			loadVotingInformation() {
 				const noteId = uni.getStorageSync('noteId');
 				try {
 					getVotingInformation(noteId).then(res => {
@@ -317,6 +317,7 @@
 			processPlayers(players) {
 				let totalVotes = 0;
 				let playerList = players.sort((a, b) => (b.fakeNote + b.realNote) - (a.fakeNote + b.realNote));
+				playerList = playerList.filter(item => '4' !== item.status)
 				for (let i = 0; i < playerList.length; i++) {
 					if (!isNaN(playerList[i].fakeNote)) { // 确保fakeNote是数字
 						playerList[i].face = env.baseUrl + getFirstPartBeforeComma(playerList[i].face);
