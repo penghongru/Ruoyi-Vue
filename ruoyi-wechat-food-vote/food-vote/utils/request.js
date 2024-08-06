@@ -24,12 +24,12 @@ function service(options = {}) {
 					});
 				}
                 // 登陆失效
-                if (res.data.code === 403) {
+                if (res.data.code === 403 || res.data.code === 401) {
                     // 清除本地token
                     removeToken()
                     // 关闭所有页面返回到登录页
                     uni.reLaunch({
-                        url: '/pages/login/login'
+                        url: '/pages/index/index'
                     })
                 }
                 // 返回错误信息

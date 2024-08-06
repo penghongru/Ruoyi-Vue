@@ -63,6 +63,7 @@
 	import {
 		addPlayer
 	} from '../../api/player.js'
+  import {getToken} from "../../utils/auth";
 	export default {
 		data() {
 			return {
@@ -156,7 +157,7 @@
 						filePath: tempFilePath,
 						name: 'file',
 						header: {
-							'authorization': uni.getStorageSync('token'),
+							'authorization': getToken(),
 						},
 					});
 					let data = JSON.parse(res.data);

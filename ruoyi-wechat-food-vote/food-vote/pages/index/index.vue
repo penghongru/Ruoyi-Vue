@@ -157,6 +157,7 @@
 	export default {
 		data() {
 			return {
+				isLogin: false,
 				currentPlayer: {},
 				messageText: '',
 				noteErrorMsg: '',
@@ -204,18 +205,16 @@
 		onLoad() {
 			const searchParams = new URLSearchParams(window.location.search);
 			const code = searchParams.get('code');
-			console.log("code",code)
 			if (nonNull(code)) {
+				this.isLogin = true;
 				wxLogin(code).then(res => {
 					if (res.code === 200) {
-						uni.setStorageSync('token', res.token)
 						setToken(res.token)
 						window.location.href = window.location.origin + '/page/index/index';
 					}
 				})
 			}
 			const noteId = searchParams.get('noteId');
-			console.log("noteId",noteId)
 			// 增加了对noteIdValue的校验，确保其为安全有效的值
 			if (noteId && /^[a-zA-Z0-9\-_]+$/.test(noteId)) {
 				uni.setStorageSync('noteId', noteId);
@@ -256,13 +255,15 @@
 				})
 			},
 			ensureUserLoggedIn() {
-				console.log("token",uni.getStorageSync('token'))
-				console.log("token",isNull(uni.getStorageSync('token')))
-				if (isNull(uni.getStorageSync('token'))) {
+				if (this.isLogin) {
+					return;
+				}
+				if (isNull(getToken())) {
 					window.location.href =
-					'https://open.weixin.qq.com/connect/oauth2/authorize?appid=' + env.appid
-					+ '&redirect_uri=' + encodeURIComponent(window.location.origin + '/pages/index/index?noteId=' + uni.getStorageSync('noteId'))
-					+ '&response_type=code&scope=snsapi_base&state=123#wechat_redirect'
+						'https://open.weixin.qq.com/connect/oauth2/authorize?appid=' + env.appid +
+						'&redirect_uri=' + encodeURIComponent(window.location.origin + '/pages/index/index?noteId=' + uni
+							.getStorageSync('noteId')) +
+						'&response_type=code&scope=snsapi_base&state=123#wechat_redirect'
 				} else {
 					this.initUserInfo();
 					this.loadVotingInformation();
@@ -354,7 +355,7 @@
 				});
 			},
 			onPlayerVote(player, index) {
-				if (!uni.getStorageSync('token')) {
+				if (!getToken()) {
 					this.getWechatCode()
 					return;
 				}
