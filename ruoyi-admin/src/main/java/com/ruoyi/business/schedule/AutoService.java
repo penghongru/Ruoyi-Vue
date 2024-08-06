@@ -44,7 +44,7 @@ public class AutoService {
     public void increaseFakeNote(String increaseUnit, String randomUnit) {
         NoteQuery noteQuery = new NoteQuery();
         noteQuery.setIsAuto(Constants.NOTE_AUTO_INCREASE);
-        noteQuery.setDateType("3");
+        noteQuery.setDateType("2");
         playerService.updatePlayerBatch(StreamUtil.of(noteMapper.selectNoteList(noteQuery))
                 .flatMap(note -> {
                     Player query = new Player();

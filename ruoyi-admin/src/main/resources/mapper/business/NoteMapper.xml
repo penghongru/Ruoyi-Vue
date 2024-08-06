@@ -65,7 +65,7 @@
                     and note_start_date &gt; now()
                 </if>
                 <if test="dateType == '2'.toString()">
-                    and note_start_date &gt; now() and note_end_date &lt; now()
+                    and note_start_date &lt; now() and note_end_date &gt; now()
                 </if>
                 <if test="dateType == '3'.toString()">
                     and note_end_date &lt; now()
