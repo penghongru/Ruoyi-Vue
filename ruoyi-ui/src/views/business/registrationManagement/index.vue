@@ -2,13 +2,15 @@
   <div class="app-container">
     <el-row :gutter="20" style="margin-bottom: 10px">
       <el-col :span="6">
-        报名管理 <el-link :underline="false" @click="onRandom">--</el-link>{{noteParams.title}}
+        报名管理
+        <el-link :underline="false" @click="onRandom">--</el-link>
+        {{ noteParams.title }}
 
       </el-col>
     </el-row>
     <el-row :gutter="20" style="margin-bottom: 10px">
       <el-col :span="12">
-        <span style="color: red;margin-right: 10px;" > {{noteParams.joinEndDate}}</span>
+        <span style="color: red;margin-right: 10px;"> {{ noteParams.joinEndDate }}</span>
         <countdown :start="orderInfo.orderAddtime"></countdown>
       </el-col>
       <el-col :span="3">
@@ -85,19 +87,28 @@
         </el-button>
       </el-col>
       <el-col :span="1.5">
+        <el-button
+          type="warning"
+          plain
+          icon="el-icon-download"
+          size="mini"
+          @click="handleExport"
+          v-hasPermi="['business:registrationManagement:query']"
+        >导出
+        </el-button>
+      </el-col>
+      <el-col :span="1.5">
         <el-select v-model="timeValue" size="mini" style="width: 70px;" @change="changeSelect">
           <el-option
             v-for="item in refreshTime"
             :key="item.value"
             :label="item.label"
-            :value="item.value"
-
-          >
+            :value="item.value">
           </el-option>
         </el-select>
       </el-col>
       <el-col :span="1.5">
-        <el-button plain size="mini" @click="getList">刷新({{displayTime}})</el-button>
+        <el-button plain size="mini" @click="getList">刷新({{ displayTime }})</el-button>
       </el-col>
       <el-col v-show="dialog.ticketRandom" :span="1.5">
         <el-button plain size="mini" @click="addRandomTicket">随机加票</el-button>
@@ -107,17 +118,18 @@
 
     <el-table v-loading="loading" :data="playerList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
-      <el-table-column align="center" label="投票编号" prop="noteId"/><el-table-column label="选手名称" align="center" prop="playerName">
-      <template slot-scope="scope">
-        <div>
-          <div>{{scope.row.playerName}}</div>
-          <div style="display: flex;flex-direction: row;" v-if="scope.row.payStatus !== null">
-            <dict-tag :options="dict.type.tn_yes_no" :value="scope.row.payStatus"/>
-            <span style="margin-left: 10px">{{ parseTime(scope.row.createTime, '{d} {h}:{m}') }}</span>
+      <el-table-column align="center" label="选手编号" prop="playerId"/>
+      <el-table-column label="选手名称" align="center" prop="playerName">
+        <template slot-scope="scope">
+          <div>
+            <div>{{ scope.row.playerName }}</div>
+            <div style="display: flex;flex-direction: row;" v-if="scope.row.payStatus !== null">
+              <dict-tag :options="dict.type.tn_yes_no" :value="scope.row.payStatus"/>
+              <span style="margin-left: 10px">{{ parseTime(scope.row.createTime, '{d} {h}:{m}') }}</span>
+            </div>
           </div>
-        </div>
-      </template>
-    </el-table-column>
+        </template>
+      </el-table-column>
       <el-table-column align="center" label="联系方式" prop="contract"/>
       <el-table-column align="center" label="选手图片" prop="face" width="100">
         <template v-slot="scope">
@@ -132,19 +144,20 @@
       </el-table-column>
       <el-table-column align="center" label="人气">
         <template v-slot="scope">
-          <span>{{scope.row.fakeNote+scope.row.realNote}}</span>
+          <span>{{ scope.row.fakeNote + scope.row.realNote }}</span>
         </template>
       </el-table-column>
       <el-table-column align="center" label="真实投票">
         <template v-slot="scope">
-          <span>{{scope.row.realNote}}</span>
+          <span>{{ scope.row.realNote }}</span>
         </template>
       </el-table-column>
       <el-table-column align="center" label="总票数" prop="fakeNote" width="320">
         <template v-slot="scope">
-          <span>{{scope.row.fakeNote+scope.row.realNote}}</span>
-          <el-row >
-            <el-col :span="6" style="width: 120px"><el-input-number v-show="dialog.ticketRandom" v-model="scope.row.addfakeNote" :min="0"  controls-position="right" size="small" ></el-input-number>
+          <span>{{ scope.row.fakeNote + scope.row.realNote }}</span>
+          <el-row>
+            <el-col :span="6" style="width: 120px">
+              <el-input-number v-show="dialog.ticketRandom" v-model="scope.row.addfakeNote" :min="0" controls-position="right" size="small"></el-input-number>
             </el-col>
             <el-col :span="6">
               <el-button v-show="dialog.ticketRandom" type="success" @click="addRandomNote(scope.row)">+</el-button>
@@ -154,9 +167,9 @@
       </el-table-column>
       <el-table-column align="center" label="钻石">
         <template v-slot="scope">
-          <span style="font-size: 20px ;font-weight: bold; color: red">{{scope.row.totalDiamond}} </span>
+          <span style="font-size: 20px ;font-weight: bold; color: red">{{ scope.row.totalDiamond }} </span>
           <br/>
-          <span >{{scope.row.todayDiamond}} </span>
+          <span>{{ scope.row.todayDiamond }} </span>
         </template>
       </el-table-column>
       <el-table-column label="距离上一名差值" align="center" prop="distance"/>
@@ -196,7 +209,7 @@
         <el-row :gutter="20">
           <el-col v-show="false" :span="6">
             <el-form-item label="投票编号" prop="noteId">
-              <div @click="selectCustomNoteClick('0')" >
+              <div @click="selectCustomNoteClick('0')">
                 <el-input v-model="form.noteId" placeholder="请选择投票编号" readonly/>
               </div>
             </el-form-item>
@@ -252,14 +265,15 @@
 </template>
 
 <script>
-import {listPlayer, getPlayer, delPlayer, addPlayer, updatePlayer,randomAddition} from "@/api/business/player";
+import {addPlayer, delPlayer, getPlayer, listPlayer, randomAddition, updatePlayer} from "@/api/business/player";
 import customNote from "@/components/CustomComponent/customNote.vue";
 
-import  countdown from "@/components/Countdown/index.vue"
+import countdown from "@/components/Countdown/index.vue"
 import moment from 'moment';
+
 export default {
   name: "registrationManagement",
-  components: {customNote,countdown},
+  components: {customNote, countdown},
   props: {
     // 数量限制
     singleSelect: {
@@ -267,24 +281,24 @@ export default {
       default: false,
     },
   },
-  dicts: ['tn_player_status','tn_yes_no'],
+  dicts: ['tn_player_status', 'tn_yes_no'],
   data() {
     return {
-      num:null,
+      num: null,
       dialog: {
         selectCustomNote: false,
-        ticketRandom:false,
+        ticketRandom: false,
       },
       select: {
         input: false,
         query: false,
       },
 
-      orderInfo:{
-        orderAddtime:null
+      orderInfo: {
+        orderAddtime: null
       },
-      timeValue:5,
-      displayTime:5,
+      timeValue: 5,
+      displayTime: 5,
       refreshTime: [{
         value: 5,
         label: '5'
@@ -301,12 +315,12 @@ export default {
         value: 30,
         label: '30'
       }],
-      noteParams:{},
+      noteParams: {},
       // 遮罩层
       loading: true,
       // 选中数组
       ids: [],
-      players:[],
+      players: [],
       // 非单个禁用
       single: true,
       // 非多个禁用
@@ -348,21 +362,21 @@ export default {
     this.getList();
 
   },
-  watch:{
-    displayTime:{
-      handler(newValue,oldValue){
+  watch: {
+    displayTime: {
+      handler(newValue, oldValue) {
         this.displayTime = newValue
       }
     }
   },
-  mounted(){
-     let max = this.displayTime
-    setInterval(()=>{
-      if (this.displayTime===0){
+  mounted() {
+    let max = this.displayTime
+    setInterval(() => {
+      if (this.displayTime === 0) {
         this.getList()
         this.displayTime = this.timeValue
       }
-     this.displayTime--
+      this.displayTime--
     }, 1000)
   },
 
@@ -374,14 +388,14 @@ export default {
       // console.log('noteId',this.noteParams.noteId)
       listPlayer(this.queryParams).then(response => {
         this.playerList = response.rows;
-        this.playerList.sort((a,b) => {
+        this.playerList.sort((a, b) => {
           return (b.fakeNote + b.realNote) - (a.fakeNote + a.realNote)
         })
         for (let i = 0; i < this.playerList.length; i++) {
           if (i === 0) {
             this.playerList[i].distance = '-';
           } else {
-            this.playerList[i].distance = (this.playerList[i-1].fakeNote + this.playerList[i-1].realNote) - (this.playerList[i].fakeNote + this.playerList[i].realNote);
+            this.playerList[i].distance = (this.playerList[i - 1].fakeNote + this.playerList[i - 1].realNote) - (this.playerList[i].fakeNote + this.playerList[i].realNote);
           }
         }
         this.total = response.total;
@@ -514,30 +528,30 @@ export default {
       this.dialog.selectCustomNote = true;
     },
 
-    getParams(){
+    getParams() {
       this.noteParams = this.$route.query
-      let timestamp = moment( this.noteParams.joinEndDate).format('X');
+      let timestamp = moment(this.noteParams.joinEndDate).format('X');
       let time = moment(timestamp * 1000).format('YYYY-MM-DD HH:mm:ss');
       this.orderInfo.orderAddtime = time
     },
 
-    changeSelect(val){
+    changeSelect(val) {
       this.displayTime = val
     },
 
-    onRandom(){
-        this.dialog.ticketRandom = !this.dialog.ticketRandom
+    onRandom() {
+      this.dialog.ticketRandom = !this.dialog.ticketRandom
     },
 
-    addRandomNote(row){
-      if (row.addfakeNote===null||row.addfakeNote===undefined||row.addfakeNote===''){
+    addRandomNote(row) {
+      if (row.addfakeNote === null || row.addfakeNote === undefined || row.addfakeNote === '') {
         this.$modal.msgError('请输入要增加的数据')
         return
       }
       let fakeNote = row.fakeNote + row.addfakeNote
-      let ques={
-        playerId:row.playerId,
-        fakeNote:fakeNote
+      let ques = {
+        playerId: row.playerId,
+        fakeNote: fakeNote
       }
       updatePlayer(ques).then(response => {
         this.$modal.msgSuccess("增加成功");
@@ -545,10 +559,10 @@ export default {
       });
     },
 
-    addRandomTicket(){
+    addRandomTicket() {
       let noteId = this.noteParams.noteId
-      randomAddition(noteId).then(response=>{
-        if (response.code===200){
+      randomAddition(noteId).then(response => {
+        if (response.code === 200) {
           this.$modal.msgSuccess("增加成功");
           this.getList()
         }
@@ -556,6 +570,6 @@ export default {
     },
 
 
-}
+  }
 };
 </script>
