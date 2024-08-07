@@ -12,6 +12,7 @@ import com.ruoyi.order.domain.Order;
 import com.ruoyi.order.domain.OrderDetail;
 import com.ruoyi.order.domain.OrderImport;
 import com.ruoyi.order.mapper.OrderMapper;
+import com.ruoyi.order.service.CommonService;
 import com.ruoyi.order.service.IOrderService;
 import com.ruoyi.storage.domain.Storehouse;
 import com.ruoyi.system.mapper.SysUserMapper;
@@ -36,6 +37,8 @@ public class OrderServiceImpl implements IOrderService {
     private OrderMapper orderMapper;
     @Resource
     private ImportService importService;
+    @Resource
+    private CommonService commonService;
 
     /**
      * 查询订单
@@ -68,6 +71,9 @@ public class OrderServiceImpl implements IOrderService {
     @Transactional
     @Override
     public int insertOrder(Order order) {
+        if (StringUtils.isEmpty(order.getOrderNo())) {
+            order.setOrderNo(commonService.getOrderNo());
+        }
         int rows = orderMapper.insertOrder(order);
         insertOrderDetail(order);
         return rows;

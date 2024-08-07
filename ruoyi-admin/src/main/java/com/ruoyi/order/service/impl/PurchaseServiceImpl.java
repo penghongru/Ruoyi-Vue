@@ -10,6 +10,7 @@ import com.ruoyi.order.domain.Purchase;
 import com.ruoyi.order.domain.PurchaseDetail;
 import com.ruoyi.order.domain.PurchaseImport;
 import com.ruoyi.order.mapper.PurchaseMapper;
+import com.ruoyi.order.service.CommonService;
 import com.ruoyi.order.service.IPurchaseService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,6 +33,8 @@ public class PurchaseServiceImpl implements IPurchaseService {
     private PurchaseMapper purchaseMapper;
     @Resource
     private ImportService importService;
+    @Resource
+    private CommonService commonService;
 
     /**
      * 查询采购单
@@ -64,6 +67,9 @@ public class PurchaseServiceImpl implements IPurchaseService {
     @Transactional
     @Override
     public int insertPurchase(Purchase purchase) {
+        if (StringUtils.isEmpty(purchase.getPurchaseOrder())) {
+            purchase.setPurchaseOrder(commonService.getPurchaseNo());
+        }
         int rows = purchaseMapper.insertPurchase(purchase);
         insertPurchaseDetail(purchase);
         return rows;
