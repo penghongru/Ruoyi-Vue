@@ -1,17 +1,17 @@
 package com.ruoyi.business.domain;
 
-import com.ruoyi.common.annotation.Excel;
-import com.ruoyi.common.core.domain.BaseEntity;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import com.ruoyi.common.annotation.Excel;
+import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
  * 选手对象 tn_player
  *
  * @author hongru
- * @date 2024-06-18
+ * @date 2024-08-07
  */
 @ApiModel(value = "选手")
 public class Player extends BaseEntity {
@@ -48,6 +48,10 @@ public class Player extends BaseEntity {
     @ApiModelProperty(value = "虚构投票")
     private Double fakeNote;
 
+    @Excel(name = "选手编号")
+    @ApiModelProperty(value = "选手编号")
+    private String playerNo;
+
     public void setPlayerId(Long playerId) {
         this.playerId = playerId;
     }
@@ -55,7 +59,6 @@ public class Player extends BaseEntity {
     public Long getPlayerId() {
         return playerId;
     }
-
     public void setNoteId(Long noteId) {
         this.noteId = noteId;
     }
@@ -63,7 +66,6 @@ public class Player extends BaseEntity {
     public Long getNoteId() {
         return noteId;
     }
-
     public void setPlayerName(String playerName) {
         this.playerName = playerName;
     }
@@ -71,7 +73,6 @@ public class Player extends BaseEntity {
     public String getPlayerName() {
         return playerName;
     }
-
     public void setContract(String contract) {
         this.contract = contract;
     }
@@ -79,7 +80,6 @@ public class Player extends BaseEntity {
     public String getContract() {
         return contract;
     }
-
     public void setFace(String face) {
         this.face = face;
     }
@@ -87,7 +87,6 @@ public class Player extends BaseEntity {
     public String getFace() {
         return face;
     }
-
     public void setIntroduce(String introduce) {
         this.introduce = introduce;
     }
@@ -95,7 +94,6 @@ public class Player extends BaseEntity {
     public String getIntroduce() {
         return introduce;
     }
-
     public void setStatus(String status) {
         this.status = status;
     }
@@ -103,7 +101,6 @@ public class Player extends BaseEntity {
     public String getStatus() {
         return status;
     }
-
     public void setFakeNote(Double fakeNote) {
         this.fakeNote = fakeNote;
     }
@@ -111,10 +108,17 @@ public class Player extends BaseEntity {
     public Double getFakeNote() {
         return fakeNote;
     }
+    public void setPlayerNo(String playerNo) {
+        this.playerNo = playerNo;
+    }
+
+    public String getPlayerNo() {
+        return playerNo;
+    }
 
     @Override
     public String toString() {
-        return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
+        return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
                 .append("playerId", getPlayerId())
                 .append("noteId", getNoteId())
                 .append("playerName", getPlayerName())
@@ -128,6 +132,7 @@ public class Player extends BaseEntity {
                 .append("createTime", getCreateTime())
                 .append("updateBy", getUpdateBy())
                 .append("updateTime", getUpdateTime())
+                .append("playerNo", getPlayerNo())
                 .toString();
     }
 }

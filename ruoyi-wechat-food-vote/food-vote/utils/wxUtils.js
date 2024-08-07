@@ -14,6 +14,7 @@ import {
 import env from "./env.js";
 
 let isLogin = false;
+// 检查当前用户是否登录, 若未登录则跳转登录
 export function checkLogin(currentPath, callback) {
 	if (isNull(getToken()) && !isLogin) {
 		window.location.href =
@@ -25,6 +26,7 @@ export function checkLogin(currentPath, callback) {
 	}
 }
 
+// 解析微信返回的code并登录
 export function parseCode(code, currentPath, callback) {
 	if (nonNull(getToken())) {
 		return;
@@ -41,10 +43,9 @@ export function parseCode(code, currentPath, callback) {
 	}
 }
 
-
-
+// 配置微信分享
 export function setShareData(shareData) {
-	shareData.link = removeURLParam(shareData.link,'code')
+	shareData.link = removeURLParam(shareData.link, 'code')
 	wxSign(shareData.link).then(res => {
 		console.log("res", res)
 		if (res.code == 200) {
@@ -73,4 +74,7 @@ export function setShareData(shareData) {
 	})
 }
 
-function removeURLParam(url,name){ var e =  eval('/'+name+'=[^&]*&?/g'); return url.replace(e, ''); }
+function removeURLParam(url, name) {
+	var e = eval('/' + name + '=[^&]*&?/g');
+	return url.replace(e, '');
+}

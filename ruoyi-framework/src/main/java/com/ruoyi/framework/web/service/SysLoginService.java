@@ -180,9 +180,8 @@ public class SysLoginService {
             sysUser.setWxOpenId(wxUserInfo.getOpenid());
             sysUser.setUserName("公众号用户_" + System.currentTimeMillis());
             sysUser.setPassword(String.valueOf(System.currentTimeMillis()));
-            sysUser.setNickName(wxUserInfo.getNickname());
+            sysUser.setNickName("公众号用户_" + System.currentTimeMillis());
             sysUser.setUserType(Constants.USER_CUSTOMER_TYPE);
-            sysUser.setAvatar(wxUserInfo.getHeadimgurl());
             int count = userService.insertUser(sysUser);
             if (count <= 0) {
                 throw new ServiceException("注册用户失败");
