@@ -29,6 +29,22 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
+      <el-form-item label="最小金额" prop="minAmount">
+        <el-input
+          v-model="minAmount"
+          placeholder="最小金额"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="最大金额" prop="maxAmount">
+        <el-input
+          v-model="maxAmount"
+          placeholder="最大金额"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
       <el-form-item label="日期">
         <el-date-picker
           v-model="dateRangeStorageDate"
@@ -386,6 +402,8 @@ export default {
       open: false,
       // 备注时间范围
       dateRangeStorageDate: [],
+      minAmount: null,
+      maxAmount: null,
       // 查询参数
       queryParams: {
         pageNum: 1,
@@ -575,6 +593,12 @@ export default {
       if (null != this.dateRangeStorageDate && '' != this.dateRangeStorageDate) {
         this.queryParams.params["beginStorageDate"] = this.dateRangeStorageDate[0];
         this.queryParams.params["endStorageDate"] = this.dateRangeStorageDate[1];
+      }
+      if (null != this.minAmount && '' != this.minAmount) {
+        this.queryParams.params["minAmount"] = this.minAmount;
+      }
+      if (null != this.maxAmount && '' != this.maxAmount) {
+        this.queryParams.params["maxAmount"] = this.maxAmount;
       }
       listCompany_detail(this.queryParams).then(response => {
         this.attrs = response.attrs;
