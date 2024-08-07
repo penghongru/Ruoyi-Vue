@@ -235,7 +235,7 @@
           </el-col>
           <el-col :span="24">
             <el-form-item label="图片" prop="img">
-              <image-upload v-model="form.img"/>
+              <el-input v-model="form.img" type="textarea" placeholder="请输入图片链接,逗号分隔"/>
             </el-form-item>
           </el-col>
           <el-col :span="24">
