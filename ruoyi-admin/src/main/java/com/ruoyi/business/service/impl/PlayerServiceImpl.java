@@ -98,6 +98,10 @@ public class PlayerServiceImpl implements IPlayerService {
         } else {
             player.setStatus("0");
         }
+        Player playerQuery = new Player();
+        playerQuery.setNoteId(note.getNoteId());
+        List<Player> players = playerMapper.selectPlayerList(playerQuery);
+        player.setPlayerNo(String.valueOf(Optional.of(players).map(List::size).orElse(0) + 1));
         return playerMapper.insertPlayer(player);
     }
 
