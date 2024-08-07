@@ -35,7 +35,7 @@
     </el-form>
     <el-row :gutter="20">
       <el-col :span="12" v-for="data in dataList" :key="data.productId">
-        <el-card style="width: 100%;height: 12vh">
+        <el-card style="width: 100%;height: 12vh;margin-bottom: 10px">
           <el-row :gutter="20">
             <el-col :span="4">
               <image-preview :src="data.img" :width="120" :height="120"/>
