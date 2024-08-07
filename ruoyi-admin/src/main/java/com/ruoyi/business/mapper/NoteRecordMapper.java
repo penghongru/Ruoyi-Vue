@@ -77,4 +77,5 @@ public interface NoteRecordMapper {
 
     Double sumTotalReceive(NoteRecord noteRecord);
 
+    NoteRecord selectLastPayRecord(@Param("noteId") Long noteId, @Param("playerId") Long playerId);
 }

@@ -81,7 +81,7 @@
 								<view class="shopInformation" @click="onPlayerVote(player,index+1)">
 									<view style="height: 15vh;border-radius: 10px 10px 10px 10px;">
 										<cover-image :src="player.face" style="width: 100%;height: 20vh;"></cover-image>
-										<span class="published-text">{{player.playerId}}号</span>
+										<span class="published-text">{{player.playerNo}}号</span>
 									</view>
 								</view>
 							</uni-col>

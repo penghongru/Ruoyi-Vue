@@ -8,7 +8,7 @@
 			</uni-col>
 			<uni-col :span="24" style="margin-top: 10px;">
 				<div style="color: black;font-size: 18px;display: flex;flex-direction: row;justify-content: center;">
-					<div>恭喜! 您已给{{playerData.playerId}}号</div>
+					<div>恭喜! 您已给{{playerData.playerNo}}号</div>
 					<div style="color: skyblue;">{{playerData.playerName}}</div>
 					<div>投票成功</div>
 				</div>

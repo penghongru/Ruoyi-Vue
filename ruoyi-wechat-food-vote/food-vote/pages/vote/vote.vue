@@ -39,7 +39,7 @@
 					<h3 class="parameterName">名称</h3>
 					<h3 class="argument">{{playerData.playerName}}</h3>
 					<h3 class="parameterName">编号</h3>
-					<h3 class="argument">{{playerData.playerId}}</h3>
+					<h3 class="argument">{{playerData.playerNo}}</h3>
 					<rich-text :nodes="playerData.introduce"></rich-text>
 					<cover-image :src="playerData.imgUrl" mode="heightFix"></cover-image>
 				</view>

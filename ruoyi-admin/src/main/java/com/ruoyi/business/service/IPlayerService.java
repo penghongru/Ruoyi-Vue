@@ -20,13 +20,15 @@ public interface IPlayerService {
      */
     Player selectPlayerByPlayerId(Long playerId);
 
+    PlayerWrapper wrapper(Player player);
+
     /**
      * 查询选手列表
      *
      * @param player 选手
      * @return 选手集合
      */
-    List<PlayerWrapper> selectPlayerList(Player player);
+    List<Player> selectPlayerList(Player player);
 
     /**
      * 新增选手

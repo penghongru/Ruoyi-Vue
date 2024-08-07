@@ -132,6 +132,12 @@
             <if test="status != null  and status != ''">and status = #{status}</if>
         </where>
     </select>
+    <select id="selectLastPayRecord" parameterType="Long" resultMap="NoteRecordResult">
+        <include refid="selectNoteRecordVo"/>
+        where note_id = #{noteId} and player_id = #{playerId} and diamond_count &gt; 0
+        order by create_time desc
+        limit 1
+    </select>
 
     <insert id="insertNoteRecord" parameterType="NoteRecord" useGeneratedKeys="true" keyProperty="recordId">
         insert into tn_note_record

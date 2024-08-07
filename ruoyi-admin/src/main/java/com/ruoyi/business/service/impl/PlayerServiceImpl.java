@@ -22,7 +22,6 @@ import javax.annotation.Resource;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 /**
  * 选手Service业务层处理
@@ -56,6 +55,20 @@ public class PlayerServiceImpl implements IPlayerService {
         return playerMapper.selectPlayerByPlayerId(playerId);
     }
 
+
+    @Override
+    public PlayerWrapper wrapper(Player player) {
+        PlayerWrapper wrapper = new PlayerWrapper(player);
+        NoteRecord record = noteRecordMapper.selectLastPayRecord(wrapper.getNoteId(), wrapper.getPlayerId());
+        if (record != null) {
+            wrapper.setPayStatus(record.getStatus());
+            wrapper.setPayDate(record.getCreateTime());
+        }
+        wrapper.setRealNote(redisCache.getCacheObjectOrDefault(String.format(Constants.PLAYER_REAL_NOTE, wrapper.getNoteId(), wrapper.getPlayerId()), 0L));
+        wrapper.setTotalDiamond(redisCache.getCacheObjectOrDefault(String.format(Constants.PLAYER_TOTAL_DIAMOND, wrapper.getNoteId(), wrapper.getPlayerId()), 0L));
+        wrapper.setTodayDiamond(redisCache.getCacheObjectOrDefault(String.format(Constants.PLAYER_TODAY_DIAMOND, wrapper.getNoteId(), wrapper.getPlayerId(), DateUtils.parseDateToStr("yyyy-MM-dd", new Date())), 0L));
+        return wrapper;
+    }
     /**
      * 查询选手列表
      *
@@ -63,25 +76,8 @@ public class PlayerServiceImpl implements IPlayerService {
      * @return 选手
      */
     @Override
-    public List<PlayerWrapper> selectPlayerList(Player player) {
-        return StreamUtil.of(playerMapper.selectPlayerList(player))
-                .map(PlayerWrapper::new)
-                .peek(wrapper -> {
-                    NoteRecord recordQuery = new NoteRecord();
-                    recordQuery.setPlayerId(wrapper.getPlayerId());
-                    recordQuery.setNoteId(wrapper.getNoteId());
-                    StreamUtil.of(noteRecordMapper.selectNoteRecordList(recordQuery))
-                            .filter(record -> Optional.of(record).map(NoteRecord::getDiamondCount).orElse(0L) > 0)
-                            .findFirst()
-                            .ifPresent(record -> {
-                                wrapper.setPayStatus(record.getStatus());
-                                wrapper.setPayDate(record.getCreateTime());
-                            });
-                    wrapper.setRealNote(redisCache.getCacheObjectOrDefault(String.format(Constants.PLAYER_REAL_NOTE, wrapper.getNoteId(), wrapper.getPlayerId()), 0L));
-                    wrapper.setTotalDiamond(redisCache.getCacheObjectOrDefault(String.format(Constants.PLAYER_TOTAL_DIAMOND, wrapper.getNoteId(), wrapper.getPlayerId()), 0L));
-                    wrapper.setTodayDiamond(redisCache.getCacheObjectOrDefault(String.format(Constants.PLAYER_TODAY_DIAMOND, wrapper.getNoteId(), wrapper.getPlayerId(), DateUtils.parseDateToStr("yyyy-MM-dd", new Date())), 0L));
-                })
-                .collect(Collectors.toList());
+    public List<Player> selectPlayerList(Player player) {
+        return playerMapper.selectPlayerList(player);
     }
 
     /**

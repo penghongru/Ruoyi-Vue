@@ -21,6 +21,7 @@ import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * 选手Controller
@@ -30,7 +31,7 @@ import java.util.List;
  */
 @Api(tags = "选手")
 @RestController
-@RequestMapping("/business/player" )
+@RequestMapping("/business/player")
 public class PlayerController extends BaseController {
     @Resource
     private IPlayerService playerService;
@@ -42,33 +43,35 @@ public class PlayerController extends BaseController {
     }
 
     @ApiOperation("查询选手列表")
-    @PreAuthorize("@ss.hasPermi('business:player:list')" )
+    @PreAuthorize("@ss.hasPermi('business:player:list')")
     @GetMapping("/list")
     public TableDataInfo list(Player player) {
         startPage();
-        List<PlayerWrapper> list = playerService.selectPlayerList(player);
-        return getDataTable(list);
+        List<Player> list = playerService.selectPlayerList(player);
+        return getDataTableWrapper(list, playerService::wrapper);
     }
 
     @ApiOperation("导出选手列表")
-    @PreAuthorize("@ss.hasPermi('business:player:export')" )
+    @PreAuthorize("@ss.hasPermi('business:player:export')")
     @Log(title = "选手", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, Player player) {
-        List<PlayerWrapper> list = playerService.selectPlayerList(player);
+        List<PlayerWrapper> list = StreamUtil.of(playerService.selectPlayerList(player))
+                .map(playerService::wrapper)
+                .collect(Collectors.toList());
         ExcelUtil<PlayerWrapper> util = new ExcelUtil<>(PlayerWrapper.class);
         util.exportExcel(response, list, "选手数据");
     }
 
     @ApiOperation("获取选手详细信息")
-    @PreAuthorize("@ss.hasPermi('business:player:query')" )
+    @PreAuthorize("@ss.hasPermi('business:player:query')")
     @GetMapping(value = "/{playerId}")
     public AjaxResult getInfo(@PathVariable("playerId") Long playerId) {
         return success(playerService.selectPlayerByPlayerId(playerId));
     }
 
     @ApiOperation("新增选手")
-    @PreAuthorize("@ss.hasPermi('business:player:add')" )
+    @PreAuthorize("@ss.hasPermi('business:player:add')")
     @Log(title = "选手", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@RequestBody PlayerInsert player) {
@@ -82,7 +85,7 @@ public class PlayerController extends BaseController {
     }
 
     @ApiOperation("批量新增选手")
-    @PreAuthorize("@ss.hasPermi('business:player:add')" )
+    @PreAuthorize("@ss.hasPermi('business:player:add')")
     @Log(title = "选手", businessType = BusinessType.INSERT)
     @PostMapping("/batch")
     public AjaxResult addBatch(@RequestBody List<PlayerInsert> playerList) {
@@ -98,7 +101,7 @@ public class PlayerController extends BaseController {
     }
 
     @ApiOperation("修改选手")
-    @PreAuthorize("@ss.hasPermi('business:player:edit')" )
+    @PreAuthorize("@ss.hasPermi('business:player:edit')")
     @Log(title = "选手", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult edit(@RequestBody Player player) {
@@ -110,7 +113,7 @@ public class PlayerController extends BaseController {
     }
 
     @ApiOperation("批量修改选手")
-    @PreAuthorize("@ss.hasPermi('business:player:edit')" )
+    @PreAuthorize("@ss.hasPermi('business:player:edit')")
     @Log(title = "选手", businessType = BusinessType.UPDATE)
     @PutMapping("/batch")
     public AjaxResult editBatch(@RequestBody List<Player> playerList) {
@@ -124,7 +127,7 @@ public class PlayerController extends BaseController {
     }
 
     @ApiOperation("删除选手")
-    @PreAuthorize("@ss.hasPermi('business:player:remove')" )
+    @PreAuthorize("@ss.hasPermi('business:player:remove')")
     @Log(title = "选手", businessType = BusinessType.DELETE)
     @DeleteMapping("/{playerIds}")
     public AjaxResult remove(@PathVariable Long[] playerIds) {

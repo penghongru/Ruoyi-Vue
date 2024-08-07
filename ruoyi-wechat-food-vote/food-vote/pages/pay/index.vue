@@ -15,7 +15,7 @@
 			<uni-col :span="24">
 				<div
 					style="color: black;font-size: 18px;display: flex;flex-direction: row;justify-content: center;margin-top: 10px;">
-					<div>正在给{{playerData.playerId}}号赠送</div>
+					<div>正在给{{playerData.playerNo}}号赠送</div>
 					<div style="color: skyblue;margin-left: 5px;">{{selectDiamond}}钻={{selectDiamond * diamond2Note}}票
 					</div>
 				</div>

@@ -118,7 +118,7 @@
 
     <el-table v-loading="loading" :data="playerList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
-      <el-table-column align="center" label="选手编号" prop="playerId"/>
+      <el-table-column align="center" label="选手编号" prop="playerNo"/>
       <el-table-column label="选手名称" align="center" prop="playerName">
         <template slot-scope="scope">
           <div>
@@ -157,7 +157,7 @@
           <span>{{ scope.row.fakeNote + scope.row.realNote }}</span>
           <el-row>
             <el-col :span="6" style="width: 120px">
-              <el-input-number v-show="dialog.ticketRandom" v-model="scope.row.addfakeNote" :min="0" controls-position="right" size="small"></el-input-number>
+              <el-input-number v-show="dialog.ticketRandom" v-model="scope.row.addfakeNote"  controls-position="right" size="small"></el-input-number>
             </el-col>
             <el-col :span="6">
               <el-button v-show="dialog.ticketRandom" type="success" @click="addRandomNote(scope.row)">+</el-button>
@@ -212,6 +212,11 @@
               <div @click="selectCustomNoteClick('0')">
                 <el-input v-model="form.noteId" placeholder="请选择投票编号" readonly/>
               </div>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="选手编号" prop="playerNo">
+              <el-input v-model="form.playerNo" placeholder="请输入选手编号" />
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -544,6 +549,8 @@ export default {
     },
 
     addRandomNote(row) {
+      console.log(row.addfakeNote)
+      console.log(row.fakeNote + row.addfakeNote)
       if (row.addfakeNote === null || row.addfakeNote === undefined || row.addfakeNote === '') {
         this.$modal.msgError('请输入要增加的数据')
         return

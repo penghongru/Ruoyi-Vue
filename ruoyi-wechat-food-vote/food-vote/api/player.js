@@ -22,7 +22,7 @@ export function listPlayer(query) {
 // 查询选手列表
 export function getPlayerList(noteId) {
 	return request({
-		url: '/business/player/list?noteId=' + noteId,
+		url: '/business/player/list?pageNum=1&pageSize=10000&noteId=' + noteId,
 		method: 'get'
 	})
 }
