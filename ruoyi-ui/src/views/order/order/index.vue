@@ -305,6 +305,16 @@
             >导入订单产品数据
             </el-button>
           </el-col>
+          <el-col :span="1.5">
+            <el-button
+              type="primary"
+              plain
+              icon="el-icon-download"
+              size="mini"
+              @click="onScanCodeClick"
+            >条形码录入
+            </el-button>
+          </el-col>
         </el-row>
         <el-table :data="orderDetailList" :row-class-name="rowOrderDetailIndex" @selection-change="handleOrderDetailSelectionChange" ref="orderDetail">
           <el-table-column type="selection" width="50" align="center"/>
@@ -411,6 +421,7 @@
         <el-button @click="cancelProductImport">取 消</el-button>
       </div>
     </el-dialog>
+    <scan-code-dialog ref="scanCodeDialog"/>
 
   </div>
 </template>
@@ -420,10 +431,11 @@ import {addOrder, delOrder, getOrder, importOrder, importOrderProduct, listOrder
 import Store from "@/views/doc/store/index.vue";
 import User from "@/views/system/user/index.vue";
 import Product from "@/views/doc/product/index.vue";
+import ScanCodeDialog from "@/components/ScanCodeDialog/index.vue";
 
 export default {
   name: "Order",
-  components: {Product, User, Store},
+  components: {ScanCodeDialog, Product, User, Store},
   props: {
     // 数量限制
     singleSelect: {
@@ -434,6 +446,10 @@ export default {
   dicts: ['ym_order_status', 'ym_order_type'],
   data() {
     return {
+      scanProductDialog: {
+        code: '',
+        open: false,
+      },
       importDialog: {
         fileUrl: '',
         limit: 1,
@@ -508,6 +524,9 @@ export default {
     this.getList();
   },
   methods: {
+    onScanCodeClick() {
+      this.$refs.scanCodeDialog.startScanProduct(this.orderDetailList)
+    },
     importProductData() {
       console.log(this.importProductDialog.fileUrl)
       importOrderProduct(this.importProductDialog.fileUrl).then(res => {

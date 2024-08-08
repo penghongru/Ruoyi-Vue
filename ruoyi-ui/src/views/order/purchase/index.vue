@@ -234,6 +234,16 @@
             >导入订单产品数据
             </el-button>
           </el-col>
+          <el-col :span="1.5">
+            <el-button
+              type="primary"
+              plain
+              icon="el-icon-download"
+              size="mini"
+              @click="onScanCodeClick"
+            >条形码录入
+            </el-button>
+          </el-col>
         </el-row>
         <el-table :data="purchaseDetailList" :row-class-name="rowPurchaseDetailIndex" @selection-change="handlePurchaseDetailSelectionChange" ref="purchaseDetail">
           <el-table-column type="selection" width="50" align="center"/>
@@ -331,6 +341,7 @@
         <el-button @click="cancelProductImport">取 消</el-button>
       </div>
     </el-dialog>
+    <scan-code-dialog ref="scanCodeDialog"/>
   </div>
 </template>
 
@@ -338,11 +349,11 @@
 import {listPurchase, getPurchase, delPurchase, addPurchase, updatePurchase, importPurchase, importProductPurchase} from "@/api/order/purchase";
 import Supplier from "@/views/doc/supplier/index.vue";
 import Product from "@/views/doc/product/index.vue";
-import {importOrder, importOrderProduct} from "@/api/order/order";
+import ScanCodeDialog from "@/components/ScanCodeDialog/index.vue";
 
 export default {
   name: "Purchase",
-  components: {Product, Supplier},
+  components: {ScanCodeDialog, Product, Supplier},
   props: {
     // 数量限制
     singleSelect: {
@@ -353,6 +364,10 @@ export default {
   dicts: ['ym_puchase_status', 'ym_puchase_detail_status'],
   data() {
     return {
+      scanProductDialog: {
+        code: '',
+        open: false,
+      },
       importDialog: {
         fileUrl: '',
         limit: 1,
@@ -427,11 +442,14 @@ export default {
     this.getList();
   },
   methods: {
+    onScanCodeClick() {
+      this.$refs.scanCodeDialog.startScanProduct(this.purchaseDetailList)
+    },
     importProductData() {
       console.log(this.importProductDialog.fileUrl)
       importProductPurchase(this.importProductDialog.fileUrl).then(res => {
         if (res.code === 200) {
-          this.orderDetailList.push.apply(this.orderDetailList, res.data);
+          this.purchaseDetailList.push.apply(this.purchaseDetailList, res.data);
         }
       })
     },

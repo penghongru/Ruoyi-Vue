@@ -314,6 +314,16 @@
             >导入订单产品数据
             </el-button>
           </el-col>
+          <el-col :span="1.5">
+            <el-button
+              type="primary"
+              plain
+              icon="el-icon-download"
+              size="mini"
+              @click="onScanCodeClick"
+            >条形码录入
+            </el-button>
+          </el-col>
         </el-row>
         <el-table :data="packingDetailList" :row-class-name="rowPackingDetailIndex" @selection-change="handlePackingDetailSelectionChange" ref="packingDetail">
           <el-table-column type="selection" width="50" align="center"/>
@@ -404,6 +414,7 @@
         <el-button @click="cancelProductImport">取 消</el-button>
       </div>
     </el-dialog>
+    <scan-code-dialog ref="scanCodeDialog"/>
   </div>
 </template>
 
@@ -413,12 +424,11 @@ import Product from "@/views/doc/product/index.vue";
 import Storehouse from "@/views/storage/storehouse/index.vue";
 import User from "@/views/system/user/index.vue";
 import Store from "@/views/doc/store/index.vue";
-import {importPurchase} from "@/api/order/purchase";
-import {importOrderProduct} from "@/api/order/order";
+import ScanCodeDialog from "@/components/ScanCodeDialog/index.vue";
 
 export default {
   name: "Packing",
-  components: {Store, User, Storehouse, Product},
+  components: {ScanCodeDialog, Store, User, Storehouse, Product},
   props: {
     // 数量限制
     singleSelect: {
@@ -429,6 +439,10 @@ export default {
   dicts: ['ym_packing_deliver_method', 'ym_packing_status'],
   data() {
     return {
+      scanProductDialog: {
+        code: '',
+        open: false,
+      },
       importDialog: {
         fileUrl: '',
         limit: 1,
@@ -534,11 +548,14 @@ export default {
     this.getList();
   },
   methods: {
+    onScanCodeClick() {
+      this.$refs.scanCodeDialog.startScanProduct(this.packingDetailList)
+    },
     importProductData() {
       console.log(this.importProductDialog.fileUrl)
       importProductPacking(this.importProductDialog.fileUrl).then(res => {
         if (res.code === 200) {
-          this.orderDetailList.push.apply(this.orderDetailList, res.data);
+          this.packingDetailList.push.apply(this.packingDetailList, res.data);
         }
       })
     },

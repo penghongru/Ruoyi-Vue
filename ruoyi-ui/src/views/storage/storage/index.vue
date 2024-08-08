@@ -244,6 +244,16 @@
             >导入订单产品数据
             </el-button>
           </el-col>
+          <el-col :span="1.5">
+            <el-button
+              type="primary"
+              plain
+              icon="el-icon-download"
+              size="mini"
+              @click="onScanCodeClick"
+            >条形码录入
+            </el-button>
+          </el-col>
         </el-row>
         <el-table :data="storageDetailList" :row-class-name="rowStorageDetailIndex" @selection-change="handleStorageDetailSelectionChange" ref="storageDetail">
           <el-table-column type="selection" width="50" align="center"/>
@@ -333,6 +343,7 @@
         <el-button @click="cancelProductImport">取 消</el-button>
       </div>
     </el-dialog>
+    <scan-code-dialog ref="scanCodeDialog"/>
   </div>
 </template>
 
@@ -342,12 +353,11 @@ import User from "@/views/system/user/index.vue";
 import Storehouse from "@/views/storage/storehouse/index.vue";
 import Supplier from "@/views/doc/supplier/index.vue";
 import Product from "@/views/doc/product/index.vue";
-import {importOutbound} from "@/api/storage/outbound";
-import {importOrderProduct} from "@/api/order/order";
+import ScanCodeDialog from "@/components/ScanCodeDialog/index.vue";
 
 export default {
   name: "Storage",
-  components: {Product, Supplier, Storehouse, User},
+  components: {ScanCodeDialog, Product, Supplier, Storehouse, User},
   props: {
     // 数量限制
     singleSelect: {
@@ -357,6 +367,10 @@ export default {
   },
   data() {
     return {
+      scanProductDialog: {
+        code: '',
+        open: false,
+      },
       importDialog: {
         fileUrl: '',
         limit: 1,
@@ -454,11 +468,14 @@ export default {
     this.getList();
   },
   methods: {
+    onScanCodeClick() {
+      this.$refs.scanCodeDialog.startScanProduct(this.storageDetailList)
+    },
     importProductData() {
       console.log(this.importProductDialog.fileUrl)
       importProductStorage(this.importProductDialog.fileUrl).then(res => {
         if (res.code === 200) {
-          this.orderDetailList.push.apply(this.orderDetailList, res.data);
+          this.storageDetailList.push.apply(this.storageDetailList, res.data);
         }
       })
     },

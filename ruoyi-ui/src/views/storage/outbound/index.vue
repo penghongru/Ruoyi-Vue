@@ -290,6 +290,16 @@
             >导入订单产品数据
             </el-button>
           </el-col>
+          <el-col :span="1.5">
+            <el-button
+              type="primary"
+              plain
+              icon="el-icon-download"
+              size="mini"
+              @click="onScanCodeClick"
+            >条形码录入
+            </el-button>
+          </el-col>
         </el-row>
         <el-table :data="outboundDetailList" :row-class-name="rowOutboundDetailIndex" @selection-change="handleOutboundDetailSelectionChange" ref="outboundDetail">
           <el-table-column type="selection" width="50" align="center"/>
@@ -380,21 +390,21 @@
         <el-button @click="cancelProductImport">取 消</el-button>
       </div>
     </el-dialog>
+    <scan-code-dialog ref="scanCodeDialog"/>
   </div>
 </template>
 
 <script>
-import {addOutbound, delOutbound, getOutbound, importOutbound, importProductOutbound, listOutbound, updateOutbound} from "@/api/storage/outbound";
+import {addOutbound, delOutbound, getOutbound, importOutbound, listOutbound, updateOutbound} from "@/api/storage/outbound";
 import Product from "@/views/doc/product/index.vue";
 import User from "@/views/system/user/index.vue";
 import Store from "@/views/doc/store/index.vue";
 import Storehouse from "@/views/storage/storehouse/index.vue";
-import {importPurchase} from "@/api/order/purchase";
-import {importOrderProduct} from "@/api/order/order";
+import ScanCodeDialog from "@/components/ScanCodeDialog/index.vue";
 
 export default {
   name: "Outbound",
-  components: {Storehouse, Store, User, Product},
+  components: {ScanCodeDialog, Storehouse, Store, User, Product},
   props: {
     // 数量限制
     singleSelect: {
@@ -405,6 +415,10 @@ export default {
   dicts: ['ym_out_delivery_method'],
   data() {
     return {
+      scanProductDialog: {
+        code: '',
+        open: false,
+      },
       importDialog: {
         fileUrl: '',
         limit: 1,
@@ -508,16 +522,8 @@ export default {
     this.getList();
   },
   methods: {
-    importProductData() {
-      console.log(this.importProductDialog.fileUrl)
-      importProductOutbound(this.importProductDialog.fileUrl).then(res => {
-        if (res.code === 200) {
-          this.orderDetailList.push.apply(this.orderDetailList, res.data);
-        }
-      })
-    },
-    cancelProductImport() {
-      this.importProductDialog.open = false;
+    onScanCodeClick() {
+      this.$refs.scanCodeDialog.startScanProduct(this.outboundDetailList)
     },
     onImportProductClick() {
       this.importProductDialog.open = true;
