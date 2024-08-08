@@ -214,6 +214,26 @@
           <el-col :span="1.5">
             <el-button type="danger" icon="el-icon-delete" size="mini" @click="handleDeletePurchaseDetail">删除</el-button>
           </el-col>
+          <el-col :span="1.5">
+            <el-button
+              type="primary"
+              plain
+              icon="el-icon-download"
+              size="mini"
+              @click="handleProductImportTemplate"
+            >下载产品导入模版
+            </el-button>
+          </el-col>
+          <el-col :span="1.5">
+            <el-button
+              type="primary"
+              plain
+              icon="el-icon-download"
+              size="mini"
+              @click="onImportProductClick"
+            >导入订单产品数据
+            </el-button>
+          </el-col>
         </el-row>
         <el-table :data="purchaseDetailList" :row-class-name="rowPurchaseDetailIndex" @selection-change="handlePurchaseDetailSelectionChange" ref="purchaseDetail">
           <el-table-column type="selection" width="50" align="center"/>
@@ -288,7 +308,7 @@
       <product :single-select="true" @onSingleSelect="onProductResponse"/>
     </el-dialog>
     <!-- 选择商品分类对话框 -->
-    <el-dialog title="导入商品" :visible.sync="importDialog.open" width="40vw" append-to-body>
+    <el-dialog title="导入采购单" :visible.sync="importDialog.open" width="40vw" append-to-body>
       <file-upload
         :file-type="importDialog.fileType"
         v-model="importDialog.fileUrl"
@@ -299,14 +319,26 @@
         <el-button @click="cancelImport">取 消</el-button>
       </div>
     </el-dialog>
+    <!-- 选择订单导入对话框 -->
+    <el-dialog title="导入采购单商品" :visible.sync="importProductDialog.open" width="40vw" append-to-body>
+      <file-upload
+        :file-type="importProductDialog.fileType"
+        v-model="importProductDialog.fileUrl"
+        :limit="importProductDialog.limit"
+      />
+      <div slot="footer" class="dialog-footer">
+        <el-button type="primary" @click="importProductData">确 定</el-button>
+        <el-button @click="cancelProductImport">取 消</el-button>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
 <script>
-import {listPurchase, getPurchase, delPurchase, addPurchase, updatePurchase, importPurchase} from "@/api/order/purchase";
+import {listPurchase, getPurchase, delPurchase, addPurchase, updatePurchase, importPurchase, importProductPurchase} from "@/api/order/purchase";
 import Supplier from "@/views/doc/supplier/index.vue";
 import Product from "@/views/doc/product/index.vue";
-import {importOrder} from "@/api/order/order";
+import {importOrder, importOrderProduct} from "@/api/order/order";
 
 export default {
   name: "Purchase",
@@ -322,6 +354,12 @@ export default {
   data() {
     return {
       importDialog: {
+        fileUrl: '',
+        limit: 1,
+        fileType: ['xlsx'],
+        open: false,
+      },
+      importProductDialog: {
         fileUrl: '',
         limit: 1,
         fileType: ['xlsx'],
@@ -389,6 +427,20 @@ export default {
     this.getList();
   },
   methods: {
+    importProductData() {
+      console.log(this.importProductDialog.fileUrl)
+      importProductPurchase(this.importProductDialog.fileUrl).then(res => {
+        if (res.code === 200) {
+          this.orderDetailList.push.apply(this.orderDetailList, res.data);
+        }
+      })
+    },
+    cancelProductImport() {
+      this.importProductDialog.open = false;
+    },
+    onImportProductClick() {
+      this.importProductDialog.open = true;
+    },
     importData() {
       console.log(this.importDialog.fileUrl)
       importPurchase(this.importDialog.fileUrl).then(res => {
@@ -591,6 +643,12 @@ export default {
     /** 导出按钮操作 */
     handleImportTemplate() {
       this.download('order/purchase/import/template', {
+        ...this.queryParams
+      }, `purchase_${new Date().getTime()}.xlsx`)
+    },
+    /** 导出按钮操作 */
+    handleProductImportTemplate() {
+      this.download('order/purchase/product/import/template', {
         ...this.queryParams
       }, `purchase_${new Date().getTime()}.xlsx`)
     }

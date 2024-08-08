@@ -68,3 +68,11 @@ export function importStorage(filePath) {
     method: 'post'
   })
 }
+
+// 删除入库
+export function importProductStorage(filePath) {
+  return request({
+    url: '/storage/storage/product/import?filePath=' + filePath,
+    method: 'post'
+  })
+}

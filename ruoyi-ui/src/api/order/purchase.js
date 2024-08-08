@@ -68,3 +68,11 @@ export function importPurchase(filePath) {
     method: 'post'
   })
 }
+
+// 删除订单
+export function importProductPurchase(filePath) {
+  return request({
+    url: '/order/purchase/product/import?filePath=' + filePath,
+    method: 'post'
+  })
+}

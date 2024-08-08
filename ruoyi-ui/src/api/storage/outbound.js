@@ -68,3 +68,11 @@ export function importOutbound(filePath) {
     method: 'post'
   })
 }
+
+// 删除订单
+export function importProductOutbound(filePath) {
+  return request({
+    url: '/storage/outbound/product/import?filePath=' + filePath,
+    method: 'post'
+  })
+}

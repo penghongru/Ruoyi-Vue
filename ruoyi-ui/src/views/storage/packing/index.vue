@@ -294,6 +294,26 @@
           <el-col :span="1.5">
             <el-button type="danger" icon="el-icon-delete" size="mini" @click="handleDeletePackingDetail">删除</el-button>
           </el-col>
+          <el-col :span="1.5">
+            <el-button
+              type="primary"
+              plain
+              icon="el-icon-download"
+              size="mini"
+              @click="handleProductImportTemplate"
+            >下载产品导入模版
+            </el-button>
+          </el-col>
+          <el-col :span="1.5">
+            <el-button
+              type="primary"
+              plain
+              icon="el-icon-download"
+              size="mini"
+              @click="onImportProductClick"
+            >导入订单产品数据
+            </el-button>
+          </el-col>
         </el-row>
         <el-table :data="packingDetailList" :row-class-name="rowPackingDetailIndex" @selection-change="handlePackingDetailSelectionChange" ref="packingDetail">
           <el-table-column type="selection" width="50" align="center"/>
@@ -361,7 +381,7 @@
       <product :single-select="true" @onSingleSelect="onProductResponse"/>
     </el-dialog>
     <!-- 选择商品分类对话框 -->
-    <el-dialog title="导入商品" :visible.sync="importDialog.open" width="40vw" append-to-body>
+    <el-dialog title="导入装箱" :visible.sync="importDialog.open" width="40vw" append-to-body>
       <file-upload
         :file-type="importDialog.fileType"
         v-model="importDialog.fileUrl"
@@ -372,16 +392,29 @@
         <el-button @click="cancelImport">取 消</el-button>
       </div>
     </el-dialog>
+    <!-- 选择订单导入对话框 -->
+    <el-dialog title="导入装箱商品" :visible.sync="importProductDialog.open" width="40vw" append-to-body>
+      <file-upload
+        :file-type="importProductDialog.fileType"
+        v-model="importProductDialog.fileUrl"
+        :limit="importProductDialog.limit"
+      />
+      <div slot="footer" class="dialog-footer">
+        <el-button type="primary" @click="importProductData">确 定</el-button>
+        <el-button @click="cancelProductImport">取 消</el-button>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
 <script>
-import {listPacking, getPacking, delPacking, addPacking, updatePacking, importPacking} from "@/api/storage/packing";
+import {listPacking, getPacking, delPacking, addPacking, updatePacking, importPacking, importProductPacking} from "@/api/storage/packing";
 import Product from "@/views/doc/product/index.vue";
 import Storehouse from "@/views/storage/storehouse/index.vue";
 import User from "@/views/system/user/index.vue";
 import Store from "@/views/doc/store/index.vue";
 import {importPurchase} from "@/api/order/purchase";
+import {importOrderProduct} from "@/api/order/order";
 
 export default {
   name: "Packing",
@@ -397,6 +430,12 @@ export default {
   data() {
     return {
       importDialog: {
+        fileUrl: '',
+        limit: 1,
+        fileType: ['xlsx'],
+        open: false,
+      },
+      importProductDialog: {
         fileUrl: '',
         limit: 1,
         fileType: ['xlsx'],
@@ -495,6 +534,20 @@ export default {
     this.getList();
   },
   methods: {
+    importProductData() {
+      console.log(this.importProductDialog.fileUrl)
+      importProductPacking(this.importProductDialog.fileUrl).then(res => {
+        if (res.code === 200) {
+          this.orderDetailList.push.apply(this.orderDetailList, res.data);
+        }
+      })
+    },
+    cancelProductImport() {
+      this.importProductDialog.open = false;
+    },
+    onImportProductClick() {
+      this.importProductDialog.open = true;
+    },
     importData() {
       console.log(this.importDialog.fileUrl)
       importPacking(this.importDialog.fileUrl).then(res => {
@@ -712,9 +765,15 @@ export default {
     },
     /** 导出按钮操作 */
     handleImportTemplate() {
-      this.download('order/purchase/import/template', {
+      this.download('storage/packing/import/template', {
         ...this.queryParams
       }, `packing_${new Date().getTime()}.xlsx`)
+    },
+    /** 导出按钮操作 */
+    handleProductImportTemplate() {
+      this.download('storage/packing/product/import/template', {
+        ...this.queryParams
+      }, `order_${new Date().getTime()}.xlsx`)
     }
   }
 };

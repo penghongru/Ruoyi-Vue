@@ -68,3 +68,11 @@ export function importPacking(filePath) {
     method: 'post'
   })
 }
+
+// 删除订单
+export function importProductPacking(filePath) {
+  return request({
+    url: '/storage/packing/product/import?filePath=' + filePath,
+    method: 'post'
+  })
+}

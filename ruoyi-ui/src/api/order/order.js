@@ -61,10 +61,18 @@ export function delOrder(id) {
   })
 }
 
-// 删除订单
+// 导入订单
 export function importOrder(filePath) {
   return request({
     url: '/order/order/import?filePath=' + filePath,
+    method: 'post'
+  })
+}
+
+// 导入订单
+export function importOrderProduct(filePath) {
+  return request({
+    url: '/order/order/product/import?filePath=' + filePath,
     method: 'post'
   })
 }

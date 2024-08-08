@@ -224,6 +224,26 @@
           <el-col :span="1.5">
             <el-button type="danger" icon="el-icon-delete" size="mini" @click="handleDeleteStorageDetail">删除</el-button>
           </el-col>
+          <el-col :span="1.5">
+            <el-button
+              type="primary"
+              plain
+              icon="el-icon-download"
+              size="mini"
+              @click="handleProductImportTemplate"
+            >下载产品导入模版
+            </el-button>
+          </el-col>
+          <el-col :span="1.5">
+            <el-button
+              type="primary"
+              plain
+              icon="el-icon-download"
+              size="mini"
+              @click="onImportProductClick"
+            >导入订单产品数据
+            </el-button>
+          </el-col>
         </el-row>
         <el-table :data="storageDetailList" :row-class-name="rowStorageDetailIndex" @selection-change="handleStorageDetailSelectionChange" ref="storageDetail">
           <el-table-column type="selection" width="50" align="center"/>
@@ -290,7 +310,7 @@
       <user :single-select="true" @onSingleSelect="onResponseResponse"/>
     </el-dialog>
     <!-- 选择商品分类对话框 -->
-    <el-dialog title="导入数据" :visible.sync="importDialog.open" width="40vw" append-to-body>
+    <el-dialog title="导入入库" :visible.sync="importDialog.open" width="40vw" append-to-body>
       <file-upload
         :file-type="importDialog.fileType"
         v-model="importDialog.fileUrl"
@@ -301,16 +321,29 @@
         <el-button @click="cancelImport">取 消</el-button>
       </div>
     </el-dialog>
+    <!-- 选择订单导入对话框 -->
+    <el-dialog title="导入入库商品" :visible.sync="importProductDialog.open" width="40vw" append-to-body>
+      <file-upload
+        :file-type="importProductDialog.fileType"
+        v-model="importProductDialog.fileUrl"
+        :limit="importProductDialog.limit"
+      />
+      <div slot="footer" class="dialog-footer">
+        <el-button type="primary" @click="importProductData">确 定</el-button>
+        <el-button @click="cancelProductImport">取 消</el-button>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
 <script>
-import {listStorage, getStorage, delStorage, addStorage, updateStorage, importStorage} from "@/api/storage/storage";
+import {listStorage, getStorage, delStorage, addStorage, updateStorage, importStorage, importProductStorage} from "@/api/storage/storage";
 import User from "@/views/system/user/index.vue";
 import Storehouse from "@/views/storage/storehouse/index.vue";
 import Supplier from "@/views/doc/supplier/index.vue";
 import Product from "@/views/doc/product/index.vue";
 import {importOutbound} from "@/api/storage/outbound";
+import {importOrderProduct} from "@/api/order/order";
 
 export default {
   name: "Storage",
@@ -325,6 +358,12 @@ export default {
   data() {
     return {
       importDialog: {
+        fileUrl: '',
+        limit: 1,
+        fileType: ['xlsx'],
+        open: false,
+      },
+      importProductDialog: {
         fileUrl: '',
         limit: 1,
         fileType: ['xlsx'],
@@ -415,6 +454,20 @@ export default {
     this.getList();
   },
   methods: {
+    importProductData() {
+      console.log(this.importProductDialog.fileUrl)
+      importProductStorage(this.importProductDialog.fileUrl).then(res => {
+        if (res.code === 200) {
+          this.orderDetailList.push.apply(this.orderDetailList, res.data);
+        }
+      })
+    },
+    cancelProductImport() {
+      this.importProductDialog.open = false;
+    },
+    onImportProductClick() {
+      this.importProductDialog.open = true;
+    },
     importData() {
       importStorage(this.importDialog.fileUrl).then(res => {
         this.importDialog.open = false;
@@ -635,6 +688,12 @@ export default {
       this.download('storage/storage/import/template', {
         ...this.queryParams
       }, `storage_${new Date().getTime()}.xlsx`)
+    },
+    /** 导出按钮操作 */
+    handleProductImportTemplate() {
+      this.download('storage/storage/product/import/template', {
+        ...this.queryParams
+      }, `order_${new Date().getTime()}.xlsx`)
     }
   }
 };
