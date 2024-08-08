@@ -71,9 +71,7 @@ public class OrderServiceImpl implements IOrderService {
     @Transactional
     @Override
     public int insertOrder(Order order) {
-        if (StringUtils.isEmpty(order.getOrderNo())) {
-            order.setOrderNo(commonService.getOrderNo());
-        }
+        commonService.setOrderNo(order);
         int rows = orderMapper.insertOrder(order);
         insertOrderDetail(order);
         return rows;

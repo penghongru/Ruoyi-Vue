@@ -7,6 +7,7 @@ import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.bean.BeanUtils;
 import com.ruoyi.doc.domain.Product;
 import com.ruoyi.doc.domain.Supplier;
+import com.ruoyi.order.service.CommonService;
 import com.ruoyi.storage.domain.Returned;
 import com.ruoyi.storage.domain.ReturnedDetail;
 import com.ruoyi.storage.domain.ReturnedImport;
@@ -34,6 +35,8 @@ public class ReturnedServiceImpl implements IReturnedService {
     private ReturnedMapper returnedMapper;
     @Resource
     private ImportService importService;
+    @Resource
+    private CommonService commonService;
 
     /**
      * 查询退货
@@ -66,6 +69,7 @@ public class ReturnedServiceImpl implements IReturnedService {
     @Transactional
     @Override
     public int insertReturned(Returned returned) {
+        commonService.setReturnNo(returned);
         int rows = returnedMapper.insertReturned(returned);
         insertReturnedDetail(returned);
         return rows;

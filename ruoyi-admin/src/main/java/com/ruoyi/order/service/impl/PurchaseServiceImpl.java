@@ -3,7 +3,6 @@ package com.ruoyi.order.service.impl;
 import com.ruoyi.business.service.ImportService;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.StringUtils;
-import com.ruoyi.common.utils.bean.BeanUtils;
 import com.ruoyi.doc.domain.Product;
 import com.ruoyi.doc.domain.Supplier;
 import com.ruoyi.order.domain.Purchase;
@@ -67,9 +66,7 @@ public class PurchaseServiceImpl implements IPurchaseService {
     @Transactional
     @Override
     public int insertPurchase(Purchase purchase) {
-        if (StringUtils.isEmpty(purchase.getPurchaseOrder())) {
-            purchase.setPurchaseOrder(commonService.getPurchaseNo());
-        }
+        commonService.setPurchaseNo(purchase);
         int rows = purchaseMapper.insertPurchase(purchase);
         insertPurchaseDetail(purchase);
         return rows;

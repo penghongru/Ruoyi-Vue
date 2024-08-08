@@ -9,6 +9,7 @@ import com.ruoyi.doc.domain.Product;
 import com.ruoyi.doc.domain.Supplier;
 import com.ruoyi.order.domain.PurchaseDetail;
 import com.ruoyi.order.mapper.PurchaseMapper;
+import com.ruoyi.order.service.CommonService;
 import com.ruoyi.storage.domain.Storage;
 import com.ruoyi.storage.domain.StorageDetail;
 import com.ruoyi.storage.domain.StorageImport;
@@ -36,6 +37,8 @@ public class StorageServiceImpl implements IStorageService {
     private PurchaseMapper purchaseMapper;
     @Resource
     private ImportService importService;
+    @Resource
+    private CommonService commonService;
 
     /**
      * 查询入库
@@ -68,6 +71,7 @@ public class StorageServiceImpl implements IStorageService {
     @Transactional
     @Override
     public int insertStorage(Storage storage) {
+        commonService.setStorageNo(storage);
         reactPurchase(storage);
         int rows = storageMapper.insertStorage(storage);
         insertStorageDetail(storage);

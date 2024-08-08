@@ -9,6 +9,7 @@ import com.ruoyi.doc.domain.Product;
 import com.ruoyi.doc.domain.Store;
 import com.ruoyi.order.domain.OrderDetail;
 import com.ruoyi.order.mapper.OrderMapper;
+import com.ruoyi.order.service.CommonService;
 import com.ruoyi.storage.domain.Outbound;
 import com.ruoyi.storage.domain.OutboundDetail;
 import com.ruoyi.storage.domain.OutboundImport;
@@ -36,6 +37,8 @@ public class OutboundServiceImpl implements IOutboundService {
     private OrderMapper orderMapper;
     @Resource
     private ImportService importService;
+    @Resource
+    private CommonService commonService;
 
     /**
      * 查询出库
@@ -68,6 +71,7 @@ public class OutboundServiceImpl implements IOutboundService {
     @Transactional
     @Override
     public int insertOutbound(Outbound outbound) {
+        commonService.setOutboundNo(outbound);
         reactOrder(outbound);
         int rows = outboundMapper.insertOutbound(outbound);
         insertOutboundDetail(outbound);

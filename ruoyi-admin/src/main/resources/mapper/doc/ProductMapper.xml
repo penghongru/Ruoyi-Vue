@@ -161,7 +161,6 @@
         <where>
             <if test="productId != null">and ym_product.id = #{productId}</if>
         </where>
-        group by ym_product.product_no
     </select>
 
     <insert id="insertProduct" parameterType="Product" useGeneratedKeys="true" keyProperty="id">
