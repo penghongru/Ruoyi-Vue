@@ -176,7 +176,7 @@
         <el-row :gutter="20">
           <el-col :span="6">
             <el-form-item label="退货单号" prop="returnedNo">
-              <el-input v-model="form.returnedNo" placeholder="请输入退货单号"/>
+              <el-input v-model="form.returnedNo" placeholder="为空时自动生成"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -387,9 +387,6 @@ export default {
       form: {},
       // 表单校验
       rules: {
-        returnedNo: [
-          {required: true, message: "退货单号不能为空", trigger: "blur"}
-        ],
         storehouseId: [
           {required: true, message: "仓库id不能为空", trigger: "blur"}
         ],

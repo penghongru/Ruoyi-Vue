@@ -200,7 +200,7 @@
         <el-row :gutter="20">
           <el-col :span="6">
             <el-form-item label="出库单号" prop="outboundNo">
-              <el-input v-model="form.outboundNo" placeholder="请输入出库单号"/>
+              <el-input v-model="form.outboundNo" placeholder="为空时自动生成"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -438,9 +438,6 @@ export default {
       form: {},
       // 表单校验
       rules: {
-        outboundNo: [
-          {required: true, message: "出库单号不能为空", trigger: "blur"}
-        ],
         deliveryType: [
           {required: true, message: "发货方式不能为空", trigger: "change"}
         ],

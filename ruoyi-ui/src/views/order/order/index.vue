@@ -220,7 +220,7 @@
           </el-col>
           <el-col :span="6">
             <el-form-item label="单号" prop="orderNo">
-              <el-input v-model="form.orderNo" placeholder="请输入单号"/>
+              <el-input v-model="form.orderNo" placeholder="为空时自动生成"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">

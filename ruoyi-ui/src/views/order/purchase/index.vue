@@ -178,7 +178,7 @@
           </el-col>
           <el-col :span="6">
             <el-form-item label="采购单号" prop="purchaseOrder">
-              <el-input v-model="form.purchaseOrder" placeholder="请输入采购单号"/>
+              <el-input v-model="form.purchaseOrder" placeholder="为空时自动生成"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -375,9 +375,6 @@ export default {
       rules: {
         purchaseDate: [
           {required: true, message: "采购日期不能为空", trigger: "blur"}
-        ],
-        purchaseOrder: [
-          {required: true, message: "采购单号不能为空", trigger: "blur"}
         ],
         supplierId: [
           {required: true, message: "供应商id不能为空", trigger: "blur"}
