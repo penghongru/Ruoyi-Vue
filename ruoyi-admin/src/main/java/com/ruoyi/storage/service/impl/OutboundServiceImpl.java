@@ -10,10 +10,7 @@ import com.ruoyi.doc.domain.Store;
 import com.ruoyi.order.domain.OrderDetail;
 import com.ruoyi.order.mapper.OrderMapper;
 import com.ruoyi.order.service.CommonService;
-import com.ruoyi.storage.domain.Outbound;
-import com.ruoyi.storage.domain.OutboundDetail;
-import com.ruoyi.storage.domain.OutboundImport;
-import com.ruoyi.storage.domain.Storehouse;
+import com.ruoyi.storage.domain.*;
 import com.ruoyi.storage.mapper.OutboundMapper;
 import com.ruoyi.storage.service.IOutboundService;
 import org.springframework.stereotype.Service;
@@ -188,22 +185,33 @@ public class OutboundServiceImpl implements IOutboundService {
                 outbound.setOutboundDetailList(new ArrayList<>());
                 outboundMap.put(outbound.getOutboundNo(), outbound);
             }
-            OutboundDetail outboundDetail = new OutboundDetail();
-            Product product = importService.getProductBySerialNo(outboundImport.getProductNo(), outboundImport.getStoreSku(), outboundImport.getSku(), outboundImport.getJan());
-            outboundDetail.setProductId(product.getId());
-            outboundDetail.setStoreSku(product.getStoreSku());
-            outboundDetail.setSku(product.getSku());
-            outboundDetail.setJan(product.getJan());
-            outboundDetail.setUnitPrice(product.getUnitPrice());
-            outboundDetail.setYear(product.getYear());
-            outboundDetail.setTypeId(product.getTypeId());
-            outboundDetail.setTypeName(product.getTypeName());
-            outboundDetail.setCategoryId(product.getCategoryId());
-            outboundDetail.setCategoryName(product.getCategoryName());
-            outboundDetail.setCount(outboundImport.getCount());
-            outbound.getOutboundDetailList().add(outboundDetail);
+            outbound.getOutboundDetailList().add(reactDetail(outboundImport));
         }
         return new ArrayList<>(outboundMap.values());
+    }
+
+    @Override
+    public List<OutboundDetail> reactProductImportData(List<OutboundProductImport> importList) {
+        return StreamUtil.of(importList)
+                .map(this::reactDetail)
+                .collect(Collectors.toList());
+    }
+
+    private OutboundDetail reactDetail(OutboundProductImport productImport) {
+        OutboundDetail outboundDetail = new OutboundDetail();
+        Product product = importService.getProductBySerialNo(productImport.getProductNo(), productImport.getStoreSku(), productImport.getSku(), productImport.getJan());
+        outboundDetail.setProductId(product.getId());
+        outboundDetail.setStoreSku(product.getStoreSku());
+        outboundDetail.setSku(product.getSku());
+        outboundDetail.setJan(product.getJan());
+        outboundDetail.setUnitPrice(product.getUnitPrice());
+        outboundDetail.setYear(product.getYear());
+        outboundDetail.setTypeId(product.getTypeId());
+        outboundDetail.setTypeName(product.getTypeName());
+        outboundDetail.setCategoryId(product.getCategoryId());
+        outboundDetail.setCategoryName(product.getCategoryName());
+        outboundDetail.setCount(productImport.getCount());
+        return outboundDetail;
     }
 
     /**

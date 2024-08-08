@@ -8,10 +8,7 @@ import com.ruoyi.common.utils.bean.BeanUtils;
 import com.ruoyi.doc.domain.Product;
 import com.ruoyi.doc.domain.Supplier;
 import com.ruoyi.order.service.CommonService;
-import com.ruoyi.storage.domain.Returned;
-import com.ruoyi.storage.domain.ReturnedDetail;
-import com.ruoyi.storage.domain.ReturnedImport;
-import com.ruoyi.storage.domain.Storehouse;
+import com.ruoyi.storage.domain.*;
 import com.ruoyi.storage.mapper.ReturnedMapper;
 import com.ruoyi.storage.service.IReturnedService;
 import org.springframework.stereotype.Service;
@@ -22,6 +19,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * 退货Service业务层处理
@@ -154,22 +152,33 @@ public class ReturnedServiceImpl implements IReturnedService {
                 returned.setReturnedDetailList(new ArrayList<>());
                 returnedMap.put(returned.getReturnedNo(), returned);
             }
-            ReturnedDetail returnedDetail = new ReturnedDetail();
-            Product product = importService.getProductBySerialNo(returnedImport.getProductNo(), returnedImport.getStoreSku(), returnedImport.getSku(), returnedImport.getJan());
-            returnedDetail.setProductId(product.getId());
-            returnedDetail.setStoreSku(product.getStoreSku());
-            returnedDetail.setSku(product.getSku());
-            returnedDetail.setJan(product.getJan());
-            returnedDetail.setUnitPrice(product.getUnitPrice());
-            returnedDetail.setYear(product.getYear());
-            returnedDetail.setTypeId(product.getTypeId());
-            returnedDetail.setTypeName(product.getTypeName());
-            returnedDetail.setCategoryId(product.getCategoryId());
-            returnedDetail.setCategoryName(product.getCategoryName());
-            returnedDetail.setCount(returnedImport.getCount());
-            returned.getReturnedDetailList().add(returnedDetail);
+            returned.getReturnedDetailList().add(reactDetail(returnedImport));
         }
         return new ArrayList<>(returnedMap.values());
+    }
+
+    @Override
+    public List<ReturnedDetail> reactReturnImportData(List<ReturnedProductImport> importList) {
+        return StreamUtil.of(importList)
+                .map(this::reactDetail)
+                .collect(Collectors.toList());
+    }
+
+    private ReturnedDetail reactDetail(ReturnedProductImport returnedProductImport) {
+        ReturnedDetail returnedDetail = new ReturnedDetail();
+        Product product = importService.getProductBySerialNo(returnedProductImport.getProductNo(), returnedProductImport.getStoreSku(), returnedProductImport.getSku(), returnedProductImport.getJan());
+        returnedDetail.setProductId(product.getId());
+        returnedDetail.setStoreSku(product.getStoreSku());
+        returnedDetail.setSku(product.getSku());
+        returnedDetail.setJan(product.getJan());
+        returnedDetail.setUnitPrice(product.getUnitPrice());
+        returnedDetail.setYear(product.getYear());
+        returnedDetail.setTypeId(product.getTypeId());
+        returnedDetail.setTypeName(product.getTypeName());
+        returnedDetail.setCategoryId(product.getCategoryId());
+        returnedDetail.setCategoryName(product.getCategoryName());
+        returnedDetail.setCount(returnedProductImport.getCount());
+        return returnedDetail;
     }
 
     /**

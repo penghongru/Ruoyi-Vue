@@ -5,9 +5,7 @@ import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.doc.domain.Product;
 import com.ruoyi.doc.domain.Supplier;
-import com.ruoyi.order.domain.Purchase;
-import com.ruoyi.order.domain.PurchaseDetail;
-import com.ruoyi.order.domain.PurchaseImport;
+import com.ruoyi.order.domain.*;
 import com.ruoyi.order.mapper.PurchaseMapper;
 import com.ruoyi.order.service.CommonService;
 import com.ruoyi.order.service.IPurchaseService;
@@ -19,6 +17,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * 采购单Service业务层处理
@@ -146,23 +145,35 @@ public class PurchaseServiceImpl implements IPurchaseService {
                 purchase.setPurchaseDetailList(new ArrayList<>());
                 purchaseMap.put(purchase.getPurchaseOrder(), purchase);
             }
-            PurchaseDetail purchaseDetail = new PurchaseDetail();
-            Product product = importService.getProductBySerialNo(purchaseImport.getProductNo(), purchaseImport.getStoreSku(), purchaseImport.getSku(), purchaseImport.getJan());
-            purchaseDetail.setProductId(product.getId());
-            purchaseDetail.setStoreSku(product.getStoreSku());
-            purchaseDetail.setSku(product.getSku());
-            purchaseDetail.setJan(product.getJan());
-            purchaseDetail.setUnitPrice(product.getUnitPrice());
-            purchaseDetail.setYear(product.getYear());
-            purchaseDetail.setTypeId(product.getTypeId());
-            purchaseDetail.setTypeName(product.getTypeName());
-            purchaseDetail.setCategoryId(product.getCategoryId());
-            purchaseDetail.setCategoryName(product.getCategoryName());
-            purchaseDetail.setCount(purchaseImport.getCount());
-            purchaseDetail.setPreInCount(purchaseImport.getPreInCount());
-            purchase.getPurchaseDetailList().add(purchaseDetail);
+            purchase.getPurchaseDetailList().add(reactPurchaseDetail(purchaseImport));
         }
         return new ArrayList<>(purchaseMap.values());
+    }
+
+    @Override
+    public List<PurchaseDetail> reactProductImportData(List<PurchaseProductImport> importList) {
+        return StreamUtil.of(importList)
+                .map(this::reactPurchaseDetail)
+                .collect(Collectors.toList());
+    }
+
+    private PurchaseDetail reactPurchaseDetail(PurchaseProductImport purchaseProductImport) {
+        PurchaseDetail purchaseDetail = new PurchaseDetail();
+        Product product = importService.getProductBySerialNo(purchaseProductImport.getProductNo(), purchaseProductImport.getStoreSku(), purchaseProductImport.getSku(), purchaseProductImport.getJan());
+        purchaseDetail.setProductId(product.getId());
+        purchaseDetail.setStoreSku(product.getStoreSku());
+        purchaseDetail.setSku(product.getSku());
+        purchaseDetail.setJan(product.getJan());
+        purchaseDetail.setUnitPrice(product.getUnitPrice());
+        purchaseDetail.setYear(product.getYear());
+        purchaseDetail.setTypeId(product.getTypeId());
+        purchaseDetail.setTypeName(product.getTypeName());
+        purchaseDetail.setCategoryId(product.getCategoryId());
+        purchaseDetail.setCategoryName(product.getCategoryName());
+        purchaseDetail.setCount(purchaseProductImport.getCount());
+        purchaseDetail.setPreInCount(purchaseProductImport.getPreInCount());
+        return purchaseDetail;
+
     }
 
     /**

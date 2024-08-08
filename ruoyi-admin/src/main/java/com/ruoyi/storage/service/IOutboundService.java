@@ -1,7 +1,9 @@
 package com.ruoyi.storage.service;
 
 import com.ruoyi.storage.domain.Outbound;
+import com.ruoyi.storage.domain.OutboundDetail;
 import com.ruoyi.storage.domain.OutboundImport;
+import com.ruoyi.storage.domain.OutboundProductImport;
 
 import java.util.List;
 
@@ -77,4 +79,6 @@ public interface IOutboundService {
     int deleteOutboundById(Long id);
 
     List<Outbound> reactImportData(List<OutboundImport> importList);
+
+    List<OutboundDetail> reactProductImportData(List<OutboundProductImport> importList);
 }

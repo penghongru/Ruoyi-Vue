@@ -16,6 +16,7 @@ import com.ruoyi.order.domain.OrderImport;
 import com.ruoyi.storage.domain.Storage;
 import com.ruoyi.storage.domain.StorageDetail;
 import com.ruoyi.storage.domain.StorageImport;
+import com.ruoyi.storage.domain.StorageProductImport;
 import com.ruoyi.storage.service.IStorageService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -75,6 +76,23 @@ public class StorageController extends BaseController {
     @PostMapping("/import/template")
     public void importProductTemplate(HttpServletResponse response) {
         ExcelUtil<StorageImport> util = new ExcelUtil<StorageImport>(StorageImport.class);
+        util.exportExcel(response, new ArrayList<>(), "入库单导入模版");
+    }
+
+    @ApiOperation("导入入库单产品列表")
+    @PostMapping("/product/import")
+    public AjaxResult importStorageProduct(@RequestParam String filePath) throws IOException {
+        String fileUrl = RuoYiConfig.getProfile() + filePath.replace("/profile", "");
+        File file = new File(fileUrl);
+        ExcelUtil<StorageProductImport> util = new ExcelUtil<>(StorageProductImport.class);
+        List<StorageProductImport> importList = util.importExcel(Files.newInputStream(file.toPath()));
+        return AjaxResult.success(storageService.reactProductImportData(importList));
+    }
+
+    @ApiOperation("导入入库单产品列表模版")
+    @PostMapping("/product/import/template")
+    public void importStorageProductTemplate(HttpServletResponse response) {
+        ExcelUtil<StorageProductImport> util = new ExcelUtil<StorageProductImport>(StorageProductImport.class);
         util.exportExcel(response, new ArrayList<>(), "入库单导入模版");
     }
 

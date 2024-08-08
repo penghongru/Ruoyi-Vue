@@ -16,6 +16,7 @@ import com.ruoyi.order.domain.OrderImport;
 import com.ruoyi.storage.domain.Outbound;
 import com.ruoyi.storage.domain.OutboundDetail;
 import com.ruoyi.storage.domain.OutboundImport;
+import com.ruoyi.storage.domain.OutboundProductImport;
 import com.ruoyi.storage.service.IOutboundService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -75,6 +76,23 @@ public class OutboundController extends BaseController {
     @PostMapping("/import/template")
     public void importProductTemplate(HttpServletResponse response) {
         ExcelUtil<OutboundImport> util = new ExcelUtil<OutboundImport>(OutboundImport.class);
+        util.exportExcel(response, new ArrayList<>(), "出库单导入模版");
+    }
+
+    @ApiOperation("导入出库单产品列表")
+    @PostMapping("/product/import")
+    public AjaxResult importOutboundProduct(@RequestParam String filePath) throws IOException {
+        String fileUrl = RuoYiConfig.getProfile() + filePath.replace("/profile", "");
+        File file = new File(fileUrl);
+        ExcelUtil<OutboundProductImport> util = new ExcelUtil<>(OutboundProductImport.class);
+        List<OutboundProductImport> importList = util.importExcel(Files.newInputStream(file.toPath()));
+        return AjaxResult.success(outboundService.reactProductImportData(importList));
+    }
+
+    @ApiOperation("导入出库单产品列表模版")
+    @PostMapping("/product/import/template")
+    public void importOutboundProductTemplate(HttpServletResponse response) {
+        ExcelUtil<OutboundProductImport> util = new ExcelUtil<OutboundProductImport>(OutboundProductImport.class);
         util.exportExcel(response, new ArrayList<>(), "出库单导入模版");
     }
 

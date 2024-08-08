@@ -2,20 +2,17 @@ package com.ruoyi.order.service.impl;
 
 import com.ruoyi.business.service.ImportService;
 import com.ruoyi.common.core.domain.entity.SysUser;
-import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.StringUtils;
-import com.ruoyi.common.utils.bean.BeanUtils;
 import com.ruoyi.doc.domain.Product;
 import com.ruoyi.doc.domain.Store;
 import com.ruoyi.order.domain.Order;
 import com.ruoyi.order.domain.OrderDetail;
 import com.ruoyi.order.domain.OrderImport;
+import com.ruoyi.order.domain.OrderProductImport;
 import com.ruoyi.order.mapper.OrderMapper;
 import com.ruoyi.order.service.CommonService;
 import com.ruoyi.order.service.IOrderService;
-import com.ruoyi.storage.domain.Storehouse;
-import com.ruoyi.system.mapper.SysUserMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,6 +21,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * 订单Service业务层处理
@@ -156,23 +154,34 @@ public class OrderServiceImpl implements IOrderService {
                 order.setOrderDetailList(new ArrayList<>());
                 orderMap.put(order.getOrderNo(), order);
             }
-            OrderDetail orderDetail = new OrderDetail();
-            Product product = importService.getProductBySerialNo(orderImport.getProductNo(), orderImport.getStoreSku(), orderImport.getSku(), orderImport.getJan());
-            orderDetail.setProductId(product.getId());
-            orderDetail.setStoreSku(product.getStoreSku());
-            orderDetail.setSku(product.getSku());
-            orderDetail.setJan(product.getJan());
-            orderDetail.setUnitPrice(product.getUnitPrice());
-            orderDetail.setYear(product.getYear());
-            orderDetail.setTypeId(product.getTypeId());
-            orderDetail.setTypeName(product.getTypeName());
-            orderDetail.setCategoryId(product.getCategoryId());
-            orderDetail.setCategoryName(product.getCategoryName());
-            orderDetail.setCount(orderImport.getCount());
-            orderDetail.setPreOutCount(orderImport.getPreOutCount());
-            order.getOrderDetailList().add(orderDetail);
+            order.getOrderDetailList().add(reactOrderDetail(orderImport));
         }
         return new ArrayList<>(orderMap.values());
+    }
+
+    @Override
+    public List<OrderDetail> reactProductImportData(List<OrderProductImport> importList) {
+        return StreamUtil.of(importList)
+                .map(this::reactOrderDetail)
+                .collect(Collectors.toList());
+    }
+
+    private OrderDetail reactOrderDetail(OrderProductImport productImport) {
+        OrderDetail orderDetail = new OrderDetail();
+        Product product = importService.getProductBySerialNo(productImport.getProductNo(), productImport.getStoreSku(), productImport.getSku(), productImport.getJan());
+        orderDetail.setProductId(product.getId());
+        orderDetail.setStoreSku(product.getStoreSku());
+        orderDetail.setSku(product.getSku());
+        orderDetail.setJan(product.getJan());
+        orderDetail.setUnitPrice(product.getUnitPrice());
+        orderDetail.setYear(product.getYear());
+        orderDetail.setTypeId(product.getTypeId());
+        orderDetail.setTypeName(product.getTypeName());
+        orderDetail.setCategoryId(product.getCategoryId());
+        orderDetail.setCategoryName(product.getCategoryName());
+        orderDetail.setCount(productImport.getCount());
+        orderDetail.setPreOutCount(productImport.getPreOutCount());
+        return orderDetail;
     }
 
 

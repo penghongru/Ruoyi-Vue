@@ -8,9 +8,11 @@ import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
-import com.ruoyi.common.utils.bean.BeanUtils;
 import com.ruoyi.common.utils.poi.ExcelUtil;
-import com.ruoyi.order.domain.*;
+import com.ruoyi.order.domain.OrderProductImport;
+import com.ruoyi.order.domain.Purchase;
+import com.ruoyi.order.domain.PurchaseImport;
+import com.ruoyi.order.domain.PurchaseProductImport;
 import com.ruoyi.order.service.IPurchaseService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -22,7 +24,9 @@ import javax.servlet.http.HttpServletResponse;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
 
 /**
  * 采购单Controller
@@ -71,6 +75,23 @@ public class PurchaseController extends BaseController {
     public void importProductTemplate(HttpServletResponse response) {
         ExcelUtil<PurchaseImport> util = new ExcelUtil<PurchaseImport>(PurchaseImport.class);
         util.exportExcel(response, new ArrayList<>(), "采购单导入模版");
+    }
+
+    @ApiOperation("导入采购单产品列表")
+    @PostMapping("/product/import")
+    public AjaxResult importPurchaseProduct(@RequestParam String filePath) throws IOException {
+        String fileUrl = RuoYiConfig.getProfile() + filePath.replace("/profile", "");
+        File file = new File(fileUrl);
+        ExcelUtil<PurchaseProductImport> util = new ExcelUtil<>(PurchaseProductImport.class);
+        List<PurchaseProductImport> importList = util.importExcel(Files.newInputStream(file.toPath()));
+        return AjaxResult.success(purchaseService.reactProductImportData(importList));
+    }
+
+    @ApiOperation("导入采购单产品列表模版")
+    @PostMapping("/product/import/template")
+    public void importPurchaseProductTemplate(HttpServletResponse response) {
+        ExcelUtil<PurchaseProductImport> util = new ExcelUtil<PurchaseProductImport>(PurchaseProductImport.class);
+        util.exportExcel(response, new ArrayList<>(), "采购单产品导入模版");
     }
 
     @ApiOperation("获取采购单详细信息")

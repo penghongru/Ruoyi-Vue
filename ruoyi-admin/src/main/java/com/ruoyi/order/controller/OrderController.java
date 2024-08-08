@@ -8,13 +8,10 @@ import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
-import com.ruoyi.common.utils.bean.BeanUtils;
 import com.ruoyi.common.utils.poi.ExcelUtil;
-import com.ruoyi.doc.domain.Product;
-import com.ruoyi.doc.domain.ProductImport;
 import com.ruoyi.order.domain.Order;
-import com.ruoyi.order.domain.OrderDetail;
 import com.ruoyi.order.domain.OrderImport;
+import com.ruoyi.order.domain.OrderProductImport;
 import com.ruoyi.order.service.IOrderService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -27,7 +24,6 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.util.*;
-import java.util.stream.Collectors;
 
 /**
  * 订单Controller
@@ -76,6 +72,23 @@ public class OrderController extends BaseController {
     public void importProductTemplate(HttpServletResponse response) {
         ExcelUtil<OrderImport> util = new ExcelUtil<OrderImport>(OrderImport.class);
         util.exportExcel(response, new ArrayList<>(), "订单导入模版");
+    }
+
+    @ApiOperation("导入订单产品列表")
+    @PostMapping("/product/import")
+    public AjaxResult importOrderProduct(@RequestParam String filePath) throws IOException {
+        String fileUrl = RuoYiConfig.getProfile() + filePath.replace("/profile", "");
+        File file = new File(fileUrl);
+        ExcelUtil<OrderProductImport> util = new ExcelUtil<>(OrderProductImport.class);
+        List<OrderProductImport> importList = util.importExcel(Files.newInputStream(file.toPath()));
+        return AjaxResult.success(orderService.reactProductImportData(importList));
+    }
+
+    @ApiOperation("导入商品订单产品列表模版")
+    @PostMapping("/product/import/template")
+    public void importOrderProductTemplate(HttpServletResponse response) {
+        ExcelUtil<OrderProductImport> util = new ExcelUtil<OrderProductImport>(OrderProductImport.class);
+        util.exportExcel(response, new ArrayList<>(), "订单商品导入模版");
     }
 
     @ApiOperation("获取订单详细信息")

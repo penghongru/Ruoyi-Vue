@@ -7,10 +7,7 @@ import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.bean.BeanUtils;
 import com.ruoyi.doc.domain.Product;
 import com.ruoyi.doc.domain.Store;
-import com.ruoyi.storage.domain.Packing;
-import com.ruoyi.storage.domain.PackingDetail;
-import com.ruoyi.storage.domain.PackingImport;
-import com.ruoyi.storage.domain.Storehouse;
+import com.ruoyi.storage.domain.*;
 import com.ruoyi.storage.mapper.PackingMapper;
 import com.ruoyi.storage.service.IPackingService;
 import org.springframework.stereotype.Service;
@@ -21,6 +18,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * 装箱Service业务层处理
@@ -154,22 +152,33 @@ public class PackingServiceImpl implements IPackingService {
                 packing.setPackingDetailList(new ArrayList<>());
                 packingMap.put(packing.getPackingNo(), packing);
             }
-            PackingDetail packingDetail = new PackingDetail();
-            Product product = importService.getProductBySerialNo(packingImport.getProductNo(), packingImport.getStoreSku(), packingImport.getSku(), packingImport.getJan());
-            packingDetail.setProductId(product.getId());
-            packingDetail.setStoreSku(product.getStoreSku());
-            packingDetail.setSku(product.getSku());
-            packingDetail.setJan(product.getJan());
-            packingDetail.setUnitPrice(product.getUnitPrice());
-            packingDetail.setYear(product.getYear());
-            packingDetail.setTypeId(product.getTypeId());
-            packingDetail.setTypeName(product.getTypeName());
-            packingDetail.setCategoryId(product.getCategoryId());
-            packingDetail.setCategoryName(product.getCategoryName());
-            packingDetail.setCount(packingImport.getCount());
-            packing.getPackingDetailList().add(packingDetail);
+            packing.getPackingDetailList().add(reactDetail(packingImport));
         }
         return new ArrayList<>(packingMap.values());
+    }
+
+    @Override
+    public List<PackingDetail> reactProductImportData(List<PackingProductImport> importList) {
+        return StreamUtil.of(importList)
+                .map(this::reactDetail)
+                .collect(Collectors.toList());
+    }
+
+    private PackingDetail reactDetail(PackingProductImport packingProductImport) {
+        PackingDetail packingDetail = new PackingDetail();
+        Product product = importService.getProductBySerialNo(packingProductImport.getProductNo(), packingProductImport.getStoreSku(), packingProductImport.getSku(), packingProductImport.getJan());
+        packingDetail.setProductId(product.getId());
+        packingDetail.setStoreSku(product.getStoreSku());
+        packingDetail.setSku(product.getSku());
+        packingDetail.setJan(product.getJan());
+        packingDetail.setUnitPrice(product.getUnitPrice());
+        packingDetail.setYear(product.getYear());
+        packingDetail.setTypeId(product.getTypeId());
+        packingDetail.setTypeName(product.getTypeName());
+        packingDetail.setCategoryId(product.getCategoryId());
+        packingDetail.setCategoryName(product.getCategoryName());
+        packingDetail.setCount(packingProductImport.getCount());
+        return packingDetail;
     }
 
     /**

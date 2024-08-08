@@ -10,10 +10,7 @@ import com.ruoyi.doc.domain.Supplier;
 import com.ruoyi.order.domain.PurchaseDetail;
 import com.ruoyi.order.mapper.PurchaseMapper;
 import com.ruoyi.order.service.CommonService;
-import com.ruoyi.storage.domain.Storage;
-import com.ruoyi.storage.domain.StorageDetail;
-import com.ruoyi.storage.domain.StorageImport;
-import com.ruoyi.storage.domain.Storehouse;
+import com.ruoyi.storage.domain.*;
 import com.ruoyi.storage.mapper.StorageMapper;
 import com.ruoyi.storage.service.IStorageService;
 import org.springframework.stereotype.Service;
@@ -183,22 +180,33 @@ public class StorageServiceImpl implements IStorageService {
                 storage.setSupplierName(supplier.getName());
                 storageMap.put(storage.getStorageNo(), storage);
             }
-            StorageDetail storageDetail = new StorageDetail();
-            Product product = importService.getProductBySerialNo(storageImport.getProductNo(), storageImport.getStoreSku(), storageImport.getSku(), storageImport.getJan());
-            storageDetail.setProductId(product.getId());
-            storageDetail.setStoreSku(product.getStoreSku());
-            storageDetail.setSku(product.getSku());
-            storageDetail.setJan(product.getJan());
-            storageDetail.setUnitPrice(product.getUnitPrice());
-            storageDetail.setYear(product.getYear());
-            storageDetail.setTypeId(product.getTypeId());
-            storageDetail.setTypeName(product.getTypeName());
-            storageDetail.setCategoryId(product.getCategoryId());
-            storageDetail.setCategoryName(product.getCategoryName());
-            storageDetail.setCount(storageImport.getCount());
-            storage.getStorageDetailList().add(storageDetail);
+            storage.getStorageDetailList().add(reactDetail(storageImport));
         }
         return new ArrayList<>(storageMap.values());
+    }
+
+    @Override
+    public List<StorageDetail> reactProductImportData(List<StorageProductImport> importList) {
+        return StreamUtil.of(importList)
+                .map(this::reactDetail)
+                .collect(Collectors.toList());
+    }
+
+    private StorageDetail reactDetail(StorageProductImport storageProductImport) {
+        StorageDetail storageDetail = new StorageDetail();
+        Product product = importService.getProductBySerialNo(storageProductImport.getProductNo(), storageProductImport.getStoreSku(), storageProductImport.getSku(), storageProductImport.getJan());
+        storageDetail.setProductId(product.getId());
+        storageDetail.setStoreSku(product.getStoreSku());
+        storageDetail.setSku(product.getSku());
+        storageDetail.setJan(product.getJan());
+        storageDetail.setUnitPrice(product.getUnitPrice());
+        storageDetail.setYear(product.getYear());
+        storageDetail.setTypeId(product.getTypeId());
+        storageDetail.setTypeName(product.getTypeName());
+        storageDetail.setCategoryId(product.getCategoryId());
+        storageDetail.setCategoryName(product.getCategoryName());
+        storageDetail.setCount(storageProductImport.getCount());
+        return storageDetail;
     }
 
     /**

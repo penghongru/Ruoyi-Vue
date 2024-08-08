@@ -1,7 +1,9 @@
 package com.ruoyi.storage.service;
 
 import com.ruoyi.storage.domain.Returned;
+import com.ruoyi.storage.domain.ReturnedDetail;
 import com.ruoyi.storage.domain.ReturnedImport;
+import com.ruoyi.storage.domain.ReturnedProductImport;
 
 import java.util.List;
 
@@ -77,4 +79,6 @@ public interface IReturnedService {
     int deleteReturnedById(Long id);
 
     List<Returned> reactImportData(List<ReturnedImport> importList);
+
+    List<ReturnedDetail> reactReturnImportData(List<ReturnedProductImport> importList);
 }
