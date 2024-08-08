@@ -87,9 +87,14 @@
 							</uni-col>
 							<uni-col :span="24">
 								<div style="display: flex;flex-direction: column;align-items: center;">
-									<span style="
+									<div style="
 									font-size: 14px;
-									color: gray;">{{player.playerName}}</span>
+									overflow: hidden;
+									-webkit-line-clamp: 1;
+									text-overflow: ellipsis;
+									display: -webkit-box;
+									-webkit-box-orient: vertical; 
+									color: gray;">{{player.playerName}}</div>
 								</div>
 							</uni-col>
 							<uni-col :span="24">
@@ -211,7 +216,7 @@
 		onLoad() {
 			const searchParams = new URLSearchParams(window.location.search);
 			const code = searchParams.get('code');
-			parseCode(code,window.location.href,() => {
+			parseCode(code, window.location.href, () => {
 				this.ensureUserLoggedIn();
 			});
 			const noteId = searchParams.get('noteId');
@@ -255,7 +260,7 @@
 				})
 			},
 			ensureUserLoggedIn() {
-				checkLogin(window.location.href,() => {
+				checkLogin(window.location.href, () => {
 					this.initUserInfo();
 					this.loadVotingInformation();
 				})

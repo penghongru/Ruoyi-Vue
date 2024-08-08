@@ -50,6 +50,9 @@
         where player_id = #{player.playerId}
           and note_id = #{player.noteId}
     </select>
+    <select id="sumPlayerFakeNote" parameterType="Long"  resultType="java.lang.Double">
+        select sum(fake_note) from tn_player where note_id = #{noteId} and status = '0'
+    </select>
 
     <insert id="insertPlayer" parameterType="Player" useGeneratedKeys="true" keyProperty="playerId">
         insert into tn_player

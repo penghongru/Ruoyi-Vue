@@ -117,15 +117,6 @@ public class PlayerServiceImpl implements IPlayerService {
      */
     @Override
     public int updatePlayer(Player player) {
-        Player oldData = playerMapper.selectPlayerByPlayerId(player.getPlayerId());
-        if (Double.compare(oldData.getFakeNote(), player.getFakeNote()) != 0) {
-            String noteFakeCacheKey = String.format(Constants.NOTE_FAKE_NOTE, player.getNoteId());
-            Double fakeNote = redisCache.getCacheObjectOrDefault(noteFakeCacheKey, 0.0);
-            if (fakeNote == null) {
-                fakeNote = 0.0;
-            }
-            redisCache.setCacheObject(noteFakeCacheKey, fakeNote + (player.getFakeNote() - oldData.getFakeNote()));
-        }
         return playerMapper.updatePlayer(player);
     }
 

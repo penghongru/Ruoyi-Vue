@@ -1,31 +1,26 @@
 package com.ruoyi.business.service.impl;
 
-import java.util.Date;
-import java.util.List;
-import java.util.stream.Collectors;
-
 import com.alibaba.fastjson2.JSONObject;
+import com.ruoyi.business.domain.Note;
 import com.ruoyi.business.domain.NoteQuery;
-import com.ruoyi.business.domain.NoteRecord;
-import com.ruoyi.business.domain.Player;
 import com.ruoyi.business.domain.wrapper.NoteWrapper;
-import com.ruoyi.business.mapper.NoteRecordMapper;
+import com.ruoyi.business.mapper.NoteMapper;
 import com.ruoyi.business.mapper.PlayerMapper;
+import com.ruoyi.business.service.INoteService;
 import com.ruoyi.common.constant.Constants;
 import com.ruoyi.common.core.redis.RedisCache;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.framework.web.domain.PublicSettle;
 import com.ruoyi.system.service.ISysConfigService;
-import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
-import com.ruoyi.common.utils.StreamUtil;
-import com.ruoyi.business.mapper.NoteMapper;
-import com.ruoyi.business.domain.Note;
-import com.ruoyi.business.service.INoteService;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-
-import org.springframework.transaction.annotation.Transactional;
+import java.util.Date;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 /**
  * 投票Service业务层处理
@@ -41,6 +36,8 @@ public class NoteServiceImpl implements INoteService {
     private RedisCache redisCache;
     @Resource
     private ISysConfigService configService;
+    @Resource
+    private PlayerMapper playerMapper;
 
 
     public PublicSettle getPublicSettle() {
@@ -62,12 +59,13 @@ public class NoteServiceImpl implements INoteService {
         NoteWrapper wrapper = new NoteWrapper(note);
         PublicSettle publicSettle = getPublicSettle();
         String todayStr = DateUtils.parseDateToStr("yyyy-MM-dd", new Date());
-        wrapper.setTotalRealNote(redisCache.getCacheObjectOrDefault(String.format(Constants.NOTE_REAL_NOTE, wrapper.getNoteId()),0L));
-        wrapper.setTotalDiamond(redisCache.getCacheObjectOrDefault(String.format(Constants.NOTE_TOTAL_DIAMOND, wrapper.getNoteId()),0L));
-        wrapper.setTodayCash(redisCache.getCacheObjectOrDefault(String.format(Constants.NOTE_TODAY_DIAMOND, wrapper.getNoteId(), todayStr),0L));
-        wrapper.setTodayNote(redisCache.getCacheObjectOrDefault(String.format(Constants.NOTE_TODAY_NOTE, wrapper.getNoteId(), todayStr),0L));
+        wrapper.setTotalRealNote(redisCache.getCacheObjectOrDefault(String.format(Constants.NOTE_REAL_NOTE, wrapper.getNoteId()), 0L));
+        wrapper.setTotalDiamond(redisCache.getCacheObjectOrDefault(String.format(Constants.NOTE_TOTAL_DIAMOND, wrapper.getNoteId()), 0L));
+        wrapper.setTodayCash(redisCache.getCacheObjectOrDefault(String.format(Constants.NOTE_TODAY_DIAMOND, wrapper.getNoteId(), todayStr), 0L));
+        wrapper.setTodayNote(redisCache.getCacheObjectOrDefault(String.format(Constants.NOTE_TODAY_NOTE, wrapper.getNoteId(), todayStr), 0L));
+        Double fakeNote = playerMapper.sumPlayerFakeNote(wrapper.getNoteId());
         wrapper.setTotalNote(
-                (Double) redisCache.getCacheObjectOrDefault(String.format(Constants.NOTE_FAKE_NOTE, wrapper.getNoteId()),0.0)
+                Optional.ofNullable(fakeNote).orElse(0.0)
                         +
                         wrapper.getTotalRealNote()
                         +
