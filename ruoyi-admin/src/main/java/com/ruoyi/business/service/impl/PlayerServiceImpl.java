@@ -12,8 +12,10 @@ import com.ruoyi.business.schedule.AutoService;
 import com.ruoyi.business.service.IPlayerService;
 import com.ruoyi.common.constant.Constants;
 import com.ruoyi.common.core.redis.RedisCache;
+import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.system.service.ISysConfigService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.Resource;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -88,6 +91,11 @@ public class PlayerServiceImpl implements IPlayerService {
      */
     @Override
     public int insertPlayer(PlayerInsert player) {
+        playerCheck(player);
+        return playerMapper.insertPlayer(player);
+    }
+
+    public void playerCheck(PlayerInsert player) {
         Note note = noteMapper.selectNoteByNoteId(player.getNoteId());
         if ("1".equals(note.getNeedSure()) && "1".equals(player.getInsertType())) {
             player.setStatus("4");
@@ -98,7 +106,13 @@ public class PlayerServiceImpl implements IPlayerService {
         playerQuery.setNoteId(note.getNoteId());
         List<Player> players = playerMapper.selectPlayerList(playerQuery);
         player.setPlayerNo(String.valueOf(Optional.of(players).map(List::size).orElse(0) + 1));
-        return playerMapper.insertPlayer(player);
+        String currentContract = player.getContract();
+        if (StringUtils.isNotEmpty(currentContract) && StreamUtil.of(players)
+                .map(Player::getContract)
+                .filter(Objects::nonNull)
+                .anyMatch(contract -> contract.equals(currentContract))) {
+            throw new ServiceException("当前投片中存在相同联系人的选手");
+        }
     }
 
     @Transactional

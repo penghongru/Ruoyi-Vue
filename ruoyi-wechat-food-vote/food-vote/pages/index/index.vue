@@ -343,7 +343,7 @@
 					return;
 				}
 				let playerList = this.playerList.filter(item =>
-					item.playerId.toString() === searchValue || item.playerName === searchValue
+					item.playerNo.toString() === searchValue || item.playerName === searchValue
 				);
 				if (playerList.length === 0) {
 					return uni.showToast({
