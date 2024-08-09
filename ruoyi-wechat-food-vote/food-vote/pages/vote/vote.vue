@@ -17,7 +17,7 @@
 			<view class="Statistics">
 				<uni-row :gutter="20" style="padding-top: 2vh;">
 					<uni-col :span="8">
-						<span class="typefaceFont">{{playerData.playerId}}</span>
+						<span class="typefaceFont">{{playerData.playerNo}}</span>
 						<br>
 						<span class="typeface">编号</span>
 					</uni-col>
@@ -27,7 +27,7 @@
 						<span class="typeface">票数</span>
 					</uni-col>
 					<uni-col :span="8">
-						<span class="typefaceFont">{{PlayerProfile.ranking}}</span>
+						<span class="typefaceFont">{{dataObject.rank}}</span>
 						<br>
 						<span class="typeface">排名</span>
 					</uni-col>
@@ -204,9 +204,6 @@
 		onLoad(options) {
 			const searchParams = new URLSearchParams(window.location.search);
 			const code = searchParams.get('code');
-			parseCode(code, window.location.href, () => {
-				this.votelist(this.dataObject)
-			});
 			console.log('options', options);
 			uni.setStorageSync('noteId', options.noteId);
 			this.dataObject = {
@@ -214,6 +211,11 @@
 				playerId: options.playerId,
 				customerId: options.customerId,
 			}
+			this.dataObject.rank = options.rank;
+			console.log('rank',this.dataObject.rank)
+			parseCode(code, window.location.href, () => {
+				this.votelist(this.dataObject)
+			});
 		},
 		onShow() {
 			checkLogin(window.location.href, () => {

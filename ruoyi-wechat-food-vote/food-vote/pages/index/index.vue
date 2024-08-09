@@ -366,7 +366,7 @@
 				}
 				uni.navigateTo({
 					url: "/pages/vote/vote?noteId=" + player.noteId + '&playerId=' + player.playerId +
-						'&customerId=' + this.userInfo.userId,
+						'&customerId=' + this.userInfo.userId + '&rank=' + player.ranking,
 				});
 			},
 			formatRichText(html) { // 富文本内容格式化
