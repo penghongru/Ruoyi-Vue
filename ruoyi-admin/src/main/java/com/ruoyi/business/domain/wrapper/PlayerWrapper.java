@@ -23,6 +23,7 @@ public class PlayerWrapper extends Player {
 
     private String payStatus;
     private Date payDate;
+    private Long payDiamond;
 
     public String getPayStatus() {
         return payStatus;
@@ -64,4 +65,11 @@ public class PlayerWrapper extends Player {
         this.todayDiamond = todayDiamond;
     }
 
+    public Long getPayDiamond() {
+        return payDiamond;
+    }
+
+    public void setPayDiamond(Long payDiamond) {
+        this.payDiamond = payDiamond;
+    }
 }

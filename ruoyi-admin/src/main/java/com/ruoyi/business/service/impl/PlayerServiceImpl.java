@@ -66,6 +66,7 @@ public class PlayerServiceImpl implements IPlayerService {
         if (record != null) {
             wrapper.setPayStatus(record.getStatus());
             wrapper.setPayDate(record.getCreateTime());
+            wrapper.setPayDiamond(record.getDiamondCount());
         }
         wrapper.setRealNote(redisCache.getCacheObjectOrDefault(String.format(Constants.PLAYER_REAL_NOTE, wrapper.getNoteId(), wrapper.getPlayerId()), 0L));
         wrapper.setTotalDiamond(redisCache.getCacheObjectOrDefault(String.format(Constants.PLAYER_TOTAL_DIAMOND, wrapper.getNoteId(), wrapper.getPlayerId()), 0L));
