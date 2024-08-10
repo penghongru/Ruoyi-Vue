@@ -25,6 +25,7 @@ export default {
     },
     onSelectResponse(row) {
       this.callback(row);
+      this.open = false;
     }
   }
 
