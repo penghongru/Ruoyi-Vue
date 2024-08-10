@@ -1,11 +1,10 @@
 <template>
-
   <el-dialog title="选择数据" :visible.sync="dialog.open" width="80vw" append-to-body>
     <user :single-select="true" @onSingleSelect="onSelectResponse"/>
   </el-dialog>
 </template>
-<script>
 
+<script>
 import User from "@/views/system/user/index.vue";
 
 export default {
@@ -15,20 +14,20 @@ export default {
       dialog: {
         open: false,
       },
-      callback:null,
+      callback: null,
     }
   },
   methods: {
     startSelectUser(callback) {
+      console.log('进入选择')
       this.callback = callback;
-      this.open = true;
+      this.dialog.open = true;
     },
     onSelectResponse(row) {
       this.callback(row);
-      this.open = false;
+      this.dialog.open = false;
     }
-  }
-
+  },
 }
 </script>
 <style scoped lang="scss">
