@@ -1,5 +1,6 @@
 package com.ruoyi.framework.web.service;
 
+import com.alibaba.fastjson2.JSONObject;
 import com.google.common.collect.ImmutableMap;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.StringUtils;
@@ -31,11 +32,12 @@ public class WxService {
      */
     public WxWebAccessTokenResponse getAccessTokenByWebCode(String code) {
         String url = "https://api.weixin.qq.com/sns/oauth2/access_token?appid={appId}&secret={appSecret}&code={code}&grant_type=authorization_code";
-        return restTemplate.getForObject(url, WxWebAccessTokenResponse.class, ImmutableMap.of(
+        String result = restTemplate.getForObject(url, String.class, ImmutableMap.of(
                 "appId", wxAppId,
                 "appSecret", wxAppSecret,
                 "code", code
         ));
+        return JSONObject.parseObject(result, WxWebAccessTokenResponse.class);
     }
 
     /**
@@ -46,10 +48,11 @@ public class WxService {
      */
     public WxWebUserInfoResponse getWxWebUserInfoByWebAccessToken(WxWebAccessTokenResponse response) {
         String url = "https://api.weixin.qq.com/sns/userinfo?access_token={accessToken}&openid={openId}&lang=zh_CN";
-        return restTemplate.getForObject(url, WxWebUserInfoResponse.class, ImmutableMap.of(
+        String result = restTemplate.getForObject(url, String.class, ImmutableMap.of(
                 "accessToken", response.getAccessToken(),
                 "openId", response.getOpenId()
         ));
+        return JSONObject.parseObject(result, WxWebUserInfoResponse.class);
     }
 
     /**
@@ -73,11 +76,12 @@ public class WxService {
 
     public WxProgramSessionResponse getSessionByProgramCode(String code) {
         String url = "https://api.weixin.qq.com/sns/jscode2session?appid={appId}&secret={appSecret}&js_code={code}&grant_type=authorization_code";
-        return restTemplate.getForObject(url, WxProgramSessionResponse.class, ImmutableMap.of(
+        String result = restTemplate.getForObject(url, String.class, ImmutableMap.of(
                 "appId", wxAppId,
                 "appSecret", wxAppSecret,
                 "code", code
         ));
+        return JSONObject.parseObject(result, WxProgramSessionResponse.class);
 
     }
 
