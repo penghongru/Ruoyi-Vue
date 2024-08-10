@@ -73,6 +73,22 @@ public class WxService {
         return infoByAccessToken;
     }
 
+    /**
+     * 方法整合, 一次通过微信网页授权码获取用户信息
+     *
+     * @param code 网页授权码
+     * @return 用户信息
+     */
+    public WxWebUserInfoResponse getWxWebUserInfoBySliceWebCode(String code) {
+        WxWebAccessTokenResponse tokenByWebCode = getAccessTokenByWebCode(code);
+        if (StringUtils.isNotEmpty(tokenByWebCode.getErrorCode())) {
+            throw new ServiceException(String.format("获取accessToken失败: errorCode: %s, errorMsg: %s", tokenByWebCode.getErrorCode(), tokenByWebCode.getErrorMsg()));
+        }
+        WxWebUserInfoResponse infoByAccessToken =  new WxWebUserInfoResponse();
+        infoByAccessToken.setOpenId(tokenByWebCode.getOpenId());
+        return infoByAccessToken;
+    }
+
 
     public WxProgramSessionResponse getSessionByProgramCode(String code) {
         String url = "https://api.weixin.qq.com/sns/jscode2session?appid={appId}&secret={appSecret}&js_code={code}&grant_type=authorization_code";
