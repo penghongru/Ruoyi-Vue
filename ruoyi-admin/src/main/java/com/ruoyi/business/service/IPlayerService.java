@@ -18,7 +18,7 @@ public interface IPlayerService {
      * @param playerId 选手主键
      * @return 选手
      */
-    Player selectPlayerByPlayerId(Long playerId);
+    PlayerWrapper selectPlayerByPlayerId(Long playerId);
 
     PlayerWrapper wrapper(Player player);
 

@@ -22,7 +22,7 @@
 						<span class="typeface">编号</span>
 					</uni-col>
 					<uni-col :span="8">
-						<span class="typefaceFont">{{playerData.fakeNote}}</span>
+						<span class="typefaceFont">{{playerData.fakeNote + playerData.realNote}}</span>
 						<br>
 						<span class="typeface">票数</span>
 					</uni-col>

@@ -300,7 +300,6 @@
 							}
 							setShareData(shareData);
 							getPlayerList(noteId).then(resPlayer => {
-								console.log("resPlayer", resPlayer)
 								this.processPlayers(resPlayer.rows);
 							})
 						}
@@ -320,7 +319,7 @@
 			},
 			processPlayers(players) {
 				let totalVotes = 0;
-				let playerList = players.sort((a, b) => (b.fakeNote + b.realNote) - (a.fakeNote + b.realNote));
+				let playerList = players.sort((a, b) => (b.fakeNote + b.realNote) - (a.fakeNote + a.realNote));
 				playerList = playerList.filter(item => '4' !== item.status)
 				for (let i = 0; i < playerList.length; i++) {
 					if (!isNaN(playerList[i].fakeNote)) { // 确保fakeNote是数字
@@ -329,6 +328,7 @@
 						playerList[i].ranking = i + 1;
 					}
 				}
+				console.log("playerList", playerList)
 				this.totalVotes = totalVotes;
 				this.playersNumber = playerList.length;
 				var new_arr = playerList.filter(item => item.status !== '4');

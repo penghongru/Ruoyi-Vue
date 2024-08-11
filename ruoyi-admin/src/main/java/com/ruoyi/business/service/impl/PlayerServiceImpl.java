@@ -54,8 +54,8 @@ public class PlayerServiceImpl implements IPlayerService {
      * @return 选手
      */
     @Override
-    public Player selectPlayerByPlayerId(Long playerId) {
-        return playerMapper.selectPlayerByPlayerId(playerId);
+    public PlayerWrapper selectPlayerByPlayerId(Long playerId) {
+        return this.wrapper(playerMapper.selectPlayerByPlayerId(playerId));
     }
 
 

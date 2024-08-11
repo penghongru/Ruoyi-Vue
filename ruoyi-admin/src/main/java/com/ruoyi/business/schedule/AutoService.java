@@ -64,4 +64,15 @@ public class AutoService {
     }
 
 
+    public static void main(String[] args) {
+        double increaseUnit = 1.12;
+        double fakeNote = 100.0;
+        int randomUint = 10;
+        AutoService autoService = new AutoService();
+        for (int i = 0; i < 36; i++) {
+            fakeNote = autoService.increaseFakeNote(increaseUnit, fakeNote, randomUint);
+        }
+        System.out.println("fakeNote: " + fakeNote * 50);
+    }
+
 }
