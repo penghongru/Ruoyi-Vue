@@ -76,8 +76,8 @@ public class NoteController extends BaseController {
                 .anyMatch("录单员"::equals)) {
             note.setRecordName(getLoginUser().getUser().getNickName());
         }
-        List<NoteWrapper> list = noteService.selectNoteList(note);
-        return getDataTable(list);
+        List<Note> list = noteService.selectNoteList(note);
+        return getDataTableWrapper(list,noteService::wrapper);
     }
 
     @ApiOperation("导出投票列表")
@@ -85,8 +85,8 @@ public class NoteController extends BaseController {
     @Log(title = "投票", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, NoteQuery note) {
-        List<NoteWrapper> list = noteService.selectNoteList(note);
-        ExcelUtil<NoteWrapper> util = new ExcelUtil<NoteWrapper>(NoteWrapper.class);
+        List<Note> list = noteService.selectNoteList(note);
+        ExcelUtil<Note> util = new ExcelUtil<Note>(Note.class);
         util.exportExcel(response, list, "投票数据");
     }
 

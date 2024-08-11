@@ -21,13 +21,15 @@ public interface INoteService {
      */
     NoteWrapper selectNoteByNoteId(Long noteId);
 
+    NoteWrapper wrapper(Note note);
+
     /**
      * 查询投票列表
      *
      * @param note 投票
      * @return 投票集合
      */
-    List<NoteWrapper> selectNoteList(NoteQuery note);
+    List<Note> selectNoteList(NoteQuery note);
 
     /**
      * 新增投票

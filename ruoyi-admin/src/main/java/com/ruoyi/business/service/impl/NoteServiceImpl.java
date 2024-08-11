@@ -55,6 +55,7 @@ public class NoteServiceImpl implements INoteService {
         return wrapper(noteMapper.selectNoteByNoteId(noteId));
     }
 
+    @Override
     public NoteWrapper wrapper(Note note) {
         NoteWrapper wrapper = new NoteWrapper(note);
         PublicSettle publicSettle = getPublicSettle();
@@ -81,10 +82,8 @@ public class NoteServiceImpl implements INoteService {
      * @return 投票
      */
     @Override
-    public List<NoteWrapper> selectNoteList(NoteQuery note) {
-        return StreamUtil.of(noteMapper.selectNoteList(note))
-                .map(this::wrapper)
-                .collect(Collectors.toList());
+    public List<Note> selectNoteList(NoteQuery note) {
+        return noteMapper.selectNoteList(note);
     }
 
     /**
