@@ -22,7 +22,6 @@ import javax.annotation.Resource;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.TimeUnit;
 
 /**
  * 投票记录Service业务层处理
@@ -125,10 +124,9 @@ public class NoteRecordServiceImpl implements INoteRecordService {
         if (userPlayerNoteCount >= note.getPersonOneNoteMaxCount() && noteRecord.getDiamondCount() == null) {
             throw new ServiceException("已达到该选手的投票上限");
         }
-        int timeout = (int) ((note.getNoteEndDate().getTime() - new Date().getTime()) / 1000);
-        redisCache.setCacheObject(userNoteCountKey, userNoteCount + 1, timeout, TimeUnit.SECONDS);
-        redisCache.setCacheObject(userDayNoteCountKey, userDayNoteCount + 1, 1, TimeUnit.DAYS);
-        redisCache.setCacheObject(userPlayerNoteCountKey, userPlayerNoteCount + 1, timeout, TimeUnit.SECONDS);
+        redisCache.setCacheObject(userNoteCountKey, userNoteCount + 1);
+        redisCache.setCacheObject(userDayNoteCountKey, userDayNoteCount + 1 );
+        redisCache.setCacheObject(userPlayerNoteCountKey, userPlayerNoteCount + 1);
     }
 
     private void cachePlayerInfo(NoteRecord noteRecord) {
@@ -155,13 +153,13 @@ public class NoteRecordServiceImpl implements INoteRecordService {
         redisCache.getAndSetCacheLong(realNoteCacheKey, value -> value + noteCount);
         // 缓存选手今日投票数
         String todayNoteCacheKey = String.format(Constants.PLAYER_TODAY_NOTE, noteId, playerId, todayStr);
-        redisCache.getAndSetCacheLong(todayNoteCacheKey, value -> value + noteCount, 1, TimeUnit.DAYS);
+        redisCache.getAndSetCacheLong(todayNoteCacheKey, value -> value + noteCount);
         // 缓存投票真实投票数
         String groupRealNoteCacheKey = String.format(Constants.NOTE_REAL_NOTE, noteId);
         redisCache.getAndSetCacheLong(groupRealNoteCacheKey, value -> value + noteCount);
         // 缓存投票今日投票
         String groupTodayNoteCacheKey = String.format(Constants.NOTE_TODAY_NOTE, noteId, todayStr);
-        redisCache.getAndSetCacheLong(groupTodayNoteCacheKey, value -> value + noteCount, 1, TimeUnit.DAYS);
+        redisCache.getAndSetCacheLong(groupTodayNoteCacheKey, value -> value + noteCount);
     }
 
     private void addDiamond(NoteRecord noteRecord, Long diamondCount) {
@@ -173,7 +171,7 @@ public class NoteRecordServiceImpl implements INoteRecordService {
         Long playerId = noteRecord.getPlayerId();
         // 缓存投票今日钻石
         String groupTodayDiamondCacheKey = String.format(Constants.NOTE_TODAY_DIAMOND, noteId, todayStr);
-        redisCache.getAndSetCacheLong(groupTodayDiamondCacheKey, value -> value + diamondCount, 1, TimeUnit.DAYS);
+        redisCache.getAndSetCacheLong(groupTodayDiamondCacheKey, value -> value + diamondCount);
         // 缓存投票总钻石数
         String groupTotalDiamondCacheKey = String.format(Constants.NOTE_TOTAL_DIAMOND, noteId);
         redisCache.getAndSetCacheLong(groupTotalDiamondCacheKey, value -> value + diamondCount);
@@ -181,7 +179,7 @@ public class NoteRecordServiceImpl implements INoteRecordService {
         String totalDiamondCacheKey = String.format(Constants.PLAYER_TOTAL_DIAMOND, noteId, playerId);
         redisCache.getAndSetCacheLong(totalDiamondCacheKey, value -> value + diamondCount);
         String todayDiamondCacheKey = String.format(Constants.PLAYER_TODAY_DIAMOND, noteId, playerId, todayStr);
-        redisCache.getAndSetCacheLong(todayDiamondCacheKey, value -> value + diamondCount, 1, TimeUnit.DAYS);
+        redisCache.getAndSetCacheLong(todayDiamondCacheKey, value -> value + diamondCount);
     }
 
     @Transactional
