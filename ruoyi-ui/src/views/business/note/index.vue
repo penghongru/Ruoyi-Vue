@@ -499,7 +499,8 @@
 <script>
 import {addNote, delNote, getNote, listNote, updateNote} from "@/api/business/note";
 import User from "@/views/system/user/index.vue";
-import vueQr from 'vue-qr'
+import vueQr from 'vue-qr';
+import {getConfigKey} from "@/api/system/config";
 import {checkRole} from "@/utils/permission";
 
 export default {
@@ -515,6 +516,7 @@ export default {
   dicts: ['sys_yes_no', 'tn_examine'],
   data() {
     return {
+      host: '',
       downloadData: {
         url: '',
         linkAddress: null,
@@ -621,10 +623,16 @@ export default {
     };
   },
   created() {
+    this.getHost();
     this.getList();
   },
   methods: {
     checkRole,
+    getHost(){
+      getConfigKey('tn_public_host').then(res => {
+        this.host = res.msg;
+      })
+    },
     copyInfo(row) {
       this.copyBoard = row;
       this.copyBoard.noteId = null;
@@ -682,7 +690,6 @@ export default {
         this.loading = false;
       });
     },
-
     timeQuery(actions) {
       if (actions === '1') {
         this.queryParams.dateType = '1'
@@ -886,8 +893,7 @@ export default {
       if (!row || typeof row.noteId !== 'number') {
         return;
       }
-      const host = 'http://app.tongchengnewss.com';
-      const url = `${host}/page/index/index?noteId=${encodeURIComponent(row.noteId)}`;
+      const url = `${this.host}/page/index/index?noteId=${encodeURIComponent(row.noteId)}`;
       this.downloadData.url = url;
       this.downloadData.linkAddress = url;
       this.dialog.selectLink = true;
