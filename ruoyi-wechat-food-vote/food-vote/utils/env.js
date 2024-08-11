@@ -2,7 +2,7 @@
 // 变量可自行添加修改
 export default { //存放变量的容器
 	appid: 'wxa4f0bceb77a32895',
-	baseUrl: 'http://tongchengnewss.com/prod-api'
+	baseUrl: 'http://47.115.57.62:8080'
 	//baseUrl: 'http://localhost:8080'
 	//baseUrl: 'http://47.115.57.62:8080'
 }
