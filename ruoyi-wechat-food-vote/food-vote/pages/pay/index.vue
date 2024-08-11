@@ -164,6 +164,7 @@
 					prePay({
 						wxOpenId: this.userInfo.wxOpenId,
 						payAmount: this.selectDiamond / this.RMB2Diamond,
+						playerName: playerData.playerName,
 					}).then(res => {
 						WeixinJSBridge.invoke('getBrandWCPayRequest', {
 							appId: res.data.appId,

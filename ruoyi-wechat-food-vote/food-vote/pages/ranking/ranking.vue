@@ -12,7 +12,7 @@
 			<view>
 				<uni-list :border="true">
 					<div v-for="(item, index) in playerList" :key="index">
-						<uni-row :gutter="1" style="padding-top: 10px;">
+						<uni-row :gutter="1" style="padding-top: 10px;" @click="onPlayerVote(item)">
 							<uni-col :span="4">
 								<image style="border-radius: 50%;width: 18vw;height: 18vw;" :src="item.face"></image>
 							</uni-col>
@@ -65,9 +65,13 @@
 		listPlayer
 	} from '../../api/player.js';
 	import env from '../../utils/env.js';
+	import {
+		getUserInfo
+	} from '../../api/user.js'
 	export default {
 		data() {
 			return {
+				userInfo: {},
 				playerList: [],
 				avator: '../../static/default_avator.png',
 				MAX_PAGE_SIZE: 100000, // 优化分页大小
@@ -75,9 +79,21 @@
 			}
 		},
 		onShow() {
+			this.initUserInfo();
 			this.loadVotingInformation()
 		},
 		methods: {
+			initUserInfo() {
+				getUserInfo().then(res => {
+					this.userInfo = res.data;
+				})
+			},
+			onPlayerVote(player) {
+				uni.navigateTo({
+					url: "/pages/vote/vote?noteId=" + player.noteId + '&playerId=' + player.playerId +
+						'&customerId=' + this.userInfo.userId + '&rank=' + player.ranking,
+				});
+			},
 			async loadVotingInformation() {
 				const noteId = uni.getStorageSync('noteId');
 				this.notice = uni.getStorageSync('carouselTitle');
