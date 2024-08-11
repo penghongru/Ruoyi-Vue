@@ -18,6 +18,8 @@ import com.ruoyi.system.mapper.SysUserMapper;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.text.DecimalFormat;
+import java.text.NumberFormat;
 import java.time.LocalDate;
 import java.time.temporal.TemporalAdjusters;
 import java.util.*;
@@ -34,6 +36,8 @@ public class IndexService {
     private GwCustomerIncreaseMapper gwCustomerIncreaseMapper;
     @Resource
     private SysUserMapper sysUserMapper;
+
+    private DecimalFormat format = new DecimalFormat("#.00");
 
     public Map<String, Object> info(IndexQuery query) {
         LocalDate today = LocalDate.now();
@@ -115,7 +119,7 @@ public class IndexService {
         return result;
     }
 
-    private double staticsMonthIncreaseData(IndexQuery query, Date start, Date end) {
+    private String staticsMonthIncreaseData(IndexQuery query, Date start, Date end) {
         GwCustomerIncrease increaseQuery = new GwCustomerIncrease();
         increaseQuery.setProvinceName(query.getProvinceName());
         increaseQuery.setAreaName(query.getAreaName());
@@ -123,12 +127,12 @@ public class IndexService {
         increaseQuery.setAudit("2");
         increaseQuery.getParams().put("beginCreateTime", getDayStart(start));
         increaseQuery.getParams().put("endCreateTime", getDayEnd(end));
-        return StreamUtil.of(gwCustomerIncreaseMapper.selectGwCustomerIncreaseList(increaseQuery))
+        return format.format(StreamUtil.of(gwCustomerIncreaseMapper.selectGwCustomerIncreaseList(increaseQuery))
                 .mapToDouble(GwCustomerIncrease::getIncreaseCount)
-                .sum();
+                .sum());
     }
 
-    public double staticsMonthSalesData(IndexQuery query, Date start, Date end) {
+    public String staticsMonthSalesData(IndexQuery query, Date start, Date end) {
         GwIoDetail detailQuery = new GwIoDetail();
         detailQuery.setProvinceName(query.getProvinceName());
         detailQuery.setAreaName(query.getAreaName());
@@ -137,9 +141,9 @@ public class IndexService {
         detailQuery.getParams().put("endCreateTime", getDayEnd(end));
         detailQuery.setAudit("2");
         detailQuery.setType("0");
-        return StreamUtil.of(gwIoDetailMapper.selectGwIoDetailList(detailQuery))
+        return format.format(StreamUtil.of(gwIoDetailMapper.selectGwIoDetailList(detailQuery))
                 .mapToDouble(GwIoDetail::getAmount)
-                .sum();
+                .sum());
     }
 
 
