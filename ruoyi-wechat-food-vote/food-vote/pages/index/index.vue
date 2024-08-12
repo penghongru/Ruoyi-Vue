@@ -75,8 +75,8 @@
 			<view class="voteList">
 				<uni-row :gutter="20">
 					<uni-col v-for="(player,index) in playerList" :key="index" :span="12"
-						style="margin-bottom: 10px;margin-top: 20px;">
-						<uni-row :gutter="0" style="background-color: whitesmoke;">
+						style="margin-bottom: 10px;margin-top: 10px;">
+						<uni-row :gutter="0" style="height: 32vh; background-color: white;">
 							<uni-col :span="24">
 								<view class="shopInformation" @click="onPlayerVote(player,index+1)">
 									<view style="height: 15vh;border-radius: 10px 10px 10px 10px;">
@@ -136,7 +136,8 @@
 	} from '../../utils/verify.js';
 	import {
 		calculateDifference,
-		addTimeToDateString
+		addTimeToDateString,
+		getLocalTime
 	} from '../../utils/time_util.js';
 	import {
 		getVotingInformation,
@@ -214,10 +215,12 @@
 			};
 		},
 		onLoad() {
+			let that = this;
 			const searchParams = new URLSearchParams(window.location.search);
 			const code = searchParams.get('code');
 			parseCode(code, window.location.href, () => {
-				this.ensureUserLoggedIn();
+				that.initUserInfo();
+				that.loadVotingInformation();
 			});
 			const noteId = searchParams.get('noteId');
 			// 增加了对noteIdValue的校验，确保其为安全有效的值
@@ -226,7 +229,11 @@
 			}
 		},
 		onShow() {
-			this.ensureUserLoggedIn();
+			let that = this;
+			checkLogin(window.location.href, () => {
+				that.initUserInfo();
+				that.loadVotingInformation();
+			})
 		},
 		methods: {
 			dialogConfirm() {
@@ -259,12 +266,6 @@
 					this.$refs.alertDialog.open();
 				})
 			},
-			ensureUserLoggedIn() {
-				checkLogin(window.location.href, () => {
-					this.initUserInfo();
-					this.loadVotingInformation();
-				})
-			},
 			loadVotingInformation() {
 				const noteId = uni.getStorageSync('noteId');
 				try {
@@ -279,7 +280,8 @@
 								});
 								return;
 							}
-							var now = new Date();
+							var now = getLocalTime();
+							res.data.noteEndDate = res.data.noteEndDate.replaceAll('-','/')
 							var endDate = new Date(res.data.noteEndDate);
 							if (res.data && Date.parse(now) > Date.parse(endDate)) {
 								uni.navigateTo({
@@ -287,6 +289,9 @@
 								});
 								return;
 							}
+							getPlayerList(noteId).then(resPlayer => {
+								this.processPlayers(resPlayer.rows);
+							})
 							this.noteList = res.data;
 							uni.setStorageSync('carouselTitle', res.data.notice);
 							this.processBanner(res.data.banner);
@@ -299,9 +304,6 @@
 								imgUrl: this.bannerList[0],
 							}
 							setShareData(shareData);
-							getPlayerList(noteId).then(resPlayer => {
-								this.processPlayers(resPlayer.rows);
-							})
 						}
 					})
 				} catch (error) {}

@@ -49,8 +49,8 @@ public class SysLoginController {
     }
 
     @ApiOperation("微信公众号授权登录")
-    @PostMapping("/wx/public/login/{code}")
-    public AjaxResult wxPublicLogin(@ApiParam("微信网页授权码") @PathVariable("code") String code) {
+    @PostMapping("/wx/public/login")
+    public AjaxResult wxPublicLogin(@ApiParam("微信网页授权码") @RequestParam("code") String code) {
         AjaxResult ajax = AjaxResult.success();
         // 生成令牌
         String token = loginService.wxPublicLogin(code);

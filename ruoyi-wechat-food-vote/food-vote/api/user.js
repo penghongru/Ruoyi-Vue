@@ -5,7 +5,7 @@ import request from './../utils/request';
 //微信公众号登录
 export function wxLogin(code) {
 	return request({
-		url: '/wx/public/login/' + code,
+		url: '/wx/public/login?code=' + code,
 		method: 'post'
 	})
 }

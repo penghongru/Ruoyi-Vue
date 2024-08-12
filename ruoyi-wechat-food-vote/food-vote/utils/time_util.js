@@ -75,6 +75,16 @@ export function getSex(idCard) {
 	return sexStr;
 }
 
+export function getLocalTime() {
+    var now = new Date();
+    var year= now.getFullYear();
+    var month=now.getMonth()+1;
+    var date=now.getDate();
+    var hour=(now.getHours()<10)?("0"+now.getHours()):now.getHours();
+    var minute=(now.getMinutes()<10)?("0"+now.getMinutes()):now.getMinutes();
+    var second=(now.getSeconds()<10)?("0"+now.getSeconds()):now.getSeconds();
+    return year+"/"+month+"/"+date +" "+hour+":"+minute+":"+second;
+}
 
 //获取当前时间
 export function getNowDate() {

@@ -17,6 +17,9 @@ let isLogin = false;
 // 检查当前用户是否登录, 若未登录则跳转登录
 export function checkLogin(currentPath, callback) {
 	if (isNull(getToken()) && !isLogin) {
+		currentPath = currentPath.replace('#/','');
+		currentPath =  currentPath.replace(/&?[?&]code=[^&]*/g, '');
+		currentPath =  currentPath.replace(/&[?&]state=[^&]*/g, '');
 		window.location.href =
 			'https://open.weixin.qq.com/connect/oauth2/authorize?appid=' + env.appid +
 			'&redirect_uri=' + encodeURIComponent(currentPath) +
@@ -47,7 +50,6 @@ export function parseCode(code, currentPath, callback) {
 export function setShareData(shareData) {
 	shareData.link = removeURLParam(shareData.link, 'code')
 	wxSign(shareData.link).then(res => {
-		console.log("res", res)
 		if (res.code == 200) {
 			jweixin.config({
 				debug: false, //测试时候用true 能看见wx.config的状态是否是config:ok
