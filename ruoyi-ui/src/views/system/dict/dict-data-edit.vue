@@ -1,6 +1,6 @@
 <template>
   <el-dialog title="字典编辑" :visible.sync="dialog.open" width="80vw" append-to-body>
-    <dict-data :dialog="true" :dict-id="dictId"/>
+    <dict-data ref="dictData" :dialog="true" :dict-id="dictId"/>
   </el-dialog>
 </template>
 <script>
@@ -21,6 +21,7 @@ export default {
   },
   methods: {
     open(dictId) {
+      this.$refs.dictData.refresh(dictId)
       this.dictId = dictId;
       this.dialog.open = true;
     },

@@ -292,6 +292,11 @@ export default {
     this.getTypeList();
   },
   methods: {
+    refresh(id) {
+      this.getType(id);
+      this.getTypeList();
+
+    },
     /** 查询字典类型详细 */
     getType(dictId) {
       getType(dictId).then(response => {
