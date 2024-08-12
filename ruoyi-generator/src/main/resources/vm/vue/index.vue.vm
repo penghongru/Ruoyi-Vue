@@ -171,7 +171,14 @@
       </el-table-column>
     </el-table>
 
+    <el-row :gutter="20" v-if="multipleSelect">
+      <el-col :span="1.5" :offset="22" style="margin-top: 20px">
+        <el-button type="primary" @click="onMultipleSelectSure">确定</el-button>
+      </el-col>
+    </el-row>
+
     <pagination
+        v-if="!multipleSelect"
         v-show="total>0"
         :total="total"
         :page.sync="queryParams.pageNum"
@@ -389,12 +396,17 @@
         type: Boolean,
         default: false,
       },
+      multipleSelect: {
+        type: Boolean,
+        default: false,
+      },
     },
       #if(${dicts} != '')
         dicts: [${dicts}],
       #end
     data() {
       return {
+        selection: [],
         // 遮罩层
         loading: true,
         // 选中数组
@@ -525,6 +537,7 @@
       },
       // 多选框选中数据
       handleSelectionChange(selection) {
+        this.selection = selection;
         this.ids = selection.map(item => item.${pkColumn.javaField})
         this.single = selection.length!==1
         this.multiple = !selection.length
@@ -534,6 +547,12 @@
           return;
         }
         this.$emit('onSingleSelect',row)
+      },
+      onMultipleSelectSure() {
+        if (!this.multipleSelect) {
+          return;
+        }
+        this.$emit('onMultipleSelect', this.selection)
       },
       /** 新增按钮操作 */
       handleAdd() {
