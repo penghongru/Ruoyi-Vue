@@ -138,6 +138,24 @@
         order by create_time desc
         limit 1
     </select>
+    <select id="getPlayerTotalDiamond" resultType="java.lang.Double">
+        select sum(diamond_count)
+        from tn_note_record
+        where note_id = #{noteId}
+          and player_id = #{playerId}
+          and diamond_count &gt; 0
+          and status = '1'
+    </select>
+    <select id="getPlayerTodayDiamond" resultType="java.lang.Double">
+        select sum(diamond_count)
+        from tn_note_record
+        where note_id = #{noteId}
+          and player_id = #{playerId}
+          and create_time &gt; #{startDate}
+          and create_time &lt; #{endDate}
+          and diamond_count &gt; 0
+          and status = '1'
+    </select>
 
     <insert id="insertNoteRecord" parameterType="NoteRecord" useGeneratedKeys="true" keyProperty="recordId">
         insert into tn_note_record

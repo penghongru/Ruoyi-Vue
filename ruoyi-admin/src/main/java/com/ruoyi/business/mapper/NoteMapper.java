@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.ruoyi.business.domain.Note;
 import com.ruoyi.business.domain.NoteQuery;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 投票Mapper接口
@@ -59,4 +60,8 @@ public interface NoteMapper {
      * @return 结果
      */
     int deleteNoteByNoteIds(Long[] noteIds);
+
+    Double getTotalDiamond(@Param("noteId") Long noteId);
+
+    Double getTodayDiamond(@Param("noteId") Long noteId, @Param("startDate") String startDate, @Param("endDate") String endDate);
 }

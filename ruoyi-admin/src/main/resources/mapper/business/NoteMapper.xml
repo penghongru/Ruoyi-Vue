@@ -85,6 +85,17 @@
         <include refid="selectNoteVo"/>
         where note_id = #{noteId}
     </select>
+    <select id="getTotalDiamond" resultType="java.lang.Double">
+        select sum(diamond_count)
+        from tn_note_record
+        where note_id = #{noteId}
+          and diamond_count &gt; 0
+          and status = '1'
+    </select>
+    <select id="getTodayDiamond" resultType="java.lang.Double">
+        select sum(diamond_count) from tn_note_record where note_id = #{noteId} and create_time &gt; #{startDate} and create_time &lt; #{endDate} and diamond_count &gt; 0
+                                                        and status = '1'
+    </select>
 
     <insert id="insertNote" parameterType="Note" useGeneratedKeys="true" keyProperty="noteId">
         insert into tn_note

@@ -61,8 +61,8 @@ public class NoteServiceImpl implements INoteService {
         PublicSettle publicSettle = getPublicSettle();
         String todayStr = DateUtils.parseDateToStr("yyyy-MM-dd", new Date());
         wrapper.setTotalRealNote(redisCache.getCacheObjectOrDefault(String.format(Constants.NOTE_REAL_NOTE, wrapper.getNoteId()), 0L));
-        wrapper.setTotalDiamond(redisCache.getCacheObjectOrDefault(String.format(Constants.NOTE_TOTAL_DIAMOND, wrapper.getNoteId()), 0L));
-        wrapper.setTodayCash(redisCache.getCacheObjectOrDefault(String.format(Constants.NOTE_TODAY_DIAMOND, wrapper.getNoteId(), todayStr), 0L));
+        wrapper.setTotalDiamond(Optional.ofNullable(noteMapper.getTotalDiamond(note.getNoteId())).orElse(0.0));
+        wrapper.setTodayCash(Optional.ofNullable(noteMapper.getTodayDiamond(note.getNoteId(),todayStr + " 00:00:00",todayStr + "23:59:59")).orElse(0.0));
         wrapper.setTodayNote(redisCache.getCacheObjectOrDefault(String.format(Constants.NOTE_TODAY_NOTE, wrapper.getNoteId(), todayStr), 0L));
         Double fakeNote = playerMapper.sumPlayerFakeNote(wrapper.getNoteId());
         wrapper.setTotalNote(

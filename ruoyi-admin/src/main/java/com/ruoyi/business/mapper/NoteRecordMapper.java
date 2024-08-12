@@ -1,11 +1,11 @@
 package com.ruoyi.business.mapper;
 
-import java.util.List;
-
 import com.ruoyi.business.domain.BusinessStatistic;
 import com.ruoyi.business.domain.NoteRecord;
 import com.ruoyi.business.domain.RecordStatistic;
 import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
 
 /**
  * 投票记录Mapper接口
@@ -69,7 +69,7 @@ public interface NoteRecordMapper {
     Double statisticTotalReceive();
 
 
-    Double statisticTodayReceive(@Param("start") String start,@Param("end") String end);
+    Double statisticTodayReceive(@Param("start") String start, @Param("end") String end);
 
     List<BusinessStatistic> statisticBusiness();
 
@@ -78,4 +78,8 @@ public interface NoteRecordMapper {
     Double sumTotalReceive(NoteRecord noteRecord);
 
     NoteRecord selectLastPayRecord(@Param("noteId") Long noteId, @Param("playerId") Long playerId);
+
+    Double getPlayerTotalDiamond(@Param("noteId") Long noteId, @Param("playerId") Long playerId);
+
+    Double getPlayerTodayDiamond(@Param("noteId") Long noteId, @Param("playerId") Long playerId, @Param("startDate") String startDate, @Param("endDate") String endDate);
 }
