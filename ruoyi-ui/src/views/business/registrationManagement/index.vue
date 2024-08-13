@@ -125,7 +125,7 @@
             <div>{{ scope.row.playerName }}</div>
             <div style="display: flex;flex-direction: row;" v-if="scope.row.payStatus !== null">
               <dict-tag :options="dict.type.tn_yes_no" :value="scope.row.payStatus"/>
-              <el-tag type="success" style="margin-left: 10px">{{ scope.row.payDiamond}}</el-tag>
+              <el-tag type="success" style="margin-left: 10px">{{ scope.row.payDiamond }}</el-tag>
               <el-tag type="warning" style="margin-left: 10px">{{ parseTime(scope.row.payDate, '{h}:{i}') }}</el-tag>
             </div>
           </div>
@@ -155,10 +155,10 @@
       </el-table-column>
       <el-table-column align="center" label="总票数" prop="fakeNote" width="320">
         <template v-slot="scope">
-          <span>{{ scope.row.fakeNote + scope.row.realNote }}</span>
+          <span>{{ scope.row.fakeNote + scope.row.realNote + scope.row.totalDiamond * publicSettle.diamondProp}}</span>
           <el-row>
             <el-col :span="6" style="width: 120px">
-              <el-input-number v-show="dialog.ticketRandom" v-model="scope.row.addfakeNote"  controls-position="right" size="small"></el-input-number>
+              <el-input-number v-show="dialog.ticketRandom" v-model="scope.row.addfakeNote" controls-position="right" size="small"></el-input-number>
             </el-col>
             <el-col :span="6">
               <el-button v-show="dialog.ticketRandom" type="success" @click="addRandomNote(scope.row)">+</el-button>
@@ -217,7 +217,7 @@
           </el-col>
           <el-col :span="6">
             <el-form-item label="选手编号" prop="playerNo">
-              <el-input v-model="form.playerNo" placeholder="请输入选手编号" />
+              <el-input v-model="form.playerNo" placeholder="请输入选手编号"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -276,6 +276,7 @@ import customNote from "@/components/CustomComponent/customNote.vue";
 
 import countdown from "@/components/Countdown/index.vue"
 import moment from 'moment';
+import {getConfig} from "@/api/system/config";
 
 export default {
   name: "registrationManagement",
@@ -360,10 +361,12 @@ export default {
         noteId: [
           {required: true, message: "投票编号不能为空", trigger: "blur"}
         ],
-      }
+      },
+      publicSettle: {},
     };
   },
   async created() {
+    this.getPublicSettle();
     await this.getParams();
     this.getList();
 
@@ -387,6 +390,12 @@ export default {
   },
 
   methods: {
+    getPublicSettle() {
+      getConfig('102').then(res => {
+        console.log(res);
+        this.publicSettle = JSON.parse(res.data.configValue);
+      })
+    },
     /** 查询选手列表 */
     getList() {
       this.loading = true;
@@ -395,7 +404,7 @@ export default {
       listPlayer(this.queryParams).then(response => {
         this.playerList = response.rows;
         this.playerList.sort((a, b) => {
-          return (b.fakeNote + b.realNote) - (a.fakeNote + a.realNote)
+          return (b.fakeNote + b.realNote +b.totalDiamond * this.publicSettle.diamondProp) - (a.fakeNote + a.realNote + a.totalDiamond * this.publicSettle.diamondProp)
         })
         for (let i = 0; i < this.playerList.length; i++) {
           if (i === 0) {

@@ -95,7 +95,7 @@
 	} from '../../api/note.js';
 	import env from '../../utils/env.js';
 	import {
-		listPlayer
+		getPlayerList
 	} from '../../api/player.js';
 	import {
 		getConfig
@@ -111,29 +111,25 @@
 				headFace: '../../static/default_avator.png',
 				headName: '',
 				serviceCode: '',
+				publicSettle: {},
 			}
 		},
 		onShow() {
 			this.loadVotingInformation();
 			getConfig(102).then(res => {
-				var settle = JSON.parse(res.data.configValue);
-				this.serviceCode = env.baseUrl + settle.serviceCode;
+				this.publicSettle = JSON.parse(res.data.configValue);
+				this.serviceCode = env.baseUrl + this.publicSettle.serviceCode;
 			})
 		},
 		methods: {
 			async loadVotingInformation() {
 				const noteId = uni.getStorageSync('noteId');
 				this.notice = uni.getStorageSync('carouselTitle');
-				const queryParams = {
-					pageNum: 1,
-					pageSize: this.MAX_PAGE_SIZE,
-					noteId: noteId,
-				};
-				const resPlayers = await listPlayer(queryParams);
+				const resPlayers = await getPlayerList(noteId);
 				this.processPlayers(resPlayers.rows);
 			},
 			processPlayers(players) {
-				let data = players.sort((a, b) => b.fakeNote - a.fakeNote);
+				let data = players.sort((a, b) => (b.fakeNote + b.realNote + b.totalDiamond * this.publicSettle.diamondProp) - (a.fakeNote + a.realNote + a.totalDiamond * this.publicSettle.diamondProp));
 				for (let i = 0; i < data.length; i++) {
 					let TotalPlayerVotes = 0
 					if (!isNaN(data[i].fakeNote)) { // 确保fakeNote是数字

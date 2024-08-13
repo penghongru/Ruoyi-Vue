@@ -36,8 +36,6 @@ public class NoteRecordServiceImpl implements INoteRecordService {
     @Resource
     private NoteRecordMapper noteRecordMapper;
     @Resource
-    private RedisCache redisCache;
-    @Resource
     private PlayerMapper playerMapper;
     @Resource
     private ISysConfigService configService;
@@ -80,8 +78,6 @@ public class NoteRecordServiceImpl implements INoteRecordService {
         noteRecord.setNoteName(noteMapper.selectNoteByNoteId(noteRecord.getNoteId()).getTitle());
         // 检查投票是否有效
         checkNoteAble(noteRecord);
-        // 缓存选手投票信息
-        cachePlayerInfo(noteRecord);
         // 缓存投票信息
         return noteRecordMapper.insertNoteRecord(noteRecord);
     }
@@ -106,80 +102,24 @@ public class NoteRecordServiceImpl implements INoteRecordService {
         } else if ("4".equals(player.getStatus()) && noteRecord.getDiamondCount() > 0) {
             throw new ServiceException("当前选手正在审核中");
         }
+        if(Optional.ofNullable(noteRecord.getDiamondCount()).orElse(0L) > 0){
+            return;
+        }
         Long userId = noteRecord.getCustomerId();
-        String userNoteCountKey = String.format(Constants.USER_NOTE_COUNT, noteId, userId);
-        Long userNoteCount = redisCache.getCacheObjectOrDefault(userNoteCountKey, 0L);
+        Double userNoteCount = noteRecordMapper.getUserNoteCount(noteId, userId);
         if (userNoteCount >= note.getPersonNoteMaxCount() && noteRecord.getDiamondCount() == null) {
             throw new ServiceException("您的达到投票上限, 无法继续投票");
         }
         String todayStr = DateUtils.parseDateToStr("yyyy-MM-dd", nowDate);
-        String userDayNoteCountKey = String.format(Constants.USER_DAY_NOTE_COUNT, noteId, userId, todayStr);
-        Long userDayNoteCount = redisCache.getCacheObjectOrDefault(userDayNoteCountKey, 0L);
+        Double userDayNoteCount = noteRecordMapper.getUserTodayNoteCount(noteId, userId, todayStr + " 00:00:00", todayStr + " 23:59:59");
         if (userDayNoteCount >= note.getPersonDayNoteMaxCount() && noteRecord.getDiamondCount() == null) {
             throw new ServiceException("已达到该活动今日投票上限");
         }
         Long playerId = noteRecord.getPlayerId();
-        String userPlayerNoteCountKey = String.format(Constants.USER_PLAY_NOTE_COUNT, noteId, userId, playerId);
-        Long userPlayerNoteCount = redisCache.getCacheObjectOrDefault(userPlayerNoteCountKey, 0L);
+        Double userPlayerNoteCount = noteRecordMapper.getUserPlayerNoteCount(noteId, userId, playerId);
         if (userPlayerNoteCount >= note.getPersonOneNoteMaxCount() && noteRecord.getDiamondCount() == null) {
             throw new ServiceException("已达到该选手的投票上限");
         }
-        redisCache.setCacheObject(userNoteCountKey, userNoteCount + 1);
-        redisCache.setCacheObject(userDayNoteCountKey, userDayNoteCount + 1 );
-        redisCache.setCacheObject(userPlayerNoteCountKey, userPlayerNoteCount + 1);
-    }
-
-    private void cachePlayerInfo(NoteRecord noteRecord) {
-        // 缓存选手今日钻石数
-        if (Optional.of(noteRecord).map(NoteRecord::getDiamondCount).orElse(0L) > 0 && "1".equals(Optional.of(noteRecord).map(NoteRecord::getStatus).orElse("0"))) {
-            long diamondCount = Optional.of(noteRecord).map(NoteRecord::getDiamondCount).orElse(0L);
-            addDiamond(noteRecord,diamondCount);
-            long noteCount = Long.parseLong(getPublicSettle().getDiamondProp()) * diamondCount;
-            addNote(noteRecord,noteCount);
-        } else {
-            addNote(noteRecord,1L);
-        }
-    }
-
-    private void addNote(NoteRecord noteRecord, Long noteCount) {
-        if (noteCount == null || noteCount == 0) {
-            return;
-        }
-        String todayStr = DateUtils.parseDateToStr("yyyy-MM-dd", DateUtils.getNowDate());
-        Long noteId = noteRecord.getNoteId();
-        Long playerId = noteRecord.getPlayerId();
-        // 缓存选手真实投票数
-        String realNoteCacheKey = String.format(Constants.PLAYER_REAL_NOTE, noteId, playerId);
-        redisCache.getAndSetCacheLong(realNoteCacheKey, value -> value + noteCount);
-        // 缓存选手今日投票数
-        String todayNoteCacheKey = String.format(Constants.PLAYER_TODAY_NOTE, noteId, playerId, todayStr);
-        redisCache.getAndSetCacheLong(todayNoteCacheKey, value -> value + noteCount);
-        // 缓存投票真实投票数
-        String groupRealNoteCacheKey = String.format(Constants.NOTE_REAL_NOTE, noteId);
-        redisCache.getAndSetCacheLong(groupRealNoteCacheKey, value -> value + noteCount);
-        // 缓存投票今日投票
-        String groupTodayNoteCacheKey = String.format(Constants.NOTE_TODAY_NOTE, noteId, todayStr);
-        redisCache.getAndSetCacheLong(groupTodayNoteCacheKey, value -> value + noteCount);
-    }
-
-    private void addDiamond(NoteRecord noteRecord, Long diamondCount) {
-        if (diamondCount == null || diamondCount == 0L) {
-            return;
-        }
-        String todayStr = DateUtils.parseDateToStr("yyyy-MM-dd", DateUtils.getNowDate());
-        Long noteId = noteRecord.getNoteId();
-        Long playerId = noteRecord.getPlayerId();
-        // 缓存投票今日钻石
-        String groupTodayDiamondCacheKey = String.format(Constants.NOTE_TODAY_DIAMOND, noteId, todayStr);
-        redisCache.getAndSetCacheLong(groupTodayDiamondCacheKey, value -> value + diamondCount);
-        // 缓存投票总钻石数
-        String groupTotalDiamondCacheKey = String.format(Constants.NOTE_TOTAL_DIAMOND, noteId);
-        redisCache.getAndSetCacheLong(groupTotalDiamondCacheKey, value -> value + diamondCount);
-        // 缓存选手总钻石数
-        String totalDiamondCacheKey = String.format(Constants.PLAYER_TOTAL_DIAMOND, noteId, playerId);
-        redisCache.getAndSetCacheLong(totalDiamondCacheKey, value -> value + diamondCount);
-        String todayDiamondCacheKey = String.format(Constants.PLAYER_TODAY_DIAMOND, noteId, playerId, todayStr);
-        redisCache.getAndSetCacheLong(todayDiamondCacheKey, value -> value + diamondCount);
     }
 
     @Transactional

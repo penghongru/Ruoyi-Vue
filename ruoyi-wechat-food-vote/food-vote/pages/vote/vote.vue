@@ -22,7 +22,8 @@
 						<span class="typeface">编号</span>
 					</uni-col>
 					<uni-col :span="8">
-						<span class="typefaceFont">{{playerData.fakeNote + playerData.realNote}}</span>
+						<span
+							class="typefaceFont">{{playerData.fakeNote + playerData.realNote  + playerData.totalDiamond * publicSettle.diamondProp}}</span>
 						<br>
 						<span class="typeface">票数</span>
 					</uni-col>
@@ -158,6 +159,9 @@
 		parseCode,
 		setShareData
 	} from '../../utils/wxUtils.js';
+	import {
+		getConfig
+	} from '../../api/system_settle.js';
 	export default {
 		data() {
 			return {
@@ -199,6 +203,7 @@
 				backColor: '',
 				dataObject: {},
 				shareData: {},
+				publicSettle: {},
 			}
 		},
 		onLoad(options) {
@@ -212,17 +217,23 @@
 				customerId: options.customerId,
 			}
 			this.dataObject.rank = options.rank;
-			console.log('rank',this.dataObject.rank)
+			console.log('rank', this.dataObject.rank)
 			parseCode(code, window.location.href, () => {
 				this.votelist(this.dataObject)
 			});
 		},
 		onShow() {
+			this.getPublicSettle();
 			checkLogin(window.location.href, () => {
 				this.votelist(this.dataObject)
 			})
 		},
 		methods: {
+			getPublicSettle() {
+				getConfig(102).then(res => {
+					this.publicSettle = JSON.parse(res.data.configValue);
+				})
+			},
 			dialogConfirm() {
 				uni.navigateTo({
 					url: '/pages/pay/index?playerData=' + encodeURIComponent(JSON.stringify(this.playerData))

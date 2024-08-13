@@ -99,9 +99,10 @@
 							</uni-col>
 							<uni-col :span="24">
 								<div style="display: flex;flex-direction: column;align-items: center;">
-									<span style="
+									<span
+										style="
 										font-size: 16px;
-										color: #E54D42;">{{player.fakeNote + player.realNote}}票</span>
+										color: #E54D42;">{{player.fakeNote + player.realNote + player.totalDiamond * publicSettle.diamondProp}}票</span>
 								</div>
 							</uni-col>
 							<uni-col :span="24">
@@ -165,6 +166,9 @@
 		parseCode,
 		setShareData
 	} from '../../utils/wxUtils.js';
+	import {
+		getConfig
+	} from '../../api/system_settle.js';
 
 	export default {
 		data() {
@@ -212,6 +216,7 @@
 				bannerList: [],
 				playerList: [],
 				backColor: '',
+				publicSettle: {},
 			};
 		},
 		onLoad() {
@@ -231,11 +236,17 @@
 		onShow() {
 			let that = this;
 			checkLogin(window.location.href, () => {
+				this.getPublicSettle();
 				that.initUserInfo();
 				that.loadVotingInformation();
 			})
 		},
 		methods: {
+			getPublicSettle() {
+				getConfig(102).then(res => {
+					this.publicSettle = JSON.parse(res.data.configValue);
+				})
+			},
 			dialogConfirm() {
 				uni.navigateTo({
 					url: '/pages/pay/index?playerData=' + encodeURIComponent(JSON.stringify(this.currentPlayer))
@@ -270,6 +281,7 @@
 				const noteId = uni.getStorageSync('noteId');
 				try {
 					getVotingInformation(noteId).then(res => {
+						uni.setStorageSync('carouselTitle', res.data.notice);
 						console.log('res', res);
 						if (res.code === 200) {
 							if (res.data && res.data.isVisible === 'N') {
@@ -281,7 +293,7 @@
 								return;
 							}
 							var now = getLocalTime();
-							res.data.noteEndDate = res.data.noteEndDate.replaceAll('-','/')
+							res.data.noteEndDate = res.data.noteEndDate.replaceAll('-', '/')
 							var endDate = new Date(res.data.noteEndDate);
 							if (res.data && Date.parse(now) > Date.parse(endDate)) {
 								uni.navigateTo({
@@ -293,7 +305,6 @@
 								this.processPlayers(resPlayer.rows);
 							})
 							this.noteList = res.data;
-							uni.setStorageSync('carouselTitle', res.data.notice);
 							this.processBanner(res.data.banner);
 							this.processEndDate(res.data.noteEndDate);
 							let shareData = {
@@ -321,7 +332,8 @@
 			},
 			processPlayers(players) {
 				let totalVotes = 0;
-				let playerList = players.sort((a, b) => (b.fakeNote + b.realNote) - (a.fakeNote + a.realNote));
+				let playerList = players.sort((a, b) => (b.fakeNote + b.realNote + b.totalDiamond * this.publicSettle
+					.diamondProp) - (a.fakeNote + a.realNote + a.totalDiamond * this.publicSettle.diamondProp));
 				playerList = playerList.filter(item => '4' !== item.status)
 				for (let i = 0; i < playerList.length; i++) {
 					if (!isNaN(playerList[i].fakeNote)) { // 确保fakeNote是数字

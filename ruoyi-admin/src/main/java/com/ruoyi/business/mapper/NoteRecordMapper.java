@@ -82,4 +82,16 @@ public interface NoteRecordMapper {
     Double getPlayerTotalDiamond(@Param("noteId") Long noteId, @Param("playerId") Long playerId);
 
     Double getPlayerTodayDiamond(@Param("noteId") Long noteId, @Param("playerId") Long playerId, @Param("startDate") String startDate, @Param("endDate") String endDate);
+
+    Double getUserNoteCount(@Param("noteId") Long noteId, @Param("userId") Long userId);
+
+    Double getUserTodayNoteCount(@Param("noteId") Long noteId, @Param("userId") Long userId, @Param("startDate") String startDate, @Param("endDate") String endDate);
+
+    Double getUserPlayerNoteCount(@Param("noteId") Long noteId, @Param("userId") Long userId, @Param("playerId") Long playerId);
+
+    Double getNoteTotalRealNote(@Param("noteId") Long noteId);
+
+    Double getNoteTodayNote(@Param("noteId") Long noteId, @Param("startDate") String startDate, @Param("endDate") String endDate);
+
+    Double getPlayerTotalNote(@Param("noteId") Long noteId, @Param("playerId") Long playerId);
 }

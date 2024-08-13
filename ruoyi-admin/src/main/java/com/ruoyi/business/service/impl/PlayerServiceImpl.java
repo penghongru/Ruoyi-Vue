@@ -37,8 +37,6 @@ public class PlayerServiceImpl implements IPlayerService {
     @Resource
     private PlayerMapper playerMapper;
     @Resource
-    private RedisCache redisCache;
-    @Resource
     private AutoService autoService;
     @Resource
     private ISysConfigService configService;
@@ -69,7 +67,7 @@ public class PlayerServiceImpl implements IPlayerService {
             wrapper.setPayDiamond(record.getDiamondCount());
         }
         String todayStr = DateUtils.parseDateToStr("yyyy-MM-dd", new Date());
-        wrapper.setRealNote(redisCache.getCacheObjectOrDefault(String.format(Constants.PLAYER_REAL_NOTE, wrapper.getNoteId(), wrapper.getPlayerId()), 0L));
+        wrapper.setRealNote(Optional.ofNullable(noteRecordMapper.getPlayerTotalNote(wrapper.getNoteId(),wrapper.getPlayerId())).orElse(0.0));
         wrapper.setTotalDiamond(Optional.ofNullable(noteRecordMapper.getPlayerTotalDiamond(wrapper.getNoteId(), wrapper.getPlayerId())).orElse(0.0));
         wrapper.setTodayDiamond(Optional.ofNullable(noteRecordMapper.getPlayerTodayDiamond(wrapper.getNoteId(), wrapper.getPlayerId(),todayStr + " 00:00:00",todayStr + " 23:59:59")).orElse(0.0));
         return wrapper;

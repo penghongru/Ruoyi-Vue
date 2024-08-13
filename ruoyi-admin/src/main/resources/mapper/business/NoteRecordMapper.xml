@@ -156,6 +156,51 @@
           and diamond_count &gt; 0
           and status = '1'
     </select>
+    <select id="getUserNoteCount" resultType="java.lang.Double">
+        select count(0)
+        from tn_note_record
+        where note_id = #{noteId}
+          and customer_id = #{userId}
+          and diamond_count = 0
+    </select>
+    <select id="getUserTodayNoteCount" resultType="java.lang.Double">
+        select count(0)
+        from tn_note_record
+        where note_id = #{noteId}
+          and customer_id = #{userId}
+          and create_time &gt; #{startDate}
+          and create_time &lt; #{endDate}
+          and diamond_count = 0
+    </select>
+    <select id="getUserPlayerNoteCount" resultType="java.lang.Double">
+        select count(0)
+        from tn_note_record
+        where note_id = #{noteId}
+          and customer_id = #{userId}
+          and player_id = #{playerId}
+          and diamond_count = 0
+    </select>
+    <select id="getNoteTotalRealNote" resultType="java.lang.Double">
+        select count(0)
+        from tn_note_record
+        where note_id = #{noteId}
+          and diamond_count = 0
+    </select>
+    <select id="getNoteTodayNote" resultType="java.lang.Double">
+        select count(0)
+        from tn_note_record
+        where note_id = #{noteId}
+          and create_time &gt; #{startDate}
+          and create_time &lt; #{endDate}
+          and diamond_count = 0
+    </select>
+    <select id="getPlayerTotalNote" resultType="java.lang.Double">
+        select count(0)
+        from tn_note_record
+        where note_id = #{noteId}
+          and player_id = #{playerId}
+          and diamond_count = 0
+    </select>
 
     <insert id="insertNoteRecord" parameterType="NoteRecord" useGeneratedKeys="true" keyProperty="recordId">
         insert into tn_note_record

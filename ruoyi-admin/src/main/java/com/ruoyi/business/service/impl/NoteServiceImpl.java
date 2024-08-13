@@ -5,10 +5,9 @@ import com.ruoyi.business.domain.Note;
 import com.ruoyi.business.domain.NoteQuery;
 import com.ruoyi.business.domain.wrapper.NoteWrapper;
 import com.ruoyi.business.mapper.NoteMapper;
+import com.ruoyi.business.mapper.NoteRecordMapper;
 import com.ruoyi.business.mapper.PlayerMapper;
 import com.ruoyi.business.service.INoteService;
-import com.ruoyi.common.constant.Constants;
-import com.ruoyi.common.core.redis.RedisCache;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.framework.web.domain.PublicSettle;
@@ -20,7 +19,6 @@ import javax.annotation.Resource;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 /**
  * 投票Service业务层处理
@@ -33,11 +31,11 @@ public class NoteServiceImpl implements INoteService {
     @Resource
     private NoteMapper noteMapper;
     @Resource
-    private RedisCache redisCache;
-    @Resource
     private ISysConfigService configService;
     @Resource
     private PlayerMapper playerMapper;
+    @Resource
+    private NoteRecordMapper noteRecordMapper;
 
 
     public PublicSettle getPublicSettle() {
@@ -60,10 +58,10 @@ public class NoteServiceImpl implements INoteService {
         NoteWrapper wrapper = new NoteWrapper(note);
         PublicSettle publicSettle = getPublicSettle();
         String todayStr = DateUtils.parseDateToStr("yyyy-MM-dd", new Date());
-        wrapper.setTotalRealNote(redisCache.getCacheObjectOrDefault(String.format(Constants.NOTE_REAL_NOTE, wrapper.getNoteId()), 0L));
         wrapper.setTotalDiamond(Optional.ofNullable(noteMapper.getTotalDiamond(note.getNoteId())).orElse(0.0));
-        wrapper.setTodayCash(Optional.ofNullable(noteMapper.getTodayDiamond(note.getNoteId(),todayStr + " 00:00:00",todayStr + "23:59:59")).orElse(0.0));
-        wrapper.setTodayNote(redisCache.getCacheObjectOrDefault(String.format(Constants.NOTE_TODAY_NOTE, wrapper.getNoteId(), todayStr), 0L));
+        wrapper.setTotalRealNote(Optional.ofNullable(noteRecordMapper.getNoteTotalRealNote(wrapper.getNoteId())).orElse(0.0));
+        wrapper.setTodayCash(Optional.ofNullable(noteMapper.getTodayDiamond(note.getNoteId(), todayStr + " 00:00:00", todayStr + "23:59:59")).orElse(0.0));
+        wrapper.setTodayNote(Optional.ofNullable(noteRecordMapper.getNoteTodayNote(note.getNoteId(), todayStr + " 00:00:00", todayStr + "23:59:59")).orElse(0.0));
         Double fakeNote = playerMapper.sumPlayerFakeNote(wrapper.getNoteId());
         wrapper.setTotalNote(
                 Optional.ofNullable(fakeNote).orElse(0.0)

@@ -29,7 +29,9 @@ export function interceptString(string) {
 
 //获取第一个逗号前的数据
 export function getFirstPartBeforeComma(str) {
-
+	if(isNull(str)){
+		return str;
+	}
 	// 使用 indexOf 找到第一个逗号的位置
 
 	const commaIndex = str.indexOf(',');

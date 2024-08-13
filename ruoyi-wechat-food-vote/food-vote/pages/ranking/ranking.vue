@@ -68,6 +68,9 @@
 	import {
 		getUserInfo
 	} from '../../api/user.js'
+	import {
+		getConfig
+	} from '../../api/system_settle.js';
 	export default {
 		data() {
 			return {
@@ -76,13 +79,20 @@
 				avator: '../../static/default_avator.png',
 				MAX_PAGE_SIZE: 100000, // 优化分页大小
 				notice: null,
+				publicSettle: {},
 			}
 		},
 		onShow() {
+			this.getPublicSettle();
 			this.initUserInfo();
 			this.loadVotingInformation()
 		},
 		methods: {
+			getPublicSettle() {
+				getConfig(102).then(res => {
+					this.publicSettle = JSON.parse(res.data.configValue);
+				})
+			},
 			initUserInfo() {
 				getUserInfo().then(res => {
 					this.userInfo = res.data;
@@ -101,13 +111,15 @@
 				this.processPlayers(resPlayers.rows);
 			},
 			processPlayers(players) {
-				let data = players.sort((a, b) => (b.fakeNote + b.realNote) - (a.fakeNote + a.realNote));
+				let data = players.sort((a, b) => (b.fakeNote + b.realNote + (b.totalDiamond || 0) * this.publicSettle.diamondProp) - (a.fakeNote + a.realNote + (a.totalDiamond || 0) * this.publicSettle.diamondProp));
 				data = data.filter(item => '4' !== item.status)
 				for (let i = 0; i < data.length; i++) {
 					let TotalPlayerVotes = 0
 					if (!isNaN(data[i].fakeNote)) { // 确保fakeNote是数字
 						data[i].face = env.baseUrl + getFirstPartBeforeComma(data[i].face);
-						TotalPlayerVotes += data[i].fakeNote + (data[i].realNote || 0);
+						TotalPlayerVotes += data[i].fakeNote;
+						TotalPlayerVotes += (data[i].realNote || 0);
+						TotalPlayerVotes += ((data[i].totalDiamond || 0) *  this.publicSettle.diamondProp);
 						data[i].ranking = i + 1;
 						data[i].totalNoteCount = TotalPlayerVotes
 						data[i].TotalPlayerVotes = `${TotalPlayerVotes}票`
