@@ -2,7 +2,7 @@
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
       <el-form-item label="字典名称" prop="dictType">
-        <el-select v-model="queryParams.dictType">
+        <el-select v-model="queryParams.dictType" :disabled="dialog">
           <el-option
             v-for="item in typeOptions"
             :key="item.dictId"
@@ -194,7 +194,17 @@ import { listData, getData, delData, addData, updateData } from "@/api/system/di
 import { optionselect as getDictOptionselect, getType } from "@/api/system/dict/type";
 
 export default {
-  name: "Data",
+  name: "Dict-Data",
+  props: {
+    dictId: {
+      type: Number,
+      default: null,
+    },
+    dialog: {
+      type: Boolean,
+      default: false,
+    },
+  },
   dicts: ['sys_normal_disable'],
   data() {
     return {
@@ -272,11 +282,21 @@ export default {
     };
   },
   created() {
-    const dictId = this.$route.params && this.$route.params.dictId;
+    let dictId = null;
+    if (this.dialog) {
+      dictId = this.dictId;
+    } else {
+      dictId = this.$route.params && this.$route.params.dictId;
+    }
     this.getType(dictId);
     this.getTypeList();
   },
   methods: {
+    refresh(id) {
+      this.getType(id);
+      this.getTypeList();
+
+    },
     /** 查询字典类型详细 */
     getType(dictId) {
       getType(dictId).then(response => {

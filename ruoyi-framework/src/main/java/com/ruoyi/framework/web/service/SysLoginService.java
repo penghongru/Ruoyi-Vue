@@ -191,6 +191,25 @@ public class SysLoginService {
         return tokenService.createToken(loginUser);
     }
 
+    public String wxPublicSliceLogin(String code) {
+        WxWebUserInfoResponse wxUserInfo = wxService.getWxWebUserInfoByWebCode(code);
+        SysUser sysUser = userService.findUserByWxOpenId(wxUserInfo.getOpenId());
+        if (Objects.isNull(sysUser)) {
+            sysUser = new SysUser();
+            sysUser.setWxOpenId(wxUserInfo.getOpenId());
+            sysUser.setUserName("公众号用户_" + System.currentTimeMillis());
+            sysUser.setPassword(String.valueOf(System.currentTimeMillis()));
+            sysUser.setNickName("公众号用户_" + System.currentTimeMillis());
+            sysUser.setUserType(Constants.USER_CUSTOMER_TYPE);
+            int count = userService.insertUser(sysUser);
+            if (count <= 0) {
+                throw new ServiceException("注册用户失败");
+            }
+        }
+        LoginUser loginUser = new LoginUser(sysUser, SetUtils.emptySet());
+        return tokenService.createToken(loginUser);
+    }
+
     public String wxProgramLogin(String code) {
         WxProgramSessionResponse session = wxService.getSessionByProgramCode(code);
         SysUser sysUser = userService.findUserByWxOpenId(session.getOpenId());
