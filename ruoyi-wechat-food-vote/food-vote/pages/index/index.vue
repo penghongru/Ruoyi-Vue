@@ -42,7 +42,7 @@
 						<uni-col :span="6" style="font-size: 14px;color: gray;">倒计时:</uni-col>
 						<uni-col :span="10">
 							<uni-countdown :day="countdown.days" :font-size="14" :hour="countdown.hours"
-								style="font-weight: 300;" :minute="countdown.minutes" :second="0" :show-colon="false" />
+								style="font-weight: 300;" :minute="countdown.minutes" :second="countdown.seconds" :show-colon="false" />
 						</uni-col>
 					</uni-row>
 				</view>
@@ -212,6 +212,7 @@
 					days: null,
 					hours: null,
 					minutes: null,
+					seconds: null,
 				},
 				bannerList: [],
 				playerList: [],
@@ -282,7 +283,6 @@
 				try {
 					getVotingInformation(noteId).then(res => {
 						uni.setStorageSync('carouselTitle', res.data.notice);
-						console.log('res', res);
 						if (res.code === 200) {
 							if (res.data && res.data.isVisible === 'N') {
 								uni.showToast({
@@ -301,12 +301,12 @@
 								});
 								return;
 							}
+							this.processBanner(res.data.banner);
+							this.processEndDate(res.data.noteEndDate);
 							getPlayerList(noteId).then(resPlayer => {
 								this.processPlayers(resPlayer.rows);
 							})
 							this.noteList = res.data;
-							this.processBanner(res.data.banner);
-							this.processEndDate(res.data.noteEndDate);
 							let shareData = {
 								type: 'link',
 								title: this.noteList.title, // 分享标题
@@ -325,9 +325,7 @@
 			},
 			processEndDate(noteEndDate) {
 				if (noteEndDate) {
-					let noteEndDateObj = addTimeToDateString(noteEndDate);
-					const difference = calculateDifference(noteEndDateObj);
-					this.countdown = difference;
+					this.countdown = calculateDifference(noteEndDate);
 				}
 			},
 			processPlayers(players) {
@@ -342,7 +340,6 @@
 						playerList[i].ranking = i + 1;
 					}
 				}
-				console.log("playerList", playerList)
 				this.totalVotes = totalVotes;
 				this.playersNumber = playerList.length;
 				var new_arr = playerList.filter(item => item.status !== '4');

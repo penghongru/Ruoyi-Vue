@@ -76,14 +76,14 @@ export function getSex(idCard) {
 }
 
 export function getLocalTime() {
-    var now = new Date();
-    var year= now.getFullYear();
-    var month=now.getMonth()+1;
-    var date=now.getDate();
-    var hour=(now.getHours()<10)?("0"+now.getHours()):now.getHours();
-    var minute=(now.getMinutes()<10)?("0"+now.getMinutes()):now.getMinutes();
-    var second=(now.getSeconds()<10)?("0"+now.getSeconds()):now.getSeconds();
-    return year+"/"+month+"/"+date +" "+hour+":"+minute+":"+second;
+	var now = new Date();
+	var year = now.getFullYear();
+	var month = now.getMonth() + 1;
+	var date = now.getDate();
+	var hour = (now.getHours() < 10) ? ("0" + now.getHours()) : now.getHours();
+	var minute = (now.getMinutes() < 10) ? ("0" + now.getMinutes()) : now.getMinutes();
+	var second = (now.getSeconds() < 10) ? ("0" + now.getSeconds()) : now.getSeconds();
+	return year + "/" + month + "/" + date + " " + hour + ":" + minute + ":" + second;
 }
 
 //获取当前时间
@@ -119,23 +119,26 @@ export function randomNum(m, n) {
 
 //计算日期和当前日期相差天数、小时数、分钟数
 export function calculateDifference(dateStr) {
-	const targetDate = new Date(dateStr);
-	const now = new Date();
-
+	var targetDate = new Date(dateStr);
+	var startDate = new Date();
+	console.log('startDate',startDate);
+	console.log('targetDate',targetDate);
 	// 计算两个日期之间的毫秒差
-	const diffInMs = Math.abs(targetDate - now);
-
+	const diff = Math.floor((targetDate - startDate) / 1000);
+	console.log('diff', diff)
 	// 计算天数
-	const days = Math.floor(diffInMs / (1000 * 60 * 60 * 24));
+	const days = Math.floor(diff / 86400);
 	// 计算剩余小时数（除去天数后的毫秒数转换为小时）
-	const hours = Math.floor((diffInMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+	const hours = Math.floor(diff % 86400 / 3600);
 	// 计算剩余分钟数（除去天数和小时数后的毫秒数转换为分钟）
-	const minutes = Math.floor((diffInMs % (1000 * 60 * 60)) / (1000 * 60));
+	const minutes = Math.floor(diff % 3600 / 60);
+	const seconds = Math.floor(diff % 60);
 
 	return {
 		days: days,
 		hours: hours,
-		minutes: minutes
+		minutes: minutes,
+		seconds: seconds
 	};
 }
 

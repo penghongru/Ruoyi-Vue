@@ -17,9 +17,9 @@ let isLogin = false;
 // 检查当前用户是否登录, 若未登录则跳转登录
 export function checkLogin(currentPath, callback) {
 	if (isNull(getToken()) && !isLogin) {
-		currentPath = currentPath.replace('#/','');
-		currentPath =  currentPath.replace(/&?[?&]code=[^&]*/g, '');
-		currentPath =  currentPath.replace(/&[?&]state=[^&]*/g, '');
+		currentPath = currentPath.replaceAll('#/','');
+		currentPath =  currentPath.replaceAll(/&?[?&]code=[^&]*/g, '');
+		currentPath =  currentPath.replaceAll(/&[?&]state=[^&]*/g, '');
 		window.location.href =
 			'https://open.weixin.qq.com/connect/oauth2/authorize?appid=' + env.appid +
 			'&redirect_uri=' + encodeURIComponent(currentPath) +
@@ -64,7 +64,7 @@ export function setShareData(shareData) {
 			});
 			jweixin.ready(function() {
 				shareData.success = () => {
-					console.log('配置分享成功')
+					
 				};
 				shareData.fail = (error) => {
 					console.log('配置分享失败', error)

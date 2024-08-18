@@ -193,10 +193,10 @@ public class SysLoginService {
 
     public String wxPublicSliceLogin(String code) {
         WxWebUserInfoResponse wxUserInfo = wxService.getWxWebUserInfoByWebCode(code);
-        SysUser sysUser = userService.findUserByWxOpenId(wxUserInfo.getOpenId());
+        SysUser sysUser = userService.findUserByWxOpenId(wxUserInfo.getOpenid());
         if (Objects.isNull(sysUser)) {
             sysUser = new SysUser();
-            sysUser.setWxOpenId(wxUserInfo.getOpenId());
+            sysUser.setWxOpenId(wxUserInfo.getOpenid());
             sysUser.setUserName("公众号用户_" + System.currentTimeMillis());
             sysUser.setPassword(String.valueOf(System.currentTimeMillis()));
             sysUser.setNickName("公众号用户_" + System.currentTimeMillis());
