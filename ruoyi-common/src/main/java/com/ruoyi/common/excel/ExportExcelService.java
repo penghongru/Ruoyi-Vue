@@ -1,6 +1,7 @@
 package com.ruoyi.common.excel;
 
 import com.google.common.collect.ImmutableMap;
+import com.ruoyi.common.config.RuoYiConfig;
 import com.ruoyi.common.utils.StringUtils;
 import org.apache.commons.io.FileUtils;
 import org.apache.poi.ss.usermodel.Cell;
@@ -13,6 +14,8 @@ import org.springframework.util.ResourceUtils;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.text.DecimalFormat;
 import java.util.Date;
 import java.util.HashMap;
@@ -24,7 +27,7 @@ public class ExportExcelService {
 
     public void exportExcelByTemplate(ExportExcelConfig config) throws IOException {
         // 加载导出excel模版
-        XSSFWorkbook workbook = new XSSFWorkbook(getTemplateInputStream(config.getTemplate()));
+        XSSFWorkbook workbook = new XSSFWorkbook(getTemplateInputStream(config));
         fillData(workbook, config);
         // 将生成的excel输出到输出流
         workbook.write(config.getOutputStream());
@@ -38,8 +41,31 @@ public class ExportExcelService {
      */
     public void fillData(XSSFWorkbook workbook, ExportExcelConfig config) {
         for (int i = 0; i < workbook.getNumberOfSheets(); i++) {
+            replaceAlias(workbook.getSheetAt(i), config);
             fillDocData(workbook.getSheetAt(i), config);
             fillListData(workbook.getSheetAt(i), config);
+        }
+    }
+
+    /**
+     * 替换别名为字段路径
+     *
+     * @param sheet  表格页
+     * @param config 配置信息
+     */
+    public void replaceAlias(XSSFSheet sheet, ExportExcelConfig config) {
+        if (!"customer".equals(config.getType()) || config.getAliasMap() == null) {
+            return;
+        }
+        for (int rowIndex = 0; rowIndex < sheet.getLastRowNum(); rowIndex++) {
+            XSSFRow row = sheet.getRow(rowIndex);
+            for (int cellIndex = 0; cellIndex < row.getLastCellNum(); cellIndex++) {
+                XSSFCell cell = row.getCell(cellIndex);
+                String content = convertCellValueToString(cell);
+                if (config.getAliasMap().containsKey(content)) {
+                    setCellValue(cell, config.getAliasMap().get(content));
+                }
+            }
         }
     }
 
@@ -64,9 +90,9 @@ public class ExportExcelService {
                 }
                 Map<String, Object> dataMap = entry.getValue().get(i);
                 for (Map.Entry<String, Object> dataEntry : dataMap.entrySet()) {
-                    Map<String,Integer> cellIndexMap = (Map<String, Integer>) location.get("cellIndex");
+                    Map<String, Integer> cellIndexMap = (Map<String, Integer>) location.get("cellIndex");
                     XSSFCell cell = row.getCell(cellIndexMap.get(dataEntry.getKey()));
-                    setCellValue(cell,dataEntry.getValue());
+                    setCellValue(cell, dataEntry.getValue());
                 }
             }
         }
@@ -177,12 +203,17 @@ public class ExportExcelService {
     /**
      * 获取模版文件流
      *
-     * @param templateName 模版名称
+     * @param config 配置信息
      * @return 模版文件流
      * @throws IOException 模版读取异常
      */
-    public InputStream getTemplateInputStream(String templateName) throws IOException {
-        return FileUtils.openInputStream(ResourceUtils.getFile("classpath:template/" + templateName));
+    public InputStream getTemplateInputStream(ExportExcelConfig config) throws IOException {
+        if ("customer".equals(config.getType())) {
+            String path = RuoYiConfig.getUploadPath() + config.getTemplate().split("/upload")[1];
+            return Files.newInputStream(Paths.get(path));
+        } else {
+            return FileUtils.openInputStream(ResourceUtils.getFile("classpath:template/" + config.getTemplate()));
+        }
     }
 
     /**

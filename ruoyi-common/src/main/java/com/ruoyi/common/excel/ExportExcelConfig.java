@@ -5,10 +5,28 @@ import java.util.List;
 import java.util.Map;
 
 public class ExportExcelConfig {
+    private String type;
+    private Map<String,String> aliasMap;
     private String template;
     private OutputStream outputStream;
     private Map<String,Map<String,Object>> docMap;
     private Map<String, List<Map<String,Object>>> listMap;
+
+    public String getType() {
+        return type;
+    }
+
+    public void setType(String type) {
+        this.type = type;
+    }
+
+    public Map<String, String> getAliasMap() {
+        return aliasMap;
+    }
+
+    public void setAliasMap(Map<String, String> aliasMap) {
+        this.aliasMap = aliasMap;
+    }
 
     public String getTemplate() {
         return template;
