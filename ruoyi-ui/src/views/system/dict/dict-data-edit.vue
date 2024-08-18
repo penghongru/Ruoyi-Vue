@@ -1,34 +1,43 @@
 <template>
-  <el-dialog title="字典编辑" :visible.sync="dialog.open" width="80vw" append-to-body>
-    <dict-data ref="dictData" :dialog="true" :dict-id="dictId"/>
-  </el-dialog>
+  <div>
+    <el-button style="margin-left: 5px;" @click="onEditClick">编辑</el-button>
+    <el-dialog title="字典编辑" :visible.sync="dialog.open" width="80vw" append-to-body>
+      <dict-data ref="dictData" :dialog="true"/>
+    </el-dialog>
+  </div>
 </template>
 <script>
 
 
-import User from "@/views/system/user/index.vue";
 import DictData from "@/views/system/dict/data.vue";
 
 export default {
-  components: {DictData, User},
+  components: {DictData},
+  props: {
+    dictId: {
+      type: Number,
+      default: -1,
+    }
+  },
   data() {
     return {
       dialog: {
         open: false,
       },
-      dictId: null,
     }
   },
   methods: {
-    open(dictId) {
-      this.$refs.dictData.refresh(dictId)
-      this.dictId = dictId;
+    onEditClick() {
+      if (this.dictId === -1) {
+        return;
+      }
       this.dialog.open = true;
+      let that = this;
+      console.log(that.dictId);
+      this.$nextTick(() => {
+        that.$refs.dictData.refresh(this.dictId)
+      })
     },
-    close() {
-      this.dictId = null;
-      this.dialog.close = true;
-    }
   }
 }
 </script>

@@ -198,7 +198,7 @@ export default {
   props: {
     dictId: {
       type: Number,
-      default: null,
+      default: -1,
     },
     dialog: {
       type: Boolean,
@@ -295,7 +295,6 @@ export default {
     refresh(id) {
       this.getType(id);
       this.getTypeList();
-
     },
     /** 查询字典类型详细 */
     getType(dictId) {
