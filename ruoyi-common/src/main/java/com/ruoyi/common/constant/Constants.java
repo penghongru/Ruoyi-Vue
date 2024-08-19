@@ -178,11 +178,11 @@ public class Constants {
     /**
      * 租户配置编号
      */
-    public static final Long TENANT_ENABLE_CONFIG_KEY = 7L;
+    public static final String TENANT_ENABLE_CONFIG_KEY = "sys.tenant.enable";
     /**
      * 租户名称header
      */
-    public static final String TENANT_HEADER = "tenant";
+    public static final String TENANT_HEADER = "tenantName";
     /**
      * 字典-系统是否: 是
      */

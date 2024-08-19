@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import javax.sql.DataSource;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -22,7 +23,7 @@ public class TenantDataSourceConfigurer {
     @Value("${spring.datasource.driverClassName}")
     private String driverClassName;
 
-    private Map<String, Object> getProperties() {
+    public Map<String, Object> getDefaultSource() {
         Map<String, Object> map = new HashMap<>();
         map.put("driverClassName", driverClassName);
         map.put("url", url);
@@ -31,13 +32,14 @@ public class TenantDataSourceConfigurer {
         return map;
     }
 
-    @Bean("tenantRoutingDataSource")
+    @Bean("dynamicDataSource")
     public TenantRoutingDataSource dynamicDataSource() {
         TenantRoutingDataSource dynamicRoutingDataSource = new TenantRoutingDataSource();
         Map<Object, Object> dataSourceMap = new HashMap<>(1);
-        dataSourceMap.put("default_db", dynamicRoutingDataSource.dataSource(getProperties()));
+        DataSource defaultDataSource = dynamicRoutingDataSource.dataSource(getDefaultSource());
+        dataSourceMap.put("boss", defaultDataSource);
         dynamicRoutingDataSource.setTargetDataSources(dataSourceMap);
-        dynamicRoutingDataSource.setDefaultTargetDataSource(dynamicRoutingDataSource.dataSource(getProperties()));
+        dynamicRoutingDataSource.setDefaultTargetDataSource(defaultDataSource);
         return dynamicRoutingDataSource;
     }
 }

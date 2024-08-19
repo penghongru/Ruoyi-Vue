@@ -24,6 +24,16 @@ export function getConfigKey(configKey) {
     method: 'get'
   })
 }
+// 根据参数键名查询参数值
+export function getTenantEnable() {
+  return request({
+    url: '/system/config/configKey/sys.tenant.enable',
+    method: 'get',
+    headers: {
+      'tenantName': 'boss'
+    }
+  })
+}
 
 // 新增参数配置
 export function addConfig(data) {

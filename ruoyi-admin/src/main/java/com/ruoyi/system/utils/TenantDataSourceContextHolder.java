@@ -41,7 +41,7 @@ public class TenantDataSourceContextHolder {
      * @throws Exception
      */
     public static void selectMasterDataSourceAndRun(Apply apply) throws Exception {
-        selectDataSourceAndRun("default_db", apply);
+        selectDataSourceAndRun("boss", apply);
     }
 
 

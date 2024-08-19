@@ -1,8 +1,9 @@
 import request from '@/utils/request'
 
 // 登录方法
-export function login(username, password, code, uuid) {
+export function login(tenantName,username, password, code, uuid) {
   const data = {
+    tenantName,
     username,
     password,
     code,
@@ -12,7 +13,8 @@ export function login(username, password, code, uuid) {
     url: '/login',
     headers: {
       isToken: false,
-      repeatSubmit: false
+      repeatSubmit: false,
+      tenantName: encodeURIComponent(data.tenantName),
     },
     method: 'post',
     data: data

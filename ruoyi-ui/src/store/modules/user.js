@@ -1,5 +1,5 @@
 import { login, logout, getInfo } from '@/api/login'
-import { getToken, setToken, removeToken } from '@/utils/auth'
+import {getToken, setToken, removeToken, setTenant} from '@/utils/auth'
 
 const user = {
   state: {
@@ -35,12 +35,14 @@ const user = {
   actions: {
     // 登录
     Login({ commit }, userInfo) {
+      const tenantName = userInfo.tenantName.trim()
       const username = userInfo.username.trim()
       const password = userInfo.password
       const code = userInfo.code
       const uuid = userInfo.uuid
+      setTenant(tenantName)
       return new Promise((resolve, reject) => {
-        login(username, password, code, uuid).then(res => {
+        login(tenantName,username, password, code, uuid).then(res => {
           setToken(res.token)
           commit('SET_TOKEN', res.token)
           resolve()

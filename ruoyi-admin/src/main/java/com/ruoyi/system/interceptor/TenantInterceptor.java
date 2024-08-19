@@ -6,9 +6,11 @@ import com.ruoyi.common.core.redis.RedisCache;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.framework.datasource.DynamicDataSourceContextHolder;
 import com.ruoyi.system.domain.SysConfig;
 import com.ruoyi.system.domain.Tenant;
 import com.ruoyi.system.mapper.SysConfigMapper;
+import com.ruoyi.system.service.ISysConfigService;
 import com.ruoyi.system.service.ITenantService;
 import com.ruoyi.system.utils.TenantDataSourceContextHolder;
 import com.ruoyi.system.utils.TenantRoutingDataSource;
@@ -22,10 +24,8 @@ import org.springframework.web.servlet.ModelAndView;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.Optional;
-import java.util.Set;
+import java.net.URLDecoder;
+import java.util.*;
 
 /**
  * 租户拦截器
@@ -34,12 +34,12 @@ import java.util.Set;
 public class TenantInterceptor implements HandlerInterceptor {
     private static final Logger LOGGER = LoggerFactory.getLogger(TenantInterceptor.class);
     @Resource
-    private SysConfigMapper sysConfigMapper;
+    private ISysConfigService sysConfigService;
     @Resource
     private RedisCache redisCache;
     @Resource
     private ITenantService tenantService;
-    @Resource(name = "tenantRoutingDataSource")
+    @Resource(name = "dynamicDataSource")
     private TenantRoutingDataSource tenantRoutingDataSource;
     @Value("${spring.datasource.driverClassName}")
     private String driverClassName;
@@ -52,38 +52,42 @@ public class TenantInterceptor implements HandlerInterceptor {
     ));
 
     private boolean isTenantEnable() {
-        return Optional.ofNullable(sysConfigMapper.selectConfigById(Constants.TENANT_ENABLE_CONFIG_KEY))
-                .map(SysConfig::getConfigValue)
+        return Optional.ofNullable(sysConfigService.selectConfigByKey(Constants.TENANT_ENABLE_CONFIG_KEY))
                 .map(Boolean::parseBoolean)
                 .orElse(false);
     }
 
     @Override
-    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
+    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
+        TenantDataSourceContextHolder.useDefaultDataSource();
         if (!isTenantEnable()) {
             return true;
         }
         if (ignoreUrls.contains(request.getServletPath())) {
             return true;
         }
-        String tenantName = request.getHeader(Constants.TENANT_HEADER);
+        String tenantName = URLDecoder.decode(request.getHeader(Constants.TENANT_HEADER));
         if (StringUtils.isEmpty(tenantName)) {
             throw new ServiceException("请求中缺少租户名称");
+        }
+        if (tenantRoutingDataSource.existDataSource(tenantName)) {
+            TenantDataSourceContextHolder.setDataSourceKey(tenantName);
+            return true;
         }
         Tenant tenant = redisCache.getCacheObject(tenantService.getTenantCacheKey(tenantName));
         if (tenant == null) {
             tenant = tenantService.selectTenantByName(tenantName);
         }
         if (tenant == null) {
-            throw new ServiceException("未获取到对应的租户信息");
+            throw new ServiceException("租户不存在");
         } else {
             redisCache.setCacheObject(tenantName, tenant);
         }
         if (Optional.of(tenant).map(Tenant::getStatus).map(status -> !Constants.SYSTEM_STATUS_YES.equals(status)).orElse(true)) {
-            throw new ServiceException("当前租户已禁用");
+            throw new ServiceException("租户已禁用");
         }
         if (Optional.of(tenant).map(Tenant::getExpireDate).map(expireDate -> DateUtils.getNowDate().after(expireDate)).orElse(true)) {
-            throw new ServiceException("当前租户已过期");
+            throw new ServiceException("租户已过期");
         }
         tenantRoutingDataSource.addDataSource(tenantName, ImmutableMap.of(
                 "driverClassName", driverClassName,

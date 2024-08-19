@@ -36,7 +36,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </select>
     <select id="selectTenantByName" parameterType="string" resultMap="TenantResult">
         <include refid="selectTenantVo"/>
-        where tenantName = #{name}
+        where tenant_name = #{name}
     </select>
 
     <insert id="insertTenant" parameterType="Tenant" useGeneratedKeys="true" keyProperty="id">
