@@ -188,7 +188,9 @@
 </template>
 
 <script>
-import { listType, getType, delType, addType, updateType, refreshCache } from "@/api/system/dict/type";
+
+import {listType} from "@/api/system/dict/type";
+import {getTenant} from "@/utils/auth";
 
 export default {
   name: "Dict",
@@ -243,7 +245,12 @@ export default {
     /** 查询字典类型列表 */
     getList() {
       this.loading = true;
-      listType(this.addDateRange(this.queryParams, this.dateRange)).then(response => {
+      let queryParams = this.addDateRange(this.queryParams, this.dateRange);
+      let tenantName = decodeURIComponent(getTenant())
+      if (tenantName !== 'boss') {
+        queryParams.configType = 'N';
+      }
+      listType(queryParams).then(response => {
           this.typeList = response.rows;
           this.total = response.total;
           this.loading = false;

@@ -3,12 +3,7 @@
     <el-card shadow="always" style="border-radius: 20px;background-color: rgba(255,255,255,0.6)">
       <el-form ref="loginForm" :model="loginForm" :rules="loginRules" class="login-form">
         <el-form-item prop="tenantName" v-if="tenantEnable">
-          <el-input
-            v-model="loginForm.tenantName"
-            type="text"
-            auto-complete="off"
-            placeholder="请输入租户名称"
-          >
+          <el-input v-model="loginForm.tenantName" type="text" auto-complete="off" placeholder="请输入租户名称">
             <svg-icon slot="prefix" icon-class="international" class="el-input__icon input-icon"/>
           </el-input>
         </el-form-item>
@@ -128,7 +123,11 @@ export default {
   methods: {
     getTenantConfig() {
       getTenantEnable().then(res => {
-        this.tenantEnable = res.msg;
+        if (res.msg === 'false') {
+          this.tenantEnable = false;
+        } else if (res.msg === 'true') {
+          this.tenantEnable = true;
+        }
       })
     },
     getCode() {
