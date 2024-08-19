@@ -1,14 +1,16 @@
 package com.ruoyi.system.service.impl;
 
-import java.util.List;
-import org.springframework.stereotype.Service;
+import com.ruoyi.common.core.redis.RedisCache;
 import com.ruoyi.common.utils.StreamUtil;
-import com.ruoyi.system.mapper.TenantMapper;
 import com.ruoyi.system.domain.Tenant;
+import com.ruoyi.system.mapper.TenantMapper;
 import com.ruoyi.system.service.ITenantService;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import org.springframework.transaction.annotation.Transactional;
+import java.util.Arrays;
+import java.util.List;
 
 /**
  * 租户管理Service业务层处理
@@ -20,6 +22,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class TenantServiceImpl implements ITenantService {
     @Resource
     private TenantMapper tenantMapper;
+    @Resource
+    private RedisCache redisCache;
 
     /**
      * 查询租户管理
@@ -51,7 +55,9 @@ public class TenantServiceImpl implements ITenantService {
      */
     @Override
     public int insertTenant(Tenant tenant) {
-        return tenantMapper.insertTenant(tenant);
+        int rows = tenantMapper.insertTenant(tenant);
+        cacheTenant(tenant);
+        return rows;
     }
 
     @Transactional
@@ -70,6 +76,7 @@ public class TenantServiceImpl implements ITenantService {
      */
     @Override
     public int updateTenant(Tenant tenant) {
+        cacheTenant(tenant);
         return tenantMapper.updateTenant(tenant);
     }
 
@@ -89,6 +96,7 @@ public class TenantServiceImpl implements ITenantService {
      */
     @Override
     public int deleteTenantByIds(Long[] ids) {
+        Arrays.stream(ids).forEach(this::removeCacheTenant);
         return tenantMapper.deleteTenantByIds(ids);
     }
 
@@ -100,6 +108,27 @@ public class TenantServiceImpl implements ITenantService {
      */
     @Override
     public int deleteTenantById(Long id) {
+        removeCacheTenant(id);
         return tenantMapper.deleteTenantById(id);
     }
+
+    private void cacheTenant(Tenant tenant) {
+        redisCache.setCacheObject(getTenantCacheKey(tenant.getTenantName()), tenant);
+    }
+
+    private void removeCacheTenant(Long id) {
+        Tenant tenant = tenantMapper.selectTenantById(id);
+        redisCache.deleteObject(getTenantCacheKey(tenant.getTenantName()));
+    }
+
+    @Override
+    public String getTenantCacheKey(String tenantName) {
+        return String.format("tenant:%s", tenantName);
+    }
+
+    @Override
+    public Tenant selectTenantByName(String tenantName) {
+        return tenantMapper.selectTenantByName(tenantName);
+    }
+
 }

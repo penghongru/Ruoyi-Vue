@@ -72,6 +72,16 @@
       <el-table-column label="数据库链接" align="center" prop="jdbcUrl"/>
       <el-table-column label="数据库用户名" align="center" prop="jdbcUsername"/>
       <el-table-column label="数据库密码" align="center" prop="jdbcPassword"/>
+      <el-table-column label="过期时间" align="center" prop="expireDate" width="180">
+        <template slot-scope="scope">
+          <span>{{ parseTime(scope.row.expireDate, '{y}-{m}-{d}') }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="状态" align="center" prop="status">
+        <template slot-scope="scope">
+          <dict-tag :options="dict.type.sys_yes_no" :value="scope.row.status"/>
+        </template>
+      </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -109,7 +119,7 @@
       @pagination="getList"
     />
 
-    <!-- 添加或修改租户管理对话框 -->
+    <!-- 添加或修改租户信息对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="40vw" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="120px">
         <el-row :gutter="20">
@@ -120,7 +130,7 @@
           </el-col>
           <el-col :span="24">
             <el-form-item label="数据库链接" prop="jdbcUrl">
-              <el-input v-model="form.jdbcUrl" placeholder="请输入数据库链接"/>
+              <el-input v-model="form.jdbcUrl" placeholder="请输入内容"/>
             </el-form-item>
           </el-col>
           <el-col :span="24">
@@ -131,6 +141,28 @@
           <el-col :span="24">
             <el-form-item label="数据库密码" prop="jdbcPassword">
               <el-input v-model="form.jdbcPassword" placeholder="请输入数据库密码"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="过期时间" prop="expireDate">
+              <el-date-picker clearable
+                              v-model="form.expireDate"
+                              type="date"
+                              value-format="yyyy-MM-dd"
+                              placeholder="请选择过期时间">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="状态" prop="status">
+              <el-select v-model="form.status" placeholder="请选择状态">
+                <el-option
+                  v-for="dict in dict.type.sys_yes_no"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
             </el-form-item>
           </el-col>
         </el-row>
@@ -159,6 +191,7 @@ export default {
       default: false,
     },
   },
+  dicts: ['sys_yes_no'],
   data() {
     return {
       selection: [],
@@ -174,7 +207,7 @@ export default {
       showSearch: true,
       // 总条数
       total: 0,
-      // 租户管理表格数据
+      // 租户信息表格数据
       tenantList: [],
       // 弹出层标题
       title: "",
@@ -202,6 +235,12 @@ export default {
         jdbcPassword: [
           {required: true, message: "数据库密码不能为空", trigger: "blur"}
         ],
+        expireDate: [
+          {required: true, message: "过期时间不能为空", trigger: "blur"}
+        ],
+        status: [
+          {required: true, message: "状态不能为空", trigger: "change"}
+        ],
       }
     };
   },
@@ -209,7 +248,7 @@ export default {
     this.getList();
   },
   methods: {
-    /** 查询租户管理列表 */
+    /** 查询租户信息列表 */
     getList() {
       this.loading = true;
       listTenant(this.queryParams).then(response => {
@@ -231,6 +270,8 @@ export default {
         jdbcUrl: null,
         jdbcUsername: null,
         jdbcPassword: null,
+        expireDate: null,
+        status: null,
         createBy: null,
         createTime: null,
         updateBy: null,
@@ -271,7 +312,7 @@ export default {
     handleAdd() {
       this.reset();
       this.open = true;
-      this.title = "添加租户管理";
+      this.title = "添加租户信息";
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
@@ -280,7 +321,7 @@ export default {
       getTenant(id).then(response => {
         this.form = response.data;
         this.open = true;
-        this.title = "修改租户管理";
+        this.title = "修改租户信息";
       });
     },
     /** 提交按钮 */
@@ -306,7 +347,7 @@ export default {
     /** 删除按钮操作 */
     handleDelete(row) {
       const ids = row.id || this.ids;
-      this.$modal.confirm('是否确认删除租户管理编号为"' + ids + '"的数据项？').then(function () {
+      this.$modal.confirm('是否确认删除租户信息编号为"' + ids + '"的数据项？').then(function () {
         return delTenant(ids);
       }).then(() => {
         this.getList();

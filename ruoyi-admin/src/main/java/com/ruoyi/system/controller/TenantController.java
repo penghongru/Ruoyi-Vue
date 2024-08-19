@@ -27,19 +27,19 @@ import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.common.core.page.TableDataInfo;
 
 /**
- * 租户管理Controller
+ * 租户信息Controller
  * 
  * @author hongru
  * @date 2024-08-19
  */
-@Api(tags = "租户管理")
+@Api(tags = "租户信息")
 @RestController
 @RequestMapping("/system/tenant")
 public class TenantController extends BaseController {
     @Resource
     private ITenantService tenantService;
 
-    @ApiOperation("查询租户管理列表")
+    @ApiOperation("查询租户信息列表")
     @PreAuthorize("@ss.hasPermi('system:tenant:list')")
     @GetMapping("/list")
     public TableDataInfo list(Tenant tenant) {
@@ -48,26 +48,26 @@ public class TenantController extends BaseController {
         return getDataTable(list);
     }
 
-    @ApiOperation("导出租户管理列表")
+    @ApiOperation("导出租户信息列表")
     @PreAuthorize("@ss.hasPermi('system:tenant:export')")
-    @Log(title = "租户管理", businessType = BusinessType.EXPORT)
+    @Log(title = "租户信息", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, Tenant tenant) {
         List<Tenant> list = tenantService.selectTenantList(tenant);
         ExcelUtil<Tenant> util = new ExcelUtil<Tenant>(Tenant.class);
-        util.exportExcel(response, list, "租户管理数据");
+        util.exportExcel(response, list, "租户信息数据");
     }
 
-    @ApiOperation("获取租户管理详细信息")
+    @ApiOperation("获取租户信息详细信息")
     @PreAuthorize("@ss.hasPermi('system:tenant:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id) {
         return success(tenantService.selectTenantById(id));
     }
 
-    @ApiOperation("新增租户管理")
+    @ApiOperation("新增租户信息")
     @PreAuthorize("@ss.hasPermi('system:tenant:add')")
-    @Log(title = "租户管理", businessType = BusinessType.INSERT)
+    @Log(title = "租户信息", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@RequestBody Tenant tenant) {
         String username = getUsername();
@@ -79,9 +79,9 @@ public class TenantController extends BaseController {
         return toAjax(tenantService.insertTenant(tenant));
     }
 
-    @ApiOperation("批量新增租户管理")
+    @ApiOperation("批量新增租户信息")
     @PreAuthorize("@ss.hasPermi('system:tenant:add')")
-    @Log(title = "租户管理", businessType = BusinessType.INSERT)
+    @Log(title = "租户信息", businessType = BusinessType.INSERT)
     @PostMapping("/batch")
     public AjaxResult addBatch(@RequestBody List<Tenant> tenantList) {
         String username = getUsername();
@@ -95,9 +95,9 @@ public class TenantController extends BaseController {
         return toAjax(tenantService.insertTenantBatch(tenantList));
     }
 
-    @ApiOperation("修改租户管理")
+    @ApiOperation("修改租户信息")
     @PreAuthorize("@ss.hasPermi('system:tenant:edit')")
-    @Log(title = "租户管理", businessType = BusinessType.UPDATE)
+    @Log(title = "租户信息", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult edit(@RequestBody Tenant tenant) {
         String username = getUsername();
@@ -107,9 +107,9 @@ public class TenantController extends BaseController {
         return toAjax(tenantService.updateTenant(tenant));
     }
 
-    @ApiOperation("批量修改租户管理")
+    @ApiOperation("批量修改租户信息")
     @PreAuthorize("@ss.hasPermi('system:tenant:edit')")
-    @Log(title = "租户管理", businessType = BusinessType.UPDATE)
+    @Log(title = "租户信息", businessType = BusinessType.UPDATE)
     @PutMapping("/batch")
     public AjaxResult editBatch(@RequestBody List<Tenant> tenantList) {
         String username = getUsername();
@@ -121,9 +121,9 @@ public class TenantController extends BaseController {
         return toAjax(tenantService.updateTenantBatch(tenantList));
     }
 
-    @ApiOperation("删除租户管理")
+    @ApiOperation("删除租户信息")
     @PreAuthorize("@ss.hasPermi('system:tenant:remove')")
-    @Log(title = "租户管理", businessType = BusinessType.DELETE)
+    @Log(title = "租户信息", businessType = BusinessType.DELETE)
 	@DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(tenantService.deleteTenantByIds(ids));

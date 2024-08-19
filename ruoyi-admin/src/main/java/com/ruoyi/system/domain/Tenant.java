@@ -1,5 +1,7 @@
 package com.ruoyi.system.domain;
 
+import java.util.Date;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import io.swagger.annotations.ApiModel;
@@ -8,12 +10,12 @@ import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
- * 租户管理对象 sys_tenant
+ * 租户信息对象 sys_tenant
  * 
  * @author hongru
  * @date 2024-08-19
  */
-@ApiModel(value = "租户管理")
+@ApiModel(value = "租户信息")
 public class Tenant extends BaseEntity {
     private static final long serialVersionUID = 1L;
 
@@ -35,6 +37,15 @@ public class Tenant extends BaseEntity {
     @Excel(name = "数据库密码")
     @ApiModelProperty(value = "数据库密码")
     private String jdbcPassword;
+
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    @Excel(name = "过期时间", width = 30, dateFormat = "yyyy-MM-dd")
+    @ApiModelProperty(value = "过期时间")
+    private Date expireDate;
+
+    @Excel(name = "状态")
+    @ApiModelProperty(value = "状态")
+    private String status;
 
     public void setId(Long id) {
         this.id = id;
@@ -71,6 +82,20 @@ public class Tenant extends BaseEntity {
     public String getJdbcPassword() {
         return jdbcPassword;
     }
+    public void setExpireDate(Date expireDate) {
+        this.expireDate = expireDate;
+    }
+
+    public Date getExpireDate() {
+        return expireDate;
+    }
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    public String getStatus() {
+        return status;
+    }
 
     @Override
     public String toString() {
@@ -80,6 +105,8 @@ public class Tenant extends BaseEntity {
             .append("jdbcUrl", getJdbcUrl())
             .append("jdbcUsername", getJdbcUsername())
             .append("jdbcPassword", getJdbcPassword())
+            .append("expireDate", getExpireDate())
+            .append("status", getStatus())
             .append("createBy", getCreateBy())
             .append("createTime", getCreateTime())
             .append("updateBy", getUpdateBy())

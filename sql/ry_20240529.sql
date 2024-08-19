@@ -733,6 +733,8 @@ create table sys_tenant (
   jdbc_url          varchar(512)    not null                   comment '数据库链接',
   jdbc_username     varchar(64)     not null                   comment '数据库用户名',
   jdbc_password     varchar(64)     not null                   comment '数据库密码',
+  expire_date       datetime        not null                   comment '过期时间',
+  status            varchar(64)     not null                   comment '状态',
   create_by         varchar(64)     default ''                 comment '创建者',
   create_time 	    datetime                                   comment '创建时间',
   update_by         varchar(64)     default ''                 comment '更新者',
