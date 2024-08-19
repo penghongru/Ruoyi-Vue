@@ -192,9 +192,11 @@ insert into sys_menu values('114',  '缓存列表', '2',   '6', 'cacheList',  'm
 insert into sys_menu values('115',  '表单构建', '3',   '1', 'build',      'tool/build/index',         '', 1, 0, 'C', '0', '0', 'tool:build:list',         'build',         'admin', sysdate(), '', null, '表单构建菜单');
 insert into sys_menu values('116',  '代码生成', '3',   '2', 'gen',        'tool/gen/index',           '', 1, 0, 'C', '0', '0', 'tool:gen:list',           'code',          'admin', sysdate(), '', null, '代码生成菜单');
 insert into sys_menu values('117',  '系统接口', '3',   '3', 'swagger',    'tool/swagger/index',       '', 1, 0, 'C', '0', '0', 'tool:swagger:list',       'swagger',       'admin', sysdate(), '', null, '系统接口菜单');
+insert into sys_menu values('2000', '租户管理', '1',   '1', 'tenant',     'system/tenant/index',      '', 1, 0, 'C', '0', '0', 'system:tenant:list',      'international', 'admin', sysdate(), '', null,  '租户管理菜单');
 -- 三级菜单
 insert into sys_menu values('500',  '操作日志', '108', '1', 'operlog',    'monitor/operlog/index',    '', 1, 0, 'C', '0', '0', 'monitor:operlog:list',    'form',          'admin', sysdate(), '', null, '操作日志菜单');
 insert into sys_menu values('501',  '登录日志', '108', '2', 'logininfor', 'monitor/logininfor/index', '', 1, 0, 'C', '0', '0', 'monitor:logininfor:list', 'logininfor',    'admin', sysdate(), '', null, '登录日志菜单');
+insert into sys_menu values('1061', '错误日志', '108', '3', 'errorlog',   'monitor/errorlog/index',   '', 1, 0, 'C', '0', '0', 'monitor:errorlog:list',   'bug',           'admin', sysdate(), '', null, '');
 -- 用户管理按钮
 insert into sys_menu values('1000', '用户查询', '100', '1',  '', '', '', 1, 0, 'F', '0', '0', 'system:user:query',          '#', 'admin', sysdate(), '', null, '');
 insert into sys_menu values('1001', '用户新增', '100', '2',  '', '', '', 1, 0, 'F', '0', '0', 'system:user:add',            '#', 'admin', sysdate(), '', null, '');
@@ -251,8 +253,6 @@ insert into sys_menu values('1042', '登录查询', '501', '1', '#', '', '', 1, 
 insert into sys_menu values('1043', '登录删除', '501', '2', '#', '', '', 1, 0, 'F', '0', '0', 'monitor:logininfor:remove',  '#', 'admin', sysdate(), '', null, '');
 insert into sys_menu values('1044', '日志导出', '501', '3', '#', '', '', 1, 0, 'F', '0', '0', 'monitor:logininfor:export',  '#', 'admin', sysdate(), '', null, '');
 insert into sys_menu values('1045', '账户解锁', '501', '4', '#', '', '', 1, 0, 'F', '0', '0', 'monitor:logininfor:unlock',  '#', 'admin', sysdate(), '', null, '');
--- 错误日志按钮
-insert into sys_menu values('1061', '错误日志', '108', '3', 'errorlog', 'monitor/errorlog/index', '', 1, 0, 'C', '0', '0', 'errorlog', 'bug', 'admin', sysdate(), '', null, '');
 -- 在线用户按钮
 insert into sys_menu values('1046', '在线查询', '109', '1', '#', '', '', 1, 0, 'F', '0', '0', 'monitor:online:query',       '#', 'admin', sysdate(), '', null, '');
 insert into sys_menu values('1047', '批量强退', '109', '2', '#', '', '', 1, 0, 'F', '0', '0', 'monitor:online:batchLogout', '#', 'admin', sysdate(), '', null, '');
@@ -271,6 +271,13 @@ insert into sys_menu values('1057', '生成删除', '116', '3', '#', '', '', 1, 
 insert into sys_menu values('1058', '导入代码', '116', '4', '#', '', '', 1, 0, 'F', '0', '0', 'tool:gen:import',            '#', 'admin', sysdate(), '', null, '');
 insert into sys_menu values('1059', '预览代码', '116', '5', '#', '', '', 1, 0, 'F', '0', '0', 'tool:gen:preview',           '#', 'admin', sysdate(), '', null, '');
 insert into sys_menu values('1060', '生成代码', '116', '6', '#', '', '', 1, 0, 'F', '0', '0', 'tool:gen:code',              '#', 'admin', sysdate(), '', null, '');
+-- 租户管理按钮
+insert into sys_menu values('2001', '租户管理查询', '2000', '1', '#', '', '', 1, 0, 'F', '0', '0', 'system:tenant:query',  '#', 'admin', sysdate(), '', null, '');
+insert into sys_menu values('2002', '租户管理新增', '2000', '2', '#', '', '', 1, 0, 'F', '0', '0', 'system:tenant:add',    '#', 'admin', sysdate(), '', null, '');
+insert into sys_menu values('2003', '租户管理修改', '2000', '3', '#', '', '', 1, 0, 'F', '0', '0', 'system:tenant:edit',   '#', 'admin', sysdate(), '', null, '');
+insert into sys_menu values('2004', '租户管理删除', '2000', '4', '#', '', '', 1, 0, 'F', '0', '0', 'system:tenant:remove', '#', 'admin', sysdate(), '', null, '');
+insert into sys_menu values('2005', '租户管理导出', '2000', '5', '#', '', '', 1, 0, 'F', '0', '0', 'system:tenant:export', '#', 'admin', sysdate(), '', null, '');
+
 
 
 -- ----------------------------
@@ -715,3 +722,20 @@ create table gen_table_column (
   update_time       datetime                                   comment '更新时间',
   primary key (column_id)
 ) engine=innodb auto_increment=1 comment = '代码生成业务表字段';
+
+-- ----------------------------
+-- 20、租户信息表
+-- ----------------------------
+drop table if exists sys_tenant;
+create table sys_tenant (
+  id                bigint(20)      not null auto_increment    comment '租户编号',
+  tenant_name       varchar(64)     not null unique            comment '租户名称',
+  jdbc_url          varchar(512)    not null                   comment '数据库链接',
+  jdbc_username     varchar(64)     not null                   comment '数据库用户名',
+  jdbc_password     varchar(64)     not null                   comment '数据库密码',
+  create_by         varchar(64)     default ''                 comment '创建者',
+  create_time 	    datetime                                   comment '创建时间',
+  update_by         varchar(64)     default ''                 comment '更新者',
+  update_time       datetime                                   comment '更新时间',
+  primary key (id)
+) engine=innodb auto_increment=1 comment = '租户信息表';
