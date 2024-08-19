@@ -12,6 +12,15 @@ public class ExportExcelConfig {
     private Map<String,Map<String,Object>> docMap;
     private Map<String, List<Map<String,Object>>> listMap;
 
+    public ExportExcelConfig(String type, Map<String, String> aliasMap, String template, OutputStream outputStream, Map<String, Map<String, Object>> docMap, Map<String, List<Map<String, Object>>> listMap) {
+        this.type = type;
+        this.aliasMap = aliasMap;
+        this.template = template;
+        this.outputStream = outputStream;
+        this.docMap = docMap;
+        this.listMap = listMap;
+    }
+
     public String getType() {
         return type;
     }
