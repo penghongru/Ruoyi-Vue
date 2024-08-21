@@ -119,13 +119,10 @@ export function randomNum(m, n) {
 
 //计算日期和当前日期相差天数、小时数、分钟数
 export function calculateDifference(dateStr) {
-	var targetDate = new Date(dateStr);
+	var targetDate = new Date(dateStr.replaceAll('-','/'));
 	var startDate = new Date();
-	console.log('startDate',startDate);
-	console.log('targetDate',targetDate);
 	// 计算两个日期之间的毫秒差
 	const diff = Math.floor((targetDate - startDate) / 1000);
-	console.log('diff', diff)
 	// 计算天数
 	const days = Math.floor(diff / 86400);
 	// 计算剩余小时数（除去天数后的毫秒数转换为小时）
@@ -133,7 +130,6 @@ export function calculateDifference(dateStr) {
 	// 计算剩余分钟数（除去天数和小时数后的毫秒数转换为分钟）
 	const minutes = Math.floor(diff % 3600 / 60);
 	const seconds = Math.floor(diff % 60);
-
 	return {
 		days: days,
 		hours: hours,

@@ -4,18 +4,18 @@
 			<uni-col :span="24">
 				<div style="display: flex;flex-direction: column;align-items: center;margin-top: 2vh;">
 					<image style="border-radius: 50%;background-color: lightgray;width: 20vw;height: 20vw;"
-						:src="playerData.face"></image>
+						:src="playerInfo.face"></image>
 				</div>
 			</uni-col>
 			<uni-col :span="24">
 				<div style="display: flex;flex-direction: column;align-items: center;margin-top: 2vh;">
-					<div style="font-size: 22px;font-weight: bold;">{{playerData.playerName}}</div>
+					<div style="font-size: 22px;font-weight: bold;">{{playerInfo.playerName}}</div>
 				</div>
 			</uni-col>
 			<uni-col :span="24">
 				<div
 					style="color: black;font-size: 18px;display: flex;flex-direction: row;justify-content: center;margin-top: 10px;">
-					<div>正在给{{playerData.playerNo}}号赠送</div>
+					<div>正在给{{playerInfo.playerNo}}号赠送</div>
 					<div style="color: skyblue;margin-left: 5px;">{{selectDiamond}}钻={{selectDiamond * diamond2Note}}票
 					</div>
 				</div>
@@ -118,6 +118,8 @@
 	import {
 		addRecord
 	} from '../../api/record.js';
+import { getPlayerPageParams } from '../../utils/page_utils.js';
+import { getPublicSettle, refreshUserInfo } from '../../utils/data_holder.js';
 	export default {
 		data() {
 			return {
@@ -130,34 +132,35 @@
 				selectDiamond: '30',
 				maxPay: 2000,
 				userInfo: {},
+				playerInfo: {},
+				publicSettle: {},
 			}
 		},
 		onLoad(options) {
+			this.initial();
 			var jsonString = decodeURIComponent(options.playerData);
-			this.playerData = JSON.parse(jsonString);
-			if (this.playerData.status === '2') {
-				uni.showToast({
-					icon: 'error',
-					title: '当前用户不能钻石投票'
-				})
-				setTimeout(() => {
-					uni.navigateBack({
-						delta: 2
-					})
-				}, 500);
-			}
-			getConfig(102).then(res => {
-				var settle = JSON.parse(res.data.configValue);
-				this.diamond2Note = settle.diamondProp;
-				this.RMB2Diamond = settle.RMB2Diamond;
-				this.maxPay = settle.maxPay;
-				this.maxDiamondPlaceHolder = "最大" + this.maxPay * this.RMB2Diamond + "钻"
-			})
-			getUserInfo().then(res => {
-				this.userInfo = res.data;
-			})
 		},
 		methods: {
+			async initial() {
+				this.playerInfo = await getPlayerPageParams();
+				if (this.playerInfo.status === '2') {
+					uni.showToast({
+						icon: 'error',
+						title: '当前用户不能钻石投票'
+					})
+					setTimeout(() => {
+						uni.navigateBack({
+							delta: 2
+						})
+					}, 500);
+				}
+				this.publicSettle = getPublicSettle();
+				this.diamond2Note = this.publicSettle.diamondProp;
+				this.RMB2Diamond = this.publicSettle.RMB2Diamond;
+				this.maxPay = this.publicSettle.maxPay;
+				this.maxDiamondPlaceHolder = "最大" + this.maxPay * this.RMB2Diamond + "钻"
+				this.userInfo = refreshUserInfo();
+			},
 			wechatPay() {
 				let that = this;
 				if (typeof WeixinJSBridge != "undefined") {

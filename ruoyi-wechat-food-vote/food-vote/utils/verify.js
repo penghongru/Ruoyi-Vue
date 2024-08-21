@@ -19,9 +19,7 @@ export function interceptString(string) {
 		let splitArray = string.split(",")
 		let targetArray = [];
 		for (let i = 0; i < splitArray.length; i++) {
-
 			targetArray[i] = env.baseUrl + splitArray[i];
-
 		}
 		return targetArray
 	}

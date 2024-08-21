@@ -17,3 +17,14 @@ export function listNote(query) {
 		params: query
 	})
 }
+
+
+
+
+//投票信息
+export function getNoteInfoById(noteId) {
+	return request({
+		url: '/business/note/' + noteId,
+		method: 'get',
+	})
+}

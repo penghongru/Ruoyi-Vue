@@ -8,8 +8,8 @@
 			</uni-col>
 			<uni-col :span="24" style="margin-top: 10px;">
 				<div style="color: black;font-size: 18px;display: flex;flex-direction: row;justify-content: center;">
-					<div>恭喜! 您已给{{playerData.playerNo}}号</div>
-					<div style="color: skyblue;">{{playerData.playerName}}</div>
+					<div>恭喜! 您已给{{playerInfo.playerNo}}号</div>
+					<div style="color: skyblue;">{{playerInfo.playerName}}</div>
 					<div>投票成功</div>
 				</div>
 			</uni-col>
@@ -64,6 +64,7 @@
 		prePay
 	} from '../../api/pay.js'
 	import env from '../../utils/env.js'
+import { getPlayerPageParams, jump2PayPage } from '../../utils/page_utils.js'
 	import {
 		isNull
 	} from '../../utils/verify.js'
@@ -71,6 +72,7 @@
 		data() {
 			return {
 				playerData: {},
+				playerInfo: {},
 				playerId: 100,
 				playerName: '路边甘肃麻辣烫',
 				notice: null,
@@ -87,31 +89,19 @@
 			}
 		},
 		onLoad(options) {
-			var jsonString = decodeURIComponent(options.playerData);
-			this.playerData = JSON.parse(jsonString);
-			this.loadVotingInformation()
+			this.initial();
 		},
 		methods: {
+			async initial(){
+				this.playerInfo = await getPlayerPageParams();
+			},
 			onPayClick() {
-				uni.navigateTo({
-					url: '/pages/pay/index?playerData=' + encodeURIComponent(JSON.stringify(this.playerData))
-				})
+				jump2PayPage(this.playerInfo);
 			},
 			onBackClick() {
 				uni.navigateBack({
 					delta: 1
 				})
-			},
-			loadVotingInformation() {
-				this.notice = uni.getStorageSync('carouselTitle');
-			},
-			payment() {
-				this.submitWeChatPay(this.payAmount)
-			},
-			toggle(type) {
-				this.type = type
-				// open 方法传入参数 等同在 uni-popup 组件上绑定 type属性
-				this.$refs.popup.open(type)
 			},
 			handleButtonClick(action) {
 				if (action === '确认') {

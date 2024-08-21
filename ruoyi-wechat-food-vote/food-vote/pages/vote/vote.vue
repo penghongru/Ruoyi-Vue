@@ -1,7 +1,7 @@
 <template>
 	<view class="content">
 		<view class="notice">
-			<uni-notice-bar :speed="15" :text="noteList.notice" background-color="#9E9E9E9E" color="#FFFFFF"
+			<uni-notice-bar :speed="15" :text="noteInfo.notice" background-color="#9E9E9E9E" color="#FFFFFF"
 				opacity="0.2" scrollable show-icon />
 		</view>
 		<view class="text-area" style="padding-bottom: 20vh;">
@@ -9,7 +9,7 @@
 				<swiper :duration="500" :interval="3000" autoplay="true" circular="true" easing-function="true"
 					indicator-active-color="#fff" indicator-dots='true' @change="swiperChange"
 					@transition="onSelectRotograph">
-					<swiper-item v-for="(item, index) in bannerList" :key="index">
+					<swiper-item v-for="(item, index) in noteInfo.banner" :key="index">
 						<cover-image :src="item" mode="aspectFit"></cover-image>
 					</swiper-item>
 				</swiper>
@@ -17,18 +17,17 @@
 			<view class="Statistics">
 				<uni-row :gutter="20" style="padding-top: 2vh;">
 					<uni-col :span="8">
-						<span class="typefaceFont">{{playerData.playerNo}}</span>
+						<span class="typefaceFont">{{playerInfo.playerNo}}</span>
 						<br>
 						<span class="typeface">编号</span>
 					</uni-col>
 					<uni-col :span="8">
-						<span
-							class="typefaceFont">{{playerData.fakeNote + playerData.realNote  + playerData.totalDiamond * publicSettle.diamondProp}}</span>
+						<span class="typefaceFont">{{playerInfo.totalNote}}</span>
 						<br>
 						<span class="typeface">票数</span>
 					</uni-col>
 					<uni-col :span="8">
-						<span class="typefaceFont">{{dataObject.rank}}</span>
+						<span class="typefaceFont">{{playerInfo.rank}}</span>
 						<br>
 						<span class="typeface">排名</span>
 					</uni-col>
@@ -38,11 +37,11 @@
 				<view class="information">
 					<h2>选手信息</h2>
 					<h3 class="parameterName">名称</h3>
-					<h3 class="argument">{{playerData.playerName}}</h3>
+					<h3 class="argument">{{playerInfo.playerName}}</h3>
 					<h3 class="parameterName">编号</h3>
-					<h3 class="argument">{{playerData.playerNo}}</h3>
-					<rich-text :nodes="playerData.introduce"></rich-text>
-					<cover-image :src="playerData.imgUrl" mode="heightFix"></cover-image>
+					<h3 class="argument">{{playerInfo.playerNo}}</h3>
+					<rich-text :nodes="playerInfo.introduce"></rich-text>
+					<cover-image :src="playerInfo.face" mode="heightFix"></cover-image>
 				</view>
 			</view>
 		</view>
@@ -55,7 +54,7 @@
 				margin-right: 15vw;
 				border-radius: 3px;
 				width: 20vw;
-				height: 2.5vh; 
+				height: 2.5vh;
 				display: flex;
 				flex-direction: row;
 				align-items: center;
@@ -68,7 +67,7 @@
 				margin-left: 15vw;
 				border-radius: 3px;
 				width: 20vw;
-				height: 2.5vh; 
+				height: 2.5vh;
 				display: flex;
 				flex-direction: row;
 				align-items: center;
@@ -162,6 +161,19 @@
 	import {
 		getConfig
 	} from '../../api/system_settle.js';
+	import {
+		getPlayerPageParams, jump2NoteResultPage, jump2PayPage
+	} from '../../utils/page_utils.js';
+	import {
+		getCurrentNoteInfo,
+		refreshNoteInfo,
+		refreshUserInfo
+	} from '../../utils/data_holder.js';
+	import {
+		checkUserLogin,
+		reactWxCode,
+		startLogin
+	} from '../../utils/login_utils.js';
 	export default {
 		data() {
 			return {
@@ -204,93 +216,59 @@
 				dataObject: {},
 				shareData: {},
 				publicSettle: {},
+				playerInfo: {},
+				noteInfo: {},
 			}
 		},
-		onLoad(options) {
+		onLoad() {
 			const searchParams = new URLSearchParams(window.location.search);
-			const code = searchParams.get('code');
-			console.log('options', options);
-			uni.setStorageSync('noteId', options.noteId);
-			this.dataObject = {
-				noteId: options.noteId,
-				playerId: options.playerId,
-				customerId: options.customerId,
+			uni.setStorageSync('wxCode', searchParams.get('code'));
+			reactWxCode();
+			if (!checkUserLogin()) {
+				startLogin(window.location.href);
+			} else {
+				uni.setStorageSync("noteId", searchParams.get('noteId'));
+				this.initial();
 			}
-			this.dataObject.rank = options.rank;
-			console.log('rank', this.dataObject.rank)
-			parseCode(code, window.location.href, () => {
-				this.votelist(this.dataObject)
-			});
 		},
-		onShow() {
-			this.getPublicSettle();
-			checkLogin(window.location.href, () => {
-				this.votelist(this.dataObject)
-			})
-		},
+		onShow() {},
 		methods: {
-			getPublicSettle() {
-				getConfig(102).then(res => {
-					this.publicSettle = JSON.parse(res.data.configValue);
-				})
+			async initial() {
+				this.noteInfo = getCurrentNoteInfo();
+				this.playerInfo = getPlayerPageParams();
+				setShareData({
+					type: 'link',
+					title: this.noteInfo.title, // 分享标题
+					desc: this.noteInfo.notice, // 分享描述
+					link: window.location.href, // 分享链接，该链接域名或路径必须与当前页面对应的公众号JS安全域名一致
+					imgUrl: this.playerInfo.shareImg, // 分享图标
+					success: function() {
+						console.log('配置分享成功')
+					},
+					fail: function(error) {
+						console.log('配置分享失败', error)
+					}
+				});
 			},
 			dialogConfirm() {
-				uni.navigateTo({
-					url: '/pages/pay/index?playerData=' + encodeURIComponent(JSON.stringify(this.playerData))
-				})
+				jump2PayPage(this.playerInfo);
 			},
 			dialogClose() {
 
 			},
-			onVoteClick() {
-				console.log(this.playerData);
+			async onVoteClick() {
+				let userInfo = await refreshUserInfo();
 				addRecord({
-					playerId: this.playerData.playerId,
-					noteId: this.playerData.noteId,
-					playerName: this.playerData.playerName,
-					customerId: this.dataObject.customerId,
+					playerId: this.playerInfo.playerId,
+					noteId: this.playerInfo.noteId,
+					playerName: this.playerInfo.playerName,
+					customerId: userInfo.userId,
 				}).then(res => {
-					console.log(res)
-					uni.navigateTo({
-						url: '/pages/vote_success/vote_success?playerData=' + encodeURIComponent(JSON
-							.stringify(this.playerData))
-					})
+					jump2NoteResultPage(this.playerInfo);
 				}).catch(e => {
 					this.messageText = '当前已无法再投普通票'
 					this.$refs.alertDialog.open();
 				})
-			},
-			votelist(dataObject) {
-				var that = this;
-				this.PlayerProfile = dataObject
-				if (!isNull(dataObject.noteId)) {
-					getVotingInformation(dataObject.noteId).then(res => {
-						if (res.code === 200) {
-							that.noteList = res.data
-							that.bannerList = interceptString(res.data.banner)
-							getPlayerInformation(dataObject.playerId).then(res => {
-								that.playerData = res.data
-								that.playerData.imgUrl = env.baseUrl + getFirstPartBeforeComma(res.data
-									.face)
-								that.playerData.face = env.baseUrl + getFirstPartBeforeComma(res.data.face)
-								let shareData = {
-									type: 'link',
-									title: this.noteList.title, // 分享标题
-									desc: this.noteList.notice, // 分享描述
-									link: window.location.href, // 分享链接，该链接域名或路径必须与当前页面对应的公众号JS安全域名一致
-									imgUrl: this.playerData.imgUrl, // 分享图标
-									success: function() {
-										console.log('配置分享成功')
-									},
-									fail: function(error) {
-										console.log('配置分享失败', error)
-									}
-								}
-								setShareData(shareData);
-							})
-						}
-					})
-				}
 			},
 			//轮播图切换修改背景色
 			swiperChange(e) {
