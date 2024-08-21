@@ -304,7 +304,7 @@
         <el-table :data="outboundDetailList" :row-class-name="rowOutboundDetailIndex" @selection-change="handleOutboundDetailSelectionChange" ref="outboundDetail">
           <el-table-column type="selection" width="50" align="center"/>
           <el-table-column label="序号" align="center" prop="index" width="50"/>
-          <el-table-column label="商品" prop="productId" width="150">
+          <el-table-column label="编号" prop="productId" width="150">
             <template slot-scope="scope">
               <div @click="onProductSelectClick(scope.row)">
                 <el-input v-model="scope.row.productId" placeholder="请选择商品" readonly/>
@@ -324,11 +324,6 @@
           <el-table-column label="商品编号" prop="productNo" width="150">
             <template slot-scope="scope">
               <el-input v-model="scope.row.productNo" placeholder="请输入商品编号"/>
-            </template>
-          </el-table-column>
-          <el-table-column label="正规JAN" prop="jan" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.jan" placeholder="请输入正规JAN"/>
             </template>
           </el-table-column>
           <el-table-column label="单价" prop="unitPrice" width="250">
@@ -364,7 +359,7 @@
 
     <!-- 选择商品对话框 -->
     <el-dialog title="选择商品" :visible.sync="productSelect.open" width="80vw" append-to-body>
-      <product :single-select="true" @onSingleSelect="onProductResponse"/>
+      <product ref="product" :single-select="true" @onSingleSelect="onProductResponse" :store-id="productSelect.storeId"/>
     </el-dialog>
     <!-- 选择商品分类对话框 -->
     <el-dialog title="导入出库单" :visible.sync="importDialog.open" width="40vw" append-to-body>
@@ -445,6 +440,7 @@ export default {
       },
       productSelect: {
         open: false,
+        storeId: null,
         current: {},
       },
       // 遮罩层
@@ -570,7 +566,12 @@ export default {
     },
     onProductSelectClick(row) {
       this.productSelect.current = row;
+      this.productSelect.storeId = this.form.storeId;
       this.productSelect.open = true;
+      let that = this;
+      this.$nextTick(() => {
+        that.$refs.product.refresh(this.form.storeId);
+      })
     },
     onProductResponse(data) {
       this.productSelect.current.categoryId = data.categoryId;

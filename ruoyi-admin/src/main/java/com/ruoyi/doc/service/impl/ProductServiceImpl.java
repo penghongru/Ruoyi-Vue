@@ -2,6 +2,7 @@ package com.ruoyi.doc.service.impl;
 
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.doc.domain.Product;
+import com.ruoyi.doc.domain.ProductQuery;
 import com.ruoyi.doc.mapper.ProductMapper;
 import com.ruoyi.doc.service.IProductService;
 import org.springframework.stereotype.Service;
@@ -39,7 +40,7 @@ public class ProductServiceImpl implements IProductService {
      * @return 商品
      */
     @Override
-    public List<Product> selectProductList(Product product) {
+    public List<Product> selectProductList(ProductQuery product) {
         return productMapper.selectProductList(product);
     }
 

@@ -319,7 +319,7 @@
         <el-table :data="orderDetailList" :row-class-name="rowOrderDetailIndex" @selection-change="handleOrderDetailSelectionChange" ref="orderDetail">
           <el-table-column type="selection" width="50" align="center"/>
           <el-table-column label="序号" align="center" prop="index" width="50"/>
-          <el-table-column label="商品" prop="productId" width="150">
+          <el-table-column label="编号" prop="productId" width="150">
             <template slot-scope="scope">
               <div @click="onProductSelectClick(scope.row)">
                 <el-input v-model="scope.row.productId" placeholder="请选择商品" readonly/>
@@ -341,29 +341,9 @@
               <el-input v-model="scope.row.productNo" placeholder="请输入商品编号"/>
             </template>
           </el-table-column>
-          <el-table-column label="正规JAN" prop="jan" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.jan" placeholder="请输入正规JAN"/>
-            </template>
-          </el-table-column>
           <el-table-column label="单价" prop="unitPrice" width="150">
             <template slot-scope="scope">
               <el-input v-model="scope.row.unitPrice" placeholder="请输入单价"/>
-            </template>
-          </el-table-column>
-          <el-table-column label="年份" prop="year" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.year" placeholder="请输入年份"/>
-            </template>
-          </el-table-column>
-          <el-table-column label="类别名称" prop="typeName" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.typeName" placeholder="请输入类别名称"/>
-            </template>
-          </el-table-column>
-          <el-table-column label="分类名称" prop="categoryName" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.categoryName" placeholder="请输入分类名称"/>
             </template>
           </el-table-column>
           <el-table-column label="数量" prop="count" width="250">

@@ -288,6 +288,11 @@ export default {
       type: Boolean,
       default: false,
     },
+    // 数量限制
+    storeId: {
+      type: Number,
+      default: null,
+    },
   },
   data() {
     return {
@@ -325,6 +330,7 @@ export default {
       open: false,
       // 查询参数
       queryParams: {
+        storeId: this.storeId,
         pageNum: 1,
         pageSize: 10,
         storeSku: null,
@@ -363,7 +369,6 @@ export default {
   },
   methods: {
     importData() {
-      console.log(this.importDialog.fileUrl)
       importProduct(this.importDialog.fileUrl).then(res => {
         this.importDialog.open = false;
         this.importDialog.fileUrl = '';
@@ -393,6 +398,10 @@ export default {
       this.categorySelect.current.categoryId = data.id;
       this.categorySelect.current.categoryName = data.name;
       this.categorySelect.open = false;
+    },
+    refresh(storeId) {
+      this.queryParams.storeId = storeId;
+      this.getList();
     },
     /** 查询商品列表 */
     getList() {

@@ -4,6 +4,7 @@ import com.ruoyi.business.domain.ProductBusinessQuery;
 import com.ruoyi.business.domain.ProductBusinessStatistic;
 import com.ruoyi.business.domain.StockSum;
 import com.ruoyi.doc.domain.Product;
+import com.ruoyi.doc.domain.ProductQuery;
 
 import java.util.List;
 
@@ -28,7 +29,7 @@ public interface ProductMapper {
      * @param product 商品
      * @return 商品集合
      */
-    List<Product> selectProductList(Product product);
+    List<Product> selectProductList(ProductQuery product);
 
     /**
      * 新增商品

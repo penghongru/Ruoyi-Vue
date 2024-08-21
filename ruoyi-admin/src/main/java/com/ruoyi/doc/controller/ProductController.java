@@ -13,6 +13,7 @@ import com.ruoyi.common.utils.file.FileUtils;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.doc.domain.Product;
 import com.ruoyi.doc.domain.ProductImport;
+import com.ruoyi.doc.domain.ProductQuery;
 import com.ruoyi.doc.service.IProductService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -47,7 +48,7 @@ public class ProductController extends BaseController {
     @ApiOperation("查询商品列表")
     @PreAuthorize("@ss.hasPermi('doc:product:list')")
     @GetMapping("/list")
-    public TableDataInfo list(Product product) {
+    public TableDataInfo list(ProductQuery product) {
         startPage();
         List<Product> list = productService.selectProductList(product);
         return getDataTable(list);
@@ -57,7 +58,7 @@ public class ProductController extends BaseController {
     @PreAuthorize("@ss.hasPermi('doc:product:export')")
     @Log(title = "商品", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
-    public void export(HttpServletResponse response, Product product) {
+    public void export(HttpServletResponse response, ProductQuery product) {
         List<Product> list = productService.selectProductList(product);
         ExcelUtil<Product> util = new ExcelUtil<Product>(Product.class);
         util.exportExcel(response, list, "商品数据");

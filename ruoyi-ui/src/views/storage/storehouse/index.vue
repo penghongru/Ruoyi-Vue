@@ -160,7 +160,7 @@
         <el-table :data="storehouseStockList" :row-class-name="rowStorehouseStockIndex" @selection-change="handleStorehouseStockSelectionChange" ref="storehouseStock">
           <el-table-column type="selection" width="50" align="center"/>
           <el-table-column label="序号" align="center" prop="index" width="50"/>
-          <el-table-column label="商品" prop="productId" width="150">
+          <el-table-column label="编号" prop="productId" width="150">
             <template slot-scope="scope">
               <div @click="onProductSelectClick(scope.row)">
                 <el-input v-model="scope.row.productId" placeholder="请选择商品" readonly/>
@@ -175,11 +175,6 @@
           <el-table-column label="商品编号" prop="productNo" width="150">
             <template slot-scope="scope">
               <el-input v-model="scope.row.productNo" placeholder="请输入商品编号"/>
-            </template>
-          </el-table-column>
-          <el-table-column label="正规JAN" prop="jan" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.jan" placeholder="请输入正规JAN"/>
             </template>
           </el-table-column>
           <el-table-column label="单价" prop="unitPrice" width="250">

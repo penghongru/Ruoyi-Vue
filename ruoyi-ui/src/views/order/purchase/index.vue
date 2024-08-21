@@ -248,19 +248,21 @@
         <el-table :data="purchaseDetailList" :row-class-name="rowPurchaseDetailIndex" @selection-change="handlePurchaseDetailSelectionChange" ref="purchaseDetail">
           <el-table-column type="selection" width="50" align="center"/>
           <el-table-column label="序号" align="center" prop="index" width="50"/>
-          <el-table-column label="数量" prop="count" width="250">
+          <el-table-column label="编号" prop="productId" width="150">
             <template slot-scope="scope">
-              <el-input-number v-model="scope.row.count" placeholder="请输入数量"/>
+              <div @click="onProductSelectClick(scope.row)">
+                <el-input v-model="scope.row.productId" placeholder="请选择商品" readonly/>
+              </div>
             </template>
           </el-table-column>
-          <el-table-column label="待入库数量" prop="preInCount" width="250">
+          <el-table-column label="sku" prop="sku" width="150">
             <template slot-scope="scope">
-              <el-input-number v-model="scope.row.preInCount" placeholder="请输入待入库数量"/>
+              <el-input v-model="scope.row.sku" placeholder="请输入sku"/>
             </template>
           </el-table-column>
-          <el-table-column label="总价" prop="totalPrice" width="250">
+          <el-table-column label="商品编号" prop="productNo" width="150">
             <template slot-scope="scope">
-              <el-input-number v-model="scope.row.totalPrice" placeholder="请输入总价"/>
+              <el-input v-model="scope.row.productNo" placeholder="请输入商品编号"/>
             </template>
           </el-table-column>
           <el-table-column label="交货日期" prop="deliveryDate" width="240">
@@ -280,26 +282,24 @@
               </el-select>
             </template>
           </el-table-column>
-          <el-table-column label="商品" prop="productId" width="150">
-            <template slot-scope="scope">
-              <div @click="onProductSelectClick(scope.row)">
-                <el-input v-model="scope.row.productId" placeholder="请选择商品" readonly/>
-              </div>
-            </template>
-          </el-table-column>
-          <el-table-column label="sku" prop="sku" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.sku" placeholder="请输入sku"/>
-            </template>
-          </el-table-column>
-          <el-table-column label="商品编号" prop="productNo" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.productNo" placeholder="请输入商品编号"/>
-            </template>
-          </el-table-column>
           <el-table-column label="单价" prop="unitPrice" width="250">
             <template slot-scope="scope">
               <el-input-number v-model="scope.row.unitPrice" placeholder="请输入单价"/>
+            </template>
+          </el-table-column>
+          <el-table-column label="数量" prop="count" width="250">
+            <template slot-scope="scope">
+              <el-input-number v-model="scope.row.count" placeholder="请输入数量"/>
+            </template>
+          </el-table-column>
+          <el-table-column label="总价" prop="totalPrice" width="250">
+            <template slot-scope="scope">
+              <el-input-number v-model="scope.row.totalPrice" placeholder="请输入总价"/>
+            </template>
+          </el-table-column>
+          <el-table-column label="待入库数量" prop="preInCount" width="250">
+            <template slot-scope="scope">
+              <el-input-number v-model="scope.row.preInCount" placeholder="请输入待入库数量"/>
             </template>
           </el-table-column>
         </el-table>

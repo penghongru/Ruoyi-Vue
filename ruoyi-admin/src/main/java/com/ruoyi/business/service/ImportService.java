@@ -5,6 +5,7 @@ import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.doc.domain.Product;
+import com.ruoyi.doc.domain.ProductQuery;
 import com.ruoyi.doc.domain.Store;
 import com.ruoyi.doc.domain.Supplier;
 import com.ruoyi.doc.mapper.ProductMapper;
@@ -137,7 +138,7 @@ public class ImportService {
     }
 
     public Product getProductBySerialNo(String productNo, String storeSku, String sku, String jan) {
-        Product productQuery = new Product();
+        ProductQuery productQuery = new ProductQuery();
         productQuery.setProductNo(productNo);
         productQuery.setStoreSku(storeSku);
         productQuery.setSku(sku);
