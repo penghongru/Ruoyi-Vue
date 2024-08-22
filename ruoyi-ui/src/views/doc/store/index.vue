@@ -178,7 +178,7 @@
         <el-divider content-position="center">店铺商品信息</el-divider>
         <el-row :gutter="10" class="mb8">
           <el-col :span="1.5">
-            <el-button type="primary" icon="el-icon-plus" size="mini" @click="handleAddStoreProduct">添加</el-button>
+            <el-button type="success" icon="el-icon-circle-plus-outline" size="mini" @click="selectProduct">添加产品</el-button>
           </el-col>
           <el-col :span="1.5">
             <el-button type="danger" icon="el-icon-delete" size="mini" @click="handleDeleteStoreProduct">删除</el-button>
@@ -187,13 +187,6 @@
         <el-table :data="storeProductList" :row-class-name="rowStoreProductIndex" @selection-change="handleStoreProductSelectionChange" ref="storeProduct">
           <el-table-column type="selection" width="50" align="center"/>
           <el-table-column label="序号" align="center" prop="index" width="50"/>
-          <el-table-column label="编号" prop="productId" width="150">
-            <template slot-scope="scope">
-              <div @click="onSelectProductClick(scope.row)">
-                <el-input v-model="scope.row.productId" placeholder="请选择商品" readonly/>
-              </div>
-            </template>
-          </el-table-column>
           <el-table-column label="店铺SKU" prop="storeSku" width="150">
             <template slot-scope="scope">
               <el-input v-model="scope.row.storeSku" placeholder="请输入店铺SKU"/>
@@ -221,20 +214,18 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
-    <!-- 选择商品对话框 -->
-    <el-dialog title="选择商品" :visible.sync="productSelect.open" width="80vw" append-to-body>
-      <product :single-select="true" @onSingleSelect="onProductResponse"/>
-    </el-dialog>
+    <product-multiple-select ref="productMultipleSelect"/>
   </div>
 </template>
 
 <script>
 import {listStore, getStore, delStore, addStore, updateStore} from "@/api/doc/store";
 import Product from "@/views/doc/product/index.vue";
+import ProductMultipleSelect from "@/views/doc/product/product-multiple-select.vue";
 
 export default {
   name: "Store",
-  components: {Product},
+  components: {ProductMultipleSelect, Product},
   props: {
     // 数量限制
     singleSelect: {
@@ -298,24 +289,26 @@ export default {
     this.getList();
   },
   methods: {
-    onSelectProductClick(row) {
-      this.productSelect.current = row;
-      this.productSelect.open = true;
-    },
-    onProductResponse(data) {
-      this.productSelect.current.categoryId = data.categoryId;
-      this.productSelect.current.categoryName = data.categoryName;
-      this.productSelect.current.productId = data.id;
-      this.productSelect.current.img = data.img;
-      this.productSelect.current.jan = data.jan;
-      this.productSelect.current.productNo = data.productNo;
-      this.productSelect.current.sku = data.sku;
-      this.productSelect.current.storeSku = data.storeSku;
-      this.productSelect.current.typeId = data.typeId;
-      this.productSelect.current.typeName = data.typeName;
-      this.productSelect.current.unitPrice = data.unitPrice;
-      this.productSelect.current.year = data.year;
-      this.productSelect.open = false;
+    selectProduct() {
+      this.$refs.productMultipleSelect.startMultipleSelect(row => {
+        for (let i = 0; i < row.length; i++) {
+          let contains = false;
+          for (let j = 0; j < this.storeProductList.length; j++) {
+            if (!contains) {
+              if (this.storeProductList[j].productId === row[i].id) {
+                contains = true;
+              }
+            }
+          }
+          if (!contains) {
+            let product = {};
+            Object.assign(product, row[i]);
+            product.productId = product.id;
+            product.id = null;
+            this.storeProductList.push(product)
+          }
+        }
+      });
     },
     /** 查询店铺列表 */
     getList() {

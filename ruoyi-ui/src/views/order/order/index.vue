@@ -280,7 +280,7 @@
         <el-divider content-position="center">订单详情信息</el-divider>
         <el-row :gutter="10" class="mb8">
           <el-col :span="1.5">
-            <el-button type="primary" icon="el-icon-plus" size="mini" @click="handleAddOrderDetail">添加</el-button>
+            <el-button type="success" icon="el-icon-circle-plus-outline" size="mini" @click="selectProduct">添加产品</el-button>
           </el-col>
           <el-col :span="1.5">
             <el-button type="danger" icon="el-icon-delete" size="mini" @click="handleDeleteOrderDetail">删除</el-button>
@@ -319,13 +319,6 @@
         <el-table :data="orderDetailList" :row-class-name="rowOrderDetailIndex" @selection-change="handleOrderDetailSelectionChange" ref="orderDetail">
           <el-table-column type="selection" width="50" align="center"/>
           <el-table-column label="序号" align="center" prop="index" width="50"/>
-          <el-table-column label="编号" prop="productId" width="150">
-            <template slot-scope="scope">
-              <div @click="onProductSelectClick(scope.row)">
-                <el-input v-model="scope.row.productId" placeholder="请选择商品" readonly/>
-              </div>
-            </template>
-          </el-table-column>
           <el-table-column label="店铺SKU" prop="storeSku" width="150">
             <template slot-scope="scope">
               <el-input v-model="scope.row.storeSku" placeholder="请输入店铺SKU"/>
@@ -374,9 +367,7 @@
     </el-dialog>
 
     <!-- 选择商品对话框 -->
-    <el-dialog title="选择商品" :visible.sync="productSelect.open" width="80vw" append-to-body>
-      <product :single-select="true" @onSingleSelect="onProductResponse"/>
-    </el-dialog>
+    <product-multiple-select ref="productMultipleSelect"/>
     <!-- 选择订单导入对话框 -->
     <el-dialog title="导入订单" :visible.sync="importDialog.open" width="40vw" append-to-body>
       <file-upload
@@ -412,10 +403,11 @@ import Store from "@/views/doc/store/index.vue";
 import User from "@/views/system/user/index.vue";
 import Product from "@/views/doc/product/index.vue";
 import ScanCodeDialog from "@/components/ScanCodeDialog/index.vue";
+import ProductMultipleSelect from "@/views/doc/product/product-multiple-select.vue";
 
 export default {
   name: "Order",
-  components: {ScanCodeDialog, Product, User, Store},
+  components: {ProductMultipleSelect, ScanCodeDialog, Product, User, Store},
   props: {
     // 数量限制
     singleSelect: {
@@ -504,6 +496,27 @@ export default {
     this.getList();
   },
   methods: {
+    selectProduct() {
+      this.$refs.productMultipleSelect.startMultipleSelect(row => {
+        for (let i = 0; i < row.length; i++) {
+          let contains = false;
+          for (let j = 0; j < this.orderDetailList.length; j++) {
+            if (!contains) {
+              if (this.orderDetailList[j].productId === row[i].id) {
+                contains = true;
+              }
+            }
+          }
+          if (!contains) {
+            let product = {};
+            Object.assign(product, row[i]);
+            product.productId = product.id;
+            product.id = null;
+            this.orderDetailList.push(product)
+          }
+        }
+      });
+    },
     onScanCodeClick() {
       this.$refs.scanCodeDialog.startScanProduct(this.orderDetailList)
     },

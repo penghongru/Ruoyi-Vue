@@ -177,6 +177,12 @@
       </el-table-column>
     </el-table>
 
+    <el-row :gutter="20" v-if="multipleSelect">
+      <el-col :span="1.5" :offset="22" style="margin-top: 20px">
+        <el-button type="primary" @click="onMultipleSelectSure">确定</el-button>
+      </el-col>
+    </el-row>
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -288,6 +294,10 @@ export default {
       type: Boolean,
       default: false,
     },
+    multipleSelect: {
+      type: Boolean,
+      default: false,
+    },
     // 数量限制
     storeId: {
       type: Number,
@@ -296,6 +306,7 @@ export default {
   },
   data() {
     return {
+      selection: [],
       importDialog: {
         fileUrl: '',
         limit: 1,
@@ -452,6 +463,7 @@ export default {
     },
     // 多选框选中数据
     handleSelectionChange(selection) {
+      this.selection = selection;
       this.ids = selection.map(item => item.id)
       this.single = selection.length !== 1
       this.multiple = !selection.length
@@ -461,6 +473,12 @@ export default {
         return;
       }
       this.$emit('onSingleSelect', row)
+    },
+    onMultipleSelectSure() {
+      if (!this.multipleSelect) {
+        return;
+      }
+      this.$emit('onMultipleSelect', this.selection)
     },
     /** 新增按钮操作 */
     handleAdd() {
