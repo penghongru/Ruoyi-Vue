@@ -86,7 +86,7 @@
         <result property="sku" column="sku"/>
         <result property="storeSku" column="store_sku"/>
         <result property="orderCount" column="order_count"/>
-        <result property="outboundCount" column="outbound_count"/>
+        <result property="preOutCount" column="pre_out_count"/>
     </resultMap>
 
 
@@ -185,8 +185,8 @@
             <if test="productNo != null and productNo != ''">
                 and ym_order_detail.product_no = #{productNo}
             </if>
-            <if test="sku != null and sku != ''">
-                and ym_order_detail.sku = #{sku}
+            <if test="storeSku != null and storeSku != ''">
+                and ym_order_detail.store_sku = #{storeSku}
             </if>
             <if test="jan != null and jan != ''">
                 and ym_order_detail.jan = #{jan}
@@ -207,16 +207,11 @@
         select
         ym_order.store_name as store_name,
         ym_order.order_date as order_date,
-        ym_order.delivery_date as delivery_date,
         ym_order_detail.product_no as product_no,
         ym_order_detail.sku as sku,
         ym_order_detail.store_sku as store_sku,
-        (
-        select sum(yod.count) from ym_order_detail yod where yod.product_id = ym_order_detail.product_id
-        ) as order_count,
-        (
-        select sum(ym_outbound_detail.count) from ym_outbound_detail where ym_outbound_detail.product_id = ym_order_detail.product_id
-        ) as outbound_count
+        sum(ym_order_detail.count) as order_count,
+        sum(ym_order_detail.pre_out_count) as pre_out_count
         from ym_order_detail
         left join ym_order on ym_order.id = ym_order_detail.order_id
         <where>
@@ -239,12 +234,13 @@
                 and ym_order.order_date &lt; #{params.endOrderDate}
             </if>
             <if test="params.beginDeliveryDate != null">
-                and ym_order.delivery_date &gt; #{params.beginDeliveryDate}
+                and ym_order_detail.delivery_date &gt; #{params.beginDeliveryDate}
             </if>
             <if test="params.endDeliveryDate != null">
-                and ym_order.delivery_date &lt; #{params.endDeliveryDate}
+                and ym_order_detail.delivery_date &lt; #{params.endDeliveryDate}
             </if>
         </where>
+        group by ym_order_detail.sku,ym_order.store_id
     </select>
 
     <insert id="insertOrder" parameterType="Order" useGeneratedKeys="true" keyProperty="id">

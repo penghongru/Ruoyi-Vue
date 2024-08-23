@@ -111,7 +111,7 @@ public class IndexController {
         List<OrderAnalyzeRes> list = indexService.orderAnalyze(query);
         StreamUtil.of(list)
                 .forEach(res -> {
-                    res.setUnFinishCount(res.getOrderCount() - res.getOutboundCount());
+                    res.setUnFinishCount(res.getOrderCount() - res.getPreOutCount());
                 });
         ExcelUtil<OrderAnalyzeRes> util = new ExcelUtil<OrderAnalyzeRes>(OrderAnalyzeRes.class);
         util.exportExcel(response, list, "订单分析数据");

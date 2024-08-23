@@ -25,7 +25,7 @@ public class OrderAnalyzeRes extends Order {
     @Excel(name = "订单数量")
     private Integer orderCount;
     @Excel(name = "出库数量")
-    private Integer outboundCount;
+    private Integer preOutCount;
     @Excel(name = "未完成数量")
     private Integer unFinishCount;
 
@@ -69,12 +69,12 @@ public class OrderAnalyzeRes extends Order {
         this.orderCount = orderCount;
     }
 
-    public Integer getOutboundCount() {
-        return outboundCount;
+    public Integer getPreOutCount() {
+        return preOutCount;
     }
 
-    public void setOutboundCount(Integer outboundCount) {
-        this.outboundCount = outboundCount;
+    public void setPreOutCount(Integer preOutCount) {
+        this.preOutCount = preOutCount;
     }
 
     public Integer getUnFinishCount() {

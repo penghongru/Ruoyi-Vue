@@ -92,24 +92,17 @@
           <span>{{ parseTime(scope.row.orderDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="交货日期" align="center" prop="deliveryDate" width="180">
-        <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.deliveryDate, '{y}-{m}-{d}') }}</span>
-        </template>
-      </el-table-column>
       <el-table-column label="店铺名称" align="center" prop="storeName"/>
       <el-table-column label="sku" align="center" prop="sku"/>
       <el-table-column label="商品编号" align="center" prop="productNo"/>
       <el-table-column label="店铺sku" align="center" prop="storeSku"/>
       <el-table-column label="订单数量" align="center" prop="orderCount"/>
-      <el-table-column label="出库数量" align="center" prop="outboundCount"/>
-      <el-table-column label="未完成订单数量" align="center" prop="actualCount">
+      <el-table-column label="出库数量" align="center" prop="preOutCount">
         <template slot-scope="scope">
-          {{ scope.row.orderCount - scope.row.outboundCount }}
+          {{ scope.row.orderCount - scope.row.preOutCount }}
         </template>
-
       </el-table-column>
-
+      <el-table-column label="未完成订单数量" align="center" prop="preOutCount"/>
     </el-table>
 
     <pagination

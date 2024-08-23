@@ -9,10 +9,10 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="sku" prop="sku">
+      <el-form-item label="店铺sku" prop="sku">
         <el-input
-          v-model="queryParams.sku"
-          placeholder="请输入sku"
+          v-model="queryParams.storeSku"
+          placeholder="请输入店铺sku"
           clearable
           @keyup.enter.native="handleQuery"
         />
@@ -159,6 +159,7 @@ export default {
         orderNo: null,
         deliveryDate: null,
         storeId: null,
+        storeSku: null,
         storeName: null,
         responseId: null,
         responseName: null,

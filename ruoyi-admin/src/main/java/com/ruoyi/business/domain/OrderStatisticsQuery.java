@@ -20,9 +20,9 @@ public class OrderStatisticsQuery extends BaseEntity {
     private Date deliveryDate;
 
 
-    @Excel(name = "sku")
-    @ApiModelProperty(value = "sku")
-    private String sku;
+    @Excel(name = "店铺sku")
+    @ApiModelProperty(value = "店铺sku")
+    private String storeSku;
 
     @Excel(name = "商品编号")
     @ApiModelProperty(value = "商品编号")
@@ -48,12 +48,12 @@ public class OrderStatisticsQuery extends BaseEntity {
         this.deliveryDate = deliveryDate;
     }
 
-    public String getSku() {
-        return sku;
+    public String getStoreSku() {
+        return storeSku;
     }
 
-    public void setSku(String sku) {
-        this.sku = sku;
+    public void setStoreSku(String storeSku) {
+        this.storeSku = storeSku;
     }
 
     public String getProductNo() {
