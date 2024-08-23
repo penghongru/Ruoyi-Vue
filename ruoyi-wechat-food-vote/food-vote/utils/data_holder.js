@@ -2,6 +2,7 @@ import {
 	getNoteInfoById
 } from "../api/note";
 import {
+	getPlayerInformation,
 	getPlayerList
 } from "../api/player";
 import {
@@ -29,12 +30,25 @@ export async function refreshNoteInfo() {
 	noteInfo.playerList = await getNotePlayer(noteId);;
 	noteInfo.playerCount = noteInfo.playerList.length;
 	noteInfo.countDown = calculateDifference(noteInfo.noteEndDate);
-	uni.setStorageSync('currentNoteInfo',noteInfo);
+	uni.setStorageSync('currentNoteInfo', noteInfo);
 	return noteInfo;
 }
 
 export function getCurrentNoteInfo() {
 	return uni.getStorageSync('currentNoteInfo')
+}
+
+export async function refreshPlayerInfo() {
+	let playerId = uni.getStorageSync('playerId');
+	let playerInfo = {};
+	if (nonNull(playerId)) {
+		let res = await getPlayerInformation(playerId);
+		playerInfo = res.data;
+		uni.setStorageSync('currentPlayer', playerInfo)
+		return playerInfo;
+	} else {
+		return uni.getStorageSync('currentPlayer');
+	}
 }
 
 export async function getNotePlayer() {
@@ -46,7 +60,7 @@ export async function getNotePlayer() {
 		let player = playerList[i];
 		player.totalNote = player.fakeNote + player.realNote + player.totalDiamond * publicSettle.diamondProp;
 		player.face = player.face.split(',')[0]
-		player.shareImg = env.baseUrl +  player.face;
+		player.shareImg = env.baseUrl + player.face;
 	}
 	playerList = playerList.sort((a, b) => b.totalNote - a.totalNote);
 	for (var i = 0; i < playerList.length; i++) {
@@ -76,4 +90,11 @@ export function analysisNoteBanner(bannerStr) {
 export async function refreshUserInfo() {
 	let res = await getUserInfo();
 	return res.data;
+}
+
+export function getQueryString(name) {
+    var reg = new RegExp( name + "=[^&#]+", "i");
+    var r = window.location.href.match(reg);
+    if (r != null) return decodeURI(r[0].split('=')[1]);
+    return null;
 }

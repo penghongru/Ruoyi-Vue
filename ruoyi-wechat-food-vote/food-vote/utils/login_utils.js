@@ -22,6 +22,11 @@ export function checkUserLogin() {
 
 // 开始登录
 export function startLogin(currentUrl) {
+	let login = uni.getStorageSync('isLogin');
+	if(login === true) {
+		return;
+	}
+	uni.setStorageSync('isLogin', true);
 	window.location.href =
 		'https://open.weixin.qq.com/connect/oauth2/authorize?appid=' + env.appid +
 		'&redirect_uri=' + encodeURIComponent(removeLoginParams(currentUrl)) +
@@ -40,12 +45,13 @@ export async function reactWxCode() {
 	}
 	let res = await wxLogin(wxCode);
 	setToken(res.token);
+	uni.setStorageSync('isLogin', false);
+	window.location.reload();
 }
 
 
 // 移除微信登录的参数信息
 export function removeLoginParams(url) {
-	url = url.replaceAll('#/', '');
 	url = url.replaceAll(/&?[?&]code=[^&]*/g, '');
 	url = url.replaceAll(/&[?&]state=[^&]*/g, '');
 	return url;

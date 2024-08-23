@@ -30,10 +30,8 @@ function service(options = {}) {
 				if (res.data.code === 403 || res.data.code === 401) {
 					// 清除本地token
 					removeToken()
-					// 关闭所有页面返回到登录页
-					uni.reLaunch({
-						url: '/pages/index/index'
-					})
+					// 刷新页面
+					window.location.reload();
 				}
 				// 返回错误信息
 				rejected(res)

@@ -41,9 +41,9 @@
 					<uni-row>
 						<uni-col :span="6" style="font-size: 14px;color: gray;">倒计时:</uni-col>
 						<uni-col :span="10">
-							<uni-countdown :day="noteInfo.countDown.days" :font-size="14"
-								:hour="noteInfo.countDown.hours" style="font-weight: 300;"
-								:minute="noteInfo.countDown.minutes" :second="noteInfo.countDown.seconds"
+							<uni-countdown :day="noteInfo?.countDown?.days" :font-size="14"
+								:hour="noteInfo?.countDown?.hours" style="font-weight: 300;"
+								:minute="noteInfo?.countDown?.minutes" :second="noteInfo?.countDown?.seconds"
 								:show-colon="false" />
 						</uni-col>
 					</uni-row>
@@ -118,7 +118,7 @@
 				</uni-row>
 			</view>
 			<view class="active">
-				<rich-text :nodes="formatRichText(noteList.introduce)"></rich-text>
+				<rich-text :nodes="formatRichText(noteInfo.introduce)"></rich-text>
 			</view>
 		</view>
 
@@ -169,6 +169,7 @@
 	} from "../../utils/login_utils";
 	import {
 		refreshNoteInfo,
+		getQueryString,
 		refreshUserInfo
 	} from '../../utils/data_holder.js';
 	import {
@@ -201,13 +202,12 @@
 			};
 		},
 		onLoad() {
-			const searchParams = new URLSearchParams(window.location.search);
-			uni.setStorageSync('wxCode', searchParams.get('code'));
+			uni.setStorageSync('wxCode', getQueryString('code'));
 			reactWxCode();
 			if (!checkUserLogin()) {
 				startLogin(window.location.href);
 			} else {
-				uni.setStorageSync("noteId", searchParams.get('noteId'));
+				uni.setStorageSync("noteId", getQueryString('noteId'));
 				this.initial();
 			}
 		},
