@@ -103,7 +103,7 @@ public class StorehouseStock extends
      * 数量
      */
     @Excel(name = "数量")
-    private Long count;
+    private Double count;
 
     public Long getId() {
         return id;
@@ -217,11 +217,11 @@ public class StorehouseStock extends
         this.img = img;
     }
 
-    public Long getCount() {
+    public Double getCount() {
         return count;
     }
 
-    public void setCount(Long count) {
+    public void setCount(Double count) {
         this.count = count;
     }
 
