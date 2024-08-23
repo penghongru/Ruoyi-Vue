@@ -29,8 +29,8 @@ public class PurchaseAnalyzeRes extends Purchase {
 
     @Excel(name = "采购单数量")
     private Integer purchaseCount;
-    @Excel(name = "入库数量")
-    private Integer storageCount;
+    @Excel(name = "待入库数量")
+    private Integer preInCount;
     @Excel(name = "未完成采购数量")
     private Integer unFinishCount;
     @Excel(name = "未完成订单数量")
@@ -77,14 +77,6 @@ public class PurchaseAnalyzeRes extends Purchase {
         this.purchaseCount = purchaseCount;
     }
 
-    public Integer getStorageCount() {
-        return storageCount;
-    }
-
-    public void setStorageCount(Integer storageCount) {
-        this.storageCount = storageCount;
-    }
-
     public Integer getUnFinishCount() {
         return unFinishCount;
     }
@@ -107,5 +99,13 @@ public class PurchaseAnalyzeRes extends Purchase {
 
     public void setDeliveryDate(Date deliveryDate) {
         this.deliveryDate = deliveryDate;
+    }
+
+    public Integer getPreInCount() {
+        return preInCount;
+    }
+
+    public void setPreInCount(Integer preInCount) {
+        this.preInCount = preInCount;
     }
 }

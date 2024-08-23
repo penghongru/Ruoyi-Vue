@@ -99,39 +99,16 @@
 
     <el-table v-loading="loading" :data="purchaseList">
       <el-table-column type="selection" width="55" align="center"/>
-      <el-table-column label="采购日期" align="center" prop="purchaseDate" width="180">
-        <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.purchaseDate, '{y}-{m}-{d}') }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="交货日期" align="center" prop="deliveryDate" width="180">
-        <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.deliveryDate, '{y}-{m}-{d}') }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="采购单号" align="center" prop="purchaseOrder"/>
-      <el-table-column label="供应商名称" align="center" prop="supplierName"/>
-      <el-table-column label="状态" align="center" prop="status">
-        <template slot-scope="scope">
-          <dict-tag :options="dict.type.ym_puchase_status" :value="scope.row.status"/>
-        </template>
-      </el-table-column>
       <el-table-column label="sku" align="center" prop="sku"/>
       <el-table-column label="商品编号" align="center" prop="productNo"/>
       <el-table-column label="jan" align="center" prop="jan"/>
-      <el-table-column label="单价" align="center" prop="unitPrice"/>
       <el-table-column label="数量" align="center" prop="count"/>
-      <el-table-column label="总价" align="center" prop="totalPrice">
+      <el-table-column label="冲销数量" align="center" prop="writeOffCount">
         <template slot-scope="scope">
-          <span>{{ scope.row.count * scope.row.unitPrice }}</span>
+          <span>{{ scope.row.writeOffCount || 0 }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="冲销数量" align="center" prop="writeOffCount"/>
-      <el-table-column label="实际数量" align="center" prop="actualCount">
-        <template slot-scope="scope">
-          <span>{{ scope.row.count - scope.row.writeOffCount }}</span>
-        </template>
-      </el-table-column>
+      <el-table-column label="待入库数量" align="center" prop="preInCount"/>
     </el-table>
 
     <pagination

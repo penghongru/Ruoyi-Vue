@@ -158,7 +158,7 @@
         ym_storage_detail.jan as jan,
         ym_storage.supplier_name as supplier_name,
         ym_storage.response_name as response_name,
-        ym_storage_detail.count as count
+        sum(ym_storage_detail.count) AS count
         from ym_storage_detail
         left join ym_storage on ym_storage.id = ym_storage_detail.storage_id
         <where>
@@ -187,6 +187,7 @@
                 and ym_storage.storage_date &lt; #{params.endStorageDate}
             </if>
         </where>
+        group by ym_storage_detail.sku,ym_storage.supplier_id
     </select>
 
     <insert id="insertStorage" parameterType="Storage" useGeneratedKeys="true" keyProperty="id">

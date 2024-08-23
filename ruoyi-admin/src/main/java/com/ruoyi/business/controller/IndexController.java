@@ -128,7 +128,7 @@ public class IndexController {
         List<PurchaseAnalyzeRes> list = indexService.purchaseAnalyze(query);
         StreamUtil.of(list)
                 .forEach(res -> {
-                    res.setUnFinishCount(res.getPurchaseCount() - res.getStorageCount());
+                    res.setUnFinishCount(res.getPreInCount());
                 });
         ExcelUtil<PurchaseAnalyzeRes> util = new ExcelUtil<PurchaseAnalyzeRes>(PurchaseAnalyzeRes.class);
         util.exportExcel(response, list, "采购单分析数据");

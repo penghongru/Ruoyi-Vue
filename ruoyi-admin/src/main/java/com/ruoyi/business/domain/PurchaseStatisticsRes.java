@@ -31,6 +31,8 @@ public class PurchaseStatisticsRes extends Purchase {
     private Double totalPrice;
     @Excel(name = "数量")
     private Integer count;
+    @Excel(name = "待入库数量")
+    private Integer preInCount;
     @Excel(name = "冲销数量")
     private Integer writeOffCount;
     @Excel(name = "实际数量")
@@ -107,5 +109,13 @@ public class PurchaseStatisticsRes extends Purchase {
 
     public void setTotalPrice(Double totalPrice) {
         this.totalPrice = totalPrice;
+    }
+
+    public Integer getPreInCount() {
+        return preInCount;
+    }
+
+    public void setPreInCount(Integer preInCount) {
+        this.preInCount = preInCount;
     }
 }
