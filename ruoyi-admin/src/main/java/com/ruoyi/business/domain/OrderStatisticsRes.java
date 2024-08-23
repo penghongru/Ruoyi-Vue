@@ -23,8 +23,8 @@ public class OrderStatisticsRes extends Order {
     private Integer count;
     @Excel(name = "冲销数量")
     private Integer writeOffCount;
-    @Excel(name = "实际数量")
-    private Integer actualCount;
+    @Excel(name = "待出库数量")
+    private Integer preOutCount;
 
 
     public String getSku() {
@@ -67,11 +67,11 @@ public class OrderStatisticsRes extends Order {
         this.writeOffCount = writeOffCount;
     }
 
-    public Integer getActualCount() {
-        return actualCount;
+    public Integer getPreOutCount() {
+        return preOutCount;
     }
 
-    public void setActualCount(Integer actualCount) {
-        this.actualCount = actualCount;
+    public void setPreOutCount(Integer preOutCount) {
+        this.preOutCount = preOutCount;
     }
 }

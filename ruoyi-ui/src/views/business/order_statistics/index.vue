@@ -33,59 +33,6 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="订单日期">
-        <el-date-picker
-          v-model="dateRangeOrderDate"
-          style="width: 240px"
-          value-format="yyyy-MM-dd"
-          type="daterange"
-          range-separator="-"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-        ></el-date-picker>
-      </el-form-item>
-      <el-form-item label="交货日期">
-        <el-date-picker
-          v-model="dateRangeDeliveryDate"
-          style="width: 240px"
-          value-format="yyyy-MM-dd"
-          type="daterange"
-          range-separator="-"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-        ></el-date-picker>
-      </el-form-item>
-      <el-form-item label="店铺" prop="storeName">
-        <div @click="onStoreSelectClick(queryParams)">
-          <el-input
-            v-model="queryParams.storeName"
-            placeholder="请选择店铺"
-            clearable
-            @keyup.enter.native="handleQuery"
-          />
-        </div>
-      </el-form-item>
-      <el-form-item label="负责人" prop="responseName">
-        <div @click="onResponseSelectClick(queryParams)">
-          <el-input
-            v-model="queryParams.responseName"
-            placeholder="请选择负责人"
-            clearable
-            readonly
-            @keyup.enter.native="handleQuery"
-          />
-        </div>
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-select v-model="queryParams.status" placeholder="请选择状态" clearable>
-          <el-option
-            v-for="dict in dict.type.ym_order_status"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
-        </el-select>
-      </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -108,35 +55,15 @@
 
     <el-table v-loading="loading" :data="orderList">
       <el-table-column type="selection" width="55" align="center"/>
-      <el-table-column label="订单日期" align="center" prop="orderDate" width="180">
-        <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.orderDate, '{y}-{m}-{d}') }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="单号" align="center" prop="orderNo"/>
-      <el-table-column label="交货日期" align="center" prop="deliveryDate" width="180">
-        <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.deliveryDate, '{y}-{m}-{d}') }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="店铺名称" align="center" prop="storeName"/>
-      <el-table-column label="负责人名称" align="center" prop="responseName"/>
-      <el-table-column label="状态" align="center" prop="status">
-        <template slot-scope="scope">
-          <dict-tag :options="dict.type.ym_order_status" :value="scope.row.status"/>
-        </template>
-      </el-table-column>
-      <el-table-column label="sku" align="center" prop="sku"/>
+      <el-table-column label="店铺sku" align="center" prop="sku"/>
       <el-table-column label="商品编号" align="center" prop="productNo"/>
-      <el-table-column label="正规JAN" align="center" prop="jan"/>
-      <el-table-column label="数量" align="center" prop="count"/>
-      <el-table-column label="冲销数量" align="center" prop="writeOffCount"/>
-      <el-table-column label="实际数量" align="center" prop="actualCount">
+      <el-table-column label="订单数量" align="center" prop="count"/>
+      <el-table-column label="冲销数量" align="center" prop="writeOffCount">
         <template slot-scope="scope">
-          {{ scope.row.count - scope.row.writeOffCount }}
+          {{ scope.row.writeOffCount || 0 }}
         </template>
-
       </el-table-column>
+      <el-table-column label="待出库数量" align="center" prop="preOutCount"/>
 
     </el-table>
 

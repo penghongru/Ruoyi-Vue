@@ -39,11 +39,7 @@ public class IndexController {
     @PostMapping("/order/statistics/export")
     public void orderStatisticsExport(HttpServletResponse response, OrderStatisticsQuery query) {
         List<OrderStatisticsRes> list = indexService.orderStatistics(query);
-        StreamUtil.of(list)
-                .forEach(res -> {
-                    res.setActualCount(res.getCount() - res.getWriteOffCount());
-                });
-        ExcelUtil<OrderStatisticsRes> util = new ExcelUtil<OrderStatisticsRes>(OrderStatisticsRes.class);
+        ExcelUtil<OrderStatisticsRes> util = new ExcelUtil<>(OrderStatisticsRes.class);
         util.exportExcel(response, list, "订单统计数据");
     }
 

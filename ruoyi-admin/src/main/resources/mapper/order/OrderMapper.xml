@@ -72,25 +72,12 @@
     </resultMap>
     <resultMap type="com.ruoyi.business.domain.OrderStatisticsRes" id="OrderStatisticsRes">
         <result property="id" column="id"/>
-        <result property="orderDate" column="order_date"/>
-        <result property="orderNo" column="order_no"/>
-        <result property="storeId" column="store_id"/>
-        <result property="storeName" column="store_name"/>
-        <result property="responseId" column="response_id"/>
-        <result property="responseName" column="response_name"/>
-        <result property="type" column="type"/>
-        <result property="status" column="status"/>
         <result property="sku" column="sku"/>
         <result property="productNo" column="product_no"/>
         <result property="jan" column="jan"/>
         <result property="count" column="count"/>
+        <result property="preOutCount" column="pre_out_count"/>
         <result property="writeOffCount" column="write_off_count"/>
-        <result property="actualCount" column="actual_count"/>
-        <result property="status" column="status"/>
-        <result property="createBy" column="create_by"/>
-        <result property="createTime" column="create_time"/>
-        <result property="updateBy" column="update_by"/>
-        <result property="updateTime" column="update_time"/>
     </resultMap>
     <resultMap type="com.ruoyi.business.domain.OrderAnalyzeRes" id="OrderAnalyzeRes">
         <result property="storeName" column="store_name"/>
@@ -185,21 +172,15 @@
     </select>
     <select id="orderStatistics" parameterType="orderStatisticsQuery" resultMap="OrderStatisticsRes">
         select
-        ym_order.order_no as order_no,
-        ym_order.order_date as order_date,
-        ym_order.delivery_date as delivery_date,
-        ym_order.response_name as response_name,
-        ym_order.store_name as store_name,
-        ym_order.status as status,
+        ym_order_detail.delivery_date as delivery_date,
         ym_order_detail.product_no as product_no,
-        ym_order_detail.sku as sku,
-        ym_order_detail.jan as jan,
-        ym_order_detail.count as count,
+        ym_order_detail.store_sku as sku,
+        sum(ym_order_detail.count) as count,
+        sum(ym_order_detail.pre_out_count) as pre_out_count,
         (
         select sum(ym_order_write_off.count) from ym_order_write_off where ym_order_write_off.product_id = ym_order_detail.product_id and ym_order_write_off.order_id = ym_order_detail.order_id
         ) as write_off_count
         from ym_order_detail
-        left join ym_order on ym_order.id = ym_order_detail.order_id
         <where>
             <if test="productNo != null and productNo != ''">
                 and ym_order_detail.product_no = #{productNo}
@@ -213,28 +194,14 @@
             <if test="orderNo != null and orderNo != ''">
                 and ym_order_detail.order_no = #{orderNo}
             </if>
-            <if test="storeName != null and storeName != ''">
-                and ym_order.store_name = #{storeName}
-            </if>
-            <if test="responseName != null and responseName != ''">
-                and ym_order.response_name = #{responseName}
-            </if>
-            <if test="status != null and status != ''">
-                and ym_order.status = #{status}
-            </if>
-            <if test="params.beginOrderDate != null">
-                and ym_order.order_date &gt; #{params.beginOrderDate}
-            </if>
-            <if test="params.endOrderDate != null">
-                and ym_order.order_date &lt; #{params.endOrderDate}
-            </if>
             <if test="params.beginDeliveryDate != null">
-                and ym_order.delivery_date &gt; #{params.beginDeliveryDate}
+                and ym_order_detail.delivery_date &gt; #{params.beginDeliveryDate}
             </if>
             <if test="params.endDeliveryDate != null">
-                and ym_order.delivery_date &lt; #{params.endDeliveryDate}
+                and ym_order_detail.delivery_date &lt; #{params.endDeliveryDate}
             </if>
         </where>
+        group by ym_order_detail.store_sku
     </select>
     <select id="orderAnalyze" parameterType="orderAnalyzeQuery" resultMap="OrderAnalyzeRes">
         select
