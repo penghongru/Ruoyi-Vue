@@ -12,6 +12,7 @@ import com.ruoyi.order.mapper.PurchaseMapper;
 import com.ruoyi.order.service.CommonService;
 import com.ruoyi.storage.domain.*;
 import com.ruoyi.storage.mapper.StorageMapper;
+import com.ruoyi.storage.mapper.StorehouseMapper;
 import com.ruoyi.storage.service.IStorageService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,6 +37,8 @@ public class StorageServiceImpl implements IStorageService {
     private ImportService importService;
     @Resource
     private CommonService commonService;
+    @Resource
+    private StorehouseMapper storehouseMapper;
 
     /**
      * 查询入库
@@ -72,6 +75,7 @@ public class StorageServiceImpl implements IStorageService {
         reactPurchase(storage);
         int rows = storageMapper.insertStorage(storage);
         insertStorageDetail(storage);
+        reactStock(storage);
         return rows;
     }
 
@@ -200,6 +204,21 @@ public class StorageServiceImpl implements IStorageService {
         storageDetail.setId(null);
         storageDetail.setCount(storageProductImport.getCount());
         return storageDetail;
+    }
+
+    public void reactStock(Storage storage) {
+        Storehouse storehouse = storehouseMapper.selectStorehouseById(storage.getStorehouseId());
+        Map<Long, StorehouseStock> stockMap = StreamUtil.of(storehouse.getStorehouseStockList()).collect(Collectors.toMap(StorehouseStock::getProductId, v -> v));
+        for (StorageDetail storageDetail : StreamUtil.of(storage.getStorageDetailList()).collect(Collectors.toList())) {
+            StorehouseStock storehouseStock = stockMap.get(storageDetail.getProductId());
+            if (storehouseStock == null) {
+                continue;
+            }
+            storehouseStock.setCount(storehouseStock.getCount() + storageDetail.getCount());
+        }
+        storehouse.setStorehouseStockList(new ArrayList<>(stockMap.values()));
+        storehouseMapper.updateStorehouse(storehouse);
+
     }
 
     /**

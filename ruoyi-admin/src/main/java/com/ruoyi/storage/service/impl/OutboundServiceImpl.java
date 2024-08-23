@@ -75,13 +75,13 @@ public class OutboundServiceImpl implements IOutboundService {
         reactOrder(outbound);
         int rows = outboundMapper.insertOutbound(outbound);
         insertOutboundDetail(outbound);
+        reactStock(outbound);
         return rows;
     }
 
     @Transactional
     public void reactOrder(Outbound outbound) {
         StreamUtil.of(outbound.getOutboundDetailList()).forEach(this::reactOrderDetail);
-        reactStock(outbound);
     }
 
     @Transactional
