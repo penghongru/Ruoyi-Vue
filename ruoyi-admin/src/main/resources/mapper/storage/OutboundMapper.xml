@@ -57,6 +57,7 @@
         <result property="storehouseName" column="storehouse_name"/>
         <result property="responseName" column="response_name"/>
         <result property="sku" column="sku"/>
+        <result property="storeSku" column="store_sku"/>
         <result property="productNo" column="product_no"/>
         <result property="jan" column="jan"/>
         <result property="count" column="count"/>
@@ -166,8 +167,9 @@
         ym_outbound.response_name as response_name,
         ym_outbound_detail.product_no as product_no,
         ym_outbound_detail.sku as sku,
+        ym_outbound_detail.store_sku as store_sku,
         ym_outbound_detail.jan as jan,
-        ym_outbound_detail.count as count
+        sum(ym_outbound_detail.count) as count
         from ym_outbound_detail
         left join ym_outbound on ym_outbound.id = ym_outbound_detail.outbound_id
         <where>
@@ -196,6 +198,7 @@
                 and ym_outbound.outbound_date &lt; #{params.endOutboundDate}
             </if>
         </where>
+        group by ym_outbound_detail.store_sku
     </select>
 
     <insert id="insertOutbound" parameterType="Outbound" useGeneratedKeys="true" keyProperty="id">

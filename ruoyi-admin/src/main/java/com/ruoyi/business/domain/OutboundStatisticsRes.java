@@ -11,6 +11,9 @@ public class OutboundStatisticsRes extends Outbound {
     @Excel(name = "sku")
     @ApiModelProperty(value = "sku")
     private String sku;
+    @Excel(name = "店铺sku")
+    @ApiModelProperty(value = "店铺sku")
+    private String storeSku;
     @Excel(name = "商品编号")
     @ApiModelProperty(value = "商品编号")
     private String productNo;
@@ -50,5 +53,13 @@ public class OutboundStatisticsRes extends Outbound {
 
     public void setCount(Integer count) {
         this.count = count;
+    }
+
+    public String getStoreSku() {
+        return storeSku;
+    }
+
+    public void setStoreSku(String storeSku) {
+        this.storeSku = storeSku;
     }
 }
