@@ -40,6 +40,10 @@ public class ProductImport {
     @ApiModelProperty(value = "分类名称")
     private String categoryName;
 
+    @Excel(name = "图片")
+    @ApiModelProperty(value = "图片")
+    private String img;
+
     public Long getId() {
         return id;
     }
@@ -110,5 +114,13 @@ public class ProductImport {
 
     public void setCategoryName(String categoryName) {
         this.categoryName = categoryName;
+    }
+
+    public String getImg() {
+        return img;
+    }
+
+    public void setImg(String img) {
+        this.img = img;
     }
 }
