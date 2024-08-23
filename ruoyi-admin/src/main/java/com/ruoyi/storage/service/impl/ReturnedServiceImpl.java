@@ -166,17 +166,10 @@ public class ReturnedServiceImpl implements IReturnedService {
 
     private ReturnedDetail reactDetail(ReturnedProductImport returnedProductImport) {
         ReturnedDetail returnedDetail = new ReturnedDetail();
-        Product product = importService.getProductBySerialNo(returnedProductImport.getProductNo(), returnedProductImport.getStoreSku(), returnedProductImport.getSku(), returnedProductImport.getJan());
+        Product product = importService.getProductBySku(returnedProductImport.getSku());
+        BeanUtils.copyBeanProp(returnedDetail, product);
         returnedDetail.setProductId(product.getId());
-        returnedDetail.setStoreSku(product.getStoreSku());
-        returnedDetail.setSku(product.getSku());
-        returnedDetail.setJan(product.getJan());
-        returnedDetail.setUnitPrice(product.getUnitPrice());
-        returnedDetail.setYear(product.getYear());
-        returnedDetail.setTypeId(product.getTypeId());
-        returnedDetail.setTypeName(product.getTypeName());
-        returnedDetail.setCategoryId(product.getCategoryId());
-        returnedDetail.setCategoryName(product.getCategoryName());
+        returnedDetail.setId(null);
         returnedDetail.setCount(returnedProductImport.getCount());
         return returnedDetail;
     }

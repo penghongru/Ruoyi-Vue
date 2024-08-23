@@ -166,17 +166,10 @@ public class PackingServiceImpl implements IPackingService {
 
     private PackingDetail reactDetail(PackingProductImport packingProductImport) {
         PackingDetail packingDetail = new PackingDetail();
-        Product product = importService.getProductBySerialNo(packingProductImport.getProductNo(), packingProductImport.getStoreSku(), packingProductImport.getSku(), packingProductImport.getJan());
+        Product product = importService.getProductBySku(packingProductImport.getSku());
+        BeanUtils.copyBeanProp(packingDetail, product);
         packingDetail.setProductId(product.getId());
-        packingDetail.setStoreSku(product.getStoreSku());
-        packingDetail.setSku(product.getSku());
-        packingDetail.setJan(product.getJan());
-        packingDetail.setUnitPrice(product.getUnitPrice());
-        packingDetail.setYear(product.getYear());
-        packingDetail.setTypeId(product.getTypeId());
-        packingDetail.setTypeName(product.getTypeName());
-        packingDetail.setCategoryId(product.getCategoryId());
-        packingDetail.setCategoryName(product.getCategoryName());
+        packingDetail.setId(null);
         packingDetail.setCount(packingProductImport.getCount());
         return packingDetail;
     }

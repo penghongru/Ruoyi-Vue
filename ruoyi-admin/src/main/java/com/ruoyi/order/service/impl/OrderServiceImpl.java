@@ -4,6 +4,7 @@ import com.ruoyi.business.service.ImportService;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.common.utils.bean.BeanUtils;
 import com.ruoyi.doc.domain.Product;
 import com.ruoyi.doc.domain.Store;
 import com.ruoyi.order.domain.Order;
@@ -142,7 +143,6 @@ public class OrderServiceImpl implements IOrderService {
                 order = new Order();
                 order.setOrderDate(orderImport.getOrderDate());
                 order.setOrderNo(orderImport.getOrderNo());
-                order.setDeliveryDate(orderImport.getDeliveryDate());
                 SysUser user = importService.getResponseUserByNickName(orderImport.getResponseName());
                 order.setResponseId(user.getUserId());
                 order.setResponseName(user.getNickName());
@@ -168,19 +168,13 @@ public class OrderServiceImpl implements IOrderService {
 
     private OrderDetail reactOrderDetail(OrderProductImport productImport) {
         OrderDetail orderDetail = new OrderDetail();
-        Product product = importService.getProductBySerialNo(productImport.getProductNo(), productImport.getStoreSku(), productImport.getSku(), productImport.getJan());
+        Product product = importService.getProductBySku(productImport.getSku());
+        BeanUtils.copyBeanProp(orderDetail, product);
         orderDetail.setProductId(product.getId());
-        orderDetail.setStoreSku(product.getStoreSku());
-        orderDetail.setSku(product.getSku());
-        orderDetail.setJan(product.getJan());
-        orderDetail.setUnitPrice(product.getUnitPrice());
-        orderDetail.setYear(product.getYear());
-        orderDetail.setTypeId(product.getTypeId());
-        orderDetail.setTypeName(product.getTypeName());
-        orderDetail.setCategoryId(product.getCategoryId());
-        orderDetail.setCategoryName(product.getCategoryName());
+        orderDetail.setId(null);
         orderDetail.setCount(productImport.getCount());
-        orderDetail.setPreOutCount(productImport.getPreOutCount());
+        orderDetail.setPreOutCount(productImport.getCount());
+        orderDetail.setDeliveryDate(productImport.getDeliveryDate());
         return orderDetail;
     }
 

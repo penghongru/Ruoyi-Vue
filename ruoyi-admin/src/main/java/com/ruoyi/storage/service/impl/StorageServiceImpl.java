@@ -194,17 +194,10 @@ public class StorageServiceImpl implements IStorageService {
 
     private StorageDetail reactDetail(StorageProductImport storageProductImport) {
         StorageDetail storageDetail = new StorageDetail();
-        Product product = importService.getProductBySerialNo(storageProductImport.getProductNo(), storageProductImport.getStoreSku(), storageProductImport.getSku(), storageProductImport.getJan());
+        Product product = importService.getProductBySku(storageProductImport.getSku());
+        BeanUtils.copyBeanProp(storageDetail, product);
         storageDetail.setProductId(product.getId());
-        storageDetail.setStoreSku(product.getStoreSku());
-        storageDetail.setSku(product.getSku());
-        storageDetail.setJan(product.getJan());
-        storageDetail.setUnitPrice(product.getUnitPrice());
-        storageDetail.setYear(product.getYear());
-        storageDetail.setTypeId(product.getTypeId());
-        storageDetail.setTypeName(product.getTypeName());
-        storageDetail.setCategoryId(product.getCategoryId());
-        storageDetail.setCategoryName(product.getCategoryName());
+        storageDetail.setId(null);
         storageDetail.setCount(storageProductImport.getCount());
         return storageDetail;
     }

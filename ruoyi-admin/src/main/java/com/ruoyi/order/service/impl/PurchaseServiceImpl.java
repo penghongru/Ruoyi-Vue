@@ -3,9 +3,13 @@ package com.ruoyi.order.service.impl;
 import com.ruoyi.business.service.ImportService;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.common.utils.bean.BeanUtils;
 import com.ruoyi.doc.domain.Product;
 import com.ruoyi.doc.domain.Supplier;
-import com.ruoyi.order.domain.*;
+import com.ruoyi.order.domain.Purchase;
+import com.ruoyi.order.domain.PurchaseDetail;
+import com.ruoyi.order.domain.PurchaseImport;
+import com.ruoyi.order.domain.PurchaseProductImport;
 import com.ruoyi.order.mapper.PurchaseMapper;
 import com.ruoyi.order.service.CommonService;
 import com.ruoyi.order.service.IPurchaseService;
@@ -159,19 +163,13 @@ public class PurchaseServiceImpl implements IPurchaseService {
 
     private PurchaseDetail reactPurchaseDetail(PurchaseProductImport purchaseProductImport) {
         PurchaseDetail purchaseDetail = new PurchaseDetail();
-        Product product = importService.getProductBySerialNo(purchaseProductImport.getProductNo(), purchaseProductImport.getStoreSku(), purchaseProductImport.getSku(), purchaseProductImport.getJan());
+        Product product = importService.getProductBySku(purchaseProductImport.getSku());
+        BeanUtils.copyBeanProp(purchaseDetail, product);
         purchaseDetail.setProductId(product.getId());
-        purchaseDetail.setStoreSku(product.getStoreSku());
-        purchaseDetail.setSku(product.getSku());
-        purchaseDetail.setJan(product.getJan());
-        purchaseDetail.setUnitPrice(product.getUnitPrice());
-        purchaseDetail.setYear(product.getYear());
-        purchaseDetail.setTypeId(product.getTypeId());
-        purchaseDetail.setTypeName(product.getTypeName());
-        purchaseDetail.setCategoryId(product.getCategoryId());
-        purchaseDetail.setCategoryName(product.getCategoryName());
+        purchaseDetail.setId(null);
+        purchaseDetail.setDeliveryDate(purchaseProductImport.getDeliveryDate());
         purchaseDetail.setCount(purchaseProductImport.getCount());
-        purchaseDetail.setPreInCount(purchaseProductImport.getPreInCount());
+        purchaseDetail.setPreInCount(purchaseProductImport.getCount());
         return purchaseDetail;
 
     }

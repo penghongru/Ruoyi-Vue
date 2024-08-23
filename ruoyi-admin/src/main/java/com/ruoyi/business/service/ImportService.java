@@ -137,17 +137,14 @@ public class ImportService {
         throw new ServiceException("未找到对应:" + orderTypeTag + " 的订单类型");
     }
 
-    public Product getProductBySerialNo(String productNo, String storeSku, String sku, String jan) {
+    public Product getProductBySku(String sku) {
         ProductQuery productQuery = new ProductQuery();
-        productQuery.setProductNo(productNo);
-        productQuery.setStoreSku(storeSku);
         productQuery.setSku(sku);
-        productQuery.setJan(jan);
         Product product = StreamUtil.of(productMapper.selectProductList(productQuery))
                 .findFirst()
                 .orElse(new Product());
         if (product.getId() == null) {
-            throw new ServiceException("未找到对应 商品编号:" + productNo + " sku:" + sku + " 店铺sku:" + storeSku + " jan:" + jan + "对应的商品");
+            throw new ServiceException("未找到对应 sku:" + sku);
         }
         return product;
     }

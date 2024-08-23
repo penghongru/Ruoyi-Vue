@@ -199,17 +199,10 @@ public class OutboundServiceImpl implements IOutboundService {
 
     private OutboundDetail reactDetail(OutboundProductImport productImport) {
         OutboundDetail outboundDetail = new OutboundDetail();
-        Product product = importService.getProductBySerialNo(productImport.getProductNo(), productImport.getStoreSku(), productImport.getSku(), productImport.getJan());
+        Product product = importService.getProductBySku(productImport.getSku());
+        BeanUtils.copyBeanProp(outboundDetail, product);
         outboundDetail.setProductId(product.getId());
-        outboundDetail.setStoreSku(product.getStoreSku());
-        outboundDetail.setSku(product.getSku());
-        outboundDetail.setJan(product.getJan());
-        outboundDetail.setUnitPrice(product.getUnitPrice());
-        outboundDetail.setYear(product.getYear());
-        outboundDetail.setTypeId(product.getTypeId());
-        outboundDetail.setTypeName(product.getTypeName());
-        outboundDetail.setCategoryId(product.getCategoryId());
-        outboundDetail.setCategoryName(product.getCategoryName());
+        outboundDetail.setId(null);
         outboundDetail.setCount(productImport.getCount());
         return outboundDetail;
     }

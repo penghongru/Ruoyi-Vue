@@ -25,11 +25,6 @@ public class OrderImport extends OrderProductImport {
     @ApiModelProperty(value = "单号")
     private String orderNo;
 
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    @Excel(name = "交货日期", width = 30, dateFormat = "yyyy-MM-dd")
-    @ApiModelProperty(value = "交货日期")
-    private Date deliveryDate;
-
     @Excel(name = "店铺名称")
     @ApiModelProperty(value = "店铺名称")
     private String storeName;
@@ -61,14 +56,6 @@ public class OrderImport extends OrderProductImport {
 
     public void setOrderNo(String orderNo) {
         this.orderNo = orderNo;
-    }
-
-    public Date getDeliveryDate() {
-        return deliveryDate;
-    }
-
-    public void setDeliveryDate(Date deliveryDate) {
-        this.deliveryDate = deliveryDate;
     }
 
     public String getStoreName() {
