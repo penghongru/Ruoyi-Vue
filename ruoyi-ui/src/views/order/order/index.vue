@@ -224,16 +224,6 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="交货日期" prop="deliveryDate">
-              <el-date-picker clearable
-                              v-model="form.deliveryDate"
-                              type="date"
-                              value-format="yyyy-MM-dd"
-                              placeholder="请选择交货日期">
-              </el-date-picker>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
             <el-form-item label="店铺" prop="storeName">
               <div @click="onStoreSelectClick(form)">
                 <el-input v-model="form.storeName" placeholder="请选择店铺" readonly/>
@@ -339,6 +329,16 @@
               <el-input v-model="scope.row.unitPrice" placeholder="请输入单价"/>
             </template>
           </el-table-column>
+          <el-table-column label="交货日期" prop="deliveryDate" width="230">
+            <template slot-scope="scope">
+              <el-date-picker clearable
+                              v-model="scope.row.deliveryDate"
+                              type="date"
+                              value-format="yyyy-MM-dd"
+                              placeholder="请选择交货日期">
+              </el-date-picker>
+            </template>
+          </el-table-column>
           <el-table-column label="数量" prop="count" width="250">
             <template slot-scope="scope">
               <el-input-number v-model="scope.row.count" placeholder="请输入数量"/>
@@ -392,7 +392,7 @@
         <el-button @click="cancelProductImport">取 消</el-button>
       </div>
     </el-dialog>
-    <scan-code-dialog ref="scanCodeDialog"/>
+    <scan-code-dialog ref="scanCodeDialog" :store-id="form.storeId"/>
 
   </div>
 </template>
