@@ -411,7 +411,8 @@ export default {
       this.categorySelect.open = false;
     },
     refresh(storeId) {
-      this.queryParams.storeId = storeId;
+      this.storeId = storeId;
+      this.queryParams.storeId = this.storeId;
       this.getList();
     },
     /** 查询商品列表 */

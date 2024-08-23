@@ -103,7 +103,7 @@
             <if test="categoryName != null  and categoryName != ''">and category_name like concat('%', #{categoryName}, '%')</if>
             <if test="img != null  and img != ''">and img = #{img}</if>
             <if test="storeId != null">
-                and store_sku in (select store_sku from ym_store_product where store_id = #{storeId})
+                and sku in (select sku from ym_store_product where store_id = #{storeId})
             </if>
         </where>
         order by create_time desc

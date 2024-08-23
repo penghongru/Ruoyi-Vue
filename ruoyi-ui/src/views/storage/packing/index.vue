@@ -554,7 +554,7 @@ export default {
             this.packingDetailList.push(product)
           }
         }
-      });
+      }, this.form.storeId);
     },
     onScanCodeClick() {
       this.$refs.scanCodeDialog.startScanProduct(this.packingDetailList)
