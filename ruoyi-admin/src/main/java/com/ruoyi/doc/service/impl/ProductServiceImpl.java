@@ -1,5 +1,6 @@
 package com.ruoyi.doc.service.impl;
 
+import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.doc.domain.Product;
 import com.ruoyi.doc.domain.ProductQuery;
@@ -10,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * 商品Service业务层处理
@@ -52,6 +54,12 @@ public class ProductServiceImpl implements IProductService {
      */
     @Override
     public int insertProduct(Product product) {
+        ProductQuery query = new ProductQuery();
+        List<Product> products = productMapper.selectProductList(query);
+        query.setJan(product.getJan());
+        if (StreamUtil.of(products).findAny().isPresent()) {
+            throw new ServiceException("当前已存在jan = " + product.getJan() + " 的商品");
+        }
         return productMapper.insertProduct(product);
     }
 
@@ -71,6 +79,15 @@ public class ProductServiceImpl implements IProductService {
      */
     @Override
     public int updateProduct(Product product) {
+        ProductQuery query = new ProductQuery();
+        List<Product> products = productMapper.selectProductList(query);
+        query.setJan(product.getJan());
+
+        if (StreamUtil.of(products).count() == 1 && !Objects.equals(products.get(0).getId(), product.getId())) {
+            throw new ServiceException("当前已存在jan = " + product.getJan() + " 的商品");
+        } else if (StreamUtil.of(products).count() > 1) {
+            throw new ServiceException("当前已存在jan = " + product.getJan() + " 的商品");
+        }
         return productMapper.updateProduct(product);
     }
 
