@@ -14,6 +14,7 @@ import com.ruoyi.storage.domain.*;
 import com.ruoyi.storage.mapper.OutboundMapper;
 import com.ruoyi.storage.mapper.StorehouseMapper;
 import com.ruoyi.storage.service.IOutboundService;
+import com.ruoyi.storage.service.IStorehouseService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -38,7 +39,7 @@ public class OutboundServiceImpl implements IOutboundService {
     @Resource
     private CommonService commonService;
     @Resource
-    private StorehouseMapper storehouseMapper;
+    private IStorehouseService storehouseService;
 
     /**
      * 查询出库
@@ -96,12 +97,10 @@ public class OutboundServiceImpl implements IOutboundService {
             if (detail.getCount() <= 0) {
                 continue;
             }
-            if (orderDetail.getPreOutCount() <= detail.getCount()) {
-                detail.setCount(detail.getCount() - orderDetail.getPreOutCount());
-                orderDetail.setPreOutCount(0.0);
-            } else {
+            if (orderDetail.getPreOutCount() > detail.getCount()) {
                 orderDetail.setPreOutCount(orderDetail.getPreOutCount() - detail.getCount());
-                detail.setCount(0.0);
+            } else {
+                orderDetail.setPreOutCount(0.0);
             }
             orderMapper.updateOrderDetail(orderDetail);
         }
@@ -109,17 +108,17 @@ public class OutboundServiceImpl implements IOutboundService {
 
     @Transactional
     public void reactStock(Outbound outbound) {
-        Storehouse storehouse = storehouseMapper.selectStorehouseById(outbound.getStorehouseId());
-        Map<Long, StorehouseStock> stockMap = StreamUtil.of(storehouse.getStorehouseStockList()).collect(Collectors.toMap(StorehouseStock::getProductId, v -> v));
+        Storehouse storehouse = storehouseService.selectStorehouseById(outbound.getStorehouseId());
+        Map<String, StorehouseStock> stockMap = StreamUtil.of(storehouse.getStorehouseStockList()).collect(Collectors.toMap(StorehouseStock::getSku, v -> v));
         for (OutboundDetail outboundDetail : StreamUtil.of(outbound.getOutboundDetailList()).collect(Collectors.toList())) {
-            StorehouseStock storehouseStock = stockMap.get(outboundDetail.getProductId());
+            StorehouseStock storehouseStock = stockMap.get(outboundDetail.getSku());
             if (storehouseStock == null) {
                 continue;
             }
             storehouseStock.setCount(storehouseStock.getCount() - outboundDetail.getCount());
         }
         storehouse.setStorehouseStockList(new ArrayList<>(stockMap.values()));
-        storehouseMapper.updateStorehouse(storehouse);
+        storehouseService.updateStorehouse(storehouse);
     }
 
     @Transactional

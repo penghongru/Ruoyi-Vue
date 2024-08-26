@@ -14,6 +14,7 @@ import com.ruoyi.storage.domain.*;
 import com.ruoyi.storage.mapper.StorageMapper;
 import com.ruoyi.storage.mapper.StorehouseMapper;
 import com.ruoyi.storage.service.IStorageService;
+import com.ruoyi.storage.service.IStorehouseService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -38,7 +39,7 @@ public class StorageServiceImpl implements IStorageService {
     @Resource
     private CommonService commonService;
     @Resource
-    private StorehouseMapper storehouseMapper;
+    private IStorehouseService storehouseService;
 
     /**
      * 查询入库
@@ -95,12 +96,10 @@ public class StorageServiceImpl implements IStorageService {
             if (detail.getCount() <= 0) {
                 break;
             }
-            if (purchaseDetail.getPreInCount() <= detail.getCount()) {
-                detail.setCount(detail.getCount() - purchaseDetail.getPreInCount());
-                purchaseDetail.setPreInCount(0.0);
-            } else {
+            if (purchaseDetail.getPreInCount() > detail.getCount()) {
                 purchaseDetail.setPreInCount(purchaseDetail.getPreInCount() - detail.getCount());
-                detail.setCount(0.0);
+            } else {
+                purchaseDetail.setPreInCount(0.0);
             }
             purchaseMapper.updatePurchaseDetail(purchaseDetail);
         }
@@ -207,7 +206,7 @@ public class StorageServiceImpl implements IStorageService {
     }
 
     public void reactStock(Storage storage) {
-        Storehouse storehouse = storehouseMapper.selectStorehouseById(storage.getStorehouseId());
+        Storehouse storehouse = storehouseService.selectStorehouseById(storage.getStorehouseId());
         Map<Long, StorehouseStock> stockMap = StreamUtil.of(storehouse.getStorehouseStockList()).collect(Collectors.toMap(StorehouseStock::getProductId, v -> v));
         for (StorageDetail storageDetail : StreamUtil.of(storage.getStorageDetailList()).collect(Collectors.toList())) {
             StorehouseStock storehouseStock = stockMap.get(storageDetail.getProductId());
@@ -217,7 +216,7 @@ public class StorageServiceImpl implements IStorageService {
             storehouseStock.setCount(storehouseStock.getCount() + storageDetail.getCount());
         }
         storehouse.setStorehouseStockList(new ArrayList<>(stockMap.values()));
-        storehouseMapper.updateStorehouse(storehouse);
+        storehouseService.updateStorehouse(storehouse);
 
     }
 
