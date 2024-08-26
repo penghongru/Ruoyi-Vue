@@ -191,6 +191,7 @@
 
 import {listType} from "@/api/system/dict/type";
 import {getTenant} from "@/utils/auth";
+import {getConfigKey} from "@/api/system/config";
 
 export default {
   name: "Dict",
@@ -243,11 +244,12 @@ export default {
   },
   methods: {
     /** 查询字典类型列表 */
-    getList() {
+    async getList() {
+      let tenantEnable = getConfigKey('sys.tenant.enable');
       this.loading = true;
       let queryParams = this.addDateRange(this.queryParams, this.dateRange);
       let tenantName = decodeURIComponent(getTenant())
-      if (tenantName !== 'boss') {
+      if (tenantEnable && tenantName !== 'boss') {
         queryParams.configType = 'N';
       }
       listType(queryParams).then(response => {
