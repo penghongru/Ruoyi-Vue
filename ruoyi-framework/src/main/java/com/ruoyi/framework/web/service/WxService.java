@@ -3,6 +3,7 @@ package com.ruoyi.framework.web.service;
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
 import com.google.common.collect.ImmutableMap;
+import com.ruoyi.common.core.redis.RedisCache;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.framework.utils.Digests;
@@ -19,11 +20,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
 import javax.annotation.Resource;
+import java.io.Serializable;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
 
 @Service
 public class WxService {
@@ -32,12 +35,18 @@ public class WxService {
     private RestTemplate restTemplate;
     @Resource
     private ISysConfigService configService;
+    @Resource
+    private RedisCache redisCache;
 
     public PublicSettle getPublicSettle() {
         return JSONObject.parseObject(configService.selectConfigById(102L).getConfigValue(), PublicSettle.class);
     }
 
     public Map<String,Object> getWechatJSShare(String url) {
+        Map<String,Object> cache =  redisCache.getCacheObject("wechat_js_share_" + url);
+        if (cache != null) {
+            return cache;
+        }
         try {
             PublicSettle publicSettle = getPublicSettle();
             String token = WechatToken.getAccessToken(publicSettle.getAppId(), publicSettle.getAppSecret());
@@ -70,7 +79,9 @@ public class WxService {
             System.out.println("str = " + str);
             byte[] bytes = Digests.sha1(str.getBytes("UTF-8"));
             String signature = Digests.byteToHex(bytes);
-            return ImmutableMap.of("appId", publicSettle.getAppId(), "timestamp", timeMillis, "nonceStr", nonceStr, "signature", signature);
+            ImmutableMap<String, Object> result = ImmutableMap.of("appId", publicSettle.getAppId(), "timestamp", timeMillis, "nonceStr", nonceStr, "signature", signature);
+            redisCache.setCacheObject("wechat_js_share_" + url,result,1, TimeUnit.HOURS);
+            return result;
         } catch (Exception e) {
             LOGGER.info("微信H5页面分享 获取参数失败 e={}",e.getMessage());
             throw new ServiceException("获取参数失败");

@@ -163,7 +163,9 @@
 		getConfig
 	} from '../../api/system_settle.js';
 	import {
-		getPlayerPageParams, jump2NoteResultPage, jump2PayPage
+		getPlayerPageParams,
+		jump2NoteResultPage,
+		jump2PayPage
 	} from '../../utils/page_utils.js';
 	import {
 		getCurrentNoteInfo,
@@ -224,7 +226,7 @@
 			}
 		},
 		onLoad() {
-			uni.setStorageSync('wxCode',getQueryString('code'));
+			uni.setStorageSync('wxCode', getQueryString('code'));
 			reactWxCode();
 			if (!checkUserLogin()) {
 				startLogin(window.location.href);
@@ -243,7 +245,8 @@
 					type: 'link',
 					title: this.noteInfo.title, // 分享标题
 					desc: this.noteInfo.notice, // 分享描述
-					link: window.location.href + '?playerId=' + this.playerInfo.playerId, // 分享链接，该链接域名或路径必须与当前页面对应的公众号JS安全域名一致
+					link: window.location.href + '?playerId=' + this.playerInfo
+						.playerId, // 分享链接，该链接域名或路径必须与当前页面对应的公众号JS安全域名一致
 					imgUrl: this.playerInfo.shareImg, // 分享图标
 					success: function() {
 						console.log('配置分享成功')

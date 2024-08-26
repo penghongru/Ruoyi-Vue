@@ -42,9 +42,16 @@ export async function refreshPlayerInfo() {
 	let playerId = uni.getStorageSync('playerId');
 	let playerInfo = {};
 	if (nonNull(playerId)) {
-		let res = await getPlayerInformation(playerId);
-		playerInfo = res.data;
+		let noteInfo = getCurrentNoteInfo();
+		for (var i = 0; i < noteInfo.playerList.length; i++) {
+			let player = noteInfo.playerList[i];
+			if (Number(playerId) === Number(player.playerId)) {
+				playerInfo = player;
+				break;
+			}
+		}
 		uni.setStorageSync('currentPlayer', playerInfo)
+		uni.removeStorageSync('playerId');
 		return playerInfo;
 	} else {
 		return uni.getStorageSync('currentPlayer');
@@ -93,8 +100,8 @@ export async function refreshUserInfo() {
 }
 
 export function getQueryString(name) {
-    var reg = new RegExp( name + "=[^&#]+", "i");
-    var r = window.location.href.match(reg);
-    if (r != null) return decodeURI(r[0].split('=')[1]);
-    return null;
+	var reg = new RegExp(name + "=[^&#]+", "i");
+	var r = window.location.href.match(reg);
+	if (r != null) return decodeURI(r[0].split('=')[1]);
+	return null;
 }

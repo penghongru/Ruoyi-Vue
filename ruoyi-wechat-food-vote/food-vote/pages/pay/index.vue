@@ -154,12 +154,12 @@ import { getPublicSettle, refreshUserInfo } from '../../utils/data_holder.js';
 						})
 					}, 500);
 				}
-				this.publicSettle = getPublicSettle();
+				this.publicSettle = await getPublicSettle();
 				this.diamond2Note = this.publicSettle.diamondProp;
 				this.RMB2Diamond = this.publicSettle.RMB2Diamond;
 				this.maxPay = this.publicSettle.maxPay;
 				this.maxDiamondPlaceHolder = "最大" + this.maxPay * this.RMB2Diamond + "钻"
-				this.userInfo = refreshUserInfo();
+				this.userInfo = await refreshUserInfo();
 			},
 			wechatPay() {
 				let that = this;

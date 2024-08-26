@@ -629,7 +629,7 @@ export default {
   methods: {
     checkRole,
     getHost(){
-      getConfigKey('tn_public_host').then(res => {
+      getConfigKey('tn_redirect_host').then(res => {
         this.host = res.msg;
       })
     },
@@ -893,7 +893,7 @@ export default {
       if (!row || typeof row.noteId !== 'number') {
         return;
       }
-      const url = `${this.host}/page/index/index?noteId=${encodeURIComponent(row.noteId)}`;
+      const url = `${this.host}/prod-api/redirect/activity/${encodeURIComponent(row.noteId)}`;
       this.downloadData.url = url;
       this.downloadData.linkAddress = url;
       this.dialog.selectLink = true;
