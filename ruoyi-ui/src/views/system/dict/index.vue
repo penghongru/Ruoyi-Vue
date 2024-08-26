@@ -249,7 +249,7 @@ export default {
       this.loading = true;
       let queryParams = this.addDateRange(this.queryParams, this.dateRange);
       let tenantName = decodeURIComponent(getTenant())
-      if (tenantEnable && tenantName !== 'boss') {
+      if (tenantEnable === 'false' && tenantName !== 'boss') {
         queryParams.configType = 'N';
       }
       listType(queryParams).then(response => {

@@ -181,7 +181,7 @@
 </template>
 
 <script>
-import { listConfig, getConfig, delConfig, addConfig, updateConfig, refreshCache } from "@/api/system/config";
+import {listConfig, getConfig, delConfig, addConfig, updateConfig, refreshCache, getConfigKey} from "@/api/system/config";
 import {getTenant} from "@/utils/auth";
 
 export default {
@@ -240,9 +240,10 @@ export default {
     /** 查询参数列表 */
     getList() {
       this.loading = true;
+      let tenantEnable = getConfigKey('sys.tenant.enable');
       let queryParams = this.addDateRange(this.queryParams, this.dateRange);
       let tenantName = decodeURIComponent(getTenant())
-      if (tenantName !== 'boss') {
+      if (tenantEnable === 'false' && tenantName !== 'boss') {
         queryParams.configType = 'N';
       }
       listConfig(queryParams).then(response => {
