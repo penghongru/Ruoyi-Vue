@@ -262,7 +262,7 @@
             </el-form-item>
           </el-col>
         </el-row>
-        <el-divider content-position="center">入库详情信息</el-divider>
+        <el-divider content-position="center">出库详情信息</el-divider>
         <el-row :gutter="10" class="mb8">
           <el-col :span="1.5">
             <el-button type="success" icon="el-icon-circle-plus-outline" size="mini" @click="selectProduct">添加产品</el-button>

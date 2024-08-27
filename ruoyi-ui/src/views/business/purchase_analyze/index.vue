@@ -121,8 +121,8 @@
       <el-table-column label="sku" align="center" prop="sku"/>
       <el-table-column label="店铺sku" align="center" prop="storeSku"/>
       <el-table-column label="商品编号" align="center" prop="productNo"/>
-      <el-table-column label="采购单梳理" align="center" prop="purchaseCount"/>
-      <el-table-column label="入库数量" align="center" prop="storageCount">
+      <el-table-column label="采购单数量" align="center" prop="purchaseCount"/>
+      <el-table-column label="入库数量" align="center">
         <template slot-scope="scope">
           <span>{{ scope.row.purchaseCount - scope.row.preInCount }}</span>
         </template>

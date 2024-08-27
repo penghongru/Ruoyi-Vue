@@ -97,7 +97,7 @@
       <el-table-column label="商品编号" align="center" prop="productNo"/>
       <el-table-column label="店铺sku" align="center" prop="storeSku"/>
       <el-table-column label="订单数量" align="center" prop="orderCount"/>
-      <el-table-column label="出库数量" align="center" prop="preOutCount">
+      <el-table-column label="出库数量" align="center">
         <template slot-scope="scope">
           {{ scope.row.orderCount - scope.row.preOutCount }}
         </template>

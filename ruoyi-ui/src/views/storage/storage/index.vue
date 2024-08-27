@@ -273,7 +273,7 @@
               <el-input v-model="scope.row.productNo" placeholder="请输入商品编号"/>
             </template>
           </el-table-column>
-          <el-table-column label="单价" prop="unitPrice" width="150">
+          <el-table-column label="单价" prop="unitPrice" width="250">
             <template slot-scope="scope">
               <el-input-number v-model="scope.row.unitPrice" placeholder="请输入单价"/>
             </template>
