@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.business.weight.mapper.HwWeightReportMapper">
+
+    <resultMap type="HwWeightReport" id="HwWeightReportResult">
+        <result property="id"    column="id"    />
+        <result property="generateDate"    column="generate_date"    />
+        <result property="remark"    column="remark"    />
+        <result property="storehouseId"    column="storehouse_id"    />
+        <result property="storehouseName"    column="storehouse_name"    />
+        <result property="wasteId"    column="waste_id"    />
+        <result property="wasteName"    column="waste_name"    />
+        <result property="serialNo"    column="serial_no"    />
+        <result property="hazardousIngredients"    column="hazardous_ingredients"    />
+        <result property="hazardousForm"    column="hazardous_form"    />
+        <result property="mainIngredients"    column="main_ingredients"    />
+        <result property="precautions"    column="precautions"    />
+        <result property="hazardousIdentity"    column="hazardous_identity"    />
+        <result property="unit"    column="unit"    />
+        <result property="containerType"    column="container_type"    />
+        <result property="containerMaterial"    column="container_material"    />
+        <result property="containerCapacity"    column="container_capacity"    />
+        <result property="count"    column="count"    />
+        <result property="extra"    column="extra"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectHwWeightReportVo">
+        select id, generate_date, remark, storehouse_id, storehouse_name, waste_id, waste_name, serial_no, hazardous_ingredients, hazardous_form, main_ingredients, precautions, hazardous_identity, unit, container_type, container_material, container_capacity, count, extra, create_by, create_time, update_by, update_time from hw_weight_report
+    </sql>
+
+    <select id="selectHwWeightReportList" parameterType="HwWeightReport" resultMap="HwWeightReportResult">
+        <include refid="selectHwWeightReportVo"/>
+        <where>
+            <if test="generateDate != null "> and generate_date = #{generateDate}</if>
+            <if test="storehouseId != null "> and storehouse_id = #{storehouseId}</if>
+            <if test="storehouseName != null  and storehouseName != ''"> and storehouse_name like concat('%', #{storehouseName}, '%')</if>
+            <if test="wasteId != null "> and waste_id = #{wasteId}</if>
+            <if test="wasteName != null  and wasteName != ''"> and waste_name like concat('%', #{wasteName}, '%')</if>
+            <if test="serialNo != null  and serialNo != ''"> and serial_no = #{serialNo}</if>
+            <if test="hazardousIngredients != null  and hazardousIngredients != ''"> and hazardous_ingredients = #{hazardousIngredients}</if>
+            <if test="hazardousForm != null  and hazardousForm != ''"> and hazardous_form = #{hazardousForm}</if>
+            <if test="mainIngredients != null  and mainIngredients != ''"> and main_ingredients = #{mainIngredients}</if>
+            <if test="precautions != null  and precautions != ''"> and precautions = #{precautions}</if>
+            <if test="hazardousIdentity != null  and hazardousIdentity != ''"> and hazardous_identity = #{hazardousIdentity}</if>
+            <if test="unit != null  and unit != ''"> and unit = #{unit}</if>
+            <if test="containerType != null  and containerType != ''"> and container_type = #{containerType}</if>
+            <if test="containerMaterial != null  and containerMaterial != ''"> and container_material = #{containerMaterial}</if>
+            <if test="containerCapacity != null  and containerCapacity != ''"> and container_capacity = #{containerCapacity}</if>
+            <if test="count != null "> and count = #{count}</if>
+            <if test="extra != null  and extra != ''"> and extra = #{extra}</if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectHwWeightReportById" parameterType="Long" resultMap="HwWeightReportResult">
+        <include refid="selectHwWeightReportVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertHwWeightReport" parameterType="HwWeightReport" useGeneratedKeys="true" keyProperty="id">
+        insert into hw_weight_report
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="generateDate != null">generate_date,</if>
+            <if test="remark != null">remark,</if>
+            <if test="storehouseId != null">storehouse_id,</if>
+            <if test="storehouseName != null">storehouse_name,</if>
+            <if test="wasteId != null">waste_id,</if>
+            <if test="wasteName != null">waste_name,</if>
+            <if test="serialNo != null">serial_no,</if>
+            <if test="hazardousIngredients != null">hazardous_ingredients,</if>
+            <if test="hazardousForm != null">hazardous_form,</if>
+            <if test="mainIngredients != null">main_ingredients,</if>
+            <if test="precautions != null">precautions,</if>
+            <if test="hazardousIdentity != null">hazardous_identity,</if>
+            <if test="unit != null">unit,</if>
+            <if test="containerType != null">container_type,</if>
+            <if test="containerMaterial != null">container_material,</if>
+            <if test="containerCapacity != null">container_capacity,</if>
+            <if test="count != null">count,</if>
+            <if test="extra != null">extra,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="generateDate != null">#{generateDate},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="storehouseId != null">#{storehouseId},</if>
+            <if test="storehouseName != null">#{storehouseName},</if>
+            <if test="wasteId != null">#{wasteId},</if>
+            <if test="wasteName != null">#{wasteName},</if>
+            <if test="serialNo != null">#{serialNo},</if>
+            <if test="hazardousIngredients != null">#{hazardousIngredients},</if>
+            <if test="hazardousForm != null">#{hazardousForm},</if>
+            <if test="mainIngredients != null">#{mainIngredients},</if>
+            <if test="precautions != null">#{precautions},</if>
+            <if test="hazardousIdentity != null">#{hazardousIdentity},</if>
+            <if test="unit != null">#{unit},</if>
+            <if test="containerType != null">#{containerType},</if>
+            <if test="containerMaterial != null">#{containerMaterial},</if>
+            <if test="containerCapacity != null">#{containerCapacity},</if>
+            <if test="count != null">#{count},</if>
+            <if test="extra != null">#{extra},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateHwWeightReport" parameterType="HwWeightReport">
+        update hw_weight_report
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="generateDate != null">generate_date = #{generateDate},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="storehouseId != null">storehouse_id = #{storehouseId},</if>
+            <if test="storehouseName != null">storehouse_name = #{storehouseName},</if>
+            <if test="wasteId != null">waste_id = #{wasteId},</if>
+            <if test="wasteName != null">waste_name = #{wasteName},</if>
+            <if test="serialNo != null">serial_no = #{serialNo},</if>
+            <if test="hazardousIngredients != null">hazardous_ingredients = #{hazardousIngredients},</if>
+            <if test="hazardousForm != null">hazardous_form = #{hazardousForm},</if>
+            <if test="mainIngredients != null">main_ingredients = #{mainIngredients},</if>
+            <if test="precautions != null">precautions = #{precautions},</if>
+            <if test="hazardousIdentity != null">hazardous_identity = #{hazardousIdentity},</if>
+            <if test="unit != null">unit = #{unit},</if>
+            <if test="containerType != null">container_type = #{containerType},</if>
+            <if test="containerMaterial != null">container_material = #{containerMaterial},</if>
+            <if test="containerCapacity != null">container_capacity = #{containerCapacity},</if>
+            <if test="count != null">count = #{count},</if>
+            <if test="extra != null">extra = #{extra},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteHwWeightReportById" parameterType="Long">
+        delete from hw_weight_report where id = #{id}
+    </delete>
+
+    <delete id="deleteHwWeightReportByIds" parameterType="String">
+        delete from hw_weight_report where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.business.storage.mapper.HwStorageRecordMapper">
+
+    <resultMap type="HwStorageRecord" id="HwStorageRecordResult">
+        <result property="id"    column="id"    />
+        <result property="identifyCode"    column="identify_code"    />
+        <result property="type"    column="type"    />
+        <result property="printFlag"    column="print_flag"    />
+        <result property="transferFlag"    column="transfer_flag"    />
+        <result property="batchNo"    column="batch_no"    />
+        <result property="storageDate"    column="storage_date"    />
+        <result property="addDate"    column="add_date"    />
+        <result property="generateSourceId"    column="generate_source_id"    />
+        <result property="generateSourceName"    column="generate_source_name"    />
+        <result property="wasteId"    column="waste_id"    />
+        <result property="wasteName"    column="waste_name"    />
+        <result property="serialNo"    column="serial_no"    />
+        <result property="hazardousIngredients"    column="hazardous_ingredients"    />
+        <result property="hazardousForm"    column="hazardous_form"    />
+        <result property="mainIngredients"    column="main_ingredients"    />
+        <result property="precautions"    column="precautions"    />
+        <result property="hazardousIdentity"    column="hazardous_identity"    />
+        <result property="unit"    column="unit"    />
+        <result property="containerType"    column="container_type"    />
+        <result property="containerMaterial"    column="container_material"    />
+        <result property="containerCapacity"    column="container_capacity"    />
+        <result property="count"    column="count"    />
+        <result property="extra"    column="extra"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <resultMap id="HwStorageRecordHwTransferRecordResult" type="HwStorageRecord" extends="HwStorageRecordResult">
+        <collection property="hwTransferRecordList" notNullColumn="sub_id" javaType="java.util.List" resultMap="HwTransferRecordResult" />
+    </resultMap>
+
+    <resultMap type="HwTransferRecord" id="HwTransferRecordResult">
+        <result property="id"    column="sub_id"    />
+        <result property="storageReportId"    column="sub_storage_report_id"    />
+        <result property="actionBy"    column="sub_action_by"    />
+        <result property="actionTime"    column="sub_action_time"    />
+        <result property="extra"    column="sub_extra"    />
+        <result property="createBy"    column="sub_create_by"    />
+        <result property="createTime"    column="sub_create_time"    />
+        <result property="updateBy"    column="sub_update_by"    />
+        <result property="updateTime"    column="sub_update_time"    />
+    </resultMap>
+    <resultMap type="HwTransferRecord" id="HwTransferRecordOrigin">
+            <result property="id"    column="id"    />
+            <result property="storageReportId"    column="storage_report_id"    />
+            <result property="actionBy"    column="action_by"    />
+            <result property="actionTime"    column="action_time"    />
+            <result property="extra"    column="extra"    />
+            <result property="createBy"    column="create_by"    />
+            <result property="createTime"    column="create_time"    />
+            <result property="updateBy"    column="update_by"    />
+            <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectHwStorageRecordVo">
+        select id, identify_code, type, print_flag, transfer_flag, batch_no, storage_date, add_date, generate_source_id, generate_source_name, waste_id, waste_name, serial_no, hazardous_ingredients, hazardous_form, main_ingredients, precautions, hazardous_identity, unit, container_type, container_material, container_capacity, count, extra, create_by, create_time, update_by, update_time from hw_storage_record
+    </sql>
+
+    <select id="selectHwStorageRecordList" parameterType="HwStorageRecord" resultMap="HwStorageRecordResult">
+        <include refid="selectHwStorageRecordVo"/>
+        <where>
+            <if test="identifyCode != null  and identifyCode != ''"> and identify_code = #{identifyCode}</if>
+            <if test="type != null  and type != ''"> and type = #{type}</if>
+            <if test="printFlag != null  and printFlag != ''"> and print_flag = #{printFlag}</if>
+            <if test="transferFlag != null  and transferFlag != ''"> and transfer_flag = #{transferFlag}</if>
+            <if test="batchNo != null  and batchNo != ''"> and batch_no = #{batchNo}</if>
+            <if test="storageDate != null "> and storage_date = #{storageDate}</if>
+            <if test="addDate != null "> and add_date = #{addDate}</if>
+            <if test="generateSourceId != null "> and generate_source_id = #{generateSourceId}</if>
+            <if test="generateSourceName != null  and generateSourceName != ''"> and generate_source_name like concat('%', #{generateSourceName}, '%')</if>
+            <if test="wasteId != null "> and waste_id = #{wasteId}</if>
+            <if test="wasteName != null  and wasteName != ''"> and waste_name like concat('%', #{wasteName}, '%')</if>
+            <if test="serialNo != null  and serialNo != ''"> and serial_no = #{serialNo}</if>
+            <if test="hazardousIngredients != null  and hazardousIngredients != ''"> and hazardous_ingredients = #{hazardousIngredients}</if>
+            <if test="hazardousForm != null  and hazardousForm != ''"> and hazardous_form = #{hazardousForm}</if>
+            <if test="mainIngredients != null  and mainIngredients != ''"> and main_ingredients = #{mainIngredients}</if>
+            <if test="precautions != null  and precautions != ''"> and precautions = #{precautions}</if>
+            <if test="hazardousIdentity != null  and hazardousIdentity != ''"> and hazardous_identity = #{hazardousIdentity}</if>
+            <if test="unit != null  and unit != ''"> and unit = #{unit}</if>
+            <if test="containerType != null  and containerType != ''"> and container_type = #{containerType}</if>
+            <if test="containerMaterial != null  and containerMaterial != ''"> and container_material = #{containerMaterial}</if>
+            <if test="containerCapacity != null  and containerCapacity != ''"> and container_capacity = #{containerCapacity}</if>
+            <if test="count != null "> and count = #{count}</if>
+            <if test="extra != null  and extra != ''"> and extra = #{extra}</if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectHwStorageRecordById" parameterType="Long" resultMap="HwStorageRecordHwTransferRecordResult">
+        select a.id, a.identify_code, a.type, a.print_flag, a.transfer_flag, a.batch_no, a.storage_date, a.add_date, a.generate_source_id, a.generate_source_name, a.waste_id, a.waste_name, a.serial_no, a.hazardous_ingredients, a.hazardous_form, a.main_ingredients, a.precautions, a.hazardous_identity, a.unit, a.container_type, a.container_material, a.container_capacity, a.count, a.extra, a.create_by, a.create_time, a.update_by, a.update_time,
+ b.id as sub_id, b.storage_report_id as sub_storage_report_id, b.action_by as sub_action_by, b.action_time as sub_action_time, b.extra as sub_extra, b.create_by as sub_create_by, b.create_time as sub_create_time, b.update_by as sub_update_by, b.update_time as sub_update_time
+        from hw_storage_record a
+        left join hw_transfer_record b on b.storage_report_id = a.id
+        where a.id = #{id}
+    </select>
+
+    <insert id="insertHwStorageRecord" parameterType="HwStorageRecord" useGeneratedKeys="true" keyProperty="id">
+        insert into hw_storage_record
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="identifyCode != null and identifyCode != ''">identify_code,</if>
+            <if test="type != null">type,</if>
+            <if test="printFlag != null">print_flag,</if>
+            <if test="transferFlag != null">transfer_flag,</if>
+            <if test="batchNo != null">batch_no,</if>
+            <if test="storageDate != null">storage_date,</if>
+            <if test="addDate != null">add_date,</if>
+            <if test="generateSourceId != null">generate_source_id,</if>
+            <if test="generateSourceName != null">generate_source_name,</if>
+            <if test="wasteId != null">waste_id,</if>
+            <if test="wasteName != null">waste_name,</if>
+            <if test="serialNo != null">serial_no,</if>
+            <if test="hazardousIngredients != null">hazardous_ingredients,</if>
+            <if test="hazardousForm != null">hazardous_form,</if>
+            <if test="mainIngredients != null">main_ingredients,</if>
+            <if test="precautions != null">precautions,</if>
+            <if test="hazardousIdentity != null">hazardous_identity,</if>
+            <if test="unit != null">unit,</if>
+            <if test="containerType != null">container_type,</if>
+            <if test="containerMaterial != null">container_material,</if>
+            <if test="containerCapacity != null">container_capacity,</if>
+            <if test="count != null">count,</if>
+            <if test="extra != null">extra,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="identifyCode != null and identifyCode != ''">#{identifyCode},</if>
+            <if test="type != null">#{type},</if>
+            <if test="printFlag != null">#{printFlag},</if>
+            <if test="transferFlag != null">#{transferFlag},</if>
+            <if test="batchNo != null">#{batchNo},</if>
+            <if test="storageDate != null">#{storageDate},</if>
+            <if test="addDate != null">#{addDate},</if>
+            <if test="generateSourceId != null">#{generateSourceId},</if>
+            <if test="generateSourceName != null">#{generateSourceName},</if>
+            <if test="wasteId != null">#{wasteId},</if>
+            <if test="wasteName != null">#{wasteName},</if>
+            <if test="serialNo != null">#{serialNo},</if>
+            <if test="hazardousIngredients != null">#{hazardousIngredients},</if>
+            <if test="hazardousForm != null">#{hazardousForm},</if>
+            <if test="mainIngredients != null">#{mainIngredients},</if>
+            <if test="precautions != null">#{precautions},</if>
+            <if test="hazardousIdentity != null">#{hazardousIdentity},</if>
+            <if test="unit != null">#{unit},</if>
+            <if test="containerType != null">#{containerType},</if>
+            <if test="containerMaterial != null">#{containerMaterial},</if>
+            <if test="containerCapacity != null">#{containerCapacity},</if>
+            <if test="count != null">#{count},</if>
+            <if test="extra != null">#{extra},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateHwStorageRecord" parameterType="HwStorageRecord">
+        update hw_storage_record
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="identifyCode != null and identifyCode != ''">identify_code = #{identifyCode},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="printFlag != null">print_flag = #{printFlag},</if>
+            <if test="transferFlag != null">transfer_flag = #{transferFlag},</if>
+            <if test="batchNo != null">batch_no = #{batchNo},</if>
+            <if test="storageDate != null">storage_date = #{storageDate},</if>
+            <if test="addDate != null">add_date = #{addDate},</if>
+            <if test="generateSourceId != null">generate_source_id = #{generateSourceId},</if>
+            <if test="generateSourceName != null">generate_source_name = #{generateSourceName},</if>
+            <if test="wasteId != null">waste_id = #{wasteId},</if>
+            <if test="wasteName != null">waste_name = #{wasteName},</if>
+            <if test="serialNo != null">serial_no = #{serialNo},</if>
+            <if test="hazardousIngredients != null">hazardous_ingredients = #{hazardousIngredients},</if>
+            <if test="hazardousForm != null">hazardous_form = #{hazardousForm},</if>
+            <if test="mainIngredients != null">main_ingredients = #{mainIngredients},</if>
+            <if test="precautions != null">precautions = #{precautions},</if>
+            <if test="hazardousIdentity != null">hazardous_identity = #{hazardousIdentity},</if>
+            <if test="unit != null">unit = #{unit},</if>
+            <if test="containerType != null">container_type = #{containerType},</if>
+            <if test="containerMaterial != null">container_material = #{containerMaterial},</if>
+            <if test="containerCapacity != null">container_capacity = #{containerCapacity},</if>
+            <if test="count != null">count = #{count},</if>
+            <if test="extra != null">extra = #{extra},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteHwStorageRecordById" parameterType="Long">
+        delete from hw_storage_record where id = #{id}
+    </delete>
+
+    <delete id="deleteHwStorageRecordByIds" parameterType="String">
+        delete from hw_storage_record where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <delete id="deleteHwTransferRecordByStorageReportIds" parameterType="String">
+        delete from hw_transfer_record where storage_report_id in
+        <foreach item="storageReportId" collection="array" open="(" separator="," close=")">
+            #{storageReportId}
+        </foreach>
+    </delete>
+
+    <delete id="deleteHwTransferRecordByStorageReportId" parameterType="Long">
+        delete from hw_transfer_record where storage_report_id = #{storageReportId}
+    </delete>
+
+    <insert id="batchHwTransferRecord">
+        insert into hw_transfer_record( id, storage_report_id, action_by, action_time, extra, create_by, create_time, update_by, update_time) values
+		<foreach item="item" index="index" collection="list" separator=",">
+            ( #{item.id}, #{item.storageReportId}, #{item.actionBy}, #{item.actionTime}, #{item.extra}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime})
+        </foreach>
+    </insert>
+</mapper>
