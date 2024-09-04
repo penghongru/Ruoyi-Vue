@@ -43,10 +43,6 @@ public class WxService {
     }
 
     public Map<String,Object> getWechatJSShare(String url) {
-        Map<String,Object> cache =  redisCache.getCacheObject("wechat_js_share_" + url);
-        if (cache != null) {
-            return cache;
-        }
         try {
             PublicSettle publicSettle = getPublicSettle();
             String token = WechatToken.getAccessToken(publicSettle.getAppId(), publicSettle.getAppSecret());
@@ -80,7 +76,6 @@ public class WxService {
             byte[] bytes = Digests.sha1(str.getBytes("UTF-8"));
             String signature = Digests.byteToHex(bytes);
             ImmutableMap<String, Object> result = ImmutableMap.of("appId", publicSettle.getAppId(), "timestamp", timeMillis, "nonceStr", nonceStr, "signature", signature);
-            redisCache.setCacheObject("wechat_js_share_" + url,result,1, TimeUnit.HOURS);
             return result;
         } catch (Exception e) {
             LOGGER.info("微信H5页面分享 获取参数失败 e={}",e.getMessage());

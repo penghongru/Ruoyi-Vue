@@ -66,7 +66,9 @@ export async function getNotePlayer() {
 	for (var i = 0; i < playerList.length; i++) {
 		let player = playerList[i];
 		player.totalNote = player.fakeNote + player.realNote + player.totalDiamond * publicSettle.diamondProp;
-		player.face = player.face.split(',')[0]
+		let imgs = player.face.split(',');
+		player.images = imgs;
+		player.face = imgs[0]
 		player.shareImg = env.baseUrl + player.face;
 	}
 	playerList = playerList.sort((a, b) => b.totalNote - a.totalNote);

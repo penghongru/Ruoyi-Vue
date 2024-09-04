@@ -41,7 +41,10 @@
 					<h3 class="parameterName">编号</h3>
 					<h3 class="argument">{{playerInfo.playerNo}}</h3>
 					<rich-text :nodes="playerInfo.introduce"></rich-text>
-					<cover-image :src="playerInfo.face" mode="heightFix"></cover-image>
+					<div v-for="img in playerInfo.images">
+						<cover-image :src="img" mode="heightFix" style="margin-bottom: 10px;"></cover-image>
+					</div>
+					<div style="height: 24vh;"></div>
 				</view>
 			</view>
 		</view>
