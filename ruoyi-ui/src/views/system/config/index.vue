@@ -238,9 +238,9 @@ export default {
   },
   methods: {
     /** 查询参数列表 */
-    getList() {
-      this.loading = true;
+    async getList() {
       let tenantEnable = getConfigKey('sys.tenant.enable');
+      this.loading = true;
       let queryParams = this.addDateRange(this.queryParams, this.dateRange);
       let tenantName = decodeURIComponent(getTenant())
       if (tenantEnable === 'false' && tenantName !== 'boss') {
