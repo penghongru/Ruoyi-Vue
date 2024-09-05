@@ -28,7 +28,7 @@ import com.ruoyi.common.core.page.TableDataInfo;
 
 /**
  * 称重上报Controller
- * 
+ *
  * @author hongru
  * @date 2024-09-05
  */
@@ -38,6 +38,12 @@ import com.ruoyi.common.core.page.TableDataInfo;
 public class HwWeightReportController extends BaseController {
     @Resource
     private IHwWeightReportService hwWeightReportService;
+
+    @ApiOperation("获取当前称重信息")
+    @GetMapping("/current")
+    public AjaxResult getCurrentWeightInfo() {
+        return AjaxResult.success(hwWeightReportService.getCurrentWeightInfo());
+    }
 
     @ApiOperation("查询称重上报列表")
     @PreAuthorize("@ss.hasPermi('weight:weight_report:list')")

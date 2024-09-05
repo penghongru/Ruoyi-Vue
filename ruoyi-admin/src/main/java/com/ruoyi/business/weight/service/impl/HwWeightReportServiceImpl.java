@@ -1,6 +1,10 @@
 package com.ruoyi.business.weight.service.impl;
 
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+
+import com.google.common.collect.ImmutableMap;
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.business.weight.mapper.HwWeightReportMapper;
@@ -101,5 +105,10 @@ public class HwWeightReportServiceImpl implements IHwWeightReportService {
     @Override
     public int deleteHwWeightReportById(Long id) {
         return hwWeightReportMapper.deleteHwWeightReportById(id);
+    }
+
+    @Override
+    public Map<String, Object> getCurrentWeightInfo() {
+        return ImmutableMap.of("weight",Math.random() * 100);
     }
 }

@@ -1,18 +1,20 @@
 package com.ruoyi.business.weight.service;
 
 import java.util.List;
+import java.util.Map;
+
 import com.ruoyi.business.weight.domain.HwWeightReport;
 
 /**
  * 称重上报Service接口
- * 
+ *
  * @author hongru
  * @date 2024-09-05
  */
 public interface IHwWeightReportService {
     /**
      * 查询称重上报
-     * 
+     *
      * @param id 称重上报主键
      * @return 称重上报
      */
@@ -20,7 +22,7 @@ public interface IHwWeightReportService {
 
     /**
      * 查询称重上报列表
-     * 
+     *
      * @param hwWeightReport 称重上报
      * @return 称重上报集合
      */
@@ -28,7 +30,7 @@ public interface IHwWeightReportService {
 
     /**
      * 新增称重上报
-     * 
+     *
      * @param hwWeightReport 称重上报
      * @return 结果
      */
@@ -44,7 +46,7 @@ public interface IHwWeightReportService {
 
     /**
      * 修改称重上报
-     * 
+     *
      * @param hwWeightReport 称重上报
      * @return 结果
      */
@@ -52,7 +54,7 @@ public interface IHwWeightReportService {
 
     /**
      * 批量修改称重上报
-     * 
+     *
      * @param hwWeightReportList 称重上报集合
      * @return 结果
      */
@@ -60,7 +62,7 @@ public interface IHwWeightReportService {
 
     /**
      * 批量删除称重上报
-     * 
+     *
      * @param ids 需要删除的称重上报主键集合
      * @return 结果
      */
@@ -68,9 +70,11 @@ public interface IHwWeightReportService {
 
     /**
      * 删除称重上报信息
-     * 
+     *
      * @param id 称重上报主键
      * @return 结果
      */
     int deleteHwWeightReportById(Long id);
+
+    Map<String,Object> getCurrentWeightInfo();
 }
