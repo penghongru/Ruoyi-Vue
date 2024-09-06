@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.business.doc.mapper.ProductSpecMapper">
+
+    <resultMap type="ProductSpec" id="ProductSpecResult">
+        <result property="id" column="id"/>
+        <result property="productId" column="product_id"/>
+        <result property="productName" column="product_name"/>
+        <result property="name" column="name"/>
+        <result property="settle" column="settle"/>
+        <result property="price" column="price"/>
+        <result property="unitWeight" column="unit_weight"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <sql id="selectProductSpecVo">
+        select id,
+               product_id,
+               product_name,
+               name,
+               settle,
+               price,
+               unit_weight,
+               create_by,
+               create_time,
+               update_by,
+               update_time,
+               remark
+        from cy_product_spec
+    </sql>
+
+    <select id="selectProductSpecList" parameterType="ProductSpec" resultMap="ProductSpecResult">
+        <include refid="selectProductSpecVo"/>
+        <where>
+            <if test="productId != null ">and product_id = #{productId}</if>
+            <if test="productName != null  and productName != ''">and product_name like concat('%', #{productName}, '%')</if>
+            <if test="name != null  and name != ''">and name like concat('%', #{name}, '%')</if>
+            <if test="settle != null  and settle != ''">and settle = #{settle}</if>
+            <if test="price != null ">and price = #{price}</if>
+            <if test="unitWeight != null ">and unit_weight = #{unitWeight}</if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectProductSpecById" parameterType="Long" resultMap="ProductSpecResult">
+        <include refid="selectProductSpecVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertProductSpec" parameterType="ProductSpec" useGeneratedKeys="true" keyProperty="id">
+        insert into cy_product_spec
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="productId != null">product_id,</if>
+            <if test="productName != null and productName != ''">product_name,</if>
+            <if test="name != null and name != ''">name,</if>
+            <if test="settle != null">settle,</if>
+            <if test="price != null">price,</if>
+            <if test="unitWeight != null">unit_weight,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="productId != null">#{productId},</if>
+            <if test="productName != null and productName != ''">#{productName},</if>
+            <if test="name != null and name != ''">#{name},</if>
+            <if test="settle != null">#{settle},</if>
+            <if test="price != null">#{price},</if>
+            <if test="unitWeight != null">#{unitWeight},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+        </trim>
+    </insert>
+
+    <update id="updateProductSpec" parameterType="ProductSpec">
+        update cy_product_spec
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="productId != null">product_id = #{productId},</if>
+            <if test="productName != null and productName != ''">product_name = #{productName},</if>
+            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="settle != null">settle = #{settle},</if>
+            <if test="price != null">price = #{price},</if>
+            <if test="unitWeight != null">unit_weight = #{unitWeight},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteProductSpecById" parameterType="Long">
+        delete
+        from cy_product_spec
+        where id = #{id}
+    </delete>
+
+    <delete id="deleteProductSpecByIds" parameterType="String">
+        delete from cy_product_spec where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
