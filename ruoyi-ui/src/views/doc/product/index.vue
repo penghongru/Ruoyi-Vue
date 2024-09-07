@@ -69,7 +69,16 @@
       <el-table-column type="selection" width="55" align="center"/>
       <el-table-column label="编号" align="center" prop="id"/>
       <el-table-column label="名称" align="center" prop="name"/>
-      <el-table-column label="规格模版" align="center" prop="specModal"/>
+      <el-table-column label="规格模版" align="center">
+        <template slot-scope="scope">
+          <el-tag
+            :key="tag"
+            v-for="tag in scope.row.specModals"
+            style="margin-right: 10px">
+            {{ tag }}
+          </el-tag>
+        </template>
+      </el-table-column>
       <el-table-column label="运算公式" align="center" prop="operationFormula"/>
       <el-table-column label="备注" align="center" prop="remark"/>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
@@ -119,8 +128,29 @@
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="规格模版" prop="specModal">
-              <el-input v-model="form.specModal" type="textarea" placeholder="请输入内容"/>
+            <el-form-item label="规格模版">
+              <div>
+                <el-tag
+                  :key="tag"
+                  v-for="tag in specModals"
+                  closable
+                  :disable-transitions="false"
+                  style="margin-right: 10px"
+                  @close="handleClose(tag)">
+                  {{ tag }}
+                </el-tag>
+                <el-input
+                  class="input-new-tag"
+                  v-if="modelEditVisible"
+                  v-model="modelInputValue"
+                  ref="saveTagInput"
+                  size="small"
+                  @keyup.enter.native="handleInputConfirm"
+                  @blur="handleInputConfirm"
+                >
+                </el-input>
+                <el-button v-else class="button-new-tag" size="small" @click="showInput">创建参数</el-button>
+              </div>
             </el-form-item>
           </el-col>
           <el-col :span="24">
@@ -177,7 +207,7 @@
 </template>
 
 <script>
-import {listProduct, getProduct, delProduct, addProduct, updateProduct} from "@/api/doc/product";
+import {addProduct, delProduct, getProduct, listProduct, updateProduct} from "@/api/doc/product";
 
 export default {
   name: "Product",
@@ -194,6 +224,8 @@ export default {
   },
   data() {
     return {
+      modelEditVisible: false,
+      modelInputValue: '',
       selection: [],
       // 遮罩层
       loading: true,
@@ -225,15 +257,13 @@ export default {
         specModal: null,
         operationFormula: null,
       },
+      specModals: [],
       // 表单参数
       form: {},
       // 表单校验
       rules: {
         name: [
           {required: true, message: "名称不能为空", trigger: "blur"}
-        ],
-        specModal: [
-          {required: true, message: "规格模版不能为空", trigger: "blur"}
         ],
       }
     };
@@ -242,10 +272,34 @@ export default {
     this.getList();
   },
   methods: {
+    handleClose(tag) {
+      this.specModals.splice(this.specModals.indexOf(tag), 1);
+    },
+    showInput() {
+      this.modelEditVisible = true;
+      this.$nextTick(_ => {
+        this.$refs.saveTagInput.$refs.input.focus();
+      });
+    },
+
+    handleInputConfirm() {
+      let modelInputValue = this.modelInputValue;
+      if (modelInputValue) {
+        if (this.specModals === undefined) {
+          this.specModals = [];
+        }
+        this.specModals.push(modelInputValue);
+      }
+      this.modelEditVisible = false;
+      this.modelInputValue = '';
+    },
     /** 查询产品列表 */
     getList() {
       this.loading = true;
       listProduct(this.queryParams).then(response => {
+        for (let i = 0; i < response.rows.length; i++) {
+          response.rows[i].specModals = JSON.parse(response.rows[i].specModal);
+        }
         this.productList = response.rows;
         this.total = response.total;
         this.loading = false;
@@ -321,6 +375,7 @@ export default {
     /** 提交按钮 */
     submitForm() {
       this.$refs["form"].validate(valid => {
+        this.form.specModal = JSON.stringify(this.specModals);
         if (valid) {
           this.form.productSpecList = this.productSpecList;
           if (this.form.id != null) {
@@ -388,5 +443,26 @@ export default {
       }, `product_${new Date().getTime()}.xlsx`)
     }
   }
-};
+}
+;
 </script>
+<style>
+
+.el-tag + .el-tag {
+  margin-left: 10px;
+}
+
+.button-new-tag {
+  margin-left: 10px;
+  height: 32px;
+  line-height: 30px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.input-new-tag {
+  width: 90px;
+  margin-left: 10px;
+  vertical-align: bottom;
+}
+</style>
