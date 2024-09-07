@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.business.mapper.CustomerMapper">
+
+    <resultMap type="Customer" id="CustomerResult">
+        <result property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="phone" column="phone"/>
+        <result property="address" column="address"/>
+        <result property="productId" column="product_id"/>
+        <result property="productName" column="product_name"/>
+        <result property="storeName" column="store_name"/>
+        <result property="wangName" column="wang_name"/>
+        <result property="orderNo" column="order_no"/>
+        <result property="dealStatus" column="deal_status"/>
+        <result property="statusRemark" column="status_remark"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <sql id="selectCustomerVo">
+        select id,
+               name,
+               phone,
+               address,
+               product_id,
+               product_name,
+               store_name,
+               wang_name,
+               order_no,
+               deal_status,
+               status_remark,
+               create_by,
+               create_time,
+               update_by,
+               update_time,
+               remark
+        from cy_customer
+    </sql>
+
+    <select id="selectCustomerList" parameterType="Customer" resultMap="CustomerResult">
+        <include refid="selectCustomerVo"/>
+        <where>
+            <if test="name != null  and name != ''">and name like concat('%', #{name}, '%')</if>
+            <if test="phone != null  and phone != ''">and phone like concat('%', #{phone}, '%')</if>
+            <if test="address != null  and address != ''">and address like concat('%', #{address}, '%')</if>
+            <if test="productId != null ">and product_id like concat('%', #{productId}, '%')</if>
+            <if test="productName != null  and productName != ''">and product_name like concat('%', #{productName}, '%')</if>
+            <if test="storeName != null  and storeName != ''">and store_name like concat('%', #{storeName}, '%')</if>
+            <if test="wangName != null  and wangName != ''">and wang_name like concat('%', #{wangName}, '%')</if>
+            <if test="orderNo != null  and orderNo != ''">and order_no like concat('%', #{orderNo}, '%')</if>
+            <if test="dealStatus != null  and dealStatus != ''">and deal_status = #{dealStatus}</if>
+            <if test="statusRemark != null  and statusRemark != ''">and status_remark = #{statusRemark}</if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectCustomerById" parameterType="Long" resultMap="CustomerResult">
+        <include refid="selectCustomerVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertCustomer" parameterType="Customer" useGeneratedKeys="true" keyProperty="id">
+        insert into cy_customer
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="name != null">name,</if>
+            <if test="phone != null">phone,</if>
+            <if test="address != null">address,</if>
+            <if test="productId != null">product_id,</if>
+            <if test="productName != null">product_name,</if>
+            <if test="storeName != null">store_name,</if>
+            <if test="wangName != null">wang_name,</if>
+            <if test="orderNo != null">order_no,</if>
+            <if test="dealStatus != null">deal_status,</if>
+            <if test="statusRemark != null">status_remark,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="name != null">#{name},</if>
+            <if test="phone != null">#{phone},</if>
+            <if test="address != null">#{address},</if>
+            <if test="productId != null">#{productId},</if>
+            <if test="productName != null">#{productName},</if>
+            <if test="storeName != null">#{storeName},</if>
+            <if test="wangName != null">#{wangName},</if>
+            <if test="orderNo != null">#{orderNo},</if>
+            <if test="dealStatus != null">#{dealStatus},</if>
+            <if test="statusRemark != null">#{statusRemark},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+        </trim>
+    </insert>
+
+    <update id="updateCustomer" parameterType="Customer">
+        update cy_customer
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="name != null">name = #{name},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="address != null">address = #{address},</if>
+            <if test="productId != null">product_id = #{productId},</if>
+            <if test="productName != null">product_name = #{productName},</if>
+            <if test="storeName != null">store_name = #{storeName},</if>
+            <if test="wangName != null">wang_name = #{wangName},</if>
+            <if test="orderNo != null">order_no = #{orderNo},</if>
+            <if test="dealStatus != null">deal_status = #{dealStatus},</if>
+            <if test="statusRemark != null">status_remark = #{statusRemark},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteCustomerById" parameterType="Long">
+        delete
+        from cy_customer
+        where id = #{id}
+    </delete>
+
+    <delete id="deleteCustomerByIds" parameterType="String">
+        delete from cy_customer where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
