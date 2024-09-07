@@ -73,8 +73,7 @@
         <template slot-scope="scope">
           <el-tag
             :key="tag"
-            v-for="tag in scope.row.specModals"
-            style="margin-right: 10px">
+            v-for="tag in scope.row.specModals">
             {{ tag }}
           </el-tag>
         </template>
@@ -135,7 +134,6 @@
                   v-for="tag in specModals"
                   closable
                   :disable-transitions="false"
-                  style="margin-right: 10px"
                   @close="handleClose(tag)">
                   {{ tag }}
                 </el-tag>
@@ -149,7 +147,7 @@
                   @blur="handleInputConfirm"
                 >
                 </el-input>
-                <el-button v-else class="button-new-tag" size="small" @click="showInput">创建参数</el-button>
+                <el-button v-else class="button-new-tag" size="small" @click="showInput">添加参数</el-button>
               </div>
             </el-form-item>
           </el-col>
@@ -164,7 +162,7 @@
             </el-form-item>
           </el-col>
         </el-row>
-        <el-divider content-position="center">产品规格信息</el-divider>
+        <el-divider content-position="center">现货产品</el-divider>
         <el-row :gutter="10" class="mb8">
           <el-col :span="1.5">
             <el-button type="primary" icon="el-icon-plus" size="mini" @click="handleAddProductSpec">添加</el-button>
@@ -174,24 +172,26 @@
           </el-col>
         </el-row>
         <el-table :data="productSpecList" :row-class-name="rowProductSpecIndex" @selection-change="handleProductSpecSelectionChange" ref="productSpec">
-          <el-table-column type="selection" width="50" align="center"/>
-          <el-table-column label="序号" align="center" prop="index" width="50"/>
-          <el-table-column label="产品名称" prop="productName" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.productName" placeholder="请输入产品名称"/>
-            </template>
-          </el-table-column>
-          <el-table-column label="名称" prop="name" width="150">
+          <el-table-column type="selection" width="50" align="center" :key="Math.random()"/>
+          <el-table-column label="序号" align="center" prop="index" width="50" :key="Math.random()"/>
+          <el-table-column label="名称" prop="name" width="150" :key="Math.random()">
             <template slot-scope="scope">
               <el-input v-model="scope.row.name" placeholder="请输入名称"/>
             </template>
           </el-table-column>
-          <el-table-column label="价格" prop="price" width="150">
+          <template v-for="model in specModals">
+            <el-table-column :label="model" width="150" :key="Math.random()">
+              <template slot-scope="scope">
+                <el-input v-model="scope.row.settleList[model]" placeholder="请输入参数"/>
+              </template>
+            </el-table-column>
+          </template>
+          <el-table-column label="价格" prop="price" width="150" :key="Math.random()">
             <template slot-scope="scope">
               <el-input v-model="scope.row.price" placeholder="请输入价格"/>
             </template>
           </el-table-column>
-          <el-table-column label="单重" prop="unitWeight" width="150">
+          <el-table-column label="单重" prop="unitWeight" width="150" :key="Math.random()">
             <template slot-scope="scope">
               <el-input v-model="scope.row.unitWeight" placeholder="请输入单重"/>
             </template>
@@ -272,6 +272,9 @@ export default {
     this.getList();
   },
   methods: {
+    specChange() {
+      this.$forceUpdate();
+    },
     handleClose(tag) {
       this.specModals.splice(this.specModals.indexOf(tag), 1);
     },
@@ -324,6 +327,7 @@ export default {
         remark: null
       };
       this.productSpecList = [];
+      this.specModals = [];
       this.resetForm("form");
     },
     /** 搜索按钮操作 */
@@ -366,7 +370,21 @@ export default {
       this.reset();
       const id = row.id || this.ids
       getProduct(id).then(response => {
+        if (response.data.specModal !== undefined && response.data.specModal !== null) {
+          this.specModals = JSON.parse(response.data.specModal);
+        }
         this.form = response.data;
+        for (let i = 0; i < response.data.productSpecList.length; i++) {
+          let settle = response.data.productSpecList[i].settle;
+          if (settle === undefined || settle === null || settle === '') {
+            response.data.productSpecList[i].settleList = {};
+            for (let j = 0; j < this.specModals.length; j++) {
+              response.data.productSpecList[i].settleList[this.specModals[j]] = "";
+            }
+          } else {
+            this.$set(response.data.productSpecList[i], 'settleList', JSON.parse(settle))
+          }
+        }
         this.productSpecList = response.data.productSpecList;
         this.open = true;
         this.title = "修改产品";
@@ -376,6 +394,10 @@ export default {
     submitForm() {
       this.$refs["form"].validate(valid => {
         this.form.specModal = JSON.stringify(this.specModals);
+        for (let i = 0; i < this.productSpecList.length; i++) {
+          this.productSpecList[i].productName = this.form.name;
+          this.productSpecList[i].settle = JSON.stringify(this.productSpecList[i].settleList);
+        }
         if (valid) {
           this.form.productSpecList = this.productSpecList;
           if (this.form.id != null) {
@@ -414,6 +436,10 @@ export default {
       let obj = {};
       obj.productName = "";
       obj.name = "";
+      obj.settleList = {};
+      for (let i = 0; i < this.specModals.length; i++) {
+        obj.settleList[this.specModals[i]] = '';
+      }
       obj.settle = "";
       obj.price = "";
       obj.unitWeight = "";
