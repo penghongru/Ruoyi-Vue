@@ -138,24 +138,57 @@
         </template>
       </el-table-column>
       <el-table-column label="备注" align="center" prop="remark"/>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="操作" align="center" width="250">
         <template slot-scope="scope">
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-edit"
-            @click="handleUpdate(scope.row)"
-            v-hasPermi="['business:customer:edit']"
-          >修改
-          </el-button>
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-delete"
-            @click="handleDelete(scope.row)"
-            v-hasPermi="['business:customer:remove']"
-          >删除
-          </el-button>
+          <el-row :gutter="20">
+            <el-col :span="8">
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-edit"
+                @click="handleUpdate(scope.row)"
+              >跟进记录
+              </el-button>
+            </el-col>
+            <el-col :span="8">
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-edit"
+                @click="displayCustomerAfter(scope.row.id)"
+              >售后记录
+              </el-button>
+            </el-col>
+            <el-col :span="8">
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-edit"
+                @click="handleUpdate(scope.row)"
+              >回访记录
+              </el-button>
+            </el-col>
+            <el-col :span="8">
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-edit"
+                @click="handleUpdate(scope.row)"
+                v-hasPermi="['business:customer:edit']"
+              >修改
+              </el-button>
+            </el-col>
+            <el-col :span="8">
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-delete"
+                @click="handleDelete(scope.row)"
+                v-hasPermi="['business:customer:remove']"
+              >删除
+              </el-button>
+            </el-col>
+          </el-row>
         </template>
       </el-table-column>
     </el-table>
@@ -248,6 +281,7 @@
       </div>
     </el-dialog>
     <product-single-select ref="productSelector"/>
+    <customer_after_display ref="customerAfterDisplay"/>
   </div>
 </template>
 
@@ -256,10 +290,12 @@ import {addCustomer, delCustomer, getCustomer, listCustomer, updateCustomer} fro
 import DictDataEdit from "@/views/system/dict/dict-data-edit.vue";
 import UserSingleSelect from "@/views/system/user/user-single-select.vue";
 import ProductSingleSelect from "@/views/doc/product/product-single-select.vue";
+import Customer_follow from "@/views/doc/customer_follow/index.vue";
+import Customer_after_display from "@/views/doc/customer_after/customer_after_display.vue";
 
 export default {
   name: "Customer",
-  components: {ProductSingleSelect, UserSingleSelect, DictDataEdit},
+  components: {Customer_after_display, Customer_follow, ProductSingleSelect, UserSingleSelect, DictDataEdit},
   props: {
     // 数量限制
     singleSelect: {
@@ -318,6 +354,9 @@ export default {
     this.getList();
   },
   methods: {
+    displayCustomerAfter(customerId) {
+      this.$refs.customerAfterDisplay.display(customerId);
+    },
     selectProduct(data) {
       this.$refs.productSelector.startSelect(res => {
         data.productId = res.id;
