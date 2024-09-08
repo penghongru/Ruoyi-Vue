@@ -189,7 +189,7 @@
 
 <script>
 
-import {listType} from "@/api/system/dict/type";
+import {addType, listType} from "@/api/system/dict/type";
 import {getTenant} from "@/utils/auth";
 import {getConfigKey} from "@/api/system/config";
 

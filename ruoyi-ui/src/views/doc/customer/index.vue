@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="120px">
       <el-form-item label="名称" prop="name">
         <el-input
           v-model="queryParams.name"
@@ -13,14 +13,6 @@
         <el-input
           v-model="queryParams.phone"
           placeholder="请输入电话"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="咨询产品编号" prop="productId">
-        <el-input
-          v-model="queryParams.productId"
-          placeholder="请输入咨询产品编号"
           clearable
           @keyup.enter.native="handleQuery"
         />
@@ -58,20 +50,21 @@
         />
       </el-form-item>
       <el-form-item label="交易状态" prop="dealStatus">
-        <el-input
-          v-model="queryParams.dealStatus"
-          placeholder="请输入交易状态"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="备注" prop="statusRemark">
-        <el-input
-          v-model="queryParams.statusRemark"
-          placeholder="请输入备注"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+        <el-row :gutter="20">
+          <el-col :span="16">
+            <el-select v-model="queryParams.dealStatus" placeholder="请选择交易状态" clearable>
+              <el-option
+                v-for="dict in dict.type.cw_customer_deal_status"
+                :key="dict.value"
+                :label="dict.label"
+                :value="dict.value"
+              />
+            </el-select>
+          </el-col>
+          <el-col :span="8">
+            <dict-data-edit :dict-id="11"/>
+          </el-col>
+        </el-row>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -135,13 +128,15 @@
       <el-table-column label="名称" align="center" prop="name"/>
       <el-table-column label="电话" align="center" prop="phone"/>
       <el-table-column label="地址" align="center" prop="address"/>
-      <el-table-column label="咨询产品编号" align="center" prop="productId"/>
       <el-table-column label="咨询产品" align="center" prop="productName"/>
       <el-table-column label="店铺" align="center" prop="storeName"/>
       <el-table-column label="旺旺" align="center" prop="wangName"/>
       <el-table-column label="单号" align="center" prop="orderNo"/>
-      <el-table-column label="交易状态" align="center" prop="dealStatus"/>
-      <el-table-column label="备注" align="center" prop="statusRemark"/>
+      <el-table-column label="交易状态" align="center" prop="dealStatus">
+        <template slot-scope="scope">
+          <dict-tag :options="dict.type.cw_customer_deal_status" :value="scope.row.dealStatus"/>
+        </template>
+      </el-table-column>
       <el-table-column label="备注" align="center" prop="remark"/>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
@@ -200,13 +195,10 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="咨询产品编号" prop="productId">
-              <el-input v-model="form.productId" placeholder="请输入咨询产品编号"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="咨询产品" prop="productName">
-              <el-input v-model="form.productName" placeholder="请输入咨询产品"/>
+            <el-form-item label="咨询产品" prop="productId">
+              <div @click="selectProduct(form)">
+                <el-input v-model="form.productName" placeholder="请选择产品" readonly/>
+              </div>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -226,12 +218,21 @@
           </el-col>
           <el-col :span="6">
             <el-form-item label="交易状态" prop="dealStatus">
-              <el-input v-model="form.dealStatus" placeholder="请输入交易状态"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="备注" prop="statusRemark">
-              <el-input v-model="form.statusRemark" placeholder="请输入备注"/>
+              <el-row :gutter="20">
+                <el-col :span="12">
+                  <el-select v-model="form.dealStatus" placeholder="请选择交易状态">
+                    <el-option
+                      v-for="dict in dict.type.cw_customer_deal_status"
+                      :key="dict.value"
+                      :label="dict.label"
+                      :value="dict.value"
+                    ></el-option>
+                  </el-select>
+                </el-col>
+                <el-col :span="8">
+                  <dict-data-edit :dict-id="11"/>
+                </el-col>
+              </el-row>
             </el-form-item>
           </el-col>
           <el-col :span="24">
@@ -246,14 +247,19 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
+    <product-single-select ref="productSelector"/>
   </div>
 </template>
 
 <script>
-import {listCustomer, getCustomer, delCustomer, addCustomer, updateCustomer} from "@/api/business/customer";
+import {addCustomer, delCustomer, getCustomer, listCustomer, updateCustomer} from "@/api/business/customer";
+import DictDataEdit from "@/views/system/dict/dict-data-edit.vue";
+import UserSingleSelect from "@/views/system/user/user-single-select.vue";
+import ProductSingleSelect from "@/views/doc/product/product-single-select.vue";
 
 export default {
   name: "Customer",
+  components: {ProductSingleSelect, UserSingleSelect, DictDataEdit},
   props: {
     // 数量限制
     singleSelect: {
@@ -265,6 +271,7 @@ export default {
       default: false,
     },
   },
+  dicts: ['cw_customer_deal_status'],
   data() {
     return {
       selection: [],
@@ -311,6 +318,12 @@ export default {
     this.getList();
   },
   methods: {
+    selectProduct(data) {
+      this.$refs.productSelector.startSelect(res => {
+        data.productId = res.id;
+        data.productName = res.name;
+      })
+    },
     /** 查询客户列表 */
     getList() {
       this.loading = true;
