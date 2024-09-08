@@ -67,9 +67,9 @@
 
     <el-table v-loading="loading" :data="productList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center"/>
-      <el-table-column label="编号" align="center" prop="id"/>
-      <el-table-column label="名称" align="center" prop="name"/>
-      <el-table-column label="规格模版" align="center">
+      <el-table-column label="编号" align="center" prop="id" width="55"/>
+      <el-table-column label="名称" align="center" prop="name" width="150"/>
+      <el-table-column label="规格模版" align="center" width="800">
         <template slot-scope="scope">
           <el-tag
             :key="tag"
@@ -78,8 +78,8 @@
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="运算公式" align="center" prop="operationFormula"/>
-      <el-table-column label="备注" align="center" prop="remark"/>
+      <el-table-column label="运算公式" align="center" prop="operationFormula" width="800"/>
+      <el-table-column label="备注" align="center" prop="remark" width="200"/>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -188,12 +188,16 @@
           </template>
           <el-table-column label="价格" prop="price" width="150" :key="Math.random()">
             <template slot-scope="scope">
-              <el-input v-model="scope.row.price" placeholder="请输入价格"/>
+              <el-input v-model="scope.row.price" placeholder="请输入价格">
+                <template slot="prepend">¥</template>
+              </el-input>
             </template>
           </el-table-column>
           <el-table-column label="单重" prop="unitWeight" width="150" :key="Math.random()">
             <template slot-scope="scope">
-              <el-input v-model="scope.row.unitWeight" placeholder="请输入单重"/>
+              <el-input v-model="scope.row.unitWeight" placeholder="请输入单重">
+                <template slot="append">kg</template>
+              </el-input>
             </template>
           </el-table-column>
         </el-table>
@@ -476,6 +480,7 @@ export default {
 
 .el-tag + .el-tag {
   margin-left: 10px;
+  margin-bottom: 5px;
 }
 
 .button-new-tag {
