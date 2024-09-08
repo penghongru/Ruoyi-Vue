@@ -164,7 +164,7 @@
                 size="mini"
                 type="text"
                 icon="el-icon-edit"
-                @click="handleUpdate(scope.row)"
+                @click="displayCustomerRefund(scope.row.id)"
               >回访记录
               </el-button>
             </el-col>
@@ -283,6 +283,7 @@
     <product-single-select ref="productSelector"/>
     <customer_after_display ref="customerAfterDisplay"/>
     <customer_follow_display ref="customerFollowDisplay"/>
+    <customer_refund_display ref="customerRefundDisplay"/>
   </div>
 </template>
 
@@ -294,10 +295,11 @@ import ProductSingleSelect from "@/views/doc/product/product-single-select.vue";
 import Customer_follow from "@/views/doc/customer_follow/index.vue";
 import Customer_after_display from "@/views/doc/customer_after/customer_after_display.vue";
 import Customer_follow_display from "@/views/doc/customer_follow/customer_follow_display.vue";
+import Customer_refund_display from "@/views/doc/customer_refund/customer_refund_display.vue";
 
 export default {
   name: "Customer",
-  components: {Customer_follow_display, Customer_after_display, Customer_follow, ProductSingleSelect, UserSingleSelect, DictDataEdit},
+  components: {Customer_refund_display, Customer_follow_display, Customer_after_display, Customer_follow, ProductSingleSelect, UserSingleSelect, DictDataEdit},
   props: {
     // 数量限制
     singleSelect: {
@@ -356,6 +358,9 @@ export default {
     this.getList();
   },
   methods: {
+    displayCustomerRefund(customerId) {
+      this.$refs.customerRefundDisplay.display(customerId);
+    },
     displayCustomerFollow(customerId) {
       this.$refs.customerFollowDisplay.display(customerId);
     },
