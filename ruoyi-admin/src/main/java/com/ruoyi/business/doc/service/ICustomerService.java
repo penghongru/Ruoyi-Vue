@@ -1,8 +1,8 @@
-package com.ruoyi.business.service;
+package com.ruoyi.business.doc.service;
 
 import java.util.List;
 
-import com.ruoyi.business.domain.Customer;
+import com.ruoyi.business.doc.domain.Customer;
 
 /**
  * 客户Service接口

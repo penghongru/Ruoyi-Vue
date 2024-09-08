@@ -1,4 +1,4 @@
-package com.ruoyi.business.domain;
+package com.ruoyi.business.doc.domain;
 
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
@@ -67,7 +67,6 @@ public class Customer extends BaseEntity {
     public Long getId() {
         return id;
     }
-
     public void setName(String name) {
         this.name = name;
     }
@@ -75,7 +74,6 @@ public class Customer extends BaseEntity {
     public String getName() {
         return name;
     }
-
     public void setPhone(String phone) {
         this.phone = phone;
     }
@@ -83,7 +81,6 @@ public class Customer extends BaseEntity {
     public String getPhone() {
         return phone;
     }
-
     public void setAddress(String address) {
         this.address = address;
     }
@@ -91,7 +88,6 @@ public class Customer extends BaseEntity {
     public String getAddress() {
         return address;
     }
-
     public void setProductId(Long productId) {
         this.productId = productId;
     }
@@ -99,7 +95,6 @@ public class Customer extends BaseEntity {
     public Long getProductId() {
         return productId;
     }
-
     public void setProductName(String productName) {
         this.productName = productName;
     }
@@ -107,7 +102,6 @@ public class Customer extends BaseEntity {
     public String getProductName() {
         return productName;
     }
-
     public void setStoreName(String storeName) {
         this.storeName = storeName;
     }
@@ -115,7 +109,6 @@ public class Customer extends BaseEntity {
     public String getStoreName() {
         return storeName;
     }
-
     public void setWangName(String wangName) {
         this.wangName = wangName;
     }
@@ -123,7 +116,6 @@ public class Customer extends BaseEntity {
     public String getWangName() {
         return wangName;
     }
-
     public void setOrderNo(String orderNo) {
         this.orderNo = orderNo;
     }
@@ -131,7 +123,6 @@ public class Customer extends BaseEntity {
     public String getOrderNo() {
         return orderNo;
     }
-
     public void setDealStatus(String dealStatus) {
         this.dealStatus = dealStatus;
     }
@@ -139,7 +130,6 @@ public class Customer extends BaseEntity {
     public String getDealStatus() {
         return dealStatus;
     }
-
     public void setStatusRemark(String statusRemark) {
         this.statusRemark = statusRemark;
     }

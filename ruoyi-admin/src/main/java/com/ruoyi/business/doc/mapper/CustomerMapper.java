@@ -1,8 +1,8 @@
-package com.ruoyi.business.mapper;
+package com.ruoyi.business.doc.mapper;
 
 import java.util.List;
 
-import com.ruoyi.business.domain.Customer;
+import com.ruoyi.business.doc.domain.Customer;
 
 /**
  * 客户Mapper接口
