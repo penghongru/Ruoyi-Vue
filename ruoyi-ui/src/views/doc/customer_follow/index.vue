@@ -1,22 +1,6 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="客户编号" prop="customerId">
-        <el-input
-          v-model="queryParams.customerId"
-          placeholder="请输入客户编号"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="客户名称" prop="customerName">
-        <el-input
-          v-model="queryParams.customerName"
-          placeholder="请输入客户名称"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
       <el-form-item label="跟进时间">
         <el-date-picker
           v-model="dateRangeFollowDate"
@@ -36,14 +20,6 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="负责人编号" prop="chargeId">
-        <el-input
-          v-model="queryParams.chargeId"
-          placeholder="请输入负责人编号"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
       <el-form-item label="负责人" prop="chargeName">
         <el-input
           v-model="queryParams.chargeName"
@@ -53,12 +29,21 @@
         />
       </el-form-item>
       <el-form-item label="状态" prop="status">
-        <el-input
-          v-model="queryParams.status"
-          placeholder="请输入状态"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-select v-model="queryParams.status" placeholder="请选择状态" clearable>
+              <el-option
+                v-for="dict in dict.type.cw_customer_follow_status"
+                :key="dict.value"
+                :label="dict.label"
+                :value="dict.value"
+              />
+            </el-select>
+          </el-col>
+          <el-col :span="8">
+            <dict-data-edit :dict-id="13"/>
+          </el-col>
+        </el-row>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -119,18 +104,18 @@
     <el-table v-loading="loading" :data="customer_followList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center"/>
       <el-table-column label="编号" align="center" prop="id"/>
-      <el-table-column label="客户编号" align="center" prop="customerId"/>
-      <el-table-column label="客户名称" align="center" prop="customerName"/>
       <el-table-column label="跟进时间" align="center" prop="followDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.followDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
       <el-table-column label="标题" align="center" prop="title"/>
-      <el-table-column label="跟进内容" align="center" prop="content"/>
-      <el-table-column label="负责人编号" align="center" prop="chargeId"/>
       <el-table-column label="负责人" align="center" prop="chargeName"/>
-      <el-table-column label="状态" align="center" prop="status"/>
+      <el-table-column label="状态" align="center" prop="status">
+        <template slot-scope="scope">
+          <dict-tag :options="dict.type.cw_customer_follow_status" :value="scope.row.status"/>
+        </template>
+      </el-table-column>
       <el-table-column label="备注" align="center" prop="remark"/>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
@@ -174,16 +159,6 @@
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
           <el-col :span="6">
-            <el-form-item label="客户编号" prop="customerId">
-              <el-input v-model="form.customerId" placeholder="请输入客户编号"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="客户名称" prop="customerName">
-              <el-input v-model="form.customerName" placeholder="请输入客户名称"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
             <el-form-item label="跟进时间" prop="followDate">
               <el-date-picker clearable
                               v-model="form.followDate"
@@ -204,18 +179,29 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="负责人编号" prop="chargeId">
-              <el-input v-model="form.chargeId" placeholder="请输入负责人编号"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
             <el-form-item label="负责人" prop="chargeName">
-              <el-input v-model="form.chargeName" placeholder="请输入负责人"/>
+              <div @click="selectCharge(form)">
+                <el-input v-model="form.chargeName" placeholder="请选择负责人" readonly/>
+              </div>
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="状态" prop="status">
-              <el-input v-model="form.status" placeholder="请输入状态"/>
+              <el-row :gutter="20">
+                <el-col :span="12">
+                  <el-select v-model="form.status" placeholder="请选择状态">
+                    <el-option
+                      v-for="dict in dict.type.cw_customer_follow_status"
+                      :key="dict.value"
+                      :label="dict.label"
+                      :value="dict.value"
+                    ></el-option>
+                  </el-select>
+                </el-col>
+                <el-col :span="8">
+                  <dict-data-edit :dict-id="13"/>
+                </el-col>
+              </el-row>
             </el-form-item>
           </el-col>
           <el-col :span="24">
@@ -230,14 +216,18 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
+    <user-single-select ref="userSingleSelector"/>
   </div>
 </template>
 
 <script>
 import {listCustomer_follow, getCustomer_follow, delCustomer_follow, addCustomer_follow, updateCustomer_follow} from "@/api/doc/customer_follow";
+import UserSingleSelect from "@/views/system/user/user-single-select.vue";
+import DictDataEdit from "@/views/system/dict/dict-data-edit.vue";
 
 export default {
   name: "Customer_follow",
+  components: {DictDataEdit, UserSingleSelect},
   props: {
     // 数量限制
     singleSelect: {
@@ -248,7 +238,12 @@ export default {
       type: Boolean,
       default: false,
     },
+    customerId: {
+      type: Number,
+      default: null
+    }
   },
+  dicts: ['cw_customer_follow_status'],
   data() {
     return {
       selection: [],
@@ -276,7 +271,7 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        customerId: null,
+        customerId: this.customerId,
         customerName: null,
         followDate: null,
         title: null,
@@ -295,6 +290,12 @@ export default {
     this.getList();
   },
   methods: {
+    selectCharge(data) {
+      this.$refs.userSingleSelector.startSelectUser(res => {
+        data.chargeId = res.userId;
+        data.chargeName = res.nickName;
+      })
+    },
     /** 查询客户跟进列表 */
     getList() {
       this.loading = true;
@@ -318,7 +319,7 @@ export default {
     reset() {
       this.form = {
         id: null,
-        customerId: null,
+        customerId: this.customerId,
         customerName: null,
         followDate: null,
         title: null,
