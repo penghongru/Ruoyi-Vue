@@ -7,6 +7,7 @@ create table cy_order_product
     id           bigint(20)  not null auto_increment comment '编号',
     order_id     bigint(20)  not null comment '订单编号',
     product_id   bigint(20)  not null comment '产品编号',
+    spec_modal varchar(512) not null default '' comment '规格模版',
     product_name varchar(64) not null default '' comment '产品名称',
     name         varchar(64) not null default '' comment '名称',
     settle       varchar(1024)        default '' comment '配置',

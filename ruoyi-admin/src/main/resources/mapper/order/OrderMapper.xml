@@ -47,6 +47,7 @@
         <result property="orderId" column="sub_order_id"/>
         <result property="productId" column="sub_product_id"/>
         <result property="productName" column="sub_product_name"/>
+        <result property="specModal" column="sub_spec_modal"/>
         <result property="name" column="sub_name"/>
         <result property="settle" column="sub_settle"/>
         <result property="price" column="sub_price"/>
@@ -66,6 +67,7 @@
         <result property="orderId" column="order_id"/>
         <result property="productId" column="product_id"/>
         <result property="productName" column="product_name"/>
+        <result property="specModal" column="spec_modal"/>
         <result property="name" column="name"/>
         <result property="settle" column="settle"/>
         <result property="price" column="price"/>
@@ -187,6 +189,7 @@
                b.order_id     as sub_order_id,
                b.product_id   as sub_product_id,
                b.product_name as sub_product_name,
+               b.spec_modal as sub_spec_modal,
                b.name         as sub_name,
                b.settle       as sub_settle,
                b.price        as sub_price,
@@ -337,10 +340,10 @@
     </delete>
 
     <insert id="batchOrderProduct">
-        insert into cy_order_product( id, order_id, product_id, product_name, name, settle, price, unit_weight, count, weight, volume, total_amount, create_by, create_time, update_by, update_time, remark) values
+        insert into cy_order_product( id, order_id, product_id, product_name, spec_modal, name, settle, price, unit_weight, count, weight, volume, total_amount, create_by, create_time, update_by, update_time, remark) values
         <foreach item="item" index="index" collection="list" separator=",">
-            ( #{item.id}, #{item.orderId}, #{item.productId}, #{item.productName}, #{item.name}, #{item.settle}, #{item.price}, #{item.unitWeight}, #{item.count}, #{item.weight}, #{item.volume}, #{item.totalAmount}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime},
-            #{item.remark})
+            ( #{item.id}, #{item.orderId}, #{item.productId}, #{item.productName}, #{item.specModal}, #{item.name}, #{item.settle}, #{item.price}, #{item.unitWeight}, #{item.count}, #{item.weight}, #{item.volume}, #{item.totalAmount}, #{item.createBy}, #{item.createTime}, #{item.updateBy},
+            #{item.updateTime}, #{item.remark})
         </foreach>
     </insert>
 </mapper>

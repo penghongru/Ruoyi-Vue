@@ -1,26 +1,10 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="订单类型" prop="type">
-        <el-input
-          v-model="queryParams.type"
-          placeholder="请输入订单类型"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
       <el-form-item label="单号" prop="serialNumber">
         <el-input
           v-model="queryParams.serialNumber"
           placeholder="请输入单号"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="客户编号" prop="customerId">
-        <el-input
-          v-model="queryParams.customerId"
-          placeholder="请输入客户编号"
           clearable
           @keyup.enter.native="handleQuery"
         />
@@ -45,14 +29,6 @@
         <el-input
           v-model="queryParams.address"
           placeholder="请输入地址"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="业务员编号" prop="businessId">
-        <el-input
-          v-model="queryParams.businessId"
-          placeholder="请输入业务员编号"
           clearable
           @keyup.enter.native="handleQuery"
         />
@@ -106,85 +82,22 @@
           end-placeholder="结束日期"
         ></el-date-picker>
       </el-form-item>
-      <el-form-item label="运费" prop="transFee">
-        <el-input
-          v-model="queryParams.transFee"
-          placeholder="请输入运费"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="安装费" prop="installFee">
-        <el-input
-          v-model="queryParams.installFee"
-          placeholder="请输入安装费"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="税金" prop="tax">
-        <el-input
-          v-model="queryParams.tax"
-          placeholder="请输入税金"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="其他费用" prop="extraFee">
-        <el-input
-          v-model="queryParams.extraFee"
-          placeholder="请输入其他费用"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="利润" prop="profit">
-        <el-input
-          v-model="queryParams.profit"
-          placeholder="请输入利润"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="合同总价" prop="totalAmount">
-        <el-input
-          v-model="queryParams.totalAmount"
-          placeholder="请输入合同总价"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="回单" prop="refund">
-        <el-input
-          v-model="queryParams.refund"
-          placeholder="请输入回单"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
       <el-form-item label="出货方式" prop="deliveryMethod">
-        <el-input
-          v-model="queryParams.deliveryMethod"
-          placeholder="请输入出货方式"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="重量" prop="weight">
-        <el-input
-          v-model="queryParams.weight"
-          placeholder="请输入重量"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="体积" prop="volume">
-        <el-input
-          v-model="queryParams.volume"
-          placeholder="请输入体积"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-select v-model="queryParams.deliveryMethod" placeholder="请选择出货方式" clearable>
+              <el-option
+                v-for="dict in dict.type.cw_order_delivery_method"
+                :key="dict.value"
+                :label="dict.label"
+                :value="dict.value"
+              />
+            </el-select>
+          </el-col>
+          <el-col :span="8">
+            <dict-data-edit :dict-id="15"/>
+          </el-col>
+        </el-row>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -200,7 +113,7 @@
           icon="el-icon-plus"
           size="mini"
           @click="handleAdd"
-          v-hasPermi="['order:order:add']"
+          v-hasPermi="['order:' + orderType + ':add']"
         >新增
         </el-button>
       </el-col>
@@ -212,7 +125,7 @@
           size="mini"
           :disabled="single"
           @click="handleUpdate"
-          v-hasPermi="['order:order:edit']"
+          v-hasPermi="['order:' + orderType + ':edit']"
         >修改
         </el-button>
       </el-col>
@@ -224,7 +137,7 @@
           size="mini"
           :disabled="multiple"
           @click="handleDelete"
-          v-hasPermi="['order:order:remove']"
+          v-hasPermi="['order:' + orderType + ':remove']"
         >删除
         </el-button>
       </el-col>
@@ -235,7 +148,7 @@
           icon="el-icon-download"
           size="mini"
           @click="handleExport"
-          v-hasPermi="['order:order:export']"
+          v-hasPermi="['order:' + orderType + ':export']"
         >导出
         </el-button>
       </el-col>
@@ -245,13 +158,10 @@
     <el-table v-loading="loading" :data="orderList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center"/>
       <el-table-column label="编号" align="center" prop="id"/>
-      <el-table-column label="订单类型" align="center" prop="type"/>
       <el-table-column label="单号" align="center" prop="serialNumber"/>
-      <el-table-column label="客户编号" align="center" prop="customerId"/>
       <el-table-column label="客户" align="center" prop="customerName"/>
       <el-table-column label="电话" align="center" prop="phone"/>
       <el-table-column label="地址" align="center" prop="address"/>
-      <el-table-column label="业务员编号" align="center" prop="businessId"/>
       <el-table-column label="业务员" align="center" prop="businessName"/>
       <el-table-column label="下单人" align="center" prop="orderPeople"/>
       <el-table-column label="下单日期" align="center" prop="orderDate" width="180">
@@ -274,18 +184,8 @@
           <image-preview :src="scope.row.paymentCertificate" :width="50" :height="50"/>
         </template>
       </el-table-column>
-      <el-table-column label="运费" align="center" prop="transFee"/>
-      <el-table-column label="安装费" align="center" prop="installFee"/>
-      <el-table-column label="税金" align="center" prop="tax"/>
-      <el-table-column label="其他费用" align="center" prop="extraFee"/>
       <el-table-column label="利润" align="center" prop="profit"/>
       <el-table-column label="合同总价" align="center" prop="totalAmount"/>
-      <el-table-column label="回单" align="center" prop="refund"/>
-      <el-table-column label="出货方式" align="center" prop="deliveryMethod"/>
-      <el-table-column label="重量" align="center" prop="weight"/>
-      <el-table-column label="体积" align="center" prop="volume"/>
-      <el-table-column label="货架类型" align="center" prop="shelvesType"/>
-      <el-table-column label="订单状态" align="center" prop="status"/>
       <el-table-column label="备注" align="center" prop="remark"/>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
@@ -294,7 +194,7 @@
             type="text"
             icon="el-icon-edit"
             @click="handleUpdate(scope.row)"
-            v-hasPermi="['order:order:edit']"
+            v-hasPermi="['order:' + orderType + ':edit']"
           >修改
           </el-button>
           <el-button
@@ -302,7 +202,7 @@
             type="text"
             icon="el-icon-delete"
             @click="handleDelete(scope.row)"
-            v-hasPermi="['order:order:remove']"
+            v-hasPermi="['order:' + orderType + ':remove']"
           >删除
           </el-button>
         </template>
@@ -329,23 +229,15 @@
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
           <el-col :span="6">
-            <el-form-item label="订单类型" prop="type">
-              <el-input v-model="form.type" placeholder="请输入订单类型"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
             <el-form-item label="单号" prop="serialNumber">
-              <el-input v-model="form.serialNumber" placeholder="请输入单号"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="客户编号" prop="customerId">
-              <el-input v-model="form.customerId" placeholder="请输入客户编号"/>
+              <el-input v-model="form.serialNumber" placeholder="自动生成" disabled/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="客户" prop="customerName">
-              <el-input v-model="form.customerName" placeholder="请输入客户"/>
+              <div @click="selectCustomer(form)">
+                <el-input v-model="form.customerName" placeholder="选择客户" readonly/>
+              </div>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -359,13 +251,10 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="业务员编号" prop="businessId">
-              <el-input v-model="form.businessId" placeholder="请输入业务员编号"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
             <el-form-item label="业务员" prop="businessName">
-              <el-input v-model="form.businessName" placeholder="请输入业务员"/>
+              <div @click="selectBusiness(form)">
+                <el-input v-model="form.businessName" placeholder="选择业务员" readonly/>
+              </div>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -403,41 +292,6 @@
               </el-date-picker>
             </el-form-item>
           </el-col>
-          <el-col :span="24">
-            <el-form-item label="付款凭证" prop="paymentCertificate">
-              <image-upload v-model="form.paymentCertificate"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="运费" prop="transFee">
-              <el-input v-model="form.transFee" placeholder="请输入运费"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="安装费" prop="installFee">
-              <el-input v-model="form.installFee" placeholder="请输入安装费"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="税金" prop="tax">
-              <el-input v-model="form.tax" placeholder="请输入税金"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="其他费用" prop="extraFee">
-              <el-input v-model="form.extraFee" placeholder="请输入其他费用"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="利润" prop="profit">
-              <el-input v-model="form.profit" placeholder="请输入利润"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="合同总价" prop="totalAmount">
-              <el-input v-model="form.totalAmount" placeholder="请输入合同总价"/>
-            </el-form-item>
-          </el-col>
           <el-col :span="6">
             <el-form-item label="回单" prop="refund">
               <el-input v-model="form.refund" placeholder="请输入回单"/>
@@ -445,17 +299,85 @@
           </el-col>
           <el-col :span="6">
             <el-form-item label="出货方式" prop="deliveryMethod">
-              <el-input v-model="form.deliveryMethod" placeholder="请输入出货方式"/>
+              <el-row :gutter="20">
+                <el-col :span="12">
+                  <el-select v-model="form.deliveryMethod" placeholder="请选择出货方式">
+                    <el-option
+                      v-for="dict in dict.type.cw_order_delivery_method"
+                      :key="dict.value"
+                      :label="dict.label"
+                      :value="dict.value"
+                    ></el-option>
+                  </el-select>
+                </el-col>
+                <el-col :span="8">
+                  <dict-data-edit :dict-id="15"/>
+                </el-col>
+              </el-row>
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="重量" prop="weight">
-              <el-input v-model="form.weight" placeholder="请输入重量"/>
+            <el-form-item label="总重量" prop="weight">
+              <el-input v-model="form.weight" placeholder="自动统计" disabled>
+                <template slot="append">kg</template>
+              </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="体积" prop="volume">
-              <el-input v-model="form.volume" placeholder="请输入体积"/>
+            <el-form-item label="总体积" prop="volume">
+              <el-input v-model="form.volume" placeholder="自动统计" disabled>
+                <template slot="append">方</template>
+              </el-input>
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="付款凭证" prop="paymentCertificate">
+              <image-upload v-model="form.paymentCertificate"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-divider>费用信息</el-divider>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="运费" prop="transFee">
+              <el-input v-model="form.transFee" placeholder="请输入运费">
+                <template slot="prepend">¥</template>
+              </el-input>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="安装费" prop="installFee">
+              <el-input v-model="form.installFee" placeholder="请输入安装费">
+                <template slot="prepend">¥</template>
+              </el-input>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="税金" prop="tax">
+              <el-input v-model="form.tax" placeholder="请输入税金">
+                <template slot="prepend">¥</template>
+              </el-input>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="其他费用" prop="extraFee">
+              <el-input v-model="form.extraFee" placeholder="请输入其他费用">
+                <template slot="prepend">¥</template>
+              </el-input>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="利润" prop="profit">
+              <el-input v-model="form.profit" placeholder="自动计算" disabled>
+                <template slot="prepend">¥</template>
+              </el-input>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="合同总价" prop="totalAmount">
+              <el-input v-model="form.totalAmount" placeholder="请输入合同总价">
+                <template slot="prepend">¥</template>
+              </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="24">
@@ -464,78 +386,96 @@
             </el-form-item>
           </el-col>
         </el-row>
-        <el-divider content-position="center">订单产品信息</el-divider>
+        <el-divider content-position="center">产品信息</el-divider>
         <el-row :gutter="10" class="mb8">
           <el-col :span="1.5">
-            <el-button type="primary" icon="el-icon-plus" size="mini" @click="handleAddOrderProduct">添加</el-button>
+            <el-button type="primary" icon="el-icon-plus" size="mini" @click="selectCustomizedProduct">定制产品</el-button>
           </el-col>
           <el-col :span="1.5">
-            <el-button type="danger" icon="el-icon-delete" size="mini" @click="handleDeleteOrderProduct">删除</el-button>
+            <el-button type="primary" icon="el-icon-plus" size="mini" @click="handleAddOrderProduct">选择现货产品</el-button>
           </el-col>
         </el-row>
-        <el-table :data="orderProductList" :row-class-name="rowOrderProductIndex" @selection-change="handleOrderProductSelectionChange" ref="orderProduct">
-          <el-table-column type="selection" width="50" align="center"/>
-          <el-table-column label="序号" align="center" prop="index" width="50"/>
-          <el-table-column label="产品编号" prop="productId" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.productId" placeholder="请输入产品编号"/>
+        <div v-for="product in orderProductList">
+          <el-row :gutter="10" style="margin-bottom: 10px">
+            <el-col :span="1.5">
+              <el-tag style="font-weight: bold;font-size: 16px">{{ product.productName }}</el-tag>
+            </el-col>
+            <el-col :span="1.5">
+              <el-button type="primary" icon="el-icon-plus" size="mini" @click="handleAddOrderProduct(product)">添加规格</el-button>
+            </el-col>
+            <el-col :span="1.5">
+              <el-button type="danger" icon="el-icon-delete" size="mini" @click="handleDeleteOrderProduct(product)">删除</el-button>
+            </el-col>
+          </el-row>
+          <el-table :data="product.specList" :row-class-name="rowOrderProductIndex" @selection-change="handleOrderProductSelectionChange" ref="orderProduct">
+            <el-table-column type="selection" width="50" align="center"/>
+            <el-table-column label="序号" align="center" prop="index" width="50"/>
+            <el-table-column label="名称" prop="name" width="150">
+              <template slot-scope="scope">
+                <el-input v-model="scope.row.name" placeholder="请输入名称"/>
+              </template>
+            </el-table-column>
+            <template v-for="model in product.specModals">
+              <el-table-column :label="model" width="150" :key="Math.random()">
+                <template slot-scope="scope">
+                  <el-input v-model="scope.row.settleList[model]" placeholder="请输入参数"/>
+                </template>
+              </el-table-column>
             </template>
-          </el-table-column>
-          <el-table-column label="产品名称" prop="productName" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.productName" placeholder="请输入产品名称"/>
-            </template>
-          </el-table-column>
-          <el-table-column label="名称" prop="name" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.name" placeholder="请输入名称"/>
-            </template>
-          </el-table-column>
-          <el-table-column label="价格" prop="price" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.price" placeholder="请输入价格"/>
-            </template>
-          </el-table-column>
-          <el-table-column label="单重" prop="unitWeight" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.unitWeight" placeholder="请输入单重"/>
-            </template>
-          </el-table-column>
-          <el-table-column label="数量" prop="count" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.count" placeholder="请输入数量"/>
-            </template>
-          </el-table-column>
-          <el-table-column label="重量" prop="weight" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.weight" placeholder="请输入重量"/>
-            </template>
-          </el-table-column>
-          <el-table-column label="体积" prop="volume" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.volume" placeholder="请输入体积"/>
-            </template>
-          </el-table-column>
-          <el-table-column label="总价" prop="totalAmount" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.totalAmount" placeholder="请输入总价"/>
-            </template>
-          </el-table-column>
-        </el-table>
+            <el-table-column label="价格" prop="price" width="150">
+              <template slot-scope="scope">
+                <el-input v-model="scope.row.price" placeholder="请输入价格"/>
+              </template>
+            </el-table-column>
+            <el-table-column label="单重" prop="unitWeight" width="150">
+              <template slot-scope="scope">
+                <el-input v-model="scope.row.unitWeight" placeholder="请输入单重"/>
+              </template>
+            </el-table-column>
+            <el-table-column label="数量" prop="count" width="150">
+              <template slot-scope="scope">
+                <el-input v-model="scope.row.count" placeholder="请输入数量"/>
+              </template>
+            </el-table-column>
+            <el-table-column label="重量" prop="weight" width="150">
+              <template slot-scope="scope">
+                <el-input v-model="scope.row.weight" placeholder="请输入重量"/>
+              </template>
+            </el-table-column>
+            <el-table-column label="体积" prop="volume" width="150">
+              <template slot-scope="scope">
+                <el-input v-model="scope.row.volume" placeholder="请输入体积"/>
+              </template>
+            </el-table-column>
+            <el-table-column label="总价" prop="totalAmount" width="150">
+              <template slot-scope="scope">
+                <el-input v-model="scope.row.totalAmount" placeholder="请输入总价"/>
+              </template>
+            </el-table-column>
+          </el-table>
+        </div>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
+    <customer-single-select ref="customerSingleSelect"/>
+    <user-single-select ref="userSingleSelect"/>
+    <product-single-select ref="productSingleSelect"/>
   </div>
 </template>
 
 <script>
-import {listOrder, getOrder, delOrder, addOrder, updateOrder} from "@/api/order/order";
+import {addOrder, delOrder, getOrder, listOrder, updateOrder} from "@/api/order/order";
+import DictDataEdit from "@/views/system/dict/dict-data-edit.vue";
+import CustomerSingleSelect from "@/views/doc/customer/customer-single-select.vue";
+import UserSingleSelect from "@/views/system/user/user-single-select.vue";
+import ProductSingleSelect from "@/views/doc/product/product-single-select.vue";
 
 export default {
   name: "Order",
+  components: {ProductSingleSelect, UserSingleSelect, CustomerSingleSelect, DictDataEdit},
   props: {
     // 数量限制
     singleSelect: {
@@ -546,7 +486,12 @@ export default {
       type: Boolean,
       default: false,
     },
+    orderType: {
+      type: String,
+      default: null,
+    },
   },
+  dicts: ['cw_order_delivery_method'],
   data() {
     return {
       selection: [],
@@ -582,7 +527,7 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        type: null,
+        type: this.orderType,
         serialNumber: null,
         customerId: null,
         customerName: null,
@@ -618,19 +563,48 @@ export default {
     this.getList();
   },
   methods: {
+    selectCustomizedProduct() {
+      let productMap = {};
+      this.orderProductList.forEach(item => {
+        productMap[item.productId] = item;
+      })
+      this.$refs.productSingleSelect.startSelect(res => {
+        let product = productMap[res.id];
+        if (product === undefined || product === null) {
+          product = {};
+          product.productId = res.id;
+          product.productName = res.name;
+          product.specModal = res.specModal;
+          product.specModals = JSON.parse(res.specModal);
+        }
+        this.orderProductList.push(product)
+      })
+    },
+    selectBusiness(data) {
+      this.$refs.userSingleSelect.startSelectUser(res => {
+        data.businessId = res.userId;
+        data.businessName = res.nickName;
+      })
+    },
+    selectCustomer(data) {
+      this.$refs.customerSingleSelect.startSelect(res => {
+        data.customerId = res.id;
+        data.customerName = res.name;
+      })
+    },
     /** 查询订单列表 */
     getList() {
       this.loading = true;
       this.queryParams.params = {};
-      if (null != this.dateRangeOrderDate && '' != this.dateRangeOrderDate) {
+      if (null != this.dateRangeOrderDate && '' !== this.dateRangeOrderDate) {
         this.queryParams.params["beginOrderDate"] = this.dateRangeOrderDate[0];
         this.queryParams.params["endOrderDate"] = this.dateRangeOrderDate[1];
       }
-      if (null != this.dateRangeDeliveryDate && '' != this.dateRangeDeliveryDate) {
+      if (null != this.dateRangeDeliveryDate && '' !== this.dateRangeDeliveryDate) {
         this.queryParams.params["beginDeliveryDate"] = this.dateRangeDeliveryDate[0];
         this.queryParams.params["endDeliveryDate"] = this.dateRangeDeliveryDate[1];
       }
-      if (null != this.dateRangeInstallDate && '' != this.dateRangeInstallDate) {
+      if (null != this.dateRangeInstallDate && '' !== this.dateRangeInstallDate) {
         this.queryParams.params["beginInstallDate"] = this.dateRangeInstallDate[0];
         this.queryParams.params["endInstallDate"] = this.dateRangeInstallDate[1];
       }
@@ -649,7 +623,7 @@ export default {
     reset() {
       this.form = {
         id: null,
-        type: null,
+        type: this.orderType,
         serialNumber: null,
         customerId: null,
         customerName: null,
@@ -727,7 +701,30 @@ export default {
       const id = row.id || this.ids
       getOrder(id).then(response => {
         this.form = response.data;
-        this.orderProductList = response.data.orderProductList;
+        this.orderProductList = [];
+        for (let j = 0; j < response.data.orderProductList.length; j++) {
+          let spec = response.data.orderProductList[j];
+          let product = null;
+          for (let i = 0; i < this.orderProductList.length; i++) {
+            if (this.orderProductList[i].productId === spec.productId) {
+              product = this.orderProductList[i];
+            }
+          }
+          if (product === null || product === undefined) {
+            product = {};
+            product.productId = spec.productId;
+            product.productName = spec.productName;
+            product.specModal = spec.specModal;
+            product.specModals = JSON.parse(spec.specModal);
+            this.orderProductList.push(product);
+          }
+          this.$set(spec, 'settleList', JSON.parse(spec.settle))
+          if (product.specList === undefined || spec.specList === null) {
+            this.$set(product, 'specList', [])
+          }
+          this.$set(product, 'checkedOrderProduct', [])
+          product.specList.push(spec);
+        }
         this.open = true;
         this.title = "修改订单";
       });
@@ -736,7 +733,15 @@ export default {
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
-          this.form.orderProductList = this.orderProductList;
+          this.form.orderProductList = [];
+          for (let i = 0; i < this.orderProductList.length; i++) {
+            let product = this.orderProductList[i];
+            for (let j = 0; j < product.specList.length; j++) {
+              let spec = product.specList[j];
+              spec.settle = JSON.stringify(spec.settleList);
+              this.form.orderProductList.push(product.specList[j]);
+            }
+          }
           if (this.form.id != null) {
             updateOrder(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");
@@ -769,10 +774,11 @@ export default {
       row.index = rowIndex + 1;
     },
     /** 订单产品添加按钮操作 */
-    handleAddOrderProduct() {
+    handleAddOrderProduct(product) {
       let obj = {};
-      obj.productId = "";
-      obj.productName = "";
+      obj.productId = product.productId;
+      obj.productName = product.productName;
+      obj.specModal = product.specModal;
       obj.name = "";
       obj.settle = "";
       obj.price = "";
@@ -782,23 +788,42 @@ export default {
       obj.volume = "";
       obj.totalAmount = "";
       obj.remark = "";
-      this.orderProductList.push(obj);
+      obj.settleList = {};
+      for (let i = 0; i < product.specModals.length; i++) {
+        obj.settleList[product.specModals[i]] = '';
+      }
+      if (product.specList === undefined || product.specList === null) {
+        this.$set(product, 'specList', [])
+      }
+      product.checkedOrderProduct = [];
+      product.specList.push(obj);
     },
     /** 订单产品删除按钮操作 */
-    handleDeleteOrderProduct() {
-      if (this.checkedOrderProduct.length == 0) {
+    handleDeleteOrderProduct(product) {
+      if (product?.checkedOrderProduct?.length === 0) {
         this.$modal.msgError("请先选择要删除的订单产品数据");
       } else {
-        const orderProductList = this.orderProductList;
-        const checkedOrderProduct = this.checkedOrderProduct;
-        this.orderProductList = orderProductList.filter(function (item) {
-          return checkedOrderProduct.indexOf(item.index) == -1
+        const orderProductList = product.specList;
+        const checkedOrderProduct = product.checkedOrderProduct;
+        product.specList = orderProductList.filter(function (item) {
+          return checkedOrderProduct.indexOf(item.index) === -1
         });
       }
     },
     /** 复选框选中数据 */
     handleOrderProductSelectionChange(selection) {
-      this.checkedOrderProduct = selection.map(item => item.index)
+      if (selection.length === 0) {
+        return;
+      }
+      console.log("selection", selection)
+      let productId = selection[0].productId;
+      let product = {};
+      for (let i = 0; i < this.orderProductList.length; i++) {
+        if (this.orderProductList[i].productId === productId) {
+          product = this.orderProductList[i];
+        }
+      }
+      product.checkedOrderProduct = selection.map(item => item.index)
     },
     /** 导出按钮操作 */
     handleExport() {
