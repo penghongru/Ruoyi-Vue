@@ -340,28 +340,28 @@
           </el-col>
           <el-col :span="6">
             <el-form-item label="运费" prop="transFee">
-              <el-input v-model="form.transFee" placeholder="请输入运费">
+              <el-input v-model="form.transFee" placeholder="请输入运费" @blur="reactProfit(form)">
                 <template slot="prepend">¥</template>
               </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="安装费" prop="installFee">
-              <el-input v-model="form.installFee" placeholder="请输入安装费">
+              <el-input v-model="form.installFee" placeholder="请输入安装费" @blur="reactProfit(form)">
                 <template slot="prepend">¥</template>
               </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="税金" prop="tax">
-              <el-input v-model="form.tax" placeholder="请输入税金">
+              <el-input v-model="form.tax" placeholder="请输入税金" @blur="reactProfit(form)">
                 <template slot="prepend">¥</template>
               </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="其他费用" prop="extraFee">
-              <el-input v-model="form.extraFee" placeholder="请输入其他费用">
+              <el-input v-model="form.extraFee" placeholder="请输入其他费用" @blur="reactProfit(form)">
                 <template slot="prepend">¥</template>
               </el-input>
             </el-form-item>
@@ -375,7 +375,7 @@
           </el-col>
           <el-col :span="6">
             <el-form-item label="合同总价" prop="totalAmount">
-              <el-input v-model="form.totalAmount" placeholder="请输入合同总价">
+              <el-input v-model="form.totalAmount" placeholder="请输入合同总价" @blur="reactProfit(form)">
                 <template slot="prepend">¥</template>
               </el-input>
             </el-form-item>
@@ -429,14 +429,14 @@
             </el-table-column>
             <el-table-column label="重量" prop="weight" width="150">
               <template slot-scope="scope">
-                <el-input v-model="scope.row.weight" placeholder="请输入重量">
+                <el-input v-model="scope.row.weight" placeholder="请输入重量" @blur="reactWeight(form)">
                   <template slot="append">kg</template>
                 </el-input>
               </template>
             </el-table-column>
             <el-table-column label="体积" prop="volume" width="150">
               <template slot-scope="scope">
-                <el-input v-model="scope.row.volume" placeholder="请输入体积">
+                <el-input v-model="scope.row.volume" placeholder="请输入体积" @blur="reactVolume(form)">
                   <template slot="append">方</template>
                 </el-input>
               </template>
@@ -444,19 +444,19 @@
             <el-table-column label="价格" prop="price" width="150" fixed="right">
               <template slot-scope="scope">
                 <el-input v-model="scope.row.price" placeholder="自动计算" disabled>
-                  <template slot="append">¥</template>
+                  <template slot="prepend">¥</template>
                 </el-input>
               </template>
             </el-table-column>
             <el-table-column label="数量" prop="count" width="150" fixed="right">
               <template slot-scope="scope">
-                <el-input v-model="scope.row.count" placeholder="请输入数量"/>
+                <el-input v-model="scope.row.count" placeholder="请输入数量" @blur="reactProductTotalAmount(scope.row)"/>
               </template>
             </el-table-column>
             <el-table-column label="总价" prop="totalAmount" width="150" fixed="right">
               <template slot-scope="scope">
                 <el-input v-model="scope.row.totalAmount" placeholder="自动计算" disabled>
-                  <template slot="append">¥</template>
+                  <template slot="prepend">¥</template>
                 </el-input>
               </template>
             </el-table-column>
@@ -851,8 +851,47 @@ export default {
       }
       calculateProductPrice(formula, spec.settleList).then(response => {
         spec.price = response.data.toFixed(2);
+        this.reactProductTotalAmount(spec);
       })
     },
+    reactProductTotalAmount(spec) {
+      spec.totalAmount = spec.price * spec.count;
+      this.reactProfit(this.form);
+    },
+    reactWeight(order) {
+      let totalWeight = 0;
+      this.orderProductList.forEach(item => {
+        console.log('item', item);
+        for (let i = 0; i < item.specList.length; i++) {
+          totalWeight += (item.specList[i].weight * item.specList[i].count);
+        }
+      })
+      console.log('totalWeight', totalWeight)
+      order.weight = totalWeight;
+    },
+    reactVolume(order) {
+      let totalVolume = 0;
+      this.orderProductList.forEach(item => {
+        for (let i = 0; i < item.specList.length; i++) {
+          totalVolume += (item.specList[i].volume * item.specList[i].count);
+        }
+      })
+      order.volume = totalVolume;
+    },
+    reactProfit(order) {
+      let productAmount = 0;
+      this.orderProductList.forEach(item => {
+        for (let i = 0; i < item.specList.length; i++) {
+          productAmount += item.specList[i].totalAmount;
+        }
+      })
+      order.profit = order.totalAmount;
+      order.profit -= order.transFee;
+      order.profit -= order.tax;
+      order.profit -= order.installFee;
+      order.profit -= order.extraFee;
+      order.profit -= productAmount;
+    }
   }
 };
 </script>

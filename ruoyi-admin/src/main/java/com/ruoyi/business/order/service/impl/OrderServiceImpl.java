@@ -11,6 +11,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -99,16 +101,20 @@ public class OrderServiceImpl implements IOrderService {
                 .forEach(product -> {
                     product.setTotalAmount(product.getCount() * product.getPrice());
                 });
-        order.setWeight(StreamUtil.of(order.getOrderProductList()).mapToDouble(OrderProduct::getWeight).sum());
-        order.setVolume(StreamUtil.of(order.getOrderProductList()).mapToDouble(OrderProduct::getVolume).sum());
-        order.setProfit(
+        order.setWeight(scaleDouble(StreamUtil.of(order.getOrderProductList()).mapToDouble(OrderProduct::getWeight).sum()));
+        order.setVolume(scaleDouble(StreamUtil.of(order.getOrderProductList()).mapToDouble(OrderProduct::getVolume).sum()));
+        order.setProfit(scaleDouble(
                 order.getTotalAmount()
                         - order.getTransFee()
                         - order.getTax()
                         - order.getInstallFee()
                         - order.getExtraFee()
                         - StreamUtil.of(order.getOrderProductList()).mapToDouble(OrderProduct::getTotalAmount).sum()
-        );
+        ));
+    }
+
+    public double scaleDouble(double value) {
+        return BigDecimal.valueOf(value).setScale(2, RoundingMode.HALF_UP).doubleValue();
     }
 
     public String generateOrderNumber() {
