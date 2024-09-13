@@ -60,3 +60,15 @@ export function delOrder(id) {
     method: 'delete'
   })
 }
+
+// 计算订单产品价格
+export function calculateProductPrice(formula, params) {
+  return request({
+    url: '/order/order/product/price/calculate',
+    method: 'post',
+    data: {
+      formula: formula,
+      params: params
+    }
+  })
+}

@@ -1,22 +1,18 @@
 package com.ruoyi.business.order.service.impl;
 
-import java.util.List;
-
-import org.springframework.stereotype.Service;
-import com.ruoyi.common.utils.StreamUtil;
-
-import java.util.ArrayList;
-
-import com.ruoyi.common.utils.StringUtils;
-import org.springframework.transaction.annotation.Transactional;
+import com.ruoyi.business.order.domain.Order;
 import com.ruoyi.business.order.domain.OrderProduct;
 import com.ruoyi.business.order.mapper.OrderMapper;
-import com.ruoyi.business.order.domain.Order;
 import com.ruoyi.business.order.service.IOrderService;
+import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.common.utils.StringUtils;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-
-import org.springframework.transaction.annotation.Transactional;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * 订单Service业务层处理
@@ -60,6 +56,8 @@ public class OrderServiceImpl implements IOrderService {
     @Transactional
     @Override
     public int insertOrder(Order order) {
+        this.calculateOrder(order);
+        order.setSerialNumber(generateOrderNumber());
         int rows = orderMapper.insertOrder(order);
         insertOrderProduct(order);
         return rows;
@@ -83,6 +81,7 @@ public class OrderServiceImpl implements IOrderService {
     @Override
     public int updateOrder(Order order) {
         orderMapper.deleteOrderProductByOrderId(order.getId());
+        this.calculateOrder(order);
         insertOrderProduct(order);
         return orderMapper.updateOrder(order);
     }
@@ -93,6 +92,27 @@ public class OrderServiceImpl implements IOrderService {
         return StreamUtil.of(orderList)
                 .mapToInt(this::updateOrder)
                 .sum();
+    }
+
+    public void calculateOrder(Order order) {
+        StreamUtil.of(order.getOrderProductList())
+                .forEach(product -> {
+                    product.setTotalAmount(product.getCount() * product.getPrice());
+                });
+        order.setWeight(StreamUtil.of(order.getOrderProductList()).mapToDouble(OrderProduct::getWeight).sum());
+        order.setVolume(StreamUtil.of(order.getOrderProductList()).mapToDouble(OrderProduct::getVolume).sum());
+        order.setProfit(
+                order.getTotalAmount()
+                        - order.getTransFee()
+                        - order.getTax()
+                        - order.getInstallFee()
+                        - order.getExtraFee()
+                        - StreamUtil.of(order.getOrderProductList()).mapToDouble(OrderProduct::getTotalAmount).sum()
+        );
+    }
+
+    public String generateOrderNumber() {
+        return DateUtils.parseDateToStr("YYYYMMddHHmmssSS", DateUtils.getNowDate());
     }
 
     /**

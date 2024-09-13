@@ -409,8 +409,8 @@
           </el-row>
           <el-table :data="product.specList" :row-class-name="rowOrderProductIndex" @selection-change="handleOrderProductSelectionChange" ref="orderProduct">
             <el-table-column type="selection" width="50" align="center"/>
-            <el-table-column label="序号" align="center" prop="index" width="50"/>
-            <el-table-column label="名称" prop="name" width="150">
+            <el-table-column label="序号" align="center" prop="index" width="50" fixed/>
+            <el-table-column label="名称" prop="name" width="150" fixed>
               <template slot-scope="scope">
                 <el-input v-model="scope.row.name" placeholder="请输入名称"/>
               </template>
@@ -418,38 +418,46 @@
             <template v-for="model in product.specModals">
               <el-table-column :label="model" width="150" :key="Math.random()">
                 <template slot-scope="scope">
-                  <el-input v-model="scope.row.settleList[model]" placeholder="请输入参数"/>
+                  <el-input v-model="scope.row.settleList[model]" placeholder="请输入参数" @blur="calculatePrice(scope.row)"/>
                 </template>
               </el-table-column>
             </template>
-            <el-table-column label="价格" prop="price" width="150">
-              <template slot-scope="scope">
-                <el-input v-model="scope.row.price" placeholder="请输入价格"/>
-              </template>
-            </el-table-column>
             <el-table-column label="单重" prop="unitWeight" width="150">
               <template slot-scope="scope">
                 <el-input v-model="scope.row.unitWeight" placeholder="请输入单重"/>
               </template>
             </el-table-column>
-            <el-table-column label="数量" prop="count" width="150">
-              <template slot-scope="scope">
-                <el-input v-model="scope.row.count" placeholder="请输入数量"/>
-              </template>
-            </el-table-column>
             <el-table-column label="重量" prop="weight" width="150">
               <template slot-scope="scope">
-                <el-input v-model="scope.row.weight" placeholder="请输入重量"/>
+                <el-input v-model="scope.row.weight" placeholder="请输入重量">
+                  <template slot="append">kg</template>
+                </el-input>
               </template>
             </el-table-column>
             <el-table-column label="体积" prop="volume" width="150">
               <template slot-scope="scope">
-                <el-input v-model="scope.row.volume" placeholder="请输入体积"/>
+                <el-input v-model="scope.row.volume" placeholder="请输入体积">
+                  <template slot="append">方</template>
+                </el-input>
               </template>
             </el-table-column>
-            <el-table-column label="总价" prop="totalAmount" width="150">
+            <el-table-column label="价格" prop="price" width="150" fixed="right">
               <template slot-scope="scope">
-                <el-input v-model="scope.row.totalAmount" placeholder="请输入总价"/>
+                <el-input v-model="scope.row.price" placeholder="自动计算" disabled>
+                  <template slot="append">¥</template>
+                </el-input>
+              </template>
+            </el-table-column>
+            <el-table-column label="数量" prop="count" width="150" fixed="right">
+              <template slot-scope="scope">
+                <el-input v-model="scope.row.count" placeholder="请输入数量"/>
+              </template>
+            </el-table-column>
+            <el-table-column label="总价" prop="totalAmount" width="150" fixed="right">
+              <template slot-scope="scope">
+                <el-input v-model="scope.row.totalAmount" placeholder="自动计算" disabled>
+                  <template slot="append">¥</template>
+                </el-input>
               </template>
             </el-table-column>
           </el-table>
@@ -467,11 +475,12 @@
 </template>
 
 <script>
-import {addOrder, delOrder, getOrder, listOrder, updateOrder} from "@/api/order/order";
+import {addOrder, calculateProductPrice, delOrder, getOrder, listOrder, updateOrder} from "@/api/order/order";
 import DictDataEdit from "@/views/system/dict/dict-data-edit.vue";
 import CustomerSingleSelect from "@/views/doc/customer/customer-single-select.vue";
 import UserSingleSelect from "@/views/system/user/user-single-select.vue";
 import ProductSingleSelect from "@/views/doc/product/product-single-select.vue";
+import {getProduct} from "@/api/doc/product";
 
 export default {
   name: "Order",
@@ -575,6 +584,7 @@ export default {
           product.productId = res.id;
           product.productName = res.name;
           product.specModal = res.specModal;
+          product.formula = res.formula;
           product.specModals = JSON.parse(res.specModal);
         }
         this.orderProductList.push(product)
@@ -711,13 +721,14 @@ export default {
             }
           }
           if (product === null || product === undefined) {
-            product = {};
-            product.productId = spec.productId;
-            product.productName = spec.productName;
-            product.specModal = spec.specModal;
+            product = Object.assign({}, spec);
+            getProduct(product.productId).then(res => {
+              product.formula = res.data.operationFormula;
+            })
             product.specModals = JSON.parse(spec.specModal);
             this.orderProductList.push(product);
           }
+          spec.formula = product.formula;
           this.$set(spec, 'settleList', JSON.parse(spec.settle))
           if (product.specList === undefined || spec.specList === null) {
             this.$set(product, 'specList', [])
@@ -830,7 +841,18 @@ export default {
       this.download('order/order/export', {
         ...this.queryParams
       }, `order_${new Date().getTime()}.xlsx`)
-    }
+    },
+    calculatePrice(spec) {
+      let formula = "";
+      for (let i = 0; i < this.orderProductList.length; i++) {
+        if (this.orderProductList[i].productId === spec.productId) {
+          formula = this.orderProductList[i].formula;
+        }
+      }
+      calculateProductPrice(formula, spec.settleList).then(response => {
+        spec.price = response.data.toFixed(2);
+      })
+    },
   }
 };
 </script>

@@ -2,9 +2,12 @@ package com.ruoyi.business.order.controller;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 
+import com.ruoyi.business.order.domain.body.Calculate;
+import com.ruoyi.common.utils.CalculateUtils;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -39,6 +42,12 @@ import com.ruoyi.common.core.page.TableDataInfo;
 public class OrderController extends BaseController {
     @Resource
     private IOrderService orderService;
+
+    @ApiOperation("计算订单产品价格")
+    @PostMapping("/product/price/calculate")
+    public AjaxResult calculateOrderProductPrice(@RequestBody Calculate calculate) {
+        return AjaxResult.success(CalculateUtils.calculate(calculate.getFormula(), calculate.getParams()));
+    }
 
     @ApiOperation("查询订单列表")
     @PreAuthorize("@ss.hasPermi('order:order:list')")
