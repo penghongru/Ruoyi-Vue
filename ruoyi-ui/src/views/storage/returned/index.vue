@@ -305,6 +305,11 @@
     <el-dialog title="选择负责人" :visible.sync="responseSelect.open" width="80vw" append-to-body>
       <user :single-select="true" @onSingleSelect="onResponseResponse"/>
     </el-dialog>
+
+    <!-- 选择供应商对话框 -->
+    <el-dialog title="选择负责人" :visible.sync="supplierSelect.open" width="80vw" append-to-body>
+      <supplier :single-select="true" @onSingleSelect="onSupplierResponse"/>
+    </el-dialog>
     <!-- 选择商品分类对话框 -->
     <el-dialog title="导入退款" :visible.sync="importDialog.open" width="40vw" append-to-body>
       <file-upload
