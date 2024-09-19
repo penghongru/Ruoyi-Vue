@@ -521,10 +521,10 @@ export default {
       this.$refs.scanCodeDialog.startScanProduct(this.orderDetailList)
     },
     importProductData() {
-      console.log(this.importProductDialog.fileUrl)
       importOrderProduct(this.importProductDialog.fileUrl).then(res => {
         if (res.code === 200) {
           this.orderDetailList.push.apply(this.orderDetailList, res.data);
+          this.importProductDialog.open = false;
         }
       })
     },

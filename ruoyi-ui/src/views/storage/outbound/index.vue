@@ -381,13 +381,14 @@
 </template>
 
 <script>
-import {addOutbound, delOutbound, getOutbound, importOutbound, listOutbound, updateOutbound} from "@/api/storage/outbound";
+import {addOutbound, delOutbound, getOutbound, importOutbound, importProductOutbound, listOutbound, updateOutbound} from "@/api/storage/outbound";
 import Product from "@/views/doc/product/index.vue";
 import User from "@/views/system/user/index.vue";
 import Store from "@/views/doc/store/index.vue";
 import Storehouse from "@/views/storage/storehouse/index.vue";
 import ScanCodeDialog from "@/components/ScanCodeDialog/index.vue";
 import ProductMultipleSelect from "@/views/doc/product/product-multiple-select.vue";
+import {importOrderProduct} from "@/api/order/order";
 
 export default {
   name: "Outbound",
@@ -533,6 +534,17 @@ export default {
     },
     onScanCodeClick() {
       this.$refs.scanCodeDialog.startScanProduct(this.outboundDetailList)
+    },
+    importProductData() {
+      importProductOutbound(this.importProductDialog.fileUrl).then(res => {
+        if (res.code === 200) {
+          this.outboundDetailList.push.apply(this.outboundDetailList, res.data);
+          this.importProductDialog.open = false;
+        }
+      })
+    },
+    cancelProductImport() {
+      this.importProductDialog.open = false;
     },
     onImportProductClick() {
       this.importProductDialog.open = true;

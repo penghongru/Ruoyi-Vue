@@ -459,7 +459,6 @@ export default {
       this.$refs.scanCodeDialog.startScanProduct(this.purchaseDetailList)
     },
     importProductData() {
-      console.log(this.importProductDialog.fileUrl)
       importProductPurchase(this.importProductDialog.fileUrl).then(res => {
         if (res.code === 200) {
           this.purchaseDetailList.push.apply(this.purchaseDetailList, res.data);

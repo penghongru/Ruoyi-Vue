@@ -560,7 +560,6 @@ export default {
       this.$refs.scanCodeDialog.startScanProduct(this.packingDetailList)
     },
     importProductData() {
-      console.log(this.importProductDialog.fileUrl)
       importProductPacking(this.importProductDialog.fileUrl).then(res => {
         if (res.code === 200) {
           this.packingDetailList.push.apply(this.packingDetailList, res.data);
