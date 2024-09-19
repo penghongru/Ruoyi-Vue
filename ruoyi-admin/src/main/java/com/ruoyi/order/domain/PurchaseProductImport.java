@@ -18,6 +18,18 @@ import java.util.Date;
 public class PurchaseProductImport extends BaseEntity {
 
     /**
+     * sku
+     */
+    @Excel(name = "sku")
+    private String sku;
+
+    /**
+     * 单价
+     */
+    @Excel(name = "单价")
+    private Double unitPrice;
+
+    /**
      * 数量
      */
     @Excel(name = "数量")
@@ -29,12 +41,6 @@ public class PurchaseProductImport extends BaseEntity {
     @JsonFormat(pattern = "yyyy-MM-dd")
     @Excel(name = "交货日期", width = 30, dateFormat = "yyyy-MM-dd")
     private Date deliveryDate;
-
-    /**
-     * sku
-     */
-    @Excel(name = "sku")
-    private String sku;
 
 
     public Double getCount() {
@@ -59,5 +65,13 @@ public class PurchaseProductImport extends BaseEntity {
 
     public void setSku(String sku) {
         this.sku = sku;
+    }
+
+    public Double getUnitPrice() {
+        return unitPrice;
+    }
+
+    public void setUnitPrice(Double unitPrice) {
+        this.unitPrice = unitPrice;
     }
 }

@@ -167,6 +167,7 @@ public class PurchaseServiceImpl implements IPurchaseService {
         BeanUtils.copyBeanProp(purchaseDetail, product);
         purchaseDetail.setProductId(product.getId());
         purchaseDetail.setId(null);
+        purchaseDetail.setUnitPrice(purchaseProductImport.getUnitPrice());
         purchaseDetail.setDeliveryDate(purchaseProductImport.getDeliveryDate());
         purchaseDetail.setCount(purchaseProductImport.getCount());
         purchaseDetail.setPreInCount(purchaseProductImport.getCount());
