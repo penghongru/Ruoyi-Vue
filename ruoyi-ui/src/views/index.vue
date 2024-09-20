@@ -29,6 +29,7 @@
         <el-card>
           <div slot="header" class="clearfix" style="margin-bottom: 10px">
             <span style="font-weight: bold;font-size: 28px">库存统计</span>
+            <el-button type="primary" style="margin-left: 20px" @click="handleExport">库存导出</el-button>
           </div>
           <el-table :data="statistics.stock">
             <el-table-column label="图片" align="center" prop="img" width="100">
@@ -107,6 +108,12 @@ export default {
         this.statistics = response.data;
       })
     },
+    /** 导出按钮操作 */
+    handleExport() {
+      this.download('index/stock/statistics/export', {
+        ...this.queryParams
+      }, `stock_${new Date().getTime()}.xlsx`)
+    }
   }
 };
 </script>

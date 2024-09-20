@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Api(tags = "首页")
 @RestController
@@ -23,6 +24,17 @@ public class IndexController {
     @GetMapping("/statistics")
     public AjaxResult getStatistics() {
         return AjaxResult.success(indexService.statistics());
+    }
+
+    @ApiOperation("导出库存统计列表")
+    @PostMapping("/stock/statistics/export")
+    public void exportStockInfo(HttpServletResponse response) {
+        List<StockSum> list = indexService.sumProductStock();
+        List<StockSumExport> stockSumExportList = StreamUtil.of(list)
+                .map(StockSumExport::new)
+                .collect(Collectors.toList());
+        ExcelUtil<StockSumExport> util = new ExcelUtil<>(StockSumExport.class);
+        util.exportExcel(response, stockSumExportList, "库存统计数据");
     }
 
     @PostMapping("/business/statistics")

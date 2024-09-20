@@ -46,6 +46,10 @@ public class IndexService {
         );
     }
 
+    public List<StockSum> sumProductStock() {
+        return productMapper.sumProductStock();
+    }
+
     public List<ProductBusinessStatistic> businessStatistics(ProductBusinessQuery query) {
         return productMapper.statisticBusiness(query);
     }
