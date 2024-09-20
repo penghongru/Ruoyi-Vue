@@ -215,6 +215,7 @@
         from ym_order_detail
         left join ym_order on ym_order.id = ym_order_detail.order_id
         <where>
+            ym_order_detail.pre_out_count > 0
             <if test="storeName != null and storeName != ''">
                 and ym_order.store_name = #{storeName}
             </if>

@@ -272,6 +272,7 @@
         from ym_purchase_detail
         left join ym_purchase on ym_purchase.id = ym_purchase_detail.purchase_id
         <where>
+            ym_purchase_detail.pre_in_count > 0
             <if test="purchaseOrder != null and purchaseOrder !=''">
                 and ym_purchase.purchase_order #{purchaseOrder}
             </if>
