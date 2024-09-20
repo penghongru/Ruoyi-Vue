@@ -4,6 +4,9 @@ import java.util.Date;
 import java.util.List;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
+
+import com.mashape.unirest.http.exceptions.UnirestException;
+import com.ruoyi.adapter.service.JZPlatformService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -28,7 +31,7 @@ import com.ruoyi.common.core.page.TableDataInfo;
 
 /**
  * 入库记录Controller
- * 
+ *
  * @author hongru
  * @date 2024-09-05
  */
@@ -38,13 +41,16 @@ import com.ruoyi.common.core.page.TableDataInfo;
 public class HwStorageRecordController extends BaseController {
     @Resource
     private IHwStorageRecordService hwStorageRecordService;
+    @Resource
+    private JZPlatformService jZPlatformService;
 
     @ApiOperation("查询入库记录列表")
     @PreAuthorize("@ss.hasPermi('storage:storage_record:list')")
     @GetMapping("/list")
-    public TableDataInfo list(HwStorageRecord hwStorageRecord) {
+    public TableDataInfo list(HwStorageRecord hwStorageRecord) throws UnirestException {
         startPage();
         List<HwStorageRecord> list = hwStorageRecordService.selectHwStorageRecordList(hwStorageRecord);
+        jZPlatformService.getStorageInfo();
         return getDataTable(list);
     }
 
