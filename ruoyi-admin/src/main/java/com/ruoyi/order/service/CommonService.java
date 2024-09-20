@@ -6,6 +6,7 @@ import com.ruoyi.order.domain.Order;
 import com.ruoyi.order.domain.OrderWriteOff;
 import com.ruoyi.order.domain.Purchase;
 import com.ruoyi.storage.domain.Outbound;
+import com.ruoyi.storage.domain.Packing;
 import com.ruoyi.storage.domain.Returned;
 import com.ruoyi.storage.domain.Storage;
 import org.springframework.stereotype.Service;
@@ -41,6 +42,12 @@ public class CommonService {
     public void setOutboundNo(Outbound outbound) {
         if (StringUtils.isEmpty(outbound.getOutboundNo())) {
             outbound.setOutboundNo("OB" + generateSerial());
+        }
+    }
+
+    public void setPackingNo(Packing packing) {
+        if (StringUtils.isEmpty(packing.getPackingNo())) {
+            packing.setPackingNo("ZX" + generateSerial());
         }
     }
 

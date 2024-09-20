@@ -7,6 +7,7 @@ import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.bean.BeanUtils;
 import com.ruoyi.doc.domain.Product;
 import com.ruoyi.doc.domain.Store;
+import com.ruoyi.order.service.CommonService;
 import com.ruoyi.storage.domain.*;
 import com.ruoyi.storage.mapper.PackingMapper;
 import com.ruoyi.storage.service.IPackingService;
@@ -32,6 +33,8 @@ public class PackingServiceImpl implements IPackingService {
     private PackingMapper packingMapper;
     @Resource
     private ImportService importService;
+    @Resource
+    private CommonService commonService;
 
     /**
      * 查询装箱
@@ -64,6 +67,7 @@ public class PackingServiceImpl implements IPackingService {
     @Transactional
     @Override
     public int insertPacking(Packing packing) {
+        commonService.setPackingNo(packing);
         int rows = packingMapper.insertPacking(packing);
         insertPackingDetail(packing);
         return rows;
