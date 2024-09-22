@@ -203,3 +203,16 @@ wx:
   v3PayNotifyUrl: http://xxxxxx/wechatpay/pay_notify
   # 退款回调地址
   v3BackNotifyUrl: http://xxxxx/wechatpay/back_notify
+
+adapter:
+  jz:
+    tpOpenId: gm1504c49ukaoo2a19adut0vxyspe91s
+    tpwUserName: BYDYZB
+    bciOpenId: 7lg6ibjwe7c7omvjk1aytab8fkg6gyzg
+    urlMap: {
+      deptList: http://118.190.137.243:8123/out/main/ledger/dept/list,
+      storage: http://118.190.137.243:8123/out/main/plan/info/storage,
+      facilities: http://118.190.137.243:8123/out/main/plan/info/facilities
+    }
+
+
