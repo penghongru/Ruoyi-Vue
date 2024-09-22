@@ -96,7 +96,7 @@ export default {
         password: [
           {required: true, trigger: "blur", message: "请输入您的密码"}
         ],
-        code: [{required: true, trigger: "change", message: "请输入验证码"}]
+        // code: [{required: true, trigger: "change", message: "请输入验证码"}]
       },
       loading: false,
       // 验证码开关
@@ -199,7 +199,7 @@ export default {
 }
 
 .login-form {
-  width: 15vw;
+  width: 420px;
   padding: 25px 25px 5px 25px;
 
   .el-input {

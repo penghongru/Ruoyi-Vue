@@ -34,11 +34,20 @@ module.exports = {
     open: true,
     proxy: {
       // detail: https://cli.vuejs.org/config/#devserver-proxy
-      [process.env.VUE_APP_BASE_API]: {
-        target: `http://localhost:8080`,
-        changeOrigin: true,
+
+      // [process.env.VUE_APP_BASE_API]: {
+      //   target: `http://139.9.47.126:8083`,
+      //   changeOrigin: true,
+      //   pathRewrite: {
+      //     ['^' + process.env.VUE_APP_BASE_API]: ''
+      //   }
+      // }
+
+      '/dev-api': {
+        target: 'http://139.9.47.126:8083', // 您的后端服务地址
+        changeOrigin: true, // 是否改变源
         pathRewrite: {
-          ['^' + process.env.VUE_APP_BASE_API]: ''
+          '^/dev-api': '' // 重写路径: 去掉路径中的/api
         }
       }
     },
