@@ -1,0 +1,105 @@
+package com.ruoyi.business.basic.service.impl;
+
+import java.util.List;
+import org.springframework.stereotype.Service;
+import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.business.basic.mapper.HwPlatformConfigMapper;
+import com.ruoyi.business.basic.domain.HwPlatformConfig;
+import com.ruoyi.business.basic.service.IHwPlatformConfigService;
+
+import javax.annotation.Resource;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * 平台配置Service业务层处理
+ *
+ * @author hongru
+ * @date 2024-09-23
+ */
+@Service
+public class HwPlatformConfigServiceImpl implements IHwPlatformConfigService {
+    @Resource
+    private HwPlatformConfigMapper hwPlatformConfigMapper;
+
+    /**
+     * 查询平台配置
+     *
+     * @param id 平台配置主键
+     * @return 平台配置
+     */
+    @Override
+    public HwPlatformConfig selectHwPlatformConfigById(Long id) {
+        return hwPlatformConfigMapper.selectHwPlatformConfigById(id);
+    }
+
+    /**
+     * 查询平台配置列表
+     *
+     * @param hwPlatformConfig 平台配置
+     * @return 平台配置
+     */
+    @Override
+    public List<HwPlatformConfig> selectHwPlatformConfigList(HwPlatformConfig hwPlatformConfig) {
+        return hwPlatformConfigMapper.selectHwPlatformConfigList(hwPlatformConfig);
+    }
+
+    /**
+     * 新增平台配置
+     *
+     * @param hwPlatformConfig 平台配置
+     * @return 结果
+     */
+    @Override
+    public int insertHwPlatformConfig(HwPlatformConfig hwPlatformConfig) {
+        return hwPlatformConfigMapper.insertHwPlatformConfig(hwPlatformConfig);
+    }
+
+    @Transactional
+    @Override
+    public int insertHwPlatformConfigBatch(List<HwPlatformConfig> hwPlatformConfigList) {
+        return StreamUtil.of(hwPlatformConfigList)
+                .mapToInt(this::insertHwPlatformConfig)
+                .sum();
+    }
+
+    /**
+     * 修改平台配置
+     *
+     * @param hwPlatformConfig 平台配置
+     * @return 结果
+     */
+    @Override
+    public int updateHwPlatformConfig(HwPlatformConfig hwPlatformConfig) {
+        return hwPlatformConfigMapper.updateHwPlatformConfig(hwPlatformConfig);
+    }
+
+    @Transactional
+    @Override
+    public int updateHwPlatformConfigBatch(List<HwPlatformConfig> hwPlatformConfigList) {
+        return StreamUtil.of(hwPlatformConfigList)
+                .mapToInt(this::updateHwPlatformConfig)
+                .sum();
+    }
+
+    /**
+     * 批量删除平台配置
+     *
+     * @param ids 需要删除的平台配置主键
+     * @return 结果
+     */
+    @Override
+    public int deleteHwPlatformConfigByIds(Long[] ids) {
+        return hwPlatformConfigMapper.deleteHwPlatformConfigByIds(ids);
+    }
+
+    /**
+     * 删除平台配置信息
+     *
+     * @param id 平台配置主键
+     * @return 结果
+     */
+    @Override
+    public int deleteHwPlatformConfigById(Long id) {
+        return hwPlatformConfigMapper.deleteHwPlatformConfigById(id);
+    }
+}

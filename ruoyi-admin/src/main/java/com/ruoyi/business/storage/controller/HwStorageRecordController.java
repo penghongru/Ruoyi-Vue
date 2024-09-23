@@ -6,6 +6,7 @@ import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 
 import com.mashape.unirest.http.exceptions.UnirestException;
+import com.ruoyi.adapter.domail.jz.GatherListQuery;
 import com.ruoyi.adapter.service.JZPlatformService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -50,6 +51,12 @@ public class HwStorageRecordController extends BaseController {
     public TableDataInfo list(HwStorageRecord hwStorageRecord) throws UnirestException {
         startPage();
         List<HwStorageRecord> list = hwStorageRecordService.selectHwStorageRecordList(hwStorageRecord);
+        GatherListQuery query = new GatherListQuery();
+        GatherListQuery.Page page = new GatherListQuery.Page();
+        page.setCurrent(1);
+        page.setSize(10);
+        query.setPage(page);
+        jZPlatformService.getGatherList(query);
         jZPlatformService.getStorageInfo();
         return getDataTable(list);
     }

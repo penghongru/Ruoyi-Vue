@@ -1,69 +1,227 @@
 package com.ruoyi.adapter.service;
 
 import com.alibaba.fastjson2.JSONObject;
+import com.alibaba.fastjson2.TypeReference;
 import com.google.common.collect.ImmutableMap;
 import com.mashape.unirest.http.HttpResponse;
 import com.mashape.unirest.http.Unirest;
 import com.mashape.unirest.http.exceptions.UnirestException;
+import com.ruoyi.adapter.domail.jz.GatherListQuery;
+import com.ruoyi.adapter.domail.jz.ReportBody;
+import com.ruoyi.business.basic.domain.HwPlatformConfig;
+import com.ruoyi.business.basic.service.IHwPlatformConfigService;
+import com.ruoyi.common.exception.ServiceException;
+import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.sign.Md5Utils;
 import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
 
+import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
+import java.util.HashMap;
 import java.util.Map;
+import java.util.TreeMap;
 
 @Service
 @ConfigurationProperties("adapter.jz")
 public class JZPlatformService {
 
+    @Resource
+    private IHwPlatformConfigService hwPlatformConfigService;
+
     private String tpOpenId;
     private String tpwUserName;
     private String bciOpenId;
+    private String bciName;
+    private String bciId;
     private Map<String, String> urlMap;
 
-    @Resource
-    private RestTemplate restTemplate;
+    @PostConstruct
+    public void init() {
+        HwPlatformConfig hwPlatformConfig = hwPlatformConfigService.selectHwPlatformConfigById(1L);
+        JSONObject jsonObject = JSONObject.parseObject(hwPlatformConfig.getContent());
+        tpOpenId = jsonObject.getString("tpOpenId");
+        tpwUserName = jsonObject.getString("tpwUserName");
+        bciOpenId = jsonObject.getString("bciOpenId");
+        bciName = jsonObject.getString("bciName");
+    }
+
+    public Object deptList() {
+        HttpResponse<String> response = null;
+        try {
+            TreeMap<String, String> body = new TreeMap<>();
+            body.put("bciId", getBciId());
+            body.put("wldType", "1");
+            Map<String, String> headers = generateHeader(body);
+            Unirest.setTimeouts(0, 0);
+            response = Unirest.post(urlMap.get("dept"))
+                    .headers(headers)
+                    .body(JSONObject.toJSONString(body))
+                    .asString();
+        } catch (UnirestException e) {
+            throw new ServiceException("获取台账部门列表失败");
+        }
+        return response.getBody();
+    }
 
 
-    public Object getStorageInfo() throws UnirestException {
+    /**
+     * 过企业申报的当年产废计划或产废台账获取企业产废废物代码数组
+     * @return
+     */
+    public Object dangerList() {
+        HttpResponse<String> response = null;
+        try {
+            TreeMap<String, String> body = new TreeMap<>();
+            body.put("bciId", getBciId());
+            Map<String, String> headers = generateHeader(body);
+            Unirest.setTimeouts(0, 0);
+            response = Unirest.post(urlMap.get("danger"))
+                    .headers(headers)
+                    .body(JSONObject.toJSONString(body))
+                    .asString();
+        } catch (UnirestException e) {
+            throw new ServiceException("获取废物列表失败");
+        }
+        return response.getBody();
+    }
+
+    /**
+     * 称重上报
+     * @param data
+     * @return
+     */
+    public Object weightReport(ReportBody data) {
+        TreeMap<String, String> body = JSONObject.parseObject(JSONObject.toJSONString(data), new TypeReference<TreeMap<String, String>>() {
+        });
+        Map<String, String> headers = generateHeader(body);
+        Unirest.setTimeouts(0, 0);
+        HttpResponse<String> response = null;
+        try {
+            response = Unirest.post(urlMap.get("report"))
+                    .headers(headers)
+                    .body(JSONObject.toJSONString(body))
+                    .asString();
+        } catch (UnirestException e) {
+            throw new ServiceException("称重上报失败");
+        }
+        return response.getBody();
+    }
+
+    /**
+     * 查询产生台账列表
+     * @return
+     * @throws UnirestException
+     */
+    public Object getGatherList(GatherListQuery query) {
+        TreeMap<String, String> body = new TreeMap<>();
+        query.setBciId(getBciId());
+        Map<String, String> headers = generateHeader(body);
+        Unirest.setTimeouts(0, 0);
+        HttpResponse<String> response = null;
+        try {
+            response = Unirest.post(urlMap.get("gather"))
+                    .headers(headers)
+                    .body(JSONObject.toJSONString(body))
+                    .asString();
+        } catch (UnirestException e) {
+            throw new ServiceException("获取台账列表失败");
+        }
+        return response.getBody();
+    }
+
+
+    /**
+     * 获取本企业当年管理计划获取申报的贮存设施数组
+     * @return
+     */
+    public Object getStorageInfo() {
+        Unirest.setTimeouts(0, 0);
+        HttpResponse<String> response = null;
+        try {
+            TreeMap<String, String> body = new TreeMap<>();
+            body.put("bciId", getBciId());
+            Map<String, String> headers = generateHeader(body);
+            response = Unirest.post(urlMap.get("storage"))
+                    .headers(headers)
+                    .body(JSONObject.toJSONString(body))
+                    .asString();
+        } catch (UnirestException e) {
+            throw new ServiceException("获取存储设施集合失败");
+        }
+        return response.getBody();
+    }
+
+    /**
+     * 获取本企业当年管理计划申报的产废设施数组
+     * @return
+     */
+    public Object getFacilitiesInfo() {
+        Unirest.setTimeouts(0, 0);
+        HttpResponse<String> response = null;
+        try {
+            TreeMap<String, String> body = new TreeMap<>();
+            body.put("bciId", getBciId());
+            Map<String, String> headers = generateHeader(body);
+            response = Unirest.post(urlMap.get("facilities"))
+                    .headers(headers)
+                    .body(JSONObject.toJSONString(body))
+                    .asString();
+        } catch (UnirestException e) {
+            throw new ServiceException("获取产废设施集合失败");
+        }
+        return response.getBody();
+    }
+
+    /**
+     * 查询企业信息
+     * @return
+     */
+    public String getEnter() {
+        TreeMap<String, String> body = new TreeMap<>();
+        body.put("bciName", bciName);
+        body.put("tpwUserName", tpwUserName);
+        body.put("bciOpenId", bciOpenId);
+        Map<String, String> headers = generateHeader(body);
+        Unirest.setTimeouts(0, 0);
+        HttpResponse<String> response = null;
+        try {
+            response = Unirest.post(urlMap.get("platforms"))
+                    .headers(headers)
+                    .body(JSONObject.toJSONString(body))
+                    .asString();
+        } catch (UnirestException e) {
+            throw new ServiceException("获取企业信息失败");
+        }
+        return response.getBody();
+    }
+
+    public String getBciId() {
+        if (StringUtils.isEmpty(bciId)) {
+            String result = getEnter();
+            JSONObject jsonObject = JSONObject.parseObject(result);
+            JSONObject data = jsonObject.getJSONObject("data");
+            bciId = data.getString("bciId");
+        }
+        return bciId;
+    }
+
+    private Map<String, String> generateHeader(TreeMap<String, String> data) {
         String timestamp = String.valueOf(System.currentTimeMillis());
-        String randomNumber = String.valueOf(Math.random() * 1000000);
-        Map<String, String> body = ImmutableMap.of(
-                "bciId", bciOpenId
-        );
+        String randomNumber = String.valueOf((int)(Math.random() * 10000000));
         String signature = Md5Utils.hash("timestamp=" + timestamp + "&" +
                 "randomNumber=" + randomNumber + "&" +
-                "data=" + JSONObject.toJSONString(body)).toUpperCase();
-        Unirest.setTimeouts(0, 0);
-        HttpResponse<String> response = Unirest.post(urlMap.get("storage"))
-                .header("randomNumber", randomNumber)
-                .header("timestamp", timestamp)
-                .header("signature", signature)
-                .header("tpOpenId", tpOpenId)
-                .header("bciOpenId", bciOpenId)
-                .header("Content-Type", "application/json")
-                .header("Accept", "*/*")
-                .header("Connection", "keep-alive")
-                .body(JSONObject.toJSONString(body))
-                .asString();
-        String result = response.getBody();
+                "data=" + JSONObject.toJSONString(data)).toUpperCase();
+        Map<String, String> result = new HashMap<>();
+        result.put("randomNumber", randomNumber);
+        result.put("timestamp", timestamp);
+        result.put("signature", signature);
+        result.put("tpOpenId", tpOpenId);
+        result.put("bciOpenId", bciOpenId);
+        result.put("Content-Type", "application/json");
+        result.put("Accept", "*/*");
+        result.put("Connection", "keep-alive");
         return result;
-    }
-
-
-    public void setTpOpenId(String tpOpenId) {
-        this.tpOpenId = tpOpenId;
-    }
-
-    public void setTpwUserName(String tpwUserName) {
-        this.tpwUserName = tpwUserName;
-    }
-
-    public void setBciOpenId(String bciOpenId) {
-        this.bciOpenId = bciOpenId;
     }
 
     public void setUrlMap(Map<String, String> urlMap) {

@@ -54,9 +54,9 @@ spring:
     druid:
       # 主库数据源
       master:
-        url: jdbc:mysql://localhost:3306/hazardous-waste?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
-        username: root
-        password: 123456
+        url: jdbc:mysql://42.194.139.206:3306/hazardous-waste?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
+        username: hazardous-waste
+        password: CAtJj37cS8y55naj
       # 从库数据源
       slave:
         # 从数据源开关/默认关闭
@@ -206,13 +206,15 @@ wx:
 
 adapter:
   jz:
-    tpOpenId: gm1504c49ukaoo2a19adut0vxyspe91s
-    tpwUserName: BYDYZB
-    bciOpenId: 7lg6ibjwe7c7omvjk1aytab8fkg6gyzg
     urlMap: {
+      dept: http://118.190.137.243:8123/out/main/ledger/dept/list,
+      report: http://118.190.137.243:8123/out/main/ledger/registration/produce/registration/addProduceRegistration,
       deptList: http://118.190.137.243:8123/out/main/ledger/dept/list,
       storage: http://118.190.137.243:8123/out/main/plan/info/storage,
-      facilities: http://118.190.137.243:8123/out/main/plan/info/facilities
+      facilities: http://118.190.137.243:8123/out/main/plan/info/facilities,
+      danger: http://118.190.137.243:8123/out/main/plan/info/danger,
+      platforms: http://118.190.137.243:8123/out/platforms/platforms/getEnter,
+      gather: http://118.190.137.243:8123/out/main/ledger/produce/gather/list
     }
 
 
