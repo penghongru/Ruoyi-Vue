@@ -7,6 +7,7 @@ import javax.servlet.http.HttpServletResponse;
 
 import com.mashape.unirest.http.exceptions.UnirestException;
 import com.ruoyi.adapter.domail.jz.GatherListQuery;
+import com.ruoyi.adapter.service.JXPlatformService;
 import com.ruoyi.adapter.service.JZPlatformService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -44,6 +45,8 @@ public class HwStorageRecordController extends BaseController {
     private IHwStorageRecordService hwStorageRecordService;
     @Resource
     private JZPlatformService jZPlatformService;
+    @Resource
+    private JXPlatformService jxPlatformService;
 
     @ApiOperation("查询入库记录列表")
     @PreAuthorize("@ss.hasPermi('storage:storage_record:list')")
@@ -56,8 +59,7 @@ public class HwStorageRecordController extends BaseController {
         page.setCurrent(1);
         page.setSize(10);
         query.setPage(page);
-        jZPlatformService.getGatherList(query);
-        jZPlatformService.getStorageInfo();
+        jxPlatformService.reportWeight();
         return getDataTable(list);
     }
 
