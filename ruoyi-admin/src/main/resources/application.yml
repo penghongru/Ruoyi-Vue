@@ -205,6 +205,24 @@ wx:
   v3BackNotifyUrl: http://xxxxx/wechatpay/back_notify
 
 adapter:
+  ah:
+    urlMap: {
+      facilityList: http://111.75.227.203:11500/iot/listProduceFacilities ,
+      storageList: http://111.75.227.203:11500/iot/listStorageInfo,
+      wasteList: http://111.75.227.203:11500/iot/listWasteInfo,
+      printLabel: http://111.75.227.203:11500/iot/package/label,
+      cancelweight: http://111.75.227.203:11500/iot/cancelweight,
+      weight: http://111.75.227.203:11500/iot/weight
+    }
+  hn:
+    urlMap: {
+      facilityList: http://218.76.24.162:10803/iot/listProduceFacilities ,
+      storageList: http://218.76.24.162:10803/iot/listStorageInfo,
+      wasteList: http://218.76.24.162:10803/iot/listWasteInfo,
+      printLabel: http://218.76.24.162:10803/iot/package/label,
+      cancelweight: http://218.76.24.162:10803/iot/cancelweight,
+      weight: http://218.76.24.162:10803/iot/weight
+    }
   jx:
     urlMap: {
       facilityList: http://111.75.227.203:11500/iot/listProduceFacilities ,
