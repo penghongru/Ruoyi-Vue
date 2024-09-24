@@ -205,9 +205,19 @@ wx:
   v3BackNotifyUrl: http://xxxxx/wechatpay/back_notify
 
 adapter:
+  gd:
+    urlMap: {
+      tzCkZxlyFwxxService: https://www.soft-gr.com/gfhjjgqy/webService/jxhgl/tzCkZxlyFwxxService,
+      tzCkZxlyJbxxService: https://www.soft-gr.com/gfhjjgqy/webService/jxhgl/tzCkZxlyJbxxService,
+      tzCkFwxxService: https://www.soft-gr.com/gfhjjgqy/webService/jxhgl/tzCkFwxxService,
+      tzCkJbxxService: https://www.soft-gr.com/gfhjjgqy/webService/jxhgl/tzCkJbxxService,
+      rkTzFwxxService: https://www.soft-gr.com/gfhjjgqy/webService/jxhgl/rkTzFwxxService,
+      rkTzJbxxService: https://www.soft-gr.com/gfhjjgqy/webService/jxhgl/rkTzJbxxService,
+      csTzService: https://www.soft-gr.com/gfhjjgqy/webService/jxhgl/csTzService
+    }
   ah:
     urlMap: {
-      facilityList: http://39.145.0.230:10803/iot/listProduceFacilities ,
+      facilityList: http://39.145.0.230:10803/iot/listProduceFacilities,
       storageList: http://39.145.0.230:10803/iot/listStorageInfo,
       wasteList: http://39.145.0.230:10803/iot/listWasteInfo,
       printLabel: http://39.145.0.230:10803/iot/package/label,
@@ -216,7 +226,7 @@ adapter:
     }
   hn:
     urlMap: {
-      facilityList: http://218.76.24.162:10803/iot/listProduceFacilities ,
+      facilityList: http://218.76.24.162:10803/iot/listProduceFacilities,
       storageList: http://218.76.24.162:10803/iot/listStorageInfo,
       wasteList: http://218.76.24.162:10803/iot/listWasteInfo,
       printLabel: http://218.76.24.162:10803/iot/package/label,
@@ -225,7 +235,7 @@ adapter:
     }
   jx:
     urlMap: {
-      facilityList: http://111.75.227.203:11500/iot/listProduceFacilities ,
+      facilityList: http://111.75.227.203:11500/iot/listProduceFacilities,
       storageList: http://111.75.227.203:11500/iot/listStorageInfo,
       wasteList: http://111.75.227.203:11500/iot/listWasteInfo,
       printLabel: http://111.75.227.203:11500/iot/package/label,
