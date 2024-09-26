@@ -1,5 +1,5 @@
 <template>
-  <order order-type="spot_order"/>
+  <order order-type="spot_order" status="create"/>
 </template>
 <script>
 

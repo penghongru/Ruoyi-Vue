@@ -7,7 +7,7 @@ import java.util.Map;
 @ApiModel("产品价格计算")
 public class Calculate {
     private String formula;
-    private Map<String, Object> params;
+    private Map<String, String> params;
 
     public String getFormula() {
         return formula;
@@ -17,11 +17,11 @@ public class Calculate {
         this.formula = formula;
     }
 
-    public Map<String, Object> getParams() {
+    public Map<String, String> getParams() {
         return params;
     }
 
-    public void setParams(Map<String, Object> params) {
+    public void setParams(Map<String, String> params) {
         this.params = params;
     }
 }

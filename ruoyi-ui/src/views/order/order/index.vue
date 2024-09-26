@@ -158,7 +158,7 @@
     <el-table v-loading="loading" :data="orderList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center"/>
       <el-table-column label="编号" align="center" prop="id"/>
-      <el-table-column label="单号" align="center" prop="serialNumber"/>
+      <el-table-column label="单号" align="center" prop="serialNumber" width="200"/>
       <el-table-column label="客户" align="center" prop="customerName"/>
       <el-table-column label="电话" align="center" prop="phone"/>
       <el-table-column label="地址" align="center" prop="address"/>
@@ -501,6 +501,10 @@ export default {
       type: String,
       default: null,
     },
+    status: {
+      type: String,
+      default: null,
+    },
   },
   dicts: ['cw_order_delivery_method'],
   data() {
@@ -562,7 +566,7 @@ export default {
         weight: null,
         volume: null,
         shelvesType: null,
-        status: null,
+        status: this.status,
       },
       // 表单参数
       form: {},
@@ -595,7 +599,6 @@ export default {
         this.handleSpotProduct(product, res);
       })
     },
-
     handleSpotProduct(product, spec) {
       let obj = spec;
       obj.specModal = product.specModal;
@@ -609,7 +612,6 @@ export default {
       }
       product.checkedOrderProduct = [];
       product.specList.push(obj);
-      console.log("product", product)
     },
     selectCustomizedProduct() {
       let productMap = {};
@@ -623,7 +625,7 @@ export default {
           product.productId = res.id;
           product.productName = res.name;
           product.specModal = res.specModal;
-          product.formula = res.formula;
+          product.formula = res.operationFormula;
           product.specModals = JSON.parse(res.specModal);
         }
         this.orderProductList.push(product)
@@ -865,7 +867,6 @@ export default {
       if (selection.length === 0) {
         return;
       }
-      console.log("selection", selection)
       let productId = selection[0].productId;
       let product = {};
       for (let i = 0; i < this.orderProductList.length; i++) {
@@ -900,12 +901,10 @@ export default {
     reactWeight(order) {
       let totalWeight = 0;
       this.orderProductList.forEach(item => {
-        console.log('item', item);
         for (let i = 0; i < item.specList.length; i++) {
           totalWeight += (item.specList[i].weight * item.specList[i].count);
         }
       })
-      console.log('totalWeight', totalWeight)
       order.weight = totalWeight;
     },
     reactVolume(order) {
