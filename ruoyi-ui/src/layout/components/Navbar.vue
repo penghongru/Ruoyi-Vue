@@ -140,13 +140,23 @@ export default {
       this.$store.dispatch('app/toggleSideBar')
     },
     async logout() {
+      // this.$confirm('确定注销并退出系统吗？', '提示', {
+      //   confirmButtonText: '确定',
+      //   cancelButtonText: '取消',
+      //   type: 'warning'
+      // }).then(() => {
+      //   this.$store.dispatch('LogOut').then(() => {
+      //     location.href = '/index';
+      //   })
+      // }).catch(() => {});
+
       this.$confirm('确定注销并退出系统吗？', '提示', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         type: 'warning'
       }).then(() => {
         this.$store.dispatch('LogOut').then(() => {
-          location.href = '/index';
+          this.$router.push('/login')
         })
       }).catch(() => {});
     }

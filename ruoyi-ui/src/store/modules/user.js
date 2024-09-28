@@ -35,7 +35,8 @@ const user = {
   actions: {
     // 登录
     Login({ commit }, userInfo) {
-      const tenantName = userInfo.tenantName.trim()
+      console.log(userInfo)
+      const tenantName = userInfo.tenantName
       const username = userInfo.username.trim()
       const password = userInfo.password
       const code = userInfo.code
