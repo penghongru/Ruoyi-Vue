@@ -388,10 +388,10 @@
         </el-row>
         <el-divider content-position="center">产品信息</el-divider>
         <el-row :gutter="10" class="mb8">
-          <el-col :span="1.5" v-if="orderType === 'customer_order'">
+          <el-col :span="1.5" v-if="customerSelectVisible(orderType)">
             <el-button type="primary" icon="el-icon-plus" size="mini" @click="selectCustomizedProduct">选择定制产品</el-button>
           </el-col>
-          <el-col :span="1.5" v-if="orderType === 'spot_order'">
+          <el-col :span="1.5" v-if="spotSelectVisible(orderType)">
             <el-button type="primary" icon="el-icon-plus" size="mini" @click="selectSpotProduct">选择现货产品</el-button>
           </el-col>
         </el-row>
@@ -401,7 +401,7 @@
               <el-tag style="font-weight: bold;font-size: 16px">{{ product.productName }}</el-tag>
             </el-col>
             <el-col :span="1.5">
-              <el-button type="primary" icon="el-icon-plus" size="mini" @click="handleAddOrderProduct(product)" v-if="orderType === 'customer_order'">添加规格</el-button>
+              <el-button type="primary" icon="el-icon-plus" size="mini" @click="handleAddOrderProduct(product)" v-if="addSpecVisible(orderType)">添加规格</el-button>
             </el-col>
             <el-col :span="1.5">
               <el-button type="danger" icon="el-icon-delete" size="mini" @click="handleDeleteOrderProduct(product)">删除</el-button>
@@ -418,7 +418,7 @@
             <template v-for="model in product.specModals">
               <el-table-column :label="model" width="150" :key="Math.random()">
                 <template slot-scope="scope">
-                  <el-input v-model="scope.row.settleList[model]" placeholder="请输入参数" @blur="calculatePrice(scope.row)" :disabled="orderType === 'spot_order'"/>
+                  <el-input v-model="scope.row.settleList[model]" placeholder="请输入参数" @blur="calculatePrice(scope.row)" :disabled="specParamEditable(orderType)"/>
                 </template>
               </el-table-column>
             </template>
@@ -483,6 +483,7 @@ import UserSingleSelect from "@/views/system/user/user-single-select.vue";
 import ProductSingleSelect from "@/views/doc/product/product-single-select.vue";
 import {getProduct} from "@/api/doc/product";
 import ProductSpecSingleSelect from "@/views/doc/product_spec/product-spec-single-select.vue";
+import {addSpecVisible, customerSelectVisible, specParamEditable, spotSelectVisible} from "@/views/order/order/component_visible";
 
 export default {
   name: "Order",
@@ -578,6 +579,10 @@ export default {
     this.getList();
   },
   methods: {
+    specParamEditable,
+    addSpecVisible,
+    spotSelectVisible,
+    customerSelectVisible,
     async selectSpotProduct() {
       let productMap = {};
       this.orderProductList.forEach(item => {
