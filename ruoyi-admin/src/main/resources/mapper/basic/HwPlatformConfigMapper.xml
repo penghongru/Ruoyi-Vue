@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
-PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ruoyi.business.basic.mapper.HwPlatformConfigMapper">
 
     <resultMap type="HwPlatformConfig" id="HwPlatformConfigResult">
         <result property="id"    column="id"    />
         <result property="flag"    column="flag"    />
         <result property="content"    column="content"    />
+        <result property="defFlag"    column="def_flag"    />
         <result property="createBy"    column="create_by"    />
         <result property="createTime"    column="create_time"    />
         <result property="updateBy"    column="update_by"    />
@@ -15,7 +16,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectHwPlatformConfigVo">
-        select id, flag, content, create_by, create_time, update_by, update_time from hw_platform_config
+        select id, flag, content, def_flag, create_by, create_time, update_by, update_time from hw_platform_config
     </sql>
 
     <select id="selectHwPlatformConfigList" parameterType="HwPlatformConfig" resultMap="HwPlatformConfigResult">
@@ -23,6 +24,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <where>
             <if test="flag != null  and flag != ''"> and flag = #{flag}</if>
             <if test="content != null  and content != ''"> and content = #{content}</if>
+            <if test="defFlag != null  and defFlag != ''"> and def_flag = #{defFlag}</if>
         </where>
         order by create_time desc
     </select>
@@ -37,19 +39,21 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="flag != null">flag,</if>
             <if test="content != null">content,</if>
+            <if test="defFlag != null">def_flag,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
             <if test="updateTime != null">update_time,</if>
-         </trim>
+        </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="flag != null">#{flag},</if>
             <if test="content != null">#{content},</if>
+            <if test="defFlag != null">#{defFlag},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
-         </trim>
+        </trim>
     </insert>
 
     <update id="updateHwPlatformConfig" parameterType="HwPlatformConfig">
@@ -57,6 +61,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <trim prefix="SET" suffixOverrides=",">
             <if test="flag != null">flag = #{flag},</if>
             <if test="content != null">content = #{content},</if>
+            <if test="defFlag != null">def_flag = #{defFlag},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>
             <if test="updateBy != null">update_by = #{updateBy},</if>

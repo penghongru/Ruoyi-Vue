@@ -9,9 +9,9 @@ import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
  * 平台配置对象 hw_platform_config
- * 
+ *
  * @author hongru
- * @date 2024-09-23
+ * @date 2024-10-01
  */
 @ApiModel(value = "平台配置")
 public class HwPlatformConfig extends BaseEntity {
@@ -27,6 +27,10 @@ public class HwPlatformConfig extends BaseEntity {
     @Excel(name = "平台配置信息")
     @ApiModelProperty(value = "平台配置信息")
     private String content;
+
+    @Excel(name = "当前使用平台")
+    @ApiModelProperty(value = "当前使用平台")
+    private String defFlag;
 
     public void setId(Long id) {
         this.id = id;
@@ -49,17 +53,25 @@ public class HwPlatformConfig extends BaseEntity {
     public String getContent() {
         return content;
     }
+    public void setDefFlag(String defFlag) {
+        this.defFlag = defFlag;
+    }
+
+    public String getDefFlag() {
+        return defFlag;
+    }
 
     @Override
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
-            .append("id", getId())
-            .append("flag", getFlag())
-            .append("content", getContent())
-            .append("createBy", getCreateBy())
-            .append("createTime", getCreateTime())
-            .append("updateBy", getUpdateBy())
-            .append("updateTime", getUpdateTime())
-            .toString();
+                .append("id", getId())
+                .append("flag", getFlag())
+                .append("content", getContent())
+                .append("defFlag", getDefFlag())
+                .append("createBy", getCreateBy())
+                .append("createTime", getCreateTime())
+                .append("updateBy", getUpdateBy())
+                .append("updateTime", getUpdateTime())
+                .toString();
     }
 }
