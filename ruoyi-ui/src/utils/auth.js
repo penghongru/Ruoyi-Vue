@@ -4,19 +4,19 @@ const TokenKey = 'Admin-Token'
 const TenantKey="Tenant-Key"
 
 export function getToken() {
-  return Cookies.get(TokenKey)
+  return localStorage.getItem(TokenKey)
 }
 
 export function setToken(token) {
-  return Cookies.set(TokenKey, token)
+  return localStorage.setItem(TokenKey, token)
 }
 
 export function removeToken() {
-  return Cookies.remove(TokenKey)
+  return localStorage.removeItem(TokenKey)
 }
 export function getTenant(){
-  return Cookies.get(TenantKey)
+  return localStorage.getItem(TenantKey)
 }
 export function setTenant(tenantName){
-  return Cookies.set(TenantKey, encodeURIComponent(tenantName));
+  return localStorage.setItem(TenantKey, encodeURIComponent(tenantName));
 }

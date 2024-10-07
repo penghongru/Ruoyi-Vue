@@ -96,7 +96,7 @@ export default {
         password: [
           {required: true, trigger: "blur", message: "请输入您的密码"}
         ],
-        code: [{required: true, trigger: "change", message: "请输入验证码"}]
+        // code: [{required: true, trigger: "change", message: "请输入验证码"}]
       },
       loading: false,
       // 验证码开关
@@ -118,7 +118,7 @@ export default {
   created() {
     this.getTenantConfig();
     this.getCode();
-    this.getCookie();
+    // this.getCookie();
   },
   methods: {
     getTenantConfig() {
@@ -140,10 +140,10 @@ export default {
       });
     },
     getCookie() {
-      const tenantName = Cookies.get("tenantName");
-      const username = Cookies.get("username");
-      const password = Cookies.get("password");
-      const rememberMe = Cookies.get('rememberMe')
+      const tenantName = localStorage.getItem("tenantName");
+      const username = localStorage.getItem("username");
+      const password = localStorage.getItem("password");
+      const rememberMe = localStorage.getItem('rememberMe')
       this.loginForm = {
         tenantName: tenantName === undefined ? this.loginForm.tenantName : tenantName,
         username: username === undefined ? this.loginForm.username : username,
@@ -156,15 +156,15 @@ export default {
         if (valid) {
           this.loading = true;
           if (this.loginForm.rememberMe) {
-            Cookies.set("tenantName", this.loginForm.tenantName, {expires: 21600});
-            Cookies.set("username", this.loginForm.username, {expires: 21600});
-            Cookies.set("password", encrypt(this.loginForm.password), {expires: 21600});
-            Cookies.set('rememberMe', this.loginForm.rememberMe, {expires: 21600});
+            localStorage.setItem("tenantName", this.loginForm.tenantName, {expires: 21600});
+            localStorage.setItem("username", this.loginForm.username, {expires: 21600});
+            localStorage.setItem("password", encrypt(this.loginForm.password), {expires: 21600});
+            localStorage.setItem('rememberMe', this.loginForm.rememberMe, {expires: 21600});
           } else {
-            Cookies.remove("tenantName");
-            Cookies.remove("username");
-            Cookies.remove("password");
-            Cookies.remove('rememberMe');
+            localStorage.removeItem("tenantName");
+            localStorage.removeItem("username");
+            localStorage.removeItem("password");
+            localStorage.removeItem('rememberMe');
           }
           this.$store.dispatch("Login", this.loginForm).then(() => {
             this.$router.push({path: this.redirect || "/"}).catch(() => {
@@ -199,7 +199,7 @@ export default {
 }
 
 .login-form {
-  width: 15vw;
+  width: 420px;
   padding: 25px 25px 5px 25px;
 
   .el-input {

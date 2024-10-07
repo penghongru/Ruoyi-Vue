@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.business.mapper.OutboundRecordMapper">
+
+    <resultMap type="OutboundRecord" id="OutboundRecordResult">
+        <result property="id"    column="id"    />
+        <result property="wasteId"    column="waste_id"    />
+        <result property="wasteName"    column="waste_name"    />
+        <result property="storageId"    column="storage_id"    />
+        <result property="storageName"    column="storage_name"    />
+        <result property="wasteSourceId"    column="waste_source_id"    />
+        <result property="wasteSourceName"    column="waste_source_name"    />
+        <result property="generateDate"    column="generate_date"    />
+        <result property="printType"    column="print_type"    />
+        <result property="type"    column="type"    />
+        <result property="unit"    column="unit"    />
+        <result property="weight"    column="weight"    />
+        <result property="dealMethod"    column="deal_method"    />
+        <result property="outboundTarget"    column="outbound_target"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectOutboundRecordVo">
+        select id, waste_id, waste_name, storage_id, storage_name, waste_source_id, waste_source_name, generate_date, print_type, type, unit, weight, deal_method, outbound_target, create_by, create_time, update_by, update_time from hw_outbound_record
+    </sql>
+
+    <select id="selectOutboundRecordList" parameterType="OutboundRecord" resultMap="OutboundRecordResult">
+        <include refid="selectOutboundRecordVo"/>
+        <where>
+            <if test="wasteId != null "> and waste_id = #{wasteId}</if>
+            <if test="wasteName != null  and wasteName != ''"> and waste_name like concat('%', #{wasteName}, '%')</if>
+            <if test="storageId != null "> and storage_id = #{storageId}</if>
+            <if test="storageName != null  and storageName != ''"> and storage_name like concat('%', #{storageName}, '%')</if>
+            <if test="wasteSourceId != null "> and waste_source_id = #{wasteSourceId}</if>
+            <if test="wasteSourceName != null  and wasteSourceName != ''"> and waste_source_name like concat('%', #{wasteSourceName}, '%')</if>
+            <if test="generateDate != null "> and generate_date = #{generateDate}</if>
+            <if test="printType != null  and printType != ''"> and print_type = #{printType}</if>
+            <if test="type != null  and type != ''"> and type = #{type}</if>
+            <if test="unit != null  and unit != ''"> and unit = #{unit}</if>
+            <if test="weight != null "> and weight = #{weight}</if>
+            <if test="dealMethod != null  and dealMethod != ''"> and deal_method = #{dealMethod}</if>
+            <if test="outboundTarget != null  and outboundTarget != ''"> and outbound_target = #{outboundTarget}</if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectOutboundRecordById" parameterType="Long" resultMap="OutboundRecordResult">
+        <include refid="selectOutboundRecordVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertOutboundRecord" parameterType="OutboundRecord" useGeneratedKeys="true" keyProperty="id">
+        insert into hw_outbound_record
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="wasteId != null">waste_id,</if>
+            <if test="wasteName != null and wasteName != ''">waste_name,</if>
+            <if test="storageId != null">storage_id,</if>
+            <if test="storageName != null and storageName != ''">storage_name,</if>
+            <if test="wasteSourceId != null">waste_source_id,</if>
+            <if test="wasteSourceName != null and wasteSourceName != ''">waste_source_name,</if>
+            <if test="generateDate != null">generate_date,</if>
+            <if test="printType != null and printType != ''">print_type,</if>
+            <if test="type != null and type != ''">type,</if>
+            <if test="unit != null and unit != ''">unit,</if>
+            <if test="weight != null">weight,</if>
+            <if test="dealMethod != null and dealMethod != ''">deal_method,</if>
+            <if test="outboundTarget != null">outbound_target,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="wasteId != null">#{wasteId},</if>
+            <if test="wasteName != null and wasteName != ''">#{wasteName},</if>
+            <if test="storageId != null">#{storageId},</if>
+            <if test="storageName != null and storageName != ''">#{storageName},</if>
+            <if test="wasteSourceId != null">#{wasteSourceId},</if>
+            <if test="wasteSourceName != null and wasteSourceName != ''">#{wasteSourceName},</if>
+            <if test="generateDate != null">#{generateDate},</if>
+            <if test="printType != null and printType != ''">#{printType},</if>
+            <if test="type != null and type != ''">#{type},</if>
+            <if test="unit != null and unit != ''">#{unit},</if>
+            <if test="weight != null">#{weight},</if>
+            <if test="dealMethod != null and dealMethod != ''">#{dealMethod},</if>
+            <if test="outboundTarget != null">#{outboundTarget},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateOutboundRecord" parameterType="OutboundRecord">
+        update hw_outbound_record
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="wasteId != null">waste_id = #{wasteId},</if>
+            <if test="wasteName != null and wasteName != ''">waste_name = #{wasteName},</if>
+            <if test="storageId != null">storage_id = #{storageId},</if>
+            <if test="storageName != null and storageName != ''">storage_name = #{storageName},</if>
+            <if test="wasteSourceId != null">waste_source_id = #{wasteSourceId},</if>
+            <if test="wasteSourceName != null and wasteSourceName != ''">waste_source_name = #{wasteSourceName},</if>
+            <if test="generateDate != null">generate_date = #{generateDate},</if>
+            <if test="printType != null and printType != ''">print_type = #{printType},</if>
+            <if test="type != null and type != ''">type = #{type},</if>
+            <if test="unit != null and unit != ''">unit = #{unit},</if>
+            <if test="weight != null">weight = #{weight},</if>
+            <if test="dealMethod != null and dealMethod != ''">deal_method = #{dealMethod},</if>
+            <if test="outboundTarget != null">outbound_target = #{outboundTarget},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteOutboundRecordById" parameterType="Long">
+        delete from hw_outbound_record where id = #{id}
+    </delete>
+
+    <delete id="deleteOutboundRecordByIds" parameterType="String">
+        delete from hw_outbound_record where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

@@ -54,9 +54,9 @@ spring:
     druid:
       # 主库数据源
       master:
-        url: jdbc:mysql://localhost:3306/hazardous-waste?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
-        username: root
-        password: 123456
+        url: jdbc:mysql://42.194.139.206:3306/hazardous-waste?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
+        username: hazardous-waste
+        password: CAtJj37cS8y55naj
       # 从库数据源
       slave:
         # 从数据源开关/默认关闭
@@ -203,3 +203,55 @@ wx:
   v3PayNotifyUrl: http://xxxxxx/wechatpay/pay_notify
   # 退款回调地址
   v3BackNotifyUrl: http://xxxxx/wechatpay/back_notify
+
+adapter:
+  gd:
+    urlMap: {
+      tzCkZxlyFwxxService: https://www.soft-gr.com/gfhjjgqy/webService/jxhgl/tzCkZxlyFwxxService,
+      tzCkZxlyJbxxService: https://www.soft-gr.com/gfhjjgqy/webService/jxhgl/tzCkZxlyJbxxService,
+      tzCkFwxxService: https://www.soft-gr.com/gfhjjgqy/webService/jxhgl/tzCkFwxxService,
+      tzCkJbxxService: https://www.soft-gr.com/gfhjjgqy/webService/jxhgl/tzCkJbxxService,
+      rkTzFwxxService: https://www.soft-gr.com/gfhjjgqy/webService/jxhgl/rkTzFwxxService,
+      rkTzJbxxService: https://www.soft-gr.com/gfhjjgqy/webService/jxhgl/rkTzJbxxService,
+      csTzService: https://www.soft-gr.com/gfhjjgqy/webService/jxhgl/csTzService
+    }
+  ah:
+    urlMap: {
+      facilityList: http://39.145.0.230:10803/iot/listProduceFacilities,
+      storageList: http://39.145.0.230:10803/iot/listStorageInfo,
+      wasteList: http://39.145.0.230:10803/iot/listWasteInfo,
+      printLabel: http://39.145.0.230:10803/iot/package/label,
+      cancelweight: http://39.145.0.230:10803/iot/cancelweight,
+      weight: http://39.145.0.230:10803/iot/weight
+    }
+  hn:
+    urlMap: {
+      facilityList: http://218.76.24.162:10803/iot/listProduceFacilities,
+      storageList: http://218.76.24.162:10803/iot/listStorageInfo,
+      wasteList: http://218.76.24.162:10803/iot/listWasteInfo,
+      printLabel: http://218.76.24.162:10803/iot/package/label,
+      cancelweight: http://218.76.24.162:10803/iot/cancelweight,
+      weight: http://218.76.24.162:10803/iot/weight
+    }
+  jx:
+    urlMap: {
+      facilityList: http://111.75.227.203:11500/iot/listProduceFacilities,
+      storageList: http://111.75.227.203:11500/iot/listStorageInfo,
+      wasteList: http://111.75.227.203:11500/iot/listWasteInfo,
+      printLabel: http://111.75.227.203:11500/iot/package/label,
+      cancelweight: http://111.75.227.203:11500/iot/cancelweight,
+      weight: http://111.75.227.203:11500/iot/weight
+    }
+  jz:
+    urlMap: {
+      dept: http://118.190.137.243:8123/out/main/ledger/dept/list,
+      report: http://118.190.137.243:8123/out/main/ledger/registration/produce/registration/addProduceRegistration,
+      deptList: http://118.190.137.243:8123/out/main/ledger/dept/list,
+      storage: http://118.190.137.243:8123/out/main/plan/info/storage,
+      facilities: http://118.190.137.243:8123/out/main/plan/info/facilities,
+      danger: http://118.190.137.243:8123/out/main/plan/info/danger,
+      platforms: http://118.190.137.243:8123/out/platforms/platforms/getEnter,
+      gather: http://118.190.137.243:8123/out/main/ledger/produce/gather/list
+    }
+
+
