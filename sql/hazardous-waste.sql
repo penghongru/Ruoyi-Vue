@@ -113,7 +113,7 @@ create table hw_waste
     container_material varchar(64)    default '' comment '容器材质-江西,湖南,安徽平台',
     container_size     varchar(64)    default '' comment '容器容量-江西,湖南,安徽平台',
     flag               varchar(64)    default '' comment '平台标识',
-    platform_info      varchar(20484) default '' comment '平台数据',
+    platform_info      varchar(2048) default '' comment '平台数据',
     create_by          varchar(64)    default '' comment '创建者',
     create_time        datetime comment '创建时间',
     update_by          varchar(64)    default '' comment '更新者',

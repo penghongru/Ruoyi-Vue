@@ -207,6 +207,7 @@ wx:
 adapter:
   gd:
     urlMap: {
+      gljhWfcsgkxxQueryService: https://www.soft-gr.com/gfhjjgqy/webService/jxhglYbqyXxba/gljhWfcsgkxxQueryService,
       tzCkZxlyFwxxService: https://www.soft-gr.com/gfhjjgqy/webService/jxhgl/tzCkZxlyFwxxService,
       tzCkZxlyJbxxService: https://www.soft-gr.com/gfhjjgqy/webService/jxhgl/tzCkZxlyJbxxService,
       tzCkFwxxService: https://www.soft-gr.com/gfhjjgqy/webService/jxhgl/tzCkFwxxService,

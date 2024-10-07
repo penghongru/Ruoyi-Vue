@@ -2,7 +2,6 @@ package com.ruoyi.adapter.service;
 
 import com.alibaba.fastjson2.JSONObject;
 import com.alibaba.fastjson2.TypeReference;
-import com.google.common.collect.ImmutableMap;
 import com.mashape.unirest.http.HttpResponse;
 import com.mashape.unirest.http.Unirest;
 import com.mashape.unirest.http.exceptions.UnirestException;
@@ -69,7 +68,7 @@ public class JZPlatformService {
      * 过企业申报的当年产废计划或产废台账获取企业产废废物代码数组
      * @return
      */
-    public Object dangerList() {
+    public String getWasteList() {
         HttpResponse<String> response = null;
         try {
             TreeMap<String, String> body = new TreeMap<>();

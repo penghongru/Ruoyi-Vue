@@ -73,7 +73,7 @@ public class JXPlatformService {
      * 危废信息查询接口
      * @return
      */
-    public Object wasteList() {
+    public String getWasteList() {
         HttpResponse<String> response = null;
         try {
             Map<String,String> body = new HashMap<>();

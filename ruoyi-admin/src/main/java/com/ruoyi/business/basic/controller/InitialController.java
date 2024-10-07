@@ -19,7 +19,7 @@ public class InitialController {
     private InitialService initialService;
 
 
-    @ApiOperation("初始化危废-从配置好的省平台获取")
+    @ApiOperation("从配置的省平台拉取危废信息")
     @GetMapping("/waste")
     public AjaxResult initialWasteController() {
         return AjaxResult.success(initialService.initialWaste());

@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
+import java.util.Calendar;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.TreeMap;
@@ -28,6 +29,28 @@ public class GDPlatformService {
     private Map<String, String> urlMap;
     private String token;
     private String key;
+
+
+    public String getWasteList() {
+        HttpResponse<String> response = null;
+        try {
+            TreeMap<String, String> header = new TreeMap<>();
+            header.put("token", token);
+            header.put("key", key);
+            header.put("sctype", "qypost");
+            Map<String,String> body= new HashMap<>();
+            int year = Calendar.getInstance().get(Calendar.YEAR);
+            body.put("year", String.valueOf(year));
+            Unirest.setTimeouts(0, 0);
+            response = Unirest.post(urlMap.get("gljhWfcsgkxxQueryService"))
+                    .headers(header)
+                    .body(JSONObject.toJSONString(body))
+                    .asString();
+        } catch (UnirestException e) {
+            throw new ServiceException("获取废物列表失败");
+        }
+        return response.getBody();
+    }
 
 
     /**
@@ -310,4 +333,5 @@ public class GDPlatformService {
     public void setUrlMap(Map<String, String> urlMap) {
         this.urlMap = urlMap;
     }
+
 }
