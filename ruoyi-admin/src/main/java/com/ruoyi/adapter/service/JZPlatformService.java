@@ -134,7 +134,7 @@ public class JZPlatformService {
      * 获取本企业当年管理计划获取申报的贮存设施数组
      * @return
      */
-    public Object getStorageInfo() {
+    public String getStorageInfo() {
         Unirest.setTimeouts(0, 0);
         HttpResponse<String> response = null;
         try {

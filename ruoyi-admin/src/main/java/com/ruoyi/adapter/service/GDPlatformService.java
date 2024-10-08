@@ -227,7 +227,7 @@ public class GDPlatformService {
      * 危险废物入库
      * @return
      */
-    public Object wasteStorage() {
+    public String wasteStorage() {
         HttpResponse<String> response = null;
         try {
             TreeMap<String, String> header = new TreeMap<>();
@@ -303,6 +303,30 @@ public class GDPlatformService {
             body.put("update_user_id", "");
             Unirest.setTimeouts(0, 0);
             response = Unirest.post(urlMap.get("csTzService"))
+                    .headers(header)
+                    .body(JSONObject.toJSONString(body))
+                    .asString();
+        } catch (UnirestException e) {
+            throw new ServiceException("废物产生同步失败");
+        }
+        return response.getBody();
+    }
+
+    /**
+     * 贮存设施列表
+     * @return
+     */
+    public String storageList() {
+        HttpResponse<String> response = null;
+        try {
+            TreeMap<String, String> header = new TreeMap<>();
+            header.put("token", token);
+            header.put("key", key);
+            header.put("sctype", "qypost");
+            Map<String,String> body= new HashMap<>();
+            body.put("sslx", "贮存");
+            Unirest.setTimeouts(0, 0);
+            response = Unirest.post(urlMap.get("wrfzssQueryService"))
                     .headers(header)
                     .body(JSONObject.toJSONString(body))
                     .asString();

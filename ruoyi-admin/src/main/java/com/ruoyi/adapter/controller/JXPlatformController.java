@@ -49,7 +49,7 @@ public class JXPlatformController {
     @ApiOperation("获取危废列表")
     @GetMapping("/waste/list")
     public AjaxResult wasteList() {
-        return AjaxResult.success(jxPlatformService.wasteList());
+        return AjaxResult.success(jxPlatformService.getWasteList());
     }
 
     @ApiOperation("贮存设施列表")

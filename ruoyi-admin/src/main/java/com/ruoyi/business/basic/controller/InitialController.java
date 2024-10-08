@@ -25,4 +25,18 @@ public class InitialController {
         return AjaxResult.success(initialService.initialWaste());
     }
 
+
+    @ApiOperation("从配置的省平台拉取危废产生源信息")
+    @GetMapping("/waste/source")
+    public AjaxResult initialWasteSourceController() {
+        return AjaxResult.success(initialService.initialWasteSource());
+    }
+
+
+    @ApiOperation("从配置的省平台拉取贮废设备信息")
+    @GetMapping("/waste/storage")
+    public AjaxResult initialWasteStorageController() {
+        return AjaxResult.success(initialService.initialWasteStorage());
+    }
+
 }

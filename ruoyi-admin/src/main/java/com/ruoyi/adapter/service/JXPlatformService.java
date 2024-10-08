@@ -54,7 +54,7 @@ public class JXPlatformService {
      * 贮存设施信息查询接口
      * @return
      */
-    public Object storageList() {
+    public String storageList() {
         HttpResponse<String> response = null;
         try {
             Map<String,String> body = new HashMap<>();

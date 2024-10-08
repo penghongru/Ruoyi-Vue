@@ -4,7 +4,9 @@ import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.adapter.service.*;
 import com.ruoyi.business.basic.domain.HwPlatformConfig;
+import com.ruoyi.business.domain.Storage;
 import com.ruoyi.business.domain.Waste;
+import com.ruoyi.business.service.IStorageService;
 import com.ruoyi.business.service.IWasteService;
 import com.ruoyi.business.service.IWasteSourceService;
 import com.ruoyi.common.exception.ServiceException;
@@ -26,6 +28,8 @@ public class InitialService {
     @Resource
     private IWasteSourceService wasteSourceService;
     @Resource
+    private IStorageService storageService;
+    @Resource
     private JZPlatformService jzPlatformService;
     @Resource
     private GDPlatformService gdPlatformService;
@@ -37,6 +41,7 @@ public class InitialService {
     private AHPlatformService ahPlatformService;
 
 
+    @Transactional
     public int initialWaste() {
         HwPlatformConfig query  = new HwPlatformConfig();
         query.setDefFlag("1");
@@ -64,7 +69,8 @@ public class InitialService {
         }
     }
 
-    private int initialAHWaste() {
+    @Transactional
+    public int initialAHWaste() {
         String response = ahPlatformService.wasteList();
         JSONObject jsonObject = JSONObject.parseObject(response);
         JSONArray data = jsonObject.getJSONArray("data");
@@ -85,12 +91,15 @@ public class InitialService {
             item.setContainerType(from.getString("containerType"));
             item.setContainerMaterial(from.getString("containerMaterial"));
             item.setContainerSize(from.getString("containerSize"));
+            item.setFlag("安徽");
+            item.setPlatformInfo(JSONObject.toJSONString(from));
             wastes.add(item);
         }
         return wasteService.insertWasteBatch(wastes);
     }
 
-    private int initialHNWaste() {
+    @Transactional
+    public int initialHNWaste() {
         String response = hnPlatformService.wasteList();
         JSONObject jsonObject = JSONObject.parseObject(response);
         JSONArray data = jsonObject.getJSONArray("data");
@@ -111,12 +120,15 @@ public class InitialService {
             item.setContainerType(from.getString("containerType"));
             item.setContainerMaterial(from.getString("containerMaterial"));
             item.setContainerSize(from.getString("containerSize"));
+            item.setFlag("湖南");
+            item.setPlatformInfo(JSONObject.toJSONString(from));
             wastes.add(item);
         }
         return wasteService.insertWasteBatch(wastes);
     }
 
-    private int initialJXWaste() {
+    @Transactional
+    public int initialJXWaste() {
         String response = jxPlatformService.getWasteList();
         JSONObject jsonObject = JSONObject.parseObject(response);
         JSONArray data = jsonObject.getJSONArray("data");
@@ -137,6 +149,8 @@ public class InitialService {
             item.setContainerType(from.getString("containerType"));
             item.setContainerMaterial(from.getString("containerMaterial"));
             item.setContainerSize(from.getString("containerSize"));
+            item.setFlag("江西");
+            item.setPlatformInfo(JSONObject.toJSONString(from));
             wastes.add(item);
         }
         return wasteService.insertWasteBatch(wastes);
@@ -158,6 +172,8 @@ public class InitialService {
             item.setBigNo(from.getString("fwdldm"));
             item.setLittleNo(from.getString("fwxldm"));
             item.setPattern(from.getString("fwxz"));
+            item.setFlag("广东");
+            item.setPlatformInfo(JSONObject.toJSONString(from));
             wastes.add(item);
         }
         return wasteService.insertWasteBatch(wastes);
@@ -180,8 +196,181 @@ public class InitialService {
             item.setType(from.getString("wpdType"));
             item.setPlanId(from.getString("wpiId"));
             item.setLedgerId(from.getString("wlpgId"));
+            item.setFlag("浙江");
+            item.setPlatformInfo(JSONObject.toJSONString(from));
             wastes.add(item);
         }
         return wasteService.insertWasteBatch(wastes);
+    }
+
+    @Transactional
+    public int initialWasteSource() {
+        HwPlatformConfig query  = new HwPlatformConfig();
+        query.setDefFlag("1");
+        HwPlatformConfig currentConfig = Optional.ofNullable(platformConfigService.selectHwPlatformConfigList(query))
+                .orElse(Collections.emptyList())
+                .stream()
+                .findFirst()
+                .orElse(null);
+        if (currentConfig == null) {
+            throw new ServiceException("未配置当前省平台");
+        }
+        switch (currentConfig.getFlag()) {
+//            case "浙江":
+//                return initialJZWasteSource();
+//            case "广东":
+//                return initialGDWasteSource();
+//            case "江西":
+//                return initialJXWasteSource();
+//            case "湖南":
+//                return initialHNWasteSource();
+//            case "安徽":
+//                return initialAHWasteSource();
+            default:
+                throw new ServiceException("平台标识不正确");
+        }
+    }
+
+    @Transactional
+    public int initialWasteStorage() {
+        HwPlatformConfig query  = new HwPlatformConfig();
+        query.setDefFlag("1");
+        HwPlatformConfig currentConfig = Optional.ofNullable(platformConfigService.selectHwPlatformConfigList(query))
+                .orElse(Collections.emptyList())
+                .stream()
+                .findFirst()
+                .orElse(null);
+        if (currentConfig == null) {
+            throw new ServiceException("未配置当前省平台");
+        }
+        switch (currentConfig.getFlag()) {
+            case "浙江":
+                return initialJZWasteStorage();
+            case "广东":
+                return initialGDWasteStorage();
+            case "江西":
+                return initialJXWasteStorage();
+            case "湖南":
+                return initialHNWasteStorage();
+            case "安徽":
+                return initialAHWasteStorage();
+            default:
+                throw new ServiceException("平台标识不正确");
+        }
+    }
+
+    private int initialAHWasteStorage() {
+        String response = ahPlatformService.storageList();
+        JSONObject jsonObject = JSONObject.parseObject(response);
+        JSONArray data = jsonObject.getJSONArray("data");
+        List<Storage> storages = new ArrayList<>();
+        for (Object waste : data) {
+            JSONObject from = JSONObject.from(waste);
+            Storage item = new Storage();
+            item.setPlatformId(from.getString("id"));
+            item.setStorageName(from.getString("storageName"));
+            item.setStorageType(from.getString("storageType"));
+            item.setPersonLiable(from.getString("personLiable"));
+            item.setTelephone(from.getString("telephone"));
+            item.setFacilityCode(from.getString("facilityCode"));
+            item.setCapacity(from.getString("capacity"));
+            item.setCapacityUnit(from.getString("capacityUnit"));
+            item.setSize(from.getString("size"));
+            item.setSizeUnit(from.getString("sizeUnit"));
+            item.setFlag("浙江");
+            item.setPlatformInfo(JSONObject.toJSONString(from));
+            storages.add(item);
+        }
+        return storageService.insertStorageBatch(storages);
+
+    }
+
+    private int initialHNWasteStorage() {
+        String response = hnPlatformService.storageList();
+        JSONObject jsonObject = JSONObject.parseObject(response);
+        JSONArray data = jsonObject.getJSONArray("data");
+        List<Storage> storages = new ArrayList<>();
+        for (Object waste : data) {
+            JSONObject from = JSONObject.from(waste);
+            Storage item = new Storage();
+            item.setPlatformId(from.getString("id"));
+            item.setStorageName(from.getString("storageName"));
+            item.setStorageType(from.getString("storageType"));
+            item.setPersonLiable(from.getString("personLiable"));
+            item.setTelephone(from.getString("telephone"));
+            item.setFacilityCode(from.getString("facilityCode"));
+            item.setCapacity(from.getString("capacity"));
+            item.setCapacityUnit(from.getString("capacityUnit"));
+            item.setSize(from.getString("size"));
+            item.setSizeUnit(from.getString("sizeUnit"));
+            item.setFlag("浙江");
+            item.setPlatformInfo(JSONObject.toJSONString(from));
+            storages.add(item);
+        }
+        return storageService.insertStorageBatch(storages);
+    }
+
+    private int initialJXWasteStorage() {
+        String response = jxPlatformService.storageList();
+        JSONObject jsonObject = JSONObject.parseObject(response);
+        JSONArray data = jsonObject.getJSONArray("data");
+        List<Storage> storages = new ArrayList<>();
+        for (Object waste : data) {
+            JSONObject from = JSONObject.from(waste);
+            Storage item = new Storage();
+            item.setPlatformId(from.getString("id"));
+            item.setStorageName(from.getString("storageName"));
+            item.setStorageType(from.getString("storageType"));
+            item.setPersonLiable(from.getString("personLiable"));
+            item.setTelephone(from.getString("telephone"));
+            item.setFacilityCode(from.getString("facilityCode"));
+            item.setCapacity(from.getString("capacity"));
+            item.setCapacityUnit(from.getString("capacityUnit"));
+            item.setSize(from.getString("size"));
+            item.setSizeUnit(from.getString("sizeUnit"));
+            item.setFlag("浙江");
+            item.setPlatformInfo(JSONObject.toJSONString(from));
+            storages.add(item);
+        }
+        return storageService.insertStorageBatch(storages);
+    }
+
+    private int initialGDWasteStorage() {
+        String response = gdPlatformService.storageList();
+        JSONObject jsonObject = JSONObject.parseObject(response);
+        JSONArray data = jsonObject.getJSONArray("data");
+        List<Storage> storages = new ArrayList<>();
+        for (Object waste : data) {
+            JSONObject from = JSONObject.from(waste);
+            Storage item = new Storage();
+            item.setStorageName(from.getString("SCSSMC"));
+            item.setFacilityCode(from.getString("SCSSBH"));
+            item.setAbility(from.getString("SCNL"));
+            item.setBigDealMethod(from.getString("LYCZFSXL"));
+            item.setLittleDealMethod(from.getString("LYCZFSDL"));
+            item.setFlag("浙江");
+            item.setPlatformInfo(JSONObject.toJSONString(from));
+            storages.add(item);
+        }
+        return storageService.insertStorageBatch(storages);
+    }
+
+    private int initialJZWasteStorage() {
+        String response = jzPlatformService.getStorageInfo();
+        JSONObject jsonObject = JSONObject.parseObject(response);
+        JSONArray data = jsonObject.getJSONArray("data");
+        List<Storage> storages = new ArrayList<>();
+        for (Object waste : data) {
+            JSONObject from = JSONObject.from(waste);
+            Storage item = new Storage();
+            item.setPlatformId(from.getString("id"));
+            item.setFacilityCode(from.getString("wpsSsbm"));
+            item.setStorageName(from.getString("wpsSsmc"));
+            item.setStorageType(from.getString("wpsZcsslx"));
+            item.setFlag("浙江");
+            item.setPlatformInfo(JSONObject.toJSONString(from));
+            storages.add(item);
+        }
+        return storageService.insertStorageBatch(storages);
     }
 }
