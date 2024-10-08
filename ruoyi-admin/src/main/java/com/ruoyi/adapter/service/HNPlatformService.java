@@ -35,7 +35,7 @@ public class HNPlatformService {
      * 产废设施信息查询接口
      * @return
      */
-    public Object facilityList() {
+    public String facilityList() {
         HttpResponse<String> response = null;
         try {
             Map<String,String> body = new HashMap<>();

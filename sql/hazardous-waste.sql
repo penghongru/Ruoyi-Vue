@@ -60,7 +60,13 @@ drop table if exists hw_waste_source;
 create table hw_waste_source
 (
     id            bigint(20) not null auto_increment comment '编号',
-    name          varchar(64)  default '' comment '名称',
+    platform_id   varchar(64)  default '' comment '产废设施id-浙江,江西,湖南,安徽平台',
+    facility_name varchar(64)  default '' comment '产废设施名称-浙江,江西,湖南,安徽平台',
+    facility_code varchar(64)  default '' comment '产废设施编码-浙江,江西,湖南,安徽平台',
+    capacity      varchar(64)  default '' comment '生产能力-江西,湖南,安徽平台',
+    capacity_unit varchar(64)  default '' comment '计量单位-江西,湖南,安徽平台',
+    production    varchar(64)  default '' comment '对应产废环节名称-浙江平台',
+    produce_count varchar(64)  default '' comment '本年度预计产量-浙江平台',
     flag          varchar(64)  default '' comment '平台标识',
     platform_info varchar(512) default '' comment '平台数据',
     create_by     varchar(64)  default '' comment '创建者',

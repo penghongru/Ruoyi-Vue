@@ -155,7 +155,7 @@ public class JZPlatformService {
      * 获取本企业当年管理计划申报的产废设施数组
      * @return
      */
-    public Object getFacilitiesInfo() {
+    public String getFacilitiesInfo() {
         Unirest.setTimeouts(0, 0);
         HttpResponse<String> response = null;
         try {

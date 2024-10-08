@@ -1,12 +1,18 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
-PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ruoyi.business.mapper.WasteSourceMapper">
 
     <resultMap type="WasteSource" id="WasteSourceResult">
         <result property="id"    column="id"    />
-        <result property="name"    column="name"    />
+        <result property="platformId"    column="platform_id"    />
+        <result property="facilityName"    column="facility_name"    />
+        <result property="facilityCode"    column="facility_code"    />
+        <result property="capacity"    column="capacity"    />
+        <result property="capacityUnit"    column="capacity_unit"    />
+        <result property="production"    column="production"    />
+        <result property="produceCount"    column="produce_count"    />
         <result property="flag"    column="flag"    />
         <result property="platformInfo"    column="platform_info"    />
         <result property="createBy"    column="create_by"    />
@@ -16,13 +22,19 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectWasteSourceVo">
-        select id, name, flag, platform_info, create_by, create_time, update_by, update_time from hw_waste_source
+        select id, platform_id, facility_name, facility_code, capacity, capacity_unit, production, produce_count, flag, platform_info, create_by, create_time, update_by, update_time from hw_waste_source
     </sql>
 
     <select id="selectWasteSourceList" parameterType="WasteSource" resultMap="WasteSourceResult">
         <include refid="selectWasteSourceVo"/>
         <where>
-            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="platformId != null  and platformId != ''"> and platform_id = #{platformId}</if>
+            <if test="facilityName != null  and facilityName != ''"> and facility_name like concat('%', #{facilityName}, '%')</if>
+            <if test="facilityCode != null  and facilityCode != ''"> and facility_code = #{facilityCode}</if>
+            <if test="capacity != null  and capacity != ''"> and capacity = #{capacity}</if>
+            <if test="capacityUnit != null  and capacityUnit != ''"> and capacity_unit = #{capacityUnit}</if>
+            <if test="production != null  and production != ''"> and production = #{production}</if>
+            <if test="produceCount != null  and produceCount != ''"> and produce_count = #{produceCount}</if>
             <if test="flag != null  and flag != ''"> and flag = #{flag}</if>
             <if test="platformInfo != null  and platformInfo != ''"> and platform_info = #{platformInfo}</if>
         </where>
@@ -37,29 +49,47 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <insert id="insertWasteSource" parameterType="WasteSource" useGeneratedKeys="true" keyProperty="id">
         insert into hw_waste_source
         <trim prefix="(" suffix=")" suffixOverrides=",">
-            <if test="name != null">name,</if>
+            <if test="platformId != null">platform_id,</if>
+            <if test="facilityName != null">facility_name,</if>
+            <if test="facilityCode != null">facility_code,</if>
+            <if test="capacity != null">capacity,</if>
+            <if test="capacityUnit != null">capacity_unit,</if>
+            <if test="production != null">production,</if>
+            <if test="produceCount != null">produce_count,</if>
             <if test="flag != null">flag,</if>
             <if test="platformInfo != null">platform_info,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
             <if test="updateTime != null">update_time,</if>
-         </trim>
+        </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
-            <if test="name != null">#{name},</if>
+            <if test="platformId != null">#{platformId},</if>
+            <if test="facilityName != null">#{facilityName},</if>
+            <if test="facilityCode != null">#{facilityCode},</if>
+            <if test="capacity != null">#{capacity},</if>
+            <if test="capacityUnit != null">#{capacityUnit},</if>
+            <if test="production != null">#{production},</if>
+            <if test="produceCount != null">#{produceCount},</if>
             <if test="flag != null">#{flag},</if>
             <if test="platformInfo != null">#{platformInfo},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
-         </trim>
+        </trim>
     </insert>
 
     <update id="updateWasteSource" parameterType="WasteSource">
         update hw_waste_source
         <trim prefix="SET" suffixOverrides=",">
-            <if test="name != null">name = #{name},</if>
+            <if test="platformId != null">platform_id = #{platformId},</if>
+            <if test="facilityName != null">facility_name = #{facilityName},</if>
+            <if test="facilityCode != null">facility_code = #{facilityCode},</if>
+            <if test="capacity != null">capacity = #{capacity},</if>
+            <if test="capacityUnit != null">capacity_unit = #{capacityUnit},</if>
+            <if test="production != null">production = #{production},</if>
+            <if test="produceCount != null">produce_count = #{produceCount},</if>
             <if test="flag != null">flag = #{flag},</if>
             <if test="platformInfo != null">platform_info = #{platformInfo},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
