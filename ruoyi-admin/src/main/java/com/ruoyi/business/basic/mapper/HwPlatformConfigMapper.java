@@ -5,14 +5,14 @@ import com.ruoyi.business.basic.domain.HwPlatformConfig;
 
 /**
  * 平台配置Mapper接口
- * 
+ *
  * @author hongru
  * @date 2024-09-23
  */
 public interface HwPlatformConfigMapper {
     /**
      * 查询平台配置
-     * 
+     *
      * @param id 平台配置主键
      * @return 平台配置
      */
@@ -20,7 +20,7 @@ public interface HwPlatformConfigMapper {
 
     /**
      * 查询平台配置列表
-     * 
+     *
      * @param hwPlatformConfig 平台配置
      * @return 平台配置集合
      */
@@ -28,7 +28,7 @@ public interface HwPlatformConfigMapper {
 
     /**
      * 新增平台配置
-     * 
+     *
      * @param hwPlatformConfig 平台配置
      * @return 结果
      */
@@ -36,7 +36,7 @@ public interface HwPlatformConfigMapper {
 
     /**
      * 修改平台配置
-     * 
+     *
      * @param hwPlatformConfig 平台配置
      * @return 结果
      */
@@ -44,7 +44,7 @@ public interface HwPlatformConfigMapper {
 
     /**
      * 删除平台配置
-     * 
+     *
      * @param id 平台配置主键
      * @return 结果
      */
@@ -52,9 +52,11 @@ public interface HwPlatformConfigMapper {
 
     /**
      * 批量删除平台配置
-     * 
+     *
      * @param ids 需要删除的数据主键集合
      * @return 结果
      */
     int deleteHwPlatformConfigByIds(Long[] ids);
+
+    int unDefaultAll();
 }

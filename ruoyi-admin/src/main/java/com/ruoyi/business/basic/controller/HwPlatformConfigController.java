@@ -28,7 +28,7 @@ import com.ruoyi.common.core.page.TableDataInfo;
 
 /**
  * 平台配置Controller
- * 
+ *
  * @author hongru
  * @date 2024-09-23
  */
@@ -64,6 +64,13 @@ public class HwPlatformConfigController extends BaseController {
     public AjaxResult getInfo(@PathVariable("id") Long id) {
         return success(hwPlatformConfigService.selectHwPlatformConfigById(id));
     }
+
+    @ApiOperation("设置选中平台为默认平台")
+    @GetMapping(value = "/default/{id}")
+    public AjaxResult selectPlatform(@PathVariable("id") Long id) {
+        return AjaxResult.success(hwPlatformConfigService.selectDefaultPlatform(id));
+    }
+
 
     @ApiOperation("新增平台配置")
     @PreAuthorize("@ss.hasPermi('basic:config:add')")
