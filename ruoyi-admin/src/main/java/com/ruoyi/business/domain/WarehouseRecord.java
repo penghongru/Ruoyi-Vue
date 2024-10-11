@@ -11,9 +11,9 @@ import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
  * 入库记录对象 hw_warehouse_record
- * 
+ *
  * @author hongru
- * @date 2024-10-01
+ * @date 2024-10-11
  */
 @ApiModel(value = "入库记录")
 public class WarehouseRecord extends BaseEntity {
@@ -70,6 +70,14 @@ public class WarehouseRecord extends BaseEntity {
     @Excel(name = "重量")
     @ApiModelProperty(value = "重量")
     private Double weight;
+
+    @Excel(name = "上报信息")
+    @ApiModelProperty(value = "上报信息")
+    private String uploadInfo;
+
+    @Excel(name = "台账部门id-浙江平台")
+    @ApiModelProperty(value = "台账部门id-浙江平台")
+    private String deptPartId;
 
     public void setId(Long id) {
         this.id = id;
@@ -162,27 +170,43 @@ public class WarehouseRecord extends BaseEntity {
     public Double getWeight() {
         return weight;
     }
+    public void setUploadInfo(String uploadInfo) {
+        this.uploadInfo = uploadInfo;
+    }
+
+    public String getUploadInfo() {
+        return uploadInfo;
+    }
+    public void setDeptPartId(String deptPartId) {
+        this.deptPartId = deptPartId;
+    }
+
+    public String getDeptPartId() {
+        return deptPartId;
+    }
 
     @Override
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
-            .append("id", getId())
-            .append("wasteId", getWasteId())
-            .append("wasteName", getWasteName())
-            .append("storageId", getStorageId())
-            .append("storageName", getStorageName())
-            .append("wasteSourceId", getWasteSourceId())
-            .append("wasteSourceName", getWasteSourceName())
-            .append("generateDate", getGenerateDate())
-            .append("printType", getPrintType())
-            .append("type", getType())
-            .append("status", getStatus())
-            .append("unit", getUnit())
-            .append("weight", getWeight())
-            .append("createBy", getCreateBy())
-            .append("createTime", getCreateTime())
-            .append("updateBy", getUpdateBy())
-            .append("updateTime", getUpdateTime())
-            .toString();
+                .append("id", getId())
+                .append("wasteId", getWasteId())
+                .append("wasteName", getWasteName())
+                .append("storageId", getStorageId())
+                .append("storageName", getStorageName())
+                .append("wasteSourceId", getWasteSourceId())
+                .append("wasteSourceName", getWasteSourceName())
+                .append("generateDate", getGenerateDate())
+                .append("printType", getPrintType())
+                .append("type", getType())
+                .append("status", getStatus())
+                .append("unit", getUnit())
+                .append("weight", getWeight())
+                .append("uploadInfo", getUploadInfo())
+                .append("deptPartId", getDeptPartId())
+                .append("createBy", getCreateBy())
+                .append("createTime", getCreateTime())
+                .append("updateBy", getUpdateBy())
+                .append("updateTime", getUpdateTime())
+                .toString();
     }
 }

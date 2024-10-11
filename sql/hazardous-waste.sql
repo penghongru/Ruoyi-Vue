@@ -45,6 +45,8 @@ create table hw_warehouse_record
     status            varchar(64) not null comment '状态',
     unit              varchar(64) not null comment '单位',
     weight            double      not null comment '重量',
+    upload_info       varchar(2048) comment '上报信息',
+    dept_part_id      varchar(64) comment '台账部门id-浙江平台',
     create_by         varchar(64) default '' comment '创建者',
     create_time       datetime comment '创建时间',
     update_by         varchar(64) default '' comment '更新者',
