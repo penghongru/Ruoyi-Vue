@@ -47,6 +47,7 @@ create table hw_warehouse_record
     weight            double      not null comment '重量',
     upload_info       varchar(2048) comment '上报信息',
     dept_part_id      varchar(64) comment '台账部门id-浙江平台',
+    package_count     int         default 0 comment '包装数量',
     create_by         varchar(64) default '' comment '创建者',
     create_time       datetime comment '创建时间',
     update_by         varchar(64) default '' comment '更新者',
@@ -116,6 +117,7 @@ drop table if exists hw_waste;
 create table hw_waste
 (
     id                 bigint(20) not null auto_increment comment '编号',
+    platform_id        varchar(64)   default '' comment '产废设施id-江西,湖南,安徽平台',
     name               varchar(128)  default '' comment '名称',
     big_no             varchar(128)  default '' comment '大类编码',
     little_no          varchar(128)  default '' comment '小类编码',

@@ -1,6 +1,6 @@
 package com.ruoyi.business.basic.service;
 
-import com.ruoyi.adapter.service.JZPlatformService;
+import com.ruoyi.adapter.service.*;
 import com.ruoyi.business.basic.domain.HwPlatformConfig;
 import com.ruoyi.business.domain.WarehouseRecord;
 import com.ruoyi.business.service.IWarehouseRecordService;
@@ -20,6 +20,14 @@ public class PlatformActionService {
     private IWarehouseRecordService warehouseRecordService;
     @Resource
     private JZPlatformService jzPlatformService;
+    @Resource
+    private GDPlatformService gdPlatformService;
+    @Resource
+    private JXPlatformService jxPlatformService;
+    @Resource
+    private HNPlatformService hnPlatformService;
+    @Resource
+    private AHPlatformService ahPlatformService;
 
     public String uploadWeightInfo(long recordId) {
         HwPlatformConfig query = new HwPlatformConfig();
@@ -40,24 +48,49 @@ public class PlatformActionService {
             case "浙江":
                 return uploadJZWeightInfo(warehouseRecord);
             case "广东":
-//                return uploadGDWeightInfo();
+                return uploadGDWeightInfo(warehouseRecord);
             case "江西":
-//                return uploadJXWeightInfo();
+                return uploadJXWeightInfo(warehouseRecord);
             case "湖南":
-//                return uploadHNWeightInfo();
+                return uploadHNWeightInfo(warehouseRecord);
             case "安徽":
-//                return uploadAHWeightInfo();
+                return uploadAHWeightInfo(warehouseRecord);
             default:
                 throw new ServiceException("平台标识不正确");
         }
     }
 
-    private String uploadJZWeightInfo(WarehouseRecord warehouseRecord) {
-        jzPlatformService.weightReport(warehouseRecord);
+    private String uploadAHWeightInfo(WarehouseRecord warehouseRecord) {
+        ahPlatformService.reportWeight(warehouseRecord);
+        warehouseRecordService.updateWarehouseRecord(warehouseRecord);
         return "success";
     }
 
-    public String cancelWeightInfo() {
+    private String uploadHNWeightInfo(WarehouseRecord warehouseRecord) {
+        hnPlatformService.reportWeight(warehouseRecord);
+        warehouseRecordService.updateWarehouseRecord(warehouseRecord);
+        return "success";
+    }
+
+    private String uploadJXWeightInfo(WarehouseRecord warehouseRecord) {
+        jxPlatformService.reportWeight(warehouseRecord);
+        warehouseRecordService.updateWarehouseRecord(warehouseRecord);
+        return "success";
+    }
+
+    private String uploadGDWeightInfo(WarehouseRecord warehouseRecord) {
+        gdPlatformService.wasteCreate(warehouseRecord);
+        warehouseRecordService.updateWarehouseRecord(warehouseRecord);
+        return "success";
+    }
+
+    private String uploadJZWeightInfo(WarehouseRecord warehouseRecord) {
+        jzPlatformService.weightReport(warehouseRecord);
+        warehouseRecordService.updateWarehouseRecord(warehouseRecord);
+        return "success";
+    }
+
+    public String cancelWeightInfo(long recordId) {
         HwPlatformConfig query = new HwPlatformConfig();
         query.setDefFlag("1");
         HwPlatformConfig currentConfig = Optional.ofNullable(platformConfigService.selectHwPlatformConfigList(query))
@@ -68,11 +101,15 @@ public class PlatformActionService {
         if (currentConfig == null) {
             throw new ServiceException("未配置当前省平台");
         }
+        WarehouseRecord warehouseRecord = warehouseRecordService.selectWarehouseRecordById(recordId);
+        if (warehouseRecord == null) {
+            throw new ServiceException("当前入库记录不存在");
+        }
         switch (currentConfig.getFlag()) {
             case "浙江":
-                return uploadJZWeightInfo(warehouseRecord);
+                return cancelJZWeightInfo(warehouseRecord);
             case "广东":
-//                return uploadGDWeightInfo();
+                throw new ServiceException("广东平台无法取消上报");
             case "江西":
 //                return uploadJXWeightInfo();
             case "湖南":
@@ -82,6 +119,11 @@ public class PlatformActionService {
             default:
                 throw new ServiceException("平台标识不正确");
         }
+    }
+
+    private String cancelJZWeightInfo(WarehouseRecord warehouseRecord) {
+        jzPlatformService.cancelWeight(warehouseRecord);
+        return "success";
     }
 
     public String uploadStorageInfo() {
@@ -97,7 +139,7 @@ public class PlatformActionService {
         }
         switch (currentConfig.getFlag()) {
             case "浙江":
-                return uploadJZWeightInfo(warehouseRecord);
+//                return uploadJZWeightInfo(warehouseRecord);
             case "广东":
 //                return uploadGDWeightInfo();
             case "江西":

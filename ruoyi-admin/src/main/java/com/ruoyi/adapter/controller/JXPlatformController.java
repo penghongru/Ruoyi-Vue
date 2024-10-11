@@ -18,26 +18,6 @@ public class JXPlatformController {
     @Resource
     private JXPlatformService jxPlatformService;
 
-
-    @ApiOperation("打印标签")
-    @GetMapping("/label/print")
-    public AjaxResult printLabel() {
-        return AjaxResult.success(jxPlatformService.printLabel());
-    }
-
-    @ApiOperation("取消称重")
-    @PostMapping("/weight/cancel")
-    public AjaxResult cancelWeight() {
-        return AjaxResult.success(jxPlatformService.cancelWeight());
-    }
-
-    @ApiOperation("上报称重信息")
-    @PostMapping("/weight/report")
-    public AjaxResult reportWeight() {
-        return AjaxResult.success(jxPlatformService.reportWeight());
-    }
-
-
     @ApiOperation("刷新平台配置")
     @GetMapping("/refresh")
     public AjaxResult refreshConfig() {

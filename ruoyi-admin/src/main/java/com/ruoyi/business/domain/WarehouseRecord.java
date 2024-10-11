@@ -79,6 +79,10 @@ public class WarehouseRecord extends BaseEntity {
     @ApiModelProperty(value = "台账部门id-浙江平台")
     private String deptPartId;
 
+    @Excel(name = "包装数量")
+    @ApiModelProperty(value = "包装数量")
+    private Long packageCount;
+
     public void setId(Long id) {
         this.id = id;
     }
@@ -184,6 +188,13 @@ public class WarehouseRecord extends BaseEntity {
     public String getDeptPartId() {
         return deptPartId;
     }
+    public void setPackageCount(Long packageCount) {
+        this.packageCount = packageCount;
+    }
+
+    public Long getPackageCount() {
+        return packageCount;
+    }
 
     @Override
     public String toString() {
@@ -203,6 +214,7 @@ public class WarehouseRecord extends BaseEntity {
                 .append("weight", getWeight())
                 .append("uploadInfo", getUploadInfo())
                 .append("deptPartId", getDeptPartId())
+                .append("packageCount", getPackageCount())
                 .append("createBy", getCreateBy())
                 .append("createTime", getCreateTime())
                 .append("updateBy", getUpdateBy())

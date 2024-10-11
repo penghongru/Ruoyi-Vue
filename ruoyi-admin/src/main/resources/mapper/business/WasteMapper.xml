@@ -6,6 +6,7 @@
 
     <resultMap type="Waste" id="WasteResult">
         <result property="id"    column="id"    />
+        <result property="platformId"    column="platform_id"    />
         <result property="name"    column="name"    />
         <result property="bigNo"    column="big_no"    />
         <result property="littleNo"    column="little_no"    />
@@ -31,12 +32,13 @@
     </resultMap>
 
     <sql id="selectWasteVo">
-        select id, name, big_no, little_no, dangerous, danger_feature, plan_id, ledger_id, pattern, type, unit, main_components, danger_situation, emergency_measure, container_type, container_material, container_size, flag, platform_info, create_by, create_time, update_by, update_time from hw_waste
+        select id, platform_id, name, big_no, little_no, dangerous, danger_feature, plan_id, ledger_id, pattern, type, unit, main_components, danger_situation, emergency_measure, container_type, container_material, container_size, flag, platform_info, create_by, create_time, update_by, update_time from hw_waste
     </sql>
 
     <select id="selectWasteList" parameterType="Waste" resultMap="WasteResult">
         <include refid="selectWasteVo"/>
         <where>
+            <if test="platformId != null  and platformId != ''"> and platform_id = #{platformId}</if>
             <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
             <if test="bigNo != null  and bigNo != ''"> and big_no like concat('%', #{bigNo}, '%')</if>
             <if test="littleNo != null  and littleNo != ''"> and little_no like concat('%', #{littleNo}, '%')</if>
@@ -67,6 +69,7 @@
     <insert id="insertWaste" parameterType="Waste" useGeneratedKeys="true" keyProperty="id">
         insert into hw_waste
         <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="platformId != null">platform_id,</if>
             <if test="name != null">name,</if>
             <if test="bigNo != null">big_no,</if>
             <if test="littleNo != null">little_no,</if>
@@ -91,6 +94,7 @@
             <if test="updateTime != null">update_time,</if>
         </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="platformId != null">#{platformId},</if>
             <if test="name != null">#{name},</if>
             <if test="bigNo != null">#{bigNo},</if>
             <if test="littleNo != null">#{littleNo},</if>
@@ -119,6 +123,7 @@
     <update id="updateWaste" parameterType="Waste">
         update hw_waste
         <trim prefix="SET" suffixOverrides=",">
+            <if test="platformId != null">platform_id = #{platformId},</if>
             <if test="name != null">name = #{name},</if>
             <if test="bigNo != null">big_no = #{bigNo},</if>
             <if test="littleNo != null">little_no = #{littleNo},</if>

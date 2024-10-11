@@ -8,7 +8,15 @@ import com.mashape.unirest.http.exceptions.UnirestException;
 import com.ruoyi.adapter.encrypt.TestEncrypt;
 import com.ruoyi.business.basic.domain.HwPlatformConfig;
 import com.ruoyi.business.basic.service.IHwPlatformConfigService;
+import com.ruoyi.business.domain.Storage;
+import com.ruoyi.business.domain.WarehouseRecord;
+import com.ruoyi.business.domain.Waste;
+import com.ruoyi.business.domain.WasteSource;
+import com.ruoyi.business.service.IStorageService;
+import com.ruoyi.business.service.IWasteService;
+import com.ruoyi.business.service.IWasteSourceService;
 import com.ruoyi.common.exception.ServiceException;
+import com.ruoyi.common.utils.DateUtils;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Service;
 
@@ -23,6 +31,12 @@ public class JXPlatformService {
 
     @Resource
     private IHwPlatformConfigService hwPlatformConfigService;
+    @Resource
+    private IWasteService wasteService;
+    @Resource
+    private IWasteSourceService wasteSourceService;
+    @Resource
+    private IStorageService storageService;
 
     private TestEncrypt encrypt = new TestEncrypt();
 
@@ -140,19 +154,31 @@ public class JXPlatformService {
      * 危废产生称重申报接口
      * @return
      */
-    public Object reportWeight() {
+    public void reportWeight(WarehouseRecord warehouseRecord) {
         HttpResponse<String> response = null;
+        Storage storage = storageService.selectStorageById(warehouseRecord.getStorageId());
+        if (storage == null) {
+            throw new ServiceException("贮存设施不存在");
+        }
+        Waste waste = wasteService.selectWasteById(warehouseRecord.getWasteId());
+        if (waste == null) {
+            throw new ServiceException("废物不存在");
+        }
+        WasteSource wasteSource = wasteSourceService.selectWasteSourceById(warehouseRecord.getWasteSourceId());
+        if (wasteSource == null) {
+            throw new ServiceException("产废源不存在");
+        }
         try {
             Map<String,String> body = new HashMap<>();
             body.put("token", token);
             ImmutableMap<String, String> data = ImmutableMap.<String,String>builder()
                     .put("entId",entId)
-                    .put("storageId","40efbbb7b6334c13a88ff5f466f66021")
-                    .put("wasteId","7b9e9d22ca714365a1f6a6b338fc8fa3")
-                    .put("productFacilityId","14b36f5c51074c5aa4faa460a55413f3")
-                    .put("quantity","0.07")
-                    .put("unit","吨")
-                    .put("produceDate","2022-10-20 09:20:30")
+                    .put("storageId",storage.getPlatformId())
+                    .put("wasteId",waste.getPlatformId())
+                    .put("productFacilityId",wasteSource.getPlatformId())
+                    .put("quantity",warehouseRecord.getWeight().toString())
+                    .put("unit",warehouseRecord.getUnit())
+                    .put("produceDate", DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss",warehouseRecord.getGenerateDate()))
                     .put("remark","称重入库")
                     .build();
             body.put("data", encodeData(JSONObject.toJSONString(data)));
@@ -160,10 +186,10 @@ public class JXPlatformService {
             response = Unirest.post(urlMap.get("weight"))
                     .body(JSONObject.toJSONString(body))
                     .asString();
+            warehouseRecord.setUploadInfo(response.getBody());
         } catch (UnirestException e) {
             throw new ServiceException("上报称重失败");
         }
-        return response.getBody();
     }
 
 

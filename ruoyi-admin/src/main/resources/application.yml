@@ -246,6 +246,7 @@ adapter:
     }
   jz:
     urlMap: {
+      cancelWeight: http://118.190.137.243:8123/out/main/ledger/registration/produce/registration/logOut,
       dept: http://118.190.137.243:8123/out/main/ledger/dept/list,
       report: http://118.190.137.243:8123/out/main/ledger/registration/produce/registration/addProduceRegistration,
       deptList: http://118.190.137.243:8123/out/main/ledger/dept/list,

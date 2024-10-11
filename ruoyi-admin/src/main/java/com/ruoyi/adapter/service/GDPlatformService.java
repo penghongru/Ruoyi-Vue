@@ -1,23 +1,27 @@
 package com.ruoyi.adapter.service;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.google.common.collect.ImmutableMap;
 import com.mashape.unirest.http.HttpResponse;
 import com.mashape.unirest.http.Unirest;
 import com.mashape.unirest.http.exceptions.UnirestException;
-import com.ruoyi.adapter.encrypt.TestEncrypt;
 import com.ruoyi.business.basic.domain.HwPlatformConfig;
 import com.ruoyi.business.basic.service.IHwPlatformConfigService;
+import com.ruoyi.business.domain.Storage;
+import com.ruoyi.business.domain.WarehouseRecord;
+import com.ruoyi.business.domain.Waste;
+import com.ruoyi.business.domain.WasteSource;
+import com.ruoyi.business.service.IStorageService;
+import com.ruoyi.business.service.IWasteService;
+import com.ruoyi.business.service.IWasteSourceService;
 import com.ruoyi.common.exception.ServiceException;
+import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.SecurityUtils;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
-import java.util.Calendar;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.TreeMap;
+import java.util.*;
 
 @Service
 @ConfigurationProperties("adapter.gd")
@@ -25,6 +29,12 @@ public class GDPlatformService {
 
     @Resource
     private IHwPlatformConfigService hwPlatformConfigService;
+    @Resource
+    private IWasteService wasteService;
+    @Resource
+    private IWasteSourceService wasteSourceService;
+    @Resource
+    private IStorageService storageService;
 
     private Map<String, String> urlMap;
     private String token;
@@ -263,7 +273,7 @@ public class GDPlatformService {
      * 危险废物产生
      * @return
      */
-    public Object wasteCreate() {
+    public void wasteCreate(WarehouseRecord warehouseRecord) {
         HttpResponse<String> response = null;
         try {
             TreeMap<String, String> header = new TreeMap<>();
@@ -271,45 +281,57 @@ public class GDPlatformService {
             header.put("key", key);
             header.put("sctype", "qypost");
             Map<String,String> body= new HashMap<>();
-            body.put("sid", "");
-            body.put("zjxtid", "");
-            body.put("lx", "");
-            body.put("cspch", "");
+            body.put("zjxtid", warehouseRecord.getId().toString());
+            body.put("lx", "0");
+            Waste waste = wasteService.selectWasteById(warehouseRecord.getWasteId());
+            if (waste == null) {
+                throw new ServiceException("废物不存在");
+            }
+            body.put("cspch", UUID.randomUUID().toString());
             body.put("gljhid", "");
-            body.put("fwdlbh", "");
-            body.put("fwdlmc", "");
-            body.put("fwxlbh", "");
-            body.put("fwxlmc", "");
-            body.put("fwxxmc", "");
-            body.put("wlxz", "");
-            body.put("cssj", "");
-            body.put("csl", "");
-            body.put("jldw", "");
-            body.put("csssbm", "");
-            body.put("scssmc", "");
-            body.put("rqbzlx", "");
-            body.put("rqbzcz", "");
-            body.put("rqbzbm", "");
-            body.put("rqbzsl", "");
-            body.put("jbr", "");
-            body.put("qx", "");
-            body.put("mlnf", "");
-            body.put("fwtx", "");
-            body.put("wxcf", "");
-            body.put("zycf", "");
-            body.put("zysx", "");
+            body.put("fwdlbh", waste.getBigNo());
+            body.put("fwdlmc", waste.getName());
+            body.put("fwxlbh", waste.getLittleNo());
+            body.put("fwxlmc", waste.getDangerFeature());
+            body.put("fwxxmc", waste.getName());
+            body.put("wlxz", waste.getPattern());
+            body.put("cssj", DateUtils.getDate());
+            body.put("csl", warehouseRecord.getWeight().toString());
+            body.put("jldw", "吨");
+            WasteSource wasteSource = wasteSourceService.selectWasteSourceById(warehouseRecord.getWasteSourceId());
+            if (wasteSource == null) {
+                throw new ServiceException("产废源不存在");
+            }
+            body.put("csssbm", wasteSource.getFacilityCode());
+            body.put("scssmc", wasteSource.getFacilityName());
+            body.put("rqbzlx", waste.getContainerType());
+            body.put("rqbzcz", waste.getContainerMaterial());
+            body.put("rqbzgg", waste.getContainerSize());
+            Storage storage = storageService.selectStorageById(warehouseRecord.getStorageId());
+            if (storage == null) {
+                throw new ServiceException("贮存设施不存在");
+            }
+            body.put("rqbzbm", storage.getFacilityCode());
+            body.put("rqbzsl", warehouseRecord.getPackageCount().toString());
+            body.put("jbr", SecurityUtils.getUsername());
+            body.put("qx", "1");
+            body.put("mlnf", "2021");
+            body.put("fwtx", waste.getType());
+            body.put("wxcf", waste.getDangerous());
+            body.put("zycf", waste.getMainComponents());
+            body.put("zysx", waste.getEmergencyMeasure());
             body.put("remark", "");
-            body.put("create_user_id", "");
+            body.put("create_user_id", SecurityUtils.getUsername());
             body.put("update_user_id", "");
             Unirest.setTimeouts(0, 0);
             response = Unirest.post(urlMap.get("csTzService"))
                     .headers(header)
                     .body(JSONObject.toJSONString(body))
                     .asString();
+            warehouseRecord.setUploadInfo(response.getBody());
         } catch (UnirestException e) {
             throw new ServiceException("废物产生同步失败");
         }
-        return response.getBody();
     }
 
     /**

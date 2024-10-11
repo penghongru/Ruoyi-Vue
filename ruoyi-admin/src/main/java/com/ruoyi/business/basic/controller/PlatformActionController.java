@@ -25,16 +25,16 @@ public class PlatformActionController {
     }
 
     @ApiOperation("取消上报称重信息")
-    @PostMapping("/weight/cancel")
-    public AjaxResult cancelWeightInfo() {
-        return AjaxResult.success(platformActionService.cancelWeightInfo());
+    @PostMapping("/weight/cancel/{recordId}")
+    public AjaxResult cancelWeightInfo(@PathVariable("recordId")long recordId) {
+        return AjaxResult.success(platformActionService.cancelWeightInfo(recordId));
     }
-
-    @ApiOperation("上报入库信息")
-    @PostMapping("/storage/upload")
-    public AjaxResult uploadStorageInfo() {
-        return AjaxResult.success(platformActionService.uploadStorageInfo());
-    }
+//
+//    @ApiOperation("上报入库信息")
+//    @PostMapping("/storage/upload/{recordId}")
+//    public AjaxResult uploadStorageInfo(@PathVariable("recordId")long recordId) {
+//        return AjaxResult.success(platformActionService.uploadStorageInfo());
+//    }
 
 
 }

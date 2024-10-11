@@ -79,6 +79,7 @@ public class InitialService {
         for (Object waste : data) {
             JSONObject from = JSONObject.from(waste);
             Waste item = new Waste();
+            item.setPlatformId(from.getString("id"));
             item.setName(from.getString("wasteName"));
             item.setType(from.getString("wasteType"));
             item.setDangerous(from.getString("harmfulComponents"));
@@ -108,6 +109,7 @@ public class InitialService {
         for (Object waste : data) {
             JSONObject from = JSONObject.from(waste);
             Waste item = new Waste();
+            item.setPlatformId(from.getString("id"));
             item.setName(from.getString("wasteName"));
             item.setType(from.getString("wasteType"));
             item.setDangerous(from.getString("harmfulComponents"));
@@ -137,6 +139,7 @@ public class InitialService {
         for (Object waste : data) {
             JSONObject from = JSONObject.from(waste);
             Waste item = new Waste();
+            item.setPlatformId(from.getString("id"));
             item.setName(from.getString("wasteName"));
             item.setType(from.getString("wasteType"));
             item.setDangerous(from.getString("harmfulComponents"));

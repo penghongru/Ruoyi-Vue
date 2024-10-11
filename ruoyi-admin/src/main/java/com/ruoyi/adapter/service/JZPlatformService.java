@@ -138,9 +138,36 @@ public class JZPlatformService {
                     .headers(headers)
                     .body(JSONObject.toJSONString(body))
                     .asString();
+            data.setUploadInfo(response.getBody());
         } catch (UnirestException e) {
             throw new ServiceException("称重上报失败");
         }
+    }
+
+
+
+    public void cancelWeight(WarehouseRecord data) {
+        TreeMap<String, String> body = new TreeMap<>();
+        String uploadInfo = data.getUploadInfo();
+        JSONObject jsonObject = JSONObject.parseObject(uploadInfo);
+        JSONObject val = jsonObject.getJSONObject("data");
+        String id = val.getString("id");
+        body.put("id", id);
+        body.put("wlprZxyy", "终端注销");
+        body.put("wlprCreator", SecurityUtils.getUsername());
+        body.put("bciId", getBciId());
+        Map<String, String> headers = generateHeader(body);
+        Unirest.setTimeouts(0, 0);
+        HttpResponse<String> response = null;
+        try {
+            response = Unirest.post(urlMap.get("cancelWeight"))
+                    .headers(headers)
+                    .body(JSONObject.toJSONString(body))
+                    .asString();
+        } catch (UnirestException e) {
+            throw new ServiceException("取消称重失败");
+        }
+
     }
 
     /**
@@ -266,5 +293,4 @@ public class JZPlatformService {
     public void setUrlMap(Map<String, String> urlMap) {
         this.urlMap = urlMap;
     }
-
 }
