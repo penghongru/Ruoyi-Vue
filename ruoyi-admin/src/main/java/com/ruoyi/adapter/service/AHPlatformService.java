@@ -106,14 +106,17 @@ public class AHPlatformService {
      * 数字化标签打印接口
      * @return
      */
-    public Object printLabel() {
+    public String printLabel(WarehouseRecord warehouseRecord) {
+        String uploadInfo = warehouseRecord.getUploadInfo();
+        JSONObject val = JSONObject.parseObject(uploadInfo);
+        String packageCode = val.getString("packageCode");
         HttpResponse<String> response = null;
         try {
             Map<String,String> body = new HashMap<>();
             body.put("token", token);
             ImmutableMap<String, String> data = ImmutableMap.<String,String>builder()
                     .put("entId",entId)
-                    .put("packageCode","91340888MA2UY5TP6J999W8410020120221020001")
+                    .put("packageCode",packageCode)
                     .build();
             body.put("data", encodeData(JSONObject.toJSONString(data)));
             Unirest.setTimeouts(0, 0);
@@ -121,7 +124,7 @@ public class AHPlatformService {
                     .body(JSONObject.toJSONString(body))
                     .asString();
         } catch (UnirestException e) {
-            throw new ServiceException("取消称重失败");
+            throw new ServiceException("获取标签信息失败");
         }
         return response.getBody();
     }
@@ -130,14 +133,17 @@ public class AHPlatformService {
      * 取消称重接口
      * @return
      */
-    public Object cancelWeight() {
+    public void cancelWeight(WarehouseRecord warehouseRecord) {
+        String uploadInfo = warehouseRecord.getUploadInfo();
+        JSONObject val = JSONObject.parseObject(uploadInfo);
+        String packageCode = val.getString("packageCode");
         HttpResponse<String> response = null;
         try {
             Map<String,String> body = new HashMap<>();
             body.put("token", token);
             ImmutableMap<String, String> data = ImmutableMap.<String,String>builder()
                     .put("entId",entId)
-                    .put("packageCode","91340888MA2UY5TP6J999W8410020120221020001")
+                    .put("packageCode",packageCode)
                     .build();
             body.put("data", encodeData(JSONObject.toJSONString(data)));
             Unirest.setTimeouts(0, 0);
@@ -147,7 +153,6 @@ public class AHPlatformService {
         } catch (UnirestException e) {
             throw new ServiceException("取消称重失败");
         }
-        return response.getBody();
     }
 
     /**

@@ -111,14 +111,29 @@ public class PlatformActionService {
             case "广东":
                 throw new ServiceException("广东平台无法取消上报");
             case "江西":
-//                return uploadJXWeightInfo();
+                return cancelJXWeightInfo(warehouseRecord);
             case "湖南":
-//                return uploadHNWeightInfo();
+                return cancelHNWeightInfo(warehouseRecord);
             case "安徽":
-//                return uploadAHWeightInfo();
+                return cancelAHWeightInfo(warehouseRecord);
             default:
                 throw new ServiceException("平台标识不正确");
         }
+    }
+
+    private String cancelAHWeightInfo(WarehouseRecord warehouseRecord) {
+        ahPlatformService.cancelWeight(warehouseRecord);
+        return "success";
+    }
+
+    private String cancelHNWeightInfo(WarehouseRecord warehouseRecord) {
+        hnPlatformService.cancelWeight(warehouseRecord);
+        return "success";
+    }
+
+    private String cancelJXWeightInfo(WarehouseRecord warehouseRecord) {
+        jxPlatformService.cancelWeight(warehouseRecord);
+        return "success";
     }
 
     private String cancelJZWeightInfo(WarehouseRecord warehouseRecord) {
@@ -151,5 +166,49 @@ public class PlatformActionService {
             default:
                 throw new ServiceException("平台标识不正确");
         }
+    }
+
+    public Object printLabel(long recordId) {
+        HwPlatformConfig query = new HwPlatformConfig();
+        query.setDefFlag("1");
+        HwPlatformConfig currentConfig = Optional.ofNullable(platformConfigService.selectHwPlatformConfigList(query))
+                .orElse(Collections.emptyList())
+                .stream()
+                .findFirst()
+                .orElse(null);
+        if (currentConfig == null) {
+            throw new ServiceException("未配置当前省平台");
+        }
+        WarehouseRecord warehouseRecord = warehouseRecordService.selectWarehouseRecordById(recordId);
+        if (warehouseRecord == null) {
+            throw new ServiceException("当前入库记录不存在");
+        }
+        switch (currentConfig.getFlag()) {
+            case "浙江":
+                throw new ServiceException("该接口不支持浙江平台");
+            case "广东":
+                throw new ServiceException("该接口不支持广东平台");
+            case "江西":
+                return jxPrintLabel(warehouseRecord);
+            case "湖南":
+                return hnPrintLabel(warehouseRecord);
+            case "安徽":
+                return ahPrintLabel(warehouseRecord);
+            default:
+                throw new ServiceException("平台标识不正确");
+        }
+    }
+
+    private Object ahPrintLabel(WarehouseRecord warehouseRecord) {
+        return hnPlatformService.printLabel(warehouseRecord);
+    }
+
+    private Object hnPrintLabel(WarehouseRecord warehouseRecord) {
+        return hnPlatformService.printLabel(warehouseRecord);
+    }
+
+    private Object jxPrintLabel(WarehouseRecord warehouseRecord) {
+        return jxPlatformService.printLabel(warehouseRecord);
+
     }
 }

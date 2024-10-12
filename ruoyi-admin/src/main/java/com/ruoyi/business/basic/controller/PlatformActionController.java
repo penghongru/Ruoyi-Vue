@@ -29,12 +29,12 @@ public class PlatformActionController {
     public AjaxResult cancelWeightInfo(@PathVariable("recordId")long recordId) {
         return AjaxResult.success(platformActionService.cancelWeightInfo(recordId));
     }
-//
-//    @ApiOperation("上报入库信息")
-//    @PostMapping("/storage/upload/{recordId}")
-//    public AjaxResult uploadStorageInfo(@PathVariable("recordId")long recordId) {
-//        return AjaxResult.success(platformActionService.uploadStorageInfo());
-//    }
+
+    @ApiOperation("打印数字化标签-江西,湖南,安徽平台")
+    @PostMapping("/label/print/{recordId}")
+    public AjaxResult printLabel(@PathVariable("recordId")long recordId) {
+        return AjaxResult.success(platformActionService.printLabel(recordId));
+    }
 
 
 }

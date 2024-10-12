@@ -64,16 +64,6 @@ public class JZPlatformController {
         return AjaxResult.success(jzPlatformService.getGatherList(query));
     }
 
-    @ApiOperation("上报称重数据")
-    @PostMapping("/weight/report")
-    public AjaxResult reportWeight(@RequestBody WeightReportParam data) {
-        return AjaxResult.success(Optional.ofNullable(data)
-                .map(WeightReportParam::getReportList)
-                .orElse(new ArrayList<>())
-                .stream()
-                .map(jzPlatformService::weightReport)
-                .collect(Collectors.toList()));
-    }
 
 
 }
