@@ -28,7 +28,7 @@ export default {
   },
   created() {
     this.getList()
-    // this.initial()
+    this.initial()
   },
   methods: {
     initial () {
