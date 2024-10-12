@@ -12,6 +12,7 @@
         <settings/>
       </right-panel>
     </div> -->
+
     <navbar/>
     <app-main/>
   </div>
