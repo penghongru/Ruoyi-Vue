@@ -120,6 +120,10 @@ aside {
   }
 }
 
+.t-c {
+  text-align: center;
+}
+
 //main-container全局样式
 .app-container {
   padding: 20px;
@@ -130,6 +134,13 @@ aside {
   border-color: #89b3f2db !important;
   color: #89b3f2db !important;
   background-color: #ffffff00 !important;
+}
+
+.big-button {
+  border-radius: 12px !important;
+  width: 230px !important;
+  padding: 30px 50px !important;
+  font-size: 25px !important;
 }
 
 .components-container {
@@ -186,8 +197,20 @@ aside {
   border: 1px solid #a7c4dd !important;
 }
 
+.el-button--hd {
+  background: linear-gradient(to bottom, #ffffff00 0%, #89b3f2db 100%) !important;
+  color: #fff !important;
+  border: 1px solid #a7c4dd !important;
+}
+
+.el-button--hdd {
+  background: linear-gradient(to bottom, #ffffff00 0%, #0ca3c0 100%) !important;
+  color: #fff !important;
+  border: 1px solid #3abcdd !important;
+}
+
 .el-button--text {
-color: #a7c4dd !important;
+  color: #a7c4dd !important;
 }
 
 .text-center {
@@ -241,37 +264,6 @@ color: #a7c4dd !important;
 .svg-icon {
   vertical-align: text-bottom;
 }
-
-.d-f {
-  display: flex;
-}
-.d-fr {
-  display: flow-root;
-}
-
-.mt-15 {
-  margin-top: 10px;
-}
-
-.ml-5 {
-  margin-left: 5px;
-}
-
-.ml-10 {
-  margin-left: 10px;
-}
-
-.pr-15 {
-  padding-right: 15px;
-}
-
-.pl-15 {
-  padding-left: 15px;
-}
-
-.w100 {
-  width: 100%;
-}
 .terminal-div {
   display: flex;
   vertical-align: middle;
@@ -318,7 +310,11 @@ color: #a7c4dd !important;
 }
 .el-card__body {
   background-color: #154a7b !important;
-    color: #fff !important;
+  color: #fff !important;
+}
+
+.box-card .el-card__body {
+  height: calc(100vh - 180px);
 }
 
 .el-form-item__label {
@@ -341,12 +337,141 @@ color: #a7c4dd !important;
 .el-dialog__title {
   color: #fff !important;
 }
+.el-dialog__body {
+  color: #fff !important;
+}
+
+.ma-c {
+  margin: 0 auto;
+}
+
+.box-title {
+  position: relative;
+}
+
+.box-title {
+  position: relative;
+  color: #59a2d1;
+  font-size: 14px;
+  padding: 0 12px;
+}
+
+.box-title::after {
+  position: absolute;
+  content: ' ';
+  top: 10px;
+  left: 0;
+  width: 6px;
+  border-bottom: 1px solid #59a2d1;
+}
+
+.box-title::before {
+  position: absolute;
+  content: ' ';
+  top: 10px;
+  right: 0;
+  width: 6px;
+  border-bottom: 1px solid #59a2d1;
+}
 
 .mini-title {
   color: #59a2d1;
   font-size: 12px;
+  padding: 0 10px;
+}
+.mini-title::after {
+  top: 7px;
+  left: 0;
+  width: 6px;
+  border-bottom: 1px solid #59a2d1;
+}
+.mini-title::before {
+  top: 7px;
+  right: 0;
+  width: 6px;
+  border-bottom: 1px solid #59a2d1;
 }
 
 .sub-title {
   color: #59a2d1;
+}
+
+.large-button {
+  width: 100%;
+  padding: 20px 20px !important;
+}
+
+.large-button .title {
+  color: #fff !important;
+  font-size: 20px;
+}
+.large-button .desc {
+  color: #fff !important;
+  margin-top: 8px;
+  font-size: 14px;
+}
+.large-button .tag {
+  color: #59a2d1;
+  margin-top: 8px;
+  font-size: 12px;
+}
+
+.large-button:hover {
+  background-color: #a7c4dd !important;
+  border: 1px solid #a7c4dd !important;
+}
+
+.d-f {
+  display: flex;
+}
+.d-fr {
+  display: flow-root;
+}
+
+.mt-10 {
+  margin-top: 10px;
+}
+
+.mt-15 {
+  margin-top: 15px;
+}
+
+.ml-5 {
+  margin-left: 5px;
+}
+
+.ml-10 {
+  margin-left: 10px;
+}
+
+.ml-20 {
+  margin-left: 20px;
+}
+
+.p-10 {
+  padding: 10px;
+}
+
+.p-20 {
+  padding: 20px;
+}
+
+.pr-15 {
+  padding-right: 15px;
+}
+
+.pl-15 {
+  padding-left: 15px;
+}
+
+.w100 {
+  width: 100%;
+}
+
+.box-main {
+  border: 1px solid #225686 !important;
+  border-radius: 10px;
+  padding: 20px;
+  color: #89b3f2db !important;
+  background-color: #10446f !important;
 }
