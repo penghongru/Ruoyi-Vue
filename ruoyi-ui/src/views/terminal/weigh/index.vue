@@ -6,11 +6,111 @@
         </svg>
         <span class="ml-10">称重上报</span>
       </div>
-      <div class="d-f">
-        <div class="mini-title">废物类别</div>
+      <div v-if="nowPage === 'select'">
+        <div class="w100 p-10 d-f">
+          <div class="box-title mini-title ma-c">废物类别</div>
+        </div>
+        <div class="w100 p-10">
+          <el-row :gutter="20">
+            <el-col :span="6">
+              <el-button @click="setType(1)" class="large-button">
+                <div class="title">废切削液</div>
+                <div class="desc">废切削液</div>
+                <div class="tag">废切削液</div>
+              </el-button>
+            </el-col>
+            <el-col :span="6">
+              <el-button @click="setType(2)" class="large-button">
+                <div class="title">废切削液</div>
+                <div class="desc">废切削液</div>
+                <div class="tag">废切削液</div>
+              </el-button>
+            </el-col>
+          </el-row>
+        </div>
+      </div>
+
+      <div v-if="nowPage === 'weigh'" style="height: 100%;">
+
+        <div class="d-f" style="height: calc(100% - 130px);">
+          <div style="width: 50vw;" class="pr-15">
+            <div class="w100 p-10 d-f">
+              <div class="box-title mini-title ma-c">废物名称</div>
+            </div>
+            <div class="w100 p-10 d-f">
+              <div class="box-title mini-title ma-c">请选择该废物的产废设施</div>
+            </div>
+            <div class="w100 p-10 t-c">
+              <el-select v-model="postData.value" placeholder="请选择" class="w100">
+                <el-option
+                  v-for="item in options"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value">
+                </el-option>
+              </el-select>
+            </div>
+            <div class="w100 p-10 d-f">
+              <div class="box-title mini-title ma-c">选择贮存库</div>
+            </div>
+            <div class="w100 p-10 t-c">
+              <el-select v-model="postData.value" placeholder="请选择" class="w100">
+                <el-option
+                  v-for="item in options"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value">
+                </el-option>
+              </el-select>
+            </div>
+            <div class="w100 p-10 d-f">
+              <div class="box-title mini-title ma-c">去向</div>
+            </div>
+            <div class="w100 p-10 t-c">
+              <el-button>称重入库</el-button>
+              <el-button>数据展存</el-button>
+            </div>
+          </div>
+          <div class="bl pl-15 w100" style="height: 100%; padding-left: 30px; padding-right: 20px; padding-top: 20px;">
+            <div class="box-main">
+              <div class="w100 p-10 d-f">
+                <div class="box-title mini-title ma-c">本次实时称重</div>
+              </div>
+              <div class="w100 t-c">
+                <span style="font-size: 100px; font-weight: 500; color: #fff;">
+                  --KG
+                </span>
+              </div>
+              <div class="w100 p-10 t-c">
+                <el-button>开始称重</el-button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="t-c p-20 mt-10">
+          <el-button @click="nowPage = 'select'" class="big-button">上 一 步</el-button>
+          <el-button type="primary" class="big-button" @click="submitForm" style="margin-left: 30px;">确 定 提 交</el-button>
+        </div>
 
       </div>
     </el-card>
+
+    <el-dialog :visible.sync="submitDialog.isOpen" :show-close="false">
+      <div class="t-c">
+        <i class="el-icon-loading" style="font-size: 62px;"></i>
+
+        <div class="p-10">
+          提交中...
+        </div>
+
+        <div class="t-c p-20 mt-10">
+          <el-button @click="nowPage = 'select'">返回首页</el-button>
+          <el-button type="primary" @click="submitDialog.isOpen = false" style="margin-left: 15px;">继续添加</el-button>
+        </div>
+      </div>
+    </el-dialog>
+
   </div>
 </template>
 
@@ -23,14 +123,23 @@ export default {
   name: "Index",
   data() {
     return {
-      list: []
+      list: [],
+      postData: {},
+      nowPage: 'select',
+      options: [],
+      submitDialog: {
+        isOpen: false
+      }
     };
   },
   created() {
     this.getList()
-    this.initial()
+    // this.initial()
   },
   methods: {
+    setType (type) {
+      this.nowPage = 'weigh'
+    },
     initial () {
       initialWaste().then(response => {
         initialWasteSource().then(response => {
@@ -46,6 +155,12 @@ export default {
       listWasteSource().then(response => {
         console.log(response)
       })
+    },
+    submitForm () {
+      this.submitDialog.isOpen = true
+    },
+    goTarget(href) {
+      window.open(href, "_blank");
     }
   }
 };

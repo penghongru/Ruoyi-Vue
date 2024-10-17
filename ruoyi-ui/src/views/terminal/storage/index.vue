@@ -1,0 +1,242 @@
+<template>
+  <div class="app-container home">
+    <el-card class="box-card">
+      <div slot="header" class="clearfix">
+        <svg class="icon svg-icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="6095" width="16" height="16"><path d="M348.7 628.9c-5.1 0-10.3-1.6-14.6-5-10.5-8.1-12.5-23.2-4.4-33.7l95.8-124.4c3.9-5.1 9.7-8.4 16-9.2 6.4-0.8 12.8 1 17.8 4.9l90.3 70.8 78.9-101.9c8.1-10.5 23.2-12.4 33.7-4.3 10.5 8.1 12.4 23.2 4.3 33.7l-93.7 121c-3.9 5.1-9.7 8.3-16 9.1-6.3 0.8-12.7-1-17.8-4.9l-90.2-70.8-81 105.2c-4.8 6.2-11.9 9.5-19.1 9.5z" fill="#ffffff" opacity=".4" p-id="6096"></path><path d="M756.7 351.8c-47.2 0-85.5-38.3-85.5-85.5s38.4-85.5 85.5-85.5 85.5 38.3 85.5 85.5-38.4 85.5-85.5 85.5z m0-123c-20.7 0-37.5 16.8-37.5 37.5s16.8 37.5 37.5 37.5 37.5-16.8 37.5-37.5-16.8-37.5-37.5-37.5z" fill="#ffffff" p-id="6097"></path><path d="M637.1 843.2H361.9c-107.7 0-180.1-75.7-180.1-188.3V396.3c0-112.8 72.4-188.6 180.1-188.6h232.5c13.2 0 24 10.7 24 24s-10.7 24-24 24H361.9c-80.3 0-132.1 55.2-132.1 140.6v258.6c0 86.6 50.6 140.3 132.1 140.3h275.2c80.3 0 132.1-55.1 132.1-140.3V429.7c0-13.2 10.7-24 24-24 13.2 0 24 10.7 24 24v225.2c0 112.6-72.4 188.3-180.1 188.3z" fill="#ffffff" p-id="6098"></path></svg>
+        </svg>
+        <span class="ml-10">数据暂存</span>
+      </div>
+      <div class="d-f">
+        <div style="width: 360px;" class="pr-15">
+          <div class="w100 d-f">
+            <div class="box-title mini-title ma-c">选择废物</div>
+          </div>
+
+        </div>
+        <div class="bl pl-15 w100">
+          <el-table v-loading="loading" :data="WarehouseRecordList" @selection-change="handleSelectionChange" @row-click="onRowClick">
+            <el-table-column type="selection" width="55" align="center" />
+            <el-table-column label="废物类别" align="center" prop="flag" />
+            <el-table-column label="废物代码" align="center" prop="flag" />
+            <el-table-column label="废物名称" align="center" prop="flag" />
+            <el-table-column label="产品设施" align="center" prop="flag" />
+            <el-table-column label="贮存设施" align="center" prop="flag" />
+            <el-table-column label="产生批次重量" align="center" prop="flag" />
+            <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+              <template slot-scope="scope">
+                <el-button
+                    size="mini"
+                    type="text"
+                    icon="el-icon-edit"
+                    @click="handleUpdate(scope.row)"
+                    v-hasPermi="['basic:WarehouseRecord:edit']"
+                >数据修正</el-button>
+                <!-- <el-button
+                    size="mini"
+                    type="text"
+                    icon="el-icon-delete"
+                    @click="handleDelete(scope.row)"
+                    v-hasPermi="['basic:WarehouseRecord:remove']"
+                >删除</el-button> -->
+              </template>
+            </el-table-column>
+          </el-table>
+
+          <el-row :gutter="20" v-if="multipleSelect">
+            <el-col :span="1.5" :offset="22" style="margin-top: 20px">
+              <el-button type="primary" @click="onMultipleSelectSure">确定</el-button>
+            </el-col>
+          </el-row>
+
+          <pagination
+              v-if="!multipleSelect"
+              v-show="total>0"
+              :total="total"
+              :page.sync="queryParams.pageNum"
+              :limit.sync="queryParams.pageSize"
+              @pagination="getList"
+          />
+
+      </div>
+    </div>
+  </el-card>
+</div>
+</template>
+
+<script>
+import { Setting } from '@/components/Navbar'
+import { listWarehouseRecord, getWarehouseRecord, delWarehouseRecord, addWarehouseRecord, updateWarehouseRecord } from "@/api/business/warehouseRecord";
+
+export default {
+  name: "WarehouseRecord",
+  props: {
+    // 数量限制
+    singleSelect: {
+      type: Boolean,
+      default: false,
+    },
+    multipleSelect: {
+      type: Boolean,
+      default: false,
+    },
+  },
+  components: {
+    Setting
+  },
+  data() {
+    return {
+      selection: [],
+      // 遮罩层
+      loading: true,
+      // 选中数组
+      ids: [],
+      // 非单个禁用
+      single: true,
+      // 非多个禁用
+      multiple: true,
+      // 显示搜索条件
+      showSearch: true,
+      // 总条数
+      total: 0,
+      // 平台配置表格数据
+      WarehouseRecordList: [],
+      // 弹出层标题
+      title: "",
+      // 是否显示弹出层
+      open: false,
+      // 查询参数
+      queryParams: {
+        pageNum: 1,
+        pageSize: 10,
+        flag: null,
+        content: null,
+        defFlag: null,
+      },
+      // 表单参数
+      form: {},
+      // 表单校验
+      rules: {
+      },
+      flagList: ['浙江', '江西', '湖南', '安徽', '广东']
+    };
+  },
+  created() {
+    this.getList();
+  },
+  methods: {
+    /** 查询平台配置列表 */
+    getList() {
+      this.loading = true;
+      listWarehouseRecord(this.queryParams).then(response => {
+        this.WarehouseRecordList = response.rows;
+        this.total = response.total;
+        this.loading = false;
+      });
+    },
+    // 取消按钮
+    cancel() {
+      this.open = false;
+      this.reset();
+    },
+    // 表单重置
+    reset() {
+      this.form = {
+        id: null,
+        flag: null,
+        content: {},
+        defFlag: null,
+        createBy: null,
+        createTime: null,
+        updateBy: null,
+        updateTime: null
+      };
+      this.resetForm("form");
+    },
+    /** 搜索按钮操作 */
+    handleQuery() {
+      this.queryParams.pageNum = 1;
+      this.getList();
+    },
+    /** 重置按钮操作 */
+    resetQuery() {
+      this.resetForm("queryForm");
+      this.handleQuery();
+    },
+    // 多选框选中数据
+    handleSelectionChange(selection) {
+      this.selection = selection;
+      this.ids = selection.map(item => item.id)
+      this.single = selection.length!==1
+      this.multiple = !selection.length
+    },
+    onRowClick(row){
+      if (!this.singleSelect) {
+        return;
+      }
+      this.$emit('onSingleSelect',row)
+    },
+    onMultipleSelectSure() {
+      if (!this.multipleSelect) {
+        return;
+      }
+      this.$emit('onMultipleSelect', this.selection)
+    },
+    /** 新增按钮操作 */
+    handleAdd() {
+      this.reset();
+      this.open = true;
+      this.title = "添加平台配置";
+    },
+    /** 修改按钮操作 */
+    handleUpdate(row) {
+      this.reset();
+      const id = row.id || this.ids
+      getWarehouseRecord(id).then(response => {
+        response.data.content = JSON.parse(response.data.content)
+        this.form = response.data;
+        this.open = true;
+        this.title = "修改平台配置";
+      });
+    },
+    /** 提交按钮 */
+    submitForm() {
+      this.$refs["form"].validate(valid => {
+        if (valid) {
+          var postData = JSON.parse(JSON.stringify(this.form))
+          postData.content = JSON.stringify(postData.content)
+
+          if (this.form.id != null) {
+            updateWarehouseRecord(postData).then(response => {
+              this.$modal.msgSuccess("修改成功");
+              this.open = false;
+              this.getList();
+            });
+          } else {
+            addWarehouseRecord(postData).then(response => {
+              this.$modal.msgSuccess("新增成功");
+              this.open = false;
+              this.getList();
+            });
+          }
+        }
+      });
+    },
+    /** 删除按钮操作 */
+    handleDelete(row) {
+      const ids = row.id || this.ids;
+      this.$modal.confirm('是否确认删除平台配置编号为"' + ids + '"的数据项？').then(function() {
+        return delWarehouseRecord(ids);
+      }).then(() => {
+        this.getList();
+        this.$modal.msgSuccess("删除成功");
+      }).catch(() => {});
+    },
+    /** 导出按钮操作 */
+    handleExport() {
+      this.download('basic/WarehouseRecord/export', {
+        ...this.queryParams
+      }, `WarehouseRecord_${new Date().getTime()}.xlsx`)
+    }
+  }
+};
+</script>
