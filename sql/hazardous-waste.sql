@@ -121,7 +121,7 @@ create table hw_waste
     name               varchar(128)  default '' comment '名称',
     big_no             varchar(128)  default '' comment '大类编码',
     little_no          varchar(128)  default '' comment '小类编码',
-    dangerous          varchar(128)  default '' comment '有害物质名称',
+    dangerous          varchar(512)  default '' comment '有害物质名称',
     danger_feature     varchar(128)  default '' comment '危险特性',
     plan_id            varchar(128)  default '' comment '计划id-浙江平台',
     ledger_id          varchar(128)  default '' comment '台账汇总id-浙江平台',

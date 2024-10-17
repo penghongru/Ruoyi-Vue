@@ -207,15 +207,15 @@ wx:
 adapter:
   gd:
     urlMap: {
-      wrfzssQueryService: https://www.soft-gr.com/gfhjjgqy/webService/jxhglYbqyXxba/wrfzssQueryService,
-      gljhWfcsgkxxQueryService: https://www.soft-gr.com/gfhjjgqy/webService/jxhglYbqyXxba/gljhWfcsgkxxQueryService,
-      tzCkZxlyFwxxService: https://www.soft-gr.com/gfhjjgqy/webService/jxhgl/tzCkZxlyFwxxService,
-      tzCkZxlyJbxxService: https://www.soft-gr.com/gfhjjgqy/webService/jxhgl/tzCkZxlyJbxxService,
-      tzCkFwxxService: https://www.soft-gr.com/gfhjjgqy/webService/jxhgl/tzCkFwxxService,
-      tzCkJbxxService: https://www.soft-gr.com/gfhjjgqy/webService/jxhgl/tzCkJbxxService,
-      rkTzFwxxService: https://www.soft-gr.com/gfhjjgqy/webService/jxhgl/rkTzFwxxService,
-      rkTzJbxxService: https://www.soft-gr.com/gfhjjgqy/webService/jxhgl/rkTzJbxxService,
-      csTzService: https://www.soft-gr.com/gfhjjgqy/webService/jxhgl/csTzService
+      wrfzssQueryService: https://www-app.gdeei.cn/gfjgqy-ysb/webService/jxhglYbqyXxba/wrfzssQueryService,
+      gljhWfcsgkxxQueryService: https://www-app.gdeei.cn/gfjgqy-ysb/webService/jxhglYbqyXxba/gljhWfcsgkxxQueryService,
+      tzCkZxlyFwxxService: https://www-app.gdeei.cn/gfjgqy-ysb/webService/jxhgl/tzCkZxlyFwxxService,
+      tzCkZxlyJbxxService: https://www-app.gdeei.cn/gfjgqy-ysb/webService/jxhgl/tzCkZxlyJbxxService,
+      tzCkFwxxService: https://www-app.gdeei.cn/gfjgqy-ysb/webService/jxhgl/tzCkFwxxService,
+      tzCkJbxxService: https://www-app.gdeei.cn/gfjgqy-ysb/webService/jxhgl/tzCkJbxxService,
+      rkTzFwxxService: https://www-app.gdeei.cn/gfjgqy-ysb/webService/jxhgl/rkTzFwxxService,
+      rkTzJbxxService: https://www-app.gdeei.cn/gfjgqy-ysb/webService/jxhgl/rkTzJbxxService,
+      csTzService: https://www-app.gdeei.cn/gfjgqy-ysb/webService/jxhgl/csTzService
     }
   ah:
     urlMap: {

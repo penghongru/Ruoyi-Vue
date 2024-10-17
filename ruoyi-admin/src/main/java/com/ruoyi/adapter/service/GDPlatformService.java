@@ -4,6 +4,7 @@ import com.alibaba.fastjson2.JSONObject;
 import com.mashape.unirest.http.HttpResponse;
 import com.mashape.unirest.http.Unirest;
 import com.mashape.unirest.http.exceptions.UnirestException;
+import com.ruoyi.adapter.encrypt.Sm4util;
 import com.ruoyi.business.basic.domain.HwPlatformConfig;
 import com.ruoyi.business.basic.service.IHwPlatformConfigService;
 import com.ruoyi.business.domain.Storage;
@@ -51,12 +52,13 @@ public class GDPlatformService {
             Map<String,String> body= new HashMap<>();
             int year = Calendar.getInstance().get(Calendar.YEAR);
             body.put("year", String.valueOf(year));
+            String encryptEcb = Sm4util.encryptEcb(token, JSONObject.toJSONString(body));
             Unirest.setTimeouts(0, 0);
             response = Unirest.post(urlMap.get("gljhWfcsgkxxQueryService"))
                     .headers(header)
-                    .body(JSONObject.toJSONString(body))
+                    .body(encryptEcb)
                     .asString();
-        } catch (UnirestException e) {
+        } catch (Exception e) {
             throw new ServiceException("获取废物列表失败");
         }
         return response.getBody();
@@ -324,12 +326,13 @@ public class GDPlatformService {
             body.put("create_user_id", SecurityUtils.getUsername());
             body.put("update_user_id", "");
             Unirest.setTimeouts(0, 0);
+            String encryptEcb = Sm4util.encryptEcb(token, JSONObject.toJSONString(body));
             response = Unirest.post(urlMap.get("csTzService"))
                     .headers(header)
-                    .body(JSONObject.toJSONString(body))
+                    .body(encryptEcb)
                     .asString();
             warehouseRecord.setUploadInfo(response.getBody());
-        } catch (UnirestException e) {
+        } catch (Exception e) {
             throw new ServiceException("废物产生同步失败");
         }
     }
@@ -348,11 +351,12 @@ public class GDPlatformService {
             Map<String,String> body= new HashMap<>();
             body.put("sslx", "贮存");
             Unirest.setTimeouts(0, 0);
+            String encryptEcb = Sm4util.encryptEcb(token, JSONObject.toJSONString(body));
             response = Unirest.post(urlMap.get("wrfzssQueryService"))
                     .headers(header)
-                    .body(JSONObject.toJSONString(body))
+                    .body(encryptEcb)
                     .asString();
-        } catch (UnirestException e) {
+        } catch (Exception e) {
             throw new ServiceException("废物产生同步失败");
         }
         return response.getBody();
@@ -361,7 +365,7 @@ public class GDPlatformService {
 
     @PostConstruct
     public void init() {
-        HwPlatformConfig hwPlatformConfig = hwPlatformConfigService.selectHwPlatformConfigById(4L);
+        HwPlatformConfig hwPlatformConfig = hwPlatformConfigService.selectHwPlatformConfigById(5L);
         JSONObject jsonObject = JSONObject.parseObject(hwPlatformConfig.getContent());
         token = jsonObject.getString("token");
         key = jsonObject.getString("key");

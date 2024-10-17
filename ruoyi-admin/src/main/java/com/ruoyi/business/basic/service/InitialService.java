@@ -222,8 +222,8 @@ public class InitialService {
         switch (currentConfig.getFlag()) {
             case "浙江":
                 return initialJZWasteSource();
-//            case "广东":
-//                return initialGDWasteSource();
+            case "广东":
+                throw new ServiceException("广东平台没有产生源数据");
             case "江西":
                 return initialJXWasteSource();
             case "湖南":
