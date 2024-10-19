@@ -14,7 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
  * 出库记录Service业务层处理
  *
  * @author hongru
- * @date 2024-10-01
+ * @date 2024-10-19
  */
 @Service
 public class OutboundRecordServiceImpl implements IOutboundRecordService {

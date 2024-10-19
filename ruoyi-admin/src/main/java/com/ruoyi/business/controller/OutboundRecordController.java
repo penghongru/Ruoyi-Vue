@@ -30,7 +30,7 @@ import com.ruoyi.common.core.page.TableDataInfo;
  * 出库记录Controller
  * 
  * @author hongru
- * @date 2024-10-01
+ * @date 2024-10-19
  */
 @Api(tags = "出库记录")
 @RestController

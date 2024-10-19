@@ -7,7 +7,7 @@ import com.ruoyi.business.domain.OutboundRecord;
  * 出库记录Mapper接口
  * 
  * @author hongru
- * @date 2024-10-01
+ * @date 2024-10-19
  */
 public interface OutboundRecordMapper {
     /**

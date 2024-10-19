@@ -5,6 +5,7 @@ drop table if exists hw_outbound_record;
 create table hw_outbound_record
 (
     id                bigint(20)  not null auto_increment comment '编号',
+    record_id         bigint(20)  not null comment '入库记录id',
     waste_id          bigint(20)  not null comment '危废编号',
     waste_name        varchar(64) not null comment '危废名称',
     storage_id        bigint(20)  not null comment '贮存设备编号',
@@ -47,10 +48,10 @@ create table hw_warehouse_record
     weight            double      not null comment '重量',
     upload_info       varchar(2048) comment '上报信息',
     dept_part_id      varchar(64) comment '台账部门id-浙江平台',
-    package_count     int         default 0 comment '包装数量',
-    create_by         varchar(64) default '' comment '创建者',
+    package_count     int                  default 0 comment '包装数量',
+    create_by         varchar(64)          default '' comment '创建者',
     create_time       datetime comment '创建时间',
-    update_by         varchar(64) default '' comment '更新者',
+    update_by         varchar(64)          default '' comment '更新者',
     update_time       datetime comment '更新时间',
     primary key (id)
 ) engine = innodb

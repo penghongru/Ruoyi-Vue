@@ -6,6 +6,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     <resultMap type="OutboundRecord" id="OutboundRecordResult">
         <result property="id"    column="id"    />
+        <result property="recordId"    column="record_id"    />
         <result property="wasteId"    column="waste_id"    />
         <result property="wasteName"    column="waste_name"    />
         <result property="storageId"    column="storage_id"    />
@@ -26,12 +27,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectOutboundRecordVo">
-        select id, waste_id, waste_name, storage_id, storage_name, waste_source_id, waste_source_name, generate_date, print_type, type, unit, weight, deal_method, outbound_target, create_by, create_time, update_by, update_time from hw_outbound_record
+        select id, record_id, waste_id, waste_name, storage_id, storage_name, waste_source_id, waste_source_name, generate_date, print_type, type, unit, weight, deal_method, outbound_target, create_by, create_time, update_by, update_time from hw_outbound_record
     </sql>
 
     <select id="selectOutboundRecordList" parameterType="OutboundRecord" resultMap="OutboundRecordResult">
         <include refid="selectOutboundRecordVo"/>
         <where>
+            <if test="recordId != null "> and record_id = #{recordId}</if>
             <if test="wasteId != null "> and waste_id = #{wasteId}</if>
             <if test="wasteName != null  and wasteName != ''"> and waste_name like concat('%', #{wasteName}, '%')</if>
             <if test="storageId != null "> and storage_id = #{storageId}</if>
@@ -57,6 +59,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <insert id="insertOutboundRecord" parameterType="OutboundRecord" useGeneratedKeys="true" keyProperty="id">
         insert into hw_outbound_record
         <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="recordId != null">record_id,</if>
             <if test="wasteId != null">waste_id,</if>
             <if test="wasteName != null and wasteName != ''">waste_name,</if>
             <if test="storageId != null">storage_id,</if>
@@ -76,6 +79,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="updateTime != null">update_time,</if>
          </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="recordId != null">#{recordId},</if>
             <if test="wasteId != null">#{wasteId},</if>
             <if test="wasteName != null and wasteName != ''">#{wasteName},</if>
             <if test="storageId != null">#{storageId},</if>
@@ -99,6 +103,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <update id="updateOutboundRecord" parameterType="OutboundRecord">
         update hw_outbound_record
         <trim prefix="SET" suffixOverrides=",">
+            <if test="recordId != null">record_id = #{recordId},</if>
             <if test="wasteId != null">waste_id = #{wasteId},</if>
             <if test="wasteName != null and wasteName != ''">waste_name = #{wasteName},</if>
             <if test="storageId != null">storage_id = #{storageId},</if>
