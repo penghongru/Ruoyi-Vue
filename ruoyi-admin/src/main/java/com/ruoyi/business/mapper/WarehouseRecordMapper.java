@@ -1,18 +1,22 @@
 package com.ruoyi.business.mapper;
 
-import java.util.List;
 import com.ruoyi.business.domain.WarehouseRecord;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
 
 /**
  * 入库记录Mapper接口
- * 
+ *
  * @author hongru
  * @date 2024-10-01
  */
 public interface WarehouseRecordMapper {
     /**
      * 查询入库记录
-     * 
+     *
      * @param id 入库记录主键
      * @return 入库记录
      */
@@ -20,7 +24,7 @@ public interface WarehouseRecordMapper {
 
     /**
      * 查询入库记录列表
-     * 
+     *
      * @param warehouseRecord 入库记录
      * @return 入库记录集合
      */
@@ -28,7 +32,7 @@ public interface WarehouseRecordMapper {
 
     /**
      * 新增入库记录
-     * 
+     *
      * @param warehouseRecord 入库记录
      * @return 结果
      */
@@ -36,7 +40,7 @@ public interface WarehouseRecordMapper {
 
     /**
      * 修改入库记录
-     * 
+     *
      * @param warehouseRecord 入库记录
      * @return 结果
      */
@@ -44,7 +48,7 @@ public interface WarehouseRecordMapper {
 
     /**
      * 删除入库记录
-     * 
+     *
      * @param id 入库记录主键
      * @return 结果
      */
@@ -52,9 +56,17 @@ public interface WarehouseRecordMapper {
 
     /**
      * 批量删除入库记录
-     * 
+     *
      * @param ids 需要删除的数据主键集合
      * @return 结果
      */
     int deleteWarehouseRecordByIds(Long[] ids);
+
+    Map<String, Object> realTimeStorage();
+
+    List<Map<String, Object>> sumGenerate(@Param("start") Date start, @Param("end") Date end);
+
+    List<Map<String, Object>> sumWarehouse(@Param("start") Date start, @Param("end") Date end);
+
+    List<Map<String, Object>> sumStorage(@Param("start") Date start, @Param("end") Date end);
 }

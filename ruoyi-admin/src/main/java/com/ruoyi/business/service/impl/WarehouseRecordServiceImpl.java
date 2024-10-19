@@ -1,14 +1,16 @@
 package com.ruoyi.business.service.impl;
 
-import java.util.List;
-import org.springframework.stereotype.Service;
-import com.ruoyi.common.utils.StreamUtil;
-import com.ruoyi.business.mapper.WarehouseRecordMapper;
 import com.ruoyi.business.domain.WarehouseRecord;
+import com.ruoyi.business.mapper.WarehouseRecordMapper;
 import com.ruoyi.business.service.IWarehouseRecordService;
+import com.ruoyi.common.utils.StreamUtil;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import org.springframework.transaction.annotation.Transactional;
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
 
 /**
  * 入库记录Service业务层处理
@@ -101,5 +103,25 @@ public class WarehouseRecordServiceImpl implements IWarehouseRecordService {
     @Override
     public int deleteWarehouseRecordById(Long id) {
         return warehouseRecordMapper.deleteWarehouseRecordById(id);
+    }
+
+    @Override
+    public Map<String, Object> realTimeStorage() {
+        return warehouseRecordMapper.realTimeStorage();
+    }
+
+    @Override
+    public List<Map<String, Object>> sumGenerate(Date start, Date end) {
+        return warehouseRecordMapper.sumGenerate(start, end);
+    }
+
+    @Override
+    public List<Map<String, Object>> sumWarehouse(Date start, Date end) {
+        return warehouseRecordMapper.sumWarehouse(start, end);
+    }
+
+    @Override
+    public List<Map<String, Object>> sumStorage(Date start, Date end) {
+        return warehouseRecordMapper.sumStorage(start, end);
     }
 }

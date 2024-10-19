@@ -55,6 +55,15 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <include refid="selectOutboundRecordVo"/>
         where id = #{id}
     </select>
+    <select id="sumOutBound" resultType="java.util.Map">
+        select waste_id,
+               waste_name,
+               sum(weight) as weight
+        from hw_outbound_record
+        where create_time &gt;= #{start}
+          and create_time &lt;= #{end}
+        group by waste_id
+    </select>
 
     <insert id="insertOutboundRecord" parameterType="OutboundRecord" useGeneratedKeys="true" keyProperty="id">
         insert into hw_outbound_record

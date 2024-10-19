@@ -1,6 +1,10 @@
 package com.ruoyi.business.service.impl;
 
+import java.util.Collections;
+import java.util.Date;
 import java.util.List;
+import java.util.Map;
+
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.business.mapper.OutboundRecordMapper;
@@ -101,5 +105,10 @@ public class OutboundRecordServiceImpl implements IOutboundRecordService {
     @Override
     public int deleteOutboundRecordById(Long id) {
         return outboundRecordMapper.deleteOutboundRecordById(id);
+    }
+
+    @Override
+    public List<Map<String, Object>> sumOutBound(Date start, Date end) {
+        return outboundRecordMapper.sumOutBound(start, end);
     }
 }
