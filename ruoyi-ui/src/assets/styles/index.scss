@@ -317,6 +317,13 @@ aside {
   height: calc(100vh - 180px);
 }
 
+.box-card-ban {
+  position: relative !important;
+}
+.box-card-ban .el-card__body {
+  height: calc((100vh - 180px) / 2 - 35px);
+}
+
 .el-form-item__label {
   color: #fff !important;
 }
