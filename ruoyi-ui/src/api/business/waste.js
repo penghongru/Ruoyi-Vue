@@ -7,3 +7,11 @@ export function listWaste(query) {
     params: query
   })
 }
+
+// 查询平台配置详细
+export function getWaste(id) {
+  return request({
+    url: '/business/waste/' + id,
+    method: 'get'
+  })
+}

@@ -22,7 +22,7 @@
           </router-link>
         </div>
         <div class="mt-15">
-          <router-link to="/terminal/ledger" class="el-button el-button--hd el-button--large" style="font-size: 16px;">
+          <router-link to="/terminal/databoard" class="el-button el-button--hd el-button--large" style="font-size: 16px;">
             库存统计
           </router-link>
         </div>

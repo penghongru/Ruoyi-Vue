@@ -2,36 +2,52 @@
   <div class="app-container home">
     <el-card class="box-card">
       <div slot="header" class="clearfix">
+        <div class="d-f" style="float: right;">
+          <el-input v-model="str" size="mini">
+          </el-input>
+          <el-button @click="clickWarehouseRecord" size="mini">Y</el-button>
+        </div>
         <span class="ml-10">出库</span>
       </div>
       <div class="d-fr">
         <div class="pl-15 w100">
-          <el-table v-loading="loading" :data="OutboundRecordList" @selection-change="handleSelectionChange" @row-click="onRowClick">
+          <el-table ref="multipleTable" v-loading="loading" :data="OutboundRecordList" @selection-change="handleSelectionChange" @row-click="onRowClick">
             <el-table-column type="selection" width="55" align="center" />
-            <el-table-column label="废物类别" align="center" prop="flag" />
-            <el-table-column label="废物代码" align="center" prop="flag" />
-            <el-table-column label="废物名称" align="center" prop="flag" />
-            <el-table-column label="产生时间" align="center" prop="flag" />
-            <el-table-column label="产生批次重置" align="center" prop="flag" />
-            <el-table-column label="计量单位" align="center" prop="flag" />
+            <el-table-column label="废物类别" align="center">
+              <template slot-scope="scope">
+                <span v-for="(item, idx) in wasteList" v-if="item.id === scope.row.wasteId">
+                  {{ item.name }}
+                </span>
+              </template>
+            </el-table-column>
+            <el-table-column label="废物代码" align="center">
+              <template slot-scope="scope">
+                <span v-for="(item, idx) in wasteList" v-if="item.id === scope.row.wasteId">
+                  {{ item.bigNo }}
+                </span>
+              </template>
+            </el-table-column>
+            <el-table-column label="废物名称" align="center" class-name="small-padding fixed-width">
+              <template slot-scope="scope">
+                <span v-for="(item, idx) in wasteList" v-if="item.id === scope.row.wasteId">
+                  {{ item.type }}
+                </span>
+              </template>
+            </el-table-column>
+            <el-table-column label="产生时间" align="center" prop="createTime" />
+            <el-table-column label="产生批次重量" align="center">
+              <template slot-scope="scope">
+                {{ scope.row.weight }}{{ scope.row.unit }}
+              </template>
+            </el-table-column>
 
             <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
               <template slot-scope="scope">
                 <el-button
                     size="mini"
                     type="text"
-                    icon="el-icon-edit"
-                >取消称重</el-button>
-                <el-button
-                    size="mini"
-                    type="text"
-                    icon="el-icon-delete"
+                    @click="handleInfo(scope.row)"
                 >查看详情</el-button>
-                <el-button
-                    size="mini"
-                    type="text"
-                    icon="el-icon-delete"
-                >标签补打</el-button>
               </template>
             </el-table-column>
           </el-table>
@@ -47,87 +63,96 @@
             </el-col>
           </el-row>
 
-          <pagination
-              v-if="!multipleSelect"
-              v-show="total>0"
-              :total="total"
-              :page.sync="queryParams.pageNum"
-              :limit.sync="queryParams.pageSize"
-              @pagination="getList"
-          />
-
-          <!-- 添加或修改平台配置对话框 -->
-          <el-dialog :title="title" :visible.sync="open" width="680px" append-to-body>
-            <el-form ref="form" :model="form" :rules="rules" label-width="120px">
-              <el-row :gutter="20">
-                <el-col :span="24">
-                  <el-form-item label="平台" prop="flag">
-                    <el-button-group>
-                      <el-button @click="form.flag = flag" :type="form.flag === flag ? 'primary' : 'default'" v-for="(flag, idx) in flagList" :key="'flag-' + idx">
-                        {{ flag }}
-                      </el-button>
-                    </el-button-group>
-                  </el-form-item>
-                </el-col>
-                <el-col :span="24">
-                  <el-form-item label="平台配置信息">
-                    <div class="box" style="width: 445px;">
-                      <template v-if="form.flag === '浙江'">
-                        <el-form-item label="Tp Open Id" prop="tpOpenId">
-                          <el-input v-model="form.content.tpOpenId" placeholder="请输入Tp Open Id" style="width: 300px;" />
-                        </el-form-item>
-                        <el-form-item label="Tpw User Name" prop="tpwUserName">
-                          <el-input v-model="form.content.tpwUserName" placeholder="请输入Tpw User Name" style="width: 300px;" />
-                        </el-form-item>
-                        <el-form-item label="Bci Open Id" prop="bciOpenId">
-                          <el-input v-model="form.content.bciOpenId" placeholder="请输入Bci Open Id" style="width: 300px;" />
-                        </el-form-item>
-                        <el-form-item label="Bci Name" prop="bciName">
-                          <el-input v-model="form.content.bciName" placeholder="请输入Bci Name" style="width: 300px;" />
-                        </el-form-item>
-                      </template>
-
-                      <template v-if="form.flag === '江西' || form.flag === '湖南' || form.flag === '安徽'">
-                        <el-form-item label="Token" prop="token">
-                          <el-input v-model="form.content.token" placeholder="请输入Token" style="width: 300px;" />
-                        </el-form-item>
-                        <el-form-item label="Ent Id" prop="entId">
-                          <el-input v-model="form.content.entId" placeholder="请输入Ent Id" style="width: 300px;" />
-                        </el-form-item>
-                      </template>
-
-                      <template v-if="form.flag === '广东'">
-                        <el-form-item label="Token" prop="token">
-                          <el-input v-model="form.content.token" placeholder="请输入Token" style="width: 300px;" />
-                        </el-form-item>
-                        <el-form-item label="key" prop="key">
-                          <el-input v-model="form.content.key" placeholder="请输入Key" style="width: 300px;" />
-                        </el-form-item>
-                      </template>
-                    </div>
-
-                  </el-form-item>
-                </el-col>
-                <!-- <el-col :span="6">
-                  <el-form-item label="当前使用平台" prop="defFlag">
-                    <el-input v-model="form.defFlag" placeholder="请输入当前使用平台" />
-                  </el-form-item>
-                </el-col> -->
-              </el-row>
-            </el-form>
-            <div slot="footer" class="dialog-footer">
-              <el-button type="primary" @click="submitForm">确 定</el-button>
-              <el-button @click="cancel">取 消</el-button>
-            </div>
-          </el-dialog>
       </div>
     </div>
   </el-card>
+
+  <el-dialog title="详情" :visible.sync="open" width="780px" append-to-body>
+
+    <table class="kk-table w100">
+      <tr>
+        <th style="width: 110px;">序号</th>
+        <td style="width: 260px;">{{ form.id }}</td>
+        <th style="width: 110px;"></th>
+        <td style="width: 260px;"></td>
+      </tr>
+      <tr>
+        <th>废物类别</th>
+        <td>
+          <span v-for="(item, idx) in wasteList" v-if="item.id === form.wasteId">
+            {{ item.name }}
+          </span>
+        </td>
+        <th>废物代码</th>
+        <td>
+          <span v-for="(item, idx) in wasteList" v-if="item.id === form.wasteId">
+            {{ item.bigNo }}
+          </span>
+        </td>
+      </tr>
+      <tr>
+        <th>废物名称</th>
+        <td>
+          <span v-for="(item, idx) in wasteList" v-if="item.id === form.wasteId">
+            {{ item.type }}
+          </span>
+        </td>
+        <th>贮存设施</th>
+        <td>
+          {{ form.storageName }}
+        </td>
+      </tr>
+      <tr>
+        <th>废物重量</th>
+        <td>
+          {{ form.weight }}
+          {{ form.unit }}
+        </td>
+        <th></th>
+        <td>
+        </td>
+      </tr>
+    </table>
+  </el-dialog>
+
+
+  <el-dialog :visible.sync="submitDialog.isOpen" :show-close="false">
+    <div class="t-c">
+      <div v-if="submitDialog.isPost">
+        <i class="el-icon-loading" style="font-size: 62px;"></i>
+
+        <div class="p-10">
+          提交中...
+        </div>
+      </div>
+      <div v-if="submitDialog.isSuccess">
+        <i class="el-icon-success" style="font-size: 62px; color: #49cc90;"></i>
+
+        <div class="p-10">
+          提交成功
+        </div>
+      </div>
+      <div v-if="submitDialog.error">
+        <i class="el-icon-error" style="font-size: 62px; color: red;"></i>
+
+        <div class="p-10" style="color: red;">
+          {{ submitDialog.error }}
+        </div>
+      </div>
+
+
+      <div class="t-c p-20 mt-10">
+        <el-button type="primary" @click="submitDialog.isOpen = false" style="margin-left: 15px;">继续添加</el-button>
+      </div>
+    </div>
+  </el-dialog>
 </div>
 </template>
 
 <script>
-import { listOutboundRecord, getOutboundRecord, delOutboundRecord, addOutboundRecord, updateOutboundRecord } from "@/api/business/outboundRecord";
+import { listWaste } from "@/api/business/waste"
+import { listOutboundRecord, getOutboundRecord, delOutboundRecord, addOutboundRecordBatch, updateOutboundRecord } from "@/api/business/outboundRecord";
+import { getWarehouseRecord } from "@/api/business/warehouseRecord";
 
 export default {
   name: "OutboundRecord",
@@ -147,9 +172,10 @@ export default {
   },
   data() {
     return {
+      str: '',
       selection: [],
       // 遮罩层
-      loading: true,
+      loading: false,
       // 选中数组
       ids: [],
       // 非单个禁用
@@ -160,6 +186,7 @@ export default {
       showSearch: true,
       // 总条数
       total: 0,
+      wasteList: [],
       // 平台配置表格数据
       OutboundRecordList: [],
       // 弹出层标题
@@ -179,22 +206,59 @@ export default {
       // 表单校验
       rules: {
       },
-      flagList: ['浙江', '江西', '湖南', '安徽', '广东']
+      submitDialog: {
+        isOpen: false,
+        isPost: false,
+        isSuccess: false,
+        error: ''
+      }
     };
   },
   created() {
-    this.getList();
+    this.getListWaste()
   },
   methods: {
-    /** 查询平台配置列表 */
-    getList() {
-      this.loading = true;
-      listOutboundRecord(this.queryParams).then(response => {
-        this.OutboundRecordList = response.rows;
-        this.total = response.total;
-        this.loading = false;
+    handleInfo(row) {
+      this.form = row;
+      this.open = true;
+    },
+    clickWarehouseRecord () {
+      getWarehouseRecord(this.str).then(response => {
+        if (response.data.outbound) {
+          this.$message.error('当前危废已出库');
+          return
+        }
+
+        var isIn = false
+        for (var idx in this.OutboundRecordList) {
+          if (this.OutboundRecordList[idx].id + '' === this.str) {
+            isIn = true
+          }
+        }
+        if (isIn) {
+          this.$message.error('重复的数据');
+        } else {
+          this.OutboundRecordList.push(response.data)
+          this.$refs.multipleTable.toggleAllSelection()
+          this.str = ''
+        }
       });
     },
+    getListWaste () {
+      listWaste().then(response => {
+        console.log(response)
+        this.wasteList = response.rows
+      })
+    },
+    /** 查询平台配置列表 */
+    // getList() {
+    //   this.loading = true;
+    //   listOutboundRecord(this.queryParams).then(response => {
+    //     this.OutboundRecordList = response.rows;
+    //     this.total = response.total;
+    //     this.loading = false;
+    //   });
+    // },
     // 取消按钮
     cancel() {
       this.open = false;
@@ -261,27 +325,39 @@ export default {
       });
     },
     /** 提交按钮 */
-    submitForm() {
-      this.$refs["form"].validate(valid => {
-        if (valid) {
-          var postData = JSON.parse(JSON.stringify(this.form))
-          postData.content = JSON.stringify(postData.content)
+    submitForm () {
+      var postData = []
+      for (var idx in this.selection) {
+        var item = {}
+        item.recordId = this.selection[idx].id
+        item.storageId = this.selection[idx].storageId
+        item.storageName = this.selection[idx].storageName
+        item.wasteId = this.selection[idx].wasteId
+        item.wasteName = this.selection[idx].wasteName
+        item.wasteSourceId = this.selection[idx].wasteSourceId
+        item.wasteSourceName = this.selection[idx].wasteSourceName
+        item.weight = this.selection[idx].weight
+        item.unit = this.selection[idx].unit
+        item.generateDate = this.selection[idx].generateDate
+        postData.push(item)
+      }
 
-          if (this.form.id != null) {
-            updateOutboundRecord(postData).then(response => {
-              this.$modal.msgSuccess("修改成功");
-              this.open = false;
-              this.getList();
-            });
-          } else {
-            addOutboundRecord(postData).then(response => {
-              this.$modal.msgSuccess("新增成功");
-              this.open = false;
-              this.getList();
-            });
-          }
+      this.submitDialog.isOpen = true
+      this.submitDialog.isPost = true
+      this.submitDialog.isSuccess = false
+
+      addOutboundRecordBatch(postData).then(response => {
+        this.submitDialog.isPost = false
+        if (response.code === 200) {
+          this.submitDialog.isSuccess = true
+          this.OutboundRecordList = []
+        } else {
+          this.submitDialog.error = response.msg
         }
-      });
+      }, (e) => {
+        this.submitDialog.isPost = false
+        this.submitDialog.error = e.message
+      })
     },
     /** 删除按钮操作 */
     handleDelete(row) {

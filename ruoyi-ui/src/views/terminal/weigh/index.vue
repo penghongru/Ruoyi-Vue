@@ -12,19 +12,14 @@
         </div>
         <div class="w100 p-10">
           <el-row :gutter="20">
-            <el-col :span="6">
-              <el-button @click="setType(1)" class="large-button">
-                <div class="title">废切削液</div>
-                <div class="desc">废切削液</div>
-                <div class="tag">废切削液</div>
-              </el-button>
-            </el-col>
-            <el-col :span="6">
-              <el-button @click="setType(2)" class="large-button">
-                <div class="title">废切削液</div>
-                <div class="desc">废切削液</div>
-                <div class="tag">废切削液</div>
-              </el-button>
+            <el-col :span="6" v-for="(item, idx) in list" :key="'f-' + idx">
+              <div style="padding-bottom: 21px;">
+                <el-button @click="setType(item)" class="large-button">
+                  <div class="title">{{ item.name }}</div>
+                  <div class="desc">{{ item.type }}</div>
+                  <div class="tag">{{ item.bigNo }}</div>
+                </el-button>
+              </div>
             </el-col>
           </el-row>
         </div>
@@ -37,10 +32,13 @@
             <div class="w100 p-10 d-f">
               <div class="box-title mini-title ma-c">废物名称</div>
             </div>
-            <div class="w100 p-10 d-f">
+            <div class="w100 t-c">
+              {{ type.name }}
+            </div>
+            <div class="w100 p-10 d-f mt-10" v-if="sourceList.length > 0">
               <div class="box-title mini-title ma-c">请选择该废物的产废设施</div>
             </div>
-            <div class="w100 p-10 t-c">
+            <div class="w100 t-c" v-if="sourceList.length > 0">
               <el-select v-model="postData.value" placeholder="请选择" class="w100">
                 <el-option
                   v-for="item in options"
@@ -50,35 +48,48 @@
                 </el-option>
               </el-select>
             </div>
-            <div class="w100 p-10 d-f">
+            <div class="w100 p-10 d-f mt-10">
               <div class="box-title mini-title ma-c">选择贮存库</div>
             </div>
-            <div class="w100 p-10 t-c">
-              <el-select v-model="postData.value" placeholder="请选择" class="w100">
+            <div class="w100 t-c">
+              <el-select v-model="postData.storageId" placeholder="请选择" class="w100">
                 <el-option
-                  v-for="item in options"
-                  :key="item.value"
-                  :label="item.label"
-                  :value="item.value">
+                  v-for="item in storageList"
+                  :key="item.id"
+                  :label="item.storageName"
+                  :value="item.id">
                 </el-option>
               </el-select>
             </div>
-            <div class="w100 p-10 d-f">
+            <div class="w100 p-10 d-f mt-10">
               <div class="box-title mini-title ma-c">去向</div>
             </div>
-            <div class="w100 p-10 t-c">
-              <el-button>称重入库</el-button>
-              <el-button>数据展存</el-button>
+            <div class="w100 t-c">
+              <el-button :type="postData.type === 0 ? 'primary' : 'default'" @click="postData.type = 0">称重入库</el-button>
+              <el-button :type="postData.type === 1 ? 'primary' : 'default'" @click="postData.type = 1">数据暂存</el-button>
             </div>
           </div>
           <div class="bl pl-15 w100" style="height: 100%; padding-left: 30px; padding-right: 20px; padding-top: 20px;">
+            <div v-if="postData.type === 0" style="margin-bottom: 50px;">
+              <div class="w100 p-10 d-f mt-10">
+                <div class="box-title mini-title ma-c">标签打印</div>
+              </div>
+
+              <div class="w100 t-c">
+                <el-button :type="postData.printType === '1' ? 'primary' : 'default'" @click="postData.printType = '1'">100*100</el-button>
+                <el-button :type="postData.printType === '2' ? 'primary' : 'default'" @click="postData.printType = '2'">150*150</el-button>
+                <el-button :type="postData.printType === '3' ? 'primary' : 'default'" @click="postData.printType = '3'">200*200</el-button>
+                <el-button :type="postData.printType === '0' ? 'primary' : 'default'" @click="postData.printType = '0'">无需打印</el-button>
+              </div>
+            </div>
+
             <div class="box-main">
               <div class="w100 p-10 d-f">
                 <div class="box-title mini-title ma-c">本次实时称重</div>
               </div>
               <div class="w100 t-c">
                 <span style="font-size: 100px; font-weight: 500; color: #fff;">
-                  --KG
+                  {{ postData.weight || '--' }}{{ postData.unit }}
                 </span>
               </div>
               <div class="w100 p-10 t-c">
@@ -90,7 +101,7 @@
 
         <div class="t-c p-20 mt-10">
           <el-button @click="nowPage = 'select'" class="big-button">上 一 步</el-button>
-          <el-button type="primary" class="big-button" @click="submitForm" style="margin-left: 30px;">确 定 提 交</el-button>
+          <el-button type="primary" class="big-button" @click="submitForm" style="margin-left: 30px;">确 认 提 交</el-button>
         </div>
 
       </div>
@@ -98,14 +109,23 @@
 
     <el-dialog :visible.sync="submitDialog.isOpen" :show-close="false">
       <div class="t-c">
-        <i class="el-icon-loading" style="font-size: 62px;"></i>
+        <div v-if="submitDialog.isPost">
+          <i class="el-icon-loading" style="font-size: 62px;"></i>
 
-        <div class="p-10">
-          提交中...
+          <div class="p-10">
+            提交中...
+          </div>
+        </div>
+        <div v-if="submitDialog.isSuccess">
+          <i class="el-icon-success" style="font-size: 62px; color: #49cc90;"></i>
+
+          <div class="p-10">
+            提交成功
+          </div>
         </div>
 
         <div class="t-c p-20 mt-10">
-          <el-button @click="nowPage = 'select'">返回首页</el-button>
+          <el-button @click="goSelect()">返回首页</el-button>
           <el-button type="primary" @click="submitDialog.isOpen = false" style="margin-left: 15px;">继续添加</el-button>
         </div>
       </div>
@@ -118,46 +138,103 @@
 import { initialWaste, initialWasteSource, initialWasteStorage } from "@/api/basic/initial";
 import { listWaste } from "@/api/business/waste";
 import { listWasteSource } from "@/api/business/wasteSource";
+import { listStorage } from "@/api/business/storage";
+import { addWarehouseRecord } from "@/api/business/warehouseRecord";
 
 export default {
   name: "Index",
   data() {
     return {
       list: [],
-      postData: {},
+      sourceList: [],
+      storageList: [],
+      type: {},
+      postData: {
+        type: null,
+        printType: '0',
+        unit: 'KG'
+      },
       nowPage: 'select',
       options: [],
       submitDialog: {
-        isOpen: false
+        isOpen: false,
+        isPost: false,
+        isSuccess: false
       }
     };
   },
   created() {
     this.getList()
+    this.getListWasteSource()
+    this.getListStorage()
     // this.initial()
   },
   methods: {
+    goSelect () {
+       this.nowPage = 'select'
+       this.submitDialog.isOpen = false
+    },
     setType (type) {
       this.nowPage = 'weigh'
+      this.type = type
     },
     initial () {
       initialWaste().then(response => {
         initialWasteSource().then(response => {
-          initialWasteStorage().then(response => {
-          })
         })
+      })
+      initialWasteStorage().then(response => {
       })
     },
     getList () {
       listWaste().then(response => {
         console.log(response)
+        this.list = response.rows
       })
+    },
+    getListWasteSource () {
       listWasteSource().then(response => {
         console.log(response)
+        this.sourceList = response.rows
+      })
+    },
+    getListStorage () {
+      listStorage().then(response => {
+        this.storageList = response.rows
       })
     },
     submitForm () {
+      // 入库记录 新增
+      if (!this.postData.storageId) {
+        this.$message.error('请选择贮存库');
+        return false
+      }
+      for (var idx in this.storageList) {
+        if (this.postData.storageId === this.storageList[idx].id) {
+          this.postData.storageName = this.storageList[idx].storageName
+        }
+      }
+      if (this.postData.type === null) {
+        this.$message.error('请选择去向');
+        return false
+      }
+      this.postData.wasteId = this.type.id
+      this.postData.wasteName = this.type.name
+      this.postData.wasteSourceId = 1
+      this.postData.wasteSourceName = '-'
+      this.postData.status = 1
+      this.postData.weight = 10
+
       this.submitDialog.isOpen = true
+      this.submitDialog.isPost = true
+      this.submitDialog.isSuccess = false
+      addWarehouseRecord(this.postData).then(response => {
+        console.log(response)
+        if (response.code === 200) {
+          this.submitDialog.isSuccess = true
+          this.submitDialog.isPost = false
+        }
+      })
     },
     goTarget(href) {
       window.open(href, "_blank");

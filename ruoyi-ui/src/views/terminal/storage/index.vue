@@ -12,16 +12,49 @@
             <div class="box-title mini-title ma-c">选择废物</div>
           </div>
 
+          <div class="mt-10">
+            <el-button @click="queryParams.wasteId = null" :type="queryParams.wasteId === null ? 'primary' : 'default'" round size="small" class="el-button el-button--small is-round w100">
+              全部废物
+            </el-button>
+          </div>
+          <div class="mt-15" v-for="(item, idx) in wasteList">
+            <el-button @click="queryParams.wasteId = item.id" :type="queryParams.wasteId === item.id ? 'primary' : 'default'" round size="small" class="el-button el-button--small is-round w100">
+              {{ item.name }} / {{ item.type }}
+            </el-button>
+          </div>
+
         </div>
         <div class="bl pl-15 w100">
           <el-table v-loading="loading" :data="WarehouseRecordList" @selection-change="handleSelectionChange" @row-click="onRowClick">
             <el-table-column type="selection" width="55" align="center" />
-            <el-table-column label="废物类别" align="center" prop="flag" />
-            <el-table-column label="废物代码" align="center" prop="flag" />
-            <el-table-column label="废物名称" align="center" prop="flag" />
-            <el-table-column label="产品设施" align="center" prop="flag" />
-            <el-table-column label="贮存设施" align="center" prop="flag" />
-            <el-table-column label="产生批次重量" align="center" prop="flag" />
+            <el-table-column label="废物类别" align="center">
+              <template slot-scope="scope">
+                <span v-for="(item, idx) in wasteList" v-if="item.id === scope.row.wasteId">
+                  {{ item.name }}
+                </span>
+              </template>
+            </el-table-column>
+            <el-table-column label="废物代码" align="center">
+              <template slot-scope="scope">
+                <span v-for="(item, idx) in wasteList" v-if="item.id === scope.row.wasteId">
+                  {{ item.bigNo }}
+                </span>
+              </template>
+            </el-table-column>
+            <el-table-column label="废物名称" align="center" class-name="small-padding fixed-width">
+              <template slot-scope="scope">
+                <span v-for="(item, idx) in wasteList" v-if="item.id === scope.row.wasteId">
+                  {{ item.type }}
+                </span>
+              </template>
+            </el-table-column>
+            <!-- <el-table-column label="产品设施" align="center" prop="flag" /> -->
+            <el-table-column label="贮存设施" align="center" prop="storageName" />
+            <el-table-column label="产生批次重量" align="center">
+              <template slot-scope="scope">
+                {{ scope.row.weight }}{{ scope.row.unit }}
+              </template>
+            </el-table-column>
             <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
               <template slot-scope="scope">
                 <el-button
@@ -52,20 +85,45 @@
               v-if="!multipleSelect"
               v-show="total>0"
               :total="total"
+              layout="sizes, prev, pager, next"
               :page.sync="queryParams.pageNum"
               :limit.sync="queryParams.pageSize"
               @pagination="getList"
           />
 
+          <div class="t-c p-20" style="margin-top: 30px;">
+            <el-button type="primary" class="big-button" @click="submitTypeForm">确 认 提 交</el-button>
+          </div>
+        </div>
       </div>
-    </div>
-  </el-card>
-</div>
+    </el-card>
+
+    <el-dialog title="数据修正" width="520px" :visible.sync="open" :show-close="false">
+      <div>
+
+        <div>
+          当前重量
+          <span style="color: #a7c4dd; font-weigh: 500;">{{ form.weight }}{{ form.unit }}</span>
+        </div>
+        <div class="mt-10">
+          <el-input v-model="postWeight" />
+        </div>
+
+
+        <div class="mt-15" style="text-align: right;">
+          <el-button @click="open = false">取消</el-button>
+          <el-button type="primary" @click="submitForm()" style="margin-left: 15px;">确定</el-button>
+        </div>
+      </div>
+    </el-dialog>
+
+  </div>
 </template>
 
 <script>
 import { Setting } from '@/components/Navbar'
-import { listWarehouseRecord, getWarehouseRecord, delWarehouseRecord, addWarehouseRecord, updateWarehouseRecord } from "@/api/business/warehouseRecord";
+import { listWaste } from "@/api/business/waste"
+import { listWarehouseRecord, getWarehouseRecord, delWarehouseRecord, addWarehouseRecord, updateWarehouseRecord, updateWarehouseRecordBatch } from "@/api/business/warehouseRecord";
 
 export default {
   name: "WarehouseRecord",
@@ -98,6 +156,7 @@ export default {
       showSearch: true,
       // 总条数
       total: 0,
+      wasteList: [],
       // 平台配置表格数据
       WarehouseRecordList: [],
       // 弹出层标题
@@ -108,12 +167,14 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        flag: null,
+        wasteId: null,
+        type: 1,
         content: null,
         defFlag: null,
       },
       // 表单参数
       form: {},
+      postWeight: null,
       // 表单校验
       rules: {
       },
@@ -121,9 +182,21 @@ export default {
     };
   },
   created() {
-    this.getList();
+    this.getListWaste()
+    this.getList()
+  },
+  watch: {
+    'queryParams.wasteId': function () {
+      this.getList()
+    }
   },
   methods: {
+    getListWaste () {
+      listWaste().then(response => {
+        console.log(response)
+        this.wasteList = response.rows
+      })
+    },
     /** 查询平台配置列表 */
     getList() {
       this.loading = true;
@@ -192,34 +265,40 @@ export default {
       this.reset();
       const id = row.id || this.ids
       getWarehouseRecord(id).then(response => {
-        response.data.content = JSON.parse(response.data.content)
         this.form = response.data;
+        this.postWeight = this.form.weight
         this.open = true;
         this.title = "修改平台配置";
       });
     },
+    submitTypeForm () {
+      var postData = []
+      for (var idx in this.ids) {
+        var item = {}
+        item.id = this.ids[idx]
+        item.type = 0
+        postData.push(item)
+      }
+
+      updateWarehouseRecordBatch(postData).then(response => {
+        this.$modal.msgSuccess("入库成功");
+        this.getList();
+      });
+    },
     /** 提交按钮 */
     submitForm() {
-      this.$refs["form"].validate(valid => {
-        if (valid) {
-          var postData = JSON.parse(JSON.stringify(this.form))
-          postData.content = JSON.stringify(postData.content)
+      // var postData = JSON.parse(JSON.stringify(this.form))
 
-          if (this.form.id != null) {
-            updateWarehouseRecord(postData).then(response => {
-              this.$modal.msgSuccess("修改成功");
-              this.open = false;
-              this.getList();
-            });
-          } else {
-            addWarehouseRecord(postData).then(response => {
-              this.$modal.msgSuccess("新增成功");
-              this.open = false;
-              this.getList();
-            });
-          }
-        }
-      });
+      if (this.form.id != null) {
+        var postData = {}
+        postData.id = this.form.id
+        postData.weight = this.postWeight
+        updateWarehouseRecord(postData).then(response => {
+          this.$modal.msgSuccess("修正成功");
+          this.open = false;
+          this.getList();
+        });
+      }
     },
     /** 删除按钮操作 */
     handleDelete(row) {
