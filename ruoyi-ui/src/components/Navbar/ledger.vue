@@ -1,5 +1,6 @@
 <template>
   <div>
+    <!-- 入库记录 / 出库记录 / 入库记录（状态是取消 status 前端自定义） -->
     <div class="d-f">
       <router-link to="/terminal/ledger" type="primary" round size="small" :class="'el-button terminal-button el-button--small is-round ' + (selected === 't1' ? 'el-button--primary' : '')">
         <div class="terminal-div">

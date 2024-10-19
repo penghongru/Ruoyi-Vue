@@ -12,9 +12,9 @@
         <div class="pr-15">
           <Ledger selected="t1" />
         </div>
-        <div class="pl-15 w100 mt-10">
+        <div class="w100 mt-15">
           <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-            <el-form-item label="包装查询" prop="flag">
+            <!-- <el-form-item label="包装查询" prop="flag">
               <el-select v-model="queryParams.type" placeholder="请选择包装查询" clearable>
                 <el-option
                   v-for="dict in dict.type.packaging_type"
@@ -23,14 +23,14 @@
                   :value="dict.value"
                 />
               </el-select>
-            </el-form-item>
+            </el-form-item> -->
             <el-form-item label="选择废物" prop="defFlag">
-              <el-select v-model="queryParams.jobGroup" placeholder="选择废物名称" clearable>
+              <el-select v-model="queryParams.wasteId" placeholder="选择废物名称" clearable>
                 <el-option
-                  v-for="dict in dict.type.packaging_type"
-                  :key="dict.value"
-                  :label="dict.label"
-                  :value="dict.value"
+                  v-for="waste in wasteList"
+                  :key="waste.id"
+                  :label="waste.name"
+                  :value="waste.id"
                 />
               </el-select>
             </el-form-item>
@@ -88,31 +88,51 @@
           </el-row>
 
           <el-table v-loading="loading" :data="WarehouseRecordList" @selection-change="handleSelectionChange" @row-click="onRowClick">
-            <el-table-column label="序号" align="center" prop="id" />
-            <el-table-column label="废物名称" align="center" prop="flag" />
-            <el-table-column label="废物类型" align="center" prop="flag" />
-            <el-table-column label="废物编码" align="center" prop="flag" />
-            <el-table-column label="废物类别" align="center" prop="flag" />
-            <el-table-column label="废物代码" align="center" prop="flag" />
-            <el-table-column label="废物重量" align="center" prop="flag" />
-            <el-table-column label="计量单位" align="center" prop="flag" />
+            <el-table-column label="序号" align="center" width="80" prop="id" />
+            <el-table-column label="废物类别" align="center">
+              <template slot-scope="scope">
+                <span v-for="(item, idx) in wasteList" v-if="item.id === scope.row.wasteId">
+                  {{ item.name }}
+                </span>
+              </template>
+            </el-table-column>
+            <el-table-column label="废物代码" align="center">
+              <template slot-scope="scope">
+                <span v-for="(item, idx) in wasteList" v-if="item.id === scope.row.wasteId">
+                  {{ item.bigNo }}
+                </span>
+              </template>
+            </el-table-column>
+            <el-table-column label="废物名称" align="center" class-name="small-padding fixed-width">
+              <template slot-scope="scope">
+                <span v-for="(item, idx) in wasteList" v-if="item.id === scope.row.wasteId">
+                  {{ item.type }}
+                </span>
+              </template>
+            </el-table-column>
+            <!-- <el-table-column label="产品设施" align="center" prop="flag" /> -->
+            <el-table-column label="贮存设施" align="center" prop="storageName" />
+            <el-table-column label="废物重量" align="center">
+              <template slot-scope="scope">
+                {{ scope.row.weight }}{{ scope.row.unit }}
+              </template>
+            </el-table-column>
 
-            <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+            <el-table-column label="操作" align="center" width="220" class-name="small-padding fixed-width">
               <template slot-scope="scope">
                 <el-button
-                    size="mini"
-                    type="text"
-                    icon="el-icon-edit"
+                  @click="clickCancel(scope.row)"
+                  size="mini"
+                  type="text"
                 >取消称重</el-button>
                 <el-button
-                    size="mini"
-                    type="text"
-                    icon="el-icon-delete"
+                  @click="clickInfo(scope.row)"
+                  size="mini"
+                  type="text"
                 >查看详情</el-button>
                 <el-button
-                    size="mini"
-                    type="text"
-                    icon="el-icon-delete"
+                  size="mini"
+                  type="text"
                 >标签补打</el-button>
               </template>
             </el-table-column>
@@ -128,13 +148,63 @@
               v-if="!multipleSelect"
               v-show="total>0"
               :total="total"
+              layout="sizes, prev, pager, next"
               :page.sync="queryParams.pageNum"
               :limit.sync="queryParams.pageSize"
               @pagination="getList"
           />
 
+          <el-dialog title="详情" :visible.sync="open" width="780px" append-to-body>
+
+            <table class="kk-table w100">
+              <tr>
+                <th style="width: 110px;">序号</th>
+                <td style="width: 260px;">{{ form.id }}</td>
+                <th style="width: 110px;"></th>
+                <td style="width: 260px;"></td>
+              </tr>
+              <tr>
+                <th>废物类别</th>
+                <td>
+                  <span v-for="(item, idx) in wasteList" v-if="item.id === form.wasteId">
+                    {{ item.name }}
+                  </span>
+                </td>
+                <th>废物代码</th>
+                <td>
+                  <span v-for="(item, idx) in wasteList" v-if="item.id === form.wasteId">
+                    {{ item.bigNo }}
+                  </span>
+                </td>
+              </tr>
+              <tr>
+                <th>废物名称</th>
+                <td>
+                  <span v-for="(item, idx) in wasteList" v-if="item.id === form.wasteId">
+                    {{ item.type }}
+                  </span>
+                </td>
+                <th>贮存设施</th>
+                <td>
+                  {{ form.storageName }}
+                </td>
+              </tr>
+              <tr>
+                <th>废物重量</th>
+                <td>
+                  {{ form.weight }}
+                  {{ form.unit }}
+                </td>
+                <th></th>
+                <td>
+                </td>
+              </tr>
+            </table>
+
+          </el-dialog>
+
           <!-- 添加或修改平台配置对话框 -->
-          <el-dialog :title="title" :visible.sync="open" width="680px" append-to-body>
+          <el-dialog :title="title" width="680px" append-to-body>
             <el-form ref="form" :model="form" :rules="rules" label-width="120px">
               <el-row :gutter="20">
                 <el-col :span="24">
@@ -205,6 +275,7 @@
 
 <script>
 import { Ledger } from '@/components/Navbar'
+import { listWaste } from "@/api/business/waste"
 import { listWarehouseRecord, getWarehouseRecord, delWarehouseRecord, addWarehouseRecord, updateWarehouseRecord } from "@/api/business/warehouseRecord";
 
 export default {
@@ -239,6 +310,7 @@ export default {
       showSearch: true,
       // 总条数
       total: 0,
+      wasteList: [],
       // 平台配置表格数据
       WarehouseRecordList: [],
       // 弹出层标题
@@ -249,7 +321,8 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        flag: null,
+        // type: 0,
+        status: 1,
         content: null,
         defFlag: null,
       },
@@ -262,9 +335,16 @@ export default {
     };
   },
   created() {
+    this.getListWaste()
     this.getList();
   },
   methods: {
+    getListWaste () {
+      listWaste().then(response => {
+        console.log(response)
+        this.wasteList = response.rows
+      })
+    },
     /** 查询平台配置列表 */
     getList() {
       this.loading = true;
@@ -328,12 +408,28 @@ export default {
       this.open = true;
       this.title = "添加平台配置";
     },
+    clickInfo(row) {
+      this.reset();
+      const id = row.id || this.ids
+      getWarehouseRecord(id).then(response => {
+        this.form = response.data;
+        this.open = true;
+      });
+    },
+    clickCancel(row) {
+      var postData = {}
+      postData.id = row.id
+      postData.status = 0
+      updateWarehouseRecord(postData).then(response => {
+        this.$modal.msgSuccess("取消成功");
+        this.getList();
+      });
+    },
     /** 修改按钮操作 */
     handleUpdate(row) {
       this.reset();
       const id = row.id || this.ids
       getWarehouseRecord(id).then(response => {
-        response.data.content = JSON.parse(response.data.content)
         this.form = response.data;
         this.open = true;
         this.title = "修改平台配置";

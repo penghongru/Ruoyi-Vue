@@ -475,3 +475,20 @@ aside {
   color: #89b3f2db !important;
   background-color: #10446f !important;
 }
+
+.el-pagination .el-pagination__total, .el-pagination .el-pagination__jump {
+  color: #fff !important;
+}
+
+.el-checkbox {
+  transform: scale(1.6);
+}
+
+.kk-table {
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+.kk-table th, .kk-table td {
+  padding: 10px;
+  border: 1px solid #a7c4dd !important;
+}
