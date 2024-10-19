@@ -1,6 +1,7 @@
 package com.ruoyi.business.mapper;
 
 import com.ruoyi.business.domain.WarehouseRecord;
+import org.apache.ibatis.annotations.MapKey;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.Date;
@@ -62,11 +63,15 @@ public interface WarehouseRecordMapper {
      */
     int deleteWarehouseRecordByIds(Long[] ids);
 
-    Map<String, Object> realTimeStorage();
+    @MapKey("waste_id")
+    List<Map<String, Object>> realTimeStorage();
 
+    @MapKey("waste_id")
     List<Map<String, Object>> sumGenerate(@Param("start") Date start, @Param("end") Date end);
 
+    @MapKey("waste_id")
     List<Map<String, Object>> sumWarehouse(@Param("start") Date start, @Param("end") Date end);
 
+    @MapKey("waste_id")
     List<Map<String, Object>> sumStorage(@Param("start") Date start, @Param("end") Date end);
 }

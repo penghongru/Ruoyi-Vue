@@ -9,6 +9,7 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.List;
 import java.util.Map;
 
 @Service
@@ -19,7 +20,7 @@ public class DashboardService {
     private IOutboundRecordService outboundRecordService;
 
 
-    public Map<String, Object> realtimeStorage() {
+    public List<Map<String, Object>> realtimeStorage() {
         return warehouseRecordService.realTimeStorage();
     }
 
@@ -61,11 +62,43 @@ public class DashboardService {
             start = DateUtils.parseDate(firstDayOfYear, "yyyy-MM-dd hh:mm:ss");
             end = DateUtils.parseDate(lastDayOfYear, "yyyy-MM-dd hh:mm:ss");
         }
+        double totalGenerate = 0.0;
+        List<Map<String, Object>> generates = warehouseRecordService.sumGenerate(start, end);
+        for (Map<String, Object> generate : generates) {
+            totalGenerate += Double.parseDouble(String.valueOf(generate.get("weight")));
+        }
+        double totalWarehouse = 0.0;
+        List<Map<String, Object>> warehouses = warehouseRecordService.sumWarehouse(start, end);
+        for (Map<String, Object> warehouse : warehouses) {
+            totalWarehouse += Double.parseDouble(String.valueOf(warehouse.get("weight")));
+        }
+        double totalStorage = 0.0;
+        List<Map<String, Object>> storages = warehouseRecordService.sumStorage(start, end);
+        for (Map<String, Object> storage : storages) {
+            totalStorage += Double.parseDouble(String.valueOf(storage.get("weight")));
+        }
+        double totalOutbound = 0.0;
+        List<Map<String, Object>> outbounds = outboundRecordService.sumOutBound(start, end);
+        for (Map<String, Object> outbound : outbounds) {
+            totalOutbound += Double.parseDouble(String.valueOf(outbound.get("weight")));
+        }
         return ImmutableMap.of(
-                "generate", warehouseRecordService.sumGenerate(start, end),
-                "warehouse", warehouseRecordService.sumWarehouse(start, end),
-                "storage", warehouseRecordService.sumStorage(start, end),
-                "outbound", outboundRecordService.sumOutBound(start, end)
+                "generate", ImmutableMap.of(
+                        "list",generates,
+                        "total",totalGenerate
+                ),
+                "warehouse", ImmutableMap.of(
+                        "list",warehouses,
+                        "total",totalWarehouse
+                ),
+                "storage", ImmutableMap.of(
+                        "list",storages,
+                        "total",totalStorage
+                ),
+                "outbound", ImmutableMap.of(
+                        "list",outbounds,
+                        "total",totalOutbound
+                )
         );
     }
 }

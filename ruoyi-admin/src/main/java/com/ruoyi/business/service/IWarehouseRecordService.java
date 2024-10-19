@@ -79,7 +79,7 @@ public interface IWarehouseRecordService {
      */
     int deleteWarehouseRecordById(Long id);
 
-    Map<String, Object> realTimeStorage();
+    List<Map<String, Object>> realTimeStorage();
 
     List<Map<String,Object>> sumGenerate( Date start, Date end);
 

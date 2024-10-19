@@ -116,7 +116,7 @@ public class WarehouseRecordServiceImpl implements IWarehouseRecordService {
     }
 
     @Override
-    public Map<String, Object> realTimeStorage() {
+    public List<Map<String, Object>> realTimeStorage() {
         return warehouseRecordMapper.realTimeStorage();
     }
 
