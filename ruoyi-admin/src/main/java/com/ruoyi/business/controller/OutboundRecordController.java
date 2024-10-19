@@ -28,7 +28,7 @@ import com.ruoyi.common.core.page.TableDataInfo;
 
 /**
  * 出库记录Controller
- * 
+ *
  * @author hongru
  * @date 2024-10-19
  */
@@ -38,6 +38,13 @@ import com.ruoyi.common.core.page.TableDataInfo;
 public class OutboundRecordController extends BaseController {
     @Resource
     private IOutboundRecordService outboundRecordService;
+
+    @ApiOperation("检查入库记录是否已出库")
+    @GetMapping("/check/exist/{recordId}")
+    public AjaxResult checkOutboundRecordUnique(@PathVariable("recordId") Long recordId) {
+        return AjaxResult.success(outboundRecordService.checkRecord(recordId));
+    }
+
 
     @ApiOperation("查询出库记录列表")
     @PreAuthorize("@ss.hasPermi('business:outbound_record:list')")

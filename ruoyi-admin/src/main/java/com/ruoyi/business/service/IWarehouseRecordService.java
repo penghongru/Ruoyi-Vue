@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.ruoyi.business.domain.WarehouseRecord;
+import com.ruoyi.business.domain.WarehouseRecordWrapper;
 import org.apache.ibatis.annotations.Param;
 
 /**
@@ -20,7 +21,7 @@ public interface IWarehouseRecordService {
      * @param id 入库记录主键
      * @return 入库记录
      */
-    WarehouseRecord selectWarehouseRecordById(Long id);
+    WarehouseRecordWrapper selectWarehouseRecordById(Long id);
 
     /**
      * 查询入库记录列表

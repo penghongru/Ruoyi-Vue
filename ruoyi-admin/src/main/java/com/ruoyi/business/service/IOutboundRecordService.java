@@ -78,4 +78,6 @@ public interface IOutboundRecordService {
     int deleteOutboundRecordById(Long id);
 
     List<Map<String,Object>> sumOutBound(Date start, Date end);
+
+    String checkRecord(Long recordId);
 }

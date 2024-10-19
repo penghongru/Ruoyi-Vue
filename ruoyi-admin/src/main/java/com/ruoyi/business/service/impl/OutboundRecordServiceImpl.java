@@ -1,18 +1,18 @@
 package com.ruoyi.business.service.impl;
 
-import java.util.Collections;
+import com.ruoyi.business.domain.OutboundRecord;
+import com.ruoyi.business.mapper.OutboundRecordMapper;
+import com.ruoyi.business.mapper.WarehouseRecordMapper;
+import com.ruoyi.business.service.IOutboundRecordService;
+import com.ruoyi.common.exception.ServiceException;
+import com.ruoyi.common.utils.StreamUtil;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import javax.annotation.Resource;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
-
-import org.springframework.stereotype.Service;
-import com.ruoyi.common.utils.StreamUtil;
-import com.ruoyi.business.mapper.OutboundRecordMapper;
-import com.ruoyi.business.domain.OutboundRecord;
-import com.ruoyi.business.service.IOutboundRecordService;
-
-import javax.annotation.Resource;
-import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 出库记录Service业务层处理
@@ -24,6 +24,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class OutboundRecordServiceImpl implements IOutboundRecordService {
     @Resource
     private OutboundRecordMapper outboundRecordMapper;
+    @Resource
+    private WarehouseRecordMapper warehouseRecordMapper;
 
     /**
      * 查询出库记录
@@ -55,6 +57,12 @@ public class OutboundRecordServiceImpl implements IOutboundRecordService {
      */
     @Override
     public int insertOutboundRecord(OutboundRecord outboundRecord) {
+        OutboundRecord query = new OutboundRecord();
+        query.setRecordId(outboundRecord.getRecordId());
+        List<OutboundRecord> outboundRecords = outboundRecordMapper.selectOutboundRecordList(query);
+        if (outboundRecords != null && !outboundRecords.isEmpty()) {
+            throw new ServiceException("该入库记录已出库");
+        }
         return outboundRecordMapper.insertOutboundRecord(outboundRecord);
     }
 
@@ -110,5 +118,16 @@ public class OutboundRecordServiceImpl implements IOutboundRecordService {
     @Override
     public List<Map<String, Object>> sumOutBound(Date start, Date end) {
         return outboundRecordMapper.sumOutBound(start, end);
+    }
+
+    @Override
+    public String checkRecord(Long recordId) {
+        OutboundRecord query = new OutboundRecord();
+        query.setRecordId(recordId);
+        List<OutboundRecord> outboundRecords = outboundRecordMapper.selectOutboundRecordList(query);
+        if (outboundRecords != null && !outboundRecords.isEmpty()) {
+            return "exist";
+        }
+        return "none";
     }
 }

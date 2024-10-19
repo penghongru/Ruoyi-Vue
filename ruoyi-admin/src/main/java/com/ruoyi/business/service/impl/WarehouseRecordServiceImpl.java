@@ -1,6 +1,9 @@
 package com.ruoyi.business.service.impl;
 
+import com.ruoyi.business.domain.OutboundRecord;
 import com.ruoyi.business.domain.WarehouseRecord;
+import com.ruoyi.business.domain.WarehouseRecordWrapper;
+import com.ruoyi.business.mapper.OutboundRecordMapper;
 import com.ruoyi.business.mapper.WarehouseRecordMapper;
 import com.ruoyi.business.service.IWarehouseRecordService;
 import com.ruoyi.common.utils.StreamUtil;
@@ -22,6 +25,8 @@ import java.util.Map;
 public class WarehouseRecordServiceImpl implements IWarehouseRecordService {
     @Resource
     private WarehouseRecordMapper warehouseRecordMapper;
+    @Resource
+    private OutboundRecordMapper outboundRecordMapper;
 
     /**
      * 查询入库记录
@@ -30,8 +35,13 @@ public class WarehouseRecordServiceImpl implements IWarehouseRecordService {
      * @return 入库记录
      */
     @Override
-    public WarehouseRecord selectWarehouseRecordById(Long id) {
-        return warehouseRecordMapper.selectWarehouseRecordById(id);
+    public WarehouseRecordWrapper selectWarehouseRecordById(Long id) {
+        WarehouseRecordWrapper wrapper = new WarehouseRecordWrapper(warehouseRecordMapper.selectWarehouseRecordById(id));
+        OutboundRecord query = new OutboundRecord();
+        query.setRecordId(wrapper.getId());
+        List<OutboundRecord> outboundRecords = outboundRecordMapper.selectOutboundRecordList(query);
+        wrapper.setOutbound(outboundRecords != null && !outboundRecords.isEmpty());
+        return wrapper;
     }
 
     /**
