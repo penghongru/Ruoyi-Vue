@@ -426,11 +426,11 @@ public class InitialService {
         for (Object waste : data) {
             JSONObject from = JSONObject.from(waste);
             Storage item = new Storage();
-            item.setStorageName(from.getString("SCSSMC"));
-            item.setFacilityCode(from.getString("SCSSBH"));
-            item.setAbility(from.getString("SCNL"));
-            item.setBigDealMethod(from.getString("LYCZFSXL"));
-            item.setLittleDealMethod(from.getString("LYCZFSDL"));
+            item.setStorageName(from.getString("scssmc"));
+            item.setFacilityCode(from.getString("scssbh"));
+            item.setAbility(from.getString("scnl"));
+            item.setBigDealMethod(from.getString("lyczfsxl"));
+            item.setLittleDealMethod(from.getString("lyczfsdl"));
             item.setFlag("广东");
             item.setPlatformInfo(JSONObject.toJSONString(from));
             storages.add(item);

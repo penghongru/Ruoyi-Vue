@@ -39,7 +39,7 @@ create table hw_warehouse_record
     storage_name      varchar(64) not null comment '贮存设备名称',
     waste_source_id   bigint(20)  not null comment '产废源编号',
     waste_source_name varchar(64) not null comment '产废源名称',
-    generate_date     datetime    not null comment '产生时间',
+    generate_date     datetime    not null default now() comment '产生时间',
     print_type        varchar(64) not null comment '标签打印配置',
     type              varchar(64) not null comment '入库类型: 0-立即入库;1-稍后入库',
     status            varchar(64) not null comment '状态',

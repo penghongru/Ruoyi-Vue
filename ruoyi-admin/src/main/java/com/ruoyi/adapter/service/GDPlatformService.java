@@ -300,12 +300,8 @@ public class GDPlatformService {
             body.put("cssj", DateUtils.getDate());
             body.put("csl", warehouseRecord.getWeight().toString());
             body.put("jldw", "吨");
-            WasteSource wasteSource = wasteSourceService.selectWasteSourceById(warehouseRecord.getWasteSourceId());
-            if (wasteSource == null) {
-                throw new ServiceException("产废源不存在");
-            }
-            body.put("csssbm", wasteSource.getFacilityCode());
-            body.put("scssmc", wasteSource.getFacilityName());
+            body.put("csssbm", "MF0011");
+            body.put("scssmc", "龙门清洗线");
             body.put("rqbzlx", waste.getContainerType());
             body.put("rqbzcz", waste.getContainerMaterial());
             body.put("rqbzgg", waste.getContainerSize());
