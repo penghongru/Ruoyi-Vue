@@ -1,16 +1,21 @@
 package com.ruoyi.adapter.service;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.alibaba.fastjson2.TypeReference;
-import com.google.common.collect.ImmutableMap;
 import com.mashape.unirest.http.HttpResponse;
 import com.mashape.unirest.http.Unirest;
 import com.mashape.unirest.http.exceptions.UnirestException;
 import com.ruoyi.adapter.domail.jz.GatherListQuery;
-import com.ruoyi.adapter.domail.jz.ReportBody;
 import com.ruoyi.business.basic.domain.HwPlatformConfig;
 import com.ruoyi.business.basic.service.IHwPlatformConfigService;
+import com.ruoyi.business.domain.Storage;
+import com.ruoyi.business.domain.WarehouseRecord;
+import com.ruoyi.business.domain.Waste;
+import com.ruoyi.business.domain.WasteSource;
+import com.ruoyi.business.service.IStorageService;
+import com.ruoyi.business.service.IWasteService;
+import com.ruoyi.business.service.IWasteSourceService;
 import com.ruoyi.common.exception.ServiceException;
+import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.sign.Md5Utils;
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -20,6 +25,7 @@ import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.TreeMap;
 
 @Service
@@ -28,6 +34,12 @@ public class JZPlatformService {
 
     @Resource
     private IHwPlatformConfigService hwPlatformConfigService;
+    @Resource
+    private IWasteService wasteService;
+    @Resource
+    private IStorageService storageService;
+    @Resource
+    private IWasteSourceService wasteSourceService;
 
     private String tpOpenId;
     private String tpwUserName;
@@ -67,9 +79,10 @@ public class JZPlatformService {
 
     /**
      * 过企业申报的当年产废计划或产废台账获取企业产废废物代码数组
+     *
      * @return
      */
-    public Object dangerList() {
+    public String getWasteList() {
         HttpResponse<String> response = null;
         try {
             TreeMap<String, String> body = new TreeMap<>();
@@ -88,12 +101,35 @@ public class JZPlatformService {
 
     /**
      * 称重上报
+     *
      * @param data
      * @return
      */
-    public Object weightReport(ReportBody data) {
-        TreeMap<String, String> body = JSONObject.parseObject(JSONObject.toJSONString(data), new TypeReference<TreeMap<String, String>>() {
-        });
+    public void weightReport(WarehouseRecord data) {
+        TreeMap<String, String> body = new TreeMap<>();
+        Waste waste = wasteService.selectWasteById(data.getWasteId());
+        if (waste == null) {
+            throw new ServiceException("废物不存在");
+        }
+        body.put("wlpgId", waste.getLedgerId());
+        body.put("wlprQx", "1");
+        body.put("wlprShape", waste.getPattern());
+        body.put("wlprProduce", Optional.of(data).map(WarehouseRecord::getWeight).map(String::valueOf).orElse(""));
+        body.put("wlprPackNum", "1");
+        Storage storage = storageService.selectStorageById(data.getStorageId());
+        if (storage == null) {
+            throw new ServiceException("贮存设施不存在");
+        }
+        body.put("wlprPackType", storage.getStorageType());
+        body.put("wlprRqbzbm", storage.getFacilityCode());
+        WasteSource wasteSource = wasteSourceService.selectWasteSourceById(data.getWasteSourceId());
+        if (wasteSource == null) {
+            throw new ServiceException("产废源不存在");
+        }
+        body.put("facilitiesId", wasteSource.getPlatformId());
+        body.put("departmentId", data.getDeptPartId());
+        body.put("wldbEndFrom", "3");
+        body.put("wlprCreator", SecurityUtils.getUsername());
         Map<String, String> headers = generateHeader(body);
         Unirest.setTimeouts(0, 0);
         HttpResponse<String> response = null;
@@ -102,14 +138,41 @@ public class JZPlatformService {
                     .headers(headers)
                     .body(JSONObject.toJSONString(body))
                     .asString();
+            data.setUploadInfo(response.getBody());
         } catch (UnirestException e) {
             throw new ServiceException("称重上报失败");
         }
-        return response.getBody();
+    }
+
+
+
+    public void cancelWeight(WarehouseRecord data) {
+        TreeMap<String, String> body = new TreeMap<>();
+        String uploadInfo = data.getUploadInfo();
+        JSONObject jsonObject = JSONObject.parseObject(uploadInfo);
+        JSONObject val = jsonObject.getJSONObject("data");
+        String id = val.getString("id");
+        body.put("id", id);
+        body.put("wlprZxyy", "终端注销");
+        body.put("wlprCreator", SecurityUtils.getUsername());
+        body.put("bciId", getBciId());
+        Map<String, String> headers = generateHeader(body);
+        Unirest.setTimeouts(0, 0);
+        HttpResponse<String> response = null;
+        try {
+            response = Unirest.post(urlMap.get("cancelWeight"))
+                    .headers(headers)
+                    .body(JSONObject.toJSONString(body))
+                    .asString();
+        } catch (UnirestException e) {
+            throw new ServiceException("取消称重失败");
+        }
+
     }
 
     /**
      * 查询产生台账列表
+     *
      * @return
      * @throws UnirestException
      */
@@ -133,9 +196,10 @@ public class JZPlatformService {
 
     /**
      * 获取本企业当年管理计划获取申报的贮存设施数组
+     *
      * @return
      */
-    public Object getStorageInfo() {
+    public String getStorageInfo() {
         Unirest.setTimeouts(0, 0);
         HttpResponse<String> response = null;
         try {
@@ -154,9 +218,10 @@ public class JZPlatformService {
 
     /**
      * 获取本企业当年管理计划申报的产废设施数组
+     *
      * @return
      */
-    public Object getFacilitiesInfo() {
+    public String getFacilitiesInfo() {
         Unirest.setTimeouts(0, 0);
         HttpResponse<String> response = null;
         try {
@@ -175,6 +240,7 @@ public class JZPlatformService {
 
     /**
      * 查询企业信息
+     *
      * @return
      */
     public String getEnter() {
@@ -208,7 +274,7 @@ public class JZPlatformService {
 
     private Map<String, String> generateHeader(TreeMap<String, String> data) {
         String timestamp = String.valueOf(System.currentTimeMillis());
-        String randomNumber = String.valueOf((int)(Math.random() * 10000000));
+        String randomNumber = String.valueOf((int) (Math.random() * 10000000));
         String signature = Md5Utils.hash("timestamp=" + timestamp + "&" +
                 "randomNumber=" + randomNumber + "&" +
                 "data=" + JSONObject.toJSONString(data)).toUpperCase();
@@ -227,5 +293,4 @@ public class JZPlatformService {
     public void setUrlMap(Map<String, String> urlMap) {
         this.urlMap = urlMap;
     }
-
 }

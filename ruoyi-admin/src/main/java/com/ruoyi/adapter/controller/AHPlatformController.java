@@ -19,25 +19,6 @@ public class AHPlatformController {
     private AHPlatformService ahPlatformService;
 
 
-    @ApiOperation("打印标签")
-    @GetMapping("/label/print")
-    public AjaxResult printLabel() {
-        return AjaxResult.success(ahPlatformService.printLabel());
-    }
-
-    @ApiOperation("取消称重")
-    @PostMapping("/weight/cancel")
-    public AjaxResult cancelWeight() {
-        return AjaxResult.success(ahPlatformService.cancelWeight());
-    }
-
-    @ApiOperation("上报称重信息")
-    @PostMapping("/weight/report")
-    public AjaxResult reportWeight() {
-        return AjaxResult.success(ahPlatformService.reportWeight());
-    }
-
-
     @ApiOperation("刷新平台配置")
     @GetMapping("/refresh")
     public AjaxResult refreshConfig() {

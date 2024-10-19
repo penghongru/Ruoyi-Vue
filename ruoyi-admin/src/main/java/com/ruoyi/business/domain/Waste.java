@@ -9,9 +9,9 @@ import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
  * 危废对象 hw_waste
- * 
+ *
  * @author hongru
- * @date 2024-10-01
+ * @date 2024-10-11
  */
 @ApiModel(value = "危废")
 public class Waste extends BaseEntity {
@@ -20,17 +20,73 @@ public class Waste extends BaseEntity {
     @ApiModelProperty(value = "编号")
     private Long id;
 
+    @Excel(name = "产废设施id-江西,湖南,安徽平台")
+    @ApiModelProperty(value = "产废设施id-江西,湖南,安徽平台")
+    private String platformId;
+
     @Excel(name = "名称")
     @ApiModelProperty(value = "名称")
     private String name;
 
-    @Excel(name = "编码")
-    @ApiModelProperty(value = "编码")
-    private String no;
+    @Excel(name = "大类编码")
+    @ApiModelProperty(value = "大类编码")
+    private String bigNo;
 
-    @Excel(name = "标签")
-    @ApiModelProperty(value = "标签")
-    private String tag;
+    @Excel(name = "小类编码")
+    @ApiModelProperty(value = "小类编码")
+    private String littleNo;
+
+    @Excel(name = "有害物质名称")
+    @ApiModelProperty(value = "有害物质名称")
+    private String dangerous;
+
+    @Excel(name = "危险特性")
+    @ApiModelProperty(value = "危险特性")
+    private String dangerFeature;
+
+    @Excel(name = "计划id-浙江平台")
+    @ApiModelProperty(value = "计划id-浙江平台")
+    private String planId;
+
+    @Excel(name = "台账汇总id-浙江平台")
+    @ApiModelProperty(value = "台账汇总id-浙江平台")
+    private String ledgerId;
+
+    @Excel(name = "物理形态-广东,江西,湖南,安徽平台")
+    @ApiModelProperty(value = "物理形态-广东,江西,湖南,安徽平台")
+    private String pattern;
+
+    @Excel(name = "危废类型-江西,湖南,安徽平台")
+    @ApiModelProperty(value = "危废类型-江西,湖南,安徽平台")
+    private String type;
+
+    @Excel(name = "计量单位-江西,湖南,安徽平台")
+    @ApiModelProperty(value = "计量单位-江西,湖南,安徽平台")
+    private String unit;
+
+    @Excel(name = "主要成分-江西,湖南,安徽平台")
+    @ApiModelProperty(value = "主要成分-江西,湖南,安徽平台")
+    private String mainComponents;
+
+    @Excel(name = "危险情况-江西,湖南,安徽平台")
+    @ApiModelProperty(value = "危险情况-江西,湖南,安徽平台")
+    private String dangerSituation;
+
+    @Excel(name = "注意事项-江西,湖南,安徽平台")
+    @ApiModelProperty(value = "注意事项-江西,湖南,安徽平台")
+    private String emergencyMeasure;
+
+    @Excel(name = "容器类型-江西,湖南,安徽平台")
+    @ApiModelProperty(value = "容器类型-江西,湖南,安徽平台")
+    private String containerType;
+
+    @Excel(name = "容器材质-江西,湖南,安徽平台")
+    @ApiModelProperty(value = "容器材质-江西,湖南,安徽平台")
+    private String containerMaterial;
+
+    @Excel(name = "容器容量-江西,湖南,安徽平台")
+    @ApiModelProperty(value = "容器容量-江西,湖南,安徽平台")
+    private String containerSize;
 
     @Excel(name = "平台标识")
     @ApiModelProperty(value = "平台标识")
@@ -47,6 +103,13 @@ public class Waste extends BaseEntity {
     public Long getId() {
         return id;
     }
+    public void setPlatformId(String platformId) {
+        this.platformId = platformId;
+    }
+
+    public String getPlatformId() {
+        return platformId;
+    }
     public void setName(String name) {
         this.name = name;
     }
@@ -54,19 +117,110 @@ public class Waste extends BaseEntity {
     public String getName() {
         return name;
     }
-    public void setNo(String no) {
-        this.no = no;
+    public void setBigNo(String bigNo) {
+        this.bigNo = bigNo;
     }
 
-    public String getNo() {
-        return no;
+    public String getBigNo() {
+        return bigNo;
     }
-    public void setTag(String tag) {
-        this.tag = tag;
+    public void setLittleNo(String littleNo) {
+        this.littleNo = littleNo;
     }
 
-    public String getTag() {
-        return tag;
+    public String getLittleNo() {
+        return littleNo;
+    }
+    public void setDangerous(String dangerous) {
+        this.dangerous = dangerous;
+    }
+
+    public String getDangerous() {
+        return dangerous;
+    }
+    public void setDangerFeature(String dangerFeature) {
+        this.dangerFeature = dangerFeature;
+    }
+
+    public String getDangerFeature() {
+        return dangerFeature;
+    }
+    public void setPlanId(String planId) {
+        this.planId = planId;
+    }
+
+    public String getPlanId() {
+        return planId;
+    }
+    public void setLedgerId(String ledgerId) {
+        this.ledgerId = ledgerId;
+    }
+
+    public String getLedgerId() {
+        return ledgerId;
+    }
+    public void setPattern(String pattern) {
+        this.pattern = pattern;
+    }
+
+    public String getPattern() {
+        return pattern;
+    }
+    public void setType(String type) {
+        this.type = type;
+    }
+
+    public String getType() {
+        return type;
+    }
+    public void setUnit(String unit) {
+        this.unit = unit;
+    }
+
+    public String getUnit() {
+        return unit;
+    }
+    public void setMainComponents(String mainComponents) {
+        this.mainComponents = mainComponents;
+    }
+
+    public String getMainComponents() {
+        return mainComponents;
+    }
+    public void setDangerSituation(String dangerSituation) {
+        this.dangerSituation = dangerSituation;
+    }
+
+    public String getDangerSituation() {
+        return dangerSituation;
+    }
+    public void setEmergencyMeasure(String emergencyMeasure) {
+        this.emergencyMeasure = emergencyMeasure;
+    }
+
+    public String getEmergencyMeasure() {
+        return emergencyMeasure;
+    }
+    public void setContainerType(String containerType) {
+        this.containerType = containerType;
+    }
+
+    public String getContainerType() {
+        return containerType;
+    }
+    public void setContainerMaterial(String containerMaterial) {
+        this.containerMaterial = containerMaterial;
+    }
+
+    public String getContainerMaterial() {
+        return containerMaterial;
+    }
+    public void setContainerSize(String containerSize) {
+        this.containerSize = containerSize;
+    }
+
+    public String getContainerSize() {
+        return containerSize;
     }
     public void setFlag(String flag) {
         this.flag = flag;
@@ -86,16 +240,30 @@ public class Waste extends BaseEntity {
     @Override
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
-            .append("id", getId())
-            .append("name", getName())
-            .append("no", getNo())
-            .append("tag", getTag())
-            .append("flag", getFlag())
-            .append("platformInfo", getPlatformInfo())
-            .append("createBy", getCreateBy())
-            .append("createTime", getCreateTime())
-            .append("updateBy", getUpdateBy())
-            .append("updateTime", getUpdateTime())
-            .toString();
+                .append("id", getId())
+                .append("platformId", getPlatformId())
+                .append("name", getName())
+                .append("bigNo", getBigNo())
+                .append("littleNo", getLittleNo())
+                .append("dangerous", getDangerous())
+                .append("dangerFeature", getDangerFeature())
+                .append("planId", getPlanId())
+                .append("ledgerId", getLedgerId())
+                .append("pattern", getPattern())
+                .append("type", getType())
+                .append("unit", getUnit())
+                .append("mainComponents", getMainComponents())
+                .append("dangerSituation", getDangerSituation())
+                .append("emergencyMeasure", getEmergencyMeasure())
+                .append("containerType", getContainerType())
+                .append("containerMaterial", getContainerMaterial())
+                .append("containerSize", getContainerSize())
+                .append("flag", getFlag())
+                .append("platformInfo", getPlatformInfo())
+                .append("createBy", getCreateBy())
+                .append("createTime", getCreateTime())
+                .append("updateBy", getUpdateBy())
+                .append("updateTime", getUpdateTime())
+                .toString();
     }
 }

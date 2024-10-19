@@ -18,26 +18,6 @@ public class HNPlatformController {
     @Resource
     private HNPlatformService hnPlatformService;
 
-
-    @ApiOperation("打印标签")
-    @GetMapping("/label/print")
-    public AjaxResult printLabel() {
-        return AjaxResult.success(hnPlatformService.printLabel());
-    }
-
-    @ApiOperation("取消称重")
-    @PostMapping("/weight/cancel")
-    public AjaxResult cancelWeight() {
-        return AjaxResult.success(hnPlatformService.cancelWeight());
-    }
-
-    @ApiOperation("上报称重信息")
-    @PostMapping("/weight/report")
-    public AjaxResult reportWeight() {
-        return AjaxResult.success(hnPlatformService.reportWeight());
-    }
-
-
     @ApiOperation("刷新平台配置")
     @GetMapping("/refresh")
     public AjaxResult refreshConfig() {

@@ -8,7 +8,15 @@ import com.mashape.unirest.http.exceptions.UnirestException;
 import com.ruoyi.adapter.encrypt.TestEncrypt;
 import com.ruoyi.business.basic.domain.HwPlatformConfig;
 import com.ruoyi.business.basic.service.IHwPlatformConfigService;
+import com.ruoyi.business.domain.Storage;
+import com.ruoyi.business.domain.WarehouseRecord;
+import com.ruoyi.business.domain.Waste;
+import com.ruoyi.business.domain.WasteSource;
+import com.ruoyi.business.service.IStorageService;
+import com.ruoyi.business.service.IWasteService;
+import com.ruoyi.business.service.IWasteSourceService;
 import com.ruoyi.common.exception.ServiceException;
+import com.ruoyi.common.utils.DateUtils;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Service;
 
@@ -23,6 +31,12 @@ public class HNPlatformService {
 
     @Resource
     private IHwPlatformConfigService hwPlatformConfigService;
+    @Resource
+    private IWasteService wasteService;
+    @Resource
+    private IWasteSourceService wasteSourceService;
+    @Resource
+    private IStorageService storageService;
 
     private TestEncrypt encrypt = new TestEncrypt();
 
@@ -35,7 +49,7 @@ public class HNPlatformService {
      * 产废设施信息查询接口
      * @return
      */
-    public Object facilityList() {
+    public String facilityList() {
         HttpResponse<String> response = null;
         try {
             Map<String,String> body = new HashMap<>();
@@ -54,7 +68,7 @@ public class HNPlatformService {
      * 贮存设施信息查询接口
      * @return
      */
-    public Object storageList() {
+    public String storageList() {
         HttpResponse<String> response = null;
         try {
             Map<String,String> body = new HashMap<>();
@@ -73,7 +87,7 @@ public class HNPlatformService {
      * 危废信息查询接口
      * @return
      */
-    public Object wasteList() {
+    public String wasteList() {
         HttpResponse<String> response = null;
         try {
             Map<String,String> body = new HashMap<>();
@@ -92,14 +106,17 @@ public class HNPlatformService {
      * 数字化标签打印接口
      * @return
      */
-    public Object printLabel() {
+    public String printLabel(WarehouseRecord warehouseRecord) {
+        String uploadInfo = warehouseRecord.getUploadInfo();
+        JSONObject val = JSONObject.parseObject(uploadInfo);
+        String packageCode = val.getString("packageCode");
         HttpResponse<String> response = null;
         try {
             Map<String,String> body = new HashMap<>();
             body.put("token", token);
             ImmutableMap<String, String> data = ImmutableMap.<String,String>builder()
                     .put("entId",entId)
-                    .put("packageCode","91340888MA2UY5TP6J999W8410020120221020001")
+                    .put("packageCode",packageCode)
                     .build();
             body.put("data", encodeData(JSONObject.toJSONString(data)));
             Unirest.setTimeouts(0, 0);
@@ -107,7 +124,7 @@ public class HNPlatformService {
                     .body(JSONObject.toJSONString(body))
                     .asString();
         } catch (UnirestException e) {
-            throw new ServiceException("取消称重失败");
+            throw new ServiceException("获取标签信息失败");
         }
         return response.getBody();
     }
@@ -116,14 +133,17 @@ public class HNPlatformService {
      * 取消称重接口
      * @return
      */
-    public Object cancelWeight() {
+    public void cancelWeight(WarehouseRecord warehouseRecord) {
+        String uploadInfo = warehouseRecord.getUploadInfo();
+        JSONObject val = JSONObject.parseObject(uploadInfo);
+        String packageCode = val.getString("packageCode");
         HttpResponse<String> response = null;
         try {
             Map<String,String> body = new HashMap<>();
             body.put("token", token);
             ImmutableMap<String, String> data = ImmutableMap.<String,String>builder()
                     .put("entId",entId)
-                    .put("packageCode","91340888MA2UY5TP6J999W8410020120221020001")
+                    .put("packageCode",packageCode)
                     .build();
             body.put("data", encodeData(JSONObject.toJSONString(data)));
             Unirest.setTimeouts(0, 0);
@@ -133,26 +153,37 @@ public class HNPlatformService {
         } catch (UnirestException e) {
             throw new ServiceException("取消称重失败");
         }
-        return response.getBody();
     }
 
     /**
      * 危废产生称重申报接口
      * @return
      */
-    public Object reportWeight() {
+    public void reportWeight(WarehouseRecord warehouseRecord) {
         HttpResponse<String> response = null;
+        Storage storage = storageService.selectStorageById(warehouseRecord.getStorageId());
+        if (storage == null) {
+            throw new ServiceException("贮存设施不存在");
+        }
+        Waste waste = wasteService.selectWasteById(warehouseRecord.getWasteId());
+        if (waste == null) {
+            throw new ServiceException("废物不存在");
+        }
+        WasteSource wasteSource = wasteSourceService.selectWasteSourceById(warehouseRecord.getWasteSourceId());
+        if (wasteSource == null) {
+            throw new ServiceException("产废源不存在");
+        }
         try {
             Map<String,String> body = new HashMap<>();
             body.put("token", token);
             ImmutableMap<String, String> data = ImmutableMap.<String,String>builder()
                     .put("entId",entId)
-                    .put("storageId","40efbbb7b6334c13a88ff5f466f66021")
-                    .put("wasteId","7b9e9d22ca714365a1f6a6b338fc8fa3")
-                    .put("productFacilityId","14b36f5c51074c5aa4faa460a55413f3")
-                    .put("quantity","0.07")
-                    .put("unit","吨")
-                    .put("produceDate","2022-10-20 09:20:30")
+                    .put("storageId",storage.getPlatformId())
+                    .put("wasteId",waste.getPlatformId())
+                    .put("productFacilityId",wasteSource.getPlatformId())
+                    .put("quantity",warehouseRecord.getWeight().toString())
+                    .put("unit",warehouseRecord.getUnit())
+                    .put("produceDate", DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss",warehouseRecord.getGenerateDate()))
                     .put("remark","称重入库")
                     .build();
             body.put("data", encodeData(JSONObject.toJSONString(data)));
@@ -160,10 +191,10 @@ public class HNPlatformService {
             response = Unirest.post(urlMap.get("weight"))
                     .body(JSONObject.toJSONString(body))
                     .asString();
+            warehouseRecord.setUploadInfo(response.getBody());
         } catch (UnirestException e) {
             throw new ServiceException("上报称重失败");
         }
-        return response.getBody();
     }
 
 

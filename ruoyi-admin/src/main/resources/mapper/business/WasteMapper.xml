@@ -1,14 +1,28 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
-PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ruoyi.business.mapper.WasteMapper">
 
     <resultMap type="Waste" id="WasteResult">
         <result property="id"    column="id"    />
+        <result property="platformId"    column="platform_id"    />
         <result property="name"    column="name"    />
-        <result property="no"    column="no"    />
-        <result property="tag"    column="tag"    />
+        <result property="bigNo"    column="big_no"    />
+        <result property="littleNo"    column="little_no"    />
+        <result property="dangerous"    column="dangerous"    />
+        <result property="dangerFeature"    column="danger_feature"    />
+        <result property="planId"    column="plan_id"    />
+        <result property="ledgerId"    column="ledger_id"    />
+        <result property="pattern"    column="pattern"    />
+        <result property="type"    column="type"    />
+        <result property="unit"    column="unit"    />
+        <result property="mainComponents"    column="main_components"    />
+        <result property="dangerSituation"    column="danger_situation"    />
+        <result property="emergencyMeasure"    column="emergency_measure"    />
+        <result property="containerType"    column="container_type"    />
+        <result property="containerMaterial"    column="container_material"    />
+        <result property="containerSize"    column="container_size"    />
         <result property="flag"    column="flag"    />
         <result property="platformInfo"    column="platform_info"    />
         <result property="createBy"    column="create_by"    />
@@ -18,15 +32,29 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectWasteVo">
-        select id, name, no, tag, flag, platform_info, create_by, create_time, update_by, update_time from hw_waste
+        select id, platform_id, name, big_no, little_no, dangerous, danger_feature, plan_id, ledger_id, pattern, type, unit, main_components, danger_situation, emergency_measure, container_type, container_material, container_size, flag, platform_info, create_by, create_time, update_by, update_time from hw_waste
     </sql>
 
     <select id="selectWasteList" parameterType="Waste" resultMap="WasteResult">
         <include refid="selectWasteVo"/>
         <where>
+            <if test="platformId != null  and platformId != ''"> and platform_id = #{platformId}</if>
             <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
-            <if test="no != null  and no != ''"> and no = #{no}</if>
-            <if test="tag != null  and tag != ''"> and tag = #{tag}</if>
+            <if test="bigNo != null  and bigNo != ''"> and big_no like concat('%', #{bigNo}, '%')</if>
+            <if test="littleNo != null  and littleNo != ''"> and little_no like concat('%', #{littleNo}, '%')</if>
+            <if test="dangerous != null  and dangerous != ''"> and dangerous like concat('%', #{dangerous}, '%')</if>
+            <if test="dangerFeature != null  and dangerFeature != ''"> and danger_feature = #{dangerFeature}</if>
+            <if test="planId != null  and planId != ''"> and plan_id = #{planId}</if>
+            <if test="ledgerId != null  and ledgerId != ''"> and ledger_id = #{ledgerId}</if>
+            <if test="pattern != null  and pattern != ''"> and pattern = #{pattern}</if>
+            <if test="type != null  and type != ''"> and type = #{type}</if>
+            <if test="unit != null  and unit != ''"> and unit = #{unit}</if>
+            <if test="mainComponents != null  and mainComponents != ''"> and main_components = #{mainComponents}</if>
+            <if test="dangerSituation != null  and dangerSituation != ''"> and danger_situation = #{dangerSituation}</if>
+            <if test="emergencyMeasure != null  and emergencyMeasure != ''"> and emergency_measure = #{emergencyMeasure}</if>
+            <if test="containerType != null  and containerType != ''"> and container_type = #{containerType}</if>
+            <if test="containerMaterial != null  and containerMaterial != ''"> and container_material = #{containerMaterial}</if>
+            <if test="containerSize != null  and containerSize != ''"> and container_size = #{containerSize}</if>
             <if test="flag != null  and flag != ''"> and flag = #{flag}</if>
             <if test="platformInfo != null  and platformInfo != ''"> and platform_info = #{platformInfo}</if>
         </where>
@@ -41,35 +69,77 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <insert id="insertWaste" parameterType="Waste" useGeneratedKeys="true" keyProperty="id">
         insert into hw_waste
         <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="platformId != null">platform_id,</if>
             <if test="name != null">name,</if>
-            <if test="no != null">no,</if>
-            <if test="tag != null">tag,</if>
+            <if test="bigNo != null">big_no,</if>
+            <if test="littleNo != null">little_no,</if>
+            <if test="dangerous != null">dangerous,</if>
+            <if test="dangerFeature != null">danger_feature,</if>
+            <if test="planId != null">plan_id,</if>
+            <if test="ledgerId != null">ledger_id,</if>
+            <if test="pattern != null">pattern,</if>
+            <if test="type != null">type,</if>
+            <if test="unit != null">unit,</if>
+            <if test="mainComponents != null">main_components,</if>
+            <if test="dangerSituation != null">danger_situation,</if>
+            <if test="emergencyMeasure != null">emergency_measure,</if>
+            <if test="containerType != null">container_type,</if>
+            <if test="containerMaterial != null">container_material,</if>
+            <if test="containerSize != null">container_size,</if>
             <if test="flag != null">flag,</if>
             <if test="platformInfo != null">platform_info,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
             <if test="updateTime != null">update_time,</if>
-         </trim>
+        </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="platformId != null">#{platformId},</if>
             <if test="name != null">#{name},</if>
-            <if test="no != null">#{no},</if>
-            <if test="tag != null">#{tag},</if>
+            <if test="bigNo != null">#{bigNo},</if>
+            <if test="littleNo != null">#{littleNo},</if>
+            <if test="dangerous != null">#{dangerous},</if>
+            <if test="dangerFeature != null">#{dangerFeature},</if>
+            <if test="planId != null">#{planId},</if>
+            <if test="ledgerId != null">#{ledgerId},</if>
+            <if test="pattern != null">#{pattern},</if>
+            <if test="type != null">#{type},</if>
+            <if test="unit != null">#{unit},</if>
+            <if test="mainComponents != null">#{mainComponents},</if>
+            <if test="dangerSituation != null">#{dangerSituation},</if>
+            <if test="emergencyMeasure != null">#{emergencyMeasure},</if>
+            <if test="containerType != null">#{containerType},</if>
+            <if test="containerMaterial != null">#{containerMaterial},</if>
+            <if test="containerSize != null">#{containerSize},</if>
             <if test="flag != null">#{flag},</if>
             <if test="platformInfo != null">#{platformInfo},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
-         </trim>
+        </trim>
     </insert>
 
     <update id="updateWaste" parameterType="Waste">
         update hw_waste
         <trim prefix="SET" suffixOverrides=",">
+            <if test="platformId != null">platform_id = #{platformId},</if>
             <if test="name != null">name = #{name},</if>
-            <if test="no != null">no = #{no},</if>
-            <if test="tag != null">tag = #{tag},</if>
+            <if test="bigNo != null">big_no = #{bigNo},</if>
+            <if test="littleNo != null">little_no = #{littleNo},</if>
+            <if test="dangerous != null">dangerous = #{dangerous},</if>
+            <if test="dangerFeature != null">danger_feature = #{dangerFeature},</if>
+            <if test="planId != null">plan_id = #{planId},</if>
+            <if test="ledgerId != null">ledger_id = #{ledgerId},</if>
+            <if test="pattern != null">pattern = #{pattern},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="unit != null">unit = #{unit},</if>
+            <if test="mainComponents != null">main_components = #{mainComponents},</if>
+            <if test="dangerSituation != null">danger_situation = #{dangerSituation},</if>
+            <if test="emergencyMeasure != null">emergency_measure = #{emergencyMeasure},</if>
+            <if test="containerType != null">container_type = #{containerType},</if>
+            <if test="containerMaterial != null">container_material = #{containerMaterial},</if>
+            <if test="containerSize != null">container_size = #{containerSize},</if>
             <if test="flag != null">flag = #{flag},</if>
             <if test="platformInfo != null">platform_info = #{platformInfo},</if>
             <if test="createBy != null">create_by = #{createBy},</if>

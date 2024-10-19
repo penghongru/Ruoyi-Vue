@@ -102,4 +102,13 @@ public class HwPlatformConfigServiceImpl implements IHwPlatformConfigService {
     public int deleteHwPlatformConfigById(Long id) {
         return hwPlatformConfigMapper.deleteHwPlatformConfigById(id);
     }
+
+    @Transactional
+    @Override
+    public int selectDefaultPlatform(Long id) {
+        hwPlatformConfigMapper.unDefaultAll();
+        HwPlatformConfig hwPlatformConfig = hwPlatformConfigMapper.selectHwPlatformConfigById(id);
+        hwPlatformConfig.setDefFlag("1");
+        return hwPlatformConfigMapper.updateHwPlatformConfig(hwPlatformConfig);
+    }
 }

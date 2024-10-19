@@ -1,12 +1,24 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
-PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ruoyi.business.mapper.StorageMapper">
 
     <resultMap type="Storage" id="StorageResult">
         <result property="id"    column="id"    />
-        <result property="name"    column="name"    />
+        <result property="platformId"    column="platform_id"    />
+        <result property="storageName"    column="storageName"    />
+        <result property="storageType"    column="storageType"    />
+        <result property="personLiable"    column="personLiable"    />
+        <result property="telephone"    column="telephone"    />
+        <result property="facilityCode"    column="facilityCode"    />
+        <result property="capacity"    column="capacity"    />
+        <result property="capacityUnit"    column="capacityUnit"    />
+        <result property="size"    column="size"    />
+        <result property="sizeUnit"    column="sizeUnit"    />
+        <result property="ability"    column="ability"    />
+        <result property="bigDealMethod"    column="big_deal_method"    />
+        <result property="littleDealMethod"    column="little_deal_method"    />
         <result property="flag"    column="flag"    />
         <result property="platformInfo"    column="platform_info"    />
         <result property="createBy"    column="create_by"    />
@@ -16,13 +28,25 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectStorageVo">
-        select id, name, flag, platform_info, create_by, create_time, update_by, update_time from hw_storage
+        select id, platform_id, storageName, storageType, personLiable, telephone, facilityCode, capacity, capacityUnit, size, sizeUnit, ability, big_deal_method, little_deal_method, flag, platform_info, create_by, create_time, update_by, update_time from hw_storage
     </sql>
 
     <select id="selectStorageList" parameterType="Storage" resultMap="StorageResult">
         <include refid="selectStorageVo"/>
         <where>
-            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="platformId != null  and platformId != ''"> and platform_id = #{platformId}</if>
+            <if test="storageName != null  and storageName != ''"> and storageName like concat('%', #{storageName}, '%')</if>
+            <if test="storageType != null  and storageType != ''"> and storageType = #{storageType}</if>
+            <if test="personLiable != null  and personLiable != ''"> and personLiable = #{personLiable}</if>
+            <if test="telephone != null  and telephone != ''"> and telephone = #{telephone}</if>
+            <if test="facilityCode != null  and facilityCode != ''"> and facilityCode = #{facilityCode}</if>
+            <if test="capacity != null  and capacity != ''"> and capacity = #{capacity}</if>
+            <if test="capacityUnit != null  and capacityUnit != ''"> and capacityUnit = #{capacityUnit}</if>
+            <if test="size != null  and size != ''"> and size = #{size}</if>
+            <if test="sizeUnit != null  and sizeUnit != ''"> and sizeUnit = #{sizeUnit}</if>
+            <if test="ability != null  and ability != ''"> and ability = #{ability}</if>
+            <if test="bigDealMethod != null  and bigDealMethod != ''"> and big_deal_method = #{bigDealMethod}</if>
+            <if test="littleDealMethod != null  and littleDealMethod != ''"> and little_deal_method = #{littleDealMethod}</if>
             <if test="flag != null  and flag != ''"> and flag = #{flag}</if>
             <if test="platformInfo != null  and platformInfo != ''"> and platform_info = #{platformInfo}</if>
         </where>
@@ -37,29 +61,65 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <insert id="insertStorage" parameterType="Storage" useGeneratedKeys="true" keyProperty="id">
         insert into hw_storage
         <trim prefix="(" suffix=")" suffixOverrides=",">
-            <if test="name != null">name,</if>
+            <if test="platformId != null">platform_id,</if>
+            <if test="storageName != null">storageName,</if>
+            <if test="storageType != null">storageType,</if>
+            <if test="personLiable != null">personLiable,</if>
+            <if test="telephone != null">telephone,</if>
+            <if test="facilityCode != null">facilityCode,</if>
+            <if test="capacity != null">capacity,</if>
+            <if test="capacityUnit != null">capacityUnit,</if>
+            <if test="size != null">size,</if>
+            <if test="sizeUnit != null">sizeUnit,</if>
+            <if test="ability != null">ability,</if>
+            <if test="bigDealMethod != null">big_deal_method,</if>
+            <if test="littleDealMethod != null">little_deal_method,</if>
             <if test="flag != null">flag,</if>
             <if test="platformInfo != null">platform_info,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
             <if test="updateTime != null">update_time,</if>
-         </trim>
+        </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
-            <if test="name != null">#{name},</if>
+            <if test="platformId != null">#{platformId},</if>
+            <if test="storageName != null">#{storageName},</if>
+            <if test="storageType != null">#{storageType},</if>
+            <if test="personLiable != null">#{personLiable},</if>
+            <if test="telephone != null">#{telephone},</if>
+            <if test="facilityCode != null">#{facilityCode},</if>
+            <if test="capacity != null">#{capacity},</if>
+            <if test="capacityUnit != null">#{capacityUnit},</if>
+            <if test="size != null">#{size},</if>
+            <if test="sizeUnit != null">#{sizeUnit},</if>
+            <if test="ability != null">#{ability},</if>
+            <if test="bigDealMethod != null">#{bigDealMethod},</if>
+            <if test="littleDealMethod != null">#{littleDealMethod},</if>
             <if test="flag != null">#{flag},</if>
             <if test="platformInfo != null">#{platformInfo},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
-         </trim>
+        </trim>
     </insert>
 
     <update id="updateStorage" parameterType="Storage">
         update hw_storage
         <trim prefix="SET" suffixOverrides=",">
-            <if test="name != null">name = #{name},</if>
+            <if test="platformId != null">platform_id = #{platformId},</if>
+            <if test="storageName != null">storageName = #{storageName},</if>
+            <if test="storageType != null">storageType = #{storageType},</if>
+            <if test="personLiable != null">personLiable = #{personLiable},</if>
+            <if test="telephone != null">telephone = #{telephone},</if>
+            <if test="facilityCode != null">facilityCode = #{facilityCode},</if>
+            <if test="capacity != null">capacity = #{capacity},</if>
+            <if test="capacityUnit != null">capacityUnit = #{capacityUnit},</if>
+            <if test="size != null">size = #{size},</if>
+            <if test="sizeUnit != null">sizeUnit = #{sizeUnit},</if>
+            <if test="ability != null">ability = #{ability},</if>
+            <if test="bigDealMethod != null">big_deal_method = #{bigDealMethod},</if>
+            <if test="littleDealMethod != null">little_deal_method = #{littleDealMethod},</if>
             <if test="flag != null">flag = #{flag},</if>
             <if test="platformInfo != null">platform_info = #{platformInfo},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
