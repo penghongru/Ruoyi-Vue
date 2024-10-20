@@ -61,5 +61,5 @@ public interface HwPlatformConfigMapper {
 
     int unDefaultAll();
 
-    HwPlatformConfig getDefaultPlatformConfig(@Param("deptId") Long deptId);
+    HwPlatformConfig getDefaultPlatformConfig(@Param("userId") String userId);
 }

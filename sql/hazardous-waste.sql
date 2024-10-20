@@ -150,7 +150,7 @@ drop table if exists hw_platform_config;
 create table hw_platform_config
 (
     id          bigint(20) not null auto_increment comment '编号',
-    dept_id     bigint(20) comment '部门id',
+    user_id     varchar(1024) comment '角色id',
     flag        varchar(64)   default '' comment '平台标识',
     content     varchar(2048) default '' comment '平台配置信息',
     def_flag    varchar(64)   default '' comment '默认平台, 当前使用平台',

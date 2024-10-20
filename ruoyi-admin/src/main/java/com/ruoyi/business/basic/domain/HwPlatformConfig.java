@@ -20,9 +20,9 @@ public class HwPlatformConfig extends BaseEntity {
     @ApiModelProperty(value = "编号")
     private Long id;
 
-    @Excel(name = "部门id")
-    @ApiModelProperty(value = "部门id")
-    private Long deptId;
+    @Excel(name = "用户id,逗号分隔")
+    @ApiModelProperty(value = "用户id,逗号分隔")
+    private String userId;
 
     @Excel(name = "平台标识")
     @ApiModelProperty(value = "平台标识")
@@ -43,12 +43,12 @@ public class HwPlatformConfig extends BaseEntity {
     public Long getId() {
         return id;
     }
-    public void setDeptId(Long deptId) {
-        this.deptId = deptId;
+    public void setUserId(String userId) {
+        this.userId = userId;
     }
 
-    public Long getDeptId() {
-        return deptId;
+    public String getUserId() {
+        return userId;
     }
     public void setFlag(String flag) {
         this.flag = flag;
@@ -76,7 +76,7 @@ public class HwPlatformConfig extends BaseEntity {
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
                 .append("id", getId())
-                .append("deptId", getDeptId())
+                .append("userId", getUserId())
                 .append("flag", getFlag())
                 .append("content", getContent())
                 .append("defFlag", getDefFlag())

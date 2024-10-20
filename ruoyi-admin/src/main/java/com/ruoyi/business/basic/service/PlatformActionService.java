@@ -35,8 +35,6 @@ public class PlatformActionService {
     private HNPlatformService hnPlatformService;
     @Resource
     private AHPlatformService ahPlatformService;
-    @Resource
-    private ISysDeptService sysDeptService;
 
     public String uploadWeightInfo(long recordId) {
         HwPlatformConfig currentConfig = getCurrentPlatformConfig();
@@ -197,21 +195,7 @@ public class PlatformActionService {
     }
 
     private HwPlatformConfig getCurrentPlatformConfig() {
-        Long deptId = Optional.of(SecurityUtils.getLoginUser())
-                .map(LoginUser::getUser)
-                .map(SysUser::getDept)
-                .map(SysDept::getDeptId)
-                .orElse(null);
-        while (deptId != null) {
-            HwPlatformConfig config =  platformConfigService.getDefaultPlatformConfig(deptId);
-            if (config != null) {
-                return config;
-            }
-            deptId = Optional.of(sysDeptService.selectDeptById(deptId))
-                    .map(SysDept::getParentId)
-                    .orElse(null);
-        }
-        return platformConfigService.getDefaultPlatformConfig(null);
+        return platformConfigService.getDefaultPlatformConfig(SecurityUtils.getUserId().toString());
     }
 
 }

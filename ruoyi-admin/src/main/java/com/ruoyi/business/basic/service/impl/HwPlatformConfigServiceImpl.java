@@ -113,7 +113,8 @@ public class HwPlatformConfigServiceImpl implements IHwPlatformConfigService {
     }
 
     @Override
-    public HwPlatformConfig getDefaultPlatformConfig(Long deptId) {
-        return hwPlatformConfigMapper.getDefaultPlatformConfig(deptId);
+    public HwPlatformConfig getDefaultPlatformConfig(String userId) {
+        return hwPlatformConfigMapper.getDefaultPlatformConfig(userId);
     }
+
 }

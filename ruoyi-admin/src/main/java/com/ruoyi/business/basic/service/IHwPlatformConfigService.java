@@ -76,5 +76,5 @@ public interface IHwPlatformConfigService {
 
     int selectDefaultPlatform(Long id);
 
-    HwPlatformConfig getDefaultPlatformConfig(Long deptId);
+    HwPlatformConfig getDefaultPlatformConfig(String userId);
 }
