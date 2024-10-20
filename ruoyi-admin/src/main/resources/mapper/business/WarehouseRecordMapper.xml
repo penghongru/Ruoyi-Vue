@@ -40,7 +40,8 @@
             <if test="storageName != null  and storageName != ''"> and storage_name like concat('%', #{storageName}, '%')</if>
             <if test="wasteSourceId != null "> and waste_source_id = #{wasteSourceId}</if>
             <if test="wasteSourceName != null  and wasteSourceName != ''"> and waste_source_name like concat('%', #{wasteSourceName}, '%')</if>
-            <if test="generateDate != null "> and generate_date = #{generateDate}</if>
+            <if test="params.beginGenerateDate != null"> and generate_date &gt; #{params.beginGenerateDate}</if>
+            <if test="params.endGenerateDate != null"> and generate_date &lt; #{params.endGenerateDate}</if>
             <if test="printType != null  and printType != ''"> and print_type = #{printType}</if>
             <if test="type != null  and type != ''"> and type = #{type}</if>
             <if test="status != null  and status != ''"> and status = #{status}</if>
