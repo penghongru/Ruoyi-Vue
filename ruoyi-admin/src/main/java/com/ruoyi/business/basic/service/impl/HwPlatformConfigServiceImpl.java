@@ -111,4 +111,9 @@ public class HwPlatformConfigServiceImpl implements IHwPlatformConfigService {
         hwPlatformConfig.setDefFlag("1");
         return hwPlatformConfigMapper.updateHwPlatformConfig(hwPlatformConfig);
     }
+
+    @Override
+    public HwPlatformConfig getDefaultPlatformConfig(Long deptId) {
+        return hwPlatformConfigMapper.getDefaultPlatformConfig(deptId);
+    }
 }

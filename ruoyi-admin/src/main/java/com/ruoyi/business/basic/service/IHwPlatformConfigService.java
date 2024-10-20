@@ -75,4 +75,6 @@ public interface IHwPlatformConfigService {
     int deleteHwPlatformConfigById(Long id);
 
     int selectDefaultPlatform(Long id);
+
+    HwPlatformConfig getDefaultPlatformConfig(Long deptId);
 }

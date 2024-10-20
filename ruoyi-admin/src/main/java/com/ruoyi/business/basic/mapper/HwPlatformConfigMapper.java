@@ -2,6 +2,7 @@ package com.ruoyi.business.basic.mapper;
 
 import java.util.List;
 import com.ruoyi.business.basic.domain.HwPlatformConfig;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 平台配置Mapper接口
@@ -59,4 +60,6 @@ public interface HwPlatformConfigMapper {
     int deleteHwPlatformConfigByIds(Long[] ids);
 
     int unDefaultAll();
+
+    HwPlatformConfig getDefaultPlatformConfig(@Param("deptId") Long deptId);
 }

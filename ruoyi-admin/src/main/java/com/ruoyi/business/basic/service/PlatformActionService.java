@@ -4,11 +4,18 @@ import com.ruoyi.adapter.service.*;
 import com.ruoyi.business.basic.domain.HwPlatformConfig;
 import com.ruoyi.business.domain.WarehouseRecord;
 import com.ruoyi.business.service.IWarehouseRecordService;
+import com.ruoyi.common.core.domain.entity.SysDept;
+import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.exception.ServiceException;
+import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.system.service.ISysDeptService;
+import com.ruoyi.system.service.ISysUserService;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import java.util.Collections;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -28,15 +35,11 @@ public class PlatformActionService {
     private HNPlatformService hnPlatformService;
     @Resource
     private AHPlatformService ahPlatformService;
+    @Resource
+    private ISysDeptService sysDeptService;
 
     public String uploadWeightInfo(long recordId) {
-        HwPlatformConfig query = new HwPlatformConfig();
-        query.setDefFlag("1");
-        HwPlatformConfig currentConfig = Optional.ofNullable(platformConfigService.selectHwPlatformConfigList(query))
-                .orElse(Collections.emptyList())
-                .stream()
-                .findFirst()
-                .orElse(null);
+        HwPlatformConfig currentConfig = getCurrentPlatformConfig();
         if (currentConfig == null) {
             throw new ServiceException("未配置当前省平台");
         }
@@ -91,13 +94,7 @@ public class PlatformActionService {
     }
 
     public String cancelWeightInfo(long recordId) {
-        HwPlatformConfig query = new HwPlatformConfig();
-        query.setDefFlag("1");
-        HwPlatformConfig currentConfig = Optional.ofNullable(platformConfigService.selectHwPlatformConfigList(query))
-                .orElse(Collections.emptyList())
-                .stream()
-                .findFirst()
-                .orElse(null);
+        HwPlatformConfig currentConfig = getCurrentPlatformConfig();
         if (currentConfig == null) {
             throw new ServiceException("未配置当前省平台");
         }
@@ -142,13 +139,7 @@ public class PlatformActionService {
     }
 
     public String uploadStorageInfo() {
-        HwPlatformConfig query = new HwPlatformConfig();
-        query.setDefFlag("1");
-        HwPlatformConfig currentConfig = Optional.ofNullable(platformConfigService.selectHwPlatformConfigList(query))
-                .orElse(Collections.emptyList())
-                .stream()
-                .findFirst()
-                .orElse(null);
+        HwPlatformConfig currentConfig = getCurrentPlatformConfig();
         if (currentConfig == null) {
             throw new ServiceException("未配置当前省平台");
         }
@@ -169,13 +160,7 @@ public class PlatformActionService {
     }
 
     public Object printLabel(long recordId) {
-        HwPlatformConfig query = new HwPlatformConfig();
-        query.setDefFlag("1");
-        HwPlatformConfig currentConfig = Optional.ofNullable(platformConfigService.selectHwPlatformConfigList(query))
-                .orElse(Collections.emptyList())
-                .stream()
-                .findFirst()
-                .orElse(null);
+        HwPlatformConfig currentConfig = getCurrentPlatformConfig();
         if (currentConfig == null) {
             throw new ServiceException("未配置当前省平台");
         }
@@ -209,6 +194,24 @@ public class PlatformActionService {
 
     private Object jxPrintLabel(WarehouseRecord warehouseRecord) {
         return jxPlatformService.printLabel(warehouseRecord);
-
     }
+
+    private HwPlatformConfig getCurrentPlatformConfig() {
+        Long deptId = Optional.of(SecurityUtils.getLoginUser())
+                .map(LoginUser::getUser)
+                .map(SysUser::getDept)
+                .map(SysDept::getDeptId)
+                .orElse(null);
+        while (deptId != null) {
+            HwPlatformConfig config =  platformConfigService.getDefaultPlatformConfig(deptId);
+            if (config != null) {
+                return config;
+            }
+            deptId = Optional.of(sysDeptService.selectDeptById(deptId))
+                    .map(SysDept::getParentId)
+                    .orElse(null);
+        }
+        return platformConfigService.getDefaultPlatformConfig(null);
+    }
+
 }

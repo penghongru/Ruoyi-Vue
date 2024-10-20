@@ -11,7 +11,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 平台配置对象 hw_platform_config
  *
  * @author hongru
- * @date 2024-10-01
+ * @date 2024-10-20
  */
 @ApiModel(value = "平台配置")
 public class HwPlatformConfig extends BaseEntity {
@@ -19,6 +19,10 @@ public class HwPlatformConfig extends BaseEntity {
 
     @ApiModelProperty(value = "编号")
     private Long id;
+
+    @Excel(name = "部门id")
+    @ApiModelProperty(value = "部门id")
+    private Long deptId;
 
     @Excel(name = "平台标识")
     @ApiModelProperty(value = "平台标识")
@@ -38,6 +42,13 @@ public class HwPlatformConfig extends BaseEntity {
 
     public Long getId() {
         return id;
+    }
+    public void setDeptId(Long deptId) {
+        this.deptId = deptId;
+    }
+
+    public Long getDeptId() {
+        return deptId;
     }
     public void setFlag(String flag) {
         this.flag = flag;
@@ -65,6 +76,7 @@ public class HwPlatformConfig extends BaseEntity {
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
                 .append("id", getId())
+                .append("deptId", getDeptId())
                 .append("flag", getFlag())
                 .append("content", getContent())
                 .append("defFlag", getDefFlag())
