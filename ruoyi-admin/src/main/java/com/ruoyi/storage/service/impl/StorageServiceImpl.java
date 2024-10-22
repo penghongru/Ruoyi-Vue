@@ -12,7 +12,6 @@ import com.ruoyi.order.mapper.PurchaseMapper;
 import com.ruoyi.order.service.CommonService;
 import com.ruoyi.storage.domain.*;
 import com.ruoyi.storage.mapper.StorageMapper;
-import com.ruoyi.storage.mapper.StorehouseMapper;
 import com.ruoyi.storage.service.IStorageService;
 import com.ruoyi.storage.service.IStorehouseService;
 import org.springframework.stereotype.Service;
@@ -213,7 +212,15 @@ public class StorageServiceImpl implements IStorageService {
             if (storehouseStock == null) {
                 continue;
             }
-            storehouseStock.setCount(storehouseStock.getCount() + storageDetail.getCount());
+            double stock = Optional.of(storehouseStock)
+                    .map(StorehouseStock::getCount)
+                    .orElse(0.0)
+                    +
+                    Optional.of(storageDetail)
+                            .map(StorageDetail::getCount)
+                            .orElse(0.0);
+
+            storehouseStock.setCount(stock);
         }
         storehouse.setStorehouseStockList(new ArrayList<>(stockMap.values()));
         storehouseService.updateStorehouse(storehouse);

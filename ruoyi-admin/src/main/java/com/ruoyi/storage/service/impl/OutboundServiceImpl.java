@@ -109,7 +109,9 @@ public class OutboundServiceImpl implements IOutboundService {
     @Transactional
     public void reactStock(Outbound outbound) {
         Storehouse storehouse = storehouseService.selectStorehouseById(outbound.getStorehouseId());
-        Map<String, StorehouseStock> stockMap = StreamUtil.of(storehouse.getStorehouseStockList()).collect(Collectors.toMap(StorehouseStock::getSku, v -> v));
+        Map<String, StorehouseStock> stockMap = StreamUtil.of(storehouse.getStorehouseStockList())
+                .filter(stock -> StringUtils.isNotEmpty(stock.getSku()))
+                .collect(Collectors.toMap(StorehouseStock::getSku, v -> v));
         for (OutboundDetail outboundDetail : StreamUtil.of(outbound.getOutboundDetailList()).collect(Collectors.toList())) {
             StorehouseStock storehouseStock = stockMap.get(outboundDetail.getSku());
             if (storehouseStock == null) {
