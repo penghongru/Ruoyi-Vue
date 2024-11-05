@@ -6,6 +6,7 @@ import com.sun.jna.Native;
 public interface PrintLibrary extends Library {
 
     PrintLibrary INSTANCE = Native.load("dll/ThLPrinterDLL.dll", PrintLibrary.class);
+//    PrintLibrary INSTANCE = Native.load("msvcrt", PrintLibrary.class);
 
 
     void printf(String format, Object... args);
@@ -38,14 +39,14 @@ public interface PrintLibrary extends Library {
      * @param nTime 参数 nTime 的取值范围为１。
      * @return 函数执行成功将返回０，如果发生任何错误打印机都将返回-１。
      */
-    int GcCutPaper(char nTime);
+    int GcCutPaper(byte nTime);
 
     /**
      * 当前纸张模式切换指令。
      * @param cMode 参数 cMode的取值范围为0-3。 0，连续纸；1，标签纸每张切 ；2.标签纸末尾切；3，黑标纸；该纸张模式切换，断电保存。
      * @return 函数执行成功将返回０，如果发生任何错误打印机都将返回-１。
      */
-    int GcPaperModeSwitch(char cMode);
+    int GcPaperModeSwitch(byte cMode);
 
     /**
      * 发送学习指令进行自动学习纸张并切换纸张模式。
@@ -65,14 +66,14 @@ public interface PrintLibrary extends Library {
      * @param cSpeed 参数 cSpeed的取值范围为1-5。
      * @return 函数执行成功将返回０，如果发生任何错误打印机都将返回-１。
      */
-    int GcSelectPrintSpeed(char cSpeed);
+    int GcSelectPrintSpeed(byte cSpeed);
 
     /**
      * 设置每档速度的浓度档位。
      * @param cLevel 参数 cLevel的取值范围为1-5。
      * @return 函数执行成功将返回０，如果发生任何错误打印机都将返回-１。
      */
-    int GcSelectPrintDensity(char cLevel);
+    int GcSelectPrintDensity(byte cLevel);
 
     /**
      * 执行 n 点行走纸，没点行0.125mm。
@@ -87,5 +88,7 @@ public interface PrintLibrary extends Library {
      * @return 函数执行成功将返回０，如果发生任何错误打印机都将返回-１。
      */
     int GcSelectJustification(int nNum);
+
+    int GcPrintRasterBitImage(String szBmpFile, int mode);
 
 }
