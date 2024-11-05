@@ -11,12 +11,12 @@
 
           <table class="w100 mt-15" style="border-collapse: collapse; border-spacing: 0; font-size: 14px;">
             <tr>
-              <th style="padding: 10px; background: #155286; border-radius: 50px 0 0 50px;">危废名称</th>
-              <th style="padding: 10px; background: #155286; border-radius: 0 50px 50px 0;">贮存量</th>
+              <th style="padding: 10px; bac吨round: #155286; border-radius: 50px 0 0 50px;">危废名称</th>
+              <th style="padding: 10px; bac吨round: #155286; border-radius: 0 50px 50px 0;">贮存量</th>
             </tr>
             <tr v-for="(item, idx) in storageData">
               <td style="padding: 10px 15px; border-bottom: 1px solid #155286;">{{ item.waste_name }}</td>
-              <td style="padding: 10px 15px; border-bottom: 1px solid #155286; text-align: right;">{{ item.weight }}kg</td>
+              <td style="padding: 10px 15px; border-bottom: 1px solid #155286; text-align: right;">{{ item.weight }}吨</td>
             </tr>
           </table>
         </el-card>
@@ -33,7 +33,7 @@
             </div>
 
             <span class="ml-10">产废量（吨）</span>
-            <span class="ml-10" style="color: #89b3f2db;">总量：{{ chartArr.generate.total }}kg</span>
+            <span class="ml-10" style="color: #89b3f2db;">总量：{{ chartArr.generate.total }}吨</span>
           </div>
 
           <BarChart :chart-data="chartChartData.generate" height="calc((100vh - 180px) / 2 - 55px)" />
@@ -49,7 +49,7 @@
               </el-select>
             </div>
             <span class="ml-10">入库量（吨）</span>
-            <span class="ml-10" style="color: #89b3f2db;">总量：{{ chartArr.warehouse.total }}kg</span>
+            <span class="ml-10" style="color: #89b3f2db;">总量：{{ chartArr.warehouse.total }}吨</span>
           </div>
 
           <BarChart :chart-data="chartChartData.warehouse" height="calc((100vh - 180px) / 2 - 55px)" />
@@ -66,7 +66,7 @@
               </el-select>
             </div>
             <span class="ml-10">贮存量</span>
-            <span class="ml-10" style="color: #89b3f2db;">总量：{{ chartArr.storage.total }}kg</span>
+            <span class="ml-10" style="color: #89b3f2db;">总量：{{ chartArr.storage.total }}吨</span>
           </div>
 
           <BarChart :chart-data="chartChartData.storage" height="calc((100vh - 180px) / 2 - 55px)" />
@@ -82,7 +82,7 @@
               </el-select>
             </div>
             <span class="ml-10">出库量（吨）</span>
-            <span class="ml-10" style="color: #89b3f2db;">总量：{{ chartArr.outbound.total }}kg</span>
+            <span class="ml-10" style="color: #89b3f2db;">总量：{{ chartArr.outbound.total }}吨</span>
           </div>
 
           <BarChart :chart-data="chartChartData.outbound" height="calc((100vh - 180px) / 2 - 55px)" />

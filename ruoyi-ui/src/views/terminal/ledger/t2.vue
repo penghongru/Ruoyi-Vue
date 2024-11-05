@@ -34,6 +34,19 @@
                 />
               </el-select>
             </el-form-item>
+            <el-form-item label="创建时间" prop="defFlag">
+              <el-date-picker
+                v-model="generateDate"
+                type="daterange"
+                align="right"
+                unlink-panels
+                range-separator="至"
+                start-placeholder="开始日期"
+                end-placeholder="结束日期"
+                value-format="yyyy-MM-dd"
+                :picker-options="pickerOptions">
+              </el-date-picker>
+            </el-form-item>
             <el-form-item>
               <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
               <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -248,12 +261,40 @@ export default {
       // 是否显示弹出层
       open: false,
       // 查询参数
+      generateDate: [],
       queryParams: {
         pageNum: 1,
         pageSize: 10,
         flag: null,
         content: null,
         defFlag: null,
+      },
+      pickerOptions: {
+        shortcuts: [{
+          text: '最近一周',
+          onClick(picker) {
+            const end = new Date();
+            const start = new Date();
+            start.setTime(start.getTime() - 3600 * 1000 * 24 * 7);
+            picker.$emit('pick', [start, end]);
+          }
+        }, {
+          text: '最近一个月',
+          onClick(picker) {
+            const end = new Date();
+            const start = new Date();
+            start.setTime(start.getTime() - 3600 * 1000 * 24 * 30);
+            picker.$emit('pick', [start, end]);
+          }
+        }, {
+          text: '最近三个月',
+          onClick(picker) {
+            const end = new Date();
+            const start = new Date();
+            start.setTime(start.getTime() - 3600 * 1000 * 24 * 90);
+            picker.$emit('pick', [start, end]);
+          }
+        }]
       },
       // 表单参数
       form: {},
@@ -277,6 +318,13 @@ export default {
     /** 查询平台配置列表 */
     getList() {
       this.loading = true;
+      if (this.generateDate.length === 2) {
+        this.queryParams.params = {}
+        this.queryParams.params.beginGenerateDate = this.generateDate[0]
+        this.queryParams.params.endGenerateDate = this.generateDate[1]
+      } else {
+        this.queryParams.params = null
+      }
       listOutboundRecord(this.queryParams).then(response => {
         this.OutboundRecordList = response.rows;
         this.total = response.total;
