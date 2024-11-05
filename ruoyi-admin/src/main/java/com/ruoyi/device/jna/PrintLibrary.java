@@ -2,11 +2,13 @@ package com.ruoyi.device.jna;
 
 import com.sun.jna.Library;
 import com.sun.jna.Native;
-import org.springframework.core.io.ClassPathResource;
 
 public interface PrintLibrary extends Library {
 
-    PrintLibrary INSTANCE = Native.load(new ClassPathResource("dll/ThLPrinterDLL.dll").getPath(), PrintLibrary.class);
+    PrintLibrary INSTANCE = Native.load("dll/ThLPrinterDLL.dll", PrintLibrary.class);
+
+
+    void printf(String format, Object... args);
 
     /**
      * 打开与主机通讯的打印机的串行端口或USB口。

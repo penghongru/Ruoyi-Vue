@@ -16,6 +16,14 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class PrintController {
 
+
+    public static void main(String[] args) throws InterruptedException {
+        System.out.println(PrintLibrary.INSTANCE.GcOpenPrinter(50,9600));
+        Thread.sleep(2000);
+        System.out.println(PrintLibrary.INSTANCE.GcPaperModeSwitch('2'));
+        System.out.println(PrintLibrary.INSTANCE.GcCutPaper('0'));
+    }
+
     @ApiOperation("打开与主机通讯的打印机的串行端口或USB口")
     @PostMapping("/open/{port}/{baud}")
     @ApiResponse(code = 200, message = "如果打开串口或USB打印机成功，则打印机将返回 0，如果打开失败，则返回-1。", response = AjaxResult.class)
@@ -109,10 +117,6 @@ public class PrintController {
             int num) {
         return AjaxResult.success(PrintLibrary.INSTANCE.GcSelectJustification(num));
     }
-
-
-
-
 
 
 }
