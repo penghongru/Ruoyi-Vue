@@ -89,11 +89,11 @@
               </div>
               <div class="w100 t-c">
                 <span style="font-size: 100px; font-weight: 500; color: #fff;">
-                  {{ postData.weight || '--' }}<span style="font-size: 50px;">{{ postData.unit }}</span>
+                  {{ postData.weight || '--' }}<span style="font-size: 50px; margin-left: 3px;">{{ postData.unit }}</span>
                 </span>
               </div>
               <div class="w100 p-10 t-c">
-                <el-button class="medium-button">开始称重</el-button>
+                <el-button @click="getWeight" class="medium-button">开始称重</el-button>
               </div>
             </div>
           </div>
@@ -152,6 +152,7 @@ export default {
       postData: {
         type: null,
         printType: '0',
+        weight: null,
         unit: '吨'
       },
       nowPage: 'select',
@@ -203,6 +204,9 @@ export default {
         this.storageList = response.rows
       })
     },
+    getWeight () {
+      this.postData.weight = 10
+    },
     submitForm () {
       // 入库记录 新增
       if (!this.postData.storageId) {
@@ -218,12 +222,16 @@ export default {
         this.$message.error('请选择去向');
         return false
       }
+      if (this.postData.weight === null) {
+        this.$message.error('请称重');
+        return false
+      }
       this.postData.wasteId = this.type.id
       this.postData.wasteName = this.type.name
       this.postData.wasteSourceId = 1
       this.postData.wasteSourceName = '-'
       this.postData.status = 1
-      this.postData.weight = 10
+      // this.postData.weight = 10
 
       this.submitDialog.isOpen = true
       this.submitDialog.isPost = true
