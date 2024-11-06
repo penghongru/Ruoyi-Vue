@@ -136,16 +136,23 @@
 
 <script>
 import { initialWaste, initialWasteSource, initialWasteStorage } from "@/api/basic/initial";
+import { listWaste } from "@/api/business/waste"
+import { listConfig } from "@/api/basic/config"
+import { getUserProfile } from "@/api/system/user"
 import { getWeight } from "@/api/native/print";
-import { listWaste } from "@/api/business/waste";
 import { listWasteSource } from "@/api/business/wasteSource";
 import { listStorage } from "@/api/business/storage";
 import { addWarehouseRecord } from "@/api/business/warehouseRecord";
+import { generateImages } from '@/utils/image'
 
 export default {
   name: "Index",
   data() {
     return {
+      user: {},
+      wasteList: [],
+      configObj: {},
+
       list: [],
       sourceList: [],
       storageList: [],
@@ -166,12 +173,38 @@ export default {
     };
   },
   created() {
+    this.getUser()
+    this.getListConfig()
+
     this.getList()
     this.getListWasteSource()
     this.getListStorage()
     // this.initial()
   },
   methods: {
+    getUser() {
+      getUserProfile().then(response => {
+        this.user = response.data;
+      });
+    },
+    /** 查询平台配置列表 */
+    getListConfig() {
+      this.loading = true;
+      listConfig({ defFlag: '1' }).then(response => {
+        response.rows[0].content = JSON.parse(response.rows[0].content)
+        this.configObj = response.rows[0];
+      });
+    },
+
+    printImage (printData) {
+      for (var idx in this.wasteList) {
+        if (this.wasteList[idx].id === printData.wasteId) {
+          var image = generateImages(this.printObj.printType, printData, this.wasteList[idx], this.configObj.content.enterprise, this.user.nickName + '/' + this.user.phonenumber)
+          this.printObj.image = image
+        }
+      }
+    },
+
     goSelect () {
        this.nowPage = 'select'
        this.submitDialog.isOpen = false
@@ -197,6 +230,7 @@ export default {
     getListWasteSource () {
       listWasteSource().then(response => {
         console.log(response)
+        this.wasteList = response.rows
         this.sourceList = response.rows
       })
     },
@@ -246,6 +280,8 @@ export default {
           this.submitDialog.isSuccess = true
           this.submitDialog.isPost = false
         }
+
+        this.printImage()
       })
     },
     goTarget(href) {
