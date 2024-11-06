@@ -126,7 +126,7 @@
                             本月会员部收/支
                           </el-col>
                           <el-col :span="24" style="color: gray;font-size: 24px;margin-top: 1vh">
-                            +{{ statistics.statistics.customer.receive }}/-{{ statistics.statistics.customer.pay }}
+                            {{ statistics.statistics.customer.receive - statistics.statistics.customer.pay }}
                           </el-col>
                         </el-row>
                       </el-col>
