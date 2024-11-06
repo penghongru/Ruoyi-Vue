@@ -1,5 +1,9 @@
 package com.ruoyi.device.rsport;
 
+import com.alibaba.fastjson2.JSONObject;
+import com.google.common.base.Joiner;
+import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.common.utils.StringUtils;
 import gnu.io.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -7,15 +11,97 @@ import org.slf4j.LoggerFactory;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.math.BigInteger;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @SuppressWarnings("all")
 public class RS485Util {
     private static final Logger LOGGER = LoggerFactory.getLogger(RS485Util.class);
 
+    private static String currentWeight = "0.0";
+    private static String currentUnit = "kg";
 
-    public static void main(String[] args) {
-        System.out.println(hex2ByteArray("2D"));
+    public static String getCurrentWeight() {
+        return currentWeight;
+    }
+
+    public static String getCurrentUnit() {
+        return currentUnit;
+    }
+
+    public static boolean parseIncome(String income) {
+        boolean result = false;
+        String[] split = income.split("02");
+        for (String common : split) {
+            List<String> codes = StreamUtil.of(Arrays.asList(common.split("  ")))
+                    .filter(StringUtils::isNotEmpty)
+                    .limit(15)
+                    .collect(Collectors.toList());
+            if (codes.size() < 15) {
+                continue;
+            }
+            StringBuilder weightBuilder = new StringBuilder();
+            weightBuilder.append(codes.get(3).charAt(1));
+            weightBuilder.append(codes.get(4).charAt(1));
+            weightBuilder.append(codes.get(5).charAt(1));
+            weightBuilder.append(codes.get(6).charAt(1));
+            weightBuilder.append(codes.get(7).charAt(1));
+            weightBuilder.append(codes.get(8).charAt(1));
+            String weightStr = null;
+            String statusA = hexStr2BinStr(codes.get(0));
+            switch (statusA.substring(0,3)) {
+                case "001":
+                    weightStr = weightBuilder.append("0").toString();
+                    break;
+                case "010":
+                    weightStr = weightBuilder.toString();
+                    break;
+                case "011":
+                    weightStr = weightBuilder.insert(weightBuilder.length() - 2, ".").toString();
+                    break;
+                case "100":
+                    weightStr = weightBuilder.insert(weightBuilder.length() - 3, ".").toString();
+                    break;
+                case "101":
+                    weightStr = weightBuilder.insert(weightBuilder.length() - 4, ".").toString();
+                    break;
+                case "110":
+                    weightStr = weightBuilder.insert(weightBuilder.length() - 5, ".").toString();
+                    break;
+                default:
+                    break;
+
+            }
+            if (weightStr == null) {
+                continue;
+            }
+            try {
+                currentWeight = String.valueOf(Double.parseDouble(weightStr));
+                String statusB = hexStr2BinStr(codes.get(1));
+                if ("0".equals(statusB.charAt(4))) {
+                    currentUnit = "lb";
+                } else {
+                    currentUnit = "kg";
+                }
+                result = true;
+            } catch (Exception e) {
+            }
+        }
+        return result;
+    }
+
+
+    public static String byte2Hex(byte[] bytes) {
+        StringBuffer sbf = new StringBuffer();
+        for (int i = 0; i < bytes.length; i++) {
+            String hex = Integer.toHexString(bytes[i] & 0xFF);
+            if (hex.length() == 1) {
+                hex = '0' + hex;
+            }
+            sbf.append(hex.toUpperCase() + "  ");
+        }
+        return sbf.toString().trim();
     }
 
 
@@ -234,13 +320,79 @@ public class RS485Util {
             i++;
         }
         return bt3;
+    }private static String hexStr =  "0123456789ABCDEF";
+    private static String[] binaryArray =
+            {"0000","0001","0010","0011",
+                    "0100","0101","0110","0111",
+                    "1000","1001","1010","1011",
+                    "1100","1101","1110","1111"};
+
+    /**
+     *
+     * @param str
+     * @return 二进制数组转换为二进制字符串   2-2
+     */
+    public static String bytes2BinStr(byte[] bArray){
+
+        String outStr = "";
+        int pos = 0;
+        for(byte b:bArray){
+            //高四位
+            pos = (b&0xF0)>>4;
+            outStr+=binaryArray[pos];
+            //低四位
+            pos=b&0x0F;
+            outStr+=binaryArray[pos];
+        }
+        return outStr;
     }
 
+    /**
+     *
+     * @param bytes
+     * @return 将二进制数组转换为十六进制字符串  2-16
+     */
+    public static String bin2HexStr(byte[] bytes){
 
-    public static String hex2ByteArray(String hex) {
-        int decimalNumber = Integer.parseInt(hex, 16);
-        String binaryNumber = Integer.toBinaryString(decimalNumber);
-        return String.format("%8s", binaryNumber).replace(' ', '0');
+        String result = "";
+        String hex = "";
+        for(int i=0;i<bytes.length;i++){
+            //字节高4位
+            hex = String.valueOf(hexStr.charAt((bytes[i]&0xF0)>>4));
+            //字节低4位
+            hex += String.valueOf(hexStr.charAt(bytes[i]&0x0F));
+            result +=hex;  //+" "
+        }
+        return result;
+    }
+
+    /**
+     *
+     * @param hexString
+     * @return 将十六进制转换为二进制字节数组   16-2
+     */
+    public static byte[] hexStr2BinArr(String hexString){
+        //hexString的长度对2取整，作为bytes的长度
+        int len = hexString.length()/2;
+        byte[] bytes = new byte[len];
+        byte high = 0;//字节高四位
+        byte low = 0;//字节低四位
+        for(int i=0;i<len;i++){
+            //右移四位得到高位
+            high = (byte)((hexStr.indexOf(hexString.charAt(2*i)))<<4);
+            low = (byte)hexStr.indexOf(hexString.charAt(2*i+1));
+            bytes[i] = (byte) (high|low);//高地位做或运算
+        }
+        return bytes;
+    }
+
+    /**
+     *
+     * @param hexString
+     * @return 将十六进制转换为二进制字符串   16-2
+     */
+    public static String hexStr2BinStr(String hexString){
+        return bytes2BinStr(hexStr2BinArr(hexString));
     }
 
 }
