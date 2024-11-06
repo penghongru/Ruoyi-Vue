@@ -136,6 +136,7 @@
 
 <script>
 import { initialWaste, initialWasteSource, initialWasteStorage } from "@/api/basic/initial";
+import { getWeight } from "@/api/native/print";
 import { listWaste } from "@/api/business/waste";
 import { listWasteSource } from "@/api/business/wasteSource";
 import { listStorage } from "@/api/business/storage";
@@ -205,7 +206,10 @@ export default {
       })
     },
     getWeight () {
-      this.postData.weight = 10
+      getWeight().then(response => {
+        this.postData.weight = response.data.weight
+        this.postData.unit = response.data.unit
+      })
     },
     submitForm () {
       // 入库记录 新增

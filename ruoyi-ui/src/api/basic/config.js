@@ -60,3 +60,11 @@ export function delConfig(id) {
     method: 'delete'
   })
 }
+
+// 设置选中平台为默认平台
+export function defaultConfig(id) {
+  return request({
+    url: '/basic/config/default/' + id,
+    method: 'get'
+  })
+}

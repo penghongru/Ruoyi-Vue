@@ -144,6 +144,7 @@
                   type="text"
                 >查看详情</el-button>
                 <el-button
+                  @click="clickPrint(scope.row)"
                   size="mini"
                   type="text"
                 >标签补打</el-button>
@@ -166,6 +167,23 @@
               :limit.sync="queryParams.pageSize"
               @pagination="getList"
           />
+
+          <el-dialog title="打印设置" :visible.sync="printObj.isOpen" width="780px" append-to-body>
+            <div class="w100 t-c">
+              <el-button :type="printObj.printType === '1' ? 'primary' : 'default'" @click="printObj.printType = '1'">100*100</el-button>
+              <el-button :type="printObj.printType === '2' ? 'primary' : 'default'" @click="printObj.printType = '2'">150*150</el-button>
+              <el-button :type="printObj.printType === '3' ? 'primary' : 'default'" @click="printObj.printType = '3'">200*200</el-button>
+            </div>
+
+            <div class="t-c" v-if="printObj.image" style="margin-top: 30px;">
+              <img :src="printObj.image" style="width: 600px;" />
+            </div>
+
+            <div slot="footer" class="dialog-footer">
+              <el-button @click="printObj.isOpen = false">取 消</el-button>
+              <el-button type="primary" @click="printImage">确 定</el-button>
+            </div>
+          </el-dialog>
 
           <el-dialog title="详情" :visible.sync="open" width="780px" append-to-body>
 
@@ -290,6 +308,9 @@
 import { Ledger } from '@/components/Navbar'
 import { listWaste } from "@/api/business/waste"
 import { listWarehouseRecord, getWarehouseRecord, delWarehouseRecord, addWarehouseRecord, updateWarehouseRecord } from "@/api/business/warehouseRecord";
+import { listConfig } from "@/api/basic/config"
+import { getUserProfile } from "@/api/system/user"
+import { generateImages } from '@/utils/image'
 
 export default {
   name: "WarehouseRecord",
@@ -323,7 +344,9 @@ export default {
       showSearch: true,
       // 总条数
       total: 0,
+      user: {},
       wasteList: [],
+      configObj: {},
       // 平台配置表格数据
       WarehouseRecordList: [],
       // 弹出层标题
@@ -372,14 +395,36 @@ export default {
       // 表单校验
       rules: {
       },
-      flagList: ['浙江', '江西', '湖南', '安徽', '广东']
+      flagList: ['浙江', '江西', '湖南', '安徽', '广东'],
+      printObj: {
+        isOpen: false,
+        printType: '1',
+        image: '',
+        row: {},
+        data: {}
+      }
     };
   },
   created() {
+    this.getUser()
+    this.getListConfig()
     this.getListWaste()
     this.getList();
   },
   methods: {
+    getUser() {
+      getUserProfile().then(response => {
+        this.user = response.data;
+      });
+    },
+    /** 查询平台配置列表 */
+    getListConfig() {
+      this.loading = true;
+      listConfig({ defFlag: '1' }).then(response => {
+        response.rows[0].content = JSON.parse(response.rows[0].content)
+        this.configObj = response.rows[0];
+      });
+    },
     getListWaste () {
       listWaste().then(response => {
         console.log(response)
@@ -463,6 +508,24 @@ export default {
         this.form = response.data;
         this.open = true;
       });
+    },
+    clickPrint(row) {
+      this.printObj.isOpen = true
+      this.printObj.image = ''
+      this.printObj.row = row
+      const id = row.id || this.ids
+      getWarehouseRecord(id).then(response => {
+        this.printObj.data = response.data
+        this.printImage()
+      });
+    },
+    printImage () {
+      for (var idx in this.wasteList) {
+        if (this.wasteList[idx].id === this.printObj.data.wasteId) {
+          var image = generateImages(this.printObj.printType, this.printObj.data, this.wasteList[idx], this.configObj.content.enterprise, this.user.nickName + '/' + this.user.phonenumber)
+          this.printObj.image = image
+        }
+      }
     },
     clickCancel(row) {
       var postData = {}

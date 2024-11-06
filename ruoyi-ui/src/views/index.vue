@@ -82,6 +82,10 @@
         危废查询
       </router-link>
       <div class="line"></div>
+      <router-link to="/terminal/platform-weigh">
+        称重配置
+      </router-link>
+      <div class="line"></div>
       <router-link to="/terminal/platform">
         平台配置
       </router-link>
