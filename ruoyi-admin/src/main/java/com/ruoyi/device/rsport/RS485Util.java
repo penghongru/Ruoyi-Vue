@@ -1,5 +1,6 @@
 package com.ruoyi.device.rsport;
 
+import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
 import com.google.common.base.Joiner;
 import com.ruoyi.common.utils.StreamUtil;
@@ -50,7 +51,7 @@ public class RS485Util {
             weightBuilder.append(codes.get(8).charAt(1));
             String weightStr = null;
             String statusA = hexStr2BinStr(codes.get(0));
-            switch (statusA.substring(0,3)) {
+            switch (statusA.substring(statusA.length() - 3,statusA.length())) {
                 case "001":
                     weightStr = weightBuilder.append("0").toString();
                     break;
@@ -58,16 +59,16 @@ public class RS485Util {
                     weightStr = weightBuilder.toString();
                     break;
                 case "011":
-                    weightStr = weightBuilder.insert(weightBuilder.length() - 2, ".").toString();
+                    weightStr = weightBuilder.insert(weightBuilder.length() - 1, ".").toString();
                     break;
                 case "100":
-                    weightStr = weightBuilder.insert(weightBuilder.length() - 3, ".").toString();
+                    weightStr = weightBuilder.insert(weightBuilder.length() - 2, ".").toString();
                     break;
                 case "101":
-                    weightStr = weightBuilder.insert(weightBuilder.length() - 4, ".").toString();
+                    weightStr = weightBuilder.insert(weightBuilder.length() - 3, ".").toString();
                     break;
                 case "110":
-                    weightStr = weightBuilder.insert(weightBuilder.length() - 5, ".").toString();
+                    weightStr = weightBuilder.insert(weightBuilder.length() - 4, ".").toString();
                     break;
                 default:
                     break;
