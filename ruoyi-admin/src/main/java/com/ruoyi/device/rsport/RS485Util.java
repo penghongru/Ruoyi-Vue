@@ -80,7 +80,7 @@ public class RS485Util {
             try {
                 currentWeight = String.valueOf(Double.parseDouble(weightStr));
                 String statusB = hexStr2BinStr(codes.get(1));
-                if ("0".equals(statusB.charAt(4))) {
+                if ("0".equals(statusB.charAt(3))) {
                     currentUnit = "lb";
                 } else {
                     currentUnit = "kg";
