@@ -74,6 +74,13 @@
                 <el-button
                     size="mini"
                     type="text"
+                    icon="el-icon-open"
+                    @click="handleUseDefault(scope.row)"
+                    v-hasPermi="['basic:config:edit']"
+                > 使用</el-button>
+                <el-button
+                    size="mini"
+                    type="text"
                     icon="el-icon-edit"
                     @click="handleUpdate(scope.row)"
                     v-hasPermi="['basic:config:edit']"
@@ -120,6 +127,10 @@
                 <el-col :span="24">
                   <el-form-item label="平台配置信息">
                     <div class="box" style="width: 445px;">
+                      <el-form-item label="收集单位" prop="enterprise">
+                        <el-input v-model="form.content.enterprise" placeholder="请输入收集单位" style="width: 300px;" />
+                      </el-form-item>
+
                       <template v-if="form.flag === '浙江'">
                         <el-form-item label="Tp Open Id" prop="tpOpenId">
                           <el-input v-model="form.content.tpOpenId" placeholder="请输入Tp Open Id" style="width: 300px;" />
@@ -176,7 +187,7 @@
 
 <script>
 import { Setting } from '@/components/Navbar'
-import { listConfig, getConfig, delConfig, addConfig, updateConfig } from "@/api/basic/config";
+import { listConfig, getConfig, delConfig, addConfig, updateConfig, defaultConfig } from "@/api/basic/config";
 
 export default {
   name: "Config",
@@ -224,7 +235,9 @@ export default {
         defFlag: null,
       },
       // 表单参数
-      form: {},
+      form: {
+        content: {}
+      },
       // 表单校验
       rules: {
       },
@@ -297,6 +310,12 @@ export default {
       this.reset();
       this.open = true;
       this.title = "添加平台配置";
+    },
+    handleUseDefault(row) {
+      defaultConfig(row.id).then(response => {
+        this.$modal.msgSuccess("设置默认平台成功");
+        this.getList();
+      });
     },
     /** 修改按钮操作 */
     handleUpdate(row) {

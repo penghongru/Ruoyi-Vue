@@ -89,11 +89,11 @@
               </div>
               <div class="w100 t-c">
                 <span style="font-size: 100px; font-weight: 500; color: #fff;">
-                  {{ postData.weight || '--' }}{{ postData.unit }}
+                  {{ postData.weight || '--' }}<span style="font-size: 50px; margin-left: 3px;">{{ postData.unit }}</span>
                 </span>
               </div>
               <div class="w100 p-10 t-c">
-                <el-button>开始称重</el-button>
+                <el-button @click="getWeight" class="medium-button">开始称重</el-button>
               </div>
             </div>
           </div>
@@ -136,15 +136,23 @@
 
 <script>
 import { initialWaste, initialWasteSource, initialWasteStorage } from "@/api/basic/initial";
-import { listWaste } from "@/api/business/waste";
+import { listWaste } from "@/api/business/waste"
+import { listConfig } from "@/api/basic/config"
+import { getUserProfile } from "@/api/system/user"
+import { getWeight } from "@/api/native/print";
 import { listWasteSource } from "@/api/business/wasteSource";
 import { listStorage } from "@/api/business/storage";
 import { addWarehouseRecord } from "@/api/business/warehouseRecord";
+import { generateImages } from '@/utils/image'
 
 export default {
   name: "Index",
   data() {
     return {
+      user: {},
+      wasteList: [],
+      configObj: {},
+
       list: [],
       sourceList: [],
       storageList: [],
@@ -152,7 +160,8 @@ export default {
       postData: {
         type: null,
         printType: '0',
-        unit: 'KG'
+        weight: null,
+        unit: '吨'
       },
       nowPage: 'select',
       options: [],
@@ -164,12 +173,38 @@ export default {
     };
   },
   created() {
+    this.getUser()
+    this.getListConfig()
+
     this.getList()
     this.getListWasteSource()
     this.getListStorage()
     // this.initial()
   },
   methods: {
+    getUser() {
+      getUserProfile().then(response => {
+        this.user = response.data;
+      });
+    },
+    /** 查询平台配置列表 */
+    getListConfig() {
+      this.loading = true;
+      listConfig({ defFlag: '1' }).then(response => {
+        response.rows[0].content = JSON.parse(response.rows[0].content)
+        this.configObj = response.rows[0];
+      });
+    },
+
+    printImage (printData) {
+      for (var idx in this.wasteList) {
+        if (this.wasteList[idx].id === printData.wasteId) {
+          var image = generateImages(this.printObj.printType, printData, this.wasteList[idx], this.configObj.content.enterprise, this.user.nickName + '/' + this.user.phonenumber)
+          this.printObj.image = image
+        }
+      }
+    },
+
     goSelect () {
        this.nowPage = 'select'
        this.submitDialog.isOpen = false
@@ -195,12 +230,19 @@ export default {
     getListWasteSource () {
       listWasteSource().then(response => {
         console.log(response)
+        this.wasteList = response.rows
         this.sourceList = response.rows
       })
     },
     getListStorage () {
       listStorage().then(response => {
         this.storageList = response.rows
+      })
+    },
+    getWeight () {
+      getWeight().then(response => {
+        this.postData.weight = response.data.weight
+        this.postData.unit = response.data.unit
       })
     },
     submitForm () {
@@ -218,12 +260,16 @@ export default {
         this.$message.error('请选择去向');
         return false
       }
+      if (this.postData.weight === null) {
+        this.$message.error('请称重');
+        return false
+      }
       this.postData.wasteId = this.type.id
       this.postData.wasteName = this.type.name
       this.postData.wasteSourceId = 1
       this.postData.wasteSourceName = '-'
       this.postData.status = 1
-      this.postData.weight = 10
+      // this.postData.weight = 10
 
       this.submitDialog.isOpen = true
       this.submitDialog.isPost = true
@@ -234,6 +280,8 @@ export default {
           this.submitDialog.isSuccess = true
           this.submitDialog.isPost = false
         }
+
+        this.printImage()
       })
     },
     goTarget(href) {
