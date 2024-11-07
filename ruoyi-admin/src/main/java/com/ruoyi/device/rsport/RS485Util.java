@@ -1,8 +1,5 @@
 package com.ruoyi.device.rsport;
 
-import com.alibaba.fastjson2.JSON;
-import com.alibaba.fastjson2.JSONObject;
-import com.google.common.base.Joiner;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.StringUtils;
 import gnu.io.*;
@@ -12,7 +9,6 @@ import org.slf4j.LoggerFactory;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.math.BigInteger;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -22,6 +18,10 @@ public class RS485Util {
 
     private static String currentWeight = "0.0";
     private static String currentUnit = "kg";
+
+    public static void main(String[] args) {
+        parseIncome("02   2D  30  20  20  20  38  33  34  B6  20  20  30  30  30  30  0D  ");
+    }
 
     public static String getCurrentWeight() {
         return currentWeight;
@@ -43,15 +43,15 @@ public class RS485Util {
                 continue;
             }
             StringBuilder weightBuilder = new StringBuilder();
-            weightBuilder.append(codes.get(3).charAt(1));
-            weightBuilder.append(codes.get(4).charAt(1));
-            weightBuilder.append(codes.get(5).charAt(1));
-            weightBuilder.append(codes.get(6).charAt(1));
-            weightBuilder.append(codes.get(7).charAt(1));
-            weightBuilder.append(codes.get(8).charAt(1));
+            weightBuilder.append(hex2Char(codes.get(3)));
+            weightBuilder.append(hex2Char(codes.get(4)));
+            weightBuilder.append(hex2Char(codes.get(5)));
+            weightBuilder.append(hex2Char(codes.get(6)));
+            weightBuilder.append(hex2Char(codes.get(7)));
+            weightBuilder.append(hex2Char(codes.get(8)));
             String weightStr = null;
             String statusA = hexStr2BinStr(codes.get(0));
-            switch (statusA.substring(statusA.length() - 3,statusA.length())) {
+            switch (statusA.substring(statusA.length() - 3, statusA.length())) {
                 case "001":
                     weightStr = weightBuilder.append("0").toString();
                     break;
@@ -86,10 +86,18 @@ public class RS485Util {
                     currentUnit = "kg";
                 }
                 result = true;
+                System.out.println(RS485Util.getCurrentWeight());
             } catch (Exception e) {
+
             }
         }
         return result;
+    }
+
+    public static String hex2Char(String hexStr) {
+        int ascii = Integer.parseInt(hexStr, 16);
+        char c = (char) ascii;
+        return String.valueOf(c);
     }
 
 
@@ -321,78 +329,76 @@ public class RS485Util {
             i++;
         }
         return bt3;
-    }private static String hexStr =  "0123456789ABCDEF";
+    }
+
+    private static String hexStr = "0123456789ABCDEF";
     private static String[] binaryArray =
-            {"0000","0001","0010","0011",
-                    "0100","0101","0110","0111",
-                    "1000","1001","1010","1011",
-                    "1100","1101","1110","1111"};
+            {"0000", "0001", "0010", "0011",
+                    "0100", "0101", "0110", "0111",
+                    "1000", "1001", "1010", "1011",
+                    "1100", "1101", "1110", "1111"};
 
     /**
-     *
      * @param str
      * @return 二进制数组转换为二进制字符串   2-2
      */
-    public static String bytes2BinStr(byte[] bArray){
+    public static String bytes2BinStr(byte[] bArray) {
 
         String outStr = "";
         int pos = 0;
-        for(byte b:bArray){
+        for (byte b : bArray) {
             //高四位
-            pos = (b&0xF0)>>4;
-            outStr+=binaryArray[pos];
+            pos = (b & 0xF0) >> 4;
+            outStr += binaryArray[pos];
             //低四位
-            pos=b&0x0F;
-            outStr+=binaryArray[pos];
+            pos = b & 0x0F;
+            outStr += binaryArray[pos];
         }
         return outStr;
     }
 
     /**
-     *
      * @param bytes
      * @return 将二进制数组转换为十六进制字符串  2-16
      */
-    public static String bin2HexStr(byte[] bytes){
+    public static String bin2HexStr(byte[] bytes) {
 
         String result = "";
         String hex = "";
-        for(int i=0;i<bytes.length;i++){
+        for (int i = 0; i < bytes.length; i++) {
             //字节高4位
-            hex = String.valueOf(hexStr.charAt((bytes[i]&0xF0)>>4));
+            hex = String.valueOf(hexStr.charAt((bytes[i] & 0xF0) >> 4));
             //字节低4位
-            hex += String.valueOf(hexStr.charAt(bytes[i]&0x0F));
-            result +=hex;  //+" "
+            hex += String.valueOf(hexStr.charAt(bytes[i] & 0x0F));
+            result += hex;  //+" "
         }
         return result;
     }
 
     /**
-     *
      * @param hexString
      * @return 将十六进制转换为二进制字节数组   16-2
      */
-    public static byte[] hexStr2BinArr(String hexString){
+    public static byte[] hexStr2BinArr(String hexString) {
         //hexString的长度对2取整，作为bytes的长度
-        int len = hexString.length()/2;
+        int len = hexString.length() / 2;
         byte[] bytes = new byte[len];
         byte high = 0;//字节高四位
         byte low = 0;//字节低四位
-        for(int i=0;i<len;i++){
+        for (int i = 0; i < len; i++) {
             //右移四位得到高位
-            high = (byte)((hexStr.indexOf(hexString.charAt(2*i)))<<4);
-            low = (byte)hexStr.indexOf(hexString.charAt(2*i+1));
-            bytes[i] = (byte) (high|low);//高地位做或运算
+            high = (byte) ((hexStr.indexOf(hexString.charAt(2 * i))) << 4);
+            low = (byte) hexStr.indexOf(hexString.charAt(2 * i + 1));
+            bytes[i] = (byte) (high | low);//高地位做或运算
         }
         return bytes;
     }
 
     /**
-     *
      * @param hexString
      * @return 将十六进制转换为二进制字符串   16-2
      */
-    public static String hexStr2BinStr(String hexString){
+    public static String hexStr2BinStr(String hexString) {
         return bytes2BinStr(hexStr2BinArr(hexString));
     }
 
