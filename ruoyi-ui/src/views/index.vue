@@ -19,8 +19,7 @@
           </div>
           <el-table :data="statistics.supplier">
             <el-table-column label="名称" align="center" prop="name"/>
-            <el-table-column label="生产数量" align="center" prop="productCount"/>
-            <el-table-column label="入库数量" align="center" prop="storageCount"/>
+            <el-table-column label="待入库数量" align="center" prop="preInCount"/>
           </el-table>
         </el-card>
       </el-col>

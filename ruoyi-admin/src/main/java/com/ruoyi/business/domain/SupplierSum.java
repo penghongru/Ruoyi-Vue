@@ -5,8 +5,7 @@ import io.swagger.annotations.ApiModel;
 @ApiModel("首页供应商统计")
 public class SupplierSum {
     private String name;
-    private Integer productCount;
-    private Integer storageCount;
+    private Integer preInCount;
 
     public String getName() {
         return name;
@@ -16,19 +15,11 @@ public class SupplierSum {
         this.name = name;
     }
 
-    public Integer getProductCount() {
-        return productCount;
+    public Integer getPreInCount() {
+        return preInCount;
     }
 
-    public void setProductCount(Integer productCount) {
-        this.productCount = productCount;
-    }
-
-    public Integer getStorageCount() {
-        return storageCount;
-    }
-
-    public void setStorageCount(Integer storageCount) {
-        this.storageCount = storageCount;
+    public void setPreInCount(Integer preInCount) {
+        this.preInCount = preInCount;
     }
 }

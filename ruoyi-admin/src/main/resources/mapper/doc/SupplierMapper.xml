@@ -19,8 +19,7 @@
 
     <resultMap type="com.ruoyi.business.domain.SupplierSum" id="supplierSum">
         <result property="name" column="name"/>
-        <result property="productCount" column="product_count"/>
-        <result property="storageCount" column="storage_count"/>
+        <result property="preInCount" column="pre_in_count"/>
     </resultMap>
 
     <sql id="selectSupplierVo">
@@ -53,9 +52,8 @@
         where id = #{id}
     </select>
     <select id="sumSupplierPurchase" resultMap="supplierSum">
-        select ym_supplier.name                                                                                                                                                                               as name,
-               (select sum(ym_purchase_detail.count) from ym_purchase_detail where ym_purchase_detail.purchase_id in (select ym_purchase.id from ym_purchase where ym_purchase.supplier_id = ym_supplier.id)) as product_count,
-               (select sum(ym_storage_detail.count) from ym_storage_detail where ym_storage_detail.storage_id in (select ym_storage.id from ym_storage where ym_storage.supplier_id = ym_supplier.id))        as storage_count
+        select ym_supplier.name                                                                                                                                                                          as name,
+               (select sum(ym_purchase_detail.pre_in_count) from ym_purchase_detail where ym_purchase_detail.purchase_id in (select id from ym_purchase where ym_purchase.supplier_id = ym_supplier.id)) as pre_in_count
         from ym_supplier
     </select>
 
