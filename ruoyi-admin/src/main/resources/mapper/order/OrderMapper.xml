@@ -80,9 +80,6 @@
         <result property="writeOffCount" column="write_off_count"/>
     </resultMap>
     <resultMap type="com.ruoyi.business.domain.OrderAnalyzeRes" id="OrderAnalyzeRes">
-        <result property="storeName" column="store_name"/>
-        <result property="orderDate" column="order_date"/>
-        <result property="productNo" column="product_no"/>
         <result property="sku" column="sku"/>
         <result property="storeSku" column="store_sku"/>
         <result property="orderCount" column="order_count"/>
@@ -202,20 +199,13 @@
     </select>
     <select id="orderAnalyze" parameterType="orderAnalyzeQuery" resultMap="OrderAnalyzeRes">
         select
-        ym_order.store_name as store_name,
-        ym_order.order_date as order_date,
-        ym_order_detail.product_no as product_no,
-        ym_order_detail.sku as sku,
-        ym_order_detail.store_sku as store_sku,
-        sum(ym_order_detail.count) as order_count,
-        sum(ym_order_detail.pre_out_count) as pre_out_count
+        sku,
+        store_sku,
+        sum(count) as order_count,
+        sum(pre_out_count) as pre_out_count
         from ym_order_detail
-        left join ym_order on ym_order.id = ym_order_detail.order_id
         <where>
             ym_order_detail.pre_out_count > 0
-            <if test="storeName != null and storeName != ''">
-                and ym_order.store_name = #{storeName}
-            </if>
             <if test="sku != null and sku != ''">
                 and ym_order_detail.sku = #{sku}
             </if>
@@ -238,7 +228,7 @@
                 and ym_order_detail.delivery_date &lt; #{params.endDeliveryDate}
             </if>
         </where>
-        group by ym_order_detail.sku,ym_order.store_id
+        group by ym_order_detail.sku,ym_order_detail.store_sku
     </select>
 
     <insert id="insertOrder" parameterType="Order" useGeneratedKeys="true" keyProperty="id">

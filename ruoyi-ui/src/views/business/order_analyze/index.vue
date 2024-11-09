@@ -1,26 +1,11 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="订单号" prop="orderNo">
-        <el-input
-          v-model="queryParams.orderNo"
-          placeholder="请输入订单号"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="sku" prop="sku">
+
+    <el-form-item label="sku" prop="sku">
         <el-input
           v-model="queryParams.sku"
           placeholder="请输入sku"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="商品编号" prop="productNo">
-        <el-input
-          v-model="queryParams.productNo"
-          placeholder="请输入商品编号"
           clearable
           @keyup.enter.native="handleQuery"
         />
@@ -86,15 +71,7 @@
     </el-row>
 
     <el-table v-loading="loading" :data="orderList">
-      <el-table-column type="selection" width="55" align="center"/>
-      <el-table-column label="订单日期" align="center" prop="orderDate" width="180">
-        <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.orderDate, '{y}-{m}-{d}') }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="店铺名称" align="center" prop="storeName"/>
       <el-table-column label="sku" align="center" prop="sku"/>
-      <el-table-column label="商品编号" align="center" prop="productNo"/>
       <el-table-column label="店铺sku" align="center" prop="storeSku"/>
       <el-table-column label="订单数量" align="center" prop="orderCount"/>
       <el-table-column label="出库数量" align="center">
