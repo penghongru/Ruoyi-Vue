@@ -192,6 +192,9 @@ public class OrderServiceImpl implements IOrderService {
             for (OrderDetail orderDetail : orderDetailList) {
                 orderDetail.setCreateTime(order.getOrderDate());
                 orderDetail.setOrderId(id);
+                if (orderDetail.getPreOutCount() == null || orderDetail.getPreOutCount() == 0.0) {
+                    orderDetail.setPreOutCount(orderDetail.getCount());
+                }
                 list.add(orderDetail);
             }
             if (!list.isEmpty()) {

@@ -188,6 +188,9 @@ public class PurchaseServiceImpl implements IPurchaseService {
             for (PurchaseDetail purchaseDetail : purchaseDetailList) {
                 purchaseDetail.setPurchaseId(id);
                 purchaseDetail.setCreateTime(purchase.getPurchaseDate());
+                if (purchaseDetail.getPreInCount() == null || purchaseDetail.getPreInCount() == 0.0) {
+                    purchaseDetail.setPreInCount(purchaseDetail.getCount());
+                }
                 list.add(purchaseDetail);
             }
             if (!list.isEmpty()) {
