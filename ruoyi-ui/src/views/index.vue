@@ -8,8 +8,7 @@
           </div>
           <el-table :data="statistics.store">
             <el-table-column label="名称" align="center" prop="name"/>
-            <el-table-column label="备货订单" align="center" prop="preCount"/>
-            <el-table-column label="缺货订单" align="center" prop="outCount"/>
+            <el-table-column label="待出库数量" align="center" prop="preCount"/>
           </el-table>
         </el-card>
       </el-col>
