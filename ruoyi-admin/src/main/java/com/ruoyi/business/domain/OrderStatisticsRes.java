@@ -7,9 +7,9 @@ import io.swagger.annotations.ApiModelProperty;
 public class OrderStatisticsRes extends Order {
 
 
-    @Excel(name = "sku")
-    @ApiModelProperty(value = "sku")
-    private String sku;
+    @Excel(name = "storeSku")
+    @ApiModelProperty(value = "storeSku")
+    private String storeSku;
 
     @Excel(name = "商品编号")
     @ApiModelProperty(value = "商品编号")
@@ -27,12 +27,12 @@ public class OrderStatisticsRes extends Order {
     private Integer preOutCount;
 
 
-    public String getSku() {
-        return sku;
+    public String getStoreSku() {
+        return storeSku;
     }
 
-    public void setSku(String sku) {
-        this.sku = sku;
+    public void setStoreSku(String storeSku) {
+        this.storeSku = storeSku;
     }
 
     public String getProductNo() {
