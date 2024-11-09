@@ -36,10 +36,6 @@
               </template>
             </el-table-column>
             <el-table-column label="产品编号" align="center" prop="productNo"/>
-            <el-table-column label="sku" align="center" prop="sku"/>
-            <el-table-column label="店铺sku" align="center" prop="storeSku"/>
-            <el-table-column label="jan" align="center" prop="jan"/>
-            <el-table-column label="单价" align="center" prop="unitPrice"/>
             <el-table-column label="库存数量" align="center" prop="stock"/>
           </el-table>
         </el-card>

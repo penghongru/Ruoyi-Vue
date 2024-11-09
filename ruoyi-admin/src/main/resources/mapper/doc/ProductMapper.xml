@@ -116,11 +116,14 @@
     <select id="sumProductStock" resultMap="stockSum">
         select ym_product.*,
                (
-                   (select sum(count) from ym_storage_detail where ym_storage_detail.product_id = ym_product.id)
+                   (select sum(ym_storage_detail.count) from ym_storage_detail where ym_storage_detail.product_no = ym_product.product_no)
                        -
-                   (select sum(count) from ym_outbound_detail where ym_outbound_detail.product_id = ym_product.id)
+                   (select sum(ym_outbound_detail.count) from ym_outbound_detail where ym_outbound_detail.product_no = ym_product.product_no)
+                       -
+                   (select sum(ym_returned_detail.count) from ym_returned_detail where ym_returned_detail.product_no = ym_product.product_no)
                    ) as stock
         from ym_product
+        GROUP BY ym_product.product_no
     </select>
     <select id="statisticBusiness" resultMap="businessResult" parameterType="productBusinessQuery">
         select
