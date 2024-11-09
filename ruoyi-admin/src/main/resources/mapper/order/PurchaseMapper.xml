@@ -258,11 +258,7 @@
     <select id="purchaseAnalyze" parameterType="purchaseAnalyzeQuery" resultMap="PurchaseAnalyzeRes">
         select
         ym_purchase.supplier_name as supplier_name,
-        ym_purchase_detail.delivery_date as delivery_date,
-        ym_purchase_detail.product_no as product_no,
-        ym_purchase_detail.store_sku as store_sku,
         ym_purchase_detail.sku as sku,
-        ym_purchase.purchase_date as purchase_date,
         sum(ym_purchase_detail.count) AS purchase_count,
         sum(ym_purchase_detail.pre_in_count) AS pre_in_count,
         (

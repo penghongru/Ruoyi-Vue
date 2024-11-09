@@ -107,28 +107,24 @@
 
     <el-table v-loading="loading" :data="purchaseList">
       <el-table-column type="selection" width="55" align="center"/>
-      <el-table-column label="采购日期" align="center" prop="purchaseDate" width="180">
-        <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.purchaseDate, '{y}-{m}-{d}') }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="交货日期" align="center" prop="deliveryDate" width="180">
-        <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.deliveryDate, '{y}-{m}-{d}') }}</span>
-        </template>
-      </el-table-column>
       <el-table-column label="供应商名称" align="center" prop="supplierName"/>
       <el-table-column label="sku" align="center" prop="sku"/>
-      <el-table-column label="店铺sku" align="center" prop="storeSku"/>
-      <el-table-column label="商品编号" align="center" prop="productNo"/>
       <el-table-column label="采购单数量" align="center" prop="purchaseCount"/>
       <el-table-column label="入库数量" align="center">
         <template slot-scope="scope">
-          <span>{{ scope.row.purchaseCount - scope.row.preInCount }}</span>
+          <span>{{ (scope.row.purchaseCount - scope.row.preInCount) || 0 }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="未完成采购数量" align="center" prop="preInCount"/>
-      <el-table-column label="未完成订单数量" align="center" prop="unFinishOrderCount"/>
+      <el-table-column label="未完成采购数量" align="center" prop="preInCount">
+        <template slot-scope="scope">
+          <span>{{ scope.row.preInCount || 0 }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="未完成订单数量" align="center" prop="unFinishOrderCount">
+        <template slot-scope="scope">
+          <span>{{ scope.row.unFinishOrderCount || 0 }}</span>
+        </template>
+      </el-table-column>
     </el-table>
 
     <pagination
