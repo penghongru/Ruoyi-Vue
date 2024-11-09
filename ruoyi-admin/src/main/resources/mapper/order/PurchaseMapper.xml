@@ -216,10 +216,9 @@
         select
         ym_purchase_detail.sku AS sku,
         ym_purchase_detail.product_no AS product_no,
-        ym_purchase_detail.jan AS jan,
         sum(ym_purchase_detail.count) AS count,
         sum(ym_purchase_detail.pre_in_count) as pre_in_count,
-        ( SELECT sum( ym_purchase_write_off.count ) FROM ym_purchase_write_off WHERE ym_purchase_write_off.purchase_id = ym_purchase.id AND ym_purchase_write_off.sku = ym_purchase_detail.sku ) AS write_off_count
+        ( SELECT sum( ym_purchase_write_off.count ) FROM ym_purchase_write_off WHERE ym_purchase_write_off.purchase_id = ym_purchase.id AND ym_purchase_write_off.sku = ym_purchase_detail.sku and ym_purchase_write_off.product_no = ym_purchase_detail.product_no) AS write_off_count
         from ym_purchase
         left join ym_purchase_detail on ym_purchase.id = ym_purchase_detail.purchase_id
         <where>
@@ -254,7 +253,7 @@
                 and ym_purchase_detail.delivery_date &lt; #{params.endDeliveryDate}
             </if>
         </where>
-        group by ym_purchase_detail.sku
+        group by ym_purchase_detail.sku, ym_purchase_detail.store_sku
     </select>
     <select id="purchaseAnalyze" parameterType="purchaseAnalyzeQuery" resultMap="PurchaseAnalyzeRes">
         select

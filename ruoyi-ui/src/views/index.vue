@@ -8,7 +8,11 @@
           </div>
           <el-table :data="statistics.store">
             <el-table-column label="名称" align="center" prop="name"/>
-            <el-table-column label="待出库数量" align="center" prop="preCount"/>
+            <el-table-column label="待出库数量" align="center" prop="preCount">
+              <template slot-scope="scope">
+                <span>{{ scope.row.preCount || 0 }}</span>
+              </template>
+            </el-table-column>
           </el-table>
         </el-card>
       </el-col>
@@ -19,7 +23,11 @@
           </div>
           <el-table :data="statistics.supplier">
             <el-table-column label="名称" align="center" prop="name"/>
-            <el-table-column label="待入库数量" align="center" prop="preInCount"/>
+            <el-table-column label="待入库数量" align="center" prop="preInCount">
+              <template slot-scope="scope">
+                <span>{{ scope.row.preInCount || 0 }}</span>
+              </template>
+            </el-table-column>
           </el-table>
         </el-card>
       </el-col>
@@ -36,7 +44,11 @@
               </template>
             </el-table-column>
             <el-table-column label="产品编号" align="center" prop="productNo"/>
-            <el-table-column label="库存数量" align="center" prop="stock"/>
+            <el-table-column label="库存数量" align="center" prop="stock">
+              <template slot-scope="scope">
+                <span>{{ scope.row.stock || 0 }}</span>
+              </template>
+            </el-table-column>
           </el-table>
         </el-card>
       </el-col>

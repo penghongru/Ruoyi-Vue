@@ -101,7 +101,6 @@
       <el-table-column type="selection" width="55" align="center"/>
       <el-table-column label="sku" align="center" prop="sku"/>
       <el-table-column label="商品编号" align="center" prop="productNo"/>
-      <el-table-column label="jan" align="center" prop="jan"/>
       <el-table-column label="数量" align="center" prop="count"/>
       <el-table-column label="冲销数量" align="center" prop="writeOffCount">
         <template slot-scope="scope">
