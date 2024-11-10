@@ -35,36 +35,32 @@
     </el-form>
     <el-row :gutter="20">
       <el-col :span="12" v-for="data in dataList" :key="data.productId">
-        <el-card style="width: 100%;height: 12vh;margin-bottom: 10px">
+        <el-card style="width: 100%;margin-bottom: 10px">
           <el-row :gutter="20">
             <el-col :span="4">
-              <image-preview :src="data.img" :width="120" :height="120"/>
+              <div style="position: relative;width: 100%; height: 0;padding-bottom: 100%;">
+                <image-preview style="position: absolute;top: 0;left: 0;width: 100%;height: 100%;background-size: cover;background-position: center;" :src="data.img"/>
+              </div>
             </el-col>
             <el-col :span="20">
               <el-descriptions :column="3" border>
-                <el-descriptions-item label="sku">
-                  {{ data.sku }}
-                </el-descriptions-item>
                 <el-descriptions-item label="商品编号">
                   {{ data.productNo }}
                 </el-descriptions-item>
-                <el-descriptions-item label="正规JAN">
-                  {{ data.jan }}
-                </el-descriptions-item>
-                <el-descriptions-item label="单价">
-                  {{ data.unitPrice }}
-                </el-descriptions-item>
-                <el-descriptions-item label="年份">
-                  {{ data.year }}
-                </el-descriptions-item>
                 <el-descriptions-item label="订单数量">
-                  {{ data.orderCount }}
+                  {{ data.orderCount || 0 }}
+                </el-descriptions-item>
+                <el-descriptions-item label="待出库总数">
+                  {{ data.preOutCount || 0 }}
                 </el-descriptions-item>
                 <el-descriptions-item label="采购单数量">
-                  {{ data.purchaseCount }}
+                  {{ data.purchaseCount || 0 }}
+                </el-descriptions-item>
+                <el-descriptions-item label="待入库总数">
+                  {{ data.preInCount || 0 }}
                 </el-descriptions-item>
                 <el-descriptions-item label="库存">
-                  {{ data.stockCount }}
+                  {{ data.stockCount || 0 }}
                 </el-descriptions-item>
               </el-descriptions>
             </el-col>

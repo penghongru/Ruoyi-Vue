@@ -6,10 +6,28 @@ import com.ruoyi.order.domain.OrderDetail;
 
 public class ProductBusinessStatistic extends Product {
     private Integer orderCount;
+    private Integer preOutCount;
     private Integer purchaseCount;
+    private Integer preInCount;
     private Integer stockCount;
 
     public ProductBusinessStatistic() {
+    }
+
+    public Integer getPreOutCount() {
+        return preOutCount;
+    }
+
+    public void setPreOutCount(Integer preOutCount) {
+        this.preOutCount = preOutCount;
+    }
+
+    public Integer getPreInCount() {
+        return preInCount;
+    }
+
+    public void setPreInCount(Integer preInCount) {
+        this.preInCount = preInCount;
     }
 
     public ProductBusinessStatistic(OrderDetail orderDetail) {
