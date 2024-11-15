@@ -20,11 +20,11 @@ public class OrderStatisticsRes extends Order {
     private String jan;
 
     @Excel(name = "数量")
-    private Integer count;
+    private Long count;
     @Excel(name = "冲销数量")
-    private Integer writeOffCount;
+    private Long writeOffCount;
     @Excel(name = "待出库数量")
-    private Integer preOutCount;
+    private Long preOutCount;
 
 
     public String getStoreSku() {
@@ -51,27 +51,27 @@ public class OrderStatisticsRes extends Order {
         this.jan = jan;
     }
 
-    public Integer getCount() {
+    public Long getCount() {
         return count;
     }
 
-    public void setCount(Integer count) {
+    public void setCount(Long count) {
         this.count = count;
     }
 
-    public Integer getWriteOffCount() {
+    public Long getWriteOffCount() {
         return writeOffCount;
     }
 
-    public void setWriteOffCount(Integer writeOffCount) {
+    public void setWriteOffCount(Long writeOffCount) {
         this.writeOffCount = writeOffCount;
     }
 
-    public Integer getPreOutCount() {
+    public Long getPreOutCount() {
         return preOutCount;
     }
 
-    public void setPreOutCount(Integer preOutCount) {
+    public void setPreOutCount(Long preOutCount) {
         this.preOutCount = preOutCount;
     }
 }

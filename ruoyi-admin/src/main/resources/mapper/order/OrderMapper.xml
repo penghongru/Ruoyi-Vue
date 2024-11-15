@@ -14,6 +14,7 @@
         <result property="responseName" column="response_name"/>
         <result property="type" column="type"/>
         <result property="status" column="status"/>
+        <result property="preOutCount" column="pre_out_count"/>
         <result property="remark" column="remark"/>
         <result property="createBy" column="create_by"/>
         <result property="createTime" column="create_time"/>
@@ -97,6 +98,7 @@
                response_name,
                type,
                status,
+               (select sum(ym_order_detail.pre_out_count) from ym_order_detail where ym_order_detail.order_id = ym_order.id) as pre_out_count,
                remark,
                create_by,
                create_time,
@@ -309,6 +311,11 @@
             <if test="updateTime != null">update_time = #{updateTime},</if>
         </trim>
         where id = #{id}
+    </update>
+    <update id="clearPreOut">
+        update ym_order_detail
+        set pre_out_count = 0
+        where ym_order_detail.order_id = #{orderId}
     </update>
 
     <delete id="deleteOrderById" parameterType="Long">

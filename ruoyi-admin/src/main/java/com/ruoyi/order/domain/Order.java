@@ -56,6 +56,10 @@ public class Order extends BaseEntity {
     @ApiModelProperty(value = "状态")
     private String status;
 
+    @Excel(name = "待出库数量")
+    @ApiModelProperty(value = "待出库数量")
+    private Long preOutCount;
+
     @ApiModelProperty(value = "订单详情")
     private List<OrderDetail> orderDetailList;
 
@@ -152,5 +156,13 @@ public class Order extends BaseEntity {
                 .append("updateTime", getUpdateTime())
                 .append("orderDetailList", getOrderDetailList())
                 .toString();
+    }
+
+    public Long getPreOutCount() {
+        return preOutCount;
+    }
+
+    public void setPreOutCount(Long preOutCount) {
+        this.preOutCount = preOutCount;
     }
 }

@@ -23,7 +23,9 @@ import javax.servlet.http.HttpServletResponse;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
 
 /**
  * 订单Controller
@@ -37,6 +39,12 @@ import java.util.*;
 public class OrderController extends BaseController {
     @Resource
     private IOrderService orderService;
+
+    @ApiOperation("清空待出库")
+    @PostMapping("/clear/pre/out/{orderId}")
+    public AjaxResult clearPreOut(@PathVariable("orderId") Long orderId) {
+        return AjaxResult.success(orderService.clearPreOut(orderId));
+    }
 
     @ApiOperation("查询订单列表")
     @PreAuthorize("@ss.hasPermi('order:order:list')")

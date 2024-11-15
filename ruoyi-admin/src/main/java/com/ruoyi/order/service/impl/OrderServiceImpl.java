@@ -166,6 +166,11 @@ public class OrderServiceImpl implements IOrderService {
                 .collect(Collectors.toList());
     }
 
+    @Override
+    public int clearPreOut(Long orderId) {
+        return orderMapper.clearPreOut(orderId);
+    }
+
     private OrderDetail reactOrderDetail(OrderProductImport productImport) {
         OrderDetail orderDetail = new OrderDetail();
         Product product = importService.getProductBySku(productImport.getSku());

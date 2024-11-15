@@ -23,11 +23,11 @@ public class OrderAnalyzeRes extends Order {
     private String jan;
 
     @Excel(name = "订单数量")
-    private Integer orderCount;
+    private Long orderCount;
     @Excel(name = "出库数量")
-    private Integer preOutCount;
+    private Long preOutCount;
     @Excel(name = "未完成数量")
-    private Integer unFinishCount;
+    private Long unFinishCount;
 
     public String getSku() {
         return sku;
@@ -61,27 +61,27 @@ public class OrderAnalyzeRes extends Order {
         this.jan = jan;
     }
 
-    public Integer getOrderCount() {
+    public Long getOrderCount() {
         return orderCount;
     }
 
-    public void setOrderCount(Integer orderCount) {
+    public void setOrderCount(Long orderCount) {
         this.orderCount = orderCount;
     }
 
-    public Integer getPreOutCount() {
+    public Long getPreOutCount() {
         return preOutCount;
     }
 
-    public void setPreOutCount(Integer preOutCount) {
+    public void setPreOutCount(Long preOutCount) {
         this.preOutCount = preOutCount;
     }
 
-    public Integer getUnFinishCount() {
+    public Long getUnFinishCount() {
         return unFinishCount;
     }
 
-    public void setUnFinishCount(Integer unFinishCount) {
+    public void setUnFinishCount(Long unFinishCount) {
         this.unFinishCount = unFinishCount;
     }
 }

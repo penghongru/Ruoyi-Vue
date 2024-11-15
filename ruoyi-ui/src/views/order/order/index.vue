@@ -173,9 +173,23 @@
           <dict-tag :options="dict.type.ym_order_status" :value="scope.row.status"/>
         </template>
       </el-table-column>
+      <el-table-column label="出库状态" align="center" prop="preOutCount">
+        <template slot-scope="scope">
+          <el-tag type="success" v-if="scope.row.preOutCount === 0">已出完</el-tag>
+          <el-tag v-if="scope.row.preOutCount !== 0">出库中</el-tag>
+        </template>
+      </el-table-column>
       <el-table-column label="备注" align="center" prop="remark"/>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-edit"
+            @click="clearOrderPreOut(scope.row)"
+            v-hasPermi="['order:order:edit']"
+          >清空待出库
+          </el-button>
           <el-button
             size="mini"
             type="text"
@@ -398,7 +412,7 @@
 </template>
 
 <script>
-import {addOrder, delOrder, getOrder, importOrder, importOrderProduct, listOrder, updateOrder} from "@/api/order/order";
+import {addOrder, clearPreOut, delOrder, getOrder, importOrder, importOrderProduct, listOrder, updateOrder} from "@/api/order/order";
 import Store from "@/views/doc/store/index.vue";
 import User from "@/views/system/user/index.vue";
 import Product from "@/views/doc/product/index.vue";
@@ -657,6 +671,11 @@ export default {
       this.reset();
       this.open = true;
       this.title = "添加订单";
+    },
+    clearOrderPreOut(row) {
+      clearPreOut(row.id).then(res => {
+        this.getList();
+      })
     },
     /** 修改按钮操作 */
     handleUpdate(row) {

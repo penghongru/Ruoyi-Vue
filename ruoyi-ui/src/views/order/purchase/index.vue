@@ -131,7 +131,12 @@
           <dict-tag :options="dict.type.ym_puchase_status" :value="scope.row.status"/>
         </template>
       </el-table-column>
-      <el-table-column label="待入库数量" align="center" prop="preInCount"/>
+      <el-table-column label="入库状态" align="center" prop="preInCount">
+        <template slot-scope="scope">
+          <el-tag type="success" v-if="scope.row.preInCount === 0">已入完</el-tag>
+          <el-tag v-if="scope.row.preInCount !== 0">入库中</el-tag>
+        </template>
+      </el-table-column>
       <el-table-column label="备注" align="center" prop="remark"/>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">

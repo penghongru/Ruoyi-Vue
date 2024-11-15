@@ -76,3 +76,11 @@ export function importOrderProduct(filePath) {
     method: 'post'
   })
 }
+
+// 清空待出库
+export function clearPreOut(orderId) {
+  return request({
+    url: '/order/order/clear/pre/out/' + orderId,
+    method: 'post'
+  })
+}

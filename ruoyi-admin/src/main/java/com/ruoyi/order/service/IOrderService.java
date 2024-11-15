@@ -81,4 +81,6 @@ public interface IOrderService {
     List<Order> reactImportData(List<OrderImport> importList);
 
     List<OrderDetail> reactProductImportData(List<OrderProductImport> importList);
+
+    int clearPreOut(Long orderId);
 }
