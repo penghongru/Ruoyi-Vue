@@ -78,4 +78,6 @@ public interface IPurchaseService {
     List<Purchase> reactImportData(List<PurchaseImport> importList);
 
     List<PurchaseDetail> reactProductImportData(List<PurchaseProductImport> importList);
+
+    int clearPreIn(Long purchaseId);
 }

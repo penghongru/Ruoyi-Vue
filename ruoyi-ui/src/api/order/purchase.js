@@ -76,3 +76,11 @@ export function importProductPurchase(filePath) {
     method: 'post'
   })
 }
+
+// 清空采购单待入库
+export function clearPurchasePreIn(purchaseId) {
+  return request({
+    url: '/order/purchase/clear/pre/in/' + purchaseId,
+    method: 'post'
+  })
+}

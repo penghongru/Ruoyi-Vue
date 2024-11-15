@@ -131,9 +131,18 @@
           <dict-tag :options="dict.type.ym_puchase_status" :value="scope.row.status"/>
         </template>
       </el-table-column>
+      <el-table-column label="待入库数量" align="center" prop="preInCount"/>
       <el-table-column label="备注" align="center" prop="remark"/>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-edit"
+            @click="clearPreIn(scope.row)"
+            v-hasPermi="['order:purchase:edit']"
+          >清空待入库
+          </el-button>
           <el-button
             size="mini"
             type="text"
@@ -337,7 +346,7 @@
 </template>
 
 <script>
-import {listPurchase, getPurchase, delPurchase, addPurchase, updatePurchase, importPurchase, importProductPurchase} from "@/api/order/purchase";
+import {listPurchase, getPurchase, delPurchase, addPurchase, updatePurchase, importPurchase, importProductPurchase, clearPurchasePreIn} from "@/api/order/purchase";
 import Supplier from "@/views/doc/supplier/index.vue";
 import Product from "@/views/doc/product/index.vue";
 import ScanCodeDialog from "@/components/ScanCodeDialog/index.vue";
@@ -577,6 +586,11 @@ export default {
       this.reset();
       this.open = true;
       this.title = "添加采购单";
+    },
+    clearPreIn(row) {
+      clearPurchasePreIn(row.id).then(response => {
+        this.getList();
+      })
     },
     /** 修改按钮操作 */
     handleUpdate(row) {

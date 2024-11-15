@@ -45,6 +45,10 @@ public class Purchase extends BaseEntity {
     @ApiModelProperty(value = "状态")
     private String status;
 
+    @Excel(name = "待入库状态")
+    @ApiModelProperty(value = "待入库数量")
+    private Long preInCount;
+
     @ApiModelProperty(value = "采购单详情")
     private List<PurchaseDetail> purchaseDetailList;
 
@@ -120,5 +124,13 @@ public class Purchase extends BaseEntity {
                 .append("updateTime", getUpdateTime())
                 .append("purchaseDetailList", getPurchaseDetailList())
                 .toString();
+    }
+
+    public Long getPreInCount() {
+        return preInCount;
+    }
+
+    public void setPreInCount(Long preInCount) {
+        this.preInCount = preInCount;
     }
 }

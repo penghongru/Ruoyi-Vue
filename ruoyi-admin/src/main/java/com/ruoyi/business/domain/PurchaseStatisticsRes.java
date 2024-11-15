@@ -32,7 +32,7 @@ public class PurchaseStatisticsRes extends Purchase {
     @Excel(name = "数量")
     private Integer count;
     @Excel(name = "待入库数量")
-    private Integer preInCount;
+    private Long preInCount;
     @Excel(name = "冲销数量")
     private Integer writeOffCount;
     @Excel(name = "实际数量")
@@ -111,11 +111,11 @@ public class PurchaseStatisticsRes extends Purchase {
         this.totalPrice = totalPrice;
     }
 
-    public Integer getPreInCount() {
+    public Long getPreInCount() {
         return preInCount;
     }
 
-    public void setPreInCount(Integer preInCount) {
+    public void setPreInCount(Long preInCount) {
         this.preInCount = preInCount;
     }
 }

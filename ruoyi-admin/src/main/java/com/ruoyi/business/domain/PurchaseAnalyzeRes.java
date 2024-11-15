@@ -30,11 +30,11 @@ public class PurchaseAnalyzeRes extends Purchase {
     @Excel(name = "采购单数量")
     private Integer purchaseCount;
     @Excel(name = "待入库数量")
-    private Integer preInCount;
+    private Long preInCount;
     @Excel(name = "未完成采购数量")
-    private Integer unFinishCount;
+    private Long unFinishCount;
     @Excel(name = "未完成订单数量")
-    private Integer unFinishOrderCount;
+    private Long unFinishOrderCount;
 
 
     public String getSku() {
@@ -77,19 +77,19 @@ public class PurchaseAnalyzeRes extends Purchase {
         this.purchaseCount = purchaseCount;
     }
 
-    public Integer getUnFinishCount() {
+    public Long getUnFinishCount() {
         return unFinishCount;
     }
 
-    public void setUnFinishCount(Integer unFinishCount) {
+    public void setUnFinishCount(Long unFinishCount) {
         this.unFinishCount = unFinishCount;
     }
 
-    public Integer getUnFinishOrderCount() {
+    public Long getUnFinishOrderCount() {
         return unFinishOrderCount;
     }
 
-    public void setUnFinishOrderCount(Integer unFinishOrderCount) {
+    public void setUnFinishOrderCount(Long unFinishOrderCount) {
         this.unFinishOrderCount = unFinishOrderCount;
     }
 
@@ -101,11 +101,11 @@ public class PurchaseAnalyzeRes extends Purchase {
         this.deliveryDate = deliveryDate;
     }
 
-    public Integer getPreInCount() {
+    public Long getPreInCount() {
         return preInCount;
     }
 
-    public void setPreInCount(Integer preInCount) {
+    public void setPreInCount(Long preInCount) {
         this.preInCount = preInCount;
     }
 }

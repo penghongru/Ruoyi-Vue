@@ -9,7 +9,6 @@ import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.poi.ExcelUtil;
-import com.ruoyi.order.domain.OrderProductImport;
 import com.ruoyi.order.domain.Purchase;
 import com.ruoyi.order.domain.PurchaseImport;
 import com.ruoyi.order.domain.PurchaseProductImport;
@@ -40,6 +39,12 @@ import java.util.List;
 public class PurchaseController extends BaseController {
     @Resource
     private IPurchaseService purchaseService;
+
+    @ApiOperation("清空待入库")
+    @PostMapping("/clear/pre/in/{purchaseId}")
+    public AjaxResult clearPreIn(@PathVariable("purchaseId") Long purchaseId) {
+        return AjaxResult.success(purchaseService.clearPreIn(purchaseId));
+    }
 
     @ApiOperation("查询采购单列表")
     @PreAuthorize("@ss.hasPermi('order:purchase:list')")

@@ -161,6 +161,11 @@ public class PurchaseServiceImpl implements IPurchaseService {
                 .collect(Collectors.toList());
     }
 
+    @Override
+    public int clearPreIn(Long purchaseId) {
+        return purchaseMapper.clearPreIn(purchaseId);
+    }
+
     private PurchaseDetail reactPurchaseDetail(PurchaseProductImport purchaseProductImport) {
         PurchaseDetail purchaseDetail = new PurchaseDetail();
         Product product = importService.getProductBySku(purchaseProductImport.getSku());

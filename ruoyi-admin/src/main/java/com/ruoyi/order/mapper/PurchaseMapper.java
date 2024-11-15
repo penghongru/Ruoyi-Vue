@@ -100,4 +100,6 @@ public interface PurchaseMapper {
     List<PurchaseStatisticsRes> purchaseStatistics(PurchaseStatisticsQuery query);
 
     List<PurchaseAnalyzeRes> purchaseAnalyze(PurchaseAnalyzeQuery query);
+
+    int clearPreIn(@Param("purchaseId") Long purchaseId);
 }

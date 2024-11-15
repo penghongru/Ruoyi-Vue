@@ -11,6 +11,7 @@
         <result property="supplierId" column="supplier_id"/>
         <result property="supplierName" column="supplier_name"/>
         <result property="status" column="status"/>
+        <result property="preInCount" column="pre_in_count"/>
         <result property="remark" column="remark"/>
         <result property="createBy" column="create_by"/>
         <result property="createTime" column="create_time"/>
@@ -141,6 +142,7 @@
                supplier_id,
                supplier_name,
                status,
+               (select sum(ym_purchase_detail.pre_in_count) from ym_purchase_detail where ym_purchase_detail.purchase_id = ym_purchase.id) as pre_in_count,
                remark,
                create_by,
                create_time,
@@ -377,6 +379,11 @@
             <if test="updateTime != null">update_time = #{updateTime},</if>
         </trim>
         where id = #{id}
+    </update>
+    <update id="clearPreIn">
+        update ym_purchase_detail
+        set pre_in_count = 0
+        where ym_purchase_detail.purchase_id = #{purchaseId}
     </update>
 
 
