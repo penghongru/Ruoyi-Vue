@@ -146,6 +146,18 @@
         </trim>
         where id = #{id}
     </update>
+    <update id="updateStock">
+        update ym_storehouse_stock
+        set ym_storehouse_stock.count = (
+            (select sum(ym_storage_detail.count) from ym_storage_detail where ym_storage_detail.storage_id in (select distinct ym_storage.id from ym_storage where ym_storage.storehouse_id = #{storeHouseId}) and ym_storage_detail.product_id = #{productId})
+                -
+            (select sum(ym_outbound_detail.count) from ym_outbound_detail where ym_outbound_detail.outbound_id in (select distinct ym_outbound.id from ym_outbound where ym_outbound.storehouse_id = #{storeHouseId}) and ym_outbound_detail.product_id = #{productId})
+                -
+            (select sum(ym_returned_detail.count) from ym_returned_detail where ym_returned_detail.returned_id in (select distinct ym_returned.id from ym_returned where ym_returned.storehouse_id = #{storeHouseId}) and ym_returned_detail.product_id = #{productId})
+            )
+        where ym_storehouse_stock.storehouse_id = #{storeHouseId}
+          and ym_storehouse_stock.product_id = #{productId}
+    </update>
 
     <delete id="deleteStorehouseById" parameterType="Long">
         delete

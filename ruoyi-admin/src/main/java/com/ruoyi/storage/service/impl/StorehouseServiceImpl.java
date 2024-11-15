@@ -24,6 +24,14 @@ public class StorehouseServiceImpl implements IStorehouseService {
     @Resource
     private StorehouseMapper storehouseMapper;
 
+    @Override
+    public void updateStock(Long storeHouseId, List<Long> productIds) {
+        StreamUtil.of(productIds)
+                .forEach(productId -> {
+                    storehouseMapper.updateStock(storeHouseId, productId);
+                });
+    }
+
     /**
      * 查询仓库
      *

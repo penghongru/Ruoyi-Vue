@@ -2,6 +2,7 @@ package com.ruoyi.storage.mapper;
 
 import com.ruoyi.storage.domain.Storehouse;
 import com.ruoyi.storage.domain.StorehouseStock;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -84,4 +85,6 @@ public interface StorehouseMapper {
      * @return 结果
      */
     int deleteStorehouseStockByStorehouseId(Long id);
+
+    int updateStock(@Param("storeHouseId") Long storeHouseId, @Param("productId") Long productId);
 }

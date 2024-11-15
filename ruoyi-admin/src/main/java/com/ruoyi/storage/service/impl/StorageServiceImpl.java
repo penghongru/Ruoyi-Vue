@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.util.*;
+import java.util.function.BiConsumer;
 import java.util.stream.Collectors;
 
 /**
@@ -75,7 +76,7 @@ public class StorageServiceImpl implements IStorageService {
         reactPurchase(storage);
         int rows = storageMapper.insertStorage(storage);
         insertStorageDetail(storage);
-        reactStock(storage);
+        storehouseService.updateStock(storage.getStorehouseId(), StreamUtil.of(storage.getStorageDetailList()).map(StorageDetail::getProductId).collect(Collectors.toList()));
         return rows;
     }
 
@@ -123,6 +124,7 @@ public class StorageServiceImpl implements IStorageService {
     public int updateStorage(Storage storage) {
         storageMapper.deleteStorageDetailByStorageId(storage.getId());
         insertStorageDetail(storage);
+        storehouseService.updateStock(storage.getStorehouseId(), StreamUtil.of(storage.getStorageDetailList()).map(StorageDetail::getProductId).collect(Collectors.toList()));
         return storageMapper.updateStorage(storage);
     }
 
@@ -143,8 +145,14 @@ public class StorageServiceImpl implements IStorageService {
     @Transactional
     @Override
     public int deleteStorageByIds(Long[] ids) {
+        Map<Long, List<Long>> stockMap = new HashMap<>();
+        for (Long id : ids) {
+            stockMap.put(id, Optional.ofNullable(selectStorageById(id)).map(Storage::getStorageDetailList).orElse(Collections.emptyList()).stream().map(StorageDetail::getProductId).collect(Collectors.toList()));
+        }
         storageMapper.deleteStorageDetailByStorageIds(ids);
-        return storageMapper.deleteStorageByIds(ids);
+        int row = storageMapper.deleteStorageByIds(ids);
+        stockMap.forEach((storehouseId, productIds) -> storehouseService.updateStock(storehouseId, productIds));
+        return row;
     }
 
     /**
@@ -156,8 +164,13 @@ public class StorageServiceImpl implements IStorageService {
     @Transactional
     @Override
     public int deleteStorageById(Long id) {
+        Storage storage = selectStorageById(id);
+        Long storehouseId = storage.getStorehouseId();
+        List<Long> productIds = StreamUtil.of(storage.getStorageDetailList()).map(StorageDetail::getProductId).collect(Collectors.toList());
         storageMapper.deleteStorageDetailByStorageId(id);
-        return storageMapper.deleteStorageById(id);
+        int row = storageMapper.deleteStorageById(id);
+        storehouseService.updateStock(storehouseId, productIds);
+        return row;
     }
 
     @Override
@@ -204,28 +217,6 @@ public class StorageServiceImpl implements IStorageService {
         return storageDetail;
     }
 
-    public void reactStock(Storage storage) {
-        Storehouse storehouse = storehouseService.selectStorehouseById(storage.getStorehouseId());
-        Map<Long, StorehouseStock> stockMap = StreamUtil.of(storehouse.getStorehouseStockList()).collect(Collectors.toMap(StorehouseStock::getProductId, v -> v));
-        for (StorageDetail storageDetail : StreamUtil.of(storage.getStorageDetailList()).collect(Collectors.toList())) {
-            StorehouseStock storehouseStock = stockMap.get(storageDetail.getProductId());
-            if (storehouseStock == null) {
-                continue;
-            }
-            double stock = Optional.of(storehouseStock)
-                    .map(StorehouseStock::getCount)
-                    .orElse(0.0)
-                    +
-                    Optional.of(storageDetail)
-                            .map(StorageDetail::getCount)
-                            .orElse(0.0);
-
-            storehouseStock.setCount(stock);
-        }
-        storehouse.setStorehouseStockList(new ArrayList<>(stockMap.values()));
-        storehouseService.updateStorehouse(storehouse);
-
-    }
 
     /**
      * 新增入库详情信息

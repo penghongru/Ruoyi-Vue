@@ -11,6 +11,9 @@ import java.util.List;
  * @date 2024-07-10
  */
 public interface IStorehouseService {
+
+    void updateStock(Long storeHouseId, List<Long> productId);
+
     /**
      * 查询仓库
      *

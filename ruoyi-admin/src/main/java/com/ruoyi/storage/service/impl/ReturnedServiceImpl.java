@@ -10,15 +10,14 @@ import com.ruoyi.doc.domain.Supplier;
 import com.ruoyi.order.service.CommonService;
 import com.ruoyi.storage.domain.*;
 import com.ruoyi.storage.mapper.ReturnedMapper;
+import com.ruoyi.storage.mapper.StorehouseMapper;
 import com.ruoyi.storage.service.IReturnedService;
+import com.ruoyi.storage.service.IStorehouseService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -35,6 +34,8 @@ public class ReturnedServiceImpl implements IReturnedService {
     private ImportService importService;
     @Resource
     private CommonService commonService;
+    @Resource
+    private IStorehouseService storehouseService;
 
     /**
      * 查询退货
@@ -58,6 +59,7 @@ public class ReturnedServiceImpl implements IReturnedService {
         return returnedMapper.selectReturnedList(returned);
     }
 
+
     /**
      * 新增退货
      *
@@ -70,6 +72,7 @@ public class ReturnedServiceImpl implements IReturnedService {
         commonService.setReturnNo(returned);
         int rows = returnedMapper.insertReturned(returned);
         insertReturnedDetail(returned);
+        storehouseService.updateStock(returned.getStorehouseId(), StreamUtil.of(returned.getReturnedDetailList()).map(ReturnedDetail::getProductId).collect(Collectors.toList()));
         return rows;
     }
 
@@ -92,7 +95,9 @@ public class ReturnedServiceImpl implements IReturnedService {
     public int updateReturned(Returned returned) {
         returnedMapper.deleteReturnedDetailByReturnedId(returned.getId());
         insertReturnedDetail(returned);
-        return returnedMapper.updateReturned(returned);
+        int row = returnedMapper.updateReturned(returned);
+        storehouseService.updateStock(returned.getStorehouseId(), StreamUtil.of(returned.getReturnedDetailList()).map(ReturnedDetail::getProductId).collect(Collectors.toList()));
+        return row;
     }
 
     @Transactional
@@ -112,8 +117,14 @@ public class ReturnedServiceImpl implements IReturnedService {
     @Transactional
     @Override
     public int deleteReturnedByIds(Long[] ids) {
+        Map<Long, List<Long>> stockMap = new HashMap<>();
+        for (Long id : ids) {
+            stockMap.put(id, Optional.ofNullable(selectReturnedById(id)).map(Returned::getReturnedDetailList).orElse(Collections.emptyList()).stream().map(ReturnedDetail::getProductId).collect(Collectors.toList()));
+        }
         returnedMapper.deleteReturnedDetailByReturnedIds(ids);
-        return returnedMapper.deleteReturnedByIds(ids);
+        int row = returnedMapper.deleteReturnedByIds(ids);
+        stockMap.forEach((storehouseId, productIds) -> storehouseService.updateStock(storehouseId, productIds));
+        return row;
     }
 
     /**
@@ -125,8 +136,13 @@ public class ReturnedServiceImpl implements IReturnedService {
     @Transactional
     @Override
     public int deleteReturnedById(Long id) {
+        Returned returned = selectReturnedById(id);
+        Long storehouseId = returned.getStorehouseId();
+        List<Long> productIds = StreamUtil.of(returned.getReturnedDetailList()).map(ReturnedDetail::getProductId).collect(Collectors.toList());
         returnedMapper.deleteReturnedDetailByReturnedId(id);
-        return returnedMapper.deleteReturnedById(id);
+        int row = returnedMapper.deleteReturnedById(id);
+        storehouseService.updateStock(storehouseId, productIds);
+        return row;
     }
 
     @Override

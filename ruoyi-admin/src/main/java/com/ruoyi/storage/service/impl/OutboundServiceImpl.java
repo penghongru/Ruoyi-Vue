@@ -76,7 +76,7 @@ public class OutboundServiceImpl implements IOutboundService {
         reactOrder(outbound);
         int rows = outboundMapper.insertOutbound(outbound);
         insertOutboundDetail(outbound);
-        reactStock(outbound);
+        storehouseService.updateStock(outbound.getStorehouseId(), StreamUtil.of(outbound.getOutboundDetailList()).map(OutboundDetail::getProductId).collect(Collectors.toList()));
         return rows;
     }
 
@@ -107,23 +107,6 @@ public class OutboundServiceImpl implements IOutboundService {
     }
 
     @Transactional
-    public void reactStock(Outbound outbound) {
-        Storehouse storehouse = storehouseService.selectStorehouseById(outbound.getStorehouseId());
-        Map<String, StorehouseStock> stockMap = StreamUtil.of(storehouse.getStorehouseStockList())
-                .filter(stock -> StringUtils.isNotEmpty(stock.getSku()))
-                .collect(Collectors.toMap(StorehouseStock::getSku, v -> v));
-        for (OutboundDetail outboundDetail : StreamUtil.of(outbound.getOutboundDetailList()).collect(Collectors.toList())) {
-            StorehouseStock storehouseStock = stockMap.get(outboundDetail.getSku());
-            if (storehouseStock == null) {
-                continue;
-            }
-            storehouseStock.setCount(storehouseStock.getCount() - outboundDetail.getCount());
-        }
-        storehouse.setStorehouseStockList(new ArrayList<>(stockMap.values()));
-        storehouseService.updateStorehouse(storehouse);
-    }
-
-    @Transactional
     @Override
     public int insertOutboundBatch(List<Outbound> outboundList) {
         return StreamUtil.of(outboundList)
@@ -142,6 +125,7 @@ public class OutboundServiceImpl implements IOutboundService {
     public int updateOutbound(Outbound outbound) {
         outboundMapper.deleteOutboundDetailByOutboundId(outbound.getId());
         insertOutboundDetail(outbound);
+        storehouseService.updateStock(outbound.getStorehouseId(), StreamUtil.of(outbound.getOutboundDetailList()).map(OutboundDetail::getProductId).collect(Collectors.toList()));
         return outboundMapper.updateOutbound(outbound);
     }
 
@@ -162,8 +146,14 @@ public class OutboundServiceImpl implements IOutboundService {
     @Transactional
     @Override
     public int deleteOutboundByIds(Long[] ids) {
+        Map<Long, List<Long>> stockMap = new HashMap<>();
+        for (Long id : ids) {
+            stockMap.put(id, Optional.ofNullable(selectOutboundById(id)).map(Outbound::getOutboundDetailList).orElse(Collections.emptyList()).stream().map(OutboundDetail::getProductId).collect(Collectors.toList()));
+        }
         outboundMapper.deleteOutboundDetailByOutboundIds(ids);
-        return outboundMapper.deleteOutboundByIds(ids);
+        int row = outboundMapper.deleteOutboundByIds(ids);
+        stockMap.forEach((storehouseId, productIds) -> storehouseService.updateStock(storehouseId, productIds));
+        return row;
     }
 
     /**
@@ -175,8 +165,13 @@ public class OutboundServiceImpl implements IOutboundService {
     @Transactional
     @Override
     public int deleteOutboundById(Long id) {
+        Outbound outbound = selectOutboundById(id);
+        Long storehouseId = outbound.getStorehouseId();
+        List<Long> productIds = StreamUtil.of(outbound.getOutboundDetailList()).map(OutboundDetail::getProductId).collect(Collectors.toList());
         outboundMapper.deleteOutboundDetailByOutboundId(id);
-        return outboundMapper.deleteOutboundById(id);
+        int row = outboundMapper.deleteOutboundById(id);
+        storehouseService.updateStock(storehouseId, productIds);
+        return row;
     }
 
     @Override
