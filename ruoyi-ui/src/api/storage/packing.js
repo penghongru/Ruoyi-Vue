@@ -76,3 +76,11 @@ export function importProductPacking(filePath) {
     method: 'post'
   })
 }
+
+// 装箱出库
+export function tran2Outbound(packingId) {
+  return request({
+    url: '/storage/packing/trans/outbound/' + packingId,
+    method: 'post'
+  })
+}

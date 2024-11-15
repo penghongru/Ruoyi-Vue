@@ -8,13 +8,8 @@ import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
-import com.ruoyi.common.utils.bean.BeanUtils;
 import com.ruoyi.common.utils.poi.ExcelUtil;
-import com.ruoyi.order.domain.Order;
-import com.ruoyi.order.domain.OrderDetail;
-import com.ruoyi.order.domain.OrderImport;
 import com.ruoyi.storage.domain.Packing;
-import com.ruoyi.storage.domain.PackingDetail;
 import com.ruoyi.storage.domain.PackingImport;
 import com.ruoyi.storage.domain.PackingProductImport;
 import com.ruoyi.storage.service.IPackingService;
@@ -28,7 +23,9 @@ import javax.servlet.http.HttpServletResponse;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
 
 /**
  * 装箱Controller
@@ -42,6 +39,12 @@ import java.util.*;
 public class PackingController extends BaseController {
     @Resource
     private IPackingService packingService;
+
+    @ApiOperation("装换至出库")
+    @PostMapping("/trans/outbound/{packingId}")
+    public AjaxResult trans2Outbound(@PathVariable("packingId") Long packingId) {
+        return AjaxResult.success(packingService.trans2Outbound(packingId));
+    }
 
     @ApiOperation("查询装箱列表")
     @PreAuthorize("@ss.hasPermi('storage:packing:list')")

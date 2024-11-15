@@ -182,6 +182,14 @@
             size="mini"
             type="text"
             icon="el-icon-edit"
+            @click="packingOutbound(scope.row)"
+            v-hasPermi="['storage:packing:edit']"
+          >出库
+          </el-button>
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-edit"
             @click="handleUpdate(scope.row)"
             v-hasPermi="['storage:packing:edit']"
           >修改
@@ -405,7 +413,7 @@
 </template>
 
 <script>
-import {listPacking, getPacking, delPacking, addPacking, updatePacking, importPacking, importProductPacking} from "@/api/storage/packing";
+import {listPacking, getPacking, delPacking, addPacking, updatePacking, importPacking, importProductPacking, tran2Outbound} from "@/api/storage/packing";
 import Product from "@/views/doc/product/index.vue";
 import Storehouse from "@/views/storage/storehouse/index.vue";
 import User from "@/views/system/user/index.vue";
@@ -698,6 +706,11 @@ export default {
       this.reset();
       this.open = true;
       this.title = "添加装箱";
+    },
+    packingOutbound(row) {
+      tran2Outbound(row.id).then(response => {
+        this.getList();
+      })
     },
     /** 修改按钮操作 */
     handleUpdate(row) {

@@ -2,6 +2,7 @@ package com.ruoyi.storage.service.impl;
 
 import com.ruoyi.business.service.ImportService;
 import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.bean.BeanUtils;
@@ -10,6 +11,7 @@ import com.ruoyi.doc.domain.Store;
 import com.ruoyi.order.service.CommonService;
 import com.ruoyi.storage.domain.*;
 import com.ruoyi.storage.mapper.PackingMapper;
+import com.ruoyi.storage.service.IOutboundService;
 import com.ruoyi.storage.service.IPackingService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,6 +37,8 @@ public class PackingServiceImpl implements IPackingService {
     private ImportService importService;
     @Resource
     private CommonService commonService;
+    @Resource
+    private IOutboundService outboundService;
 
     /**
      * 查询装箱
@@ -166,6 +170,28 @@ public class PackingServiceImpl implements IPackingService {
         return StreamUtil.of(importList)
                 .map(this::reactDetail)
                 .collect(Collectors.toList());
+    }
+
+    @Transactional
+    @Override
+    public int trans2Outbound(Long packingId) {
+        Packing packing = selectPackingById(packingId);
+        if ("2".equals(packing.getStatus())) {
+            throw new ServiceException("当前装箱已出库");
+        }
+        packing.setStatus("1");
+        Outbound outbound = new Outbound();
+        BeanUtils.copyProperties(packing, outbound);
+        outbound.setOutboundDetailList(
+                StreamUtil.of(packing.getPackingDetailList())
+                        .map(detail -> {
+                            OutboundDetail outboundDetail = new OutboundDetail();
+                            BeanUtils.copyProperties(detail, outboundDetail);
+                            return outboundDetail;
+                        })
+                        .collect(Collectors.toList()));
+        outboundService.insertOutbound(outbound);
+        return updatePacking(packing);
     }
 
     private PackingDetail reactDetail(PackingProductImport packingProductImport) {

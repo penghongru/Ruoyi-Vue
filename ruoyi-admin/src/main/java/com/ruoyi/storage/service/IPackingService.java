@@ -81,4 +81,6 @@ public interface IPackingService {
     List<Packing> reactImportData(List<PackingImport> importList);
 
     List<PackingDetail> reactProductImportData(List<PackingProductImport> importList);
+
+    int trans2Outbound(Long packingId);
 }
