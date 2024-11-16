@@ -1,5 +1,7 @@
 package com.ruoyi.storage.mapper;
 
+import com.ruoyi.business.domain.OutboundStatisticsQuery;
+import com.ruoyi.business.domain.OutboundStatisticsRes;
 import com.ruoyi.storage.domain.Packing;
 import com.ruoyi.storage.domain.PackingDetail;
 import org.apache.ibatis.annotations.Param;
@@ -88,4 +90,6 @@ public interface PackingMapper {
     int deletePackingDetailByPackingId(Long id);
 
     int countIncrease(@Param("startDate") Date startDate, @Param("endDate") Date endDate);
+
+    List<OutboundStatisticsRes> packingStatistic(OutboundStatisticsQuery query);
 }

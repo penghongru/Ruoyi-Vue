@@ -1,10 +1,10 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="出库单号" prop="outboundNo">
+      <el-form-item label="装箱单号" prop="outboundNo">
         <el-input
           v-model="queryParams.outboundNo"
-          placeholder="请输入出库单号"
+          placeholder="请输入装箱单号"
           clearable
           @keyup.enter.native="handleQuery"
         />
@@ -95,7 +95,7 @@
 
     <el-table v-loading="loading" :data="outboundList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center"/>
-      <el-table-column label="出库单号" align="center" prop="outboundNo">
+      <el-table-column label="装箱单号" align="center" prop="outboundNo">
         <template slot-scope="scope">
           <div @click="showOutboundView(scope.row.id)" style="color: deepskyblue;cursor: pointer">{{ scope.row.outboundNo }}</div>
         </template>
@@ -143,14 +143,14 @@
 </template>
 
 <script>
-import {addOutbound, delOutbound, getOutbound, listOutbound, updateOutbound} from "@/api/storage/outbound";
+import {addOutbound, delOutbound, getOutbound, updateOutbound} from "@/api/storage/outbound";
 import Product from "@/views/doc/product/index.vue";
 import User from "@/views/system/user/index.vue";
 import Store from "@/views/doc/store/index.vue";
 import Storehouse from "@/views/storage/storehouse/index.vue";
-import {outboundStatistics} from "@/api/business";
+import {outboundStatistics, packingStatistics} from "@/api/business";
 import Outbound_view from "@/components/storage/outbound_view.vue";
-import {getStorage} from "@/api/storage/storage";
+import {getPacking} from "@/api/storage/packing";
 
 export default {
   name: "Outbound",
@@ -260,9 +260,10 @@ export default {
   },
   methods: {
     showOutboundView(outboundId) {
-      getOutbound(outboundId).then(response => {
+      getPacking(outboundId).then(response => {
         this.form = response.data;
-        this.outboundDetailList = response.data.outboundDetailList;
+        this.form.outboundNo = this.form.packingNo;
+        this.outboundDetailList = response.data.packingDetailList;
         this.$refs.outboundView.setForm(this.form)
         this.$refs.outboundView.setList(this.outboundDetailList)
         this.$refs.outboundView.viewOpen();
@@ -322,7 +323,7 @@ export default {
         this.queryParams.params["beginOutboundDate"] = this.dateRangeOutboundDate[0];
         this.queryParams.params["endOutboundDate"] = this.dateRangeOutboundDate[1];
       }
-      outboundStatistics(this.queryParams).then(response => {
+      packingStatistics(this.queryParams).then(response => {
         this.outboundList = response.data;
         this.total = response.data.length;
         this.loading = false;

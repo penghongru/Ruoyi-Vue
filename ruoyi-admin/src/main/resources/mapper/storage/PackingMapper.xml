@@ -52,6 +52,25 @@
         <result property="updateTime" column="sub_update_time"/>
     </resultMap>
 
+
+    <resultMap type="outboundStatisticsRes" id="OutboundStatistics">
+        <result property="id" column="id"/>
+        <result property="outboundNo" column="outbound_no"/>
+        <result property="outboundDate" column="outbound_date"/>
+        <result property="storeName" column="store_name"/>
+        <result property="responseName" column="response_name"/>
+        <result property="sku" column="sku"/>
+        <result property="storeSku" column="store_sku"/>
+        <result property="productNo" column="product_no"/>
+        <result property="jan" column="jan"/>
+        <result property="count" column="count"/>
+        <result property="remark" column="remark"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
     <sql id="selectPackingVo">
         select id,
                packing_no,
@@ -206,6 +225,49 @@
         select count(0)
         from ym_packing
         where create_time between #{startDate} and #{endDate}
+    </select>
+    <select id="packingStatistic" parameterType="outboundStatisticsQuery" resultMap="OutboundStatistics">
+        select
+        ym_packing.id as id,
+        ym_packing.packing_no as outbound_no,
+        ym_packing.outbound_date as outbound_date,
+        ym_packing.store_name as store_name,
+        ym_packing.response_name as response_name,
+        ym_packing_detail.product_no as product_no,
+        ym_packing_detail.sku as sku,
+        ym_packing_detail.store_sku as store_sku,
+        ym_packing_detail.jan as jan,
+        sum(ym_packing_detail.count) as count
+        from ym_packing_detail
+        left join ym_packing on ym_packing.id = ym_packing_detail.packing_id
+        <where>
+            <if test="outboundNo != null and outboundNo != ''">
+                and ym_packing.packing_no like concat('%', #{outboundNo}, '%')
+            </if>
+            <if test="storehouseName != null and storehouseName != ''">
+                and ym_packing.storehouse_name like concat('%', #{storehouseName}, '%')
+            </if>
+            <if test="responseName != null and responseName != ''">
+                and ym_packing.response_name like concat('%', #{responseName}, '%')
+            </if>
+            <if test="productNo != null and productNo != ''">
+                and ym_packing_detail.product_no like concat('%', #{productNo}, '%')
+            </if>
+            <if test="sku != null and sku != ''">
+                and ym_packing_detail.sku like concat('%', #{sku}, '%')
+            </if>
+            <if test="jan != null and jan != ''">
+                and ym_packing_detail.jan like concat('%', #{jan}, '%')
+            </if>
+            <if test="params.beginOutboundDate != null">
+                and ym_packing.outbound_date &gt; #{params.beginOutboundDate}
+            </if>
+            <if test="params.endOutboundDate != null">
+                and ym_packing.outbound_date &lt; #{params.endOutboundDate}
+            </if>
+        </where>
+        group by ym_packing_detail.product_id,ym_packing.store_id,ym_packing.outbound_date
+        order by ym_packing.outbound_date desc
     </select>
 
     <delete id="deletePackingById" parameterType="Long">

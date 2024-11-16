@@ -99,7 +99,7 @@ public class IndexController {
 
     @PostMapping("/packing/statistics")
     public AjaxResult getPackingStatistics(@RequestBody OutboundStatisticsQuery query) {
-        return AjaxResult.success(indexService.outboundStatistics(query));
+        return AjaxResult.success(indexService.packingStatistics(query));
     }
 
     @ApiOperation("导出入库单统计列表")
