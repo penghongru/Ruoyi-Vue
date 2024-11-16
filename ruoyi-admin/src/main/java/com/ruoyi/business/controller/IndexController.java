@@ -21,6 +21,7 @@ public class IndexController {
     @Resource
     private IndexService indexService;
 
+
     @GetMapping("/statistics")
     public AjaxResult getStatistics() {
         return AjaxResult.success(indexService.statistics());
@@ -40,6 +41,11 @@ public class IndexController {
     @PostMapping("/business/statistics")
     public AjaxResult getBusinessStatistics(@RequestBody ProductBusinessQuery query) {
         return AjaxResult.success(indexService.businessStatistics(query));
+    }
+
+    @PostMapping("/distribution/statistics")
+    public AjaxResult getDistributionStatistics() {
+        return AjaxResult.success(indexService.distributionStatistics());
     }
 
     @PostMapping("/order/statistics")

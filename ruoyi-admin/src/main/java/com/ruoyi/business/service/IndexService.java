@@ -81,4 +81,8 @@ public class IndexService {
     public List<PurchaseAnalyzeRes> purchaseAnalyze(PurchaseAnalyzeQuery query) {
         return purchaseMapper.purchaseAnalyze(query);
     }
+
+    public List<DistributionStatisticsRes> distributionStatistics() {
+        return orderMapper.distributionStatistics();
+    }
 }

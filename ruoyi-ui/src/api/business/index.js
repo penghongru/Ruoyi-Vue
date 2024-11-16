@@ -79,3 +79,12 @@ export function purchaseAnalyze(query) {
     data: query
   })
 }
+
+// 查询配货列表
+export function distributionStatistic(query) {
+  return request({
+    url: '/index/distribution/statistics',
+    method: 'post',
+    data: query
+  })
+}

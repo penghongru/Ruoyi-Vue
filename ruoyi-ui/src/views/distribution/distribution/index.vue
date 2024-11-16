@@ -111,56 +111,13 @@
     </el-row>
 
     <el-table v-loading="loading" :data="distributionList" @selection-change="handleSelectionChange" @row-click="onRowClick">
-      <el-table-column type="selection" width="55" align="center"/>
-      <el-table-column label="配货日期" align="center" prop="distributionDate" width="180">
-        <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.distributionDate, '{y}-{m}-{d}') }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="仓库" align="center" prop="storehouseName"/>
-      <el-table-column label="订单编号" align="center" prop="orderNo"/>
-      <el-table-column label="配货方式" align="center" prop="distributionType">
-        <template slot-scope="scope">
-          <dict-tag :options="dict.type.ym_distribution_deliver_method" :value="scope.row.distributionType"/>
-        </template>
-      </el-table-column>
-      <el-table-column label="负责人" align="center" prop="responseName"/>
-      <el-table-column label="店铺SKU" align="center" prop="storeSku"/>
+      <el-table-column label="店铺" align="center" prop="storeName"/>
       <el-table-column label="sku" align="center" prop="sku"/>
+      <el-table-column label="店铺sku" align="center" prop="storeSku"/>
       <el-table-column label="商品编号" align="center" prop="productNo"/>
-      <el-table-column label="正规JAN" align="center" prop="jan"/>
-      <el-table-column label="单价" align="center" prop="unitPrice"/>
-      <el-table-column label="数量" align="center" prop="count"/>
-      <el-table-column label="备注" align="center" prop="remark"/>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
-        <template slot-scope="scope">
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-edit"
-            @click="handleUpdate(scope.row)"
-            v-hasPermi="['distribution:distribution:edit']"
-          >修改
-          </el-button>
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-delete"
-            @click="handleDelete(scope.row)"
-            v-hasPermi="['distribution:distribution:remove']"
-          >删除
-          </el-button>
-        </template>
-      </el-table-column>
+      <el-table-column label="jan" align="center" prop="jan"/>
+      <el-table-column label="交货日期" align="center" prop="deliveryDate"/>
     </el-table>
-
-    <pagination
-      v-show="total>0"
-      :total="total"
-      :page.sync="queryParams.pageNum"
-      :limit.sync="queryParams.pageSize"
-      @pagination="getList"
-    />
 
     <!-- 添加或修改配货对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
@@ -285,6 +242,7 @@ import Storehouse from "@/views/storage/storehouse/index.vue";
 import Order from "@/views/order/order/index.vue";
 import Product from "@/views/doc/product/index.vue";
 import User from "@/views/system/user/index.vue";
+import {distributionStatistic} from "@/api/business";
 
 export default {
   name: "Distribution",
@@ -454,11 +412,10 @@ export default {
     /** 查询配货列表 */
     getList() {
       this.loading = true;
-      listDistribution(this.queryParams).then(response => {
-        this.distributionList = response.rows;
-        this.total = response.total;
+      distributionStatistic().then(response => {
+        this.distributionList = response.data;
         this.loading = false;
-      });
+      })
     },
     // 取消按钮
     cancel() {

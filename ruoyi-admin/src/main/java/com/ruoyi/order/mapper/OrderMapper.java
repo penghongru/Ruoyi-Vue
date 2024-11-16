@@ -1,9 +1,6 @@
 package com.ruoyi.order.mapper;
 
-import com.ruoyi.business.domain.OrderAnalyzeQuery;
-import com.ruoyi.business.domain.OrderAnalyzeRes;
-import com.ruoyi.business.domain.OrderStatisticsQuery;
-import com.ruoyi.business.domain.OrderStatisticsRes;
+import com.ruoyi.business.domain.*;
 import com.ruoyi.order.domain.Order;
 import com.ruoyi.order.domain.OrderDetail;
 import org.apache.ibatis.annotations.Param;
@@ -99,4 +96,6 @@ public interface OrderMapper {
     List<OrderAnalyzeRes> orderAnalyze(OrderAnalyzeQuery query);
 
     int clearPreOut(@Param("orderId") Long orderId);
+
+    List<DistributionStatisticsRes> distributionStatistics();
 }
