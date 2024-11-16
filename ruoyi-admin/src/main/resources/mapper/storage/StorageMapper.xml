@@ -153,6 +153,7 @@
         ym_storage.storage_no as storage_no,
         ym_storage.storage_date as storage_date,
         ym_storage.storehouse_name as storehouse_name,
+        ym_storage.id as id,
         ym_storage_detail.product_no as product_no,
         ym_storage_detail.sku as sku,
         ym_storage_detail.jan as jan,

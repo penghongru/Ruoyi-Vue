@@ -78,7 +78,11 @@
 
     <el-table v-loading="loading" :data="storageList">
       <el-table-column type="selection" width="55" align="center"/>
-      <el-table-column label="入库单号" align="center" prop="storageNo"/>
+      <el-table-column label="入库单号" align="center" prop="storageNo">
+        <template slot-scope="scope">
+          <div @click="showStorageView(scope.row.id)" style="color: deepskyblue;cursor: pointer">{{ scope.row.storageNo }}</div>
+        </template>
+      </el-table-column>
       <el-table-column label="供应商名称" align="center" prop="supplierName"/>
       <el-table-column label="商品编号" align="center" prop="productNo"/>
       <el-table-column label="sku" align="center" prop="sku"/>
@@ -116,6 +120,7 @@
     <el-dialog title="选择负责人" :visible.sync="responseSelect.open" width="80vw" append-to-body>
       <user :single-select="true" @onSingleSelect="onResponseResponse"/>
     </el-dialog>
+    <storage_view ref="storageView"/>
   </div>
 </template>
 
@@ -126,10 +131,11 @@ import Storehouse from "@/views/storage/storehouse/index.vue";
 import Supplier from "@/views/doc/supplier/index.vue";
 import Product from "@/views/doc/product/index.vue";
 import {storageStatistics} from "@/api/business";
+import Storage_view from "@/components/storage/storage_view.vue";
 
 export default {
   name: "Storage",
-  components: {Product, Supplier, Storehouse, User},
+  components: {Storage_view, Product, Supplier, Storehouse, User},
   props: {
     // 数量限制
     singleSelect: {
@@ -227,6 +233,15 @@ export default {
     this.getList();
   },
   methods: {
+    showStorageView(storageId) {
+      getStorage(storageId).then(response => {
+        this.form = response.data;
+        this.storageDetailList = response.data.storageDetailList;
+        this.$refs.storageView.setForm(this.form)
+        this.$refs.storageView.setList(this.storageDetailList)
+        this.$refs.storageView.viewOpen();
+      });
+    },
     onStorehouseSelectClick(row) {
       this.storehouseSelect.current = row;
       this.storehouseSelect.open = true;

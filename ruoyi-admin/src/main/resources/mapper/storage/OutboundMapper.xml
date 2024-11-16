@@ -52,6 +52,7 @@
     </resultMap>
 
     <resultMap type="outboundStatisticsRes" id="OutboundStatistics">
+        <result property="id" column="id"/>
         <result property="outboundNo" column="outbound_no"/>
         <result property="outboundDate" column="outbound_date"/>
         <result property="storeName" column="store_name"/>
@@ -161,6 +162,7 @@
     </select>
     <select id="outboundStatistics" parameterType="outboundStatisticsQuery" resultMap="OutboundStatistics">
         select
+        ym_outbound.id as id,
         ym_outbound.outbound_no as outbound_no,
         ym_outbound.outbound_date as outbound_date,
         ym_outbound.store_name as store_name,

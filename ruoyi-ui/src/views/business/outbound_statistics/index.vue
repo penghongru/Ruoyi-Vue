@@ -95,7 +95,11 @@
 
     <el-table v-loading="loading" :data="outboundList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center"/>
-      <el-table-column label="出库单号" align="center" prop="outboundNo"/>
+      <el-table-column label="出库单号" align="center" prop="outboundNo">
+        <template slot-scope="scope">
+          <div @click="showOutboundView(scope.row.id)" style="color: deepskyblue;cursor: pointer">{{ scope.row.outboundNo }}</div>
+        </template>
+      </el-table-column>
       <el-table-column label="店铺名称" align="center" prop="storeName"/>
       <el-table-column label="商品编号" align="center" prop="productNo"/>
       <el-table-column label="店铺sku" align="center" prop="storeSku"/>
@@ -134,6 +138,7 @@
     <el-dialog title="选择商品" :visible.sync="productSelect.open" width="80vw" append-to-body>
       <product :single-select="true" @onSingleSelect="onProductResponse"/>
     </el-dialog>
+    <outbound_view ref="outboundView"/>
   </div>
 </template>
 
@@ -144,10 +149,12 @@ import User from "@/views/system/user/index.vue";
 import Store from "@/views/doc/store/index.vue";
 import Storehouse from "@/views/storage/storehouse/index.vue";
 import {outboundStatistics} from "@/api/business";
+import Outbound_view from "@/components/storage/outbound_view.vue";
+import {getStorage} from "@/api/storage/storage";
 
 export default {
   name: "Outbound",
-  components: {Storehouse, Store, User, Product},
+  components: {Outbound_view, Storehouse, Store, User, Product},
   props: {
     // 数量限制
     singleSelect: {
@@ -252,6 +259,15 @@ export default {
     this.getList();
   },
   methods: {
+    showOutboundView(outboundId) {
+      getOutbound(outboundId).then(response => {
+        this.form = response.data;
+        this.outboundDetailList = response.data.outboundDetailList;
+        this.$refs.outboundView.setForm(this.form)
+        this.$refs.outboundView.setList(this.outboundDetailList)
+        this.$refs.outboundView.viewOpen();
+      });
+    },
     onStorehouseSelectClick(row) {
       this.storehouseSelect.current = row;
       this.storehouseSelect.open = true;
