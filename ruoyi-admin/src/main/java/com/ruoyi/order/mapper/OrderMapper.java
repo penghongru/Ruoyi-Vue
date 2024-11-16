@@ -97,5 +97,5 @@ public interface OrderMapper {
 
     int clearPreOut(@Param("orderId") Long orderId);
 
-    List<DistributionStatisticsRes> distributionStatistics();
+    List<DistributionStatisticsRes> distributionStatistics(OrderStatisticsQuery query);
 }

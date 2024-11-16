@@ -1,48 +1,6 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="仓库" prop="storehouseName">
-        <div @click="onStorehouseSelectClick(queryParams)">
-          <el-input
-            v-model="queryParams.storehouseName"
-            placeholder="请选择仓库"
-            clearable
-            @keyup.enter.native="handleQuery"
-          />
-        </div>
-      </el-form-item>
-      <el-form-item label="订单编号" prop="orderNo">
-        <div @click="onOrderSelectClick(queryParams)">
-          <el-input
-            v-model="queryParams.orderNo"
-            placeholder="请选择订单编号"
-            clearable
-            readonly
-            @keyup.enter.native="handleQuery"
-          />
-        </div>
-      </el-form-item>
-      <el-form-item label="配货方式" prop="distributionType">
-        <el-select v-model="queryParams.distributionType" placeholder="请选择配货方式" clearable>
-          <el-option
-            v-for="dict in dict.type.ym_distribution_deliver_method"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="负责人" prop="responseName">
-        <div @click="onResponseSelectClick(queryParams)">
-          <el-input
-            v-model="queryParams.responseName"
-            placeholder="请选择负责人"
-            clearable
-            readonly
-            @keyup.enter.native="handleQuery"
-          />
-        </div>
-      </el-form-item>
       <el-form-item label="商品" prop="productId">
         <div @click="onProductSelectClick(queryParams)">
           <el-input
@@ -412,7 +370,7 @@ export default {
     /** 查询配货列表 */
     getList() {
       this.loading = true;
-      distributionStatistic().then(response => {
+      distributionStatistic(this.queryParams).then(response => {
         this.distributionList = response.data;
         this.loading = false;
       })

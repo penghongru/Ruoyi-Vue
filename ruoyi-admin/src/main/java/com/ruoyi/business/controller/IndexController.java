@@ -44,8 +44,8 @@ public class IndexController {
     }
 
     @PostMapping("/distribution/statistics")
-    public AjaxResult getDistributionStatistics() {
-        return AjaxResult.success(indexService.distributionStatistics());
+    public AjaxResult getDistributionStatistics(@RequestBody OrderStatisticsQuery query) {
+        return AjaxResult.success(indexService.distributionStatistics(query));
     }
 
     @PostMapping("/order/statistics")
@@ -94,6 +94,11 @@ public class IndexController {
 
     @PostMapping("/outbound/statistics")
     public AjaxResult getOutboundStatistics(@RequestBody OutboundStatisticsQuery query) {
+        return AjaxResult.success(indexService.outboundStatistics(query));
+    }
+
+    @PostMapping("/packing/statistics")
+    public AjaxResult getPackingStatistics(@RequestBody OutboundStatisticsQuery query) {
         return AjaxResult.success(indexService.outboundStatistics(query));
     }
 

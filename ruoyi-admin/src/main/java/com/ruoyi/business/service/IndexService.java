@@ -82,7 +82,7 @@ public class IndexService {
         return purchaseMapper.purchaseAnalyze(query);
     }
 
-    public List<DistributionStatisticsRes> distributionStatistics() {
-        return orderMapper.distributionStatistics();
+    public List<DistributionStatisticsRes> distributionStatistics(OrderStatisticsQuery query) {
+        return orderMapper.distributionStatistics(query);
     }
 }

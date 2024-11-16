@@ -241,17 +241,20 @@
         group by ym_order_detail.sku,ym_order_detail.store_sku
     </select>
 
-    <select id="distributionStatistics" resultMap="DistributionStatisticsResMap">
-        select ym_order_detail.sku           as sku,
-               ym_order_detail.store_sku     as store_sku,
-               ym_order_detail.jan           as jan,
-               ym_order_detail.product_no    as product_no,
-               ym_order_detail.delivery_date as delivery_date,
-               ym_order.store_name           as store_name
+    <select id="distributionStatistics" parameterType="orderStatisticsQuery" resultMap="DistributionStatisticsResMap">
+        select ym_order_detail.sku as sku,
+        ym_order_detail.store_sku as store_sku,
+        ym_order_detail.jan as jan,
+        ym_order_detail.product_no as product_no,
+        ym_order_detail.delivery_date as delivery_date,
+        ym_order.store_name as store_name
         from ym_order_detail
-                 left join ym_order on ym_order.id = ym_order_detail.order_id
+        left join ym_order on ym_order.id = ym_order_detail.order_id
         where ym_order_detail.pre_out_count > 0
-        order by datediff(ym_order_detail.delivery_date, now()) desc
+        <if test="productId != null">
+            and ym_order_detail.product_id = #{productId}
+        </if>
+        order by datediff(ym_order_detail.delivery_date, now())
     </select>
 
     <insert id="insertOrder" parameterType="Order" useGeneratedKeys="true" keyProperty="id">

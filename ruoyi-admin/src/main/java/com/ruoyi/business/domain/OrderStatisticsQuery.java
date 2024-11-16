@@ -19,6 +19,8 @@ public class OrderStatisticsQuery extends BaseEntity {
     @ApiModelProperty(value = "交货日期")
     private Date deliveryDate;
 
+    private Long productId;
+
 
     @Excel(name = "店铺sku")
     @ApiModelProperty(value = "店铺sku")
@@ -70,5 +72,13 @@ public class OrderStatisticsQuery extends BaseEntity {
 
     public void setJan(String jan) {
         this.jan = jan;
+    }
+
+    public Long getProductId() {
+        return productId;
+    }
+
+    public void setProductId(Long productId) {
+        this.productId = productId;
     }
 }
