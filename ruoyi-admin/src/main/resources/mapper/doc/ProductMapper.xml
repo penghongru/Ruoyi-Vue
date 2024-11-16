@@ -78,10 +78,10 @@
     <select id="selectProductList" parameterType="ProductQuery" resultMap="ProductResult">
         <include refid="selectProductVo"/>
         <where>
-            <if test="storeSku != null  and storeSku != ''">and store_sku = #{storeSku}</if>
-            <if test="sku != null  and sku != ''">and sku = #{sku}</if>
-            <if test="productNo != null  and productNo != ''">and product_no = #{productNo}</if>
-            <if test="jan != null  and jan != ''">and jan = #{jan}</if>
+            <if test="storeSku != null  and storeSku != ''">and store_sku like concat('%', #{storeSku}, '%')</if>
+            <if test="sku != null  and sku != ''">and sku like concat('%', #{sku}, '%')</if>
+            <if test="productNo != null  and productNo != ''">and product_no like concat('%', #{productNo}, '%')</if>
+            <if test="jan != null  and jan != ''">and jan like concat('%', #{jan}, '%')</if>
             <if test="unitPrice != null ">and unit_price = #{unitPrice}</if>
             <if test="year != null  and year != ''">and year = #{year}</if>
             <if test="typeId != null ">and type_id = #{typeId}</if>

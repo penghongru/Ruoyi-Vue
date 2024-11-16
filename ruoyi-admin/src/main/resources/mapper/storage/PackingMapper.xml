@@ -96,8 +96,8 @@
     <select id="selectPackingList" parameterType="Packing" resultMap="PackingResult">
         <include refid="selectPackingVo"/>
         <where>
-            <if test="packingNo != null  and packingNo != ''">and packing_no = #{packingNo}</if>
-            <if test="packageNo != null  and packageNo != ''">and package_no = #{packageNo}</if>
+            <if test="packingNo != null  and packingNo != ''">and packing_no like concat('%', #{packingNo}, '%')</if>
+            <if test="packageNo != null  and packageNo != ''">and package_no like concat('%', #{packageNo}, '%')</if>
             <if test="weight != null  and weight != ''">and weight = #{weight}</if>
             <if test="deliveryType != null  and deliveryType != ''">and delivery_type = #{deliveryType}</if>
             <if test="storehouseId != null ">and storehouse_id = #{storehouseId}</if>

@@ -93,8 +93,8 @@
     <select id="selectOutboundList" parameterType="Outbound" resultMap="OutboundResult">
         <include refid="selectOutboundVo"/>
         <where>
-            <if test="outboundNo != null  and outboundNo != ''">and outbound_no = #{outboundNo}</if>
-            <if test="packageNo != null  and packageNo != ''">and package_no = #{packageNo}</if>
+            <if test="outboundNo != null  and outboundNo != ''">and outbound_no like concat('%', #{outboundNo}, '%')</if>
+            <if test="packageNo != null  and packageNo != ''">and package_no like concat('%', #{packageNo}, '%')</if>
             <if test="weight != null  and weight != ''">and weight = #{weight}</if>
             <if test="deliveryType != null  and deliveryType != ''">and delivery_type = #{deliveryType}</if>
             <if test="storehouseId != null ">and storehouse_id = #{storehouseId}</if>
@@ -176,22 +176,22 @@
         left join ym_outbound on ym_outbound.id = ym_outbound_detail.outbound_id
         <where>
             <if test="outboundNo != null and outboundNo != ''">
-                and ym_outbound.outbound_no = #{outboundNo}
+                and ym_outbound.outbound_no like concat('%', #{outboundNo}, '%')
             </if>
             <if test="storehouseName != null and storehouseName != ''">
-                and ym_outbound.storehouse_name = #{storehouseName}
+                and ym_outbound.storehouse_name like concat('%', #{storehouseName}, '%')
             </if>
             <if test="responseName != null and responseName != ''">
-                and ym_outbound.response_name = #{responseName}
+                and ym_outbound.response_name like concat('%', #{responseName}, '%')
             </if>
             <if test="productNo != null and productNo != ''">
-                and ym_outbound_detail.product_no = #{productNo}
+                and ym_outbound_detail.product_no like concat('%', #{productNo}, '%')
             </if>
             <if test="sku != null and sku != ''">
-                and ym_outbound_detail.sku = #{sku}
+                and ym_outbound_detail.sku like concat('%', #{sku}, '%')
             </if>
             <if test="jan != null and jan != ''">
-                and ym_outbound_detail.jan = #{jan}
+                and ym_outbound_detail.jan like concat('%', #{jan}, '%')
             </if>
             <if test="params.beginOutboundDate != null">
                 and ym_outbound.outbound_date &gt; #{params.beginOutboundDate}

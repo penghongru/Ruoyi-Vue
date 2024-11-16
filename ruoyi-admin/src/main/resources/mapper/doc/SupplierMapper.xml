@@ -40,9 +40,9 @@
         <include refid="selectSupplierVo"/>
         <where>
             <if test="name != null  and name != ''">and name like concat('%', #{name}, '%')</if>
-            <if test="address != null  and address != ''">and address = #{address}</if>
-            <if test="contractPerson != null  and contractPerson != ''">and contract_person = #{contractPerson}</if>
-            <if test="contractPhone != null  and contractPhone != ''">and contract_phone = #{contractPhone}</if>
+            <if test="address != null  and address != ''">and address like concat('%', #{address}, '%')</if>
+            <if test="contractPerson != null  and contractPerson != ''">and contract_person like concat('%', #{contractPerson}, '%')</if>
+            <if test="contractPhone != null  and contractPhone != ''">and contract_phone like concat('%', #{contractPhone}, '%')</if>
         </where>
         order by create_time desc
     </select>

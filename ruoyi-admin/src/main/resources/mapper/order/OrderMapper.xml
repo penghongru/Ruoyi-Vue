@@ -119,7 +119,7 @@
         <include refid="selectOrderVo"/>
         <where>
             <if test="params.beginOrderDate != null and params.beginOrderDate != '' and params.endOrderDate != null and params.endOrderDate != ''">and order_date between #{params.beginOrderDate} and #{params.endOrderDate}</if>
-            <if test="orderNo != null  and orderNo != ''">and order_no = #{orderNo}</if>
+            <if test="orderNo != null  and orderNo != ''">and order_no like concat('%', #{orderNo}, '%')</if>
             <if test="storeId != null ">and store_id = #{storeId}</if>
             <if test="storeName != null  and storeName != ''">and store_name like concat('%', #{storeName}, '%')</if>
             <if test="responseId != null ">and response_id = #{responseId}</if>
@@ -187,16 +187,16 @@
         from ym_order_detail
         <where>
             <if test="productNo != null and productNo != ''">
-                and ym_order_detail.product_no = #{productNo}
+                and ym_order_detail.product_no like concat('%', #{productNo}, '%')
             </if>
             <if test="storeSku != null and storeSku != ''">
-                and ym_order_detail.store_sku = #{storeSku}
+                and ym_order_detail.store_sku like concat('%', #{storeSku}, '%')
             </if>
             <if test="jan != null and jan != ''">
-                and ym_order_detail.jan = #{jan}
+                and ym_order_detail.jan like concat('%', #{jan}, '%')
             </if>
             <if test="orderNo != null and orderNo != ''">
-                and ym_order_detail.order_no = #{orderNo}
+                and ym_order_detail.order_no like concat('%', #{orderNo}, '%')
             </if>
             <if test="params.beginDeliveryDate != null">
                 and ym_order_detail.delivery_date &gt; #{params.beginDeliveryDate}
@@ -217,13 +217,13 @@
         <where>
             ym_order_detail.pre_out_count > 0
             <if test="sku != null and sku != ''">
-                and ym_order_detail.sku = #{sku}
+                and ym_order_detail.sku like concat('%', #{sku}, '%')
             </if>
             <if test="storeSku != null and storeSku != ''">
-                and ym_order_detail.store_sku = #{storeSku}
+                and ym_order_detail.store_sku like concat('%', #{storeSku}, '%')
             </if>
             <if test="productNo != null and productNo != ''">
-                and ym_order_detail.product_no = #{productNo}
+                and ym_order_detail.product_no like concat('%', #{productNo}, '%')
             </if>
             <if test="params.beginOrderDate != null">
                 and ym_order.order_date &gt; #{params.beginOrderDate}

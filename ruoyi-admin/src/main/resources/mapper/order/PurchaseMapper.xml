@@ -155,7 +155,7 @@
         <include refid="selectPurchaseVo"/>
         <where>
             <if test="params.beginPurchaseDate != null and params.beginPurchaseDate != '' and params.endPurchaseDate != null and params.endPurchaseDate != ''">and purchase_date between #{params.beginPurchaseDate} and #{params.endPurchaseDate}</if>
-            <if test="purchaseOrder != null  and purchaseOrder != ''">and purchase_order = #{purchaseOrder}</if>
+            <if test="purchaseOrder != null  and purchaseOrder != ''">and purchase_order like concat('%', #{purchaseOrder}, '%')</if>
             <if test="supplierId != null ">and supplier_id = #{supplierId}</if>
             <if test="supplierName != null  and supplierName != ''">and supplier_name like concat('%', #{supplierName}, '%')</if>
             <if test="status != null  and status != ''">and status = #{status}</if>
@@ -225,22 +225,22 @@
         left join ym_purchase_detail on ym_purchase.id = ym_purchase_detail.purchase_id
         <where>
             <if test="purchaseOrder != null and purchaseOrder !=''">
-                and ym_purchase.purchase_order #{purchaseOrder}
+                and ym_purchase.purchase_order like concat('%', #{purchaseOrder}, '%')
             </if>
             <if test="supplierName != null and supplierName !=''">
-                and ym_purchase.supplier_name #{supplierName}
+                and ym_purchase.supplier_name like concat('%', #{supplierName}, '%')
             </if>
             <if test="status != null and status !=''">
-                and ym_purchase.status #{status}
+                and ym_purchase.status = #{status}
             </if>
             <if test="sku != null and sku !=''">
-                and ym_purchase_detail.sku #{sku}
+                and ym_purchase_detail.sku like concat('%', #{sku}, '%')
             </if>
             <if test="productNo != null and productNo !=''">
-                and ym_purchase_detail.product_no #{productNo}
+                and ym_purchase_detail.product_no like concat('%', #{productNo}, '%')
             </if>
             <if test="jan != null and jan !=''">
-                and ym_purchase_detail.jan #{jan}
+                and ym_purchase_detail.jan like concat('%', #{jan}, '%')
             </if>
             <if test="params.beginPurchaseDate != null">
                 and ym_purchase.purchase_date &gt; #{params.beginPurchaseDate}
@@ -271,25 +271,25 @@
         <where>
             ym_purchase_detail.pre_in_count > 0
             <if test="purchaseOrder != null and purchaseOrder !=''">
-                and ym_purchase.purchase_order #{purchaseOrder}
+                and ym_purchase.purchase_order like concat('%', #{purchaseOrder}, '%')
             </if>
             <if test="supplierName != null and supplierName !=''">
-                and ym_purchase.supplier_name #{supplierName}
+                and ym_purchase.supplier_name like concat('%', #{supplierName}, '%')
             </if>
             <if test="status != null and status !=''">
-                and ym_purchase.status #{status}
+                and ym_purchase.status = #{status}
             </if>
             <if test="sku != null and sku !=''">
-                and ym_purchase_detail.sku #{sku}
+                and ym_purchase_detail.sku like concat('%', #{sku}, '%')
             </if>
             <if test="storeSku != null and storeSku !=''">
-                and ym_purchase_detail.store_sku #{storeSku}
+                and ym_purchase_detail.store_sku like concat('%', #{storeSku}, '%')
             </if>
             <if test="productNo != null and productNo !=''">
-                and ym_purchase_detail.product_no #{productNo}
+                and ym_purchase_detail.product_no like concat('%', #{productNo}, '%')
             </if>
             <if test="jan != null and jan !=''">
-                and ym_purchase_detail.jan #{jan}
+                and ym_purchase_detail.jan like concat('%', #{jan}, '%')
             </if>
             <if test="params.beginPurchaseDate != null">
                 and ym_purchase.purchase_date &gt; #{params.beginPurchaseDate}
