@@ -9,6 +9,7 @@ import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.storage.domain.Storehouse;
+import com.ruoyi.storage.domain.StorehouseStock;
 import com.ruoyi.storage.service.IStorehouseService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -19,6 +20,7 @@ import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * 仓库Controller
@@ -50,6 +52,17 @@ public class StorehouseController extends BaseController {
         List<Storehouse> list = storehouseService.selectStorehouseList(storehouse);
         ExcelUtil<Storehouse> util = new ExcelUtil<Storehouse>(Storehouse.class);
         util.exportExcel(response, list, "仓库数据");
+    }
+
+    @ApiOperation("导出仓库库存")
+    @PreAuthorize("@ss.hasPermi('storage:storehouse:export')")
+    @Log(title = "仓库", businessType = BusinessType.EXPORT)
+    @PostMapping("/export/storehouse/{storehouseId}")
+    public void exportStorehouse(HttpServletResponse response, @PathVariable("storehouseId") Long storehouseId) {
+        Storehouse storehouse = storehouseService.selectStorehouseById(storehouseId);
+        List<StorehouseStock> stocks = StreamUtil.of(storehouse.getStorehouseStockList()).collect(Collectors.toList());
+        ExcelUtil<StorehouseStock> util = new ExcelUtil<>(StorehouseStock.class);
+        util.exportExcel(response, stocks, "库存数据");
     }
 
     @ApiOperation("获取仓库详细信息")

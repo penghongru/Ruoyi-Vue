@@ -24,13 +24,11 @@ public class StorehouseStock extends
     /**
      * 仓库id
      */
-    @Excel(name = "仓库id")
     private Long storehouseId;
 
     /**
      * 商品id
      */
-    @Excel(name = "商品id")
     private Long productId;
 
     /**
@@ -72,7 +70,6 @@ public class StorehouseStock extends
     /**
      * 类别id
      */
-    @Excel(name = "类别id")
     private Long typeId;
 
     /**
@@ -84,7 +81,6 @@ public class StorehouseStock extends
     /**
      * 分类id
      */
-    @Excel(name = "分类id")
     private Long categoryId;
 
     /**

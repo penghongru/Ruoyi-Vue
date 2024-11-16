@@ -83,7 +83,11 @@
 
     <el-table v-loading="loading" :data="storehouseList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center"/>
-      <el-table-column label="名称" align="center" prop="name"/>
+      <el-table-column label="名称" align="center" prop="name">
+        <template slot-scope="scope">
+          <div style="color: cornflowerblue;cursor: pointer" @click="showStock(scope.row)">{{ scope.row.name }}</div>
+        </template>
+      </el-table-column>
       <el-table-column label="地址" align="center" prop="address"/>
       <el-table-column label="联系人" align="center" prop="contractPerson"/>
       <el-table-column label="联系人电话" align="center" prop="contractPhone"/>
@@ -310,6 +314,26 @@
     <el-dialog title="选择负责人" :visible.sync="responseSelect.open" width="80vw" append-to-body>
       <user :single-select="true" @onSingleSelect="onResponseResponse"/>
     </el-dialog>
+
+    <el-dialog :title="stock.title" :visible.sync="stock.open" width="60vw" append-to-body>
+      <div class="app-container">
+        <el-button type="primary" style="margin-bottom: 20px" @click="exportStoreHouseStock(stock.storehouseId)">导出库存数据</el-button>
+        <el-row :gutter="20">
+          <el-col :span="8" v-for="stock in storehouseStockList" style="margin-bottom: 20px">
+            <el-card shadow="hover">
+              <el-descriptions :title="stock.sku" column="1" border>
+                <el-descriptions-item label="商品编号">{{ stock.productNo }}</el-descriptions-item>
+                <el-descriptions-item label="库存">
+                  <el-tag size="small" type="danger" v-if="stock.count < 0">{{ stock.count }}</el-tag>
+                  <el-tag size="small" type="info" v-if="stock.count === 0">{{ stock.count }}</el-tag>
+                  <el-tag size="small" type="success" v-if="stock.count > 0">{{ stock.count }}</el-tag>
+                </el-descriptions-item>
+              </el-descriptions>
+            </el-card>
+          </el-col>
+        </el-row>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
@@ -348,6 +372,11 @@ export default {
       productSelect: {
         open: false,
         current: {},
+      },
+      stock: {
+        title: "",
+        open: false,
+        storehouseId: null,
       },
       // 遮罩层
       loading: true,
@@ -591,6 +620,20 @@ export default {
       this.reset();
       this.open = true;
       this.title = "添加仓库";
+    },
+    exportStoreHouseStock(storehouseId) {
+      this.download('storage/storehouse/export/storehouse/' + storehouseId, {
+        ...this.queryParams
+      }, `storehouse_${new Date().getTime()}.xlsx`)
+    },
+    showStock(row) {
+      this.stock.title = row.name;
+      this.stock.storehouseId = row.id;
+      getStorehouse(this.stock.storehouseId).then(response => {
+        this.storehouseStockList = response.data.storehouseStockList;
+        this.stock.open = true;
+      });
+
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
