@@ -54,7 +54,7 @@
     <resultMap type="outboundStatisticsRes" id="OutboundStatistics">
         <result property="outboundNo" column="outbound_no"/>
         <result property="outboundDate" column="outbound_date"/>
-        <result property="storehouseName" column="storehouse_name"/>
+        <result property="storeName" column="store_name"/>
         <result property="responseName" column="response_name"/>
         <result property="sku" column="sku"/>
         <result property="storeSku" column="store_sku"/>
@@ -163,7 +163,7 @@
         select
         ym_outbound.outbound_no as outbound_no,
         ym_outbound.outbound_date as outbound_date,
-        ym_outbound.storehouse_name as storehouse_name,
+        ym_outbound.store_name as store_name,
         ym_outbound.response_name as response_name,
         ym_outbound_detail.product_no as product_no,
         ym_outbound_detail.sku as sku,
@@ -198,7 +198,8 @@
                 and ym_outbound.outbound_date &lt; #{params.endOutboundDate}
             </if>
         </where>
-        group by ym_outbound_detail.store_sku
+        group by ym_outbound_detail.product_id,ym_outbound.store_id,ym_outbound.outbound_date
+        order by ym_outbound.outbound_date desc
     </select>
 
     <insert id="insertOutbound" parameterType="Outbound" useGeneratedKeys="true" keyProperty="id">

@@ -187,7 +187,8 @@
                 and ym_storage.storage_date &lt; #{params.endStorageDate}
             </if>
         </where>
-        group by ym_storage_detail.sku,ym_storage.supplier_id
+        group by ym_storage_detail.product_id,ym_storage.supplier_id,ym_storage.storage_date
+        order by ym_storage.storage_date desc
     </select>
 
     <insert id="insertStorage" parameterType="Storage" useGeneratedKeys="true" keyProperty="id">

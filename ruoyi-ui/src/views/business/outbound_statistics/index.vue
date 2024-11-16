@@ -27,27 +27,6 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="仓库" prop="storehouseName">
-        <div @click="onStorehouseSelectClick(queryParams)">
-          <el-input
-            v-model="queryParams.storehouseName"
-            placeholder="请选择仓库"
-            clearable
-            @keyup.enter.native="handleQuery"
-          />
-        </div>
-      </el-form-item>
-      <el-form-item label="负责人" prop="responseName">
-        <div @click="onResponseSelectClick(queryParams)">
-          <el-input
-            v-model="queryParams.responseName"
-            placeholder="请选择负责人"
-            clearable
-            readonly
-            @keyup.enter.native="handleQuery"
-          />
-        </div>
-      </el-form-item>
       <el-form-item label="店铺" prop="storeName">
         <div @click="onStoreSelectClick(queryParams)">
           <el-input
@@ -117,16 +96,15 @@
     <el-table v-loading="loading" :data="outboundList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center"/>
       <el-table-column label="出库单号" align="center" prop="outboundNo"/>
-      <el-table-column label="仓库" align="center" prop="storehouseName"/>
-      <el-table-column label="负责人" align="center" prop="responseName"/>
+      <el-table-column label="店铺名称" align="center" prop="storeName"/>
+      <el-table-column label="商品编号" align="center" prop="productNo"/>
+      <el-table-column label="店铺sku" align="center" prop="storeSku"/>
+      <el-table-column label="jan" align="center" prop="jan"/>
       <el-table-column label="出库日期" align="center" prop="outboundDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.outboundDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="商品编号" align="center" prop="productNo"/>
-      <el-table-column label="店铺sku" align="center" prop="storeSku"/>
-      <el-table-column label="jan" align="center" prop="jan"/>
       <el-table-column label="数量" align="center" prop="count"/>
     </el-table>
 

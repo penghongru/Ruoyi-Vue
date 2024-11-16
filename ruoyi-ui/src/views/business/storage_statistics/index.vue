@@ -9,27 +9,6 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="仓库" prop="storehouseName">
-        <div @click="onStorehouseSelectClick(queryParams)">
-          <el-input
-            v-model="queryParams.storehouseName"
-            placeholder="请选择仓库"
-            clearable
-            @keyup.enter.native="handleQuery"
-          />
-        </div>
-      </el-form-item>
-      <el-form-item label="负责人" prop="responseName">
-        <div @click="onResponseSelectClick(queryParams)">
-          <el-input
-            v-model="queryParams.responseName"
-            placeholder="请选择负责人"
-            clearable
-            readonly
-            @keyup.enter.native="handleQuery"
-          />
-        </div>
-      </el-form-item>
       <el-form-item label="供应商" prop="supplierName">
         <div @click="onSupplierSelectClick(queryParams)">
           <el-input
@@ -100,8 +79,6 @@
     <el-table v-loading="loading" :data="storageList">
       <el-table-column type="selection" width="55" align="center"/>
       <el-table-column label="入库单号" align="center" prop="storageNo"/>
-      <el-table-column label="仓库名称" align="center" prop="storehouseName"/>
-      <el-table-column label="负责人名称" align="center" prop="responseName"/>
       <el-table-column label="供应商名称" align="center" prop="supplierName"/>
       <el-table-column label="商品编号" align="center" prop="productNo"/>
       <el-table-column label="sku" align="center" prop="sku"/>
