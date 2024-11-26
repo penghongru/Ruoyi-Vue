@@ -1,11 +1,35 @@
 import QRCode from 'qrcode';
+// import JSEncrypt from 'jsencrypt';
+//
+// const publicKey = `-----BEGIN PUBLIC KEY-----
+// MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA7Q2WsFJ5CT9JYp7cYhI8
+// eypcnWk7BtmC6PB0dEgjxgdYff3Mpphf3c6H6K4zOeTfgQ6aBhrh4TIyY4cOCur4
+// T1tA0t3jjS+APtd7l4rTjS6Yh6RhNIT/z/AxegbcUkHc9yP6J5pL3CdsLljpF6GT
+// HvIjBz3n1HvmTbMdkPa5AYd00GzghavjeH1TfT30V6Q56XXkbhcQK1w5wrSvL0cb
+// 1ce3zqow2L3odmNpq6WTffTGKn7j0p9H6SyVf+G7LU9mTfuVbFxdmeJKq2/BzVZI
+// QL1FFiHgIkU+Xz+JlHtT6rbf/YHo8vD9+1eDwskjoRO5pcr5zvULqJ4p03Jxdl+3
+// FQIDAQAB
+// -----END PUBLIC KEY-----`;
+//
+// const privateKey = `-----BEGIN PRIVATE KEY-----
+// MIIBPAIBADANBgkqhkiG9w0BAQEFAASCAT9wggE6AgEAAkEAtjlE43z/DKmhfFn0
+// 8/JhDovpqaLgFO+Py8ijWk34cqUxlQMyH6hrMlHgOe2LBQnJ8T9Y/xfoAPFdDbMb
+// M5J4OBshZrsUJrJv6Or9twIu9jlgYloyHwaYYGJz/ygPntjl9mPbLRhL92oiIhYe
+// Jk9MNKveX4DR5R0fONQ3NGggXX7I3OVYlsF3hHYwxht60FVltxmp1ld01EdHqbeD
+// bvhgqP2jj39WcCKaaJqeoKZNoY3ISptVhtgDZTnQ+dyBNzGAQ69zFuhtqTpX0yjs
+// 50zPbuymSXYzY2Bf9fDVmewO4FyMJgI+lfnVrVZ3hf3q1RZ1VY9dGh1BzGIsUxiY
+// q60gppnXyXw9Jm/yIhoDFM44fPpBf0YHzJc/xGqA9Wbcabm4H7VCPq4eFnR7KNG3
+// j8Zg4Lsmhw5Iug1HpiznR2sGBaIrmh3+/LB00sIRHTgQggGzAXCg04dPY9xg74qu
+// bA==
+// -----END PRIVATE KEY-----`;
 
 export function generateImages (printType, data, waste, enterprise, user) {
   printType = '3'
   console.log(JSON.stringify(data))
-  console.log(JSON.stringify(waste))
+  // console.log(JSON.stringify(waste))
 
   const canvas = document.createElement('canvas');
+  const qrCanvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d');
 
   // 设置 Canvas 尺寸
@@ -27,6 +51,28 @@ export function generateImages (printType, data, waste, enterprise, user) {
   // 绘制背景色
   ctx.fillStyle = "#fff";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // const encrypt = new JSEncrypt();
+  // encrypt.setPublicKey(publicKey);
+  // var text = encrypt.encrypt(data.id);
+  // console.log('encrypt： ', text)
+  //
+  // const decrypt = new JSEncrypt();
+  // decrypt.setPrivateKey(privateKey); // 设置私钥
+  // console.log('decrypt： ', decrypt.decrypt(text))
+
+  QRCode.toCanvas(qrCanvas, '合德数智·危险废物智能管理终端：' + data.id, {
+    width: canvas.width / 5,
+    height: canvas.height / 5,
+    margin: 2
+  }, (error) => {
+    if (error) {
+      console.error('二维码绘制错误:', error);
+    } else {
+      ctx.drawImage(qrCanvas, canvas.width - 50 - canvas.width / 5, canvas.height - 50 - canvas.height / 5, canvas.width / 5, canvas.height / 5);
+    }
+  });
+
 
   // wasteName
   ctx.font = "40px Arial";
@@ -98,6 +144,7 @@ export function generateImages (printType, data, waste, enterprise, user) {
         break;
     }
   }
+
 
   // 获取图像数据 URL
   const imgData = canvas.toDataURL("image/png");
