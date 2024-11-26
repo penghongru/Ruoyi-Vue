@@ -14,6 +14,7 @@ import com.ruoyi.common.exception.ServiceException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -40,7 +41,6 @@ public class InitialService {
     private HNPlatformService hnPlatformService;
     @Resource
     private AHPlatformService ahPlatformService;
-
 
     @Transactional
     public int initialWaste() {
@@ -72,6 +72,7 @@ public class InitialService {
 
     @Transactional
     public int initialAHWaste() {
+        ahPlatformService.init();
         String response = ahPlatformService.wasteList();
         JSONObject jsonObject = JSONObject.parseObject(response);
         JSONArray data = jsonObject.getJSONArray("data");
@@ -102,6 +103,7 @@ public class InitialService {
 
     @Transactional
     public int initialHNWaste() {
+        hnPlatformService.init();
         String response = hnPlatformService.wasteList();
         JSONObject jsonObject = JSONObject.parseObject(response);
         JSONArray data = jsonObject.getJSONArray("data");
@@ -132,6 +134,7 @@ public class InitialService {
 
     @Transactional
     public int initialJXWaste() {
+        jxPlatformService.init();
         String response = jxPlatformService.getWasteList();
         JSONObject jsonObject = JSONObject.parseObject(response);
         JSONArray data = jsonObject.getJSONArray("data");
@@ -162,6 +165,7 @@ public class InitialService {
 
     @Transactional
     public int initialGDWaste() {
+        gdPlatformService.init();
         String response = gdPlatformService.getWasteList();
         JSONObject jsonObject = JSONObject.parseObject(response);
         JSONArray data = jsonObject.getJSONArray("data");
@@ -185,6 +189,7 @@ public class InitialService {
 
     @Transactional
     public int initialJZWaste() {
+        jzPlatformService.init();
         String response = jzPlatformService.getWasteList();
         JSONObject jsonObject = JSONObject.parseObject(response);
         JSONArray data = jsonObject.getJSONArray("data");
@@ -236,6 +241,7 @@ public class InitialService {
     }
 
     private int initialAHWasteSource() {
+        ahPlatformService.init();
         String response = ahPlatformService.facilityList();
         JSONObject jsonObject = JSONObject.parseObject(response);
         JSONArray data = jsonObject.getJSONArray("data");
@@ -256,6 +262,7 @@ public class InitialService {
     }
 
     private int initialHNWasteSource() {
+        hnPlatformService.init();
         String response = hnPlatformService.facilityList();
         JSONObject jsonObject = JSONObject.parseObject(response);
         JSONArray data = jsonObject.getJSONArray("data");
@@ -276,6 +283,7 @@ public class InitialService {
     }
 
     private int initialJXWasteSource() {
+        jxPlatformService.init();
         String response = jxPlatformService.facilityList();
         JSONObject jsonObject = JSONObject.parseObject(response);
         JSONArray data = jsonObject.getJSONArray("data");
@@ -296,6 +304,7 @@ public class InitialService {
     }
 
     private int initialJZWasteSource() {
+        jzPlatformService.init();
         String response = jzPlatformService.getFacilitiesInfo();
         JSONObject jsonObject = JSONObject.parseObject(response);
         JSONArray data = jsonObject.getJSONArray("data");
@@ -344,6 +353,7 @@ public class InitialService {
     }
 
     private int initialAHWasteStorage() {
+        ahPlatformService.init();
         String response = ahPlatformService.storageList();
         JSONObject jsonObject = JSONObject.parseObject(response);
         JSONArray data = jsonObject.getJSONArray("data");
@@ -369,6 +379,7 @@ public class InitialService {
     }
 
     private int initialHNWasteStorage() {
+        hnPlatformService.init();
         String response = hnPlatformService.storageList();
         JSONObject jsonObject = JSONObject.parseObject(response);
         JSONArray data = jsonObject.getJSONArray("data");
@@ -394,6 +405,7 @@ public class InitialService {
     }
 
     private int initialJXWasteStorage() {
+        jxPlatformService.init();
         String response = jxPlatformService.storageList();
         JSONObject jsonObject = JSONObject.parseObject(response);
         JSONArray data = jsonObject.getJSONArray("data");
@@ -419,6 +431,7 @@ public class InitialService {
     }
 
     private int initialGDWasteStorage() {
+        gdPlatformService.init();
         String response = gdPlatformService.storageList();
         JSONObject jsonObject = JSONObject.parseObject(response);
         JSONArray data = jsonObject.getJSONArray("data");
@@ -439,6 +452,7 @@ public class InitialService {
     }
 
     private int initialJZWasteStorage() {
+        jzPlatformService.init();
         String response = jzPlatformService.getStorageInfo();
         JSONObject jsonObject = JSONObject.parseObject(response);
         JSONArray data = jsonObject.getJSONArray("data");

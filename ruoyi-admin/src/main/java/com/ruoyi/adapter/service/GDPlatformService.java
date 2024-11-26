@@ -10,7 +10,6 @@ import com.ruoyi.business.basic.service.IHwPlatformConfigService;
 import com.ruoyi.business.domain.Storage;
 import com.ruoyi.business.domain.WarehouseRecord;
 import com.ruoyi.business.domain.Waste;
-import com.ruoyi.business.domain.WasteSource;
 import com.ruoyi.business.service.IStorageService;
 import com.ruoyi.business.service.IWasteService;
 import com.ruoyi.business.service.IWasteSourceService;
@@ -49,7 +48,7 @@ public class GDPlatformService {
             header.put("token", token);
             header.put("key", key);
             header.put("sctype", "qypost");
-            Map<String,String> body= new HashMap<>();
+            Map<String, String> body = new HashMap<>();
             int year = Calendar.getInstance().get(Calendar.YEAR);
             body.put("year", String.valueOf(year));
             String encryptEcb = Sm4util.encryptEcb(token, JSONObject.toJSONString(body));
@@ -67,6 +66,7 @@ public class GDPlatformService {
 
     /**
      * 危险出库/自行利用处置废物信息
+     *
      * @return
      */
     public Object wasteDealInfo() {
@@ -76,7 +76,7 @@ public class GDPlatformService {
             header.put("token", token);
             header.put("key", key);
             header.put("sctype", "qypost");
-            Map<String,String> body= new HashMap<>();
+            Map<String, String> body = new HashMap<>();
             body.put("sid", "");
             body.put("msid", "");
             body.put("lx", "");
@@ -96,8 +96,10 @@ public class GDPlatformService {
         }
         return response.getBody();
     }
+
     /**
      * 危废出库/自行利用处置基本信息
+     *
      * @return
      */
     public Object wasteDeal() {
@@ -107,7 +109,7 @@ public class GDPlatformService {
             header.put("token", token);
             header.put("key", key);
             header.put("sctype", "qypost");
-            Map<String,String> body= new HashMap<>();
+            Map<String, String> body = new HashMap<>();
             body.put("sid", "");
             body.put("lx", "");
             body.put("zjxtid", "");
@@ -138,6 +140,7 @@ public class GDPlatformService {
 
     /**
      * 危废出库台账废物信息
+     *
      * @return
      */
     public Object wasteOutboundInfo() {
@@ -147,7 +150,7 @@ public class GDPlatformService {
             header.put("token", token);
             header.put("key", key);
             header.put("sctype", "qypost");
-            Map<String,String> body= new HashMap<>();
+            Map<String, String> body = new HashMap<>();
             body.put("sid", "");
             body.put("msid", "");
             body.put("lx", "");
@@ -173,6 +176,7 @@ public class GDPlatformService {
 
     /**
      * 危废出库台账基本信息
+     *
      * @return
      */
     public Object wasteOutbound() {
@@ -182,7 +186,7 @@ public class GDPlatformService {
             header.put("token", token);
             header.put("key", key);
             header.put("sctype", "qypost");
-            Map<String,String> body= new HashMap<>();
+            Map<String, String> body = new HashMap<>();
             body.put("sid", "");
             body.put("lx", "");
             body.put("zjxtid", "");
@@ -206,6 +210,7 @@ public class GDPlatformService {
 
     /**
      * 危险废物入库台账废物信息
+     *
      * @return
      */
     public Object wasteStorageInfo() {
@@ -215,7 +220,7 @@ public class GDPlatformService {
             header.put("token", token);
             header.put("key", key);
             header.put("sctype", "qypost");
-            Map<String,String> body= new HashMap<>();
+            Map<String, String> body = new HashMap<>();
             body.put("sid", "");
             body.put("msid", "");
             body.put("lx", "");
@@ -237,6 +242,7 @@ public class GDPlatformService {
 
     /**
      * 危险废物入库
+     *
      * @return
      */
     public String wasteStorage() {
@@ -246,7 +252,7 @@ public class GDPlatformService {
             header.put("token", token);
             header.put("key", key);
             header.put("sctype", "qypost");
-            Map<String,String> body= new HashMap<>();
+            Map<String, String> body = new HashMap<>();
             body.put("sid", "");
             body.put("zjxtid", "");
             body.put("lx", "");
@@ -273,6 +279,7 @@ public class GDPlatformService {
 
     /**
      * 危险废物产生
+     *
      * @return
      */
     public void wasteCreate(WarehouseRecord warehouseRecord) {
@@ -282,7 +289,7 @@ public class GDPlatformService {
             header.put("token", token);
             header.put("key", key);
             header.put("sctype", "qypost");
-            Map<String,String> body= new HashMap<>();
+            Map<String, String> body = new HashMap<>();
             body.put("zjxtid", warehouseRecord.getId().toString());
             body.put("lx", "0");
             Waste waste = wasteService.selectWasteById(warehouseRecord.getWasteId());
@@ -335,6 +342,7 @@ public class GDPlatformService {
 
     /**
      * 贮存设施列表
+     *
      * @return
      */
     public String storageList() {
@@ -344,7 +352,7 @@ public class GDPlatformService {
             header.put("token", token);
             header.put("key", key);
             header.put("sctype", "qypost");
-            Map<String,String> body= new HashMap<>();
+            Map<String, String> body = new HashMap<>();
             body.put("sslx", "贮存");
             Unirest.setTimeouts(0, 0);
             String encryptEcb = Sm4util.encryptEcb(token, JSONObject.toJSONString(body));
