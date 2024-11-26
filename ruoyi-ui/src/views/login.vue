@@ -2,6 +2,11 @@
   <div class="login">
     <el-card shadow="always" style="border-radius: 20px;background-color: rgba(255,255,255,0.6)">
       <el-form ref="loginForm" :model="loginForm" :rules="loginRules" class="login-form">
+        <el-form-item>
+          <div class="d-fr" style="padding: 0 25px;">
+            <img src="@/assets/logo/logo.png" class="w100 m-b" />
+          </div>
+        </el-form-item>
         <el-form-item prop="tenantName" v-if="tenantEnable">
           <el-input v-model="loginForm.tenantName" type="text" auto-complete="off" placeholder="请输入租户名称">
             <svg-icon slot="prefix" icon-class="international" class="el-input__icon input-icon"/>
@@ -62,7 +67,7 @@
     </el-card>
     <!--  底部  -->
     <div class="el-login-footer">
-      <span>Copyright © 2022-2028 科太星辰 All Rights Reserved.</span>
+      <span>Copyright © 2024 合德数智 All Rights Reserved.</span>
     </div>
   </div>
 </template>
