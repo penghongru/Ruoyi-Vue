@@ -8,8 +8,28 @@
         </svg>
         <span class="ml-10">危废查询</span>
       </div>
+
+      <div class="w100 mt-15">
+        <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+          <el-form-item label="平台" prop="defFlag">
+            <el-select v-model="queryParams.flag" placeholder="选择平台" clearable>
+              <el-option
+                v-for="config in configList"
+                :key="config.flag"
+                :label="config.flag + (config.defFlag === '1' ? '（使用中）' : '')"
+                :value="config.flag"
+              />
+            </el-select>
+          </el-form-item>
+          <el-form-item>
+            <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
+            <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+          </el-form-item>
+        </el-form>
+      </div>
       <div>
         <el-table v-loading="loading" :data="wasteList" @selection-change="handleSelectionChange" @row-click="onRowClick">
+          <el-table-column label="平台" align="center" prop="flag" />
           <el-table-column label="废物类别" align="center" prop="bigNo" />
           <el-table-column label="废物代码" align="center" prop="littleNo" />
           <el-table-column label="废物名称" align="center" prop="name" />
@@ -88,6 +108,7 @@
 
 <script>
   import { listWaste, getWaste, delWaste, addWaste, updateWaste } from "@/api/business/waste";
+  import { listConfig } from "@/api/basic/config";
 
   export default {
     name: "Waste",
@@ -117,6 +138,7 @@
         showSearch: true,
         // 总条数
         total: 0,
+        configList: [],
         // 危废表格数据
         wasteList: [],
         // 弹出层标题
@@ -155,9 +177,17 @@
       };
     },
     created() {
+      this.getConfigList();
       this.getList();
     },
     methods: {
+      getConfigList() {
+        this.loading = true;
+        listConfig(this.queryParams).then(response => {
+          this.configList = response.rows;
+        });
+      },
+
       /** 查询危废列表 */
       getList() {
         this.loading = true;

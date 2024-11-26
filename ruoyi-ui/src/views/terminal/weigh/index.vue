@@ -225,6 +225,9 @@ export default {
       listWaste().then(response => {
         console.log(response)
         this.list = response.rows
+        if (this.list.length === 0) {
+          this.initial()
+        }
       })
     },
     getListWasteSource () {
