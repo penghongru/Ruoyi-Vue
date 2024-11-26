@@ -15,3 +15,10 @@ export function getWaste(id) {
     method: 'get'
   })
 }
+
+export function delWaste(categoryId) {
+  return request({
+    url: '/business/waste/' + categoryId,
+    method: 'delete'
+  })
+}

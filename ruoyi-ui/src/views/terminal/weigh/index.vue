@@ -222,23 +222,23 @@ export default {
       })
     },
     getList () {
-      listWaste().then(response => {
+      listWaste({ pageSize: 500 }).then(response => {
         console.log(response)
         this.list = response.rows
-        if (this.list.length === 0) {
-          this.initial()
-        }
+        // if (this.list.length === 0) {
+        //   this.initial()
+        // }
       })
     },
     getListWasteSource () {
-      listWasteSource().then(response => {
+      listWasteSource({ pageSize: 500 }).then(response => {
         console.log(response)
         this.wasteList = response.rows
         this.sourceList = response.rows
       })
     },
     getListStorage () {
-      listStorage().then(response => {
+      listStorage({ pageSize: 500 }).then(response => {
         this.storageList = response.rows
       })
     },

@@ -10,6 +10,17 @@
       </div>
 
       <div class="w100 mt-15">
+        <el-button
+          style="float: right;"
+            type="danger"
+            plain
+            icon="el-icon-delete"
+            size="mini"
+            :disabled="multiple"
+            @click="handleDelete"
+            v-hasPermi="['basic:config:remove']"
+        >删除</el-button>
+
         <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
           <el-form-item label="平台" prop="defFlag">
             <el-select v-model="queryParams.flag" placeholder="选择平台" clearable>
@@ -28,8 +39,9 @@
         </el-form>
       </div>
       <div>
-        <el-table v-loading="loading" :data="wasteList" @selection-change="handleSelectionChange" @row-click="onRowClick">
-          <el-table-column label="平台" align="center" prop="flag" />
+        <el-table v-loading="loading" :data="wasteList" @selection-change="handleSelectionChange" @row-click="onRowClick" :height="cardHeight">
+          <el-table-column type="selection" width="55" align="center" />
+          <el-table-column label="平台" width="90" align="center" prop="flag" />
           <el-table-column label="废物类别" align="center" prop="bigNo" />
           <el-table-column label="废物代码" align="center" prop="littleNo" />
           <el-table-column label="废物名称" align="center" prop="name" />
@@ -125,6 +137,7 @@
     },
     data() {
       return {
+        cardHeight: window.innerHeight - 345,
         selection: [],
         // 遮罩层
         loading: true,

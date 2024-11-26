@@ -1,3 +1,4 @@
+import QRCode from 'qrcode';
 
 export function generateImages (printType, data, waste, enterprise, user) {
   printType = '3'
