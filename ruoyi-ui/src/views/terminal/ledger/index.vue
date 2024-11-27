@@ -520,11 +520,16 @@ export default {
       });
     },
     printImage () {
+      var isIn = false
       for (var idx in this.wasteList) {
         if (this.wasteList[idx].id === this.printObj.data.wasteId) {
+          isIn = true
           var image = generateImages(this.printObj.printType, this.printObj.data, this.wasteList[idx], this.configObj.content.enterprise, this.user.nickName + '/' + this.user.phonenumber)
           this.printObj.image = image
         }
+      }
+      if (!isIn) {
+        this.$modal.msgError("获取打印配置失败，检查系统是否存在该危废类别：" + this.printObj.data.wasteId);
       }
     },
     clickCancel(row) {

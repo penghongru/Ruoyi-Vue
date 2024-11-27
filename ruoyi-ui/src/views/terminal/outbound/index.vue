@@ -172,6 +172,8 @@ export default {
   },
   data() {
     return {
+      scannedData: '', // 存储扫码枪扫描的内容
+      barcodeBuffer: '', // 临时存储扫码内容
       str: '',
       selection: [],
       // 遮罩层
@@ -217,13 +219,40 @@ export default {
   created() {
     this.getListWaste()
   },
+  mounted() {
+    // 监听整个页面的键盘事件
+    window.addEventListener('keydown', this.handleKeydown);
+  },
+  beforeDestroy() {
+    // 组件销毁时移除事件监听
+    window.removeEventListener('keydown', this.handleKeydown);
+  },
   methods: {
+    handleKeydown(event) {
+      // 判断是否是数字、字母或特定的字符，通常扫码枪会只发送字母和数字
+      if (event.key.length === 1) {
+        this.barcodeBuffer += event.key; // 将按键追加到 buffer 中
+      }
+
+      // 可以根据扫码枪的扫描完成符号（比如 Enter 键或特定的结束符号）来判断扫描完成
+      if (event.key === 'Enter') {
+        this.scannedData = this.barcodeBuffer; // 扫描完成，将扫描结果保存
+        this.barcodeBuffer = ''; // 清空临时缓存
+        this.doWarehouseRecord(this.scannedData)
+      }
+    },
     handleInfo(row) {
       this.form = row;
       this.open = true;
     },
     clickWarehouseRecord () {
-      getWarehouseRecord(this.str).then(response => {
+      this.doWarehouseRecord(this.str)
+    },
+    doWarehouseRecord (str) {
+      str = str.replace('合德数智·危险废物智能管理终端：', '')
+
+      getWarehouseRecord(str).then(response => {
+        this.scannedData = ''
         if (response.data.outbound) {
           this.$message.error('当前危废已出库');
           return
@@ -231,7 +260,7 @@ export default {
 
         var isIn = false
         for (var idx in this.OutboundRecordList) {
-          if (this.OutboundRecordList[idx].id + '' === this.str) {
+          if (this.OutboundRecordList[idx].id + '' === str) {
             isIn = true
           }
         }

@@ -27,6 +27,16 @@
                   v-hasPermi="['basic:config:add']"
               >新增</el-button>
             </el-col>
+            <el-col :span="1.5">
+              <el-button
+                  type="primary"
+                  plain
+                  icon="el-icon-refresh-left"
+                  size="mini"
+                  @click="initial"
+                  v-hasPermi="['basic:config:add']"
+              >更新使用危废类型</el-button>
+            </el-col>
             <!-- <el-col :span="1.5">
               <el-button
                   type="success"
@@ -186,6 +196,7 @@
 </template>
 
 <script>
+import { initialWaste, initialWasteSource, initialWasteStorage } from "@/api/basic/initial";
 import { Setting } from '@/components/Navbar'
 import { listConfig, getConfig, delConfig, addConfig, updateConfig, defaultConfig } from "@/api/basic/config";
 
@@ -261,6 +272,14 @@ export default {
     cancel() {
       this.open = false;
       this.reset();
+    },
+    initial () {
+      initialWaste().then(response => {
+        initialWasteSource().then(response => {
+        })
+      })
+      initialWasteStorage().then(response => {
+      })
     },
     // 表单重置
     reset() {

@@ -30,46 +30,15 @@ module.exports = {
 
   pluginOptions: {
     electronBuilder: {
-      // preload: 'src/preload.js',
-      nodeIntegration: true,
-      contextIsolation: false,
-      enableRemoteModule: true,
-      publish: [{
-        "provider": "xxxx有限公司",
-        "url": "http://xxxxx/"
-      }],
-      "copyright": "Copyright © 2022",
-      builderOptions:{
-        appId: 'com.ruoyi',
-        productName: 'ruoyi',
-        nsis:{
-          "oneClick": false,
-          "guid": "idea",
-          "perMachine": true,
-          "allowElevation": true,
-          "allowToChangeInstallationDirectory": true,
-          "installerIcon": "build/app.ico",
-          "uninstallerIcon": "build/app.ico",
-          "installerHeaderIcon": "build/app.ico",
-          "createDesktopShortcut": true,
-          "createStartMenuShortcut": true,
-          "shortcutName": "若依管理系統"
-        },
-        win: {
-          "icon": "build/app.ico",
-          "target": [
-            {
-              "target": "nsis",			//使用nsis打成安装包，"portable"打包成免安装版
-              "arch": [
-                "ia32",				//32位
-                "x64" 				//64位
-              ]
-            }
-          ]
-        },
+      builderOptions: {
+        appId: 'com.example.yourapp',
+        productName: 'YourApp'
       },
-      // preload: path.join(__dirname, "/dist_electron/preload.js"),
-    },
+      extraResources: [
+        // 显式排除 package.json 不被打包
+        '!**/package.json'
+      ]
+    }
   },
 
   // webpack-dev-server 相关配置
