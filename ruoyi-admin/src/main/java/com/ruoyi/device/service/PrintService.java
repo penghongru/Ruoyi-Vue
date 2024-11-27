@@ -4,7 +4,10 @@ import com.ruoyi.common.config.RuoYiConfig;
 import org.springframework.stereotype.Service;
 
 import javax.print.*;
-import javax.print.attribute.*;
+import javax.print.attribute.DocAttributeSet;
+import javax.print.attribute.HashDocAttributeSet;
+import javax.print.attribute.HashPrintRequestAttributeSet;
+import javax.print.attribute.PrintRequestAttributeSet;
 import javax.print.attribute.standard.MediaPrintableArea;
 import javax.print.attribute.standard.MediaSize;
 import javax.print.attribute.standard.Sides;
@@ -24,13 +27,13 @@ public class PrintService {
         PrintRequestAttributeSet paras = new HashPrintRequestAttributeSet();
         switch (type) {
             case "0":
-                paras.add(new MediaSize(100, 100, Size2DSyntax.MM));
+                paras.add(MediaSize.findMedia(100, 100, MediaPrintableArea.MM));
                 break;
             case "1":
-                paras.add(new MediaSize(150, 150, Size2DSyntax.MM));
+                paras.add(MediaSize.findMedia(150, 150, MediaPrintableArea.MM));
                 break;
             case "2":
-                paras.add(new MediaSize(200, 200, Size2DSyntax.MM));
+                paras.add(MediaSize.findMedia(200, 200, MediaPrintableArea.MM));
                 break;
         }
         DocAttributeSet das = new HashDocAttributeSet();

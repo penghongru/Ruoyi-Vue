@@ -11,7 +11,7 @@ public class PrintImageBody {
     private int mode;
 
     @ApiModelProperty("打印纸大小: 0-100*100;1-150*150;2-200*200")
-    private String type = "0";
+    private String type = "2";
 
     public String getPath() {
         return path;
