@@ -86,7 +86,6 @@ public class RS485Util {
                     currentUnit = "kg";
                 }
                 result = true;
-                System.out.println(RS485Util.getCurrentWeight());
             } catch (Exception e) {
 
             }
