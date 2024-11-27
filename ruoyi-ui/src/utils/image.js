@@ -61,7 +61,8 @@ export function generateImages (printType, data, waste, enterprise, user) {
   // decrypt.setPrivateKey(privateKey); // 设置私钥
   // console.log('decrypt： ', decrypt.decrypt(text))
 
-  QRCode.toCanvas(qrCanvas, '合德数智·危险废物智能管理终端：' + data.id, {
+  // QRCode.toCanvas(qrCanvas, '合德数智·危险废物智能管理终端：' + data.id, {
+  QRCode.toCanvas(qrCanvas, '' + data.id, {
     width: canvas.width / 5,
     height: canvas.height / 5,
     margin: 2

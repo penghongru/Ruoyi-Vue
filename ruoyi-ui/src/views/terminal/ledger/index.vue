@@ -181,7 +181,7 @@
 
             <div slot="footer" class="dialog-footer">
               <el-button @click="printObj.isOpen = false">取 消</el-button>
-              <el-button type="primary" @click="printImage">确 定</el-button>
+              <el-button type="primary" @click="printImage">打 印</el-button>
             </div>
           </el-dialog>
 
@@ -306,7 +306,8 @@
 
 <script>
 import { Ledger } from '@/components/Navbar'
-import { listWaste } from "@/api/business/waste"
+import { listWaste } from '@/api/business/waste'
+import { cut } from '@/api/business/print'
 import { listWarehouseRecord, getWarehouseRecord, delWarehouseRecord, addWarehouseRecord, updateWarehouseRecord } from "@/api/business/warehouseRecord";
 import { listConfig } from "@/api/basic/config"
 import { getUserProfile } from "@/api/system/user"
@@ -516,10 +517,10 @@ export default {
       const id = row.id || this.ids
       getWarehouseRecord(id).then(response => {
         this.printObj.data = response.data
-        this.printImage()
+        this.getPrintImage()
       });
     },
-    printImage () {
+    getPrintImage () {
       var isIn = false
       for (var idx in this.wasteList) {
         if (this.wasteList[idx].id === this.printObj.data.wasteId) {
@@ -531,6 +532,9 @@ export default {
       if (!isIn) {
         this.$modal.msgError("获取打印配置失败，检查系统是否存在该危废类别：" + this.printObj.data.wasteId);
       }
+    },
+    printImage () {
+
     },
     clickCancel(row) {
       var postData = {}
