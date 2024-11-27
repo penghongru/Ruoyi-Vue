@@ -64,7 +64,7 @@
                sum(weight) - ifnull((select sum(hw_outbound_record.weight) from hw_outbound_record where hw_warehouse_record.waste_id = hw_outbound_record.waste_id),0) as weight
         from hw_warehouse_record
         where type = '0' and status = '0'
-        group by waste_id
+        group by waste_id,waste_name
     </select>
     <select id="sumGenerate" resultType="java.util.Map">
         select waste_id,
@@ -74,7 +74,7 @@
         where type = '0'
           and create_time &gt;= #{start}
           and create_time &lt;= #{end}
-        group by waste_id
+        group by waste_id,waste_name
     </select>
     <select id="sumWarehouse" resultType="java.util.Map">
         select waste_id,
@@ -83,7 +83,7 @@
         from hw_warehouse_record
         where create_time &gt;= #{start}
           and create_time &lt;= #{end}
-        group by waste_id
+        group by waste_id,waste_name
     </select>
     <select id="sumStorage" resultType="java.util.Map">
         select waste_id,
@@ -94,7 +94,7 @@
           and status = '0'
           and create_time &gt;= #{start}
           and create_time &lt;= #{end}
-        group by waste_id
+        group by waste_id,waste_name
     </select>
 
     <insert id="insertWarehouseRecord" parameterType="WarehouseRecord" useGeneratedKeys="true" keyProperty="id">
