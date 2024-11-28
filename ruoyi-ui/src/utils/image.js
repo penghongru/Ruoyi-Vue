@@ -25,7 +25,17 @@ import QRCode from 'qrcode';
 
 export function generateImages (printType, data, waste, enterprise, user) {
   printType = '3'
-  console.log(JSON.stringify(data))
+  // console.log(JSON.stringify(data))
+  if (!data.uploadInfo) {
+    throw new Error('失败的上报数据');
+    return
+  }
+  var uploadInfo = JSON.parse(data.uploadInfo)
+  if (uploadInfo.code !== '200') {
+    throw new Error(uploadInfo.info);
+    return
+  }
+  console.log(uploadInfo);
   // console.log(JSON.stringify(waste))
 
   const canvas = document.createElement('canvas');
@@ -61,8 +71,7 @@ export function generateImages (printType, data, waste, enterprise, user) {
   // decrypt.setPrivateKey(privateKey); // 设置私钥
   // console.log('decrypt： ', decrypt.decrypt(text))
 
-  // QRCode.toCanvas(qrCanvas, '合德数智·危险废物智能管理终端：' + data.id, {
-  QRCode.toCanvas(qrCanvas, '' + data.id, {
+  QRCode.toCanvas(qrCanvas, '{"ewmwb": "' + uploadInfo.info.ewmwb + '"}', {
     width: canvas.width / 5,
     height: canvas.height / 5,
     margin: 2

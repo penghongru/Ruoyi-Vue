@@ -16,6 +16,15 @@ export function getWaste(id) {
   })
 }
 
+// 查询平台配置详细
+export function updateWaste(data) {
+  return request({
+    url: '/business/waste',
+    method: 'put',
+    data: data
+  })
+}
+
 export function delWaste(categoryId) {
   return request({
     url: '/business/waste/' + categoryId,

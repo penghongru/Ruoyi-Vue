@@ -4,7 +4,19 @@ import request from '@/utils/request'
 export function justification(mode) {
   return request({
     url: '/native/device/print/paper/mode/' + mode,
-    method: 'get'
+    method: 'post'
+  })
+}
+
+// 执行切刀动作，发一次切一次
+export function imagePrint(mode, path) {
+  return request({
+    url: '/native/device/print/image/print',
+    data: {
+      mode: mode,
+      path: path
+    },
+    method: 'post'
   })
 }
 
@@ -12,6 +24,6 @@ export function justification(mode) {
 export function cut() {
   return request({
     url: '/native/device/print/paper/cut/1',
-    method: 'get'
+    method: 'post'
   })
 }

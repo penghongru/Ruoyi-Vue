@@ -100,7 +100,7 @@
             </el-col> -->
           </el-row>
 
-          <el-table v-loading="loading" :data="WarehouseRecordList" @selection-change="handleSelectionChange" @row-click="onRowClick">
+          <el-table v-loading="loading" :data="WarehouseRecordList" @selection-change="handleSelectionChange" @row-click="onRowClick" :height="cardHeight">
             <el-table-column label="序号" align="center" width="80" prop="id" />
             <el-table-column label="废物类别" align="center">
               <template slot-scope="scope">
@@ -170,8 +170,8 @@
 
           <el-dialog title="打印设置" :visible.sync="printObj.isOpen" width="780px" append-to-body>
             <div class="w100 t-c">
-              <el-button :type="printObj.printType === '1' ? 'primary' : 'default'" @click="printObj.printType = '1'">100*100</el-button>
-              <el-button :type="printObj.printType === '2' ? 'primary' : 'default'" @click="printObj.printType = '2'">150*150</el-button>
+              <!-- <el-button :type="printObj.printType === '1' ? 'primary' : 'default'" @click="printObj.printType = '1'">100*100</el-button>
+              <el-button :type="printObj.printType === '2' ? 'primary' : 'default'" @click="printObj.printType = '2'">150*150</el-button> -->
               <el-button :type="printObj.printType === '3' ? 'primary' : 'default'" @click="printObj.printType = '3'">200*200</el-button>
             </div>
 
@@ -307,11 +307,13 @@
 <script>
 import { Ledger } from '@/components/Navbar'
 import { listWaste } from '@/api/business/waste'
-import { cut } from '@/api/business/print'
+import { imagePrint, cut } from '@/api/business/print'
 import { listWarehouseRecord, getWarehouseRecord, delWarehouseRecord, addWarehouseRecord, updateWarehouseRecord } from "@/api/business/warehouseRecord";
 import { listConfig } from "@/api/basic/config"
 import { getUserProfile } from "@/api/system/user"
 import { generateImages } from '@/utils/image'
+import axios from 'axios'
+import { getToken } from "@/utils/auth";
 
 export default {
   name: "WarehouseRecord",
@@ -332,6 +334,8 @@ export default {
   },
   data() {
     return {
+      cardHeight: window.innerHeight - 375,
+      uploadFileUrl: process.env.VUE_APP_BASE_API + "common/upload",
       selection: [],
       // 遮罩层
       loading: true,
@@ -427,7 +431,7 @@ export default {
       });
     },
     getListWaste () {
-      listWaste().then(response => {
+      listWaste({ pageSize: 500 }).then(response => {
         console.log(response)
         this.wasteList = response.rows
       })
@@ -521,20 +525,66 @@ export default {
       });
     },
     getPrintImage () {
-      var isIn = false
-      for (var idx in this.wasteList) {
-        if (this.wasteList[idx].id === this.printObj.data.wasteId) {
-          isIn = true
-          var image = generateImages(this.printObj.printType, this.printObj.data, this.wasteList[idx], this.configObj.content.enterprise, this.user.nickName + '/' + this.user.phonenumber)
-          this.printObj.image = image
+      try {
+        var isIn = false
+        for (var idx in this.wasteList) {
+          if (this.wasteList[idx].id === this.printObj.data.wasteId) {
+            isIn = true
+            var image = generateImages(this.printObj.printType, this.printObj.data, this.wasteList[idx], this.configObj.content.enterprise, this.user.nickName + '/' + this.user.phonenumber)
+            this.printObj.image = image
+          }
         }
-      }
-      if (!isIn) {
-        this.$modal.msgError("获取打印配置失败，检查系统是否存在该危废类别：" + this.printObj.data.wasteId);
+        if (!isIn) {
+          this.$modal.msgError("获取打印配置失败，检查系统是否存在该危废类别：" + this.printObj.data.wasteId);
+        }
+      } catch (error) {
+        this.$modal.msgError("打印失败：" + error);
       }
     },
-    printImage () {
+    convertBase64ToFile(base64) {
+      const [metadata, base64Data] = base64.split(',');
+      const mimeType = metadata.split(';')[0].split(':')[1]; // 获取 MIME 类型
+      const byteCharacters = atob(base64Data); // 解码 Base64
+      const byteArrays = [];
 
+      // 将 Base64 解码为二进制数据
+      for (let offset = 0; offset < byteCharacters.length; offset += 1024) {
+        const slice = byteCharacters.slice(offset, offset + 1024);
+        const byteNumbers = new Array(slice.length);
+        for (let i = 0; i < slice.length; i++) {
+          byteNumbers[i] = slice.charCodeAt(i);
+        }
+        const byteArray = new Uint8Array(byteNumbers);
+        byteArrays.push(byteArray);
+      }
+
+      // 创建 File 对象
+      const file = new File(byteArrays, 'image.png', { type: mimeType });
+      return file; // 将文件存储在 data 中
+    },
+    printImage () {
+      const formData = new FormData();
+      formData.append('file', this.convertBase64ToFile(this.printObj.image));
+
+      try {
+        var that = this
+        // 使用 Axios 发送 POST 请求上传文件
+        axios.post(this.uploadFileUrl, formData, {
+          headers: {
+            'Authorization': "Bearer " + getToken(),
+          },
+        }).then(response => {
+          console.log('文件上传成功:', response.data.fileName);
+          that.postPrint(response.data.fileName)
+        })
+      } catch (error) {
+        this.$modal.msgError("打印图片上传失败，无法打印。请联系管理员");
+      }
+    },
+    postPrint (path) {
+      imagePrint(0, path).then(response => {
+        cut().then(response => {})
+      })
     },
     clickCancel(row) {
       var postData = {}

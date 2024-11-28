@@ -6,7 +6,7 @@
         </svg>
         <span class="ml-10">称重上报</span>
       </div>
-      <div v-if="nowPage === 'select'">
+      <div v-if="nowPage === 'select'" style="overflow: auto; height: 100%;">
         <div class="w100 p-10 d-f">
           <div class="box-title mini-title ma-c">废物类别</div>
         </div>
@@ -76,8 +76,8 @@
               </div>
 
               <div class="w100 t-c">
-                <el-button :type="postData.printType === '1' ? 'primary' : 'default'" @click="postData.printType = '1'">100*100</el-button>
-                <el-button :type="postData.printType === '2' ? 'primary' : 'default'" @click="postData.printType = '2'">150*150</el-button>
+                <!-- <el-button :type="postData.printType === '1' ? 'primary' : 'default'" @click="postData.printType = '1'">100*100</el-button>
+                <el-button :type="postData.printType === '2' ? 'primary' : 'default'" @click="postData.printType = '2'">150*150</el-button> -->
                 <el-button :type="postData.printType === '3' ? 'primary' : 'default'" @click="postData.printType = '3'">200*200</el-button>
                 <el-button :type="postData.printType === '0' ? 'primary' : 'default'" @click="postData.printType = '0'">无需打印</el-button>
               </div>
@@ -222,7 +222,7 @@ export default {
       })
     },
     getList () {
-      listWaste({ pageSize: 500 }).then(response => {
+      listWaste({ available:'Y', pageSize: 500 }).then(response => {
         console.log(response)
         this.list = response.rows
         // if (this.list.length === 0) {
