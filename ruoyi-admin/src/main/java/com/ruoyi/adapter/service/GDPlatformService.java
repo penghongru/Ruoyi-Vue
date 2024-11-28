@@ -16,6 +16,7 @@ import com.ruoyi.business.service.IWasteSourceService;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.device.rsport.RS485Util;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Service;
 
@@ -305,7 +306,11 @@ public class GDPlatformService {
             body.put("fwxxmc", waste.getName());
             body.put("wlxz", waste.getPattern());
             body.put("cssj", DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss",warehouseRecord.getCreateTime()));
-            body.put("csl", warehouseRecord.getWeight().toString());
+            if ("kg".equals(RS485Util.getCurrentUnit())) {
+                body.put("csl", String.valueOf(warehouseRecord.getWeight() / 1000.0f));
+            } else if ("lb".equals(RS485Util.getCurrentUnit())) {
+                body.put("csl", String.valueOf(warehouseRecord.getWeight() / 2.2046f / 1000.0f));
+            }
             body.put("jldw", "吨");
             body.put("csssbm", waste.getProductionNo());
             body.put("scssmc", waste.getProductionName());
@@ -316,11 +321,11 @@ public class GDPlatformService {
             if (storage == null) {
                 throw new ServiceException("贮存设施不存在");
             }
-            body.put("rqbzbm", waste.getContainerNo());
+            body.put("rqbzbm", waste.getContainerSize() + waste.getContainerMaterial() + waste.getContainerType());
             body.put("rqbzsl", "1");
             body.put("jbr", SecurityUtils.getUsername());
             body.put("qx", "1");
-            body.put("mlnf", DateUtils.parseDateToStr("yyyy",warehouseRecord.getCreateTime()));
+            body.put("mlnf", "2021");
             body.put("fwtx", waste.getDangerFeature());
             body.put("wxcf", waste.getDangerous());
             body.put("zycf", waste.getMainComponents());
