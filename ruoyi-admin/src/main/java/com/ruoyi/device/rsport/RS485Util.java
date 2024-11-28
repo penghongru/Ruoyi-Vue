@@ -83,7 +83,7 @@ public class RS485Util {
                 if ("0".equals(statusB.charAt(3))) {
                     currentUnit = "lb";
                 } else {
-                    currentUnit = "kg";
+                    currentUnit = "吨";
                 }
                 result = true;
             } catch (Exception e) {

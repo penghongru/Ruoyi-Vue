@@ -20,11 +20,15 @@
         <result property="mainComponents"    column="main_components"    />
         <result property="dangerSituation"    column="danger_situation"    />
         <result property="emergencyMeasure"    column="emergency_measure"    />
+        <result property="productionNo"    column="production_no"    />
+        <result property="productionName"    column="production_name"    />
+        <result property="containerNo"    column="container_no"    />
         <result property="containerType"    column="container_type"    />
         <result property="containerMaterial"    column="container_material"    />
         <result property="containerSize"    column="container_size"    />
         <result property="flag"    column="flag"    />
         <result property="platformInfo"    column="platform_info"    />
+        <result property="available"    column="available"    />
         <result property="createBy"    column="create_by"    />
         <result property="createTime"    column="create_time"    />
         <result property="updateBy"    column="update_by"    />
@@ -32,7 +36,7 @@
     </resultMap>
 
     <sql id="selectWasteVo">
-        select id, platform_id, name, big_no, little_no, dangerous, danger_feature, plan_id, ledger_id, pattern, type, unit, main_components, danger_situation, emergency_measure, container_type, container_material, container_size, flag, platform_info, create_by, create_time, update_by, update_time from hw_waste
+        select id, platform_id, name, big_no, little_no, dangerous, danger_feature, plan_id, ledger_id, pattern, type, unit, main_components, danger_situation, emergency_measure, production_no, production_name, container_no, container_type, container_material, container_size, flag, platform_info, available, create_by, create_time, update_by, update_time from hw_waste
     </sql>
 
     <select id="selectWasteList" parameterType="Waste" resultMap="WasteResult">
@@ -52,11 +56,15 @@
             <if test="mainComponents != null  and mainComponents != ''"> and main_components = #{mainComponents}</if>
             <if test="dangerSituation != null  and dangerSituation != ''"> and danger_situation = #{dangerSituation}</if>
             <if test="emergencyMeasure != null  and emergencyMeasure != ''"> and emergency_measure = #{emergencyMeasure}</if>
+            <if test="productionNo != null  and productionNo != ''"> and production_no = #{productionNo}</if>
+            <if test="productionName != null  and productionName != ''"> and production_name like concat('%', #{productionName}, '%')</if>
+            <if test="containerNo != null  and containerNo != ''"> and container_no = #{containerNo}</if>
             <if test="containerType != null  and containerType != ''"> and container_type = #{containerType}</if>
             <if test="containerMaterial != null  and containerMaterial != ''"> and container_material = #{containerMaterial}</if>
             <if test="containerSize != null  and containerSize != ''"> and container_size = #{containerSize}</if>
             <if test="flag != null  and flag != ''"> and flag = #{flag}</if>
             <if test="platformInfo != null  and platformInfo != ''"> and platform_info = #{platformInfo}</if>
+            <if test="available != null  and available != ''"> and available = #{available}</if>
         </where>
         order by create_time desc
     </select>
@@ -83,11 +91,15 @@
             <if test="mainComponents != null">main_components,</if>
             <if test="dangerSituation != null">danger_situation,</if>
             <if test="emergencyMeasure != null">emergency_measure,</if>
+            <if test="productionNo != null">production_no,</if>
+            <if test="productionName != null">production_name,</if>
+            <if test="containerNo != null">container_no,</if>
             <if test="containerType != null">container_type,</if>
             <if test="containerMaterial != null">container_material,</if>
             <if test="containerSize != null">container_size,</if>
             <if test="flag != null">flag,</if>
             <if test="platformInfo != null">platform_info,</if>
+            <if test="available != null">available,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
@@ -108,11 +120,15 @@
             <if test="mainComponents != null">#{mainComponents},</if>
             <if test="dangerSituation != null">#{dangerSituation},</if>
             <if test="emergencyMeasure != null">#{emergencyMeasure},</if>
+            <if test="productionNo != null">#{productionNo},</if>
+            <if test="productionName != null">#{productionName},</if>
+            <if test="containerNo != null">#{containerNo},</if>
             <if test="containerType != null">#{containerType},</if>
             <if test="containerMaterial != null">#{containerMaterial},</if>
             <if test="containerSize != null">#{containerSize},</if>
             <if test="flag != null">#{flag},</if>
             <if test="platformInfo != null">#{platformInfo},</if>
+            <if test="available != null">#{available},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
@@ -137,11 +153,15 @@
             <if test="mainComponents != null">main_components = #{mainComponents},</if>
             <if test="dangerSituation != null">danger_situation = #{dangerSituation},</if>
             <if test="emergencyMeasure != null">emergency_measure = #{emergencyMeasure},</if>
+            <if test="productionNo != null">production_no = #{productionNo},</if>
+            <if test="productionName != null">production_name = #{productionName},</if>
+            <if test="containerNo != null">container_no = #{containerNo},</if>
             <if test="containerType != null">container_type = #{containerType},</if>
             <if test="containerMaterial != null">container_material = #{containerMaterial},</if>
             <if test="containerSize != null">container_size = #{containerSize},</if>
             <if test="flag != null">flag = #{flag},</if>
             <if test="platformInfo != null">platform_info = #{platformInfo},</if>
+            <if test="available != null">available = #{available},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>
             <if test="updateBy != null">update_by = #{updateBy},</if>
