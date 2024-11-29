@@ -138,13 +138,13 @@
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="产废设置编码" prop="productionNo">
-                <el-input v-model="form.productionNo" placeholder="请输入产废设置编码" />
+              <el-form-item label="产废设施编码" prop="productionNo">
+                <el-input v-model="form.productionNo" placeholder="请输入产废设施编码" />
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="产废设置名称" prop="productionName">
-                <el-input v-model="form.productionName" placeholder="请输入产废设置名称" />
+              <el-form-item label="产废设施名称" prop="productionName">
+                <el-input v-model="form.productionName" placeholder="请输入产废设施名称" />
               </el-form-item>
             </el-col>
             <el-col :span="24">
@@ -251,11 +251,11 @@
             </td>
           </tr>
           <tr>
-            <th>产废设置编码</th>
+            <th>产废设施编码</th>
             <td>
               {{ form.productionNo }}
             </td>
-            <th>产废设置名称</th>
+            <th>产废设施名称</th>
             <td>
               {{ form.productionName }}
             </td>
