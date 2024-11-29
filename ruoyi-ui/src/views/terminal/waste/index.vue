@@ -32,6 +32,15 @@
               />
             </el-select>
           </el-form-item>
+          <el-form-item label="废物类别" prop="bigNo">
+            <el-input v-model="queryParams.bigNo" placeholder="输入废物类别" clearable />
+          </el-form-item>
+          <el-form-item label="废物代码" prop="littleNo">
+            <el-input v-model="queryParams.littleNo" placeholder="输入废物代码" clearable />
+          </el-form-item>
+          <el-form-item label="废物名称" prop="name">
+            <el-input v-model="queryParams.name" placeholder="输入废物名称" clearable />
+          </el-form-item>
           <el-form-item>
             <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
             <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
