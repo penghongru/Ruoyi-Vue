@@ -1,6 +1,8 @@
 package com.ruoyi.business.service.impl;
 
 import java.util.List;
+
+import com.ruoyi.basic.service.IHwPlatformConfigService;
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.business.mapper.StorageMapper;
@@ -20,6 +22,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class StorageServiceImpl implements IStorageService {
     @Resource
     private StorageMapper storageMapper;
+    @Resource
+    private IHwPlatformConfigService platformConfigService;
 
     /**
      * 查询贮存
@@ -49,8 +53,10 @@ public class StorageServiceImpl implements IStorageService {
      * @param storage 贮存
      * @return 结果
      */
+    @Transactional
     @Override
     public int insertStorage(Storage storage) {
+        storage.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
         return storageMapper.insertStorage(storage);
     }
 

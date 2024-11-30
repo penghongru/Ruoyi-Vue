@@ -1,6 +1,8 @@
 package com.ruoyi.business.service.impl;
 
 import java.util.List;
+
+import com.ruoyi.basic.service.IHwPlatformConfigService;
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.business.mapper.WasteMapper;
@@ -20,6 +22,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class WasteServiceImpl implements IWasteService {
     @Resource
     private WasteMapper wasteMapper;
+    @Resource
+    private IHwPlatformConfigService platformConfigService;
 
     /**
      * 查询危废
@@ -51,6 +55,7 @@ public class WasteServiceImpl implements IWasteService {
      */
     @Override
     public int insertWaste(Waste waste) {
+        waste.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
         return wasteMapper.insertWaste(waste);
     }
 

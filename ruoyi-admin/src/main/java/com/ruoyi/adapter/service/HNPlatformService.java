@@ -17,6 +17,7 @@ import com.ruoyi.business.service.IWasteService;
 import com.ruoyi.business.service.IWasteSourceService;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.SecurityUtils;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Service;
 
@@ -197,12 +198,8 @@ public class HNPlatformService {
         }
     }
 
-
-
-
-    @PostConstruct
     public void init() {
-        HwPlatformConfig hwPlatformConfig = hwPlatformConfigService.selectHwPlatformConfigById(3L);
+        HwPlatformConfig hwPlatformConfig = hwPlatformConfigService.getDefaultPlatformConfig(SecurityUtils.getUserId().toString());
         JSONObject jsonObject = JSONObject.parseObject(hwPlatformConfig.getContent());
         token = jsonObject.getString("token");
         entId = jsonObject.getString("entId");

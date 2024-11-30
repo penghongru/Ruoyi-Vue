@@ -1,5 +1,6 @@
 package com.ruoyi.business.service.impl;
 
+import com.ruoyi.basic.service.IHwPlatformConfigService;
 import com.ruoyi.basic.service.PlatformActionService;
 import com.ruoyi.business.domain.OutboundRecord;
 import com.ruoyi.business.domain.WarehouseRecord;
@@ -30,6 +31,8 @@ public class WarehouseRecordServiceImpl implements IWarehouseRecordService {
     private OutboundRecordMapper outboundRecordMapper;
     @Resource
     private PlatformActionService platformActionService;
+    @Resource
+    private IHwPlatformConfigService platformConfigService;
 
     /**
      * 查询入库记录
@@ -66,6 +69,7 @@ public class WarehouseRecordServiceImpl implements IWarehouseRecordService {
      */
     @Override
     public int insertWarehouseRecord(WarehouseRecord warehouseRecord) {
+        warehouseRecord.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
         int row = warehouseRecordMapper.insertWarehouseRecord(warehouseRecord);
         if (row == 1 && "0".equals(warehouseRecord.getType())) {
             platformActionService.uploadWeightInfo(warehouseRecord.getId());
@@ -129,16 +133,16 @@ public class WarehouseRecordServiceImpl implements IWarehouseRecordService {
 
     @Override
     public List<Map<String, Object>> sumGenerate(Date start, Date end, long platformConfigId) {
-        return warehouseRecordMapper.sumGenerate(start, end,platformConfigId);
+        return warehouseRecordMapper.sumGenerate(start, end, platformConfigId);
     }
 
     @Override
     public List<Map<String, Object>> sumWarehouse(Date start, Date end, long platformConfigId) {
-        return warehouseRecordMapper.sumWarehouse(start, end,platformConfigId);
+        return warehouseRecordMapper.sumWarehouse(start, end, platformConfigId);
     }
 
     @Override
     public List<Map<String, Object>> sumStorage(Date start, Date end, long platformConfigId) {
-        return warehouseRecordMapper.sumStorage(start, end,platformConfigId);
+        return warehouseRecordMapper.sumStorage(start, end, platformConfigId);
     }
 }

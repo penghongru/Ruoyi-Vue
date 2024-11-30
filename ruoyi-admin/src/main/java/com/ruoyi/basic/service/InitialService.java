@@ -11,12 +11,12 @@ import com.ruoyi.business.service.IStorageService;
 import com.ruoyi.business.service.IWasteService;
 import com.ruoyi.business.service.IWasteSourceService;
 import com.ruoyi.common.exception.ServiceException;
+import com.ruoyi.common.utils.SecurityUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -43,13 +43,7 @@ public class InitialService {
 
     @Transactional
     public int initialWaste() {
-        HwPlatformConfig query  = new HwPlatformConfig();
-        query.setDefFlag("1");
-        HwPlatformConfig currentConfig = Optional.ofNullable(platformConfigService.selectHwPlatformConfigList(query))
-                .orElse(Collections.emptyList())
-                .stream()
-                .findFirst()
-                .orElse(null);
+        HwPlatformConfig currentConfig = platformConfigService.getDefaultPlatformConfig(SecurityUtils.getUserId().toString());
         if (currentConfig == null) {
             throw new ServiceException("未配置当前省平台");
         }
@@ -75,6 +69,9 @@ public class InitialService {
         String response = ahPlatformService.wasteList();
         JSONObject jsonObject = JSONObject.parseObject(response);
         JSONArray data = jsonObject.getJSONArray("data");
+        if (data == null) {
+            return 0;
+        }
         List<Waste> wastes = new ArrayList<>();
         for (Object waste : data) {
             JSONObject from = JSONObject.from(waste);
@@ -96,7 +93,13 @@ public class InitialService {
             item.setFlag("安徽");
             item.setPlatformInfo(JSONObject.toJSONString(from));
             item.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
-            wastes.add(item);
+            if (Optional.of(item)
+                    .map(wasteService::selectWasteList)
+                    .map(List::size)
+                    .map(size -> size == 0)
+                    .orElse(false)) {
+                wastes.add(item);
+            }
         }
         return wasteService.insertWasteBatch(wastes);
     }
@@ -107,6 +110,9 @@ public class InitialService {
         String response = hnPlatformService.wasteList();
         JSONObject jsonObject = JSONObject.parseObject(response);
         JSONArray data = jsonObject.getJSONArray("data");
+        if (data == null) {
+            return 0;
+        }
         List<Waste> wastes = new ArrayList<>();
         for (Object waste : data) {
             JSONObject from = JSONObject.from(waste);
@@ -128,7 +134,13 @@ public class InitialService {
             item.setFlag("湖南");
             item.setPlatformInfo(JSONObject.toJSONString(from));
             item.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
-            wastes.add(item);
+            if (Optional.of(item)
+                    .map(wasteService::selectWasteList)
+                    .map(List::size)
+                    .map(size -> size == 0)
+                    .orElse(false)) {
+                wastes.add(item);
+            }
         }
         return wasteService.insertWasteBatch(wastes);
     }
@@ -139,6 +151,9 @@ public class InitialService {
         String response = jxPlatformService.getWasteList();
         JSONObject jsonObject = JSONObject.parseObject(response);
         JSONArray data = jsonObject.getJSONArray("data");
+        if (data == null) {
+            return 0;
+        }
         List<Waste> wastes = new ArrayList<>();
         for (Object waste : data) {
             JSONObject from = JSONObject.from(waste);
@@ -160,7 +175,13 @@ public class InitialService {
             item.setFlag("江西");
             item.setPlatformInfo(JSONObject.toJSONString(from));
             item.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
-            wastes.add(item);
+            if (Optional.of(item)
+                    .map(wasteService::selectWasteList)
+                    .map(List::size)
+                    .map(size -> size == 0)
+                    .orElse(false)) {
+                wastes.add(item);
+            }
         }
         return wasteService.insertWasteBatch(wastes);
     }
@@ -171,6 +192,9 @@ public class InitialService {
         String response = gdPlatformService.getWasteList();
         JSONObject jsonObject = JSONObject.parseObject(response);
         JSONArray data = jsonObject.getJSONArray("data");
+        if (data == null) {
+            return 0;
+        }
         List<Waste> wastes = new ArrayList<>();
         for (Object waste : data) {
             JSONObject from = JSONObject.from(waste);
@@ -185,7 +209,13 @@ public class InitialService {
             item.setFlag("广东");
             item.setPlatformInfo(JSONObject.toJSONString(from));
             item.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
-            wastes.add(item);
+            if (Optional.of(item)
+                    .map(wasteService::selectWasteList)
+                    .map(List::size)
+                    .map(size -> size == 0)
+                    .orElse(false)) {
+                wastes.add(item);
+            }
         }
         return wasteService.insertWasteBatch(wastes);
     }
@@ -196,6 +226,9 @@ public class InitialService {
         String response = jzPlatformService.getWasteList();
         JSONObject jsonObject = JSONObject.parseObject(response);
         JSONArray data = jsonObject.getJSONArray("data");
+        if (data == null) {
+            return 0;
+        }
         List<Waste> wastes = new ArrayList<>();
         for (Object waste : data) {
             JSONObject from = JSONObject.from(waste);
@@ -211,20 +244,20 @@ public class InitialService {
             item.setFlag("浙江");
             item.setPlatformInfo(JSONObject.toJSONString(from));
             item.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
-            wastes.add(item);
+            if (Optional.of(item)
+                    .map(wasteService::selectWasteList)
+                    .map(List::size)
+                    .map(size -> size == 0)
+                    .orElse(false)) {
+                wastes.add(item);
+            }
         }
         return wasteService.insertWasteBatch(wastes);
     }
 
     @Transactional
     public int initialWasteSource() {
-        HwPlatformConfig query  = new HwPlatformConfig();
-        query.setDefFlag("1");
-        HwPlatformConfig currentConfig = Optional.ofNullable(platformConfigService.selectHwPlatformConfigList(query))
-                .orElse(Collections.emptyList())
-                .stream()
-                .findFirst()
-                .orElse(null);
+        HwPlatformConfig currentConfig = platformConfigService.getDefaultPlatformConfig(SecurityUtils.getUserId().toString());
         if (currentConfig == null) {
             throw new ServiceException("未配置当前省平台");
         }
@@ -232,7 +265,7 @@ public class InitialService {
             case "浙江":
                 return initialJZWasteSource();
             case "广东":
-                throw new ServiceException("广东平台没有产生源数据");
+                return 0;
             case "江西":
                 return initialJXWasteSource();
             case "湖南":
@@ -249,6 +282,9 @@ public class InitialService {
         String response = ahPlatformService.facilityList();
         JSONObject jsonObject = JSONObject.parseObject(response);
         JSONArray data = jsonObject.getJSONArray("data");
+        if (data == null) {
+            return 0;
+        }
         List<WasteSource> sources = new ArrayList<>();
         for (Object waste : data) {
             JSONObject from = JSONObject.from(waste);
@@ -261,7 +297,13 @@ public class InitialService {
             item.setFlag("湖南");
             item.setPlatformInfo(JSONObject.toJSONString(from));
             item.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
-            sources.add(item);
+            if (Optional.of(item)
+                    .map(wasteSourceService::selectWasteSourceList)
+                    .map(List::size)
+                    .map(size -> size == 0)
+                    .orElse(false)) {
+                sources.add(item);
+            }
         }
         return wasteSourceService.insertWasteSourceBatch(sources);
     }
@@ -271,6 +313,9 @@ public class InitialService {
         String response = hnPlatformService.facilityList();
         JSONObject jsonObject = JSONObject.parseObject(response);
         JSONArray data = jsonObject.getJSONArray("data");
+        if (data == null) {
+            return 0;
+        }
         List<WasteSource> sources = new ArrayList<>();
         for (Object waste : data) {
             JSONObject from = JSONObject.from(waste);
@@ -283,7 +328,13 @@ public class InitialService {
             item.setFlag("湖南");
             item.setPlatformInfo(JSONObject.toJSONString(from));
             item.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
-            sources.add(item);
+            if (Optional.of(item)
+                    .map(wasteSourceService::selectWasteSourceList)
+                    .map(List::size)
+                    .map(size -> size == 0)
+                    .orElse(false)) {
+                sources.add(item);
+            }
         }
         return wasteSourceService.insertWasteSourceBatch(sources);
     }
@@ -293,6 +344,9 @@ public class InitialService {
         String response = jxPlatformService.facilityList();
         JSONObject jsonObject = JSONObject.parseObject(response);
         JSONArray data = jsonObject.getJSONArray("data");
+        if (data == null) {
+            return 0;
+        }
         List<WasteSource> sources = new ArrayList<>();
         for (Object waste : data) {
             JSONObject from = JSONObject.from(waste);
@@ -305,7 +359,13 @@ public class InitialService {
             item.setFlag("江西");
             item.setPlatformInfo(JSONObject.toJSONString(from));
             item.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
-            sources.add(item);
+            if (Optional.of(item)
+                    .map(wasteSourceService::selectWasteSourceList)
+                    .map(List::size)
+                    .map(size -> size == 0)
+                    .orElse(false)) {
+                sources.add(item);
+            }
         }
         return wasteSourceService.insertWasteSourceBatch(sources);
     }
@@ -315,6 +375,9 @@ public class InitialService {
         String response = jzPlatformService.getFacilitiesInfo();
         JSONObject jsonObject = JSONObject.parseObject(response);
         JSONArray data = jsonObject.getJSONArray("data");
+        if (data == null) {
+            return 0;
+        }
         List<WasteSource> sources = new ArrayList<>();
         for (Object waste : data) {
             JSONObject from = JSONObject.from(waste);
@@ -327,20 +390,20 @@ public class InitialService {
             item.setFlag("浙江");
             item.setPlatformInfo(JSONObject.toJSONString(from));
             item.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
-            sources.add(item);
+            if (Optional.of(item)
+                    .map(wasteSourceService::selectWasteSourceList)
+                    .map(List::size)
+                    .map(size -> size == 0)
+                    .orElse(false)) {
+                sources.add(item);
+            }
         }
         return wasteSourceService.insertWasteSourceBatch(sources);
     }
 
     @Transactional
     public int initialWasteStorage() {
-        HwPlatformConfig query  = new HwPlatformConfig();
-        query.setDefFlag("1");
-        HwPlatformConfig currentConfig = Optional.ofNullable(platformConfigService.selectHwPlatformConfigList(query))
-                .orElse(Collections.emptyList())
-                .stream()
-                .findFirst()
-                .orElse(null);
+        HwPlatformConfig currentConfig = platformConfigService.getDefaultPlatformConfig(SecurityUtils.getUserId().toString());
         if (currentConfig == null) {
             throw new ServiceException("未配置当前省平台");
         }
@@ -365,6 +428,9 @@ public class InitialService {
         String response = ahPlatformService.storageList();
         JSONObject jsonObject = JSONObject.parseObject(response);
         JSONArray data = jsonObject.getJSONArray("data");
+        if (data == null) {
+            return 0;
+        }
         List<Storage> storages = new ArrayList<>();
         for (Object waste : data) {
             JSONObject from = JSONObject.from(waste);
@@ -382,7 +448,13 @@ public class InitialService {
             item.setFlag("安徽");
             item.setPlatformInfo(JSONObject.toJSONString(from));
             item.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
-            storages.add(item);
+            if (Optional.of(item)
+                    .map(storageService::selectStorageList)
+                    .map(List::size)
+                    .map(size -> size == 0)
+                    .orElse(false)) {
+                storages.add(item);
+            }
         }
         return storageService.insertStorageBatch(storages);
     }
@@ -392,6 +464,9 @@ public class InitialService {
         String response = hnPlatformService.storageList();
         JSONObject jsonObject = JSONObject.parseObject(response);
         JSONArray data = jsonObject.getJSONArray("data");
+        if (data == null) {
+            return 0;
+        }
         List<Storage> storages = new ArrayList<>();
         for (Object waste : data) {
             JSONObject from = JSONObject.from(waste);
@@ -409,7 +484,13 @@ public class InitialService {
             item.setFlag("湖南");
             item.setPlatformInfo(JSONObject.toJSONString(from));
             item.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
-            storages.add(item);
+            if (Optional.of(item)
+                    .map(storageService::selectStorageList)
+                    .map(List::size)
+                    .map(size -> size == 0)
+                    .orElse(false)) {
+                storages.add(item);
+            }
         }
         return storageService.insertStorageBatch(storages);
     }
@@ -419,6 +500,9 @@ public class InitialService {
         String response = jxPlatformService.storageList();
         JSONObject jsonObject = JSONObject.parseObject(response);
         JSONArray data = jsonObject.getJSONArray("data");
+        if (data == null) {
+            return 0;
+        }
         List<Storage> storages = new ArrayList<>();
         for (Object waste : data) {
             JSONObject from = JSONObject.from(waste);
@@ -436,7 +520,13 @@ public class InitialService {
             item.setFlag("江西");
             item.setPlatformInfo(JSONObject.toJSONString(from));
             item.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
-            storages.add(item);
+            if (Optional.of(item)
+                    .map(storageService::selectStorageList)
+                    .map(List::size)
+                    .map(size -> size == 0)
+                    .orElse(false)) {
+                storages.add(item);
+            }
         }
         return storageService.insertStorageBatch(storages);
     }
@@ -446,6 +536,9 @@ public class InitialService {
         String response = gdPlatformService.storageList();
         JSONObject jsonObject = JSONObject.parseObject(response);
         JSONArray data = jsonObject.getJSONArray("data");
+        if (data == null) {
+            return 0;
+        }
         List<Storage> storages = new ArrayList<>();
         for (Object waste : data) {
             JSONObject from = JSONObject.from(waste);
@@ -458,7 +551,13 @@ public class InitialService {
             item.setFlag("广东");
             item.setPlatformInfo(JSONObject.toJSONString(from));
             item.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
-            storages.add(item);
+            if (Optional.of(item)
+                    .map(storageService::selectStorageList)
+                    .map(List::size)
+                    .map(size -> size == 0)
+                    .orElse(false)) {
+                storages.add(item);
+            }
         }
         return storageService.insertStorageBatch(storages);
     }
@@ -468,6 +567,9 @@ public class InitialService {
         String response = jzPlatformService.getStorageInfo();
         JSONObject jsonObject = JSONObject.parseObject(response);
         JSONArray data = jsonObject.getJSONArray("data");
+        if (data == null) {
+            return 0;
+        }
         List<Storage> storages = new ArrayList<>();
         for (Object waste : data) {
             JSONObject from = JSONObject.from(waste);
@@ -479,7 +581,13 @@ public class InitialService {
             item.setFlag("浙江");
             item.setPlatformInfo(JSONObject.toJSONString(from));
             item.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
-            storages.add(item);
+            if (Optional.of(item)
+                    .map(storageService::selectStorageList)
+                    .map(List::size)
+                    .map(size -> size == 0)
+                    .orElse(false)) {
+                storages.add(item);
+            }
         }
         return storageService.insertStorageBatch(storages);
     }

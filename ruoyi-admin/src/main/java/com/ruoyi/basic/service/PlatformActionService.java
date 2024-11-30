@@ -54,30 +54,35 @@ public class PlatformActionService {
     }
 
     private String uploadAHWeightInfo(WarehouseRecord warehouseRecord) {
+        ahPlatformService.init();
         ahPlatformService.reportWeight(warehouseRecord);
         warehouseRecordService.updateWarehouseRecord(warehouseRecord);
         return "success";
     }
 
     private String uploadHNWeightInfo(WarehouseRecord warehouseRecord) {
+        hnPlatformService.init();
         hnPlatformService.reportWeight(warehouseRecord);
         warehouseRecordService.updateWarehouseRecord(warehouseRecord);
         return "success";
     }
 
     private String uploadJXWeightInfo(WarehouseRecord warehouseRecord) {
+        jxPlatformService.init();
         jxPlatformService.reportWeight(warehouseRecord);
         warehouseRecordService.updateWarehouseRecord(warehouseRecord);
         return "success";
     }
 
     private String uploadGDWeightInfo(WarehouseRecord warehouseRecord) {
+        gdPlatformService.init();
         gdPlatformService.wasteCreate(warehouseRecord);
         warehouseRecordService.updateWarehouseRecord(warehouseRecord);
         return "success";
     }
 
     private String uploadJZWeightInfo(WarehouseRecord warehouseRecord) {
+        jzPlatformService.init();
         jzPlatformService.weightReport(warehouseRecord);
         warehouseRecordService.updateWarehouseRecord(warehouseRecord);
         return "success";
@@ -109,21 +114,25 @@ public class PlatformActionService {
     }
 
     private String cancelAHWeightInfo(WarehouseRecord warehouseRecord) {
+        ahPlatformService.init();
         ahPlatformService.cancelWeight(warehouseRecord);
         return "success";
     }
 
     private String cancelHNWeightInfo(WarehouseRecord warehouseRecord) {
+        hnPlatformService.init();
         hnPlatformService.cancelWeight(warehouseRecord);
         return "success";
     }
 
     private String cancelJXWeightInfo(WarehouseRecord warehouseRecord) {
+        jxPlatformService.init();
         jxPlatformService.cancelWeight(warehouseRecord);
         return "success";
     }
 
     private String cancelJZWeightInfo(WarehouseRecord warehouseRecord) {
+        jzPlatformService.init();
         jzPlatformService.cancelWeight(warehouseRecord);
         return "success";
     }
@@ -175,14 +184,17 @@ public class PlatformActionService {
     }
 
     private Object ahPrintLabel(WarehouseRecord warehouseRecord) {
+        hnPlatformService.init();
         return hnPlatformService.printLabel(warehouseRecord);
     }
 
     private Object hnPrintLabel(WarehouseRecord warehouseRecord) {
+        hnPlatformService.init();
         return hnPlatformService.printLabel(warehouseRecord);
     }
 
     private Object jxPrintLabel(WarehouseRecord warehouseRecord) {
+        jxPlatformService.init();
         return jxPlatformService.printLabel(warehouseRecord);
     }
 

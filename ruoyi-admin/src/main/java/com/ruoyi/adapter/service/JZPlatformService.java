@@ -48,9 +48,8 @@ public class JZPlatformService {
     private String bciId;
     private Map<String, String> urlMap;
 
-    @PostConstruct
     public void init() {
-        HwPlatformConfig hwPlatformConfig = hwPlatformConfigService.selectHwPlatformConfigById(1L);
+        HwPlatformConfig hwPlatformConfig = hwPlatformConfigService.getDefaultPlatformConfig(SecurityUtils.getUserId().toString());
         JSONObject jsonObject = JSONObject.parseObject(hwPlatformConfig.getContent());
         tpOpenId = jsonObject.getString("tpOpenId");
         tpwUserName = jsonObject.getString("tpwUserName");

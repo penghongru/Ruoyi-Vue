@@ -371,10 +371,8 @@ public class GDPlatformService {
         return response.getBody();
     }
 
-
-    @PostConstruct
     public void init() {
-        HwPlatformConfig hwPlatformConfig = hwPlatformConfigService.selectHwPlatformConfigById(5L);
+        HwPlatformConfig hwPlatformConfig = hwPlatformConfigService.getDefaultPlatformConfig(SecurityUtils.getUserId().toString());
         JSONObject jsonObject = JSONObject.parseObject(hwPlatformConfig.getContent());
         token = jsonObject.getString("token");
         key = jsonObject.getString("key");
