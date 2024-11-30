@@ -317,8 +317,18 @@
 
     <el-dialog :title="stock.title" :visible.sync="stock.open" width="60vw" append-to-body>
       <div class="app-container">
-        <el-button type="primary" style="margin-bottom: 20px" @click="exportStoreHouseStock(stock.storehouseId)">导出库存数据</el-button>
         <el-row :gutter="20">
+          <el-col :span="4">
+            <el-input placeholder="请输入sku" v-model="stock.search">
+              <template slot="prepend">sku</template>
+            </el-input>
+          </el-col>
+          <el-col :span="3">
+            <el-button type="primary" style="margin-bottom: 20px" @click="searchStockSku">搜索</el-button>
+          </el-col>
+          <el-col :span="4" :offset="13">
+            <el-button type="primary" style="margin-bottom: 20px" @click="exportStoreHouseStock(stock.storehouseId)">导出库存数据</el-button>
+          </el-col>
           <el-col :span="8" v-for="stock in storehouseStockList" style="margin-bottom: 20px">
             <el-card shadow="hover">
               <el-descriptions :title="stock.sku" column="1" border>
@@ -377,6 +387,7 @@ export default {
         title: "",
         open: false,
         storehouseId: null,
+        search: null,
       },
       // 遮罩层
       loading: true,
@@ -621,6 +632,16 @@ export default {
       this.open = true;
       this.title = "添加仓库";
     },
+    searchStockSku() {
+      getStorehouse(this.stock.storehouseId).then(response => {
+        console.log('search:' + this.stock.search);
+        if (this.stock.search === null || this.stock.search === '') {
+          this.storehouseStockList = response.data.storehouseStockList;
+        } else {
+          this.storehouseStockList = response.data.storehouseStockList.filter(item => item.sku === this.stock.search);
+        }
+      });
+    },
     exportStoreHouseStock(storehouseId) {
       this.download('storage/storehouse/export/storehouse/' + storehouseId, {
         ...this.queryParams
@@ -629,6 +650,7 @@ export default {
     showStock(row) {
       this.stock.title = row.name;
       this.stock.storehouseId = row.id;
+      this.stock.search = null;
       getStorehouse(this.stock.storehouseId).then(response => {
         this.storehouseStockList = response.data.storehouseStockList;
         this.stock.open = true;
