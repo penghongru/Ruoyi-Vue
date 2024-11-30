@@ -174,7 +174,8 @@
     <select id="selectOrderDetailByProductId" parameterType="Long" resultMap="OrderDetailRes">
         select *
         from ym_order_detail
-        where product_id = #{productId}
+        where order_id in (select distinct id from ym_order where store_id = #{storeId})
+          and product_id = #{productId}
           and pre_out_count &gt; 0
     </select>
     <select id="orderStatistics" parameterType="orderStatisticsQuery" resultMap="OrderStatisticsRes">

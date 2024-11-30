@@ -82,12 +82,15 @@ public class OutboundServiceImpl implements IOutboundService {
 
     @Transactional
     public void reactOrder(Outbound outbound) {
-        StreamUtil.of(outbound.getOutboundDetailList()).forEach(this::reactOrderDetail);
+        Long storeId = outbound.getStoreId();
+        StreamUtil.of(outbound.getOutboundDetailList()).forEach(detail -> {
+            reactOrderDetail(detail, storeId);
+        });
     }
 
     @Transactional
-    public void reactOrderDetail(OutboundDetail detail) {
-        List<OrderDetail> orderDetails = StreamUtil.of(orderMapper.selectOrderDetailByProductId(detail.getProductId()))
+    public void reactOrderDetail(OutboundDetail detail, Long storeId) {
+        List<OrderDetail> orderDetails = StreamUtil.of(orderMapper.selectOrderDetailByProductId(detail.getProductId(), storeId))
                 .sorted(Comparator.comparing(OrderDetail::getId))
                 .collect(Collectors.toList());
         for (OrderDetail orderDetail : orderDetails) {

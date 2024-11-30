@@ -87,7 +87,7 @@ public interface OrderMapper {
      */
     int deleteOrderDetailByOrderId(Long id);
 
-    List<OrderDetail> selectOrderDetailByProductId(@Param("productId") Long productId);
+    List<OrderDetail> selectOrderDetailByProductId(@Param("productId") Long productId, @Param("storeId") Long storeId);
 
     int updateOrderDetail(OrderDetail orderDetail);
 
