@@ -206,8 +206,9 @@
     <select id="selectPurchaseDetailByProductId" parameterType="Long" resultMap="purchaseDetailResponse">
         select *
         from ym_purchase_detail
-        where product_id = #{productId}
-          and pre_in_count &gt; 0
+        where ym_purchase_detail.purchase_id in (select distinct id from ym_purchase where ym_purchase.supplier_id = #{supplierId})
+          and ym_purchase_detail.product_id = #{productId}
+          and ym_purchase_detail.pre_in_count &gt; 0
     </select>
     <select id="countIncrease" resultType="java.lang.Integer">
         select count(0)

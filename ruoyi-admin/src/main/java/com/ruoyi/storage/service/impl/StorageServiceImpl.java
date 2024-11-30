@@ -19,7 +19,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.util.*;
-import java.util.function.BiConsumer;
 import java.util.stream.Collectors;
 
 /**
@@ -82,14 +81,14 @@ public class StorageServiceImpl implements IStorageService {
 
     @Transactional
     public void reactPurchase(Storage storage) {
+        Long supplierId = storage.getSupplierId();
         StreamUtil.of(storage.getStorageDetailList())
-                .forEach(this::reactPurchase);
-
+                .forEach(detail -> reactPurchase(detail, supplierId));
     }
 
     @Transactional
-    public void reactPurchase(StorageDetail detail) {
-        List<PurchaseDetail> purchaseDetails = StreamUtil.of(purchaseMapper.selectPurchaseDetailByProductId(detail.getProductId()))
+    public void reactPurchase(StorageDetail detail, Long supplierId) {
+        List<PurchaseDetail> purchaseDetails = StreamUtil.of(purchaseMapper.selectPurchaseDetailByProductId(detail.getProductId(), supplierId))
                 .sorted(Comparator.comparing(PurchaseDetail::getId))
                 .collect(Collectors.toList());
         for (PurchaseDetail purchaseDetail : purchaseDetails) {

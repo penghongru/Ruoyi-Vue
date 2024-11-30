@@ -91,7 +91,7 @@ public interface PurchaseMapper {
      */
     int deletePurchaseDetailByPurchaseId(Long id);
 
-    List<PurchaseDetail> selectPurchaseDetailByProductId(@Param("productId") Long productId);
+    List<PurchaseDetail> selectPurchaseDetailByProductId(@Param("productId") Long productId, @Param("supplierId") Long supplierId);
 
     int updatePurchaseDetail(PurchaseDetail purchaseDetail);
 
