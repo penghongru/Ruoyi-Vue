@@ -1,22 +1,14 @@
-package com.ruoyi.business.basic.service;
+package com.ruoyi.basic.service;
 
 import com.ruoyi.adapter.service.*;
-import com.ruoyi.business.basic.domain.HwPlatformConfig;
+import com.ruoyi.basic.domain.HwPlatformConfig;
 import com.ruoyi.business.domain.WarehouseRecord;
 import com.ruoyi.business.service.IWarehouseRecordService;
-import com.ruoyi.common.core.domain.entity.SysDept;
-import com.ruoyi.common.core.domain.entity.SysUser;
-import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.SecurityUtils;
-import com.ruoyi.system.service.ISysDeptService;
-import com.ruoyi.system.service.ISysUserService;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
 
 @Service
 public class PlatformActionService {

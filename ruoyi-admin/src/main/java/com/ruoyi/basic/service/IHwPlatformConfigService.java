@@ -1,7 +1,7 @@
-package com.ruoyi.business.basic.service;
+package com.ruoyi.basic.service;
 
 import java.util.List;
-import com.ruoyi.business.basic.domain.HwPlatformConfig;
+import com.ruoyi.basic.domain.HwPlatformConfig;
 
 /**
  * 平台配置Service接口

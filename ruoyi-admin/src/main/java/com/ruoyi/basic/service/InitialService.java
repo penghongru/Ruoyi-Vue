@@ -1,9 +1,9 @@
-package com.ruoyi.business.basic.service;
+package com.ruoyi.basic.service;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.adapter.service.*;
-import com.ruoyi.business.basic.domain.HwPlatformConfig;
+import com.ruoyi.basic.domain.HwPlatformConfig;
 import com.ruoyi.business.domain.Storage;
 import com.ruoyi.business.domain.Waste;
 import com.ruoyi.business.domain.WasteSource;
@@ -14,7 +14,6 @@ import com.ruoyi.common.exception.ServiceException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import java.util.ArrayList;
 import java.util.Collections;

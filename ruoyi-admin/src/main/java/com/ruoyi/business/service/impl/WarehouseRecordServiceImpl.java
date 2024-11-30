@@ -1,6 +1,6 @@
 package com.ruoyi.business.service.impl;
 
-import com.ruoyi.business.basic.service.PlatformActionService;
+import com.ruoyi.basic.service.PlatformActionService;
 import com.ruoyi.business.domain.OutboundRecord;
 import com.ruoyi.business.domain.WarehouseRecord;
 import com.ruoyi.business.domain.WarehouseRecordWrapper;

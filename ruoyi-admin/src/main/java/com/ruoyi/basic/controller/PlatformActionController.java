@@ -1,6 +1,6 @@
-package com.ruoyi.business.basic.controller;
+package com.ruoyi.basic.controller;
 
-import com.ruoyi.business.basic.service.PlatformActionService;
+import com.ruoyi.basic.service.PlatformActionService;
 import com.ruoyi.common.core.domain.AjaxResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;

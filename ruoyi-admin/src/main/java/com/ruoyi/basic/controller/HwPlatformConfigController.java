@@ -1,4 +1,4 @@
-package com.ruoyi.business.basic.controller;
+package com.ruoyi.basic.controller;
 
 import java.util.Date;
 import java.util.List;
@@ -21,8 +21,8 @@ import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
-import com.ruoyi.business.basic.domain.HwPlatformConfig;
-import com.ruoyi.business.basic.service.IHwPlatformConfigService;
+import com.ruoyi.basic.domain.HwPlatformConfig;
+import com.ruoyi.basic.service.IHwPlatformConfigService;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.common.core.page.TableDataInfo;
 

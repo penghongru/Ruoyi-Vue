@@ -1,7 +1,7 @@
-package com.ruoyi.business.basic.mapper;
+package com.ruoyi.basic.mapper;
 
 import java.util.List;
-import com.ruoyi.business.basic.domain.HwPlatformConfig;
+import com.ruoyi.basic.domain.HwPlatformConfig;
 import org.apache.ibatis.annotations.Param;
 
 /**
