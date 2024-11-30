@@ -95,6 +95,7 @@ public class InitialService {
             item.setContainerSize(from.getString("containerSize"));
             item.setFlag("安徽");
             item.setPlatformInfo(JSONObject.toJSONString(from));
+            item.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
             wastes.add(item);
         }
         return wasteService.insertWasteBatch(wastes);
@@ -126,6 +127,7 @@ public class InitialService {
             item.setContainerSize(from.getString("containerSize"));
             item.setFlag("湖南");
             item.setPlatformInfo(JSONObject.toJSONString(from));
+            item.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
             wastes.add(item);
         }
         return wasteService.insertWasteBatch(wastes);
@@ -157,6 +159,7 @@ public class InitialService {
             item.setContainerSize(from.getString("containerSize"));
             item.setFlag("江西");
             item.setPlatformInfo(JSONObject.toJSONString(from));
+            item.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
             wastes.add(item);
         }
         return wasteService.insertWasteBatch(wastes);
@@ -181,6 +184,7 @@ public class InitialService {
             item.setPattern(from.getString("fwxz"));
             item.setFlag("广东");
             item.setPlatformInfo(JSONObject.toJSONString(from));
+            item.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
             wastes.add(item);
         }
         return wasteService.insertWasteBatch(wastes);
@@ -206,6 +210,7 @@ public class InitialService {
             item.setLedgerId(from.getString("wlpgId"));
             item.setFlag("浙江");
             item.setPlatformInfo(JSONObject.toJSONString(from));
+            item.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
             wastes.add(item);
         }
         return wasteService.insertWasteBatch(wastes);
@@ -255,6 +260,7 @@ public class InitialService {
             item.setCapacityUnit(from.getString("capacityUnit"));
             item.setFlag("湖南");
             item.setPlatformInfo(JSONObject.toJSONString(from));
+            item.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
             sources.add(item);
         }
         return wasteSourceService.insertWasteSourceBatch(sources);
@@ -276,6 +282,7 @@ public class InitialService {
             item.setCapacityUnit(from.getString("capacityUnit"));
             item.setFlag("湖南");
             item.setPlatformInfo(JSONObject.toJSONString(from));
+            item.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
             sources.add(item);
         }
         return wasteSourceService.insertWasteSourceBatch(sources);
@@ -297,6 +304,7 @@ public class InitialService {
             item.setCapacityUnit(from.getString("capacityUnit"));
             item.setFlag("江西");
             item.setPlatformInfo(JSONObject.toJSONString(from));
+            item.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
             sources.add(item);
         }
         return wasteSourceService.insertWasteSourceBatch(sources);
@@ -318,6 +326,7 @@ public class InitialService {
             item.setProduceCount(from.getString("wpdfProduce"));
             item.setFlag("浙江");
             item.setPlatformInfo(JSONObject.toJSONString(from));
+            item.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
             sources.add(item);
         }
         return wasteSourceService.insertWasteSourceBatch(sources);
@@ -372,6 +381,7 @@ public class InitialService {
             item.setSizeUnit(from.getString("sizeUnit"));
             item.setFlag("安徽");
             item.setPlatformInfo(JSONObject.toJSONString(from));
+            item.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
             storages.add(item);
         }
         return storageService.insertStorageBatch(storages);
@@ -398,6 +408,7 @@ public class InitialService {
             item.setSizeUnit(from.getString("sizeUnit"));
             item.setFlag("湖南");
             item.setPlatformInfo(JSONObject.toJSONString(from));
+            item.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
             storages.add(item);
         }
         return storageService.insertStorageBatch(storages);
@@ -424,6 +435,7 @@ public class InitialService {
             item.setSizeUnit(from.getString("sizeUnit"));
             item.setFlag("江西");
             item.setPlatformInfo(JSONObject.toJSONString(from));
+            item.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
             storages.add(item);
         }
         return storageService.insertStorageBatch(storages);
@@ -445,6 +457,7 @@ public class InitialService {
             item.setLittleDealMethod(from.getString("lyczfsdl"));
             item.setFlag("广东");
             item.setPlatformInfo(JSONObject.toJSONString(from));
+            item.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
             storages.add(item);
         }
         return storageService.insertStorageBatch(storages);
@@ -465,6 +478,7 @@ public class InitialService {
             item.setStorageType(from.getString("wpsZcsslx"));
             item.setFlag("浙江");
             item.setPlatformInfo(JSONObject.toJSONString(from));
+            item.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
             storages.add(item);
         }
         return storageService.insertStorageBatch(storages);

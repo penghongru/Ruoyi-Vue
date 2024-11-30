@@ -1,6 +1,7 @@
 package com.ruoyi.business.service;
 
 import com.google.common.collect.ImmutableMap;
+import com.ruoyi.basic.service.IHwPlatformConfigService;
 import com.ruoyi.common.utils.DateUtils;
 import org.springframework.stereotype.Service;
 
@@ -18,6 +19,8 @@ public class DashboardService {
     private IWarehouseRecordService warehouseRecordService;
     @Resource
     private IOutboundRecordService outboundRecordService;
+    @Resource
+    private IHwPlatformConfigService platformConfigService;
 
 
     public List<Map<String, Object>> realtimeStorage() {
@@ -25,6 +28,7 @@ public class DashboardService {
     }
 
     public Map<String, Object> chartData(String timeType) throws ParseException {
+        long platformConfigId = platformConfigService.getCurrentPlatformId();
         Date start;
         Date end;
         SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
@@ -63,22 +67,22 @@ public class DashboardService {
             end = DateUtils.parseDate(lastDayOfYear, "yyyy-MM-dd hh:mm:ss");
         }
         double totalGenerate = 0.0;
-        List<Map<String, Object>> generates = warehouseRecordService.sumGenerate(start, end);
+        List<Map<String, Object>> generates = warehouseRecordService.sumGenerate(start, end,platformConfigId);
         for (Map<String, Object> generate : generates) {
             totalGenerate += Double.parseDouble(String.valueOf(generate.get("weight")));
         }
         double totalWarehouse = 0.0;
-        List<Map<String, Object>> warehouses = warehouseRecordService.sumWarehouse(start, end);
+        List<Map<String, Object>> warehouses = warehouseRecordService.sumWarehouse(start, end,platformConfigId);
         for (Map<String, Object> warehouse : warehouses) {
             totalWarehouse += Double.parseDouble(String.valueOf(warehouse.get("weight")));
         }
         double totalStorage = 0.0;
-        List<Map<String, Object>> storages = warehouseRecordService.sumStorage(start, end);
+        List<Map<String, Object>> storages = warehouseRecordService.sumStorage(start, end,platformConfigId);
         for (Map<String, Object> storage : storages) {
             totalStorage += Double.parseDouble(String.valueOf(storage.get("weight")));
         }
         double totalOutbound = 0.0;
-        List<Map<String, Object>> outbounds = outboundRecordService.sumOutBound(start, end);
+        List<Map<String, Object>> outbounds = outboundRecordService.sumOutBound(start, end,platformConfigId);
         for (Map<String, Object> outbound : outbounds) {
             totalOutbound += Double.parseDouble(String.valueOf(outbound.get("weight")));
         }

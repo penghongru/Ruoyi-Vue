@@ -128,17 +128,17 @@ public class WarehouseRecordServiceImpl implements IWarehouseRecordService {
     }
 
     @Override
-    public List<Map<String, Object>> sumGenerate(Date start, Date end) {
-        return warehouseRecordMapper.sumGenerate(start, end);
+    public List<Map<String, Object>> sumGenerate(Date start, Date end, long platformConfigId) {
+        return warehouseRecordMapper.sumGenerate(start, end,platformConfigId);
     }
 
     @Override
-    public List<Map<String, Object>> sumWarehouse(Date start, Date end) {
-        return warehouseRecordMapper.sumWarehouse(start, end);
+    public List<Map<String, Object>> sumWarehouse(Date start, Date end, long platformConfigId) {
+        return warehouseRecordMapper.sumWarehouse(start, end,platformConfigId);
     }
 
     @Override
-    public List<Map<String, Object>> sumStorage(Date start, Date end) {
-        return warehouseRecordMapper.sumStorage(start, end);
+    public List<Map<String, Object>> sumStorage(Date start, Date end, long platformConfigId) {
+        return warehouseRecordMapper.sumStorage(start, end,platformConfigId);
     }
 }

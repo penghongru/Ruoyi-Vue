@@ -6,6 +6,7 @@
 
     <resultMap type="WasteSource" id="WasteSourceResult">
         <result property="id"    column="id"    />
+        <result property="platformConfigId"    column="platform_config_id"    />
         <result property="platformId"    column="platform_id"    />
         <result property="facilityName"    column="facility_name"    />
         <result property="facilityCode"    column="facility_code"    />
@@ -22,12 +23,13 @@
     </resultMap>
 
     <sql id="selectWasteSourceVo">
-        select id, platform_id, facility_name, facility_code, capacity, capacity_unit, production, produce_count, flag, platform_info, create_by, create_time, update_by, update_time from hw_waste_source
+        select id, platform_config_id, platform_id, facility_name, facility_code, capacity, capacity_unit, production, produce_count, flag, platform_info, create_by, create_time, update_by, update_time from hw_waste_source
     </sql>
 
     <select id="selectWasteSourceList" parameterType="WasteSource" resultMap="WasteSourceResult">
         <include refid="selectWasteSourceVo"/>
         <where>
+            <if test="platformConfigId != null "> and platform_config_id = #{platformConfigId}</if>
             <if test="platformId != null  and platformId != ''"> and platform_id = #{platformId}</if>
             <if test="facilityName != null  and facilityName != ''"> and facility_name like concat('%', #{facilityName}, '%')</if>
             <if test="facilityCode != null  and facilityCode != ''"> and facility_code = #{facilityCode}</if>
@@ -50,6 +52,7 @@
     <insert id="insertWasteSource" parameterType="WasteSource" useGeneratedKeys="true" keyProperty="id">
         insert into hw_waste_source
         <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="platformConfigId != null">platform_config_id,</if>
             <if test="platformId != null">platform_id,</if>
             <if test="facilityName != null">facility_name,</if>
             <if test="facilityCode != null">facility_code,</if>
@@ -65,6 +68,7 @@
             <if test="updateTime != null">update_time,</if>
         </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="platformConfigId != null">#{platformConfigId},</if>
             <if test="platformId != null">#{platformId},</if>
             <if test="facilityName != null">#{facilityName},</if>
             <if test="facilityCode != null">#{facilityCode},</if>
@@ -84,6 +88,7 @@
     <update id="updateWasteSource" parameterType="WasteSource">
         update hw_waste_source
         <trim prefix="SET" suffixOverrides=",">
+            <if test="platformConfigId != null">platform_config_id = #{platformConfigId},</if>
             <if test="platformId != null">platform_id = #{platformId},</if>
             <if test="facilityName != null">facility_name = #{facilityName},</if>
             <if test="facilityCode != null">facility_code = #{facilityCode},</if>

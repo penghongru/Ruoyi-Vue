@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
-PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ruoyi.business.mapper.OutboundRecordMapper">
 
     <resultMap type="OutboundRecord" id="OutboundRecordResult">
         <result property="id"    column="id"    />
+        <result property="platformConfigId"    column="platform_config_id"    />
         <result property="recordId"    column="record_id"    />
         <result property="wasteId"    column="waste_id"    />
         <result property="wasteName"    column="waste_name"    />
@@ -27,12 +28,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectOutboundRecordVo">
-        select id, record_id, waste_id, waste_name, storage_id, storage_name, waste_source_id, waste_source_name, generate_date, print_type, type, unit, weight, deal_method, outbound_target, create_by, create_time, update_by, update_time from hw_outbound_record
+        select id, platform_config_id, record_id, waste_id, waste_name, storage_id, storage_name, waste_source_id, waste_source_name, generate_date, print_type, type, unit, weight, deal_method, outbound_target, create_by, create_time, update_by, update_time from hw_outbound_record
     </sql>
 
     <select id="selectOutboundRecordList" parameterType="OutboundRecord" resultMap="OutboundRecordResult">
         <include refid="selectOutboundRecordVo"/>
         <where>
+            <if test="platformConfigId != null "> and platform_config_id = #{platformConfigId}</if>
             <if test="recordId != null "> and record_id = #{recordId}</if>
             <if test="wasteId != null "> and waste_id = #{wasteId}</if>
             <if test="wasteName != null  and wasteName != ''"> and waste_name like concat('%', #{wasteName}, '%')</if>
@@ -62,7 +64,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                waste_name,
                sum(weight) as weight
         from hw_outbound_record
-        where create_time &gt;= #{start}
+        where platform_config_id = #{platformConfigId}
+          and create_time &gt;= #{start}
           and create_time &lt;= #{end}
         group by waste_id
     </select>
@@ -70,6 +73,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <insert id="insertOutboundRecord" parameterType="OutboundRecord" useGeneratedKeys="true" keyProperty="id">
         insert into hw_outbound_record
         <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="platformConfigId != null">platform_config_id,</if>
             <if test="recordId != null">record_id,</if>
             <if test="wasteId != null">waste_id,</if>
             <if test="wasteName != null and wasteName != ''">waste_name,</if>
@@ -88,8 +92,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
             <if test="updateTime != null">update_time,</if>
-         </trim>
+        </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="platformConfigId != null">#{platformConfigId},</if>
             <if test="recordId != null">#{recordId},</if>
             <if test="wasteId != null">#{wasteId},</if>
             <if test="wasteName != null and wasteName != ''">#{wasteName},</if>
@@ -108,12 +113,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
-         </trim>
+        </trim>
     </insert>
 
     <update id="updateOutboundRecord" parameterType="OutboundRecord">
         update hw_outbound_record
         <trim prefix="SET" suffixOverrides=",">
+            <if test="platformConfigId != null">platform_config_id = #{platformConfigId},</if>
             <if test="recordId != null">record_id = #{recordId},</if>
             <if test="wasteId != null">waste_id = #{wasteId},</if>
             <if test="wasteName != null and wasteName != ''">waste_name = #{wasteName},</if>

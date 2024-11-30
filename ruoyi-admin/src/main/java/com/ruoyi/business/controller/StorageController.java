@@ -4,6 +4,8 @@ import java.util.Date;
 import java.util.List;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
+
+import com.ruoyi.basic.service.IHwPlatformConfigService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -28,7 +30,7 @@ import com.ruoyi.common.core.page.TableDataInfo;
 
 /**
  * 贮存Controller
- * 
+ *
  * @author hongru
  * @date 2024-10-01
  */
@@ -38,11 +40,14 @@ import com.ruoyi.common.core.page.TableDataInfo;
 public class StorageController extends BaseController {
     @Resource
     private IStorageService storageService;
+    @Resource
+    private IHwPlatformConfigService platformConfigService;
 
     @ApiOperation("查询贮存列表")
     @PreAuthorize("@ss.hasPermi('business:storage:list')")
     @GetMapping("/list")
     public TableDataInfo list(Storage storage) {
+        storage.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
         startPage();
         List<Storage> list = storageService.selectStorageList(storage);
         return getDataTable(list);

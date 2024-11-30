@@ -67,11 +67,11 @@ public interface WarehouseRecordMapper {
     List<Map<String, Object>> realTimeStorage();
 
     @MapKey("waste_id")
-    List<Map<String, Object>> sumGenerate(@Param("start") Date start, @Param("end") Date end);
+    List<Map<String, Object>> sumGenerate(@Param("start") Date start, @Param("end") Date end,@Param("platformConfigId") long platformConfigId);
 
     @MapKey("waste_id")
-    List<Map<String, Object>> sumWarehouse(@Param("start") Date start, @Param("end") Date end);
+    List<Map<String, Object>> sumWarehouse(@Param("start") Date start, @Param("end") Date end,@Param("platformConfigId") long platformConfigId);
 
     @MapKey("waste_id")
-    List<Map<String, Object>> sumStorage(@Param("start") Date start, @Param("end") Date end);
+    List<Map<String, Object>> sumStorage(@Param("start") Date start, @Param("end") Date end,@Param("platformConfigId") long platformConfigId);
 }

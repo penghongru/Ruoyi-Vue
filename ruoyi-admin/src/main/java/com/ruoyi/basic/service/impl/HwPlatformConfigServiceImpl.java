@@ -1,14 +1,15 @@
 package com.ruoyi.basic.service.impl;
 
-import java.util.List;
-import org.springframework.stereotype.Service;
-import com.ruoyi.common.utils.StreamUtil;
-import com.ruoyi.basic.mapper.HwPlatformConfigMapper;
 import com.ruoyi.basic.domain.HwPlatformConfig;
+import com.ruoyi.basic.mapper.HwPlatformConfigMapper;
 import com.ruoyi.basic.service.IHwPlatformConfigService;
+import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.common.utils.StreamUtil;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
 
 /**
  * 平台配置Service业务层处理
@@ -115,6 +116,11 @@ public class HwPlatformConfigServiceImpl implements IHwPlatformConfigService {
     @Override
     public HwPlatformConfig getDefaultPlatformConfig(String userId) {
         return hwPlatformConfigMapper.getDefaultPlatformConfig(userId);
+    }
+
+    @Override
+    public Long getCurrentPlatformId() {
+        return getDefaultPlatformConfig(SecurityUtils.getUserId().toString()).getId();
     }
 
 }

@@ -13,7 +13,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 入库记录对象 hw_warehouse_record
  *
  * @author hongru
- * @date 2024-10-11
+ * @date 2024-11-30
  */
 @ApiModel(value = "入库记录")
 public class WarehouseRecord extends BaseEntity {
@@ -21,6 +21,10 @@ public class WarehouseRecord extends BaseEntity {
 
     @ApiModelProperty(value = "编号")
     private Long id;
+
+    @Excel(name = "平台id")
+    @ApiModelProperty(value = "平台id")
+    private Long platformConfigId;
 
     @Excel(name = "危废编号")
     @ApiModelProperty(value = "危废编号")
@@ -89,6 +93,13 @@ public class WarehouseRecord extends BaseEntity {
 
     public Long getId() {
         return id;
+    }
+    public void setPlatformConfigId(Long platformConfigId) {
+        this.platformConfigId = platformConfigId;
+    }
+
+    public Long getPlatformConfigId() {
+        return platformConfigId;
     }
     public void setWasteId(Long wasteId) {
         this.wasteId = wasteId;
@@ -200,6 +211,7 @@ public class WarehouseRecord extends BaseEntity {
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
                 .append("id", getId())
+                .append("platformConfigId", getPlatformConfigId())
                 .append("wasteId", getWasteId())
                 .append("wasteName", getWasteName())
                 .append("storageId", getStorageId())

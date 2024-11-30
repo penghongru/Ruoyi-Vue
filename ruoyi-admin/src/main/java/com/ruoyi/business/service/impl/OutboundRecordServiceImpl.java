@@ -116,8 +116,8 @@ public class OutboundRecordServiceImpl implements IOutboundRecordService {
     }
 
     @Override
-    public List<Map<String, Object>> sumOutBound(Date start, Date end) {
-        return outboundRecordMapper.sumOutBound(start, end);
+    public List<Map<String, Object>> sumOutBound(Date start, Date end, long platformConfigId) {
+        return outboundRecordMapper.sumOutBound(start, end,platformConfigId);
     }
 
     @Override

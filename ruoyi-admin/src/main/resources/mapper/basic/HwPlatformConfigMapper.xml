@@ -38,6 +38,7 @@
     <select id="getDefaultPlatformConfig"  resultMap="HwPlatformConfigResult">
         <include refid="selectHwPlatformConfigVo"/>
         where find_in_set(#{userId},user_id) > 0
+        limit 1
     </select>
 
     <insert id="insertHwPlatformConfig" parameterType="HwPlatformConfig" useGeneratedKeys="true" keyProperty="id">

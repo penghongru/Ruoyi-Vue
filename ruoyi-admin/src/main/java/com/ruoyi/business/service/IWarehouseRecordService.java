@@ -6,7 +6,6 @@ import java.util.Map;
 
 import com.ruoyi.business.domain.WarehouseRecord;
 import com.ruoyi.business.domain.WarehouseRecordWrapper;
-import org.apache.ibatis.annotations.Param;
 
 /**
  * 入库记录Service接口
@@ -81,9 +80,9 @@ public interface IWarehouseRecordService {
 
     List<Map<String, Object>> realTimeStorage();
 
-    List<Map<String,Object>> sumGenerate( Date start, Date end);
+    List<Map<String,Object>> sumGenerate(Date start, Date end, long platformConfigId);
 
-    List<Map<String,Object>> sumWarehouse(Date start, Date end);
+    List<Map<String,Object>> sumWarehouse(Date start, Date end, long platformConfigId);
 
-    List<Map<String,Object>> sumStorage(Date start, Date end);
+    List<Map<String,Object>> sumStorage(Date start, Date end, long platformConfigId);
 }

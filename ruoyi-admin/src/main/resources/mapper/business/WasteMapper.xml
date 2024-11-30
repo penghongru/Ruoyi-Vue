@@ -6,6 +6,7 @@
 
     <resultMap type="Waste" id="WasteResult">
         <result property="id"    column="id"    />
+        <result property="platformConfigId"    column="platform_config_id"    />
         <result property="platformId"    column="platform_id"    />
         <result property="name"    column="name"    />
         <result property="bigNo"    column="big_no"    />
@@ -36,12 +37,13 @@
     </resultMap>
 
     <sql id="selectWasteVo">
-        select id, platform_id, name, big_no, little_no, dangerous, danger_feature, plan_id, ledger_id, pattern, type, unit, main_components, danger_situation, emergency_measure, production_no, production_name, container_no, container_type, container_material, container_size, flag, platform_info, available, create_by, create_time, update_by, update_time from hw_waste
+        select id, platform_config_id, platform_id, name, big_no, little_no, dangerous, danger_feature, plan_id, ledger_id, pattern, type, unit, main_components, danger_situation, emergency_measure, production_no, production_name, container_no, container_type, container_material, container_size, flag, platform_info, available, create_by, create_time, update_by, update_time from hw_waste
     </sql>
 
     <select id="selectWasteList" parameterType="Waste" resultMap="WasteResult">
         <include refid="selectWasteVo"/>
         <where>
+            <if test="platformConfigId != null "> and platform_config_id = #{platformConfigId}</if>
             <if test="platformId != null  and platformId != ''"> and platform_id = #{platformId}</if>
             <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
             <if test="bigNo != null  and bigNo != ''"> and big_no like concat('%', #{bigNo}, '%')</if>
@@ -65,7 +67,6 @@
             <if test="flag != null  and flag != ''"> and flag = #{flag}</if>
             <if test="platformInfo != null  and platformInfo != ''"> and platform_info = #{platformInfo}</if>
             <if test="available != null  and available != ''"> and available = #{available}</if>
-            <if test="createBy != null  and createBy != ''"> and create_by = #{createBy}</if>
         </where>
         order by create_time desc
     </select>
@@ -78,6 +79,7 @@
     <insert id="insertWaste" parameterType="Waste" useGeneratedKeys="true" keyProperty="id">
         insert into hw_waste
         <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="platformConfigId != null">platform_config_id,</if>
             <if test="platformId != null">platform_id,</if>
             <if test="name != null">name,</if>
             <if test="bigNo != null">big_no,</if>
@@ -107,6 +109,7 @@
             <if test="updateTime != null">update_time,</if>
         </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="platformConfigId != null">#{platformConfigId},</if>
             <if test="platformId != null">#{platformId},</if>
             <if test="name != null">#{name},</if>
             <if test="bigNo != null">#{bigNo},</if>
@@ -140,6 +143,7 @@
     <update id="updateWaste" parameterType="Waste">
         update hw_waste
         <trim prefix="SET" suffixOverrides=",">
+            <if test="platformConfigId != null">platform_config_id = #{platformConfigId},</if>
             <if test="platformId != null">platform_id = #{platformId},</if>
             <if test="name != null">name = #{name},</if>
             <if test="bigNo != null">big_no = #{bigNo},</if>
