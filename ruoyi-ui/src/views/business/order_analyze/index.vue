@@ -71,6 +71,7 @@
     </el-row>
 
     <el-table v-loading="loading" :data="orderList">
+      <el-table-column label="店铺" align="center" prop="storeName"/>
       <el-table-column label="sku" align="center" prop="sku"/>
       <el-table-column label="店铺sku" align="center" prop="storeSku"/>
       <el-table-column label="订单数量" align="center" prop="orderCount"/>
