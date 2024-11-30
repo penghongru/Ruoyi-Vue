@@ -65,6 +65,7 @@
             <if test="flag != null  and flag != ''"> and flag = #{flag}</if>
             <if test="platformInfo != null  and platformInfo != ''"> and platform_info = #{platformInfo}</if>
             <if test="available != null  and available != ''"> and available = #{available}</if>
+            <if test="createBy != null  and createBy != ''"> and create_by = #{createBy}</if>
         </where>
         order by create_time desc
     </select>

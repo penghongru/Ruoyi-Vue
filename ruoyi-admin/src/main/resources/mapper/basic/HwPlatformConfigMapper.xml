@@ -37,7 +37,7 @@
     </select>
     <select id="getDefaultPlatformConfig"  resultMap="HwPlatformConfigResult">
         <include refid="selectHwPlatformConfigVo"/>
-        where find_in_set(#{userId},user_id) > 0 and def_flag = 1
+        where find_in_set(#{userId},user_id) > 0
     </select>
 
     <insert id="insertHwPlatformConfig" parameterType="HwPlatformConfig" useGeneratedKeys="true" keyProperty="id">

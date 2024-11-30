@@ -48,6 +48,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="weight != null "> and weight = #{weight}</if>
             <if test="dealMethod != null  and dealMethod != ''"> and deal_method = #{dealMethod}</if>
             <if test="outboundTarget != null  and outboundTarget != ''"> and outbound_target = #{outboundTarget}</if>
+            <if test="createBy != null  and createBy != ''"> and create_by = #{createBy}</if>
         </where>
         order by create_time desc
     </select>
