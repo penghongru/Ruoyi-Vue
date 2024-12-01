@@ -88,7 +88,7 @@
             @pagination="getList"
         />
 
-      <el-dialog title="修改" :visible.sync="open" width="780px" append-to-body>
+      <el-dialog title="修改危废" :visible.sync="open" width="780px" append-to-body>
         <el-form ref="form" :model="form" :rules="rules" label-width="110px">
           <el-row>
             <el-col :span="12">
@@ -290,6 +290,7 @@
 <script>
   import { listWaste, getWaste, delWaste, addWaste, updateWaste } from "@/api/business/waste";
   import { listConfig } from "@/api/basic/config";
+  import { imagePrint, cut } from '@/api/business/print'
 
   export default {
     name: "Waste",
@@ -364,6 +365,7 @@
       this.getList();
     },
     methods: {
+
       getConfigList() {
         this.loading = true;
         listConfig(this.queryParams).then(response => {
@@ -465,6 +467,24 @@
       },
       /** 提交按钮 */
       submitForm() {
+        if (this.form.available === 'Y') {
+          var arr = {
+            containerType: '容器类型',
+            containerMaterial: '容器材质',
+            containerSize: '容器容量',
+            productionNo: '产废设施编码',
+            productionName: '产废设施名称',
+            emergencyMeasure: '有害成分',
+            mainComponents: '主要成分'
+          }
+          for (var key in arr) {
+            if (!this.form[key]) {
+              this.$modal.msgError(arr[key] + '必填');
+              return
+            }
+          }
+        }
+
         this.$refs["form"].validate(valid => {
           if (valid) {
             if (this.form.id != null) {

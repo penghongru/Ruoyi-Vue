@@ -23,6 +23,12 @@ import QRCode from 'qrcode';
 // bA==
 // -----END PRIVATE KEY-----`;
 
+export function mmToPx (mm) {
+  // 1 英寸 = 25.4 毫米
+  var dpi = 96
+  return parseInt(mm * (dpi / 25.4))
+}
+
 export function generateImages (printType, data, waste, enterprise, user) {
   printType = '3'
   // console.log(JSON.stringify(data))
@@ -35,6 +41,7 @@ export function generateImages (printType, data, waste, enterprise, user) {
     throw new Error(uploadInfo.info);
     return
   }
+
   console.log(uploadInfo);
   // console.log(JSON.stringify(waste))
 
@@ -43,20 +50,22 @@ export function generateImages (printType, data, waste, enterprise, user) {
   const ctx = canvas.getContext('2d');
 
   // 设置 Canvas 尺寸
-  switch (printType) {
-    case '1':
-      canvas.width = 800;
-      canvas.height = 800;
-      break;
-    case '2':
-      canvas.width = 1200;
-      canvas.height = 1200;
-      break;
-    case '3':
-      canvas.width = 1600;
-      canvas.height = 1600;
-      break;
-  }
+  // switch (printType) {
+  //   case '1':
+  //     canvas.width = 800;
+  //     canvas.height = 800;
+  //     break;
+  //   case '2':
+  //     canvas.width = 1200;
+  //     canvas.height = 1200;
+  //     break;
+  //   case '3':
+  //     canvas.width = 755;
+  //     canvas.height = 755;
+  //     break;
+  // }
+  canvas.width = 755;
+  canvas.height = 755;
 
   // 绘制背景色
   ctx.fillStyle = "#fff";
@@ -85,71 +94,91 @@ export function generateImages (printType, data, waste, enterprise, user) {
 
 
   // wasteName
-  ctx.font = "40px Arial";
+  ctx.font = "16px Arial";
   ctx.fillStyle = "black";
 
   var mainComponents1 = waste.mainComponents.substr(0, 27)
   var mainComponents2 = waste.mainComponents.substr(27)
-  var dangerous1 = waste.dangerous.substr(0, 27)
-  var dangerous2 = waste.dangerous.substr(27)
   var emergencyMeasure1 = waste.emergencyMeasure.substr(0, 27)
   var emergencyMeasure2 = waste.emergencyMeasure.substr(27)
+  var dangerous1 = waste.dangerous.substr(0, 27)
+  var dangerous2 = waste.dangerous.substr(27)
 
-  ctx.fillText(waste.type, 373, 215);
-  ctx.fillText(data.wasteName + '/' + waste.bigNo, 373, 215 + 40 + 62);
-  ctx.fillText(waste.littleNo, 373, 215 + 40 + 62 + 40 + 57);
-  ctx.fillText(waste.pattern, 879, 215 + 40 + 62 + 40 + 57);
-  ctx.fillText(mainComponents1, 373, 215 + 40 + 62 + 40 + 57 + 40 + 71);
-  ctx.fillText(mainComponents2, 173, 215 + 40 + 62 + 40 + 57 + 40 + 71 + 40 + 52);
-  ctx.fillText(dangerous1, 373, 215 + 40 + 62 + 40 + 57 + 40 + 71 + 40 + 125);
-  ctx.fillText(dangerous2, 173, 215 + 40 + 62 + 40 + 57 + 40 + 71 + 40 + 125 + 40 + 52);
-  ctx.fillText(emergencyMeasure1, 373, 215 + 40 + 62 + 40 + 57 + 40 + 71 + 40 + 125 + 40 + 52 + 40 + 69);
-  ctx.fillText(emergencyMeasure2, 173, 215 + 40 + 62 + 40 + 57 + 40 + 71 + 40 + 125 + 40 + 52 + 40 + 69 + 40 + 55);
-  ctx.fillText('数字识别码', 500, 215 + 40 + 62 + 40 + 57 + 40 + 71 + 40 + 125 + 40 + 52 + 40 + 69 + 40 + 55 + 40 + 56);
+  var bk = mmToPx(4)
+  var h1 = bk + mmToPx(20.3)
+  var h2 = h1 + mmToPx(14.8)
+  var h3 = h2 + mmToPx(14.8)
+  var h4 = h3 + mmToPx(12.2)
+  var h5 = h4 + mmToPx(17.8)
+  var h6 = h5 + mmToPx(27)
+  var h7 = h6 + mmToPx(17.8)
+  var h8 = h7 + mmToPx(11.8)
+  var h9 = h8 + mmToPx(15)
+  var h10 = h9 + mmToPx(15)
+  var h11 = h10 + mmToPx(11.8)
+  var w1 = bk + mmToPx(28.3)
+  var w2 = mmToPx(45)
+  var w3 = mmToPx(25)
 
-  ctx.fillText(enterprise, 510, 215 + 40 + 62 + 40 + 57 + 40 + 71 + 40 + 125 + 40 + 52 + 40 + 69 + 40 + 55 + 40 + 56 + 40 + 67);
-  ctx.fillText(user, 530, 215 + 40 + 62 + 40 + 57 + 40 + 71 + 40 + 125 + 40 + 52 + 40 + 69 + 40 + 55 + 40 + 56 + 40 + 67 + 40 + 48);
-  ctx.fillText(data.createTime, 373, 215 + 40 + 62 + 40 + 57 + 40 + 71 + 40 + 125 + 40 + 52 + 40 + 69 + 40 + 55 + 40 + 56 + 40 + 67 + 40 + 48 + 40 + 57);
-  ctx.fillText(data.weight + ' ' + data.unit, 879, 215 + 40 + 62 + 40 + 57 + 40 + 71 + 40 + 125 + 40 + 52 + 40 + 69 + 40 + 55 + 40 + 56 + 40 + 67 + 40 + 48 + 40 + 57);
+  console.log(w1, h3)
+  ctx.fillText(waste.type, w1, h1);
+  ctx.fillText(data.wasteName + '/' + waste.bigNo, w1, h2);
+  ctx.fillText(waste.littleNo, w1, h3);
+  ctx.fillText(waste.pattern, w1 + w2 + w3, h3);
+  ctx.fillText(mainComponents1, w1, h4);
+  ctx.fillText(mainComponents2, bk, h4 + mmToPx(17.8) / 2);
+  ctx.fillText(emergencyMeasure1, w1, h5);
+  ctx.fillText(emergencyMeasure2, bk, h5 + mmToPx(27) / 2);
+  ctx.fillText(dangerous1, w1, h6);
+  ctx.fillText(dangerous2, bk, h6 + mmToPx(17.8) / 2);
+  ctx.fillText(uploadInfo.info.szsbm, mmToPx(45), h7);
+  ctx.fillText(enterprise, mmToPx(46.5), h8);
+  ctx.fillText(user, mmToPx(50), h9);
+  ctx.fillText(data.createTime, w1, h10);
+  ctx.fillText(data.weight + '吨', w1 + w2 + w3, h10);
 
   // waste.dangerFeature = '腐蚀,毒性,易燃,反应'
   let arr = waste.dangerFeature.split(',')
 
   // 设置线条样式
-  ctx.lineWidth = 5; // 设置线条宽度
+  ctx.lineWidth = 3; // 设置线条宽度
   ctx.strokeStyle = '#000'; // 设置线条颜色为绿色
 
+  var x1 = mmToPx(126.3) + mmToPx(5.2)
+  var x2 = mmToPx(126.3) + mmToPx(5.2) + mmToPx(6) + mmToPx(24.5)
+  var y1 = mmToPx(24.5) + mmToPx(37.5)
+  var y2 = mmToPx(24.5) + mmToPx(37.5) + mmToPx(6) + mmToPx(30.5)
   for (var idx in arr) {
     switch (arr[idx]) {
+      case '毒性':
+        ctx.beginPath();
+        ctx.moveTo(x1, y1); // 起点
+        ctx.lineTo(x1 + 5, y1 + 5); // 画到第二个点
+        ctx.lineTo(x1 + 15, y1 - 5); // 画到第三个点，形成勾形
+        ctx.stroke(); // 渲染路径
+        break;
       case '腐蚀':
       case '腐蚀性':
         ctx.beginPath();
-        ctx.moveTo(1161, 411); // 起点
-        ctx.lineTo(1170, 421); // 画到第二个点
-        ctx.lineTo(1190, 401); // 画到第三个点，形成勾形
-        ctx.stroke(); // 渲染路径
-        break;
-      case '毒性':
-        ctx.beginPath();
-        ctx.moveTo(1281, 411); // 起点
-        ctx.lineTo(1290, 421); // 画到第二个点
-        ctx.lineTo(1310, 401); // 画到第三个点，形成勾形
+        ctx.moveTo(x2, y1); // 起点
+        ctx.lineTo(x2 + 5, y1 + 5); // 画到第二个点
+        ctx.lineTo(x2 + 15, y1 - 5); // 画到第三个点，形成勾形
         ctx.stroke(); // 渲染路径
         break;
       case '易燃':
       case '易燃性':
         ctx.beginPath();
-        ctx.moveTo(1161, 488); // 起点
-        ctx.lineTo(1170, 498); // 画到第二个点
-        ctx.lineTo(1190, 478); // 画到第三个点，形成勾形
+        ctx.moveTo(x1, y2); // 起点
+        ctx.lineTo(x1 + 5, y2 + 5); // 画到第二个点
+        ctx.lineTo(x1 + 15, y2 - 5); // 画到第三个点，形成勾形
         ctx.stroke(); // 渲染路径
         break;
       case '反应':
       case '反应性':
         ctx.beginPath();
-        ctx.moveTo(1281, 488); // 起点
-        ctx.lineTo(1290, 498); // 画到第二个点
-        ctx.lineTo(1310, 478); // 画到第三个点，形成勾形
+        ctx.moveTo(x2, y2); // 起点
+        ctx.lineTo(x2 + 5, y2 + 5); // 画到第二个点
+        ctx.lineTo(x2 + 15, y2 - 5); // 画到第三个点，形成勾形
         ctx.stroke(); // 渲染路径
         break;
     }

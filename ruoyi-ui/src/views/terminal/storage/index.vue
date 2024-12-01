@@ -124,6 +124,7 @@
 import { Setting } from '@/components/Navbar'
 import { listWaste } from "@/api/business/waste"
 import { listWarehouseRecord, getWarehouseRecord, delWarehouseRecord, addWarehouseRecord, updateWarehouseRecord, updateWarehouseRecordBatch } from "@/api/business/warehouseRecord";
+import { uploadPlatformWeight } from '@/api/business/platform'
 
 export default {
   name: "WarehouseRecord",
@@ -192,7 +193,7 @@ export default {
   },
   methods: {
     getListWaste () {
-      listWaste().then(response => {
+      listWaste({ available:'Y', pageSize: 500 }).then(response => {
         console.log(response)
         this.wasteList = response.rows
       })
@@ -272,18 +273,34 @@ export default {
       });
     },
     submitTypeForm () {
+      this.uploadPlatformItem(0)
       var postData = []
       for (var idx in this.ids) {
-        var item = {}
-        item.id = this.ids[idx]
-        item.type = 0
-        postData.push(item)
+
+        // var item = {}
+        // item.id = this.ids[idx]
+        // item.type = 0
+        // postData.push(item)
+
       }
 
-      updateWarehouseRecordBatch(postData).then(response => {
-        this.$modal.msgSuccess("入库成功");
+      // updateWarehouseRecord
+    },
+    uploadPlatformItem(idx) {
+      if (this.ids[idx]) {
+        var id = this.ids[idx]
+        uploadPlatformWeight(id).then(response => {
+          var postData = {}
+          postData.id = id
+          postData.type = 0
+          updateWarehouseRecord(postData).then(response => {
+            this.uploadPlatformItem(idx + 1)
+          })
+        })
+      } else {
+        this.$modal.msgSuccess("入库完成");
         this.getList();
-      });
+      }
     },
     /** 提交按钮 */
     submitForm() {

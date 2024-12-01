@@ -12,15 +12,36 @@
             <svg-icon slot="prefix" icon-class="international" class="el-input__icon input-icon"/>
           </el-input>
         </el-form-item>
-        <el-form-item prop="username">
-          <el-input
-            v-model="loginForm.username"
-            type="text"
-            auto-complete="off"
-            placeholder="账号"
-          >
-            <svg-icon slot="prefix" icon-class="user" class="el-input__icon input-icon"/>
-          </el-input>
+        <el-form-item prop="username" v-if="type === 'input'">
+          <div class="d-f">
+            <el-input
+              v-model="loginForm.username"
+              type="text"
+              auto-complete="off"
+              placeholder="账号"
+            >
+              <svg-icon slot="prefix" icon-class="user" class="el-input__icon input-icon"/>
+            </el-input>
+            <span @click="setType('select')" style="font-size: 12px; margin-left: 10px; width: 90px;">快捷登陆</span>
+          </div>
+        </el-form-item>
+        <el-form-item prop="username" v-if="type === 'select'">
+          <div class="d-f">
+            <el-select
+              v-model="loginForm.username"
+              type="text"
+              auto-complete="off"
+              placeholder="账号"
+              class="w100"
+            >
+              <svg-icon slot="prefix" icon-class="user" class="el-input__icon input-icon"/>
+              <!-- <el-option value="admin">admin</el-option> -->
+              <el-option value="深圳比亚迪电子科技有限公司">深圳比亚迪电子科技有限公司</el-option>
+              <el-option value="比亚迪半导体股份有限公司">比亚迪半导体股份有限公司</el-option>
+              <el-option value="比亚迪股份有限公司">比亚迪股份有限公司</el-option>
+            </el-select>
+            <a @click="setType('input')" style="font-size: 12px; margin-left: 10px; width: 90px;">其他账号</a>
+          </div>
         </el-form-item>
         <el-form-item prop="password">
           <el-input
@@ -83,10 +104,11 @@ export default {
   data() {
     return {
       codeUrl: "",
+      type: 'select',
       loginForm: {
         tenantName: '',
-        username: "admin",
-        password: "admin123",
+        username: "",
+        password: "",
         rememberMe: false,
         code: "",
         uuid: ""
@@ -126,6 +148,9 @@ export default {
     // this.getCookie();
   },
   methods: {
+    setType (type) {
+      this.type = type
+    },
     getTenantConfig() {
       getTenantEnable().then(res => {
         if (res.msg === 'false') {
