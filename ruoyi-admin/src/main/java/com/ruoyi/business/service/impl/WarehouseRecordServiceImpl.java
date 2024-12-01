@@ -76,6 +76,15 @@ public class WarehouseRecordServiceImpl implements IWarehouseRecordService {
         }
         return row;
     }
+    @Override
+    public WarehouseRecord insertWarehouseRecordAndReturn(WarehouseRecord warehouseRecord) {
+        warehouseRecord.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
+        int row = warehouseRecordMapper.insertWarehouseRecord(warehouseRecord);
+        if (row == 1 && "0".equals(warehouseRecord.getType())) {
+            platformActionService.uploadWeightInfo(warehouseRecord.getId());
+        }
+        return warehouseRecord;
+    }
 
     @Transactional
     @Override
@@ -145,4 +154,5 @@ public class WarehouseRecordServiceImpl implements IWarehouseRecordService {
     public List<Map<String, Object>> sumStorage(Date start, Date end, long platformConfigId) {
         return warehouseRecordMapper.sumStorage(start, end, platformConfigId);
     }
+
 }

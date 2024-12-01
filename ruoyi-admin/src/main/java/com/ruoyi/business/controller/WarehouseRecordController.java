@@ -77,6 +77,20 @@ public class WarehouseRecordController extends BaseController {
         return toAjax(warehouseRecordService.insertWarehouseRecord(warehouseRecord));
     }
 
+    @ApiOperation("新增入库记录")
+    @PreAuthorize("@ss.hasPermi('business:warehouse_record:add')")
+    @Log(title = "入库记录", businessType = BusinessType.INSERT)
+    @PostMapping("/return")
+    public AjaxResult addAndReturn(@RequestBody WarehouseRecord warehouseRecord) {
+        String username = getUsername();
+        Date nowDate = DateUtils.getNowDate();
+        warehouseRecord.setCreateBy(username);
+        warehouseRecord.setCreateTime(nowDate);
+        warehouseRecord.setUpdateBy(username);
+        warehouseRecord.setUpdateTime(nowDate);
+        return AjaxResult.success(warehouseRecordService.insertWarehouseRecordAndReturn(warehouseRecord));
+    }
+
     @ApiOperation("批量新增入库记录")
     @PreAuthorize("@ss.hasPermi('business:warehouse_record:add')")
     @Log(title = "入库记录", businessType = BusinessType.INSERT)

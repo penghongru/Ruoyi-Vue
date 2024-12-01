@@ -85,4 +85,6 @@ public interface IWarehouseRecordService {
     List<Map<String,Object>> sumWarehouse(Date start, Date end, long platformConfigId);
 
     List<Map<String,Object>> sumStorage(Date start, Date end, long platformConfigId);
+
+    WarehouseRecord insertWarehouseRecordAndReturn(WarehouseRecord warehouseRecord);
 }
