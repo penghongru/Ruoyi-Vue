@@ -6,7 +6,7 @@
         </svg>
         <span class="ml-10">称重上报</span>
       </div>
-      <div v-if="nowPage === 'select'">
+      <div v-if="nowPage === 'select'" style="overflow: auto; height: 100%;">
         <div class="w100 p-10 d-f">
           <div class="box-title mini-title ma-c">废物类别</div>
         </div>
@@ -76,8 +76,8 @@
               </div>
 
               <div class="w100 t-c">
-                <el-button :type="postData.printType === '1' ? 'primary' : 'default'" @click="postData.printType = '1'">100*100</el-button>
-                <el-button :type="postData.printType === '2' ? 'primary' : 'default'" @click="postData.printType = '2'">150*150</el-button>
+                <!-- <el-button :type="postData.printType === '1' ? 'primary' : 'default'" @click="postData.printType = '1'">100*100</el-button>
+                <el-button :type="postData.printType === '2' ? 'primary' : 'default'" @click="postData.printType = '2'">150*150</el-button> -->
                 <el-button :type="postData.printType === '3' ? 'primary' : 'default'" @click="postData.printType = '3'">200*200</el-button>
                 <el-button :type="postData.printType === '0' ? 'primary' : 'default'" @click="postData.printType = '0'">无需打印</el-button>
               </div>
@@ -124,6 +124,10 @@
           </div>
         </div>
 
+        <div v-if="postData.type === 0 && postData.printType === '3'">
+          <img :src="printObj.image" style="width: 600px;" />
+        </div>
+
         <div class="t-c p-20 mt-10">
           <el-button @click="goSelect()">返回首页</el-button>
           <el-button type="primary" @click="submitDialog.isOpen = false" style="margin-left: 15px;">继续添加</el-button>
@@ -142,7 +146,7 @@ import { getUserProfile } from "@/api/system/user"
 import { getWeight } from "@/api/native/print";
 import { listWasteSource } from "@/api/business/wasteSource";
 import { listStorage } from "@/api/business/storage";
-import { addWarehouseRecord } from "@/api/business/warehouseRecord";
+import { addWarehouseRecord, getWarehouseRecord } from "@/api/business/warehouseRecord";
 import { generateImages } from '@/utils/image'
 
 export default {
@@ -169,6 +173,13 @@ export default {
         isOpen: false,
         isPost: false,
         isSuccess: false
+      },
+      printObj: {
+        isOpen: false,
+        printType: '1',
+        image: '',
+        row: {},
+        data: {}
       }
     };
   },
@@ -182,6 +193,77 @@ export default {
     // this.initial()
   },
   methods: {
+    clickPrint(id) {
+      this.printObj.isOpen = true
+      this.printObj.image = ''
+      getWarehouseRecord(id).then(response => {
+        this.printObj.data = response.data
+        this.getPrintImage()
+      });
+    },
+    getPrintImage () {
+      try {
+        var isIn = false
+        for (var idx in this.list) {
+          if (this.list[idx].id === this.printObj.data.wasteId) {
+            isIn = true
+            var image = generateImages(this.printObj.printType, this.printObj.data, this.list[idx], this.configObj.content.enterprise, this.user.nickName + '/' + this.user.phonenumber)
+            this.printObj.image = image
+          }
+        }
+        if (!isIn) {
+          this.$modal.msgError("获取打印配置失败，检查系统是否存在该危废类别：" + this.printObj.data.wasteId);
+        }
+      } catch (error) {
+        this.$modal.msgError("打印失败：" + error);
+      }
+    },
+    convertBase64ToFile(base64) {
+      const [metadata, base64Data] = base64.split(',');
+      const mimeType = metadata.split(';')[0].split(':')[1]; // 获取 MIME 类型
+      const byteCharacters = atob(base64Data); // 解码 Base64
+      const byteArrays = [];
+
+      // 将 Base64 解码为二进制数据
+      for (let offset = 0; offset < byteCharacters.length; offset += 1024) {
+        const slice = byteCharacters.slice(offset, offset + 1024);
+        const byteNumbers = new Array(slice.length);
+        for (let i = 0; i < slice.length; i++) {
+          byteNumbers[i] = slice.charCodeAt(i);
+        }
+        const byteArray = new Uint8Array(byteNumbers);
+        byteArrays.push(byteArray);
+      }
+
+      // 创建 File 对象
+      const file = new File(byteArrays, 'image.png', { type: mimeType });
+      return file; // 将文件存储在 data 中
+    },
+    printImage () {
+      const formData = new FormData();
+      formData.append('file', this.convertBase64ToFile(this.printObj.image));
+
+      try {
+        var that = this
+        // 使用 Axios 发送 POST 请求上传文件
+        axios.post(this.uploadFileUrl, formData, {
+          headers: {
+            'Authorization': "Bearer " + getToken(),
+          },
+        }).then(response => {
+          console.log('文件上传成功:', response.data.fileName);
+          that.postPrint(response.data.fileName)
+        })
+      } catch (error) {
+        this.$modal.msgError("打印图片上传失败，无法打印。请联系管理员");
+      }
+    },
+    postPrint (path) {
+      imagePrint(0, path).then(response => {
+        cut().then(response => {})
+      })
+    },
+
     getUser() {
       getUserProfile().then(response => {
         this.user = response.data;
@@ -208,6 +290,7 @@ export default {
     goSelect () {
        this.nowPage = 'select'
        this.submitDialog.isOpen = false
+       this.$router.push('/index')
     },
     setType (type) {
       this.nowPage = 'weigh'
@@ -222,7 +305,7 @@ export default {
       })
     },
     getList () {
-      listWaste({ pageSize: 500 }).then(response => {
+      listWaste({ available:'Y', pageSize: 500 }).then(response => {
         console.log(response)
         this.list = response.rows
         // if (this.list.length === 0) {
@@ -284,7 +367,7 @@ export default {
           this.submitDialog.isPost = false
         }
 
-        this.printImage()
+        this.clickPrint(38)
       })
     },
     goTarget(href) {

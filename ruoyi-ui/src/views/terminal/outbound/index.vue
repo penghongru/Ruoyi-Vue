@@ -152,7 +152,7 @@
 <script>
 import { listWaste } from "@/api/business/waste"
 import { listOutboundRecord, getOutboundRecord, delOutboundRecord, addOutboundRecordBatch, updateOutboundRecord } from "@/api/business/outboundRecord";
-import { getWarehouseRecord } from "@/api/business/warehouseRecord";
+import { listWarehouseRecord } from "@/api/business/warehouseRecord";
 
 export default {
   name: "OutboundRecord",
@@ -189,6 +189,7 @@ export default {
       // 总条数
       total: 0,
       wasteList: [],
+      ewmwbList: [],
       // 平台配置表格数据
       OutboundRecordList: [],
       // 弹出层标题
@@ -249,32 +250,36 @@ export default {
       this.doWarehouseRecord(this.str)
     },
     doWarehouseRecord (str) {
-      str = str.replace('合德数智·危险废物智能管理终端：', '')
+      var arr = JSON.parse(str)
 
-      getWarehouseRecord(str).then(response => {
-        this.scannedData = ''
-        if (response.data.outbound) {
-          this.$message.error('当前危废已出库');
-          return
-        }
-
-        var isIn = false
-        for (var idx in this.OutboundRecordList) {
-          if (this.OutboundRecordList[idx].id + '' === str) {
-            isIn = true
+      listWarehouseRecord({ uploadInfo: arr.ewmwb }).then(response => {
+        if (response.rows.length === 1) {
+          response.data = response.rows[0]
+          this.scannedData = ''
+          if (response.data.outbound) {
+            this.$message.error('当前危废已出库');
+            return
           }
-        }
-        if (isIn) {
-          this.$message.error('重复的数据');
-        } else {
-          this.OutboundRecordList.push(response.data)
-          this.$refs.multipleTable.toggleAllSelection()
-          this.str = ''
+
+          var isIn = false
+          for (var idx in this.ewmwbList) {
+            if (this.ewmwbList[idx] === arr.ewmwb) {
+              isIn = true
+            }
+          }
+          if (isIn) {
+            this.$message.error('重复的数据');
+          } else {
+            this.ewmwbList.push(arr.ewmwb)
+            this.OutboundRecordList.push(response.data)
+            this.$refs.multipleTable.toggleAllSelection()
+            this.str = ''
+          }
         }
       });
     },
     getListWaste () {
-      listWaste().then(response => {
+      listWaste({ pageSize: 500 }).then(response => {
         console.log(response)
         this.wasteList = response.rows
       })

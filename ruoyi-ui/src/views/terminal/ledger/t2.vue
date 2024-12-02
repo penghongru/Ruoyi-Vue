@@ -100,7 +100,7 @@
             </el-col> -->
           </el-row>
 
-          <el-table v-loading="loading" :data="OutboundRecordList" @selection-change="handleSelectionChange" @row-click="onRowClick">
+          <el-table v-loading="loading" :data="OutboundRecordList" @selection-change="handleSelectionChange" @row-click="onRowClick" :height="cardHeight">
             <el-table-column label="序号" align="center" width="80" prop="id" />
             <el-table-column label="废物类别" align="center">
               <template slot-scope="scope">
@@ -240,6 +240,7 @@ export default {
   },
   data() {
     return {
+      cardHeight: window.innerHeight - 375,
       selection: [],
       // 遮罩层
       loading: true,
@@ -310,7 +311,7 @@ export default {
   },
   methods: {
     getListWaste () {
-      listWaste().then(response => {
+      listWaste({ pageSize: 500 }).then(response => {
         console.log(response)
         this.wasteList = response.rows
       })

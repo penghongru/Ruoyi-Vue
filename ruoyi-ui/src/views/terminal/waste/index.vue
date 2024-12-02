@@ -32,6 +32,15 @@
               />
             </el-select>
           </el-form-item>
+          <el-form-item label="废物类别" prop="bigNo">
+            <el-input v-model="queryParams.bigNo" placeholder="输入废物类别" clearable />
+          </el-form-item>
+          <el-form-item label="废物代码" prop="littleNo">
+            <el-input v-model="queryParams.littleNo" placeholder="输入废物代码" clearable />
+          </el-form-item>
+          <el-form-item label="废物名称" prop="name">
+            <el-input v-model="queryParams.name" placeholder="输入废物名称" clearable />
+          </el-form-item>
           <el-form-item>
             <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
             <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -50,6 +59,11 @@
           <el-table-column label="危险特性" align="center" prop="dangerFeature" />
           <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
             <template slot-scope="scope">
+              <el-button
+                  size="mini"
+                  type="text"
+                  @click="handleEdit(scope.row)"
+              >修改</el-button>
               <el-button
                   size="mini"
                   type="text"
@@ -74,7 +88,96 @@
             @pagination="getList"
         />
 
-      <el-dialog title="详情" :visible.sync="open" width="780px" append-to-body>
+      <el-dialog title="修改危废" :visible.sync="open" width="780px" append-to-body>
+        <el-form ref="form" :model="form" :rules="rules" label-width="110px">
+          <el-row>
+            <el-col :span="12">
+              <el-form-item label="废物名称" prop="name">
+                {{ form.name }}
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="废物类别" prop="bigNo">
+                {{ form.bigNo }}
+              </el-form-item>
+            </el-col>
+            <!-- <el-col :span="12">
+              <el-form-item label="容器编码" prop="containerNo">
+                <el-input v-model="form.containerNo" placeholder="请输入容器编码" />
+              </el-form-item>
+            </el-col> -->
+            <el-col :span="8">
+              <el-form-item label="容器类型" prop="containerType">
+                <el-select v-model="form.containerType" placeholder="请输入容器编码">
+                  <el-option value="0" label="槽罐">槽罐</el-option>
+                  <el-option value="1" label="装袋">装袋</el-option>
+                  <el-option value="2" label="装桶">装桶</el-option>
+                  <el-option value="9" label="其他">其他</el-option>
+                </el-select>
+              </el-form-item>
+            </el-col>
+            <el-col :span="8">
+              <el-form-item label="容器材质" prop="containerMaterial">
+                <el-select v-model="form.containerMaterial" placeholder="请输入容器材质">
+                  <el-option value="1" label="金属">金属</el-option>
+                  <el-option value="2" label="塑料">塑料</el-option>
+                  <el-option value="3" label="复合材料">复合材料</el-option>
+                  <el-option value="9" label="其他材质">其他材质</el-option>
+                </el-select>
+              </el-form-item>
+            </el-col>
+            <el-col :span="8">
+              <el-form-item label="容器容量" prop="containerSize">
+                <el-select v-model="form.containerSize" placeholder="请输入容器容量">
+                  <el-option value="1" label="≤25L">≤25L</el-option>
+                  <el-option value="2" label="50L">50L</el-option>
+                  <el-option value="3" label="200L">200L</el-option>
+                  <el-option value="4" label="1000L">1000L</el-option>
+                  <el-option value="9" label="其他">其他</el-option>
+                </el-select>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="产废设施编码" prop="productionNo">
+                <el-input v-model="form.productionNo" placeholder="请输入产废设施编码" />
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="产废设施名称" prop="productionName">
+                <el-input v-model="form.productionName" placeholder="请输入产废设施名称" />
+              </el-form-item>
+            </el-col>
+            <el-col :span="24">
+              <el-form-item label="有害成分" prop="emergencyMeasure">
+                <el-input v-model="form.emergencyMeasure" placeholder="请输入有害成分" />
+              </el-form-item>
+            </el-col>
+            <el-col :span="24">
+              <el-form-item label="主要成分" prop="mainComponents">
+                <el-input v-model="form.mainComponents" placeholder="请输入主要成分" />
+              </el-form-item>
+            </el-col>
+            <el-col :span="24">
+              <el-form-item label="是否启用" prop="available">
+                <el-button-group>
+                  <el-button @click="form.available = 'Y'" :type="form.available === 'Y' ? 'primary' : 'default'">
+                    Y
+                  </el-button>
+                  <el-button @click="form.available = 'N'" :type="form.available !== 'Y' ? 'primary' : 'default'">
+                    N
+                  </el-button>
+                </el-button-group>
+              </el-form-item>
+            </el-col>
+          </el-row>
+        </el-form>
+        <div slot="footer" class="dialog-footer">
+          <el-button type="primary" @click="submitForm">确 定</el-button>
+          <el-button @click="cancel">取 消</el-button>
+        </div>
+      </el-dialog>
+
+      <el-dialog title="详情" :visible.sync="infoOpen" width="780px" append-to-body>
 
         <table class="kk-table w100">
           <tr>
@@ -111,6 +214,72 @@
           </tr>
         </table>
 
+        <div>
+          <el-divider content-position="left">危废配置</el-divider>
+        </div>
+
+        <table class="kk-table w100">
+          <tr>
+            <th style="width: 110px;">容器编码</th>
+            <td style="width: 260px;">
+              {{ form.containerNo }}
+            </td>
+            <th style="width: 110px;">容器类型</th>
+            <td style="width: 260px;">
+              <span v-show="form.containerType === '0'">槽罐</span>
+              <span v-show="form.containerType === '1'">装袋</span>
+              <span v-show="form.containerType === '2'">装桶</span>
+              <span v-show="form.containerType === '9'">其他</span>
+            </td>
+          </tr>
+
+          <tr>
+            <th>容器材质</th>
+            <td>
+              <span v-show="form.containerMaterial === '1'">金属</span>
+              <span v-show="form.containerMaterial === '2'">塑料</span>
+              <span v-show="form.containerMaterial === '3'">复合材料</span>
+              <span v-show="form.containerMaterial === '9'">其他材质</span>
+            </td>
+            <th>容器容量</th>
+            <td>
+              <span v-show="form.containerSize === '1'">≤25L</span>
+              <span v-show="form.containerSize === '2'">50L</span>
+              <span v-show="form.containerSize === '3'">200L</span>
+              <span v-show="form.containerSize === '4'">1000L</span>
+              <span v-show="form.containerSize === '9'">其他</span>
+            </td>
+          </tr>
+          <tr>
+            <th>产废设施编码</th>
+            <td>
+              {{ form.productionNo }}
+            </td>
+            <th>产废设施名称</th>
+            <td>
+              {{ form.productionName }}
+            </td>
+          </tr>
+          <tr>
+            <th>有害成分</th>
+            <td colspan="3">
+              {{ form.emergencyMeasure }}
+            </td>
+          </tr>
+          <tr>
+            <th>主要成分</th>
+            <td colspan="3">
+              {{ form.mainComponents }}
+            </td>
+          </tr>
+          <tr>
+            <th>是否启用</th>
+            <td colspan="3">
+              {{ form.available === 'Y' ? 'Y' : 'N' }}
+            </td>
+          </tr>
+        </table>
+
       </el-dialog>
 
     </div>
@@ -121,6 +290,7 @@
 <script>
   import { listWaste, getWaste, delWaste, addWaste, updateWaste } from "@/api/business/waste";
   import { listConfig } from "@/api/basic/config";
+  import { imagePrint, cut } from '@/api/business/print'
 
   export default {
     name: "Waste",
@@ -158,6 +328,7 @@
         title: "",
         // 是否显示弹出层
         open: false,
+        infoOpen: false,
         // 查询参数
         queryParams: {
           pageNum: 1,
@@ -194,6 +365,7 @@
       this.getList();
     },
     methods: {
+
       getConfigList() {
         this.loading = true;
         listConfig(this.queryParams).then(response => {
@@ -274,8 +446,7 @@
         }
         this.$emit('onMultipleSelect', this.selection)
       },
-      /** 详情按钮操作 */
-      handleInfo(row) {
+      handleEdit (row) {
         this.reset();
         const id = row.id || this.ids
         getWaste(id).then(response => {
@@ -284,8 +455,36 @@
           this.title = "修改危废";
         });
       },
+      /** 详情按钮操作 */
+      handleInfo(row) {
+        this.reset();
+        const id = row.id || this.ids
+        getWaste(id).then(response => {
+          this.form = response.data;
+          this.infoOpen = true;
+          this.title = "修改危废";
+        });
+      },
       /** 提交按钮 */
       submitForm() {
+        if (this.form.available === 'Y') {
+          var arr = {
+            containerType: '容器类型',
+            containerMaterial: '容器材质',
+            containerSize: '容器容量',
+            productionNo: '产废设施编码',
+            productionName: '产废设施名称',
+            emergencyMeasure: '有害成分',
+            mainComponents: '主要成分'
+          }
+          for (var key in arr) {
+            if (!this.form[key]) {
+              this.$modal.msgError(arr[key] + '必填');
+              return
+            }
+          }
+        }
+
         this.$refs["form"].validate(valid => {
           if (valid) {
             if (this.form.id != null) {

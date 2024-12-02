@@ -20,6 +20,7 @@ export function getWarehouseRecord(id) {
 // 新增平台配置
 export function addWarehouseRecord(data) {
   return request({
+    // /return
     url: '/business/warehouse_record',
     method: 'post',
     data: data

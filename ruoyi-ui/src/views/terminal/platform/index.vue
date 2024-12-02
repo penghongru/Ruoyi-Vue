@@ -177,6 +177,11 @@
 
                   </el-form-item>
                 </el-col>
+                <el-col :span="24">
+                  <el-form-item label="绑定用户">
+                    <ChoiceUser v-model="form.userId" :multiple="true" class="w100" />
+                  </el-form-item>
+                </el-col>
                 <!-- <el-col :span="6">
                   <el-form-item label="当前使用平台" prop="defFlag">
                     <el-input v-model="form.defFlag" placeholder="请输入当前使用平台" />
@@ -198,6 +203,7 @@
 <script>
 import { initialWaste, initialWasteSource, initialWasteStorage } from "@/api/basic/initial";
 import { Setting } from '@/components/Navbar'
+import { ChoiceUser } from '@/components/User'
 import { listConfig, getConfig, delConfig, addConfig, updateConfig, defaultConfig } from "@/api/basic/config";
 
 export default {
@@ -214,7 +220,8 @@ export default {
     },
   },
   components: {
-    Setting
+    Setting,
+    ChoiceUser
   },
   data() {
     return {
@@ -342,6 +349,11 @@ export default {
       const id = row.id || this.ids
       getConfig(id).then(response => {
         response.data.content = JSON.parse(response.data.content)
+        if (response.data.userId) {
+          response.data.userId = response.data.userId.split(',')
+        } else {
+          response.data.userId = []
+        }
         this.form = response.data;
         this.open = true;
         this.title = "修改平台配置";
@@ -353,6 +365,7 @@ export default {
         if (valid) {
           var postData = JSON.parse(JSON.stringify(this.form))
           postData.content = JSON.stringify(postData.content)
+          postData.userId = postData.userId.join(',')
 
           if (this.form.id != null) {
             updateConfig(postData).then(response => {
