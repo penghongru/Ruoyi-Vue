@@ -59,7 +59,7 @@ public class GDPlatformService {
                     .body(encryptEcb)
                     .asString();
         } catch (Exception e) {
-            throw new ServiceException("获取废物列表失败");
+            throw new ServiceException("获取省平台废物列表失败");
         }
         return response.getBody();
     }
@@ -93,7 +93,7 @@ public class GDPlatformService {
                     .body(JSONObject.toJSONString(body))
                     .asString();
         } catch (UnirestException e) {
-            throw new ServiceException("获取废物列表失败");
+            throw new ServiceException("获取省平台危险出库/自行利用处置废物信息失败");
         }
         return response.getBody();
     }
@@ -134,7 +134,7 @@ public class GDPlatformService {
                     .body(JSONObject.toJSONString(body))
                     .asString();
         } catch (UnirestException e) {
-            throw new ServiceException("获取废物列表失败");
+            throw new ServiceException("获取省平台危废出库/自行利用处置基本信息失败");
         }
         return response.getBody();
     }
@@ -170,7 +170,7 @@ public class GDPlatformService {
                     .body(JSONObject.toJSONString(body))
                     .asString();
         } catch (UnirestException e) {
-            throw new ServiceException("获取废物列表失败");
+            throw new ServiceException("获取省平台危废出库台账废物信息失败");
         }
         return response.getBody();
     }
@@ -204,7 +204,7 @@ public class GDPlatformService {
                     .body(JSONObject.toJSONString(body))
                     .asString();
         } catch (UnirestException e) {
-            throw new ServiceException("获取废物列表失败");
+            throw new ServiceException("获取省平台危废出库台账基本信息失败");
         }
         return response.getBody();
     }
@@ -236,7 +236,7 @@ public class GDPlatformService {
                     .body(JSONObject.toJSONString(body))
                     .asString();
         } catch (UnirestException e) {
-            throw new ServiceException("获取废物列表失败");
+            throw new ServiceException("获取省平台危险废物入库台账废物信息失败");
         }
         return response.getBody();
     }
@@ -273,7 +273,7 @@ public class GDPlatformService {
                     .body(JSONObject.toJSONString(body))
                     .asString();
         } catch (UnirestException e) {
-            throw new ServiceException("获取废物列表失败");
+            throw new ServiceException("省平台危险废物入库失败");
         }
         return response.getBody();
     }
@@ -341,7 +341,7 @@ public class GDPlatformService {
                     .asString();
             warehouseRecord.setUploadInfo(response.getBody());
         } catch (Exception e) {
-            throw new ServiceException("废物产生同步失败");
+            throw new ServiceException("省平台危险废物产生失败");
         }
     }
 
@@ -366,7 +366,7 @@ public class GDPlatformService {
                     .body(encryptEcb)
                     .asString();
         } catch (Exception e) {
-            throw new ServiceException("废物产生同步失败");
+            throw new ServiceException("获取省平台贮存设施列表失败");
         }
         return response.getBody();
     }
