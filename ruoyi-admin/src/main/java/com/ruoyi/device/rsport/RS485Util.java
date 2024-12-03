@@ -78,12 +78,12 @@ public class RS485Util {
                 continue;
             }
             try {
-                currentWeight = String.valueOf(Double.parseDouble(weightStr));
+                currentUnit = "吨";
                 String statusB = hexStr2BinStr(codes.get(1));
                 if ("0".equals(statusB.charAt(3))) {
-                    currentUnit = "lb";
+                    currentWeight = String.valueOf(Double.parseDouble(weightStr) / 2.2046f / 1000.0);
                 } else {
-                    currentUnit = "kg";
+                    currentWeight = String.valueOf(Double.parseDouble(weightStr) / 1000.0);
                 }
                 result = true;
             } catch (Exception e) {

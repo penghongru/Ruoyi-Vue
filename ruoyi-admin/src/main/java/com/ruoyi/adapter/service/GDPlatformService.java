@@ -306,12 +306,8 @@ public class GDPlatformService {
             body.put("fwxxmc", waste.getName());
             body.put("wlxz", waste.getPattern());
             body.put("cssj", DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss",warehouseRecord.getCreateTime()));
-            if ("kg".equals(RS485Util.getCurrentUnit())) {
-                body.put("csl", String.valueOf(warehouseRecord.getWeight() / 1000.0f));
-            } else if ("lb".equals(RS485Util.getCurrentUnit())) {
-                body.put("csl", String.valueOf(warehouseRecord.getWeight() / 2.2046f / 1000.0f));
-            }
-            body.put("jldw", "吨");
+            body.put("csl", warehouseRecord.getWeight().toString());
+            body.put("jldw", RS485Util.getCurrentUnit());
             body.put("csssbm", waste.getProductionNo());
             body.put("scssmc", waste.getProductionName());
             body.put("rqbzlx", waste.getContainerType());
