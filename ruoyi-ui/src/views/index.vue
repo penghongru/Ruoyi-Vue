@@ -123,10 +123,10 @@
                       <el-col :span="18" style="padding-left: 2vw">
                         <el-row :gutter="20">
                           <el-col :span="24" style="color: #7ce3e0;font-size: 24px;margin-top: 2vh">
-                            本月会员部收/支
+                            本月会员部收/支/总
                           </el-col>
                           <el-col :span="24" style="color: gray;font-size: 24px;margin-top: 1vh">
-                            {{ statistics.statistics.customer.receive - statistics.statistics.customer.pay }}
+                            +{{ statistics.statistics.customer.receive }}/-{{ statistics.statistics.customer.pay }}/{{ statistics.statistics.customer.receive - statistics.statistics.customer.pay }}
                           </el-col>
                         </el-row>
                       </el-col>
@@ -142,10 +142,10 @@
                       <el-col :span="18" style="padding-left: 2vw">
                         <el-row :gutter="20">
                           <el-col :span="24" style="color: #7ce3e0;font-size: 24px;margin-top: 2vh">
-                            本月配送部收/支
+                            本月配送部收/支/总
                           </el-col>
                           <el-col :span="24" style="color: gray;font-size: 24px;margin-top: 1vh">
-                            +{{ statistics.statistics.delivery.receive }}/-{{ statistics.statistics.delivery.pay }}
+                            +{{ statistics.statistics.delivery.receive }}/-{{ statistics.statistics.delivery.pay }}/{{ statistics.statistics.delivery.receive - statistics.statistics.delivery.pay }}
                           </el-col>
                         </el-row>
                       </el-col>
