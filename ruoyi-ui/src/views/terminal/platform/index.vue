@@ -74,20 +74,20 @@
           <el-table v-loading="loading" :data="configList" @selection-change="handleSelectionChange" @row-click="onRowClick">
             <el-table-column label="平台" align="center" prop="flag" />
             <!-- <el-table-column label="平台配置信息" align="center" prop="content" /> -->
-            <el-table-column label="当前使用平台" align="center" prop="defFlag" >
+            <el-table-column label="别名" align="center" prop="defFlag" >
               <template slot-scope="scope">
-                {{ scope.row.defFlag === '1' ? '使用中' : '-' }}
+                {{ scope.row.defFlag }}
               </template>
             </el-table-column>
             <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
               <template slot-scope="scope">
-                <el-button
+                <!-- <el-button
                     size="mini"
                     type="text"
                     icon="el-icon-open"
                     @click="handleUseDefault(scope.row)"
                     v-hasPermi="['basic:config:edit']"
-                > 使用</el-button>
+                > 使用</el-button> -->
                 <el-button
                     size="mini"
                     type="text"
@@ -124,6 +124,9 @@
           <!-- 添加或修改平台配置对话框 -->
           <el-dialog :title="title" :visible.sync="open" width="680px" append-to-body>
             <el-form ref="form" :model="form" :rules="rules" label-width="120px">
+              <el-form-item label="别名" prop="defFlag">
+                <el-input v-model="form.defFlag" placeholder="请输入别名" style="width: 300px;" />
+              </el-form-item>
               <el-row :gutter="20">
                 <el-col :span="24">
                   <el-form-item label="平台" prop="flag">

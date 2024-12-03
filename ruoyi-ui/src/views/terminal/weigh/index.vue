@@ -130,6 +130,7 @@
 
         <div class="t-c p-20 mt-10">
           <el-button @click="goSelect()">返回首页</el-button>
+          <el-button @click="printImage()" v-if="postData.type === 0 && postData.printType === '3'" style="margin-left: 15px;">打印</el-button>
           <el-button type="primary" @click="submitDialog.isOpen = false" style="margin-left: 15px;">继续添加</el-button>
         </div>
       </div>
@@ -141,18 +142,22 @@
 <script>
 import { initialWaste, initialWasteSource, initialWasteStorage } from "@/api/basic/initial";
 import { listWaste } from "@/api/business/waste"
-import { listConfig } from "@/api/basic/config"
+import { currentConfig } from "@/api/basic/config"
 import { getUserProfile } from "@/api/system/user"
 import { getWeight } from "@/api/native/print";
 import { listWasteSource } from "@/api/business/wasteSource";
 import { listStorage } from "@/api/business/storage";
 import { addWarehouseRecord, getWarehouseRecord } from "@/api/business/warehouseRecord";
 import { generateImages } from '@/utils/image'
+import axios from 'axios'
+import { imagePrint, cut } from '@/api/business/print'
+import { getToken } from "@/utils/auth";
 
 export default {
   name: "Index",
   data() {
     return {
+      uploadFileUrl: process.env.VUE_APP_BASE_API + "common/upload",
       user: {},
       wasteList: [],
       configObj: {},
@@ -185,7 +190,7 @@ export default {
   },
   created() {
     this.getUser()
-    this.getListConfig()
+    this.getConfig()
 
     this.getList()
     this.getListWasteSource()
@@ -193,6 +198,9 @@ export default {
     // this.initial()
   },
   methods: {
+    kgToTonnes (kg) {
+      return (kg / 1000).toFixed(2);  // 保留两位小数
+    },
     clickPrint(id) {
       this.printObj.isOpen = true
       this.printObj.image = ''
@@ -270,22 +278,22 @@ export default {
       });
     },
     /** 查询平台配置列表 */
-    getListConfig() {
+    getConfig() {
       this.loading = true;
-      listConfig({ defFlag: '1' }).then(response => {
-        response.rows[0].content = JSON.parse(response.rows[0].content)
-        this.configObj = response.rows[0];
+      currentConfig().then(response => {
+        response.data.content = JSON.parse(response.data.content)
+        this.configObj = response.data;
       });
     },
 
-    printImage (printData) {
-      for (var idx in this.wasteList) {
-        if (this.wasteList[idx].id === printData.wasteId) {
-          var image = generateImages(this.printObj.printType, printData, this.wasteList[idx], this.configObj.content.enterprise, this.user.nickName + '/' + this.user.phonenumber)
-          this.printObj.image = image
-        }
-      }
-    },
+    // printImage (printData) {
+    //   for (var idx in this.wasteList) {
+    //     if (this.wasteList[idx].id === printData.wasteId) {
+    //       var image = generateImages(this.printObj.printType, printData, this.wasteList[idx], this.configObj.content.enterprise, this.user.nickName + '/' + this.user.phonenumber)
+    //       this.printObj.image = image
+    //     }
+    //   }
+    // },
 
     goSelect () {
        this.nowPage = 'select'
@@ -327,12 +335,18 @@ export default {
     },
     getWeight () {
       getWeight().then(response => {
-        this.postData.weight = response.data.weight
-        this.postData.unit = response.data.unit
+        if (response.data.unit === 'kg') {
+          this.postData.weight = this.kgToTonnes(response.data.weight)
+          this.postData.unit = '吨'
+        } else {
+          this.postData.weight = response.data.weight
+          this.postData.unit = response.data.unit
+        }
       })
     },
     submitForm () {
       // 入库记录 新增
+      this.printObj.image = ''
       if (!this.postData.storageId) {
         this.$message.error('请选择贮存库');
         return false
@@ -361,13 +375,14 @@ export default {
       this.submitDialog.isPost = true
       this.submitDialog.isSuccess = false
       addWarehouseRecord(this.postData).then(response => {
-        console.log(response)
         if (response.code === 200) {
           this.submitDialog.isSuccess = true
           this.submitDialog.isPost = false
-        }
 
-        this.clickPrint(38)
+          if (this.postData.type === 0 && this.postData.printType !== '0') {
+            this.clickPrint(response.data.id)
+          }
+        }
       })
     },
     goTarget(href) {

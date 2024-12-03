@@ -245,7 +245,7 @@
           </el-dialog>
 
           <!-- 用户导入对话框 -->
-          <el-dialog :title="upload.title" :visible.sync="upload.open" width="400px" append-to-body>
+          <el-dialog :title="upload.title" :visible.sync="upload.open" width="520px" append-to-body>
             <el-upload
               ref="upload"
               :limit="1"

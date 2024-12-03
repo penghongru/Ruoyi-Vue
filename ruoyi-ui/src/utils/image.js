@@ -94,7 +94,7 @@ export function generateImages (printType, data, waste, enterprise, user) {
 
 
   // wasteName
-  ctx.font = "16px Arial";
+  ctx.font = "20px Arial";
   ctx.fillStyle = "black";
 
   var mainComponents1 = waste.mainComponents.substr(0, 27)

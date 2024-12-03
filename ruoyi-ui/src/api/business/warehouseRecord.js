@@ -21,7 +21,7 @@ export function getWarehouseRecord(id) {
 export function addWarehouseRecord(data) {
   return request({
     // /return
-    url: '/business/warehouse_record',
+    url: '/business/warehouse_record/return',
     method: 'post',
     data: data
   })
