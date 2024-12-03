@@ -131,3 +131,25 @@ create table gw_company_detail
     primary key (storage_id)
 ) engine = innodb
   auto_increment = 200 comment = '公司明细表';
+-- ----------------------------
+-- 5、工厂明细表
+-- ----------------------------
+drop table if exists gw_factory_detail;
+create table gw_factory_detail
+(
+    storage_id   bigint(20) not null auto_increment comment '仓储id',
+    type         varchar(4) not null comment '收支类型',
+    storage_date datetime   not null comment '日期',
+    amount       double       default 0.0 comment '金额',
+    append       longtext comment '凭证/发票',
+    detail       varchar(64)  default '' comment '明细',
+    bill         varchar(4)   default '' comment '是否有发票',
+    audit        varchar(4)   default '' comment '审核状态',
+    remark       varchar(256) default '' comment '备注',
+    create_by    varchar(64)  default '' comment '创建者',
+    create_time  datetime comment '创建时间',
+    update_by    varchar(64)  default '' comment '更新者',
+    update_time  datetime comment '更新时间',
+    primary key (storage_id)
+) engine = innodb
+  auto_increment = 200 comment = '工厂明细表';
