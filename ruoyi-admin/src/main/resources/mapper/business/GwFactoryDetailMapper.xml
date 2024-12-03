@@ -41,13 +41,18 @@
         <include refid="selectGwFactoryDetailVo"/>
         <where>
             <if test="type != null  and type != ''">and type = #{type}</if>
-            <if test="params.beginStorageDate != null">and storage_date &gt; #{params.beginStorageDate}</if>
-            <if test="params.endStorageDate != null">and storage_date &lt; #{params.endStorageDate}</if>
-            <if test="amount != null ">and amount = #{amount}</if>
+            <if test="params.beginStorageDate != null">
+                and storage_date &gt;= #{params.beginStorageDate}
+            </if>
+            <if test="params.endStorageDate != null">
+                and storage_date &lt;= #{params.endStorageDate != null}
+            </if>
             <if test="append != null  and append != ''">and append = #{append}</if>
-            <if test="detail != null  and detail != ''">and detail = #{detail}</if>
+            <if test="detail != null  and detail != ''">and detail like concat('%', #{detail}, '%')</if>
             <if test="bill != null  and bill != ''">and bill = #{bill}</if>
             <if test="audit != null  and audit != ''">and audit = #{audit}</if>
+            <if test="params.minAmount != null">and amount &gt;= cast(#{params.minAmount} as unsigned)</if>
+            <if test="params.maxAmount != null">and amount &lt;= cast(#{params.maxAmount} as unsigned)</if>
         </where>
         order by create_time desc
     </select>
@@ -55,6 +60,39 @@
     <select id="selectGwFactoryDetailByStorageId" parameterType="Long" resultMap="GwFactoryDetailResult">
         <include refid="selectGwFactoryDetailVo"/>
         where storage_id = #{storageId}
+    </select>
+    <select id="sumReceive" resultType="java.lang.Double">
+        select sum(amount) from gw_factory_detail
+        where type = '0'
+        <if test="params.beginStorageDate != null">
+            and storage_date &gt;= #{params.beginStorageDate}
+        </if>
+        <if test="params.endStorageDate != null">
+            and storage_date &lt;= #{params.endStorageDate != null}
+        </if>
+        <if test="amount != null ">and amount = #{amount}</if>
+        <if test="append != null  and append != ''">and append = #{append}</if>
+        <if test="detail != null  and detail != ''">and detail = #{detail}</if>
+        <if test="bill != null  and bill != ''">and bill = #{bill}</if>
+        <if test="audit != null  and audit != ''">and audit = #{audit}</if>
+        <if test="params.minAmount != null">and amount &gt;= cast(#{params.minAmount} as unsigned)</if>
+        <if test="params.maxAmount != null">and amount &lt;= cast(#{params.maxAmount} as unsigned)</if>
+    </select>
+    <select id="sumPay" resultType="java.lang.Double">
+        select sum(amount) from gw_factory_detail
+        where type = '1'
+        <if test="params.beginStorageDate != null">
+            and storage_date &gt;= #{params.beginStorageDate}
+        </if>
+        <if test="params.endStorageDate != null">
+            and storage_date &lt;= #{params.endStorageDate != null}
+        </if>
+        <if test="append != null  and append != ''">and append = #{append}</if>
+        <if test="detail != null  and detail != ''">and detail = #{detail}</if>
+        <if test="bill != null  and bill != ''">and bill = #{bill}</if>
+        <if test="audit != null  and audit != ''">and audit = #{audit}</if>
+        <if test="params.minAmount != null">and amount &gt;= cast(#{params.minAmount} as unsigned)</if>
+        <if test="params.maxAmount != null">and amount &lt;= cast(#{params.maxAmount} as unsigned)</if>
     </select>
 
     <insert id="insertGwFactoryDetail" parameterType="GwFactoryDetail" useGeneratedKeys="true" keyProperty="storageId">

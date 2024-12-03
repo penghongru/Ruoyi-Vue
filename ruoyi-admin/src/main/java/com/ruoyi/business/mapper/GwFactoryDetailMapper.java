@@ -2,6 +2,7 @@ package com.ruoyi.business.mapper;
 
 import java.util.List;
 
+import com.ruoyi.business.domain.GwCompanyDetail;
 import com.ruoyi.business.domain.GwFactoryDetail;
 
 /**
@@ -58,4 +59,9 @@ public interface GwFactoryDetailMapper {
      * @return 结果
      */
     int deleteGwFactoryDetailByStorageIds(Long[] storageIds);
+
+    Double sumReceive(GwFactoryDetail gwFactoryDetail);
+
+    Double sumPay(GwFactoryDetail gwFactoryDetail);
+
 }

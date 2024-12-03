@@ -1,6 +1,7 @@
 package com.ruoyi.business.service;
 
 import java.util.List;
+import java.util.Map;
 
 import com.ruoyi.business.domain.GwFactoryDetail;
 
@@ -74,4 +75,6 @@ public interface IGwFactoryDetailService {
      * @return 结果
      */
     int deleteGwFactoryDetailByStorageId(Long storageId);
+
+    Map<String, Object> sumTotal(GwFactoryDetail gwFactoryDetail);
 }

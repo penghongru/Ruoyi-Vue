@@ -546,12 +546,7 @@ export default {
       })
     },
     setLimit() {
-      if (this.userInfo.roles.indexOf('超级管理员') > -1) {
-        this.getList();
-      } else if (this.userInfo.roles.indexOf("总部财务") > -1) {
-        this.locationLimit.province = false;
-        this.queryParams.provinceName = '总部';
-        this.locationLimit.provinceName = '总部';
+      if (this.userInfo.roles.indexOf('超级管理员') > -1 || this.userInfo.roles.indexOf("总部财务") > -1) {
         this.getList();
       } else if (this.userInfo.roles.indexOf('省总经理') > -1 || this.userInfo.roles.indexOf('观察董事') > -1) {
         this.locationLimit.province = false;

@@ -1,7 +1,10 @@
 package com.ruoyi.business.service.impl;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
+import com.google.common.collect.ImmutableMap;
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.business.mapper.GwFactoryDetailMapper;
@@ -103,5 +106,14 @@ public class GwFactoryDetailServiceImpl implements IGwFactoryDetailService {
     @Override
     public int deleteGwFactoryDetailByStorageId(Long storageId) {
         return gwFactoryDetailMapper.deleteGwFactoryDetailByStorageId(storageId);
+    }
+
+    @Override
+    public Map<String, Object> sumTotal(GwFactoryDetail gwFactoryDetail) {
+        gwFactoryDetail.setAudit("2");
+        return ImmutableMap.of(
+                "receive", Optional.ofNullable(gwFactoryDetailMapper.sumReceive(gwFactoryDetail)).orElse(0.0),
+                "pay", Optional.ofNullable(gwFactoryDetailMapper.sumPay(gwFactoryDetail)).orElse(0.0)
+        );
     }
 }

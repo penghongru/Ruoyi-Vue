@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="100px">
       <el-form-item label="收支类型" prop="type">
         <el-select v-model="queryParams.type" placeholder="请选择收支类型" clearable>
           <el-option
@@ -10,6 +10,30 @@
             :value="dict.value"
           />
         </el-select>
+      </el-form-item>
+      <el-form-item label="明细搜索" prop="detail">
+        <el-input
+          v-model="queryParams.detail"
+          placeholder="请输入明细"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="最小金额" prop="minAmount">
+        <el-input
+          v-model="minAmount"
+          placeholder="最小金额"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="最大金额" prop="maxAmount">
+        <el-input
+          v-model="maxAmount"
+          placeholder="最大金额"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
       </el-form-item>
       <el-form-item label="日期">
         <el-date-picker
@@ -21,22 +45,6 @@
           start-placeholder="开始日期"
           end-placeholder="结束日期"
         ></el-date-picker>
-      </el-form-item>
-      <el-form-item label="金额" prop="amount">
-        <el-input
-          v-model="queryParams.amount"
-          placeholder="请输入金额"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="明细" prop="detail">
-        <el-input
-          v-model="queryParams.detail"
-          placeholder="请输入明细"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
       </el-form-item>
       <el-form-item label="是否有发票" prop="bill">
         <el-select v-model="queryParams.bill" placeholder="请选择是否有发票" clearable>
@@ -51,7 +59,7 @@
       <el-form-item label="审核状态" prop="audit">
         <el-select v-model="queryParams.audit" placeholder="请选择审核状态" clearable>
           <el-option
-            v-for="dict in dict.type.gw_audit_status"
+            v-for="dict in dict.type.gw_simple_audit_status"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
@@ -64,7 +72,33 @@
       </el-form-item>
     </el-form>
 
-    <el-row :gutter="10" class="mb8">
+    <template>
+      <div>
+        <el-row :gutter="20">
+          <el-col :span="6">
+            <el-card>
+              <el-statistic
+                group-separator=","
+                :precision="2"
+                :value="attrs.receive"
+                title="收入统计"
+              ></el-statistic>
+            </el-card>
+          </el-col>
+          <el-col :span="6">
+            <el-card>
+              <el-statistic
+                group-separator=","
+                :precision="2"
+                :value="attrs.pay"
+                title="支出统计"
+              ></el-statistic>
+            </el-card>
+          </el-col>
+        </el-row>
+      </div>
+    </template>
+    <el-row :gutter="10" class="mb8" style="margin-top: 20px">
       <el-col :span="1.5">
         <el-button
           type="primary"
@@ -114,9 +148,8 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="factory_detailList" @selection-change="handleSelectionChange" @row-click="onRowClick">
+    <el-table v-loading="loading" :data="company_detailList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center"/>
-      <el-table-column label="仓储id" align="center" prop="storageId"/>
       <el-table-column label="收支类型" align="center" prop="type">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.gw_io_type" :value="scope.row.type"/>
@@ -141,10 +174,32 @@
       </el-table-column>
       <el-table-column label="审核状态" align="center" prop="audit">
         <template slot-scope="scope">
-          <dict-tag :options="dict.type.gw_audit_status" :value="scope.row.audit"/>
+          <dict-tag :options="dict.type.gw_simple_audit_status" :value="scope.row.audit"/>
         </template>
       </el-table-column>
       <el-table-column label="备注" align="center" prop="remark"/>
+      <el-table-column label="审核" align="center" class-name="small-padding fixed-width">
+        <template slot-scope="scope">
+          <el-button
+            :disabled="scope.row.audit === '2' || scope.row.audit === '3'"
+            size="mini"
+            type="text"
+            icon="el-icon-edit"
+            @click="auditAction(scope.row,'2')"
+            v-hasPermi="['business:factory_detail:audit']"
+          >驳回
+          </el-button>
+          <el-button
+            :disabled="scope.row.audit === '2' || scope.row.audit === '3'"
+            size="mini"
+            type="text"
+            icon="el-icon-delete"
+            @click="auditAction(scope.row,'1')"
+            v-hasPermi="['business:factory_detail:audit']"
+          >通过
+          </el-button>
+        </template>
+      </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -203,7 +258,7 @@
           </el-col>
           <el-col :span="6">
             <el-form-item label="金额" prop="amount">
-              <el-input v-model="form.amount" placeholder="请输入金额"/>
+              <el-input-number v-model="form.amount" placeholder="请输入金额"/>
             </el-form-item>
           </el-col>
           <el-col :span="24">
@@ -229,10 +284,10 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="审核状态" prop="audit">
+            <el-form-item label="审核状态" prop="audit" v-hasRole="['admin']">
               <el-select v-model="form.audit" placeholder="请选择审核状态">
                 <el-option
-                  v-for="dict in dict.type.gw_audit_status"
+                  v-for="dict in dict.type.gw_simple_audit_status"
                   :key="dict.value"
                   :label="dict.label"
                   :value="dict.value"
@@ -240,9 +295,9 @@
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="24">
             <el-form-item label="备注" prop="remark">
-              <el-input v-model="form.remark" placeholder="请输入备注"/>
+              <el-input v-model="form.remark" type="textarea" placeholder="请输入内容"/>
             </el-form-item>
           </el-col>
         </el-row>
@@ -256,10 +311,12 @@
 </template>
 
 <script>
-import {listFactory_detail, getFactory_detail, delFactory_detail, addFactory_detail, updateFactory_detail} from "@/api/business/factory_detail";
+import {getUserProfile, listUser} from "@/api/system/user";
+import {getDept, listDept} from "@/api/system/dept";
+import {addFactory_detail, delFactory_detail, getFactory_detail, listFactory_detail, updateFactory_detail} from "@/api/business/factory_detail";
 
 export default {
-  name: "Factory_detail",
+  name: "factory_detail",
   props: {
     // 数量限制
     singleSelect: {
@@ -267,9 +324,30 @@ export default {
       default: false,
     },
   },
-  dicts: ['sys_yes_no', 'gw_io_type', 'gw_audit_status'],
+  dicts: ['sys_yes_no', 'gw_io_type', 'gw_simple_audit_status'],
   data() {
     return {
+      attrs: {
+        receive: 0,
+        pay: 0,
+      },
+      userInfo: {
+        nickName: '',
+        roles: [],
+        dept: {},
+      },
+      location: {},
+      queryData: {
+        provinces: [],
+        areas: [],
+        stores: [],
+      },
+      formData: {
+        provinces: [],
+        areas: [],
+        stores: [],
+        provinceManages: [],
+      },
       // 遮罩层
       loading: true,
       // 选中数组
@@ -283,17 +361,21 @@ export default {
       // 总条数
       total: 0,
       // 工厂明细表格数据
-      factory_detailList: [],
+      company_detailList: [],
       // 弹出层标题
       title: "",
       // 是否显示弹出层
       open: false,
       // 备注时间范围
       dateRangeStorageDate: [],
+      minAmount: null,
+      maxAmount: null,
       // 查询参数
       queryParams: {
         pageNum: 1,
         pageSize: 10,
+        areaName: null,
+        storeName: null,
         type: null,
         storageDate: null,
         amount: null,
@@ -319,6 +401,27 @@ export default {
     this.getList();
   },
   methods: {
+    auditAction(row, status) {
+      this.reset();
+      getFactory_detail(row.storageId).then(response => {
+        this.form = response.data;
+        if (this.userInfo.roles.indexOf('省总经理') > -1 && this.form.audit === '1') {
+          this.$modal.msgWarning("无操作权限")
+          return;
+        }
+        if (this.userInfo.roles.indexOf('省总经理') > -1) {
+          this.form.provinceManage = this.userInfo.nickName
+          this.form.audit = status === '1' ? '1' : '3';
+        } else if (this.userInfo.roles.indexOf('admin')) {
+          this.form.audit = status === '1' ? '2' : '3';
+        }
+        updateFactory_detail(this.form).then(response => {
+          this.$modal.msgSuccess("修改成功");
+          this.open = false;
+          this.getList();
+        });
+      });
+    },
     /** 查询工厂明细列表 */
     getList() {
       this.loading = true;
@@ -327,8 +430,15 @@ export default {
         this.queryParams.params["beginStorageDate"] = this.dateRangeStorageDate[0];
         this.queryParams.params["endStorageDate"] = this.dateRangeStorageDate[1];
       }
+      if (null != this.minAmount && '' != this.minAmount) {
+        this.queryParams.params["minAmount"] = this.minAmount;
+      }
+      if (null != this.maxAmount && '' != this.maxAmount) {
+        this.queryParams.params["maxAmount"] = this.maxAmount;
+      }
       listFactory_detail(this.queryParams).then(response => {
-        this.factory_detailList = response.rows;
+        this.attrs = response.attrs;
+        this.company_detailList = response.rows;
         this.total = response.total;
         this.loading = false;
       });
@@ -341,14 +451,14 @@ export default {
     // 表单重置
     reset() {
       this.form = {
-        storageId: null,
+        ioDetailId: null,
         type: null,
-        storageDate: null,
+        content: null,
+        recordDate: null,
         amount: null,
         append: null,
-        detail: null,
-        bill: null,
-        audit: null,
+        audit: '1',
+        provinceManage: null,
         remark: null,
         createBy: null,
         createTime: null,
@@ -365,7 +475,17 @@ export default {
     /** 重置按钮操作 */
     resetQuery() {
       this.dateRangeStorageDate = [];
-      this.resetForm("queryForm");
+      this.queryParams = {
+        pageNum: 1,
+        pageSize: 10,
+        type: null,
+        storageDate: null,
+        amount: null,
+        append: null,
+        detail: null,
+        bill: null,
+        audit: null,
+      }
       this.handleQuery();
     },
     // 多选框选中数据

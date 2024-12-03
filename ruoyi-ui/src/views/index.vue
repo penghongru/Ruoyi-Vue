@@ -394,7 +394,7 @@ export default {
       })
     },
     setLimit() {
-      if (this.userInfo.roles.indexOf('观察董事') > -1) {
+      if (this.userInfo.roles.indexOf('观察董事') > -1 || this.userInfo.roles.indexOf('厂长') > -1 || this.userInfo.roles.indexOf('工厂观察董事') > -1) {
         this.indexShow = false;
       } else if (this.userInfo.roles.indexOf('省总经理') > -1) {
         this.locationLimit.province = false;

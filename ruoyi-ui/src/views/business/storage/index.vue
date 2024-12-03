@@ -566,7 +566,7 @@ export default {
     setLimit() {
       if (this.userInfo.roles.indexOf('超级管理员') > -1 || this.userInfo.roles.indexOf("总部财务") > -1) {
         this.getList();
-      } else if (this.userInfo.roles.indexOf('省总经理') > -1) {
+      } else if (this.userInfo.roles.indexOf('省总经理') > -1 || this.userInfo.roles.indexOf('厂长') > -1 || this.userInfo.roles.indexOf('工厂观察董事') > -1) {
         this.locationLimit.province = false;
         this.queryParams.provinceName = this.userInfo.dept.deptName;
         this.locationLimit.provinceName = this.userInfo.dept.deptName;
