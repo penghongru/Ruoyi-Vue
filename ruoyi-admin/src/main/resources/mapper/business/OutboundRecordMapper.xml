@@ -67,7 +67,7 @@
         where platform_config_id = #{platformConfigId}
           and create_time &gt;= #{start}
           and create_time &lt;= #{end}
-        group by waste_id
+        group by waste_id,waste_name
     </select>
 
     <insert id="insertOutboundRecord" parameterType="OutboundRecord" useGeneratedKeys="true" keyProperty="id">
