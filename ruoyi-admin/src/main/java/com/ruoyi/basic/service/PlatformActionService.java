@@ -2,7 +2,10 @@ package com.ruoyi.basic.service;
 
 import com.ruoyi.adapter.service.*;
 import com.ruoyi.basic.domain.HwPlatformConfig;
+import com.ruoyi.business.domain.OutboundRecord;
 import com.ruoyi.business.domain.WarehouseRecord;
+import com.ruoyi.business.domain.WarehouseRecordWrapper;
+import com.ruoyi.business.service.IOutboundRecordService;
 import com.ruoyi.business.service.IWarehouseRecordService;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.SecurityUtils;
@@ -17,6 +20,8 @@ public class PlatformActionService {
     private IHwPlatformConfigService platformConfigService;
     @Resource
     private IWarehouseRecordService warehouseRecordService;
+    @Resource
+    private IOutboundRecordService outboundRecordService;
     @Resource
     private JZPlatformService jzPlatformService;
     @Resource
@@ -198,8 +203,43 @@ public class PlatformActionService {
         return jxPlatformService.printLabel(warehouseRecord);
     }
 
+
+    public Object outbound(Long outboundId) {
+        HwPlatformConfig currentConfig = getCurrentPlatformConfig();
+        if (currentConfig == null) {
+            throw new ServiceException("未配置当前省平台");
+        }
+        OutboundRecord outboundRecord = outboundRecordService.selectOutboundRecordById(outboundId);
+        if (outboundRecord == null) {
+            throw new ServiceException("当前出库记录不存在");
+        }
+        switch (currentConfig.getFlag()) {
+            case "浙江":
+                return null;
+            case "广东":
+                return gdOutBound(outboundId);
+            case "江西":
+                return null;
+            case "湖南":
+                return null;
+            case "安徽":
+                return null;
+            default:
+                throw new ServiceException("平台标识不正确");
+        }
+    }
+
+    private Object gdOutBound(Long outboundId) {
+        OutboundRecord outboundRecord = outboundRecordService.selectOutboundRecordById(outboundId);
+        WarehouseRecordWrapper warehouseRecord = warehouseRecordService.selectWarehouseRecordById(outboundRecord.getRecordId());
+        return gdPlatformService.wasteOutbound(warehouseRecord, outboundRecord);
+    }
+
+
     private HwPlatformConfig getCurrentPlatformConfig() {
         return platformConfigService.getDefaultPlatformConfig(SecurityUtils.getUserId().toString());
     }
+
+
 
 }

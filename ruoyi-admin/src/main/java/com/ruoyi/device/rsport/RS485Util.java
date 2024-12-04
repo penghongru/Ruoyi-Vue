@@ -9,6 +9,7 @@ import org.slf4j.LoggerFactory;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.math.BigDecimal;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -81,9 +82,11 @@ public class RS485Util {
                 currentUnit = "吨";
                 String statusB = hexStr2BinStr(codes.get(1));
                 if ("0".equals(statusB.charAt(3))) {
-                    currentWeight = String.valueOf(Double.parseDouble(weightStr) / 2.2046f / 1000.0);
+                    BigDecimal b = new BigDecimal((Double.parseDouble(weightStr) / 2.2046f / 1000.0));
+                    currentWeight = String.valueOf(b.setScale(2, BigDecimal.ROUND_HALF_UP).doubleValue());
                 } else {
-                    currentWeight = String.valueOf(Double.parseDouble(weightStr) / 1000.0);
+                    BigDecimal b = new BigDecimal((Double.parseDouble(weightStr)  / 1000.0));
+                    currentWeight = String.valueOf(b.setScale(2, BigDecimal.ROUND_HALF_UP).doubleValue());
                 }
                 result = true;
             } catch (Exception e) {

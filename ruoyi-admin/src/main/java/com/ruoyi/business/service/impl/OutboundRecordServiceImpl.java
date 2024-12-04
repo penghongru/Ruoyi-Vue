@@ -1,6 +1,7 @@
 package com.ruoyi.business.service.impl;
 
 import com.ruoyi.basic.service.IHwPlatformConfigService;
+import com.ruoyi.basic.service.PlatformActionService;
 import com.ruoyi.business.domain.OutboundRecord;
 import com.ruoyi.business.mapper.OutboundRecordMapper;
 import com.ruoyi.business.mapper.WarehouseRecordMapper;
@@ -29,6 +30,8 @@ public class OutboundRecordServiceImpl implements IOutboundRecordService {
     private WarehouseRecordMapper warehouseRecordMapper;
     @Resource
     private IHwPlatformConfigService platformConfigService;
+    @Resource
+    private PlatformActionService platformActionService;
 
     /**
      * 查询出库记录
@@ -67,7 +70,9 @@ public class OutboundRecordServiceImpl implements IOutboundRecordService {
             throw new ServiceException("该入库记录已出库");
         }
         outboundRecord.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
-        return outboundRecordMapper.insertOutboundRecord(outboundRecord);
+        int row = outboundRecordMapper.insertOutboundRecord(outboundRecord);
+        platformActionService.outbound(outboundRecord.getId());
+        return row;
     }
 
     @Transactional
@@ -121,7 +126,7 @@ public class OutboundRecordServiceImpl implements IOutboundRecordService {
 
     @Override
     public List<Map<String, Object>> sumOutBound(Date start, Date end, long platformConfigId) {
-        return outboundRecordMapper.sumOutBound(start, end,platformConfigId);
+        return outboundRecordMapper.sumOutBound(start, end, platformConfigId);
     }
 
     @Override
