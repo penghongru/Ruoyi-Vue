@@ -61,6 +61,7 @@ public class OutboundRecordServiceImpl implements IOutboundRecordService {
      * @param outboundRecord 出库记录
      * @return 结果
      */
+    @Transactional
     @Override
     public int insertOutboundRecord(OutboundRecord outboundRecord) {
         OutboundRecord query = new OutboundRecord();

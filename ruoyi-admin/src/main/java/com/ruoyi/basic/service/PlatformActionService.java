@@ -232,6 +232,7 @@ public class PlatformActionService {
     private Object gdOutBound(Long outboundId) {
         OutboundRecord outboundRecord = outboundRecordService.selectOutboundRecordById(outboundId);
         WarehouseRecordWrapper warehouseRecord = warehouseRecordService.selectWarehouseRecordById(outboundRecord.getRecordId());
+        gdPlatformService.init();
         return gdPlatformService.wasteOutbound(warehouseRecord, outboundRecord);
     }
 

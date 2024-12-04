@@ -25,6 +25,13 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import javax.crypto.BadPaddingException;
+import javax.crypto.IllegalBlockSizeException;
+import javax.crypto.NoSuchPaddingException;
+import java.io.IOException;
+import java.security.InvalidKeyException;
+import java.security.NoSuchAlgorithmException;
+import java.security.NoSuchProviderException;
 import java.util.*;
 
 @Service
@@ -229,7 +236,9 @@ public class GDPlatformService {
             String ckpch = generateCkpch();
             body.put("ckpch", ckpch);
             body.put("cksj", DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss", DateUtils.getNowDate()));
+            LOGGER.info("ckjbr: {}",ckjbr);
             body.put("ckjbr", ckjbr);
+            LOGGER.info("ysjbr: {}",ysjbr);
             body.put("ysjbr", ysjbr);
             body.put("qx", "2");
             body.put("create_user_id", SecurityUtils.getUsername());
@@ -263,7 +272,7 @@ public class GDPlatformService {
             body.put("ckpch", ckpch);
             body.put("rkfwid", jsonObject.getString("rkWasteSid"));
             body.put("ckl", outboundRecord.getWeight().toString());
-            body.put("cyl", "");
+            body.put("cyl", String.valueOf(Math.abs(outboundRecord.getWeight() - warehouseRecord.getWeight())));
             body.put("cspch", jsonObject.getString("cspch"));
             Unirest.setTimeouts(0, 0);
             encryptEcb = Sm4util.encryptEcb(token, JSONObject.toJSONString(body));
@@ -512,7 +521,7 @@ public class GDPlatformService {
         key = jsonObject.getString("key");
         ysjbr = jsonObject.getString("ysjbr");
         zcjbr = jsonObject.getString("zcjbr");
-        zcjbr = jsonObject.getString("ckjbr");
+        ckjbr = jsonObject.getString("ckjbr");
     }
 
 
