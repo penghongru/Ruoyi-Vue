@@ -309,7 +309,7 @@ import { Ledger } from '@/components/Navbar'
 import { listWaste } from '@/api/business/waste'
 import { imagePrint, cut } from '@/api/business/print'
 import { listWarehouseRecord, getWarehouseRecord, delWarehouseRecord, addWarehouseRecord, updateWarehouseRecord } from "@/api/business/warehouseRecord";
-import { listConfig } from "@/api/basic/config"
+import { currentConfig } from "@/api/basic/config"
 import { getUserProfile } from "@/api/system/user"
 import { generateImages } from '@/utils/image'
 import axios from 'axios'
@@ -412,7 +412,7 @@ export default {
   },
   created() {
     this.getUser()
-    this.getListConfig()
+    this.getConfig()
     this.getListWaste()
     this.getList();
   },
@@ -423,11 +423,11 @@ export default {
       });
     },
     /** 查询平台配置列表 */
-    getListConfig() {
+    getConfig() {
       this.loading = true;
-      listConfig({ defFlag: '1' }).then(response => {
-        response.rows[0].content = JSON.parse(response.rows[0].content)
-        this.configObj = response.rows[0];
+      currentConfig().then(response => {
+        response.data.content = JSON.parse(response.data.content)
+        this.configObj = response.data;
       });
     },
     getListWaste () {
@@ -526,6 +526,8 @@ export default {
     },
     getPrintImage () {
       try {
+        console.log(this.configObj.content)
+
         var isIn = false
         for (var idx in this.wasteList) {
           if (this.wasteList[idx].id === this.printObj.data.wasteId) {

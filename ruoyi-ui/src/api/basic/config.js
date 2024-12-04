@@ -68,3 +68,11 @@ export function defaultConfig(id) {
     method: 'get'
   })
 }
+
+
+export function currentConfig() {
+  return request({
+    url: 'basic/config/current',
+    method: 'get'
+  })
+}
