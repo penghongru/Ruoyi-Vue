@@ -70,7 +70,7 @@
             </el-col>
             <el-col :span="6">
               <div style="color: white;font-size: 22px;height: 10vh;display: flex;align-items: center;justify-content: center;">
-                用户:{{ userInfo.userName }} 部门: {{ userInfo.deptName }} 角色: {{ userInfo.roleName }}
+                用户:{{ userInfo.userName }} 部门: {{ userInfo.deptName }} 角色: {{ userInfo.roles.join(',') }}
               </div>
             </el-col>
           </el-row>
