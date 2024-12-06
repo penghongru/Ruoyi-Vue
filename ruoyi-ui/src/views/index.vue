@@ -126,7 +126,7 @@
                             本月会员部收/支/总
                           </el-col>
                           <el-col :span="24" style="color: gray;font-size: 24px;margin-top: 1vh">
-                            +{{ statistics.statistics.customer.receive }}/-{{ statistics.statistics.customer.pay }}/{{ statistics.statistics.customer.receive - statistics.statistics.customer.pay }}
+                            +{{ statistics.statistics.customer.receive }}/-{{ statistics.statistics.customer.pay }}/{{ (statistics.statistics.customer.receive - statistics.statistics.customer.pay).toFixed(2) }}
                           </el-col>
                         </el-row>
                       </el-col>
@@ -145,7 +145,7 @@
                             本月配送部收/支/总
                           </el-col>
                           <el-col :span="24" style="color: gray;font-size: 24px;margin-top: 1vh">
-                            +{{ statistics.statistics.delivery.receive }}/-{{ statistics.statistics.delivery.pay }}/{{ statistics.statistics.delivery.receive - statistics.statistics.delivery.pay }}
+                            +{{ statistics.statistics.delivery.receive }}/-{{ statistics.statistics.delivery.pay }}/{{ (statistics.statistics.delivery.receive - statistics.statistics.delivery.pay).toFixed(2) }}
                           </el-col>
                         </el-row>
                       </el-col>

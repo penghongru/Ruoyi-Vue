@@ -127,21 +127,15 @@
           <span>{{ parseTime(scope.row.storageDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="入库信息">
-        <el-table-column label="5L*4桶装" align="center" prop="barreled1Storage"/>
-        <el-table-column label="12升装" align="center" prop="barreled2Storage"/>
-        <el-table-column label="15升装" align="center" prop="barreled3Storage"/>
-        <el-table-column label="18.9升装" align="center" prop="barreled4Storage"/>
-        <el-table-column label="小瓶水(箱)" align="center" prop="bottledStorage"/>
-        <el-table-column label="托盘(个)" align="center" prop="trayStorage"/>
+      <el-table-column label="工厂仓送货单" align="center" prop="factoryBill" width="100">
+        <template slot-scope="scope">
+          <image-preview :src="scope.row.factoryBill" :width="50" :height="50"/>
+        </template>
       </el-table-column>
-      <el-table-column label="出库信息">
-        <el-table-column label="5L*4桶装" align="center" prop="barreled1Outbound"/>
-        <el-table-column label="12升装" align="center" prop="barreled2Outbound"/>
-        <el-table-column label="15升装" align="center" prop="barreled3Outbound"/>
-        <el-table-column label="18.9升装" align="center" prop="barreled4Outbound"/>
-        <el-table-column label="小瓶水(箱)" align="center" prop="bottledOutbound"/>
-        <el-table-column label="托盘(个)" align="center" prop="trayOutbound"/>
+      <el-table-column label="前置仓送货单" align="center" prop="preCellBill" width="100">
+        <template slot-scope="scope">
+          <image-preview :src="scope.row.preCellBill" :width="50" :height="50"/>
+        </template>
       </el-table-column>
       <el-table-column label="审核状态" align="center" prop="audit">
         <template slot-scope="scope">
@@ -252,6 +246,17 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
+            <el-form-item label="工厂仓送货单" prop="factoryBill">
+              <image-upload v-model="form.factoryBill"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="前置仓送货单" prop="preCellBill">
+              <image-upload v-model="form.preCellBill"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="24"/>
+          <el-col :span="6">
             <el-form-item label="物品名称" prop="productName">
               <el-input v-model="form.productName" placeholder="请输入物品名称"/>
             </el-form-item>
@@ -273,72 +278,6 @@
               <el-input v-model="form.remark" type="textarea" placeholder="请输入内容"/>
             </el-form-item>
           </el-col>
-          <el-col :span="24">
-            <el-divider>入库信息</el-divider>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="5L*4桶装" prop="barreled1Storage">
-              <el-input-number v-model="form.barreled1Storage" placeholder="请输入5L*4桶装"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="12升装" prop="barreled2Storage">
-              <el-input-number v-model="form.barreled2Storage" placeholder="请输入12升装"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="15升装" prop="barreled3Storage">
-              <el-input-number v-model="form.barreled3Storage" placeholder="请输入15升装"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="18.9升装" prop="barreled4Storage">
-              <el-input-number v-model="form.barreled4Storage" placeholder="请输入18.9升装"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="小瓶水(箱)" prop="bottled">
-              <el-input-number v-model="form.bottledStorage" placeholder="请输入小瓶水(箱)"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="托盘(个)" prop="tray">
-              <el-input-number v-model="form.trayStorage" placeholder="请输入小瓶水(箱)"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-divider>出库信息</el-divider>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="5L*4桶装" prop="barreled1Outbound">
-              <el-input-number v-model="form.barreled1Outbound" placeholder="请输入5L*4桶装"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="12升装" prop="barreled2Outbound">
-              <el-input-number v-model="form.barreled2Outbound" placeholder="请输入12升装"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="15升装" prop="barreled3Outbound">
-              <el-input-number v-model="form.barreled3Outbound" placeholder="请输入15升装"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="18.9升装" prop="barreled4Outbound">
-              <el-input-number v-model="form.barreled4Outbound" placeholder="请输入18.9升装"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="小瓶水(箱)" prop="bottled">
-              <el-input-number v-model="form.bottledOutbound" placeholder="请输入小瓶水(箱)"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="托盘(个)" prop="tray">
-              <el-input-number v-model="form.trayOutbound" placeholder="请输入小瓶水(箱)"/>
-            </el-form-item>
-          </el-col>
         </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -352,7 +291,6 @@
 <script>
 import {addStorage, delStorage, getStorage, listStorage, updateStorage} from "@/api/business/storage";
 import {getUserProfile, listUser} from "@/api/system/user";
-import {getIo_detail, updateIo_detail} from "@/api/business/io_detail";
 import {getDept, listDept} from "@/api/system/dept";
 
 export default {
@@ -644,6 +582,8 @@ export default {
         bottledOutbound: 0,
         trayOutbound: 0,
         audit: '1',
+        factoryBill: null,
+        preCellBill: null,
         remark: null,
         createBy: null,
         createTime: null,

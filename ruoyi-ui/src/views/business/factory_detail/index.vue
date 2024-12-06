@@ -311,8 +311,6 @@
 </template>
 
 <script>
-import {getUserProfile, listUser} from "@/api/system/user";
-import {getDept, listDept} from "@/api/system/dept";
 import {addFactory_detail, delFactory_detail, getFactory_detail, listFactory_detail, updateFactory_detail} from "@/api/business/factory_detail";
 
 export default {

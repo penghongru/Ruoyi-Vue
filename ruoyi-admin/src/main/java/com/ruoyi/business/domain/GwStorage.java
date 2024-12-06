@@ -13,7 +13,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 出入库对象 gw_storage
  *
  * @author hongru
- * @date 2024-07-21
+ * @date 2024-12-06
  */
 @ApiModel(value = "出入库")
 public class GwStorage extends BaseEntity {
@@ -91,6 +91,14 @@ public class GwStorage extends BaseEntity {
     @ApiModelProperty(value = "托盘(个)")
     private Double trayOutbound;
 
+    @Excel(name = "工厂仓送货单")
+    @ApiModelProperty(value = "工厂仓送货单")
+    private String factoryBill;
+
+    @Excel(name = "前置仓送货单")
+    @ApiModelProperty(value = "前置仓送货单")
+    private String preCellBill;
+
     @Excel(name = "审核状态")
     @ApiModelProperty(value = "审核状态")
     private String audit;
@@ -137,7 +145,6 @@ public class GwStorage extends BaseEntity {
     public Date getStorageDate() {
         return storageDate;
     }
-
     public void setBarreled1Storage(Double barreled1Storage) {
         this.barreled1Storage = barreled1Storage;
     }
@@ -145,7 +152,6 @@ public class GwStorage extends BaseEntity {
     public Double getBarreled1Storage() {
         return barreled1Storage;
     }
-
     public void setBarreled2Storage(Double barreled2Storage) {
         this.barreled2Storage = barreled2Storage;
     }
@@ -153,7 +159,6 @@ public class GwStorage extends BaseEntity {
     public Double getBarreled2Storage() {
         return barreled2Storage;
     }
-
     public void setBarreled3Storage(Double barreled3Storage) {
         this.barreled3Storage = barreled3Storage;
     }
@@ -161,7 +166,6 @@ public class GwStorage extends BaseEntity {
     public Double getBarreled3Storage() {
         return barreled3Storage;
     }
-
     public void setBarreled4Storage(Double barreled4Storage) {
         this.barreled4Storage = barreled4Storage;
     }
@@ -169,7 +173,6 @@ public class GwStorage extends BaseEntity {
     public Double getBarreled4Storage() {
         return barreled4Storage;
     }
-
     public void setBarreled1Outbound(Double barreled1Outbound) {
         this.barreled1Outbound = barreled1Outbound;
     }
@@ -177,7 +180,6 @@ public class GwStorage extends BaseEntity {
     public Double getBarreled1Outbound() {
         return barreled1Outbound;
     }
-
     public void setBarreled2Outbound(Double barreled2Outbound) {
         this.barreled2Outbound = barreled2Outbound;
     }
@@ -185,7 +187,6 @@ public class GwStorage extends BaseEntity {
     public Double getBarreled2Outbound() {
         return barreled2Outbound;
     }
-
     public void setBarreled3Outbound(Double barreled3Outbound) {
         this.barreled3Outbound = barreled3Outbound;
     }
@@ -193,7 +194,6 @@ public class GwStorage extends BaseEntity {
     public Double getBarreled3Outbound() {
         return barreled3Outbound;
     }
-
     public void setBarreled4Outbound(Double barreled4Outbound) {
         this.barreled4Outbound = barreled4Outbound;
     }
@@ -201,7 +201,6 @@ public class GwStorage extends BaseEntity {
     public Double getBarreled4Outbound() {
         return barreled4Outbound;
     }
-
     public void setBottledStorage(Double bottledStorage) {
         this.bottledStorage = bottledStorage;
     }
@@ -209,7 +208,6 @@ public class GwStorage extends BaseEntity {
     public Double getBottledStorage() {
         return bottledStorage;
     }
-
     public void setTrayStorage(Double trayStorage) {
         this.trayStorage = trayStorage;
     }
@@ -217,7 +215,6 @@ public class GwStorage extends BaseEntity {
     public Double getTrayStorage() {
         return trayStorage;
     }
-
     public void setBottledOutbound(Double bottledOutbound) {
         this.bottledOutbound = bottledOutbound;
     }
@@ -225,7 +222,6 @@ public class GwStorage extends BaseEntity {
     public Double getBottledOutbound() {
         return bottledOutbound;
     }
-
     public void setTrayOutbound(Double trayOutbound) {
         this.trayOutbound = trayOutbound;
     }
@@ -234,6 +230,21 @@ public class GwStorage extends BaseEntity {
         return trayOutbound;
     }
 
+    public void setFactoryBill(String factoryBill) {
+        this.factoryBill = factoryBill;
+    }
+
+    public String getFactoryBill() {
+        return factoryBill;
+    }
+
+    public void setPreCellBill(String preCellBill) {
+        this.preCellBill = preCellBill;
+    }
+
+    public String getPreCellBill() {
+        return preCellBill;
+    }
     public void setAudit(String audit) {
         this.audit = audit;
     }
@@ -263,8 +274,10 @@ public class GwStorage extends BaseEntity {
                 .append("trayStorage", getTrayStorage())
                 .append("bottledOutbound", getBottledOutbound())
                 .append("trayOutbound", getTrayOutbound())
-                .append("audit", getAudit())
+                .append("factoryBill", getFactoryBill())
+                .append("preCellBill", getPreCellBill())
                 .append("remark", getRemark())
+                .append("audit", getAudit())
                 .append("createBy", getCreateBy())
                 .append("createTime", getCreateTime())
                 .append("updateBy", getUpdateBy())
