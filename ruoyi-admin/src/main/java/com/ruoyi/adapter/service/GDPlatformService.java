@@ -2,6 +2,7 @@ package com.ruoyi.adapter.service;
 
 import com.alibaba.fastjson2.JSONObject;
 import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
 import com.mashape.unirest.http.HttpResponse;
 import com.mashape.unirest.http.Unirest;
 import com.mashape.unirest.http.exceptions.UnirestException;
@@ -13,11 +14,13 @@ import com.ruoyi.business.domain.Storage;
 import com.ruoyi.business.domain.WarehouseRecord;
 import com.ruoyi.business.domain.Waste;
 import com.ruoyi.business.service.IStorageService;
+import com.ruoyi.business.service.IWarehouseRecordService;
 import com.ruoyi.business.service.IWasteService;
 import com.ruoyi.business.service.IWasteSourceService;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.device.rsport.RS485Util;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,13 +28,6 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
-import javax.crypto.BadPaddingException;
-import javax.crypto.IllegalBlockSizeException;
-import javax.crypto.NoSuchPaddingException;
-import java.io.IOException;
-import java.security.InvalidKeyException;
-import java.security.NoSuchAlgorithmException;
-import java.security.NoSuchProviderException;
 import java.util.*;
 
 @Service
@@ -47,6 +43,8 @@ public class GDPlatformService {
     private IWasteSourceService wasteSourceService;
     @Resource
     private IStorageService storageService;
+    @Resource
+    private IWarehouseRecordService warehouseRecordService;
 
     private Map<String, String> urlMap;
     private String token;
@@ -236,9 +234,9 @@ public class GDPlatformService {
             String ckpch = generateCkpch();
             body.put("ckpch", ckpch);
             body.put("cksj", DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss", DateUtils.getNowDate()));
-            LOGGER.info("ckjbr: {}",ckjbr);
+            LOGGER.info("ckjbr: {}", ckjbr);
             body.put("ckjbr", ckjbr);
-            LOGGER.info("ysjbr: {}",ysjbr);
+            LOGGER.info("ysjbr: {}", ysjbr);
             body.put("ysjbr", ysjbr);
             body.put("qx", "2");
             body.put("create_user_id", SecurityUtils.getUsername());
@@ -249,7 +247,7 @@ public class GDPlatformService {
                     .headers(header)
                     .body(encryptEcb)
                     .asString();
-            LOGGER.info("tzCkJbxxService: {}",response.getBody());
+            LOGGER.info("tzCkJbxxService: {}", response.getBody());
             JSONObject basicRes = JSONObject.parseObject(response.getBody());
             JSONObject info = basicRes.getJSONObject("info");
             String sid = info.getString("sid");
@@ -280,7 +278,7 @@ public class GDPlatformService {
                     .headers(header)
                     .body(encryptEcb)
                     .asString();
-            LOGGER.info("tzCkFwxxService: {}",response.getBody());
+            LOGGER.info("tzCkFwxxService: {}", response.getBody());
         } catch (Exception e) {
             throw new ServiceException("危废平台出库失败");
         }
@@ -360,12 +358,123 @@ public class GDPlatformService {
         return response.getBody();
     }
 
+    public Map<String, String> cspchMap = ImmutableMap.<String, String>builder()
+            .build();
+
+
+    public void checkUnStorageWasteCreate() {
+        for (String sid : cspchMap.keySet()) {
+            WarehouseRecord query = new WarehouseRecord();
+            query.setUploadInfo(sid);
+            List<WarehouseRecord> warehouseRecords = warehouseRecordService.selectWarehouseRecordList(query);
+            if (warehouseRecords != null && !warehouseRecords.isEmpty()) {
+                try {
+                    fixWasteCreate(warehouseRecords.get(0));
+                } catch (Exception e) {
+
+                }
+            }
+        }
+    }
+
+    public void fixWasteCreate(WarehouseRecord warehouseRecord) {
+        HttpResponse<String> response = null;
+        Map<String, String> uploadInfo = new HashMap<>();
+        try {
+            TreeMap<String, String> header = new TreeMap<>();
+
+            Map<String, String> body = new HashMap<>();
+            Waste waste = wasteService.selectWasteById(warehouseRecord.getWasteId());
+            if (waste == null) {
+                throw new ServiceException("废物不存在");
+            }
+            Storage storage = storageService.selectStorageById(warehouseRecord.getStorageId());
+            if (storage == null) {
+                throw new ServiceException("贮存设施不存在");
+            }
+            String encryptEcb = "";
+            JSONObject uploadRes = JSONObject.parseObject(warehouseRecord.getUploadInfo());
+            JSONObject info = uploadRes.getJSONObject("info");
+            if (info == null) {
+                info = JSONObject.parseObject(warehouseRecord.getUploadInfo());
+            }
+            String sid = info.getString("sid");
+            uploadInfo.put("sid", sid);
+            uploadInfo.put("ewmwb", info.getString("ewmwb"));
+            uploadInfo.put("szsbm", info.getString("szsbm"));
+            String cspch = cspchMap.get(sid);
+            uploadInfo.put("cspch", cspch);
+
+            // 危废入库基本信息
+            header = new TreeMap<>();
+            header.put("token", token);
+            header.put("key", key);
+            header.put("sctype", "qypost");
+            body = new HashMap<>();
+            body.put("sid", "");
+            body.put("zjxtid", warehouseRecord.getId().toString());
+            body.put("lx", "0");
+            String rkpch = generateRkpch();
+            uploadInfo.put("rkpch", rkpch);
+            body.put("rkpch", rkpch);
+            body.put("rksj", DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss", warehouseRecord.getCreateTime()));
+            body.put("zcssbm", storage.getFacilityCode());
+            body.put("zcsslx", storage.getBigDealMethod());
+            body.put("ysjbr", ysjbr);
+            body.put("zcjbr", zcjbr);
+            body.put("create_user_id", SecurityUtils.getUsername());
+            body.put("update_user_id", "");
+            body.put("ssmc", storage.getStorageName());
+            body.put("sjzcnl", storage.getAbility());
+            Unirest.setTimeouts(0, 0);
+            encryptEcb = Sm4util.encryptEcb(token, JSONObject.toJSONString(body));
+            response = Unirest.post(urlMap.get("rkTzJbxxService"))
+                    .headers(header)
+                    .body(encryptEcb)
+                    .asString();
+            LOGGER.info("rkTzJbxxService: {}", response.getBody());
+            String basicId = JSONObject.parseObject(response.getBody()).getJSONObject("info").getString("sid");
+            uploadInfo.put("rkBasicSid", basicId);
+
+            // 危废入库废物信息
+            header = new TreeMap<>();
+            header.put("token", token);
+            header.put("key", key);
+            header.put("sctype", "qypost");
+            body = new HashMap<>();
+            body.put("sid", "");
+            body.put("msid", basicId);
+            body.put("lx", "0");
+            body.put("zjxtid", warehouseRecord.getId().toString());
+            body.put("cspch", cspch);
+            body.put("create_user_id", SecurityUtils.getUsername());
+            body.put("update_user_id", "");
+            body.put("rkl", warehouseRecord.getWeight().toString());
+            Unirest.setTimeouts(0, 0);
+            encryptEcb = Sm4util.encryptEcb(token, JSONObject.toJSONString(body));
+            response = Unirest.post(urlMap.get("rkTzFwxxService"))
+                    .headers(header)
+                    .body(encryptEcb)
+                    .asString();
+            LOGGER.info("rkTzFwxxService: {}", response.getBody());
+            uploadInfo.put("rkWasteSid", JSONObject.parseObject(response.getBody()).getJSONObject("info").getString("sid"));
+            warehouseRecord.setUploadInfo(JSONObject.toJSONString(uploadInfo));
+            warehouseRecordService.updateWarehouseRecord(warehouseRecord);
+        } catch (Exception e) {
+            LOGGER.error("省平台危险废物入库失败",e);
+            throw new ServiceException("省平台危险废物入库失败");
+        }
+    }
+
     /**
      * 危险废物产生
      *
      * @return
      */
     public void wasteCreate(WarehouseRecord warehouseRecord) {
+        if (StringUtils.isAnyEmpty(key, token, zcjbr, ysjbr, ckjbr)) {
+            throw new ServiceException("平台配置不能为空,请完善平台配置");
+        }
         HttpResponse<String> response = null;
         Map<String, String> uploadInfo = new HashMap<>();
         try {
@@ -420,7 +529,7 @@ public class GDPlatformService {
                     .headers(header)
                     .body(encryptEcb)
                     .asString();
-            LOGGER.info("csTzService: {}",response.getBody());
+            LOGGER.info("csTzService: {}", response.getBody());
             JSONObject uploadRes = JSONObject.parseObject(response.getBody());
             JSONObject info = uploadRes.getJSONObject("info");
             String sid = info.getString("sid");
@@ -456,7 +565,7 @@ public class GDPlatformService {
                     .headers(header)
                     .body(encryptEcb)
                     .asString();
-            LOGGER.info("rkTzJbxxService: {}",response.getBody());
+            LOGGER.info("rkTzJbxxService: {}", response.getBody());
             String basicId = JSONObject.parseObject(response.getBody()).getJSONObject("info").getString("sid");
             uploadInfo.put("rkBasicSid", basicId);
 
@@ -480,7 +589,7 @@ public class GDPlatformService {
                     .headers(header)
                     .body(encryptEcb)
                     .asString();
-            LOGGER.info("rkTzFwxxService: {}",response.getBody());
+            LOGGER.info("rkTzFwxxService: {}", response.getBody());
             uploadInfo.put("rkWasteSid", JSONObject.parseObject(response.getBody()).getJSONObject("info").getString("sid"));
             warehouseRecord.setUploadInfo(JSONObject.toJSONString(uploadInfo));
         } catch (Exception e) {

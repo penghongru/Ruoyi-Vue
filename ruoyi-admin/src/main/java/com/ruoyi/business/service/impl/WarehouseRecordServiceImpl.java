@@ -67,6 +67,7 @@ public class WarehouseRecordServiceImpl implements IWarehouseRecordService {
      * @param warehouseRecord 入库记录
      * @return 结果
      */
+    @Transactional
     @Override
     public int insertWarehouseRecord(WarehouseRecord warehouseRecord) {
         warehouseRecord.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
@@ -76,6 +77,7 @@ public class WarehouseRecordServiceImpl implements IWarehouseRecordService {
         }
         return row;
     }
+    @Transactional
     @Override
     public WarehouseRecord insertWarehouseRecordAndReturn(WarehouseRecord warehouseRecord) {
         warehouseRecord.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
