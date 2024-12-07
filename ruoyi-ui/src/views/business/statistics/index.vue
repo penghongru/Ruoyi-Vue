@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" label-width="68px">
+    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" label-width="70px">
       <el-form-item label="商品" prop="productId">
         <div @click="onProductSelectClick(queryParams)">
           <el-input
@@ -27,6 +27,15 @@
                         value-format="yyyy-MM-dd"
                         placeholder="请选择交货日期">
         </el-date-picker>
+      </el-form-item>
+      <el-form-item label="排序" prop="deliveryDate">
+        <el-radio-group v-model="queryParams.sort">
+          <el-radio :label="0">订单数量</el-radio>
+          <el-radio :label="1">待出库总数</el-radio>
+          <el-radio :label="2">采购单数量</el-radio>
+          <el-radio :label="3">待入库总数</el-radio>
+          <el-radio :label="4">库存</el-radio>
+        </el-radio-group>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>

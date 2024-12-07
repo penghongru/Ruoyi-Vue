@@ -11,6 +11,7 @@ public class ProductBusinessQuery {
     private Date startDate;
     @JsonFormat(pattern = "yyyy-MM-dd")
     private Date endDate;
+    private String sort;
 
     public Long getProductId() {
         return productId;
@@ -34,5 +35,13 @@ public class ProductBusinessQuery {
 
     public void setEndDate(Date endDate) {
         this.endDate = endDate;
+    }
+
+    public String getSort() {
+        return sort;
+    }
+
+    public void setSort(String sort) {
+        this.sort = sort;
     }
 }

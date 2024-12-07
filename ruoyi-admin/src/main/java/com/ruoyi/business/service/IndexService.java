@@ -2,6 +2,7 @@ package com.ruoyi.business.service;
 
 import com.google.common.collect.ImmutableMap;
 import com.ruoyi.business.domain.*;
+import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.doc.mapper.ProductMapper;
 import com.ruoyi.doc.mapper.StoreMapper;
 import com.ruoyi.doc.mapper.SupplierMapper;
@@ -14,6 +15,7 @@ import com.ruoyi.storage.mapper.StorageMapper;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
@@ -54,7 +56,47 @@ public class IndexService {
     }
 
     public List<ProductBusinessStatistic> businessStatistics(ProductBusinessQuery query) {
-        return productMapper.statisticBusiness(query);
+        List<ProductBusinessStatistic> list = productMapper.statisticBusiness(query);
+        if (StringUtils.isBlank(query.getSort())) {
+            return list;
+        }
+        for (ProductBusinessStatistic record : list) {
+            if (record.getOrderCount() == null) {
+                record.setOrderCount(0);
+            }
+            if (record.getPreOutCount() == null) {
+                record.setPreOutCount(0);
+            }
+            if (record.getPurchaseCount() == null) {
+                record.setPurchaseCount(0);
+            }
+            if (record.getPreInCount() == null) {
+                record.setPreInCount(0);
+            }
+            if (record.getStockCount() == null) {
+                record.setStockCount(0);
+            }
+        }
+        switch (query.getSort()) {
+            case "0":
+                list.sort((o1, o2) -> o2.getOrderCount() - o1.getOrderCount());
+                break;
+            case "1":
+                list.sort((o1, o2) -> o2.getPreOutCount() - o1.getPreOutCount());
+                break;
+            case "2":
+                list.sort((o1, o2) -> o2.getPurchaseCount() - o1.getPurchaseCount());
+                break;
+            case "3":
+                list.sort((o1, o2) -> o2.getPreInCount() - o1.getPreInCount());
+                break;
+            case "4":
+                list.sort((o1, o2) -> o2.getStockCount() - o1.getStockCount());
+                break;
+            default:
+                break;
+        }
+        return list;
     }
 
     public List<OrderStatisticsRes> orderStatistics(OrderStatisticsQuery query) {
