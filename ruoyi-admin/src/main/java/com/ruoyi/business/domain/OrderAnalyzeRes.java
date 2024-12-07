@@ -22,6 +22,10 @@ public class OrderAnalyzeRes extends Order {
     @ApiModelProperty(value = "正规JAN")
     private String jan;
 
+    @Excel(name = "交货日期")
+    @ApiModelProperty(value = "交货日期")
+    private String deliveryDate;
+
     @Excel(name = "订单数量")
     private Long orderCount;
     @Excel(name = "出库数量")
@@ -83,5 +87,13 @@ public class OrderAnalyzeRes extends Order {
 
     public void setUnFinishCount(Long unFinishCount) {
         this.unFinishCount = unFinishCount;
+    }
+
+    public String getDeliveryDate() {
+        return deliveryDate;
+    }
+
+    public void setDeliveryDate(String deliveryDate) {
+        this.deliveryDate = deliveryDate;
     }
 }
