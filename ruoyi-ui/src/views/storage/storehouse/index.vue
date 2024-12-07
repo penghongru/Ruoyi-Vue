@@ -318,7 +318,7 @@
     <el-dialog :title="stock.title" :visible.sync="stock.open" width="60vw" append-to-body>
       <div class="app-container">
         <el-row :gutter="20">
-          <el-col :span="4">
+          <el-col :span="6">
             <el-input placeholder="请输入sku" v-model="stock.search">
               <template slot="prepend">sku</template>
             </el-input>
@@ -638,7 +638,7 @@ export default {
         if (this.stock.search === null || this.stock.search === '') {
           this.storehouseStockList = response.data.storehouseStockList;
         } else {
-          this.storehouseStockList = response.data.storehouseStockList.filter(item => item.sku === this.stock.search);
+          this.storehouseStockList = response.data.storehouseStockList.filter(item => item.sku.indexOf(this.stock.search) !== -1);
         }
       });
     },
