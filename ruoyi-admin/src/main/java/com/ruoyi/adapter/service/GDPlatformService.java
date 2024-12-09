@@ -358,51 +358,23 @@ public class GDPlatformService {
         return response.getBody();
     }
 
-    public Map<String, String> cspchMap = ImmutableMap.<String, String>builder()
-            .build();
-
 
     public void checkUnStorageWasteCreate() {
-        for (String sid : cspchMap.keySet()) {
-            WarehouseRecord query = new WarehouseRecord();
-            query.setUploadInfo(sid);
-            List<WarehouseRecord> warehouseRecords = warehouseRecordService.selectWarehouseRecordList(query);
-            if (warehouseRecords != null && !warehouseRecords.isEmpty()) {
-                try {
-                    fixWasteCreate(warehouseRecords.get(0));
-                } catch (Exception e) {
-
-                }
-            }
-        }
+//        fixWasteCreate("1733318996039XUWQC89M","HWCS2024120421295339I3GFWB5","TS001","S02-贮存仓库","A4危废仓","80","0.01");
     }
 
-    public void fixWasteCreate(WarehouseRecord warehouseRecord) {
+    public String getRandomId() {
+        return String.valueOf((int) (Math.random() * 100000));
+    }
+
+    public void fixWasteCreate(String sid,String cspch,String zcssbm,String zcsslx,String ssmc,String sjzcnl,String rkl) {
         HttpResponse<String> response = null;
         Map<String, String> uploadInfo = new HashMap<>();
         try {
             TreeMap<String, String> header = new TreeMap<>();
-
             Map<String, String> body = new HashMap<>();
-            Waste waste = wasteService.selectWasteById(warehouseRecord.getWasteId());
-            if (waste == null) {
-                throw new ServiceException("废物不存在");
-            }
-            Storage storage = storageService.selectStorageById(warehouseRecord.getStorageId());
-            if (storage == null) {
-                throw new ServiceException("贮存设施不存在");
-            }
             String encryptEcb = "";
-            JSONObject uploadRes = JSONObject.parseObject(warehouseRecord.getUploadInfo());
-            JSONObject info = uploadRes.getJSONObject("info");
-            if (info == null) {
-                info = JSONObject.parseObject(warehouseRecord.getUploadInfo());
-            }
-            String sid = info.getString("sid");
             uploadInfo.put("sid", sid);
-            uploadInfo.put("ewmwb", info.getString("ewmwb"));
-            uploadInfo.put("szsbm", info.getString("szsbm"));
-            String cspch = cspchMap.get(sid);
             uploadInfo.put("cspch", cspch);
 
             // 危废入库基本信息
@@ -412,20 +384,20 @@ public class GDPlatformService {
             header.put("sctype", "qypost");
             body = new HashMap<>();
             body.put("sid", "");
-            body.put("zjxtid", warehouseRecord.getId().toString());
+            body.put("zjxtid", getRandomId());
             body.put("lx", "0");
             String rkpch = generateRkpch();
             uploadInfo.put("rkpch", rkpch);
             body.put("rkpch", rkpch);
-            body.put("rksj", DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss", warehouseRecord.getCreateTime()));
-            body.put("zcssbm", storage.getFacilityCode());
-            body.put("zcsslx", storage.getBigDealMethod());
+            body.put("rksj", DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss", DateUtils.getNowDate()));
+            body.put("zcssbm", zcssbm);
+            body.put("zcsslx", zcsslx);
             body.put("ysjbr", ysjbr);
             body.put("zcjbr", zcjbr);
             body.put("create_user_id", SecurityUtils.getUsername());
             body.put("update_user_id", "");
-            body.put("ssmc", storage.getStorageName());
-            body.put("sjzcnl", storage.getAbility());
+            body.put("ssmc", ssmc);
+            body.put("sjzcnl", sjzcnl);
             Unirest.setTimeouts(0, 0);
             encryptEcb = Sm4util.encryptEcb(token, JSONObject.toJSONString(body));
             response = Unirest.post(urlMap.get("rkTzJbxxService"))
@@ -445,11 +417,11 @@ public class GDPlatformService {
             body.put("sid", "");
             body.put("msid", basicId);
             body.put("lx", "0");
-            body.put("zjxtid", warehouseRecord.getId().toString());
+            body.put("zjxtid", getRandomId());
             body.put("cspch", cspch);
             body.put("create_user_id", SecurityUtils.getUsername());
             body.put("update_user_id", "");
-            body.put("rkl", warehouseRecord.getWeight().toString());
+            body.put("rkl", rkl);
             Unirest.setTimeouts(0, 0);
             encryptEcb = Sm4util.encryptEcb(token, JSONObject.toJSONString(body));
             response = Unirest.post(urlMap.get("rkTzFwxxService"))
@@ -458,8 +430,6 @@ public class GDPlatformService {
                     .asString();
             LOGGER.info("rkTzFwxxService: {}", response.getBody());
             uploadInfo.put("rkWasteSid", JSONObject.parseObject(response.getBody()).getJSONObject("info").getString("sid"));
-            warehouseRecord.setUploadInfo(JSONObject.toJSONString(uploadInfo));
-            warehouseRecordService.updateWarehouseRecord(warehouseRecord);
         } catch (Exception e) {
             LOGGER.error("省平台危险废物入库失败",e);
             throw new ServiceException("省平台危险废物入库失败");

@@ -1,6 +1,7 @@
 package com.ruoyi.device.controller;
 
 import com.google.common.collect.ImmutableMap;
+import com.ruoyi.adapter.service.GDPlatformService;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.device.rsport.RS485Util;
 import com.ruoyi.device.rsport.WeightReader;

@@ -83,10 +83,10 @@ public class RS485Util {
                 String statusB = hexStr2BinStr(codes.get(1));
                 if ("0".equals(statusB.charAt(3))) {
                     BigDecimal b = new BigDecimal((Double.parseDouble(weightStr) / 2.2046f / 1000.0));
-                    currentWeight = String.valueOf(b.setScale(2, BigDecimal.ROUND_HALF_UP).doubleValue());
+                    currentWeight = String.valueOf(b.setScale(3, BigDecimal.ROUND_HALF_UP).doubleValue());
                 } else {
                     BigDecimal b = new BigDecimal((Double.parseDouble(weightStr)  / 1000.0));
-                    currentWeight = String.valueOf(b.setScale(2, BigDecimal.ROUND_HALF_UP).doubleValue());
+                    currentWeight = String.valueOf(b.setScale(3, BigDecimal.ROUND_HALF_UP).doubleValue());
                 }
                 result = true;
             } catch (Exception e) {
