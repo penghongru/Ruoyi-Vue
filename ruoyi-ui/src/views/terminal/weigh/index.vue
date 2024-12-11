@@ -39,12 +39,12 @@
               <div class="box-title mini-title ma-c">请选择该废物的产废设施</div>
             </div>
             <div class="w100 t-c" v-if="sourceList.length > 0">
-              <el-select v-model="postData.value" placeholder="请选择" class="w100">
+              <el-select v-model="postData.wasteSourceId" placeholder="请选择" class="w100">
                 <el-option
-                  v-for="item in options"
-                  :key="item.value"
-                  :label="item.label"
-                  :value="item.value">
+                  v-for="item in sourceList"
+                  :key="item.id"
+                  :label="item.facilityName"
+                  :value="item.id">
                 </el-option>
               </el-select>
             </div>
@@ -351,6 +351,11 @@ export default {
         this.$message.error('请选择贮存库');
         return false
       }
+      for (var idx in this.sourceList) {
+        if (this.postData.wasteSourceId === this.sourceList[idx].id) {
+          this.postData.wasteSourceName = this.storageList[idx].facilityName
+        }
+      }
       for (var idx in this.storageList) {
         if (this.postData.storageId === this.storageList[idx].id) {
           this.postData.storageName = this.storageList[idx].storageName
@@ -366,9 +371,9 @@ export default {
       }
       this.postData.wasteId = this.type.id
       this.postData.wasteName = this.type.name
-      this.postData.wasteSourceId = 1
-      this.postData.wasteSourceName = '-'
       this.postData.status = 1
+      // this.postData.wasteSourceId = 0
+      // this.postData.wasteSourceName = ''
       // this.postData.weight = 10
 
       this.submitDialog.isOpen = true
