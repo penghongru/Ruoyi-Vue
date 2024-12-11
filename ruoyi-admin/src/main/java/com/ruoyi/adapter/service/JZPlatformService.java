@@ -18,10 +18,11 @@ import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.sign.Md5Utils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Service;
 
-import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import java.util.HashMap;
 import java.util.Map;
@@ -31,6 +32,8 @@ import java.util.TreeMap;
 @Service
 @ConfigurationProperties("adapter.jz")
 public class JZPlatformService {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(JZPlatformService.class);
 
     @Resource
     private IHwPlatformConfigService hwPlatformConfigService;
@@ -92,6 +95,7 @@ public class JZPlatformService {
                     .headers(headers)
                     .body(JSONObject.toJSONString(body))
                     .asString();
+            LOGGER.info("获取产废废物: {}",response.getBody());
         } catch (UnirestException e) {
             throw new ServiceException("获取废物列表失败");
         }
@@ -144,7 +148,6 @@ public class JZPlatformService {
     }
 
 
-
     public void cancelWeight(WarehouseRecord data) {
         TreeMap<String, String> body = new TreeMap<>();
         String uploadInfo = data.getUploadInfo();
@@ -186,6 +189,7 @@ public class JZPlatformService {
                     .headers(headers)
                     .body(JSONObject.toJSONString(body))
                     .asString();
+            LOGGER.info("获取产生台账: {}",response.getBody());
         } catch (UnirestException e) {
             throw new ServiceException("获取台账列表失败");
         }
@@ -209,6 +213,7 @@ public class JZPlatformService {
                     .headers(headers)
                     .body(JSONObject.toJSONString(body))
                     .asString();
+            LOGGER.info("获取贮存设置: {}",response.getBody());
         } catch (UnirestException e) {
             throw new ServiceException("获取存储设施集合失败");
         }
@@ -231,6 +236,7 @@ public class JZPlatformService {
                     .headers(headers)
                     .body(JSONObject.toJSONString(body))
                     .asString();
+            LOGGER.info("获取产废设施: {}",response.getBody());
         } catch (UnirestException e) {
             throw new ServiceException("获取产废设施集合失败");
         }
@@ -261,11 +267,15 @@ public class JZPlatformService {
         return response.getBody();
     }
 
-    public String getBciId() {
+    public synchronized String getBciId() {
         if (StringUtils.isEmpty(bciId)) {
             String result = getEnter();
+            LOGGER.info(result);
             JSONObject jsonObject = JSONObject.parseObject(result);
             JSONObject data = jsonObject.getJSONObject("data");
+            if (data == null) {
+                throw new ServiceException(jsonObject.getString("message"));
+            }
             bciId = data.getString("bciId");
         }
         return bciId;

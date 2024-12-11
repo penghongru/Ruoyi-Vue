@@ -12,6 +12,8 @@ import com.ruoyi.business.service.IWasteService;
 import com.ruoyi.business.service.IWasteSourceService;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.SecurityUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,6 +24,7 @@ import java.util.Optional;
 
 @Service
 public class InitialService {
+    private static final Logger LOGGER = LoggerFactory.getLogger(InitialService.class);
     @Resource
     private IHwPlatformConfigService platformConfigService;
     @Resource
@@ -224,6 +227,7 @@ public class InitialService {
     public int initialJZWaste() {
         jzPlatformService.init();
         String response = jzPlatformService.getWasteList();
+        LOGGER.info(response);
         JSONObject jsonObject = JSONObject.parseObject(response);
         JSONArray data = jsonObject.getJSONArray("data");
         if (data == null) {
