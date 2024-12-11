@@ -181,6 +181,21 @@
                   </el-form-item>
                 </el-col>
                 <el-col :span="24">
+                  <el-form-item label="测试出库经办人" prop="ckjbr">
+                    <el-input v-model="form.content.ckjbr" placeholder="请输入测试出库经办人" />
+                  </el-form-item>
+                </el-col>
+                <el-col :span="24">
+                  <el-form-item label="测试运输经办人" prop="ysjbr">
+                    <el-input v-model="form.content.ysjbr" placeholder="请输入测试运输经办人" />
+                  </el-form-item>
+                </el-col>
+                <el-col :span="24">
+                  <el-form-item label="测试贮存经办人" prop="zcjbr">
+                    <el-input v-model="form.content.zcjbr" placeholder="请输入测试贮存经办人" />
+                  </el-form-item>
+                </el-col>
+                <el-col :span="24">
                   <el-form-item label="绑定用户">
                     <ChoiceUser v-model="form.userId" :multiple="true" class="w100" />
                   </el-form-item>

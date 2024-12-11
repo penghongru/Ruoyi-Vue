@@ -37,10 +37,6 @@ export function generateImages (printType, data, waste, enterprise, user) {
     return
   }
   var uploadInfo = JSON.parse(data.uploadInfo)
-  if (uploadInfo.code !== '200') {
-    throw new Error(uploadInfo.info);
-    return
-  }
 
   console.log(uploadInfo);
   // console.log(JSON.stringify(waste))
@@ -80,7 +76,7 @@ export function generateImages (printType, data, waste, enterprise, user) {
   // decrypt.setPrivateKey(privateKey); // 设置私钥
   // console.log('decrypt： ', decrypt.decrypt(text))
 
-  QRCode.toCanvas(qrCanvas, '{"ewmwb": "' + uploadInfo.info.ewmwb + '"}', {
+  QRCode.toCanvas(qrCanvas, '{"ewmwb": "' + uploadInfo.ewmwb + '"}', {
     width: canvas.width / 5,
     height: canvas.height / 5,
     margin: 2
@@ -131,7 +127,7 @@ export function generateImages (printType, data, waste, enterprise, user) {
   ctx.fillText(emergencyMeasure2, bk, h5 + mmToPx(27) / 2);
   ctx.fillText(dangerous1, w1, h6);
   ctx.fillText(dangerous2, bk, h6 + mmToPx(17.8) / 2);
-  ctx.fillText(uploadInfo.info.szsbm, mmToPx(45), h7);
+  ctx.fillText(uploadInfo.szsbm, mmToPx(45), h7);
   ctx.fillText(enterprise, mmToPx(46.5), h8);
   ctx.fillText(user, mmToPx(50), h9);
   ctx.fillText(data.createTime, w1, h10);
