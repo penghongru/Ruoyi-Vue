@@ -33,7 +33,7 @@ export function generateImages (printType, data, waste, enterprise, user) {
   printType = '3'
   // console.log(JSON.stringify(data))
   if (!data.uploadInfo) {
-    throw new Error('失败的上报数据');
+    throw new Error('数据未上报数据');
     return
   }
   var uploadInfo = JSON.parse(data.uploadInfo)
