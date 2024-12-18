@@ -1,15 +1,28 @@
 package com.ruoyi.adapter.controller;
 
+import com.ruoyi.adapter.domail.ah.StorageImport;
+import com.ruoyi.adapter.domail.ah.WasteImport;
+import com.ruoyi.adapter.domail.ah.WasteSourceImport;
 import com.ruoyi.adapter.service.AHPlatformService;
+import com.ruoyi.business.domain.Storage;
+import com.ruoyi.business.domain.Waste;
+import com.ruoyi.business.domain.WasteSource;
+import com.ruoyi.business.service.IStorageService;
+import com.ruoyi.business.service.IWasteService;
+import com.ruoyi.business.service.IWasteSourceService;
+import com.ruoyi.common.config.RuoYiConfig;
 import com.ruoyi.common.core.domain.AjaxResult;
+import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.common.utils.bean.BeanUtils;
+import com.ruoyi.common.utils.poi.ExcelUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import java.io.File;
+import java.nio.file.Files;
+import java.util.stream.Collectors;
 
 @Api(tags = "安徽平台")
 @RestController
@@ -17,6 +30,63 @@ import javax.annotation.Resource;
 public class AHPlatformController {
     @Resource
     private AHPlatformService ahPlatformService;
+    @Resource
+    private IWasteService wasteService;
+    @Resource
+    private IWasteSourceService wasteSourceService;
+    @Resource
+    private IStorageService storageService;
+
+
+    @ApiOperation("导入危废列表")
+    @PostMapping("/waste/import")
+    public AjaxResult importWaste(@RequestParam String filePath) throws Exception {
+        String fileUrl = RuoYiConfig.getProfile() + filePath.replace("/profile", "");
+        File file = new File(fileUrl);
+        ExcelUtil<WasteImport> util = new ExcelUtil<>(WasteImport.class);
+        return AjaxResult.success(wasteService.insertWasteBatch(
+                StreamUtil.of(util.importExcel(Files.newInputStream(file.toPath())))
+                        .map(data -> {
+                            Waste waste = new Waste();
+                            BeanUtils.copyProperties(data, waste);
+                            return waste;
+                        })
+                        .collect(Collectors.toList())));
+    }
+
+
+    @ApiOperation("导入产废设施列表")
+    @PostMapping("/waste_source/import")
+    public AjaxResult importWasteSource(@RequestParam String filePath) throws Exception {
+        String fileUrl = RuoYiConfig.getProfile() + filePath.replace("/profile", "");
+        File file = new File(fileUrl);
+        ExcelUtil<WasteSourceImport> util = new ExcelUtil<>(WasteSourceImport.class);
+        return AjaxResult.success(wasteSourceService.insertWasteSourceBatch(
+                StreamUtil.of(util.importExcel(Files.newInputStream(file.toPath())))
+                        .map(data -> {
+                            WasteSource target = new WasteSource();
+                            BeanUtils.copyProperties(data, target);
+                            return target;
+                        })
+                        .collect(Collectors.toList())));
+    }
+
+
+    @ApiOperation("导入贮存设备列表")
+    @PostMapping("/storage/import")
+    public AjaxResult importStorage(@RequestParam String filePath) throws Exception {
+        String fileUrl = RuoYiConfig.getProfile() + filePath.replace("/profile", "");
+        File file = new File(fileUrl);
+        ExcelUtil<StorageImport> util = new ExcelUtil<>(StorageImport.class);
+        return AjaxResult.success(storageService.insertStorageBatch(
+                StreamUtil.of(util.importExcel(Files.newInputStream(file.toPath())))
+                        .map(data -> {
+                            Storage target = new Storage();
+                            BeanUtils.copyProperties(data, target);
+                            return target;
+                        })
+                        .collect(Collectors.toList())));
+    }
 
 
     @ApiOperation("刷新平台配置")

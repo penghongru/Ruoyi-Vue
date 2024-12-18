@@ -183,6 +183,7 @@ public class AHPlatformService {
                     .put("wasteId",waste.getPlatformId())
                     .put("productFacilityId",wasteSource.getPlatformId())
                     .put("quantity",warehouseRecord.getWeight().toString())
+//                    .put("quantity","0.01")
                     .put("unit",warehouseRecord.getUnit())
                     .put("produceDate", DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss",warehouseRecord.getGenerateDate()))
                     .put("remark","称重入库")
