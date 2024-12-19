@@ -76,7 +76,12 @@ export function generateImages (printType, data, waste, enterprise, user) {
   // decrypt.setPrivateKey(privateKey); // 设置私钥
   // console.log('decrypt： ', decrypt.decrypt(text))
 
-  QRCode.toCanvas(qrCanvas, '{"ewmwb": "' + uploadInfo.ewmwb + '"}', {
+  console.log(uploadInfo)
+  var qrCode = '{"ewmwb": "' + uploadInfo.ewmwb + '"}'
+  if (uploadInfo.data && uploadInfo.data.qrCode) {
+    qrCode = uploadInfo.data.qrCode
+  }
+  QRCode.toCanvas(qrCanvas, qrCode, {
     width: canvas.width / 5,
     height: canvas.height / 5,
     margin: 2
@@ -90,7 +95,7 @@ export function generateImages (printType, data, waste, enterprise, user) {
 
 
   // wasteName
-  ctx.font = "20px Arial";
+  ctx.font = "19px Arial";
   ctx.fillStyle = "black";
 
   var mainComponents1 = waste.mainComponents.substr(0, 27)
@@ -100,7 +105,7 @@ export function generateImages (printType, data, waste, enterprise, user) {
   var dangerous1 = waste.dangerous.substr(0, 27)
   var dangerous2 = waste.dangerous.substr(27)
 
-  var bk = mmToPx(4)
+  var bk = mmToPx(10)
   var h1 = bk + mmToPx(20.3)
   var h2 = h1 + mmToPx(14.8)
   var h3 = h2 + mmToPx(14.8)
@@ -112,11 +117,16 @@ export function generateImages (printType, data, waste, enterprise, user) {
   var h9 = h8 + mmToPx(15)
   var h10 = h9 + mmToPx(15)
   var h11 = h10 + mmToPx(11.8)
-  var w1 = bk + mmToPx(28.3)
+  var w1 = mmToPx(6) + mmToPx(28.3)
   var w2 = mmToPx(45)
   var w3 = mmToPx(25)
 
   console.log(w1, h3)
+  var numberNs = uploadInfo.szsbm
+  if (uploadInfo.data && uploadInfo.data.packageCode) {
+    numberNs = uploadInfo.data.packageCode
+  }
+
   ctx.fillText(waste.type, w1, h1);
   ctx.fillText(data.wasteName + '/' + waste.bigNo, w1, h2);
   ctx.fillText(waste.littleNo, w1, h3);
@@ -127,7 +137,7 @@ export function generateImages (printType, data, waste, enterprise, user) {
   ctx.fillText(emergencyMeasure2, bk, h5 + mmToPx(27) / 2);
   ctx.fillText(dangerous1, w1, h6);
   ctx.fillText(dangerous2, bk, h6 + mmToPx(17.8) / 2);
-  ctx.fillText(uploadInfo.szsbm, mmToPx(45), h7);
+  ctx.fillText(numberNs, mmToPx(45), h7);
   ctx.fillText(enterprise, mmToPx(46.5), h8);
   ctx.fillText(user, mmToPx(50), h9);
   ctx.fillText(data.createTime, w1, h10);
