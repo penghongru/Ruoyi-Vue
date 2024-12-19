@@ -27,15 +27,21 @@
                   v-hasPermi="['basic:config:add']"
               >新增</el-button>
             </el-col>
-            <el-col :span="1.5">
+            <el-col :span="1.5" v-if="configObj.flag === '广东'">
               <el-button
                   type="primary"
                   plain
                   icon="el-icon-refresh-left"
                   size="mini"
-                  @click="initial"
-                  v-hasPermi="['basic:config:add']"
-              >更新使用危废类型</el-button>
+                  @click="initial">更新使用危废类型</el-button>
+            </el-col>
+            <el-col :span="1.5" v-if="configObj.flag === '安徽'">
+              <el-button
+                  type="primary"
+                  plain
+                  icon="el-icon-upload"
+                  size="mini"
+                  @click="clickUploadType">导入危废类型</el-button>
             </el-col>
             <!-- <el-col :span="1.5">
               <el-button
@@ -121,6 +127,48 @@
               @pagination="getList"
           />
 
+          <el-dialog title="导入危废类型" :visible.sync="uploadTypeObj.isOpen" width="620px" append-to-body>
+
+            <div>选择文件类型</div>
+            <div class="mt5">
+              <el-button :type="uploadTypeObj.type === 'storage' ? 'primary' : 'default'" @click="uploadTypeObj.type = 'storage'">导入贮存设备列表</el-button>
+              <el-button :type="uploadTypeObj.type === 'waste' ? 'primary' : 'default'" @click="uploadTypeObj.type = 'waste'">导入危废列表</el-button>
+              <el-button :type="uploadTypeObj.type === 'waste_source' ? 'primary' : 'default'" @click="uploadTypeObj.type = 'waste_source'">导入产废设施列表</el-button>
+            </div>
+
+            <div class="mt20">文件数据模版</div>
+            <div class="mt5">
+              <el-link v-show="uploadTypeObj.type === 'storage'" href="/xlsx/贮存标识.xlsx" target="_blank" style="color: #fff;">
+                <i class="el-icon-download"></i> 贮存标识.xlsx
+              </el-link>
+              <el-link v-show="uploadTypeObj.type === 'waste'" href="/xlsx/生产设施.xlsx" target="_blank" style="color: #fff;">
+                <i class="el-icon-download"></i> 生产设施.xlsx
+              </el-link>
+              <el-link v-show="uploadTypeObj.type === 'waste_source'" href="/xlsx/危废标识.xlsx" target="_blank" style="color: #fff;">
+                <i class="el-icon-download"></i> 危废标识.xlsx
+              </el-link>
+
+              <div v-show="uploadTypeObj.type === ''">
+                <el-alert
+                  title="请选择文件类型"
+                  type="info"
+                  show-icon>
+                </el-alert>
+              </div>
+            </div>
+
+            <div class="mt20">选择文件</div>
+            <div class="mt5">
+              <FileUpload v-model="uploadTypeObj.filePath" :file-type="['xlsx']" />
+            </div>
+
+            <div slot="footer" class="dialog-footer">
+              <el-button @click="uploadTypeObj.isOpen = false">取 消</el-button>
+              <el-button :loading="uploadTypeObj.isPost" type="primary" @click="submitImportFile">确 定</el-button>
+            </div>
+
+          </el-dialog>
+
           <!-- 添加或修改平台配置对话框 -->
           <el-dialog :title="title" :visible.sync="open" width="680px" append-to-body>
             <el-form ref="form" :model="form" :rules="rules" label-width="120px">
@@ -181,18 +229,18 @@
                   </el-form-item>
                 </el-col>
                 <el-col :span="24">
-                  <el-form-item label="测试出库经办人" prop="ckjbr">
-                    <el-input v-model="form.content.ckjbr" placeholder="请输入测试出库经办人" />
+                  <el-form-item label="出库经办人" prop="ckjbr">
+                    <el-input v-model="form.content.ckjbr" placeholder="请输入出库经办人" />
                   </el-form-item>
                 </el-col>
                 <el-col :span="24">
-                  <el-form-item label="测试运输经办人" prop="ysjbr">
-                    <el-input v-model="form.content.ysjbr" placeholder="请输入测试运输经办人" />
+                  <el-form-item label="运输经办人" prop="ysjbr">
+                    <el-input v-model="form.content.ysjbr" placeholder="请输入运输经办人" />
                   </el-form-item>
                 </el-col>
                 <el-col :span="24">
-                  <el-form-item label="测试贮存经办人" prop="zcjbr">
-                    <el-input v-model="form.content.zcjbr" placeholder="请输入测试贮存经办人" />
+                  <el-form-item label="贮存经办人" prop="zcjbr">
+                    <el-input v-model="form.content.zcjbr" placeholder="请输入贮存经办人" />
                   </el-form-item>
                 </el-col>
                 <el-col :span="24">
@@ -208,21 +256,24 @@
               </el-row>
             </el-form>
             <div slot="footer" class="dialog-footer">
-              <el-button type="primary" @click="submitForm">确 定</el-button>
               <el-button @click="cancel">取 消</el-button>
+              <el-button type="primary" @click="submitForm">确 定</el-button>
             </div>
           </el-dialog>
+        </div>
       </div>
-    </div>
-  </el-card>
-</div>
+    </el-card>
+  </div>
 </template>
 
 <script>
-import { initialWaste, initialWasteSource, initialWasteStorage } from "@/api/basic/initial";
+import { initialWaste, initialWasteSource, initialWasteStorage } from "@/api/basic/initial"
+import { storageImport, wasteImport, wasteSourceImport } from '@/api/platform/ah'
 import { Setting } from '@/components/Navbar'
 import { ChoiceUser } from '@/components/User'
-import { listConfig, getConfig, delConfig, addConfig, updateConfig, defaultConfig } from "@/api/basic/config";
+import FileUpload from '@/components/FileUpload/index'
+import { listConfig, getConfig, delConfig, addConfig, updateConfig, defaultConfig } from "@/api/basic/config"
+import { currentConfig } from "@/api/basic/config"
 
 export default {
   name: "Config",
@@ -239,6 +290,7 @@ export default {
   },
   components: {
     Setting,
+    FileUpload,
     ChoiceUser
   },
   data() {
@@ -277,13 +329,66 @@ export default {
       // 表单校验
       rules: {
       },
-      flagList: ['浙江', '江西', '湖南', '安徽', '广东']
+      configObj: {},
+      flagList: ['浙江', '江西', '湖南', '安徽', '广东'],
+      uploadTypeObj: {
+        isOpen: false,
+        isPost: false,
+        type: '',
+        filePath: ''
+      }
     };
   },
   created() {
+    this.getConfig()
     this.getList();
   },
   methods: {
+    submitImportFile () {
+      if (this.uploadTypeObj.type === '') {
+        this.$modal.msgSuccess("请选择文件类型");
+        return
+      }
+      if (this.uploadTypeObj.filePath === '') {
+        this.$modal.msgSuccess("请上传文件");
+        return
+      }
+
+      this.uploadTypeObj.isPost = true
+      switch (this.uploadTypeObj.type) {
+        case 'storage':
+          storageImport({ filePath:  this.uploadTypeObj.filePath }).then(response => {
+            this.uploadTypeObj.isOpen = false
+            this.uploadTypeObj.isPost = false
+            this.$modal.msgSuccess("导入成功")
+          })
+          break;
+        case 'waste':
+          wasteImport({ filePath:  this.uploadTypeObj.filePath }).then(response => {
+            this.uploadTypeObj.isOpen = false
+            this.uploadTypeObj.isPost = false
+            this.$modal.msgSuccess("导入成功")
+          })
+          break;
+        case 'waste_source':
+          wasteSourceImport({ filePath:  this.uploadTypeObj.filePath }).then(response => {
+            this.uploadTypeObj.isOpen = false
+            this.uploadTypeObj.isPost = false
+            this.$modal.msgSuccess("导入成功")
+          })
+          break;
+        default:
+          this.uploadTypeObj.isPost = false
+          this.$modal.msgSuccess("未知的文件类型");
+      }
+    },
+    getConfig() {
+      this.loading = true;
+      currentConfig().then(response => {
+        response.data.content = JSON.parse(response.data.content)
+        this.configObj = response.data;
+      });
+    },
     /** 查询平台配置列表 */
     getList() {
       this.loading = true;
@@ -297,6 +402,9 @@ export default {
     cancel() {
       this.open = false;
       this.reset();
+    },
+    clickUploadType ()  {
+      this.uploadTypeObj.isOpen = true
     },
     initial () {
       initialWaste().then(response => {
@@ -387,12 +495,14 @@ export default {
 
           if (this.form.id != null) {
             updateConfig(postData).then(response => {
+              this.getConfig()
               this.$modal.msgSuccess("修改成功");
               this.open = false;
               this.getList();
             });
           } else {
             addConfig(postData).then(response => {
+              this.getConfig()
               this.$modal.msgSuccess("新增成功");
               this.open = false;
               this.getList();
