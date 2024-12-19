@@ -1,5 +1,6 @@
 package com.ruoyi.adapter.controller;
 
+import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.adapter.domail.ah.StorageImport;
 import com.ruoyi.adapter.domail.ah.WasteImport;
 import com.ruoyi.adapter.domail.ah.WasteSourceImport;
@@ -40,16 +41,19 @@ public class AHPlatformController {
 
     @ApiOperation("导入危废列表")
     @PostMapping("/waste/import")
-    public AjaxResult importWaste(@RequestParam String filePath) throws Exception {
-        String fileUrl = RuoYiConfig.getProfile() + filePath.replace("/profile", "");
+    public AjaxResult importWaste(@RequestBody String filePath) throws Exception {
+        JSONObject jsonObject = JSONObject.parseObject(filePath);
+        String path = jsonObject.getString("filePath");
+        String fileUrl = RuoYiConfig.getProfile() + path.replace("/profile", "");
         File file = new File(fileUrl);
         ExcelUtil<WasteImport> util = new ExcelUtil<>(WasteImport.class);
         return AjaxResult.success(wasteService.insertWasteBatch(
                 StreamUtil.of(util.importExcel(Files.newInputStream(file.toPath())))
                         .map(data -> {
-                            Waste waste = new Waste();
-                            BeanUtils.copyProperties(data, waste);
-                            return waste;
+                            Waste target = new Waste();
+                            BeanUtils.copyProperties(data, target);
+                            target.setFlag("安徽");
+                            return target;
                         })
                         .collect(Collectors.toList())));
     }
@@ -57,8 +61,10 @@ public class AHPlatformController {
 
     @ApiOperation("导入产废设施列表")
     @PostMapping("/waste_source/import")
-    public AjaxResult importWasteSource(@RequestParam String filePath) throws Exception {
-        String fileUrl = RuoYiConfig.getProfile() + filePath.replace("/profile", "");
+    public AjaxResult importWasteSource(@RequestBody String filePath) throws Exception {
+        JSONObject jsonObject = JSONObject.parseObject(filePath);
+        String path = jsonObject.getString("filePath");
+        String fileUrl = RuoYiConfig.getProfile() + path.replace("/profile", "");
         File file = new File(fileUrl);
         ExcelUtil<WasteSourceImport> util = new ExcelUtil<>(WasteSourceImport.class);
         return AjaxResult.success(wasteSourceService.insertWasteSourceBatch(
@@ -66,6 +72,7 @@ public class AHPlatformController {
                         .map(data -> {
                             WasteSource target = new WasteSource();
                             BeanUtils.copyProperties(data, target);
+                            target.setFlag("安徽");
                             return target;
                         })
                         .collect(Collectors.toList())));
@@ -74,8 +81,10 @@ public class AHPlatformController {
 
     @ApiOperation("导入贮存设备列表")
     @PostMapping("/storage/import")
-    public AjaxResult importStorage(@RequestParam String filePath) throws Exception {
-        String fileUrl = RuoYiConfig.getProfile() + filePath.replace("/profile", "");
+    public AjaxResult importStorage(@RequestBody String filePath) throws Exception {
+        JSONObject jsonObject = JSONObject.parseObject(filePath);
+        String path = jsonObject.getString("filePath");
+        String fileUrl = RuoYiConfig.getProfile() + path.replace("/profile", "");
         File file = new File(fileUrl);
         ExcelUtil<StorageImport> util = new ExcelUtil<>(StorageImport.class);
         return AjaxResult.success(storageService.insertStorageBatch(
@@ -83,6 +92,7 @@ public class AHPlatformController {
                         .map(data -> {
                             Storage target = new Storage();
                             BeanUtils.copyProperties(data, target);
+                            target.setFlag("安徽");
                             return target;
                         })
                         .collect(Collectors.toList())));
