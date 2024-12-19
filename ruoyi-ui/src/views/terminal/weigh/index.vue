@@ -372,8 +372,8 @@ export default {
       this.postData.wasteId = this.type.id
       this.postData.wasteName = this.type.name
       this.postData.status = 1
-      // this.postData.wasteSourceId = 0
-      // this.postData.wasteSourceName = ''
+      this.postData.wasteSourceId = 0
+      this.postData.wasteSourceName = '-'
       // this.postData.weight = 10
 
       this.submitDialog.isOpen = true
