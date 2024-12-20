@@ -27,7 +27,7 @@
                   v-hasPermi="['basic:config:add']"
               >新增</el-button>
             </el-col>
-            <el-col :span="1.5" v-if="configObj.flag === '广东'">
+            <el-col :span="1.5" v-if="configObj.flag === '广东' || configObj.flag === '浙江'">
               <el-button
                   type="primary"
                   plain

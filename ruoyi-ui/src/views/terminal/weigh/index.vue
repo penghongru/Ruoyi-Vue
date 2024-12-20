@@ -356,6 +356,10 @@ export default {
           this.postData.wasteSourceName = this.storageList[idx].facilityName
         }
       }
+      if (!this.postData.wasteSourceId) {
+        this.postData.wasteSourceId = 0
+        this.postData.wasteSourceName = '-'
+      }
       for (var idx in this.storageList) {
         if (this.postData.storageId === this.storageList[idx].id) {
           this.postData.storageName = this.storageList[idx].storageName
@@ -372,9 +376,6 @@ export default {
       this.postData.wasteId = this.type.id
       this.postData.wasteName = this.type.name
       this.postData.status = 1
-      this.postData.wasteSourceId = 0
-      this.postData.wasteSourceName = '-'
-      // this.postData.weight = 10
 
       this.submitDialog.isOpen = true
       this.submitDialog.isPost = true
