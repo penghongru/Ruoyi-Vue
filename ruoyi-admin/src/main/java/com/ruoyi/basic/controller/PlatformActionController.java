@@ -2,12 +2,10 @@ package com.ruoyi.basic.controller;
 
 import com.ruoyi.basic.service.PlatformActionService;
 import com.ruoyi.common.core.domain.AjaxResult;
+import com.ruoyi.system.mapper.SysUserMapper;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 
@@ -17,6 +15,14 @@ import javax.annotation.Resource;
 public class PlatformActionController {
     @Resource
     private PlatformActionService platformActionService;
+    @Resource
+    private SysUserMapper sysUserMapper;
+
+    @ApiOperation("获取所有用户名")
+    @GetMapping("/user/all")
+    public AjaxResult getAllUserName() {
+        return AjaxResult.success(sysUserMapper.getAllUserName());
+    }
 
     @ApiOperation("上报称重信息")
     @PostMapping("/weight/upload/{recordId}")
