@@ -189,8 +189,8 @@ public class PlatformActionService {
     }
 
     private Object ahPrintLabel(WarehouseRecord warehouseRecord) {
-        hnPlatformService.init();
-        return hnPlatformService.printLabel(warehouseRecord);
+        ahPlatformService.init();
+        return ahPlatformService.printLabel(warehouseRecord);
     }
 
     private Object hnPrintLabel(WarehouseRecord warehouseRecord) {

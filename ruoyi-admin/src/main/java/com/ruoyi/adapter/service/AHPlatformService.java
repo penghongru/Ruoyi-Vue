@@ -110,7 +110,8 @@ public class AHPlatformService {
     public String printLabel(WarehouseRecord warehouseRecord) {
         String uploadInfo = warehouseRecord.getUploadInfo();
         JSONObject val = JSONObject.parseObject(uploadInfo);
-        String packageCode = val.getString("packageCode");
+        JSONObject info = JSONObject.from(val.getJSONObject("data"));
+        String packageCode = info.getString("packageCode");
         HttpResponse<String> response = null;
         try {
             Map<String,String> body = new HashMap<>();
