@@ -54,7 +54,7 @@
             <if test="params.minAmount != null">and amount &gt;= cast(#{params.minAmount} as unsigned)</if>
             <if test="params.maxAmount != null">and amount &lt;= cast(#{params.maxAmount} as unsigned)</if>
         </where>
-        order by create_time desc
+        order by storage_date desc
     </select>
 
     <select id="selectGwFactoryDetailByStorageId" parameterType="Long" resultMap="GwFactoryDetailResult">
