@@ -523,8 +523,27 @@ export default {
 
       if (this.configObj.flag === '安徽') {
         labelPrint(id).then(response => {
-          this.printObj.data = response.data
-          this.getPrintImage()
+          response.data = JSON.parse(response.data)
+          response.data.data.weight = parseFloat(response.data.data.amount)
+          response.data.data.wasteName = response.data.data.chemName
+          response.data.data.uploadInfo = {}
+          response.data.data.uploadInfo.qrCode = response.data.data.qrCode
+          response.data.data.uploadInfo.szsbm = response.data.data.packageCode
+          response.data.data.createTime = response.data.data.produceTime
+
+          this.printObj.data = response.data.data
+
+          var waste = {}
+          waste.type = response.data.data.chemName
+          waste.bigNo = response.data.data.type
+          waste.littleNo = response.data.data.code
+          waste.pattern = response.data.data.pattern
+          waste.dangerFeature = response.data.data.dangerousSituation
+          waste.mainComponents = response.data.data.ingredient
+          waste.emergencyMeasure = response.data.data.harmfulComponents
+          waste.dangerous = response.data.data.safeMeasures
+          var image = generateImages(this.configObj.flag, this.printObj.printType, this.printObj.data, waste, this.configObj.content.enterprise, this.printObj.data.link + '/' + this.printObj.data.tel)
+          this.printObj.image = image
         })
       } else {
         getWarehouseRecord(id).then(response => {
@@ -535,12 +554,11 @@ export default {
     },
     getPrintImage () {
       try {
-
         var isIn = false
         for (var idx in this.wasteList) {
           if (this.wasteList[idx].id === this.printObj.data.wasteId) {
             isIn = true
-            var image = generateImages(this.printObj.printType, this.printObj.data, this.wasteList[idx], this.configObj.content.enterprise, this.user.nickName + '/' + this.user.phonenumber)
+            var image = generateImages(this.configObj.flag, this.printObj.printType, this.printObj.data, this.wasteList[idx], this.configObj.content.enterprise, this.user.nickName + '/' + this.user.phonenumber)
             this.printObj.image = image
           }
         }

@@ -29,17 +29,17 @@ export function mmToPx (mm) {
   return parseInt(mm * (dpi / 25.4))
 }
 
-export function generateImages (printType, data, waste, enterprise, user) {
+export function generateImages (flag, printType, data, waste, enterprise, user) {
   printType = '3'
-  // console.log(JSON.stringify(data))
-  if (!data.uploadInfo) {
-    throw new Error('数据未上报数据');
-    return
+  if (flag === '安徽') {
+    var uploadInfo = data.uploadInfo
+  } else {
+    if (!data.uploadInfo) {
+      throw new Error('数据未上报数据');
+      return
+    }
+    var uploadInfo = JSON.parse(data.uploadInfo)
   }
-  var uploadInfo = JSON.parse(data.uploadInfo)
-
-  console.log(uploadInfo);
-  // console.log(JSON.stringify(waste))
 
   const canvas = document.createElement('canvas');
   const qrCanvas = document.createElement('canvas');
@@ -76,10 +76,9 @@ export function generateImages (printType, data, waste, enterprise, user) {
   // decrypt.setPrivateKey(privateKey); // 设置私钥
   // console.log('decrypt： ', decrypt.decrypt(text))
 
-  console.log(uploadInfo)
   var qrCode = '{"ewmwb": "' + uploadInfo.ewmwb + '"}'
-  if (uploadInfo.data && uploadInfo.data.qrCode) {
-    qrCode = uploadInfo.data.qrCode
+  if (uploadInfo.qrCode) {
+    qrCode = uploadInfo.qrCode
   }
   QRCode.toCanvas(qrCanvas, qrCode, {
     width: canvas.width / 5,
@@ -106,25 +105,28 @@ export function generateImages (printType, data, waste, enterprise, user) {
   var dangerous2 = waste.dangerous.substr(27)
 
   var bk = mmToPx(10)
-  var h1 = bk + mmToPx(20.3)
-  var h2 = h1 + mmToPx(14.8)
-  var h3 = h2 + mmToPx(14.8)
-  var h4 = h3 + mmToPx(12.2)
-  var h5 = h4 + mmToPx(17.8)
-  var h6 = h5 + mmToPx(27)
-  var h7 = h6 + mmToPx(17.8)
-  var h8 = h7 + mmToPx(11.8)
-  var h9 = h8 + mmToPx(15)
-  var h10 = h9 + mmToPx(15)
-  var h11 = h10 + mmToPx(11.8)
+  var h1 = bk + mmToPx(21.3)
+  var h2 = h1 + mmToPx(15.8)
+  var h3 = h2 + mmToPx(15.8)
+  var h4 = h3 + mmToPx(13.2)
+  var h5 = h4 + mmToPx(18.8)
+  var h6 = h5 + mmToPx(28)
+  var h7 = h6 + mmToPx(18)
+  var h8 = h7 + mmToPx(12.5)
+  var h9 = h8 + mmToPx(16)
+  var h10 = h9 + mmToPx(16)
+  var h11 = h10 + mmToPx(12.8)
   var w1 = mmToPx(6) + mmToPx(28.3)
   var w2 = mmToPx(45)
   var w3 = mmToPx(25)
 
-  console.log(w1, h3)
+  console.log(uploadInfo)
   var numberNs = uploadInfo.szsbm
   if (uploadInfo.data && uploadInfo.data.packageCode) {
     numberNs = uploadInfo.data.packageCode
+  }
+  if (uploadInfo.info && uploadInfo.info.szsbm) {
+    numberNs = uploadInfo.info.szsbm
   }
 
   ctx.fillText(waste.type, w1, h1);
@@ -137,14 +139,17 @@ export function generateImages (printType, data, waste, enterprise, user) {
   ctx.fillText(emergencyMeasure2, bk, h5 + mmToPx(27) / 2);
   ctx.fillText(dangerous1, w1, h6);
   ctx.fillText(dangerous2, bk, h6 + mmToPx(17.8) / 2);
-  ctx.fillText(numberNs, mmToPx(45), h7);
-  ctx.fillText(enterprise, mmToPx(46.5), h8);
-  ctx.fillText(user, mmToPx(50), h9);
+  ctx.fillText(numberNs, mmToPx(46), h7);
+  ctx.fillText(enterprise, mmToPx(47.5), h8);
+  ctx.fillText(user, mmToPx(48), h9);
   ctx.fillText(data.createTime, w1, h10);
   ctx.fillText(data.weight + '吨', w1 + w2 + w3, h10);
 
   // waste.dangerFeature = '腐蚀,毒性,易燃,反应'
-  let arr = waste.dangerFeature.split(',')
+  var arr = []
+  if (waste.dangerFeature) {
+    arr = waste.dangerFeature.split(',')
+  }
 
   // 设置线条样式
   ctx.lineWidth = 3; // 设置线条宽度
