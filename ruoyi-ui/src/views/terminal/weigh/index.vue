@@ -351,6 +351,8 @@ export default {
         this.$message.error('请选择贮存库');
         return false
       }
+      this.postData.wasteSourceId = 0
+      this.postData.wasteSourceName = '-'
       for (var idx in this.sourceList) {
         if (this.postData.wasteSourceId === this.sourceList[idx].id) {
           this.postData.wasteSourceName = this.storageList[idx].facilityName
@@ -372,9 +374,6 @@ export default {
       this.postData.wasteId = this.type.id
       this.postData.wasteName = this.type.name
       this.postData.status = 1
-      this.postData.wasteSourceId = 0
-      this.postData.wasteSourceName = '-'
-      // this.postData.weight = 10
 
       this.submitDialog.isOpen = true
       this.submitDialog.isPost = true
