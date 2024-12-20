@@ -50,13 +50,13 @@
       <div>
         <el-table v-loading="loading" :data="wasteList" @selection-change="handleSelectionChange" @row-click="onRowClick" :height="cardHeight">
           <el-table-column type="selection" width="55" align="center" />
-          <el-table-column label="平台" width="90" align="center" prop="flag" />
-          <el-table-column label="废物类别" align="center" prop="bigNo" />
+          <!-- <el-table-column label="平台" width="90" align="center" prop="flag" /> -->
+          <el-table-column label="废物类别" align="center" prop="bigNo" v-if="configObj.flag !== '安徽'" />
           <el-table-column label="废物代码" align="center" prop="littleNo" />
           <el-table-column label="废物名称" align="center" prop="name" />
           <el-table-column label="危废类型" align="center" prop="type" />
-          <el-table-column label="废物形态" align="center" prop="pattern" />
-          <el-table-column label="危险特性" align="center" prop="dangerFeature" />
+          <el-table-column label="废物形态" align="center" prop="pattern" v-if="configObj.flag === '安徽'" />
+          <el-table-column label="危险特性" align="center" prop="dangerFeature" v-if="configObj.flag !== '安徽'" />
           <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
             <template slot-scope="scope">
               <el-button
@@ -106,9 +106,9 @@
                 <el-input v-model="form.containerNo" placeholder="请输入容器编码" />
               </el-form-item>
             </el-col> -->
-            <el-col :span="8">
+            <el-col :span="12">
               <el-form-item label="容器类型" prop="containerType">
-                <el-select v-model="form.containerType" placeholder="请输入容器编码">
+                <el-select v-model="form.containerType" placeholder="请选择容器编码">
                   <el-option value="0" label="槽罐">槽罐</el-option>
                   <el-option value="1" label="装袋">装袋</el-option>
                   <el-option value="2" label="装桶">装桶</el-option>
@@ -116,9 +116,9 @@
                 </el-select>
               </el-form-item>
             </el-col>
-            <el-col :span="8">
+            <el-col :span="12">
               <el-form-item label="容器材质" prop="containerMaterial">
-                <el-select v-model="form.containerMaterial" placeholder="请输入容器材质">
+                <el-select v-model="form.containerMaterial" placeholder="请选择容器材质">
                   <el-option value="1" label="金属">金属</el-option>
                   <el-option value="2" label="塑料">塑料</el-option>
                   <el-option value="3" label="复合材料">复合材料</el-option>
@@ -126,9 +126,9 @@
                 </el-select>
               </el-form-item>
             </el-col>
-            <el-col :span="8">
+            <el-col :span="12">
               <el-form-item label="容器容量" prop="containerSize">
-                <el-select v-model="form.containerSize" placeholder="请输入容器容量">
+                <el-select v-model="form.containerSize" placeholder="请选择容器容量">
                   <el-option value="1" label="≤25L">≤25L</el-option>
                   <el-option value="2" label="50L">50L</el-option>
                   <el-option value="3" label="200L">200L</el-option>
@@ -137,6 +137,18 @@
                 </el-select>
               </el-form-item>
             </el-col>
+
+            <el-col :span="12" v-if="configObj.flag === '浙江'">
+              <el-form-item label="形态" prop="pattern">
+                <el-select v-model="form.pattern" placeholder="请选择形态">
+                  <el-option value="SS" label="半固态">半固态</el-option>
+                  <el-option value="G" label="气态">气态</el-option>
+                  <el-option value="L" label="液态">液态</el-option>
+                  <el-option value="S" label="固态">固态</el-option>
+                </el-select>
+              </el-form-item>
+            </el-col>
+
             <el-col :span="12">
               <el-form-item label="产废设施编码" prop="productionNo">
                 <el-input v-model="form.productionNo" placeholder="请输入产废设施编码" />
@@ -291,6 +303,7 @@
   import { listWaste, getWaste, delWaste, addWaste, updateWaste } from "@/api/business/waste";
   import { listConfig } from "@/api/basic/config";
   import { imagePrint, cut } from '@/api/business/print'
+  import { currentConfig } from "@/api/basic/config"
 
   export default {
     name: "Waste",
@@ -355,16 +368,25 @@
         },
         // 表单参数
         form: {},
+        configObj: {},
         // 表单校验
         rules: {
         }
       };
     },
     created() {
+      this.getConfig()
       this.getConfigList();
       this.getList();
     },
     methods: {
+      getConfig() {
+        this.loading = true;
+        currentConfig().then(response => {
+          response.data.content = JSON.parse(response.data.content)
+          this.configObj = response.data;
+        });
+      },
 
       getConfigList() {
         this.loading = true;

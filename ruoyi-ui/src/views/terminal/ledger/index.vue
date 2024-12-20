@@ -314,6 +314,7 @@ import { getUserProfile } from "@/api/system/user"
 import { generateImages } from '@/utils/image'
 import axios from 'axios'
 import { getToken } from "@/utils/auth";
+import { labelPrint } from '@/api/platform/action'
 
 export default {
   name: "WarehouseRecord",
@@ -512,21 +513,28 @@ export default {
       getWarehouseRecord(id).then(response => {
         this.form = response.data;
         this.open = true;
-      });
+      })
     },
     clickPrint(row) {
       this.printObj.isOpen = true
       this.printObj.image = ''
       this.printObj.row = row
       const id = row.id || this.ids
-      getWarehouseRecord(id).then(response => {
-        this.printObj.data = response.data
-        this.getPrintImage()
-      });
+
+      if (this.configObj.flag === '安徽') {
+        labelPrint(id).then(response => {
+          this.printObj.data = response.data
+          this.getPrintImage()
+        })
+      } else {
+        getWarehouseRecord(id).then(response => {
+          this.printObj.data = response.data
+          this.getPrintImage()
+        })
+      }
     },
     getPrintImage () {
       try {
-        console.log(this.configObj.content)
 
         var isIn = false
         for (var idx in this.wasteList) {

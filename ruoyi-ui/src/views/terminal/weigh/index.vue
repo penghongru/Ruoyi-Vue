@@ -351,12 +351,14 @@ export default {
         this.$message.error('请选择贮存库');
         return false
       }
-      this.postData.wasteSourceId = 0
-      this.postData.wasteSourceName = '-'
       for (var idx in this.sourceList) {
         if (this.postData.wasteSourceId === this.sourceList[idx].id) {
           this.postData.wasteSourceName = this.storageList[idx].facilityName
         }
+      }
+      if (!this.postData.wasteSourceId) {
+        this.postData.wasteSourceId = 0
+        this.postData.wasteSourceName = '-'
       }
       for (var idx in this.storageList) {
         if (this.postData.storageId === this.storageList[idx].id) {

@@ -14,6 +14,11 @@
 
 
     <div class="right-menu">
+      <div style="color: #fff;">
+        当前平台：{{ configObj.flag }}
+        <el-button :loading="loading" @click="getConfig" icon="el-icon-refresh" circle size="mini" style="margin-left: 5px;"></el-button>
+      </div>
+
       <div class="navbar-time-box">
         {{ name }}
         <div style="font-size: 14px;">
@@ -68,6 +73,7 @@ import Screenfull from '@/components/Screenfull'
 import SizeSelect from '@/components/SizeSelect'
 import RuoYiGit from '@/components/RuoYi/Git'
 import RuoYiDoc from '@/components/RuoYi/Doc'
+import { currentConfig } from "@/api/basic/config"
 
 export default {
   components: {
@@ -105,13 +111,24 @@ export default {
   },
   data () {
     return {
-      nowTime: '22'
+      loading: false,
+      configObj: {},
+      nowTime: ''
     }
   },
   created() {
+    this.getConfig()
     this.runNowTime()
   },
   methods: {
+    getConfig() {
+      this.loading = true
+      currentConfig().then(response => {
+        this.loading = false
+        response.data.content = JSON.parse(response.data.content)
+        this.configObj = response.data;
+      });
+    },
     runNowTime () {
       var date = new Date();
       var year = date.getFullYear();

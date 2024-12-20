@@ -36,9 +36,8 @@
             >
               <svg-icon slot="prefix" icon-class="user" class="el-input__icon input-icon"/>
               <!-- <el-option value="admin">admin</el-option> -->
-              <el-option value="深圳比亚迪电子科技有限公司">深圳比亚迪电子科技有限公司</el-option>
-              <el-option value="比亚迪半导体股份有限公司">比亚迪半导体股份有限公司</el-option>
-              <el-option value="比亚迪股份有限公司">比亚迪股份有限公司</el-option>
+              <el-option value="蚌埠弗迪电池有限公司">蚌埠弗迪电池有限公司</el-option>
+              <el-option value="无为弗迪电池有限公司">无为弗迪电池有限公司</el-option>
             </el-select>
             <a @click="setType('input')" style="font-size: 12px; margin-left: 10px; width: 90px;">其他账号</a>
           </div>
