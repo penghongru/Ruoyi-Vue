@@ -471,7 +471,7 @@ public class GDPlatformService {
             body.put("wlxz", waste.getPattern());
             body.put("cssj", DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss", warehouseRecord.getCreateTime()));
             body.put("csl", warehouseRecord.getWeight().toString());
-            body.put("jldw", RS485Util.getCurrentUnit());
+            body.put("jldw", "吨");
             body.put("csssbm", waste.getProductionNo());
             body.put("scssmc", waste.getProductionName());
             body.put("rqbzlx", waste.getContainerType());
