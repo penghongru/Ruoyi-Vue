@@ -7,3 +7,10 @@ export function labelPrint (recordId) {
     method: 'post'
   })
 }
+
+export function userAll (recordId) {
+  return request({
+    url: '/platform/action/user/all',
+    method: 'get'
+  })
+}

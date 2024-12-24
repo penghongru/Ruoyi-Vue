@@ -36,8 +36,7 @@
             >
               <svg-icon slot="prefix" icon-class="user" class="el-input__icon input-icon"/>
               <!-- <el-option value="admin">admin</el-option> -->
-              <el-option value="蚌埠弗迪电池有限公司">蚌埠弗迪电池有限公司</el-option>
-              <el-option value="无为弗迪电池有限公司">无为弗迪电池有限公司</el-option>
+              <el-option :value="user" v-for="user in userList">{{ user }}</el-option>
             </el-select>
             <a @click="setType('input')" style="font-size: 12px; margin-left: 10px; width: 90px;">其他账号</a>
           </div>
@@ -94,6 +93,7 @@
 
 <script>
 import {getCodeImg} from "@/api/login";
+import {userAll} from "@/api/platform/action";
 import Cookies from "js-cookie";
 import {decrypt, encrypt} from '@/utils/jsencrypt'
 import {getTenantEnable} from "@/api/system/config";
@@ -130,7 +130,8 @@ export default {
       // 注册开关
       register: false,
       redirect: undefined,
-      tenantEnable: false
+      tenantEnable: false,
+      userList: []
     };
   },
   watch: {
@@ -142,11 +143,21 @@ export default {
     }
   },
   created() {
+    this.userAll()
     this.getTenantConfig();
     this.getCode();
     // this.getCookie();
   },
   methods: {
+    userAll () {
+      userAll().then(res => {
+        for (var idx in res.data) {
+          if (res.data[idx] !== 'admin' && res.data[idx] !== 'test') {
+            this.userList.push(res.data[idx])
+          }
+        }
+      })
+    },
     setType (type) {
       this.type = type
     },
