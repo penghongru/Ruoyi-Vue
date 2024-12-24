@@ -563,7 +563,7 @@ public class GDPlatformService {
             uploadInfo.put("rkWasteSid", JSONObject.parseObject(response.getBody()).getJSONObject("info").getString("sid"));
             warehouseRecord.setUploadInfo(JSONObject.toJSONString(uploadInfo));
         } catch (Exception e) {
-            throw new ServiceException("省平台危险废物入库失败");
+            throw new ServiceException(e.getMessage());
         }
     }
 
