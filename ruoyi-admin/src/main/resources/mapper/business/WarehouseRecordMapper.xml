@@ -64,9 +64,9 @@
     <select id="realTimeStorage" resultType="java.util.Map">
         select waste_id,
                waste_name,
-               sum(weight) - ifnull((select sum(hw_outbound_record.weight) from hw_outbound_record where hw_warehouse_record.waste_id = hw_outbound_record.waste_id),0) as weight
+               round(sum(weight) - ifnull((select sum(hw_outbound_record.weight) from hw_outbound_record where hw_warehouse_record.waste_id = hw_outbound_record.waste_id),0),6) as weight
         from hw_warehouse_record
-        where type = '0' and status = '0'
+        where type = '0' and status = '0' and platform_config_id = #{currentPlatformId}
         group by waste_id,waste_name
     </select>
     <select id="sumGenerate" resultType="java.util.Map">

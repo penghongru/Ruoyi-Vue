@@ -292,6 +292,7 @@ public class JZPlatformService {
         body.put("bciName", bciName);
         body.put("tpwUserName", tpwUserName);
         body.put("bciOpenId", bciOpenId);
+        LOGGER.info("获取 enter 参数: {}", body);
         Map<String, String> headers = generateHeader(body);
         Unirest.setTimeouts(0, 0);
         HttpResponse<String> response = null;
@@ -309,7 +310,7 @@ public class JZPlatformService {
     public synchronized String getBciId() {
         if (StringUtils.isEmpty(bciId)) {
             String result = getEnter();
-            LOGGER.info("获取bciId: {}", result);
+            LOGGER.info("获取enter: {}", result);
             JSONObject jsonObject = JSONObject.parseObject(result);
             JSONObject data = jsonObject.getJSONObject("data");
             if (data == null) {

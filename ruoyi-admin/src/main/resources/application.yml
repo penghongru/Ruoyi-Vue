@@ -53,15 +53,15 @@ spring:
     driverClassName: com.mysql.cj.jdbc.Driver
     druid:
       # 主库数据源
-      master:
-        url: jdbc:mysql://47.107.230.14:3306/hazardous-waste?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
-        username: hazardous-waste
-        password: WxTHXJBkdSHrWRFP
-      # 主库数据源
 #      master:
-#        url: jdbc:mysql://47.107.230.14:3306/hazardous-waste-bak?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
-#        username: hazardous-waste-bak
-#        password: mZLP5tyk78Ptfn8m
+#        url: jdbc:mysql://47.107.230.14:3306/hazardous-waste?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
+#        username: hazardous-waste
+#        password: WxTHXJBkdSHrWRFP
+      # 主库数据源
+      master:
+        url: jdbc:mysql://47.107.230.14:3306/hazardous-waste-bak?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
+        username: hazardous-waste-bak
+        password: mZLP5tyk78Ptfn8m
       # 从库数据源
       slave:
         # 从数据源开关/默认关闭

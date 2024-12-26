@@ -24,7 +24,7 @@ public class DashboardService {
 
 
     public List<Map<String, Object>> realtimeStorage() {
-        return warehouseRecordService.realTimeStorage();
+        return warehouseRecordService.realTimeStorage(platformConfigService.getCurrentPlatformId());
     }
 
     public Map<String, Object> chartData(String timeType) throws ParseException {

@@ -138,8 +138,8 @@ public class WarehouseRecordServiceImpl implements IWarehouseRecordService {
     }
 
     @Override
-    public List<Map<String, Object>> realTimeStorage() {
-        return warehouseRecordMapper.realTimeStorage();
+    public List<Map<String, Object>> realTimeStorage(Long currentPlatformId) {
+        return warehouseRecordMapper.realTimeStorage(currentPlatformId);
     }
 
     @Override
