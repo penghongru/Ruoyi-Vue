@@ -1,16 +1,15 @@
-package com.ruoyi.business.basic.mapper;
+package com.ruoyi.basic.service;
 
 import java.util.List;
-import com.ruoyi.business.basic.domain.HwPlatformConfig;
-import org.apache.ibatis.annotations.Param;
+import com.ruoyi.basic.domain.HwPlatformConfig;
 
 /**
- * 平台配置Mapper接口
+ * 平台配置Service接口
  *
  * @author hongru
  * @date 2024-09-23
  */
-public interface HwPlatformConfigMapper {
+public interface IHwPlatformConfigService {
     /**
      * 查询平台配置
      *
@@ -36,6 +35,14 @@ public interface HwPlatformConfigMapper {
     int insertHwPlatformConfig(HwPlatformConfig hwPlatformConfig);
 
     /**
+     * 批量新增平台配置
+     *
+     * @param hwPlatformConfigList 平台配置集合
+     * @return 结果
+     */
+    int insertHwPlatformConfigBatch(List<HwPlatformConfig> hwPlatformConfigList);
+
+    /**
      * 修改平台配置
      *
      * @param hwPlatformConfig 平台配置
@@ -44,22 +51,31 @@ public interface HwPlatformConfigMapper {
     int updateHwPlatformConfig(HwPlatformConfig hwPlatformConfig);
 
     /**
-     * 删除平台配置
+     * 批量修改平台配置
+     *
+     * @param hwPlatformConfigList 平台配置集合
+     * @return 结果
+     */
+    int updateHwPlatformConfigBatch(List<HwPlatformConfig> hwPlatformConfigList);
+
+    /**
+     * 批量删除平台配置
+     *
+     * @param ids 需要删除的平台配置主键集合
+     * @return 结果
+     */
+    int deleteHwPlatformConfigByIds(Long[] ids);
+
+    /**
+     * 删除平台配置信息
      *
      * @param id 平台配置主键
      * @return 结果
      */
     int deleteHwPlatformConfigById(Long id);
 
-    /**
-     * 批量删除平台配置
-     *
-     * @param ids 需要删除的数据主键集合
-     * @return 结果
-     */
-    int deleteHwPlatformConfigByIds(Long[] ids);
+    int selectDefaultPlatform(Long id);
 
-    int unDefaultAll();
-
-    HwPlatformConfig getDefaultPlatformConfig(@Param("userId") String userId);
+    HwPlatformConfig getDefaultPlatformConfig(String userId);
+    Long getCurrentPlatformId();
 }

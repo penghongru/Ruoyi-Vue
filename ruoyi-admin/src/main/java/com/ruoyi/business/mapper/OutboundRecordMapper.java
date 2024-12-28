@@ -1,11 +1,11 @@
 package com.ruoyi.business.mapper;
 
+import com.ruoyi.business.domain.OutboundRecord;
+import org.apache.ibatis.annotations.Param;
+
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
-
-import com.ruoyi.business.domain.OutboundRecord;
-import org.apache.ibatis.annotations.Param;
 
 /**
  * 出库记录Mapper接口
@@ -62,5 +62,5 @@ public interface OutboundRecordMapper {
      */
     int deleteOutboundRecordByIds(Long[] ids);
 
-    List<Map<String, Object>> sumOutBound(@Param("start") Date start, @Param("end") Date end);
+    List<Map<String, Object>> sumOutBound(@Param("start") Date start, @Param("end") Date end, @Param("platformConfigId") long platformConfigId);
 }

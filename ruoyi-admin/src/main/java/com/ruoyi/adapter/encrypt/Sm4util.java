@@ -6,9 +6,9 @@ import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import org.bouncycastle.pqc.math.linearalgebra.ByteUtils;
 import org.bouncycastle.util.encoders.Hex;
 
-import javax.crypto.Cipher;
-import javax.crypto.KeyGenerator;
+import javax.crypto.*;
 import javax.crypto.spec.SecretKeySpec;
+import java.io.UnsupportedEncodingException;
 import java.security.*;
 import java.util.Arrays;
 
@@ -39,7 +39,7 @@ public class Sm4util {
      * @return
      * @throws Exception
      */
-    private static Cipher generateEcbCipher(String algorithmName, int mode, byte[] key) throws Exception {
+    private static Cipher generateEcbCipher(String algorithmName, int mode, byte[] key) throws NoSuchPaddingException, NoSuchAlgorithmException, NoSuchProviderException, InvalidKeyException {
         Cipher cipher = Cipher.getInstance(algorithmName, BouncyCastleProvider.PROVIDER_NAME);
         Key sm4Key = new SecretKeySpec(key, ALGORITHM_NAME);
         cipher.init(mode, sm4Key);
@@ -79,7 +79,7 @@ public class Sm4util {
      * @return 返回16进制的加密字符串
      * @throws Exception
      */
-    public static String encryptEcb(String hexKey, String paramStr) throws Exception {
+    public static String encryptEcb(String hexKey, String paramStr) throws UnsupportedEncodingException, NoSuchPaddingException, IllegalBlockSizeException, NoSuchAlgorithmException, BadPaddingException, NoSuchProviderException, InvalidKeyException {
         String cipherText = "";
         // 16进制字符串-->byte[]
         byte[] keyData = ByteUtils.fromHexString(hexKey);
@@ -99,7 +99,7 @@ public class Sm4util {
      * @return
      * @throws Exception
      */
-    public static byte[] encrypt_Ecb_Padding(byte[] key, byte[] data) throws Exception {
+    public static byte[] encrypt_Ecb_Padding(byte[] key, byte[] data) throws NoSuchPaddingException, NoSuchAlgorithmException, NoSuchProviderException, InvalidKeyException, IllegalBlockSizeException, BadPaddingException {
         Cipher cipher = generateEcbCipher(ALGORITHM_NAME_ECB_PADDING, Cipher.ENCRYPT_MODE, key);//声称Ecb暗号,通过第二个参数判断加密还是解密
         return cipher.doFinal(data);
     }

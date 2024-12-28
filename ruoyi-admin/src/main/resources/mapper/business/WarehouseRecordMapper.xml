@@ -6,6 +6,7 @@
 
     <resultMap type="WarehouseRecord" id="WarehouseRecordResult">
         <result property="id"    column="id"    />
+        <result property="platformConfigId"    column="platform_config_id"    />
         <result property="wasteId"    column="waste_id"    />
         <result property="wasteName"    column="waste_name"    />
         <result property="storageId"    column="storage_id"    />
@@ -28,12 +29,13 @@
     </resultMap>
 
     <sql id="selectWarehouseRecordVo">
-        select id, waste_id, waste_name, storage_id, storage_name, waste_source_id, waste_source_name, generate_date, print_type, type, status, unit, weight, upload_info, dept_part_id, package_count, create_by, create_time, update_by, update_time from hw_warehouse_record
+        select id, platform_config_id, waste_id, waste_name, storage_id, storage_name, waste_source_id, waste_source_name, generate_date, print_type, type, status, unit, weight, upload_info, dept_part_id, package_count, create_by, create_time, update_by, update_time from hw_warehouse_record
     </sql>
 
     <select id="selectWarehouseRecordList" parameterType="WarehouseRecord" resultMap="WarehouseRecordResult">
         <include refid="selectWarehouseRecordVo"/>
         <where>
+            <if test="platformConfigId != null "> and platform_config_id = #{platformConfigId}</if>
             <if test="wasteId != null "> and waste_id = #{wasteId}</if>
             <if test="wasteName != null  and wasteName != ''"> and waste_name like concat('%', #{wasteName}, '%')</if>
             <if test="storageId != null "> and storage_id = #{storageId}</if>
@@ -47,9 +49,10 @@
             <if test="status != null  and status != ''"> and status = #{status}</if>
             <if test="unit != null  and unit != ''"> and unit = #{unit}</if>
             <if test="weight != null "> and weight = #{weight}</if>
-            <if test="uploadInfo != null  and uploadInfo != ''"> and upload_info = #{uploadInfo}</if>
+            <if test="uploadInfo != null  and uploadInfo != ''"> and upload_info like concat('%', #{uploadInfo}, '%')</if>
             <if test="deptPartId != null  and deptPartId != ''"> and dept_part_id = #{deptPartId}</if>
             <if test="packageCount != null "> and package_count = #{packageCount}</if>
+            <if test="createBy != null  and createBy != ''"> and create_by = #{createBy}</if>
         </where>
         order by create_time desc
     </select>
@@ -64,7 +67,7 @@
                sum(weight) - ifnull((select sum(hw_outbound_record.weight) from hw_outbound_record where hw_warehouse_record.waste_id = hw_outbound_record.waste_id),0) as weight
         from hw_warehouse_record
         where type = '0' and status = '0'
-        group by waste_id
+        group by waste_id,waste_name
     </select>
     <select id="sumGenerate" resultType="java.util.Map">
         select waste_id,
@@ -72,18 +75,20 @@
                sum(weight) as weight
         from hw_warehouse_record
         where type = '0'
+          and platform_config_id = #{platformConfigId}
           and create_time &gt;= #{start}
           and create_time &lt;= #{end}
-        group by waste_id
+        group by waste_id,waste_name
     </select>
     <select id="sumWarehouse" resultType="java.util.Map">
         select waste_id,
                waste_name,
                sum(weight) as weight
         from hw_warehouse_record
-        where create_time &gt;= #{start}
+        where platform_config_id = #{platformConfigId}
+          and create_time &gt;= #{start}
           and create_time &lt;= #{end}
-        group by waste_id
+        group by waste_id,waste_name
     </select>
     <select id="sumStorage" resultType="java.util.Map">
         select waste_id,
@@ -92,14 +97,16 @@
         from hw_warehouse_record
         where type = '0'
           and status = '0'
+          and platform_config_id = #{platformConfigId}
           and create_time &gt;= #{start}
           and create_time &lt;= #{end}
-        group by waste_id
+        group by waste_id,waste_name
     </select>
 
     <insert id="insertWarehouseRecord" parameterType="WarehouseRecord" useGeneratedKeys="true" keyProperty="id">
         insert into hw_warehouse_record
         <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="platformConfigId != null">platform_config_id,</if>
             <if test="wasteId != null">waste_id,</if>
             <if test="wasteName != null and wasteName != ''">waste_name,</if>
             <if test="storageId != null">storage_id,</if>
@@ -121,6 +128,7 @@
             <if test="updateTime != null">update_time,</if>
         </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="platformConfigId != null">#{platformConfigId},</if>
             <if test="wasteId != null">#{wasteId},</if>
             <if test="wasteName != null and wasteName != ''">#{wasteName},</if>
             <if test="storageId != null">#{storageId},</if>
@@ -146,6 +154,7 @@
     <update id="updateWarehouseRecord" parameterType="WarehouseRecord">
         update hw_warehouse_record
         <trim prefix="SET" suffixOverrides=",">
+            <if test="platformConfigId != null">platform_config_id = #{platformConfigId},</if>
             <if test="wasteId != null">waste_id = #{wasteId},</if>
             <if test="wasteName != null and wasteName != ''">waste_name = #{wasteName},</if>
             <if test="storageId != null">storage_id = #{storageId},</if>

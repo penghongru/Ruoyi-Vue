@@ -11,7 +11,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 贮存对象 hw_storage
  *
  * @author hongru
- * @date 2024-10-08
+ * @date 2024-11-30
  */
 @ApiModel(value = "贮存")
 public class Storage extends BaseEntity {
@@ -19,6 +19,10 @@ public class Storage extends BaseEntity {
 
     @ApiModelProperty(value = "编号")
     private Long id;
+
+    @Excel(name = "平台id")
+    @ApiModelProperty(value = "平台id")
+    private Long platformConfigId;
 
     @Excel(name = "贮存标识-浙江,江西,湖南,安徽平台")
     @ApiModelProperty(value = "贮存标识-浙江,江西,湖南,安徽平台")
@@ -86,6 +90,13 @@ public class Storage extends BaseEntity {
 
     public Long getId() {
         return id;
+    }
+    public void setPlatformConfigId(Long platformConfigId) {
+        this.platformConfigId = platformConfigId;
+    }
+
+    public Long getPlatformConfigId() {
+        return platformConfigId;
     }
     public void setPlatformId(String platformId) {
         this.platformId = platformId;
@@ -197,6 +208,7 @@ public class Storage extends BaseEntity {
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
                 .append("id", getId())
+                .append("platformConfigId", getPlatformConfigId())
                 .append("platformId", getPlatformId())
                 .append("storageName", getStorageName())
                 .append("storageType", getStorageType())

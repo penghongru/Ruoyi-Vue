@@ -6,8 +6,8 @@ import com.mashape.unirest.http.HttpResponse;
 import com.mashape.unirest.http.Unirest;
 import com.mashape.unirest.http.exceptions.UnirestException;
 import com.ruoyi.adapter.encrypt.TestEncrypt;
-import com.ruoyi.business.basic.domain.HwPlatformConfig;
-import com.ruoyi.business.basic.service.IHwPlatformConfigService;
+import com.ruoyi.basic.domain.HwPlatformConfig;
+import com.ruoyi.basic.service.IHwPlatformConfigService;
 import com.ruoyi.business.domain.Storage;
 import com.ruoyi.business.domain.WarehouseRecord;
 import com.ruoyi.business.domain.Waste;
@@ -17,6 +17,7 @@ import com.ruoyi.business.service.IWasteService;
 import com.ruoyi.business.service.IWasteSourceService;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.SecurityUtils;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Service;
 
@@ -109,7 +110,8 @@ public class AHPlatformService {
     public String printLabel(WarehouseRecord warehouseRecord) {
         String uploadInfo = warehouseRecord.getUploadInfo();
         JSONObject val = JSONObject.parseObject(uploadInfo);
-        String packageCode = val.getString("packageCode");
+        JSONObject info = JSONObject.from(val.getJSONObject("data"));
+        String packageCode = info.getString("packageCode");
         HttpResponse<String> response = null;
         try {
             Map<String,String> body = new HashMap<>();
@@ -182,6 +184,7 @@ public class AHPlatformService {
                     .put("wasteId",waste.getPlatformId())
                     .put("productFacilityId",wasteSource.getPlatformId())
                     .put("quantity",warehouseRecord.getWeight().toString())
+//                    .put("quantity","0.01")
                     .put("unit",warehouseRecord.getUnit())
                     .put("produceDate", DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss",warehouseRecord.getGenerateDate()))
                     .put("remark","称重入库")
@@ -197,12 +200,8 @@ public class AHPlatformService {
         }
     }
 
-
-
-
-    @PostConstruct
     public void init() {
-        HwPlatformConfig hwPlatformConfig = hwPlatformConfigService.selectHwPlatformConfigById(4L);
+        HwPlatformConfig hwPlatformConfig = hwPlatformConfigService.getDefaultPlatformConfig(SecurityUtils.getUserId().toString());
         JSONObject jsonObject = JSONObject.parseObject(hwPlatformConfig.getContent());
         token = jsonObject.getString("token");
         entId = jsonObject.getString("entId");

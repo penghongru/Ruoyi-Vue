@@ -1,4 +1,4 @@
-package com.ruoyi.business.basic.domain;
+package com.ruoyi.basic.domain;
 
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;

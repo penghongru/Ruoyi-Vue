@@ -1,5 +1,7 @@
 package com.ruoyi.business.service.impl;
 
+import com.ruoyi.basic.service.IHwPlatformConfigService;
+import com.ruoyi.basic.service.PlatformActionService;
 import com.ruoyi.business.domain.OutboundRecord;
 import com.ruoyi.business.domain.WarehouseRecord;
 import com.ruoyi.business.domain.WarehouseRecordWrapper;
@@ -27,6 +29,10 @@ public class WarehouseRecordServiceImpl implements IWarehouseRecordService {
     private WarehouseRecordMapper warehouseRecordMapper;
     @Resource
     private OutboundRecordMapper outboundRecordMapper;
+    @Resource
+    private PlatformActionService platformActionService;
+    @Resource
+    private IHwPlatformConfigService platformConfigService;
 
     /**
      * 查询入库记录
@@ -61,9 +67,25 @@ public class WarehouseRecordServiceImpl implements IWarehouseRecordService {
      * @param warehouseRecord 入库记录
      * @return 结果
      */
+    @Transactional
     @Override
     public int insertWarehouseRecord(WarehouseRecord warehouseRecord) {
-        return warehouseRecordMapper.insertWarehouseRecord(warehouseRecord);
+        warehouseRecord.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
+        int row = warehouseRecordMapper.insertWarehouseRecord(warehouseRecord);
+        if (row == 1 && "0".equals(warehouseRecord.getType())) {
+            platformActionService.uploadWeightInfo(warehouseRecord.getId());
+        }
+        return row;
+    }
+    @Transactional
+    @Override
+    public WarehouseRecord insertWarehouseRecordAndReturn(WarehouseRecord warehouseRecord) {
+        warehouseRecord.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
+        int row = warehouseRecordMapper.insertWarehouseRecord(warehouseRecord);
+        if (row == 1 && "0".equals(warehouseRecord.getType())) {
+            platformActionService.uploadWeightInfo(warehouseRecord.getId());
+        }
+        return warehouseRecord;
     }
 
     @Transactional
@@ -121,17 +143,18 @@ public class WarehouseRecordServiceImpl implements IWarehouseRecordService {
     }
 
     @Override
-    public List<Map<String, Object>> sumGenerate(Date start, Date end) {
-        return warehouseRecordMapper.sumGenerate(start, end);
+    public List<Map<String, Object>> sumGenerate(Date start, Date end, long platformConfigId) {
+        return warehouseRecordMapper.sumGenerate(start, end, platformConfigId);
     }
 
     @Override
-    public List<Map<String, Object>> sumWarehouse(Date start, Date end) {
-        return warehouseRecordMapper.sumWarehouse(start, end);
+    public List<Map<String, Object>> sumWarehouse(Date start, Date end, long platformConfigId) {
+        return warehouseRecordMapper.sumWarehouse(start, end, platformConfigId);
     }
 
     @Override
-    public List<Map<String, Object>> sumStorage(Date start, Date end) {
-        return warehouseRecordMapper.sumStorage(start, end);
+    public List<Map<String, Object>> sumStorage(Date start, Date end, long platformConfigId) {
+        return warehouseRecordMapper.sumStorage(start, end, platformConfigId);
     }
+
 }

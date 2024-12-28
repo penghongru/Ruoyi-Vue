@@ -11,7 +11,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 危废对象 hw_waste
  *
  * @author hongru
- * @date 2024-10-11
+ * @date 2024-11-30
  */
 @ApiModel(value = "危废")
 public class Waste extends BaseEntity {
@@ -19,6 +19,10 @@ public class Waste extends BaseEntity {
 
     @ApiModelProperty(value = "编号")
     private Long id;
+
+    @Excel(name = "平台id")
+    @ApiModelProperty(value = "平台id")
+    private Long platformConfigId;
 
     @Excel(name = "产废设施id-江西,湖南,安徽平台")
     @ApiModelProperty(value = "产废设施id-江西,湖南,安徽平台")
@@ -76,6 +80,18 @@ public class Waste extends BaseEntity {
     @ApiModelProperty(value = "注意事项-江西,湖南,安徽平台")
     private String emergencyMeasure;
 
+    @Excel(name = "产生设施编码")
+    @ApiModelProperty(value = "产生设施编码")
+    private String productionNo;
+
+    @Excel(name = "产生设施名称")
+    @ApiModelProperty(value = "产生设施名称")
+    private String productionName;
+
+    @Excel(name = "容器编码")
+    @ApiModelProperty(value = "容器编码")
+    private String containerNo;
+
     @Excel(name = "容器类型-江西,湖南,安徽平台")
     @ApiModelProperty(value = "容器类型-江西,湖南,安徽平台")
     private String containerType;
@@ -96,12 +112,23 @@ public class Waste extends BaseEntity {
     @ApiModelProperty(value = "平台数据")
     private String platformInfo;
 
+    @Excel(name = "是否可用")
+    @ApiModelProperty(value = "是否可用")
+    private String available;
+
     public void setId(Long id) {
         this.id = id;
     }
 
     public Long getId() {
         return id;
+    }
+    public void setPlatformConfigId(Long platformConfigId) {
+        this.platformConfigId = platformConfigId;
+    }
+
+    public Long getPlatformConfigId() {
+        return platformConfigId;
     }
     public void setPlatformId(String platformId) {
         this.platformId = platformId;
@@ -201,6 +228,27 @@ public class Waste extends BaseEntity {
     public String getEmergencyMeasure() {
         return emergencyMeasure;
     }
+    public void setProductionNo(String productionNo) {
+        this.productionNo = productionNo;
+    }
+
+    public String getProductionNo() {
+        return productionNo;
+    }
+    public void setProductionName(String productionName) {
+        this.productionName = productionName;
+    }
+
+    public String getProductionName() {
+        return productionName;
+    }
+    public void setContainerNo(String containerNo) {
+        this.containerNo = containerNo;
+    }
+
+    public String getContainerNo() {
+        return containerNo;
+    }
     public void setContainerType(String containerType) {
         this.containerType = containerType;
     }
@@ -236,11 +284,19 @@ public class Waste extends BaseEntity {
     public String getPlatformInfo() {
         return platformInfo;
     }
+    public void setAvailable(String available) {
+        this.available = available;
+    }
+
+    public String getAvailable() {
+        return available;
+    }
 
     @Override
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
                 .append("id", getId())
+                .append("platformConfigId", getPlatformConfigId())
                 .append("platformId", getPlatformId())
                 .append("name", getName())
                 .append("bigNo", getBigNo())
@@ -255,11 +311,15 @@ public class Waste extends BaseEntity {
                 .append("mainComponents", getMainComponents())
                 .append("dangerSituation", getDangerSituation())
                 .append("emergencyMeasure", getEmergencyMeasure())
+                .append("productionNo", getProductionNo())
+                .append("productionName", getProductionName())
+                .append("containerNo", getContainerNo())
                 .append("containerType", getContainerType())
                 .append("containerMaterial", getContainerMaterial())
                 .append("containerSize", getContainerSize())
                 .append("flag", getFlag())
                 .append("platformInfo", getPlatformInfo())
+                .append("available", getAvailable())
                 .append("createBy", getCreateBy())
                 .append("createTime", getCreateTime())
                 .append("updateBy", getUpdateBy())

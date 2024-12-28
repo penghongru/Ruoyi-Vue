@@ -1,22 +1,17 @@
-package com.ruoyi.business.basic.service;
+package com.ruoyi.basic.service;
 
 import com.ruoyi.adapter.service.*;
-import com.ruoyi.business.basic.domain.HwPlatformConfig;
+import com.ruoyi.basic.domain.HwPlatformConfig;
+import com.ruoyi.business.domain.OutboundRecord;
 import com.ruoyi.business.domain.WarehouseRecord;
+import com.ruoyi.business.domain.WarehouseRecordWrapper;
+import com.ruoyi.business.service.IOutboundRecordService;
 import com.ruoyi.business.service.IWarehouseRecordService;
-import com.ruoyi.common.core.domain.entity.SysDept;
-import com.ruoyi.common.core.domain.entity.SysUser;
-import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.SecurityUtils;
-import com.ruoyi.system.service.ISysDeptService;
-import com.ruoyi.system.service.ISysUserService;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
 
 @Service
 public class PlatformActionService {
@@ -25,6 +20,8 @@ public class PlatformActionService {
     private IHwPlatformConfigService platformConfigService;
     @Resource
     private IWarehouseRecordService warehouseRecordService;
+    @Resource
+    private IOutboundRecordService outboundRecordService;
     @Resource
     private JZPlatformService jzPlatformService;
     @Resource
@@ -62,30 +59,35 @@ public class PlatformActionService {
     }
 
     private String uploadAHWeightInfo(WarehouseRecord warehouseRecord) {
+        ahPlatformService.init();
         ahPlatformService.reportWeight(warehouseRecord);
         warehouseRecordService.updateWarehouseRecord(warehouseRecord);
         return "success";
     }
 
     private String uploadHNWeightInfo(WarehouseRecord warehouseRecord) {
+        hnPlatformService.init();
         hnPlatformService.reportWeight(warehouseRecord);
         warehouseRecordService.updateWarehouseRecord(warehouseRecord);
         return "success";
     }
 
     private String uploadJXWeightInfo(WarehouseRecord warehouseRecord) {
+        jxPlatformService.init();
         jxPlatformService.reportWeight(warehouseRecord);
         warehouseRecordService.updateWarehouseRecord(warehouseRecord);
         return "success";
     }
 
     private String uploadGDWeightInfo(WarehouseRecord warehouseRecord) {
+        gdPlatformService.init();
         gdPlatformService.wasteCreate(warehouseRecord);
         warehouseRecordService.updateWarehouseRecord(warehouseRecord);
         return "success";
     }
 
     private String uploadJZWeightInfo(WarehouseRecord warehouseRecord) {
+        jzPlatformService.init();
         jzPlatformService.weightReport(warehouseRecord);
         warehouseRecordService.updateWarehouseRecord(warehouseRecord);
         return "success";
@@ -117,21 +119,25 @@ public class PlatformActionService {
     }
 
     private String cancelAHWeightInfo(WarehouseRecord warehouseRecord) {
+        ahPlatformService.init();
         ahPlatformService.cancelWeight(warehouseRecord);
         return "success";
     }
 
     private String cancelHNWeightInfo(WarehouseRecord warehouseRecord) {
+        hnPlatformService.init();
         hnPlatformService.cancelWeight(warehouseRecord);
         return "success";
     }
 
     private String cancelJXWeightInfo(WarehouseRecord warehouseRecord) {
+        jxPlatformService.init();
         jxPlatformService.cancelWeight(warehouseRecord);
         return "success";
     }
 
     private String cancelJZWeightInfo(WarehouseRecord warehouseRecord) {
+        jzPlatformService.init();
         jzPlatformService.cancelWeight(warehouseRecord);
         return "success";
     }
@@ -183,19 +189,58 @@ public class PlatformActionService {
     }
 
     private Object ahPrintLabel(WarehouseRecord warehouseRecord) {
-        return hnPlatformService.printLabel(warehouseRecord);
+        ahPlatformService.init();
+        return ahPlatformService.printLabel(warehouseRecord);
     }
 
     private Object hnPrintLabel(WarehouseRecord warehouseRecord) {
+        hnPlatformService.init();
         return hnPlatformService.printLabel(warehouseRecord);
     }
 
     private Object jxPrintLabel(WarehouseRecord warehouseRecord) {
+        jxPlatformService.init();
         return jxPlatformService.printLabel(warehouseRecord);
     }
+
+
+    public Object outbound(Long outboundId) {
+        HwPlatformConfig currentConfig = getCurrentPlatformConfig();
+        if (currentConfig == null) {
+            throw new ServiceException("未配置当前省平台");
+        }
+        OutboundRecord outboundRecord = outboundRecordService.selectOutboundRecordById(outboundId);
+        if (outboundRecord == null) {
+            throw new ServiceException("当前出库记录不存在");
+        }
+        switch (currentConfig.getFlag()) {
+            case "浙江":
+                return null;
+            case "广东":
+                return gdOutBound(outboundId);
+            case "江西":
+                return null;
+            case "湖南":
+                return null;
+            case "安徽":
+                return null;
+            default:
+                throw new ServiceException("平台标识不正确");
+        }
+    }
+
+    private Object gdOutBound(Long outboundId) {
+        OutboundRecord outboundRecord = outboundRecordService.selectOutboundRecordById(outboundId);
+        WarehouseRecordWrapper warehouseRecord = warehouseRecordService.selectWarehouseRecordById(outboundRecord.getRecordId());
+        gdPlatformService.init();
+        return gdPlatformService.wasteOutbound(warehouseRecord, outboundRecord);
+    }
+
 
     private HwPlatformConfig getCurrentPlatformConfig() {
         return platformConfigService.getDefaultPlatformConfig(SecurityUtils.getUserId().toString());
     }
+
+
 
 }

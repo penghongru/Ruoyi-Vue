@@ -10,6 +10,9 @@ public class PrintImageBody {
     @ApiModelProperty("取值范围为   0 ≤ mode  ≤ 3, 48 ≤ mode  ≤ 51")
     private int mode;
 
+    @ApiModelProperty("打印纸大小: 0-100*100;1-150*150;2-200*200")
+    private String type = "2";
+
     public String getPath() {
         return path;
     }
@@ -24,5 +27,13 @@ public class PrintImageBody {
 
     public void setMode(int mode) {
         this.mode = mode;
+    }
+
+    public String getType() {
+        return type;
+    }
+
+    public void setType(String type) {
+        this.type = type;
     }
 }

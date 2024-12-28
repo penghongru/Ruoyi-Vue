@@ -11,7 +11,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 产废源对象 hw_waste_source
  *
  * @author hongru
- * @date 2024-10-08
+ * @date 2024-11-30
  */
 @ApiModel(value = "产废源")
 public class WasteSource extends BaseEntity {
@@ -19,6 +19,10 @@ public class WasteSource extends BaseEntity {
 
     @ApiModelProperty(value = "编号")
     private Long id;
+
+    @Excel(name = "平台id")
+    @ApiModelProperty(value = "平台id")
+    private Long platformConfigId;
 
     @Excel(name = "产废设施id-浙江,江西,湖南,安徽平台")
     @ApiModelProperty(value = "产废设施id-浙江,江西,湖南,安徽平台")
@@ -62,6 +66,13 @@ public class WasteSource extends BaseEntity {
 
     public Long getId() {
         return id;
+    }
+    public void setPlatformConfigId(Long platformConfigId) {
+        this.platformConfigId = platformConfigId;
+    }
+
+    public Long getPlatformConfigId() {
+        return platformConfigId;
     }
     public void setPlatformId(String platformId) {
         this.platformId = platformId;
@@ -131,6 +142,7 @@ public class WasteSource extends BaseEntity {
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
                 .append("id", getId())
+                .append("platformConfigId", getPlatformConfigId())
                 .append("platformId", getPlatformId())
                 .append("facilityName", getFacilityName())
                 .append("facilityCode", getFacilityCode())

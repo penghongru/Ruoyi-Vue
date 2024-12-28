@@ -2,7 +2,7 @@
 <!DOCTYPE mapper
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.ruoyi.business.basic.mapper.HwPlatformConfigMapper">
+<mapper namespace="com.ruoyi.basic.mapper.HwPlatformConfigMapper">
 
     <resultMap type="HwPlatformConfig" id="HwPlatformConfigResult">
         <result property="id"    column="id"    />
@@ -38,6 +38,7 @@
     <select id="getDefaultPlatformConfig"  resultMap="HwPlatformConfigResult">
         <include refid="selectHwPlatformConfigVo"/>
         where find_in_set(#{userId},user_id) > 0
+        limit 1
     </select>
 
     <insert id="insertHwPlatformConfig" parameterType="HwPlatformConfig" useGeneratedKeys="true" keyProperty="id">

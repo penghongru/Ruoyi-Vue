@@ -1,14 +1,17 @@
-package com.ruoyi.business.basic.service.impl;
+package com.ruoyi.basic.service.impl;
 
-import java.util.List;
-import org.springframework.stereotype.Service;
+import com.google.common.collect.Sets;
+import com.ruoyi.basic.domain.HwPlatformConfig;
+import com.ruoyi.basic.mapper.HwPlatformConfigMapper;
+import com.ruoyi.basic.service.IHwPlatformConfigService;
+import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StreamUtil;
-import com.ruoyi.business.basic.mapper.HwPlatformConfigMapper;
-import com.ruoyi.business.basic.domain.HwPlatformConfig;
-import com.ruoyi.business.basic.service.IHwPlatformConfigService;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import org.springframework.transaction.annotation.Transactional;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * 平台配置Service业务层处理
@@ -43,14 +46,36 @@ public class HwPlatformConfigServiceImpl implements IHwPlatformConfigService {
         return hwPlatformConfigMapper.selectHwPlatformConfigList(hwPlatformConfig);
     }
 
+
+    @Transactional
+    public void keepUserOnlyOnePlatform(HwPlatformConfig hwPlatformConfig) {
+        Set<String> userIds = Optional.of(Sets.newHashSet(hwPlatformConfig.getUserId().split(","))).orElse(new HashSet<>());
+        List<HwPlatformConfig> otherConfig = StreamUtil.of(selectHwPlatformConfigList(new HwPlatformConfig()))
+                .filter(config -> config.getId() != hwPlatformConfig.getId())
+                .collect(Collectors.toList());
+        for (String userId : userIds) {
+            for (HwPlatformConfig config : otherConfig) {
+                Set<String> configIds = Optional.of(config)
+                        .map(HwPlatformConfig::getUserId)
+                        .map(ids -> Sets.newHashSet(ids.split(",")))
+                        .orElse(new HashSet<>());
+                configIds.remove(userId);
+                config.setUserId(String.join(",", configIds));
+            }
+        }
+        StreamUtil.of(otherConfig).forEach(hwPlatformConfigMapper::updateHwPlatformConfig);
+    }
+
     /**
      * 新增平台配置
      *
      * @param hwPlatformConfig 平台配置
      * @return 结果
      */
+    @Transactional
     @Override
     public int insertHwPlatformConfig(HwPlatformConfig hwPlatformConfig) {
+        keepUserOnlyOnePlatform(hwPlatformConfig);
         return hwPlatformConfigMapper.insertHwPlatformConfig(hwPlatformConfig);
     }
 
@@ -68,8 +93,10 @@ public class HwPlatformConfigServiceImpl implements IHwPlatformConfigService {
      * @param hwPlatformConfig 平台配置
      * @return 结果
      */
+    @Transactional
     @Override
     public int updateHwPlatformConfig(HwPlatformConfig hwPlatformConfig) {
+        keepUserOnlyOnePlatform(hwPlatformConfig);
         return hwPlatformConfigMapper.updateHwPlatformConfig(hwPlatformConfig);
     }
 
@@ -115,6 +142,11 @@ public class HwPlatformConfigServiceImpl implements IHwPlatformConfigService {
     @Override
     public HwPlatformConfig getDefaultPlatformConfig(String userId) {
         return hwPlatformConfigMapper.getDefaultPlatformConfig(userId);
+    }
+
+    @Override
+    public Long getCurrentPlatformId() {
+        return getDefaultPlatformConfig(SecurityUtils.getUserId().toString()).getId();
     }
 
 }

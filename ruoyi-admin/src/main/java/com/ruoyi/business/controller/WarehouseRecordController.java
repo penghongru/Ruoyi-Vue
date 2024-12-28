@@ -1,34 +1,29 @@
 package com.ruoyi.business.controller;
 
-import java.util.Date;
-import java.util.List;
-import javax.annotation.Resource;
-import javax.servlet.http.HttpServletResponse;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import com.ruoyi.basic.service.IHwPlatformConfigService;
+import com.ruoyi.business.domain.WarehouseRecord;
+import com.ruoyi.business.service.IWarehouseRecordService;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
+import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.common.utils.poi.ExcelUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
-import com.ruoyi.business.domain.WarehouseRecord;
-import com.ruoyi.business.service.IWarehouseRecordService;
-import com.ruoyi.common.utils.poi.ExcelUtil;
-import com.ruoyi.common.core.page.TableDataInfo;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
+import javax.annotation.Resource;
+import javax.servlet.http.HttpServletResponse;
+import java.util.Date;
+import java.util.List;
 
 /**
  * 入库记录Controller
- * 
+ *
  * @author hongru
  * @date 2024-10-01
  */
@@ -38,11 +33,14 @@ import com.ruoyi.common.core.page.TableDataInfo;
 public class WarehouseRecordController extends BaseController {
     @Resource
     private IWarehouseRecordService warehouseRecordService;
+    @Resource
+    private IHwPlatformConfigService platformConfigService;
 
     @ApiOperation("查询入库记录列表")
     @PreAuthorize("@ss.hasPermi('business:warehouse_record:list')")
     @GetMapping("/list")
     public TableDataInfo list(WarehouseRecord warehouseRecord) {
+        warehouseRecord.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
         startPage();
         List<WarehouseRecord> list = warehouseRecordService.selectWarehouseRecordList(warehouseRecord);
         return getDataTable(list);
@@ -77,6 +75,20 @@ public class WarehouseRecordController extends BaseController {
         warehouseRecord.setUpdateBy(username);
         warehouseRecord.setUpdateTime(nowDate);
         return toAjax(warehouseRecordService.insertWarehouseRecord(warehouseRecord));
+    }
+
+    @ApiOperation("新增入库记录")
+    @PreAuthorize("@ss.hasPermi('business:warehouse_record:add')")
+    @Log(title = "入库记录", businessType = BusinessType.INSERT)
+    @PostMapping("/return")
+    public AjaxResult addAndReturn(@RequestBody WarehouseRecord warehouseRecord) {
+        String username = getUsername();
+        Date nowDate = DateUtils.getNowDate();
+        warehouseRecord.setCreateBy(username);
+        warehouseRecord.setCreateTime(nowDate);
+        warehouseRecord.setUpdateBy(username);
+        warehouseRecord.setUpdateTime(nowDate);
+        return AjaxResult.success(warehouseRecordService.insertWarehouseRecordAndReturn(warehouseRecord));
     }
 
     @ApiOperation("批量新增入库记录")
@@ -124,7 +136,7 @@ public class WarehouseRecordController extends BaseController {
     @ApiOperation("删除入库记录")
     @PreAuthorize("@ss.hasPermi('business:warehouse_record:remove')")
     @Log(title = "入库记录", businessType = BusinessType.DELETE)
-	@DeleteMapping("/{ids}")
+    @DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(warehouseRecordService.deleteWarehouseRecordByIds(ids));
     }

@@ -1,20 +1,28 @@
 package com.ruoyi.device.controller;
 
+import com.ruoyi.common.config.RuoYiConfig;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.device.domain.PrintImageBody;
 import com.ruoyi.device.jna.PrintLibrary;
+import com.ruoyi.device.service.PrintService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import io.swagger.annotations.ApiResponse;
 import org.springframework.web.bind.annotation.*;
 
+import javax.annotation.Resource;
+import javax.print.PrintException;
+import java.awt.print.PrinterException;
 import java.io.IOException;
 
 @Api(tags = "打印机控制")
 @RequestMapping("/native/device/print")
 @RestController
 public class PrintController {
+
+    @Resource
+    private PrintService printService;
 
 
     public static void main(String[] args) throws IOException {
@@ -128,8 +136,9 @@ public class PrintController {
     @ApiOperation("将真彩色位图转化为光栅位图打印")
     @PostMapping("/image/print")
     @ApiResponse(code = 200, message = "返回打印机状态，如果返回0表示打印机工作正常，返回1，表示抬杆错误， 2，表示纸尽 3表示堵纸 4， 表示过温   5表示纸将尽 ", response = AjaxResult.class)
-    public AjaxResult printRasterBitImage(@RequestBody PrintImageBody body) {
-        return AjaxResult.success(PrintLibrary.INSTANCE.GcPrintRasterBitImage(body.getPath(), body.getMode()));
+    public AjaxResult printRasterBitImage(@RequestBody PrintImageBody body) throws IOException, PrintException {
+        printService.print(body.getType(), body.getPath());
+        return AjaxResult.success();
     }
 
 

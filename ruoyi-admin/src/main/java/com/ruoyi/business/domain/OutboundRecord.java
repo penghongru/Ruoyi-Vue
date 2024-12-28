@@ -11,9 +11,9 @@ import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
  * 出库记录对象 hw_outbound_record
- * 
+ *
  * @author hongru
- * @date 2024-10-19
+ * @date 2024-11-30
  */
 @ApiModel(value = "出库记录")
 public class OutboundRecord extends BaseEntity {
@@ -21,6 +21,10 @@ public class OutboundRecord extends BaseEntity {
 
     @ApiModelProperty(value = "编号")
     private Long id;
+
+    @Excel(name = "平台id")
+    @ApiModelProperty(value = "平台id")
+    private Long platformConfigId;
 
     @Excel(name = "入库记录id")
     @ApiModelProperty(value = "入库记录id")
@@ -85,6 +89,13 @@ public class OutboundRecord extends BaseEntity {
 
     public Long getId() {
         return id;
+    }
+    public void setPlatformConfigId(Long platformConfigId) {
+        this.platformConfigId = platformConfigId;
+    }
+
+    public Long getPlatformConfigId() {
+        return platformConfigId;
     }
     public void setRecordId(Long recordId) {
         this.recordId = recordId;
@@ -188,25 +199,26 @@ public class OutboundRecord extends BaseEntity {
     @Override
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
-            .append("id", getId())
-            .append("recordId", getRecordId())
-            .append("wasteId", getWasteId())
-            .append("wasteName", getWasteName())
-            .append("storageId", getStorageId())
-            .append("storageName", getStorageName())
-            .append("wasteSourceId", getWasteSourceId())
-            .append("wasteSourceName", getWasteSourceName())
-            .append("generateDate", getGenerateDate())
-            .append("printType", getPrintType())
-            .append("type", getType())
-            .append("unit", getUnit())
-            .append("weight", getWeight())
-            .append("dealMethod", getDealMethod())
-            .append("outboundTarget", getOutboundTarget())
-            .append("createBy", getCreateBy())
-            .append("createTime", getCreateTime())
-            .append("updateBy", getUpdateBy())
-            .append("updateTime", getUpdateTime())
-            .toString();
+                .append("id", getId())
+                .append("platformConfigId", getPlatformConfigId())
+                .append("recordId", getRecordId())
+                .append("wasteId", getWasteId())
+                .append("wasteName", getWasteName())
+                .append("storageId", getStorageId())
+                .append("storageName", getStorageName())
+                .append("wasteSourceId", getWasteSourceId())
+                .append("wasteSourceName", getWasteSourceName())
+                .append("generateDate", getGenerateDate())
+                .append("printType", getPrintType())
+                .append("type", getType())
+                .append("unit", getUnit())
+                .append("weight", getWeight())
+                .append("dealMethod", getDealMethod())
+                .append("outboundTarget", getOutboundTarget())
+                .append("createBy", getCreateBy())
+                .append("createTime", getCreateTime())
+                .append("updateBy", getUpdateBy())
+                .append("updateTime", getUpdateTime())
+                .toString();
     }
 }
