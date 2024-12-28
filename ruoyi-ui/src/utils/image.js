@@ -80,6 +80,11 @@ export function generateImages (flag, printType, data, waste, enterprise, user) 
   if (uploadInfo.qrCode) {
     qrCode = uploadInfo.qrCode
   }
+  if (!uploadInfo.ewmwb && uploadInfo.data && uploadInfo.data.id) {
+    qrCode = '{"ewmwb": "' + uploadInfo.data.id + '"}'
+  }
+
+  console.log(qrCode)
   QRCode.toCanvas(qrCanvas, qrCode, {
     width: canvas.width / 5,
     height: canvas.height / 5,

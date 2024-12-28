@@ -251,8 +251,14 @@ export default {
     },
     doWarehouseRecord (str) {
       var arr = JSON.parse(str)
+      var postData = {}
+      if (typeof arr === 'object') {
+        postData.uploadInfo = arr.ewmwb
+      } else {
+        postData.uploadInfo = str
+      }
 
-      listWarehouseRecord({ uploadInfo: arr.ewmwb }).then(response => {
+      listWarehouseRecord(postData).then(response => {
         if (response.rows.length === 1) {
           response.data = response.rows[0]
           this.scannedData = ''
