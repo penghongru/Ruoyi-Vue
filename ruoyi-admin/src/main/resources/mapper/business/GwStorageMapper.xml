@@ -88,7 +88,7 @@
             <if test="preCellBill != null  and preCellBill != ''">and pre_cell_bill = #{preCellBill}</if>
             <if test="audit != null  and audit != ''">and audit = #{audit}</if>
         </where>
-        order by create_time desc
+        order by storage_date desc
     </select>
 
     <select id="selectGwStorageByStorageId" parameterType="Long" resultMap="GwStorageResult">
@@ -120,7 +120,6 @@
             <if test="preCellBill != null">pre_cell_bill,</if>
             <if test="remark != null">remark,</if>
             <if test="audit != null">audit,</if>
-            <if test="remark != null">remark,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
@@ -148,7 +147,6 @@
             <if test="preCellBill != null">#{preCellBill},</if>
             <if test="remark != null">#{remark},</if>
             <if test="audit != null">#{audit},</if>
-            <if test="remark != null">#{remark},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
