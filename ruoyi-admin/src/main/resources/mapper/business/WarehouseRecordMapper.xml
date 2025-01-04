@@ -22,6 +22,7 @@
         <result property="uploadInfo"    column="upload_info"    />
         <result property="deptPartId"    column="dept_part_id"    />
         <result property="packageCount"    column="package_count"    />
+        <result property="remark"    column="remark"    />
         <result property="createBy"    column="create_by"    />
         <result property="createTime"    column="create_time"    />
         <result property="updateBy"    column="update_by"    />
@@ -29,7 +30,7 @@
     </resultMap>
 
     <sql id="selectWarehouseRecordVo">
-        select id, platform_config_id, waste_id, waste_name, storage_id, storage_name, waste_source_id, waste_source_name, generate_date, print_type, type, status, unit, weight, upload_info, dept_part_id, package_count, create_by, create_time, update_by, update_time from hw_warehouse_record
+        select id, platform_config_id, waste_id, waste_name, storage_id, storage_name, waste_source_id, waste_source_name, generate_date, print_type, type, status, unit, weight, upload_info, dept_part_id, package_count, remark, create_by, create_time, update_by, update_time from hw_warehouse_record
     </sql>
 
     <select id="selectWarehouseRecordList" parameterType="WarehouseRecord" resultMap="WarehouseRecordResult">
@@ -122,6 +123,7 @@
             <if test="uploadInfo != null">upload_info,</if>
             <if test="deptPartId != null">dept_part_id,</if>
             <if test="packageCount != null">package_count,</if>
+            <if test="remark != null">remark,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
@@ -144,6 +146,7 @@
             <if test="uploadInfo != null">#{uploadInfo},</if>
             <if test="deptPartId != null">#{deptPartId},</if>
             <if test="packageCount != null">#{packageCount},</if>
+            <if test="remark != null">#{remark},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
@@ -170,6 +173,7 @@
             <if test="uploadInfo != null">upload_info = #{uploadInfo},</if>
             <if test="deptPartId != null">dept_part_id = #{deptPartId},</if>
             <if test="packageCount != null">package_count = #{packageCount},</if>
+            <if test="remark != null">remark = #{remark},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>
             <if test="updateBy != null">update_by = #{updateBy},</if>

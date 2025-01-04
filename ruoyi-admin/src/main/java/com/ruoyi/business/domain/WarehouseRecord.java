@@ -13,7 +13,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 入库记录对象 hw_warehouse_record
  *
  * @author hongru
- * @date 2024-11-30
+ * @date 2025-01-04
  */
 @ApiModel(value = "入库记录")
 public class WarehouseRecord extends BaseEntity {
@@ -227,6 +227,7 @@ public class WarehouseRecord extends BaseEntity {
                 .append("uploadInfo", getUploadInfo())
                 .append("deptPartId", getDeptPartId())
                 .append("packageCount", getPackageCount())
+                .append("remark", getRemark())
                 .append("createBy", getCreateBy())
                 .append("createTime", getCreateTime())
                 .append("updateBy", getUpdateBy())
