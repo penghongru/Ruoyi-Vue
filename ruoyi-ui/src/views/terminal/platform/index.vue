@@ -33,6 +33,7 @@
                   plain
                   icon="el-icon-refresh-left"
                   size="mini"
+                  :loading="isInitial"
                   @click="initial">更新使用危废类型</el-button>
             </el-col>
             <el-col :span="1.5" v-if="configObj.flag === '安徽'">
@@ -295,6 +296,7 @@ export default {
   },
   data() {
     return {
+      isInitial: false,
       selection: [],
       // 遮罩层
       loading: true,
@@ -407,11 +409,13 @@ export default {
       this.uploadTypeObj.isOpen = true
     },
     initial () {
+      this.isInitial = true
       initialWaste().then(response => {
         initialWasteSource().then(response => {
+          initialWasteStorage().then(response => {
+            this.isInitial = false
+          })
         })
-      })
-      initialWasteStorage().then(response => {
       })
     },
     // 表单重置

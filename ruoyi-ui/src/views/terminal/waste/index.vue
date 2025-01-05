@@ -25,10 +25,10 @@
           <el-form-item label="平台" prop="defFlag">
             <el-select v-model="queryParams.flag" placeholder="选择平台" clearable>
               <el-option
-                v-for="config in configList"
-                :key="config.flag"
-                :label="config.flag + (config.defFlag === '1' ? '（使用中）' : '')"
-                :value="config.flag"
+                v-for="flag in flagList"
+                :key="flag"
+                :label="flag"
+                :value="flag"
               />
             </el-select>
           </el-form-item>
@@ -149,12 +149,12 @@
               </el-form-item>
             </el-col>
 
-            <el-col :span="12">
+            <el-col :span="12" v-if="configObj.flag === '广东'">
               <el-form-item label="产废设施编码" prop="productionNo">
                 <el-input v-model="form.productionNo" placeholder="请输入产废设施编码" />
               </el-form-item>
             </el-col>
-            <el-col :span="12">
+            <el-col :span="12" v-if="configObj.flag === '广东'">
               <el-form-item label="产废设施名称" prop="productionName">
                 <el-input v-model="form.productionName" placeholder="请输入产废设施名称" />
               </el-form-item>
@@ -262,7 +262,7 @@
               <span v-show="form.containerSize === '9'">其他</span>
             </td>
           </tr>
-          <tr>
+          <tr v-if="configObj.flag === '广东'">
             <th>产废设施编码</th>
             <td>
               {{ form.productionNo }}
@@ -335,6 +335,7 @@
         // 总条数
         total: 0,
         configList: [],
+        flagList: ['浙江', '江西', '湖南', '安徽', '广东'],
         // 危废表格数据
         wasteList: [],
         // 弹出层标题
@@ -412,30 +413,30 @@
       // 表单重置
       reset() {
         this.form = {
-                        id: null,
-                        platformId: null,
-                        name: null,
-                        bigNo: null,
-                        littleNo: null,
-                        dangerous: null,
-                        dangerFeature: null,
-                        planId: null,
-                        ledgerId: null,
-                        pattern: null,
-                        type: null,
-                        unit: null,
-                        mainComponents: null,
-                        dangerSituation: null,
-                        emergencyMeasure: null,
-                        containerType: null,
-                        containerMaterial: null,
-                        containerSize: null,
-                        flag: null,
-                        platformInfo: null,
-                        createBy: null,
-                        createTime: null,
-                        updateBy: null,
-                        updateTime: null
+          id: null,
+          platformId: null,
+          name: null,
+          bigNo: null,
+          littleNo: null,
+          dangerous: null,
+          dangerFeature: null,
+          planId: null,
+          ledgerId: null,
+          pattern: null,
+          type: null,
+          unit: null,
+          mainComponents: null,
+          dangerSituation: null,
+          emergencyMeasure: null,
+          containerType: null,
+          containerMaterial: null,
+          containerSize: null,
+          flag: null,
+          platformInfo: null,
+          createBy: null,
+          createTime: null,
+          updateBy: null,
+          updateTime: null
         };
         this.resetForm("form");
       },
