@@ -182,7 +182,7 @@ public class AHPlatformService {
                     .put("entId",entId)
                     .put("storageId",storage.getPlatformId())
                     .put("wasteId",waste.getPlatformId())
-                    .put("productFacilityId",wasteSource.getPlatformId())
+                    .put("productFacilityId",wasteSource.getFacilityCode())
                     .put("quantity",warehouseRecord.getWeight().toString())
 //                    .put("quantity","0.01")
                     .put("unit",warehouseRecord.getUnit())
