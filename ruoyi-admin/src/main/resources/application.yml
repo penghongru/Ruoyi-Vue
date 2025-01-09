@@ -210,6 +210,21 @@ wx:
   v3BackNotifyUrl: http://xxxxx/wechatpay/back_notify
 
 adapter:
+  sh:
+    urlMap: {
+      listWasteInfo: https://wfgl.sthj.sh.gov.cn/zt/wf/iot/listWasteInfo,
+      listStorageInfo: https://wfgl.sthj.sh.gov.cn/zt/wf/iot/listStorageInfo,
+      listProduceFacilities: https://wfgl.sthj.sh.gov.cn/zt/wf/iot/listProduceFacilities,
+      product: https://wfgl.sthj.sh.gov.cn/zt/wf/iot/product,
+      inStorage: https://wfgl.sthj.sh.gov.cn/zt/wf/iot/inStorage,
+      weight: https://wfgl.sthj.sh.gov.cn/zt/wf/iot/weight,
+      cancelweight: https://wfgl.sthj.sh.gov.cn/zt/wf/iot/cancelweight,
+      operatePackage: https://wfgl.sthj.sh.gov.cn/zt/wf/iot/operate/package,
+      packageLabel: https://wfgl.sthj.sh.gov.cn/zt/wf/iot/package/label,
+      outInventory: https://wfgl.sthj.sh.gov.cn/zt/wf/iot/outInventory,
+      cancelOutInventory: https://wfgl.sthj.sh.gov.cn/zt/wf/iot/cancelOutInventory,
+      adjustedInventory: https://wfgl.sthj.sh.gov.cn/zt/wf/iot/adjustedInventory
+    }
   gd:
     urlMap: {
       wrfzssQueryService: https://www-app.gdeei.cn/gfjgqy-ysb/webService/jxhglYbqyXxba/wrfzssQueryService,

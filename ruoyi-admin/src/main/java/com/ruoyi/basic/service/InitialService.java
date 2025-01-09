@@ -43,6 +43,8 @@ public class InitialService {
     private HNPlatformService hnPlatformService;
     @Resource
     private AHPlatformService ahPlatformService;
+    @Resource
+    private SHPlatformService shPlatformService;
 
     @Transactional
     public int initialWaste() {
@@ -61,9 +63,51 @@ public class InitialService {
                 return initialHNWaste();
             case "安徽":
                 return initialAHWaste();
+            case "上海":
+                return initialSHWaste();
             default:
                 throw new ServiceException("平台标识不正确");
         }
+    }
+
+    private int initialSHWaste() {
+        shPlatformService.init();
+        String response = shPlatformService.wasteList();
+        JSONObject jsonObject = JSONObject.parseObject(response);
+        JSONArray data = jsonObject.getJSONArray("data");
+        if (data == null) {
+            return 0;
+        }
+        List<Waste> wastes = new ArrayList<>();
+        for (Object waste : data) {
+            JSONObject from = JSONObject.from(waste);
+            Waste item = new Waste();
+            item.setPlatformId(from.getString("id"));
+            item.setName(from.getString("wasteName"));
+            item.setType(from.getString("wasteType"));
+            item.setDangerous(from.getString("harmfulComponents"));
+            item.setDangerFeature(from.getString("features"));
+            item.setBigNo(from.getString("productType"));
+            item.setLittleNo(from.getString("wasteCode"));
+            item.setPattern(from.getString("pattern"));
+            item.setUnit(from.getString("unit"));
+            item.setMainComponents(from.getString("mainComponents"));
+            item.setEmergencyMeasure(from.getString("emergencyMeasure"));
+            item.setContainerType(from.getString("containerType"));
+            item.setContainerMaterial(from.getString("containerMaterial"));
+            item.setContainerSize(from.getString("containerSize"));
+            item.setFlag("上海");
+            item.setPlatformInfo(JSONObject.toJSONString(from));
+            item.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
+            if (Optional.of(item)
+                    .map(wasteService::selectWasteList)
+                    .map(List::size)
+                    .map(size -> size == 0)
+                    .orElse(false)) {
+                wastes.add(item);
+            }
+        }
+        return wasteService.insertWasteBatch(wastes);
     }
 
     @Transactional
@@ -276,9 +320,42 @@ public class InitialService {
                 return initialHNWasteSource();
             case "安徽":
                 return initialAHWasteSource();
+            case "上海":
+                return initialSHWasteSource();
             default:
                 throw new ServiceException("平台标识不正确");
         }
+    }
+
+    private int initialSHWasteSource() {
+        shPlatformService.init();
+        String response = shPlatformService.facilityList();
+        JSONObject jsonObject = JSONObject.parseObject(response);
+        JSONArray data = jsonObject.getJSONArray("data");
+        if (data == null) {
+            return 0;
+        }
+        List<WasteSource> sources = new ArrayList<>();
+        for (Object waste : data) {
+            JSONObject from = JSONObject.from(waste);
+            WasteSource item = new WasteSource();
+            item.setPlatformId(from.getString("id"));
+            item.setFacilityCode(from.getString("facilityCode"));
+            item.setFacilityName(from.getString("facilityName"));
+            item.setCapacity(from.getString("capacity"));
+            item.setCapacityUnit(from.getString("capacityUnit"));
+            item.setFlag("上海");
+            item.setPlatformInfo(JSONObject.toJSONString(from));
+            item.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
+            if (Optional.of(item)
+                    .map(wasteSourceService::selectWasteSourceList)
+                    .map(List::size)
+                    .map(size -> size == 0)
+                    .orElse(false)) {
+                sources.add(item);
+            }
+        }
+        return wasteSourceService.insertWasteSourceBatch(sources);
     }
 
     private int initialAHWasteSource() {
@@ -298,7 +375,7 @@ public class InitialService {
             item.setFacilityName(from.getString("facilityName"));
             item.setCapacity(from.getString("capacity"));
             item.setCapacityUnit(from.getString("capacityUnit"));
-            item.setFlag("湖南");
+            item.setFlag("安徽");
             item.setPlatformInfo(JSONObject.toJSONString(from));
             item.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
             if (Optional.of(item)
@@ -422,9 +499,47 @@ public class InitialService {
                 return initialHNWasteStorage();
             case "安徽":
                 return initialAHWasteStorage();
+            case "上海":
+                return initialSHWasteStorage();
             default:
                 throw new ServiceException("平台标识不正确");
         }
+    }
+
+    private int initialSHWasteStorage() {
+        shPlatformService.init();
+        String response = shPlatformService.storageList();
+        JSONObject jsonObject = JSONObject.parseObject(response);
+        JSONArray data = jsonObject.getJSONArray("data");
+        if (data == null) {
+            return 0;
+        }
+        List<Storage> storages = new ArrayList<>();
+        for (Object waste : data) {
+            JSONObject from = JSONObject.from(waste);
+            Storage item = new Storage();
+            item.setPlatformId(from.getString("id"));
+            item.setStorageName(from.getString("storageName"));
+            item.setStorageType(from.getString("storageType"));
+            item.setPersonLiable(from.getString("personLiable"));
+            item.setTelephone(from.getString("telephone"));
+            item.setFacilityCode(from.getString("facilityCode"));
+            item.setCapacity(from.getString("capacity"));
+            item.setCapacityUnit(from.getString("capacityUnit"));
+            item.setSize(from.getString("size"));
+            item.setSizeUnit(from.getString("sizeUnit"));
+            item.setFlag("安徽");
+            item.setPlatformInfo(JSONObject.toJSONString(from));
+            item.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
+            if (Optional.of(item)
+                    .map(storageService::selectStorageList)
+                    .map(List::size)
+                    .map(size -> size == 0)
+                    .orElse(false)) {
+                storages.add(item);
+            }
+        }
+        return storageService.insertStorageBatch(storages);
     }
 
     private int initialAHWasteStorage() {

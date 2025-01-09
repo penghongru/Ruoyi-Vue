@@ -32,6 +32,8 @@ public class PlatformActionService {
     private HNPlatformService hnPlatformService;
     @Resource
     private AHPlatformService ahPlatformService;
+    @Resource
+    private SHPlatformService shPlatformService;
 
     public String uploadWeightInfo(long recordId) {
         HwPlatformConfig currentConfig = getCurrentPlatformConfig();
@@ -53,9 +55,18 @@ public class PlatformActionService {
                 return uploadHNWeightInfo(warehouseRecord);
             case "安徽":
                 return uploadAHWeightInfo(warehouseRecord);
+            case "上海":
+                return uploadSHWeightInfo(warehouseRecord);
             default:
                 throw new ServiceException("平台标识不正确");
         }
+    }
+
+    private String uploadSHWeightInfo(WarehouseRecord warehouseRecord) {
+        shPlatformService.init();
+        shPlatformService.reportWeight(warehouseRecord);
+        warehouseRecordService.updateWarehouseRecord(warehouseRecord);
+        return "success";
     }
 
     private String uploadAHWeightInfo(WarehouseRecord warehouseRecord) {
@@ -113,9 +124,17 @@ public class PlatformActionService {
                 return cancelHNWeightInfo(warehouseRecord);
             case "安徽":
                 return cancelAHWeightInfo(warehouseRecord);
+            case "上海":
+                return cancelSHWeightInfo(warehouseRecord);
             default:
                 throw new ServiceException("平台标识不正确");
         }
+    }
+
+    private String cancelSHWeightInfo(WarehouseRecord warehouseRecord) {
+        shPlatformService.init();
+        shPlatformService.cancelWeight(warehouseRecord);
+        return "success";
     }
 
     private String cancelAHWeightInfo(WarehouseRecord warehouseRecord) {
@@ -183,9 +202,16 @@ public class PlatformActionService {
                 return hnPrintLabel(warehouseRecord);
             case "安徽":
                 return ahPrintLabel(warehouseRecord);
+            case "上海":
+                return shPrintLabel(warehouseRecord);
             default:
                 throw new ServiceException("平台标识不正确");
         }
+    }
+
+    private Object shPrintLabel(WarehouseRecord warehouseRecord) {
+        shPlatformService.init();
+        return shPlatformService.printLabel(warehouseRecord);
     }
 
     private Object ahPrintLabel(WarehouseRecord warehouseRecord) {
