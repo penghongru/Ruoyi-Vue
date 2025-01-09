@@ -495,10 +495,12 @@
             containerType: '容器类型',
             containerMaterial: '容器材质',
             containerSize: '容器容量',
-            productionNo: '产废设施编码',
-            productionName: '产废设施名称',
             emergencyMeasure: '有害成分',
             mainComponents: '主要成分'
+          }
+          if (this.configObj.flag === '广东') {
+            arr.productionNo = '产废设施编码'
+            arr.productionName = '产废设施名称'
           }
           for (var key in arr) {
             if (!this.form[key]) {

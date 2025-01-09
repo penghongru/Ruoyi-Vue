@@ -109,21 +109,21 @@ export function generateImages (flag, printType, data, waste, enterprise, user) 
   var dangerous1 = waste.dangerous.substr(0, 27)
   var dangerous2 = waste.dangerous.substr(27)
 
-  var bk = mmToPx(10)
-  var h1 = bk + mmToPx(21.3)
-  var h2 = h1 + mmToPx(15.8)
-  var h3 = h2 + mmToPx(15.8)
-  var h4 = h3 + mmToPx(13.2)
-  var h5 = h4 + mmToPx(18.8)
+  var bk = mmToPx(11)
+  var h1 = bk + mmToPx(18)
+  var h2 = h1 + mmToPx(15.3)
+  var h3 = h2 + mmToPx(13.3)
+  var h4 = h3 + mmToPx(12.3)
+  var h5 = h4 + mmToPx(17.8)
   var h6 = h5 + mmToPx(28)
   var h7 = h6 + mmToPx(18)
   var h8 = h7 + mmToPx(12.5)
-  var h9 = h8 + mmToPx(16)
-  var h10 = h9 + mmToPx(16)
+  var h9 = h8 + mmToPx(15)
+  var h10 = h9 + mmToPx(14)
   var h11 = h10 + mmToPx(12.8)
-  var w1 = mmToPx(6) + mmToPx(28.3)
-  var w2 = mmToPx(45)
-  var w3 = mmToPx(25)
+  var w1 = mmToPx(9) + mmToPx(28.3)
+  var w2 = mmToPx(47)
+  var w3 = mmToPx(28)
 
   console.log(uploadInfo)
   var numberNs = uploadInfo.szsbm
@@ -134,21 +134,21 @@ export function generateImages (flag, printType, data, waste, enterprise, user) 
     numberNs = uploadInfo.info.szsbm
   }
 
-  ctx.fillText(waste.type, w1, h1);
-  ctx.fillText(data.wasteName + '/' + waste.bigNo, w1, h2);
-  ctx.fillText(waste.littleNo, w1, h3);
-  ctx.fillText(waste.pattern, w1 + w2 + w3, h3);
-  ctx.fillText(mainComponents1, w1, h4);
-  ctx.fillText(mainComponents2, bk, h4 + mmToPx(17.8) / 2);
-  ctx.fillText(emergencyMeasure1, w1, h5);
-  ctx.fillText(emergencyMeasure2, bk, h5 + mmToPx(27) / 2);
-  ctx.fillText(dangerous1, w1, h6);
-  ctx.fillText(dangerous2, bk, h6 + mmToPx(17.8) / 2);
-  ctx.fillText(numberNs, mmToPx(46), h7);
-  ctx.fillText(enterprise, mmToPx(47.5), h8);
-  ctx.fillText(user, mmToPx(48), h9);
-  ctx.fillText(data.createTime, w1, h10);
-  ctx.fillText(data.weight + '吨', w1 + w2 + w3, h10);
+  ctx.fillText(data.wasteName, w1, h1 + 7.2);
+  ctx.fillText(waste.type + '/' + waste.bigNo, w1, h2);
+  ctx.fillText(waste.littleNo, w1, h3 - 3);
+  ctx.fillText(waste.pattern, w1 + w2 + w3, h3 - 3);
+  ctx.fillText(mainComponents1, w1, h4 - 10);
+  ctx.fillText(mainComponents2, bk, h4 - 10 + mmToPx(17.8) / 2);
+  ctx.fillText(emergencyMeasure1, w1, h5 + 7.5);
+  ctx.fillText(emergencyMeasure2, bk, h5 + 7.5 + mmToPx(27) / 2);
+  ctx.fillText(dangerous1, w1, h6 - 5);
+  ctx.fillText(dangerous2, bk, h6 - 5 + mmToPx(17.8) / 2);
+  ctx.fillText(numberNs, mmToPx(46), h7 + 17);
+  ctx.fillText(enterprise, mmToPx(56), h8 + 17);
+  ctx.fillText(user, mmToPx(62), h9 + 8);
+  ctx.fillText(data.createTime.substr(0, 16), w1, h10 + 2);
+  ctx.fillText(data.weight + '吨', w1 + w2 + w3, h10 + 2);
 
   // waste.dangerFeature = '腐蚀,毒性,易燃,反应'
   var arr = []
@@ -160,10 +160,10 @@ export function generateImages (flag, printType, data, waste, enterprise, user) 
   ctx.lineWidth = 3; // 设置线条宽度
   ctx.strokeStyle = '#000'; // 设置线条颜色为绿色
 
-  var x1 = mmToPx(126.3) + mmToPx(5.2)
-  var x2 = mmToPx(126.3) + mmToPx(5.2) + mmToPx(6) + mmToPx(24.5)
-  var y1 = mmToPx(24.5) + mmToPx(37.5)
-  var y2 = mmToPx(24.5) + mmToPx(37.5) + mmToPx(6) + mmToPx(30.5)
+  var x1 = mmToPx(134) + mmToPx(5.2)
+  var x2 = mmToPx(134) + mmToPx(5.2) + mmToPx(6) + mmToPx(27.5)
+  var y1 = mmToPx(27.5) + mmToPx(38)
+  var y2 = mmToPx(27.5) + mmToPx(37.5) + mmToPx(6) + mmToPx(32)
   for (var idx in arr) {
     switch (arr[idx]) {
       case '毒性':
