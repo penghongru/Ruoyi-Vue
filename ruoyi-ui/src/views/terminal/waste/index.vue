@@ -51,12 +51,12 @@
         <el-table v-loading="loading" :data="wasteList" @selection-change="handleSelectionChange" @row-click="onRowClick" :height="cardHeight">
           <el-table-column type="selection" width="55" align="center" />
           <!-- <el-table-column label="平台" width="90" align="center" prop="flag" /> -->
-          <el-table-column label="废物类别" align="center" prop="bigNo" v-if="configObj.flag !== '安徽'" />
+          <el-table-column label="废物类别" align="center" prop="bigNo" v-if="configObj.flag !== '安徽' && configObj.flag !== '上海'" />
           <el-table-column label="废物代码" align="center" prop="littleNo" />
           <el-table-column label="废物名称" align="center" prop="name" />
           <el-table-column label="危废类型" align="center" prop="type" />
-          <el-table-column label="废物形态" align="center" prop="pattern" v-if="configObj.flag === '安徽'" />
-          <el-table-column label="危险特性" align="center" prop="dangerFeature" v-if="configObj.flag !== '安徽'" />
+          <el-table-column label="废物形态" align="center" prop="pattern" v-if="configObj.flag === '安徽' || configObj.flag === '上海'" />
+          <el-table-column label="危险特性" align="center" prop="dangerFeature" v-if="configObj.flag !== '安徽' || configObj.flag === '上海'" />
           <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
             <template slot-scope="scope">
               <el-button
@@ -335,7 +335,7 @@
         // 总条数
         total: 0,
         configList: [],
-        flagList: ['浙江', '江西', '湖南', '安徽', '广东'],
+        flagList: ['浙江', '江西', '湖南', '安徽', '广东', '上海'],
         // 危废表格数据
         wasteList: [],
         // 弹出层标题

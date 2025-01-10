@@ -31,7 +31,7 @@ export function mmToPx (mm) {
 
 export function generateImages (flag, printType, data, waste, enterprise, user) {
   printType = '3'
-  if (flag === '安徽') {
+  if (flag === '安徽' || flag === '上海') {
     var uploadInfo = data.uploadInfo
   } else {
     if (!data.uploadInfo) {

@@ -238,7 +238,7 @@
                         </el-form-item>
                       </template>
 
-                      <template v-if="form.flag === '江西' || form.flag === '湖南' || form.flag === '安徽'">
+                      <template v-if="form.flag === '江西' || form.flag === '湖南' || form.flag === '安徽' || form.flag === '上海'">
                         <el-form-item label="Token" prop="token">
                           <el-input v-model="form.content.token" placeholder="请输入Token" style="width: 300px;" />
                         </el-form-item>
@@ -364,7 +364,7 @@ export default {
       // 表单校验
       rules: {
       },
-      flagList: ['浙江', '江西', '湖南', '安徽', '广东']
+      flagList: ['浙江', '江西', '湖南', '安徽', '广东', '上海']
     };
   },
   created() {
