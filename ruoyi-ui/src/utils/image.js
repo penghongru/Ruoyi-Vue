@@ -106,10 +106,10 @@ export function generateImages (flag, printType, data, waste, enterprise, user) 
   ctx.font = "19px Arial";
   ctx.fillStyle = "black";
 
-  var mainComponents1 = waste.mainComponents.substr(0, 27)
-  var mainComponents2 = waste.mainComponents.substr(27)
-  var emergencyMeasure1 = waste.emergencyMeasure.substr(0, 27)
-  var emergencyMeasure2 = waste.emergencyMeasure.substr(27)
+  var mainComponents1 = waste.mainComponents.substr(0, 20)
+  var mainComponents2 = waste.mainComponents.substr(20)
+  var emergencyMeasure1 = waste.emergencyMeasure.substr(0, 20)
+  var emergencyMeasure2 = waste.emergencyMeasure.substr(20)
   var dangerous1 = waste.dangerous.substr(0, 27)
   var dangerous2 = waste.dangerous.substr(27)
 
@@ -137,21 +137,22 @@ export function generateImages (flag, printType, data, waste, enterprise, user) 
     numberNs = uploadInfo.info.szsbm
   }
 
-  ctx.fillText(data.wasteName, w1, h1 + 7.2);
-  ctx.fillText(waste.type + '/' + waste.bigNo, w1, h2);
-  ctx.fillText(waste.littleNo, w1, h3 - 3);
-  ctx.fillText(waste.pattern, w1 + w2 + w3, h3 - 3);
-  ctx.fillText(mainComponents1, w1, h4 - 10);
-  ctx.fillText(mainComponents2, bk, h4 - 10 + mmToPx(17.8) / 2);
-  ctx.fillText(emergencyMeasure1, w1, h5 + 7.5);
-  ctx.fillText(emergencyMeasure2, bk, h5 + 7.5 + mmToPx(27) / 2);
-  ctx.fillText(dangerous1, w1, h6 - 5);
-  ctx.fillText(dangerous2, bk, h6 - 5 + mmToPx(17.8) / 2);
-  ctx.fillText(numberNs, mmToPx(46), h7 + 17);
-  ctx.fillText(enterprise, mmToPx(56), h8 + 17);
-  ctx.fillText(user, mmToPx(62), h9 + 8);
-  ctx.fillText(data.createTime.substr(0, 16), w1, h10 + 2);
-  ctx.fillText(data.weight + '吨', w1 + w2 + w3, h10 + 2);
+  ctx.fillText(data.wasteName, w1, h1 + 12);
+  ctx.fillText(waste.type + '/' + waste.bigNo, w1, h2 +6);
+  ctx.fillText(waste.littleNo, w1, h3 + 2);
+  ctx.fillText(waste.pattern, w1 + w2 + w3, h3 + 2);
+  ctx.fillText(mainComponents1, w1, h4 - 1);
+  ctx.fillText(mainComponents2, bk, h4 - 1 + mmToPx(17.8) / 2);
+  ctx.fillText(emergencyMeasure1, w1, h5 + 10.5);
+  ctx.fillText(emergencyMeasure2, bk, h5 + 10.5 + mmToPx(27) / 2);
+  ctx.fillText(dangerous1, w1, h6 - 1);
+  ctx.fillText(dangerous2, bk, h6 - 1 + mmToPx(17.8) / 2);
+  ctx.fillText(numberNs, mmToPx(46), h7 + 17.5);
+  ctx.fillText(enterprise, mmToPx(56), h8 + 18);
+  ctx.fillText(user, mmToPx(62), h9 + 10);
+  ctx.fillText(data.createTime.substr(0, 16), w1, h10 + 5);
+  ctx.fillText(data.weight + '吨', w1 + w2 + w3, h10 + 5);
+  ctx.fillText(data.remark, w1 - 40, h11);
 
   // waste.dangerFeature = '腐蚀,毒性,易燃,反应'
   var arr = []
