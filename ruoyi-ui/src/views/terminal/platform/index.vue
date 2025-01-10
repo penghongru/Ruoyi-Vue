@@ -27,7 +27,7 @@
                   v-hasPermi="['basic:config:add']"
               >新增</el-button>
             </el-col>
-            <el-col :span="1.5" v-if="configObj.flag === '广东' || configObj.flag === '浙江'">
+            <el-col :span="1.5" v-if="configObj.flag === '广东' || configObj.flag === '浙江' || configObj.flag === '上海'">
               <el-button
                   type="primary"
                   plain
@@ -36,7 +36,7 @@
                   :loading="isInitial"
                   @click="initial">更新使用危废类型</el-button>
             </el-col>
-            <el-col :span="1.5" v-if="configObj.flag === '安徽' || configObj.flag === '上海'">
+            <el-col :span="1.5" v-if="configObj.flag === '安徽'">
               <el-button
                   type="primary"
                   plain

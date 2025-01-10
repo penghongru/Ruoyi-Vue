@@ -31,7 +31,7 @@ export function mmToPx (mm) {
 
 export function generateImages (flag, printType, data, waste, enterprise, user) {
   printType = '3'
-  if (flag === '安徽' || flag === '上海') {
+  if (flag === '安徽') {
     var uploadInfo = data.uploadInfo
   } else {
     if (!data.uploadInfo) {
@@ -76,12 +76,16 @@ export function generateImages (flag, printType, data, waste, enterprise, user) 
   // decrypt.setPrivateKey(privateKey); // 设置私钥
   // console.log('decrypt： ', decrypt.decrypt(text))
 
+  console.log(uploadInfo)
   var qrCode = '{"ewmwb": "' + uploadInfo.ewmwb + '"}'
+  if (!uploadInfo.ewmwb && uploadInfo.data && uploadInfo.data.id) {
+    qrCode = '{"ewmwb": "' + uploadInfo.data.id + '"}'
+  }
   if (uploadInfo.qrCode) {
     qrCode = uploadInfo.qrCode
   }
-  if (!uploadInfo.ewmwb && uploadInfo.data && uploadInfo.data.id) {
-    qrCode = '{"ewmwb": "' + uploadInfo.data.id + '"}'
+  if (uploadInfo.data && uploadInfo.data.qrCode) {
+    qrCode = uploadInfo.data.qrCode
   }
 
   console.log(qrCode)
@@ -125,7 +129,6 @@ export function generateImages (flag, printType, data, waste, enterprise, user) 
   var w2 = mmToPx(47)
   var w3 = mmToPx(28)
 
-  console.log(uploadInfo)
   var numberNs = uploadInfo.szsbm
   if (uploadInfo.data && uploadInfo.data.packageCode) {
     numberNs = uploadInfo.data.packageCode
