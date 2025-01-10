@@ -25,10 +25,10 @@
           <el-form-item label="平台" prop="defFlag">
             <el-select v-model="queryParams.flag" placeholder="选择平台" clearable>
               <el-option
-                v-for="config in configList"
-                :key="config.flag"
-                :label="config.flag + (config.defFlag === '1' ? '（使用中）' : '')"
-                :value="config.flag"
+                v-for="flag in flagList"
+                :key="flag"
+                :label="flag"
+                :value="flag"
               />
             </el-select>
           </el-form-item>
@@ -51,12 +51,12 @@
         <el-table v-loading="loading" :data="wasteList" @selection-change="handleSelectionChange" @row-click="onRowClick" :height="cardHeight">
           <el-table-column type="selection" width="55" align="center" />
           <!-- <el-table-column label="平台" width="90" align="center" prop="flag" /> -->
-          <el-table-column label="废物类别" align="center" prop="bigNo" v-if="configObj.flag !== '安徽'" />
+          <el-table-column label="废物类别" align="center" prop="bigNo" v-if="configObj.flag !== '安徽' && configObj.flag !== '上海'" />
           <el-table-column label="废物代码" align="center" prop="littleNo" />
           <el-table-column label="废物名称" align="center" prop="name" />
           <el-table-column label="危废类型" align="center" prop="type" />
-          <el-table-column label="废物形态" align="center" prop="pattern" v-if="configObj.flag === '安徽'" />
-          <el-table-column label="危险特性" align="center" prop="dangerFeature" v-if="configObj.flag !== '安徽'" />
+          <el-table-column label="废物形态" align="center" prop="pattern" v-if="configObj.flag === '安徽' || configObj.flag === '上海'" />
+          <el-table-column label="危险特性" align="center" prop="dangerFeature" v-if="configObj.flag !== '安徽' || configObj.flag === '上海'" />
           <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
             <template slot-scope="scope">
               <el-button
@@ -149,12 +149,12 @@
               </el-form-item>
             </el-col>
 
-            <el-col :span="12">
+            <el-col :span="12" v-if="configObj.flag === '广东'">
               <el-form-item label="产废设施编码" prop="productionNo">
                 <el-input v-model="form.productionNo" placeholder="请输入产废设施编码" />
               </el-form-item>
             </el-col>
-            <el-col :span="12">
+            <el-col :span="12" v-if="configObj.flag === '广东'">
               <el-form-item label="产废设施名称" prop="productionName">
                 <el-input v-model="form.productionName" placeholder="请输入产废设施名称" />
               </el-form-item>
@@ -262,7 +262,7 @@
               <span v-show="form.containerSize === '9'">其他</span>
             </td>
           </tr>
-          <tr>
+          <tr v-if="configObj.flag === '广东'">
             <th>产废设施编码</th>
             <td>
               {{ form.productionNo }}
@@ -335,6 +335,7 @@
         // 总条数
         total: 0,
         configList: [],
+        flagList: ['浙江', '江西', '湖南', '安徽', '广东', '上海'],
         // 危废表格数据
         wasteList: [],
         // 弹出层标题
@@ -412,30 +413,30 @@
       // 表单重置
       reset() {
         this.form = {
-                        id: null,
-                        platformId: null,
-                        name: null,
-                        bigNo: null,
-                        littleNo: null,
-                        dangerous: null,
-                        dangerFeature: null,
-                        planId: null,
-                        ledgerId: null,
-                        pattern: null,
-                        type: null,
-                        unit: null,
-                        mainComponents: null,
-                        dangerSituation: null,
-                        emergencyMeasure: null,
-                        containerType: null,
-                        containerMaterial: null,
-                        containerSize: null,
-                        flag: null,
-                        platformInfo: null,
-                        createBy: null,
-                        createTime: null,
-                        updateBy: null,
-                        updateTime: null
+          id: null,
+          platformId: null,
+          name: null,
+          bigNo: null,
+          littleNo: null,
+          dangerous: null,
+          dangerFeature: null,
+          planId: null,
+          ledgerId: null,
+          pattern: null,
+          type: null,
+          unit: null,
+          mainComponents: null,
+          dangerSituation: null,
+          emergencyMeasure: null,
+          containerType: null,
+          containerMaterial: null,
+          containerSize: null,
+          flag: null,
+          platformInfo: null,
+          createBy: null,
+          createTime: null,
+          updateBy: null,
+          updateTime: null
         };
         this.resetForm("form");
       },
@@ -494,10 +495,12 @@
             containerType: '容器类型',
             containerMaterial: '容器材质',
             containerSize: '容器容量',
-            productionNo: '产废设施编码',
-            productionName: '产废设施名称',
             emergencyMeasure: '有害成分',
             mainComponents: '主要成分'
+          }
+          if (this.configObj.flag === '广东') {
+            arr.productionNo = '产废设施编码'
+            arr.productionName = '产废设施名称'
           }
           for (var key in arr) {
             if (!this.form[key]) {

@@ -286,7 +286,7 @@ CREATE TABLE `hw_waste`
     `pattern`            varchar(128)  DEFAULT '' COMMENT '物理形态-广东,江西,湖南,安徽平台',
     `type`               varchar(64)   DEFAULT '' COMMENT '危废类型-江西,湖南,安徽平台',
     `unit`               varchar(64)   DEFAULT '' COMMENT '计量单位-江西,湖南,安徽平台',
-    `main_components`    varchar(64)   DEFAULT '' COMMENT '主要成分-江西,湖南,安徽平台',
+    `main_components`    varchar(256)   DEFAULT '' COMMENT '主要成分-江西,湖南,安徽平台',
     `danger_situation`   varchar(64)   DEFAULT '' COMMENT '危险情况-江西,湖南,安徽平台',
     `emergency_measure`  varchar(64)   DEFAULT '' COMMENT '注意事项-江西,湖南,安徽平台',
     `production_no`      varchar(64)   DEFAULT NULL COMMENT '产生设施编码',

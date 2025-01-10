@@ -68,6 +68,18 @@
               <el-button :type="postData.type === 0 ? 'primary' : 'default'" @click="postData.type = 0">称重入库</el-button>
               <el-button :type="postData.type === 1 ? 'primary' : 'default'" @click="postData.type = 1">数据暂存</el-button>
             </div>
+            <div class="w100 p-10 d-f mt-10">
+              <div class="box-title mini-title ma-c">备注</div>
+            </div>
+            <div class="w100">
+              <el-input
+                type="textarea"
+                autosize
+                placeholder="请输入备注内容"
+                v-model="postData.remark"
+                :autosize="{ minRows: 3, maxRows: 5}">
+              </el-input>
+            </div>
           </div>
           <div class="bl pl-15 w100" style="height: 100%; padding-left: 30px; padding-right: 20px; padding-top: 20px;">
             <div v-if="postData.type === 0" style="margin-bottom: 50px;">

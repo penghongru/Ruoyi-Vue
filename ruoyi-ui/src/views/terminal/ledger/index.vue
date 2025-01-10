@@ -130,6 +130,11 @@
                 {{ scope.row.weight }}{{ scope.row.unit }}
               </template>
             </el-table-column>
+            <el-table-column label="入库日期" align="center">
+              <template slot-scope="scope">
+                {{ scope.row.updateTime.substr(0, 16) }}
+              </template>
+            </el-table-column>
 
             <el-table-column label="操作" align="center" width="220" class-name="small-padding fixed-width">
               <template slot-scope="scope">
@@ -401,7 +406,7 @@ export default {
       // 表单校验
       rules: {
       },
-      flagList: ['浙江', '江西', '湖南', '安徽', '广东'],
+      flagList: ['浙江', '江西', '湖南', '安徽', '广东', '上海'],
       printObj: {
         isOpen: false,
         printType: '1',

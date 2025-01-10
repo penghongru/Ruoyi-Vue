@@ -73,8 +73,12 @@ public class InitialService {
     private int initialSHWaste() {
         shPlatformService.init();
         String response = shPlatformService.wasteList();
-        JSONObject jsonObject = JSONObject.parseObject(response);
-        JSONArray data = jsonObject.getJSONArray("data");
+        JSONArray data = Optional.of(response)
+                .map(JSONObject::parseObject)
+                .map(obj -> obj.getJSONObject("msg"))
+                .map(obj -> obj.getJSONArray("data"))
+                .orElse(null);
+        LOGGER.info("解析危废：{}",JSONObject.toJSONString(data));
         if (data == null) {
             return 0;
         }
@@ -330,8 +334,11 @@ public class InitialService {
     private int initialSHWasteSource() {
         shPlatformService.init();
         String response = shPlatformService.facilityList();
-        JSONObject jsonObject = JSONObject.parseObject(response);
-        JSONArray data = jsonObject.getJSONArray("data");
+        JSONArray data = Optional.of(response)
+                .map(JSONObject::parseObject)
+                .map(obj -> obj.getJSONObject("msg"))
+                .map(obj -> obj.getJSONArray("data"))
+                .orElse(null);
         if (data == null) {
             return 0;
         }
@@ -509,8 +516,11 @@ public class InitialService {
     private int initialSHWasteStorage() {
         shPlatformService.init();
         String response = shPlatformService.storageList();
-        JSONObject jsonObject = JSONObject.parseObject(response);
-        JSONArray data = jsonObject.getJSONArray("data");
+        JSONArray data = Optional.of(response)
+                .map(JSONObject::parseObject)
+                .map(obj -> obj.getJSONObject("msg"))
+                .map(obj -> obj.getJSONArray("data"))
+                .orElse(null);
         if (data == null) {
             return 0;
         }

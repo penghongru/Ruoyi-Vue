@@ -212,6 +212,7 @@ wx:
 adapter:
   sh:
     urlMap: {
+      url: https://wfgl.sthj.sh.gov.cn/zt/wf/iot/,
       listWasteInfo: https://wfgl.sthj.sh.gov.cn/zt/wf/iot/listWasteInfo,
       listStorageInfo: https://wfgl.sthj.sh.gov.cn/zt/wf/iot/listStorageInfo,
       listProduceFacilities: https://wfgl.sthj.sh.gov.cn/zt/wf/iot/listProduceFacilities,
