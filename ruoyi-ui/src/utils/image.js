@@ -137,21 +137,21 @@ export function generateImages (flag, printType, data, waste, enterprise, user) 
     numberNs = uploadInfo.info.szsbm
   }
 
-  ctx.fillText(data.wasteName, w1, h1 + 12);
-  ctx.fillText(waste.type + '/' + waste.bigNo, w1, h2 +6);
-  ctx.fillText(waste.littleNo, w1, h3 + 2);
-  ctx.fillText(waste.pattern, w1 + w2 + w3, h3 + 2);
-  ctx.fillText(mainComponents1, w1, h4 - 1);
-  ctx.fillText(mainComponents2, bk, h4 - 1 + mmToPx(17.8) / 2);
-  ctx.fillText(emergencyMeasure1, w1, h5 + 10.5);
-  ctx.fillText(emergencyMeasure2, bk, h5 + 10.5 + mmToPx(27) / 2);
-  ctx.fillText(dangerous1, w1, h6 - 1);
-  ctx.fillText(dangerous2, bk, h6 - 1 + mmToPx(17.8) / 2);
+  ctx.fillText(data.wasteName, w1, h1 + 15);
+  ctx.fillText(waste.type + '/' + waste.bigNo, w1, h2 + 11);
+  ctx.fillText(waste.littleNo, w1, h3 + 10.5);
+  ctx.fillText(waste.pattern, w1 + w2 + w3, h3 + 10.5);
+  ctx.fillText(mainComponents1, w1, h4 + 9);
+  ctx.fillText(mainComponents2, bk, h4 + 9 + mmToPx(17.8) / 2);
+  ctx.fillText(emergencyMeasure1, w1, h5 + 14);
+  ctx.fillText(emergencyMeasure2, bk, h5 + 14 + mmToPx(27) / 2);
+  ctx.fillText(dangerous1, w1, h6 + 8);
+  ctx.fillText(dangerous2, bk, h6 + 8 + mmToPx(17.8) / 2);
   ctx.fillText(numberNs, mmToPx(46), h7 + 17.5);
-  ctx.fillText(enterprise, mmToPx(56), h8 + 18);
-  ctx.fillText(user, mmToPx(62), h9 + 10);
-  ctx.fillText(data.createTime.substr(0, 16), w1, h10 + 5);
-  ctx.fillText(data.weight + '吨', w1 + w2 + w3, h10 + 5);
+  ctx.fillText(enterprise, mmToPx(56), h8 + 19.5);
+  ctx.fillText(user, mmToPx(62), h9 + 15);
+  ctx.fillText(data.createTime.substr(0, 16), w1, h10 + 12);
+  ctx.fillText(data.weight + '吨', w1 + w2 + w3, h10 + 12);
   ctx.fillText(data.remark, w1 - 40, h11);
 
   // waste.dangerFeature = '腐蚀,毒性,易燃,反应'
@@ -164,10 +164,10 @@ export function generateImages (flag, printType, data, waste, enterprise, user) 
   ctx.lineWidth = 3; // 设置线条宽度
   ctx.strokeStyle = '#000'; // 设置线条颜色为绿色
 
-  var x1 = mmToPx(134) + mmToPx(5.2)
-  var x2 = mmToPx(134) + mmToPx(5.2) + mmToPx(6) + mmToPx(27.5)
-  var y1 = mmToPx(27.5) + mmToPx(38)
-  var y2 = mmToPx(27.5) + mmToPx(37.5) + mmToPx(6) + mmToPx(32)
+  var x1 = mmToPx(135) + mmToPx(5.2)
+  var x2 = mmToPx(135) + mmToPx(5.2) + mmToPx(6) + mmToPx(27.5)
+  var y1 = mmToPx(26.8) + mmToPx(38)
+  var y2 = mmToPx(26.8) + mmToPx(37.5) + mmToPx(6) + mmToPx(32)
   for (var idx in arr) {
     switch (arr[idx]) {
       case '毒性':
