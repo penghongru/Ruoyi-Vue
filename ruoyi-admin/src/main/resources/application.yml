@@ -208,8 +208,17 @@ wx:
   v3PayNotifyUrl: http://xxxxxx/wechatpay/pay_notify
   # 退款回调地址
   v3BackNotifyUrl: http://xxxxx/wechatpay/back_notify
-
 adapter:
+  hb:
+    urlMap: {
+      getEnter: http://113.57.151.5:8050/hbtestServer/external/getEnter,
+      getWaste: http://113.57.151.5:8050/hbtestServer/external/getWaste,
+      getProduceFacility: http://113.57.151.5:8050/hbtestServer/external/getProduceFacility,
+      getStorageFacility: http://113.57.151.5:8050/hbtestServer/external/getStorageFacility,
+      getQrcode: http://113.57.151.5:8050/hbtestServer/external/getQrcode,
+      inbound: http://113.57.151.5:8050/hbtestServer/external/inbound,
+      cancel: http://113.57.151.5:8050/hbtestServer/external/cancel
+    }
   sh:
     urlMap: {
       url: https://wfgl.sthj.sh.gov.cn/zt/wf/iot/,

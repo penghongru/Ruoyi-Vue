@@ -341,8 +341,8 @@ public class GDPlatformService {
             }
             body.put("zcssbm", storage.getFacilityCode());
             body.put("zcsslx", storage.getStorageType());
-            body.put("ysjbr", "吴");
-            body.put("zcjbr", "吴");
+            body.put("ysjbr", ysjbr);
+            body.put("zcjbr", zcjbr);
             body.put("create_user_id", SecurityUtils.getUsername());
             body.put("update_user_id", "");
             body.put("ssmc", storage.getStorageName());

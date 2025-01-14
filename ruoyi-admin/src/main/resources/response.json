@@ -1,0 +1,14 @@
+{
+  "data": [
+    {
+      "liaisonArrays": [],
+      "facilityNo": "1号",
+      "storageType": "贮存库",
+      "storageCapacity": "20",
+      "facilityName": "危废暂存间",
+      "storageId": "de5dd299ea339f1d71c4ac8331c062db",
+      "enterId": "75ef53952f9c44a6a5ee317fef1e9c08"
+    }
+  ],
+  "code": "200"
+}

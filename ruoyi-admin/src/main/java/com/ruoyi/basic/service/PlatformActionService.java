@@ -34,6 +34,8 @@ public class PlatformActionService {
     private AHPlatformService ahPlatformService;
     @Resource
     private SHPlatformService shPlatformService;
+    @Resource
+    private HBPlatformService hbPlatformService;
 
     public String uploadWeightInfo(long recordId) {
         HwPlatformConfig currentConfig = getCurrentPlatformConfig();
@@ -57,9 +59,18 @@ public class PlatformActionService {
                 return uploadAHWeightInfo(warehouseRecord);
             case "上海":
                 return uploadSHWeightInfo(warehouseRecord);
+            case "湖北":
+                return uploadHBWeightInfo(warehouseRecord);
             default:
                 throw new ServiceException("平台标识不正确");
         }
+    }
+
+    private String uploadHBWeightInfo(WarehouseRecord warehouseRecord) {
+        hbPlatformService.init();
+        hbPlatformService.reportWeight(warehouseRecord);
+        warehouseRecordService.updateWarehouseRecord(warehouseRecord);
+        return "success";
     }
 
     private String uploadSHWeightInfo(WarehouseRecord warehouseRecord) {
@@ -126,9 +137,17 @@ public class PlatformActionService {
                 return cancelAHWeightInfo(warehouseRecord);
             case "上海":
                 return cancelSHWeightInfo(warehouseRecord);
+            case "湖北":
+                return cancelHBWeightInfo(warehouseRecord);
             default:
                 throw new ServiceException("平台标识不正确");
         }
+    }
+
+    private String cancelHBWeightInfo(WarehouseRecord warehouseRecord) {
+        hbPlatformService.init();
+        hbPlatformService.cancel(warehouseRecord);
+        return "success";
     }
 
     private String cancelSHWeightInfo(WarehouseRecord warehouseRecord) {

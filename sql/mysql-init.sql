@@ -280,7 +280,7 @@ CREATE TABLE `hw_waste`
     `big_no`             varchar(128)  DEFAULT '' COMMENT '大类编码',
     `little_no`          varchar(128)  DEFAULT '' COMMENT '小类编码',
     `dangerous`          varchar(512)  DEFAULT '' COMMENT '有害物质名称',
-    `danger_feature`     varchar(128)  DEFAULT '' COMMENT '危险特性',
+    `danger_feature`     varchar(256)  DEFAULT '' COMMENT '危险特性',
     `plan_id`            varchar(128)  DEFAULT '' COMMENT '计划id-浙江平台',
     `ledger_id`          varchar(128)  DEFAULT '' COMMENT '台账汇总id-浙江平台',
     `pattern`            varchar(128)  DEFAULT '' COMMENT '物理形态-广东,江西,湖南,安徽平台',

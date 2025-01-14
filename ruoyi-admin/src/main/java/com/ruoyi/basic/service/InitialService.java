@@ -45,6 +45,8 @@ public class InitialService {
     private AHPlatformService ahPlatformService;
     @Resource
     private SHPlatformService shPlatformService;
+    @Resource
+    private HBPlatformService hbPlatformService;
 
     @Transactional
     public int initialWaste() {
@@ -65,9 +67,48 @@ public class InitialService {
                 return initialAHWaste();
             case "上海":
                 return initialSHWaste();
+            case "湖北":
+                return initialHBWaste();
             default:
                 throw new ServiceException("平台标识不正确");
         }
+    }
+
+    private int initialHBWaste() {
+        hbPlatformService.init();
+        String response = hbPlatformService.getWasteList();
+        JSONObject jsonObject = JSONObject.parseObject(response);
+        JSONArray data = jsonObject.getJSONArray("data");
+        if (data == null) {
+            return 0;
+        }
+        List<Waste> wastes = new ArrayList<>();
+        for (Object waste : data) {
+            JSONObject from = JSONObject.from(waste);
+            Waste item = new Waste();
+            item.setPlatformId(from.getString("wasteId"));
+            item.setName(from.getString("wasteName"));
+            item.setDangerous(from.getString("dangerousChar"));
+            item.setDangerFeature(from.getString("waste"));
+            item.setType(from.getString("wasteType"));
+            item.setLittleNo(from.getString("wasteCode"));
+            item.setContainerSize(from.getString("filings"));
+            item.setDangerSituation(from.getString("hazardousName"));
+            item.setPattern(from.getString("physical"));
+            item.setMainComponents(from.getString("situation"));
+            item.setEmergencyMeasure(from.getString("safetyMeasure"));
+            item.setFlag("湖北");
+            item.setPlatformInfo(JSONObject.toJSONString(from));
+            item.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
+            if (Optional.of(item)
+                    .map(wasteService::selectWasteList)
+                    .map(List::size)
+                    .map(size -> size == 0)
+                    .orElse(false)) {
+                wastes.add(item);
+            }
+        }
+        return wasteService.insertWasteBatch(wastes);
     }
 
     private int initialSHWaste() {
@@ -326,9 +367,42 @@ public class InitialService {
                 return initialAHWasteSource();
             case "上海":
                 return initialSHWasteSource();
+            case "湖北":
+                return initialHBWasteSource();
             default:
                 throw new ServiceException("平台标识不正确");
         }
+    }
+
+    private int initialHBWasteSource() {
+        hbPlatformService.init();
+        String response = hbPlatformService.getProductionList();
+        JSONObject jsonObject = JSONObject.parseObject(response);
+        JSONArray data = jsonObject.getJSONArray("data");
+        if (data == null) {
+            return 0;
+        }
+        List<WasteSource> sources = new ArrayList<>();
+        for (Object waste : data) {
+            JSONObject from = JSONObject.from(waste);
+            WasteSource item = new WasteSource();
+            item.setPlatformId(from.getString("produceId"));
+            item.setFacilityCode(from.getString("facilityNo"));
+            item.setFacilityName(from.getString("facilityName"));
+            item.setCapacity(from.getString("capacity"));
+            item.setCapacityUnit(from.getString("units"));
+            item.setFlag("湖北");
+            item.setPlatformInfo(JSONObject.toJSONString(from));
+            item.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
+            if (Optional.of(item)
+                    .map(wasteSourceService::selectWasteSourceList)
+                    .map(List::size)
+                    .map(size -> size == 0)
+                    .orElse(false)) {
+                sources.add(item);
+            }
+        }
+        return wasteSourceService.insertWasteSourceBatch(sources);
     }
 
     private int initialSHWasteSource() {
@@ -508,9 +582,42 @@ public class InitialService {
                 return initialAHWasteStorage();
             case "上海":
                 return initialSHWasteStorage();
+            case "湖北":
+                return initialSHBasteStorage();
             default:
                 throw new ServiceException("平台标识不正确");
         }
+    }
+
+    private int initialSHBasteStorage() {
+        hbPlatformService.init();
+        String response = hbPlatformService.getStorageList();
+        JSONObject jsonObject = JSONObject.parseObject(response);
+        JSONArray data = jsonObject.getJSONArray("data");
+        if (data == null) {
+            return 0;
+        }
+        List<Storage> storages = new ArrayList<>();
+        for (Object waste : data) {
+            JSONObject from = JSONObject.from(waste);
+            Storage item = new Storage();
+            item.setPlatformId(from.getString("storageId"));
+            item.setFacilityCode(from.getString("facilityNo"));
+            item.setStorageName(from.getString("facilityName"));
+            item.setStorageType(from.getString("storageType"));
+            item.setSize(from.getString("storageCapacity"));
+            item.setFlag("湖北");
+            item.setPlatformInfo(JSONObject.toJSONString(from));
+            item.setPlatformConfigId(platformConfigService.getCurrentPlatformId());
+            if (Optional.of(item)
+                    .map(storageService::selectStorageList)
+                    .map(List::size)
+                    .map(size -> size == 0)
+                    .orElse(false)) {
+                storages.add(item);
+            }
+        }
+        return storageService.insertStorageBatch(storages);
     }
 
     private int initialSHWasteStorage() {
