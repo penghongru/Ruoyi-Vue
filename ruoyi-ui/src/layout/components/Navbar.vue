@@ -8,7 +8,7 @@
       <div class="navbar-box1"></div>
       <div class="navbar-box2"></div>
       <div class="navbar-box3"></div>
-      固定式危废规范化管理终端<span class="small">HDSZ1.0</span>
+      固定式危废规范化管理终端<span class="small">HDSZ1.0.5.4</span>
       <div class="navbar-line"></div>
     </div>
 

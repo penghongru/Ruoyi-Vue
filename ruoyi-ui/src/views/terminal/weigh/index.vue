@@ -365,7 +365,7 @@ export default {
       }
       for (var idx in this.sourceList) {
         if (this.postData.wasteSourceId === this.sourceList[idx].id) {
-          this.postData.wasteSourceName = this.storageList[idx].facilityName
+          this.postData.wasteSourceName = this.sourceList[idx].facilityName
         }
       }
       if (!this.postData.wasteSourceId) {
