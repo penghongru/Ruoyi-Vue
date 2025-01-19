@@ -152,7 +152,9 @@ export function generateImages (flag, printType, data, waste, enterprise, user) 
   ctx.fillText(user, mmToPx(62), h9 + 15);
   ctx.fillText(data.createTime.substr(0, 16), w1, h10 + 12);
   ctx.fillText(data.weight + '吨', w1 + w2 + w3, h10 + 12);
-  ctx.fillText(data.remark, w1 - 40, h11);
+  if (data.remark) {
+    ctx.fillText(data.remark, w1 - 40, h11);
+  }
 
   // waste.dangerFeature = '腐蚀,毒性,易燃,反应'
   var arr = []
