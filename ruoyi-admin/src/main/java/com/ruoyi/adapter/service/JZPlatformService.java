@@ -2,6 +2,7 @@ package com.ruoyi.adapter.service;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.mashape.unirest.http.HttpResponse;
 import com.mashape.unirest.http.Unirest;
@@ -14,6 +15,7 @@ import com.ruoyi.business.domain.WarehouseRecord;
 import com.ruoyi.business.domain.Waste;
 import com.ruoyi.business.domain.WasteSource;
 import com.ruoyi.business.service.IStorageService;
+import com.ruoyi.business.service.IWarehouseRecordService;
 import com.ruoyi.business.service.IWasteService;
 import com.ruoyi.business.service.IWasteSourceService;
 import com.ruoyi.common.exception.ServiceException;
@@ -45,6 +47,8 @@ public class JZPlatformService {
     private IStorageService storageService;
     @Resource
     private IWasteSourceService wasteSourceService;
+    @Resource
+    private IWarehouseRecordService warehouseRecordService;
 
     private String tpOpenId;
     private String tpwUserName;
@@ -63,6 +67,56 @@ public class JZPlatformService {
         bciOpenId = jsonObject.getString("bciOpenId");
         bciName = jsonObject.getString("bciName");
     }
+
+
+
+    public Object printLabel(WarehouseRecord data) {
+        TreeMap<String, String> body = new TreeMap<>();
+        Waste waste = wasteService.selectWasteById(data.getWasteId());
+        if (waste == null) {
+            throw new ServiceException("废物不存在");
+        }
+        body.put("bciId", getBciId());
+        body.put("ysDepartmentId", "340122");
+        body.put("zcDepartmentId", "220563");
+        body.put("wlpgId", getDeptId());
+        body.put("wldbEndFrom", "1");
+        body.put("wlerComponents", waste.getMainComponents());
+        body.put("wlerHarmfulIngredient", waste.getEmergencyMeasure());
+        body.put("wlerMattersNeedingAttention", "密封保存");
+        Storage storage = storageService.selectStorageById(data.getStorageId());
+        if (storage == null) {
+            throw new ServiceException("贮存设施不存在");
+        }
+        body.put("palnStroageId", storage.getFacilityCode());
+        body.put("wlerAddress", "杭州市余杭区临平街道");
+        WasteSource wasteSource = wasteSourceService.selectWasteSourceById(data.getWasteSourceId());
+        if (wasteSource == null) {
+            throw new ServiceException("产废源不存在");
+        }
+        Long registrationId = Optional.of(data)
+                .map(WarehouseRecord::getUploadInfo)
+                .map(JSONObject::parseObject)
+                .map(obj -> obj.getJSONObject("data"))
+                .map(obj -> obj.getLong("id"))
+                .orElse(0L);
+        body.put("produceRegistrationList", JSONObject.toJSONString(ImmutableList.of(registrationId.toString())));
+        Map<String, String> headers = generateHeader(body);
+        Unirest.setTimeouts(0, 0);
+        HttpResponse<String> response = null;
+        try {
+            response = Unirest.post(urlMap.get("addEntryRegistration"))
+                    .headers(headers)
+                    .body(JSONObject.toJSONString(body))
+                    .asString();
+            data.setUploadInfo(response.getBody());
+            warehouseRecordService.updateWarehouseRecord(data);
+        } catch (UnirestException e) {
+            throw new ServiceException("入库失败");
+        }
+        return response.getBody();
+    }
+
 
     public synchronized String getRecordId() {
         if (StringUtils.isBlank(recordId)) {

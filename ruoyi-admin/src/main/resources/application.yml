@@ -284,7 +284,8 @@ adapter:
       facilities: http://223.4.68.8:18079/out/main/plan/info/facilities,
       danger: http://223.4.68.8:18079/out/main/plan/info/danger,
       platforms: http://223.4.68.8:18079/out/platforms/platforms/getEnter,
-      gather: http://223.4.68.8:18079/out/main/ledger/produce/gather/list
+      gather: http://223.4.68.8:18079/out/main/ledger/produce/gather/list,
+      addEntryRegistration: http://223.4.68.8:18079/out/main/ledger/registration/entry/registration/addEntryRegistration
     }
 
 

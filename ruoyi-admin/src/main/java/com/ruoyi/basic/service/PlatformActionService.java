@@ -112,6 +112,7 @@ public class PlatformActionService {
         jzPlatformService.init();
         jzPlatformService.weightReport(warehouseRecord);
         warehouseRecordService.updateWarehouseRecord(warehouseRecord);
+        jzPlatformService.printLabel(warehouseRecord);
         return "success";
     }
 
@@ -212,7 +213,7 @@ public class PlatformActionService {
         }
         switch (currentConfig.getFlag()) {
             case "浙江":
-                throw new ServiceException("该接口不支持浙江平台");
+                return jzPrintLabel(warehouseRecord);
             case "广东":
                 throw new ServiceException("该接口不支持广东平台");
             case "江西":
@@ -226,6 +227,11 @@ public class PlatformActionService {
             default:
                 throw new ServiceException("平台标识不正确");
         }
+    }
+
+    private Object jzPrintLabel(WarehouseRecord warehouseRecord) {
+        jzPlatformService.init();
+        return jzPlatformService.printLabel(warehouseRecord);
     }
 
     private Object shPrintLabel(WarehouseRecord warehouseRecord) {
