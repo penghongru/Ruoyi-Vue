@@ -1,0 +1,113 @@
+drop table if exists bs_employee;
+create table bs_employee
+(
+    id          bigint(20) not null auto_increment comment '编号',
+    user_id     bigint(20) comment '用户编号',
+    parent_id   bigint(20) comment '上级编号',
+    description varchar(64) default '' comment '描述',
+    del_flag    char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by   varchar(64) default '' comment '创建者',
+    create_time datetime    default current_timestamp comment '创建时间',
+    update_by   varchar(64) default '' comment '更新者',
+    update_time datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '员工表';
+
+drop table if exists bs_engineer_after_sale;
+create table bs_engineer_after_sale
+(
+    id           bigint(20) not null auto_increment comment '编号',
+    user_id      bigint(20) comment '用户编号',
+    wx_public_id varchar(64) default '' comment '公众号id',
+    address      varchar(64) default '' comment '居住地址',
+    del_flag     char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by    varchar(64) default '' comment '创建者',
+    create_time  datetime    default current_timestamp comment '创建时间',
+    update_by    varchar(64) default '' comment '更新者',
+    update_time  datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '售后工程师表';
+
+drop table if exists bs_sales;
+create table bs_sales
+(
+    id           bigint(20) not null auto_increment comment '编号',
+    user_id      bigint(20) comment '用户编号',
+    wx_public_id varchar(64) default '' comment '公众号id',
+    address      varchar(64) default '' comment '居住地址',
+    del_flag     char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by    varchar(64) default '' comment '创建者',
+    create_time  datetime    default current_timestamp comment '创建时间',
+    update_by    varchar(64) default '' comment '更新者',
+    update_time  datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '销售人员表';
+
+drop table if exists bs_engineer_repair;
+create table bs_engineer_repair
+(
+    id           bigint(20) not null auto_increment comment '编号',
+    user_id      bigint(20) comment '用户编号',
+    wx_public_id varchar(64) default '' comment '公众号id',
+    address      varchar(64) default '' comment '居住地址',
+    del_flag     char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by    varchar(64) default '' comment '创建者',
+    create_time  datetime    default current_timestamp comment '创建时间',
+    update_by    varchar(64) default '' comment '更新者',
+    update_time  datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '维修工程师表';
+
+drop table if exists bs_end_customer;
+create table bs_end_customer
+(
+    id            bigint(20) not null auto_increment comment '编号',
+    user_id       bigint(20) comment '用户编号',
+    code          varchar(64)   default '' comment '客户编码',
+    address       varchar(64)   default '' comment '联系地址',
+    description   varchar(64)   default '' comment '描述',
+    sales_id      bigint(20) comment '销售人员编号',
+    sales_name    varchar(64)   default '' comment '销售人员名称',
+    agent_id      bigint(20) comment '代理商编号',
+    agent_name    varchar(64)   default '' comment '代理商名称',
+    level         varchar(64)   default '' comment '客户级别',
+    flag          varchar(64)   default '' comment '客户标识',
+    config_img    varchar(1024) default '' comment '组态图片',
+    config_link   varchar(1024) default '' comment '组态链接',
+    industry_type varchar(64)   default '' comment '行业类型',
+    coordinate    varchar(64)   default '' comment '坐标',
+    del_flag      char(1)       default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by     varchar(64)   default '' comment '创建者',
+    create_time   datetime      default current_timestamp comment '创建时间',
+    update_by     varchar(64)   default '' comment '更新者',
+    update_time   datetime      default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '终端客户表';
+
+drop table if exists bs_agent;
+create table bs_agent
+(
+    id                 bigint(20) not null auto_increment comment '编号',
+    user_id            bigint(20) comment '用户编号',
+    code               varchar(64) default '' comment '代理商编码',
+    phone              varchar(64) default '' comment '联系电话',
+    address            varchar(64) default '' comment '联系地址',
+    description        varchar(64) default '' comment '描述',
+    sales_id           bigint(20) comment '销售人员编号',
+    sales_name         varchar(64) default '' comment '销售人员名称',
+    area_type          varchar(64) default '' comment '运行数据省市区',
+    air_compress_ratio varchar(64) default '' comment '压缩空气名称',
+    coordinate         varchar(64) default '' comment '坐标',
+    del_flag           char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by          varchar(64) default '' comment '创建者',
+    create_time        datetime    default current_timestamp comment '创建时间',
+    update_by          varchar(64) default '' comment '更新者',
+    update_time        datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '代理商表';
