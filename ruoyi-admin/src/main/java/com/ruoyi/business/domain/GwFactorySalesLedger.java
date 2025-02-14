@@ -2,7 +2,6 @@ package com.ruoyi.business.domain;
 
 import java.util.List;
 import java.util.Date;
-
 import com.fasterxml.jackson.annotation.JsonFormat;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
@@ -62,6 +61,10 @@ public class GwFactorySalesLedger extends BaseEntity {
     @ApiModelProperty(value = "发货目的地")
     private String shipDest;
 
+    @Excel(name = "客户名称")
+    @ApiModelProperty(value = "客户名称")
+    private String customerName;
+
     @Excel(name = "发货检查")
     @ApiModelProperty(value = "发货检查")
     private String shipCheck;
@@ -76,7 +79,6 @@ public class GwFactorySalesLedger extends BaseEntity {
     public Long getId() {
         return id;
     }
-
     public void setProductDate(Date productDate) {
         this.productDate = productDate;
     }
@@ -84,7 +86,6 @@ public class GwFactorySalesLedger extends BaseEntity {
     public Date getProductDate() {
         return productDate;
     }
-
     public void setFactoryDate(Date factoryDate) {
         this.factoryDate = factoryDate;
     }
@@ -92,7 +93,6 @@ public class GwFactorySalesLedger extends BaseEntity {
     public Date getFactoryDate() {
         return factoryDate;
     }
-
     public void setProductName(String productName) {
         this.productName = productName;
     }
@@ -100,7 +100,6 @@ public class GwFactorySalesLedger extends BaseEntity {
     public String getProductName() {
         return productName;
     }
-
     public void setSpec(String spec) {
         this.spec = spec;
     }
@@ -108,7 +107,6 @@ public class GwFactorySalesLedger extends BaseEntity {
     public String getSpec() {
         return spec;
     }
-
     public void setUnit(String unit) {
         this.unit = unit;
     }
@@ -116,7 +114,6 @@ public class GwFactorySalesLedger extends BaseEntity {
     public String getUnit() {
         return unit;
     }
-
     public void setCount(Double count) {
         this.count = count;
     }
@@ -124,7 +121,6 @@ public class GwFactorySalesLedger extends BaseEntity {
     public Double getCount() {
         return count;
     }
-
     public void setUnitPrice(Double unitPrice) {
         this.unitPrice = unitPrice;
     }
@@ -132,7 +128,6 @@ public class GwFactorySalesLedger extends BaseEntity {
     public Double getUnitPrice() {
         return unitPrice;
     }
-
     public void setAmount(Double amount) {
         this.amount = amount;
     }
@@ -140,7 +135,6 @@ public class GwFactorySalesLedger extends BaseEntity {
     public Double getAmount() {
         return amount;
     }
-
     public void setShipDest(String shipDest) {
         this.shipDest = shipDest;
     }
@@ -149,6 +143,13 @@ public class GwFactorySalesLedger extends BaseEntity {
         return shipDest;
     }
 
+    public void setCustomerName(String customerName) {
+        this.customerName = customerName;
+    }
+
+    public String getCustomerName() {
+        return customerName;
+    }
     public void setShipCheck(String shipCheck) {
         this.shipCheck = shipCheck;
     }
@@ -178,6 +179,7 @@ public class GwFactorySalesLedger extends BaseEntity {
                 .append("unitPrice", getUnitPrice())
                 .append("amount", getAmount())
                 .append("shipDest", getShipDest())
+                .append("customerName", getCustomerName())
                 .append("shipCheck", getShipCheck())
                 .append("remark", getRemark())
                 .append("createBy", getCreateBy())

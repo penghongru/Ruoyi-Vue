@@ -15,6 +15,7 @@
         <result property="unitPrice" column="unit_price"/>
         <result property="amount" column="amount"/>
         <result property="shipDest" column="ship_dest"/>
+        <result property="customerName" column="customer_name"/>
         <result property="shipCheck" column="ship_check"/>
         <result property="remark" column="remark"/>
         <result property="createBy" column="create_by"/>
@@ -61,6 +62,7 @@
                unit_price,
                amount,
                ship_dest,
+               customer_name,
                ship_check,
                remark,
                create_by,
@@ -90,6 +92,9 @@
             <if test="params.beginAmount != null">and amount &gt; #{params.beginAmount}</if>
             <if test="params.endAmount != null">and amount &lt; #{params.endAmount}</if>
             <if test="shipDest != null  and shipDest != ''">and ship_dest like concat('%', #{shipDest}, '%')</if>
+            <if test="customerName != null  and customerName != ''">and customer_name like concat('%', #{customerName},
+                '%')
+            </if>
             <if test="shipCheck != null  and shipCheck != ''">and ship_check like concat('%', #{shipCheck}, '%')</if>
         </where>
         order by create_time desc
@@ -107,6 +112,7 @@
                a.unit_price,
                a.amount,
                a.ship_dest,
+               a.customer_name,
                a.ship_check,
                a.remark,
                a.create_by,
@@ -139,6 +145,7 @@
             <if test="unitPrice != null">unit_price,</if>
             <if test="amount != null">amount,</if>
             <if test="shipDest != null and shipDest != ''">ship_dest,</if>
+            <if test="customerName != null and customerName != ''">customer_name,</if>
             <if test="shipCheck != null">ship_check,</if>
             <if test="remark != null">remark,</if>
             <if test="createBy != null">create_by,</if>
@@ -156,6 +163,7 @@
             <if test="unitPrice != null">#{unitPrice},</if>
             <if test="amount != null">#{amount},</if>
             <if test="shipDest != null and shipDest != ''">#{shipDest},</if>
+            <if test="customerName != null and customerName != ''">#{customerName},</if>
             <if test="shipCheck != null">#{shipCheck},</if>
             <if test="remark != null">#{remark},</if>
             <if test="createBy != null">#{createBy},</if>
@@ -177,6 +185,7 @@
             <if test="unitPrice != null">unit_price = #{unitPrice},</if>
             <if test="amount != null">amount = #{amount},</if>
             <if test="shipDest != null and shipDest != ''">ship_dest = #{shipDest},</if>
+            <if test="customerName != null and customerName != ''">customer_name = #{customerName},</if>
             <if test="shipCheck != null">ship_check = #{shipCheck},</if>
             <if test="remark != null">remark = #{remark},</if>
             <if test="createBy != null">create_by = #{createBy},</if>

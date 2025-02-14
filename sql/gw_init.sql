@@ -169,6 +169,7 @@ create table gw_factory_sales_ledger
     unit_price   double       default 0.0 comment '单价',
     amount       double       default 0.0 comment '金额',
     ship_dest    varchar(64) not null comment '发货目的地',
+    customer_name varchar(64) not null comment '客户名称',
     ship_check   varchar(4)   default '' comment '发货检查',
     remark       varchar(256) default '' comment '备注',
     create_by    varchar(64)  default '' comment '创建者',
