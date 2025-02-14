@@ -21,11 +21,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </sql>
 
     <select id="selectBsSalesList" parameterType="BsSales" resultMap="BsSalesResult">
-        <include refid="selectBsSalesVo"/>
+        select id, user_id, wx_public_id, address, del_flag, create_by, create_time, update_by, update_time
+        from bs_sales left join sys_user on bs_sales.user_id = sys_user.user_id
         <where>
-            <if test="userId != null "> and user_id = #{userId}</if>
-            <if test="wxPublicId != null  and wxPublicId != ''"> and wx_public_id = #{wxPublicId}</if>
-            <if test="address != null  and address != ''"> and address = #{address}</if>
+            <if test="nickName != null  and nickName != ''"> and nick_name like concat('%', #{nickName}, '%')</if>
         </where>
         order by create_time desc
     </select>

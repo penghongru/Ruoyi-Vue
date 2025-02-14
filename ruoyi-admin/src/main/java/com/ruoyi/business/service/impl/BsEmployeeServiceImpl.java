@@ -1,6 +1,17 @@
 package com.ruoyi.business.service.impl;
 
+import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+import com.ruoyi.business.domain.BsAgent;
+import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.common.utils.bean.BeanUtils;
+import com.ruoyi.system.mapper.SysUserMapper;
+import com.ruoyi.system.service.ISysConfigService;
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.business.mapper.BsEmployeeMapper;
@@ -20,6 +31,10 @@ import org.springframework.transaction.annotation.Transactional;
 public class BsEmployeeServiceImpl implements IBsEmployeeService {
     @Resource
     private BsEmployeeMapper bsEmployeeMapper;
+    @Resource
+    private SysUserMapper sysUserMapper;
+    @Resource
+    private ISysConfigService configService;
 
     /**
      * 查询员工
@@ -27,9 +42,14 @@ public class BsEmployeeServiceImpl implements IBsEmployeeService {
      * @param id 员工主键
      * @return 员工
      */
+    @Transactional
     @Override
     public BsEmployee selectBsEmployeeById(Long id) {
-        return bsEmployeeMapper.selectBsEmployeeById(id);
+        BsEmployee bsEmployee = bsEmployeeMapper.selectBsEmployeeById(id);
+        SysUser sysUser = sysUserMapper.selectUserById(bsEmployee.getUserId());
+        BeanUtils.copyBeanProp(bsEmployee, sysUser);
+        bsEmployee.setPassword(null);
+        return bsEmployee;
     }
 
     /**
@@ -40,7 +60,11 @@ public class BsEmployeeServiceImpl implements IBsEmployeeService {
      */
     @Override
     public List<BsEmployee> selectBsEmployeeList(BsEmployee bsEmployee) {
-        return bsEmployeeMapper.selectBsEmployeeList(bsEmployee);
+        return Optional.ofNullable(bsEmployeeMapper.selectBsEmployeeList(bsEmployee))
+                .orElse(Collections.emptyList())
+                .stream()
+                .peek(obj -> obj.setPassword(null))
+                .collect(Collectors.toList());
     }
 
     /**
@@ -49,8 +73,14 @@ public class BsEmployeeServiceImpl implements IBsEmployeeService {
      * @param bsEmployee 员工
      * @return 结果
      */
+    @Transactional
     @Override
     public int insertBsEmployee(BsEmployee bsEmployee) {
+        if (StringUtils.isNotEmpty(bsEmployee.getPassword())) {
+            bsEmployee.setPassword(configService.selectConfigByKey("sys.user.initPassword"));
+        }
+        bsEmployee.setPassword(SecurityUtils.encryptPassword(bsEmployee.getPassword()));
+        sysUserMapper.insertUser(bsEmployee);
         return bsEmployeeMapper.insertBsEmployee(bsEmployee);
     }
 
@@ -68,8 +98,13 @@ public class BsEmployeeServiceImpl implements IBsEmployeeService {
      * @param bsEmployee 员工
      * @return 结果
      */
+    @Transactional
     @Override
     public int updateBsEmployee(BsEmployee bsEmployee) {
+        if (StringUtils.isNotEmpty(bsEmployee.getPassword())) {
+            bsEmployee.setPassword(SecurityUtils.encryptPassword(bsEmployee.getPassword()));
+        }
+        sysUserMapper.updateUser(bsEmployee);
         return bsEmployeeMapper.updateBsEmployee(bsEmployee);
     }
 
@@ -87,8 +122,10 @@ public class BsEmployeeServiceImpl implements IBsEmployeeService {
      * @param ids 需要删除的员工主键
      * @return 结果
      */
+    @Transactional
     @Override
     public int deleteBsEmployeeByIds(Long[] ids) {
+        sysUserMapper.deleteUserByIds(ids);
         return bsEmployeeMapper.deleteBsEmployeeByIds(ids);
     }
 
@@ -98,8 +135,10 @@ public class BsEmployeeServiceImpl implements IBsEmployeeService {
      * @param id 员工主键
      * @return 结果
      */
+    @Transactional
     @Override
     public int deleteBsEmployeeById(Long id) {
+        sysUserMapper.deleteUserById(id);
         return bsEmployeeMapper.deleteBsEmployeeById(id);
     }
 }

@@ -32,8 +32,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </sql>
 
     <select id="selectBsEndCustomerList" parameterType="BsEndCustomer" resultMap="BsEndCustomerResult">
-        <include refid="selectBsEndCustomerVo"/>
+        select id, user_id, code, address, description, sales_id, sales_name, agent_id, agent_name, level, flag, config_img, config_link, industry_type, coordinate, del_flag, create_by, create_time, update_by, update_time
+        from bs_end_customer left join sys_user on bs_end_customer.user_id = sys_user.user_id
         <where>
+            <if test="nickName != null  and nickName != ''"> and nick_name like concat('%', #{nickName}, '%')</if>
             <if test="code != null  and code != ''"> and code like concat('%', #{code}, '%')</if>
             <if test="salesName != null  and salesName != ''"> and sales_name like concat('%', #{salesName}, '%')</if>
             <if test="agentName != null  and agentName != ''"> and agent_name like concat('%', #{agentName}, '%')</if>

@@ -1,5 +1,6 @@
 package com.ruoyi.business.domain;
 
+import com.ruoyi.common.core.domain.entity.SysUser;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import io.swagger.annotations.ApiModel;
@@ -14,7 +15,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * @date 2025-02-14
  */
 @ApiModel(value = "维修工程师")
-public class BsEngineerRepair extends BaseEntity {
+public class BsEngineerRepair extends SysUser {
     private static final long serialVersionUID = 1L;
 
     @ApiModelProperty(value = "编号")

@@ -21,8 +21,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </sql>
 
     <select id="selectBsEngineerAfterSaleList" parameterType="BsEngineerAfterSale" resultMap="BsEngineerAfterSaleResult">
-        <include refid="selectBsEngineerAfterSaleVo"/>
+        select id, user_id, wx_public_id, address, del_flag, create_by, create_time, update_by, update_time
+        from bs_engineer_after_sale left join sys_user on bs_engineer_after_sale.user_id = sys_user.user_id
         <where>
+            <if test="nickName != null  and nickName != ''"> and nick_name like concat('%', #{nickName}, '%')</if>
         </where>
         order by create_time desc
     </select>
