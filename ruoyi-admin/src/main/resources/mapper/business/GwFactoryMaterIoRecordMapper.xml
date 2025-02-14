@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.business.mapper.GwFactoryMaterIoRecordMapper">
+
+    <resultMap type="GwFactoryMaterIoRecord" id="GwFactoryMaterIoRecordResult">
+        <result property="id" column="id"/>
+        <result property="productName" column="product_name"/>
+        <result property="ioDate" column="io_date"/>
+        <result property="belong" column="belong"/>
+        <result property="unit" column="unit"/>
+        <result property="income" column="income"/>
+        <result property="outgo" column="outgo"/>
+        <result property="stock" column="stock"/>
+        <result property="value" column="value"/>
+        <result property="img" column="img"/>
+        <result property="audit" column="audit"/>
+        <result property="remark" column="remark"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <sql id="selectGwFactoryMaterIoRecordVo">
+        select id,
+               product_name,
+               io_date,
+               belong,
+               unit,
+               income,
+               outgo,
+               stock,
+               value,
+               img,
+               audit,
+               remark,
+               create_by,
+               create_time,
+               update_by,
+               update_time
+        from gw_factory_mater_io_record
+    </sql>
+
+    <select id="selectGwFactoryMaterIoRecordList" parameterType="GwFactoryMaterIoRecord"
+            resultMap="GwFactoryMaterIoRecordResult">
+        <include refid="selectGwFactoryMaterIoRecordVo"/>
+        <where>
+            <if test="productName != null  and productName != ''">and product_name like concat('%', #{productName},
+                '%')
+            </if>
+            <if test="params.beginIoDate != null">and io_date &gt; #{params.beginIoDate}</if>
+            <if test="params.endIoDate != null">and io_date &lt; #{params.endIoDate}</if>
+            <if test="belong != null  and belong != ''">and belong like concat('%', #{belong}, '%')</if>
+            <if test="unit != null  and unit != ''">and unit like concat('%', #{unit}, '%')</if>
+            <if test="params.beginIncome != null">and income &gt; #{params.beginIncome}</if>
+            <if test="params.endIncome != null">and income &lt; #{params.endIncome}</if>
+            <if test="params.beginOutgo != null">and outgo &gt; #{params.beginOutgo}</if>
+            <if test="params.endOutgo != null">and outgo &lt; #{params.endOutgo}</if>
+            <if test="params.beginStock != null">and stock &gt; #{params.beginStock}</if>
+            <if test="params.endStock != null">and stock &lt; #{params.endStock}</if>
+            <if test="params.beginValue != null">and value &gt; #{params.beginValue}</if>
+            <if test="params.endValue != null">and value &lt; #{params.endValue}</if>
+            <if test="audit != null  and audit != ''">and audit = #{audit}</if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectGwFactoryMaterIoRecordById" parameterType="Long" resultMap="GwFactoryMaterIoRecordResult">
+        <include refid="selectGwFactoryMaterIoRecordVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertGwFactoryMaterIoRecord" parameterType="GwFactoryMaterIoRecord" useGeneratedKeys="true"
+            keyProperty="id">
+        insert into gw_factory_mater_io_record
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="productName != null and productName != ''">product_name,</if>
+            <if test="ioDate != null">io_date,</if>
+            <if test="belong != null and belong != ''">belong,</if>
+            <if test="unit != null and unit != ''">unit,</if>
+            <if test="income != null">income,</if>
+            <if test="outgo != null">outgo,</if>
+            <if test="stock != null">stock,</if>
+            <if test="value != null">value,</if>
+            <if test="img != null">img,</if>
+            <if test="audit != null">audit,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="productName != null and productName != ''">#{productName},</if>
+            <if test="ioDate != null">#{ioDate},</if>
+            <if test="belong != null and belong != ''">#{belong},</if>
+            <if test="unit != null and unit != ''">#{unit},</if>
+            <if test="income != null">#{income},</if>
+            <if test="outgo != null">#{outgo},</if>
+            <if test="stock != null">#{stock},</if>
+            <if test="value != null">#{value},</if>
+            <if test="img != null">#{img},</if>
+            <if test="audit != null">#{audit},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateGwFactoryMaterIoRecord" parameterType="GwFactoryMaterIoRecord">
+        update gw_factory_mater_io_record
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="productName != null and productName != ''">product_name = #{productName},</if>
+            <if test="ioDate != null">io_date = #{ioDate},</if>
+            <if test="belong != null and belong != ''">belong = #{belong},</if>
+            <if test="unit != null and unit != ''">unit = #{unit},</if>
+            <if test="income != null">income = #{income},</if>
+            <if test="outgo != null">outgo = #{outgo},</if>
+            <if test="stock != null">stock = #{stock},</if>
+            <if test="value != null">value = #{value},</if>
+            <if test="img != null">img = #{img},</if>
+            <if test="audit != null">audit = #{audit},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteGwFactoryMaterIoRecordById" parameterType="Long">
+        delete
+        from gw_factory_mater_io_record
+        where id = #{id}
+    </delete>
+
+    <delete id="deleteGwFactoryMaterIoRecordByIds" parameterType="String">
+        delete from gw_factory_mater_io_record where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

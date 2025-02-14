@@ -153,3 +153,70 @@ create table gw_factory_detail
     primary key (storage_id)
 ) engine = innodb
   auto_increment = 200 comment = '工厂明细表';
+-- ----------------------------
+-- 6、工厂销售收入台账表
+-- ----------------------------
+drop table if exists gw_factory_sales_ledger;
+create table gw_factory_sales_ledger
+(
+    id           bigint(20)  not null auto_increment comment '编号',
+    product_date datetime    not null comment '生产日期',
+    factory_date datetime    not null comment '出厂日期',
+    product_name varchar(64) not null comment '产品名称',
+    spec         varchar(64) not null comment '规格型号',
+    unit         varchar(64) not null comment '单位',
+    count        double       default 0.0 comment '数量',
+    unit_price   double       default 0.0 comment '单价',
+    amount       double       default 0.0 comment '金额',
+    ship_dest    varchar(64) not null comment '发货目的地',
+    ship_check   varchar(4)   default '' comment '发货检查',
+    remark       varchar(256) default '' comment '备注',
+    create_by    varchar(64)  default '' comment '创建者',
+    create_time  datetime comment '创建时间',
+    update_by    varchar(64)  default '' comment '更新者',
+    update_time  datetime comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '工厂销售收入台账表';
+-- ----------------------------
+-- 7、工厂销售收入台账收款明细表
+-- ----------------------------
+drop table if exists gw_factory_sales_ledger_detail;
+create table gw_factory_sales_ledger_detail
+(
+    id             bigint(20) not null auto_increment comment '编号',
+    ledger_id      bigint(20) not null comment '台账编号',
+    receive_date   datetime   not null comment '收款日期',
+    receive_amount double      default 0.0 comment '收款金额',
+    create_by      varchar(64) default '' comment '创建者',
+    create_time    datetime comment '创建时间',
+    update_by      varchar(64) default '' comment '更新者',
+    update_time    datetime comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '工厂销售收入台账收款明细表';
+-- ----------------------------
+-- 8、工厂生产物料出入库记录表
+-- ----------------------------
+drop table if exists gw_factory_sales_ledger_detail;
+create table gw_factory_sales_ledger_detail
+(
+    id           bigint(20)  not null auto_increment comment '编号',
+    product_name varchar(64) not null comment '物料名称',
+    io_date      datetime    not null comment '出入库日期',
+    belong       varchar(64) not null comment '所属权',
+    unit         varchar(64) not null comment '单位',
+    income       double       default 0.0 comment '入库',
+    outgo        double       default 0.0 comment '出库',
+    stock        double       default 0.0 comment '库存',
+    value        double       default 0.0 comment '价值',
+    img          varchar(2048) comment '图片',
+    audit        varchar(64)  default '' comment '审核状态',
+    remark       varchar(256) default '' comment '备注',
+    create_by    varchar(64)  default '' comment '创建者',
+    create_time  datetime comment '创建时间',
+    update_by    varchar(64)  default '' comment '更新者',
+    update_time  datetime comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '工厂生产物料出入库记录表';
