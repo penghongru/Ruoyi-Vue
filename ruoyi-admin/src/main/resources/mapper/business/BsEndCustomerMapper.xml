@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.business.mapper.BsEndCustomerMapper">
+
+    <resultMap type="BsEndCustomer" id="BsEndCustomerResult">
+        <result property="id"    column="id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="code"    column="code"    />
+        <result property="address"    column="address"    />
+        <result property="description"    column="description"    />
+        <result property="salesId"    column="sales_id"    />
+        <result property="salesName"    column="sales_name"    />
+        <result property="agentId"    column="agent_id"    />
+        <result property="agentName"    column="agent_name"    />
+        <result property="level"    column="level"    />
+        <result property="flag"    column="flag"    />
+        <result property="configImg"    column="config_img"    />
+        <result property="configLink"    column="config_link"    />
+        <result property="industryType"    column="industry_type"    />
+        <result property="coordinate"    column="coordinate"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectBsEndCustomerVo">
+        select id, user_id, code, address, description, sales_id, sales_name, agent_id, agent_name, level, flag, config_img, config_link, industry_type, coordinate, del_flag, create_by, create_time, update_by, update_time from bs_end_customer
+    </sql>
+
+    <select id="selectBsEndCustomerList" parameterType="BsEndCustomer" resultMap="BsEndCustomerResult">
+        <include refid="selectBsEndCustomerVo"/>
+        <where>
+            <if test="code != null  and code != ''"> and code like concat('%', #{code}, '%')</if>
+            <if test="salesName != null  and salesName != ''"> and sales_name like concat('%', #{salesName}, '%')</if>
+            <if test="agentName != null  and agentName != ''"> and agent_name like concat('%', #{agentName}, '%')</if>
+            <if test="level != null  and level != ''"> and level = #{level}</if>
+            <if test="flag != null  and flag != ''"> and flag = #{flag}</if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectBsEndCustomerById" parameterType="Long" resultMap="BsEndCustomerResult">
+        <include refid="selectBsEndCustomerVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertBsEndCustomer" parameterType="BsEndCustomer" useGeneratedKeys="true" keyProperty="id">
+        insert into bs_end_customer
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="code != null">code,</if>
+            <if test="address != null">address,</if>
+            <if test="description != null">description,</if>
+            <if test="salesId != null">sales_id,</if>
+            <if test="salesName != null">sales_name,</if>
+            <if test="agentId != null">agent_id,</if>
+            <if test="agentName != null">agent_name,</if>
+            <if test="level != null">level,</if>
+            <if test="flag != null">flag,</if>
+            <if test="configImg != null">config_img,</if>
+            <if test="configLink != null">config_link,</if>
+            <if test="industryType != null">industry_type,</if>
+            <if test="coordinate != null">coordinate,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="code != null">#{code},</if>
+            <if test="address != null">#{address},</if>
+            <if test="description != null">#{description},</if>
+            <if test="salesId != null">#{salesId},</if>
+            <if test="salesName != null">#{salesName},</if>
+            <if test="agentId != null">#{agentId},</if>
+            <if test="agentName != null">#{agentName},</if>
+            <if test="level != null">#{level},</if>
+            <if test="flag != null">#{flag},</if>
+            <if test="configImg != null">#{configImg},</if>
+            <if test="configLink != null">#{configLink},</if>
+            <if test="industryType != null">#{industryType},</if>
+            <if test="coordinate != null">#{coordinate},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBsEndCustomer" parameterType="BsEndCustomer">
+        update bs_end_customer
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="code != null">code = #{code},</if>
+            <if test="address != null">address = #{address},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="salesId != null">sales_id = #{salesId},</if>
+            <if test="salesName != null">sales_name = #{salesName},</if>
+            <if test="agentId != null">agent_id = #{agentId},</if>
+            <if test="agentName != null">agent_name = #{agentName},</if>
+            <if test="level != null">level = #{level},</if>
+            <if test="flag != null">flag = #{flag},</if>
+            <if test="configImg != null">config_img = #{configImg},</if>
+            <if test="configLink != null">config_link = #{configLink},</if>
+            <if test="industryType != null">industry_type = #{industryType},</if>
+            <if test="coordinate != null">coordinate = #{coordinate},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBsEndCustomerById" parameterType="Long">
+        delete from bs_end_customer where id = #{id}
+    </delete>
+
+    <delete id="deleteBsEndCustomerByIds" parameterType="String">
+        delete from bs_end_customer where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
