@@ -2,6 +2,7 @@ package com.ruoyi.business.controller;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 
@@ -48,9 +49,9 @@ public class GwFactorySalesLedgerController extends BaseController {
         startPage();
         List<GwFactorySalesLedger> list = gwFactorySalesLedgerService.selectGwFactorySalesLedgerList(gwFactorySalesLedger);
         return getDataTable(list, ImmutableMap.of(
-                "salesCount", gwFactorySalesLedgerService.sumSalesCount(gwFactorySalesLedger),
-                "salesAmount", gwFactorySalesLedgerService.sumSalesAmount(gwFactorySalesLedger),
-                "receiveAmount", gwFactorySalesLedgerService.sumReceiveAmount(gwFactorySalesLedger)
+                "salesCount", Optional.ofNullable(gwFactorySalesLedgerService.sumSalesCount(gwFactorySalesLedger)).orElse(0.0),
+                "salesAmount", Optional.ofNullable(gwFactorySalesLedgerService.sumSalesAmount(gwFactorySalesLedger)).orElse(0.0),
+                "receiveAmount", Optional.ofNullable(gwFactorySalesLedgerService.sumReceiveAmount(gwFactorySalesLedger)).orElse(0.0)
         ));
     }
 
