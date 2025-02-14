@@ -5,6 +5,7 @@ import java.util.List;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 
+import com.google.common.collect.ImmutableMap;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -46,7 +47,11 @@ public class GwFactorySalesLedgerController extends BaseController {
     public TableDataInfo list(GwFactorySalesLedger gwFactorySalesLedger) {
         startPage();
         List<GwFactorySalesLedger> list = gwFactorySalesLedgerService.selectGwFactorySalesLedgerList(gwFactorySalesLedger);
-        return getDataTable(list);
+        return getDataTable(list, ImmutableMap.of(
+                "salesCount", "10",
+                "salesAmount", "10",
+                "receiveAmount", "10"
+        ));
     }
 
     @ApiOperation("导出工厂销售收入台账列表")

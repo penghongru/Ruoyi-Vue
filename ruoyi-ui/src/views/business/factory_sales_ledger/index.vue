@@ -73,7 +73,43 @@
       </el-form-item>
     </el-form>
 
-    <el-row :gutter="10" class="mb8">
+    <template>
+      <div>
+        <el-row :gutter="20">
+          <el-col :span="6">
+            <el-card>
+              <el-statistic
+                group-separator=","
+                :precision="2"
+                :value="attrs.salesCount"
+                title="销售数量合计"
+              ></el-statistic>
+            </el-card>
+          </el-col>
+          <el-col :span="6">
+            <el-card>
+              <el-statistic
+                group-separator=","
+                :precision="2"
+                :value="attrs.salesAmount"
+                title="销售金额合计"
+              ></el-statistic>
+            </el-card>
+          </el-col>
+          <el-col :span="6">
+            <el-card>
+              <el-statistic
+                group-separator=","
+                :precision="2"
+                :value="attrs.receiveAmount"
+                title="收款金额合计"
+              ></el-statistic>
+            </el-card>
+          </el-col>
+        </el-row>
+      </div>
+    </template>
+    <el-row :gutter="10" class="mb8" style="margin-top: 20px">
       <el-col :span="1.5">
         <el-button
           type="primary"
@@ -327,6 +363,11 @@ export default {
   dicts: ['gw_factory_sales_ledger_spec', 'gw_factory_sales_ledger_unit'],
   data() {
     return {
+      attrs: {
+        salesCount: 0,
+        salesAmount: 0,
+        receiveAmount: 0,
+      },
       // 遮罩层
       loading: true,
       // 选中数组
@@ -412,6 +453,7 @@ export default {
       listFactory_sales_ledger(this.queryParams).then(response => {
         this.factory_sales_ledgerList = response.rows;
         this.total = response.total;
+        this.attrs = response.attrs;
         this.loading = false;
       });
     },
