@@ -51,31 +51,7 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="数量" prop="count">
-        <el-input
-          v-model="queryParams.count"
-          placeholder="请输入数量"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="单价" prop="unitPrice">
-        <el-input
-          v-model="queryParams.unitPrice"
-          placeholder="请输入单价"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="金额" prop="amount">
-        <el-input
-          v-model="queryParams.amount"
-          placeholder="请输入金额"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="发货目的地" prop="shipDest">
+      <el-form-item label="目的地" prop="shipDest">
         <el-input
           v-model="queryParams.shipDest"
           placeholder="请输入发货目的地"
@@ -313,6 +289,11 @@
             <template slot-scope="scope">
               <el-date-picker clearable v-model="scope.row.receiveDate" type="date" value-format="yyyy-MM-dd"
                               placeholder="请选择收款日期"/>
+            </template>
+          </el-table-column>
+          <el-table-column label="收款金额" prop="receiveAmount" width="240">
+            <template slot-scope="scope">
+              <el-input v-model="scope.row.receiveAmount" placeholder="请输入收款金额"/>
             </template>
           </el-table-column>
         </el-table>
