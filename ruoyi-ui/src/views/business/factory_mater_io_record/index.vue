@@ -9,7 +9,7 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="出入库日期">
+      <el-form-item label="日期">
         <el-date-picker
           v-model="dateRangeIoDate"
           style="width: 240px"
@@ -24,14 +24,6 @@
         <el-input
           v-model="queryParams.belong"
           placeholder="请输入所属权"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="单位" prop="unit">
-        <el-input
-          v-model="queryParams.unit"
-          placeholder="请输入单位"
           clearable
           @keyup.enter.native="handleQuery"
         />
@@ -118,13 +110,39 @@
       <el-table-column label="出库" align="center" prop="outgo"/>
       <el-table-column label="库存" align="center" prop="stock"/>
       <el-table-column label="价值" align="center" prop="value"/>
-      <el-table-column label="图片" align="center" prop="img"/>
+      <el-table-column label="图片" align="center" prop="img" width="100">
+        <template slot-scope="scope">
+          <image-preview :src="scope.row.img" :width="50" :height="50"/>
+        </template>
+      </el-table-column>
       <el-table-column label="审核状态" align="center" prop="audit">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.gw_simple_audit_status" :value="scope.row.audit"/>
         </template>
       </el-table-column>
       <el-table-column label="备注" align="center" prop="remark"/>
+      <el-table-column label="审核" align="center" class-name="small-padding fixed-width">
+        <template slot-scope="scope">
+          <el-button
+            :disabled="scope.row.audit === '2' || scope.row.audit === '3'"
+            size="mini"
+            type="text"
+            icon="el-icon-edit"
+            @click="auditAction(scope.row,'2')"
+            v-hasPermi="['business:factory_mater_io_record:audit']"
+          >驳回
+          </el-button>
+          <el-button
+            :disabled="scope.row.audit === '2' || scope.row.audit === '3'"
+            size="mini"
+            type="text"
+            icon="el-icon-delete"
+            @click="auditAction(scope.row,'1')"
+            v-hasPermi="['business:factory_mater_io_record:audit']"
+          >通过
+          </el-button>
+        </template>
+      </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -184,9 +202,29 @@
               <el-input v-model="form.unit" placeholder="请输入单位"/>
             </el-form-item>
           </el-col>
+          <el-col :span="6">
+            <el-form-item label="入库" prop="income">
+              <el-input v-model="form.income" placeholder="请输入入库"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="出库" prop="outgo">
+              <el-input v-model="form.outgo" placeholder="请输入出库"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="库存" prop="stock">
+              <el-input v-model="form.stock" placeholder="请输入库存"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="价值" prop="value">
+              <el-input v-model="form.value" placeholder="请输入价值"/>
+            </el-form-item>
+          </el-col>
           <el-col :span="24">
             <el-form-item label="图片" prop="img">
-              <el-input v-model="form.img" type="textarea" placeholder="请输入内容"/>
+              <image-upload v-model="form.img"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -201,9 +239,9 @@
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="24">
             <el-form-item label="备注" prop="remark">
-              <el-input v-model="form.remark" placeholder="请输入备注"/>
+              <el-input v-model="form.remark" type="textarea" placeholder="请输入内容"/>
             </el-form-item>
           </el-col>
         </el-row>
@@ -224,6 +262,8 @@ import {
   addFactory_mater_io_record,
   updateFactory_mater_io_record
 } from "@/api/business/factory_mater_io_record";
+import {getCompany_detail, updateCompany_detail} from "@/api/business/company_detail";
+import {getUserProfile} from "@/api/system/user";
 
 export default {
   name: "Factory_mater_io_record",
@@ -237,6 +277,11 @@ export default {
   dicts: ['gw_simple_audit_status'],
   data() {
     return {
+      userInfo: {
+        nickName: '',
+        roles: [],
+        dept: {},
+      },
       // 遮罩层
       loading: true,
       // 选中数组
@@ -291,9 +336,31 @@ export default {
     };
   },
   created() {
+    this.initLimit();
     this.getList();
   },
   methods: {
+    initLimit() {
+      getUserProfile().then(response => {
+        this.userInfo.nickName = response.data.nickName;
+        this.userInfo.roles = response.data.roles.map(role => role.roleName);
+        this.userInfo.dept = response.data.dept;
+      })
+    },
+    auditAction(row, status) {
+      this.reset();
+      getFactory_mater_io_record(row.id).then(response => {
+        this.form = response.data;
+        if (this.userInfo.roles.indexOf('admin')) {
+          this.form.audit = status === '1' ? '2' : '3';
+        }
+        updateFactory_mater_io_record(this.form).then(response => {
+          this.$modal.msgSuccess("修改成功");
+          this.open = false;
+          this.getList();
+        });
+      });
+    },
     /** 查询工厂生产物料出入库记录列表 */
     getList() {
       this.loading = true;
