@@ -321,6 +321,7 @@ import {
 
 export default {
   name: "End_customer",
+  dicts: ['sys_normal_disable', 'sys_user_sex'],
   props: {
     // 数量限制
     singleSelect: {

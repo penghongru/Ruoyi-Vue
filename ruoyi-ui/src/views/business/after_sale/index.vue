@@ -204,7 +204,6 @@
           </el-col>
         </el-row>
       </el-form>
-      </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
@@ -218,6 +217,7 @@ import {listAfter_sale, getAfter_sale, delAfter_sale, addAfter_sale, updateAfter
 
 export default {
   name: "After_sale",
+  dicts: ['sys_normal_disable', 'sys_user_sex'],
   props: {
     // 数量限制
     singleSelect: {

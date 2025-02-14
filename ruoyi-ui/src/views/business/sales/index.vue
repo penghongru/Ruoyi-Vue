@@ -239,6 +239,7 @@ import {listSales, getSales, delSales, addSales, updateSales} from "@/api/busine
 
 export default {
   name: "Sales",
+  dicts: ['sys_normal_disable', 'sys_user_sex'],
   props: {
     // 数量限制
     singleSelect: {

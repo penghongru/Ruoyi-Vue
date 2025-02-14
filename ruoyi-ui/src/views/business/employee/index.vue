@@ -223,6 +223,7 @@ import {listEmployee, getEmployee, delEmployee, addEmployee, updateEmployee} fro
 
 export default {
   name: "Employee",
+  dicts: ['sys_normal_disable', 'sys_user_sex'],
   props: {
     // 数量限制
     singleSelect: {
