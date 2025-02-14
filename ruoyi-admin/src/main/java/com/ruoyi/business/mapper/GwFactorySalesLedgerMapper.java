@@ -84,4 +84,10 @@ public interface GwFactorySalesLedgerMapper {
      * @return 结果
      */
     int deleteGwFactorySalesLedgerDetailByLedgerId(Long id);
+
+    Double sumSalesCount(GwFactorySalesLedger gwFactorySalesLedger);
+
+    Double sumSalesAmount(GwFactorySalesLedger gwFactorySalesLedger);
+
+    Double sumReceiveAmount(GwFactorySalesLedger gwFactorySalesLedger);
 }

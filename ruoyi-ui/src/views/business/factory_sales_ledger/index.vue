@@ -59,6 +59,14 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
+      <el-form-item label="客户名称" prop="customerName">
+        <el-input
+          v-model="queryParams.customerName"
+          placeholder="请输入客户名称"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
       <el-form-item label="发货检查" prop="shipCheck">
         <el-input
           v-model="queryParams.shipCheck"
@@ -188,6 +196,7 @@
       <el-table-column label="单价" align="center" prop="unitPrice"/>
       <el-table-column label="金额" align="center" prop="amount"/>
       <el-table-column label="发货目的地" align="center" prop="shipDest"/>
+      <el-table-column label="客户名称" align="center" prop="customerName"/>
       <el-table-column label="发货检查" align="center" prop="shipCheck"/>
       <el-table-column label="备注" align="center" prop="remark"/>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
@@ -291,6 +300,11 @@
           <el-col :span="6">
             <el-form-item label="发货目的地" prop="shipDest">
               <el-input v-model="form.shipDest" placeholder="请输入发货目的地"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="客户名称" prop="customerName">
+              <el-input v-model="form.customerName" placeholder="请输入客户名称"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -451,9 +465,9 @@ export default {
         this.queryParams.params["endFactoryDate"] = this.dateRangeFactoryDate[1];
       }
       listFactory_sales_ledger(this.queryParams).then(response => {
+        this.attrs = response.attrs;
         this.factory_sales_ledgerList = response.rows;
         this.total = response.total;
-        this.attrs = response.attrs;
         this.loading = false;
       });
     },

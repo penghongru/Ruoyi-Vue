@@ -48,9 +48,9 @@ public class GwFactorySalesLedgerController extends BaseController {
         startPage();
         List<GwFactorySalesLedger> list = gwFactorySalesLedgerService.selectGwFactorySalesLedgerList(gwFactorySalesLedger);
         return getDataTable(list, ImmutableMap.of(
-                "salesCount", "10",
-                "salesAmount", "10",
-                "receiveAmount", "10"
+                "salesCount", gwFactorySalesLedgerService.sumSalesCount(gwFactorySalesLedger),
+                "salesAmount", gwFactorySalesLedgerService.sumSalesAmount(gwFactorySalesLedger),
+                "receiveAmount", gwFactorySalesLedgerService.sumReceiveAmount(gwFactorySalesLedger)
         ));
     }
 

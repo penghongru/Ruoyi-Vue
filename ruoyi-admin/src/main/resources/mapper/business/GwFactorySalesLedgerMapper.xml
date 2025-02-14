@@ -99,6 +99,85 @@
         </where>
         order by create_time desc
     </select>
+    <select id="sumSalesCount" parameterType="GwFactorySalesLedger" resultType="java.lang.Double">
+        select sum(count) from gw_factory_sales_ledger
+        <where>
+            <if test="params.beginProductDate != null">and product_date &gt; #{params.beginProductDate}</if>
+            <if test="params.endProductDate != null">and product_date &lt; #{params.endProductDate}</if>
+            <if test="params.beginFactoryDate != null">and factory_date &gt; #{params.beginFactoryDate}</if>
+            <if test="params.endFactoryDate != null">and factory_date &lt; #{params.endFactoryDate}</if>
+            <if test="productName != null  and productName != ''">and product_name like concat('%',
+                #{productName},'%')
+            </if>
+            <if test="spec != null  and spec != ''">and spec = #{spec}</if>
+            <if test="unit != null  and unit != ''">and unit = #{unit}</if>
+            <if test="params.beginCount != null">and count &gt; #{params.beginCount}</if>
+            <if test="params.endCount != null">and count &lt; #{params.endCount}</if>
+            <if test="params.beginUnitPrice != null">and unit_price &gt; #{params.beginUnitPrice}</if>
+            <if test="params.endUnitPrice != null">and unit_price &lt; #{params.endUnitPrice}</if>
+            <if test="params.beginAmount != null">and amount &gt; #{params.beginAmount}</if>
+            <if test="params.endAmount != null">and amount &lt; #{params.endAmount}</if>
+            <if test="shipDest != null  and shipDest != ''">and ship_dest like concat('%', #{shipDest}, '%')</if>
+            <if test="customerName != null  and customerName != ''">and customer_name like concat('%', #{customerName},
+                '%')
+            </if>
+            <if test="shipCheck != null  and shipCheck != ''">and ship_check like concat('%', #{shipCheck}, '%')</if>
+        </where>
+        order by create_time desc
+    </select>
+    <select id="sumSalesAmount" parameterType="GwFactorySalesLedger" resultType="java.lang.Double">
+        select sum(amount) from gw_factory_sales_ledger
+        <where>
+            <if test="params.beginProductDate != null">and product_date &gt; #{params.beginProductDate}</if>
+            <if test="params.endProductDate != null">and product_date &lt; #{params.endProductDate}</if>
+            <if test="params.beginFactoryDate != null">and factory_date &gt; #{params.beginFactoryDate}</if>
+            <if test="params.endFactoryDate != null">and factory_date &lt; #{params.endFactoryDate}</if>
+            <if test="productName != null  and productName != ''">and product_name like concat('%',
+                #{productName},'%')
+            </if>
+            <if test="spec != null  and spec != ''">and spec = #{spec}</if>
+            <if test="unit != null  and unit != ''">and unit = #{unit}</if>
+            <if test="params.beginCount != null">and count &gt; #{params.beginCount}</if>
+            <if test="params.endCount != null">and count &lt; #{params.endCount}</if>
+            <if test="params.beginUnitPrice != null">and unit_price &gt; #{params.beginUnitPrice}</if>
+            <if test="params.endUnitPrice != null">and unit_price &lt; #{params.endUnitPrice}</if>
+            <if test="params.beginAmount != null">and amount &gt; #{params.beginAmount}</if>
+            <if test="params.endAmount != null">and amount &lt; #{params.endAmount}</if>
+            <if test="shipDest != null  and shipDest != ''">and ship_dest like concat('%', #{shipDest}, '%')</if>
+            <if test="customerName != null  and customerName != ''">and customer_name like concat('%', #{customerName},
+                '%')
+            </if>
+            <if test="shipCheck != null  and shipCheck != ''">and ship_check like concat('%', #{shipCheck}, '%')</if>
+        </where>
+        order by create_time desc
+    </select>
+    <select id="sumReceiveAmount" parameterType="GwFactorySalesLedger" resultType="java.lang.Double">
+        select sum(receive_amount) from gw_factory_sales_ledger_detail where ledger_id in (
+        select id from gw_factory_sales_ledger
+        <where>
+            <if test="params.beginProductDate != null">and product_date &gt; #{params.beginProductDate}</if>
+            <if test="params.endProductDate != null">and product_date &lt; #{params.endProductDate}</if>
+            <if test="params.beginFactoryDate != null">and factory_date &gt; #{params.beginFactoryDate}</if>
+            <if test="params.endFactoryDate != null">and factory_date &lt; #{params.endFactoryDate}</if>
+            <if test="productName != null  and productName != ''">and product_name like concat('%',
+                #{productName},'%')
+            </if>
+            <if test="spec != null  and spec != ''">and spec = #{spec}</if>
+            <if test="unit != null  and unit != ''">and unit = #{unit}</if>
+            <if test="params.beginCount != null">and count &gt; #{params.beginCount}</if>
+            <if test="params.endCount != null">and count &lt; #{params.endCount}</if>
+            <if test="params.beginUnitPrice != null">and unit_price &gt; #{params.beginUnitPrice}</if>
+            <if test="params.endUnitPrice != null">and unit_price &lt; #{params.endUnitPrice}</if>
+            <if test="params.beginAmount != null">and amount &gt; #{params.beginAmount}</if>
+            <if test="params.endAmount != null">and amount &lt; #{params.endAmount}</if>
+            <if test="shipDest != null  and shipDest != ''">and ship_dest like concat('%', #{shipDest}, '%')</if>
+            <if test="customerName != null  and customerName != ''">and customer_name like concat('%', #{customerName},
+                '%')
+            </if>
+            <if test="shipCheck != null  and shipCheck != ''">and ship_check like concat('%', #{shipCheck}, '%')</if>
+        </where>
+        )
+    </select>
 
     <select id="selectGwFactorySalesLedgerById" parameterType="Long"
             resultMap="GwFactorySalesLedgerGwFactorySalesLedgerDetailResult">

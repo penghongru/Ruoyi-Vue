@@ -121,6 +121,21 @@ public class GwFactorySalesLedgerServiceImpl implements IGwFactorySalesLedgerSer
         return gwFactorySalesLedgerMapper.deleteGwFactorySalesLedgerById(id);
     }
 
+    @Override
+    public Double sumSalesCount(GwFactorySalesLedger gwFactorySalesLedger) {
+        return gwFactorySalesLedgerMapper.sumSalesCount(gwFactorySalesLedger);
+    }
+
+    @Override
+    public Double sumSalesAmount(GwFactorySalesLedger gwFactorySalesLedger) {
+        return gwFactorySalesLedgerMapper.sumSalesAmount(gwFactorySalesLedger);
+    }
+
+    @Override
+    public Double sumReceiveAmount(GwFactorySalesLedger gwFactorySalesLedger) {
+        return gwFactorySalesLedgerMapper.sumReceiveAmount(gwFactorySalesLedger);
+    }
+
     /**
      * 新增工厂销售收入台账收款明细信息
      *

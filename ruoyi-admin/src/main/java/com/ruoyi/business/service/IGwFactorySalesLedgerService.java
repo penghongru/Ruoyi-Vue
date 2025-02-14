@@ -74,4 +74,10 @@ public interface IGwFactorySalesLedgerService {
      * @return 结果
      */
     int deleteGwFactorySalesLedgerById(Long id);
+
+    Double sumSalesCount(GwFactorySalesLedger gwFactorySalesLedger);
+
+    Double sumSalesAmount(GwFactorySalesLedger gwFactorySalesLedger);
+
+    Double sumReceiveAmount(GwFactorySalesLedger gwFactorySalesLedger);
 }
