@@ -1,4 +1,4 @@
-package com.ruoyi.business.basic.service.impl;
+package com.ruoyi.business.approval.service.impl;
 
 import java.util.List;
 import org.springframework.stereotype.Service;
@@ -6,10 +6,10 @@ import com.ruoyi.common.utils.StreamUtil;
 import java.util.ArrayList;
 import com.ruoyi.common.utils.StringUtils;
 import org.springframework.transaction.annotation.Transactional;
-import com.ruoyi.business.basic.domain.BsApprovalStep;
-import com.ruoyi.business.basic.mapper.BsApprovalMapper;
-import com.ruoyi.business.basic.domain.BsApproval;
-import com.ruoyi.business.basic.service.IBsApprovalService;
+import com.ruoyi.business.approval.domain.BsApprovalStep;
+import com.ruoyi.business.approval.mapper.BsApprovalMapper;
+import com.ruoyi.business.approval.domain.BsApproval;
+import com.ruoyi.business.approval.service.IBsApprovalService;
 
 import javax.annotation.Resource;
 

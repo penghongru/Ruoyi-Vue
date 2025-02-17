@@ -1,3 +1,49 @@
+drop table if exists bs_approval_order;
+create table bs_approval_order
+(
+    id                           bigint(20)   not null auto_increment comment '编号',
+    approval_id                  bigint(20)   not null comment '审批单编号',
+    approval_name                varchar(64)  not null comment '审批单名称',
+    approval_type                varchar(64)  not null comment '审批类型',
+    content                      varchar(256) not null comment '审批内容',
+    data                         varchar(512) default '' comment '审批数据',
+    status                       varchar(64)  not null comment '审批状态',
+    applier_id                   bigint(20)   not null comment '申请人编号',
+    applier_name                 varchar(64)  not null comment '申请人名称',
+    current_process_id           bigint(20)   not null comment '当前审批流程编号',
+    current_approval_people_id   bigint(20)   not null comment '当前审批人员编号',
+    current_approval_people_name varchar(64)  not null comment '当前审批人员名称',
+    pre_approval_count           int          default 0 comment '待审批人数',
+    del_flag                     char(1)      default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by                    varchar(64)  default '' comment '创建者',
+    create_time                  datetime     default current_timestamp comment '创建时间',
+    update_by                    varchar(64)  default '' comment '更新者',
+    update_time                  datetime     default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '审批单表';
+
+drop table if exists bs_approval_order_process;
+create table bs_approval_order_process
+(
+    id                   bigint(20)  not null auto_increment comment '编号',
+    approval_order_id    bigint(20)  not null comment '审批单编号',
+    step_id              bigint(20)  not null comment '审批步骤编号',
+    name                 varchar(64) not null comment '步骤名称',
+    amount               varchar(64) not null comment '审批金额',
+    approval_people_id   bigint(20)  not null comment '审批人员编号',
+    approval_people_name varchar(64) not null comment '审批人员名称',
+    status               varchar(64) not null comment '审批状态',
+    approval_date        datetime    default current_timestamp comment '审批时间',
+    del_flag             char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by            varchar(64) default '' comment '创建者',
+    create_time          datetime    default current_timestamp comment '创建时间',
+    update_by            varchar(64) default '' comment '更新者',
+    update_time          datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '审批单流程表';
+
 drop table if exists bs_approval;
 create table bs_approval
 (

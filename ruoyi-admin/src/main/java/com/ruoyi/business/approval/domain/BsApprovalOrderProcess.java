@@ -1,47 +1,61 @@
-package com.ruoyi.business.basic.domain;
+package com.ruoyi.business.approval.domain;
 
+import java.util.Date;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
- * 审批配置步骤对象 bs_approval_step
- *
+ * 审批单流程对象 bs_approval_order_process
+ * 
  * @author hongru
  * @date 2025-02-18
  */
-public class BsApprovalStep extends BaseEntity {
+@ApiModel(value = "审批单流程")
+public class BsApprovalOrderProcess extends BaseEntity {
     private static final long serialVersionUID = 1L;
 
-    /** 编号 */
+    @ApiModelProperty(value = "编号")
     private Long id;
 
-    /** 审批配置编号 */
-    @Excel(name = "审批配置编号")
-    private Long approvalId;
+    @Excel(name = "审批单编号")
+    @ApiModelProperty(value = "审批单编号")
+    private Long approvalOrderId;
 
-    /** 步骤名称 */
+    @Excel(name = "审批步骤编号")
+    @ApiModelProperty(value = "审批步骤编号")
+    private Long stepId;
+
     @Excel(name = "步骤名称")
+    @ApiModelProperty(value = "步骤名称")
     private String name;
 
-    /** 审批金额 */
     @Excel(name = "审批金额")
+    @ApiModelProperty(value = "审批金额")
     private String amount;
 
-    /** 审批人员编号 */
     @Excel(name = "审批人员编号")
+    @ApiModelProperty(value = "审批人员编号")
     private Long approvalPeopleId;
 
-    /** 审批人员名称 */
     @Excel(name = "审批人员名称")
+    @ApiModelProperty(value = "审批人员名称")
     private String approvalPeopleName;
 
-    /** 排序 */
-    @Excel(name = "排序")
-    private Long sortWeight;
+    @Excel(name = "审批状态")
+    @ApiModelProperty(value = "审批状态")
+    private String status;
 
-    /** 删除标志（0代表存在 2代表删除） */
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    @Excel(name = "审批时间", width = 30, dateFormat = "yyyy-MM-dd")
+    @ApiModelProperty(value = "审批时间")
+    private Date approvalDate;
+
+    @ApiModelProperty(value = "删除标志（0代表存在 2代表删除）")
     private String delFlag;
 
     public void setId(Long id) {
@@ -51,12 +65,19 @@ public class BsApprovalStep extends BaseEntity {
     public Long getId() {
         return id;
     }
-    public void setApprovalId(Long approvalId) {
-        this.approvalId = approvalId;
+    public void setApprovalOrderId(Long approvalOrderId) {
+        this.approvalOrderId = approvalOrderId;
     }
 
-    public Long getApprovalId() {
-        return approvalId;
+    public Long getApprovalOrderId() {
+        return approvalOrderId;
+    }
+    public void setStepId(Long stepId) {
+        this.stepId = stepId;
+    }
+
+    public Long getStepId() {
+        return stepId;
     }
     public void setName(String name) {
         this.name = name;
@@ -86,12 +107,19 @@ public class BsApprovalStep extends BaseEntity {
     public String getApprovalPeopleName() {
         return approvalPeopleName;
     }
-    public void setSortWeight(Long sortWeight) {
-        this.sortWeight = sortWeight;
+    public void setStatus(String status) {
+        this.status = status;
     }
 
-    public Long getSortWeight() {
-        return sortWeight;
+    public String getStatus() {
+        return status;
+    }
+    public void setApprovalDate(Date approvalDate) {
+        this.approvalDate = approvalDate;
+    }
+
+    public Date getApprovalDate() {
+        return approvalDate;
     }
     public void setDelFlag(String delFlag) {
         this.delFlag = delFlag;
@@ -105,12 +133,14 @@ public class BsApprovalStep extends BaseEntity {
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
             .append("id", getId())
-            .append("approvalId", getApprovalId())
+            .append("approvalOrderId", getApprovalOrderId())
+            .append("stepId", getStepId())
             .append("name", getName())
             .append("amount", getAmount())
             .append("approvalPeopleId", getApprovalPeopleId())
             .append("approvalPeopleName", getApprovalPeopleName())
-            .append("sortWeight", getSortWeight())
+            .append("status", getStatus())
+            .append("approvalDate", getApprovalDate())
             .append("delFlag", getDelFlag())
             .append("createBy", getCreateBy())
             .append("createTime", getCreateTime())

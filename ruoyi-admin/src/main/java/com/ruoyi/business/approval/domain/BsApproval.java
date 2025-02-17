@@ -1,4 +1,4 @@
-package com.ruoyi.business.basic.domain;
+package com.ruoyi.business.approval.domain;
 
 import java.util.List;
 import org.apache.commons.lang3.builder.ToStringBuilder;

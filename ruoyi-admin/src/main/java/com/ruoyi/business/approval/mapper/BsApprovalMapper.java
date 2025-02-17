@@ -1,15 +1,16 @@
-package com.ruoyi.business.basic.service;
+package com.ruoyi.business.approval.mapper;
 
 import java.util.List;
-import com.ruoyi.business.basic.domain.BsApproval;
+import com.ruoyi.business.approval.domain.BsApproval;
+import com.ruoyi.business.approval.domain.BsApprovalStep;
 
 /**
- * 审批配置Service接口
+ * 审批配置Mapper接口
  * 
  * @author hongru
  * @date 2025-02-18
  */
-public interface IBsApprovalService {
+public interface BsApprovalMapper {
     /**
      * 查询审批配置
      * 
@@ -35,14 +36,6 @@ public interface IBsApprovalService {
     int insertBsApproval(BsApproval bsApproval);
 
     /**
-     * 批量新增审批配置
-     *
-     * @param bsApprovalList 审批配置集合
-     * @return 结果
-     */
-    int insertBsApprovalBatch(List<BsApproval> bsApprovalList);
-
-    /**
      * 修改审批配置
      * 
      * @param bsApproval 审批配置
@@ -51,26 +44,43 @@ public interface IBsApprovalService {
     int updateBsApproval(BsApproval bsApproval);
 
     /**
-     * 批量修改审批配置
-     * 
-     * @param bsApprovalList 审批配置集合
-     * @return 结果
-     */
-    int updateBsApprovalBatch(List<BsApproval> bsApprovalList);
-
-    /**
-     * 批量删除审批配置
-     * 
-     * @param ids 需要删除的审批配置主键集合
-     * @return 结果
-     */
-    int deleteBsApprovalByIds(Long[] ids);
-
-    /**
-     * 删除审批配置信息
+     * 删除审批配置
      * 
      * @param id 审批配置主键
      * @return 结果
      */
     int deleteBsApprovalById(Long id);
+
+    /**
+     * 批量删除审批配置
+     * 
+     * @param ids 需要删除的数据主键集合
+     * @return 结果
+     */
+    int deleteBsApprovalByIds(Long[] ids);
+
+    /**
+     * 批量删除审批配置步骤
+     * 
+     * @param ids 需要删除的数据主键集合
+     * @return 结果
+     */
+    int deleteBsApprovalStepByApprovalIds(Long[] ids);
+    
+    /**
+     * 批量新增审批配置步骤
+     * 
+     * @param bsApprovalStepList 审批配置步骤列表
+     * @return 结果
+     */
+    int batchBsApprovalStep(List<BsApprovalStep> bsApprovalStepList);
+    
+
+    /**
+     * 通过审批配置主键删除审批配置步骤信息
+     * 
+     * @param id 审批配置ID
+     * @return 结果
+     */
+    int deleteBsApprovalStepByApprovalId(Long id);
 }
