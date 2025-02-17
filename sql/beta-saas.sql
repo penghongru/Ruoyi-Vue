@@ -1,3 +1,39 @@
+drop table if exists bs_approval;
+create table bs_approval
+(
+    id          bigint(20)  not null auto_increment comment '编号',
+    code        varchar(64) not null comment '审批编号',
+    name        varchar(64) not null comment '审批名称',
+    del_flag    char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by   varchar(64) default '' comment '创建者',
+    create_time datetime    default current_timestamp comment '创建时间',
+    update_by   varchar(64) default '' comment '更新者',
+    update_time datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '审批配置表';
+
+drop table if exists bs_approval_step;
+create table bs_approval_step
+(
+    id                   bigint(20)  not null auto_increment comment '编号',
+    approval_id          bigint(20)  not null comment '审批配置编号',
+    name                 varchar(64) not null comment '步骤名称',
+    amount               varchar(64) not null comment '审批金额',
+    approval_people_id   bigint(20)  not null comment '审批人员编号',
+    approval_people_name varchar(64) not null comment '审批人员名称',
+    sort_weight          int         default 0 comment '排序',
+    del_flag             char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by            varchar(64) default '' comment '创建者',
+    create_time          datetime    default current_timestamp comment '创建时间',
+    update_by            varchar(64) default '' comment '更新者',
+    update_time          datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '审批配置步骤表';
+
+
+
 drop table if exists bs_knowledge;
 create table bs_knowledge
 (

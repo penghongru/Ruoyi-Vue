@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.business.basic.mapper.BsApprovalMapper">
+
+    <resultMap type="BsApproval" id="BsApprovalResult">
+        <result property="id"    column="id"    />
+        <result property="code"    column="code"    />
+        <result property="name"    column="name"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <resultMap id="BsApprovalBsApprovalStepResult" type="BsApproval" extends="BsApprovalResult">
+        <collection property="bsApprovalStepList" notNullColumn="sub_id" javaType="java.util.List" resultMap="BsApprovalStepResult" />
+    </resultMap>
+
+    <resultMap type="BsApprovalStep" id="BsApprovalStepResult">
+        <result property="id"    column="sub_id"    />
+        <result property="approvalId"    column="sub_approval_id"    />
+        <result property="name"    column="sub_name"    />
+        <result property="amount"    column="sub_amount"    />
+        <result property="approvalPeopleId"    column="sub_approval_people_id"    />
+        <result property="approvalPeopleName"    column="sub_approval_people_name"    />
+        <result property="sortWeight"    column="sub_sort_weight"    />
+        <result property="delFlag"    column="sub_del_flag"    />
+        <result property="createBy"    column="sub_create_by"    />
+        <result property="createTime"    column="sub_create_time"    />
+        <result property="updateBy"    column="sub_update_by"    />
+        <result property="updateTime"    column="sub_update_time"    />
+    </resultMap>
+    <resultMap type="BsApprovalStep" id="BsApprovalStepOrigin">
+            <result property="id"    column="id"    />
+            <result property="approvalId"    column="approval_id"    />
+            <result property="name"    column="name"    />
+            <result property="amount"    column="amount"    />
+            <result property="approvalPeopleId"    column="approval_people_id"    />
+            <result property="approvalPeopleName"    column="approval_people_name"    />
+            <result property="sortWeight"    column="sort_weight"    />
+            <result property="delFlag"    column="del_flag"    />
+            <result property="createBy"    column="create_by"    />
+            <result property="createTime"    column="create_time"    />
+            <result property="updateBy"    column="update_by"    />
+            <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectBsApprovalVo">
+        select id, code, name, del_flag, create_by, create_time, update_by, update_time from bs_approval
+    </sql>
+
+    <select id="selectBsApprovalList" parameterType="BsApproval" resultMap="BsApprovalResult">
+        <include refid="selectBsApprovalVo"/>
+        <where>
+            <if test="code != null  and code != ''"> and code like concat('%', #{code}, '%')</if>
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectBsApprovalById" parameterType="Long" resultMap="BsApprovalBsApprovalStepResult">
+        select a.id, a.code, a.name, a.del_flag, a.create_by, a.create_time, a.update_by, a.update_time,
+ b.id as sub_id, b.approval_id as sub_approval_id, b.name as sub_name, b.amount as sub_amount, b.approval_people_id as sub_approval_people_id, b.approval_people_name as sub_approval_people_name, b.sort_weight as sub_sort_weight, b.del_flag as sub_del_flag, b.create_by as sub_create_by, b.create_time as sub_create_time, b.update_by as sub_update_by, b.update_time as sub_update_time
+        from bs_approval a
+        left join bs_approval_step b on b.approval_id = a.id
+        where a.id = #{id}
+    </select>
+
+    <insert id="insertBsApproval" parameterType="BsApproval" useGeneratedKeys="true" keyProperty="id">
+        insert into bs_approval
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="code != null and code != ''">code,</if>
+            <if test="name != null and name != ''">name,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="code != null and code != ''">#{code},</if>
+            <if test="name != null and name != ''">#{name},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBsApproval" parameterType="BsApproval">
+        update bs_approval
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="code != null and code != ''">code = #{code},</if>
+            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBsApprovalById" parameterType="Long">
+        delete from bs_approval where id = #{id}
+    </delete>
+
+    <delete id="deleteBsApprovalByIds" parameterType="String">
+        delete from bs_approval where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <delete id="deleteBsApprovalStepByApprovalIds" parameterType="String">
+        delete from bs_approval_step where approval_id in
+        <foreach item="approvalId" collection="array" open="(" separator="," close=")">
+            #{approvalId}
+        </foreach>
+    </delete>
+
+    <delete id="deleteBsApprovalStepByApprovalId" parameterType="Long">
+        delete from bs_approval_step where approval_id = #{approvalId}
+    </delete>
+
+    <insert id="batchBsApprovalStep">
+        insert into bs_approval_step( id, approval_id, name, amount, approval_people_id, approval_people_name, sort_weight, del_flag, create_by, create_time, update_by, update_time) values
+		<foreach item="item" index="index" collection="list" separator=",">
+            ( #{item.id}, #{item.approvalId}, #{item.name}, #{item.amount}, #{item.approvalPeopleId}, #{item.approvalPeopleName}, #{item.sortWeight}, #{item.delFlag}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime})
+        </foreach>
+    </insert>
+</mapper>
