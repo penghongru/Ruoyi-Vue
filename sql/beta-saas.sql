@@ -1,3 +1,20 @@
+drop table if exists bs_knowledge;
+create table bs_knowledge
+(
+    id          bigint(20)  not null auto_increment comment '编号',
+    name        varchar(64) not null comment '文件名称',
+    type        varchar(64) not null comment '文件类型',
+    file_path   varchar(64) not null comment '文件路径',
+    description varchar(64) default '' comment '描述',
+    del_flag    char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by   varchar(64) default '' comment '创建者',
+    create_time datetime    default current_timestamp comment '创建时间',
+    update_by   varchar(64) default '' comment '更新者',
+    update_time datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '知识库表';
+
 drop table if exists bs_employee;
 create table bs_employee
 (
