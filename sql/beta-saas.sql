@@ -1,3 +1,25 @@
+drop table if exists bs_revisit_bill;
+create table bs_revisit_bill
+(
+    id            bigint(20)   not null auto_increment comment '编号',
+    customer_id   bigint(20)   not null comment '客户编号',
+    customer_name varchar(64)  not null comment '客户名称',
+    visitor_id    bigint(20)   not null comment '回访人编号',
+    visitor_name  varchar(64)  not null comment '回访人名称',
+    contact       varchar(64)  not null comment '联系方式',
+    type          varchar(64)  not null comment '回访巡检',
+    visit_method  varchar(64)  not null comment '回访方式',
+    description   varchar(256) not null comment '回访描述',
+    del_flag      char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by     varchar(64) default '' comment '创建者',
+    create_time   datetime    default current_timestamp comment '创建时间',
+    update_by     varchar(64) default '' comment '更新者',
+    update_time   datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '回访巡检保养表';
+
+
 drop table if exists bs_approval_order;
 create table bs_approval_order
 (

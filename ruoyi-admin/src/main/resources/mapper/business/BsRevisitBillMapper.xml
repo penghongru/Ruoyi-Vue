@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.business.after.mapper.BsRevisitBillMapper">
+
+    <resultMap type="BsRevisitBill" id="BsRevisitBillResult">
+        <result property="id"    column="id"    />
+        <result property="customerId"    column="customer_id"    />
+        <result property="customerName"    column="customer_name"    />
+        <result property="visitorId"    column="visitor_id"    />
+        <result property="visitorName"    column="visitor_name"    />
+        <result property="contact"    column="contact"    />
+        <result property="type"    column="type"    />
+        <result property="visitMethod"    column="visit_method"    />
+        <result property="description"    column="description"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectBsRevisitBillVo">
+        select id, customer_id, customer_name, visitor_id, visitor_name, contact, type, visit_method, description, del_flag, create_by, create_time, update_by, update_time from bs_revisit_bill
+    </sql>
+
+    <select id="selectBsRevisitBillList" parameterType="BsRevisitBill" resultMap="BsRevisitBillResult">
+        <include refid="selectBsRevisitBillVo"/>
+        <where>
+            <if test="customerName != null  and customerName != ''"> and customer_name like concat('%', #{customerName}, '%')</if>
+            <if test="visitorName != null  and visitorName != ''"> and visitor_name like concat('%', #{visitorName}, '%')</if>
+            <if test="contact != null  and contact != ''"> and contact like concat('%', #{contact}, '%')</if>
+            <if test="type != null  and type != ''"> and type = #{type}</if>
+            <if test="visitMethod != null  and visitMethod != ''"> and visit_method = #{visitMethod}</if>
+            <if test="description != null  and description != ''"> and description = #{description}</if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectBsRevisitBillById" parameterType="Long" resultMap="BsRevisitBillResult">
+        <include refid="selectBsRevisitBillVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertBsRevisitBill" parameterType="BsRevisitBill" useGeneratedKeys="true" keyProperty="id">
+        insert into bs_revisit_bill
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="customerId != null">customer_id,</if>
+            <if test="customerName != null and customerName != ''">customer_name,</if>
+            <if test="visitorId != null">visitor_id,</if>
+            <if test="visitorName != null and visitorName != ''">visitor_name,</if>
+            <if test="contact != null and contact != ''">contact,</if>
+            <if test="type != null and type != ''">type,</if>
+            <if test="visitMethod != null and visitMethod != ''">visit_method,</if>
+            <if test="description != null and description != ''">description,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="customerId != null">#{customerId},</if>
+            <if test="customerName != null and customerName != ''">#{customerName},</if>
+            <if test="visitorId != null">#{visitorId},</if>
+            <if test="visitorName != null and visitorName != ''">#{visitorName},</if>
+            <if test="contact != null and contact != ''">#{contact},</if>
+            <if test="type != null and type != ''">#{type},</if>
+            <if test="visitMethod != null and visitMethod != ''">#{visitMethod},</if>
+            <if test="description != null and description != ''">#{description},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBsRevisitBill" parameterType="BsRevisitBill">
+        update bs_revisit_bill
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="customerId != null">customer_id = #{customerId},</if>
+            <if test="customerName != null and customerName != ''">customer_name = #{customerName},</if>
+            <if test="visitorId != null">visitor_id = #{visitorId},</if>
+            <if test="visitorName != null and visitorName != ''">visitor_name = #{visitorName},</if>
+            <if test="contact != null and contact != ''">contact = #{contact},</if>
+            <if test="type != null and type != ''">type = #{type},</if>
+            <if test="visitMethod != null and visitMethod != ''">visit_method = #{visitMethod},</if>
+            <if test="description != null and description != ''">description = #{description},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBsRevisitBillById" parameterType="Long">
+        delete from bs_revisit_bill where id = #{id}
+    </delete>
+
+    <delete id="deleteBsRevisitBillByIds" parameterType="String">
+        delete from bs_revisit_bill where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
