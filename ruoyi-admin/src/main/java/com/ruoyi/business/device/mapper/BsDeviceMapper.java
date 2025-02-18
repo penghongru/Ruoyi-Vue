@@ -1,0 +1,60 @@
+package com.ruoyi.business.device.mapper;
+
+import java.util.List;
+import com.ruoyi.business.device.domain.BsDevice;
+
+/**
+ * 设备管理Mapper接口
+ * 
+ * @author hongru
+ * @date 2025-02-19
+ */
+public interface BsDeviceMapper {
+    /**
+     * 查询设备管理
+     * 
+     * @param id 设备管理主键
+     * @return 设备管理
+     */
+    BsDevice selectBsDeviceById(Long id);
+
+    /**
+     * 查询设备管理列表
+     * 
+     * @param bsDevice 设备管理
+     * @return 设备管理集合
+     */
+    List<BsDevice> selectBsDeviceList(BsDevice bsDevice);
+
+    /**
+     * 新增设备管理
+     * 
+     * @param bsDevice 设备管理
+     * @return 结果
+     */
+    int insertBsDevice(BsDevice bsDevice);
+
+    /**
+     * 修改设备管理
+     * 
+     * @param bsDevice 设备管理
+     * @return 结果
+     */
+    int updateBsDevice(BsDevice bsDevice);
+
+    /**
+     * 删除设备管理
+     * 
+     * @param id 设备管理主键
+     * @return 结果
+     */
+    int deleteBsDeviceById(Long id);
+
+    /**
+     * 批量删除设备管理
+     * 
+     * @param ids 需要删除的数据主键集合
+     * @return 结果
+     */
+    int deleteBsDeviceByIds(Long[] ids);
+}

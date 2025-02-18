@@ -1,0 +1,131 @@
+package com.ruoyi.business.device.controller;
+
+import java.util.Date;
+import java.util.List;
+import javax.annotation.Resource;
+import javax.servlet.http.HttpServletResponse;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import com.ruoyi.common.annotation.Log;
+import com.ruoyi.common.core.controller.BaseController;
+import com.ruoyi.common.core.domain.AjaxResult;
+import com.ruoyi.common.enums.BusinessType;
+import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.StreamUtil;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import com.ruoyi.business.device.domain.BsDevice;
+import com.ruoyi.business.device.service.IBsDeviceService;
+import com.ruoyi.common.utils.poi.ExcelUtil;
+import com.ruoyi.common.core.page.TableDataInfo;
+
+/**
+ * 设备管理Controller
+ * 
+ * @author hongru
+ * @date 2025-02-19
+ */
+@Api(tags = "设备管理")
+@RestController
+@RequestMapping("/business/device")
+public class BsDeviceController extends BaseController {
+    @Resource
+    private IBsDeviceService bsDeviceService;
+
+    @ApiOperation("查询设备管理列表")
+    @PreAuthorize("@ss.hasPermi('business:device:list')")
+    @GetMapping("/list")
+    public TableDataInfo list(BsDevice bsDevice) {
+        startPage();
+        List<BsDevice> list = bsDeviceService.selectBsDeviceList(bsDevice);
+        return getDataTable(list);
+    }
+
+    @ApiOperation("导出设备管理列表")
+    @PreAuthorize("@ss.hasPermi('business:device:export')")
+    @Log(title = "设备管理", businessType = BusinessType.EXPORT)
+    @PostMapping("/export")
+    public void export(HttpServletResponse response, BsDevice bsDevice) {
+        List<BsDevice> list = bsDeviceService.selectBsDeviceList(bsDevice);
+        ExcelUtil<BsDevice> util = new ExcelUtil<BsDevice>(BsDevice.class);
+        util.exportExcel(response, list, "设备管理数据");
+    }
+
+    @ApiOperation("获取设备管理详细信息")
+    @PreAuthorize("@ss.hasPermi('business:device:query')")
+    @GetMapping(value = "/{id}")
+    public AjaxResult getInfo(@PathVariable("id") Long id) {
+        return success(bsDeviceService.selectBsDeviceById(id));
+    }
+
+    @ApiOperation("新增设备管理")
+    @PreAuthorize("@ss.hasPermi('business:device:add')")
+    @Log(title = "设备管理", businessType = BusinessType.INSERT)
+    @PostMapping
+    public AjaxResult add(@RequestBody BsDevice bsDevice) {
+        String username = getUsername();
+        Date nowDate = DateUtils.getNowDate();
+        bsDevice.setCreateBy(username);
+        bsDevice.setCreateTime(nowDate);
+        bsDevice.setUpdateBy(username);
+        bsDevice.setUpdateTime(nowDate);
+        return toAjax(bsDeviceService.insertBsDevice(bsDevice));
+    }
+
+    @ApiOperation("批量新增设备管理")
+    @PreAuthorize("@ss.hasPermi('business:device:add')")
+    @Log(title = "设备管理", businessType = BusinessType.INSERT)
+    @PostMapping("/batch")
+    public AjaxResult addBatch(@RequestBody List<BsDevice> bsDeviceList) {
+        String username = getUsername();
+        Date nowDate = DateUtils.getNowDate();
+        StreamUtil.of(bsDeviceList).forEach(bsDevice -> {
+            bsDevice.setCreateBy(username);
+            bsDevice.setCreateTime(nowDate);
+            bsDevice.setUpdateBy(username);
+            bsDevice.setUpdateTime(nowDate);
+        });
+        return toAjax(bsDeviceService.insertBsDeviceBatch(bsDeviceList));
+    }
+
+    @ApiOperation("修改设备管理")
+    @PreAuthorize("@ss.hasPermi('business:device:edit')")
+    @Log(title = "设备管理", businessType = BusinessType.UPDATE)
+    @PutMapping
+    public AjaxResult edit(@RequestBody BsDevice bsDevice) {
+        String username = getUsername();
+        Date nowDate = DateUtils.getNowDate();
+        bsDevice.setUpdateBy(username);
+        bsDevice.setUpdateTime(nowDate);
+        return toAjax(bsDeviceService.updateBsDevice(bsDevice));
+    }
+
+    @ApiOperation("批量修改设备管理")
+    @PreAuthorize("@ss.hasPermi('business:device:edit')")
+    @Log(title = "设备管理", businessType = BusinessType.UPDATE)
+    @PutMapping("/batch")
+    public AjaxResult editBatch(@RequestBody List<BsDevice> bsDeviceList) {
+        String username = getUsername();
+        Date nowDate = DateUtils.getNowDate();
+        StreamUtil.of(bsDeviceList).forEach(bsDevice -> {
+            bsDevice.setUpdateBy(username);
+            bsDevice.setUpdateTime(nowDate);
+        });
+        return toAjax(bsDeviceService.updateBsDeviceBatch(bsDeviceList));
+    }
+
+    @ApiOperation("删除设备管理")
+    @PreAuthorize("@ss.hasPermi('business:device:remove')")
+    @Log(title = "设备管理", businessType = BusinessType.DELETE)
+	@DeleteMapping("/{ids}")
+    public AjaxResult remove(@PathVariable Long[] ids) {
+        return toAjax(bsDeviceService.deleteBsDeviceByIds(ids));
+    }
+}

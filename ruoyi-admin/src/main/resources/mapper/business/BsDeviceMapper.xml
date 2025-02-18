@@ -1,0 +1,313 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.business.device.mapper.BsDeviceMapper">
+
+    <resultMap type="BsDevice" id="BsDeviceResult">
+        <result property="id"    column="id"    />
+        <result property="code"    column="code"    />
+        <result property="name"    column="name"    />
+        <result property="displayName"    column="display_name"    />
+        <result property="nameplate"    column="nameplate"    />
+        <result property="rootCompanyName"    column="root_company_name"    />
+        <result property="model"    column="model"    />
+        <result property="hardwareId"    column="hardware_id"    />
+        <result property="hardwareName"    column="hardware_name"    />
+        <result property="gatewayId"    column="gateway_id"    />
+        <result property="gatewayName"    column="gateway_name"    />
+        <result property="customerId"    column="customer_id"    />
+        <result property="customerName"    column="customer_name"    />
+        <result property="industry"    column="industry"    />
+        <result property="agentId"    column="agent_id"    />
+        <result property="agentName"    column="agent_name"    />
+        <result property="projectId"    column="project_id"    />
+        <result property="projectName"    column="project_name"    />
+        <result property="chargerName"    column="charger_name"    />
+        <result property="chargerPhone"    column="charger_phone"    />
+        <result property="description"    column="description"    />
+        <result property="cmdCode"    column="cmd_code"    />
+        <result property="replaceDate"    column="replace_date"    />
+        <result property="replaceCompany"    column="replace_company"    />
+        <result property="replacerName"    column="replacer_name"    />
+        <result property="replacerPhone"    column="replacer_phone"    />
+        <result property="deviceImg"    column="device_img"    />
+        <result property="rateFlow"    column="rate_flow"    />
+        <result property="areaData"    column="area_data"    />
+        <result property="coordinate"    column="coordinate"    />
+        <result property="detailAddress"    column="detail_address"    />
+        <result property="salesId"    column="sales_id"    />
+        <result property="salesName"    column="sales_name"    />
+        <result property="salesPhone"    column="sales_phone"    />
+        <result property="salesOrderCode"    column="sales_order_code"    />
+        <result property="salesType"    column="sales_type"    />
+        <result property="readDate"    column="read_date"    />
+        <result property="activeDate"    column="active_date"    />
+        <result property="salesDate"    column="sales_date"    />
+        <result property="status"    column="status"    />
+        <result property="isTest"    column="is_test"    />
+        <result property="isAlarm"    column="is_alarm"    />
+        <result property="isMaintain"    column="is_maintain"    />
+        <result property="isFix"    column="is_fix"    />
+        <result property="isPressurePoint"    column="is_pressure_point"    />
+        <result property="isPressureDiff"    column="is_pressure_diff"    />
+        <result property="isGasRegenerate"    column="is_gas_regenerate"    />
+        <result property="isTotalPowerCost"    column="is_total_power_cost"    />
+        <result property="isTotalFlow"    column="is_total_flow"    />
+        <result property="isAirPowerCost"    column="is_air_power_cost"    />
+        <result property="isDryerFlow"    column="is_dryer_flow"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectBsDeviceVo">
+        select id, code, name, display_name, nameplate, root_company_name, model, hardware_id, hardware_name, gateway_id, gateway_name, customer_id, customer_name, industry, agent_id, agent_name, project_id, project_name, charger_name, charger_phone, description, cmd_code, replace_date, replace_company, replacer_name, replacer_phone, device_img, rate_flow, area_data, coordinate, detail_address, sales_id, sales_name, sales_phone, sales_order_code, sales_type, read_date, active_date, sales_date, status, is_test, is_alarm, is_maintain, is_fix, is_pressure_point, is_pressure_diff, is_gas_regenerate, is_total_power_cost, is_total_flow, is_air_power_cost, is_dryer_flow, del_flag, create_by, create_time, update_by, update_time from bs_device
+    </sql>
+
+    <select id="selectBsDeviceList" parameterType="BsDevice" resultMap="BsDeviceResult">
+        <include refid="selectBsDeviceVo"/>
+        <where>
+            <if test="code != null  and code != ''"> and code like concat('%', #{code}, '%')</if>
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="displayName != null  and displayName != ''"> and display_name like concat('%', #{displayName}, '%')</if>
+            <if test="nameplate != null  and nameplate != ''"> and nameplate like concat('%', #{nameplate}, '%')</if>
+            <if test="rootCompanyName != null  and rootCompanyName != ''"> and root_company_name like concat('%', #{rootCompanyName}, '%')</if>
+            <if test="model != null  and model != ''"> and model like concat('%', #{model}, '%')</if>
+            <if test="hardwareName != null  and hardwareName != ''"> and hardware_name like concat('%', #{hardwareName}, '%')</if>
+            <if test="gatewayName != null  and gatewayName != ''"> and gateway_name like concat('%', #{gatewayName}, '%')</if>
+            <if test="customerName != null  and customerName != ''"> and customer_name like concat('%', #{customerName}, '%')</if>
+            <if test="agentId != null "> and agent_id = #{agentId}</if>
+            <if test="agentName != null  and agentName != ''"> and agent_name like concat('%', #{agentName}, '%')</if>
+            <if test="projectName != null  and projectName != ''"> and project_name like concat('%', #{projectName}, '%')</if>
+            <if test="chargerName != null  and chargerName != ''"> and charger_name like concat('%', #{chargerName}, '%')</if>
+            <if test="chargerPhone != null  and chargerPhone != ''"> and charger_phone like concat('%', #{chargerPhone}, '%')</if>
+            <if test="params.beginReplaceDate != null"> and replace_date &gt; #{params.beginReplaceDate}</if>
+            <if test="params.endReplaceDate != null"> and replace_date &lt; #{params.endReplaceDate}</if>
+            <if test="replaceCompany != null  and replaceCompany != ''"> and replace_company like concat('%', #{replaceCompany}, '%')</if>
+            <if test="replacerName != null  and replacerName != ''"> and replacer_name like concat('%', #{replacerName}, '%')</if>
+            <if test="replacerPhone != null  and replacerPhone != ''"> and replacer_phone like concat('%', #{replacerPhone}, '%')</if>
+            <if test="salesName != null  and salesName != ''"> and sales_name like concat('%', #{salesName}, '%')</if>
+            <if test="salesPhone != null  and salesPhone != ''"> and sales_phone like concat('%', #{salesPhone}, '%')</if>
+            <if test="salesOrderCode != null  and salesOrderCode != ''"> and sales_order_code like concat('%', #{salesOrderCode}, '%')</if>
+            <if test="salesType != null  and salesType != ''"> and sales_type = #{salesType}</if>
+            <if test="params.beginReadDate != null"> and read_date &gt; #{params.beginReadDate}</if>
+            <if test="params.endReadDate != null"> and read_date &lt; #{params.endReadDate}</if>
+            <if test="params.beginActiveDate != null"> and active_date &gt; #{params.beginActiveDate}</if>
+            <if test="params.endActiveDate != null"> and active_date &lt; #{params.endActiveDate}</if>
+            <if test="params.beginSalesDate != null"> and sales_date &gt; #{params.beginSalesDate}</if>
+            <if test="params.endSalesDate != null"> and sales_date &lt; #{params.endSalesDate}</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+            <if test="isTest != null  and isTest != ''"> and is_test = #{isTest}</if>
+            <if test="isAlarm != null  and isAlarm != ''"> and is_alarm = #{isAlarm}</if>
+            <if test="isMaintain != null  and isMaintain != ''"> and is_maintain = #{isMaintain}</if>
+            <if test="isFix != null  and isFix != ''"> and is_fix = #{isFix}</if>
+            <if test="isPressurePoint != null  and isPressurePoint != ''"> and is_pressure_point = #{isPressurePoint}</if>
+            <if test="isPressureDiff != null  and isPressureDiff != ''"> and is_pressure_diff = #{isPressureDiff}</if>
+            <if test="isGasRegenerate != null  and isGasRegenerate != ''"> and is_gas_regenerate = #{isGasRegenerate}</if>
+            <if test="isTotalPowerCost != null  and isTotalPowerCost != ''"> and is_total_power_cost = #{isTotalPowerCost}</if>
+            <if test="isTotalFlow != null  and isTotalFlow != ''"> and is_total_flow = #{isTotalFlow}</if>
+            <if test="isAirPowerCost != null  and isAirPowerCost != ''"> and is_air_power_cost = #{isAirPowerCost}</if>
+            <if test="isDryerFlow != null  and isDryerFlow != ''"> and is_dryer_flow = #{isDryerFlow}</if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectBsDeviceById" parameterType="Long" resultMap="BsDeviceResult">
+        <include refid="selectBsDeviceVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertBsDevice" parameterType="BsDevice" useGeneratedKeys="true" keyProperty="id">
+        insert into bs_device
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="code != null and code != ''">code,</if>
+            <if test="name != null and name != ''">name,</if>
+            <if test="displayName != null and displayName != ''">display_name,</if>
+            <if test="nameplate != null and nameplate != ''">nameplate,</if>
+            <if test="rootCompanyName != null and rootCompanyName != ''">root_company_name,</if>
+            <if test="model != null and model != ''">model,</if>
+            <if test="hardwareId != null">hardware_id,</if>
+            <if test="hardwareName != null and hardwareName != ''">hardware_name,</if>
+            <if test="gatewayId != null">gateway_id,</if>
+            <if test="gatewayName != null and gatewayName != ''">gateway_name,</if>
+            <if test="customerId != null">customer_id,</if>
+            <if test="customerName != null and customerName != ''">customer_name,</if>
+            <if test="industry != null and industry != ''">industry,</if>
+            <if test="agentId != null">agent_id,</if>
+            <if test="agentName != null and agentName != ''">agent_name,</if>
+            <if test="projectId != null">project_id,</if>
+            <if test="projectName != null and projectName != ''">project_name,</if>
+            <if test="chargerName != null and chargerName != ''">charger_name,</if>
+            <if test="chargerPhone != null and chargerPhone != ''">charger_phone,</if>
+            <if test="description != null and description != ''">description,</if>
+            <if test="cmdCode != null and cmdCode != ''">cmd_code,</if>
+            <if test="replaceDate != null">replace_date,</if>
+            <if test="replaceCompany != null and replaceCompany != ''">replace_company,</if>
+            <if test="replacerName != null and replacerName != ''">replacer_name,</if>
+            <if test="replacerPhone != null and replacerPhone != ''">replacer_phone,</if>
+            <if test="deviceImg != null and deviceImg != ''">device_img,</if>
+            <if test="rateFlow != null and rateFlow != ''">rate_flow,</if>
+            <if test="areaData != null and areaData != ''">area_data,</if>
+            <if test="coordinate != null and coordinate != ''">coordinate,</if>
+            <if test="detailAddress != null and detailAddress != ''">detail_address,</if>
+            <if test="salesId != null">sales_id,</if>
+            <if test="salesName != null and salesName != ''">sales_name,</if>
+            <if test="salesPhone != null and salesPhone != ''">sales_phone,</if>
+            <if test="salesOrderCode != null and salesOrderCode != ''">sales_order_code,</if>
+            <if test="salesType != null and salesType != ''">sales_type,</if>
+            <if test="readDate != null">read_date,</if>
+            <if test="activeDate != null">active_date,</if>
+            <if test="salesDate != null">sales_date,</if>
+            <if test="status != null and status != ''">status,</if>
+            <if test="isTest != null">is_test,</if>
+            <if test="isAlarm != null">is_alarm,</if>
+            <if test="isMaintain != null">is_maintain,</if>
+            <if test="isFix != null">is_fix,</if>
+            <if test="isPressurePoint != null">is_pressure_point,</if>
+            <if test="isPressureDiff != null">is_pressure_diff,</if>
+            <if test="isGasRegenerate != null">is_gas_regenerate,</if>
+            <if test="isTotalPowerCost != null">is_total_power_cost,</if>
+            <if test="isTotalFlow != null">is_total_flow,</if>
+            <if test="isAirPowerCost != null">is_air_power_cost,</if>
+            <if test="isDryerFlow != null">is_dryer_flow,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="code != null and code != ''">#{code},</if>
+            <if test="name != null and name != ''">#{name},</if>
+            <if test="displayName != null and displayName != ''">#{displayName},</if>
+            <if test="nameplate != null and nameplate != ''">#{nameplate},</if>
+            <if test="rootCompanyName != null and rootCompanyName != ''">#{rootCompanyName},</if>
+            <if test="model != null and model != ''">#{model},</if>
+            <if test="hardwareId != null">#{hardwareId},</if>
+            <if test="hardwareName != null and hardwareName != ''">#{hardwareName},</if>
+            <if test="gatewayId != null">#{gatewayId},</if>
+            <if test="gatewayName != null and gatewayName != ''">#{gatewayName},</if>
+            <if test="customerId != null">#{customerId},</if>
+            <if test="customerName != null and customerName != ''">#{customerName},</if>
+            <if test="industry != null and industry != ''">#{industry},</if>
+            <if test="agentId != null">#{agentId},</if>
+            <if test="agentName != null and agentName != ''">#{agentName},</if>
+            <if test="projectId != null">#{projectId},</if>
+            <if test="projectName != null and projectName != ''">#{projectName},</if>
+            <if test="chargerName != null and chargerName != ''">#{chargerName},</if>
+            <if test="chargerPhone != null and chargerPhone != ''">#{chargerPhone},</if>
+            <if test="description != null and description != ''">#{description},</if>
+            <if test="cmdCode != null and cmdCode != ''">#{cmdCode},</if>
+            <if test="replaceDate != null">#{replaceDate},</if>
+            <if test="replaceCompany != null and replaceCompany != ''">#{replaceCompany},</if>
+            <if test="replacerName != null and replacerName != ''">#{replacerName},</if>
+            <if test="replacerPhone != null and replacerPhone != ''">#{replacerPhone},</if>
+            <if test="deviceImg != null and deviceImg != ''">#{deviceImg},</if>
+            <if test="rateFlow != null and rateFlow != ''">#{rateFlow},</if>
+            <if test="areaData != null and areaData != ''">#{areaData},</if>
+            <if test="coordinate != null and coordinate != ''">#{coordinate},</if>
+            <if test="detailAddress != null and detailAddress != ''">#{detailAddress},</if>
+            <if test="salesId != null">#{salesId},</if>
+            <if test="salesName != null and salesName != ''">#{salesName},</if>
+            <if test="salesPhone != null and salesPhone != ''">#{salesPhone},</if>
+            <if test="salesOrderCode != null and salesOrderCode != ''">#{salesOrderCode},</if>
+            <if test="salesType != null and salesType != ''">#{salesType},</if>
+            <if test="readDate != null">#{readDate},</if>
+            <if test="activeDate != null">#{activeDate},</if>
+            <if test="salesDate != null">#{salesDate},</if>
+            <if test="status != null and status != ''">#{status},</if>
+            <if test="isTest != null">#{isTest},</if>
+            <if test="isAlarm != null">#{isAlarm},</if>
+            <if test="isMaintain != null">#{isMaintain},</if>
+            <if test="isFix != null">#{isFix},</if>
+            <if test="isPressurePoint != null">#{isPressurePoint},</if>
+            <if test="isPressureDiff != null">#{isPressureDiff},</if>
+            <if test="isGasRegenerate != null">#{isGasRegenerate},</if>
+            <if test="isTotalPowerCost != null">#{isTotalPowerCost},</if>
+            <if test="isTotalFlow != null">#{isTotalFlow},</if>
+            <if test="isAirPowerCost != null">#{isAirPowerCost},</if>
+            <if test="isDryerFlow != null">#{isDryerFlow},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBsDevice" parameterType="BsDevice">
+        update bs_device
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="code != null and code != ''">code = #{code},</if>
+            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="displayName != null and displayName != ''">display_name = #{displayName},</if>
+            <if test="nameplate != null and nameplate != ''">nameplate = #{nameplate},</if>
+            <if test="rootCompanyName != null and rootCompanyName != ''">root_company_name = #{rootCompanyName},</if>
+            <if test="model != null and model != ''">model = #{model},</if>
+            <if test="hardwareId != null">hardware_id = #{hardwareId},</if>
+            <if test="hardwareName != null and hardwareName != ''">hardware_name = #{hardwareName},</if>
+            <if test="gatewayId != null">gateway_id = #{gatewayId},</if>
+            <if test="gatewayName != null and gatewayName != ''">gateway_name = #{gatewayName},</if>
+            <if test="customerId != null">customer_id = #{customerId},</if>
+            <if test="customerName != null and customerName != ''">customer_name = #{customerName},</if>
+            <if test="industry != null and industry != ''">industry = #{industry},</if>
+            <if test="agentId != null">agent_id = #{agentId},</if>
+            <if test="agentName != null and agentName != ''">agent_name = #{agentName},</if>
+            <if test="projectId != null">project_id = #{projectId},</if>
+            <if test="projectName != null and projectName != ''">project_name = #{projectName},</if>
+            <if test="chargerName != null and chargerName != ''">charger_name = #{chargerName},</if>
+            <if test="chargerPhone != null and chargerPhone != ''">charger_phone = #{chargerPhone},</if>
+            <if test="description != null and description != ''">description = #{description},</if>
+            <if test="cmdCode != null and cmdCode != ''">cmd_code = #{cmdCode},</if>
+            <if test="replaceDate != null">replace_date = #{replaceDate},</if>
+            <if test="replaceCompany != null and replaceCompany != ''">replace_company = #{replaceCompany},</if>
+            <if test="replacerName != null and replacerName != ''">replacer_name = #{replacerName},</if>
+            <if test="replacerPhone != null and replacerPhone != ''">replacer_phone = #{replacerPhone},</if>
+            <if test="deviceImg != null and deviceImg != ''">device_img = #{deviceImg},</if>
+            <if test="rateFlow != null and rateFlow != ''">rate_flow = #{rateFlow},</if>
+            <if test="areaData != null and areaData != ''">area_data = #{areaData},</if>
+            <if test="coordinate != null and coordinate != ''">coordinate = #{coordinate},</if>
+            <if test="detailAddress != null and detailAddress != ''">detail_address = #{detailAddress},</if>
+            <if test="salesId != null">sales_id = #{salesId},</if>
+            <if test="salesName != null and salesName != ''">sales_name = #{salesName},</if>
+            <if test="salesPhone != null and salesPhone != ''">sales_phone = #{salesPhone},</if>
+            <if test="salesOrderCode != null and salesOrderCode != ''">sales_order_code = #{salesOrderCode},</if>
+            <if test="salesType != null and salesType != ''">sales_type = #{salesType},</if>
+            <if test="readDate != null">read_date = #{readDate},</if>
+            <if test="activeDate != null">active_date = #{activeDate},</if>
+            <if test="salesDate != null">sales_date = #{salesDate},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="isTest != null">is_test = #{isTest},</if>
+            <if test="isAlarm != null">is_alarm = #{isAlarm},</if>
+            <if test="isMaintain != null">is_maintain = #{isMaintain},</if>
+            <if test="isFix != null">is_fix = #{isFix},</if>
+            <if test="isPressurePoint != null">is_pressure_point = #{isPressurePoint},</if>
+            <if test="isPressureDiff != null">is_pressure_diff = #{isPressureDiff},</if>
+            <if test="isGasRegenerate != null">is_gas_regenerate = #{isGasRegenerate},</if>
+            <if test="isTotalPowerCost != null">is_total_power_cost = #{isTotalPowerCost},</if>
+            <if test="isTotalFlow != null">is_total_flow = #{isTotalFlow},</if>
+            <if test="isAirPowerCost != null">is_air_power_cost = #{isAirPowerCost},</if>
+            <if test="isDryerFlow != null">is_dryer_flow = #{isDryerFlow},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBsDeviceById" parameterType="Long">
+        delete from bs_device where id = #{id}
+    </delete>
+
+    <delete id="deleteBsDeviceByIds" parameterType="String">
+        delete from bs_device where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

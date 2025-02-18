@@ -1,0 +1,105 @@
+package com.ruoyi.business.device.service.impl;
+
+import java.util.List;
+import org.springframework.stereotype.Service;
+import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.business.device.mapper.BsDeviceMapper;
+import com.ruoyi.business.device.domain.BsDevice;
+import com.ruoyi.business.device.service.IBsDeviceService;
+
+import javax.annotation.Resource;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * 设备管理Service业务层处理
+ *
+ * @author hongru
+ * @date 2025-02-19
+ */
+@Service
+public class BsDeviceServiceImpl implements IBsDeviceService {
+    @Resource
+    private BsDeviceMapper bsDeviceMapper;
+
+    /**
+     * 查询设备管理
+     *
+     * @param id 设备管理主键
+     * @return 设备管理
+     */
+    @Override
+    public BsDevice selectBsDeviceById(Long id) {
+        return bsDeviceMapper.selectBsDeviceById(id);
+    }
+
+    /**
+     * 查询设备管理列表
+     *
+     * @param bsDevice 设备管理
+     * @return 设备管理
+     */
+    @Override
+    public List<BsDevice> selectBsDeviceList(BsDevice bsDevice) {
+        return bsDeviceMapper.selectBsDeviceList(bsDevice);
+    }
+
+    /**
+     * 新增设备管理
+     *
+     * @param bsDevice 设备管理
+     * @return 结果
+     */
+    @Override
+    public int insertBsDevice(BsDevice bsDevice) {
+        return bsDeviceMapper.insertBsDevice(bsDevice);
+    }
+
+    @Transactional
+    @Override
+    public int insertBsDeviceBatch(List<BsDevice> bsDeviceList) {
+        return StreamUtil.of(bsDeviceList)
+                .mapToInt(this::insertBsDevice)
+                .sum();
+    }
+
+    /**
+     * 修改设备管理
+     *
+     * @param bsDevice 设备管理
+     * @return 结果
+     */
+    @Override
+    public int updateBsDevice(BsDevice bsDevice) {
+        return bsDeviceMapper.updateBsDevice(bsDevice);
+    }
+
+    @Transactional
+    @Override
+    public int updateBsDeviceBatch(List<BsDevice> bsDeviceList) {
+        return StreamUtil.of(bsDeviceList)
+                .mapToInt(this::updateBsDevice)
+                .sum();
+    }
+
+    /**
+     * 批量删除设备管理
+     *
+     * @param ids 需要删除的设备管理主键
+     * @return 结果
+     */
+    @Override
+    public int deleteBsDeviceByIds(Long[] ids) {
+        return bsDeviceMapper.deleteBsDeviceByIds(ids);
+    }
+
+    /**
+     * 删除设备管理信息
+     *
+     * @param id 设备管理主键
+     * @return 结果
+     */
+    @Override
+    public int deleteBsDeviceById(Long id) {
+        return bsDeviceMapper.deleteBsDeviceById(id);
+    }
+}
