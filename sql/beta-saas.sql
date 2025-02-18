@@ -1,11 +1,33 @@
+drop table if exists bs_sequence_apply;
+create table bs_sequence_apply
+(
+    id            bigint(20)  not null auto_increment comment '编号',
+    code          varchar(64) not null comment '申请单号',
+    customer_id   bigint(20)  not null comment '客户编号',
+    customer_name varchar(64) not null comment '客户名称',
+    device_id     bigint(20)  not null comment '设备编号',
+    device_name   varchar(64) not null comment '设备名称',
+    identify_code varchar(64) not null comment '识别号',
+    sequence_code varchar(64)  comment '序列号',
+    status        varchar(64) not null comment '状态',
+    reply_date    datetime     comment '回复时间',
+    del_flag      char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by     varchar(64) default '' comment '创建者',
+    create_time   datetime    default current_timestamp comment '创建时间',
+    update_by     varchar(64) default '' comment '更新者',
+    update_time   datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '序列申请表';
+
 drop table if exists bs_feedback;
 create table bs_feedback
 (
-    id            bigint(20)   not null auto_increment comment '编号',
-    customer_id   bigint(20)   not null comment '客户编号',
-    customer_name varchar(64)  not null comment '客户名称',
-    type          varchar(64)  not null comment '反馈类型',
-    content       text not null comment '反馈内容',
+    id            bigint(20)  not null auto_increment comment '编号',
+    customer_id   bigint(20)  not null comment '客户编号',
+    customer_name varchar(64) not null comment '客户名称',
+    type          varchar(64) not null comment '反馈类型',
+    content       text        not null comment '反馈内容',
     del_flag      char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
     create_by     varchar(64) default '' comment '创建者',
     create_time   datetime    default current_timestamp comment '创建时间',
