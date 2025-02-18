@@ -1,3 +1,54 @@
+drop table if exists bs_hardware;
+create table bs_hardware
+(
+    id           bigint(20)   not null auto_increment comment '编号',
+    code         varchar(64)  not null comment '硬件编号',
+    name         varchar(64)  not null comment '硬件名称',
+    product_id   bigint(20)   not null comment '产品编号',
+    product_name varchar(64)  not null comment '产品名称',
+    factory_id   bigint(20)   not null comment '厂商编号',
+    factory_name varchar(64)  not null comment '厂商名称',
+    description  varchar(256) not null comment '硬件描述',
+    hardware_img varchar(256) not null comment '硬件图片',
+    online_img   varchar(256) not null comment '在线图片',
+    offline_img  varchar(256) not null comment '离线图片',
+    alarm_img    varchar(256) not null comment '报警图片',
+    running_img  varchar(256) not null comment '运行图片',
+    read_command varchar(256) not null comment '读取命令',
+    check_method varchar(256) not null comment '校验方式',
+    del_flag     char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by    varchar(64) default '' comment '创建者',
+    create_time  datetime    default current_timestamp comment '创建时间',
+    update_by    varchar(64) default '' comment '更新者',
+    update_time  datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '硬件表';
+
+drop table if exists bs_hardware_property;
+create table bs_hardware_property
+(
+    id            bigint(20)  not null auto_increment comment '编号',
+    hardware_id   bigint(20)  not null comment '硬件编号',
+    code          varchar(64) not null comment '属性编号',
+    name          varchar(64) not null comment '属性名称',
+    unit          varchar(64) not null comment '属性单位',
+    instruct_num  varchar(64) not null comment '指令序号',
+    read_location int         not null comment '读取位置',
+    read_length   int         not null comment '读取长度',
+    expand_factor double      not null comment '扩大系数',
+    is_little_end char(1)     default '0' comment '是否小端',
+    type          varchar(64) not null comment '数据类型',
+    serial_number int         not null comment '数据序号',
+    del_flag      char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by     varchar(64) default '' comment '创建者',
+    create_time   datetime    default current_timestamp comment '创建时间',
+    update_by     varchar(64) default '' comment '更新者',
+    update_time   datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '硬件属性表';
+
 drop table if exists bs_product;
 create table bs_product
 (

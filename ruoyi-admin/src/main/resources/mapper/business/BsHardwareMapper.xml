@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.business.device.mapper.BsHardwareMapper">
+
+    <resultMap type="BsHardware" id="BsHardwareResult">
+        <result property="id"    column="id"    />
+        <result property="code"    column="code"    />
+        <result property="name"    column="name"    />
+        <result property="productId"    column="product_id"    />
+        <result property="productName"    column="product_name"    />
+        <result property="factoryId"    column="factory_id"    />
+        <result property="factoryName"    column="factory_name"    />
+        <result property="description"    column="description"    />
+        <result property="hardwareImg"    column="hardware_img"    />
+        <result property="onlineImg"    column="online_img"    />
+        <result property="offlineImg"    column="offline_img"    />
+        <result property="alarmImg"    column="alarm_img"    />
+        <result property="runningImg"    column="running_img"    />
+        <result property="readCommand"    column="read_command"    />
+        <result property="checkMethod"    column="check_method"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <resultMap id="BsHardwareBsHardwarePropertyResult" type="BsHardware" extends="BsHardwareResult">
+        <collection property="bsHardwarePropertyList" notNullColumn="sub_id" javaType="java.util.List" resultMap="BsHardwarePropertyResult" />
+    </resultMap>
+
+    <resultMap type="BsHardwareProperty" id="BsHardwarePropertyResult">
+        <result property="id"    column="sub_id"    />
+        <result property="hardwareId"    column="sub_hardware_id"    />
+        <result property="code"    column="sub_code"    />
+        <result property="name"    column="sub_name"    />
+        <result property="unit"    column="sub_unit"    />
+        <result property="instructNum"    column="sub_instruct_num"    />
+        <result property="readLocation"    column="sub_read_location"    />
+        <result property="readLength"    column="sub_read_length"    />
+        <result property="expandFactor"    column="sub_expand_factor"    />
+        <result property="isLittleEnd"    column="sub_is_little_end"    />
+        <result property="type"    column="sub_type"    />
+        <result property="serialNumber"    column="sub_serial_number"    />
+        <result property="delFlag"    column="sub_del_flag"    />
+        <result property="createBy"    column="sub_create_by"    />
+        <result property="createTime"    column="sub_create_time"    />
+        <result property="updateBy"    column="sub_update_by"    />
+        <result property="updateTime"    column="sub_update_time"    />
+    </resultMap>
+    <resultMap type="BsHardwareProperty" id="BsHardwarePropertyOrigin">
+            <result property="id"    column="id"    />
+            <result property="hardwareId"    column="hardware_id"    />
+            <result property="code"    column="code"    />
+            <result property="name"    column="name"    />
+            <result property="unit"    column="unit"    />
+            <result property="instructNum"    column="instruct_num"    />
+            <result property="readLocation"    column="read_location"    />
+            <result property="readLength"    column="read_length"    />
+            <result property="expandFactor"    column="expand_factor"    />
+            <result property="isLittleEnd"    column="is_little_end"    />
+            <result property="type"    column="type"    />
+            <result property="serialNumber"    column="serial_number"    />
+            <result property="delFlag"    column="del_flag"    />
+            <result property="createBy"    column="create_by"    />
+            <result property="createTime"    column="create_time"    />
+            <result property="updateBy"    column="update_by"    />
+            <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectBsHardwareVo">
+        select id, code, name, product_id, product_name, factory_id, factory_name, description, hardware_img, online_img, offline_img, alarm_img, running_img, read_command, check_method, del_flag, create_by, create_time, update_by, update_time from bs_hardware
+    </sql>
+
+    <select id="selectBsHardwareList" parameterType="BsHardware" resultMap="BsHardwareResult">
+        <include refid="selectBsHardwareVo"/>
+        <where>
+            <if test="code != null  and code != ''"> and code like concat('%', #{code}, '%')</if>
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="productName != null  and productName != ''"> and product_name like concat('%', #{productName}, '%')</if>
+            <if test="factoryId != null "> and factory_id = #{factoryId}</if>
+            <if test="factoryName != null  and factoryName != ''"> and factory_name like concat('%', #{factoryName}, '%')</if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectBsHardwareById" parameterType="Long" resultMap="BsHardwareBsHardwarePropertyResult">
+        select a.id, a.code, a.name, a.product_id, a.product_name, a.factory_id, a.factory_name, a.description, a.hardware_img, a.online_img, a.offline_img, a.alarm_img, a.running_img, a.read_command, a.check_method, a.del_flag, a.create_by, a.create_time, a.update_by, a.update_time,
+ b.id as sub_id, b.hardware_id as sub_hardware_id, b.code as sub_code, b.name as sub_name, b.unit as sub_unit, b.instruct_num as sub_instruct_num, b.read_location as sub_read_location, b.read_length as sub_read_length, b.expand_factor as sub_expand_factor, b.is_little_end as sub_is_little_end, b.type as sub_type, b.serial_number as sub_serial_number, b.del_flag as sub_del_flag, b.create_by as sub_create_by, b.create_time as sub_create_time, b.update_by as sub_update_by, b.update_time as sub_update_time
+        from bs_hardware a
+        left join bs_hardware_property b on b.hardware_id = a.id
+        where a.id = #{id}
+    </select>
+
+    <insert id="insertBsHardware" parameterType="BsHardware" useGeneratedKeys="true" keyProperty="id">
+        insert into bs_hardware
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="code != null and code != ''">code,</if>
+            <if test="name != null and name != ''">name,</if>
+            <if test="productId != null">product_id,</if>
+            <if test="productName != null and productName != ''">product_name,</if>
+            <if test="factoryId != null">factory_id,</if>
+            <if test="factoryName != null and factoryName != ''">factory_name,</if>
+            <if test="description != null and description != ''">description,</if>
+            <if test="hardwareImg != null and hardwareImg != ''">hardware_img,</if>
+            <if test="onlineImg != null and onlineImg != ''">online_img,</if>
+            <if test="offlineImg != null and offlineImg != ''">offline_img,</if>
+            <if test="alarmImg != null and alarmImg != ''">alarm_img,</if>
+            <if test="runningImg != null and runningImg != ''">running_img,</if>
+            <if test="readCommand != null and readCommand != ''">read_command,</if>
+            <if test="checkMethod != null and checkMethod != ''">check_method,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="code != null and code != ''">#{code},</if>
+            <if test="name != null and name != ''">#{name},</if>
+            <if test="productId != null">#{productId},</if>
+            <if test="productName != null and productName != ''">#{productName},</if>
+            <if test="factoryId != null">#{factoryId},</if>
+            <if test="factoryName != null and factoryName != ''">#{factoryName},</if>
+            <if test="description != null and description != ''">#{description},</if>
+            <if test="hardwareImg != null and hardwareImg != ''">#{hardwareImg},</if>
+            <if test="onlineImg != null and onlineImg != ''">#{onlineImg},</if>
+            <if test="offlineImg != null and offlineImg != ''">#{offlineImg},</if>
+            <if test="alarmImg != null and alarmImg != ''">#{alarmImg},</if>
+            <if test="runningImg != null and runningImg != ''">#{runningImg},</if>
+            <if test="readCommand != null and readCommand != ''">#{readCommand},</if>
+            <if test="checkMethod != null and checkMethod != ''">#{checkMethod},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBsHardware" parameterType="BsHardware">
+        update bs_hardware
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="code != null and code != ''">code = #{code},</if>
+            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="productId != null">product_id = #{productId},</if>
+            <if test="productName != null and productName != ''">product_name = #{productName},</if>
+            <if test="factoryId != null">factory_id = #{factoryId},</if>
+            <if test="factoryName != null and factoryName != ''">factory_name = #{factoryName},</if>
+            <if test="description != null and description != ''">description = #{description},</if>
+            <if test="hardwareImg != null and hardwareImg != ''">hardware_img = #{hardwareImg},</if>
+            <if test="onlineImg != null and onlineImg != ''">online_img = #{onlineImg},</if>
+            <if test="offlineImg != null and offlineImg != ''">offline_img = #{offlineImg},</if>
+            <if test="alarmImg != null and alarmImg != ''">alarm_img = #{alarmImg},</if>
+            <if test="runningImg != null and runningImg != ''">running_img = #{runningImg},</if>
+            <if test="readCommand != null and readCommand != ''">read_command = #{readCommand},</if>
+            <if test="checkMethod != null and checkMethod != ''">check_method = #{checkMethod},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBsHardwareById" parameterType="Long">
+        delete from bs_hardware where id = #{id}
+    </delete>
+
+    <delete id="deleteBsHardwareByIds" parameterType="String">
+        delete from bs_hardware where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <delete id="deleteBsHardwarePropertyByHardwareIds" parameterType="String">
+        delete from bs_hardware_property where hardware_id in
+        <foreach item="hardwareId" collection="array" open="(" separator="," close=")">
+            #{hardwareId}
+        </foreach>
+    </delete>
+
+    <delete id="deleteBsHardwarePropertyByHardwareId" parameterType="Long">
+        delete from bs_hardware_property where hardware_id = #{hardwareId}
+    </delete>
+
+    <insert id="batchBsHardwareProperty">
+        insert into bs_hardware_property( id, hardware_id, code, name, unit, instruct_num, read_location, read_length, expand_factor, is_little_end, type, serial_number, del_flag, create_by, create_time, update_by, update_time) values
+		<foreach item="item" index="index" collection="list" separator=",">
+            ( #{item.id}, #{item.hardwareId}, #{item.code}, #{item.name}, #{item.unit}, #{item.instructNum}, #{item.readLocation}, #{item.readLength}, #{item.expandFactor}, #{item.isLittleEnd}, #{item.type}, #{item.serialNumber}, #{item.delFlag}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime})
+        </foreach>
+    </insert>
+</mapper>
