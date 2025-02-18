@@ -1,3 +1,112 @@
+drop table if exists bs_product;
+create table bs_product
+(
+    id          bigint(20)   not null auto_increment comment '编号',
+    code        varchar(64)  not null comment '产品编号',
+    name        varchar(64)  not null comment '产品名称',
+    flag        varchar(64)  not null comment '产品标识',
+    description varchar(256) not null comment '产品描述',
+    product_img varchar(256) not null comment '产品图片',
+    online_img  varchar(256) not null comment '在线图片',
+    offline_img varchar(256) not null comment '离线图片',
+    alarm_img   varchar(256) not null comment '报警图片',
+    running_img varchar(256) not null comment '运行图片',
+    del_flag    char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by   varchar(64) default '' comment '创建者',
+    create_time datetime    default current_timestamp comment '创建时间',
+    update_by   varchar(64) default '' comment '更新者',
+    update_time datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '产品表';
+
+drop table if exists bs_product_property;
+create table bs_product_property
+(
+    id            bigint(20)   not null auto_increment comment '编号',
+    product_id    bigint(20)   not null comment '产品编号',
+    code          varchar(64)  not null comment '属性编号',
+    name          varchar(64)  not null comment '属性名称',
+    unit          varchar(64)  not null comment '属性单位',
+    max           int          not null comment '最大值',
+    min           int          not null comment '最小值',
+    icon          varchar(256) not null comment '属性图标',
+    gro           varchar(64)  not null comment '属性分组',
+    type          varchar(64)  not null comment '属性类型',
+    is_accumulate char(1)     default '0' comment '是否累计',
+    is_show       char(1)     default '0' comment '是否显示',
+    is_chart      char(1)     default '0' comment '是否图表',
+    is_setter     char(1)     default '0' comment '是否设置值',
+    is_group      char(1)     default '0' comment '是否组态显示',
+    is_alarm      char(1)     default '0' comment '是否报警',
+    alarm_1       varchar(64)  not null comment '1级报警值',
+    alarm_2       varchar(64)  not null comment '2级报警值',
+    alarm_3       varchar(64)  not null comment '3级报警值',
+    error_flag    char(1)     default '0' comment '报警标识',
+    del_flag      char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by     varchar(64) default '' comment '创建者',
+    create_time   datetime    default current_timestamp comment '创建时间',
+    update_by     varchar(64) default '' comment '更新者',
+    update_time   datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '产品属性表';
+
+drop table if exists bs_product_model;
+create table bs_product_model
+(
+    id          bigint(20)   not null auto_increment comment '编号',
+    product_id  bigint(20)   not null comment '产品编号',
+    code        varchar(64)  not null comment '设备型号',
+    name        varchar(64)  not null comment '型号名称',
+    description varchar(256) not null comment '型号描述',
+    type        varchar(64)  not null comment '型号类型',
+    del_flag    char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by   varchar(64) default '' comment '创建者',
+    create_time datetime    default current_timestamp comment '创建时间',
+    update_by   varchar(64) default '' comment '更新者',
+    update_time datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '产品型号表';
+
+drop table if exists bs_product_fit;
+create table bs_product_fit
+(
+    id          bigint(20)     not null auto_increment comment '编号',
+    product_id  bigint(20)     not null comment '产品编号',
+    code        varchar(64)    not null comment '配件编号',
+    name        varchar(64)    not null comment '配件名称',
+    price       decimal(10, 2) not null comment '配件价格',
+    del_flag    char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by   varchar(64) default '' comment '创建者',
+    create_time datetime    default current_timestamp comment '创建时间',
+    update_by   varchar(64) default '' comment '更新者',
+    update_time datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '产品配件表';
+
+drop table if exists bs_product_alarm;
+create table bs_product_alarm
+(
+    id          bigint(20)  not null auto_increment comment '编号',
+    product_id  bigint(20)  not null comment '产品编号',
+    code        varchar(64) not null comment '报警编号',
+    name        varchar(64) not null comment '报警名称',
+    alarm_1     varchar(64) not null comment '1级报警值',
+    alarm_2     varchar(64) not null comment '2级报警值',
+    alarm_3     varchar(64) not null comment '3级报警值',
+    del_flag    char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by   varchar(64) default '' comment '创建者',
+    create_time datetime    default current_timestamp comment '创建时间',
+    update_by   varchar(64) default '' comment '更新者',
+    update_time datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '产品报警表';
+
+
 drop table if exists bs_product_monitor;
 create table bs_product_monitor
 (

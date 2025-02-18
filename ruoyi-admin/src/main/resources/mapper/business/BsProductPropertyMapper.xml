@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.business.device.mapper.BsProductPropertyMapper">
+
+    <resultMap type="BsProductProperty" id="BsProductPropertyResult">
+        <result property="id"    column="id"    />
+        <result property="productId"    column="product_id"    />
+        <result property="code"    column="code"    />
+        <result property="name"    column="name"    />
+        <result property="unit"    column="unit"    />
+        <result property="max"    column="max"    />
+        <result property="min"    column="min"    />
+        <result property="icon"    column="icon"    />
+        <result property="gro"    column="gro"    />
+        <result property="type"    column="type"    />
+        <result property="isAccumulate"    column="is_accumulate"    />
+        <result property="isShow"    column="is_show"    />
+        <result property="isChart"    column="is_chart"    />
+        <result property="isSetter"    column="is_setter"    />
+        <result property="isGroup"    column="is_group"    />
+        <result property="isAlarm"    column="is_alarm"    />
+        <result property="alarm1"    column="alarm_1"    />
+        <result property="alarm2"    column="alarm_2"    />
+        <result property="alarm3"    column="alarm_3"    />
+        <result property="errorFlag"    column="error_flag"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectBsProductPropertyVo">
+        select id, product_id, code, name, unit, max, min, icon, gro, type, is_accumulate, is_show, is_chart, is_setter, is_group, is_alarm, alarm_1, alarm_2, alarm_3, error_flag, del_flag, create_by, create_time, update_by, update_time from bs_product_property
+    </sql>
+
+    <select id="selectBsProductPropertyList" parameterType="BsProductProperty" resultMap="BsProductPropertyResult">
+        <include refid="selectBsProductPropertyVo"/>
+        <where>
+            <if test="productId != null "> and product_id = #{productId}</if>
+            <if test="code != null  and code != ''"> and code = #{code}</if>
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="unit != null  and unit != ''"> and unit = #{unit}</if>
+            <if test="max != null "> and max = #{max}</if>
+            <if test="min != null "> and min = #{min}</if>
+            <if test="icon != null  and icon != ''"> and icon = #{icon}</if>
+            <if test="gro != null  and gro != ''"> and gro = #{gro}</if>
+            <if test="type != null  and type != ''"> and type = #{type}</if>
+            <if test="isAccumulate != null  and isAccumulate != ''"> and is_accumulate = #{isAccumulate}</if>
+            <if test="isShow != null  and isShow != ''"> and is_show = #{isShow}</if>
+            <if test="isChart != null  and isChart != ''"> and is_chart = #{isChart}</if>
+            <if test="isSetter != null  and isSetter != ''"> and is_setter = #{isSetter}</if>
+            <if test="isGroup != null  and isGroup != ''"> and is_group = #{isGroup}</if>
+            <if test="isAlarm != null  and isAlarm != ''"> and is_alarm = #{isAlarm}</if>
+            <if test="alarm1 != null  and alarm1 != ''"> and alarm_1 = #{alarm1}</if>
+            <if test="alarm2 != null  and alarm2 != ''"> and alarm_2 = #{alarm2}</if>
+            <if test="alarm3 != null  and alarm3 != ''"> and alarm_3 = #{alarm3}</if>
+            <if test="errorFlag != null  and errorFlag != ''"> and error_flag = #{errorFlag}</if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectBsProductPropertyById" parameterType="Long" resultMap="BsProductPropertyResult">
+        <include refid="selectBsProductPropertyVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertBsProductProperty" parameterType="BsProductProperty" useGeneratedKeys="true" keyProperty="id">
+        insert into bs_product_property
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="productId != null">product_id,</if>
+            <if test="code != null and code != ''">code,</if>
+            <if test="name != null and name != ''">name,</if>
+            <if test="unit != null and unit != ''">unit,</if>
+            <if test="max != null">max,</if>
+            <if test="min != null">min,</if>
+            <if test="icon != null and icon != ''">icon,</if>
+            <if test="gro != null and gro != ''">gro,</if>
+            <if test="type != null and type != ''">type,</if>
+            <if test="isAccumulate != null">is_accumulate,</if>
+            <if test="isShow != null">is_show,</if>
+            <if test="isChart != null">is_chart,</if>
+            <if test="isSetter != null">is_setter,</if>
+            <if test="isGroup != null">is_group,</if>
+            <if test="isAlarm != null">is_alarm,</if>
+            <if test="alarm1 != null and alarm1 != ''">alarm_1,</if>
+            <if test="alarm2 != null and alarm2 != ''">alarm_2,</if>
+            <if test="alarm3 != null and alarm3 != ''">alarm_3,</if>
+            <if test="errorFlag != null">error_flag,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="productId != null">#{productId},</if>
+            <if test="code != null and code != ''">#{code},</if>
+            <if test="name != null and name != ''">#{name},</if>
+            <if test="unit != null and unit != ''">#{unit},</if>
+            <if test="max != null">#{max},</if>
+            <if test="min != null">#{min},</if>
+            <if test="icon != null and icon != ''">#{icon},</if>
+            <if test="gro != null and gro != ''">#{gro},</if>
+            <if test="type != null and type != ''">#{type},</if>
+            <if test="isAccumulate != null">#{isAccumulate},</if>
+            <if test="isShow != null">#{isShow},</if>
+            <if test="isChart != null">#{isChart},</if>
+            <if test="isSetter != null">#{isSetter},</if>
+            <if test="isGroup != null">#{isGroup},</if>
+            <if test="isAlarm != null">#{isAlarm},</if>
+            <if test="alarm1 != null and alarm1 != ''">#{alarm1},</if>
+            <if test="alarm2 != null and alarm2 != ''">#{alarm2},</if>
+            <if test="alarm3 != null and alarm3 != ''">#{alarm3},</if>
+            <if test="errorFlag != null">#{errorFlag},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBsProductProperty" parameterType="BsProductProperty">
+        update bs_product_property
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="productId != null">product_id = #{productId},</if>
+            <if test="code != null and code != ''">code = #{code},</if>
+            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="unit != null and unit != ''">unit = #{unit},</if>
+            <if test="max != null">max = #{max},</if>
+            <if test="min != null">min = #{min},</if>
+            <if test="icon != null and icon != ''">icon = #{icon},</if>
+            <if test="gro != null and gro != ''">gro = #{gro},</if>
+            <if test="type != null and type != ''">type = #{type},</if>
+            <if test="isAccumulate != null">is_accumulate = #{isAccumulate},</if>
+            <if test="isShow != null">is_show = #{isShow},</if>
+            <if test="isChart != null">is_chart = #{isChart},</if>
+            <if test="isSetter != null">is_setter = #{isSetter},</if>
+            <if test="isGroup != null">is_group = #{isGroup},</if>
+            <if test="isAlarm != null">is_alarm = #{isAlarm},</if>
+            <if test="alarm1 != null and alarm1 != ''">alarm_1 = #{alarm1},</if>
+            <if test="alarm2 != null and alarm2 != ''">alarm_2 = #{alarm2},</if>
+            <if test="alarm3 != null and alarm3 != ''">alarm_3 = #{alarm3},</if>
+            <if test="errorFlag != null">error_flag = #{errorFlag},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBsProductPropertyById" parameterType="Long">
+        delete from bs_product_property where id = #{id}
+    </delete>
+
+    <delete id="deleteBsProductPropertyByIds" parameterType="String">
+        delete from bs_product_property where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.business.device.mapper.BsProductMapper">
+
+    <resultMap type="BsProduct" id="BsProductResult">
+        <result property="id"    column="id"    />
+        <result property="code"    column="code"    />
+        <result property="name"    column="name"    />
+        <result property="flag"    column="flag"    />
+        <result property="description"    column="description"    />
+        <result property="productImg"    column="product_img"    />
+        <result property="onlineImg"    column="online_img"    />
+        <result property="offlineImg"    column="offline_img"    />
+        <result property="alarmImg"    column="alarm_img"    />
+        <result property="runningImg"    column="running_img"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectBsProductVo">
+        select id, code, name, flag, description, product_img, online_img, offline_img, alarm_img, running_img, del_flag, create_by, create_time, update_by, update_time from bs_product
+    </sql>
+
+    <select id="selectBsProductList" parameterType="BsProduct" resultMap="BsProductResult">
+        <include refid="selectBsProductVo"/>
+        <where>
+            <if test="code != null  and code != ''"> and code like concat('%', #{code}, '%')</if>
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="flag != null  and flag != ''"> and flag = #{flag}</if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectBsProductById" parameterType="Long" resultMap="BsProductResult">
+        <include refid="selectBsProductVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertBsProduct" parameterType="BsProduct" useGeneratedKeys="true" keyProperty="id">
+        insert into bs_product
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="code != null and code != ''">code,</if>
+            <if test="name != null and name != ''">name,</if>
+            <if test="flag != null and flag != ''">flag,</if>
+            <if test="description != null and description != ''">description,</if>
+            <if test="productImg != null and productImg != ''">product_img,</if>
+            <if test="onlineImg != null and onlineImg != ''">online_img,</if>
+            <if test="offlineImg != null and offlineImg != ''">offline_img,</if>
+            <if test="alarmImg != null and alarmImg != ''">alarm_img,</if>
+            <if test="runningImg != null and runningImg != ''">running_img,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="code != null and code != ''">#{code},</if>
+            <if test="name != null and name != ''">#{name},</if>
+            <if test="flag != null and flag != ''">#{flag},</if>
+            <if test="description != null and description != ''">#{description},</if>
+            <if test="productImg != null and productImg != ''">#{productImg},</if>
+            <if test="onlineImg != null and onlineImg != ''">#{onlineImg},</if>
+            <if test="offlineImg != null and offlineImg != ''">#{offlineImg},</if>
+            <if test="alarmImg != null and alarmImg != ''">#{alarmImg},</if>
+            <if test="runningImg != null and runningImg != ''">#{runningImg},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBsProduct" parameterType="BsProduct">
+        update bs_product
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="code != null and code != ''">code = #{code},</if>
+            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="flag != null and flag != ''">flag = #{flag},</if>
+            <if test="description != null and description != ''">description = #{description},</if>
+            <if test="productImg != null and productImg != ''">product_img = #{productImg},</if>
+            <if test="onlineImg != null and onlineImg != ''">online_img = #{onlineImg},</if>
+            <if test="offlineImg != null and offlineImg != ''">offline_img = #{offlineImg},</if>
+            <if test="alarmImg != null and alarmImg != ''">alarm_img = #{alarmImg},</if>
+            <if test="runningImg != null and runningImg != ''">running_img = #{runningImg},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBsProductById" parameterType="Long">
+        delete from bs_product where id = #{id}
+    </delete>
+
+    <delete id="deleteBsProductByIds" parameterType="String">
+        delete from bs_product where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

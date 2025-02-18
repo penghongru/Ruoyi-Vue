@@ -1,0 +1,105 @@
+package com.ruoyi.business.device.service.impl;
+
+import java.util.List;
+import org.springframework.stereotype.Service;
+import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.business.device.mapper.BsProductPropertyMapper;
+import com.ruoyi.business.device.domain.BsProductProperty;
+import com.ruoyi.business.device.service.IBsProductPropertyService;
+
+import javax.annotation.Resource;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * 产品属性Service业务层处理
+ *
+ * @author hongru
+ * @date 2025-02-18
+ */
+@Service
+public class BsProductPropertyServiceImpl implements IBsProductPropertyService {
+    @Resource
+    private BsProductPropertyMapper bsProductPropertyMapper;
+
+    /**
+     * 查询产品属性
+     *
+     * @param id 产品属性主键
+     * @return 产品属性
+     */
+    @Override
+    public BsProductProperty selectBsProductPropertyById(Long id) {
+        return bsProductPropertyMapper.selectBsProductPropertyById(id);
+    }
+
+    /**
+     * 查询产品属性列表
+     *
+     * @param bsProductProperty 产品属性
+     * @return 产品属性
+     */
+    @Override
+    public List<BsProductProperty> selectBsProductPropertyList(BsProductProperty bsProductProperty) {
+        return bsProductPropertyMapper.selectBsProductPropertyList(bsProductProperty);
+    }
+
+    /**
+     * 新增产品属性
+     *
+     * @param bsProductProperty 产品属性
+     * @return 结果
+     */
+    @Override
+    public int insertBsProductProperty(BsProductProperty bsProductProperty) {
+        return bsProductPropertyMapper.insertBsProductProperty(bsProductProperty);
+    }
+
+    @Transactional
+    @Override
+    public int insertBsProductPropertyBatch(List<BsProductProperty> bsProductPropertyList) {
+        return StreamUtil.of(bsProductPropertyList)
+                .mapToInt(this::insertBsProductProperty)
+                .sum();
+    }
+
+    /**
+     * 修改产品属性
+     *
+     * @param bsProductProperty 产品属性
+     * @return 结果
+     */
+    @Override
+    public int updateBsProductProperty(BsProductProperty bsProductProperty) {
+        return bsProductPropertyMapper.updateBsProductProperty(bsProductProperty);
+    }
+
+    @Transactional
+    @Override
+    public int updateBsProductPropertyBatch(List<BsProductProperty> bsProductPropertyList) {
+        return StreamUtil.of(bsProductPropertyList)
+                .mapToInt(this::updateBsProductProperty)
+                .sum();
+    }
+
+    /**
+     * 批量删除产品属性
+     *
+     * @param ids 需要删除的产品属性主键
+     * @return 结果
+     */
+    @Override
+    public int deleteBsProductPropertyByIds(Long[] ids) {
+        return bsProductPropertyMapper.deleteBsProductPropertyByIds(ids);
+    }
+
+    /**
+     * 删除产品属性信息
+     *
+     * @param id 产品属性主键
+     * @return 结果
+     */
+    @Override
+    public int deleteBsProductPropertyById(Long id) {
+        return bsProductPropertyMapper.deleteBsProductPropertyById(id);
+    }
+}
