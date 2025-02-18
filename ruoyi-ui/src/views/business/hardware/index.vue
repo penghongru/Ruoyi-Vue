@@ -239,11 +239,6 @@
                               <el-input v-model="form.checkMethod" placeholder="请输入校验方式" />
                             </el-form-item>
                           </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="删除标志" prop="delFlag">
-                              <el-input v-model="form.delFlag" placeholder="请输入删除标志" />
-                            </el-form-item>
-                          </el-col>
         </el-row>
             <el-divider content-position="center">硬件属性信息</el-divider>
             <el-row :gutter="10" class="mb8">

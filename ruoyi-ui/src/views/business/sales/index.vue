@@ -154,11 +154,6 @@
               <el-input v-model="form.address" placeholder="请输入居住地址"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
-            <el-form-item label="删除标志" prop="delFlag">
-              <el-input v-model="form.delFlag" placeholder="请输入删除标志"/>
-            </el-form-item>
-          </el-col>
         </el-row>
         <el-row>
           <el-col :span="12">
