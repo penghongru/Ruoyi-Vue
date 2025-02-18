@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.business.device.mapper.BsGatewayMapper">
+
+    <resultMap type="BsGateway" id="BsGatewayResult">
+        <result property="id"    column="id"    />
+        <result property="code"    column="code"    />
+        <result property="name"    column="name"    />
+        <result property="customerId"    column="customer_id"    />
+        <result property="customerName"    column="customer_name"    />
+        <result property="agentId"    column="agent_id"    />
+        <result property="agentName"    column="agent_name"    />
+        <result property="projectId"    column="project_id"    />
+        <result property="projectName"    column="project_name"    />
+        <result property="isTest"    column="is_test"    />
+        <result property="readInterval"    column="read_interval"    />
+        <result property="description"    column="description"    />
+        <result property="gatewayImg"    column="gateway_img"    />
+        <result property="areaData"    column="area_data"    />
+        <result property="coordinate"    column="coordinate"    />
+        <result property="street"    column="street"    />
+        <result property="community"    column="community"    />
+        <result property="endCommunity"    column="end_community"    />
+        <result property="detailAddress"    column="detail_address"    />
+        <result property="ccid"    column="ccid"    />
+        <result property="cardNumber"    column="card_number"    />
+        <result property="combo"    column="combo"    />
+        <result property="usedTraffic"    column="used_traffic"    />
+        <result property="cardOpenDate"    column="card_open_date"    />
+        <result property="cardExpireDate"    column="card_expire_date"    />
+        <result property="cardStatus"    column="card_status"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <resultMap id="BsGatewayBsGatewayDeviceResult" type="BsGateway" extends="BsGatewayResult">
+        <collection property="bsGatewayDeviceList" notNullColumn="sub_id" javaType="java.util.List" resultMap="BsGatewayDeviceResult" />
+    </resultMap>
+
+    <resultMap type="BsGatewayDevice" id="BsGatewayDeviceResult">
+        <result property="id"    column="sub_id"    />
+        <result property="gatewayId"    column="sub_gateway_id"    />
+        <result property="subnetCoed"    column="sub_subnet_coed"    />
+        <result property="code"    column="sub_code"    />
+        <result property="name"    column="sub_name"    />
+        <result property="hardwareId"    column="sub_hardware_id"    />
+        <result property="hardwareName"    column="sub_hardware_name"    />
+        <result property="modelId"    column="sub_model_id"    />
+        <result property="modelName"    column="sub_model_name"    />
+        <result property="isTest"    column="sub_is_test"    />
+        <result property="delFlag"    column="sub_del_flag"    />
+        <result property="createBy"    column="sub_create_by"    />
+        <result property="createTime"    column="sub_create_time"    />
+        <result property="updateBy"    column="sub_update_by"    />
+        <result property="updateTime"    column="sub_update_time"    />
+    </resultMap>
+    <resultMap type="BsGatewayDevice" id="BsGatewayDeviceOrigin">
+            <result property="id"    column="id"    />
+            <result property="gatewayId"    column="gateway_id"    />
+            <result property="subnetCoed"    column="subnet_coed"    />
+            <result property="code"    column="code"    />
+            <result property="name"    column="name"    />
+            <result property="hardwareId"    column="hardware_id"    />
+            <result property="hardwareName"    column="hardware_name"    />
+            <result property="modelId"    column="model_id"    />
+            <result property="modelName"    column="model_name"    />
+            <result property="isTest"    column="is_test"    />
+            <result property="delFlag"    column="del_flag"    />
+            <result property="createBy"    column="create_by"    />
+            <result property="createTime"    column="create_time"    />
+            <result property="updateBy"    column="update_by"    />
+            <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectBsGatewayVo">
+        select id, code, name, customer_id, customer_name, agent_id, agent_name, project_id, project_name, is_test, read_interval, description, gateway_img, area_data, coordinate, street, community, end_community, detail_address, ccid, card_number, combo, used_traffic, card_open_date, card_expire_date, card_status, del_flag, create_by, create_time, update_by, update_time from bs_gateway
+    </sql>
+
+    <select id="selectBsGatewayList" parameterType="BsGateway" resultMap="BsGatewayResult">
+        <include refid="selectBsGatewayVo"/>
+        <where>
+            <if test="code != null  and code != ''"> and code like concat('%', #{code}, '%')</if>
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="customerName != null  and customerName != ''"> and customer_name like concat('%', #{customerName}, '%')</if>
+            <if test="agentName != null  and agentName != ''"> and agent_name like concat('%', #{agentName}, '%')</if>
+            <if test="projectName != null  and projectName != ''"> and project_name like concat('%', #{projectName}, '%')</if>
+            <if test="isTest != null  and isTest != ''"> and is_test = #{isTest}</if>
+            <if test="areaData != null  and areaData != ''"> and area_data like concat('%', #{areaData}, '%')</if>
+            <if test="street != null  and street != ''"> and street like concat('%', #{street}, '%')</if>
+            <if test="community != null  and community != ''"> and community like concat('%', #{community}, '%')</if>
+            <if test="endCommunity != null  and endCommunity != ''"> and end_community like concat('%', #{endCommunity}, '%')</if>
+            <if test="detailAddress != null  and detailAddress != ''"> and detail_address like concat('%', #{detailAddress}, '%')</if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectBsGatewayById" parameterType="Long" resultMap="BsGatewayBsGatewayDeviceResult">
+        select a.id, a.code, a.name, a.customer_id, a.customer_name, a.agent_id, a.agent_name, a.project_id, a.project_name, a.is_test, a.read_interval, a.description, a.gateway_img, a.area_data, a.coordinate, a.street, a.community, a.end_community, a.detail_address, a.ccid, a.card_number, a.combo, a.used_traffic, a.card_open_date, a.card_expire_date, a.card_status, a.del_flag, a.create_by, a.create_time, a.update_by, a.update_time,
+ b.id as sub_id, b.gateway_id as sub_gateway_id, b.subnet_coed as sub_subnet_coed, b.code as sub_code, b.name as sub_name, b.hardware_id as sub_hardware_id, b.hardware_name as sub_hardware_name, b.model_id as sub_model_id, b.model_name as sub_model_name, b.is_test as sub_is_test, b.del_flag as sub_del_flag, b.create_by as sub_create_by, b.create_time as sub_create_time, b.update_by as sub_update_by, b.update_time as sub_update_time
+        from bs_gateway a
+        left join bs_gateway_device b on b.gateway_id = a.id
+        where a.id = #{id}
+    </select>
+
+    <insert id="insertBsGateway" parameterType="BsGateway" useGeneratedKeys="true" keyProperty="id">
+        insert into bs_gateway
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="code != null and code != ''">code,</if>
+            <if test="name != null and name != ''">name,</if>
+            <if test="customerId != null">customer_id,</if>
+            <if test="customerName != null and customerName != ''">customer_name,</if>
+            <if test="agentId != null">agent_id,</if>
+            <if test="agentName != null and agentName != ''">agent_name,</if>
+            <if test="projectId != null">project_id,</if>
+            <if test="projectName != null and projectName != ''">project_name,</if>
+            <if test="isTest != null">is_test,</if>
+            <if test="readInterval != null">read_interval,</if>
+            <if test="description != null and description != ''">description,</if>
+            <if test="gatewayImg != null and gatewayImg != ''">gateway_img,</if>
+            <if test="areaData != null and areaData != ''">area_data,</if>
+            <if test="coordinate != null and coordinate != ''">coordinate,</if>
+            <if test="street != null and street != ''">street,</if>
+            <if test="community != null and community != ''">community,</if>
+            <if test="endCommunity != null and endCommunity != ''">end_community,</if>
+            <if test="detailAddress != null and detailAddress != ''">detail_address,</if>
+            <if test="ccid != null and ccid != ''">ccid,</if>
+            <if test="cardNumber != null">card_number,</if>
+            <if test="combo != null and combo != ''">combo,</if>
+            <if test="usedTraffic != null and usedTraffic != ''">used_traffic,</if>
+            <if test="cardOpenDate != null">card_open_date,</if>
+            <if test="cardExpireDate != null">card_expire_date,</if>
+            <if test="cardStatus != null and cardStatus != ''">card_status,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="code != null and code != ''">#{code},</if>
+            <if test="name != null and name != ''">#{name},</if>
+            <if test="customerId != null">#{customerId},</if>
+            <if test="customerName != null and customerName != ''">#{customerName},</if>
+            <if test="agentId != null">#{agentId},</if>
+            <if test="agentName != null and agentName != ''">#{agentName},</if>
+            <if test="projectId != null">#{projectId},</if>
+            <if test="projectName != null and projectName != ''">#{projectName},</if>
+            <if test="isTest != null">#{isTest},</if>
+            <if test="readInterval != null">#{readInterval},</if>
+            <if test="description != null and description != ''">#{description},</if>
+            <if test="gatewayImg != null and gatewayImg != ''">#{gatewayImg},</if>
+            <if test="areaData != null and areaData != ''">#{areaData},</if>
+            <if test="coordinate != null and coordinate != ''">#{coordinate},</if>
+            <if test="street != null and street != ''">#{street},</if>
+            <if test="community != null and community != ''">#{community},</if>
+            <if test="endCommunity != null and endCommunity != ''">#{endCommunity},</if>
+            <if test="detailAddress != null and detailAddress != ''">#{detailAddress},</if>
+            <if test="ccid != null and ccid != ''">#{ccid},</if>
+            <if test="cardNumber != null">#{cardNumber},</if>
+            <if test="combo != null and combo != ''">#{combo},</if>
+            <if test="usedTraffic != null and usedTraffic != ''">#{usedTraffic},</if>
+            <if test="cardOpenDate != null">#{cardOpenDate},</if>
+            <if test="cardExpireDate != null">#{cardExpireDate},</if>
+            <if test="cardStatus != null and cardStatus != ''">#{cardStatus},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBsGateway" parameterType="BsGateway">
+        update bs_gateway
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="code != null and code != ''">code = #{code},</if>
+            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="customerId != null">customer_id = #{customerId},</if>
+            <if test="customerName != null and customerName != ''">customer_name = #{customerName},</if>
+            <if test="agentId != null">agent_id = #{agentId},</if>
+            <if test="agentName != null and agentName != ''">agent_name = #{agentName},</if>
+            <if test="projectId != null">project_id = #{projectId},</if>
+            <if test="projectName != null and projectName != ''">project_name = #{projectName},</if>
+            <if test="isTest != null">is_test = #{isTest},</if>
+            <if test="readInterval != null">read_interval = #{readInterval},</if>
+            <if test="description != null and description != ''">description = #{description},</if>
+            <if test="gatewayImg != null and gatewayImg != ''">gateway_img = #{gatewayImg},</if>
+            <if test="areaData != null and areaData != ''">area_data = #{areaData},</if>
+            <if test="coordinate != null and coordinate != ''">coordinate = #{coordinate},</if>
+            <if test="street != null and street != ''">street = #{street},</if>
+            <if test="community != null and community != ''">community = #{community},</if>
+            <if test="endCommunity != null and endCommunity != ''">end_community = #{endCommunity},</if>
+            <if test="detailAddress != null and detailAddress != ''">detail_address = #{detailAddress},</if>
+            <if test="ccid != null and ccid != ''">ccid = #{ccid},</if>
+            <if test="cardNumber != null">card_number = #{cardNumber},</if>
+            <if test="combo != null and combo != ''">combo = #{combo},</if>
+            <if test="usedTraffic != null and usedTraffic != ''">used_traffic = #{usedTraffic},</if>
+            <if test="cardOpenDate != null">card_open_date = #{cardOpenDate},</if>
+            <if test="cardExpireDate != null">card_expire_date = #{cardExpireDate},</if>
+            <if test="cardStatus != null and cardStatus != ''">card_status = #{cardStatus},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBsGatewayById" parameterType="Long">
+        delete from bs_gateway where id = #{id}
+    </delete>
+
+    <delete id="deleteBsGatewayByIds" parameterType="String">
+        delete from bs_gateway where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <delete id="deleteBsGatewayDeviceByGatewayIds" parameterType="String">
+        delete from bs_gateway_device where gateway_id in
+        <foreach item="gatewayId" collection="array" open="(" separator="," close=")">
+            #{gatewayId}
+        </foreach>
+    </delete>
+
+    <delete id="deleteBsGatewayDeviceByGatewayId" parameterType="Long">
+        delete from bs_gateway_device where gateway_id = #{gatewayId}
+    </delete>
+
+    <insert id="batchBsGatewayDevice">
+        insert into bs_gateway_device( id, gateway_id, subnet_coed, code, name, hardware_id, hardware_name, model_id, model_name, is_test, del_flag, create_by, create_time, update_by, update_time) values
+		<foreach item="item" index="index" collection="list" separator=",">
+            ( #{item.id}, #{item.gatewayId}, #{item.subnetCoed}, #{item.code}, #{item.name}, #{item.hardwareId}, #{item.hardwareName}, #{item.modelId}, #{item.modelName}, #{item.isTest}, #{item.delFlag}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime})
+        </foreach>
+    </insert>
+</mapper>

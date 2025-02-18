@@ -1,3 +1,64 @@
+drop table if exists bs_gateway;
+create table bs_gateway
+(
+    id               bigint(20)   not null auto_increment comment '编号',
+    code             varchar(64)  not null comment '网关编号',
+    name             varchar(64)  not null comment '网关名称',
+    customer_id      bigint(20)   not null comment '客户编号',
+    customer_name    varchar(64)  not null comment '客户名称',
+    agent_id         bigint(20)   not null comment '代理商编号',
+    agent_name       varchar(64)  not null comment '代理商名称',
+    project_id       bigint(20)   not null comment '项目编号',
+    project_name     varchar(64)  not null comment '项目名称',
+    is_test          char(1)     default '0' comment '是否测试',
+    read_interval    int          not null comment '读取间隔(s)',
+    description      varchar(256) not null comment '网关描述',
+    gateway_img      varchar(256) not null comment '网关图片',
+    area_data        varchar(256) not null comment '省市区',
+    coordinate       varchar(256) not null comment '坐标',
+    street           varchar(256) not null comment '街道',
+    community        varchar(256) not null comment '社区',
+    end_community    varchar(256) not null comment '小区',
+    detail_address   varchar(256) not null comment '详细地址',
+    ccid             varchar(64)  not null comment 'CCID',
+    card_number      int          not null comment '物联网卡号',
+    combo            varchar(64)  not null comment '物联网卡套餐',
+    used_traffic     varchar(64)  not null comment '已用流量',
+    card_open_date   datetime     not null comment '物联网卡开卡时间',
+    card_expire_date datetime     not null comment '物联网卡到期时间',
+    card_status      varchar(64)  not null comment '物联网卡状态',
+    del_flag         char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by        varchar(64) default '' comment '创建者',
+    create_time      datetime    default current_timestamp comment '创建时间',
+    update_by        varchar(64) default '' comment '更新者',
+    update_time      datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '网关表';
+
+drop table if exists bs_gateway_device;
+create table bs_gateway_device
+(
+    id            bigint(20)  not null auto_increment comment '编号',
+    gateway_id    bigint(20)  not null comment '网关编号',
+    subnet_coed   varchar(64) not null comment '子网关编号',
+    code          varchar(64) not null comment '设备编号',
+    name          varchar(64) not null comment '设备名称',
+    hardware_id   bigint(20)  not null comment '硬件编号',
+    hardware_name varchar(64) not null comment '硬件名称',
+    model_id      bigint(20)  not null comment '型号编号',
+    model_name    varchar(64) not null comment '型号名称',
+    is_test       char(1)     default '0' comment '是否测试',
+    del_flag      char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by     varchar(64) default '' comment '创建者',
+    create_time   datetime    default current_timestamp comment '创建时间',
+    update_by     varchar(64) default '' comment '更新者',
+    update_time   datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '网关设备表';
+
+
 drop table if exists bs_hardware;
 create table bs_hardware
 (
