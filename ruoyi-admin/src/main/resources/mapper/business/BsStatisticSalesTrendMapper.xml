@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.business.statistic.mapper.BsStatisticSalesTrendMapper">
+
+    <resultMap type="BsStatisticSalesTrend" id="BsStatisticSalesTrendResult">
+        <result property="id"    column="id"    />
+        <result property="code"    column="code"    />
+        <result property="deviceId"    column="device_id"    />
+        <result property="deviceName"    column="device_name"    />
+        <result property="deviceModel"    column="device_model"    />
+        <result property="deviceAddress"    column="device_address"    />
+        <result property="salesType"    column="sales_type"    />
+        <result property="salesId"    column="sales_id"    />
+        <result property="salesName"    column="sales_name"    />
+        <result property="salesAmount"    column="sales_amount"    />
+        <result property="deviceCharger"    column="device_charger"    />
+        <result property="salesDate"    column="sales_date"    />
+        <result property="agentId"    column="agent_id"    />
+        <result property="agentName"    column="agent_name"    />
+        <result property="customerId"    column="customer_id"    />
+        <result property="customerName"    column="customer_name"    />
+        <result property="rootCompanyName"    column="root_company_name"    />
+        <result property="industryType"    column="industry_type"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectBsStatisticSalesTrendVo">
+        select id, code, device_id, device_name, device_model, device_address, sales_type, sales_id, sales_name, sales_amount, device_charger, sales_date, agent_id, agent_name, customer_id, customer_name, root_company_name, industry_type, del_flag, create_by, create_time, update_by, update_time from bs_statistic_sales_trend
+    </sql>
+
+    <select id="selectBsStatisticSalesTrendList" parameterType="BsStatisticSalesTrend" resultMap="BsStatisticSalesTrendResult">
+        <include refid="selectBsStatisticSalesTrendVo"/>
+        <where>
+            <if test="code != null  and code != ''"> and code like concat('%', #{code}, '%')</if>
+            <if test="deviceName != null  and deviceName != ''"> and device_name like concat('%', #{deviceName}, '%')</if>
+            <if test="deviceModel != null  and deviceModel != ''"> and device_model like concat('%', #{deviceModel}, '%')</if>
+            <if test="salesType != null  and salesType != ''"> and sales_type = #{salesType}</if>
+            <if test="salesName != null  and salesName != ''"> and sales_name like concat('%', #{salesName}, '%')</if>
+            <if test="deviceCharger != null  and deviceCharger != ''"> and device_charger like concat('%', #{deviceCharger}, '%')</if>
+            <if test="params.beginSalesDate != null"> and sales_date &gt; #{params.beginSalesDate}</if>
+            <if test="params.endSalesDate != null"> and sales_date &lt; #{params.endSalesDate}</if>
+            <if test="agentName != null  and agentName != ''"> and agent_name like concat('%', #{agentName}, '%')</if>
+            <if test="customerName != null  and customerName != ''"> and customer_name like concat('%', #{customerName}, '%')</if>
+            <if test="rootCompanyName != null  and rootCompanyName != ''"> and root_company_name like concat('%', #{rootCompanyName}, '%')</if>
+            <if test="industryType != null  and industryType != ''"> and industry_type = #{industryType}</if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectBsStatisticSalesTrendById" parameterType="Long" resultMap="BsStatisticSalesTrendResult">
+        <include refid="selectBsStatisticSalesTrendVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertBsStatisticSalesTrend" parameterType="BsStatisticSalesTrend" useGeneratedKeys="true" keyProperty="id">
+        insert into bs_statistic_sales_trend
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="code != null and code != ''">code,</if>
+            <if test="deviceId != null">device_id,</if>
+            <if test="deviceName != null and deviceName != ''">device_name,</if>
+            <if test="deviceModel != null and deviceModel != ''">device_model,</if>
+            <if test="deviceAddress != null and deviceAddress != ''">device_address,</if>
+            <if test="salesType != null and salesType != ''">sales_type,</if>
+            <if test="salesId != null">sales_id,</if>
+            <if test="salesName != null and salesName != ''">sales_name,</if>
+            <if test="salesAmount != null">sales_amount,</if>
+            <if test="deviceCharger != null and deviceCharger != ''">device_charger,</if>
+            <if test="salesDate != null">sales_date,</if>
+            <if test="agentId != null">agent_id,</if>
+            <if test="agentName != null and agentName != ''">agent_name,</if>
+            <if test="customerId != null">customer_id,</if>
+            <if test="customerName != null and customerName != ''">customer_name,</if>
+            <if test="rootCompanyName != null">root_company_name,</if>
+            <if test="industryType != null">industry_type,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="code != null and code != ''">#{code},</if>
+            <if test="deviceId != null">#{deviceId},</if>
+            <if test="deviceName != null and deviceName != ''">#{deviceName},</if>
+            <if test="deviceModel != null and deviceModel != ''">#{deviceModel},</if>
+            <if test="deviceAddress != null and deviceAddress != ''">#{deviceAddress},</if>
+            <if test="salesType != null and salesType != ''">#{salesType},</if>
+            <if test="salesId != null">#{salesId},</if>
+            <if test="salesName != null and salesName != ''">#{salesName},</if>
+            <if test="salesAmount != null">#{salesAmount},</if>
+            <if test="deviceCharger != null and deviceCharger != ''">#{deviceCharger},</if>
+            <if test="salesDate != null">#{salesDate},</if>
+            <if test="agentId != null">#{agentId},</if>
+            <if test="agentName != null and agentName != ''">#{agentName},</if>
+            <if test="customerId != null">#{customerId},</if>
+            <if test="customerName != null and customerName != ''">#{customerName},</if>
+            <if test="rootCompanyName != null">#{rootCompanyName},</if>
+            <if test="industryType != null">#{industryType},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBsStatisticSalesTrend" parameterType="BsStatisticSalesTrend">
+        update bs_statistic_sales_trend
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="code != null and code != ''">code = #{code},</if>
+            <if test="deviceId != null">device_id = #{deviceId},</if>
+            <if test="deviceName != null and deviceName != ''">device_name = #{deviceName},</if>
+            <if test="deviceModel != null and deviceModel != ''">device_model = #{deviceModel},</if>
+            <if test="deviceAddress != null and deviceAddress != ''">device_address = #{deviceAddress},</if>
+            <if test="salesType != null and salesType != ''">sales_type = #{salesType},</if>
+            <if test="salesId != null">sales_id = #{salesId},</if>
+            <if test="salesName != null and salesName != ''">sales_name = #{salesName},</if>
+            <if test="salesAmount != null">sales_amount = #{salesAmount},</if>
+            <if test="deviceCharger != null and deviceCharger != ''">device_charger = #{deviceCharger},</if>
+            <if test="salesDate != null">sales_date = #{salesDate},</if>
+            <if test="agentId != null">agent_id = #{agentId},</if>
+            <if test="agentName != null and agentName != ''">agent_name = #{agentName},</if>
+            <if test="customerId != null">customer_id = #{customerId},</if>
+            <if test="customerName != null and customerName != ''">customer_name = #{customerName},</if>
+            <if test="rootCompanyName != null">root_company_name = #{rootCompanyName},</if>
+            <if test="industryType != null">industry_type = #{industryType},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBsStatisticSalesTrendById" parameterType="Long">
+        delete from bs_statistic_sales_trend where id = #{id}
+    </delete>
+
+    <delete id="deleteBsStatisticSalesTrendByIds" parameterType="String">
+        delete from bs_statistic_sales_trend where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

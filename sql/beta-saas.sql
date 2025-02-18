@@ -1,3 +1,33 @@
+drop table if exists bs_statistic_sales_trend;
+create table bs_statistic_sales_trend
+(
+    id                bigint(20)     not null auto_increment comment '编号',
+    code              varchar(64)    not null comment '销售单号',
+    device_id         bigint(20)     not null comment '设备编号',
+    device_name       varchar(64)    not null comment '设备名称',
+    device_model      varchar(64)    not null comment '设备型号',
+    device_address    varchar(64)    not null comment '设备地址',
+    sales_type        varchar(64)    not null comment '销售类型',
+    sales_id          bigint(20)     not null comment '销售人员编号',
+    sales_name        varchar(64)    not null comment '销售人员名称',
+    sales_amount      decimal(10, 2) not null comment '销售金额',
+    device_charger    varchar(64)    not null comment '设备负责人',
+    sales_date        datetime comment '销售时间',
+    agent_id          bigint(20)     not null comment '代理商编号',
+    agent_name        varchar(64)    not null comment '代理商名称',
+    customer_id       bigint(20)     not null comment '客户编号',
+    customer_name     varchar(64)    not null comment '客户名称',
+    root_company_name varchar(64) comment '总公司名称',
+    industry_type     varchar(64) comment '行业类型',
+    del_flag          char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by         varchar(64) default '' comment '创建者',
+    create_time       datetime    default current_timestamp comment '创建时间',
+    update_by         varchar(64) default '' comment '更新者',
+    update_time       datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '销售趋势统计表';
+
 drop table if exists bs_sequence_apply;
 create table bs_sequence_apply
 (
@@ -8,9 +38,9 @@ create table bs_sequence_apply
     device_id     bigint(20)  not null comment '设备编号',
     device_name   varchar(64) not null comment '设备名称',
     identify_code varchar(64) not null comment '识别号',
-    sequence_code varchar(64)  comment '序列号',
+    sequence_code varchar(64) comment '序列号',
     status        varchar(64) not null comment '状态',
-    reply_date    datetime     comment '回复时间',
+    reply_date    datetime comment '回复时间',
     del_flag      char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
     create_by     varchar(64) default '' comment '创建者',
     create_time   datetime    default current_timestamp comment '创建时间',
