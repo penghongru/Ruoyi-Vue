@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.business.project.mapper.BsProductMonitorMapper">
+
+    <resultMap type="BsProductMonitor" id="BsProductMonitorResult">
+        <result property="id"    column="id"    />
+        <result property="customerId"    column="customer_id"    />
+        <result property="customerName"    column="customer_name"    />
+        <result property="productionDate"    column="production_date"    />
+        <result property="productId"    column="product_id"    />
+        <result property="productName"    column="product_name"    />
+        <result property="productUnit"    column="product_unit"    />
+        <result property="qualifiedCount"    column="qualified_count"    />
+        <result property="unqualifiedCount"    column="unqualified_count"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectBsProductMonitorVo">
+        select id, customer_id, customer_name, production_date, product_id, product_name, product_unit, qualified_count, unqualified_count, del_flag, create_by, create_time, update_by, update_time from bs_product_monitor
+    </sql>
+
+    <select id="selectBsProductMonitorList" parameterType="BsProductMonitor" resultMap="BsProductMonitorResult">
+        <include refid="selectBsProductMonitorVo"/>
+        <where>
+            <if test="customerName != null  and customerName != ''"> and customer_name like concat('%', #{customerName}, '%')</if>
+            <if test="params.beginProductionDate != null"> and production_date &gt; #{params.beginProductionDate}</if>
+            <if test="params.endProductionDate != null"> and production_date &lt; #{params.endProductionDate}</if>
+            <if test="productName != null  and productName != ''"> and product_name like concat('%', #{productName}, '%')</if>
+            <if test="productUnit != null  and productUnit != ''"> and product_unit = #{productUnit}</if>
+            <if test="qualifiedCount != null "> and qualified_count = #{qualifiedCount}</if>
+            <if test="unqualifiedCount != null "> and unqualified_count = #{unqualifiedCount}</if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectBsProductMonitorById" parameterType="Long" resultMap="BsProductMonitorResult">
+        <include refid="selectBsProductMonitorVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertBsProductMonitor" parameterType="BsProductMonitor" useGeneratedKeys="true" keyProperty="id">
+        insert into bs_product_monitor
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="customerId != null">customer_id,</if>
+            <if test="customerName != null and customerName != ''">customer_name,</if>
+            <if test="productionDate != null">production_date,</if>
+            <if test="productId != null">product_id,</if>
+            <if test="productName != null and productName != ''">product_name,</if>
+            <if test="productUnit != null and productUnit != ''">product_unit,</if>
+            <if test="qualifiedCount != null">qualified_count,</if>
+            <if test="unqualifiedCount != null">unqualified_count,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="customerId != null">#{customerId},</if>
+            <if test="customerName != null and customerName != ''">#{customerName},</if>
+            <if test="productionDate != null">#{productionDate},</if>
+            <if test="productId != null">#{productId},</if>
+            <if test="productName != null and productName != ''">#{productName},</if>
+            <if test="productUnit != null and productUnit != ''">#{productUnit},</if>
+            <if test="qualifiedCount != null">#{qualifiedCount},</if>
+            <if test="unqualifiedCount != null">#{unqualifiedCount},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBsProductMonitor" parameterType="BsProductMonitor">
+        update bs_product_monitor
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="customerId != null">customer_id = #{customerId},</if>
+            <if test="customerName != null and customerName != ''">customer_name = #{customerName},</if>
+            <if test="productionDate != null">production_date = #{productionDate},</if>
+            <if test="productId != null">product_id = #{productId},</if>
+            <if test="productName != null and productName != ''">product_name = #{productName},</if>
+            <if test="productUnit != null and productUnit != ''">product_unit = #{productUnit},</if>
+            <if test="qualifiedCount != null">qualified_count = #{qualifiedCount},</if>
+            <if test="unqualifiedCount != null">unqualified_count = #{unqualifiedCount},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBsProductMonitorById" parameterType="Long">
+        delete from bs_product_monitor where id = #{id}
+    </delete>
+
+    <delete id="deleteBsProductMonitorByIds" parameterType="String">
+        delete from bs_product_monitor where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
