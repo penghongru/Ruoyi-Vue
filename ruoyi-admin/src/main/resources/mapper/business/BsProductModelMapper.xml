@@ -94,4 +94,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             #{id}
         </foreach>
     </delete>
+    <delete id="deleteModelByProductId">
+        delete from bs_product_model where product_id = #{productId}
+    </delete>
 </mapper>

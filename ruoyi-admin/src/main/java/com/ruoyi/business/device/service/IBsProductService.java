@@ -2,6 +2,7 @@ package com.ruoyi.business.device.service;
 
 import java.util.List;
 import com.ruoyi.business.device.domain.BsProduct;
+import com.ruoyi.business.device.domain.wrapper.ProductWrapper;
 
 /**
  * 产品Service接口
@@ -16,7 +17,7 @@ public interface IBsProductService {
      * @param id 产品主键
      * @return 产品
      */
-    BsProduct selectBsProductById(Long id);
+    ProductWrapper selectBsProductById(Long id);
 
     /**
      * 查询产品列表
@@ -32,7 +33,7 @@ public interface IBsProductService {
      * @param bsProduct 产品
      * @return 结果
      */
-    int insertBsProduct(BsProduct bsProduct);
+    int insertBsProduct(ProductWrapper bsProduct);
 
     /**
      * 批量新增产品
@@ -40,7 +41,7 @@ public interface IBsProductService {
      * @param bsProductList 产品集合
      * @return 结果
      */
-    int insertBsProductBatch(List<BsProduct> bsProductList);
+    int insertBsProductBatch(List<ProductWrapper> bsProductList);
 
     /**
      * 修改产品
@@ -48,7 +49,7 @@ public interface IBsProductService {
      * @param bsProduct 产品
      * @return 结果
      */
-    int updateBsProduct(BsProduct bsProduct);
+    int updateBsProduct(ProductWrapper bsProduct);
 
     /**
      * 批量修改产品
@@ -56,7 +57,7 @@ public interface IBsProductService {
      * @param bsProductList 产品集合
      * @return 结果
      */
-    int updateBsProductBatch(List<BsProduct> bsProductList);
+    int updateBsProductBatch(List<ProductWrapper> bsProductList);
 
     /**
      * 批量删除产品

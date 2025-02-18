@@ -2,6 +2,7 @@ package com.ruoyi.business.device.mapper;
 
 import java.util.List;
 import com.ruoyi.business.device.domain.BsProductProperty;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 产品属性Mapper接口
@@ -57,4 +58,6 @@ public interface BsProductPropertyMapper {
      * @return 结果
      */
     int deleteBsProductPropertyByIds(Long[] ids);
+
+    int deletePropertyByProductId(@Param("productId") Long productId);
 }

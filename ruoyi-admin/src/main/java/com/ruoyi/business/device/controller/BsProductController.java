@@ -4,6 +4,8 @@ import java.util.Date;
 import java.util.List;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
+
+import com.ruoyi.business.device.domain.wrapper.ProductWrapper;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -69,7 +71,7 @@ public class BsProductController extends BaseController {
     @PreAuthorize("@ss.hasPermi('business:product:add')")
     @Log(title = "产品", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@RequestBody BsProduct bsProduct) {
+    public AjaxResult add(@RequestBody ProductWrapper bsProduct) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
         bsProduct.setCreateBy(username);
@@ -83,7 +85,7 @@ public class BsProductController extends BaseController {
     @PreAuthorize("@ss.hasPermi('business:product:add')")
     @Log(title = "产品", businessType = BusinessType.INSERT)
     @PostMapping("/batch")
-    public AjaxResult addBatch(@RequestBody List<BsProduct> bsProductList) {
+    public AjaxResult addBatch(@RequestBody List<ProductWrapper> bsProductList) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
         StreamUtil.of(bsProductList).forEach(bsProduct -> {
@@ -99,7 +101,7 @@ public class BsProductController extends BaseController {
     @PreAuthorize("@ss.hasPermi('business:product:edit')")
     @Log(title = "产品", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@RequestBody BsProduct bsProduct) {
+    public AjaxResult edit(@RequestBody ProductWrapper bsProduct) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
         bsProduct.setUpdateBy(username);
@@ -111,7 +113,7 @@ public class BsProductController extends BaseController {
     @PreAuthorize("@ss.hasPermi('business:product:edit')")
     @Log(title = "产品", businessType = BusinessType.UPDATE)
     @PutMapping("/batch")
-    public AjaxResult editBatch(@RequestBody List<BsProduct> bsProductList) {
+    public AjaxResult editBatch(@RequestBody List<ProductWrapper> bsProductList) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
         StreamUtil.of(bsProductList).forEach(bsProduct -> {

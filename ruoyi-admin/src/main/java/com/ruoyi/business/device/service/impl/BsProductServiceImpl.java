@@ -1,13 +1,18 @@
 package com.ruoyi.business.device.service.impl;
 
 import java.util.List;
+import java.util.stream.Stream;
+
+import com.ruoyi.business.device.domain.*;
+import com.ruoyi.business.device.domain.wrapper.ProductWrapper;
+import com.ruoyi.business.device.mapper.*;
+import com.ruoyi.common.utils.InsertFunction;
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
-import com.ruoyi.business.device.mapper.BsProductMapper;
-import com.ruoyi.business.device.domain.BsProduct;
 import com.ruoyi.business.device.service.IBsProductService;
 
 import javax.annotation.Resource;
+
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -20,6 +25,57 @@ import org.springframework.transaction.annotation.Transactional;
 public class BsProductServiceImpl implements IBsProductService {
     @Resource
     private BsProductMapper bsProductMapper;
+    @Resource
+    private BsProductPropertyMapper bsProductPropertyMapper;
+    @Resource
+    private BsProductModelMapper bsProductModelMapper;
+    @Resource
+    private BsProductFitMapper bsProductFitMapper;
+    @Resource
+    private BsProductAlarmMapper bsProductAlarmMapper;
+
+    public ProductWrapper wrapper(BsProduct product) {
+        ProductWrapper wrapper = new ProductWrapper(product);
+        BsProductProperty propertyQuery = new BsProductProperty();
+        propertyQuery.setProductId(product.getId());
+        wrapper.setProperties(bsProductPropertyMapper.selectBsProductPropertyList(propertyQuery));
+        BsProductModel modelQuery = new BsProductModel();
+        modelQuery.setProductId(product.getId());
+        wrapper.setModels(bsProductModelMapper.selectBsProductModelList(modelQuery));
+        BsProductFit fitQuery = new BsProductFit();
+        fitQuery.setProductId(product.getId());
+        wrapper.setFits(bsProductFitMapper.selectBsProductFitList(fitQuery));
+        BsProductAlarm alarmQuery = new BsProductAlarm();
+        alarmQuery.setProductId(product.getId());
+        wrapper.setAlarms(bsProductAlarmMapper.selectBsProductAlarmList(alarmQuery));
+        return wrapper;
+    }
+
+    @Transactional
+    public int addRel(ProductWrapper wrapper, InsertFunction<ProductWrapper> insertFunction) {
+        int result = insertFunction.apply(wrapper);
+        StreamUtil.of(wrapper.getProperties())
+                .peek(obj -> obj.setProductId(wrapper.getId()))
+                .forEach(bsProductPropertyMapper::insertBsProductProperty);
+        StreamUtil.of(wrapper.getModels())
+                .peek(obj -> obj.setProductId(wrapper.getId()))
+                .forEach(bsProductModelMapper::insertBsProductModel);
+        StreamUtil.of(wrapper.getFits())
+                .peek(obj -> obj.setProductId(wrapper.getId()))
+                .forEach(bsProductFitMapper::insertBsProductFit);
+        StreamUtil.of(wrapper.getAlarms())
+                .peek(obj -> obj.setProductId(wrapper.getId()))
+                .forEach(bsProductAlarmMapper::insertBsProductAlarm);
+        return result;
+    }
+
+    @Transactional
+    public void deleteRel(Long productId) {
+        bsProductPropertyMapper.deletePropertyByProductId(productId);
+        bsProductModelMapper.deleteModelByProductId(productId);
+        bsProductFitMapper.deleteFitByProductId(productId);
+        bsProductAlarmMapper.deleteAlarmByProductId(productId);
+    }
 
     /**
      * 查询产品
@@ -28,8 +84,8 @@ public class BsProductServiceImpl implements IBsProductService {
      * @return 产品
      */
     @Override
-    public BsProduct selectBsProductById(Long id) {
-        return bsProductMapper.selectBsProductById(id);
+    public ProductWrapper selectBsProductById(Long id) {
+        return wrapper(bsProductMapper.selectBsProductById(id));
     }
 
     /**
@@ -49,14 +105,15 @@ public class BsProductServiceImpl implements IBsProductService {
      * @param bsProduct 产品
      * @return 结果
      */
+    @Transactional
     @Override
-    public int insertBsProduct(BsProduct bsProduct) {
-        return bsProductMapper.insertBsProduct(bsProduct);
+    public int insertBsProduct(ProductWrapper bsProduct) {
+        return addRel(bsProduct, bsProductMapper::insertBsProduct);
     }
 
     @Transactional
     @Override
-    public int insertBsProductBatch(List<BsProduct> bsProductList) {
+    public int insertBsProductBatch(List<ProductWrapper> bsProductList) {
         return StreamUtil.of(bsProductList)
                 .mapToInt(this::insertBsProduct)
                 .sum();
@@ -68,14 +125,16 @@ public class BsProductServiceImpl implements IBsProductService {
      * @param bsProduct 产品
      * @return 结果
      */
+    @Transactional
     @Override
-    public int updateBsProduct(BsProduct bsProduct) {
-        return bsProductMapper.updateBsProduct(bsProduct);
+    public int updateBsProduct(ProductWrapper bsProduct) {
+        deleteRel(bsProduct.getId());
+        return addRel(bsProduct, bsProductMapper::updateBsProduct);
     }
 
     @Transactional
     @Override
-    public int updateBsProductBatch(List<BsProduct> bsProductList) {
+    public int updateBsProductBatch(List<ProductWrapper> bsProductList) {
         return StreamUtil.of(bsProductList)
                 .mapToInt(this::updateBsProduct)
                 .sum();
@@ -87,8 +146,10 @@ public class BsProductServiceImpl implements IBsProductService {
      * @param ids 需要删除的产品主键
      * @return 结果
      */
+    @Transactional
     @Override
     public int deleteBsProductByIds(Long[] ids) {
+        Stream.of(ids).forEach(this::deleteRel);
         return bsProductMapper.deleteBsProductByIds(ids);
     }
 
@@ -98,8 +159,10 @@ public class BsProductServiceImpl implements IBsProductService {
      * @param id 产品主键
      * @return 结果
      */
+    @Transactional
     @Override
     public int deleteBsProductById(Long id) {
+        deleteRel(id);
         return bsProductMapper.deleteBsProductById(id);
     }
 }

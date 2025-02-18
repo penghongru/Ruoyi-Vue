@@ -2,6 +2,7 @@ package com.ruoyi.business.device.mapper;
 
 import java.util.List;
 import com.ruoyi.business.device.domain.BsProductAlarm;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 产品报警Mapper接口
@@ -57,4 +58,6 @@ public interface BsProductAlarmMapper {
      * @return 结果
      */
     int deleteBsProductAlarmByIds(Long[] ids);
+
+    int deleteAlarmByProductId(@Param("productId") Long productId);
 }
