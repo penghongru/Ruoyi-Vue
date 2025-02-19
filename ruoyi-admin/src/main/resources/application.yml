@@ -54,9 +54,14 @@ spring:
     druid:
       # 主库数据源
       master:
-        url: jdbc:mysql://47.107.230.14:3306/beta-saas?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
-        username: beta-saas
-        password: kYDXf8SSBLW4nRJC
+        # 开发环境
+        url: jdbc:mysql://124.71.213.7:3306/beta-saas-test?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
+        username: beta_saas_test
+        password: R70afqMafg64L30L
+        # 生产环境
+#        url: jdbc:mysql://124.71.213.7:3306/beta-saas-prod?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
+#        username: beta_saas_prod
+#        password: gqh2ntDeLkix3RWM
       # 从库数据源
       slave:
         # 从数据源开关/默认关闭
