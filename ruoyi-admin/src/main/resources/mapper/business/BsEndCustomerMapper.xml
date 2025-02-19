@@ -32,7 +32,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </sql>
 
     <select id="selectBsEndCustomerList" parameterType="BsEndCustomer" resultMap="BsEndCustomerResult">
-        select id, user_id, code, address, description, sales_id, sales_name, agent_id, agent_name, level, flag, config_img, config_link, industry_type, coordinate, del_flag, create_by, create_time, update_by, update_time
+        select id, bs_end_customer.user_id, code, address, description, sales_id, sales_name, agent_id, agent_name, level, flag, config_img, config_link, industry_type, coordinate, bs_end_customer.del_flag, bs_end_customer.create_by, bs_end_customer.create_time, bs_end_customer.update_by, bs_end_customer.update_time
         from bs_end_customer left join sys_user on bs_end_customer.user_id = sys_user.user_id
         <where>
             <if test="nickName != null  and nickName != ''"> and nick_name like concat('%', #{nickName}, '%')</if>

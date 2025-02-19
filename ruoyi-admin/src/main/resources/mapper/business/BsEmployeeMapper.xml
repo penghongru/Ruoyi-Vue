@@ -21,7 +21,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </sql>
 
     <select id="selectBsEmployeeList" parameterType="BsEmployee" resultMap="BsEmployeeResult">
-        select id, user_id, parent_id, description, del_flag, create_by, create_time, update_by, update_time
+        select id, bs_employee.user_id, parent_id, description, bs_employee.del_flag, bs_employee.create_by, bs_employee.create_time, bs_employee.update_by, bs_employee.update_time
         from bs_employee left join sys_user on bs_employee.user_id = sys_user.user_id
         <where>
             <if test="nickName != null  and nickName != ''"> and nick_name like concat('%', #{nickName}, '%')</if>
