@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.business.statistic.mapper.BsStatisticDeviceStatusMapper">
+
+    <resultMap type="BsStatisticDeviceStatus" id="BsStatisticDeviceStatusResult">
+        <result property="id"    column="id"    />
+        <result property="statisticDate"    column="statistic_date"    />
+        <result property="agentId"    column="agent_id"    />
+        <result property="agentName"    column="agent_name"    />
+        <result property="customerId"    column="customer_id"    />
+        <result property="customerName"    column="customer_name"    />
+        <result property="deviceId"    column="device_id"    />
+        <result property="deviceName"    column="device_name"    />
+        <result property="gasUse"    column="gas_use"    />
+        <result property="powerUse"    column="power_use"    />
+        <result property="runningTime"    column="running_time"    />
+        <result property="idleTime"    column="idle_time"    />
+        <result property="faultTime"    column="fault_time"    />
+        <result property="offlineTime"    column="offline_time"    />
+        <result property="temp1Time"    column="temp_1_time"    />
+        <result property="temp2Time"    column="temp_2_time"    />
+        <result property="temp3Time"    column="temp_3_time"    />
+        <result property="temp4Time"    column="temp_4_time"    />
+        <result property="temp5Time"    column="temp_5_time"    />
+        <result property="temp6Time"    column="temp_6_time"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectBsStatisticDeviceStatusVo">
+        select id, statistic_date, agent_id, agent_name, customer_id, customer_name, device_id, device_name, gas_use, power_use, running_time, idle_time, fault_time, offline_time, temp_1_time, temp_2_time, temp_3_time, temp_4_time, temp_5_time, temp_6_time, del_flag, create_by, create_time, update_by, update_time from bs_statistic_device_status
+    </sql>
+
+    <select id="selectBsStatisticDeviceStatusList" parameterType="BsStatisticDeviceStatus" resultMap="BsStatisticDeviceStatusResult">
+        <include refid="selectBsStatisticDeviceStatusVo"/>
+        <where>
+            <if test="params.beginStatisticDate != null"> and statistic_date &gt; #{params.beginStatisticDate}</if>
+            <if test="params.endStatisticDate != null"> and statistic_date &lt; #{params.endStatisticDate}</if>
+            <if test="agentName != null  and agentName != ''"> and agent_name like concat('%', #{agentName}, '%')</if>
+            <if test="customerName != null  and customerName != ''"> and customer_name like concat('%', #{customerName}, '%')</if>
+            <if test="deviceName != null  and deviceName != ''"> and device_name like concat('%', #{deviceName}, '%')</if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectBsStatisticDeviceStatusById" parameterType="Long" resultMap="BsStatisticDeviceStatusResult">
+        <include refid="selectBsStatisticDeviceStatusVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertBsStatisticDeviceStatus" parameterType="BsStatisticDeviceStatus" useGeneratedKeys="true" keyProperty="id">
+        insert into bs_statistic_device_status
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="statisticDate != null">statistic_date,</if>
+            <if test="agentId != null">agent_id,</if>
+            <if test="agentName != null and agentName != ''">agent_name,</if>
+            <if test="customerId != null">customer_id,</if>
+            <if test="customerName != null and customerName != ''">customer_name,</if>
+            <if test="deviceId != null">device_id,</if>
+            <if test="deviceName != null and deviceName != ''">device_name,</if>
+            <if test="gasUse != null">gas_use,</if>
+            <if test="powerUse != null">power_use,</if>
+            <if test="runningTime != null">running_time,</if>
+            <if test="idleTime != null">idle_time,</if>
+            <if test="faultTime != null">fault_time,</if>
+            <if test="offlineTime != null">offline_time,</if>
+            <if test="temp1Time != null">temp_1_time,</if>
+            <if test="temp2Time != null">temp_2_time,</if>
+            <if test="temp3Time != null">temp_3_time,</if>
+            <if test="temp4Time != null">temp_4_time,</if>
+            <if test="temp5Time != null">temp_5_time,</if>
+            <if test="temp6Time != null">temp_6_time,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="statisticDate != null">#{statisticDate},</if>
+            <if test="agentId != null">#{agentId},</if>
+            <if test="agentName != null and agentName != ''">#{agentName},</if>
+            <if test="customerId != null">#{customerId},</if>
+            <if test="customerName != null and customerName != ''">#{customerName},</if>
+            <if test="deviceId != null">#{deviceId},</if>
+            <if test="deviceName != null and deviceName != ''">#{deviceName},</if>
+            <if test="gasUse != null">#{gasUse},</if>
+            <if test="powerUse != null">#{powerUse},</if>
+            <if test="runningTime != null">#{runningTime},</if>
+            <if test="idleTime != null">#{idleTime},</if>
+            <if test="faultTime != null">#{faultTime},</if>
+            <if test="offlineTime != null">#{offlineTime},</if>
+            <if test="temp1Time != null">#{temp1Time},</if>
+            <if test="temp2Time != null">#{temp2Time},</if>
+            <if test="temp3Time != null">#{temp3Time},</if>
+            <if test="temp4Time != null">#{temp4Time},</if>
+            <if test="temp5Time != null">#{temp5Time},</if>
+            <if test="temp6Time != null">#{temp6Time},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBsStatisticDeviceStatus" parameterType="BsStatisticDeviceStatus">
+        update bs_statistic_device_status
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="statisticDate != null">statistic_date = #{statisticDate},</if>
+            <if test="agentId != null">agent_id = #{agentId},</if>
+            <if test="agentName != null and agentName != ''">agent_name = #{agentName},</if>
+            <if test="customerId != null">customer_id = #{customerId},</if>
+            <if test="customerName != null and customerName != ''">customer_name = #{customerName},</if>
+            <if test="deviceId != null">device_id = #{deviceId},</if>
+            <if test="deviceName != null and deviceName != ''">device_name = #{deviceName},</if>
+            <if test="gasUse != null">gas_use = #{gasUse},</if>
+            <if test="powerUse != null">power_use = #{powerUse},</if>
+            <if test="runningTime != null">running_time = #{runningTime},</if>
+            <if test="idleTime != null">idle_time = #{idleTime},</if>
+            <if test="faultTime != null">fault_time = #{faultTime},</if>
+            <if test="offlineTime != null">offline_time = #{offlineTime},</if>
+            <if test="temp1Time != null">temp_1_time = #{temp1Time},</if>
+            <if test="temp2Time != null">temp_2_time = #{temp2Time},</if>
+            <if test="temp3Time != null">temp_3_time = #{temp3Time},</if>
+            <if test="temp4Time != null">temp_4_time = #{temp4Time},</if>
+            <if test="temp5Time != null">temp_5_time = #{temp5Time},</if>
+            <if test="temp6Time != null">temp_6_time = #{temp6Time},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBsStatisticDeviceStatusById" parameterType="Long">
+        delete from bs_statistic_device_status where id = #{id}
+    </delete>
+
+    <delete id="deleteBsStatisticDeviceStatusByIds" parameterType="String">
+        delete from bs_statistic_device_status where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

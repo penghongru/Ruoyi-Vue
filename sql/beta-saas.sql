@@ -1,3 +1,35 @@
+drop table if exists bs_statistic_device_status;
+create table bs_statistic_device_status
+(
+    id                bigint(20)     not null auto_increment comment '编号',
+    statistic_date    datetime      not null comment '统计日期',
+    agent_id          bigint(20)     not null comment '代理商编号',
+    agent_name        varchar(64)    not null comment '代理商名称',
+    customer_id       bigint(20)     not null comment '客户编号',
+    customer_name     varchar(64)    not null comment '客户名称',
+    device_id         bigint(20)     not null comment '设备编号',
+    device_name       varchar(64)    not null comment '设备名称',
+    gas_use           decimal(10, 2) not null comment '用气量',
+    power_use       decimal(10, 2) not null comment '用电量',
+    running_time       decimal(10, 2) not null comment '运行时长',
+    idle_time          decimal(10, 2) not null comment '空闲时长',
+    fault_time        decimal(10, 2) not null comment '故障时长',
+    offline_time      decimal(10, 2) not null comment '离线时长',
+    temp_1_time       decimal(10, 2) not null comment '温度-80℃到-70℃时长',
+    temp_2_time       decimal(10, 2) not null comment '温度-70℃到-40℃时长',
+    temp_3_time       decimal(10, 2) not null comment '温度-40℃到-20℃时长',
+    temp_4_time       decimal(10, 2) not null comment '温度-20℃到0℃时长',
+    temp_5_time       decimal(10, 2) not null comment '温度0℃到10℃时长',
+    temp_6_time       decimal(10, 2) not null comment '温度大于10℃时长',
+    del_flag          char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by         varchar(64) default '' comment '创建者',
+    create_time       datetime    default current_timestamp comment '创建时间',
+    update_by         varchar(64) default '' comment '更新者',
+    update_time       datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '设备状态统计表';
+
 drop table if exists bs_statistic_sales_trend;
 create table bs_statistic_sales_trend
 (
