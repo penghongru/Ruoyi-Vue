@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.business.statistic.mapper.BsStatisticAirCompressMapper">
+
+    <resultMap type="BsStatisticAirCompress" id="BsStatisticAirCompressResult">
+        <result property="id"    column="id"    />
+        <result property="statisticDate"    column="statistic_date"    />
+        <result property="agentId"    column="agent_id"    />
+        <result property="agentName"    column="agent_name"    />
+        <result property="customerId"    column="customer_id"    />
+        <result property="customerName"    column="customer_name"    />
+        <result property="deviceId"    column="device_id"    />
+        <result property="deviceName"    column="device_name"    />
+        <result property="pdpMax"    column="pdp_max"    />
+        <result property="pdpMin"    column="pdp_min"    />
+        <result property="pdpAvg"    column="pdp_avg"    />
+        <result property="flowMax"    column="flow_max"    />
+        <result property="flowMin"    column="flow_min"    />
+        <result property="flowAvg"    column="flow_avg"    />
+        <result property="flowTotal"    column="flow_total"    />
+        <result property="powerMax"    column="power_max"    />
+        <result property="powerMin"    column="power_min"    />
+        <result property="powerAvg"    column="power_avg"    />
+        <result property="powerTotal"    column="power_total"    />
+        <result property="inAirTempMax"    column="in_air_temp_max"    />
+        <result property="inAirTempMin"    column="in_air_temp_min"    />
+        <result property="inAirTempAvg"    column="in_air_temp_avg"    />
+        <result property="workPressure"    column="work_pressure"    />
+        <result property="workPressureMax"    column="work_pressure_max"    />
+        <result property="workPressureMin"    column="work_pressure_min"    />
+        <result property="workPressureAvg"    column="work_pressure_avg"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectBsStatisticAirCompressVo">
+        select id, statistic_date, agent_id, agent_name, customer_id, customer_name, device_id, device_name, pdp_max, pdp_min, pdp_avg, flow_max, flow_min, flow_avg, flow_total, power_max, power_min, power_avg, power_total, in_air_temp_max, in_air_temp_min, in_air_temp_avg, work_pressure, work_pressure_max, work_pressure_min, work_pressure_avg, del_flag, create_by, create_time, update_by, update_time from bs_statistic_air_compress
+    </sql>
+
+    <select id="selectBsStatisticAirCompressList" parameterType="BsStatisticAirCompress" resultMap="BsStatisticAirCompressResult">
+        <include refid="selectBsStatisticAirCompressVo"/>
+        <where>
+            <if test="params.beginStatisticDate != null"> and statistic_date &gt; #{params.beginStatisticDate}</if>
+            <if test="params.endStatisticDate != null"> and statistic_date &lt; #{params.endStatisticDate}</if>
+            <if test="agentName != null  and agentName != ''"> and agent_name like concat('%', #{agentName}, '%')</if>
+            <if test="customerName != null  and customerName != ''"> and customer_name like concat('%', #{customerName}, '%')</if>
+            <if test="deviceName != null  and deviceName != ''"> and device_name like concat('%', #{deviceName}, '%')</if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectBsStatisticAirCompressById" parameterType="Long" resultMap="BsStatisticAirCompressResult">
+        <include refid="selectBsStatisticAirCompressVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertBsStatisticAirCompress" parameterType="BsStatisticAirCompress" useGeneratedKeys="true" keyProperty="id">
+        insert into bs_statistic_air_compress
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="statisticDate != null">statistic_date,</if>
+            <if test="agentId != null">agent_id,</if>
+            <if test="agentName != null and agentName != ''">agent_name,</if>
+            <if test="customerId != null">customer_id,</if>
+            <if test="customerName != null and customerName != ''">customer_name,</if>
+            <if test="deviceId != null">device_id,</if>
+            <if test="deviceName != null and deviceName != ''">device_name,</if>
+            <if test="pdpMax != null">pdp_max,</if>
+            <if test="pdpMin != null">pdp_min,</if>
+            <if test="pdpAvg != null">pdp_avg,</if>
+            <if test="flowMax != null">flow_max,</if>
+            <if test="flowMin != null">flow_min,</if>
+            <if test="flowAvg != null">flow_avg,</if>
+            <if test="flowTotal != null">flow_total,</if>
+            <if test="powerMax != null">power_max,</if>
+            <if test="powerMin != null">power_min,</if>
+            <if test="powerAvg != null">power_avg,</if>
+            <if test="powerTotal != null">power_total,</if>
+            <if test="inAirTempMax != null">in_air_temp_max,</if>
+            <if test="inAirTempMin != null">in_air_temp_min,</if>
+            <if test="inAirTempAvg != null">in_air_temp_avg,</if>
+            <if test="workPressure != null">work_pressure,</if>
+            <if test="workPressureMax != null">work_pressure_max,</if>
+            <if test="workPressureMin != null">work_pressure_min,</if>
+            <if test="workPressureAvg != null">work_pressure_avg,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="statisticDate != null">#{statisticDate},</if>
+            <if test="agentId != null">#{agentId},</if>
+            <if test="agentName != null and agentName != ''">#{agentName},</if>
+            <if test="customerId != null">#{customerId},</if>
+            <if test="customerName != null and customerName != ''">#{customerName},</if>
+            <if test="deviceId != null">#{deviceId},</if>
+            <if test="deviceName != null and deviceName != ''">#{deviceName},</if>
+            <if test="pdpMax != null">#{pdpMax},</if>
+            <if test="pdpMin != null">#{pdpMin},</if>
+            <if test="pdpAvg != null">#{pdpAvg},</if>
+            <if test="flowMax != null">#{flowMax},</if>
+            <if test="flowMin != null">#{flowMin},</if>
+            <if test="flowAvg != null">#{flowAvg},</if>
+            <if test="flowTotal != null">#{flowTotal},</if>
+            <if test="powerMax != null">#{powerMax},</if>
+            <if test="powerMin != null">#{powerMin},</if>
+            <if test="powerAvg != null">#{powerAvg},</if>
+            <if test="powerTotal != null">#{powerTotal},</if>
+            <if test="inAirTempMax != null">#{inAirTempMax},</if>
+            <if test="inAirTempMin != null">#{inAirTempMin},</if>
+            <if test="inAirTempAvg != null">#{inAirTempAvg},</if>
+            <if test="workPressure != null">#{workPressure},</if>
+            <if test="workPressureMax != null">#{workPressureMax},</if>
+            <if test="workPressureMin != null">#{workPressureMin},</if>
+            <if test="workPressureAvg != null">#{workPressureAvg},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBsStatisticAirCompress" parameterType="BsStatisticAirCompress">
+        update bs_statistic_air_compress
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="statisticDate != null">statistic_date = #{statisticDate},</if>
+            <if test="agentId != null">agent_id = #{agentId},</if>
+            <if test="agentName != null and agentName != ''">agent_name = #{agentName},</if>
+            <if test="customerId != null">customer_id = #{customerId},</if>
+            <if test="customerName != null and customerName != ''">customer_name = #{customerName},</if>
+            <if test="deviceId != null">device_id = #{deviceId},</if>
+            <if test="deviceName != null and deviceName != ''">device_name = #{deviceName},</if>
+            <if test="pdpMax != null">pdp_max = #{pdpMax},</if>
+            <if test="pdpMin != null">pdp_min = #{pdpMin},</if>
+            <if test="pdpAvg != null">pdp_avg = #{pdpAvg},</if>
+            <if test="flowMax != null">flow_max = #{flowMax},</if>
+            <if test="flowMin != null">flow_min = #{flowMin},</if>
+            <if test="flowAvg != null">flow_avg = #{flowAvg},</if>
+            <if test="flowTotal != null">flow_total = #{flowTotal},</if>
+            <if test="powerMax != null">power_max = #{powerMax},</if>
+            <if test="powerMin != null">power_min = #{powerMin},</if>
+            <if test="powerAvg != null">power_avg = #{powerAvg},</if>
+            <if test="powerTotal != null">power_total = #{powerTotal},</if>
+            <if test="inAirTempMax != null">in_air_temp_max = #{inAirTempMax},</if>
+            <if test="inAirTempMin != null">in_air_temp_min = #{inAirTempMin},</if>
+            <if test="inAirTempAvg != null">in_air_temp_avg = #{inAirTempAvg},</if>
+            <if test="workPressure != null">work_pressure = #{workPressure},</if>
+            <if test="workPressureMax != null">work_pressure_max = #{workPressureMax},</if>
+            <if test="workPressureMin != null">work_pressure_min = #{workPressureMin},</if>
+            <if test="workPressureAvg != null">work_pressure_avg = #{workPressureAvg},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBsStatisticAirCompressById" parameterType="Long">
+        delete from bs_statistic_air_compress where id = #{id}
+    </delete>
+
+    <delete id="deleteBsStatisticAirCompressByIds" parameterType="String">
+        delete from bs_statistic_air_compress where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
