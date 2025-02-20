@@ -12,6 +12,7 @@
         <result property="unit" column="unit"/>
         <result property="income" column="income"/>
         <result property="outgo" column="outgo"/>
+        <result property="returned" column="returned"/>
         <result property="stock" column="stock"/>
         <result property="value" column="value"/>
         <result property="img" column="img"/>
@@ -31,6 +32,7 @@
                unit,
                income,
                outgo,
+               returned,
                stock,
                value,
                img,
@@ -58,10 +60,12 @@
             <if test="params.endIncome != null">and income &lt; #{params.endIncome}</if>
             <if test="params.beginOutgo != null">and outgo &gt; #{params.beginOutgo}</if>
             <if test="params.endOutgo != null">and outgo &lt; #{params.endOutgo}</if>
+            <if test="returned != null ">and returned = #{returned}</if>
             <if test="params.beginStock != null">and stock &gt; #{params.beginStock}</if>
             <if test="params.endStock != null">and stock &lt; #{params.endStock}</if>
             <if test="params.beginValue != null">and value &gt; #{params.beginValue}</if>
             <if test="params.endValue != null">and value &lt; #{params.endValue}</if>
+            <if test="img != null  and img != ''">and img = #{img}</if>
             <if test="audit != null  and audit != ''">and audit = #{audit}</if>
         </where>
         order by create_time desc
@@ -82,6 +86,7 @@
             <if test="unit != null and unit != ''">unit,</if>
             <if test="income != null">income,</if>
             <if test="outgo != null">outgo,</if>
+            <if test="returned != null">returned,</if>
             <if test="stock != null">stock,</if>
             <if test="value != null">value,</if>
             <if test="img != null">img,</if>
@@ -99,6 +104,7 @@
             <if test="unit != null and unit != ''">#{unit},</if>
             <if test="income != null">#{income},</if>
             <if test="outgo != null">#{outgo},</if>
+            <if test="returned != null">#{returned},</if>
             <if test="stock != null">#{stock},</if>
             <if test="value != null">#{value},</if>
             <if test="img != null">#{img},</if>
@@ -120,6 +126,7 @@
             <if test="unit != null and unit != ''">unit = #{unit},</if>
             <if test="income != null">income = #{income},</if>
             <if test="outgo != null">outgo = #{outgo},</if>
+            <if test="returned != null">returned = #{returned},</if>
             <if test="stock != null">stock = #{stock},</if>
             <if test="value != null">value = #{value},</if>
             <if test="img != null">img = #{img},</if>

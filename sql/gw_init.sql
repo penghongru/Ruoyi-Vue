@@ -93,11 +93,11 @@ create table gw_storage
     barreled_2_outbound double       default 0.0 comment '12升装',
     barreled_3_outbound double       default 0.0 comment '15升装',
     barreled_4_outbound double       default 0.0 comment '18.9升装',
-    bottled_storage  double default 0.0 comment '小瓶水(箱)',
-    tray_storage     double default 0.0 comment '托盘(个)',
-    bottled_outbound double default 0.0 comment '小瓶水(箱)',
-    tray_outbound    double default 0.0 comment '托盘(个)',
-    audit varchar(4) default '' comment '审核状态',
+    bottled_storage  double     default 0.0 comment '小瓶水(箱)',
+    tray_storage     double     default 0.0 comment '托盘(个)',
+    bottled_outbound double     default 0.0 comment '小瓶水(箱)',
+    tray_outbound    double     default 0.0 comment '托盘(个)',
+    audit            varchar(4) default '' comment '审核状态',
     remark              varchar(256) default '' comment '备注',
     create_by           varchar(64)  default '' comment '创建者',
     create_time         datetime comment '创建时间',
@@ -199,18 +199,19 @@ create table gw_factory_sales_ledger_detail
 -- ----------------------------
 -- 8、工厂生产物料出入库记录表
 -- ----------------------------
-drop table if exists gw_factory_sales_ledger_detail;
-create table gw_factory_sales_ledger_detail
+drop table if exists gw_factory_mater_io_record;
+create table gw_factory_mater_io_record
 (
     id           bigint(20)  not null auto_increment comment '编号',
     product_name varchar(64) not null comment '物料名称',
     io_date      datetime    not null comment '出入库日期',
-    belong       varchar(64) not null comment '所属权',
+    belong   varchar(64) not null comment '所属店',
     unit         varchar(64) not null comment '单位',
-    income       double       default 0.0 comment '入库',
-    outgo        double       default 0.0 comment '出库',
-    stock        double       default 0.0 comment '库存',
-    value        double       default 0.0 comment '价值',
+    income   double default 0.0 comment '提货',
+    outgo    double default 0.0 comment '回桶',
+    returned double default 0.0 comment '退桶',
+    stock    double default 0.0 comment '线上销售',
+    value    double default 0.0 comment '线下销售',
     img          varchar(2048) comment '图片',
     audit        varchar(64)  default '' comment '审核状态',
     remark       varchar(256) default '' comment '备注',

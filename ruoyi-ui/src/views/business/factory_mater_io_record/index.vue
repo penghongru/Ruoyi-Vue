@@ -20,10 +20,10 @@
           end-placeholder="结束日期"
         ></el-date-picker>
       </el-form-item>
-      <el-form-item label="所属权" prop="belong">
+      <el-form-item label="所属店" prop="belong">
         <el-input
           v-model="queryParams.belong"
-          placeholder="请输入所属权"
+          placeholder="请输入所属店"
           clearable
           @keyup.enter.native="handleQuery"
         />
@@ -104,12 +104,13 @@
           <span>{{ parseTime(scope.row.ioDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="所属权" align="center" prop="belong"/>
+      <el-table-column label="所属店" align="center" prop="belong"/>
       <el-table-column label="单位" align="center" prop="unit"/>
-      <el-table-column label="入库" align="center" prop="income"/>
-      <el-table-column label="出库" align="center" prop="outgo"/>
-      <el-table-column label="库存" align="center" prop="stock"/>
-      <el-table-column label="价值" align="center" prop="value"/>
+      <el-table-column label="提货" align="center" prop="income"/>
+      <el-table-column label="回桶" align="center" prop="outgo"/>
+      <el-table-column label="退桶" align="center" prop="returned"/>
+      <el-table-column label="线上销售" align="center" prop="stock"/>
+      <el-table-column label="线下销售" align="center" prop="value"/>
       <el-table-column label="图片" align="center" prop="img" width="100">
         <template slot-scope="scope">
           <image-preview :src="scope.row.img" :width="50" :height="50"/>
@@ -193,8 +194,8 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="所属权" prop="belong">
-              <el-input v-model="form.belong" placeholder="请输入所属权"/>
+            <el-form-item label="所属店" prop="belong">
+              <el-input v-model="form.belong" placeholder="请输入所属店"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -203,23 +204,23 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="入库" prop="income">
-              <el-input v-model="form.income" placeholder="请输入入库"/>
+            <el-form-item label="提货" prop="income">
+              <el-input v-model="form.income" placeholder="请输入提货"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="出库" prop="outgo">
-              <el-input v-model="form.outgo" placeholder="请输入出库"/>
+            <el-form-item label="回桶" prop="outgo">
+              <el-input v-model="form.outgo" placeholder="请输入回桶"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="库存" prop="stock">
-              <el-input v-model="form.stock" placeholder="请输入库存"/>
+            <el-form-item label="线上销售" prop="stock">
+              <el-input v-model="form.stock" placeholder="请输入线上销售"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="价值" prop="value">
-              <el-input v-model="form.value" placeholder="请输入价值"/>
+            <el-form-item label="线下销售" prop="value">
+              <el-input v-model="form.value" placeholder="请输入线下销售"/>
             </el-form-item>
           </el-col>
           <el-col :span="24">
