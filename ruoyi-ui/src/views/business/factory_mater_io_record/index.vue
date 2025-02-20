@@ -174,7 +174,7 @@
       @pagination="getList"
     />
 
-    <!-- 添加或修改工厂生产物料出入库记录对话框 -->
+    <!-- 添加或修改前置仓销售记录对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
@@ -211,6 +211,11 @@
           <el-col :span="6">
             <el-form-item label="回桶" prop="outgo">
               <el-input v-model="form.outgo" placeholder="请输入回桶"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="退桶" prop="returned">
+              <el-input v-model="form.returned" placeholder="请输入退桶"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -295,7 +300,7 @@ export default {
       showSearch: true,
       // 总条数
       total: 0,
-      // 工厂生产物料出入库记录表格数据
+      // 前置仓销售记录表格数据
       factory_mater_io_recordList: [],
       // 弹出层标题
       title: "",
@@ -362,7 +367,7 @@ export default {
         });
       });
     },
-    /** 查询工厂生产物料出入库记录列表 */
+    /** 查询前置仓销售记录列表 */
     getList() {
       this.loading = true;
       this.queryParams.params = {};
@@ -430,7 +435,7 @@ export default {
     handleAdd() {
       this.reset();
       this.open = true;
-      this.title = "添加工厂生产物料出入库记录";
+      this.title = "添加前置仓销售记录";
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
@@ -439,7 +444,7 @@ export default {
       getFactory_mater_io_record(id).then(response => {
         this.form = response.data;
         this.open = true;
-        this.title = "修改工厂生产物料出入库记录";
+        this.title = "修改前置仓销售记录";
       });
     },
     /** 提交按钮 */
@@ -465,7 +470,7 @@ export default {
     /** 删除按钮操作 */
     handleDelete(row) {
       const ids = row.id || this.ids;
-      this.$modal.confirm('是否确认删除工厂生产物料出入库记录编号为"' + ids + '"的数据项？').then(function () {
+      this.$modal.confirm('是否确认删除前置仓销售记录编号为"' + ids + '"的数据项？').then(function () {
         return delFactory_mater_io_record(ids);
       }).then(() => {
         this.getList();
