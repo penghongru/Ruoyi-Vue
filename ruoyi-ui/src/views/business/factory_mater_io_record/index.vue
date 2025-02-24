@@ -98,14 +98,22 @@
               @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center"/>
       <el-table-column label="编号" align="center" prop="id"/>
-      <el-table-column label="物料名称" align="center" prop="productName"/>
+      <el-table-column label="物料名称" align="center" prop="productName">
+        <template slot-scope="scope">
+          <dict-tag :options="dict.type.gw_factory_sales_product" :value="scope.row.productName"/>
+        </template>
+      </el-table-column>
       <el-table-column label="出入库日期" align="center" prop="ioDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.ioDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
       <el-table-column label="所属店" align="center" prop="belong"/>
-      <el-table-column label="单位" align="center" prop="unit"/>
+      <el-table-column label="单位" align="center" prop="unit">
+        <template slot-scope="scope">
+          <dict-tag :options="dict.type.gw_factory_sales_unit" :value="scope.row.unit"/>
+        </template>
+      </el-table-column>
       <el-table-column label="提货" align="center" prop="income"/>
       <el-table-column label="回桶" align="center" prop="outgo"/>
       <el-table-column label="退桶" align="center" prop="returned"/>
@@ -180,7 +188,14 @@
         <el-row :gutter="20">
           <el-col :span="6">
             <el-form-item label="物料名称" prop="productName">
-              <el-input v-model="form.productName" placeholder="请输入物料名称"/>
+              <el-select v-model="form.productName" placeholder="请选择物料名称">
+                <el-option
+                  v-for="dict in dict.type.gw_factory_sales_product"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -200,7 +215,14 @@
           </el-col>
           <el-col :span="6">
             <el-form-item label="单位" prop="unit">
-              <el-input v-model="form.unit" placeholder="请输入单位"/>
+              <el-select v-model="form.unit" placeholder="请选择单位">
+                <el-option
+                  v-for="dict in dict.type.gw_factory_sales_unit"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -280,7 +302,7 @@ export default {
       default: false,
     },
   },
-  dicts: ['gw_simple_audit_status'],
+  dicts: ['gw_factory_sales_product', 'gw_factory_sales_unit', 'gw_simple_audit_status'],
   data() {
     return {
       userInfo: {
