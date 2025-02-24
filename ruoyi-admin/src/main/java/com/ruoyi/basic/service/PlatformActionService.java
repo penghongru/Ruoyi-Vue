@@ -69,16 +69,11 @@ public class PlatformActionService {
 
     private String uploadHBWeightInfo(WarehouseRecord warehouseRecord) {
         hbPlatformService.init();
-//        test(warehouseRecord);
         hbPlatformService.reportWeight(warehouseRecord);
         warehouseRecordService.updateWarehouseRecord(warehouseRecord);
         return "success";
     }
 
-
-    private void test(WarehouseRecord warehouseRecord) {
-        hbPlatformService.test(warehouseRecord);
-    }
 
     private String uploadSHWeightInfo(WarehouseRecord warehouseRecord) {
         shPlatformService.init();

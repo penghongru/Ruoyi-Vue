@@ -69,9 +69,10 @@ public class JZPlatformService {
     }
 
 
-
     public Object printLabel(WarehouseRecord data) {
-        TreeMap<String, String> body = new TreeMap<>();
+        JSONObject jsonObject = JSONObject.parseObject(data.getUploadInfo());
+        Map uploadInfo = jsonObject.getJSONObject("data");
+        TreeMap<String, Object> body = new TreeMap<>();
         Waste waste = wasteService.selectWasteById(data.getWasteId());
         if (waste == null) {
             throw new ServiceException("废物不存在");
@@ -79,17 +80,18 @@ public class JZPlatformService {
         body.put("bciId", getBciId());
         body.put("ysDepartmentId", "340122");
         body.put("zcDepartmentId", "220563");
-        body.put("wlpgId", getDeptId());
+        body.put("wlpgId", getRecordId());
         body.put("wldbEndFrom", "1");
-        body.put("wlerComponents", waste.getMainComponents());
-        body.put("wlerHarmfulIngredient", waste.getEmergencyMeasure());
+        body.put("wlerComponents", waste.getName());
+        body.put("wlerHarmfulIngredient", waste.getDangerous());
         body.put("wlerMattersNeedingAttention", "密封保存");
         Storage storage = storageService.selectStorageById(data.getStorageId());
         if (storage == null) {
             throw new ServiceException("贮存设施不存在");
         }
-        body.put("palnStroageId", storage.getFacilityCode());
-        body.put("wlerAddress", "杭州市余杭区临平街道");
+        body.put("palnStroageId", storage.getPlatformId());
+        body.put("wlerAddress", "");
+        body.put("wlerCreator", SecurityUtils.getUsername());
         WasteSource wasteSource = wasteSourceService.selectWasteSourceById(data.getWasteSourceId());
         if (wasteSource == null) {
             throw new ServiceException("产废源不存在");
@@ -100,7 +102,7 @@ public class JZPlatformService {
                 .map(obj -> obj.getJSONObject("data"))
                 .map(obj -> obj.getLong("id"))
                 .orElse(0L);
-        body.put("produceRegistrationList", JSONObject.toJSONString(ImmutableList.of(registrationId.toString())));
+        body.put("produceRegistrationList", ImmutableList.of(ImmutableMap.of("id", registrationId)));
         Map<String, String> headers = generateHeader(body);
         Unirest.setTimeouts(0, 0);
         HttpResponse<String> response = null;
@@ -109,7 +111,10 @@ public class JZPlatformService {
                     .headers(headers)
                     .body(JSONObject.toJSONString(body))
                     .asString();
-            data.setUploadInfo(response.getBody());
+            JSONObject object = JSONObject.parseObject(response.getBody());
+            Map res = object.getJSONObject("data");
+            uploadInfo.putAll(res);
+            data.setUploadInfo(jsonObject.toJSONString(uploadInfo));
             warehouseRecordService.updateWarehouseRecord(data);
         } catch (UnirestException e) {
             throw new ServiceException("入库失败");

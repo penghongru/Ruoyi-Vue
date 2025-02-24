@@ -1,14 +1,10 @@
 package com.ruoyi.adapter.service;
 
-import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.mashape.unirest.http.HttpResponse;
 import com.mashape.unirest.http.Unirest;
-import com.mashape.unirest.http.exceptions.UnirestException;
-import com.ruoyi.adapter.domail.jz.GatherListQuery;
-import com.ruoyi.adapter.encrypt.TestEncrypt;
 import com.ruoyi.basic.domain.HwPlatformConfig;
 import com.ruoyi.basic.service.IHwPlatformConfigService;
 import com.ruoyi.business.domain.*;
@@ -19,7 +15,6 @@ import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StringUtils;
-import com.ruoyi.common.utils.sign.Md5Utils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -27,16 +22,11 @@ import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import javax.crypto.Cipher;
-import javax.crypto.NoSuchPaddingException;
 import javax.crypto.spec.IvParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
-import java.io.UnsupportedEncodingException;
 import java.nio.charset.StandardCharsets;
-import java.security.InvalidAlgorithmParameterException;
-import java.security.InvalidKeyException;
-import java.security.NoSuchAlgorithmException;
-import java.security.NoSuchProviderException;
 import java.util.*;
+import java.util.stream.Stream;
 
 @Service
 @ConfigurationProperties("adapter.hb")
@@ -186,7 +176,6 @@ public class HBPlatformService {
 
 
     public String getQRCode(WarehouseRecord warehouseRecord) {
-
         HttpResponse<String> response = null;
         try {
             HashMap<String, Object> params = new HashMap<>();
@@ -205,8 +194,8 @@ public class HBPlatformService {
             params.put("situation", waste.getMainComponents());
             params.put("hazardousName", waste.getDangerSituation());
             params.put("safetyMeasure", waste.getEmergencyMeasure());
-//            params.put("inboundNum", warehouseRecord.getWeight());
-            params.put("inboundNum", "20");
+            params.put("inboundNum", warehouseRecord.getWeight());
+//            params.put("inboundNum", "20");
             params.put("regainQrcodeFlag", "0");
             TreeMap<String, Object> body = new TreeMap<>();
             body.put("key", key);
@@ -247,6 +236,7 @@ public class HBPlatformService {
             }
             params.put("produceId", wasteSource.getPlatformId());
             params.put("inboundNum", warehouseRecord.getWeight());
+//            params.put("inboundNum", "0.01");
             Date now = new Date();
             params.put("createDate", DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss", now));
             params.put("intime", DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss", now));
@@ -277,13 +267,15 @@ public class HBPlatformService {
             JSONObject reportResponse = JSONObject.parseObject(response.getBody());
             JSONObject reportData = reportResponse.getJSONObject("data");
             String accountId = reportData.getString("accountId");
+            String batchNo = reportData.getString("batchNo");
             warehouseRecord.setUploadInfo(JSONObject.toJSONString(ImmutableMap.of(
                     "identifyCode", identifyCode,
                     "qrcode", qrcode,
-                    "accountId", accountId
+                    "accountId", accountId,
+                    "batchNo", batchNo
             )));
         } catch (Exception e) {
-            throw new ServiceException("产废上报失败: " + e.getMessage());
+            throw new ServiceException("产废上报失败: " + response.getBody());
         }
         return response.getBody();
     }
