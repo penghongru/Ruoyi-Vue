@@ -12,6 +12,7 @@ import com.ruoyi.common.utils.SecurityUtils;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.stream.Stream;
 
 @Service
 public class PlatformActionService {
@@ -68,9 +69,15 @@ public class PlatformActionService {
 
     private String uploadHBWeightInfo(WarehouseRecord warehouseRecord) {
         hbPlatformService.init();
+//        test(warehouseRecord);
         hbPlatformService.reportWeight(warehouseRecord);
         warehouseRecordService.updateWarehouseRecord(warehouseRecord);
         return "success";
+    }
+
+
+    private void test(WarehouseRecord warehouseRecord) {
+        hbPlatformService.test(warehouseRecord);
     }
 
     private String uploadSHWeightInfo(WarehouseRecord warehouseRecord) {
@@ -300,7 +307,6 @@ public class PlatformActionService {
     private HwPlatformConfig getCurrentPlatformConfig() {
         return platformConfigService.getDefaultPlatformConfig(SecurityUtils.getUserId().toString());
     }
-
 
 
 }
