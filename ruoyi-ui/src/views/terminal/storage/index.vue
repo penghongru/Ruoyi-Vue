@@ -25,7 +25,7 @@
 
         </div>
         <div class="bl pl-15 w100">
-          <el-table v-loading="loading" :data="WarehouseRecordList" @selection-change="handleSelectionChange" @row-click="onRowClick">
+          <el-table v-loading="loading" :data="WarehouseRecordList" @selection-change="handleSelectionChange" @row-click="onRowClick" :height="tableHeight">
             <el-table-column type="selection" width="55" align="center" />
             <el-table-column label="废物类别" align="center">
               <template slot-scope="scope">
@@ -79,15 +79,24 @@
             </el-col>
           </el-row>
 
-          <pagination
-              v-if="!multipleSelect"
-              v-show="total>0"
-              :total="total"
-              layout="sizes, prev, pager, next"
-              :page.sync="queryParams.pageNum"
-              :limit.sync="queryParams.pageSize"
-              @pagination="getList"
-          />
+          <div class="mt-10" style="display: flex ; justify-content: space-between; align-items: center; align-content: center;">
+            <div style="margin-top: 5px;">
+              <el-button type="primary" @click="mergeData">合并数据</el-button>
+            </div>
+
+            <div>
+              <pagination
+                v-if="!multipleSelect"
+                v-show="total>0"
+                :total="total"
+                layout="sizes, prev, pager, next"
+                :page.sync="queryParams.pageNum"
+                :limit.sync="queryParams.pageSize"
+                @pagination="getList"
+                style="margin-top: 0 !important; padding: 0 !important;"
+                />
+            </div>
+          </div>
 
           <div class="t-c p-20" style="margin-top: 30px;">
             <el-button type="primary" class="big-button" @click="submitTypeForm">确 认 提 交</el-button>
@@ -142,6 +151,7 @@ export default {
   },
   data() {
     return {
+      tableHeight: window.innerHeight - 410,
       selection: [],
       // 遮罩层
       loading: true,
@@ -270,6 +280,90 @@ export default {
         this.title = "修改平台配置";
       });
     },
+    inArray (need, array) {
+      for (var idx in array) {
+        if (array[idx] === need) {
+          return true
+        }
+      }
+      return false
+    },
+    mergeData () {
+      if (this.ids.length < 2) {
+        this.$modal.msgError("合并数据至少需要勾选两条");
+        return false
+      }
+      var typeArr = []
+      var idArr = []
+      var weight = 0
+      for (var idx in this.ids) {
+        var id = this.ids[idx]
+        for (var i in this.WarehouseRecordList) {
+          if (this.WarehouseRecordList[i].id === id) {
+            if (!this.inArray(this.WarehouseRecordList[i].wasteId, typeArr)) {
+              typeArr.push(this.WarehouseRecordList[i].wasteId)
+            }
+
+            weight += this.WarehouseRecordList[i].weight
+          }
+        }
+        if (idx > 0) {
+          idArr.push(id)
+        }
+      }
+      if (typeArr.length > 1) {
+        this.$modal.msgError("要合并的废物类别必须一致");
+        return false
+      }
+
+      var that = this
+      this.$modal.confirm('是否合并勾选的数据？').then(function() {
+        console.log(1)
+        that.doMergeData()
+      }).then(() => {
+        console.log(2)
+      }).catch(() => {});
+    },
+    doMergeData () {
+      console.log(11)
+      if (this.ids.length < 2) {
+        this.$modal.msgError("合并数据至少需要勾选两条");
+        return false
+      }
+      var typeArr = []
+      var idArr = []
+      var weight = 0
+      for (var idx in this.ids) {
+        var id = this.ids[idx]
+        for (var i in this.WarehouseRecordList) {
+          if (this.WarehouseRecordList[i].id === id) {
+            if (!this.inArray(this.WarehouseRecordList[i].wasteId, typeArr)) {
+              typeArr.push(this.WarehouseRecordList[i].wasteId)
+            }
+
+            weight += this.WarehouseRecordList[i].weight
+          }
+        }
+        if (idx > 0) {
+          idArr.push(id)
+        }
+      }
+      if (typeArr.length > 1) {
+        this.$modal.msgError("要合并的废物类别必须一致");
+        return false
+      }
+
+      var postData = {}
+      postData.id = this.ids[0]
+      postData.weight = weight
+      updateWarehouseRecord(postData).then(response => {
+        delWarehouseRecord(idArr).then(response => {
+          this.getList()
+          this.$modal.msgSuccess("合并成功");
+        })
+      })
+    },
+
     submitTypeForm () {
       this.uploadPlatformItem(0)
       var postData = []

@@ -31,15 +31,17 @@ export function mmToPx (mm) {
 
 export function generateImages (flag, printType, data, waste, enterprise, user) {
   printType = '3'
+  var uploadInfo = null
   if (flag === '安徽') {
-    var uploadInfo = data.uploadInfo
+    uploadInfo = data.uploadInfo
   } else {
     if (!data.uploadInfo) {
       throw new Error('数据未上报数据');
       return
     }
-    var uploadInfo = JSON.parse(data.uploadInfo)
+    uploadInfo = JSON.parse(data.uploadInfo)
   }
+  console.log(data);
 
   const canvas = document.createElement('canvas');
   const qrCanvas = document.createElement('canvas');
@@ -133,12 +135,20 @@ export function generateImages (flag, printType, data, waste, enterprise, user) 
   if (uploadInfo.data && uploadInfo.data.packageCode) {
     numberNs = uploadInfo.data.packageCode
   }
+  if (uploadInfo.data && uploadInfo.data.wlprNumberCode ) {
+    numberNs = uploadInfo.data.wlprNumberCode
+  }
   if (uploadInfo.info && uploadInfo.info.szsbm) {
     numberNs = uploadInfo.info.szsbm
   }
 
+
   ctx.fillText(data.wasteName, w1, h1 + 15);
-  ctx.fillText(waste.type + '/' + waste.bigNo, w1, h2 + 11);
+  if (flag === '浙江') {
+    ctx.fillText(waste.bigNo, w1, h2 + 11);
+  } else {
+    ctx.fillText(waste.type + '/' + waste.bigNo, w1, h2 + 11);
+  }
   ctx.fillText(waste.littleNo, w1, h3 + 10.5);
   ctx.fillText(waste.pattern, w1 + w2 + w3, h3 + 10.5);
   ctx.fillText(mainComponents1, w1, h4 + 9);
@@ -152,7 +162,9 @@ export function generateImages (flag, printType, data, waste, enterprise, user) 
   ctx.fillText(user, mmToPx(62), h9 + 15);
   ctx.fillText(data.createTime.substr(0, 16), w1, h10 + 12);
   ctx.fillText(data.weight + '吨', w1 + w2 + w3, h10 + 12);
-  ctx.fillText(data.remark, w1 - 40, h11);
+  if (data.remark) {
+    ctx.fillText(data.remark, w1 - 40, h11);
+  }
 
   // waste.dangerFeature = '腐蚀,毒性,易燃,反应'
   var arr = []

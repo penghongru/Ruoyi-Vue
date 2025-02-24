@@ -138,11 +138,11 @@
 
             <el-table-column label="操作" align="center" width="220" class-name="small-padding fixed-width">
               <template slot-scope="scope">
-                <el-button
+                <!-- <el-button
                   @click="clickCancel(scope.row)"
                   size="mini"
                   type="text"
-                >取消称重</el-button>
+                >取消称重</el-button> -->
                 <el-button
                   @click="clickInfo(scope.row)"
                   size="mini"

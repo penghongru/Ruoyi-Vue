@@ -11,7 +11,7 @@
       </div>
       <div class="d-fr">
         <div class="pl-15 w100">
-          <el-table ref="multipleTable" v-loading="loading" :data="OutboundRecordList" @selection-change="handleSelectionChange" @row-click="onRowClick">
+          <el-table ref="multipleTable" v-loading="loading" :data="OutboundRecordList" @selection-change="handleSelectionChange" @row-click="onRowClick" :height="tableHeight">
             <el-table-column type="selection" width="55" align="center" />
             <el-table-column label="废物类别" align="center">
               <template slot-scope="scope">
@@ -52,10 +52,9 @@
             </el-table-column>
           </el-table>
 
-          <div class="t-c mt-15">
+          <div class="t-c" style="margin-top: 30px;">
             <el-button type="primary" class="big-button" @click="submitForm">确 定 提 交</el-button>
           </div>
-
 
           <el-row :gutter="20" v-if="multipleSelect">
             <el-col :span="1.5" :offset="22" style="margin-top: 20px">
@@ -172,6 +171,7 @@ export default {
   },
   data() {
     return {
+      tableHeight: window.innerHeight - 350,
       scannedData: '', // 存储扫码枪扫描的内容
       barcodeBuffer: '', // 临时存储扫码内容
       str: '',
@@ -218,6 +218,9 @@ export default {
     };
   },
   created() {
+    // for (var i = 0; i < 200; i++) {
+    //   this.OutboundRecordList.push({})
+    // }
     this.getListWaste()
   },
   mounted() {
