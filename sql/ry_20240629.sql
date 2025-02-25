@@ -24,25 +24,25 @@ create table sys_dept (
 -- 初始化-部门表数据
 -- ----------------------------
 insert into sys_dept
-values (100, 0, '0', '谷雨科技', 0, '谷雨', '15888888888', 'peng_hongru@163.com', '0', '0', 'admin', sysdate(), '', null);
+values (100, 0, '0', '嘉裕华科技', 0, '嘉裕华', '15888888888', 'peng_hongru@163.com', '0', '0', 'admin', sysdate(), '', null);
 insert into sys_dept
-values (101, 100, '0,100', '深圳总公司', 1, '谷雨', '15888888888', 'peng_hongru@163.com', '0', '0', 'admin', sysdate(), '', null);
+values (101, 100, '0,100', '深圳总公司', 1, '嘉裕华', '15888888888', 'peng_hongru@163.com', '0', '0', 'admin', sysdate(), '', null);
 insert into sys_dept
-values (102, 100, '0,100', '长沙分公司', 2, '谷雨', '15888888888', 'peng_hongru@163.com', '0', '0', 'admin', sysdate(), '', null);
+values (102, 100, '0,100', '长沙分公司', 2, '嘉裕华', '15888888888', 'peng_hongru@163.com', '0', '0', 'admin', sysdate(), '', null);
 insert into sys_dept
-values (103, 101, '0,100,101', '研发部门', 1, '谷雨', '15888888888', 'peng_hongru@163.com', '0', '0', 'admin', sysdate(), '', null);
+values (103, 101, '0,100,101', '研发部门', 1, '嘉裕华', '15888888888', 'peng_hongru@163.com', '0', '0', 'admin', sysdate(), '', null);
 insert into sys_dept
-values (104, 101, '0,100,101', '市场部门', 2, '谷雨', '15888888888', 'peng_hongru@163.com', '0', '0', 'admin', sysdate(), '', null);
+values (104, 101, '0,100,101', '市场部门', 2, '嘉裕华', '15888888888', 'peng_hongru@163.com', '0', '0', 'admin', sysdate(), '', null);
 insert into sys_dept
-values (105, 101, '0,100,101', '测试部门', 3, '谷雨', '15888888888', 'peng_hongru@163.com', '0', '0', 'admin', sysdate(), '', null);
+values (105, 101, '0,100,101', '测试部门', 3, '嘉裕华', '15888888888', 'peng_hongru@163.com', '0', '0', 'admin', sysdate(), '', null);
 insert into sys_dept
-values (106, 101, '0,100,101', '财务部门', 4, '谷雨', '15888888888', 'peng_hongru@163.com', '0', '0', 'admin', sysdate(), '', null);
+values (106, 101, '0,100,101', '财务部门', 4, '嘉裕华', '15888888888', 'peng_hongru@163.com', '0', '0', 'admin', sysdate(), '', null);
 insert into sys_dept
-values (107, 101, '0,100,101', '运维部门', 5, '谷雨', '15888888888', 'peng_hongru@163.com', '0', '0', 'admin', sysdate(), '', null);
+values (107, 101, '0,100,101', '运维部门', 5, '嘉裕华', '15888888888', 'peng_hongru@163.com', '0', '0', 'admin', sysdate(), '', null);
 insert into sys_dept
-values (108, 102, '0,100,102', '市场部门', 1, '谷雨', '15888888888', 'peng_hongru@163.com', '0', '0', 'admin', sysdate(), '', null);
+values (108, 102, '0,100,102', '市场部门', 1, '嘉裕华', '15888888888', 'peng_hongru@163.com', '0', '0', 'admin', sysdate(), '', null);
 insert into sys_dept
-values (109, 102, '0,100,102', '财务部门', 2, '谷雨', '15888888888', 'peng_hongru@163.com', '0', '0', 'admin', sysdate(), '', null);
+values (109, 102, '0,100,102', '财务部门', 2, '嘉裕华', '15888888888', 'peng_hongru@163.com', '0', '0', 'admin', sysdate(), '', null);
 
 
 -- ----------------------------
@@ -651,9 +651,9 @@ create table sys_notice (
 -- 初始化-公告信息表数据
 -- ----------------------------
 insert into sys_notice
-values ('1', '温馨提醒：2018-07-01 谷雨新版本发布啦', '2', '新版本内容', '0', 'admin', sysdate(), '', null, '管理员');
+values ('1', '温馨提醒：2018-07-01 嘉裕华新版本发布啦', '2', '新版本内容', '0', 'admin', sysdate(), '', null, '管理员');
 insert into sys_notice
-values ('2', '维护通知：2018-07-01 谷雨系统凌晨维护', '1', '维护内容', '0', 'admin', sysdate(), '', null, '管理员');
+values ('2', '维护通知：2018-07-01 嘉裕华系统凌晨维护', '1', '维护内容', '0', 'admin', sysdate(), '', null, '管理员');
 
 
 -- ----------------------------
