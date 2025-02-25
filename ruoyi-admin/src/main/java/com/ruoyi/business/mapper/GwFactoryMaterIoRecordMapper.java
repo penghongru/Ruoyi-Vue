@@ -58,4 +58,14 @@ public interface GwFactoryMaterIoRecordMapper {
      * @return 结果
      */
     int deleteGwFactoryMaterIoRecordByIds(Long[] ids);
+
+    Double sumIncome(GwFactoryMaterIoRecord gwFactoryMaterIoRecord);
+
+    Double sumOutgo(GwFactoryMaterIoRecord gwFactoryMaterIoRecord);
+
+    Double sumReturned(GwFactoryMaterIoRecord gwFactoryMaterIoRecord);
+
+    Double sumStock(GwFactoryMaterIoRecord gwFactoryMaterIoRecord);
+
+    Double sumValue(GwFactoryMaterIoRecord gwFactoryMaterIoRecord);
 }

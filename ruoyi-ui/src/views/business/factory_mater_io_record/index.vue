@@ -44,7 +44,63 @@
       </el-form-item>
     </el-form>
 
-    <el-row :gutter="10" class="mb8">
+    <template>
+      <div>
+        <el-row :gutter="20">
+          <el-col :span="4">
+            <el-card>
+              <el-statistic
+                group-separator=","
+                :precision="2"
+                :value="attrs.income"
+                title="提货统计"
+              ></el-statistic>
+            </el-card>
+          </el-col>
+          <el-col :span="4">
+            <el-card>
+              <el-statistic
+                group-separator=","
+                :precision="2"
+                :value="attrs.outgo"
+                title="回桶统计"
+              ></el-statistic>
+            </el-card>
+          </el-col>
+          <el-col :span="4">
+            <el-card>
+              <el-statistic
+                group-separator=","
+                :precision="2"
+                :value="attrs.returned"
+                title="退桶统计"
+              ></el-statistic>
+            </el-card>
+          </el-col>
+          <el-col :span="4">
+            <el-card>
+              <el-statistic
+                group-separator=","
+                :precision="2"
+                :value="attrs.stock"
+                title="线上销售统计"
+              ></el-statistic>
+            </el-card>
+          </el-col>
+          <el-col :span="4">
+            <el-card>
+              <el-statistic
+                group-separator=","
+                :precision="2"
+                :value="attrs.value"
+                title="线下销售统计"
+              ></el-statistic>
+            </el-card>
+          </el-col>
+        </el-row>
+      </div>
+    </template>
+    <el-row :gutter="10" class="mb8" style="margin-top: 10px">
       <el-col :span="1.5">
         <el-button
           type="primary"
@@ -305,6 +361,10 @@ export default {
   dicts: ['gw_factory_sales_product', 'gw_factory_sales_unit', 'gw_simple_audit_status'],
   data() {
     return {
+      attrs: {
+        receive: 0,
+        pay: 0,
+      },
       userInfo: {
         nickName: '',
         roles: [],
@@ -399,6 +459,7 @@ export default {
       }
       listFactory_mater_io_record(this.queryParams).then(response => {
         this.factory_mater_io_recordList = response.rows;
+        this.attrs = response.attrs;
         this.total = response.total;
         this.loading = false;
       });

@@ -104,4 +104,30 @@ public class GwFactoryMaterIoRecordServiceImpl implements IGwFactoryMaterIoRecor
     public int deleteGwFactoryMaterIoRecordById(Long id) {
         return gwFactoryMaterIoRecordMapper.deleteGwFactoryMaterIoRecordById(id);
     }
+
+    @Override
+    public Double sumIncome(GwFactoryMaterIoRecord gwFactoryMaterIoRecord) {
+        return gwFactoryMaterIoRecordMapper.sumIncome(gwFactoryMaterIoRecord);
+    }
+
+    @Override
+    public Double sumOutgo(GwFactoryMaterIoRecord gwFactoryMaterIoRecord) {
+        return gwFactoryMaterIoRecordMapper.sumOutgo(gwFactoryMaterIoRecord);
+    }
+
+    @Override
+    public Double sumReturned(GwFactoryMaterIoRecord gwFactoryMaterIoRecord) {
+        return gwFactoryMaterIoRecordMapper.sumReturned(gwFactoryMaterIoRecord);
+    }
+
+    @Override
+    public Double sumStock(GwFactoryMaterIoRecord gwFactoryMaterIoRecord) {
+        return gwFactoryMaterIoRecordMapper.sumStock(gwFactoryMaterIoRecord);
+    }
+
+    @Override
+    public Double sumValue(GwFactoryMaterIoRecord gwFactoryMaterIoRecord) {
+        return gwFactoryMaterIoRecordMapper.sumValue(gwFactoryMaterIoRecord);
+    }
+
 }

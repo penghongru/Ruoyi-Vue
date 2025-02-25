@@ -75,6 +75,126 @@
         <include refid="selectGwFactoryMaterIoRecordVo"/>
         where id = #{id}
     </select>
+    <select id="sumIncome" parameterType="GwFactoryMaterIoRecord" resultType="java.lang.Double">
+        select sum(income) from gw_factory_mater_io_record
+        <where>
+            <if test="productName != null  and productName != ''">and product_name like concat('%', #{productName},
+                '%')
+            </if>
+            <if test="params.beginIoDate != null">and io_date &gt; #{params.beginIoDate}</if>
+            <if test="params.endIoDate != null">and io_date &lt; #{params.endIoDate}</if>
+            <if test="belong != null  and belong != ''">and belong like concat('%', #{belong}, '%')</if>
+            <if test="unit != null  and unit != ''">and unit like concat('%', #{unit}, '%')</if>
+            <if test="params.beginIncome != null">and income &gt; #{params.beginIncome}</if>
+            <if test="params.endIncome != null">and income &lt; #{params.endIncome}</if>
+            <if test="params.beginOutgo != null">and outgo &gt; #{params.beginOutgo}</if>
+            <if test="params.endOutgo != null">and outgo &lt; #{params.endOutgo}</if>
+            <if test="returned != null ">and returned = #{returned}</if>
+            <if test="params.beginStock != null">and stock &gt; #{params.beginStock}</if>
+            <if test="params.endStock != null">and stock &lt; #{params.endStock}</if>
+            <if test="params.beginValue != null">and value &gt; #{params.beginValue}</if>
+            <if test="params.endValue != null">and value &lt; #{params.endValue}</if>
+            <if test="img != null  and img != ''">and img = #{img}</if>
+            <if test="audit != null  and audit != ''">and audit = #{audit}</if>
+        </where>
+        order by create_time desc
+    </select>
+    <select id="sumOutgo" parameterType="GwFactoryMaterIoRecord" resultType="java.lang.Double">
+        select sum(outgo) from gw_factory_mater_io_record
+        <where>
+            <if test="productName != null  and productName != ''">and product_name like concat('%', #{productName},
+                '%')
+            </if>
+            <if test="params.beginIoDate != null">and io_date &gt; #{params.beginIoDate}</if>
+            <if test="params.endIoDate != null">and io_date &lt; #{params.endIoDate}</if>
+            <if test="belong != null  and belong != ''">and belong like concat('%', #{belong}, '%')</if>
+            <if test="unit != null  and unit != ''">and unit like concat('%', #{unit}, '%')</if>
+            <if test="params.beginIncome != null">and income &gt; #{params.beginIncome}</if>
+            <if test="params.endIncome != null">and income &lt; #{params.endIncome}</if>
+            <if test="params.beginOutgo != null">and outgo &gt; #{params.beginOutgo}</if>
+            <if test="params.endOutgo != null">and outgo &lt; #{params.endOutgo}</if>
+            <if test="returned != null ">and returned = #{returned}</if>
+            <if test="params.beginStock != null">and stock &gt; #{params.beginStock}</if>
+            <if test="params.endStock != null">and stock &lt; #{params.endStock}</if>
+            <if test="params.beginValue != null">and value &gt; #{params.beginValue}</if>
+            <if test="params.endValue != null">and value &lt; #{params.endValue}</if>
+            <if test="img != null  and img != ''">and img = #{img}</if>
+            <if test="audit != null  and audit != ''">and audit = #{audit}</if>
+        </where>
+        order by create_time desc
+    </select>
+    <select id="sumReturned" parameterType="GwFactoryMaterIoRecord" resultType="java.lang.Double">
+        select sum(returned) from gw_factory_mater_io_record
+        <where>
+            <if test="productName != null  and productName != ''">and product_name like concat('%', #{productName},
+                '%')
+            </if>
+            <if test="params.beginIoDate != null">and io_date &gt; #{params.beginIoDate}</if>
+            <if test="params.endIoDate != null">and io_date &lt; #{params.endIoDate}</if>
+            <if test="belong != null  and belong != ''">and belong like concat('%', #{belong}, '%')</if>
+            <if test="unit != null  and unit != ''">and unit like concat('%', #{unit}, '%')</if>
+            <if test="params.beginIncome != null">and income &gt; #{params.beginIncome}</if>
+            <if test="params.endIncome != null">and income &lt; #{params.endIncome}</if>
+            <if test="params.beginOutgo != null">and outgo &gt; #{params.beginOutgo}</if>
+            <if test="params.endOutgo != null">and outgo &lt; #{params.endOutgo}</if>
+            <if test="returned != null ">and returned = #{returned}</if>
+            <if test="params.beginStock != null">and stock &gt; #{params.beginStock}</if>
+            <if test="params.endStock != null">and stock &lt; #{params.endStock}</if>
+            <if test="params.beginValue != null">and value &gt; #{params.beginValue}</if>
+            <if test="params.endValue != null">and value &lt; #{params.endValue}</if>
+            <if test="img != null  and img != ''">and img = #{img}</if>
+            <if test="audit != null  and audit != ''">and audit = #{audit}</if>
+        </where>
+        order by create_time desc
+    </select>
+    <select id="sumStock" parameterType="GwFactoryMaterIoRecord" resultType="java.lang.Double">
+        select sum(stock) from gw_factory_mater_io_record
+        <where>
+            <if test="productName != null  and productName != ''">and product_name like concat('%', #{productName},
+                '%')
+            </if>
+            <if test="params.beginIoDate != null">and io_date &gt; #{params.beginIoDate}</if>
+            <if test="params.endIoDate != null">and io_date &lt; #{params.endIoDate}</if>
+            <if test="belong != null  and belong != ''">and belong like concat('%', #{belong}, '%')</if>
+            <if test="unit != null  and unit != ''">and unit like concat('%', #{unit}, '%')</if>
+            <if test="params.beginIncome != null">and income &gt; #{params.beginIncome}</if>
+            <if test="params.endIncome != null">and income &lt; #{params.endIncome}</if>
+            <if test="params.beginOutgo != null">and outgo &gt; #{params.beginOutgo}</if>
+            <if test="params.endOutgo != null">and outgo &lt; #{params.endOutgo}</if>
+            <if test="returned != null ">and returned = #{returned}</if>
+            <if test="params.beginStock != null">and stock &gt; #{params.beginStock}</if>
+            <if test="params.endStock != null">and stock &lt; #{params.endStock}</if>
+            <if test="params.beginValue != null">and value &gt; #{params.beginValue}</if>
+            <if test="params.endValue != null">and value &lt; #{params.endValue}</if>
+            <if test="img != null  and img != ''">and img = #{img}</if>
+            <if test="audit != null  and audit != ''">and audit = #{audit}</if>
+        </where>
+        order by create_time desc
+    </select>
+    <select id="sumValue" parameterType="GwFactoryMaterIoRecord" resultType="java.lang.Double">
+        select sum(value) from gw_factory_mater_io_record
+        <where>
+            <if test="productName != null  and productName != ''">and product_name like concat('%', #{productName},
+                '%')
+            </if>
+            <if test="params.beginIoDate != null">and io_date &gt; #{params.beginIoDate}</if>
+            <if test="params.endIoDate != null">and io_date &lt; #{params.endIoDate}</if>
+            <if test="belong != null  and belong != ''">and belong like concat('%', #{belong}, '%')</if>
+            <if test="unit != null  and unit != ''">and unit like concat('%', #{unit}, '%')</if>
+            <if test="params.beginIncome != null">and income &gt; #{params.beginIncome}</if>
+            <if test="params.endIncome != null">and income &lt; #{params.endIncome}</if>
+            <if test="params.beginOutgo != null">and outgo &gt; #{params.beginOutgo}</if>
+            <if test="params.endOutgo != null">and outgo &lt; #{params.endOutgo}</if>
+            <if test="returned != null ">and returned = #{returned}</if>
+            <if test="params.beginStock != null">and stock &gt; #{params.beginStock}</if>
+            <if test="params.endStock != null">and stock &lt; #{params.endStock}</if>
+            <if test="params.beginValue != null">and value &gt; #{params.beginValue}</if>
+            <if test="params.endValue != null">and value &lt; #{params.endValue}</if>
+            <if test="img != null  and img != ''">and img = #{img}</if>
+            <if test="audit != null  and audit != ''">and audit = #{audit}</if>
+        </where>
+        order by create_time desc
+    </select>
 
     <insert id="insertGwFactoryMaterIoRecord" parameterType="GwFactoryMaterIoRecord" useGeneratedKeys="true"
             keyProperty="id">

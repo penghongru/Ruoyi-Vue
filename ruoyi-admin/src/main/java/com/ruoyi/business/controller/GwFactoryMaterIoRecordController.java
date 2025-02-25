@@ -5,6 +5,7 @@ import java.util.List;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 
+import com.google.common.collect.ImmutableMap;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -46,7 +47,13 @@ public class GwFactoryMaterIoRecordController extends BaseController {
     public TableDataInfo list(GwFactoryMaterIoRecord gwFactoryMaterIoRecord) {
         startPage();
         List<GwFactoryMaterIoRecord> list = gwFactoryMaterIoRecordService.selectGwFactoryMaterIoRecordList(gwFactoryMaterIoRecord);
-        return getDataTable(list);
+        return getDataTable(list, ImmutableMap.of(
+                "income", gwFactoryMaterIoRecordService.sumIncome(gwFactoryMaterIoRecord),
+                "outgo", gwFactoryMaterIoRecordService.sumOutgo(gwFactoryMaterIoRecord),
+                "returned", gwFactoryMaterIoRecordService.sumReturned(gwFactoryMaterIoRecord),
+                "stock", gwFactoryMaterIoRecordService.sumStock(gwFactoryMaterIoRecord),
+                "value", gwFactoryMaterIoRecordService.sumValue(gwFactoryMaterIoRecord)
+        ));
     }
 
     @ApiOperation("导出工厂生产物料出入库记录列表")
