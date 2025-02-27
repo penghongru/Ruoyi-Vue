@@ -28,7 +28,7 @@
 
     <select id="selectWasteSourceList" parameterType="WasteSource" resultMap="WasteSourceResult">
         <include refid="selectWasteSourceVo"/>
-        where status != '-1'
+        <where>
             <if test="platformConfigId != null "> and platform_config_id = #{platformConfigId}</if>
             <if test="platformId != null  and platformId != ''"> and platform_id = #{platformId}</if>
             <if test="facilityName != null  and facilityName != ''"> and facility_name like concat('%', #{facilityName}, '%')</if>
@@ -40,12 +40,13 @@
             <if test="flag != null  and flag != ''"> and flag = #{flag}</if>
             <if test="platformInfo != null  and platformInfo != ''"> and platform_info = #{platformInfo}</if>
             <if test="createBy != null  and createBy != ''"> and create_by = #{createBy}</if>
+        </where>
         order by create_time desc
     </select>
 
     <select id="selectWasteSourceById" parameterType="Long" resultMap="WasteSourceResult">
         <include refid="selectWasteSourceVo"/>
-        where id = #{id} and status != '-1'
+        where id = #{id}
     </select>
 
     <insert id="insertWasteSource" parameterType="WasteSource" useGeneratedKeys="true" keyProperty="id">

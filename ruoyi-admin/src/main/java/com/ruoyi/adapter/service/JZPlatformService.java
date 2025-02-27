@@ -214,7 +214,11 @@ public class JZPlatformService {
         body.put("bciId", getBciId());
         body.put("wlpgId", getRecordId());
         body.put("wlprQx", "1");
-        body.put("wlprShape", waste.getPattern());
+        String shape = waste.getPattern();
+        if (StringUtils.isEmpty(shape)) {
+            shape = "S";
+        }
+        body.put("wlprShape", shape);
         body.put("wlprProduce", Optional.of(data).map(WarehouseRecord::getWeight).map(String::valueOf).orElse(""));
         body.put("wlprPackNum", "1");
         Storage storage = storageService.selectStorageById(data.getStorageId());
