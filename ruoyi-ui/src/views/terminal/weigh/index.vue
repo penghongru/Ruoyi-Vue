@@ -35,10 +35,10 @@
             <div class="w100 t-c">
               {{ type.name }}
             </div>
-            <div class="w100 p-10 d-f mt-10" v-if="sourceList.length > 0">
+            <div class="w100 p-10 d-f mt-10" v-if="configObj.flag !== '广东'">
               <div class="box-title mini-title ma-c">请选择该废物的产废设施</div>
             </div>
-            <div class="w100 t-c" v-if="sourceList.length > 0">
+            <div class="w100 t-c" v-if="configObj.flag !== '广东'">
               <el-select v-model="postData.wasteSourceId" placeholder="请选择" class="w100">
                 <el-option
                   v-for="item in sourceList"

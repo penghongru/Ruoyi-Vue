@@ -229,17 +229,17 @@
 
                   </el-form-item>
                 </el-col>
-                <el-col :span="24">
+                <el-col :span="24" v-if="form.flag === '广东'">
                   <el-form-item label="出库经办人" prop="ckjbr">
                     <el-input v-model="form.content.ckjbr" placeholder="请输入出库经办人" />
                   </el-form-item>
                 </el-col>
-                <el-col :span="24">
+                <el-col :span="24" v-if="form.flag === '广东'">
                   <el-form-item label="运输经办人" prop="ysjbr">
                     <el-input v-model="form.content.ysjbr" placeholder="请输入运输经办人" />
                   </el-form-item>
                 </el-col>
-                <el-col :span="24">
+                <el-col :span="24" v-if="form.flag === '广东'">
                   <el-form-item label="贮存经办人" prop="zcjbr">
                     <el-input v-model="form.content.zcjbr" placeholder="请输入贮存经办人" />
                   </el-form-item>
