@@ -1,3 +1,45 @@
+drop table if exists jyh_purchase_order;
+create table jyh_purchase_order
+(
+    id              bigint(20)  not null auto_increment comment '采购订单编号',
+    code            varchar(64) not null comment '采购订单编码',
+    supplier_id     bigint(20) comment '供应商编号',
+    supplier_name   varchar(64) comment '供应商名称',
+    sign_date       datetime comment '合同签订时间',
+    unit            varchar(64) comment '计量单位',
+    container_count int comment '箱数',
+    contract_count  double comment '合同数量',
+    settle_count    double comment '结算数量',
+    delivery_date   datetime comment '交货日期',
+    remark          varchar(255) comment '备注',
+    del_flag        char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by       varchar(64) default '' comment '创建者',
+    create_time     datetime    default current_timestamp comment '创建时间',
+    update_by       varchar(64) default '' comment '更新者',
+    update_time     datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '采购订单表';
+
+
+
+drop table if exists jyh_product;
+create table jyh_product
+(
+    id              bigint(20)  not null auto_increment comment '商品编号',
+    code            varchar(64) not null comment '商品编码',
+    name            varchar(64) not null comment '商品名称',
+    production_date varchar(64) comment '年份',
+    remark          varchar(255) comment '备注',
+    del_flag        char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by       varchar(64) default '' comment '创建者',
+    create_time     datetime    default current_timestamp comment '创建时间',
+    update_by       varchar(64) default '' comment '更新者',
+    update_time     datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '商品表';
+
 drop table if exists jyh_storehouse;
 create table jyh_storehouse
 (
@@ -33,8 +75,6 @@ create table jyh_storehouse
 ) engine = innodb
   auto_increment = 200 comment = '仓库表';
 
-
-
 drop table if exists jyh_storehouse_contract;
 create table jyh_storehouse_contract
 (
@@ -54,7 +94,6 @@ create table jyh_storehouse_contract
     primary key (id)
 ) engine = innodb
   auto_increment = 200 comment = '仓库协议表';
-
 
 drop table if exists jyh_south_land_transport;
 create table jyh_south_land_transport
@@ -238,7 +277,6 @@ create table jyh_common_partner_contract
     primary key (id)
 ) engine = innodb
   auto_increment = 200 comment = '其他合作商协议表';
-
 
 drop table if exists jyh_north_land_transport;
 create table jyh_north_land_transport
