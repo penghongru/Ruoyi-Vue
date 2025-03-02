@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.business.mapper.PurchaseOrderFinanceContractMapper">
+    
+    <resultMap type="PurchaseOrderFinanceContract" id="PurchaseOrderFinanceContractResult">
+        <result property="id"    column="id"    />
+        <result property="purchaseOrderId"    column="purchase_order_id"    />
+        <result property="financeId"    column="finance_id"    />
+        <result property="financeName"    column="finance_name"    />
+        <result property="financeContractId"    column="finance_contract_id"    />
+        <result property="financeContractCode"    column="finance_contract_code"    />
+        <result property="remark"    column="remark"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectPurchaseOrderFinanceContractVo">
+        select id, purchase_order_id, finance_id, finance_name, finance_contract_id, finance_contract_code, remark, del_flag, create_by, create_time, update_by, update_time from jyh_purchase_order_finance_contract
+    </sql>
+
+    <select id="selectPurchaseOrderFinanceContractList" parameterType="PurchaseOrderFinanceContract" resultMap="PurchaseOrderFinanceContractResult">
+        <include refid="selectPurchaseOrderFinanceContractVo"/>
+        <where>  
+            <if test="purchaseOrderId != null "> and purchase_order_id = #{purchaseOrderId}</if>
+            <if test="financeId != null "> and finance_id = #{financeId}</if>
+            <if test="financeName != null  and financeName != ''"> and finance_name like concat('%', #{financeName}, '%')</if>
+            <if test="financeContractId != null "> and finance_contract_id = #{financeContractId}</if>
+            <if test="financeContractCode != null  and financeContractCode != ''"> and finance_contract_code like concat('%', #{financeContractCode}, '%')</if>
+        </where>
+    </select>
+    
+    <select id="selectPurchaseOrderFinanceContractById" parameterType="Long" resultMap="PurchaseOrderFinanceContractResult">
+        <include refid="selectPurchaseOrderFinanceContractVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertPurchaseOrderFinanceContract" parameterType="PurchaseOrderFinanceContract" useGeneratedKeys="true" keyProperty="id">
+        insert into jyh_purchase_order_finance_contract
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="purchaseOrderId != null">purchase_order_id,</if>
+            <if test="financeId != null">finance_id,</if>
+            <if test="financeName != null">finance_name,</if>
+            <if test="financeContractId != null">finance_contract_id,</if>
+            <if test="financeContractCode != null">finance_contract_code,</if>
+            <if test="remark != null">remark,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="purchaseOrderId != null">#{purchaseOrderId},</if>
+            <if test="financeId != null">#{financeId},</if>
+            <if test="financeName != null">#{financeName},</if>
+            <if test="financeContractId != null">#{financeContractId},</if>
+            <if test="financeContractCode != null">#{financeContractCode},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updatePurchaseOrderFinanceContract" parameterType="PurchaseOrderFinanceContract">
+        update jyh_purchase_order_finance_contract
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="purchaseOrderId != null">purchase_order_id = #{purchaseOrderId},</if>
+            <if test="financeId != null">finance_id = #{financeId},</if>
+            <if test="financeName != null">finance_name = #{financeName},</if>
+            <if test="financeContractId != null">finance_contract_id = #{financeContractId},</if>
+            <if test="financeContractCode != null">finance_contract_code = #{financeContractCode},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deletePurchaseOrderFinanceContractById" parameterType="Long">
+        delete from jyh_purchase_order_finance_contract where id = #{id}
+    </delete>
+
+    <delete id="deletePurchaseOrderFinanceContractByIds" parameterType="String">
+        delete from jyh_purchase_order_finance_contract where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

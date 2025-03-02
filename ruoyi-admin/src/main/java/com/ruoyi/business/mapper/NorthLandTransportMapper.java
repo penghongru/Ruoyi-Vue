@@ -1,0 +1,60 @@
+package com.ruoyi.business.mapper;
+
+import java.util.List;
+import com.ruoyi.business.domain.NorthLandTransport;
+
+/**
+ * 北方运输车队Mapper接口
+ * 
+ * @author hongru
+ * @date 2025-03-02
+ */
+public interface NorthLandTransportMapper {
+    /**
+     * 查询北方运输车队
+     * 
+     * @param id 北方运输车队主键
+     * @return 北方运输车队
+     */
+    NorthLandTransport selectNorthLandTransportById(Long id);
+
+    /**
+     * 查询北方运输车队列表
+     * 
+     * @param northLandTransport 北方运输车队
+     * @return 北方运输车队集合
+     */
+    List<NorthLandTransport> selectNorthLandTransportList(NorthLandTransport northLandTransport);
+
+    /**
+     * 新增北方运输车队
+     * 
+     * @param northLandTransport 北方运输车队
+     * @return 结果
+     */
+    int insertNorthLandTransport(NorthLandTransport northLandTransport);
+
+    /**
+     * 修改北方运输车队
+     * 
+     * @param northLandTransport 北方运输车队
+     * @return 结果
+     */
+    int updateNorthLandTransport(NorthLandTransport northLandTransport);
+
+    /**
+     * 删除北方运输车队
+     * 
+     * @param id 北方运输车队主键
+     * @return 结果
+     */
+    int deleteNorthLandTransportById(Long id);
+
+    /**
+     * 批量删除北方运输车队
+     * 
+     * @param ids 需要删除的数据主键集合
+     * @return 结果
+     */
+    int deleteNorthLandTransportByIds(Long[] ids);
+}
