@@ -128,6 +128,15 @@ public class PurchaseOrderContainer extends BaseEntity {
     @ApiModelProperty(value = "删除标志（0代表存在 2代表删除）")
     private String delFlag;
 
+    public PurchaseOrderContainer() {
+        super();
+    }
+
+    public PurchaseOrderContainer(Long purchaseOrderId) {
+        super();
+        this.purchaseOrderId = purchaseOrderId;
+    }
+
     public void setId(Long id) {
         this.id = id;
     }

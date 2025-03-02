@@ -1,15 +1,15 @@
 package com.ruoyi.business.purchase.domain;
 
-import org.apache.commons.lang3.builder.ToStringBuilder;
-import org.apache.commons.lang3.builder.ToStringStyle;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import org.apache.commons.lang3.builder.ToStringBuilder;
+import org.apache.commons.lang3.builder.ToStringStyle;
 
 /**
  * 采购订单融资协议对象 jyh_purchase_order_finance_contract
- * 
+ *
  * @author hongru
  * @date 2025-03-02
  */
@@ -43,6 +43,11 @@ public class PurchaseOrderFinanceContract extends BaseEntity {
     @ApiModelProperty(value = "删除标志（0代表存在 2代表删除）")
     private String delFlag;
 
+    public PurchaseOrderFinanceContract(Long purchaseOrderId) {
+        super();
+        this.purchaseOrderId = purchaseOrderId;
+    }
+
     public void setId(Long id) {
         this.id = id;
     }
@@ -50,6 +55,7 @@ public class PurchaseOrderFinanceContract extends BaseEntity {
     public Long getId() {
         return id;
     }
+
     public void setPurchaseOrderId(Long purchaseOrderId) {
         this.purchaseOrderId = purchaseOrderId;
     }
@@ -57,6 +63,7 @@ public class PurchaseOrderFinanceContract extends BaseEntity {
     public Long getPurchaseOrderId() {
         return purchaseOrderId;
     }
+
     public void setFinanceId(Long financeId) {
         this.financeId = financeId;
     }
@@ -64,6 +71,7 @@ public class PurchaseOrderFinanceContract extends BaseEntity {
     public Long getFinanceId() {
         return financeId;
     }
+
     public void setFinanceName(String financeName) {
         this.financeName = financeName;
     }
@@ -71,6 +79,7 @@ public class PurchaseOrderFinanceContract extends BaseEntity {
     public String getFinanceName() {
         return financeName;
     }
+
     public void setFinanceContractId(Long financeContractId) {
         this.financeContractId = financeContractId;
     }
@@ -78,6 +87,7 @@ public class PurchaseOrderFinanceContract extends BaseEntity {
     public Long getFinanceContractId() {
         return financeContractId;
     }
+
     public void setFinanceContractCode(String financeContractCode) {
         this.financeContractCode = financeContractCode;
     }
@@ -85,6 +95,7 @@ public class PurchaseOrderFinanceContract extends BaseEntity {
     public String getFinanceContractCode() {
         return financeContractCode;
     }
+
     public void setDelFlag(String delFlag) {
         this.delFlag = delFlag;
     }
@@ -95,19 +106,19 @@ public class PurchaseOrderFinanceContract extends BaseEntity {
 
     @Override
     public String toString() {
-        return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
-            .append("id", getId())
-            .append("purchaseOrderId", getPurchaseOrderId())
-            .append("financeId", getFinanceId())
-            .append("financeName", getFinanceName())
-            .append("financeContractId", getFinanceContractId())
-            .append("financeContractCode", getFinanceContractCode())
-            .append("remark", getRemark())
-            .append("delFlag", getDelFlag())
-            .append("createBy", getCreateBy())
-            .append("createTime", getCreateTime())
-            .append("updateBy", getUpdateBy())
-            .append("updateTime", getUpdateTime())
-            .toString();
+        return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
+                .append("id", getId())
+                .append("purchaseOrderId", getPurchaseOrderId())
+                .append("financeId", getFinanceId())
+                .append("financeName", getFinanceName())
+                .append("financeContractId", getFinanceContractId())
+                .append("financeContractCode", getFinanceContractCode())
+                .append("remark", getRemark())
+                .append("delFlag", getDelFlag())
+                .append("createBy", getCreateBy())
+                .append("createTime", getCreateTime())
+                .append("updateBy", getUpdateBy())
+                .append("updateTime", getUpdateTime())
+                .toString();
     }
 }
