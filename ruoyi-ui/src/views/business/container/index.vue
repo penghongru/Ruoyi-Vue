@@ -404,6 +404,39 @@
                             </el-form-item>
                           </el-col>
         </el-row>
+            <el-divider content-position="center">集装箱商品信息</el-divider>
+            <el-row :gutter="10" class="mb8">
+              <el-col :span="1.5">
+                <el-button type="primary" icon="el-icon-plus" size="mini" @click="handleAddContainerProduct">添加</el-button>
+              </el-col>
+              <el-col :span="1.5">
+                <el-button type="danger" icon="el-icon-delete" size="mini" @click="handleDeleteContainerProduct">删除</el-button>
+              </el-col>
+            </el-row>
+            <el-table :data="containerProductList" :row-class-name="rowContainerProductIndex" @selection-change="handleContainerProductSelectionChange" ref="containerProduct">
+              <el-table-column type="selection" width="50" align="center" />
+              <el-table-column label="序号" align="center" prop="index" width="50"/>
+                      <el-table-column label="商品编号" prop="productId" width="150">
+                        <template slot-scope="scope">
+                          <el-input v-model="scope.row.productId" placeholder="请输入商品编号" />
+                        </template>
+                      </el-table-column>
+                      <el-table-column label="商品名称" prop="productName" width="150">
+                        <template slot-scope="scope">
+                          <el-input v-model="scope.row.productName" placeholder="请输入商品名称" />
+                        </template>
+                      </el-table-column>
+                      <el-table-column label="单位" prop="unit" width="150">
+                        <template slot-scope="scope">
+                          <el-input v-model="scope.row.unit" placeholder="请输入单位" />
+                        </template>
+                      </el-table-column>
+                      <el-table-column label="备注" prop="remark" width="150">
+                        <template slot-scope="scope">
+                          <el-input v-model="scope.row.remark" placeholder="请输入备注" />
+                        </template>
+                      </el-table-column>
+            </el-table>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
@@ -436,6 +469,8 @@
         loading: true,
         // 选中数组
         ids: [],
+        // 子表选中数据
+        checkedContainerProduct: [],
         // 非单个禁用
         single: true,
         // 非多个禁用
@@ -446,13 +481,15 @@
         total: 0,
         // 集装箱表格数据
         containerList: [],
+        // 集装箱商品表格数据
+        containerProductList: [],
         // 弹出层标题
         title: "",
         // 是否显示弹出层
         open: false,
-        // 删除标志时间范围
+        // 更新时间时间范围
         dateRangePackageDate: [],
-        // 删除标志时间范围
+        // 更新时间时间范围
         dateRangePickDate: [],
         // 查询参数
         queryParams: {
@@ -557,6 +594,7 @@
                         updateBy: null,
                         updateTime: null
         };
+            this.containerProductList = [];
         this.resetForm("form");
       },
       /** 搜索按钮操作 */
@@ -602,6 +640,7 @@
         const id = row.id || this.ids
         getContainer(id).then(response => {
           this.form = response.data;
+          this.containerProductList = response.data.containerProductList;
           this.open = true;
           this.title = "修改集装箱";
         });
@@ -610,6 +649,7 @@
       submitForm() {
         this.$refs["form"].validate(valid => {
           if (valid) {
+            this.form.containerProductList = this.containerProductList;
             if (this.form.id != null) {
               updateContainer(this.form).then(response => {
                 this.$modal.msgSuccess("修改成功");
@@ -636,6 +676,36 @@
           this.$modal.msgSuccess("删除成功");
         }).catch(() => {});
       },
+  /** 集装箱商品序号 */
+  rowContainerProductIndex({ row, rowIndex }) {
+    row.index = rowIndex + 1;
+  },
+  /** 集装箱商品添加按钮操作 */
+  handleAddContainerProduct() {
+    let obj = {};
+    obj.productId = "";
+    obj.productName = "";
+    obj.count = "";
+    obj.unit = "";
+    obj.remark = "";
+    this.containerProductList.push(obj);
+  },
+  /** 集装箱商品删除按钮操作 */
+  handleDeleteContainerProduct() {
+    if (this.checkedContainerProduct.length == 0) {
+      this.$modal.msgError("请先选择要删除的集装箱商品数据");
+    } else {
+      const containerProductList = this.containerProductList;
+      const checkedContainerProduct = this.checkedContainerProduct;
+      this.containerProductList = containerProductList.filter(function(item) {
+        return checkedContainerProduct.indexOf(item.index) == -1
+      });
+    }
+  },
+  /** 复选框选中数据 */
+  handleContainerProductSelectionChange(selection) {
+    this.checkedContainerProduct = selection.map(item => item.index)
+  },
   /** 导出按钮操作 */
   handleExport() {
     this.download('business/container/export', {

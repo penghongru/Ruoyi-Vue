@@ -1,7 +1,9 @@
 package com.ruoyi.transport.mapper;
 
-import java.util.List;
 import com.ruoyi.transport.domain.Container;
+import com.ruoyi.transport.domain.ContainerProduct;
+
+import java.util.List;
 
 /**
  * 集装箱Mapper接口
@@ -57,4 +59,29 @@ public interface ContainerMapper {
      * @return 结果
      */
     int deleteContainerByIds(Long[] ids);
+
+    /**
+     * 批量删除集装箱商品
+     * 
+     * @param ids 需要删除的数据主键集合
+     * @return 结果
+     */
+    int deleteContainerProductByContainerIds(Long[] ids);
+    
+    /**
+     * 批量新增集装箱商品
+     * 
+     * @param containerProductList 集装箱商品列表
+     * @return 结果
+     */
+    int batchContainerProduct(List<ContainerProduct> containerProductList);
+    
+
+    /**
+     * 通过集装箱主键删除集装箱商品信息
+     * 
+     * @param id 集装箱ID
+     * @return 结果
+     */
+    int deleteContainerProductByContainerId(Long id);
 }

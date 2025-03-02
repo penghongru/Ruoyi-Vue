@@ -1,3 +1,22 @@
+drop table if exists jyh_container_product;
+create table jyh_container_product
+(
+    id           bigint(20)  not null auto_increment comment '集装箱商品编号',
+    container_id bigint(20)  not null comment '集装箱编号',
+    product_id   bigint(20)  not null comment '商品编号',
+    product_name varchar(64) not null comment '商品名称',
+    count        double comment '商品数量',
+    unit         varchar(64) comment '单位',
+    remark       varchar(255) comment '备注',
+    del_flag     char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by    varchar(64) default '' comment '创建者',
+    create_time  datetime    default current_timestamp comment '创建时间',
+    update_by    varchar(64) default '' comment '更新者',
+    update_time  datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '集装箱商品表';
+
 drop table if exists jyh_container;
 create table jyh_container
 (
