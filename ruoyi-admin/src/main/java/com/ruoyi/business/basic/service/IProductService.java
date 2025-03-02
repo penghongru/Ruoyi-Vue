@@ -1,7 +1,7 @@
-package com.ruoyi.business.service;
+package com.ruoyi.business.basic.service;
 
 import java.util.List;
-import com.ruoyi.business.domain.Product;
+import com.ruoyi.business.basic.domain.Product;
 
 /**
  * 商品Service接口

@@ -1,7 +1,7 @@
-package com.ruoyi.business.service;
+package com.ruoyi.business.basic.service;
 
 import java.util.List;
-import com.ruoyi.business.domain.CommonPartner;
+import com.ruoyi.business.basic.domain.CommonPartner;
 
 /**
  * 其他合作商Service接口

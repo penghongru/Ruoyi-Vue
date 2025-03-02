@@ -1,7 +1,7 @@
-package com.ruoyi.business.mapper;
+package com.ruoyi.business.basic.mapper;
 
 import java.util.List;
-import com.ruoyi.business.domain.Product;
+import com.ruoyi.business.basic.domain.Product;
 
 /**
  * 商品Mapper接口

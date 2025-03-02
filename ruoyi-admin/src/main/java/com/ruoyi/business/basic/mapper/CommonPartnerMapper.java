@@ -1,8 +1,8 @@
-package com.ruoyi.business.mapper;
+package com.ruoyi.business.basic.mapper;
 
 import java.util.List;
-import com.ruoyi.business.domain.CommonPartner;
-import com.ruoyi.business.domain.CommonPartnerContract;
+import com.ruoyi.business.basic.domain.CommonPartner;
+import com.ruoyi.business.basic.domain.CommonPartnerContract;
 
 /**
  * 其他合作商Mapper接口

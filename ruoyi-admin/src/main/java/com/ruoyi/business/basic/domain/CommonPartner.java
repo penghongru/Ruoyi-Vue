@@ -1,4 +1,4 @@
-package com.ruoyi.business.domain;
+package com.ruoyi.business.basic.domain;
 
 import java.util.List;
 import java.util.Date;

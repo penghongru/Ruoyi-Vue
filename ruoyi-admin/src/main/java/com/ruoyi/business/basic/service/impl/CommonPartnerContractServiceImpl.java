@@ -1,11 +1,11 @@
-package com.ruoyi.business.service.impl;
+package com.ruoyi.business.basic.service.impl;
 
 import java.util.List;
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
-import com.ruoyi.business.mapper.CommonPartnerContractMapper;
-import com.ruoyi.business.domain.CommonPartnerContract;
-import com.ruoyi.business.service.ICommonPartnerContractService;
+import com.ruoyi.business.basic.mapper.CommonPartnerContractMapper;
+import com.ruoyi.business.basic.domain.CommonPartnerContract;
+import com.ruoyi.business.basic.service.ICommonPartnerContractService;
 
 import javax.annotation.Resource;
 import org.springframework.transaction.annotation.Transactional;
