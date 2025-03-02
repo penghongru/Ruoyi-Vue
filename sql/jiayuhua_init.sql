@@ -10,7 +10,33 @@ create table jyh_purchase_order
     container_count int comment '箱数',
     contract_count  double comment '合同数量',
     settle_count    double comment '结算数量',
+    contract_price  double comment '合同单价',
     delivery_date   datetime comment '交货日期',
+    product_id      bigint(20) comment '产品编号',
+    product_name   varchar(64) comment '产品名称',
+    year            varchar(64) comment '产品年份',
+    is_filter        varchar(64) comment '是否过筛',
+    is_wind varchar(64) comment '是否吹风',
+    settle_pound_type varchar(64) comment '结算磅类型',
+    production_address varchar(256) comment '产地',
+    tax_rate double comment '税率',
+    tax_fee double comment '税费',
+    total_amount   double comment '总金额(不含税)',
+    total_tax double comment '价税合计',
+    bill_date       datetime comment '开票时间',
+    settle_amount_date datetime comment '结算尾款时间',
+    drag_fee_type double comment '拖车费类型',
+    other_fee_info varchar(512) comment '其他费用信息',
+    pay_date       datetime comment '付款时间',
+    drag_fee double comment '拖车费',
+    error_status   varchar(64) comment '异常状态',
+    error_desc      varchar(512) comment '异常描述',
+    is_cover_to_port varchar(64) comment '是否包到港',
+    status           varchar(64) comment '合同状态',
+    charge_id       bigint(20) comment '负责人编号',
+    charge_name     varchar(64) comment '负责人姓名',
+    quality_stand varchar(512) comment '质量标准',
+    deduce_info varchar(512) comment '扣款信息',
     remark          varchar(255) comment '备注',
     del_flag        char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
     create_by       varchar(64) default '' comment '创建者',
@@ -21,6 +47,113 @@ create table jyh_purchase_order
 ) engine = innodb
   auto_increment = 200 comment = '采购订单表';
 
+drop table if exists jyh_purchase_order_payment;
+create table jyh_purchase_order_payment
+(
+    id              bigint(20)  not null auto_increment comment '采购订单编号',
+    purchase_order_id bigint(20) comment '采购订单编号',
+    purchase_order_code varchar(64) comment '采购订单编号',
+    payment_date    datetime comment '付款日期',
+    supplier_id     bigint(20) comment '供应商编号',
+    supplier_name   varchar(64) comment '供应商名称',
+    supplier_code varchar(64) comment '供应商编号',
+    receive_account varchar(64) comment '收款账户',
+    open_bank varchar(256) comment '开户银行',
+    pay_method varchar(64) comment '付款方式',
+    pay_type varchar(64) comment '付款类型',
+    pay_count double comment '付款数量',
+    total_pay_amount double comment '付款金额',
+    actual_pay_amount double comment '实际付款金额',
+    pre_pay_amount double comment '待付款金额',
+    error_deduce    double comment '扣款金额',
+    error_deduce_desc varchar(64) comment '扣款描述',
+    dealer_id       bigint(20) comment '操作人编号',
+    dealer_name     varchar(64) comment '操作人姓名',
+    elc_order_template varchar(512) comment '付款单通知模板',
+    remark          varchar(255) comment '备注',
+    del_flag        char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by       varchar(64) default '' comment '创建者',
+    create_time     datetime    default current_timestamp comment '创建时间',
+    update_by       varchar(64) default '' comment '更新者',
+    update_time     datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '采购订单付款明细表';
+
+drop table if exists jyh_purchase_order_container;
+create table jyh_purchase_order_container
+(
+    id              bigint(20)  not null auto_increment comment '采购订单编号',
+    purchase_order_id bigint(20) comment '采购订单编号',
+    before_change_data text comment '变更前数据',
+    after_change_data text comment '变更后数据',
+    remark          varchar(255) comment '备注',
+    del_flag        char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by       varchar(64) default '' comment '创建者',
+    create_time     datetime    default current_timestamp comment '创建时间',
+    update_by       varchar(64) default '' comment '更新者',
+    update_time     datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '采购订单变更日志表';
+
+drop table if exists jyh_purchase_order_container;
+create table jyh_purchase_order_container
+(
+    id              bigint(20)  not null auto_increment comment '采购订单编号',
+    purchase_order_id bigint(20) comment '采购订单编号',
+    container_id bigint(20) comment '集装箱编号',
+    container_code varchar(64) comment '集装箱编号',
+    package_date    datetime comment '装货日期',
+    package_address varchar(64) comment '装货地址',
+    car_code varchar(64) comment '车牌号',
+    io_port_code varchar(64) comment '进出港小号',
+    seal_code varchar(64) comment '封号',
+    north_port_pound double comment '北方港榜重',
+    supplier_pound double comment '(北方出库磅)供应商榜重',
+    purchase_price double comment '采购单价',
+    purchase_amount double comment '采购金额',
+    finance_amount double comment '融资费用',
+    sea_transport_id bigint(20) comment '海运公司编号',
+    sea_transport_name varchar(64) comment '海运公司名称',
+    sea_transport_code varchar(64) comment '海运单单号',
+    land_transport_id bigint(20) comment '陆运公司编号',
+    land_transport_name varchar(64) comment '陆运公司名称',
+    ship_date datetime comment '船期',
+    ship_name varchar(64) comment '船名航次',
+    target_port_id bigint(20) comment '目的港编号',
+    target_port_name varchar(64) comment '目的港名称',
+    pick_date datetime comment '提货日期',
+    sales_order_id bigint(20) comment '销售订单编号',
+    sales_order_code varchar(64) comment '销售订单合同号',
+    remark          varchar(255) comment '备注',
+    del_flag        char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by       varchar(64) default '' comment '创建者',
+    create_time     datetime    default current_timestamp comment '创建时间',
+    update_by       varchar(64) default '' comment '更新者',
+    update_time     datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '采购订单集装箱表';
+
+drop table if exists jyh_purchase_order_finance_contract;
+create table jyh_purchase_order_finance_contract
+(
+    id              bigint(20)  not null auto_increment comment '采购订单编号',
+    purchase_order_id bigint(20) comment '采购订单编号',
+    finance_id bigint(20) comment '融资公司编号',
+    finance_name varchar(64) comment '融资公司名称',
+    finance_contract_id bigint(20) comment '融资协议编号',
+    finance_contract_code varchar(64) comment '融资协议合同号',
+    remark          varchar(255) comment '备注',
+    del_flag        char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by       varchar(64) default '' comment '创建者',
+    create_time     datetime    default current_timestamp comment '创建时间',
+    update_by       varchar(64) default '' comment '更新者',
+    update_time     datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '采购订单融资协议表';
 
 
 drop table if exists jyh_product;
@@ -129,6 +262,41 @@ create table jyh_south_land_transport
     primary key (id)
 ) engine = innodb
   auto_increment = 200 comment = '南方物流公司表';
+
+drop table if exists jyh_port;
+create table jyh_port
+(
+    id                    bigint(20)  not null auto_increment comment '港口编号',
+    code                  varchar(64) not null comment '港口编码',
+    name                  varchar(64) not null comment '港口名称',
+    business_charger      varchar(64) comment '业务联系人',
+    business_phone        varchar(64) comment '业务联系电话',
+    entrust_expire_time   datetime    null comment '委托到期时间',
+    unit_charger_id       bigint(20) comment '单位负责人编号',
+    unit_charger_name     varchar(64) comment '单位负责人姓名',
+    appendix              text        null comment '附件',
+    receive_name          varchar(64) comment '收款账户名称',
+    receive_account       varchar(64) comment '收款账户',
+    open_bank             varchar(64) comment '开户银行',
+    ledge_person          varchar(64) comment '法人',
+    tax_id                varchar(64) comment '税号,统一社会信用代码（或身份证号）',
+    register_address      varchar(64) comment '注册地址',
+    register_capital      varchar(64) comment '注册资金',
+    paid_register_capital varchar(64) comment '实缴资金',
+    license_expire_time   datetime    null comment '营业执照过期时间',
+    reconcile_connect     varchar(64) comment '对账联系人',
+    reconcile_phone       varchar(64) comment '对账联系电话',
+    email                 varchar(64) comment '邮箱',
+    fax                   varchar(64) comment '传真',
+    remark                varchar(255) comment '备注',
+    del_flag              char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by             varchar(64) default '' comment '创建者',
+    create_time           datetime    default current_timestamp comment '创建时间',
+    update_by             varchar(64) default '' comment '更新者',
+    update_time           datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '港口表';
 
 drop table if exists jyh_customer;
 create table jyh_customer
