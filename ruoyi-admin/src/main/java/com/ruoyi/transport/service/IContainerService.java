@@ -1,0 +1,76 @@
+package com.ruoyi.transport.service;
+
+import java.util.List;
+import com.ruoyi.transport.domain.Container;
+
+/**
+ * 集装箱Service接口
+ * 
+ * @author hongru
+ * @date 2025-03-02
+ */
+public interface IContainerService {
+    /**
+     * 查询集装箱
+     * 
+     * @param id 集装箱主键
+     * @return 集装箱
+     */
+    Container selectContainerById(Long id);
+
+    /**
+     * 查询集装箱列表
+     * 
+     * @param container 集装箱
+     * @return 集装箱集合
+     */
+    List<Container> selectContainerList(Container container);
+
+    /**
+     * 新增集装箱
+     * 
+     * @param container 集装箱
+     * @return 结果
+     */
+    int insertContainer(Container container);
+
+    /**
+     * 批量新增集装箱
+     *
+     * @param containerList 集装箱集合
+     * @return 结果
+     */
+    int insertContainerBatch(List<Container> containerList);
+
+    /**
+     * 修改集装箱
+     * 
+     * @param container 集装箱
+     * @return 结果
+     */
+    int updateContainer(Container container);
+
+    /**
+     * 批量修改集装箱
+     * 
+     * @param containerList 集装箱集合
+     * @return 结果
+     */
+    int updateContainerBatch(List<Container> containerList);
+
+    /**
+     * 批量删除集装箱
+     * 
+     * @param ids 需要删除的集装箱主键集合
+     * @return 结果
+     */
+    int deleteContainerByIds(Long[] ids);
+
+    /**
+     * 删除集装箱信息
+     * 
+     * @param id 集装箱主键
+     * @return 结果
+     */
+    int deleteContainerById(Long id);
+}

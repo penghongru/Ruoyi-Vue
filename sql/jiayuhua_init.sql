@@ -1,3 +1,42 @@
+drop table if exists jyh_container;
+create table jyh_container
+(
+    id                  bigint(20)  not null auto_increment comment '集装箱编号',
+    code                varchar(64) not null comment '集装箱编码',
+    package_date        datetime comment '装货日期',
+    package_address     varchar(64) comment '装货地址',
+    car_code            varchar(64) comment '车牌号',
+    io_port_code        varchar(64) comment '进出港小号',
+    seal_code           varchar(64) comment '封号',
+    north_port_pound    double comment '北方港榜重',
+    supplier_pound      double comment '(北方出库磅)供应商榜重',
+    purchase_price      double comment '采购单价',
+    purchase_amount     double comment '采购金额',
+    finance_amount      double comment '融资费用',
+    sea_transport_id    bigint(20) comment '海运公司编号',
+    sea_transport_name  varchar(64) comment '海运公司名称',
+    sea_transport_code  varchar(64) comment '海运单单号',
+    land_transport_id   bigint(20) comment '陆运公司编号',
+    land_transport_name varchar(64) comment '陆运公司名称',
+    ship_date           datetime comment '船期',
+    ship_name           varchar(64) comment '船名航次',
+    target_port_id      bigint(20) comment '目的港编号',
+    target_port_name    varchar(64) comment '目的港名称',
+    pick_date           datetime comment '提货日期',
+    sales_order_id      bigint(20) comment '销售订单编号',
+    sales_order_code    varchar(64) comment '销售订单合同号',
+    status              varchar(64) comment '状态',
+    error_desc          varchar(512) comment '异常描述',
+    remark              varchar(255) comment '备注',
+    del_flag            char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by           varchar(64) default '' comment '创建者',
+    create_time         datetime    default current_timestamp comment '创建时间',
+    update_by           varchar(64) default '' comment '更新者',
+    update_time         datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '集装箱表';
+
 drop table if exists jyh_purchase_order;
 create table jyh_purchase_order
 (
