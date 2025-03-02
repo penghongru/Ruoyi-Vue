@@ -1,9 +1,102 @@
-drop table if exists jyh_sea_transport;
-create table jyh_sea_transport
+drop table if exists jyh_storehouse;
+create table jyh_storehouse
 (
-    id                    bigint(20)  not null auto_increment comment '海运公司编号',
-    code                  varchar(64) not null comment '海运公司编码',
-    name                  varchar(64) not null comment '海运公司名称',
+    id                    bigint(20)  not null auto_increment comment '仓库编号',
+    code                  varchar(64) not null comment '仓库编码',
+    name                  varchar(64) not null comment '仓库名称',
+    business_charger      varchar(64) comment '业务联系人',
+    business_phone        varchar(64) comment '业务联系电话',
+    entrust_expire_time   datetime comment '委托到期时间',
+    unit_charger_id       bigint(20) comment '单位负责人编号',
+    unit_charger_name     varchar(64) comment '单位负责人姓名',
+    appendix              text comment '附件',
+    receive_name          varchar(64) comment '收款账户名称',
+    receive_account       varchar(64) comment '收款账户',
+    open_bank             varchar(64) comment '开户银行',
+    ledge_person          varchar(64) comment '法人',
+    tax_id                varchar(64) comment '税号,统一社会信用代码（或身份证号）',
+    register_address      varchar(64) comment '注册地址',
+    register_capital      varchar(64) comment '注册资金',
+    paid_register_capital varchar(64) comment '实缴资金',
+    license_expire_time   datetime comment '营业执照过期时间',
+    reconcile_connect     varchar(64) comment '对账联系人',
+    reconcile_phone       varchar(64) comment '对账联系电话',
+    email                 varchar(64) comment '邮箱',
+    fax                   varchar(64) comment '传真',
+    remark                varchar(255) comment '备注',
+    del_flag              char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by             varchar(64) default '' comment '创建者',
+    create_time           datetime    default current_timestamp comment '创建时间',
+    update_by             varchar(64) default '' comment '更新者',
+    update_time           datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '仓库表';
+
+
+
+drop table if exists jyh_storehouse_contract;
+create table jyh_storehouse_contract
+(
+    id           bigint(20) not null auto_increment comment '编号',
+    finance_id   bigint(20) not null comment '仓库编号',
+    finance_name varchar(64) comment '仓库名称',
+    code         varchar(64) comment '协议编码',
+    start_time   datetime comment '协议有效期开始时间',
+    end_time     datetime comment '协议有效期结束时间',
+    fee_info     varchar(512) comment '收费标准',
+    remark       varchar(255) comment '备注',
+    del_flag     char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by    varchar(64) default '' comment '创建者',
+    create_time  datetime    default current_timestamp comment '创建时间',
+    update_by    varchar(64) default '' comment '更新者',
+    update_time  datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '仓库协议表';
+
+
+drop table if exists jyh_south_land_transport;
+create table jyh_south_land_transport
+(
+    id                    bigint(20)  not null auto_increment comment '南方物流公司编号',
+    code                  varchar(64) not null comment '南方物流公司编码',
+    name                  varchar(64) not null comment '南方物流公司名称',
+    business_charger      varchar(64) comment '业务联系人',
+    business_phone        varchar(64) comment '业务联系电话',
+    entrust_expire_time   datetime comment '委托到期时间',
+    unit_charger_id       bigint(20) comment '单位负责人编号',
+    unit_charger_name     varchar(64) comment '单位负责人姓名',
+    appendix              text comment '附件',
+    receive_name          varchar(64) comment '收款账户名称',
+    receive_account       varchar(64) comment '收款账户',
+    open_bank             varchar(64) comment '开户银行',
+    ledge_person          varchar(64) comment '法人',
+    tax_id                varchar(64) comment '税号,统一社会信用代码（或身份证号）',
+    register_address      varchar(64) comment '注册地址',
+    register_capital      varchar(64) comment '注册资金',
+    paid_register_capital varchar(64) comment '实缴资金',
+    license_expire_time   datetime comment '营业执照过期时间',
+    reconcile_connect     varchar(64) comment '对账联系人',
+    reconcile_phone       varchar(64) comment '对账联系电话',
+    email                 varchar(64) comment '邮箱',
+    fax                   varchar(64) comment '传真',
+    remark                varchar(255) comment '备注',
+    del_flag              char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by             varchar(64) default '' comment '创建者',
+    create_time           datetime    default current_timestamp comment '创建时间',
+    update_by             varchar(64) default '' comment '更新者',
+    update_time           datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '南方物流公司表';
+
+drop table if exists jyh_customer;
+create table jyh_customer
+(
+    id                    bigint(20)  not null auto_increment comment '销售客户编号',
+    code                  varchar(64) not null comment '销售客户编码',
+    name                  varchar(64) not null comment '销售客户名称',
     business_charger      varchar(64) comment '业务联系人',
     business_phone        varchar(64) comment '业务联系电话',
     entrust_expire_time   datetime    null comment '委托到期时间',
@@ -31,20 +124,207 @@ create table jyh_sea_transport
     update_time           datetime    default current_timestamp on update current_timestamp comment '更新时间',
     primary key (id)
 ) engine = innodb
+  auto_increment = 200 comment = '销售客户表';
+
+drop table if exists jyh_finance;
+create table jyh_finance
+(
+    id                    bigint(20)  not null auto_increment comment '融资公司编号',
+    code                  varchar(64) not null comment '融资公司编码',
+    name                  varchar(64) not null comment '融资公司名称',
+    business_charger      varchar(64) comment '业务联系人',
+    business_phone        varchar(64) comment '业务联系电话',
+    entrust_expire_time   datetime    null comment '委托到期时间',
+    unit_charger_id       bigint(20) comment '单位负责人编号',
+    unit_charger_name     varchar(64) comment '单位负责人姓名',
+    appendix              text        null comment '附件',
+    receive_name          varchar(64) comment '收款账户名称',
+    receive_account       varchar(64) comment '收款账户',
+    open_bank             varchar(64) comment '开户银行',
+    ledge_person          varchar(64) comment '法人',
+    tax_id                varchar(64) comment '税号,统一社会信用代码（或身份证号）',
+    register_address      varchar(64) comment '注册地址',
+    register_capital      varchar(64) comment '注册资金',
+    paid_register_capital varchar(64) comment '实缴资金',
+    license_expire_time   datetime    null comment '营业执照过期时间',
+    reconcile_connect     varchar(64) comment '对账联系人',
+    reconcile_phone       varchar(64) comment '对账联系电话',
+    email                 varchar(64) comment '邮箱',
+    fax                   varchar(64) comment '传真',
+    remark                varchar(255) comment '备注',
+    del_flag              char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by             varchar(64) default '' comment '创建者',
+    create_time           datetime    default current_timestamp comment '创建时间',
+    update_by             varchar(64) default '' comment '更新者',
+    update_time           datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '融资公司表';
+
+drop table if exists jyh_finance_contract;
+create table jyh_finance_contract
+(
+    id           bigint(20) not null auto_increment comment '编号',
+    finance_id   bigint(20) not null comment '融资公司编号',
+    finance_name varchar(64) comment '融资公司名称',
+    code         varchar(64) comment '协议编码',
+    start_time   datetime comment '协议有效期开始时间',
+    end_time     datetime comment '协议有效期结束时间',
+    fee_info     varchar(512) comment '收费标准',
+    plan_count   varchar(64) comment '单位计划量',
+    remark       varchar(255) comment '备注',
+    del_flag     char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by    varchar(64) default '' comment '创建者',
+    create_time  datetime    default current_timestamp comment '创建时间',
+    update_by    varchar(64) default '' comment '更新者',
+    update_time  datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '融资协议表';
+
+drop table if exists jyh_common_partner;
+create table jyh_common_partner
+(
+    id                    bigint(20)  not null auto_increment comment '其他合作商编号',
+    code                  varchar(64) not null comment '其他合作商编码',
+    name                  varchar(64) not null comment '其他合作商名称',
+    business_charger      varchar(64) comment '业务联系人',
+    business_phone        varchar(64) comment '业务联系电话',
+    entrust_expire_time   datetime    null comment '委托到期时间',
+    unit_charger_id       bigint(20) comment '单位负责人编号',
+    unit_charger_name     varchar(64) comment '单位负责人姓名',
+    appendix              text        null comment '附件',
+    receive_name          varchar(64) comment '收款账户名称',
+    receive_account       varchar(64) comment '收款账户',
+    open_bank             varchar(64) comment '开户银行',
+    ledge_person          varchar(64) comment '法人',
+    tax_id                varchar(64) comment '税号,统一社会信用代码（或身份证号）',
+    register_address      varchar(64) comment '注册地址',
+    register_capital      varchar(64) comment '注册资金',
+    paid_register_capital varchar(64) comment '实缴资金',
+    license_expire_time   datetime    null comment '营业执照过期时间',
+    reconcile_connect     varchar(64) comment '对账联系人',
+    reconcile_phone       varchar(64) comment '对账联系电话',
+    email                 varchar(64) comment '邮箱',
+    fax                   varchar(64) comment '传真',
+    remark                varchar(255) comment '备注',
+    del_flag              char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by             varchar(64) default '' comment '创建者',
+    create_time           datetime    default current_timestamp comment '创建时间',
+    update_by             varchar(64) default '' comment '更新者',
+    update_time           datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '其他合作商表';
+
+drop table if exists jyh_common_partner_contract;
+create table jyh_common_partner_contract
+(
+    id             bigint(20) not null auto_increment comment '编号',
+    partner_id     bigint(20) comment '合作商编号',
+    partner_name   varchar(64) comment '合作商名称',
+    code           varchar(64) comment '协议编码',
+    available_time datetime comment '协议有效期',
+    business_type  varchar(64) comment '业务项目',
+    fee_info       varchar(512) comment '收费标准',
+    port_id        bigint(20) comment '港口编号',
+    port_name      varchar(64) comment '港口名称',
+    remark         varchar(255) comment '备注',
+    del_flag       char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by      varchar(64) default '' comment '创建者',
+    create_time    datetime    default current_timestamp comment '创建时间',
+    update_by      varchar(64) default '' comment '更新者',
+    update_time    datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '其他合作商协议表';
+
+
+drop table if exists jyh_north_land_transport;
+create table jyh_north_land_transport
+(
+    id                    bigint(20)  not null auto_increment comment '北方运输车队编号',
+    code                  varchar(64) not null comment '北方运输车队编码',
+    name                  varchar(64) not null comment '北方运输车队名称',
+    business_charger      varchar(64) comment '业务联系人',
+    business_phone        varchar(64) comment '业务联系电话',
+    entrust_expire_time   datetime comment '委托到期时间',
+    unit_charger_id       bigint(20) comment '单位负责人编号',
+    unit_charger_name     varchar(64) comment '单位负责人姓名',
+    appendix              text comment '附件',
+    receive_name          varchar(64) comment '收款账户名称',
+    receive_account       varchar(64) comment '收款账户',
+    open_bank             varchar(64) comment '开户银行',
+    ledge_person          varchar(64) comment '法人',
+    tax_id                varchar(64) comment '税号,统一社会信用代码（或身份证号）',
+    register_address      varchar(64) comment '注册地址',
+    register_capital      varchar(64) comment '注册资金',
+    paid_register_capital varchar(64) comment '实缴资金',
+    license_expire_time   datetime comment '营业执照过期时间',
+    bill_type             varchar(64) comment '开票类型',
+    bill_tax_rate         double comment '开票税点',
+    bill_rec_tax_rate     double comment '开票收取税点',
+    reconcile_connect     varchar(64) comment '对账联系人',
+    reconcile_phone       varchar(64) comment '对账联系电话',
+    email                 varchar(64) comment '邮箱',
+    fax                   varchar(64) comment '传真',
+    remark                varchar(255) comment '备注',
+    del_flag              char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by             varchar(64) default '' comment '创建者',
+    create_time           datetime    default current_timestamp comment '创建时间',
+    update_by             varchar(64) default '' comment '更新者',
+    update_time           datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '北方运输车队表';
+
+drop table if exists jyh_sea_transport;
+create table jyh_sea_transport
+(
+    id                    bigint(20)  not null auto_increment comment '海运公司编号',
+    code                  varchar(64) not null comment '海运公司编码',
+    name                  varchar(64) not null comment '海运公司名称',
+    business_charger      varchar(64) comment '业务联系人',
+    business_phone        varchar(64) comment '业务联系电话',
+    entrust_expire_time   datetime comment '委托到期时间',
+    unit_charger_id       bigint(20) comment '单位负责人编号',
+    unit_charger_name     varchar(64) comment '单位负责人姓名',
+    appendix              text comment '附件',
+    receive_name          varchar(64) comment '收款账户名称',
+    receive_account       varchar(64) comment '收款账户',
+    open_bank             varchar(64) comment '开户银行',
+    ledge_person          varchar(64) comment '法人',
+    tax_id                varchar(64) comment '税号,统一社会信用代码（或身份证号）',
+    register_address      varchar(64) comment '注册地址',
+    register_capital      varchar(64) comment '注册资金',
+    paid_register_capital varchar(64) comment '实缴资金',
+    license_expire_time   datetime comment '营业执照过期时间',
+    reconcile_connect     varchar(64) comment '对账联系人',
+    reconcile_phone       varchar(64) comment '对账联系电话',
+    email                 varchar(64) comment '邮箱',
+    fax                   varchar(64) comment '传真',
+    remark                varchar(255) comment '备注',
+    del_flag              char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by             varchar(64) default '' comment '创建者',
+    create_time           datetime    default current_timestamp comment '创建时间',
+    update_by             varchar(64) default '' comment '更新者',
+    update_time           datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
   auto_increment = 200 comment = '海运公司表';
 
 drop table if exists jyh_sea_transport_fee;
 create table jyh_sea_transport_fee
 (
-    id               bigint(20)  not null auto_increment comment '费用编号',
-    sea_transport_id bigint(20)  not null comment '海运公司编号',
-    port_name        varchar(64) not null comment '港口名称',
-    charge_fee       varchar(64) not null comment '港杂费',
-    bill_fee         varchar(64) not null comment '打单费',
-    extra_1_fee      varchar(64) not null comment '附加费1',
-    extra_2_fee      varchar(64) not null comment '附加费2',
-    extra_3_fee      varchar(64) not null comment '附加费3',
-    extra_4_fee      varchar(64) not null comment '附加费4',
+    id               bigint(20) not null auto_increment comment '费用编号',
+    sea_transport_id bigint(20) comment '海运公司编号',
+    port_name        varchar(64) comment '港口名称',
+    charge_fee       varchar(64) comment '港杂费',
+    bill_fee         varchar(64) comment '打单费',
+    extra_1_fee      varchar(64) comment '附加费1',
+    extra_2_fee      varchar(64) comment '附加费2',
+    extra_3_fee      varchar(64) comment '附加费3',
+    extra_4_fee      varchar(64) comment '附加费4',
     remark           varchar(255) comment '备注',
     del_flag         char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
     create_by        varchar(64) default '' comment '创建者',
@@ -63,10 +343,10 @@ create table jyh_supplier
     name                  varchar(64) not null comment '供应商名称',
     business_charger      varchar(64) comment '业务联系人',
     business_phone        varchar(64) comment '业务联系电话',
-    entrust_expire_time   datetime    null comment '委托到期时间',
+    entrust_expire_time   datetime comment '委托到期时间',
     unit_charger_id       bigint(20) comment '单位负责人编号',
     unit_charger_name     varchar(64) comment '单位负责人姓名',
-    appendix              text        null comment '附件',
+    appendix              text comment '附件',
     receive_name          varchar(64) comment '收款账户名称',
     receive_account       varchar(64) comment '收款账户',
     open_bank             varchar(64) comment '开户银行',
@@ -75,7 +355,7 @@ create table jyh_supplier
     register_address      varchar(64) comment '注册地址',
     register_capital      varchar(64) comment '注册资金',
     paid_register_capital varchar(64) comment '实缴资金',
-    license_expire_time   datetime    null comment '营业执照过期时间',
+    license_expire_time   datetime comment '营业执照过期时间',
     reconcile_connect     varchar(64) comment '对账联系人',
     reconcile_phone       varchar(64) comment '对账联系电话',
     email                 varchar(64) comment '邮箱',
