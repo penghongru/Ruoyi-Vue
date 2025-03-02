@@ -2,7 +2,7 @@
 <!DOCTYPE mapper
 PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.ruoyi.business.mapper.PurchaseOrderContainerMapper">
+<mapper namespace="com.ruoyi.business.purchase.mapper.PurchaseOrderContainerMapper">
     
     <resultMap type="PurchaseOrderContainer" id="PurchaseOrderContainerResult">
         <result property="id"    column="id"    />
