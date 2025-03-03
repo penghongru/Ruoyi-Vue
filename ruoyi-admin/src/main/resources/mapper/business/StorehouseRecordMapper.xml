@@ -15,6 +15,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="storageOrderCode"    column="storage_order_code"    />
         <result property="outboundOrderId"    column="outbound_order_id"    />
         <result property="outboundOrderCode"    column="outbound_order_code"    />
+        <result property="productCount"    column="product_count"    />
         <result property="purchasePrice"    column="purchase_price"    />
         <result property="salePrice"    column="sale_price"    />
         <result property="remark"    column="remark"    />
@@ -26,12 +27,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectStorehouseRecordVo">
-        select id, storehouse_id, product_id, product_name, product_unit, type, storage_order_id, storage_order_code, outbound_order_id, outbound_order_code, purchase_price, sale_price, remark, del_flag, create_by, create_time, update_by, update_time from jyh_storehouse_record
+        select id, storehouse_id, product_id, product_name, product_unit, type, storage_order_id, storage_order_code, outbound_order_id, outbound_order_code, product_count, purchase_price, sale_price, remark, del_flag, create_by, create_time, update_by, update_time from jyh_storehouse_record
     </sql>
 
     <select id="selectStorehouseRecordList" parameterType="StorehouseRecord" resultMap="StorehouseRecordResult">
         <include refid="selectStorehouseRecordVo"/>
-        <where>  
+        <where>
             <if test="storehouseId != null "> and storehouse_id = #{storehouseId}</if>
             <if test="productId != null "> and product_id = #{productId}</if>
             <if test="productName != null  and productName != ''"> and product_name like concat('%', #{productName}, '%')</if>
@@ -41,11 +42,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="storageOrderCode != null  and storageOrderCode != ''"> and storage_order_code like concat('%', #{storageOrderCode}, '%')</if>
             <if test="outboundOrderId != null "> and outbound_order_id = #{outboundOrderId}</if>
             <if test="outboundOrderCode != null  and outboundOrderCode != ''"> and outbound_order_code like concat('%', #{outboundOrderCode}, '%')</if>
+            <if test="productCount != null "> and product_count = #{productCount}</if>
             <if test="purchasePrice != null "> and purchase_price = #{purchasePrice}</if>
             <if test="salePrice != null "> and sale_price = #{salePrice}</if>
         </where>
     </select>
-    
+
     <select id="selectStorehouseRecordById" parameterType="Long" resultMap="StorehouseRecordResult">
         <include refid="selectStorehouseRecordVo"/>
         where id = #{id}
@@ -63,6 +65,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="storageOrderCode != null">storage_order_code,</if>
             <if test="outboundOrderId != null">outbound_order_id,</if>
             <if test="outboundOrderCode != null">outbound_order_code,</if>
+            <if test="productCount != null">product_count,</if>
             <if test="purchasePrice != null">purchase_price,</if>
             <if test="salePrice != null">sale_price,</if>
             <if test="remark != null">remark,</if>
@@ -71,7 +74,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
             <if test="updateTime != null">update_time,</if>
-         </trim>
+        </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="storehouseId != null">#{storehouseId},</if>
             <if test="productId != null">#{productId},</if>
@@ -82,6 +85,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="storageOrderCode != null">#{storageOrderCode},</if>
             <if test="outboundOrderId != null">#{outboundOrderId},</if>
             <if test="outboundOrderCode != null">#{outboundOrderCode},</if>
+            <if test="productCount != null">#{productCount},</if>
             <if test="purchasePrice != null">#{purchasePrice},</if>
             <if test="salePrice != null">#{salePrice},</if>
             <if test="remark != null">#{remark},</if>
@@ -90,7 +94,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
-         </trim>
+        </trim>
     </insert>
 
     <update id="updateStorehouseRecord" parameterType="StorehouseRecord">
@@ -105,6 +109,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="storageOrderCode != null">storage_order_code = #{storageOrderCode},</if>
             <if test="outboundOrderId != null">outbound_order_id = #{outboundOrderId},</if>
             <if test="outboundOrderCode != null">outbound_order_code = #{outboundOrderCode},</if>
+            <if test="productCount != null">product_count = #{productCount},</if>
             <if test="purchasePrice != null">purchase_price = #{purchasePrice},</if>
             <if test="salePrice != null">sale_price = #{salePrice},</if>
             <if test="remark != null">remark = #{remark},</if>

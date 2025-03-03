@@ -9,7 +9,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
  * 出入库明细对象 jyh_storehouse_record
- * 
+ *
  * @author hongru
  * @date 2025-03-04
  */
@@ -55,6 +55,10 @@ public class StorehouseRecord extends BaseEntity {
     @Excel(name = "出库单编码")
     @ApiModelProperty(value = "出库单编码")
     private String outboundOrderCode;
+
+    @Excel(name = "商品数量")
+    @ApiModelProperty(value = "商品数量")
+    private Double productCount;
 
     @Excel(name = "采购价格")
     @ApiModelProperty(value = "采购价格")
@@ -137,6 +141,13 @@ public class StorehouseRecord extends BaseEntity {
     public String getOutboundOrderCode() {
         return outboundOrderCode;
     }
+    public void setProductCount(Double productCount) {
+        this.productCount = productCount;
+    }
+
+    public Double getProductCount() {
+        return productCount;
+    }
     public void setPurchasePrice(Double purchasePrice) {
         this.purchasePrice = purchasePrice;
     }
@@ -162,24 +173,25 @@ public class StorehouseRecord extends BaseEntity {
     @Override
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
-            .append("id", getId())
-            .append("storehouseId", getStorehouseId())
-            .append("productId", getProductId())
-            .append("productName", getProductName())
-            .append("productUnit", getProductUnit())
-            .append("type", getType())
-            .append("storageOrderId", getStorageOrderId())
-            .append("storageOrderCode", getStorageOrderCode())
-            .append("outboundOrderId", getOutboundOrderId())
-            .append("outboundOrderCode", getOutboundOrderCode())
-            .append("purchasePrice", getPurchasePrice())
-            .append("salePrice", getSalePrice())
-            .append("remark", getRemark())
-            .append("delFlag", getDelFlag())
-            .append("createBy", getCreateBy())
-            .append("createTime", getCreateTime())
-            .append("updateBy", getUpdateBy())
-            .append("updateTime", getUpdateTime())
-            .toString();
+                .append("id", getId())
+                .append("storehouseId", getStorehouseId())
+                .append("productId", getProductId())
+                .append("productName", getProductName())
+                .append("productUnit", getProductUnit())
+                .append("type", getType())
+                .append("storageOrderId", getStorageOrderId())
+                .append("storageOrderCode", getStorageOrderCode())
+                .append("outboundOrderId", getOutboundOrderId())
+                .append("outboundOrderCode", getOutboundOrderCode())
+                .append("productCount", getProductCount())
+                .append("purchasePrice", getPurchasePrice())
+                .append("salePrice", getSalePrice())
+                .append("remark", getRemark())
+                .append("delFlag", getDelFlag())
+                .append("createBy", getCreateBy())
+                .append("createTime", getCreateTime())
+                .append("updateBy", getUpdateBy())
+                .append("updateTime", getUpdateTime())
+                .toString();
     }
 }

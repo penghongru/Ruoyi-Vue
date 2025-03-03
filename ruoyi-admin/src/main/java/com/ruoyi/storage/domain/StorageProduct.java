@@ -1,0 +1,149 @@
+package com.ruoyi.storage.domain;
+
+import org.apache.commons.lang3.builder.ToStringBuilder;
+import org.apache.commons.lang3.builder.ToStringStyle;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import com.ruoyi.common.annotation.Excel;
+import com.ruoyi.common.core.domain.BaseEntity;
+
+/**
+ * 入库商品对象 jyh_storage_product
+ * 
+ * @author hongru
+ * @date 2025-03-04
+ */
+@ApiModel(value = "入库商品")
+public class StorageProduct extends BaseEntity {
+    private static final long serialVersionUID = 1L;
+
+    @ApiModelProperty(value = "编号")
+    private Long id;
+
+    @Excel(name = "入库单编号")
+    @ApiModelProperty(value = "入库单编号")
+    private Long storageOrderId;
+
+    @Excel(name = "入库单编码")
+    @ApiModelProperty(value = "入库单编码")
+    private String storageOrderCode;
+
+    @Excel(name = "商品编号")
+    @ApiModelProperty(value = "商品编号")
+    private Long productId;
+
+    @Excel(name = "商品名称")
+    @ApiModelProperty(value = "商品名称")
+    private String productName;
+
+    @Excel(name = "商品单位")
+    @ApiModelProperty(value = "商品单位")
+    private String productUnit;
+
+    @Excel(name = "采购价格")
+    @ApiModelProperty(value = "采购价格")
+    private Double purchasePrice;
+
+    @Excel(name = "销售价格")
+    @ApiModelProperty(value = "销售价格")
+    private Double salePrice;
+
+    @Excel(name = "商品数量")
+    @ApiModelProperty(value = "商品数量")
+    private Double productCount;
+
+    @ApiModelProperty(value = "删除标志（0代表存在 2代表删除）")
+    private String delFlag;
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public Long getId() {
+        return id;
+    }
+    public void setStorageOrderId(Long storageOrderId) {
+        this.storageOrderId = storageOrderId;
+    }
+
+    public Long getStorageOrderId() {
+        return storageOrderId;
+    }
+    public void setStorageOrderCode(String storageOrderCode) {
+        this.storageOrderCode = storageOrderCode;
+    }
+
+    public String getStorageOrderCode() {
+        return storageOrderCode;
+    }
+    public void setProductId(Long productId) {
+        this.productId = productId;
+    }
+
+    public Long getProductId() {
+        return productId;
+    }
+    public void setProductName(String productName) {
+        this.productName = productName;
+    }
+
+    public String getProductName() {
+        return productName;
+    }
+    public void setProductUnit(String productUnit) {
+        this.productUnit = productUnit;
+    }
+
+    public String getProductUnit() {
+        return productUnit;
+    }
+    public void setPurchasePrice(Double purchasePrice) {
+        this.purchasePrice = purchasePrice;
+    }
+
+    public Double getPurchasePrice() {
+        return purchasePrice;
+    }
+    public void setSalePrice(Double salePrice) {
+        this.salePrice = salePrice;
+    }
+
+    public Double getSalePrice() {
+        return salePrice;
+    }
+    public void setProductCount(Double productCount) {
+        this.productCount = productCount;
+    }
+
+    public Double getProductCount() {
+        return productCount;
+    }
+    public void setDelFlag(String delFlag) {
+        this.delFlag = delFlag;
+    }
+
+    public String getDelFlag() {
+        return delFlag;
+    }
+
+    @Override
+    public String toString() {
+        return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
+            .append("id", getId())
+            .append("storageOrderId", getStorageOrderId())
+            .append("storageOrderCode", getStorageOrderCode())
+            .append("productId", getProductId())
+            .append("productName", getProductName())
+            .append("productUnit", getProductUnit())
+            .append("purchasePrice", getPurchasePrice())
+            .append("salePrice", getSalePrice())
+            .append("productCount", getProductCount())
+            .append("remark", getRemark())
+            .append("delFlag", getDelFlag())
+            .append("createBy", getCreateBy())
+            .append("createTime", getCreateTime())
+            .append("updateBy", getUpdateBy())
+            .append("updateTime", getUpdateTime())
+            .toString();
+    }
+}
