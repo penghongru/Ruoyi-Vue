@@ -1,3 +1,66 @@
+drop table if exists jyh_outbound_order;
+create table jyh_outbound_order
+(
+    id                  bigint(20)  not null auto_increment comment '编号',
+    storehouse_id       bigint(20)  not null comment '仓库编号',
+    code                varchar(64) not null comment '出库单编码',
+    outbound_date       datetime comment '出库日期',
+    purchase_order_id   bigint(20) comment '采购单编号',
+    outbound_order_code varchar(64) comment '采购单编码',
+    sales_order_id      bigint(20) comment '销售单编号',
+    sales_order_code    varchar(64) comment '销售单编码',
+    status              varchar(64) comment '出库单状态',
+    remark              varchar(255) comment '备注',
+    del_flag            char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by           varchar(64) default '' comment '创建者',
+    create_time         datetime    default current_timestamp comment '创建时间',
+    update_by           varchar(64) default '' comment '更新者',
+    update_time         datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '出库单表';
+
+drop table if exists jyh_outbound_container;
+create table jyh_outbound_container
+(
+    id                  bigint(20)  not null auto_increment comment '编号',
+    outbound_order_id   bigint(20)  not null comment '出库单编号',
+    outbound_order_code varchar(64) comment '出库单编码',
+    container_id        bigint(20)  not null comment '集装箱编号',
+    container_code      varchar(64) not null comment '集装箱编码',
+    remark              varchar(255) comment '备注',
+    del_flag            char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by           varchar(64) default '' comment '创建者',
+    create_time         datetime    default current_timestamp comment '创建时间',
+    update_by           varchar(64) default '' comment '更新者',
+    update_time         datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '出库集装箱表';
+
+drop table if exists jyh_outbound_product;
+create table jyh_outbound_product
+(
+    id                  bigint(20)  not null auto_increment comment '编号',
+    outbound_order_id   bigint(20)  not null comment '出库单编号',
+    outbound_order_code varchar(64) comment '出库单编码',
+    pick_record_id      bigint(20)  not null comment '出库商品来源编号',
+    product_id          bigint(20)  not null comment '商品编号',
+    product_name        varchar(64) not null comment '商品名称',
+    product_unit        varchar(64) comment '商品单位',
+    purchase_price      double comment '采购价格',
+    sale_price          double comment '销售价格',
+    product_count       double comment '商品数量',
+    remark              varchar(255) comment '备注',
+    del_flag            char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by           varchar(64) default '' comment '创建者',
+    create_time         datetime    default current_timestamp comment '创建时间',
+    update_by           varchar(64) default '' comment '更新者',
+    update_time         datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '出库商品表';
+
 drop table if exists jyh_storage_order;
 create table jyh_storage_order
 (

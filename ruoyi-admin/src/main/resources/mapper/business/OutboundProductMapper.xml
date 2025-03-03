@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.storage.mapper.OutboundProductMapper">
+    
+    <resultMap type="OutboundProduct" id="OutboundProductResult">
+        <result property="id"    column="id"    />
+        <result property="outboundOrderId"    column="outbound_order_id"    />
+        <result property="outboundOrderCode"    column="outbound_order_code"    />
+        <result property="pickRecordId"    column="pick_record_id"    />
+        <result property="productId"    column="product_id"    />
+        <result property="productName"    column="product_name"    />
+        <result property="productUnit"    column="product_unit"    />
+        <result property="purchasePrice"    column="purchase_price"    />
+        <result property="salePrice"    column="sale_price"    />
+        <result property="productCount"    column="product_count"    />
+        <result property="remark"    column="remark"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectOutboundProductVo">
+        select id, outbound_order_id, outbound_order_code, pick_record_id, product_id, product_name, product_unit, purchase_price, sale_price, product_count, remark, del_flag, create_by, create_time, update_by, update_time from jyh_outbound_product
+    </sql>
+
+    <select id="selectOutboundProductList" parameterType="OutboundProduct" resultMap="OutboundProductResult">
+        <include refid="selectOutboundProductVo"/>
+        <where>  
+            <if test="outboundOrderId != null "> and outbound_order_id = #{outboundOrderId}</if>
+            <if test="outboundOrderCode != null  and outboundOrderCode != ''"> and outbound_order_code like concat('%', #{outboundOrderCode}, '%')</if>
+            <if test="pickRecordId != null "> and pick_record_id = #{pickRecordId}</if>
+            <if test="productId != null "> and product_id = #{productId}</if>
+            <if test="productName != null  and productName != ''"> and product_name like concat('%', #{productName}, '%')</if>
+            <if test="productUnit != null  and productUnit != ''"> and product_unit = #{productUnit}</if>
+            <if test="purchasePrice != null "> and purchase_price = #{purchasePrice}</if>
+            <if test="salePrice != null "> and sale_price = #{salePrice}</if>
+            <if test="productCount != null "> and product_count = #{productCount}</if>
+        </where>
+    </select>
+    
+    <select id="selectOutboundProductById" parameterType="Long" resultMap="OutboundProductResult">
+        <include refid="selectOutboundProductVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertOutboundProduct" parameterType="OutboundProduct" useGeneratedKeys="true" keyProperty="id">
+        insert into jyh_outbound_product
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="outboundOrderId != null">outbound_order_id,</if>
+            <if test="outboundOrderCode != null">outbound_order_code,</if>
+            <if test="pickRecordId != null">pick_record_id,</if>
+            <if test="productId != null">product_id,</if>
+            <if test="productName != null and productName != ''">product_name,</if>
+            <if test="productUnit != null">product_unit,</if>
+            <if test="purchasePrice != null">purchase_price,</if>
+            <if test="salePrice != null">sale_price,</if>
+            <if test="productCount != null">product_count,</if>
+            <if test="remark != null">remark,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="outboundOrderId != null">#{outboundOrderId},</if>
+            <if test="outboundOrderCode != null">#{outboundOrderCode},</if>
+            <if test="pickRecordId != null">#{pickRecordId},</if>
+            <if test="productId != null">#{productId},</if>
+            <if test="productName != null and productName != ''">#{productName},</if>
+            <if test="productUnit != null">#{productUnit},</if>
+            <if test="purchasePrice != null">#{purchasePrice},</if>
+            <if test="salePrice != null">#{salePrice},</if>
+            <if test="productCount != null">#{productCount},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateOutboundProduct" parameterType="OutboundProduct">
+        update jyh_outbound_product
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="outboundOrderId != null">outbound_order_id = #{outboundOrderId},</if>
+            <if test="outboundOrderCode != null">outbound_order_code = #{outboundOrderCode},</if>
+            <if test="pickRecordId != null">pick_record_id = #{pickRecordId},</if>
+            <if test="productId != null">product_id = #{productId},</if>
+            <if test="productName != null and productName != ''">product_name = #{productName},</if>
+            <if test="productUnit != null">product_unit = #{productUnit},</if>
+            <if test="purchasePrice != null">purchase_price = #{purchasePrice},</if>
+            <if test="salePrice != null">sale_price = #{salePrice},</if>
+            <if test="productCount != null">product_count = #{productCount},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteOutboundProductById" parameterType="Long">
+        delete from jyh_outbound_product where id = #{id}
+    </delete>
+
+    <delete id="deleteOutboundProductByIds" parameterType="String">
+        delete from jyh_outbound_product where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
