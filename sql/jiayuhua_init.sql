@@ -17,6 +17,49 @@ create table jyh_container_product
 ) engine = innodb
   auto_increment = 200 comment = '集装箱商品表';
 
+drop table if exists jyh_container_pound;
+create table jyh_container_pound
+(
+    id                 bigint(20) not null auto_increment comment '集装箱商品编号',
+    container_id       bigint(20) not null comment '集装箱编号',
+    pound_date         datetime comment '称重日期',
+    pound_weight       double comment '称重重量',
+    pound_type         varchar(64) comment '称重类型',
+    pound_unit         varchar(64) comment '称重单位',
+    pound_company_id   bigint(20) comment '称重单位编号',
+    pound_company_name varchar(64) comment '称重单位名称',
+    pound_fee_info     varchar(512) comment '称重费用信息',
+    remark             varchar(255) comment '备注',
+    del_flag           char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by          varchar(64) default '' comment '创建者',
+    create_time        datetime    default current_timestamp comment '创建时间',
+    update_by          varchar(64) default '' comment '更新者',
+    update_time        datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '集装箱称重表';
+
+drop table if exists jyh_container_quality;
+create table jyh_container_quality
+(
+    id                   bigint(20) not null auto_increment comment '集装箱商品编号',
+    container_id         bigint(20) not null comment '集装箱编号',
+    quality_date         datetime comment '质检日期',
+    quality_type         varchar(64) comment '质检类型',
+    quality_fee_info     varchar(512) comment '质检费用信息',
+    quality_company_id   bigint(20) comment '质检单位编号',
+    quality_company_name varchar(64) comment '质检单位名称',
+    quality_result       varchar(512) comment '质检结果',
+    remark               varchar(255) comment '备注',
+    del_flag             char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by            varchar(64) default '' comment '创建者',
+    create_time          datetime    default current_timestamp comment '创建时间',
+    update_by            varchar(64) default '' comment '更新者',
+    update_time          datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '集装箱质检表';
+
 drop table if exists jyh_container;
 create table jyh_container
 (

@@ -1,6 +1,7 @@
 package com.ruoyi.transport.service;
 
 import com.ruoyi.transport.domain.Container;
+import com.ruoyi.transport.domain.wrapper.ContainerWrapper;
 
 import java.util.List;
 
@@ -11,13 +12,15 @@ import java.util.List;
  * @date 2025-03-02
  */
 public interface IContainerService {
+    ContainerWrapper wrapper(Container container);
+
     /**
      * 查询集装箱
      * 
      * @param id 集装箱主键
      * @return 集装箱
      */
-    Container selectContainerById(Long id);
+    ContainerWrapper selectContainerById(Long id);
 
     /**
      * 查询集装箱列表
@@ -33,7 +36,7 @@ public interface IContainerService {
      * @param container 集装箱
      * @return 结果
      */
-    int insertContainer(Container container);
+    int insertContainer(ContainerWrapper container);
 
     /**
      * 批量新增集装箱
@@ -41,7 +44,7 @@ public interface IContainerService {
      * @param containerList 集装箱集合
      * @return 结果
      */
-    int insertContainerBatch(List<Container> containerList);
+    int insertContainerBatch(List<ContainerWrapper> containerList);
 
     /**
      * 修改集装箱
@@ -49,7 +52,7 @@ public interface IContainerService {
      * @param container 集装箱
      * @return 结果
      */
-    int updateContainer(Container container);
+    int updateContainer(ContainerWrapper container);
 
     /**
      * 批量修改集装箱
@@ -57,7 +60,7 @@ public interface IContainerService {
      * @param containerList 集装箱集合
      * @return 结果
      */
-    int updateContainerBatch(List<Container> containerList);
+    int updateContainerBatch(List<ContainerWrapper> containerList);
 
     /**
      * 批量删除集装箱

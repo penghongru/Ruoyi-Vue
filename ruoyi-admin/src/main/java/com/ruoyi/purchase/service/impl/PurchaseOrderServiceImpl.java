@@ -1,5 +1,7 @@
 package com.ruoyi.purchase.service.impl;
 
+import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.common.utils.WrapperFunction;
 import com.ruoyi.purchase.domain.PurchaseOrder;
 import com.ruoyi.purchase.domain.PurchaseOrderContainer;
 import com.ruoyi.purchase.domain.PurchaseOrderFinanceContract;
@@ -10,8 +12,6 @@ import com.ruoyi.purchase.service.IPurchaseOrderContainerService;
 import com.ruoyi.purchase.service.IPurchaseOrderFinanceContractService;
 import com.ruoyi.purchase.service.IPurchaseOrderPaymentService;
 import com.ruoyi.purchase.service.IPurchaseOrderService;
-import com.ruoyi.common.utils.StreamUtil;
-import com.ruoyi.common.utils.WrapperFunction;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,6 +19,7 @@ import javax.annotation.Resource;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -41,9 +42,12 @@ public class PurchaseOrderServiceImpl implements IPurchaseOrderService {
     @Override
     public PurchaseOrderWrapper wrapper(PurchaseOrder purchaseOrder) {
         PurchaseOrderWrapper wrapper = new PurchaseOrderWrapper(purchaseOrder);
-        wrapper.setContainers(containerService.selectPurchaseOrderContainerList(new PurchaseOrderContainer(purchaseOrder.getId())));
-        wrapper.setPayments(paymentService.selectPurchaseOrderPaymentList(new PurchaseOrderPayment(purchaseOrder.getId())));
-        wrapper.setFinanceContracts(financeContractService.selectPurchaseOrderFinanceContractList(new PurchaseOrderFinanceContract(purchaseOrder.getId())));
+        Stream.of(() -> wrapper.setContainers(containerService.selectPurchaseOrderContainerList(new PurchaseOrderContainer(purchaseOrder.getId()))),
+                        () -> wrapper.setPayments(paymentService.selectPurchaseOrderPaymentList(new PurchaseOrderPayment(purchaseOrder.getId()))),
+                        (Runnable) () -> wrapper.setFinanceContracts(financeContractService.selectPurchaseOrderFinanceContractList(new PurchaseOrderFinanceContract(purchaseOrder.getId()))))
+                .parallel()
+                .peek(Runnable::run)
+                .collect(Collectors.toList());
         return wrapper;
     }
 

@@ -2,9 +2,15 @@ package com.ruoyi.transport.service.impl;
 
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.common.utils.WrapperFunction;
 import com.ruoyi.transport.domain.Container;
+import com.ruoyi.transport.domain.ContainerPound;
 import com.ruoyi.transport.domain.ContainerProduct;
+import com.ruoyi.transport.domain.ContainerQuality;
+import com.ruoyi.transport.domain.wrapper.ContainerWrapper;
 import com.ruoyi.transport.mapper.ContainerMapper;
+import com.ruoyi.transport.service.IContainerPoundService;
+import com.ruoyi.transport.service.IContainerQualityService;
 import com.ruoyi.transport.service.IContainerService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,6 +18,8 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.Resource;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * 集装箱Service业务层处理
@@ -23,6 +31,44 @@ import java.util.List;
 public class ContainerServiceImpl implements IContainerService {
     @Resource
     private ContainerMapper containerMapper;
+    @Resource
+    private IContainerPoundService containerPoundService;
+    @Resource
+    private IContainerQualityService containerQualityService;
+
+    @Override
+    public ContainerWrapper wrapper(Container container) {
+        ContainerWrapper wrapper = new ContainerWrapper(container);
+        Stream.of(() -> {
+                    ContainerPound query = new ContainerPound();
+                    query.setContainerId(container.getId());
+                    wrapper.setPounds(containerPoundService.selectContainerPoundList(query));
+                }, (Runnable) () -> {
+                    ContainerQuality query = new ContainerQuality();
+                    query.setContainerId(container.getId());
+                    wrapper.setQualities(containerQualityService.selectContainerQualityList(query));
+                })
+                .parallel()
+                .peek(Runnable::run)
+                .collect(Collectors.toList());
+        return wrapper;
+    }
+
+
+    @Transactional
+    public int addRel(ContainerWrapper wrapper, WrapperFunction<ContainerWrapper> function) {
+        int result = function.apply(wrapper);
+        containerPoundService.insertContainerPoundBatch(wrapper.getPounds());
+        containerQualityService.insertContainerQualityBatch(wrapper.getQualities());
+        return result;
+    }
+
+    @Transactional
+    public void deleteRel(Long containerId) {
+        containerQualityService.deleteContainerQualityByIContainerId(containerId);
+        containerPoundService.deleteContainerPoundByContainerId(containerId);
+    }
+
 
     /**
      * 查询集装箱
@@ -31,8 +77,8 @@ public class ContainerServiceImpl implements IContainerService {
      * @return 集装箱
      */
     @Override
-    public Container selectContainerById(Long id) {
-        return containerMapper.selectContainerById(id);
+    public ContainerWrapper selectContainerById(Long id) {
+        return wrapper(containerMapper.selectContainerById(id));
     }
 
     /**
@@ -54,15 +100,17 @@ public class ContainerServiceImpl implements IContainerService {
      */
     @Transactional
     @Override
-    public int insertContainer(Container container) {
-        int rows = containerMapper.insertContainer(container);
-        insertContainerProduct(container);
-        return rows;
+    public int insertContainer(ContainerWrapper container) {
+        return addRel(container, (wrapper) -> {
+            int rows = containerMapper.insertContainer(container);
+            insertContainerProduct(container);
+            return rows;
+        });
     }
 
     @Transactional
     @Override
-    public int insertContainerBatch(List<Container> containerList) {
+    public int insertContainerBatch(List<ContainerWrapper> containerList) {
         return StreamUtil.of(containerList)
                 .mapToInt(this::insertContainer)
                 .sum();
@@ -76,15 +124,17 @@ public class ContainerServiceImpl implements IContainerService {
      */
     @Transactional
     @Override
-    public int updateContainer(Container container) {
-        containerMapper.deleteContainerProductByContainerId(container.getId());
-        insertContainerProduct(container);
-        return containerMapper.updateContainer(container);
+    public int updateContainer(ContainerWrapper container) {
+        return addRel(container, (wrapper) -> {
+            containerMapper.deleteContainerProductByContainerId(container.getId());
+            insertContainerProduct(container);
+            return containerMapper.updateContainer(container);
+        });
     }
 
     @Transactional
     @Override
-    public int updateContainerBatch(List<Container> containerList) {
+    public int updateContainerBatch(List<ContainerWrapper> containerList) {
         return StreamUtil.of(containerList)
                 .mapToInt(this::updateContainer)
                 .sum();
@@ -99,6 +149,7 @@ public class ContainerServiceImpl implements IContainerService {
     @Transactional
     @Override
     public int deleteContainerByIds(Long[] ids) {
+        Stream.of(ids).forEach(this::deleteRel);
         containerMapper.deleteContainerProductByContainerIds(ids);
         return containerMapper.deleteContainerByIds(ids);
     }
@@ -112,6 +163,7 @@ public class ContainerServiceImpl implements IContainerService {
     @Transactional
     @Override
     public int deleteContainerById(Long id) {
+        deleteRel(id);
         containerMapper.deleteContainerProductByContainerId(id);
         return containerMapper.deleteContainerById(id);
     }

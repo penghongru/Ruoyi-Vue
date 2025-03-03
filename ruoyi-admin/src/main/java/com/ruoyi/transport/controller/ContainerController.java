@@ -9,6 +9,7 @@ import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.transport.domain.Container;
+import com.ruoyi.transport.domain.wrapper.ContainerWrapper;
 import com.ruoyi.transport.service.IContainerService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -63,7 +64,7 @@ public class ContainerController extends BaseController {
     @PreAuthorize("@ss.hasPermi('business:container:add')")
     @Log(title = "集装箱", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@RequestBody Container container) {
+    public AjaxResult add(@RequestBody ContainerWrapper container) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
         container.setCreateBy(username);
@@ -77,7 +78,7 @@ public class ContainerController extends BaseController {
     @PreAuthorize("@ss.hasPermi('business:container:add')")
     @Log(title = "集装箱", businessType = BusinessType.INSERT)
     @PostMapping("/batch")
-    public AjaxResult addBatch(@RequestBody List<Container> containerList) {
+    public AjaxResult addBatch(@RequestBody List<ContainerWrapper> containerList) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
         StreamUtil.of(containerList).forEach(container -> {
@@ -93,7 +94,7 @@ public class ContainerController extends BaseController {
     @PreAuthorize("@ss.hasPermi('business:container:edit')")
     @Log(title = "集装箱", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@RequestBody Container container) {
+    public AjaxResult edit(@RequestBody ContainerWrapper container) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
         container.setUpdateBy(username);
@@ -105,7 +106,7 @@ public class ContainerController extends BaseController {
     @PreAuthorize("@ss.hasPermi('business:container:edit')")
     @Log(title = "集装箱", businessType = BusinessType.UPDATE)
     @PutMapping("/batch")
-    public AjaxResult editBatch(@RequestBody List<Container> containerList) {
+    public AjaxResult editBatch(@RequestBody List<ContainerWrapper> containerList) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
         StreamUtil.of(containerList).forEach(container -> {
