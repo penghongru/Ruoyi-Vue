@@ -312,19 +312,25 @@ create table jyh_storehouse
 drop table if exists jyh_storehouse_contract;
 create table jyh_storehouse_contract
 (
-    id           bigint(20) not null auto_increment comment '编号',
-    finance_id   bigint(20) not null comment '仓库编号',
-    finance_name varchar(64) comment '仓库名称',
-    code         varchar(64) comment '协议编码',
-    start_time   datetime comment '协议有效期开始时间',
-    end_time     datetime comment '协议有效期结束时间',
-    fee_info     varchar(512) comment '收费标准',
-    remark       varchar(255) comment '备注',
-    del_flag     char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
-    create_by    varchar(64) default '' comment '创建者',
-    create_time  datetime    default current_timestamp comment '创建时间',
-    update_by    varchar(64) default '' comment '更新者',
-    update_time  datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    id              bigint(20) not null auto_increment comment '编号',
+    storehouse_id   bigint(20) not null comment '仓库编号',
+    storehouse_name varchar(64) comment '仓库名称',
+    code            varchar(64) comment '协议编码',
+    start_time      datetime comment '协议有效期开始时间',
+    end_time        datetime comment '协议有效期结束时间',
+    available       varchar(64) comment '协议是否过期',
+    contract_type   varchar(64) comment '合作形式',
+    capacity        varchar(64) comment '容量',
+    appendix        text comment '附件',
+    location        varchar(128) comment '位置',
+    is_arrive_port  varchar(64) comment '是否包到港',
+    fee_info        varchar(512) comment '收费标准',
+    remark          varchar(255) comment '备注',
+    del_flag        char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by       varchar(64) default '' comment '创建者',
+    create_time     datetime    default current_timestamp comment '创建时间',
+    update_by       varchar(64) default '' comment '更新者',
+    update_time     datetime    default current_timestamp on update current_timestamp comment '更新时间',
     primary key (id)
 ) engine = innodb
   auto_increment = 200 comment = '仓库协议表';
