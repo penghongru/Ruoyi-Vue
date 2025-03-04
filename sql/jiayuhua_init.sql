@@ -1,5 +1,3 @@
-
-
 drop table if exists jyh_product;
 create table jyh_product
 (
@@ -78,8 +76,8 @@ create table jyh_storehouse_contract
 ) engine = innodb
   auto_increment = 200 comment = '仓库协议表';
 
-drop table if exists jyh_south_land_transport;
-create table jyh_south_land_transport
+drop table if exists jyh_south_logistics;
+create table jyh_south_logistics
 (
     id                    bigint(20)  not null auto_increment comment '南方物流公司编号',
     code                  varchar(64) not null comment '南方物流公司编码',
@@ -296,12 +294,12 @@ create table jyh_common_partner_contract
 ) engine = innodb
   auto_increment = 200 comment = '其他合作商协议表';
 
-drop table if exists jyh_north_land_transport;
-create table jyh_north_land_transport
+drop table if exists jyh_north_logistics;
+create table jyh_north_logistics
 (
-    id                    bigint(20)  not null auto_increment comment '北方运输车队编号',
-    code                  varchar(64) not null comment '北方运输车队编码',
-    name                  varchar(64) not null comment '北方运输车队名称',
+    id                    bigint(20)  not null auto_increment comment '北方物流公司编号',
+    code                  varchar(64) not null comment '北方物流公司编码',
+    name                  varchar(64) not null comment '北方物流公司名称',
     business_charger      varchar(64) comment '业务联系人',
     business_phone        varchar(64) comment '业务联系电话',
     entrust_expire_time   datetime comment '委托到期时间',
@@ -332,10 +330,10 @@ create table jyh_north_land_transport
     update_time           datetime    default current_timestamp on update current_timestamp comment '更新时间',
     primary key (id)
 ) engine = innodb
-  auto_increment = 200 comment = '北方运输车队表';
+  auto_increment = 200 comment = '北方物流公司表';
 
-drop table if exists jyh_sea_transport;
-create table jyh_sea_transport
+drop table if exists jyh_ship_company;
+create table jyh_ship_company
 (
     id                    bigint(20)  not null auto_increment comment '海运公司编号',
     code                  varchar(64) not null comment '海运公司编码',
@@ -369,24 +367,26 @@ create table jyh_sea_transport
 ) engine = innodb
   auto_increment = 200 comment = '海运公司表';
 
-drop table if exists jyh_sea_transport_fee;
-create table jyh_sea_transport_fee
+drop table if exists jyh_ship_company_fee;
+create table jyh_ship_company_fee
 (
-    id               bigint(20) not null auto_increment comment '费用编号',
-    sea_transport_id bigint(20) comment '海运公司编号',
-    port_name        varchar(64) comment '港口名称',
-    charge_fee       varchar(64) comment '港杂费',
-    bill_fee         varchar(64) comment '打单费',
-    extra_1_fee      varchar(64) comment '附加费1',
-    extra_2_fee      varchar(64) comment '附加费2',
-    extra_3_fee      varchar(64) comment '附加费3',
-    extra_4_fee      varchar(64) comment '附加费4',
-    remark           varchar(255) comment '备注',
-    del_flag         char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
-    create_by        varchar(64) default '' comment '创建者',
-    create_time      datetime    default current_timestamp comment '创建时间',
-    update_by        varchar(64) default '' comment '更新者',
-    update_time      datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    id              bigint(20) not null auto_increment comment '费用编号',
+    ship_company_id bigint(20) comment '海运公司编号',
+    ship_company_name varchar(64) comment '海运公司名称',
+    port_id         bigint(20) comment '港口编号',
+    port_name       varchar(64) comment '港口名称',
+    charge_fee      varchar(64) comment '港杂费',
+    bill_fee        varchar(64) comment '打单费',
+    extra_1_fee     varchar(64) comment '附加费1',
+    extra_2_fee     varchar(64) comment '附加费2',
+    extra_3_fee     varchar(64) comment '附加费3',
+    extra_4_fee     varchar(64) comment '附加费4',
+    remark          varchar(255) comment '备注',
+    del_flag        char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by       varchar(64) default '' comment '创建者',
+    create_time     datetime    default current_timestamp comment '创建时间',
+    update_by       varchar(64) default '' comment '更新者',
+    update_time     datetime    default current_timestamp on update current_timestamp comment '更新时间',
     primary key (id)
 ) engine = innodb
   auto_increment = 200 comment = '海运公司启运港固定费用表';

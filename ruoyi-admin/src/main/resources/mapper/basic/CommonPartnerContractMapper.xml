@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.basic.mapper.CommonPartnerContractMapper">
+    
+    <resultMap type="CommonPartnerContract" id="CommonPartnerContractResult">
+        <result property="id"    column="id"    />
+        <result property="partnerId"    column="partner_id"    />
+        <result property="partnerName"    column="partner_name"    />
+        <result property="code"    column="code"    />
+        <result property="availableTime"    column="available_time"    />
+        <result property="businessType"    column="business_type"    />
+        <result property="feeInfo"    column="fee_info"    />
+        <result property="portId"    column="port_id"    />
+        <result property="portName"    column="port_name"    />
+        <result property="remark"    column="remark"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectCommonPartnerContractVo">
+        select id, partner_id, partner_name, code, available_time, business_type, fee_info, port_id, port_name, remark, del_flag, create_by, create_time, update_by, update_time from jyh_common_partner_contract
+    </sql>
+
+    <select id="selectCommonPartnerContractList" parameterType="CommonPartnerContract" resultMap="CommonPartnerContractResult">
+        <include refid="selectCommonPartnerContractVo"/>
+        <where>  
+            <if test="partnerId != null "> and partner_id = #{partnerId}</if>
+            <if test="partnerName != null  and partnerName != ''"> and partner_name like concat('%', #{partnerName}, '%')</if>
+            <if test="code != null  and code != ''"> and code like concat('%', #{code}, '%')</if>
+            <if test="params.beginAvailableTime != null and params.beginAvailableTime != '' and params.endAvailableTime != null and params.endAvailableTime != ''"> and available_time between #{params.beginAvailableTime} and #{params.endAvailableTime}</if>
+            <if test="businessType != null  and businessType != ''"> and business_type like concat('%', #{businessType}, '%')</if>
+            <if test="feeInfo != null  and feeInfo != ''"> and fee_info = #{feeInfo}</if>
+            <if test="portId != null "> and port_id = #{portId}</if>
+            <if test="portName != null  and portName != ''"> and port_name like concat('%', #{portName}, '%')</if>
+        </where>
+    </select>
+    
+    <select id="selectCommonPartnerContractById" parameterType="Long" resultMap="CommonPartnerContractResult">
+        <include refid="selectCommonPartnerContractVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertCommonPartnerContract" parameterType="CommonPartnerContract" useGeneratedKeys="true" keyProperty="id">
+        insert into jyh_common_partner_contract
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="partnerId != null">partner_id,</if>
+            <if test="partnerName != null">partner_name,</if>
+            <if test="code != null">code,</if>
+            <if test="availableTime != null">available_time,</if>
+            <if test="businessType != null">business_type,</if>
+            <if test="feeInfo != null">fee_info,</if>
+            <if test="portId != null">port_id,</if>
+            <if test="portName != null">port_name,</if>
+            <if test="remark != null">remark,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="partnerId != null">#{partnerId},</if>
+            <if test="partnerName != null">#{partnerName},</if>
+            <if test="code != null">#{code},</if>
+            <if test="availableTime != null">#{availableTime},</if>
+            <if test="businessType != null">#{businessType},</if>
+            <if test="feeInfo != null">#{feeInfo},</if>
+            <if test="portId != null">#{portId},</if>
+            <if test="portName != null">#{portName},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateCommonPartnerContract" parameterType="CommonPartnerContract">
+        update jyh_common_partner_contract
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="partnerId != null">partner_id = #{partnerId},</if>
+            <if test="partnerName != null">partner_name = #{partnerName},</if>
+            <if test="code != null">code = #{code},</if>
+            <if test="availableTime != null">available_time = #{availableTime},</if>
+            <if test="businessType != null">business_type = #{businessType},</if>
+            <if test="feeInfo != null">fee_info = #{feeInfo},</if>
+            <if test="portId != null">port_id = #{portId},</if>
+            <if test="portName != null">port_name = #{portName},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteCommonPartnerContractById" parameterType="Long">
+        delete from jyh_common_partner_contract where id = #{id}
+    </delete>
+
+    <delete id="deleteCommonPartnerContractByIds" parameterType="String">
+        delete from jyh_common_partner_contract where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

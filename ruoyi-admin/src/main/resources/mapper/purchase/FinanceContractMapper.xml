@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.purchase.mapper.FinanceContractMapper">
+    
+    <resultMap type="FinanceContract" id="FinanceContractResult">
+        <result property="id"    column="id"    />
+        <result property="financeId"    column="finance_id"    />
+        <result property="financeName"    column="finance_name"    />
+        <result property="code"    column="code"    />
+        <result property="startTime"    column="start_time"    />
+        <result property="endTime"    column="end_time"    />
+        <result property="feeInfo"    column="fee_info"    />
+        <result property="planCount"    column="plan_count"    />
+        <result property="remark"    column="remark"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectFinanceContractVo">
+        select id, finance_id, finance_name, code, start_time, end_time, fee_info, plan_count, remark, del_flag, create_by, create_time, update_by, update_time from jyh_finance_contract
+    </sql>
+
+    <select id="selectFinanceContractList" parameterType="FinanceContract" resultMap="FinanceContractResult">
+        <include refid="selectFinanceContractVo"/>
+        <where>  
+            <if test="financeId != null "> and finance_id = #{financeId}</if>
+            <if test="financeName != null  and financeName != ''"> and finance_name like concat('%', #{financeName}, '%')</if>
+            <if test="code != null  and code != ''"> and code like concat('%', #{code}, '%')</if>
+            <if test="params.beginStartTime != null and params.beginStartTime != '' and params.endStartTime != null and params.endStartTime != ''"> and start_time between #{params.beginStartTime} and #{params.endStartTime}</if>
+            <if test="params.beginEndTime != null and params.beginEndTime != '' and params.endEndTime != null and params.endEndTime != ''"> and end_time between #{params.beginEndTime} and #{params.endEndTime}</if>
+            <if test="feeInfo != null  and feeInfo != ''"> and fee_info = #{feeInfo}</if>
+            <if test="planCount != null  and planCount != ''"> and plan_count = #{planCount}</if>
+        </where>
+    </select>
+    
+    <select id="selectFinanceContractById" parameterType="Long" resultMap="FinanceContractResult">
+        <include refid="selectFinanceContractVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertFinanceContract" parameterType="FinanceContract" useGeneratedKeys="true" keyProperty="id">
+        insert into jyh_finance_contract
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="financeId != null">finance_id,</if>
+            <if test="financeName != null">finance_name,</if>
+            <if test="code != null">code,</if>
+            <if test="startTime != null">start_time,</if>
+            <if test="endTime != null">end_time,</if>
+            <if test="feeInfo != null">fee_info,</if>
+            <if test="planCount != null">plan_count,</if>
+            <if test="remark != null">remark,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="financeId != null">#{financeId},</if>
+            <if test="financeName != null">#{financeName},</if>
+            <if test="code != null">#{code},</if>
+            <if test="startTime != null">#{startTime},</if>
+            <if test="endTime != null">#{endTime},</if>
+            <if test="feeInfo != null">#{feeInfo},</if>
+            <if test="planCount != null">#{planCount},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateFinanceContract" parameterType="FinanceContract">
+        update jyh_finance_contract
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="financeId != null">finance_id = #{financeId},</if>
+            <if test="financeName != null">finance_name = #{financeName},</if>
+            <if test="code != null">code = #{code},</if>
+            <if test="startTime != null">start_time = #{startTime},</if>
+            <if test="endTime != null">end_time = #{endTime},</if>
+            <if test="feeInfo != null">fee_info = #{feeInfo},</if>
+            <if test="planCount != null">plan_count = #{planCount},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteFinanceContractById" parameterType="Long">
+        delete from jyh_finance_contract where id = #{id}
+    </delete>
+
+    <delete id="deleteFinanceContractByIds" parameterType="String">
+        delete from jyh_finance_contract where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
