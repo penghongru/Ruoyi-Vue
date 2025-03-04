@@ -41,7 +41,8 @@ export function generateImages (flag, printType, data, waste, enterprise, user) 
     }
     uploadInfo = JSON.parse(data.uploadInfo)
   }
-  console.log(data);
+  console.log(' - data ', data);
+  console.log(' - uploadInfo ', uploadInfo);
 
   const canvas = document.createElement('canvas');
   const qrCanvas = document.createElement('canvas');
@@ -88,6 +89,9 @@ export function generateImages (flag, printType, data, waste, enterprise, user) 
   }
   if (uploadInfo.data && uploadInfo.data.qrCode) {
     qrCode = uploadInfo.data.qrCode
+  }
+  if (uploadInfo.wlerEwmwb) {
+    qrCode = uploadInfo.wlerEwmwb
   }
 
   console.log(qrCode)
@@ -140,6 +144,9 @@ export function generateImages (flag, printType, data, waste, enterprise, user) 
   }
   if (uploadInfo.info && uploadInfo.info.szsbm) {
     numberNs = uploadInfo.info.szsbm
+  }
+  if (uploadInfo.wlerNumberCode) {
+    numberNs = uploadInfo.wlerNumberCode
   }
 
 
