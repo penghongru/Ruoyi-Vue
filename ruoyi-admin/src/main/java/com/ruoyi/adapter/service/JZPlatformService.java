@@ -72,6 +72,9 @@ public class JZPlatformService {
     public Object printLabel(WarehouseRecord data) {
         JSONObject jsonObject = JSONObject.parseObject(data.getUploadInfo());
         Map uploadInfo = jsonObject.getJSONObject("data");
+        if (uploadInfo == null) {
+            throw new ServiceException(data.getUploadInfo());
+        }
         TreeMap<String, Object> body = new TreeMap<>();
         Waste waste = wasteService.selectWasteById(data.getWasteId());
         if (waste == null) {
