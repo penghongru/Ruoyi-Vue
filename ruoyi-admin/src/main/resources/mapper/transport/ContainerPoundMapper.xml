@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.transport.mapper.ContainerPoundMapper">
+    
+    <resultMap type="ContainerPound" id="ContainerPoundResult">
+        <result property="id"    column="id"    />
+        <result property="containerCodes"    column="container_codes"    />
+        <result property="poundDate"    column="pound_date"    />
+        <result property="poundType"    column="pound_type"    />
+        <result property="poundWeight"    column="pound_weight"    />
+        <result property="poundPerson"    column="pound_person"    />
+        <result property="poundCompanyId"    column="pound_company_id"    />
+        <result property="poundCompanyName"    column="pound_company_name"    />
+        <result property="remark"    column="remark"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectContainerPoundVo">
+        select id, container_codes, pound_date, pound_type, pound_weight, pound_person, pound_company_id, pound_company_name, remark, del_flag, create_by, create_time, update_by, update_time from jyh_container_pound
+    </sql>
+
+    <select id="selectContainerPoundList" parameterType="ContainerPound" resultMap="ContainerPoundResult">
+        <include refid="selectContainerPoundVo"/>
+        <where>  
+            <if test="containerCodes != null  and containerCodes != ''"> and container_codes like concat('%', #{containerCodes}, '%')</if>
+            <if test="params.beginPoundDate != null and params.beginPoundDate != '' and params.endPoundDate != null and params.endPoundDate != ''"> and pound_date between #{params.beginPoundDate} and #{params.endPoundDate}</if>
+            <if test="poundType != null  and poundType != ''"> and pound_type = #{poundType}</if>
+            <if test="poundWeight != null "> and pound_weight = #{poundWeight}</if>
+            <if test="poundPerson != null  and poundPerson != ''"> and pound_person like concat('%', #{poundPerson}, '%')</if>
+            <if test="poundCompanyId != null "> and pound_company_id = #{poundCompanyId}</if>
+            <if test="poundCompanyName != null  and poundCompanyName != ''"> and pound_company_name like concat('%', #{poundCompanyName}, '%')</if>
+        </where>
+    </select>
+    
+    <select id="selectContainerPoundById" parameterType="Long" resultMap="ContainerPoundResult">
+        <include refid="selectContainerPoundVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertContainerPound" parameterType="ContainerPound" useGeneratedKeys="true" keyProperty="id">
+        insert into jyh_container_pound
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="containerCodes != null">container_codes,</if>
+            <if test="poundDate != null">pound_date,</if>
+            <if test="poundType != null">pound_type,</if>
+            <if test="poundWeight != null">pound_weight,</if>
+            <if test="poundPerson != null">pound_person,</if>
+            <if test="poundCompanyId != null">pound_company_id,</if>
+            <if test="poundCompanyName != null">pound_company_name,</if>
+            <if test="remark != null">remark,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="containerCodes != null">#{containerCodes},</if>
+            <if test="poundDate != null">#{poundDate},</if>
+            <if test="poundType != null">#{poundType},</if>
+            <if test="poundWeight != null">#{poundWeight},</if>
+            <if test="poundPerson != null">#{poundPerson},</if>
+            <if test="poundCompanyId != null">#{poundCompanyId},</if>
+            <if test="poundCompanyName != null">#{poundCompanyName},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateContainerPound" parameterType="ContainerPound">
+        update jyh_container_pound
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="containerCodes != null">container_codes = #{containerCodes},</if>
+            <if test="poundDate != null">pound_date = #{poundDate},</if>
+            <if test="poundType != null">pound_type = #{poundType},</if>
+            <if test="poundWeight != null">pound_weight = #{poundWeight},</if>
+            <if test="poundPerson != null">pound_person = #{poundPerson},</if>
+            <if test="poundCompanyId != null">pound_company_id = #{poundCompanyId},</if>
+            <if test="poundCompanyName != null">pound_company_name = #{poundCompanyName},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteContainerPoundById" parameterType="Long">
+        delete from jyh_container_pound where id = #{id}
+    </delete>
+
+    <delete id="deleteContainerPoundByIds" parameterType="String">
+        delete from jyh_container_pound where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

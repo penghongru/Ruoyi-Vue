@@ -1,3 +1,109 @@
+drop table if exists jyh_storage_order;
+create table jyh_storage_order
+(
+    id                   bigint(20) not null auto_increment comment '编号',
+    code                 varchar(64) comment '入库单号',
+    storehouse_id        bigint(20) comment '仓库编号',
+    storehouse_name      varchar(64) comment '仓库名称',
+    storage_date         datetime comment '入库日期',
+    purchase_order_codes varchar(512) comment '采购订单编号,逗号分隔',
+    sales_order_codes    varchar(512) comment '销售订单编号,逗号分隔',
+    land_transport_codes varchar(512) comment '陆运单号,逗号分隔',
+    sea_transport_codes  varchar(512) comment '海运单号,逗号分隔',
+    ship_company_names   varchar(512) comment '船公司名称,逗号分隔',
+    logistics_names      varchar(512) comment '物流公司名称,逗号分隔',
+    supplier_id          bigint(20) comment '供应商编号',
+    supplier_name        varchar(64) comment '供应商名称',
+    customer_id          bigint(20) comment '客户编号',
+    customer_name        varchar(64) comment '客户名称',
+    storage_type         varchar(64) comment '入库方式',
+    remark               varchar(255) comment '备注',
+    del_flag             char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by            varchar(64) default '' comment '创建者',
+    create_time          datetime    default current_timestamp comment '创建时间',
+    update_by            varchar(64) default '' comment '更新者',
+    update_time          datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '入库单表';
+
+drop table if exists jyh_storage_order_product;
+create table jyh_storage_order_product
+(
+    id                  bigint(20)  not null auto_increment comment '编号',
+    storage_order_id    bigint(20)  not null comment '入库单编号',
+    storage_order_code  varchar(64) not null comment '入库单号',
+    storehouse_id       bigint(20)  not null comment '仓库编号',
+    storehouse_name     varchar(64) not null comment '仓库名称',
+    product_id          bigint(20)  not null comment '商品编号',
+    product_name        varchar(64) not null comment '商品名称',
+    container_code      varchar(64) not null comment '集装箱号',
+    purchase_order_id   bigint(20) comment '采购订单编号',
+    purchase_order_code varchar(64) comment '采购订单号',
+    sales_order_id      bigint(20) comment '销售订单编号',
+    sales_order_code    varchar(64) comment '销售订单号',
+    supplier_id         bigint(20) comment '供应商编号',
+    supplier_name       varchar(64) comment '供应商名称',
+    customer_id         bigint(20) comment '客户编号',
+    customer_name       varchar(64) comment '客户名称',
+    count               double      default 0.0 comment '出入库数量,入库为正数，出库为负数',
+    unit                varchar(64) default '吨' comment '单位',
+    remark              varchar(255) comment '备注',
+    del_flag            char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by           varchar(64) default '' comment '创建者',
+    create_time         datetime    default current_timestamp comment '创建时间',
+    update_by           varchar(64) default '' comment '更新者',
+    update_time         datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '入库商品表';
+
+drop table if exists jyh_container_pound;
+create table jyh_container_pound
+(
+    id                 bigint(20) not null auto_increment comment '编号',
+    container_codes    varchar(512) comment '集装箱号,逗号分隔',
+    pound_date         datetime comment '称重日期',
+    pound_type         varchar(64) comment '称重类型',
+    pound_weight       double comment '称重重量',
+    pound_person       varchar(64) comment '称重人',
+    pound_company_id   bigint(20) comment '称重单位编号',
+    pound_company_name varchar(64) comment '称重单位名称',
+    remark             varchar(255) comment '备注',
+    del_flag           char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by          varchar(64) default '' comment '创建者',
+    create_time        datetime    default current_timestamp comment '创建时间',
+    update_by          varchar(64) default '' comment '更新者',
+    update_time        datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '集装箱称重表';
+
+drop table if exists jyh_container_quality;
+create table jyh_container_quality
+(
+    id                  bigint(20) not null auto_increment comment '编号',
+    container_codes     varchar(512) comment '集装箱号,逗号分隔',
+    moisture_result     varchar(64) comment '水分检测结果',
+    vomit_result        varchar(64) comment '呕吐毒素检测结果',
+    mildew_result       varchar(64) comment '霉变检测结果',
+    gibberellins_result varchar(64) comment '赤霉素毒素检测结果',
+    ext_result_info     varchar(512) comment '其他质量检测结果信息',
+    check_person        varchar(64) comment '质量检测人',
+    check_type          varchar(64) comment '质量检测类型',
+    check_company_id    bigint(20) comment '质量检测单位编号',
+    check_company_name  varchar(64) comment '质量检测单位名称',
+    check_date          datetime comment '质量检测日期',
+    remark              varchar(255) comment '备注',
+    del_flag            char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by           varchar(64) default '' comment '创建者',
+    create_time         datetime    default current_timestamp comment '创建时间',
+    update_by           varchar(64) default '' comment '更新者',
+    update_time         datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '集装箱质检表';
+
 drop table if exists jyh_purchase_order;
 create table jyh_purchase_order
 (

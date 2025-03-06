@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.storage.mapper.StorageOrderProductMapper">
+    
+    <resultMap type="StorageOrderProduct" id="StorageOrderProductResult">
+        <result property="id"    column="id"    />
+        <result property="storageOrderId"    column="storage_order_id"    />
+        <result property="storageOrderCode"    column="storage_order_code"    />
+        <result property="storehouseId"    column="storehouse_id"    />
+        <result property="storehouseName"    column="storehouse_name"    />
+        <result property="productId"    column="product_id"    />
+        <result property="productName"    column="product_name"    />
+        <result property="containerCode"    column="container_code"    />
+        <result property="purchaseOrderId"    column="purchase_order_id"    />
+        <result property="purchaseOrderCode"    column="purchase_order_code"    />
+        <result property="salesOrderId"    column="sales_order_id"    />
+        <result property="salesOrderCode"    column="sales_order_code"    />
+        <result property="supplierId"    column="supplier_id"    />
+        <result property="supplierName"    column="supplier_name"    />
+        <result property="customerId"    column="customer_id"    />
+        <result property="customerName"    column="customer_name"    />
+        <result property="count"    column="count"    />
+        <result property="unit"    column="unit"    />
+        <result property="remark"    column="remark"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectStorageOrderProductVo">
+        select id, storage_order_id, storage_order_code, storehouse_id, storehouse_name, product_id, product_name, container_code, purchase_order_id, purchase_order_code, sales_order_id, sales_order_code, supplier_id, supplier_name, customer_id, customer_name, count, unit, remark, del_flag, create_by, create_time, update_by, update_time from jyh_storage_order_product
+    </sql>
+
+    <select id="selectStorageOrderProductList" parameterType="StorageOrderProduct" resultMap="StorageOrderProductResult">
+        <include refid="selectStorageOrderProductVo"/>
+        <where>  
+            <if test="storageOrderId != null "> and storage_order_id = #{storageOrderId}</if>
+            <if test="storageOrderCode != null  and storageOrderCode != ''"> and storage_order_code like concat('%', #{storageOrderCode}, '%')</if>
+            <if test="storehouseId != null "> and storehouse_id = #{storehouseId}</if>
+            <if test="storehouseName != null  and storehouseName != ''"> and storehouse_name like concat('%', #{storehouseName}, '%')</if>
+            <if test="productId != null "> and product_id = #{productId}</if>
+            <if test="productName != null  and productName != ''"> and product_name like concat('%', #{productName}, '%')</if>
+            <if test="containerCode != null  and containerCode != ''"> and container_code like concat('%', #{containerCode}, '%')</if>
+            <if test="purchaseOrderId != null "> and purchase_order_id = #{purchaseOrderId}</if>
+            <if test="purchaseOrderCode != null  and purchaseOrderCode != ''"> and purchase_order_code like concat('%', #{purchaseOrderCode}, '%')</if>
+            <if test="salesOrderId != null "> and sales_order_id = #{salesOrderId}</if>
+            <if test="salesOrderCode != null  and salesOrderCode != ''"> and sales_order_code like concat('%', #{salesOrderCode}, '%')</if>
+            <if test="supplierId != null "> and supplier_id = #{supplierId}</if>
+            <if test="supplierName != null  and supplierName != ''"> and supplier_name like concat('%', #{supplierName}, '%')</if>
+            <if test="customerId != null "> and customer_id = #{customerId}</if>
+            <if test="customerName != null  and customerName != ''"> and customer_name like concat('%', #{customerName}, '%')</if>
+            <if test="count != null "> and count = #{count}</if>
+            <if test="unit != null  and unit != ''"> and unit = #{unit}</if>
+        </where>
+    </select>
+    
+    <select id="selectStorageOrderProductById" parameterType="Long" resultMap="StorageOrderProductResult">
+        <include refid="selectStorageOrderProductVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertStorageOrderProduct" parameterType="StorageOrderProduct" useGeneratedKeys="true" keyProperty="id">
+        insert into jyh_storage_order_product
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="storageOrderId != null">storage_order_id,</if>
+            <if test="storageOrderCode != null and storageOrderCode != ''">storage_order_code,</if>
+            <if test="storehouseId != null">storehouse_id,</if>
+            <if test="storehouseName != null and storehouseName != ''">storehouse_name,</if>
+            <if test="productId != null">product_id,</if>
+            <if test="productName != null and productName != ''">product_name,</if>
+            <if test="containerCode != null and containerCode != ''">container_code,</if>
+            <if test="purchaseOrderId != null">purchase_order_id,</if>
+            <if test="purchaseOrderCode != null">purchase_order_code,</if>
+            <if test="salesOrderId != null">sales_order_id,</if>
+            <if test="salesOrderCode != null">sales_order_code,</if>
+            <if test="supplierId != null">supplier_id,</if>
+            <if test="supplierName != null">supplier_name,</if>
+            <if test="customerId != null">customer_id,</if>
+            <if test="customerName != null">customer_name,</if>
+            <if test="count != null">count,</if>
+            <if test="unit != null">unit,</if>
+            <if test="remark != null">remark,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="storageOrderId != null">#{storageOrderId},</if>
+            <if test="storageOrderCode != null and storageOrderCode != ''">#{storageOrderCode},</if>
+            <if test="storehouseId != null">#{storehouseId},</if>
+            <if test="storehouseName != null and storehouseName != ''">#{storehouseName},</if>
+            <if test="productId != null">#{productId},</if>
+            <if test="productName != null and productName != ''">#{productName},</if>
+            <if test="containerCode != null and containerCode != ''">#{containerCode},</if>
+            <if test="purchaseOrderId != null">#{purchaseOrderId},</if>
+            <if test="purchaseOrderCode != null">#{purchaseOrderCode},</if>
+            <if test="salesOrderId != null">#{salesOrderId},</if>
+            <if test="salesOrderCode != null">#{salesOrderCode},</if>
+            <if test="supplierId != null">#{supplierId},</if>
+            <if test="supplierName != null">#{supplierName},</if>
+            <if test="customerId != null">#{customerId},</if>
+            <if test="customerName != null">#{customerName},</if>
+            <if test="count != null">#{count},</if>
+            <if test="unit != null">#{unit},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateStorageOrderProduct" parameterType="StorageOrderProduct">
+        update jyh_storage_order_product
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="storageOrderId != null">storage_order_id = #{storageOrderId},</if>
+            <if test="storageOrderCode != null and storageOrderCode != ''">storage_order_code = #{storageOrderCode},</if>
+            <if test="storehouseId != null">storehouse_id = #{storehouseId},</if>
+            <if test="storehouseName != null and storehouseName != ''">storehouse_name = #{storehouseName},</if>
+            <if test="productId != null">product_id = #{productId},</if>
+            <if test="productName != null and productName != ''">product_name = #{productName},</if>
+            <if test="containerCode != null and containerCode != ''">container_code = #{containerCode},</if>
+            <if test="purchaseOrderId != null">purchase_order_id = #{purchaseOrderId},</if>
+            <if test="purchaseOrderCode != null">purchase_order_code = #{purchaseOrderCode},</if>
+            <if test="salesOrderId != null">sales_order_id = #{salesOrderId},</if>
+            <if test="salesOrderCode != null">sales_order_code = #{salesOrderCode},</if>
+            <if test="supplierId != null">supplier_id = #{supplierId},</if>
+            <if test="supplierName != null">supplier_name = #{supplierName},</if>
+            <if test="customerId != null">customer_id = #{customerId},</if>
+            <if test="customerName != null">customer_name = #{customerName},</if>
+            <if test="count != null">count = #{count},</if>
+            <if test="unit != null">unit = #{unit},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteStorageOrderProductById" parameterType="Long">
+        delete from jyh_storage_order_product where id = #{id}
+    </delete>
+
+    <delete id="deleteStorageOrderProductByIds" parameterType="String">
+        delete from jyh_storage_order_product where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

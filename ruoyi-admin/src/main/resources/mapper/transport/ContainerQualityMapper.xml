@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.transport.mapper.ContainerQualityMapper">
+    
+    <resultMap type="ContainerQuality" id="ContainerQualityResult">
+        <result property="id"    column="id"    />
+        <result property="containerCodes"    column="container_codes"    />
+        <result property="moistureResult"    column="moisture_result"    />
+        <result property="vomitResult"    column="vomit_result"    />
+        <result property="mildewResult"    column="mildew_result"    />
+        <result property="gibberellinsResult"    column="gibberellins_result"    />
+        <result property="extResultInfo"    column="ext_result_info"    />
+        <result property="checkPerson"    column="check_person"    />
+        <result property="checkType"    column="check_type"    />
+        <result property="checkCompanyId"    column="check_company_id"    />
+        <result property="checkCompanyName"    column="check_company_name"    />
+        <result property="checkDate"    column="check_date"    />
+        <result property="remark"    column="remark"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectContainerQualityVo">
+        select id, container_codes, moisture_result, vomit_result, mildew_result, gibberellins_result, ext_result_info, check_person, check_type, check_company_id, check_company_name, check_date, remark, del_flag, create_by, create_time, update_by, update_time from jyh_container_quality
+    </sql>
+
+    <select id="selectContainerQualityList" parameterType="ContainerQuality" resultMap="ContainerQualityResult">
+        <include refid="selectContainerQualityVo"/>
+        <where>  
+            <if test="containerCodes != null  and containerCodes != ''"> and container_codes like concat('%', #{containerCodes}, '%')</if>
+            <if test="moistureResult != null  and moistureResult != ''"> and moisture_result = #{moistureResult}</if>
+            <if test="vomitResult != null  and vomitResult != ''"> and vomit_result = #{vomitResult}</if>
+            <if test="mildewResult != null  and mildewResult != ''"> and mildew_result = #{mildewResult}</if>
+            <if test="gibberellinsResult != null  and gibberellinsResult != ''"> and gibberellins_result = #{gibberellinsResult}</if>
+            <if test="extResultInfo != null  and extResultInfo != ''"> and ext_result_info = #{extResultInfo}</if>
+            <if test="checkPerson != null  and checkPerson != ''"> and check_person like concat('%', #{checkPerson}, '%')</if>
+            <if test="checkType != null  and checkType != ''"> and check_type = #{checkType}</if>
+            <if test="checkCompanyId != null "> and check_company_id = #{checkCompanyId}</if>
+            <if test="checkCompanyName != null  and checkCompanyName != ''"> and check_company_name like concat('%', #{checkCompanyName}, '%')</if>
+            <if test="params.beginCheckDate != null and params.beginCheckDate != '' and params.endCheckDate != null and params.endCheckDate != ''"> and check_date between #{params.beginCheckDate} and #{params.endCheckDate}</if>
+        </where>
+    </select>
+    
+    <select id="selectContainerQualityById" parameterType="Long" resultMap="ContainerQualityResult">
+        <include refid="selectContainerQualityVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertContainerQuality" parameterType="ContainerQuality" useGeneratedKeys="true" keyProperty="id">
+        insert into jyh_container_quality
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="containerCodes != null">container_codes,</if>
+            <if test="moistureResult != null">moisture_result,</if>
+            <if test="vomitResult != null">vomit_result,</if>
+            <if test="mildewResult != null">mildew_result,</if>
+            <if test="gibberellinsResult != null">gibberellins_result,</if>
+            <if test="extResultInfo != null">ext_result_info,</if>
+            <if test="checkPerson != null">check_person,</if>
+            <if test="checkType != null">check_type,</if>
+            <if test="checkCompanyId != null">check_company_id,</if>
+            <if test="checkCompanyName != null">check_company_name,</if>
+            <if test="checkDate != null">check_date,</if>
+            <if test="remark != null">remark,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="containerCodes != null">#{containerCodes},</if>
+            <if test="moistureResult != null">#{moistureResult},</if>
+            <if test="vomitResult != null">#{vomitResult},</if>
+            <if test="mildewResult != null">#{mildewResult},</if>
+            <if test="gibberellinsResult != null">#{gibberellinsResult},</if>
+            <if test="extResultInfo != null">#{extResultInfo},</if>
+            <if test="checkPerson != null">#{checkPerson},</if>
+            <if test="checkType != null">#{checkType},</if>
+            <if test="checkCompanyId != null">#{checkCompanyId},</if>
+            <if test="checkCompanyName != null">#{checkCompanyName},</if>
+            <if test="checkDate != null">#{checkDate},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateContainerQuality" parameterType="ContainerQuality">
+        update jyh_container_quality
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="containerCodes != null">container_codes = #{containerCodes},</if>
+            <if test="moistureResult != null">moisture_result = #{moistureResult},</if>
+            <if test="vomitResult != null">vomit_result = #{vomitResult},</if>
+            <if test="mildewResult != null">mildew_result = #{mildewResult},</if>
+            <if test="gibberellinsResult != null">gibberellins_result = #{gibberellinsResult},</if>
+            <if test="extResultInfo != null">ext_result_info = #{extResultInfo},</if>
+            <if test="checkPerson != null">check_person = #{checkPerson},</if>
+            <if test="checkType != null">check_type = #{checkType},</if>
+            <if test="checkCompanyId != null">check_company_id = #{checkCompanyId},</if>
+            <if test="checkCompanyName != null">check_company_name = #{checkCompanyName},</if>
+            <if test="checkDate != null">check_date = #{checkDate},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteContainerQualityById" parameterType="Long">
+        delete from jyh_container_quality where id = #{id}
+    </delete>
+
+    <delete id="deleteContainerQualityByIds" parameterType="String">
+        delete from jyh_container_quality where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
