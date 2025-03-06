@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.purchase.mapper.PurchaseOrderMapper">
+    
+    <resultMap type="PurchaseOrder" id="PurchaseOrderResult">
+        <result property="id"    column="id"    />
+        <result property="contractCode"    column="contract_code"    />
+        <result property="supplierId"    column="supplier_id"    />
+        <result property="supplierName"    column="supplier_name"    />
+        <result property="signDate"    column="sign_date"    />
+        <result property="countUnit"    column="count_unit"    />
+        <result property="containerCount"    column="container_count"    />
+        <result property="contractCount"    column="contract_count"    />
+        <result property="closeCount"    column="close_count"    />
+        <result property="contractUnitPrice"    column="contract_unit_price"    />
+        <result property="contractDeliveryDate"    column="contract_delivery_date"    />
+        <result property="chargerId"    column="charger_id"    />
+        <result property="chargerName"    column="charger_name"    />
+        <result property="productId"    column="product_id"    />
+        <result property="productName"    column="product_name"    />
+        <result property="productYear"    column="product_year"    />
+        <result property="productionAddress"    column="production_address"    />
+        <result property="taxRate"    column="tax_rate"    />
+        <result property="taxAmount"    column="tax_amount"    />
+        <result property="taxOutAmount"    column="tax_out_amount"    />
+        <result property="totalAmount"    column="total_amount"    />
+        <result property="capacity"    column="capacity"    />
+        <result property="financeId"    column="finance_id"    />
+        <result property="financeName"    column="finance_name"    />
+        <result property="financeContractId"    column="finance_contract_id"    />
+        <result property="financeContractCode"    column="finance_contract_code"    />
+        <result property="status"    column="status"    />
+        <result property="payedAmount"    column="payed_amount"    />
+        <result property="moistureStand"    column="moisture_stand"    />
+        <result property="vomitStand"    column="vomit_stand"    />
+        <result property="mildewStand"    column="mildew_stand"    />
+        <result property="gibberellinsStand"    column="gibberellins_stand"    />
+        <result property="extStandInfo"    column="ext_stand_info"    />
+        <result property="isFilter"    column="is_filter"    />
+        <result property="isDray"    column="is_dray"    />
+        <result property="isArrivePort"    column="is_arrive_port"    />
+        <result property="dragFee"    column="drag_fee"    />
+        <result property="otherFee"    column="other_fee"    />
+        <result property="payDate"    column="pay_date"    />
+        <result property="closePoundType"    column="close_pound_type"    />
+        <result property="deduceInfo"    column="deduce_info"    />
+        <result property="remark"    column="remark"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectPurchaseOrderVo">
+        select id, contract_code, supplier_id, supplier_name, sign_date, count_unit, container_count, contract_count, close_count, contract_unit_price, contract_delivery_date, charger_id, charger_name, product_id, product_name, product_year, production_address, tax_rate, tax_amount, tax_out_amount, total_amount, capacity, finance_id, finance_name, finance_contract_id, finance_contract_code, status, payed_amount, moisture_stand, vomit_stand, mildew_stand, gibberellins_stand, ext_stand_info, is_filter, is_dray, is_arrive_port, drag_fee, other_fee, pay_date, close_pound_type, deduce_info, remark, create_by, create_time, update_by, update_time from jyh_purchase_order
+    </sql>
+
+    <select id="selectPurchaseOrderList" parameterType="PurchaseOrder" resultMap="PurchaseOrderResult">
+        <include refid="selectPurchaseOrderVo"/>
+        <where>  
+            <if test="contractCode != null  and contractCode != ''"> and contract_code like concat('%', #{contractCode}, '%')</if>
+            <if test="supplierId != null "> and supplier_id = #{supplierId}</if>
+            <if test="supplierName != null  and supplierName != ''"> and supplier_name like concat('%', #{supplierName}, '%')</if>
+            <if test="params.beginSignDate != null and params.beginSignDate != '' and params.endSignDate != null and params.endSignDate != ''"> and sign_date between #{params.beginSignDate} and #{params.endSignDate}</if>
+            <if test="countUnit != null  and countUnit != ''"> and count_unit = #{countUnit}</if>
+            <if test="containerCount != null "> and container_count = #{containerCount}</if>
+            <if test="contractCount != null "> and contract_count = #{contractCount}</if>
+            <if test="closeCount != null "> and close_count = #{closeCount}</if>
+            <if test="contractUnitPrice != null "> and contract_unit_price = #{contractUnitPrice}</if>
+            <if test="params.beginContractDeliveryDate != null and params.beginContractDeliveryDate != '' and params.endContractDeliveryDate != null and params.endContractDeliveryDate != ''"> and contract_delivery_date between #{params.beginContractDeliveryDate} and #{params.endContractDeliveryDate}</if>
+            <if test="chargerId != null "> and charger_id = #{chargerId}</if>
+            <if test="chargerName != null  and chargerName != ''"> and charger_name like concat('%', #{chargerName}, '%')</if>
+            <if test="productId != null "> and product_id = #{productId}</if>
+            <if test="productName != null  and productName != ''"> and product_name like concat('%', #{productName}, '%')</if>
+            <if test="productYear != null  and productYear != ''"> and product_year = #{productYear}</if>
+            <if test="productionAddress != null  and productionAddress != ''"> and production_address = #{productionAddress}</if>
+            <if test="taxRate != null "> and tax_rate = #{taxRate}</if>
+            <if test="taxAmount != null "> and tax_amount = #{taxAmount}</if>
+            <if test="taxOutAmount != null "> and tax_out_amount = #{taxOutAmount}</if>
+            <if test="totalAmount != null "> and total_amount = #{totalAmount}</if>
+            <if test="capacity != null "> and capacity = #{capacity}</if>
+            <if test="financeId != null "> and finance_id = #{financeId}</if>
+            <if test="financeName != null  and financeName != ''"> and finance_name like concat('%', #{financeName}, '%')</if>
+            <if test="financeContractId != null "> and finance_contract_id = #{financeContractId}</if>
+            <if test="financeContractCode != null  and financeContractCode != ''"> and finance_contract_code = #{financeContractCode}</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+            <if test="params.beginPayedAmount != null and params.beginPayedAmount != '' and params.endPayedAmount != null and params.endPayedAmount != ''"> and payed_amount between #{params.beginPayedAmount} and #{params.endPayedAmount}</if>
+            <if test="moistureStand != null  and moistureStand != ''"> and moisture_stand = #{moistureStand}</if>
+            <if test="vomitStand != null  and vomitStand != ''"> and vomit_stand = #{vomitStand}</if>
+            <if test="mildewStand != null  and mildewStand != ''"> and mildew_stand = #{mildewStand}</if>
+            <if test="gibberellinsStand != null  and gibberellinsStand != ''"> and gibberellins_stand = #{gibberellinsStand}</if>
+            <if test="extStandInfo != null  and extStandInfo != ''"> and ext_stand_info = #{extStandInfo}</if>
+            <if test="isFilter != null  and isFilter != ''"> and is_filter = #{isFilter}</if>
+            <if test="isDray != null  and isDray != ''"> and is_dray = #{isDray}</if>
+            <if test="isArrivePort != null  and isArrivePort != ''"> and is_arrive_port = #{isArrivePort}</if>
+            <if test="dragFee != null "> and drag_fee = #{dragFee}</if>
+            <if test="otherFee != null  and otherFee != ''"> and other_fee = #{otherFee}</if>
+            <if test="params.beginPayDate != null and params.beginPayDate != '' and params.endPayDate != null and params.endPayDate != ''"> and pay_date between #{params.beginPayDate} and #{params.endPayDate}</if>
+            <if test="closePoundType != null  and closePoundType != ''"> and close_pound_type = #{closePoundType}</if>
+            <if test="deduceInfo != null  and deduceInfo != ''"> and deduce_info = #{deduceInfo}</if>
+        </where>
+    </select>
+    
+    <select id="selectPurchaseOrderById" parameterType="Long" resultMap="PurchaseOrderResult">
+        <include refid="selectPurchaseOrderVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertPurchaseOrder" parameterType="PurchaseOrder" useGeneratedKeys="true" keyProperty="id">
+        insert into jyh_purchase_order
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="contractCode != null">contract_code,</if>
+            <if test="supplierId != null">supplier_id,</if>
+            <if test="supplierName != null">supplier_name,</if>
+            <if test="signDate != null">sign_date,</if>
+            <if test="countUnit != null">count_unit,</if>
+            <if test="containerCount != null">container_count,</if>
+            <if test="contractCount != null">contract_count,</if>
+            <if test="closeCount != null">close_count,</if>
+            <if test="contractUnitPrice != null">contract_unit_price,</if>
+            <if test="contractDeliveryDate != null">contract_delivery_date,</if>
+            <if test="chargerId != null">charger_id,</if>
+            <if test="chargerName != null">charger_name,</if>
+            <if test="productId != null">product_id,</if>
+            <if test="productName != null">product_name,</if>
+            <if test="productYear != null">product_year,</if>
+            <if test="productionAddress != null">production_address,</if>
+            <if test="taxRate != null">tax_rate,</if>
+            <if test="taxAmount != null">tax_amount,</if>
+            <if test="taxOutAmount != null">tax_out_amount,</if>
+            <if test="totalAmount != null">total_amount,</if>
+            <if test="capacity != null">capacity,</if>
+            <if test="financeId != null">finance_id,</if>
+            <if test="financeName != null">finance_name,</if>
+            <if test="financeContractId != null">finance_contract_id,</if>
+            <if test="financeContractCode != null">finance_contract_code,</if>
+            <if test="status != null">status,</if>
+            <if test="payedAmount != null">payed_amount,</if>
+            <if test="moistureStand != null">moisture_stand,</if>
+            <if test="vomitStand != null">vomit_stand,</if>
+            <if test="mildewStand != null">mildew_stand,</if>
+            <if test="gibberellinsStand != null">gibberellins_stand,</if>
+            <if test="extStandInfo != null">ext_stand_info,</if>
+            <if test="isFilter != null">is_filter,</if>
+            <if test="isDray != null">is_dray,</if>
+            <if test="isArrivePort != null">is_arrive_port,</if>
+            <if test="dragFee != null">drag_fee,</if>
+            <if test="otherFee != null">other_fee,</if>
+            <if test="payDate != null">pay_date,</if>
+            <if test="closePoundType != null">close_pound_type,</if>
+            <if test="deduceInfo != null">deduce_info,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="contractCode != null">#{contractCode},</if>
+            <if test="supplierId != null">#{supplierId},</if>
+            <if test="supplierName != null">#{supplierName},</if>
+            <if test="signDate != null">#{signDate},</if>
+            <if test="countUnit != null">#{countUnit},</if>
+            <if test="containerCount != null">#{containerCount},</if>
+            <if test="contractCount != null">#{contractCount},</if>
+            <if test="closeCount != null">#{closeCount},</if>
+            <if test="contractUnitPrice != null">#{contractUnitPrice},</if>
+            <if test="contractDeliveryDate != null">#{contractDeliveryDate},</if>
+            <if test="chargerId != null">#{chargerId},</if>
+            <if test="chargerName != null">#{chargerName},</if>
+            <if test="productId != null">#{productId},</if>
+            <if test="productName != null">#{productName},</if>
+            <if test="productYear != null">#{productYear},</if>
+            <if test="productionAddress != null">#{productionAddress},</if>
+            <if test="taxRate != null">#{taxRate},</if>
+            <if test="taxAmount != null">#{taxAmount},</if>
+            <if test="taxOutAmount != null">#{taxOutAmount},</if>
+            <if test="totalAmount != null">#{totalAmount},</if>
+            <if test="capacity != null">#{capacity},</if>
+            <if test="financeId != null">#{financeId},</if>
+            <if test="financeName != null">#{financeName},</if>
+            <if test="financeContractId != null">#{financeContractId},</if>
+            <if test="financeContractCode != null">#{financeContractCode},</if>
+            <if test="status != null">#{status},</if>
+            <if test="payedAmount != null">#{payedAmount},</if>
+            <if test="moistureStand != null">#{moistureStand},</if>
+            <if test="vomitStand != null">#{vomitStand},</if>
+            <if test="mildewStand != null">#{mildewStand},</if>
+            <if test="gibberellinsStand != null">#{gibberellinsStand},</if>
+            <if test="extStandInfo != null">#{extStandInfo},</if>
+            <if test="isFilter != null">#{isFilter},</if>
+            <if test="isDray != null">#{isDray},</if>
+            <if test="isArrivePort != null">#{isArrivePort},</if>
+            <if test="dragFee != null">#{dragFee},</if>
+            <if test="otherFee != null">#{otherFee},</if>
+            <if test="payDate != null">#{payDate},</if>
+            <if test="closePoundType != null">#{closePoundType},</if>
+            <if test="deduceInfo != null">#{deduceInfo},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updatePurchaseOrder" parameterType="PurchaseOrder">
+        update jyh_purchase_order
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="contractCode != null">contract_code = #{contractCode},</if>
+            <if test="supplierId != null">supplier_id = #{supplierId},</if>
+            <if test="supplierName != null">supplier_name = #{supplierName},</if>
+            <if test="signDate != null">sign_date = #{signDate},</if>
+            <if test="countUnit != null">count_unit = #{countUnit},</if>
+            <if test="containerCount != null">container_count = #{containerCount},</if>
+            <if test="contractCount != null">contract_count = #{contractCount},</if>
+            <if test="closeCount != null">close_count = #{closeCount},</if>
+            <if test="contractUnitPrice != null">contract_unit_price = #{contractUnitPrice},</if>
+            <if test="contractDeliveryDate != null">contract_delivery_date = #{contractDeliveryDate},</if>
+            <if test="chargerId != null">charger_id = #{chargerId},</if>
+            <if test="chargerName != null">charger_name = #{chargerName},</if>
+            <if test="productId != null">product_id = #{productId},</if>
+            <if test="productName != null">product_name = #{productName},</if>
+            <if test="productYear != null">product_year = #{productYear},</if>
+            <if test="productionAddress != null">production_address = #{productionAddress},</if>
+            <if test="taxRate != null">tax_rate = #{taxRate},</if>
+            <if test="taxAmount != null">tax_amount = #{taxAmount},</if>
+            <if test="taxOutAmount != null">tax_out_amount = #{taxOutAmount},</if>
+            <if test="totalAmount != null">total_amount = #{totalAmount},</if>
+            <if test="capacity != null">capacity = #{capacity},</if>
+            <if test="financeId != null">finance_id = #{financeId},</if>
+            <if test="financeName != null">finance_name = #{financeName},</if>
+            <if test="financeContractId != null">finance_contract_id = #{financeContractId},</if>
+            <if test="financeContractCode != null">finance_contract_code = #{financeContractCode},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="payedAmount != null">payed_amount = #{payedAmount},</if>
+            <if test="moistureStand != null">moisture_stand = #{moistureStand},</if>
+            <if test="vomitStand != null">vomit_stand = #{vomitStand},</if>
+            <if test="mildewStand != null">mildew_stand = #{mildewStand},</if>
+            <if test="gibberellinsStand != null">gibberellins_stand = #{gibberellinsStand},</if>
+            <if test="extStandInfo != null">ext_stand_info = #{extStandInfo},</if>
+            <if test="isFilter != null">is_filter = #{isFilter},</if>
+            <if test="isDray != null">is_dray = #{isDray},</if>
+            <if test="isArrivePort != null">is_arrive_port = #{isArrivePort},</if>
+            <if test="dragFee != null">drag_fee = #{dragFee},</if>
+            <if test="otherFee != null">other_fee = #{otherFee},</if>
+            <if test="payDate != null">pay_date = #{payDate},</if>
+            <if test="closePoundType != null">close_pound_type = #{closePoundType},</if>
+            <if test="deduceInfo != null">deduce_info = #{deduceInfo},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deletePurchaseOrderById" parameterType="Long">
+        delete from jyh_purchase_order where id = #{id}
+    </delete>
+
+    <delete id="deletePurchaseOrderByIds" parameterType="String">
+        delete from jyh_purchase_order where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

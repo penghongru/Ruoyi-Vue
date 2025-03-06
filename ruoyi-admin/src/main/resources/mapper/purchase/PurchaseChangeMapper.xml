@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.purchase.mapper.PurchaseChangeMapper">
+    
+    <resultMap type="PurchaseChange" id="PurchaseChangeResult">
+        <result property="id"    column="id"    />
+        <result property="purchaseOrderId"    column="purchase_order_id"    />
+        <result property="purchaseOrderCode"    column="purchase_order_code"    />
+        <result property="beforeInfo"    column="before_info"    />
+        <result property="afterInfo"    column="after_info"    />
+        <result property="changeDate"    column="change_date"    />
+        <result property="changer"    column="changer"    />
+        <result property="remark"    column="remark"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectPurchaseChangeVo">
+        select id, purchase_order_id, purchase_order_code, before_info, after_info, change_date, changer, remark, create_by, create_time, update_by, update_time from jyh_purchase_change
+    </sql>
+
+    <select id="selectPurchaseChangeList" parameterType="PurchaseChange" resultMap="PurchaseChangeResult">
+        <include refid="selectPurchaseChangeVo"/>
+        <where>  
+            <if test="purchaseOrderId != null "> and purchase_order_id = #{purchaseOrderId}</if>
+            <if test="purchaseOrderCode != null  and purchaseOrderCode != ''"> and purchase_order_code = #{purchaseOrderCode}</if>
+            <if test="beforeInfo != null  and beforeInfo != ''"> and before_info = #{beforeInfo}</if>
+            <if test="afterInfo != null  and afterInfo != ''"> and after_info = #{afterInfo}</if>
+            <if test="params.beginChangeDate != null and params.beginChangeDate != '' and params.endChangeDate != null and params.endChangeDate != ''"> and change_date between #{params.beginChangeDate} and #{params.endChangeDate}</if>
+            <if test="changer != null  and changer != ''"> and changer like concat('%', #{changer}, '%')</if>
+        </where>
+    </select>
+    
+    <select id="selectPurchaseChangeById" parameterType="Long" resultMap="PurchaseChangeResult">
+        <include refid="selectPurchaseChangeVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertPurchaseChange" parameterType="PurchaseChange" useGeneratedKeys="true" keyProperty="id">
+        insert into jyh_purchase_change
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="purchaseOrderId != null">purchase_order_id,</if>
+            <if test="purchaseOrderCode != null">purchase_order_code,</if>
+            <if test="beforeInfo != null">before_info,</if>
+            <if test="afterInfo != null">after_info,</if>
+            <if test="changeDate != null">change_date,</if>
+            <if test="changer != null">changer,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="purchaseOrderId != null">#{purchaseOrderId},</if>
+            <if test="purchaseOrderCode != null">#{purchaseOrderCode},</if>
+            <if test="beforeInfo != null">#{beforeInfo},</if>
+            <if test="afterInfo != null">#{afterInfo},</if>
+            <if test="changeDate != null">#{changeDate},</if>
+            <if test="changer != null">#{changer},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updatePurchaseChange" parameterType="PurchaseChange">
+        update jyh_purchase_change
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="purchaseOrderId != null">purchase_order_id = #{purchaseOrderId},</if>
+            <if test="purchaseOrderCode != null">purchase_order_code = #{purchaseOrderCode},</if>
+            <if test="beforeInfo != null">before_info = #{beforeInfo},</if>
+            <if test="afterInfo != null">after_info = #{afterInfo},</if>
+            <if test="changeDate != null">change_date = #{changeDate},</if>
+            <if test="changer != null">changer = #{changer},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deletePurchaseChangeById" parameterType="Long">
+        delete from jyh_purchase_change where id = #{id}
+    </delete>
+
+    <delete id="deletePurchaseChangeByIds" parameterType="String">
+        delete from jyh_purchase_change where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

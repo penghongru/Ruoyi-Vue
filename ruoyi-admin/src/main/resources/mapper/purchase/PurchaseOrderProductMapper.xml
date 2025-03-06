@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.purchase.mapper.PurchaseOrderProductMapper">
+    
+    <resultMap type="PurchaseOrderProduct" id="PurchaseOrderProductResult">
+        <result property="id"    column="id"    />
+        <result property="purchaseOrderId"    column="purchase_order_id"    />
+        <result property="purchaseOrderCode"    column="purchase_order_code"    />
+        <result property="containerCode"    column="container_code"    />
+        <result property="loadDate"    column="load_date"    />
+        <result property="loadAddress"    column="load_address"    />
+        <result property="carCode"    column="car_code"    />
+        <result property="inPortCode"    column="in_port_code"    />
+        <result property="titleCode"    column="title_code"    />
+        <result property="northPortPound"    column="north_port_pound"    />
+        <result property="northStorehousePound"    column="north_storehouse_pound"    />
+        <result property="purchasePrice"    column="purchase_price"    />
+        <result property="financeAmount"    column="finance_amount"    />
+        <result property="shipCompanyId"    column="ship_company_id"    />
+        <result property="shipCompanyName"    column="ship_company_name"    />
+        <result property="logisticsId"    column="logistics_id"    />
+        <result property="logisticsName"    column="logistics_name"    />
+        <result property="shipDate"    column="ship_date"    />
+        <result property="voyageCode"    column="voyage_code"    />
+        <result property="shipTransportCode"    column="ship_transport_code"    />
+        <result property="targetPortId"    column="target_port_id"    />
+        <result property="targetPortName"    column="target_port_name"    />
+        <result property="pickDate"    column="pick_date"    />
+        <result property="salesOrderId"    column="sales_order_id"    />
+        <result property="salesOrderCode"    column="sales_order_code"    />
+        <result property="remark"    column="remark"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectPurchaseOrderProductVo">
+        select id, purchase_order_id, purchase_order_code, container_code, load_date, load_address, car_code, in_port_code, title_code, north_port_pound, north_storehouse_pound, purchase_price, finance_amount, ship_company_id, ship_company_name, logistics_id, logistics_name, ship_date, voyage_code, ship_transport_code, target_port_id, target_port_name, pick_date, sales_order_id, sales_order_code, remark, create_by, create_time, update_by, update_time from jyh_purchase_order_product
+    </sql>
+
+    <select id="selectPurchaseOrderProductList" parameterType="PurchaseOrderProduct" resultMap="PurchaseOrderProductResult">
+        <include refid="selectPurchaseOrderProductVo"/>
+        <where>  
+            <if test="purchaseOrderId != null "> and purchase_order_id = #{purchaseOrderId}</if>
+            <if test="purchaseOrderCode != null  and purchaseOrderCode != ''"> and purchase_order_code like concat('%', #{purchaseOrderCode}, '%')</if>
+            <if test="containerCode != null  and containerCode != ''"> and container_code = #{containerCode}</if>
+            <if test="params.beginLoadDate != null and params.beginLoadDate != '' and params.endLoadDate != null and params.endLoadDate != ''"> and load_date between #{params.beginLoadDate} and #{params.endLoadDate}</if>
+            <if test="loadAddress != null  and loadAddress != ''"> and load_address like concat('%', #{loadAddress}, '%')</if>
+            <if test="carCode != null  and carCode != ''"> and car_code like concat('%', #{carCode}, '%')</if>
+            <if test="inPortCode != null  and inPortCode != ''"> and in_port_code like concat('%', #{inPortCode}, '%')</if>
+            <if test="titleCode != null  and titleCode != ''"> and title_code like concat('%', #{titleCode}, '%')</if>
+            <if test="northPortPound != null "> and north_port_pound = #{northPortPound}</if>
+            <if test="northStorehousePound != null "> and north_storehouse_pound = #{northStorehousePound}</if>
+            <if test="purchasePrice != null "> and purchase_price = #{purchasePrice}</if>
+            <if test="financeAmount != null "> and finance_amount = #{financeAmount}</if>
+            <if test="shipCompanyId != null "> and ship_company_id = #{shipCompanyId}</if>
+            <if test="shipCompanyName != null  and shipCompanyName != ''"> and ship_company_name like concat('%', #{shipCompanyName}, '%')</if>
+            <if test="logisticsId != null "> and logistics_id = #{logisticsId}</if>
+            <if test="logisticsName != null  and logisticsName != ''"> and logistics_name like concat('%', #{logisticsName}, '%')</if>
+            <if test="params.beginShipDate != null and params.beginShipDate != '' and params.endShipDate != null and params.endShipDate != ''"> and ship_date between #{params.beginShipDate} and #{params.endShipDate}</if>
+            <if test="voyageCode != null  and voyageCode != ''"> and voyage_code = #{voyageCode}</if>
+            <if test="shipTransportCode != null  and shipTransportCode != ''"> and ship_transport_code = #{shipTransportCode}</if>
+            <if test="targetPortId != null "> and target_port_id = #{targetPortId}</if>
+            <if test="targetPortName != null  and targetPortName != ''"> and target_port_name like concat('%', #{targetPortName}, '%')</if>
+            <if test="params.beginPickDate != null and params.beginPickDate != '' and params.endPickDate != null and params.endPickDate != ''"> and pick_date between #{params.beginPickDate} and #{params.endPickDate}</if>
+            <if test="salesOrderId != null "> and sales_order_id = #{salesOrderId}</if>
+            <if test="salesOrderCode != null  and salesOrderCode != ''"> and sales_order_code like concat('%', #{salesOrderCode}, '%')</if>
+        </where>
+    </select>
+    
+    <select id="selectPurchaseOrderProductById" parameterType="Long" resultMap="PurchaseOrderProductResult">
+        <include refid="selectPurchaseOrderProductVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertPurchaseOrderProduct" parameterType="PurchaseOrderProduct" useGeneratedKeys="true" keyProperty="id">
+        insert into jyh_purchase_order_product
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="purchaseOrderId != null">purchase_order_id,</if>
+            <if test="purchaseOrderCode != null">purchase_order_code,</if>
+            <if test="containerCode != null">container_code,</if>
+            <if test="loadDate != null">load_date,</if>
+            <if test="loadAddress != null">load_address,</if>
+            <if test="carCode != null">car_code,</if>
+            <if test="inPortCode != null">in_port_code,</if>
+            <if test="titleCode != null">title_code,</if>
+            <if test="northPortPound != null">north_port_pound,</if>
+            <if test="northStorehousePound != null">north_storehouse_pound,</if>
+            <if test="purchasePrice != null">purchase_price,</if>
+            <if test="financeAmount != null">finance_amount,</if>
+            <if test="shipCompanyId != null">ship_company_id,</if>
+            <if test="shipCompanyName != null">ship_company_name,</if>
+            <if test="logisticsId != null">logistics_id,</if>
+            <if test="logisticsName != null">logistics_name,</if>
+            <if test="shipDate != null">ship_date,</if>
+            <if test="voyageCode != null">voyage_code,</if>
+            <if test="shipTransportCode != null">ship_transport_code,</if>
+            <if test="targetPortId != null">target_port_id,</if>
+            <if test="targetPortName != null">target_port_name,</if>
+            <if test="pickDate != null">pick_date,</if>
+            <if test="salesOrderId != null">sales_order_id,</if>
+            <if test="salesOrderCode != null">sales_order_code,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="purchaseOrderId != null">#{purchaseOrderId},</if>
+            <if test="purchaseOrderCode != null">#{purchaseOrderCode},</if>
+            <if test="containerCode != null">#{containerCode},</if>
+            <if test="loadDate != null">#{loadDate},</if>
+            <if test="loadAddress != null">#{loadAddress},</if>
+            <if test="carCode != null">#{carCode},</if>
+            <if test="inPortCode != null">#{inPortCode},</if>
+            <if test="titleCode != null">#{titleCode},</if>
+            <if test="northPortPound != null">#{northPortPound},</if>
+            <if test="northStorehousePound != null">#{northStorehousePound},</if>
+            <if test="purchasePrice != null">#{purchasePrice},</if>
+            <if test="financeAmount != null">#{financeAmount},</if>
+            <if test="shipCompanyId != null">#{shipCompanyId},</if>
+            <if test="shipCompanyName != null">#{shipCompanyName},</if>
+            <if test="logisticsId != null">#{logisticsId},</if>
+            <if test="logisticsName != null">#{logisticsName},</if>
+            <if test="shipDate != null">#{shipDate},</if>
+            <if test="voyageCode != null">#{voyageCode},</if>
+            <if test="shipTransportCode != null">#{shipTransportCode},</if>
+            <if test="targetPortId != null">#{targetPortId},</if>
+            <if test="targetPortName != null">#{targetPortName},</if>
+            <if test="pickDate != null">#{pickDate},</if>
+            <if test="salesOrderId != null">#{salesOrderId},</if>
+            <if test="salesOrderCode != null">#{salesOrderCode},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updatePurchaseOrderProduct" parameterType="PurchaseOrderProduct">
+        update jyh_purchase_order_product
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="purchaseOrderId != null">purchase_order_id = #{purchaseOrderId},</if>
+            <if test="purchaseOrderCode != null">purchase_order_code = #{purchaseOrderCode},</if>
+            <if test="containerCode != null">container_code = #{containerCode},</if>
+            <if test="loadDate != null">load_date = #{loadDate},</if>
+            <if test="loadAddress != null">load_address = #{loadAddress},</if>
+            <if test="carCode != null">car_code = #{carCode},</if>
+            <if test="inPortCode != null">in_port_code = #{inPortCode},</if>
+            <if test="titleCode != null">title_code = #{titleCode},</if>
+            <if test="northPortPound != null">north_port_pound = #{northPortPound},</if>
+            <if test="northStorehousePound != null">north_storehouse_pound = #{northStorehousePound},</if>
+            <if test="purchasePrice != null">purchase_price = #{purchasePrice},</if>
+            <if test="financeAmount != null">finance_amount = #{financeAmount},</if>
+            <if test="shipCompanyId != null">ship_company_id = #{shipCompanyId},</if>
+            <if test="shipCompanyName != null">ship_company_name = #{shipCompanyName},</if>
+            <if test="logisticsId != null">logistics_id = #{logisticsId},</if>
+            <if test="logisticsName != null">logistics_name = #{logisticsName},</if>
+            <if test="shipDate != null">ship_date = #{shipDate},</if>
+            <if test="voyageCode != null">voyage_code = #{voyageCode},</if>
+            <if test="shipTransportCode != null">ship_transport_code = #{shipTransportCode},</if>
+            <if test="targetPortId != null">target_port_id = #{targetPortId},</if>
+            <if test="targetPortName != null">target_port_name = #{targetPortName},</if>
+            <if test="pickDate != null">pick_date = #{pickDate},</if>
+            <if test="salesOrderId != null">sales_order_id = #{salesOrderId},</if>
+            <if test="salesOrderCode != null">sales_order_code = #{salesOrderCode},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deletePurchaseOrderProductById" parameterType="Long">
+        delete from jyh_purchase_order_product where id = #{id}
+    </delete>
+
+    <delete id="deletePurchaseOrderProductByIds" parameterType="String">
+        delete from jyh_purchase_order_product where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
