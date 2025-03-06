@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.finance.mapper.BankAccountMapper">
+    
+    <resultMap type="BankAccount" id="BankAccountResult">
+        <result property="id"    column="id"    />
+        <result property="code"    column="code"    />
+        <result property="name"    column="name"    />
+        <result property="openBank"    column="open_bank"    />
+        <result property="bankAccount"    column="bank_account"    />
+        <result property="bankCode"    column="bank_code"    />
+        <result property="type"    column="type"    />
+        <result property="remark"    column="remark"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectBankAccountVo">
+        select id, code, name, open_bank, bank_account, bank_code, type, remark, create_by, create_time, update_by, update_time from jyh_bank_account
+    </sql>
+
+    <select id="selectBankAccountList" parameterType="BankAccount" resultMap="BankAccountResult">
+        <include refid="selectBankAccountVo"/>
+        <where>  
+            <if test="code != null  and code != ''"> and code like concat('%', #{code}, '%')</if>
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="openBank != null  and openBank != ''"> and open_bank like concat('%', #{openBank}, '%')</if>
+            <if test="bankAccount != null  and bankAccount != ''"> and bank_account like concat('%', #{bankAccount}, '%')</if>
+            <if test="bankCode != null  and bankCode != ''"> and bank_code like concat('%', #{bankCode}, '%')</if>
+            <if test="type != null  and type != ''"> and type = #{type}</if>
+        </where>
+    </select>
+    
+    <select id="selectBankAccountById" parameterType="Long" resultMap="BankAccountResult">
+        <include refid="selectBankAccountVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertBankAccount" parameterType="BankAccount" useGeneratedKeys="true" keyProperty="id">
+        insert into jyh_bank_account
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="code != null">code,</if>
+            <if test="name != null">name,</if>
+            <if test="openBank != null">open_bank,</if>
+            <if test="bankAccount != null">bank_account,</if>
+            <if test="bankCode != null">bank_code,</if>
+            <if test="type != null">type,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="code != null">#{code},</if>
+            <if test="name != null">#{name},</if>
+            <if test="openBank != null">#{openBank},</if>
+            <if test="bankAccount != null">#{bankAccount},</if>
+            <if test="bankCode != null">#{bankCode},</if>
+            <if test="type != null">#{type},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBankAccount" parameterType="BankAccount">
+        update jyh_bank_account
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="code != null">code = #{code},</if>
+            <if test="name != null">name = #{name},</if>
+            <if test="openBank != null">open_bank = #{openBank},</if>
+            <if test="bankAccount != null">bank_account = #{bankAccount},</if>
+            <if test="bankCode != null">bank_code = #{bankCode},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBankAccountById" parameterType="Long">
+        delete from jyh_bank_account where id = #{id}
+    </delete>
+
+    <delete id="deleteBankAccountByIds" parameterType="String">
+        delete from jyh_bank_account where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

@@ -1,3 +1,91 @@
+drop table if exists jyh_tax_fee;
+create table jyh_tax_fee
+(
+    id                bigint(20) not null auto_increment comment '编号',
+    bill_code         varchar(64) comment '单据编号',
+    business_date     datetime comment '业务日期',
+    type              varchar(64) comment '费用类型',
+    business_name     varchar(64) comment '费用项目',
+    deal_company_id   bigint(20) comment '结算单位编号',
+    deal_company_name varchar(64) comment '结算单位名称',
+    bill_status       varchar(64) comment '单据状态',
+    pay_date          datetime comment '付款日期',
+    pay_method        varchar(64) comment '付款方式',
+    amount            double comment '费用金额',
+    remark            varchar(255) comment '备注',
+    create_by         varchar(64) default '' comment '创建者',
+    create_time       datetime    default current_timestamp comment '创建时间',
+    update_by         varchar(64) default '' comment '更新者',
+    update_time       datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '税费表';
+
+drop table if exists jyh_finance_fee;
+create table jyh_finance_fee
+(
+    id                bigint(20) not null auto_increment comment '编号',
+    bill_code         varchar(64) comment '单据编号',
+    business_date     datetime comment '业务日期',
+    type              varchar(64) comment '费用类型',
+    business_name     varchar(64) comment '费用项目',
+    deal_company_id   bigint(20) comment '结算单位编号',
+    deal_company_name varchar(64) comment '结算单位名称',
+    bill_status       varchar(64) comment '单据状态',
+    pay_date          datetime comment '付款日期',
+    pay_method        varchar(64) comment '付款方式',
+    amount            double comment '费用金额',
+    remark            varchar(255) comment '备注',
+    create_by         varchar(64) default '' comment '创建者',
+    create_time       datetime    default current_timestamp comment '创建时间',
+    update_by         varchar(64) default '' comment '更新者',
+    update_time       datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '财务费用表';
+
+drop table if exists jyh_manage_fee;
+create table jyh_manage_fee
+(
+    id                bigint(20) not null auto_increment comment '编号',
+    bill_code         varchar(64) comment '单据编码',
+    business_date     datetime comment '业务日期',
+    type              varchar(64) comment '费用类型',
+    business_name     varchar(64) comment '费用项目',
+    deal_company_id   bigint(20) comment '结算单位编号',
+    deal_company_name varchar(64) comment '结算单位名称',
+    bill_status       varchar(64) comment '单据状态',
+    pay_date          datetime comment '付款日期',
+    pay_method        varchar(64) comment '付款方式',
+    amount            double comment '费用金额',
+    remark            varchar(255) comment '备注',
+    create_by         varchar(64) default '' comment '创建者',
+    create_time       datetime    default current_timestamp comment '创建时间',
+    update_by         varchar(64) default '' comment '更新者',
+    update_time       datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '管理费用表';
+
+drop table if exists jyh_bank_account;
+create table jyh_bank_account
+(
+    id           bigint(20) not null auto_increment comment '编号',
+    code         varchar(64) comment '账户编码',
+    name         varchar(64) comment '账户名称',
+    open_bank    varchar(64) comment '开户银行',
+    bank_account varchar(64) comment '银行账号',
+    bank_code    varchar(64) comment '行号',
+    type         varchar(64) comment '类型',
+    remark       varchar(255) comment '备注',
+    create_by    varchar(64) default '' comment '创建者',
+    create_time  datetime    default current_timestamp comment '创建时间',
+    update_by    varchar(64) default '' comment '更新者',
+    update_time  datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '账户信息表';
+
 drop table if exists jyh_container_status;
 create table jyh_container_status
 (

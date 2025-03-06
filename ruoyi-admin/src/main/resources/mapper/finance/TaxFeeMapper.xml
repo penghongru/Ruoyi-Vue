@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.finance.mapper.TaxFeeMapper">
+    
+    <resultMap type="TaxFee" id="TaxFeeResult">
+        <result property="id"    column="id"    />
+        <result property="billCode"    column="bill_code"    />
+        <result property="businessDate"    column="business_date"    />
+        <result property="type"    column="type"    />
+        <result property="businessName"    column="business_name"    />
+        <result property="dealCompanyId"    column="deal_company_id"    />
+        <result property="dealCompanyName"    column="deal_company_name"    />
+        <result property="billStatus"    column="bill_status"    />
+        <result property="payDate"    column="pay_date"    />
+        <result property="payMethod"    column="pay_method"    />
+        <result property="amount"    column="amount"    />
+        <result property="remark"    column="remark"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectTaxFeeVo">
+        select id, bill_code, business_date, type, business_name, deal_company_id, deal_company_name, bill_status, pay_date, pay_method, amount, remark, create_by, create_time, update_by, update_time from jyh_tax_fee
+    </sql>
+
+    <select id="selectTaxFeeList" parameterType="TaxFee" resultMap="TaxFeeResult">
+        <include refid="selectTaxFeeVo"/>
+        <where>  
+            <if test="billCode != null  and billCode != ''"> and bill_code like concat('%', #{billCode}, '%')</if>
+            <if test="params.beginBusinessDate != null and params.beginBusinessDate != '' and params.endBusinessDate != null and params.endBusinessDate != ''"> and business_date between #{params.beginBusinessDate} and #{params.endBusinessDate}</if>
+            <if test="type != null  and type != ''"> and type = #{type}</if>
+            <if test="businessName != null  and businessName != ''"> and business_name like concat('%', #{businessName}, '%')</if>
+            <if test="dealCompanyId != null "> and deal_company_id = #{dealCompanyId}</if>
+            <if test="dealCompanyName != null  and dealCompanyName != ''"> and deal_company_name like concat('%', #{dealCompanyName}, '%')</if>
+            <if test="billStatus != null  and billStatus != ''"> and bill_status = #{billStatus}</if>
+            <if test="params.beginPayDate != null and params.beginPayDate != '' and params.endPayDate != null and params.endPayDate != ''"> and pay_date between #{params.beginPayDate} and #{params.endPayDate}</if>
+            <if test="payMethod != null  and payMethod != ''"> and pay_method = #{payMethod}</if>
+            <if test="amount != null "> and amount = #{amount}</if>
+        </where>
+    </select>
+    
+    <select id="selectTaxFeeById" parameterType="Long" resultMap="TaxFeeResult">
+        <include refid="selectTaxFeeVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertTaxFee" parameterType="TaxFee" useGeneratedKeys="true" keyProperty="id">
+        insert into jyh_tax_fee
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="billCode != null">bill_code,</if>
+            <if test="businessDate != null">business_date,</if>
+            <if test="type != null">type,</if>
+            <if test="businessName != null">business_name,</if>
+            <if test="dealCompanyId != null">deal_company_id,</if>
+            <if test="dealCompanyName != null">deal_company_name,</if>
+            <if test="billStatus != null">bill_status,</if>
+            <if test="payDate != null">pay_date,</if>
+            <if test="payMethod != null">pay_method,</if>
+            <if test="amount != null">amount,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="billCode != null">#{billCode},</if>
+            <if test="businessDate != null">#{businessDate},</if>
+            <if test="type != null">#{type},</if>
+            <if test="businessName != null">#{businessName},</if>
+            <if test="dealCompanyId != null">#{dealCompanyId},</if>
+            <if test="dealCompanyName != null">#{dealCompanyName},</if>
+            <if test="billStatus != null">#{billStatus},</if>
+            <if test="payDate != null">#{payDate},</if>
+            <if test="payMethod != null">#{payMethod},</if>
+            <if test="amount != null">#{amount},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateTaxFee" parameterType="TaxFee">
+        update jyh_tax_fee
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="billCode != null">bill_code = #{billCode},</if>
+            <if test="businessDate != null">business_date = #{businessDate},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="businessName != null">business_name = #{businessName},</if>
+            <if test="dealCompanyId != null">deal_company_id = #{dealCompanyId},</if>
+            <if test="dealCompanyName != null">deal_company_name = #{dealCompanyName},</if>
+            <if test="billStatus != null">bill_status = #{billStatus},</if>
+            <if test="payDate != null">pay_date = #{payDate},</if>
+            <if test="payMethod != null">pay_method = #{payMethod},</if>
+            <if test="amount != null">amount = #{amount},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteTaxFeeById" parameterType="Long">
+        delete from jyh_tax_fee where id = #{id}
+    </delete>
+
+    <delete id="deleteTaxFeeByIds" parameterType="String">
+        delete from jyh_tax_fee where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
