@@ -225,18 +225,18 @@ create table jyh_bank_account
 ) engine = innodb
   auto_increment = 200 comment = '账户信息表';
 
-drop table if exists jyh_container_status;
-create table jyh_container_status
+drop table if exists jyh_container_use_count;
+create table jyh_container_use_count
 (
     container_code varchar(64) unique not null comment '集装箱号',
-    status         varchar(64) default '可用' comment '状态',
+    use_count      int         default 0 comment '使用次数',
     create_by      varchar(64) default '' comment '创建者',
     create_time    datetime    default current_timestamp comment '创建时间',
     update_by      varchar(64) default '' comment '更新者',
     update_time    datetime    default current_timestamp on update current_timestamp comment '更新时间',
     primary key (container_code)
 ) engine = innodb
-  auto_increment = 200 comment = '集装箱状态表';
+  auto_increment = 200 comment = '集装箱使用次数表';
 
 drop table if exists jyh_storehouse_record;
 create table jyh_storehouse_record
