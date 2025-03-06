@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.transport.mapper.LandTransportFeeMapper">
+    
+    <resultMap type="LandTransportFee" id="LandTransportFeeResult">
+        <result property="id"    column="id"    />
+        <result property="landTransportOrderId"    column="land_transport_order_id"    />
+        <result property="landTransportOrderCode"    column="land_transport_order_code"    />
+        <result property="fee"    column="fee"    />
+        <result property="dealCompanyId"    column="deal_company_id"    />
+        <result property="dealCompanyName"    column="deal_company_name"    />
+        <result property="feeName"    column="fee_name"    />
+        <result property="feeType"    column="fee_type"    />
+        <result property="remark"    column="remark"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectLandTransportFeeVo">
+        select id, land_transport_order_id, land_transport_order_code, fee, deal_company_id, deal_company_name, fee_name, fee_type, remark, del_flag, create_by, create_time, update_by, update_time from jyh_land_transport_fee
+    </sql>
+
+    <select id="selectLandTransportFeeList" parameterType="LandTransportFee" resultMap="LandTransportFeeResult">
+        <include refid="selectLandTransportFeeVo"/>
+        <where>  
+            <if test="landTransportOrderId != null "> and land_transport_order_id = #{landTransportOrderId}</if>
+            <if test="landTransportOrderCode != null  and landTransportOrderCode != ''"> and land_transport_order_code like concat('%', #{landTransportOrderCode}, '%')</if>
+            <if test="fee != null "> and fee = #{fee}</if>
+            <if test="dealCompanyId != null "> and deal_company_id = #{dealCompanyId}</if>
+            <if test="dealCompanyName != null  and dealCompanyName != ''"> and deal_company_name like concat('%', #{dealCompanyName}, '%')</if>
+            <if test="feeName != null  and feeName != ''"> and fee_name like concat('%', #{feeName}, '%')</if>
+            <if test="feeType != null  and feeType != ''"> and fee_type = #{feeType}</if>
+        </where>
+    </select>
+    
+    <select id="selectLandTransportFeeById" parameterType="Long" resultMap="LandTransportFeeResult">
+        <include refid="selectLandTransportFeeVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertLandTransportFee" parameterType="LandTransportFee" useGeneratedKeys="true" keyProperty="id">
+        insert into jyh_land_transport_fee
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="landTransportOrderId != null">land_transport_order_id,</if>
+            <if test="landTransportOrderCode != null">land_transport_order_code,</if>
+            <if test="fee != null">fee,</if>
+            <if test="dealCompanyId != null">deal_company_id,</if>
+            <if test="dealCompanyName != null">deal_company_name,</if>
+            <if test="feeName != null">fee_name,</if>
+            <if test="feeType != null">fee_type,</if>
+            <if test="remark != null">remark,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="landTransportOrderId != null">#{landTransportOrderId},</if>
+            <if test="landTransportOrderCode != null">#{landTransportOrderCode},</if>
+            <if test="fee != null">#{fee},</if>
+            <if test="dealCompanyId != null">#{dealCompanyId},</if>
+            <if test="dealCompanyName != null">#{dealCompanyName},</if>
+            <if test="feeName != null">#{feeName},</if>
+            <if test="feeType != null">#{feeType},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateLandTransportFee" parameterType="LandTransportFee">
+        update jyh_land_transport_fee
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="landTransportOrderId != null">land_transport_order_id = #{landTransportOrderId},</if>
+            <if test="landTransportOrderCode != null">land_transport_order_code = #{landTransportOrderCode},</if>
+            <if test="fee != null">fee = #{fee},</if>
+            <if test="dealCompanyId != null">deal_company_id = #{dealCompanyId},</if>
+            <if test="dealCompanyName != null">deal_company_name = #{dealCompanyName},</if>
+            <if test="feeName != null">fee_name = #{feeName},</if>
+            <if test="feeType != null">fee_type = #{feeType},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteLandTransportFeeById" parameterType="Long">
+        delete from jyh_land_transport_fee where id = #{id}
+    </delete>
+
+    <delete id="deleteLandTransportFeeByIds" parameterType="String">
+        delete from jyh_land_transport_fee where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

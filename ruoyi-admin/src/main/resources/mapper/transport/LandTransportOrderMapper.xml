@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.transport.mapper.LandTransportOrderMapper">
+    
+    <resultMap type="LandTransportOrder" id="LandTransportOrderResult">
+        <result property="id"    column="id"    />
+        <result property="code"    column="code"    />
+        <result property="logisticsId"    column="logistics_id"    />
+        <result property="logisticsName"    column="logistics_name"    />
+        <result property="loadAddress"    column="load_address"    />
+        <result property="startAddress"    column="start_address"    />
+        <result property="isBill"    column="is_bill"    />
+        <result property="valuateUnit"    column="valuate_unit"    />
+        <result property="unitPrice"    column="unit_price"    />
+        <result property="closePoundType"    column="close_pound_type"    />
+        <result property="closePound"    column="close_pound"    />
+        <result property="remark"    column="remark"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectLandTransportOrderVo">
+        select id, code, logistics_id, logistics_name, load_address, start_address, is_bill, valuate_unit, unit_price, close_pound_type, close_pound, remark, del_flag, create_by, create_time, update_by, update_time from jyh_land_transport_order
+    </sql>
+
+    <select id="selectLandTransportOrderList" parameterType="LandTransportOrder" resultMap="LandTransportOrderResult">
+        <include refid="selectLandTransportOrderVo"/>
+        <where>  
+            <if test="code != null  and code != ''"> and code like concat('%', #{code}, '%')</if>
+            <if test="logisticsId != null "> and logistics_id = #{logisticsId}</if>
+            <if test="logisticsName != null  and logisticsName != ''"> and logistics_name like concat('%', #{logisticsName}, '%')</if>
+            <if test="loadAddress != null  and loadAddress != ''"> and load_address like concat('%', #{loadAddress}, '%')</if>
+            <if test="startAddress != null  and startAddress != ''"> and start_address like concat('%', #{startAddress}, '%')</if>
+            <if test="isBill != null  and isBill != ''"> and is_bill = #{isBill}</if>
+            <if test="valuateUnit != null  and valuateUnit != ''"> and valuate_unit = #{valuateUnit}</if>
+            <if test="unitPrice != null "> and unit_price = #{unitPrice}</if>
+            <if test="closePoundType != null  and closePoundType != ''"> and close_pound_type = #{closePoundType}</if>
+            <if test="closePound != null "> and close_pound = #{closePound}</if>
+        </where>
+    </select>
+    
+    <select id="selectLandTransportOrderById" parameterType="Long" resultMap="LandTransportOrderResult">
+        <include refid="selectLandTransportOrderVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertLandTransportOrder" parameterType="LandTransportOrder" useGeneratedKeys="true" keyProperty="id">
+        insert into jyh_land_transport_order
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="code != null">code,</if>
+            <if test="logisticsId != null">logistics_id,</if>
+            <if test="logisticsName != null">logistics_name,</if>
+            <if test="loadAddress != null">load_address,</if>
+            <if test="startAddress != null">start_address,</if>
+            <if test="isBill != null">is_bill,</if>
+            <if test="valuateUnit != null">valuate_unit,</if>
+            <if test="unitPrice != null">unit_price,</if>
+            <if test="closePoundType != null">close_pound_type,</if>
+            <if test="closePound != null">close_pound,</if>
+            <if test="remark != null">remark,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="code != null">#{code},</if>
+            <if test="logisticsId != null">#{logisticsId},</if>
+            <if test="logisticsName != null">#{logisticsName},</if>
+            <if test="loadAddress != null">#{loadAddress},</if>
+            <if test="startAddress != null">#{startAddress},</if>
+            <if test="isBill != null">#{isBill},</if>
+            <if test="valuateUnit != null">#{valuateUnit},</if>
+            <if test="unitPrice != null">#{unitPrice},</if>
+            <if test="closePoundType != null">#{closePoundType},</if>
+            <if test="closePound != null">#{closePound},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateLandTransportOrder" parameterType="LandTransportOrder">
+        update jyh_land_transport_order
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="code != null">code = #{code},</if>
+            <if test="logisticsId != null">logistics_id = #{logisticsId},</if>
+            <if test="logisticsName != null">logistics_name = #{logisticsName},</if>
+            <if test="loadAddress != null">load_address = #{loadAddress},</if>
+            <if test="startAddress != null">start_address = #{startAddress},</if>
+            <if test="isBill != null">is_bill = #{isBill},</if>
+            <if test="valuateUnit != null">valuate_unit = #{valuateUnit},</if>
+            <if test="unitPrice != null">unit_price = #{unitPrice},</if>
+            <if test="closePoundType != null">close_pound_type = #{closePoundType},</if>
+            <if test="closePound != null">close_pound = #{closePound},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteLandTransportOrderById" parameterType="Long">
+        delete from jyh_land_transport_order where id = #{id}
+    </delete>
+
+    <delete id="deleteLandTransportOrderByIds" parameterType="String">
+        delete from jyh_land_transport_order where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
