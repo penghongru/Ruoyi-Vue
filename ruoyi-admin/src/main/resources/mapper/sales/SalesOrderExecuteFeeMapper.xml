@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.sales.mapper.SalesOrderExecuteFeeMapper">
+    
+    <resultMap type="SalesOrderExecuteFee" id="SalesOrderExecuteFeeResult">
+        <result property="id"    column="id"    />
+        <result property="salesOrderExecuteId"    column="sales_order_execute_id"    />
+        <result property="feeName"    column="fee_name"    />
+        <result property="amount"    column="amount"    />
+        <result property="feeType"    column="fee_type"    />
+        <result property="dealCompanyId"    column="deal_company_id"    />
+        <result property="dealCompanyName"    column="deal_company_name"    />
+        <result property="remark"    column="remark"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectSalesOrderExecuteFeeVo">
+        select id, sales_order_execute_id, fee_name, amount, fee_type, deal_company_id, deal_company_name, remark, del_flag, create_by, create_time, update_by, update_time from jyh_sales_order_execute_fee
+    </sql>
+
+    <select id="selectSalesOrderExecuteFeeList" parameterType="SalesOrderExecuteFee" resultMap="SalesOrderExecuteFeeResult">
+        <include refid="selectSalesOrderExecuteFeeVo"/>
+        <where>  
+            <if test="salesOrderExecuteId != null "> and sales_order_execute_id = #{salesOrderExecuteId}</if>
+            <if test="feeName != null  and feeName != ''"> and fee_name like concat('%', #{feeName}, '%')</if>
+            <if test="amount != null "> and amount = #{amount}</if>
+            <if test="feeType != null  and feeType != ''"> and fee_type = #{feeType}</if>
+            <if test="dealCompanyId != null "> and deal_company_id = #{dealCompanyId}</if>
+            <if test="dealCompanyName != null  and dealCompanyName != ''"> and deal_company_name like concat('%', #{dealCompanyName}, '%')</if>
+        </where>
+    </select>
+    
+    <select id="selectSalesOrderExecuteFeeById" parameterType="Long" resultMap="SalesOrderExecuteFeeResult">
+        <include refid="selectSalesOrderExecuteFeeVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertSalesOrderExecuteFee" parameterType="SalesOrderExecuteFee" useGeneratedKeys="true" keyProperty="id">
+        insert into jyh_sales_order_execute_fee
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="salesOrderExecuteId != null">sales_order_execute_id,</if>
+            <if test="feeName != null">fee_name,</if>
+            <if test="amount != null">amount,</if>
+            <if test="feeType != null">fee_type,</if>
+            <if test="dealCompanyId != null">deal_company_id,</if>
+            <if test="dealCompanyName != null">deal_company_name,</if>
+            <if test="remark != null">remark,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="salesOrderExecuteId != null">#{salesOrderExecuteId},</if>
+            <if test="feeName != null">#{feeName},</if>
+            <if test="amount != null">#{amount},</if>
+            <if test="feeType != null">#{feeType},</if>
+            <if test="dealCompanyId != null">#{dealCompanyId},</if>
+            <if test="dealCompanyName != null">#{dealCompanyName},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateSalesOrderExecuteFee" parameterType="SalesOrderExecuteFee">
+        update jyh_sales_order_execute_fee
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="salesOrderExecuteId != null">sales_order_execute_id = #{salesOrderExecuteId},</if>
+            <if test="feeName != null">fee_name = #{feeName},</if>
+            <if test="amount != null">amount = #{amount},</if>
+            <if test="feeType != null">fee_type = #{feeType},</if>
+            <if test="dealCompanyId != null">deal_company_id = #{dealCompanyId},</if>
+            <if test="dealCompanyName != null">deal_company_name = #{dealCompanyName},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteSalesOrderExecuteFeeById" parameterType="Long">
+        delete from jyh_sales_order_execute_fee where id = #{id}
+    </delete>
+
+    <delete id="deleteSalesOrderExecuteFeeByIds" parameterType="String">
+        delete from jyh_sales_order_execute_fee where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

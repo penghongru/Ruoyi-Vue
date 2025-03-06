@@ -1,3 +1,115 @@
+drop table if exists jyh_sales_order;
+create table jyh_sales_order
+(
+    id                     bigint(20) not null auto_increment comment '编号',
+    code                   varchar(64) comment '销售单号',
+    sales_date             datetime comment '销售日期',
+    customer_id            bigint(20) comment '客户编号',
+    customer_name          varchar(64) comment '客户名称',
+    product_id             bigint(20) comment '商品编号',
+    product_name           varchar(64) comment '商品名称',
+    valuate_unit           varchar(64) comment '计量单位',
+    container_count        int comment '箱数',
+    contract_count         int comment '合同数量',
+    contract_unit_price    decimal(10, 2) comment '合同单价',
+    total_amount           decimal(10, 2) comment '总金额',
+    out_tax_amount         decimal(10, 2) comment '不含税金额',
+    tax_amount             decimal(10, 2) comment '税额',
+    contract_delivery_date datetime comment '合同交货日期',
+    appendix               text comment '附件',
+    settle_method          varchar(64) comment '结算方式',
+    pre_pay_interest       decimal(10, 2) comment '预付款利息',
+    pre_quality_deduce     decimal(10, 2) comment '预付款质量扣除',
+    pay_days               int comment '付款天数',
+    execute_count          int comment '商品执行数量',
+    sales_pound_sum        decimal(10, 2) comment '销售结算重量合计',
+    transport_fee          decimal(10, 2) comment '运费',
+    discount_transport_fee decimal(10, 2) comment '折算运费',
+    port_fee               decimal(10, 2) comment '码头价',
+    actual_port_fee        decimal(10, 2) comment '实际码头价',
+    pre_moisture           varchar(64) comment '预水分差',
+    pre_vomit              varchar(64) comment '预毒素差',
+    pre_loss               varchar(64) comment '预损耗',
+    charger_id             bigint(20) comment '负责人编号',
+    charger_name           varchar(64) comment '负责人名称',
+    execute_status         varchar(64) comment '执行状态',
+    sales_product_amount   decimal(10, 2) comment '销售货款金额',
+    total_deduce_amount    decimal(10, 2) comment '总扣款金额',
+    receive_amount         decimal(10, 2) comment '应收款金额',
+    reconciliation_status  varchar(64) comment '对账状态',
+    bill_status            varchar(64) comment '开票状态',
+    remark                 varchar(255) comment '备注',
+    del_flag               char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by              varchar(64) default '' comment '创建者',
+    create_time            datetime    default current_timestamp comment '创建时间',
+    update_by              varchar(64) default '' comment '更新者',
+    update_time            datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '销售单表';
+
+drop table if exists jyh_sales_order_execute;
+create table jyh_sales_order_execute
+(
+    id                  bigint(20) not null auto_increment comment '编号',
+    sales_order_id      bigint(20) comment '销售单编号',
+    sales_order_code    varchar(64) comment '销售单号',
+    container_code      varchar(64) comment '箱号',
+    south_outbound_code varchar(64) comment '南方出库单号',
+    voyage_code         varchar(64) comment '船名航次',
+    target_port_id      bigint(20) comment '目的港编号',
+    target_port_name    varchar(64) comment '目的港名称',
+    sea_transport_code  varchar(64) comment '运单号',
+    supplier_name       varchar(64) comment '供货人',
+    purchase_order_code varchar(64) comment '采购单号',
+    install_supervisor  varchar(64) comment '监装人',
+    north_port_pound    decimal(10, 2) comment '北方港磅',
+    arrive_target_date  datetime comment '到达目的港日期',
+    delivery_date       datetime comment '交货日期',
+    container_count     int comment '箱数',
+    car_count           int comment '车数',
+    customer_pound      decimal(10, 2) comment '客户磅',
+    south_pound         decimal(10, 2) comment '南方港/库磅',
+    sales_settle_pound  decimal(10, 2) comment '销售结算磅',
+    sales_unit_price    decimal(10, 2) comment '销售单价',
+    total_sales_amount  decimal(10, 2) comment '销售金额',
+    deduct_amount       decimal(10, 2) comment '扣款金额',
+    loss_count          decimal(10, 2) comment '损耗',
+    loss_percent        decimal(10, 2) comment '损耗百分比',
+    loss_desc           varchar(64) comment '损耗描述',
+    error_status        varchar(64) comment '异常状态',
+    error_type          varchar(64) comment '异常类型',
+    error_desc          varchar(64) comment '异常描述',
+    remark              varchar(255) comment '备注',
+    del_flag            char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by           varchar(64) default '' comment '创建者',
+    create_time         datetime    default current_timestamp comment '创建时间',
+    update_by           varchar(64) default '' comment '更新者',
+    update_time         datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '销售单执行表';
+
+drop table if exists jyh_sales_order_execute_fee;
+create table jyh_sales_order_execute_fee
+(
+    id                     bigint(20) not null auto_increment comment '编号',
+    sales_order_execute_id bigint(20) comment '销售单执行编号',
+    fee_name               varchar(64) comment '费用名称',
+    amount                 decimal(10, 2) comment '金额',
+    fee_type               varchar(64) comment '费用类型',
+    deal_company_id        bigint(20) comment ' 结算单位编号',
+    deal_company_name      varchar(64) comment '结算单位名称',
+    remark                 varchar(255) comment '备注',
+    del_flag               char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by              varchar(64) default '' comment '创建者',
+    create_time            datetime    default current_timestamp comment '创建时间',
+    update_by              varchar(64) default '' comment '更新者',
+    update_time            datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '销售执行费用表';
+
 drop table if exists jyh_land_transport_order;
 create table jyh_land_transport_order
 (

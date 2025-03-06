@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.sales.mapper.SalesOrderExecuteMapper">
+    
+    <resultMap type="SalesOrderExecute" id="SalesOrderExecuteResult">
+        <result property="id"    column="id"    />
+        <result property="salesOrderId"    column="sales_order_id"    />
+        <result property="salesOrderCode"    column="sales_order_code"    />
+        <result property="containerCode"    column="container_code"    />
+        <result property="southOutboundCode"    column="south_outbound_code"    />
+        <result property="voyageCode"    column="voyage_code"    />
+        <result property="targetPortId"    column="target_port_id"    />
+        <result property="targetPortName"    column="target_port_name"    />
+        <result property="seaTransportCode"    column="sea_transport_code"    />
+        <result property="supplierName"    column="supplier_name"    />
+        <result property="purchaseOrderCode"    column="purchase_order_code"    />
+        <result property="installSupervisor"    column="install_supervisor"    />
+        <result property="northPortPound"    column="north_port_pound"    />
+        <result property="arriveTargetDate"    column="arrive_target_date"    />
+        <result property="deliveryDate"    column="delivery_date"    />
+        <result property="containerCount"    column="container_count"    />
+        <result property="carCount"    column="car_count"    />
+        <result property="customerPound"    column="customer_pound"    />
+        <result property="southPound"    column="south_pound"    />
+        <result property="salesSettlePound"    column="sales_settle_pound"    />
+        <result property="salesUnitPrice"    column="sales_unit_price"    />
+        <result property="totalSalesAmount"    column="total_sales_amount"    />
+        <result property="deductAmount"    column="deduct_amount"    />
+        <result property="lossCount"    column="loss_count"    />
+        <result property="lossPercent"    column="loss_percent"    />
+        <result property="lossDesc"    column="loss_desc"    />
+        <result property="errorStatus"    column="error_status"    />
+        <result property="errorType"    column="error_type"    />
+        <result property="errorDesc"    column="error_desc"    />
+        <result property="remark"    column="remark"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectSalesOrderExecuteVo">
+        select id, sales_order_id, sales_order_code, container_code, south_outbound_code, voyage_code, target_port_id, target_port_name, sea_transport_code, supplier_name, purchase_order_code, install_supervisor, north_port_pound, arrive_target_date, delivery_date, container_count, car_count, customer_pound, south_pound, sales_settle_pound, sales_unit_price, total_sales_amount, deduct_amount, loss_count, loss_percent, loss_desc, error_status, error_type, error_desc, remark, del_flag, create_by, create_time, update_by, update_time from jyh_sales_order_execute
+    </sql>
+
+    <select id="selectSalesOrderExecuteList" parameterType="SalesOrderExecute" resultMap="SalesOrderExecuteResult">
+        <include refid="selectSalesOrderExecuteVo"/>
+        <where>  
+            <if test="salesOrderId != null "> and sales_order_id = #{salesOrderId}</if>
+            <if test="salesOrderCode != null  and salesOrderCode != ''"> and sales_order_code like concat('%', #{salesOrderCode}, '%')</if>
+            <if test="containerCode != null  and containerCode != ''"> and container_code like concat('%', #{containerCode}, '%')</if>
+            <if test="southOutboundCode != null  and southOutboundCode != ''"> and south_outbound_code &lt;= #{southOutboundCode}</if>
+            <if test="voyageCode != null  and voyageCode != ''"> and voyage_code like concat('%', #{voyageCode}, '%')</if>
+            <if test="targetPortId != null "> and target_port_id = #{targetPortId}</if>
+            <if test="targetPortName != null  and targetPortName != ''"> and target_port_name like concat('%', #{targetPortName}, '%')</if>
+            <if test="seaTransportCode != null  and seaTransportCode != ''"> and sea_transport_code = #{seaTransportCode}</if>
+            <if test="supplierName != null  and supplierName != ''"> and supplier_name like concat('%', #{supplierName}, '%')</if>
+            <if test="purchaseOrderCode != null  and purchaseOrderCode != ''"> and purchase_order_code like concat('%', #{purchaseOrderCode}, '%')</if>
+            <if test="installSupervisor != null  and installSupervisor != ''"> and install_supervisor like concat('%', #{installSupervisor}, '%')</if>
+            <if test="northPortPound != null "> and north_port_pound = #{northPortPound}</if>
+            <if test="params.beginArriveTargetDate != null and params.beginArriveTargetDate != '' and params.endArriveTargetDate != null and params.endArriveTargetDate != ''"> and arrive_target_date between #{params.beginArriveTargetDate} and #{params.endArriveTargetDate}</if>
+            <if test="params.beginDeliveryDate != null and params.beginDeliveryDate != '' and params.endDeliveryDate != null and params.endDeliveryDate != ''"> and delivery_date between #{params.beginDeliveryDate} and #{params.endDeliveryDate}</if>
+            <if test="containerCount != null "> and container_count = #{containerCount}</if>
+            <if test="carCount != null "> and car_count = #{carCount}</if>
+            <if test="customerPound != null "> and customer_pound = #{customerPound}</if>
+            <if test="southPound != null "> and south_pound = #{southPound}</if>
+            <if test="salesSettlePound != null "> and sales_settle_pound = #{salesSettlePound}</if>
+            <if test="salesUnitPrice != null "> and sales_unit_price = #{salesUnitPrice}</if>
+            <if test="totalSalesAmount != null "> and total_sales_amount = #{totalSalesAmount}</if>
+            <if test="deductAmount != null "> and deduct_amount = #{deductAmount}</if>
+            <if test="lossCount != null "> and loss_count = #{lossCount}</if>
+            <if test="lossPercent != null "> and loss_percent = #{lossPercent}</if>
+            <if test="lossDesc != null  and lossDesc != ''"> and loss_desc = #{lossDesc}</if>
+            <if test="errorStatus != null  and errorStatus != ''"> and error_status = #{errorStatus}</if>
+            <if test="errorType != null  and errorType != ''"> and error_type = #{errorType}</if>
+            <if test="errorDesc != null  and errorDesc != ''"> and error_desc = #{errorDesc}</if>
+        </where>
+    </select>
+    
+    <select id="selectSalesOrderExecuteById" parameterType="Long" resultMap="SalesOrderExecuteResult">
+        <include refid="selectSalesOrderExecuteVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertSalesOrderExecute" parameterType="SalesOrderExecute" useGeneratedKeys="true" keyProperty="id">
+        insert into jyh_sales_order_execute
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="salesOrderId != null">sales_order_id,</if>
+            <if test="salesOrderCode != null">sales_order_code,</if>
+            <if test="containerCode != null">container_code,</if>
+            <if test="southOutboundCode != null">south_outbound_code,</if>
+            <if test="voyageCode != null">voyage_code,</if>
+            <if test="targetPortId != null">target_port_id,</if>
+            <if test="targetPortName != null">target_port_name,</if>
+            <if test="seaTransportCode != null">sea_transport_code,</if>
+            <if test="supplierName != null">supplier_name,</if>
+            <if test="purchaseOrderCode != null">purchase_order_code,</if>
+            <if test="installSupervisor != null">install_supervisor,</if>
+            <if test="northPortPound != null">north_port_pound,</if>
+            <if test="arriveTargetDate != null">arrive_target_date,</if>
+            <if test="deliveryDate != null">delivery_date,</if>
+            <if test="containerCount != null">container_count,</if>
+            <if test="carCount != null">car_count,</if>
+            <if test="customerPound != null">customer_pound,</if>
+            <if test="southPound != null">south_pound,</if>
+            <if test="salesSettlePound != null">sales_settle_pound,</if>
+            <if test="salesUnitPrice != null">sales_unit_price,</if>
+            <if test="totalSalesAmount != null">total_sales_amount,</if>
+            <if test="deductAmount != null">deduct_amount,</if>
+            <if test="lossCount != null">loss_count,</if>
+            <if test="lossPercent != null">loss_percent,</if>
+            <if test="lossDesc != null">loss_desc,</if>
+            <if test="errorStatus != null">error_status,</if>
+            <if test="errorType != null">error_type,</if>
+            <if test="errorDesc != null">error_desc,</if>
+            <if test="remark != null">remark,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="salesOrderId != null">#{salesOrderId},</if>
+            <if test="salesOrderCode != null">#{salesOrderCode},</if>
+            <if test="containerCode != null">#{containerCode},</if>
+            <if test="southOutboundCode != null">#{southOutboundCode},</if>
+            <if test="voyageCode != null">#{voyageCode},</if>
+            <if test="targetPortId != null">#{targetPortId},</if>
+            <if test="targetPortName != null">#{targetPortName},</if>
+            <if test="seaTransportCode != null">#{seaTransportCode},</if>
+            <if test="supplierName != null">#{supplierName},</if>
+            <if test="purchaseOrderCode != null">#{purchaseOrderCode},</if>
+            <if test="installSupervisor != null">#{installSupervisor},</if>
+            <if test="northPortPound != null">#{northPortPound},</if>
+            <if test="arriveTargetDate != null">#{arriveTargetDate},</if>
+            <if test="deliveryDate != null">#{deliveryDate},</if>
+            <if test="containerCount != null">#{containerCount},</if>
+            <if test="carCount != null">#{carCount},</if>
+            <if test="customerPound != null">#{customerPound},</if>
+            <if test="southPound != null">#{southPound},</if>
+            <if test="salesSettlePound != null">#{salesSettlePound},</if>
+            <if test="salesUnitPrice != null">#{salesUnitPrice},</if>
+            <if test="totalSalesAmount != null">#{totalSalesAmount},</if>
+            <if test="deductAmount != null">#{deductAmount},</if>
+            <if test="lossCount != null">#{lossCount},</if>
+            <if test="lossPercent != null">#{lossPercent},</if>
+            <if test="lossDesc != null">#{lossDesc},</if>
+            <if test="errorStatus != null">#{errorStatus},</if>
+            <if test="errorType != null">#{errorType},</if>
+            <if test="errorDesc != null">#{errorDesc},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateSalesOrderExecute" parameterType="SalesOrderExecute">
+        update jyh_sales_order_execute
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="salesOrderId != null">sales_order_id = #{salesOrderId},</if>
+            <if test="salesOrderCode != null">sales_order_code = #{salesOrderCode},</if>
+            <if test="containerCode != null">container_code = #{containerCode},</if>
+            <if test="southOutboundCode != null">south_outbound_code = #{southOutboundCode},</if>
+            <if test="voyageCode != null">voyage_code = #{voyageCode},</if>
+            <if test="targetPortId != null">target_port_id = #{targetPortId},</if>
+            <if test="targetPortName != null">target_port_name = #{targetPortName},</if>
+            <if test="seaTransportCode != null">sea_transport_code = #{seaTransportCode},</if>
+            <if test="supplierName != null">supplier_name = #{supplierName},</if>
+            <if test="purchaseOrderCode != null">purchase_order_code = #{purchaseOrderCode},</if>
+            <if test="installSupervisor != null">install_supervisor = #{installSupervisor},</if>
+            <if test="northPortPound != null">north_port_pound = #{northPortPound},</if>
+            <if test="arriveTargetDate != null">arrive_target_date = #{arriveTargetDate},</if>
+            <if test="deliveryDate != null">delivery_date = #{deliveryDate},</if>
+            <if test="containerCount != null">container_count = #{containerCount},</if>
+            <if test="carCount != null">car_count = #{carCount},</if>
+            <if test="customerPound != null">customer_pound = #{customerPound},</if>
+            <if test="southPound != null">south_pound = #{southPound},</if>
+            <if test="salesSettlePound != null">sales_settle_pound = #{salesSettlePound},</if>
+            <if test="salesUnitPrice != null">sales_unit_price = #{salesUnitPrice},</if>
+            <if test="totalSalesAmount != null">total_sales_amount = #{totalSalesAmount},</if>
+            <if test="deductAmount != null">deduct_amount = #{deductAmount},</if>
+            <if test="lossCount != null">loss_count = #{lossCount},</if>
+            <if test="lossPercent != null">loss_percent = #{lossPercent},</if>
+            <if test="lossDesc != null">loss_desc = #{lossDesc},</if>
+            <if test="errorStatus != null">error_status = #{errorStatus},</if>
+            <if test="errorType != null">error_type = #{errorType},</if>
+            <if test="errorDesc != null">error_desc = #{errorDesc},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteSalesOrderExecuteById" parameterType="Long">
+        delete from jyh_sales_order_execute where id = #{id}
+    </delete>
+
+    <delete id="deleteSalesOrderExecuteByIds" parameterType="String">
+        delete from jyh_sales_order_execute where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
