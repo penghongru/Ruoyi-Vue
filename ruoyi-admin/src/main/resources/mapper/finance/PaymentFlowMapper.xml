@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.finance.mapper.PaymentFlowMapper">
+    
+    <resultMap type="PaymentFlow" id="PaymentFlowResult">
+        <result property="id"    column="id"    />
+        <result property="businessDate"    column="business_date"    />
+        <result property="receiveOrderCode"    column="receive_order_code"    />
+        <result property="receiveAmount"    column="receive_amount"    />
+        <result property="payer"    column="payer"    />
+        <result property="payAccount"    column="pay_account"    />
+        <result property="receiveType"    column="receive_type"    />
+        <result property="receiveProject"    column="receive_project"    />
+        <result property="payAmount"    column="pay_amount"    />
+        <result property="targetReceiverName"    column="target_receiver_name"    />
+        <result property="targetReceiveAccount"    column="target_receive_account"    />
+        <result property="targetReceiveBank"    column="target_receive_bank"    />
+        <result property="payType"    column="pay_type"    />
+        <result property="bankAccountId"    column="bank_account_id"    />
+        <result property="bankAccountName"    column="bank_account_name"    />
+        <result property="bankAccount"    column="bank_account"    />
+        <result property="bankBalance"    column="bank_balance"    />
+        <result property="remark"    column="remark"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectPaymentFlowVo">
+        select id, business_date, receive_order_code, receive_amount, payer, pay_account, receive_type, receive_project, pay_amount, target_receiver_name, target_receive_account, target_receive_bank, pay_type, bank_account_id, bank_account_name, bank_account, bank_balance, remark, del_flag, create_by, create_time, update_by, update_time from jyh_payment_flow
+    </sql>
+
+    <select id="selectPaymentFlowList" parameterType="PaymentFlow" resultMap="PaymentFlowResult">
+        <include refid="selectPaymentFlowVo"/>
+        <where>  
+            <if test="params.beginBusinessDate != null and params.beginBusinessDate != '' and params.endBusinessDate != null and params.endBusinessDate != ''"> and business_date between #{params.beginBusinessDate} and #{params.endBusinessDate}</if>
+            <if test="receiveOrderCode != null  and receiveOrderCode != ''"> and receive_order_code like concat('%', #{receiveOrderCode}, '%')</if>
+            <if test="receiveAmount != null "> and receive_amount = #{receiveAmount}</if>
+            <if test="payer != null  and payer != ''"> and payer like concat('%', #{payer}, '%')</if>
+            <if test="payAccount != null  and payAccount != ''"> and pay_account like concat('%', #{payAccount}, '%')</if>
+            <if test="receiveType != null  and receiveType != ''"> and receive_type = #{receiveType}</if>
+            <if test="receiveProject != null  and receiveProject != ''"> and receive_project = #{receiveProject}</if>
+            <if test="payAmount != null "> and pay_amount = #{payAmount}</if>
+            <if test="targetReceiverName != null  and targetReceiverName != ''"> and target_receiver_name like concat('%', #{targetReceiverName}, '%')</if>
+            <if test="targetReceiveAccount != null  and targetReceiveAccount != ''"> and target_receive_account like concat('%', #{targetReceiveAccount}, '%')</if>
+            <if test="targetReceiveBank != null  and targetReceiveBank != ''"> and target_receive_bank = #{targetReceiveBank}</if>
+            <if test="payType != null  and payType != ''"> and pay_type = #{payType}</if>
+            <if test="bankAccountId != null "> and bank_account_id = #{bankAccountId}</if>
+            <if test="bankAccountName != null  and bankAccountName != ''"> and bank_account_name like concat('%', #{bankAccountName}, '%')</if>
+            <if test="bankAccount != null  and bankAccount != ''"> and bank_account = #{bankAccount}</if>
+            <if test="bankBalance != null "> and bank_balance = #{bankBalance}</if>
+        </where>
+    </select>
+    
+    <select id="selectPaymentFlowById" parameterType="Long" resultMap="PaymentFlowResult">
+        <include refid="selectPaymentFlowVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertPaymentFlow" parameterType="PaymentFlow" useGeneratedKeys="true" keyProperty="id">
+        insert into jyh_payment_flow
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="businessDate != null">business_date,</if>
+            <if test="receiveOrderCode != null">receive_order_code,</if>
+            <if test="receiveAmount != null">receive_amount,</if>
+            <if test="payer != null">payer,</if>
+            <if test="payAccount != null">pay_account,</if>
+            <if test="receiveType != null">receive_type,</if>
+            <if test="receiveProject != null">receive_project,</if>
+            <if test="payAmount != null">pay_amount,</if>
+            <if test="targetReceiverName != null">target_receiver_name,</if>
+            <if test="targetReceiveAccount != null">target_receive_account,</if>
+            <if test="targetReceiveBank != null">target_receive_bank,</if>
+            <if test="payType != null">pay_type,</if>
+            <if test="bankAccountId != null">bank_account_id,</if>
+            <if test="bankAccountName != null">bank_account_name,</if>
+            <if test="bankAccount != null">bank_account,</if>
+            <if test="bankBalance != null">bank_balance,</if>
+            <if test="remark != null">remark,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="businessDate != null">#{businessDate},</if>
+            <if test="receiveOrderCode != null">#{receiveOrderCode},</if>
+            <if test="receiveAmount != null">#{receiveAmount},</if>
+            <if test="payer != null">#{payer},</if>
+            <if test="payAccount != null">#{payAccount},</if>
+            <if test="receiveType != null">#{receiveType},</if>
+            <if test="receiveProject != null">#{receiveProject},</if>
+            <if test="payAmount != null">#{payAmount},</if>
+            <if test="targetReceiverName != null">#{targetReceiverName},</if>
+            <if test="targetReceiveAccount != null">#{targetReceiveAccount},</if>
+            <if test="targetReceiveBank != null">#{targetReceiveBank},</if>
+            <if test="payType != null">#{payType},</if>
+            <if test="bankAccountId != null">#{bankAccountId},</if>
+            <if test="bankAccountName != null">#{bankAccountName},</if>
+            <if test="bankAccount != null">#{bankAccount},</if>
+            <if test="bankBalance != null">#{bankBalance},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updatePaymentFlow" parameterType="PaymentFlow">
+        update jyh_payment_flow
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="businessDate != null">business_date = #{businessDate},</if>
+            <if test="receiveOrderCode != null">receive_order_code = #{receiveOrderCode},</if>
+            <if test="receiveAmount != null">receive_amount = #{receiveAmount},</if>
+            <if test="payer != null">payer = #{payer},</if>
+            <if test="payAccount != null">pay_account = #{payAccount},</if>
+            <if test="receiveType != null">receive_type = #{receiveType},</if>
+            <if test="receiveProject != null">receive_project = #{receiveProject},</if>
+            <if test="payAmount != null">pay_amount = #{payAmount},</if>
+            <if test="targetReceiverName != null">target_receiver_name = #{targetReceiverName},</if>
+            <if test="targetReceiveAccount != null">target_receive_account = #{targetReceiveAccount},</if>
+            <if test="targetReceiveBank != null">target_receive_bank = #{targetReceiveBank},</if>
+            <if test="payType != null">pay_type = #{payType},</if>
+            <if test="bankAccountId != null">bank_account_id = #{bankAccountId},</if>
+            <if test="bankAccountName != null">bank_account_name = #{bankAccountName},</if>
+            <if test="bankAccount != null">bank_account = #{bankAccount},</if>
+            <if test="bankBalance != null">bank_balance = #{bankBalance},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deletePaymentFlowById" parameterType="Long">
+        delete from jyh_payment_flow where id = #{id}
+    </delete>
+
+    <delete id="deletePaymentFlowByIds" parameterType="String">
+        delete from jyh_payment_flow where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

@@ -1,3 +1,33 @@
+drop table if exists jyh_payment_flow;
+create table jyh_payment_flow
+(
+    id                     bigint(20) not null auto_increment comment '编号',
+    business_date          datetime comment '业务日期',
+    receive_order_code     varchar(64) comment '收款单号',
+    receive_amount         decimal(10, 2) comment '收款金额',
+    payer                  varchar(64) comment '付款人',
+    pay_account            varchar(64) comment '付款账户',
+    receive_type           varchar(64) comment '收款类型',
+    receive_project        varchar(64) comment '收款项目',
+    pay_amount             decimal(10, 2) comment '付款金额',
+    target_receiver_name   varchar(64) comment '对方收款人名称',
+    target_receive_account varchar(64) comment '对方收款账户',
+    target_receive_bank    varchar(64) comment '对方收款银行',
+    pay_type               varchar(64) comment '付款类型',
+    bank_account_id        bigint(20) comment '账户编号',
+    bank_account_name      varchar(64) comment '账户名称',
+    bank_account           varchar(64) comment '账户卡号',
+    bank_balance           decimal(10, 2) comment '账户余额',
+    remark                 varchar(255) comment '备注',
+    del_flag               char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by              varchar(64) default '' comment '创建者',
+    create_time            datetime    default current_timestamp comment '创建时间',
+    update_by              varchar(64) default '' comment '更新者',
+    update_time            datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '收付流水表';
+
 drop table if exists jyh_sales_order;
 create table jyh_sales_order
 (
