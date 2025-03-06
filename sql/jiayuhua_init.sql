@@ -1,3 +1,86 @@
+drop table if exists jyh_sea_transport_order;
+create table jyh_sea_transport_order
+(
+    id                bigint(20) not null auto_increment comment '编号',
+    code              varchar(64) comment '海运单号',
+    ship_company_id   bigint(20) comment '船公司编号',
+    ship_company_name varchar(64) comment '船公司名称',
+    start_port        varchar(64) comment '起始港',
+    order_cabin_date  datetime comment '订舱日期',
+    order_cabin_count integer comment '订舱数量',
+    load_cabin_count  integer comment '实际装舱数量',
+    is_price_protect  char(1)     default '0' comment '是否价格保护',
+    moor_price        decimal(10, 2) comment '驳点基础价格',
+    remark            varchar(255) comment '备注',
+    del_flag          char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by         varchar(64) default '' comment '创建者',
+    create_time       datetime    default current_timestamp comment '创建时间',
+    update_by         varchar(64) default '' comment '更新者',
+    update_time       datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '海运单表';
+
+drop table if exists jyh_sea_transport_fee;
+create table jyh_sea_transport_fee
+(
+    id                       bigint(20) not null auto_increment comment '编号',
+    sea_transport_order_id   bigint(20) comment '海运单编号',
+    sea_transport_order_code varchar(64) comment '海运单号',
+    target_port              varchar(64) comment '目的港',
+    fee                      decimal(10, 2) comment '费用',
+    deal_company_id          bigint(20) comment '计算单位编号',
+    deal_company_name        varchar(64) comment '计算单位名称',
+    fee_name                 varchar(64) comment '费用名称',
+    fee_type                 varchar(64) comment '费用类型,每单位/每箱',
+    remark                   varchar(255) comment '备注',
+    del_flag                 char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by                varchar(64) default '' comment '创建者',
+    create_time              datetime    default current_timestamp comment '创建时间',
+    update_by                varchar(64) default '' comment '更新者',
+    update_time              datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '海运单费用表';
+
+drop table if exists jyh_sea_transport_product;
+create table jyh_sea_transport_product
+(
+    id                       bigint(20) not null auto_increment comment '编号',
+    sea_transport_order_id   bigint(20) comment '海运单编号',
+    sea_transport_order_code varchar(64) comment '海运单号',
+    container_code           varchar(64) comment '集装箱箱号',
+    load_date                datetime comment '装箱日期',
+    load_address             varchar(64) comment '装货地址',
+    car_code                 varchar(64) comment '车牌号',
+    in_port_code             varchar(64) comment '进港小号',
+    title_code               varchar(64) comment '封号',
+    north_port_pound         double comment '北方港磅',
+    north_storehouse_pound   double comment '北方库磅',
+    purchase_price           double comment '采购价格',
+    finance_amount           double comment '融资费用',
+    ship_company_id          bigint(20) comment '船公司编号',
+    ship_company_name        varchar(64) comment '船公司名称',
+    logistics_id             bigint(20) comment '物流公司编号',
+    logistics_name           varchar(64) comment '物流公司名称',
+    ship_date                datetime comment '船期',
+    voyage_code              varchar(64) comment '船名航次',
+    ship_transport_code      varchar(64) comment '海运运单编号',
+    target_port_id           bigint(20) comment '目的港编号',
+    target_port_name         varchar(64) comment '目的港名称',
+    pick_date                datetime comment '提货日期',
+    sales_order_id           bigint(20) comment '销售订单编号',
+    sales_order_code         varchar(64) comment '销售订单编码',
+    remark                   varchar(255) comment '备注',
+    del_flag                 char(1)     default '0' comment '删除标志（0代表存在 2代表删除）',
+    create_by                varchar(64) default '' comment '创建者',
+    create_time              datetime    default current_timestamp comment '创建时间',
+    update_by                varchar(64) default '' comment '更新者',
+    update_time              datetime    default current_timestamp on update current_timestamp comment '更新时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '海运单商品表';
+
 drop table if exists jyh_outbound_order;
 create table jyh_outbound_order
 (

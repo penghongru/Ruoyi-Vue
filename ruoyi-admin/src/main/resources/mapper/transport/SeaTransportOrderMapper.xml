@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.transport.mapper.SeaTransportOrderMapper">
+    
+    <resultMap type="SeaTransportOrder" id="SeaTransportOrderResult">
+        <result property="id"    column="id"    />
+        <result property="code"    column="code"    />
+        <result property="shipCompanyId"    column="ship_company_id"    />
+        <result property="shipCompanyName"    column="ship_company_name"    />
+        <result property="startPort"    column="start_port"    />
+        <result property="orderCabinDate"    column="order_cabin_date"    />
+        <result property="orderCabinCount"    column="order_cabin_count"    />
+        <result property="loadCabinCount"    column="load_cabin_count"    />
+        <result property="isPriceProtect"    column="is_price_protect"    />
+        <result property="moorPrice"    column="moor_price"    />
+        <result property="remark"    column="remark"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectSeaTransportOrderVo">
+        select id, code, ship_company_id, ship_company_name, start_port, order_cabin_date, order_cabin_count, load_cabin_count, is_price_protect, moor_price, remark, del_flag, create_by, create_time, update_by, update_time from jyh_sea_transport_order
+    </sql>
+
+    <select id="selectSeaTransportOrderList" parameterType="SeaTransportOrder" resultMap="SeaTransportOrderResult">
+        <include refid="selectSeaTransportOrderVo"/>
+        <where>  
+            <if test="code != null  and code != ''"> and code like concat('%', #{code}, '%')</if>
+            <if test="shipCompanyId != null "> and ship_company_id = #{shipCompanyId}</if>
+            <if test="shipCompanyName != null  and shipCompanyName != ''"> and ship_company_name like concat('%', #{shipCompanyName}, '%')</if>
+            <if test="startPort != null  and startPort != ''"> and start_port like concat('%', #{startPort}, '%')</if>
+            <if test="params.beginOrderCabinDate != null and params.beginOrderCabinDate != '' and params.endOrderCabinDate != null and params.endOrderCabinDate != ''"> and order_cabin_date between #{params.beginOrderCabinDate} and #{params.endOrderCabinDate}</if>
+            <if test="orderCabinCount != null "> and order_cabin_count = #{orderCabinCount}</if>
+            <if test="loadCabinCount != null "> and load_cabin_count = #{loadCabinCount}</if>
+            <if test="isPriceProtect != null  and isPriceProtect != ''"> and is_price_protect = #{isPriceProtect}</if>
+            <if test="moorPrice != null "> and moor_price = #{moorPrice}</if>
+        </where>
+    </select>
+    
+    <select id="selectSeaTransportOrderById" parameterType="Long" resultMap="SeaTransportOrderResult">
+        <include refid="selectSeaTransportOrderVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertSeaTransportOrder" parameterType="SeaTransportOrder" useGeneratedKeys="true" keyProperty="id">
+        insert into jyh_sea_transport_order
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="code != null">code,</if>
+            <if test="shipCompanyId != null">ship_company_id,</if>
+            <if test="shipCompanyName != null">ship_company_name,</if>
+            <if test="startPort != null">start_port,</if>
+            <if test="orderCabinDate != null">order_cabin_date,</if>
+            <if test="orderCabinCount != null">order_cabin_count,</if>
+            <if test="loadCabinCount != null">load_cabin_count,</if>
+            <if test="isPriceProtect != null">is_price_protect,</if>
+            <if test="moorPrice != null">moor_price,</if>
+            <if test="remark != null">remark,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="code != null">#{code},</if>
+            <if test="shipCompanyId != null">#{shipCompanyId},</if>
+            <if test="shipCompanyName != null">#{shipCompanyName},</if>
+            <if test="startPort != null">#{startPort},</if>
+            <if test="orderCabinDate != null">#{orderCabinDate},</if>
+            <if test="orderCabinCount != null">#{orderCabinCount},</if>
+            <if test="loadCabinCount != null">#{loadCabinCount},</if>
+            <if test="isPriceProtect != null">#{isPriceProtect},</if>
+            <if test="moorPrice != null">#{moorPrice},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateSeaTransportOrder" parameterType="SeaTransportOrder">
+        update jyh_sea_transport_order
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="code != null">code = #{code},</if>
+            <if test="shipCompanyId != null">ship_company_id = #{shipCompanyId},</if>
+            <if test="shipCompanyName != null">ship_company_name = #{shipCompanyName},</if>
+            <if test="startPort != null">start_port = #{startPort},</if>
+            <if test="orderCabinDate != null">order_cabin_date = #{orderCabinDate},</if>
+            <if test="orderCabinCount != null">order_cabin_count = #{orderCabinCount},</if>
+            <if test="loadCabinCount != null">load_cabin_count = #{loadCabinCount},</if>
+            <if test="isPriceProtect != null">is_price_protect = #{isPriceProtect},</if>
+            <if test="moorPrice != null">moor_price = #{moorPrice},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteSeaTransportOrderById" parameterType="Long">
+        delete from jyh_sea_transport_order where id = #{id}
+    </delete>
+
+    <delete id="deleteSeaTransportOrderByIds" parameterType="String">
+        delete from jyh_sea_transport_order where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
