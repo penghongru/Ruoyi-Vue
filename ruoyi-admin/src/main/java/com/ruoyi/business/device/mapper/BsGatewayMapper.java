@@ -1,20 +1,21 @@
 package com.ruoyi.business.device.mapper;
 
-import java.util.List;
 import com.ruoyi.business.device.domain.BsGateway;
 import com.ruoyi.business.device.domain.BsGatewayDevice;
 import org.apache.ibatis.annotations.Param;
 
+import java.util.List;
+
 /**
  * 网关管理Mapper接口
- * 
+ *
  * @author hongru
  * @date 2025-02-18
  */
 public interface BsGatewayMapper {
     /**
      * 查询网关管理
-     * 
+     *
      * @param id 网关管理主键
      * @return 网关管理
      */
@@ -22,7 +23,7 @@ public interface BsGatewayMapper {
 
     /**
      * 查询网关管理列表
-     * 
+     *
      * @param bsGateway 网关管理
      * @return 网关管理集合
      */
@@ -30,7 +31,7 @@ public interface BsGatewayMapper {
 
     /**
      * 新增网关管理
-     * 
+     *
      * @param bsGateway 网关管理
      * @return 结果
      */
@@ -38,7 +39,7 @@ public interface BsGatewayMapper {
 
     /**
      * 修改网关管理
-     * 
+     *
      * @param bsGateway 网关管理
      * @return 结果
      */
@@ -46,7 +47,7 @@ public interface BsGatewayMapper {
 
     /**
      * 删除网关管理
-     * 
+     *
      * @param id 网关管理主键
      * @return 结果
      */
@@ -54,7 +55,7 @@ public interface BsGatewayMapper {
 
     /**
      * 批量删除网关管理
-     * 
+     *
      * @param ids 需要删除的数据主键集合
      * @return 结果
      */
@@ -62,28 +63,30 @@ public interface BsGatewayMapper {
 
     /**
      * 批量删除网关设备
-     * 
+     *
      * @param ids 需要删除的数据主键集合
      * @return 结果
      */
     int deleteBsGatewayDeviceByGatewayIds(Long[] ids);
-    
+
     /**
      * 批量新增网关设备
-     * 
+     *
      * @param bsGatewayDeviceList 网关设备列表
      * @return 结果
      */
     int batchBsGatewayDevice(List<BsGatewayDevice> bsGatewayDeviceList);
-    
+
 
     /**
      * 通过网关管理主键删除网关设备信息
-     * 
+     *
      * @param id 网关管理ID
      * @return 结果
      */
     int deleteBsGatewayDeviceByGatewayId(Long id);
 
     BsGateway selectBsGatewayByCode(@Param("code") String code);
+
+    BsGateway selectBsGatewayByDeviceId(@Param("deviceId") Long deviceId);
 }

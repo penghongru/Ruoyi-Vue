@@ -1,10 +1,14 @@
 package com.ruoyi.iot.handler;
 
+import com.ruoyi.business.device.domain.BsGateway;
+import com.ruoyi.business.device.service.IBsGatewayService;
 import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelHandlerContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
+
+import javax.annotation.Resource;
 
 /**
  * 状态监听器
@@ -13,6 +17,8 @@ import org.springframework.stereotype.Component;
 @Component
 public class StatusHandler extends BaseHandler {
     private static final Logger LOGGER = LoggerFactory.getLogger(StatusHandler.class);
+    @Resource
+    private IBsGatewayService gatewayService;
 
     @Override
     protected void channelRead0(ChannelHandlerContext ctx, String msg) {
@@ -38,7 +44,11 @@ public class StatusHandler extends BaseHandler {
     }
 
     private void removeDeviceChannel(ChannelHandlerContext ctx) {
-        Long deviceId = deviceChannelMap.inverse().remove(ctx.channel());
-        deviceChannelMap.remove(deviceId);
+        Long gatewayId = gatewayChannelMap.inverse().remove(ctx.channel());
+        gatewayChannelMap.remove(gatewayId);
+        String gatewayCode = getGatewayCode(ctx.channel());
+        BsGateway gateway = gatewayService.selectBsGatewayByCode(gatewayCode);
+        gateway.setGatewayStatus("离线");
+        gatewayService.updateBsGateway(gateway);
     }
 }

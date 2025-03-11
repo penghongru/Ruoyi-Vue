@@ -50,7 +50,8 @@ public class RegisterHandler extends BaseHandler {
                     if (gateway != null) {
                         channel.attr(GATEWAY_CODE).set(gateway.getCode());
                         channel.attr(GATEWAY_ID).set(gateway.getId());
-                        deviceChannelMap.put(gateway.getId(), channel);
+                        gatewayChannelMap.put(gateway.getId(), channel);
+                        gateway.setGatewayStatus("正常");
                     }
                     break;
                 case 2:

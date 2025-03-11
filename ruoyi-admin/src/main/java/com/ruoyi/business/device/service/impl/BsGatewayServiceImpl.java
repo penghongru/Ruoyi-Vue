@@ -1,6 +1,5 @@
 package com.ruoyi.business.device.service.impl;
 
-import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.device.domain.BsGateway;
 import com.ruoyi.business.device.domain.BsGatewayDevice;
 import com.ruoyi.business.device.mapper.BsDeviceMapper;
@@ -14,10 +13,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 /**
  * 网关管理Service业务层处理
@@ -130,21 +127,18 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
     public String sendCommand(String id, String command) {
         long gatewayId = Long.parseLong(id);
         return Optional.ofNullable(selectBsGatewayById(gatewayId))
-                .map(BsGateway::getBsGatewayDeviceList)
-                .orElse(Collections.emptyList())
-                .stream()
-                .map(gatewayDevice -> Optional.ofNullable(gatewayDevice)
-                        .map(BsGatewayDevice::getCode)
-                        .map(bsDeviceMapper::selectBsDeviceByCode))
-                .filter(Optional::isPresent)
-                .map(Optional::get)
-                .map(device -> nettyServerHandler.sendCommandAndWait(device, command))
-                .collect(Collectors.joining("|"));
+                .map(gateway -> nettyServerHandler.sendCommandAndWait(gateway, command))
+                .orElse("");
     }
 
     @Override
     public BsGateway selectBsGatewayByCode(String gatewayCode) {
         return bsGatewayMapper.selectBsGatewayByCode(gatewayCode);
+    }
+
+    @Override
+    public BsGateway selectBsGatewayByDeviceId(Long deviceId) {
+        return bsGatewayMapper.selectBsGatewayByDeviceId(deviceId);
     }
 
     /**

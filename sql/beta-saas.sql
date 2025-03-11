@@ -256,6 +256,7 @@ create table bs_gateway
     detail_address   varchar(256) comment '详细地址',
     ccid             varchar(64) comment 'CCID',
     sign_strength    varchar(64) comment '信号强度',
+    gateway_status   varchar(64) comment '网关状态',
     card_number      int comment '物联网卡号',
     combo            varchar(64) comment '物联网卡套餐',
     used_traffic     varchar(64) comment '已用流量',

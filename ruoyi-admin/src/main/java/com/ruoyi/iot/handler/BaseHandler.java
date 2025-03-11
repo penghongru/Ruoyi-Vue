@@ -12,8 +12,6 @@ import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
-import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 
 public abstract class BaseHandler extends SimpleChannelInboundHandler<String> {
     public static final AttributeKey<Long> DEVICE_ID = AttributeKey.valueOf("DEVICE_ID");
@@ -22,7 +20,7 @@ public abstract class BaseHandler extends SimpleChannelInboundHandler<String> {
     public static final AttributeKey<String> GATEWAY_CODE = AttributeKey.valueOf("GATEWAY_CODE");
     public static final AttributeKey<CompletableFuture<String>> RESPONSE_FUTURE = AttributeKey.valueOf("RESPONSE_FUTURE");
 
-    protected static final BiMap<Long, Channel> deviceChannelMap = HashBiMap.create();
+    protected static final BiMap<Long, Channel> gatewayChannelMap = HashBiMap.create();
 
     private static final char[] HEX_ARRAY = "0123456789ABCDEF".toCharArray();
 

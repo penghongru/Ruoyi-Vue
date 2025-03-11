@@ -2,6 +2,7 @@ package com.ruoyi.business.device.service;
 
 import java.util.List;
 import com.ruoyi.business.device.domain.BsGateway;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 网关管理Service接口
@@ -77,4 +78,6 @@ public interface IBsGatewayService {
     String sendCommand(String id, String command);
 
     BsGateway selectBsGatewayByCode(String gatewayCode);
+
+    BsGateway selectBsGatewayByDeviceId(Long deviceId);
 }

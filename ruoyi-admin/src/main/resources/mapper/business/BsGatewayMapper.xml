@@ -25,6 +25,7 @@
         <result property="endCommunity"    column="end_community"    />
         <result property="detailAddress"    column="detail_address"    />
         <result property="ccid"    column="ccid"    />
+        <result property="gatewayStatus"    column="gateway_status"    />
         <result property="signStrength"    column="sign_strength"    />
         <result property="cardNumber"    column="card_number"    />
         <result property="combo"    column="combo"    />
@@ -79,7 +80,7 @@
     </resultMap>
 
     <sql id="selectBsGatewayVo">
-        select id, code, name, customer_id, customer_name, agent_id, agent_name, project_id, project_name, is_test, read_interval, description, gateway_img, area_data, coordinate, street, community, end_community, detail_address, ccid, sign_strength, card_number, combo, used_traffic, card_open_date, card_expire_date, card_status, del_flag, create_by, create_time, update_by, update_time from bs_gateway
+        select id, code, name, customer_id, customer_name, agent_id, agent_name, project_id, project_name, is_test, read_interval, description, gateway_img, area_data, coordinate, street, community, end_community, detail_address, ccid, gateway_status, sign_strength, card_number, combo, used_traffic, card_open_date, card_expire_date, card_status, del_flag, create_by, create_time, update_by, update_time from bs_gateway
     </sql>
 
     <select id="selectBsGatewayList" parameterType="BsGateway" resultMap="BsGatewayResult">
@@ -104,6 +105,7 @@
             <if test="endCommunity != null  and endCommunity != ''"> and end_community like concat('%', #{endCommunity}, '%')</if>
             <if test="detailAddress != null  and detailAddress != ''"> and detail_address like concat('%', #{detailAddress}, '%')</if>
             <if test="ccid != null  and ccid != ''"> and ccid = #{ccid}</if>
+            <if test="gatewayStatus != null  and gatewayStatus != ''"> and gateway_status = #{gatewayStatus}</if>
             <if test="signStrength != null  and signStrength != ''"> and sign_strength = #{signStrength}</if>
             <if test="cardNumber != null "> and card_number = #{cardNumber}</if>
             <if test="combo != null  and combo != ''"> and combo = #{combo}</if>
@@ -118,7 +120,7 @@
     </select>
 
     <select id="selectBsGatewayById" parameterType="Long" resultMap="BsGatewayBsGatewayDeviceResult">
-        select a.id, a.code, a.name, a.customer_id, a.customer_name, a.agent_id, a.agent_name, a.project_id, a.project_name, a.is_test, a.read_interval, a.description, a.gateway_img, a.area_data, a.coordinate, a.street, a.community, a.end_community, a.detail_address, a.ccid, a.sign_strength, a.card_number, a.combo, a.used_traffic, a.card_open_date, a.card_expire_date, a.card_status, a.del_flag, a.create_by, a.create_time, a.update_by, a.update_time,
+        select a.id, a.code, a.name, a.customer_id, a.customer_name, a.agent_id, a.agent_name, a.project_id, a.project_name, a.is_test, a.read_interval, a.description, a.gateway_img, a.area_data, a.coordinate, a.street, a.community, a.end_community, a.detail_address, a.ccid, a.gateway_status, a.sign_strength, a.card_number, a.combo, a.used_traffic, a.card_open_date, a.card_expire_date, a.card_status, a.del_flag, a.create_by, a.create_time, a.update_by, a.update_time,
                b.id as sub_id, b.gateway_id as sub_gateway_id, b.subnet_coed as sub_subnet_coed, b.code as sub_code, b.name as sub_name, b.hardware_id as sub_hardware_id, b.hardware_name as sub_hardware_name, b.model_id as sub_model_id, b.model_name as sub_model_name, b.is_test as sub_is_test, b.del_flag as sub_del_flag, b.create_by as sub_create_by, b.create_time as sub_create_time, b.update_by as sub_update_by, b.update_time as sub_update_time
         from bs_gateway a
                  left join bs_gateway_device b on b.gateway_id = a.id
@@ -131,36 +133,46 @@
                  left join bs_gateway_device b on b.gateway_id = a.id
         where a.code = #{code}
     </select>
+    <select id="selectBsGatewayByDeviceId" parameterType="Long" resultMap="BsGatewayBsGatewayDeviceResult">
+        select a.id, a.code, a.name, a.customer_id, a.customer_name, a.agent_id, a.agent_name, a.project_id, a.project_name, a.is_test, a.read_interval, a.description, a.gateway_img, a.area_data, a.coordinate, a.street, a.community, a.end_community, a.detail_address, a.ccid, a.gateway_status, a.sign_strength, a.card_number, a.combo, a.used_traffic, a.card_open_date, a.card_expire_date, a.card_status, a.del_flag, a.create_by, a.create_time, a.update_by, a.update_time,
+               b.id as sub_id, b.gateway_id as sub_gateway_id, b.subnet_coed as sub_subnet_coed, b.code as sub_code, b.name as sub_name, b.hardware_id as sub_hardware_id, b.hardware_name as sub_hardware_name, b.model_id as sub_model_id, b.model_name as sub_model_name, b.is_test as sub_is_test, b.del_flag as sub_del_flag, b.create_by as sub_create_by, b.create_time as sub_create_time, b.update_by as sub_update_by, b.update_time as sub_update_time
+        from bs_gateway a
+                 left join bs_gateway_device b on b.gateway_id = a.id
+        where a.id = (
+            select distinct gateway_id from bs_gateway_device where code = (select distinct code from bs_device where a.id = #{deviceId}) limit 1
+            )
+    </select>
 
     <insert id="insertBsGateway" parameterType="BsGateway" useGeneratedKeys="true" keyProperty="id">
         insert into bs_gateway
         <trim prefix="(" suffix=")" suffixOverrides=",">
-            <if test="code != null and code != ''">code,</if>
-            <if test="name != null and name != ''">name,</if>
+            <if test="code != null">code,</if>
+            <if test="name != null">name,</if>
             <if test="customerId != null">customer_id,</if>
-            <if test="customerName != null and customerName != ''">customer_name,</if>
+            <if test="customerName != null">customer_name,</if>
             <if test="agentId != null">agent_id,</if>
-            <if test="agentName != null and agentName != ''">agent_name,</if>
+            <if test="agentName != null">agent_name,</if>
             <if test="projectId != null">project_id,</if>
-            <if test="projectName != null and projectName != ''">project_name,</if>
+            <if test="projectName != null">project_name,</if>
             <if test="isTest != null">is_test,</if>
             <if test="readInterval != null">read_interval,</if>
-            <if test="description != null and description != ''">description,</if>
-            <if test="gatewayImg != null and gatewayImg != ''">gateway_img,</if>
-            <if test="areaData != null and areaData != ''">area_data,</if>
-            <if test="coordinate != null and coordinate != ''">coordinate,</if>
-            <if test="street != null and street != ''">street,</if>
-            <if test="community != null and community != ''">community,</if>
-            <if test="endCommunity != null and endCommunity != ''">end_community,</if>
-            <if test="detailAddress != null and detailAddress != ''">detail_address,</if>
-            <if test="ccid != null and ccid != ''">ccid,</if>
+            <if test="description != null">description,</if>
+            <if test="gatewayImg != null">gateway_img,</if>
+            <if test="areaData != null">area_data,</if>
+            <if test="coordinate != null">coordinate,</if>
+            <if test="street != null">street,</if>
+            <if test="community != null">community,</if>
+            <if test="endCommunity != null">end_community,</if>
+            <if test="detailAddress != null">detail_address,</if>
+            <if test="ccid != null">ccid,</if>
+            <if test="gatewayStatus != null">gateway_status,</if>
             <if test="signStrength != null">sign_strength,</if>
             <if test="cardNumber != null">card_number,</if>
-            <if test="combo != null and combo != ''">combo,</if>
-            <if test="usedTraffic != null and usedTraffic != ''">used_traffic,</if>
+            <if test="combo != null">combo,</if>
+            <if test="usedTraffic != null">used_traffic,</if>
             <if test="cardOpenDate != null">card_open_date,</if>
             <if test="cardExpireDate != null">card_expire_date,</if>
-            <if test="cardStatus != null and cardStatus != ''">card_status,</if>
+            <if test="cardStatus != null">card_status,</if>
             <if test="delFlag != null">del_flag,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
@@ -168,32 +180,33 @@
             <if test="updateTime != null">update_time,</if>
         </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
-            <if test="code != null and code != ''">#{code},</if>
-            <if test="name != null and name != ''">#{name},</if>
+            <if test="code != null">#{code},</if>
+            <if test="name != null">#{name},</if>
             <if test="customerId != null">#{customerId},</if>
-            <if test="customerName != null and customerName != ''">#{customerName},</if>
+            <if test="customerName != null">#{customerName},</if>
             <if test="agentId != null">#{agentId},</if>
-            <if test="agentName != null and agentName != ''">#{agentName},</if>
+            <if test="agentName != null">#{agentName},</if>
             <if test="projectId != null">#{projectId},</if>
-            <if test="projectName != null and projectName != ''">#{projectName},</if>
+            <if test="projectName != null">#{projectName},</if>
             <if test="isTest != null">#{isTest},</if>
             <if test="readInterval != null">#{readInterval},</if>
-            <if test="description != null and description != ''">#{description},</if>
-            <if test="gatewayImg != null and gatewayImg != ''">#{gatewayImg},</if>
-            <if test="areaData != null and areaData != ''">#{areaData},</if>
-            <if test="coordinate != null and coordinate != ''">#{coordinate},</if>
-            <if test="street != null and street != ''">#{street},</if>
-            <if test="community != null and community != ''">#{community},</if>
-            <if test="endCommunity != null and endCommunity != ''">#{endCommunity},</if>
-            <if test="detailAddress != null and detailAddress != ''">#{detailAddress},</if>
-            <if test="ccid != null and ccid != ''">#{ccid},</if>
+            <if test="description != null">#{description},</if>
+            <if test="gatewayImg != null">#{gatewayImg},</if>
+            <if test="areaData != null">#{areaData},</if>
+            <if test="coordinate != null">#{coordinate},</if>
+            <if test="street != null">#{street},</if>
+            <if test="community != null">#{community},</if>
+            <if test="endCommunity != null">#{endCommunity},</if>
+            <if test="detailAddress != null">#{detailAddress},</if>
+            <if test="ccid != null">#{ccid},</if>
+            <if test="gatewayStatus != null">#{gatewayStatus},</if>
             <if test="signStrength != null">#{signStrength},</if>
             <if test="cardNumber != null">#{cardNumber},</if>
-            <if test="combo != null and combo != ''">#{combo},</if>
-            <if test="usedTraffic != null and usedTraffic != ''">#{usedTraffic},</if>
+            <if test="combo != null">#{combo},</if>
+            <if test="usedTraffic != null">#{usedTraffic},</if>
             <if test="cardOpenDate != null">#{cardOpenDate},</if>
             <if test="cardExpireDate != null">#{cardExpireDate},</if>
-            <if test="cardStatus != null and cardStatus != ''">#{cardStatus},</if>
+            <if test="cardStatus != null">#{cardStatus},</if>
             <if test="delFlag != null">#{delFlag},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
@@ -205,32 +218,33 @@
     <update id="updateBsGateway" parameterType="BsGateway">
         update bs_gateway
         <trim prefix="SET" suffixOverrides=",">
-            <if test="code != null and code != ''">code = #{code},</if>
-            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="code != null">code = #{code},</if>
+            <if test="name != null">name = #{name},</if>
             <if test="customerId != null">customer_id = #{customerId},</if>
-            <if test="customerName != null and customerName != ''">customer_name = #{customerName},</if>
+            <if test="customerName != null">customer_name = #{customerName},</if>
             <if test="agentId != null">agent_id = #{agentId},</if>
-            <if test="agentName != null and agentName != ''">agent_name = #{agentName},</if>
+            <if test="agentName != null">agent_name = #{agentName},</if>
             <if test="projectId != null">project_id = #{projectId},</if>
-            <if test="projectName != null and projectName != ''">project_name = #{projectName},</if>
+            <if test="projectName != null">project_name = #{projectName},</if>
             <if test="isTest != null">is_test = #{isTest},</if>
             <if test="readInterval != null">read_interval = #{readInterval},</if>
-            <if test="description != null and description != ''">description = #{description},</if>
-            <if test="gatewayImg != null and gatewayImg != ''">gateway_img = #{gatewayImg},</if>
-            <if test="areaData != null and areaData != ''">area_data = #{areaData},</if>
-            <if test="coordinate != null and coordinate != ''">coordinate = #{coordinate},</if>
-            <if test="street != null and street != ''">street = #{street},</if>
-            <if test="community != null and community != ''">community = #{community},</if>
-            <if test="endCommunity != null and endCommunity != ''">end_community = #{endCommunity},</if>
-            <if test="detailAddress != null and detailAddress != ''">detail_address = #{detailAddress},</if>
-            <if test="ccid != null and ccid != ''">ccid = #{ccid},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="gatewayImg != null">gateway_img = #{gatewayImg},</if>
+            <if test="areaData != null">area_data = #{areaData},</if>
+            <if test="coordinate != null">coordinate = #{coordinate},</if>
+            <if test="street != null">street = #{street},</if>
+            <if test="community != null">community = #{community},</if>
+            <if test="endCommunity != null">end_community = #{endCommunity},</if>
+            <if test="detailAddress != null">detail_address = #{detailAddress},</if>
+            <if test="ccid != null">ccid = #{ccid},</if>
+            <if test="gatewayStatus != null">gateway_status = #{gatewayStatus},</if>
             <if test="signStrength != null">sign_strength = #{signStrength},</if>
             <if test="cardNumber != null">card_number = #{cardNumber},</if>
-            <if test="combo != null and combo != ''">combo = #{combo},</if>
-            <if test="usedTraffic != null and usedTraffic != ''">used_traffic = #{usedTraffic},</if>
+            <if test="combo != null">combo = #{combo},</if>
+            <if test="usedTraffic != null">used_traffic = #{usedTraffic},</if>
             <if test="cardOpenDate != null">card_open_date = #{cardOpenDate},</if>
             <if test="cardExpireDate != null">card_expire_date = #{cardExpireDate},</if>
-            <if test="cardStatus != null and cardStatus != ''">card_status = #{cardStatus},</if>
+            <if test="cardStatus != null">card_status = #{cardStatus},</if>
             <if test="delFlag != null">del_flag = #{delFlag},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>

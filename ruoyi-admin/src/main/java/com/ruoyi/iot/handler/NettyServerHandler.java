@@ -1,12 +1,7 @@
 package com.ruoyi.iot.handler;
 
-import com.alibaba.fastjson2.JSONObject;
-import com.google.common.base.CharMatcher;
-import com.google.common.collect.BiMap;
-import com.google.common.collect.HashBiMap;
 import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.device.domain.BsGateway;
-import com.ruoyi.business.device.service.IBsGatewayService;
 import com.ruoyi.common.exception.ServiceException;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelHandler;
@@ -17,9 +12,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.Resource;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
@@ -41,13 +33,13 @@ public class NettyServerHandler extends SimpleChannelInboundHandler<String> {
         });
     }
 
-    public String sendCommandAndWait(BsDevice device, String command) {
-        Channel channel = deviceChannelMap.get(device.getId());
+    public String sendCommandAndWait(BsGateway gateway, String command) {
+        Channel channel = gatewayChannelMap.get(gateway.getId());
         if (channel == null) {
-            throw new ServiceException("设备信道:" + device.getCode() + " 不存在");
+            throw new ServiceException("网关信道:" + gateway.getCode() + " 不存在");
         }
         if (!channel.isActive()) {
-            throw new ServiceException("设备:" + device.getCode() + " 已离线");
+            throw new ServiceException("网关:" + gateway.getCode() + " 已离线");
         }
         CompletableFuture<String> future = new CompletableFuture<>();
         channel.attr(RESPONSE_FUTURE).set(future);

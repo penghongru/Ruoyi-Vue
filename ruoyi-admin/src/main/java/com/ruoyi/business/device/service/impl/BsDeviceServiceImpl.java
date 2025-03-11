@@ -1,8 +1,10 @@
 package com.ruoyi.business.device.service.impl;
 
 import com.ruoyi.business.device.domain.BsDevice;
+import com.ruoyi.business.device.domain.BsGateway;
 import com.ruoyi.business.device.mapper.BsDeviceMapper;
 import com.ruoyi.business.device.service.IBsDeviceService;
+import com.ruoyi.business.device.service.IBsGatewayService;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.iot.handler.NettyServerHandler;
 import org.springframework.stereotype.Service;
@@ -23,6 +25,8 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
     private BsDeviceMapper bsDeviceMapper;
     @Resource
     private NettyServerHandler nettyServerHandler;
+    @Resource
+    private IBsGatewayService gatewayService;
 
     /**
      * 查询设备管理
@@ -109,7 +113,7 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
     @Override
     public String sendCommand(String id, String command) {
         long deviceId = Long.parseLong(id);
-        BsDevice bsDevice = selectBsDeviceById(deviceId);
-        return nettyServerHandler.sendCommandAndWait(bsDevice, command);
+        BsGateway gateway = gatewayService.selectBsGatewayByDeviceId(deviceId);
+        return nettyServerHandler.sendCommandAndWait(gateway, command);
     }
 }
