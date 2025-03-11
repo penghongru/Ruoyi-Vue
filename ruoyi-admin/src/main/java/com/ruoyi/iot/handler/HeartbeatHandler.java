@@ -39,17 +39,12 @@ public class HeartbeatHandler extends BaseHandler {
     private void parseHeartBeatMsg(Channel channel, String msg) {
         String[] split = msg.split("\\|");
         Map<String, Object> heartBeatMap = new HashMap<>();
-        BsGateway gateway = null;
-        if (split.length > 1) {
-            heartBeatMap.put("坐标", split[1]);
-            gateway = gatewayService.selectBsGatewayByCode(getGatewayCode(channel));
-            gateway.setCoordinate(split[1]);
-        }
         if (split.length > 2) {
+            heartBeatMap.put("坐标", split[1]);
             heartBeatMap.put("信号强度", split[2]);
+            BsGateway gateway  = gatewayService.selectBsGatewayByCode(getGatewayCode(channel));
+            gateway.setCoordinate(split[1]);
             gateway.setSignStrength(split[2]);
-        }
-        if (gateway != null) {
             gatewayService.updateBsGateway(gateway);
         }
         LOGGER.info("网关: {} 心跳包数据：{}", getGatewayCode(channel), JSONObject.toJSONString(heartBeatMap));
