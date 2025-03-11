@@ -1,12 +1,10 @@
 package com.ruoyi.iot.handler;
 
-import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.device.domain.BsGateway;
 import com.ruoyi.common.exception.ServiceException;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelHandlerContext;
-import io.netty.channel.SimpleChannelInboundHandler;
 import io.netty.util.Attribute;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,11 +16,9 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
-import static com.ruoyi.iot.handler.BaseHandler.*;
-
 @ChannelHandler.Sharable
 @Component
-public class NettyServerHandler extends SimpleChannelInboundHandler<String> {
+public class NettyServerHandler extends BaseHandler {
     private static final Logger LOGGER = LoggerFactory.getLogger(NettyServerHandler.class);
 
     @Override

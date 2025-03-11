@@ -14,8 +14,6 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 public abstract class BaseHandler extends SimpleChannelInboundHandler<String> {
-    public static final AttributeKey<Long> DEVICE_ID = AttributeKey.valueOf("DEVICE_ID");
-    public static final AttributeKey<String> DEVICE_CODE = AttributeKey.valueOf("DEVICE_CODE");
     public static final AttributeKey<Long> GATEWAY_ID = AttributeKey.valueOf("GATEWAY_ID");
     public static final AttributeKey<String> GATEWAY_CODE = AttributeKey.valueOf("GATEWAY_CODE");
     public static final AttributeKey<CompletableFuture<String>> RESPONSE_FUTURE = AttributeKey.valueOf("RESPONSE_FUTURE");
@@ -28,18 +26,9 @@ public abstract class BaseHandler extends SimpleChannelInboundHandler<String> {
         return channel.attr(GATEWAY_CODE).get();
     }
 
-    public static Long getChannelDeviceId(Channel channel) {
-        return channel.attr(DEVICE_ID).get();
-    }
-
     public static Long getGatewayId(Channel channel) {
         return channel.attr(GATEWAY_ID).get();
     }
-
-    public static String getDeviceCode(Channel channel) {
-        return channel.attr(DEVICE_CODE).get();
-    }
-
 
     // 字符串 → 十六进制（性能优化）
     public static String stringToHexFast(String input) {
