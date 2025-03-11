@@ -32,7 +32,7 @@ public class NettyServerHandler extends BaseHandler {
             String format = Bytes.asList(msg.getBytes())
                     .stream()
                     .map(data -> String.format("%02X", data))
-                    .collect(Collectors.joining(" "));
+                    .collect(Collectors.joining(""));
             future.complete(format);
             ctx.channel().attr(RESPONSE_FUTURE).set(null);
         });
