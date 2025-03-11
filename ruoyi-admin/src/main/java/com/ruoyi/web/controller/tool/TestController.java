@@ -1,12 +1,15 @@
 package com.ruoyi.web.controller.tool;
 
+import com.ruoyi.business.device.service.IBsGatewayService;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.domain.R;
 import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.iot.handler.NettyServerHandler;
 import io.swagger.annotations.*;
 import org.springframework.web.bind.annotation.*;
 
+import javax.annotation.Resource;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -28,10 +31,16 @@ public class TestController extends BaseController {
         users.put(2, new UserEntity(2, "ry", "admin123", "15666666666"));
     }
 
+    @Resource
+    private NettyServerHandler nettyServerHandler;
+    @Resource
+    private IBsGatewayService gatewayService;
+
 
     @ApiOperation("发送指令")
-    @GetMapping("/sendCommand/{command}")
+    @GetMapping("/sendCommand")
     public AjaxResult sendCommand() {
+        nettyServerHandler.sendCommandAndWait(gatewayService.selectBsGatewayByCode("861551054268271"), "01030000001E");
         return AjaxResult.success();
     }
 

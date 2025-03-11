@@ -280,6 +280,7 @@ create table bs_gateway_device
     subnet_coed   varchar(64) comment '子网关编号',
     code          varchar(64) comment '设备编号',
     name          varchar(64) comment '设备名称',
+    cmd_code            varchar(64) comment '485编号',
     hardware_id   bigint(20) comment '硬件编号',
     hardware_name varchar(64) comment '硬件名称',
     model_id      bigint(20) comment '型号编号',

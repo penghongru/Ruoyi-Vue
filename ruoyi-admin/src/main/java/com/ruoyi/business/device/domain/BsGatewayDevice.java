@@ -9,7 +9,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 网关设备对象 bs_gateway_device
  *
  * @author hongru
- * @date 2025-02-18
+ * @date 2025-03-11
  */
 public class BsGatewayDevice extends BaseEntity {
     private static final long serialVersionUID = 1L;
@@ -48,6 +48,10 @@ public class BsGatewayDevice extends BaseEntity {
     /** 型号名称 */
     @Excel(name = "型号名称")
     private String modelName;
+
+    /** 485编号 */
+    @Excel(name = "485编号")
+    private String cmdCode;
 
     /** 是否测试 */
     @Excel(name = "是否测试")
@@ -119,6 +123,13 @@ public class BsGatewayDevice extends BaseEntity {
     public String getModelName() {
         return modelName;
     }
+    public void setCmdCode(String cmdCode) {
+        this.cmdCode = cmdCode;
+    }
+
+    public String getCmdCode() {
+        return cmdCode;
+    }
     public void setIsTest(String isTest) {
         this.isTest = isTest;
     }
@@ -137,21 +148,22 @@ public class BsGatewayDevice extends BaseEntity {
     @Override
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
-            .append("id", getId())
-            .append("gatewayId", getGatewayId())
-            .append("subnetCoed", getSubnetCoed())
-            .append("code", getCode())
-            .append("name", getName())
-            .append("hardwareId", getHardwareId())
-            .append("hardwareName", getHardwareName())
-            .append("modelId", getModelId())
-            .append("modelName", getModelName())
-            .append("isTest", getIsTest())
-            .append("delFlag", getDelFlag())
-            .append("createBy", getCreateBy())
-            .append("createTime", getCreateTime())
-            .append("updateBy", getUpdateBy())
-            .append("updateTime", getUpdateTime())
-            .toString();
+                .append("id", getId())
+                .append("gatewayId", getGatewayId())
+                .append("subnetCoed", getSubnetCoed())
+                .append("code", getCode())
+                .append("name", getName())
+                .append("hardwareId", getHardwareId())
+                .append("hardwareName", getHardwareName())
+                .append("modelId", getModelId())
+                .append("modelName", getModelName())
+                .append("cmdCode", getCmdCode())
+                .append("isTest", getIsTest())
+                .append("delFlag", getDelFlag())
+                .append("createBy", getCreateBy())
+                .append("createTime", getCreateTime())
+                .append("updateBy", getUpdateBy())
+                .append("updateTime", getUpdateTime())
+                .toString();
     }
 }

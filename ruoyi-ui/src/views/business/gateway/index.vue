@@ -289,6 +289,7 @@
       <el-table-column align="center" label="小区" prop="endCommunity"/>
       <el-table-column align="center" label="详细地址" prop="detailAddress"/>
       <el-table-column align="center" label="CCID" prop="ccid"/>
+      <el-table-column align="center" label="网关状态" prop="gatewayStatus"/>
       <el-table-column align="center" label="信号强度" prop="signStrength"/>
       <el-table-column align="center" label="物联网卡号" prop="cardNumber"/>
       <el-table-column align="center" label="物联网卡套餐" prop="combo"/>
@@ -540,6 +541,11 @@
               <el-input v-model="scope.row.modelName" placeholder="请输入型号名称"/>
             </template>
           </el-table-column>
+          <el-table-column label="485编号" prop="cmdCode" width="150">
+            <template slot-scope="scope">
+              <el-input v-model="scope.row.cmdCode" placeholder="请输入485编号"/>
+            </template>
+          </el-table-column>
           <el-table-column label="是否测试" prop="isTest" width="150">
             <template slot-scope="scope">
               <el-input v-model="scope.row.isTest" placeholder="请输入是否测试"/>
@@ -623,6 +629,7 @@ export default {
         endCommunity: null,
         detailAddress: null,
         ccid: null,
+        gatewayStatus: null,
         signStrength: null,
         cardNumber: null,
         combo: null,
@@ -687,6 +694,7 @@ export default {
         endCommunity: null,
         detailAddress: null,
         ccid: null,
+        gatewayStatus: null,
         signStrength: null,
         cardNumber: null,
         combo: null,
@@ -797,6 +805,7 @@ export default {
       obj.hardwareName = "";
       obj.modelId = "";
       obj.modelName = "";
+      obj.cmdCode = "";
       obj.isTest = "";
       this.bsGatewayDeviceList.push(obj);
     },
