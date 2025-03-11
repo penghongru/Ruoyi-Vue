@@ -29,6 +29,7 @@ public class NettyChannelInitializer extends ChannelInitializer<SocketChannel> {
     protected void initChannel(SocketChannel ch) {
         // 添加字符串编解码器
         ch.pipeline().addLast(new StringDecoder());
+        // 添加16进制编码器
         ch.pipeline().addLast(new HexEncoder());
         // 添加状态监控器
         ch.pipeline().addLast(statusHandler);

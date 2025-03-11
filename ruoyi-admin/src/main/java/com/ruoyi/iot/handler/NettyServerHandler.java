@@ -38,7 +38,7 @@ public class NettyServerHandler extends BaseHandler {
         });
     }
 
-    public String sendCommandAndWait(BsGateway gateway, String command) {
+    public static String sendCommandAndWait(BsGateway gateway, String command) {
         Channel channel = gatewayChannelMap.get(gateway.getId());
         if (channel == null) {
             throw new ServiceException("网关信道:" + gateway.getCode() + " 不存在");
@@ -49,7 +49,6 @@ public class NettyServerHandler extends BaseHandler {
         CompletableFuture<String> future = new CompletableFuture<>();
         channel.attr(RESPONSE_FUTURE).set(future);
         String sendCommand = ModbusRtuUtils.transform(command).replaceAll(" ", "");
-        LOGGER.info("发送指令:{}", sendCommand);
         channel.writeAndFlush(sendCommand);
         try {
             return future.get(5, TimeUnit.SECONDS);
