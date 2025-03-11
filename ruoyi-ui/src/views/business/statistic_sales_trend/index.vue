@@ -452,48 +452,6 @@
         form: {},
         // 表单校验
         rules: {
-                        code: [
-                    { required: true, message: "销售单号不能为空", trigger: "blur" }
-                  ],
-                        deviceId: [
-                    { required: true, message: "设备编号不能为空", trigger: "blur" }
-                  ],
-                        deviceName: [
-                    { required: true, message: "设备名称不能为空", trigger: "blur" }
-                  ],
-                        deviceModel: [
-                    { required: true, message: "设备型号不能为空", trigger: "blur" }
-                  ],
-                        deviceAddress: [
-                    { required: true, message: "设备地址不能为空", trigger: "blur" }
-                  ],
-                        salesType: [
-                    { required: true, message: "销售类型不能为空", trigger: "change" }
-                  ],
-                        salesId: [
-                    { required: true, message: "销售人员编号不能为空", trigger: "blur" }
-                  ],
-                        salesName: [
-                    { required: true, message: "销售人员名称不能为空", trigger: "blur" }
-                  ],
-                        salesAmount: [
-                    { required: true, message: "销售金额不能为空", trigger: "blur" }
-                  ],
-                        deviceCharger: [
-                    { required: true, message: "设备负责人不能为空", trigger: "blur" }
-                  ],
-                        agentId: [
-                    { required: true, message: "代理商编号不能为空", trigger: "blur" }
-                  ],
-                        agentName: [
-                    { required: true, message: "代理商名称不能为空", trigger: "blur" }
-                  ],
-                        customerId: [
-                    { required: true, message: "客户编号不能为空", trigger: "blur" }
-                  ],
-                        customerName: [
-                    { required: true, message: "客户名称不能为空", trigger: "blur" }
-                  ],
         }
       };
     },

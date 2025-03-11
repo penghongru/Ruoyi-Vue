@@ -218,21 +218,6 @@
         form: {},
         // 表单校验
         rules: {
-                        productId: [
-                    { required: true, message: "产品编号不能为空", trigger: "blur" }
-                  ],
-                        code: [
-                    { required: true, message: "设备型号不能为空", trigger: "blur" }
-                  ],
-                        name: [
-                    { required: true, message: "型号名称不能为空", trigger: "blur" }
-                  ],
-                        description: [
-                    { required: true, message: "型号描述不能为空", trigger: "blur" }
-                  ],
-                        type: [
-                    { required: true, message: "型号类型不能为空", trigger: "change" }
-                  ],
         }
       };
     },

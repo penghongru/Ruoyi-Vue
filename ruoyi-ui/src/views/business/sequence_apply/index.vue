@@ -319,27 +319,6 @@
         form: {},
         // 表单校验
         rules: {
-                        code: [
-                    { required: true, message: "申请单号不能为空", trigger: "blur" }
-                  ],
-                        customerId: [
-                    { required: true, message: "客户编号不能为空", trigger: "blur" }
-                  ],
-                        customerName: [
-                    { required: true, message: "客户名称不能为空", trigger: "blur" }
-                  ],
-                        deviceId: [
-                    { required: true, message: "设备编号不能为空", trigger: "blur" }
-                  ],
-                        deviceName: [
-                    { required: true, message: "设备名称不能为空", trigger: "blur" }
-                  ],
-                        identifyCode: [
-                    { required: true, message: "识别号不能为空", trigger: "blur" }
-                  ],
-                        status: [
-                    { required: true, message: "状态不能为空", trigger: "change" }
-                  ],
         }
       };
     },

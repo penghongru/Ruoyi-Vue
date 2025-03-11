@@ -276,33 +276,6 @@
         form: {},
         // 表单校验
         rules: {
-                        code: [
-                    { required: true, message: "产品编号不能为空", trigger: "blur" }
-                  ],
-                        name: [
-                    { required: true, message: "产品名称不能为空", trigger: "blur" }
-                  ],
-                        flag: [
-                    { required: true, message: "产品标识不能为空", trigger: "change" }
-                  ],
-                        description: [
-                    { required: true, message: "产品描述不能为空", trigger: "blur" }
-                  ],
-                        productImg: [
-                    { required: true, message: "产品图片不能为空", trigger: "blur" }
-                  ],
-                        onlineImg: [
-                    { required: true, message: "在线图片不能为空", trigger: "blur" }
-                  ],
-                        offlineImg: [
-                    { required: true, message: "离线图片不能为空", trigger: "blur" }
-                  ],
-                        alarmImg: [
-                    { required: true, message: "报警图片不能为空", trigger: "blur" }
-                  ],
-                        runningImg: [
-                    { required: true, message: "运行图片不能为空", trigger: "blur" }
-                  ],
         }
       };
     },

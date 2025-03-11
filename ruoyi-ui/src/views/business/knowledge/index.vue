@@ -208,15 +208,6 @@
         form: {},
         // 表单校验
         rules: {
-                        name: [
-                    { required: true, message: "文件名称不能为空", trigger: "blur" }
-                  ],
-                        type: [
-                    { required: true, message: "文件类型不能为空", trigger: "blur" }
-                  ],
-                        filePath: [
-                    { required: true, message: "文件路径不能为空", trigger: "blur" }
-                  ],
         }
       };
     },

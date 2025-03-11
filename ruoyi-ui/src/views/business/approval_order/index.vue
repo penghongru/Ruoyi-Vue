@@ -334,36 +334,6 @@
         form: {},
         // 表单校验
         rules: {
-                        approvalId: [
-                    { required: true, message: "审批单编号不能为空", trigger: "blur" }
-                  ],
-                        approvalName: [
-                    { required: true, message: "审批单名称不能为空", trigger: "blur" }
-                  ],
-                        approvalType: [
-                    { required: true, message: "审批类型不能为空", trigger: "blur" }
-                  ],
-                        content: [
-                    { required: true, message: "审批内容不能为空", trigger: "blur" }
-                  ],
-                        status: [
-                    { required: true, message: "审批状态不能为空", trigger: "change" }
-                  ],
-                        applierId: [
-                    { required: true, message: "申请人编号不能为空", trigger: "blur" }
-                  ],
-                        applierName: [
-                    { required: true, message: "申请人名称不能为空", trigger: "blur" }
-                  ],
-                        currentProcessId: [
-                    { required: true, message: "当前审批流程编号不能为空", trigger: "blur" }
-                  ],
-                        currentApprovalPeopleId: [
-                    { required: true, message: "当前审批人员编号不能为空", trigger: "blur" }
-                  ],
-                        currentApprovalPeopleName: [
-                    { required: true, message: "当前审批人员名称不能为空", trigger: "blur" }
-                  ],
         }
       };
     },

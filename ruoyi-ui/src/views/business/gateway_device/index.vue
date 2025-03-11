@@ -291,30 +291,6 @@
         form: {},
         // 表单校验
         rules: {
-                        gatewayId: [
-                    { required: true, message: "网关编号不能为空", trigger: "blur" }
-                  ],
-                        subnetCoed: [
-                    { required: true, message: "子网关编号不能为空", trigger: "blur" }
-                  ],
-                        code: [
-                    { required: true, message: "设备编号不能为空", trigger: "blur" }
-                  ],
-                        name: [
-                    { required: true, message: "设备名称不能为空", trigger: "blur" }
-                  ],
-                        hardwareId: [
-                    { required: true, message: "硬件编号不能为空", trigger: "blur" }
-                  ],
-                        hardwareName: [
-                    { required: true, message: "硬件名称不能为空", trigger: "blur" }
-                  ],
-                        modelId: [
-                    { required: true, message: "型号编号不能为空", trigger: "blur" }
-                  ],
-                        modelName: [
-                    { required: true, message: "型号名称不能为空", trigger: "blur" }
-                  ],
         }
       };
     },

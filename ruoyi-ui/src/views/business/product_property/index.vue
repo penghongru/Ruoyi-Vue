@@ -428,42 +428,6 @@
         form: {},
         // 表单校验
         rules: {
-                        productId: [
-                    { required: true, message: "产品编号不能为空", trigger: "blur" }
-                  ],
-                        code: [
-                    { required: true, message: "属性编号不能为空", trigger: "blur" }
-                  ],
-                        name: [
-                    { required: true, message: "属性名称不能为空", trigger: "blur" }
-                  ],
-                        unit: [
-                    { required: true, message: "属性单位不能为空", trigger: "blur" }
-                  ],
-                        max: [
-                    { required: true, message: "最大值不能为空", trigger: "blur" }
-                  ],
-                        min: [
-                    { required: true, message: "最小值不能为空", trigger: "blur" }
-                  ],
-                        icon: [
-                    { required: true, message: "属性图标不能为空", trigger: "blur" }
-                  ],
-                        gro: [
-                    { required: true, message: "属性分组不能为空", trigger: "blur" }
-                  ],
-                        type: [
-                    { required: true, message: "属性类型不能为空", trigger: "change" }
-                  ],
-                        alarm1: [
-                    { required: true, message: "1级报警值不能为空", trigger: "blur" }
-                  ],
-                        alarm2: [
-                    { required: true, message: "2级报警值不能为空", trigger: "blur" }
-                  ],
-                        alarm3: [
-                    { required: true, message: "3级报警值不能为空", trigger: "blur" }
-                  ],
         }
       };
     },

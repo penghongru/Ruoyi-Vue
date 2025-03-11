@@ -216,18 +216,6 @@
         form: {},
         // 表单校验
         rules: {
-                        productId: [
-                    { required: true, message: "产品编号不能为空", trigger: "blur" }
-                  ],
-                        code: [
-                    { required: true, message: "配件编号不能为空", trigger: "blur" }
-                  ],
-                        name: [
-                    { required: true, message: "配件名称不能为空", trigger: "blur" }
-                  ],
-                        price: [
-                    { required: true, message: "配件价格不能为空", trigger: "blur" }
-                  ],
         }
       };
     },

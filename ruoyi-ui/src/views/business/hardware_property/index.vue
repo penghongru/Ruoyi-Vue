@@ -327,36 +327,6 @@
         form: {},
         // 表单校验
         rules: {
-                        hardwareId: [
-                    { required: true, message: "硬件编号不能为空", trigger: "blur" }
-                  ],
-                        code: [
-                    { required: true, message: "属性编号不能为空", trigger: "blur" }
-                  ],
-                        name: [
-                    { required: true, message: "属性名称不能为空", trigger: "blur" }
-                  ],
-                        unit: [
-                    { required: true, message: "属性单位不能为空", trigger: "blur" }
-                  ],
-                        instructNum: [
-                    { required: true, message: "指令序号不能为空", trigger: "blur" }
-                  ],
-                        readLocation: [
-                    { required: true, message: "读取位置不能为空", trigger: "blur" }
-                  ],
-                        readLength: [
-                    { required: true, message: "读取长度不能为空", trigger: "blur" }
-                  ],
-                        expandFactor: [
-                    { required: true, message: "扩大系数不能为空", trigger: "blur" }
-                  ],
-                        type: [
-                    { required: true, message: "数据类型不能为空", trigger: "change" }
-                  ],
-                        serialNumber: [
-                    { required: true, message: "数据序号不能为空", trigger: "blur" }
-                  ],
         }
       };
     },

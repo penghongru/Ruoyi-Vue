@@ -295,30 +295,6 @@
         form: {},
         // 表单校验
         rules: {
-                        customerId: [
-                    { required: true, message: "客户编号不能为空", trigger: "blur" }
-                  ],
-                        customerName: [
-                    { required: true, message: "客户名称不能为空", trigger: "blur" }
-                  ],
-                        visitorId: [
-                    { required: true, message: "回访人编号不能为空", trigger: "blur" }
-                  ],
-                        visitorName: [
-                    { required: true, message: "回访人名称不能为空", trigger: "blur" }
-                  ],
-                        contact: [
-                    { required: true, message: "联系方式不能为空", trigger: "blur" }
-                  ],
-                        type: [
-                    { required: true, message: "回访巡检不能为空", trigger: "change" }
-                  ],
-                        visitMethod: [
-                    { required: true, message: "回访方式不能为空", trigger: "change" }
-                  ],
-                        description: [
-                    { required: true, message: "回访描述不能为空", trigger: "blur" }
-                  ],
         }
       };
     },

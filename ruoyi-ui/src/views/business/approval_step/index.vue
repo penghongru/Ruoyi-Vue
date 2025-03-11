@@ -246,21 +246,6 @@
         form: {},
         // 表单校验
         rules: {
-                        approvalId: [
-                    { required: true, message: "审批配置编号不能为空", trigger: "blur" }
-                  ],
-                        name: [
-                    { required: true, message: "步骤名称不能为空", trigger: "blur" }
-                  ],
-                        amount: [
-                    { required: true, message: "审批金额不能为空", trigger: "blur" }
-                  ],
-                        approvalPeopleId: [
-                    { required: true, message: "审批人员编号不能为空", trigger: "blur" }
-                  ],
-                        approvalPeopleName: [
-                    { required: true, message: "审批人员名称不能为空", trigger: "blur" }
-                  ],
         }
       };
     },

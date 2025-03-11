@@ -416,48 +416,6 @@
         form: {},
         // 表单校验
         rules: {
-                        code: [
-                    { required: true, message: "硬件编号不能为空", trigger: "blur" }
-                  ],
-                        name: [
-                    { required: true, message: "硬件名称不能为空", trigger: "blur" }
-                  ],
-                        productId: [
-                    { required: true, message: "产品编号不能为空", trigger: "blur" }
-                  ],
-                        productName: [
-                    { required: true, message: "产品名称不能为空", trigger: "blur" }
-                  ],
-                        factoryId: [
-                    { required: true, message: "厂商编号不能为空", trigger: "blur" }
-                  ],
-                        factoryName: [
-                    { required: true, message: "厂商名称不能为空", trigger: "blur" }
-                  ],
-                        description: [
-                    { required: true, message: "硬件描述不能为空", trigger: "blur" }
-                  ],
-                        hardwareImg: [
-                    { required: true, message: "硬件图片不能为空", trigger: "blur" }
-                  ],
-                        onlineImg: [
-                    { required: true, message: "在线图片不能为空", trigger: "blur" }
-                  ],
-                        offlineImg: [
-                    { required: true, message: "离线图片不能为空", trigger: "blur" }
-                  ],
-                        alarmImg: [
-                    { required: true, message: "报警图片不能为空", trigger: "blur" }
-                  ],
-                        runningImg: [
-                    { required: true, message: "运行图片不能为空", trigger: "blur" }
-                  ],
-                        readCommand: [
-                    { required: true, message: "读取命令不能为空", trigger: "blur" }
-                  ],
-                        checkMethod: [
-                    { required: true, message: "校验方式不能为空", trigger: "blur" }
-                  ],
         }
       };
     },

@@ -195,18 +195,6 @@
         form: {},
         // 表单校验
         rules: {
-                        customerId: [
-                    { required: true, message: "客户编号不能为空", trigger: "blur" }
-                  ],
-                        customerName: [
-                    { required: true, message: "客户名称不能为空", trigger: "blur" }
-                  ],
-                        type: [
-                    { required: true, message: "反馈类型不能为空", trigger: "change" }
-                  ],
-                        content: [
-                    { required: true, message: "反馈内容不能为空", trigger: "blur" }
-                  ],
         }
       };
     },

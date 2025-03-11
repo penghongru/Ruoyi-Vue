@@ -455,63 +455,6 @@
         form: {},
         // 表单校验
         rules: {
-                        statisticDate: [
-                    { required: true, message: "统计日期不能为空", trigger: "blur" }
-                  ],
-                        agentId: [
-                    { required: true, message: "代理商编号不能为空", trigger: "blur" }
-                  ],
-                        agentName: [
-                    { required: true, message: "代理商名称不能为空", trigger: "blur" }
-                  ],
-                        customerId: [
-                    { required: true, message: "客户编号不能为空", trigger: "blur" }
-                  ],
-                        customerName: [
-                    { required: true, message: "客户名称不能为空", trigger: "blur" }
-                  ],
-                        deviceId: [
-                    { required: true, message: "设备编号不能为空", trigger: "blur" }
-                  ],
-                        deviceName: [
-                    { required: true, message: "设备名称不能为空", trigger: "blur" }
-                  ],
-                        gasUse: [
-                    { required: true, message: "用气量不能为空", trigger: "blur" }
-                  ],
-                        powerUse: [
-                    { required: true, message: "用电量不能为空", trigger: "blur" }
-                  ],
-                        runningTime: [
-                    { required: true, message: "运行时长不能为空", trigger: "blur" }
-                  ],
-                        idleTime: [
-                    { required: true, message: "空闲时长不能为空", trigger: "blur" }
-                  ],
-                        faultTime: [
-                    { required: true, message: "故障时长不能为空", trigger: "blur" }
-                  ],
-                        offlineTime: [
-                    { required: true, message: "离线时长不能为空", trigger: "blur" }
-                  ],
-                        temp1Time: [
-                    { required: true, message: "温度-80℃到-70℃时长不能为空", trigger: "blur" }
-                  ],
-                        temp2Time: [
-                    { required: true, message: "温度-70℃到-40℃时长不能为空", trigger: "blur" }
-                  ],
-                        temp3Time: [
-                    { required: true, message: "温度-40℃到-20℃时长不能为空", trigger: "blur" }
-                  ],
-                        temp4Time: [
-                    { required: true, message: "温度-20℃到0℃时长不能为空", trigger: "blur" }
-                  ],
-                        temp5Time: [
-                    { required: true, message: "温度0℃到10℃时长不能为空", trigger: "blur" }
-                  ],
-                        temp6Time: [
-                    { required: true, message: "温度大于10℃时长不能为空", trigger: "blur" }
-                  ],
         }
       };
     },

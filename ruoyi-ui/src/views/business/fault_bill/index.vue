@@ -455,60 +455,6 @@
         form: {},
         // 表单校验
         rules: {
-                        deviceId: [
-                    { required: true, message: "设备编号不能为空", trigger: "blur" }
-                  ],
-                        deviceName: [
-                    { required: true, message: "设备名称不能为空", trigger: "blur" }
-                  ],
-                        agentId: [
-                    { required: true, message: "代理商编号不能为空", trigger: "blur" }
-                  ],
-                        agentName: [
-                    { required: true, message: "代理商名称不能为空", trigger: "blur" }
-                  ],
-                        customerId: [
-                    { required: true, message: "客户编号不能为空", trigger: "blur" }
-                  ],
-                        customerName: [
-                    { required: true, message: "客户名称不能为空", trigger: "blur" }
-                  ],
-                        projectId: [
-                    { required: true, message: "项目编号不能为空", trigger: "blur" }
-                  ],
-                        projectName: [
-                    { required: true, message: "项目名称不能为空", trigger: "blur" }
-                  ],
-                        description: [
-                    { required: true, message: "故障描述不能为空", trigger: "blur" }
-                  ],
-                        status: [
-                    { required: true, message: "故障状态不能为空", trigger: "change" }
-                  ],
-                        startTime: [
-                    { required: true, message: "故障开始时间不能为空", trigger: "blur" }
-                  ],
-                        endTime: [
-                    { required: true, message: "故障结束时间不能为空", trigger: "blur" }
-                  ],
-                        duration: [
-                    { required: true, message: "故障持续时间不能为空", trigger: "blur" }
-                  ],
-                        type: [
-                    { required: true, message: "故障类型不能为空", trigger: "change" }
-                  ],
-                        faultImg: [
-                    { required: true, message: "故障图片不能为空", trigger: "blur" }
-                  ],
-                        fixId: [
-                    { required: true, message: "维修单编号不能为空", trigger: "blur" }
-                  ],
-                        fixCode: [
-                    { required: true, message: "维修单号不能为空", trigger: "blur" }
-                  ],
-                        fixType: [
-                    { required: true, message: "维修类型不能为空", trigger: "change" }
-                  ],
         }
       };
     },

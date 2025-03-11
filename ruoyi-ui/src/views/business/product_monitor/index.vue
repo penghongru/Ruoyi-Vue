@@ -290,30 +290,6 @@
         form: {},
         // 表单校验
         rules: {
-                        customerId: [
-                    { required: true, message: "客户编号不能为空", trigger: "blur" }
-                  ],
-                        customerName: [
-                    { required: true, message: "客户名称不能为空", trigger: "blur" }
-                  ],
-                        productionDate: [
-                    { required: true, message: "生产日期不能为空", trigger: "blur" }
-                  ],
-                        productId: [
-                    { required: true, message: "产品编号不能为空", trigger: "blur" }
-                  ],
-                        productName: [
-                    { required: true, message: "产品名称不能为空", trigger: "blur" }
-                  ],
-                        productUnit: [
-                    { required: true, message: "产品单位不能为空", trigger: "blur" }
-                  ],
-                        qualifiedCount: [
-                    { required: true, message: "合格数量不能为空", trigger: "blur" }
-                  ],
-                        unqualifiedCount: [
-                    { required: true, message: "不合格数量不能为空", trigger: "blur" }
-                  ],
         }
       };
     },

@@ -246,24 +246,6 @@
         form: {},
         // 表单校验
         rules: {
-                        productId: [
-                    { required: true, message: "产品编号不能为空", trigger: "blur" }
-                  ],
-                        code: [
-                    { required: true, message: "报警编号不能为空", trigger: "blur" }
-                  ],
-                        name: [
-                    { required: true, message: "报警名称不能为空", trigger: "blur" }
-                  ],
-                        alarm1: [
-                    { required: true, message: "1级报警值不能为空", trigger: "blur" }
-                  ],
-                        alarm2: [
-                    { required: true, message: "2级报警值不能为空", trigger: "blur" }
-                  ],
-                        alarm3: [
-                    { required: true, message: "3级报警值不能为空", trigger: "blur" }
-                  ],
         }
       };
     },

@@ -228,12 +228,6 @@
         form: {},
         // 表单校验
         rules: {
-                        code: [
-                    { required: true, message: "审批编号不能为空", trigger: "blur" }
-                  ],
-                        name: [
-                    { required: true, message: "审批名称不能为空", trigger: "blur" }
-                  ],
         }
       };
     },
