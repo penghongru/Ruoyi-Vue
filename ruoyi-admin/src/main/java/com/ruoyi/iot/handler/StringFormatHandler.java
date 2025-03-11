@@ -5,14 +5,14 @@ import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelHandlerContext;
 import org.springframework.stereotype.Component;
 
-
+/**
+ * 字符串格式化处理， 去除控制字符
+ */
 @ChannelHandler.Sharable
 @Component
 public class StringFormatHandler extends BaseHandler {
     @Override
     protected void channelRead0(ChannelHandlerContext ctx, String msg) {
-        String cleanMsg = CharMatcher.javaIsoControl().removeFrom(msg);
-        ;
-        ctx.fireChannelRead(cleanMsg);
+        ctx.fireChannelRead(CharMatcher.javaIsoControl().removeFrom(msg));
     }
 }

@@ -41,7 +41,6 @@ public class NettyServerHandler extends SimpleChannelInboundHandler<String> {
         });
     }
 
-
     public String sendCommandAndWait(BsDevice device, String command) {
         Channel channel = deviceChannelMap.get(device.getId());
         if (channel == null) {
@@ -59,5 +58,4 @@ public class NettyServerHandler extends SimpleChannelInboundHandler<String> {
             throw new ServiceException("等待数据返回失败：" + e.getMessage());
         }
     }
-
 }

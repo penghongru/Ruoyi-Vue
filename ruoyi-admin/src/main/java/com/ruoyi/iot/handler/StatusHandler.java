@@ -6,7 +6,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
-
+/**
+ * 状态监听器
+ */
 @ChannelHandler.Sharable
 @Component
 public class StatusHandler extends BaseHandler {
@@ -34,7 +36,6 @@ public class StatusHandler extends BaseHandler {
         LOGGER.info("设备离线");
         removeDeviceChannel(ctx);
     }
-
 
     private void removeDeviceChannel(ChannelHandlerContext ctx) {
         Long deviceId = deviceChannelMap.inverse().remove(ctx.channel());

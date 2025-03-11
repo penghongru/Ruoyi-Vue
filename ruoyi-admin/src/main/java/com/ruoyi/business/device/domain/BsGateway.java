@@ -1,20 +1,21 @@
 package com.ruoyi.business.device.domain;
 
-import java.util.List;
-import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import org.apache.commons.lang3.builder.ToStringBuilder;
-import org.apache.commons.lang3.builder.ToStringStyle;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import org.apache.commons.lang3.builder.ToStringBuilder;
+import org.apache.commons.lang3.builder.ToStringStyle;
+
+import java.util.Date;
+import java.util.List;
 
 /**
  * 网关管理对象 bs_gateway
- * 
+ *
  * @author hongru
- * @date 2025-02-18
+ * @date 2025-03-11
  */
 @ApiModel(value = "网关管理")
 public class BsGateway extends BaseEntity {
@@ -99,6 +100,10 @@ public class BsGateway extends BaseEntity {
     @ApiModelProperty(value = "CCID")
     private String ccid;
 
+    @Excel(name = "信号强度")
+    @ApiModelProperty(value = "信号强度")
+    private String signStrength;
+
     @Excel(name = "物联网卡号")
     @ApiModelProperty(value = "物联网卡号")
     private Long cardNumber;
@@ -138,6 +143,7 @@ public class BsGateway extends BaseEntity {
     public Long getId() {
         return id;
     }
+
     public void setCode(String code) {
         this.code = code;
     }
@@ -145,6 +151,7 @@ public class BsGateway extends BaseEntity {
     public String getCode() {
         return code;
     }
+
     public void setName(String name) {
         this.name = name;
     }
@@ -152,6 +159,7 @@ public class BsGateway extends BaseEntity {
     public String getName() {
         return name;
     }
+
     public void setCustomerId(Long customerId) {
         this.customerId = customerId;
     }
@@ -159,6 +167,7 @@ public class BsGateway extends BaseEntity {
     public Long getCustomerId() {
         return customerId;
     }
+
     public void setCustomerName(String customerName) {
         this.customerName = customerName;
     }
@@ -166,6 +175,7 @@ public class BsGateway extends BaseEntity {
     public String getCustomerName() {
         return customerName;
     }
+
     public void setAgentId(Long agentId) {
         this.agentId = agentId;
     }
@@ -173,6 +183,7 @@ public class BsGateway extends BaseEntity {
     public Long getAgentId() {
         return agentId;
     }
+
     public void setAgentName(String agentName) {
         this.agentName = agentName;
     }
@@ -180,6 +191,7 @@ public class BsGateway extends BaseEntity {
     public String getAgentName() {
         return agentName;
     }
+
     public void setProjectId(Long projectId) {
         this.projectId = projectId;
     }
@@ -187,6 +199,7 @@ public class BsGateway extends BaseEntity {
     public Long getProjectId() {
         return projectId;
     }
+
     public void setProjectName(String projectName) {
         this.projectName = projectName;
     }
@@ -194,6 +207,7 @@ public class BsGateway extends BaseEntity {
     public String getProjectName() {
         return projectName;
     }
+
     public void setIsTest(String isTest) {
         this.isTest = isTest;
     }
@@ -201,6 +215,7 @@ public class BsGateway extends BaseEntity {
     public String getIsTest() {
         return isTest;
     }
+
     public void setReadInterval(Long readInterval) {
         this.readInterval = readInterval;
     }
@@ -208,6 +223,7 @@ public class BsGateway extends BaseEntity {
     public Long getReadInterval() {
         return readInterval;
     }
+
     public void setDescription(String description) {
         this.description = description;
     }
@@ -215,6 +231,7 @@ public class BsGateway extends BaseEntity {
     public String getDescription() {
         return description;
     }
+
     public void setGatewayImg(String gatewayImg) {
         this.gatewayImg = gatewayImg;
     }
@@ -222,6 +239,7 @@ public class BsGateway extends BaseEntity {
     public String getGatewayImg() {
         return gatewayImg;
     }
+
     public void setAreaData(String areaData) {
         this.areaData = areaData;
     }
@@ -229,6 +247,7 @@ public class BsGateway extends BaseEntity {
     public String getAreaData() {
         return areaData;
     }
+
     public void setCoordinate(String coordinate) {
         this.coordinate = coordinate;
     }
@@ -236,6 +255,7 @@ public class BsGateway extends BaseEntity {
     public String getCoordinate() {
         return coordinate;
     }
+
     public void setStreet(String street) {
         this.street = street;
     }
@@ -243,6 +263,7 @@ public class BsGateway extends BaseEntity {
     public String getStreet() {
         return street;
     }
+
     public void setCommunity(String community) {
         this.community = community;
     }
@@ -250,6 +271,7 @@ public class BsGateway extends BaseEntity {
     public String getCommunity() {
         return community;
     }
+
     public void setEndCommunity(String endCommunity) {
         this.endCommunity = endCommunity;
     }
@@ -257,6 +279,7 @@ public class BsGateway extends BaseEntity {
     public String getEndCommunity() {
         return endCommunity;
     }
+
     public void setDetailAddress(String detailAddress) {
         this.detailAddress = detailAddress;
     }
@@ -264,6 +287,7 @@ public class BsGateway extends BaseEntity {
     public String getDetailAddress() {
         return detailAddress;
     }
+
     public void setCcid(String ccid) {
         this.ccid = ccid;
     }
@@ -271,6 +295,15 @@ public class BsGateway extends BaseEntity {
     public String getCcid() {
         return ccid;
     }
+
+    public void setSignStrength(String signStrength) {
+        this.signStrength = signStrength;
+    }
+
+    public String getSignStrength() {
+        return signStrength;
+    }
+
     public void setCardNumber(Long cardNumber) {
         this.cardNumber = cardNumber;
     }
@@ -278,6 +311,7 @@ public class BsGateway extends BaseEntity {
     public Long getCardNumber() {
         return cardNumber;
     }
+
     public void setCombo(String combo) {
         this.combo = combo;
     }
@@ -285,6 +319,7 @@ public class BsGateway extends BaseEntity {
     public String getCombo() {
         return combo;
     }
+
     public void setUsedTraffic(String usedTraffic) {
         this.usedTraffic = usedTraffic;
     }
@@ -292,6 +327,7 @@ public class BsGateway extends BaseEntity {
     public String getUsedTraffic() {
         return usedTraffic;
     }
+
     public void setCardOpenDate(Date cardOpenDate) {
         this.cardOpenDate = cardOpenDate;
     }
@@ -299,6 +335,7 @@ public class BsGateway extends BaseEntity {
     public Date getCardOpenDate() {
         return cardOpenDate;
     }
+
     public void setCardExpireDate(Date cardExpireDate) {
         this.cardExpireDate = cardExpireDate;
     }
@@ -306,6 +343,7 @@ public class BsGateway extends BaseEntity {
     public Date getCardExpireDate() {
         return cardExpireDate;
     }
+
     public void setCardStatus(String cardStatus) {
         this.cardStatus = cardStatus;
     }
@@ -313,6 +351,7 @@ public class BsGateway extends BaseEntity {
     public String getCardStatus() {
         return cardStatus;
     }
+
     public void setDelFlag(String delFlag) {
         this.delFlag = delFlag;
     }
@@ -331,39 +370,40 @@ public class BsGateway extends BaseEntity {
 
     @Override
     public String toString() {
-        return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
-            .append("id", getId())
-            .append("code", getCode())
-            .append("name", getName())
-            .append("customerId", getCustomerId())
-            .append("customerName", getCustomerName())
-            .append("agentId", getAgentId())
-            .append("agentName", getAgentName())
-            .append("projectId", getProjectId())
-            .append("projectName", getProjectName())
-            .append("isTest", getIsTest())
-            .append("readInterval", getReadInterval())
-            .append("description", getDescription())
-            .append("gatewayImg", getGatewayImg())
-            .append("areaData", getAreaData())
-            .append("coordinate", getCoordinate())
-            .append("street", getStreet())
-            .append("community", getCommunity())
-            .append("endCommunity", getEndCommunity())
-            .append("detailAddress", getDetailAddress())
-            .append("ccid", getCcid())
-            .append("cardNumber", getCardNumber())
-            .append("combo", getCombo())
-            .append("usedTraffic", getUsedTraffic())
-            .append("cardOpenDate", getCardOpenDate())
-            .append("cardExpireDate", getCardExpireDate())
-            .append("cardStatus", getCardStatus())
-            .append("delFlag", getDelFlag())
-            .append("createBy", getCreateBy())
-            .append("createTime", getCreateTime())
-            .append("updateBy", getUpdateBy())
-            .append("updateTime", getUpdateTime())
-            .append("bsGatewayDeviceList", getBsGatewayDeviceList())
-            .toString();
+        return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
+                .append("id", getId())
+                .append("code", getCode())
+                .append("name", getName())
+                .append("customerId", getCustomerId())
+                .append("customerName", getCustomerName())
+                .append("agentId", getAgentId())
+                .append("agentName", getAgentName())
+                .append("projectId", getProjectId())
+                .append("projectName", getProjectName())
+                .append("isTest", getIsTest())
+                .append("readInterval", getReadInterval())
+                .append("description", getDescription())
+                .append("gatewayImg", getGatewayImg())
+                .append("areaData", getAreaData())
+                .append("coordinate", getCoordinate())
+                .append("street", getStreet())
+                .append("community", getCommunity())
+                .append("endCommunity", getEndCommunity())
+                .append("detailAddress", getDetailAddress())
+                .append("ccid", getCcid())
+                .append("signStrength", getSignStrength())
+                .append("cardNumber", getCardNumber())
+                .append("combo", getCombo())
+                .append("usedTraffic", getUsedTraffic())
+                .append("cardOpenDate", getCardOpenDate())
+                .append("cardExpireDate", getCardExpireDate())
+                .append("cardStatus", getCardStatus())
+                .append("delFlag", getDelFlag())
+                .append("createBy", getCreateBy())
+                .append("createTime", getCreateTime())
+                .append("updateBy", getUpdateBy())
+                .append("updateTime", getUpdateTime())
+                .append("bsGatewayDeviceList", getBsGatewayDeviceList())
+                .toString();
     }
 }

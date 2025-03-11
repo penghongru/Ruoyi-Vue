@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
-PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ruoyi.business.device.mapper.BsGatewayMapper">
 
     <resultMap type="BsGateway" id="BsGatewayResult">
@@ -25,6 +25,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="endCommunity"    column="end_community"    />
         <result property="detailAddress"    column="detail_address"    />
         <result property="ccid"    column="ccid"    />
+        <result property="signStrength"    column="sign_strength"    />
         <result property="cardNumber"    column="card_number"    />
         <result property="combo"    column="combo"    />
         <result property="usedTraffic"    column="used_traffic"    />
@@ -60,25 +61,25 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="updateTime"    column="sub_update_time"    />
     </resultMap>
     <resultMap type="BsGatewayDevice" id="BsGatewayDeviceOrigin">
-            <result property="id"    column="id"    />
-            <result property="gatewayId"    column="gateway_id"    />
-            <result property="subnetCoed"    column="subnet_coed"    />
-            <result property="code"    column="code"    />
-            <result property="name"    column="name"    />
-            <result property="hardwareId"    column="hardware_id"    />
-            <result property="hardwareName"    column="hardware_name"    />
-            <result property="modelId"    column="model_id"    />
-            <result property="modelName"    column="model_name"    />
-            <result property="isTest"    column="is_test"    />
-            <result property="delFlag"    column="del_flag"    />
-            <result property="createBy"    column="create_by"    />
-            <result property="createTime"    column="create_time"    />
-            <result property="updateBy"    column="update_by"    />
-            <result property="updateTime"    column="update_time"    />
+        <result property="id"    column="id"    />
+        <result property="gatewayId"    column="gateway_id"    />
+        <result property="subnetCoed"    column="subnet_coed"    />
+        <result property="code"    column="code"    />
+        <result property="name"    column="name"    />
+        <result property="hardwareId"    column="hardware_id"    />
+        <result property="hardwareName"    column="hardware_name"    />
+        <result property="modelId"    column="model_id"    />
+        <result property="modelName"    column="model_name"    />
+        <result property="isTest"    column="is_test"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
     </resultMap>
 
     <sql id="selectBsGatewayVo">
-        select id, code, name, customer_id, customer_name, agent_id, agent_name, project_id, project_name, is_test, read_interval, description, gateway_img, area_data, coordinate, street, community, end_community, detail_address, ccid, card_number, combo, used_traffic, card_open_date, card_expire_date, card_status, del_flag, create_by, create_time, update_by, update_time from bs_gateway
+        select id, code, name, customer_id, customer_name, agent_id, agent_name, project_id, project_name, is_test, read_interval, description, gateway_img, area_data, coordinate, street, community, end_community, detail_address, ccid, sign_strength, card_number, combo, used_traffic, card_open_date, card_expire_date, card_status, del_flag, create_by, create_time, update_by, update_time from bs_gateway
     </sql>
 
     <select id="selectBsGatewayList" parameterType="BsGateway" resultMap="BsGatewayResult">
@@ -86,24 +87,41 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <where>
             <if test="code != null  and code != ''"> and code like concat('%', #{code}, '%')</if>
             <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="customerId != null "> and customer_id = #{customerId}</if>
             <if test="customerName != null  and customerName != ''"> and customer_name like concat('%', #{customerName}, '%')</if>
+            <if test="agentId != null "> and agent_id = #{agentId}</if>
             <if test="agentName != null  and agentName != ''"> and agent_name like concat('%', #{agentName}, '%')</if>
+            <if test="projectId != null "> and project_id = #{projectId}</if>
             <if test="projectName != null  and projectName != ''"> and project_name like concat('%', #{projectName}, '%')</if>
             <if test="isTest != null  and isTest != ''"> and is_test = #{isTest}</if>
+            <if test="readInterval != null "> and read_interval = #{readInterval}</if>
+            <if test="description != null  and description != ''"> and description = #{description}</if>
+            <if test="gatewayImg != null  and gatewayImg != ''"> and gateway_img = #{gatewayImg}</if>
             <if test="areaData != null  and areaData != ''"> and area_data like concat('%', #{areaData}, '%')</if>
+            <if test="coordinate != null  and coordinate != ''"> and coordinate = #{coordinate}</if>
             <if test="street != null  and street != ''"> and street like concat('%', #{street}, '%')</if>
             <if test="community != null  and community != ''"> and community like concat('%', #{community}, '%')</if>
             <if test="endCommunity != null  and endCommunity != ''"> and end_community like concat('%', #{endCommunity}, '%')</if>
             <if test="detailAddress != null  and detailAddress != ''"> and detail_address like concat('%', #{detailAddress}, '%')</if>
+            <if test="ccid != null  and ccid != ''"> and ccid = #{ccid}</if>
+            <if test="signStrength != null  and signStrength != ''"> and sign_strength = #{signStrength}</if>
+            <if test="cardNumber != null "> and card_number = #{cardNumber}</if>
+            <if test="combo != null  and combo != ''"> and combo = #{combo}</if>
+            <if test="usedTraffic != null  and usedTraffic != ''"> and used_traffic = #{usedTraffic}</if>
+            <if test="params.beginCardOpenDate != null"> and card_open_date &gt; #{params.beginCardOpenDate}</if>
+            <if test="params.endCardOpenDate != null"> and card_open_date &lt; #{params.endCardOpenDate}</if>
+            <if test="params.beginCardExpireDate != null"> and card_expire_date &gt; #{params.beginCardExpireDate}</if>
+            <if test="params.endCardExpireDate != null"> and card_expire_date &lt; #{params.endCardExpireDate}</if>
+            <if test="cardStatus != null  and cardStatus != ''"> and card_status = #{cardStatus}</if>
         </where>
         order by create_time desc
     </select>
 
     <select id="selectBsGatewayById" parameterType="Long" resultMap="BsGatewayBsGatewayDeviceResult">
-        select a.id, a.code, a.name, a.customer_id, a.customer_name, a.agent_id, a.agent_name, a.project_id, a.project_name, a.is_test, a.read_interval, a.description, a.gateway_img, a.area_data, a.coordinate, a.street, a.community, a.end_community, a.detail_address, a.ccid, a.card_number, a.combo, a.used_traffic, a.card_open_date, a.card_expire_date, a.card_status, a.del_flag, a.create_by, a.create_time, a.update_by, a.update_time,
- b.id as sub_id, b.gateway_id as sub_gateway_id, b.subnet_coed as sub_subnet_coed, b.code as sub_code, b.name as sub_name, b.hardware_id as sub_hardware_id, b.hardware_name as sub_hardware_name, b.model_id as sub_model_id, b.model_name as sub_model_name, b.is_test as sub_is_test, b.del_flag as sub_del_flag, b.create_by as sub_create_by, b.create_time as sub_create_time, b.update_by as sub_update_by, b.update_time as sub_update_time
+        select a.id, a.code, a.name, a.customer_id, a.customer_name, a.agent_id, a.agent_name, a.project_id, a.project_name, a.is_test, a.read_interval, a.description, a.gateway_img, a.area_data, a.coordinate, a.street, a.community, a.end_community, a.detail_address, a.ccid, a.sign_strength, a.card_number, a.combo, a.used_traffic, a.card_open_date, a.card_expire_date, a.card_status, a.del_flag, a.create_by, a.create_time, a.update_by, a.update_time,
+               b.id as sub_id, b.gateway_id as sub_gateway_id, b.subnet_coed as sub_subnet_coed, b.code as sub_code, b.name as sub_name, b.hardware_id as sub_hardware_id, b.hardware_name as sub_hardware_name, b.model_id as sub_model_id, b.model_name as sub_model_name, b.is_test as sub_is_test, b.del_flag as sub_del_flag, b.create_by as sub_create_by, b.create_time as sub_create_time, b.update_by as sub_update_by, b.update_time as sub_update_time
         from bs_gateway a
-        left join bs_gateway_device b on b.gateway_id = a.id
+                 left join bs_gateway_device b on b.gateway_id = a.id
         where a.id = #{id}
     </select>
     <select id="selectBsGatewayByCode" parameterType="string" resultMap="BsGatewayBsGatewayDeviceResult">
@@ -136,6 +154,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="endCommunity != null and endCommunity != ''">end_community,</if>
             <if test="detailAddress != null and detailAddress != ''">detail_address,</if>
             <if test="ccid != null and ccid != ''">ccid,</if>
+            <if test="signStrength != null">sign_strength,</if>
             <if test="cardNumber != null">card_number,</if>
             <if test="combo != null and combo != ''">combo,</if>
             <if test="usedTraffic != null and usedTraffic != ''">used_traffic,</if>
@@ -147,7 +166,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
             <if test="updateTime != null">update_time,</if>
-         </trim>
+        </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="code != null and code != ''">#{code},</if>
             <if test="name != null and name != ''">#{name},</if>
@@ -168,6 +187,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="endCommunity != null and endCommunity != ''">#{endCommunity},</if>
             <if test="detailAddress != null and detailAddress != ''">#{detailAddress},</if>
             <if test="ccid != null and ccid != ''">#{ccid},</if>
+            <if test="signStrength != null">#{signStrength},</if>
             <if test="cardNumber != null">#{cardNumber},</if>
             <if test="combo != null and combo != ''">#{combo},</if>
             <if test="usedTraffic != null and usedTraffic != ''">#{usedTraffic},</if>
@@ -179,7 +199,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
-         </trim>
+        </trim>
     </insert>
 
     <update id="updateBsGateway" parameterType="BsGateway">
@@ -204,6 +224,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="endCommunity != null and endCommunity != ''">end_community = #{endCommunity},</if>
             <if test="detailAddress != null and detailAddress != ''">detail_address = #{detailAddress},</if>
             <if test="ccid != null and ccid != ''">ccid = #{ccid},</if>
+            <if test="signStrength != null">sign_strength = #{signStrength},</if>
             <if test="cardNumber != null">card_number = #{cardNumber},</if>
             <if test="combo != null and combo != ''">combo = #{combo},</if>
             <if test="usedTraffic != null and usedTraffic != ''">used_traffic = #{usedTraffic},</if>
@@ -243,7 +264,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     <insert id="batchBsGatewayDevice">
         insert into bs_gateway_device( id, gateway_id, subnet_coed, code, name, hardware_id, hardware_name, model_id, model_name, is_test, del_flag, create_by, create_time, update_by, update_time) values
-		<foreach item="item" index="index" collection="list" separator=",">
+        <foreach item="item" index="index" collection="list" separator=",">
             ( #{item.id}, #{item.gatewayId}, #{item.subnetCoed}, #{item.code}, #{item.name}, #{item.hardwareId}, #{item.hardwareName}, #{item.modelId}, #{item.modelName}, #{item.isTest}, #{item.delFlag}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime})
         </foreach>
     </insert>

@@ -9,7 +9,6 @@ import io.netty.util.AttributeKey;
 import java.util.concurrent.CompletableFuture;
 
 public abstract class BaseHandler extends SimpleChannelInboundHandler<String> {
-
     public static final AttributeKey<Long> DEVICE_ID = AttributeKey.valueOf("DEVICE_ID");
     public static final AttributeKey<String> DEVICE_CODE = AttributeKey.valueOf("DEVICE_CODE");
     public static final AttributeKey<Long> GATEWAY_ID = AttributeKey.valueOf("GATEWAY_ID");

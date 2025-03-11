@@ -15,6 +15,9 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
+/**
+ * 注册处理
+ */
 @ChannelHandler.Sharable
 @Component
 public class RegisterHandler extends BaseHandler {
@@ -22,10 +25,6 @@ public class RegisterHandler extends BaseHandler {
 
     @Resource
     private IBsGatewayService gatewayService;
-
-    @Override
-    public void channelRead(ChannelHandlerContext ctx, Object msg) {
-    }
 
     @Override
     protected void channelRead0(ChannelHandlerContext ctx, String msg) {
@@ -36,9 +35,7 @@ public class RegisterHandler extends BaseHandler {
             // 处理业务逻辑
             ctx.fireChannelRead(msg);
         }
-
     }
-
 
     private void parseRegisterMsg(Channel channel, String msg) {
         String[] split = msg.split("\\|");
