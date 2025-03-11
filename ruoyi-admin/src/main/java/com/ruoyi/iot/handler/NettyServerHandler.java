@@ -1,6 +1,7 @@
 package com.ruoyi.iot.handler;
 
 import com.ruoyi.business.device.domain.BsGateway;
+import com.ruoyi.business.device.service.IBsGatewayService;
 import com.ruoyi.common.exception.ServiceException;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelHandler;
@@ -10,6 +11,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
+import javax.annotation.Resource;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
@@ -34,7 +36,7 @@ public class NettyServerHandler extends BaseHandler {
         if (channel == null) {
             throw new ServiceException("网关信道:" + gateway.getCode() + " 不存在");
         }
-        if (!channel.isActive()) {
+        if ("离线".equals(gateway.getGatewayStatus()) || !channel.isActive()) {
             throw new ServiceException("网关:" + gateway.getCode() + " 已离线");
         }
         CompletableFuture<String> future = new CompletableFuture<>();
