@@ -28,7 +28,6 @@ public class HeartbeatHandler extends BaseHandler {
     @Override
     protected void channelRead0(ChannelHandlerContext ctx, String msg) {
         if (msg.startsWith("4000041000")) {
-            LOGGER.info("收到客户端心跳响应"); // 客户端正常响应
             parseHeartBeatMsg(ctx.channel(), msg);
         } else {
             // 处理业务逻辑
@@ -39,12 +38,24 @@ public class HeartbeatHandler extends BaseHandler {
     private void parseHeartBeatMsg(Channel channel, String msg) {
         String[] split = msg.split("\\|");
         Map<String, Object> heartBeatMap = new HashMap<>();
-        if (split.length > 2) {
-            heartBeatMap.put("坐标", split[1]);
-            heartBeatMap.put("信号强度", split[2]);
-            BsGateway gateway  = gatewayService.selectBsGatewayByCode(getGatewayCode(channel));
-            gateway.setCoordinate(split[1]);
-            gateway.setSignStrength(split[2]);
+        for (int i = 0; i < split.length; i++) {
+            String item = split[i];
+            switch (i) {
+                case 1:
+                    heartBeatMap.put("坐标", item);
+                    break;
+                case 2:
+                    heartBeatMap.put("信号强度", hexToDecimal(stringToHexFast(item)));
+                    break;
+                case 0:
+                default:
+                    break;
+            }
+        }
+        if (heartBeatMap.containsKey("信号强度")) {
+            BsGateway gateway = gatewayService.selectBsGatewayByCode(getGatewayCode(channel));
+            gateway.setSignStrength(heartBeatMap.get("信号强度").toString());
+            gateway.setCoordinate(heartBeatMap.get("坐标").toString());
             gatewayService.updateBsGateway(gateway);
         }
         LOGGER.info("网关: {} 心跳包数据：{}", getGatewayCode(channel), JSONObject.toJSONString(heartBeatMap));

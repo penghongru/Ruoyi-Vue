@@ -13,6 +13,7 @@ import org.springframework.stereotype.Component;
 public class StringFormatHandler extends BaseHandler {
     @Override
     protected void channelRead0(ChannelHandlerContext ctx, String msg) {
-        ctx.fireChannelRead(CharMatcher.javaIsoControl().removeFrom(msg));
+        ctx.fireChannelRead(msg);
+//        ctx.fireChannelRead(CharMatcher.javaIsoControl().removeFrom(msg));
     }
 }
