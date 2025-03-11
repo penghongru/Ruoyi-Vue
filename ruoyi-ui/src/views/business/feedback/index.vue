@@ -1,6 +1,14 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+                  <el-form-item label="客户编号" prop="customerId">
+                    <el-input
+                        v-model="queryParams.customerId"
+                        placeholder="请输入客户编号"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
                   <el-form-item label="客户名称" prop="customerName">
                     <el-input
                         v-model="queryParams.customerName"
@@ -122,6 +130,11 @@
                               <editor v-model="form.content" :min-height="192"/>
                             </el-form-item>
                           </el-col>
+                          <el-col :span="6">
+                            <el-form-item label="删除标志" prop="delFlag">
+                              <el-input v-model="form.delFlag" placeholder="请输入删除标志" />
+                            </el-form-item>
+                          </el-col>
         </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -173,8 +186,10 @@
         queryParams: {
           pageNum: 1,
           pageSize: 10,
+                        customerId: null,
                         customerName: null,
                         type: null,
+                        content: null,
         },
         // 表单参数
         form: {},

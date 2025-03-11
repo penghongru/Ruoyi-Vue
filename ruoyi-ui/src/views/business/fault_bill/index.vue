@@ -1,10 +1,26 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+                  <el-form-item label="设备编号" prop="deviceId">
+                    <el-input
+                        v-model="queryParams.deviceId"
+                        placeholder="请输入设备编号"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
                   <el-form-item label="设备名称" prop="deviceName">
                     <el-input
                         v-model="queryParams.deviceName"
                         placeholder="请输入设备名称"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="代理商编号" prop="agentId">
+                    <el-input
+                        v-model="queryParams.agentId"
+                        placeholder="请输入代理商编号"
                         clearable
                         @keyup.enter.native="handleQuery"
                     />
@@ -17,10 +33,26 @@
                         @keyup.enter.native="handleQuery"
                     />
                   </el-form-item>
+                  <el-form-item label="客户编号" prop="customerId">
+                    <el-input
+                        v-model="queryParams.customerId"
+                        placeholder="请输入客户编号"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
                   <el-form-item label="客户名称" prop="customerName">
                     <el-input
                         v-model="queryParams.customerName"
                         placeholder="请输入客户名称"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="项目编号" prop="projectId">
+                    <el-input
+                        v-model="queryParams.projectId"
+                        placeholder="请输入项目编号"
                         clearable
                         @keyup.enter.native="handleQuery"
                     />
@@ -64,6 +96,22 @@
                         start-placeholder="开始日期"
                         end-placeholder="结束日期"
                     ></el-date-picker>
+                  </el-form-item>
+                  <el-form-item label="故障持续时间" prop="duration">
+                    <el-input
+                        v-model="queryParams.duration"
+                        placeholder="请输入故障持续时间"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="维修单编号" prop="fixId">
+                    <el-input
+                        v-model="queryParams.fixId"
+                        placeholder="请输入维修单编号"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
                   </el-form-item>
                   <el-form-item label="维修单号" prop="fixCode">
                     <el-input
@@ -323,6 +371,11 @@
                               </el-radio-group>
                             </el-form-item>
                           </el-col>
+                          <el-col :span="6">
+                            <el-form-item label="删除标志" prop="delFlag">
+                              <el-input v-model="form.delFlag" placeholder="请输入删除标志" />
+                            </el-form-item>
+                          </el-col>
         </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -379,14 +432,22 @@
         queryParams: {
           pageNum: 1,
           pageSize: 10,
+                        deviceId: null,
                         deviceName: null,
+                        agentId: null,
                         agentName: null,
+                        customerId: null,
                         customerName: null,
+                        projectId: null,
                         projectName: null,
+                        description: null,
                         status: null,
                         startTime: null,
                         endTime: null,
+                        duration: null,
                         type: null,
+                        faultImg: null,
+                        fixId: null,
                         fixCode: null,
                         fixType: null,
         },

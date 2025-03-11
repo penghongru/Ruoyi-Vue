@@ -12,10 +12,26 @@
                         end-placeholder="结束日期"
                     ></el-date-picker>
                   </el-form-item>
+                  <el-form-item label="代理商编号" prop="agentId">
+                    <el-input
+                        v-model="queryParams.agentId"
+                        placeholder="请输入代理商编号"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
                   <el-form-item label="代理商名称" prop="agentName">
                     <el-input
                         v-model="queryParams.agentName"
                         placeholder="请输入代理商名称"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="客户编号" prop="customerId">
+                    <el-input
+                        v-model="queryParams.customerId"
+                        placeholder="请输入客户编号"
                         clearable
                         @keyup.enter.native="handleQuery"
                     />
@@ -28,10 +44,162 @@
                         @keyup.enter.native="handleQuery"
                     />
                   </el-form-item>
+                  <el-form-item label="设备编号" prop="deviceId">
+                    <el-input
+                        v-model="queryParams.deviceId"
+                        placeholder="请输入设备编号"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
                   <el-form-item label="设备名称" prop="deviceName">
                     <el-input
                         v-model="queryParams.deviceName"
                         placeholder="请输入设备名称"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="PDP露点峰值" prop="pdpMax">
+                    <el-input
+                        v-model="queryParams.pdpMax"
+                        placeholder="请输入PDP露点峰值"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="PDP露点低值" prop="pdpMin">
+                    <el-input
+                        v-model="queryParams.pdpMin"
+                        placeholder="请输入PDP露点低值"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="PDP露点平均值" prop="pdpAvg">
+                    <el-input
+                        v-model="queryParams.pdpAvg"
+                        placeholder="请输入PDP露点平均值"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="流量峰值" prop="flowMax">
+                    <el-input
+                        v-model="queryParams.flowMax"
+                        placeholder="请输入流量峰值"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="最小流量低值" prop="flowMin">
+                    <el-input
+                        v-model="queryParams.flowMin"
+                        placeholder="请输入最小流量低值"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="流量平均值" prop="flowAvg">
+                    <el-input
+                        v-model="queryParams.flowAvg"
+                        placeholder="请输入流量平均值"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="流量总量" prop="flowTotal">
+                    <el-input
+                        v-model="queryParams.flowTotal"
+                        placeholder="请输入流量总量"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="用电量峰值" prop="powerMax">
+                    <el-input
+                        v-model="queryParams.powerMax"
+                        placeholder="请输入用电量峰值"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="用电量低值" prop="powerMin">
+                    <el-input
+                        v-model="queryParams.powerMin"
+                        placeholder="请输入用电量低值"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="用电量平均值" prop="powerAvg">
+                    <el-input
+                        v-model="queryParams.powerAvg"
+                        placeholder="请输入用电量平均值"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="用电总量" prop="powerTotal">
+                    <el-input
+                        v-model="queryParams.powerTotal"
+                        placeholder="请输入用电总量"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="进气温度峰值" prop="inAirTempMax">
+                    <el-input
+                        v-model="queryParams.inAirTempMax"
+                        placeholder="请输入进气温度峰值"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="进气温度低值" prop="inAirTempMin">
+                    <el-input
+                        v-model="queryParams.inAirTempMin"
+                        placeholder="请输入进气温度低值"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="进气温度平均值" prop="inAirTempAvg">
+                    <el-input
+                        v-model="queryParams.inAirTempAvg"
+                        placeholder="请输入进气温度平均值"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="工作压力" prop="workPressure">
+                    <el-input
+                        v-model="queryParams.workPressure"
+                        placeholder="请输入工作压力"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="工作压力峰值" prop="workPressureMax">
+                    <el-input
+                        v-model="queryParams.workPressureMax"
+                        placeholder="请输入工作压力峰值"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="工作压力低值" prop="workPressureMin">
+                    <el-input
+                        v-model="queryParams.workPressureMin"
+                        placeholder="请输入工作压力低值"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="工作压力平均值" prop="workPressureAvg">
+                    <el-input
+                        v-model="queryParams.workPressureAvg"
+                        placeholder="请输入工作压力平均值"
                         clearable
                         @keyup.enter.native="handleQuery"
                     />
@@ -289,6 +457,11 @@
                               <el-input v-model="form.workPressureAvg" placeholder="请输入工作压力平均值" />
                             </el-form-item>
                           </el-col>
+                          <el-col :span="6">
+                            <el-form-item label="删除标志" prop="delFlag">
+                              <el-input v-model="form.delFlag" placeholder="请输入删除标志" />
+                            </el-form-item>
+                          </el-col>
         </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -336,16 +509,37 @@
         title: "",
         // 是否显示弹出层
         open: false,
-        // 工作压力平均值时间范围
+        // 删除标志时间范围
         dateRangeStatisticDate: [],
         // 查询参数
         queryParams: {
           pageNum: 1,
           pageSize: 10,
                         statisticDate: null,
+                        agentId: null,
                         agentName: null,
+                        customerId: null,
                         customerName: null,
+                        deviceId: null,
                         deviceName: null,
+                        pdpMax: null,
+                        pdpMin: null,
+                        pdpAvg: null,
+                        flowMax: null,
+                        flowMin: null,
+                        flowAvg: null,
+                        flowTotal: null,
+                        powerMax: null,
+                        powerMin: null,
+                        powerAvg: null,
+                        powerTotal: null,
+                        inAirTempMax: null,
+                        inAirTempMin: null,
+                        inAirTempAvg: null,
+                        workPressure: null,
+                        workPressureMax: null,
+                        workPressureMin: null,
+                        workPressureAvg: null,
         },
         // 表单参数
         form: {},

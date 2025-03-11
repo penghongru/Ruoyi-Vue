@@ -1,6 +1,14 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+                  <el-form-item label="客户编号" prop="customerId">
+                    <el-input
+                        v-model="queryParams.customerId"
+                        placeholder="请输入客户编号"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
                   <el-form-item label="客户名称" prop="customerName">
                     <el-input
                         v-model="queryParams.customerName"
@@ -19,6 +27,14 @@
                         start-placeholder="开始日期"
                         end-placeholder="结束日期"
                     ></el-date-picker>
+                  </el-form-item>
+                  <el-form-item label="产品编号" prop="productId">
+                    <el-input
+                        v-model="queryParams.productId"
+                        placeholder="请输入产品编号"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
                   </el-form-item>
                   <el-form-item label="产品名称" prop="productName">
                     <el-input
@@ -203,6 +219,11 @@
                               <el-input v-model="form.unqualifiedCount" placeholder="请输入不合格数量" />
                             </el-form-item>
                           </el-col>
+                          <el-col :span="6">
+                            <el-form-item label="删除标志" prop="delFlag">
+                              <el-input v-model="form.delFlag" placeholder="请输入删除标志" />
+                            </el-form-item>
+                          </el-col>
         </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -256,8 +277,10 @@
         queryParams: {
           pageNum: 1,
           pageSize: 10,
+                        customerId: null,
                         customerName: null,
                         productionDate: null,
+                        productId: null,
                         productName: null,
                         productUnit: null,
                         qualifiedCount: null,

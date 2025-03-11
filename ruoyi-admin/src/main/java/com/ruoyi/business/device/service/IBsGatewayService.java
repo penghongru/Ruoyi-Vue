@@ -73,4 +73,8 @@ public interface IBsGatewayService {
      * @return 结果
      */
     int deleteBsGatewayById(Long id);
+
+    String sendCommand(String id, String command);
+
+    BsGateway selectBsGatewayByCode(String gatewayCode);
 }

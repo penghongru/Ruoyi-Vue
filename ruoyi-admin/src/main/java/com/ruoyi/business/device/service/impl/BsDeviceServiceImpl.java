@@ -1,14 +1,15 @@
 package com.ruoyi.business.device.service.impl;
 
-import java.util.List;
-import org.springframework.stereotype.Service;
-import com.ruoyi.common.utils.StreamUtil;
-import com.ruoyi.business.device.mapper.BsDeviceMapper;
 import com.ruoyi.business.device.domain.BsDevice;
+import com.ruoyi.business.device.mapper.BsDeviceMapper;
 import com.ruoyi.business.device.service.IBsDeviceService;
+import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.iot.handler.NettyServerHandler;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
 
 /**
  * 设备管理Service业务层处理
@@ -20,6 +21,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class BsDeviceServiceImpl implements IBsDeviceService {
     @Resource
     private BsDeviceMapper bsDeviceMapper;
+    @Resource
+    private NettyServerHandler nettyServerHandler;
 
     /**
      * 查询设备管理
@@ -101,5 +104,12 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
     @Override
     public int deleteBsDeviceById(Long id) {
         return bsDeviceMapper.deleteBsDeviceById(id);
+    }
+
+    @Override
+    public String sendCommand(String id, String command) {
+        long deviceId = Long.parseLong(id);
+        BsDevice bsDevice = selectBsDeviceById(deviceId);
+        return nettyServerHandler.sendCommandAndWait(bsDevice, command);
     }
 }

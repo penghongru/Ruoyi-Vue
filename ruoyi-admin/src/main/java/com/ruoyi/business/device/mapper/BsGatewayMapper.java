@@ -3,6 +3,7 @@ package com.ruoyi.business.device.mapper;
 import java.util.List;
 import com.ruoyi.business.device.domain.BsGateway;
 import com.ruoyi.business.device.domain.BsGatewayDevice;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 网关管理Mapper接口
@@ -83,4 +84,6 @@ public interface BsGatewayMapper {
      * @return 结果
      */
     int deleteBsGatewayDeviceByGatewayId(Long id);
+
+    BsGateway selectBsGatewayByCode(@Param("code") String code);
 }

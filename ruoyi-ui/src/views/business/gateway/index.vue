@@ -17,6 +17,14 @@
                         @keyup.enter.native="handleQuery"
                     />
                   </el-form-item>
+                  <el-form-item label="客户编号" prop="customerId">
+                    <el-input
+                        v-model="queryParams.customerId"
+                        placeholder="请输入客户编号"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
                   <el-form-item label="客户名称" prop="customerName">
                     <el-input
                         v-model="queryParams.customerName"
@@ -25,10 +33,26 @@
                         @keyup.enter.native="handleQuery"
                     />
                   </el-form-item>
+                  <el-form-item label="代理商编号" prop="agentId">
+                    <el-input
+                        v-model="queryParams.agentId"
+                        placeholder="请输入代理商编号"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
                   <el-form-item label="代理商名称" prop="agentName">
                     <el-input
                         v-model="queryParams.agentName"
                         placeholder="请输入代理商名称"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="项目编号" prop="projectId">
+                    <el-input
+                        v-model="queryParams.projectId"
+                        placeholder="请输入项目编号"
                         clearable
                         @keyup.enter.native="handleQuery"
                     />
@@ -49,10 +73,34 @@
                         @keyup.enter.native="handleQuery"
                     />
                   </el-form-item>
+                  <el-form-item label="读取间隔(s)" prop="readInterval">
+                    <el-input
+                        v-model="queryParams.readInterval"
+                        placeholder="请输入读取间隔(s)"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="网关描述" prop="description">
+                    <el-input
+                        v-model="queryParams.description"
+                        placeholder="请输入网关描述"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
                   <el-form-item label="省市区" prop="areaData">
                     <el-input
                         v-model="queryParams.areaData"
                         placeholder="请输入省市区"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="坐标" prop="coordinate">
+                    <el-input
+                        v-model="queryParams.coordinate"
+                        placeholder="请输入坐标"
                         clearable
                         @keyup.enter.native="handleQuery"
                     />
@@ -85,6 +133,76 @@
                     <el-input
                         v-model="queryParams.detailAddress"
                         placeholder="请输入详细地址"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="CCID" prop="ccid">
+                    <el-input
+                        v-model="queryParams.ccid"
+                        placeholder="请输入CCID"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="信号强度" prop="signStrength">
+                    <el-input
+                        v-model="queryParams.signStrength"
+                        placeholder="请输入信号强度"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="物联网卡号" prop="cardNumber">
+                    <el-input
+                        v-model="queryParams.cardNumber"
+                        placeholder="请输入物联网卡号"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="物联网卡套餐" prop="combo">
+                    <el-input
+                        v-model="queryParams.combo"
+                        placeholder="请输入物联网卡套餐"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="已用流量" prop="usedTraffic">
+                    <el-input
+                        v-model="queryParams.usedTraffic"
+                        placeholder="请输入已用流量"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="物联网卡开卡时间">
+                    <el-date-picker
+                        v-model="dateRangeCardOpenDate"
+                        style="width: 240px"
+                        value-format="yyyy-MM-dd"
+                        type="daterange"
+                        range-separator="-"
+                        start-placeholder="开始日期"
+                        end-placeholder="结束日期"
+                    ></el-date-picker>
+                  </el-form-item>
+                  <el-form-item label="物联网卡到期时间">
+                    <el-date-picker
+                        v-model="dateRangeCardExpireDate"
+                        style="width: 240px"
+                        value-format="yyyy-MM-dd"
+                        type="daterange"
+                        range-separator="-"
+                        start-placeholder="开始日期"
+                        end-placeholder="结束日期"
+                    ></el-date-picker>
+                  </el-form-item>
+                  <el-form-item label="物联网卡状态" prop="cardStatus">
+                    <el-input
+                        v-model="queryParams.cardStatus"
+                        placeholder="请输入物联网卡状态"
                         clearable
                         @keyup.enter.native="handleQuery"
                     />
@@ -167,6 +285,7 @@
               <el-table-column label="小区" align="center" prop="endCommunity" />
               <el-table-column label="详细地址" align="center" prop="detailAddress" />
               <el-table-column label="CCID" align="center" prop="ccid" />
+              <el-table-column label="信号强度" align="center" prop="signStrength" />
               <el-table-column label="物联网卡号" align="center" prop="cardNumber" />
               <el-table-column label="物联网卡套餐" align="center" prop="combo" />
               <el-table-column label="已用流量" align="center" prop="usedTraffic" />
@@ -316,6 +435,11 @@
                             </el-form-item>
                           </el-col>
                           <el-col :span="6">
+                            <el-form-item label="信号强度" prop="signStrength">
+                              <el-input v-model="form.signStrength" placeholder="请输入信号强度" />
+                            </el-form-item>
+                          </el-col>
+                          <el-col :span="6">
                             <el-form-item label="物联网卡号" prop="cardNumber">
                               <el-input v-model="form.cardNumber" placeholder="请输入物联网卡号" />
                             </el-form-item>
@@ -353,6 +477,11 @@
                           <el-col :span="6">
                             <el-form-item label="物联网卡状态" prop="cardStatus">
                               <el-input v-model="form.cardStatus" placeholder="请输入物联网卡状态" />
+                            </el-form-item>
+                          </el-col>
+                          <el-col :span="6">
+                            <el-form-item label="删除标志" prop="delFlag">
+                              <el-input v-model="form.delFlag" placeholder="请输入删除标志" />
                             </el-form-item>
                           </el-col>
         </el-row>
@@ -469,15 +598,30 @@
           pageSize: 10,
                         code: null,
                         name: null,
+                        customerId: null,
                         customerName: null,
+                        agentId: null,
                         agentName: null,
+                        projectId: null,
                         projectName: null,
                         isTest: null,
+                        readInterval: null,
+                        description: null,
+                        gatewayImg: null,
                         areaData: null,
+                        coordinate: null,
                         street: null,
                         community: null,
                         endCommunity: null,
                         detailAddress: null,
+                        ccid: null,
+                        signStrength: null,
+                        cardNumber: null,
+                        combo: null,
+                        usedTraffic: null,
+                        cardOpenDate: null,
+                        cardExpireDate: null,
+                        cardStatus: null,
         },
         // 表单参数
         form: {},
@@ -608,6 +752,7 @@
                         endCommunity: null,
                         detailAddress: null,
                         ccid: null,
+                        signStrength: null,
                         cardNumber: null,
                         combo: null,
                         usedTraffic: null,

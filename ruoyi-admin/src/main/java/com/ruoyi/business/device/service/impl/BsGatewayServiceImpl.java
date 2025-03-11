@@ -1,17 +1,23 @@
 package com.ruoyi.business.device.service.impl;
 
-import java.util.List;
-import org.springframework.stereotype.Service;
-import com.ruoyi.common.utils.StreamUtil;
-import java.util.ArrayList;
-import com.ruoyi.common.utils.StringUtils;
-import org.springframework.transaction.annotation.Transactional;
-import com.ruoyi.business.device.domain.BsGatewayDevice;
-import com.ruoyi.business.device.mapper.BsGatewayMapper;
+import com.ruoyi.business.device.domain.BsDevice;
 import com.ruoyi.business.device.domain.BsGateway;
+import com.ruoyi.business.device.domain.BsGatewayDevice;
+import com.ruoyi.business.device.mapper.BsDeviceMapper;
+import com.ruoyi.business.device.mapper.BsGatewayMapper;
 import com.ruoyi.business.device.service.IBsGatewayService;
+import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.iot.handler.NettyServerHandler;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 /**
  * 网关管理Service业务层处理
@@ -23,6 +29,10 @@ import javax.annotation.Resource;
 public class BsGatewayServiceImpl implements IBsGatewayService {
     @Resource
     private BsGatewayMapper bsGatewayMapper;
+    @Resource
+    private NettyServerHandler nettyServerHandler;
+    @Resource
+    private BsDeviceMapper bsDeviceMapper;
 
     /**
      * 查询网关管理
@@ -114,6 +124,27 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
     public int deleteBsGatewayById(Long id) {
         bsGatewayMapper.deleteBsGatewayDeviceByGatewayId(id);
         return bsGatewayMapper.deleteBsGatewayById(id);
+    }
+
+    @Override
+    public String sendCommand(String id, String command) {
+        long gatewayId = Long.parseLong(id);
+        return Optional.ofNullable(selectBsGatewayById(gatewayId))
+                .map(BsGateway::getBsGatewayDeviceList)
+                .orElse(Collections.emptyList())
+                .stream()
+                .map(gatewayDevice -> Optional.ofNullable(gatewayDevice)
+                        .map(BsGatewayDevice::getCode)
+                        .map(bsDeviceMapper::selectBsDeviceByCode))
+                .filter(Optional::isPresent)
+                .map(Optional::get)
+                .map(device -> nettyServerHandler.sendCommandAndWait(device, command))
+                .collect(Collectors.joining("|"));
+    }
+
+    @Override
+    public BsGateway selectBsGatewayByCode(String gatewayCode) {
+        return bsGatewayMapper.selectBsGatewayByCode(gatewayCode);
     }
 
     /**

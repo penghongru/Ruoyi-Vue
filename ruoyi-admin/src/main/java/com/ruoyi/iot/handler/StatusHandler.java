@@ -1,0 +1,43 @@
+package com.ruoyi.iot.handler;
+
+import io.netty.channel.ChannelHandler;
+import io.netty.channel.ChannelHandlerContext;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
+
+
+@ChannelHandler.Sharable
+@Component
+public class StatusHandler extends BaseHandler {
+    private static final Logger LOGGER = LoggerFactory.getLogger(StatusHandler.class);
+
+    @Override
+    protected void channelRead0(ChannelHandlerContext ctx, String msg) {
+        ctx.fireChannelRead(msg);
+    }
+
+    @Override
+    public void channelActive(ChannelHandlerContext ctx) {
+        LOGGER.info("新设备登录{}", ctx);
+    }
+
+    @Override
+    public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) {
+        LOGGER.error("连接异常", cause);
+        ctx.close();
+        removeDeviceChannel(ctx);
+    }
+
+    @Override
+    public void channelInactive(ChannelHandlerContext ctx) {
+        LOGGER.info("设备离线");
+        removeDeviceChannel(ctx);
+    }
+
+
+    private void removeDeviceChannel(ChannelHandlerContext ctx) {
+        Long deviceId = deviceChannelMap.inverse().remove(ctx.channel());
+        deviceChannelMap.remove(deviceId);
+    }
+}

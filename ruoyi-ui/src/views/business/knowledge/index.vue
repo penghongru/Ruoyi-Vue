@@ -17,6 +17,14 @@
                         @keyup.enter.native="handleQuery"
                     />
                   </el-form-item>
+                  <el-form-item label="描述" prop="description">
+                    <el-input
+                        v-model="queryParams.description"
+                        placeholder="请输入描述"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -74,6 +82,7 @@
               <el-table-column label="编号" align="center" prop="id" />
               <el-table-column label="文件名称" align="center" prop="name" />
               <el-table-column label="文件类型" align="center" prop="type" />
+              <el-table-column label="文件路径" align="center" prop="filePath" />
               <el-table-column label="描述" align="center" prop="description" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
@@ -134,6 +143,11 @@
                               <el-input v-model="form.description" placeholder="请输入描述" />
                             </el-form-item>
                           </el-col>
+                          <el-col :span="6">
+                            <el-form-item label="删除标志" prop="delFlag">
+                              <el-input v-model="form.delFlag" placeholder="请输入删除标志" />
+                            </el-form-item>
+                          </el-col>
         </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -187,6 +201,8 @@
           pageSize: 10,
                         name: null,
                         type: null,
+                        filePath: null,
+                        description: null,
         },
         // 表单参数
         form: {},

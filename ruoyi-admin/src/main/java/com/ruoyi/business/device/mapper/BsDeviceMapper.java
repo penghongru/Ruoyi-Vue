@@ -2,6 +2,7 @@ package com.ruoyi.business.device.mapper;
 
 import java.util.List;
 import com.ruoyi.business.device.domain.BsDevice;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 设备管理Mapper接口
@@ -57,4 +58,6 @@ public interface BsDeviceMapper {
      * @return 结果
      */
     int deleteBsDeviceByIds(Long[] ids);
+
+    BsDevice selectBsDeviceByCode(@Param("code") String code);
 }

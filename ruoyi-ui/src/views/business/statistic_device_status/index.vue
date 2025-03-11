@@ -12,10 +12,26 @@
                         end-placeholder="结束日期"
                     ></el-date-picker>
                   </el-form-item>
+                  <el-form-item label="代理商编号" prop="agentId">
+                    <el-input
+                        v-model="queryParams.agentId"
+                        placeholder="请输入代理商编号"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
                   <el-form-item label="代理商名称" prop="agentName">
                     <el-input
                         v-model="queryParams.agentName"
                         placeholder="请输入代理商名称"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="客户编号" prop="customerId">
+                    <el-input
+                        v-model="queryParams.customerId"
+                        placeholder="请输入客户编号"
                         clearable
                         @keyup.enter.native="handleQuery"
                     />
@@ -28,10 +44,114 @@
                         @keyup.enter.native="handleQuery"
                     />
                   </el-form-item>
+                  <el-form-item label="设备编号" prop="deviceId">
+                    <el-input
+                        v-model="queryParams.deviceId"
+                        placeholder="请输入设备编号"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
                   <el-form-item label="设备名称" prop="deviceName">
                     <el-input
                         v-model="queryParams.deviceName"
                         placeholder="请输入设备名称"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="用气量" prop="gasUse">
+                    <el-input
+                        v-model="queryParams.gasUse"
+                        placeholder="请输入用气量"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="用电量" prop="powerUse">
+                    <el-input
+                        v-model="queryParams.powerUse"
+                        placeholder="请输入用电量"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="运行时长" prop="runningTime">
+                    <el-input
+                        v-model="queryParams.runningTime"
+                        placeholder="请输入运行时长"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="空闲时长" prop="idleTime">
+                    <el-input
+                        v-model="queryParams.idleTime"
+                        placeholder="请输入空闲时长"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="故障时长" prop="faultTime">
+                    <el-input
+                        v-model="queryParams.faultTime"
+                        placeholder="请输入故障时长"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="离线时长" prop="offlineTime">
+                    <el-input
+                        v-model="queryParams.offlineTime"
+                        placeholder="请输入离线时长"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="温度-80℃到-70℃时长" prop="temp1Time">
+                    <el-input
+                        v-model="queryParams.temp1Time"
+                        placeholder="请输入温度-80℃到-70℃时长"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="温度-70℃到-40℃时长" prop="temp2Time">
+                    <el-input
+                        v-model="queryParams.temp2Time"
+                        placeholder="请输入温度-70℃到-40℃时长"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="温度-40℃到-20℃时长" prop="temp3Time">
+                    <el-input
+                        v-model="queryParams.temp3Time"
+                        placeholder="请输入温度-40℃到-20℃时长"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="温度-20℃到0℃时长" prop="temp4Time">
+                    <el-input
+                        v-model="queryParams.temp4Time"
+                        placeholder="请输入温度-20℃到0℃时长"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="温度0℃到10℃时长" prop="temp5Time">
+                    <el-input
+                        v-model="queryParams.temp5Time"
+                        placeholder="请输入温度0℃到10℃时长"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="温度大于10℃时长" prop="temp6Time">
+                    <el-input
+                        v-model="queryParams.temp6Time"
+                        placeholder="请输入温度大于10℃时长"
                         clearable
                         @keyup.enter.native="handleQuery"
                     />
@@ -253,6 +373,11 @@
                               <el-input v-model="form.temp6Time" placeholder="请输入温度大于10℃时长" />
                             </el-form-item>
                           </el-col>
+                          <el-col :span="6">
+                            <el-form-item label="删除标志" prop="delFlag">
+                              <el-input v-model="form.delFlag" placeholder="请输入删除标志" />
+                            </el-form-item>
+                          </el-col>
         </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -307,9 +432,24 @@
           pageNum: 1,
           pageSize: 10,
                         statisticDate: null,
+                        agentId: null,
                         agentName: null,
+                        customerId: null,
                         customerName: null,
+                        deviceId: null,
                         deviceName: null,
+                        gasUse: null,
+                        powerUse: null,
+                        runningTime: null,
+                        idleTime: null,
+                        faultTime: null,
+                        offlineTime: null,
+                        temp1Time: null,
+                        temp2Time: null,
+                        temp3Time: null,
+                        temp4Time: null,
+                        temp5Time: null,
+                        temp6Time: null,
         },
         // 表单参数
         form: {},

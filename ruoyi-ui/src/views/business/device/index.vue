@@ -49,10 +49,26 @@
                         @keyup.enter.native="handleQuery"
                     />
                   </el-form-item>
+                  <el-form-item label="硬件编号" prop="hardwareId">
+                    <el-input
+                        v-model="queryParams.hardwareId"
+                        placeholder="请输入硬件编号"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
                   <el-form-item label="硬件名称" prop="hardwareName">
                     <el-input
                         v-model="queryParams.hardwareName"
                         placeholder="请输入硬件名称"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="网关编号" prop="gatewayId">
+                    <el-input
+                        v-model="queryParams.gatewayId"
+                        placeholder="请输入网关编号"
                         clearable
                         @keyup.enter.native="handleQuery"
                     />
@@ -65,6 +81,14 @@
                         @keyup.enter.native="handleQuery"
                     />
                   </el-form-item>
+                  <el-form-item label="客户编号" prop="customerId">
+                    <el-input
+                        v-model="queryParams.customerId"
+                        placeholder="请输入客户编号"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
                   <el-form-item label="客户名称" prop="customerName">
                     <el-input
                         v-model="queryParams.customerName"
@@ -72,6 +96,16 @@
                         clearable
                         @keyup.enter.native="handleQuery"
                     />
+                  </el-form-item>
+                  <el-form-item label="行业" prop="industry">
+                    <el-select v-model="queryParams.industry" placeholder="请选择行业" clearable>
+                      <el-option
+                          v-for="dict in dict.type.beta_custoemr_industry"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
+                      />
+                    </el-select>
                   </el-form-item>
                   <el-form-item label="代理商编号" prop="agentId">
                     <el-input
@@ -85,6 +119,14 @@
                     <el-input
                         v-model="queryParams.agentName"
                         placeholder="请输入代理商名称"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="项目编号" prop="projectId">
+                    <el-input
+                        v-model="queryParams.projectId"
+                        placeholder="请输入项目编号"
                         clearable
                         @keyup.enter.native="handleQuery"
                     />
@@ -109,6 +151,22 @@
                     <el-input
                         v-model="queryParams.chargerPhone"
                         placeholder="请输入负责人电话"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="设备描述" prop="description">
+                    <el-input
+                        v-model="queryParams.description"
+                        placeholder="请输入设备描述"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="485编号" prop="cmdCode">
+                    <el-input
+                        v-model="queryParams.cmdCode"
+                        placeholder="请输入485编号"
                         clearable
                         @keyup.enter.native="handleQuery"
                     />
@@ -144,6 +202,46 @@
                     <el-input
                         v-model="queryParams.replacerPhone"
                         placeholder="请输入更换人电话"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="额定流量" prop="rateFlow">
+                    <el-input
+                        v-model="queryParams.rateFlow"
+                        placeholder="请输入额定流量"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="省市区" prop="areaData">
+                    <el-input
+                        v-model="queryParams.areaData"
+                        placeholder="请输入省市区"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="坐标" prop="coordinate">
+                    <el-input
+                        v-model="queryParams.coordinate"
+                        placeholder="请输入坐标"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="详细地址" prop="detailAddress">
+                    <el-input
+                        v-model="queryParams.detailAddress"
+                        placeholder="请输入详细地址"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="销售员编号" prop="salesId">
+                    <el-input
+                        v-model="queryParams.salesId"
+                        placeholder="请输入销售员编号"
                         clearable
                         @keyup.enter.native="handleQuery"
                     />
@@ -911,6 +1009,11 @@
                               </el-radio-group>
                             </el-form-item>
                           </el-col>
+                          <el-col :span="6">
+                            <el-form-item label="删除标志" prop="delFlag">
+                              <el-input v-model="form.delFlag" placeholder="请输入删除标志" />
+                            </el-form-item>
+                          </el-col>
         </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -977,18 +1080,31 @@
                         nameplate: null,
                         rootCompanyName: null,
                         model: null,
+                        hardwareId: null,
                         hardwareName: null,
+                        gatewayId: null,
                         gatewayName: null,
+                        customerId: null,
                         customerName: null,
+                        industry: null,
                         agentId: null,
                         agentName: null,
+                        projectId: null,
                         projectName: null,
                         chargerName: null,
                         chargerPhone: null,
+                        description: null,
+                        cmdCode: null,
                         replaceDate: null,
                         replaceCompany: null,
                         replacerName: null,
                         replacerPhone: null,
+                        deviceImg: null,
+                        rateFlow: null,
+                        areaData: null,
+                        coordinate: null,
+                        detailAddress: null,
+                        salesId: null,
                         salesName: null,
                         salesPhone: null,
                         salesOrderCode: null,

@@ -12,7 +12,9 @@ ruoyi:
   addressEnabled: false
   # 验证码类型 math 数字计算 char 字符验证
   captchaType: math
-
+# netty 配置
+netty:
+  port: 18888
 # 开发环境配置
 server:
   # 服务器的HTTP端口，默认为8080
@@ -55,13 +57,13 @@ spring:
       # 主库数据源
       master:
         # 开发环境
-        url: jdbc:mysql://124.71.213.7:3306/beta-saas-test?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
-        username: beta_saas_test
-        password: R70afqMafg64L30L
+        url: jdbc:mysql://47.107.230.14:3306/beta-saas?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
+        username: beta-saas
+        password: kYDXf8SSBLW4nRJC
         # 生产环境
-#        url: jdbc:mysql://124.71.213.7:3306/beta-saas-prod?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
-#        username: beta_saas_prod
-#        password: gqh2ntDeLkix3RWM
+      #        url: jdbc:mysql://124.71.213.7:3306/beta-saas-prod?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
+      #        username: beta_saas_prod
+      #        password: gqh2ntDeLkix3RWM
       # 从库数据源
       slave:
         # 从数据源开关/默认关闭

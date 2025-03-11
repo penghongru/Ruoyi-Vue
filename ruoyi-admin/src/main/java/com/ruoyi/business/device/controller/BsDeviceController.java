@@ -39,6 +39,12 @@ public class BsDeviceController extends BaseController {
     @Resource
     private IBsDeviceService bsDeviceService;
 
+    @ApiOperation("发送指令")
+    @PostMapping("/sendCommand/{id}/{command}")
+    public AjaxResult sendCommand(@PathVariable("id") String id, @PathVariable("command") String command) {
+        return AjaxResult.success(bsDeviceService.sendCommand(id, command));
+    }
+
     @ApiOperation("查询设备管理列表")
     @PreAuthorize("@ss.hasPermi('business:device:list')")
     @GetMapping("/list")

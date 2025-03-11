@@ -123,6 +123,11 @@
                               <el-input v-model="form.name" placeholder="请输入审批名称" />
                             </el-form-item>
                           </el-col>
+                          <el-col :span="6">
+                            <el-form-item label="删除标志" prop="delFlag">
+                              <el-input v-model="form.delFlag" placeholder="请输入删除标志" />
+                            </el-form-item>
+                          </el-col>
         </el-row>
             <el-divider content-position="center">审批配置步骤信息</el-divider>
             <el-row :gutter="10" class="mb8">

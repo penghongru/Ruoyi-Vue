@@ -9,10 +9,26 @@
                         @keyup.enter.native="handleQuery"
                     />
                   </el-form-item>
+                  <el-form-item label="客户编号" prop="customerId">
+                    <el-input
+                        v-model="queryParams.customerId"
+                        placeholder="请输入客户编号"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
                   <el-form-item label="客户名称" prop="customerName">
                     <el-input
                         v-model="queryParams.customerName"
                         placeholder="请输入客户名称"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="设备编号" prop="deviceId">
+                    <el-input
+                        v-model="queryParams.deviceId"
+                        placeholder="请输入设备编号"
                         clearable
                         @keyup.enter.native="handleQuery"
                     />
@@ -230,6 +246,11 @@
                               </el-date-picker>
                             </el-form-item>
                           </el-col>
+                          <el-col :span="6">
+                            <el-form-item label="删除标志" prop="delFlag">
+                              <el-input v-model="form.delFlag" placeholder="请输入删除标志" />
+                            </el-form-item>
+                          </el-col>
         </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -278,14 +299,16 @@
         title: "",
         // 是否显示弹出层
         open: false,
-        // 回复时间时间范围
+        // 删除标志时间范围
         dateRangeReplyDate: [],
         // 查询参数
         queryParams: {
           pageNum: 1,
           pageSize: 10,
                         code: null,
+                        customerId: null,
                         customerName: null,
+                        deviceId: null,
                         deviceName: null,
                         identifyCode: null,
                         sequenceCode: null,

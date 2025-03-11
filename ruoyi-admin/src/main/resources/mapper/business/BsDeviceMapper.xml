@@ -119,6 +119,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <include refid="selectBsDeviceVo"/>
         where id = #{id}
     </select>
+    <select id="selectBsDeviceByCode" parameterType="string" resultMap="BsDeviceResult">
+        <include refid="selectBsDeviceVo"/>
+        where `code` = #{code}
+    </select>
 
     <insert id="insertBsDevice" parameterType="BsDevice" useGeneratedKeys="true" keyProperty="id">
         insert into bs_device

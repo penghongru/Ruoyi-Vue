@@ -79,7 +79,7 @@ public class WxPayController {
                 //通知微信回调成功
                 response.getWriter().write("<xml><return_code><![CDATA[SUCCESS]]></return_code></xml>");
             } else {
-                System.out.println("微信回调失败,JsapiPayController.payNotify.transaction：" + transaction.toString());
+                System.out.println("微信回调失败,JsapiPayController.payNotify.transaction：" + transaction);
                 //通知微信回调失败
                 response.getWriter().write("<xml><return_code><![CDATA[FAIL]]></return_code></xml>");
             }

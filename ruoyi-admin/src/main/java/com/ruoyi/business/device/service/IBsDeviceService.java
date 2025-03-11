@@ -73,4 +73,6 @@ public interface IBsDeviceService {
      * @return 结果
      */
     int deleteBsDeviceById(Long id);
+
+    String sendCommand(String id, String command);
 }

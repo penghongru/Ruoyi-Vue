@@ -17,6 +17,14 @@
                         @keyup.enter.native="handleQuery"
                     />
                   </el-form-item>
+                  <el-form-item label="产品编号" prop="productId">
+                    <el-input
+                        v-model="queryParams.productId"
+                        placeholder="请输入产品编号"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
                   <el-form-item label="产品名称" prop="productName">
                     <el-input
                         v-model="queryParams.productName"
@@ -37,6 +45,30 @@
                     <el-input
                         v-model="queryParams.factoryName"
                         placeholder="请输入厂商名称"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="硬件描述" prop="description">
+                    <el-input
+                        v-model="queryParams.description"
+                        placeholder="请输入硬件描述"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="读取命令" prop="readCommand">
+                    <el-input
+                        v-model="queryParams.readCommand"
+                        placeholder="请输入读取命令"
+                        clearable
+                        @keyup.enter.native="handleQuery"
+                    />
+                  </el-form-item>
+                  <el-form-item label="校验方式" prop="checkMethod">
+                    <el-input
+                        v-model="queryParams.checkMethod"
+                        placeholder="请输入校验方式"
                         clearable
                         @keyup.enter.native="handleQuery"
                     />
@@ -239,6 +271,11 @@
                               <el-input v-model="form.checkMethod" placeholder="请输入校验方式" />
                             </el-form-item>
                           </el-col>
+                          <el-col :span="6">
+                            <el-form-item label="删除标志" prop="delFlag">
+                              <el-input v-model="form.delFlag" placeholder="请输入删除标志" />
+                            </el-form-item>
+                          </el-col>
         </el-row>
             <el-divider content-position="center">硬件属性信息</el-divider>
             <el-row :gutter="10" class="mb8">
@@ -362,9 +399,18 @@
           pageSize: 10,
                         code: null,
                         name: null,
+                        productId: null,
                         productName: null,
                         factoryId: null,
                         factoryName: null,
+                        description: null,
+                        hardwareImg: null,
+                        onlineImg: null,
+                        offlineImg: null,
+                        alarmImg: null,
+                        runningImg: null,
+                        readCommand: null,
+                        checkMethod: null,
         },
         // 表单参数
         form: {},
