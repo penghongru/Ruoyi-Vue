@@ -45,7 +45,10 @@ public class HeartbeatHandler extends BaseHandler {
                     heartBeatMap.put("坐标", item);
                     break;
                 case 2:
-                    heartBeatMap.put("信号强度", hexToDecimal(stringToHexFast(item)));
+                    int signStrength = Integer.parseInt(hexToDecimal(stringToHexFast(item)));
+                    if (signStrength >= 0 && signStrength <= 32) {
+                        heartBeatMap.put("信号强度", signStrength);
+                    }
                     break;
                 case 0:
                 default:

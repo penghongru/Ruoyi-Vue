@@ -1,0 +1,77 @@
+package com.ruoyi.iot.util;
+
+import java.nio.ByteBuffer;
+
+
+public class ModbusRtuUtils {
+
+
+
+    private static final int[] CRC_TABLE = new int[256];
+
+    static {
+        for (int i = 0; i < 256; i++) {
+            int crc = i;
+            for (int j = 0; j < 8; j++) {
+                if ((crc & 1) == 1) {
+                    crc = (crc >> 1) ^ 0xA001;
+                } else {
+                    crc >>= 1;
+                }
+            }
+            CRC_TABLE[i] = crc;
+        }
+    }
+
+    public static int computeCrc(byte[] data) {
+        int crc = 0xFFFF;
+        for (byte b : data) {
+            int index = (crc ^ (b & 0xFF)) & 0xFF;
+            crc = (crc >> 8) ^ CRC_TABLE[index];
+        }
+        return crc;
+    }
+
+    /**
+     * 将字节数组转换为十六进制字符串（空格分隔）
+     */
+    public static String bytesToHex(byte[] bytes) {
+        StringBuilder hex = new StringBuilder();
+        for (byte b : bytes) {
+            hex.append(String.format("%02X ", b));
+        }
+        return hex.toString().trim(); // 移除末尾空格
+    }
+
+    public static byte[] hexStringToBytes(String hex) {
+        hex = hex.replaceAll("\\s+", "");
+        byte[] bytes = new byte[hex.length() / 2];
+        for (int i = 0; i < bytes.length; i++) {
+            bytes[i] = (byte) Integer.parseInt(hex.substring(i * 2, i * 2 + 2), 16);
+        }
+        return bytes;
+    }
+
+    /**
+     * 为 Modbus RTU 指令添加 CRC-16 校验码
+     *
+     * @param data 原始指令字节数组（不包含 CRC）
+     * @return 添加 CRC 后的完整字节数组
+     */
+    public static byte[] addModbusCrc(byte[] data) {
+        int crc = computeCrc(data);
+        // 将 CRC 附加到数据末尾（低位在前）
+        return ByteBuffer.allocate(data.length + 2)
+                .put(data)
+                .put((byte) (crc & 0xFF))      // CRC 低位
+                .put((byte) ((crc >> 8) & 0xFF)) // CRC 高位
+                .array();
+    }
+
+    public static String transform(String command) {
+        byte[] bytes = hexStringToBytes(command);
+        byte[] addModbusCrc = addModbusCrc(bytes);
+        return bytesToHex(addModbusCrc);
+    }
+
+}

@@ -14,7 +14,7 @@ ruoyi:
   captchaType: math
 # netty 配置
 netty:
-  port: 18888
+  port: 9000
 # 开发环境配置
 server:
   # 服务器的HTTP端口，默认为8080

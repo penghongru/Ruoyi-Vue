@@ -9,6 +9,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
+import java.util.Optional;
 
 /**
  * 状态监听器
@@ -22,6 +23,7 @@ public class StatusHandler extends BaseHandler {
 
     @Override
     protected void channelRead0(ChannelHandlerContext ctx, String msg) {
+        LOGGER.info("----------------------------- 收到客户端消息：{} ----------------------------------------------", msg);
         ctx.fireChannelRead(msg);
     }
 
@@ -47,8 +49,12 @@ public class StatusHandler extends BaseHandler {
         Long gatewayId = gatewayChannelMap.inverse().remove(ctx.channel());
         gatewayChannelMap.remove(gatewayId);
         String gatewayCode = getGatewayCode(ctx.channel());
-        BsGateway gateway = gatewayService.selectBsGatewayByCode(gatewayCode);
-        gateway.setGatewayStatus("离线");
-        gatewayService.updateBsGateway(gateway);
+        Optional.ofNullable(gatewayCode)
+                .map(gatewayService::selectBsGatewayByCode)
+                .map(gateway -> {
+                    gateway.setGatewayStatus("离线");
+                    return gateway;
+                })
+                .ifPresent(gatewayService::updateBsGateway);
     }
 }

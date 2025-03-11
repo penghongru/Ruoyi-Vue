@@ -1,8 +1,8 @@
 package com.ruoyi.iot.handler;
 
 import com.ruoyi.business.device.domain.BsGateway;
-import com.ruoyi.business.device.service.IBsGatewayService;
 import com.ruoyi.common.exception.ServiceException;
+import com.ruoyi.iot.util.ModbusRtuUtils;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelHandlerContext;
@@ -11,7 +11,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.Resource;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
@@ -41,11 +40,17 @@ public class NettyServerHandler extends BaseHandler {
         }
         CompletableFuture<String> future = new CompletableFuture<>();
         channel.attr(RESPONSE_FUTURE).set(future);
-        channel.writeAndFlush(command);
+        String sendCommand = ModbusRtuUtils.transform(command);
+        LOGGER.info("发送指令:{}", sendCommand);
+        channel.writeAndFlush(sendCommand);
         try {
             return future.get(5, TimeUnit.SECONDS);
-        } catch (InterruptedException | ExecutionException | TimeoutException e) {
-            throw new ServiceException("等待数据返回失败：" + e.getMessage());
+        } catch (TimeoutException e) {
+            throw new ServiceException("终端响应超时");
+        } catch (ExecutionException e) {
+            throw new ServiceException("指令发送执行异常");
+        } catch (InterruptedException e) {
+            throw new ServiceException("指令发送线程异常中断");
         }
     }
 }
