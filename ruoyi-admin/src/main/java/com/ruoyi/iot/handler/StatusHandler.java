@@ -23,7 +23,6 @@ public class StatusHandler extends BaseHandler {
 
     @Override
     protected void channelRead0(ChannelHandlerContext ctx, String msg) {
-        LOGGER.info("----------------------------- 收到客户端消息：{} ----------------------------------------------", msg);
         ctx.fireChannelRead(msg);
     }
 

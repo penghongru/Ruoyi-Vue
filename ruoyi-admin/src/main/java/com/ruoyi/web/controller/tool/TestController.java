@@ -40,8 +40,7 @@ public class TestController extends BaseController {
     @ApiOperation("发送指令")
     @GetMapping("/sendCommand/{gatewayCode}/{command}")
     public AjaxResult sendCommand(@PathVariable("gatewayCode") String gatewayCode, @PathVariable("command") String command) {
-        nettyServerHandler.sendCommandAndWait(gatewayService.selectBsGatewayByCode(gatewayCode), command);
-        return AjaxResult.success();
+        return AjaxResult.success(nettyServerHandler.sendCommandAndWait(gatewayService.selectBsGatewayByCode(gatewayCode), command));
     }
 
     @ApiOperation("获取用户列表")

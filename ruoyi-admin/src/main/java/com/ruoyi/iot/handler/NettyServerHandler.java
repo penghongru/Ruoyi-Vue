@@ -1,5 +1,6 @@
 package com.ruoyi.iot.handler;
 
+import com.google.common.primitives.Bytes;
 import com.ruoyi.business.device.domain.BsGateway;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.iot.util.ModbusRtuUtils;
@@ -11,11 +12,14 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.stream.Collectors;
 
 @ChannelHandler.Sharable
 @Component
@@ -25,7 +29,11 @@ public class NettyServerHandler extends BaseHandler {
     @Override
     protected void channelRead0(ChannelHandlerContext ctx, String msg) {
         Optional.of(ctx).map(ChannelHandlerContext::channel).map(channel -> channel.attr(RESPONSE_FUTURE)).map(Attribute::get).ifPresent(future -> {
-            future.complete(msg);
+            String format = Bytes.asList(msg.getBytes())
+                    .stream()
+                    .map(data -> String.format("%02X", data))
+                    .collect(Collectors.joining(" "));
+            future.complete(format);
             ctx.channel().attr(RESPONSE_FUTURE).set(null);
         });
     }
@@ -40,7 +48,7 @@ public class NettyServerHandler extends BaseHandler {
         }
         CompletableFuture<String> future = new CompletableFuture<>();
         channel.attr(RESPONSE_FUTURE).set(future);
-        String sendCommand = ModbusRtuUtils.transform(command);
+        String sendCommand = ModbusRtuUtils.transform(command).replaceAll(" ", "");
         LOGGER.info("发送指令:{}", sendCommand);
         channel.writeAndFlush(sendCommand);
         try {

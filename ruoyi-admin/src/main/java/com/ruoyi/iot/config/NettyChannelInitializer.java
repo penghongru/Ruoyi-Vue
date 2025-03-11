@@ -1,10 +1,13 @@
 package com.ruoyi.iot.config;
 
-import com.ruoyi.iot.handler.*;
+import com.ruoyi.iot.encoder.HexEncoder;
+import com.ruoyi.iot.handler.HeartbeatHandler;
+import com.ruoyi.iot.handler.NettyServerHandler;
+import com.ruoyi.iot.handler.RegisterHandler;
+import com.ruoyi.iot.handler.StatusHandler;
 import io.netty.channel.ChannelInitializer;
 import io.netty.channel.socket.SocketChannel;
 import io.netty.handler.codec.string.StringDecoder;
-import io.netty.handler.codec.string.StringEncoder;
 import io.netty.handler.timeout.IdleStateHandler;
 import org.springframework.stereotype.Component;
 
@@ -26,7 +29,7 @@ public class NettyChannelInitializer extends ChannelInitializer<SocketChannel> {
     protected void initChannel(SocketChannel ch) {
         // 添加字符串编解码器
         ch.pipeline().addLast(new StringDecoder());
-        ch.pipeline().addLast(new StringEncoder());
+        ch.pipeline().addLast(new HexEncoder());
         // 添加状态监控器
         ch.pipeline().addLast(statusHandler);
         // 添加心跳处理器
