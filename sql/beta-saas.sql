@@ -1,3 +1,28 @@
+drop table if exists bs_device_data;
+create table bs_device_data
+(
+    id            bigint(20) auto_increment comment '编号',
+    gateway_id    bigint(20) comment '网关编号',
+    gateway_code  varchar(64) comment '网关编码',
+    gateway_name  varchar(64) comment '网关名称',
+    device_id     bigint(20) comment '设备编号',
+    device_code   varchar(64) comment '设备编码',
+    device_name   varchar(64) comment '设备名称',
+    hardware_id   bigint(20) comment '硬件编号',
+    hardware_code varchar(64) comment '硬件编码',
+    hardware_name varchar(64) comment '硬件名称',
+    property_id   bigint(20) comment '属性编号',
+    property_code varchar(64) comment '属性编码',
+    property_name varchar(64) comment '属性名称',
+    property_unit varchar(64) comment '属性单位',
+    value         varchar(64) comment '属性值',
+    origin_value  varchar(64) comment '初始数据',
+    batch_no      varchar(64) comment '批次号',
+    load_date     datetime default current_timestamp comment '上报时间',
+    primary key (id)
+) engine = innodb
+  auto_increment = 200 comment = '设备上报数据表';
+
 drop table if exists bs_statistic_air_compress;
 create table bs_statistic_air_compress
 (
@@ -280,7 +305,7 @@ create table bs_gateway_device
     subnet_coed   varchar(64) comment '子网关编号',
     code          varchar(64) comment '设备编号',
     name          varchar(64) comment '设备名称',
-    cmd_code            varchar(64) comment '485编号',
+    cmd_code      varchar(64) comment '485编号',
     hardware_id   bigint(20) comment '硬件编号',
     hardware_name varchar(64) comment '硬件名称',
     model_id      bigint(20) comment '型号编号',

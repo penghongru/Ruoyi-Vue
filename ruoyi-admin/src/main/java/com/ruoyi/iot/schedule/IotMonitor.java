@@ -9,6 +9,8 @@ import com.ruoyi.business.device.domain.BsHardware;
 import com.ruoyi.business.device.domain.BsHardwareProperty;
 import com.ruoyi.business.device.service.IBsGatewayService;
 import com.ruoyi.business.device.service.IBsHardwareService;
+import com.ruoyi.business.iot.domain.BsDeviceData;
+import com.ruoyi.business.iot.service.IBsDeviceDataService;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.iot.handler.NettyServerHandler;
@@ -25,6 +27,8 @@ public class IotMonitor {
     private IBsGatewayService gatewayService;
     @Resource
     private IBsHardwareService hardwareService;
+    @Resource
+    private IBsDeviceDataService deviceDataService;
 
     /**
      * 执行终端数据查询
@@ -36,7 +40,6 @@ public class IotMonitor {
         Optional.ofNullable(gatewayService.selectBsGatewayList(query))
                 .orElse(Collections.emptyList())
                 .stream()
-                .parallel()
                 .filter(gateway -> Integer.parseInt(gateway.getSignStrength()) > 0)
                 .forEach(this::trans2Device);
     }
@@ -85,6 +88,15 @@ public class IotMonitor {
     }
 
     public void storageData(BsGateway gateway, BsGatewayDevice device, BsHardware hardware, BsHardwareProperty property, String batchNo, String data) {
+        BsDeviceData deviceData = new BsDeviceData();
+        deviceData.setValue(analysisData(property.getType(), property.getExpandFactor(), property.getSerialNumber().intValue(), data));
+        deviceData.setGatewayId(gateway.getId());
+        deviceData.setGatewayCode(gateway.getCode());
+        deviceData.setGatewayName(gateway.getName());
+        deviceData.setDeviceId(device.getId());
+        deviceData.setDeviceCode(device.getCode());
+        deviceData.setDeviceName(device.getName());
+        deviceData.setHardwareId(hardware.getId());
         String value = analysisData(property.getType(), property.getExpandFactor(), property.getSerialNumber().intValue(), data);
         Long gatewayId = gateway.getId();
         String gatewayCode = gateway.getCode();
@@ -98,6 +110,8 @@ public class IotMonitor {
         String unit = property.getUnit();
         Date nowDate = DateUtils.getNowDate();
         String originData = binaryToHexByTable(data);
+
+        deviceDataService.insertBsDeviceData(deviceData);
     }
 
     public String analysisData(String type, Double expandFactor, int serialNumber, String data) {

@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.business.iot.mapper.BsDeviceDataMapper">
+
+    <resultMap type="BsDeviceData" id="BsDeviceDataResult">
+        <result property="id"    column="id"    />
+        <result property="gatewayId"    column="gateway_id"    />
+        <result property="gatewayCode"    column="gateway_code"    />
+        <result property="gatewayName"    column="gateway_name"    />
+        <result property="deviceId"    column="device_id"    />
+        <result property="deviceCode"    column="device_code"    />
+        <result property="deviceName"    column="device_name"    />
+        <result property="hardwareId"    column="hardware_id"    />
+        <result property="hardwareCode"    column="hardware_code"    />
+        <result property="hardwareName"    column="hardware_name"    />
+        <result property="propertyId"    column="property_id"    />
+        <result property="propertyCode"    column="property_code"    />
+        <result property="propertyName"    column="property_name"    />
+        <result property="propertyUnit"    column="property_unit"    />
+        <result property="value"    column="value"    />
+        <result property="originValue"    column="origin_value"    />
+        <result property="batchNo"    column="batch_no"    />
+        <result property="loadDate"    column="load_date"    />
+    </resultMap>
+
+    <sql id="selectBsDeviceDataVo">
+        select id, gateway_id, gateway_code, gateway_name, device_id, device_code, device_name, hardware_id, hardware_code, hardware_name, property_id, property_code, property_name, property_unit, value, origin_value, batch_no, load_date from bs_device_data
+    </sql>
+
+    <select id="selectBsDeviceDataList" parameterType="BsDeviceData" resultMap="BsDeviceDataResult">
+        <include refid="selectBsDeviceDataVo"/>
+        <where>
+            <if test="gatewayId != null "> and gateway_id = #{gatewayId}</if>
+            <if test="gatewayCode != null  and gatewayCode != ''"> and gateway_code = #{gatewayCode}</if>
+            <if test="gatewayName != null  and gatewayName != ''"> and gateway_name like concat('%', #{gatewayName}, '%')</if>
+            <if test="deviceId != null "> and device_id = #{deviceId}</if>
+            <if test="deviceCode != null  and deviceCode != ''"> and device_code = #{deviceCode}</if>
+            <if test="deviceName != null  and deviceName != ''"> and device_name like concat('%', #{deviceName}, '%')</if>
+            <if test="hardwareId != null  and hardwareId != ''"> and hardware_id = #{hardwareId}</if>
+            <if test="hardwareCode != null  and hardwareCode != ''"> and hardware_code = #{hardwareCode}</if>
+            <if test="hardwareName != null  and hardwareName != ''"> and hardware_name like concat('%', #{hardwareName}, '%')</if>
+            <if test="propertyId != null "> and property_id = #{propertyId}</if>
+            <if test="propertyCode != null  and propertyCode != ''"> and property_code = #{propertyCode}</if>
+            <if test="propertyName != null  and propertyName != ''"> and property_name like concat('%', #{propertyName}, '%')</if>
+            <if test="propertyUnit != null  and propertyUnit != ''"> and property_unit = #{propertyUnit}</if>
+            <if test="value != null  and value != ''"> and value = #{value}</if>
+            <if test="originValue != null  and originValue != ''"> and origin_value = #{originValue}</if>
+            <if test="batchNo != null  and batchNo != ''"> and batch_no = #{batchNo}</if>
+            <if test="loadDate != null "> and load_date = #{loadDate}</if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectBsDeviceDataById" parameterType="Long" resultMap="BsDeviceDataResult">
+        <include refid="selectBsDeviceDataVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertBsDeviceData" parameterType="BsDeviceData" useGeneratedKeys="true" keyProperty="id">
+        insert into bs_device_data
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="gatewayId != null">gateway_id,</if>
+            <if test="gatewayCode != null">gateway_code,</if>
+            <if test="gatewayName != null">gateway_name,</if>
+            <if test="deviceId != null">device_id,</if>
+            <if test="deviceCode != null">device_code,</if>
+            <if test="deviceName != null">device_name,</if>
+            <if test="hardwareId != null">hardware_id,</if>
+            <if test="hardwareCode != null">hardware_code,</if>
+            <if test="hardwareName != null">hardware_name,</if>
+            <if test="propertyId != null">property_id,</if>
+            <if test="propertyCode != null">property_code,</if>
+            <if test="propertyName != null">property_name,</if>
+            <if test="propertyUnit != null">property_unit,</if>
+            <if test="value != null">value,</if>
+            <if test="originValue != null">origin_value,</if>
+            <if test="batchNo != null">batch_no,</if>
+            <if test="loadDate != null">load_date,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="gatewayId != null">#{gatewayId},</if>
+            <if test="gatewayCode != null">#{gatewayCode},</if>
+            <if test="gatewayName != null">#{gatewayName},</if>
+            <if test="deviceId != null">#{deviceId},</if>
+            <if test="deviceCode != null">#{deviceCode},</if>
+            <if test="deviceName != null">#{deviceName},</if>
+            <if test="hardwareId != null">#{hardwareId},</if>
+            <if test="hardwareCode != null">#{hardwareCode},</if>
+            <if test="hardwareName != null">#{hardwareName},</if>
+            <if test="propertyId != null">#{propertyId},</if>
+            <if test="propertyCode != null">#{propertyCode},</if>
+            <if test="propertyName != null">#{propertyName},</if>
+            <if test="propertyUnit != null">#{propertyUnit},</if>
+            <if test="value != null">#{value},</if>
+            <if test="originValue != null">#{originValue},</if>
+            <if test="batchNo != null">#{batchNo},</if>
+            <if test="loadDate != null">#{loadDate},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBsDeviceData" parameterType="BsDeviceData">
+        update bs_device_data
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="gatewayId != null">gateway_id = #{gatewayId},</if>
+            <if test="gatewayCode != null">gateway_code = #{gatewayCode},</if>
+            <if test="gatewayName != null">gateway_name = #{gatewayName},</if>
+            <if test="deviceId != null">device_id = #{deviceId},</if>
+            <if test="deviceCode != null">device_code = #{deviceCode},</if>
+            <if test="deviceName != null">device_name = #{deviceName},</if>
+            <if test="hardwareId != null">hardware_id = #{hardwareId},</if>
+            <if test="hardwareCode != null">hardware_code = #{hardwareCode},</if>
+            <if test="hardwareName != null">hardware_name = #{hardwareName},</if>
+            <if test="propertyId != null">property_id = #{propertyId},</if>
+            <if test="propertyCode != null">property_code = #{propertyCode},</if>
+            <if test="propertyName != null">property_name = #{propertyName},</if>
+            <if test="propertyUnit != null">property_unit = #{propertyUnit},</if>
+            <if test="value != null">value = #{value},</if>
+            <if test="originValue != null">origin_value = #{originValue},</if>
+            <if test="batchNo != null">batch_no = #{batchNo},</if>
+            <if test="loadDate != null">load_date = #{loadDate},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBsDeviceDataById" parameterType="Long">
+        delete from bs_device_data where id = #{id}
+    </delete>
+
+    <delete id="deleteBsDeviceDataByIds" parameterType="String">
+        delete from bs_device_data where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
