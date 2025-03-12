@@ -120,6 +120,18 @@ public class ${ClassName}ServiceImpl implements I${ClassName}Service {
         return this.addRel(${className},${className}Mapper::update${ClassName});
     }
 
+    /**
+     * 修改${functionName} 不包含子表数据
+     *
+     * @param ${className} ${functionName}
+     * @return 结果
+     */
+    @Transactional
+    @Override
+    public int update${ClassName}Origin(${ClassName}Wrapper ${className}) {
+        return ${className}Mapper.update${ClassName}(${className});
+    }
+
     @Transactional
     @Override
     public int update${ClassName}Batch(List<${ClassName}Wrapper> ${className}List) {

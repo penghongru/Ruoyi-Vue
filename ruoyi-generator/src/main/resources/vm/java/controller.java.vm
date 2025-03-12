@@ -4,6 +4,7 @@ import java.util.Date;
 import java.util.List;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
+
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -43,30 +44,30 @@ public class ${ClassName}Controller extends BaseController {
     @Resource
     private I${ClassName}Service ${className}Service;
 
-    @ApiOperation("查询${functionName}列表")
-    @PreAuthorize("@ss.hasPermi('${permissionPrefix}:list')")
-    @GetMapping("/list")
-#if($table.crud || $table.sub)
+@ApiOperation("查询${functionName}列表")
+@PreAuthorize("@ss.hasPermi('${permissionPrefix}:list')")
+@GetMapping("/list")
+    #if($table.crud || $table.sub)
     public TableDataInfo list(${ClassName} ${className}) {
         startPage();
         List<${ClassName}> list = ${className}Service.select${ClassName}List(${className});
         return getDataTable(list);
     }
-#elseif($table.tree)
-    public AjaxResult list(${ClassName} ${className}) {
-        List<${ClassName}> list = ${className}Service.select${ClassName}List(${className});
-        return success(list);
-    }
-#end
+    #elseif($table.tree)
+        public AjaxResult list(${ClassName} ${className}) {
+            List<${ClassName}> list = ${className}Service.select${ClassName}List(${className});
+            return success(list);
+        }
+    #end
 
-    @ApiOperation("查询${functionName}列表,含包装数据")
-    @PreAuthorize("@ss.hasPermi('${permissionPrefix}:list')")
-    @GetMapping("/list/wrapper")
+@ApiOperation("查询${functionName}列表,含包装数据")
+@PreAuthorize("@ss.hasPermi('${permissionPrefix}:list')")
+@GetMapping("/list/wrapper")
     #if($table.crud || $table.sub)
     public TableDataInfo listWrapper(${ClassName} ${className}) {
         startPage();
         List<${ClassName}> list = ${className}Service.select${ClassName}List(${className});
-        return getDataTableWrapper(list,${className}Service::wrapper);
+        return getDataTableWrapper(list, ${className}Service::wrapper);
     }
     #elseif($table.tree)
         public AjaxResult listWrapper(${ClassName} ${className}) {
@@ -81,7 +82,7 @@ public class ${ClassName}Controller extends BaseController {
     @PostMapping("/export")
     public void export(HttpServletResponse response, ${ClassName} ${className}) {
         List<${ClassName}> list = ${className}Service.select${ClassName}List(${className});
-        ExcelUtil<${ClassName}> util = new ExcelUtil<${ClassName}>(${ClassName}.class);
+        ExcelUtil<${ClassName}> util = new ExcelUtil<${ClassName}>(${ClassName}. class);
         util.exportExcel(response, list, "${functionName}数据");
     }
 
@@ -113,7 +114,7 @@ public class ${ClassName}Controller extends BaseController {
     public AjaxResult addBatch(@RequestBody List<${ClassName}Wrapper> ${className}List) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
-        StreamUtil.of(${className}List).forEach(${className} -> {
+        StreamUtil.of(${className}List).forEach(${className} ->{
             ${className}.setCreateBy(username);
             ${className}.setCreateTime(nowDate);
             ${className}.setUpdateBy(username);
@@ -134,6 +135,18 @@ public class ${ClassName}Controller extends BaseController {
         return toAjax(${className}Service.update${ClassName}(${className}));
     }
 
+    @ApiOperation("修改${functionName},不包含子表")
+    @PreAuthorize("@ss.hasPermi('${permissionPrefix}:edit')")
+    @Log(title = "${functionName}", businessType = BusinessType.UPDATE)
+    @PutMapping("/origin")
+    public AjaxResult editOrigin(@RequestBody ${ClassName}Wrapper ${className}) {
+        String username = getUsername();
+        Date nowDate = DateUtils.getNowDate();
+        ${className}.setUpdateBy(username);
+        ${className}.setUpdateTime(nowDate);
+        return toAjax(${className}Service.update${ClassName}Origin(${className}));
+    }
+
     @ApiOperation("批量修改${functionName}")
     @PreAuthorize("@ss.hasPermi('${permissionPrefix}:edit')")
     @Log(title = "${functionName}", businessType = BusinessType.UPDATE)
@@ -141,7 +154,7 @@ public class ${ClassName}Controller extends BaseController {
     public AjaxResult editBatch(@RequestBody List<${ClassName}Wrapper> ${className}List) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
-        StreamUtil.of(${className}List).forEach(${className} -> {
+        StreamUtil.of(${className}List).forEach(${className} ->{
             ${className}.setUpdateBy(username);
             ${className}.setUpdateTime(nowDate);
         });
@@ -151,7 +164,7 @@ public class ${ClassName}Controller extends BaseController {
     @ApiOperation("删除${functionName}")
     @PreAuthorize("@ss.hasPermi('${permissionPrefix}:remove')")
     @Log(title = "${functionName}", businessType = BusinessType.DELETE)
-	@DeleteMapping("/{${pkColumn.javaField}s}")
+    @DeleteMapping("/{${pkColumn.javaField}s}")
     public AjaxResult remove(@PathVariable ${pkColumn.javaType}[] ${pkColumn.javaField}s) {
         return toAjax(${className}Service.delete${ClassName}By${pkColumn.capJavaField}s(${pkColumn.javaField}s));
     }
