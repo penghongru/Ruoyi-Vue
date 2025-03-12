@@ -1,7 +1,6 @@
 package com.ruoyi.web.service;
 
 import com.wechat.pay.java.core.RSAAutoCertificateConfig;
-import com.wechat.pay.java.service.partnerpayments.jsapi.model.Transaction;
 import com.wechat.pay.java.service.payments.jsapi.JsapiServiceExtension;
 import com.wechat.pay.java.service.payments.jsapi.model.*;
 import com.wechat.pay.java.service.refund.RefundService;
@@ -21,6 +20,9 @@ import java.math.BigDecimal;
 @Service
 public class WxPayService {
 
+    public static RSAAutoCertificateConfig config = null;
+    public static JsapiServiceExtension service = null;
+    public static RefundService backService = null;
     @Value("${wx.appId}")
     private String appId;
     @Value("${wx.mchId}")
@@ -33,43 +35,6 @@ public class WxPayService {
     private String v3PayNotifyUrl;
     @Value("${wx.v3BackNotifyUrl}")
     private String v3BackNotifyUrl;
-
-    public static RSAAutoCertificateConfig config = null;
-    public static JsapiServiceExtension service = null;
-    public static RefundService backService = null;
-
-    private void initPayConfig() {
-        initConfig();
-        // 构建service
-        if (service == null) {
-            service = new JsapiServiceExtension.Builder().config(config).build();
-        }
-    }
-
-    private void initBackConfig() {
-        initConfig();
-        // 构建service
-        if (backService == null) {
-            backService = new RefundService.Builder().config(config).build();
-        }
-    }
-
-    private void initConfig() {
-        String filePath = getFilePath("apiclient_key.pem");
-        if (config == null) {
-            config = new RSAAutoCertificateConfig.Builder()
-                    .merchantId(mchId)
-                    .privateKeyFromPath(filePath)
-                    .merchantSerialNumber(merchantSerialNumber)
-                    .apiV3Key(apiV3Key)
-                    .build();
-        }
-    }
-
-    public RSAAutoCertificateConfig getConfig() {
-        initConfig();
-        return config;
-    }
 
     public static String getFilePath(String classFilePath) {
         String filePath = "";
@@ -116,6 +81,39 @@ public class WxPayService {
             e.printStackTrace();
         }
         return filePath;
+    }
+
+    private void initPayConfig() {
+        initConfig();
+        // 构建service
+        if (service == null) {
+            service = new JsapiServiceExtension.Builder().config(config).build();
+        }
+    }
+
+    private void initBackConfig() {
+        initConfig();
+        // 构建service
+        if (backService == null) {
+            backService = new RefundService.Builder().config(config).build();
+        }
+    }
+
+    private void initConfig() {
+        String filePath = getFilePath("apiclient_key.pem");
+        if (config == null) {
+            config = new RSAAutoCertificateConfig.Builder()
+                    .merchantId(mchId)
+                    .privateKeyFromPath(filePath)
+                    .merchantSerialNumber(merchantSerialNumber)
+                    .apiV3Key(apiV3Key)
+                    .build();
+        }
+    }
+
+    public RSAAutoCertificateConfig getConfig() {
+        initConfig();
+        return config;
     }
 
     //支付前的准备参数，供前端调用

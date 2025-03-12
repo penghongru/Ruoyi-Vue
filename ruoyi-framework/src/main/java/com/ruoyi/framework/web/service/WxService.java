@@ -84,7 +84,7 @@ public class WxService {
         if (StringUtils.isNotEmpty(tokenByWebCode.getErrorCode())) {
             throw new ServiceException(String.format("获取accessToken失败: errorCode: %s, errorMsg: %s", tokenByWebCode.getErrorCode(), tokenByWebCode.getErrorMsg()));
         }
-        WxWebUserInfoResponse infoByAccessToken =  new WxWebUserInfoResponse();
+        WxWebUserInfoResponse infoByAccessToken = new WxWebUserInfoResponse();
         infoByAccessToken.setOpenId(tokenByWebCode.getOpenId());
         return infoByAccessToken;
     }
