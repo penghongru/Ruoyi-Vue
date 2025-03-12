@@ -101,7 +101,7 @@ public class ${ClassName}ServiceImpl implements I${ClassName}Service {
                 int rows = ${className}Mapper.insert${ClassName}(${className});
                 insert${subClassName}(${className});
                 return rows;
-            })
+            });
         #else
             return this.addRel(${className},${className}Mapper::insert${ClassName});
         #end
