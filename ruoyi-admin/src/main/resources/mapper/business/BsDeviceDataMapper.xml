@@ -38,7 +38,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="deviceId != null "> and device_id = #{deviceId}</if>
             <if test="deviceCode != null  and deviceCode != ''"> and device_code = #{deviceCode}</if>
             <if test="deviceName != null  and deviceName != ''"> and device_name like concat('%', #{deviceName}, '%')</if>
-            <if test="hardwareId != null  and hardwareId != ''"> and hardware_id = #{hardwareId}</if>
+            <if test="hardwareId != null "> and hardware_id = #{hardwareId}</if>
             <if test="hardwareCode != null  and hardwareCode != ''"> and hardware_code = #{hardwareCode}</if>
             <if test="hardwareName != null  and hardwareName != ''"> and hardware_name like concat('%', #{hardwareName}, '%')</if>
             <if test="propertyId != null "> and property_id = #{propertyId}</if>
@@ -78,7 +78,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="originValue != null">origin_value,</if>
             <if test="batchNo != null">batch_no,</if>
             <if test="loadDate != null">load_date,</if>
-         </trim>
+        </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="gatewayId != null">#{gatewayId},</if>
             <if test="gatewayCode != null">#{gatewayCode},</if>
@@ -97,7 +97,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="originValue != null">#{originValue},</if>
             <if test="batchNo != null">#{batchNo},</if>
             <if test="loadDate != null">#{loadDate},</if>
-         </trim>
+        </trim>
     </insert>
 
     <update id="updateBsDeviceData" parameterType="BsDeviceData">

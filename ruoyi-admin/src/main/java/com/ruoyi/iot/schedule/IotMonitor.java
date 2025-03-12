@@ -97,20 +97,13 @@ public class IotMonitor {
         deviceData.setDeviceCode(device.getCode());
         deviceData.setDeviceName(device.getName());
         deviceData.setHardwareId(hardware.getId());
-        String value = analysisData(property.getType(), property.getExpandFactor(), property.getSerialNumber().intValue(), data);
-        Long gatewayId = gateway.getId();
-        String gatewayCode = gateway.getCode();
-        Long deviceId = device.getId();
-        String deviceCode = device.getCode();
-        Long hardwareId = hardware.getId();
-        String hardwareCode = hardware.getCode();
-        Long propertyId = property.getId();
-        String propertyCode = property.getCode();
-        String propertyName = property.getName();
-        String unit = property.getUnit();
-        Date nowDate = DateUtils.getNowDate();
-        String originData = binaryToHexByTable(data);
-
+        deviceData.setHardwareCode(hardware.getCode());
+        deviceData.setHardwareName(hardware.getName());
+        deviceData.setPropertyId(property.getId());
+        deviceData.setPropertyCode(property.getCode());
+        deviceData.setPropertyName(property.getName());
+        deviceData.setPropertyUnit(property.getUnit());
+        deviceData.setOriginValue(binaryToHexByTable(data));
         deviceDataService.insertBsDeviceData(deviceData);
     }
 

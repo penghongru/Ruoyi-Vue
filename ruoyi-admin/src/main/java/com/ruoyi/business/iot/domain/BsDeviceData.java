@@ -11,7 +11,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
  * 设备上报数据对象 bs_device_data
- * 
+ *
  * @author hongru
  * @date 2025-03-12
  */
@@ -48,7 +48,7 @@ public class BsDeviceData extends BaseEntity {
 
     @Excel(name = "硬件编号")
     @ApiModelProperty(value = "硬件编号")
-    private String hardwareId;
+    private Long hardwareId;
 
     @Excel(name = "硬件编码")
     @ApiModelProperty(value = "硬件编码")
@@ -140,11 +140,11 @@ public class BsDeviceData extends BaseEntity {
     public String getDeviceName() {
         return deviceName;
     }
-    public void setHardwareId(String hardwareId) {
+    public void setHardwareId(Long hardwareId) {
         this.hardwareId = hardwareId;
     }
 
-    public String getHardwareId() {
+    public Long getHardwareId() {
         return hardwareId;
     }
     public void setHardwareCode(String hardwareCode) {
@@ -221,24 +221,24 @@ public class BsDeviceData extends BaseEntity {
     @Override
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
-            .append("id", getId())
-            .append("gatewayId", getGatewayId())
-            .append("gatewayCode", getGatewayCode())
-            .append("gatewayName", getGatewayName())
-            .append("deviceId", getDeviceId())
-            .append("deviceCode", getDeviceCode())
-            .append("deviceName", getDeviceName())
-            .append("hardwareId", getHardwareId())
-            .append("hardwareCode", getHardwareCode())
-            .append("hardwareName", getHardwareName())
-            .append("propertyId", getPropertyId())
-            .append("propertyCode", getPropertyCode())
-            .append("propertyName", getPropertyName())
-            .append("propertyUnit", getPropertyUnit())
-            .append("value", getValue())
-            .append("originValue", getOriginValue())
-            .append("batchNo", getBatchNo())
-            .append("loadDate", getLoadDate())
-            .toString();
+                .append("id", getId())
+                .append("gatewayId", getGatewayId())
+                .append("gatewayCode", getGatewayCode())
+                .append("gatewayName", getGatewayName())
+                .append("deviceId", getDeviceId())
+                .append("deviceCode", getDeviceCode())
+                .append("deviceName", getDeviceName())
+                .append("hardwareId", getHardwareId())
+                .append("hardwareCode", getHardwareCode())
+                .append("hardwareName", getHardwareName())
+                .append("propertyId", getPropertyId())
+                .append("propertyCode", getPropertyCode())
+                .append("propertyName", getPropertyName())
+                .append("propertyUnit", getPropertyUnit())
+                .append("value", getValue())
+                .append("originValue", getOriginValue())
+                .append("batchNo", getBatchNo())
+                .append("loadDate", getLoadDate())
+                .toString();
     }
 }
