@@ -18,6 +18,8 @@ import ${packageName}.domain.wrapper.${ClassName}Wrapper;
 import ${packageName}.service.I${ClassName}Service;
 
 import javax.annotation.Resource;
+import java.util.List;
+import java.util.Optional;
 
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,6 +33,16 @@ import org.springframework.transaction.annotation.Transactional;
 public class ${ClassName}ServiceImpl implements I${ClassName}Service {
     @Resource
     private ${ClassName}Mapper ${className}Mapper;
+
+    @Override
+    public boolean checkCodeUnique(String code) {
+        ${ClassName} query = new ${ClassName}();
+        query.setCode(code);
+        return Optional.of(query)
+                .map(${className}Mapper::select${ClassName}List)
+                .map(List::size)
+                .orElse(0) > 0;
+    }
 
     @Override
     public ${ClassName}Wrapper wrapper(${ClassName} ${className}) {

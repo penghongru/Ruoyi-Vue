@@ -44,9 +44,16 @@ public class ${ClassName}Controller extends BaseController {
     @Resource
     private I${ClassName}Service ${className}Service;
 
-@ApiOperation("查询${functionName}列表")
-@PreAuthorize("@ss.hasPermi('${permissionPrefix}:list')")
-@GetMapping("/list")
+    @ApiOperation("检查编码是否重复")
+    @PreAuthorize("@ss.hasPermi('${permissionPrefix}:query')")
+    @GetMapping("/code/check/{code}")
+    public AjaxResult checkCodeUnique(@PathVariable("code") String code) {
+        return AjaxResult.success(${className}Service.checkCodeUnique(code));
+    }
+
+    @ApiOperation("查询${functionName}列表")
+    @PreAuthorize("@ss.hasPermi('${permissionPrefix}:list')")
+    @GetMapping("/list")
     #if($table.crud || $table.sub)
     public TableDataInfo list(${ClassName} ${className}) {
         startPage();
@@ -60,9 +67,9 @@ public class ${ClassName}Controller extends BaseController {
         }
     #end
 
-@ApiOperation("查询${functionName}列表,含包装数据")
-@PreAuthorize("@ss.hasPermi('${permissionPrefix}:list')")
-@GetMapping("/list/wrapper")
+    @ApiOperation("查询${functionName}列表,含包装数据")
+    @PreAuthorize("@ss.hasPermi('${permissionPrefix}:list')")
+    @GetMapping("/list/wrapper")
     #if($table.crud || $table.sub)
     public TableDataInfo listWrapper(${ClassName} ${className}) {
         startPage();

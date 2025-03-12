@@ -23,6 +23,11 @@ public class BaseEntity implements Serializable {
     private Long id;
 
     /**
+     * 编码
+     */
+    private String code;
+
+    /**
      * 搜索值
      */
     @JsonIgnore
@@ -126,5 +131,13 @@ public class BaseEntity implements Serializable {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public String getCode() {
+        return code;
+    }
+
+    public void setCode(String code) {
+        this.code = code;
     }
 }

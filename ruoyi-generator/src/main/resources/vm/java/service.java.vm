@@ -15,10 +15,15 @@ import ${packageName}.domain.wrapper.${ClassName}Wrapper;
 public interface I${ClassName}Service {
 
     /**
+     * 检查编码是否重复
+     * @return
+     */
+     boolean checkCodeUnique(String code);
+    /**
      * 获取${functionName}包装数据
      * @return
      */
-        ${ClassName}Wrapper wrapper(${ClassName} ${className});
+     ${ClassName}Wrapper wrapper(${ClassName} ${className});
 
     /**
     * 保存子表数据
@@ -40,7 +45,7 @@ public interface I${ClassName}Service {
      * @param ${pkColumn.javaField} ${functionName}主键
      * @return ${functionName}
      */
-        ${ClassName}Wrapper select${ClassName}By${pkColumn.capJavaField}(${pkColumn.javaType} ${pkColumn.javaField});
+     ${ClassName}Wrapper select${ClassName}By${pkColumn.capJavaField}(${pkColumn.javaType} ${pkColumn.javaField});
 
     /**
      * 查询${functionName}列表
