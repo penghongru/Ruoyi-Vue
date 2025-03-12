@@ -55,7 +55,7 @@ public class IotMonitor {
 
     public void readData(BsGateway gateway, BsGatewayDevice device) {
         BsHardware hardware = hardwareService.selectBsHardwareById(device.getHardwareId());
-        String batchNo = UUID.randomUUID().toString();
+        String batchNo = DateUtils.parseDateToStr("YYYYMMddHHmmssSSS",new Date());
         Optional.ofNullable(hardware)
                 .map(BsHardware::getReadCommand)
                 .filter(StringUtils::isNotEmpty)
