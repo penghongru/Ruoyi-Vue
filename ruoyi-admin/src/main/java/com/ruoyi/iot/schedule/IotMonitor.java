@@ -143,7 +143,6 @@ public class IotMonitor {
         }
     }
 
-
     public String hexToBinary(String hex) {
         hex = hex.toUpperCase();
         StringBuilder binary = new StringBuilder();

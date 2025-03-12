@@ -4,9 +4,6 @@ import java.nio.ByteBuffer;
 
 
 public class ModbusRtuUtils {
-
-
-
     private static final int[] CRC_TABLE = new int[256];
 
     static {
@@ -73,5 +70,4 @@ public class ModbusRtuUtils {
         byte[] addModbusCrc = addModbusCrc(bytes);
         return bytesToHex(addModbusCrc);
     }
-
 }

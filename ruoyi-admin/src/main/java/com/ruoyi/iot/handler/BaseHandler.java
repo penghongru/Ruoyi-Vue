@@ -60,6 +60,4 @@ public abstract class BaseHandler extends SimpleChannelInboundHandler<String> {
     public static List<String> splitByStream(String input, int length) {
         return Lists.newArrayList(Splitter.fixedLength(length).split(input));
     }
-
-
 }

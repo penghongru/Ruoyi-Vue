@@ -7,7 +7,6 @@ import javax.annotation.Resource;
 
 @Component
 public class TableManager {
-
     @Resource
     private JdbcTemplate jdbcTemplate;
 
