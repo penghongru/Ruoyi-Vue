@@ -1,17 +1,18 @@
 package com.ruoyi.business.device.service.impl;
 
-import java.util.List;
-import org.springframework.stereotype.Service;
-import com.ruoyi.common.utils.StreamUtil;
-import java.util.ArrayList;
-import com.ruoyi.common.utils.StringUtils;
-import org.springframework.transaction.annotation.Transactional;
+import com.ruoyi.business.device.domain.BsHardware;
 import com.ruoyi.business.device.domain.BsHardwareProperty;
 import com.ruoyi.business.device.mapper.BsHardwareMapper;
-import com.ruoyi.business.device.domain.BsHardware;
 import com.ruoyi.business.device.service.IBsHardwareService;
+import com.ruoyi.common.exception.ServiceException;
+import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.common.utils.StringUtils;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * 硬件管理Service业务层处理
@@ -23,6 +24,11 @@ import javax.annotation.Resource;
 public class BsHardwareServiceImpl implements IBsHardwareService {
     @Resource
     private BsHardwareMapper bsHardwareMapper;
+
+    @Override
+    public boolean checkCodeExist(String code) {
+        return bsHardwareMapper.selectBsHardwareByCode(code) != null;
+    }
 
     /**
      * 查询硬件管理
@@ -55,6 +61,9 @@ public class BsHardwareServiceImpl implements IBsHardwareService {
     @Transactional
     @Override
     public int insertBsHardware(BsHardware bsHardware) {
+        if (checkCodeExist(bsHardware.getCode())) {
+            throw new ServiceException("硬件编码已存在");
+        }
         int rows = bsHardwareMapper.insertBsHardware(bsHardware);
         insertBsHardwareProperty(bsHardware);
         return rows;

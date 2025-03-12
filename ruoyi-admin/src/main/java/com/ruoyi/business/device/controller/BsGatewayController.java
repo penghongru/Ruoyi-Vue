@@ -33,6 +33,12 @@ public class BsGatewayController extends BaseController {
     @Resource
     private IBsGatewayService bsGatewayService;
 
+    @ApiOperation("检查网关编码是否存在")
+    @GetMapping("/code/check/{code}")
+    public AjaxResult checkCodeExist(@PathVariable("code") String code) {
+        return AjaxResult.success(bsGatewayService.checkCodeExist(code));
+    }
+
     @ApiOperation("发送指令")
     @PostMapping("/sendCommand/{id}/{command}")
     public AjaxResult sendCommand(@PathVariable("id") String id, @PathVariable("command") String command) {

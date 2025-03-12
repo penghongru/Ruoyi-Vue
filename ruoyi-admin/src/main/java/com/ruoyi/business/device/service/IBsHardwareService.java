@@ -10,6 +10,8 @@ import com.ruoyi.business.device.domain.BsHardware;
  * @date 2025-02-18
  */
 public interface IBsHardwareService {
+    boolean checkCodeExist(String code);
+
     /**
      * 查询硬件管理
      * 

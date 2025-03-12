@@ -11,6 +11,8 @@ import org.apache.ibatis.annotations.Param;
  * @date 2025-02-18
  */
 public interface IBsGatewayService {
+    boolean checkCodeExist(String code);
+
     /**
      * 查询网关管理
      * 

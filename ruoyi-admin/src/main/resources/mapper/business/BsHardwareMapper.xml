@@ -93,6 +93,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         left join bs_hardware_property b on b.hardware_id = a.id
         where a.id = #{id}
     </select>
+    <select id="selectBsHardwareByCode" parameterType="string" resultMap="BsHardwareBsHardwarePropertyResult">
+        select a.id, a.code, a.name, a.product_id, a.product_name, a.factory_id, a.factory_name, a.description, a.hardware_img, a.online_img, a.offline_img, a.alarm_img, a.running_img, a.read_command, a.check_method, a.del_flag, a.create_by, a.create_time, a.update_by, a.update_time,
+               b.id as sub_id, b.hardware_id as sub_hardware_id, b.code as sub_code, b.name as sub_name, b.unit as sub_unit, b.instruct_num as sub_instruct_num, b.read_location as sub_read_location, b.read_length as sub_read_length, b.expand_factor as sub_expand_factor, b.is_little_end as sub_is_little_end, b.type as sub_type, b.serial_number as sub_serial_number, b.del_flag as sub_del_flag, b.create_by as sub_create_by, b.create_time as sub_create_time, b.update_by as sub_update_by, b.update_time as sub_update_time
+        from bs_hardware a
+                 left join bs_hardware_property b on b.hardware_id = a.id
+        where a.code = #{code}
+    </select>
 
     <insert id="insertBsHardware" parameterType="BsHardware" useGeneratedKeys="true" keyProperty="id">
         insert into bs_hardware

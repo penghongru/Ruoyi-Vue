@@ -3,6 +3,7 @@ package com.ruoyi.business.device.mapper;
 import java.util.List;
 import com.ruoyi.business.device.domain.BsHardware;
 import com.ruoyi.business.device.domain.BsHardwareProperty;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 硬件管理Mapper接口
@@ -83,4 +84,6 @@ public interface BsHardwareMapper {
      * @return 结果
      */
     int deleteBsHardwarePropertyByHardwareId(Long id);
+
+    BsHardware selectBsHardwareByCode(@Param("code") String code);
 }

@@ -5,6 +5,7 @@ import com.ruoyi.business.device.domain.BsGateway;
 import com.ruoyi.business.device.mapper.BsDeviceMapper;
 import com.ruoyi.business.device.service.IBsDeviceService;
 import com.ruoyi.business.device.service.IBsGatewayService;
+import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.iot.handler.NettyServerHandler;
 import org.springframework.stereotype.Service;
@@ -27,6 +28,11 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
     private NettyServerHandler nettyServerHandler;
     @Resource
     private IBsGatewayService gatewayService;
+
+    @Override
+    public boolean checkCodeExist(String code) {
+        return bsDeviceMapper.selectBsDeviceByCode(code) != null;
+    }
 
     /**
      * 查询设备管理
@@ -58,6 +64,9 @@ public class BsDeviceServiceImpl implements IBsDeviceService {
      */
     @Override
     public int insertBsDevice(BsDevice bsDevice) {
+        if (checkCodeExist(bsDevice.getCode())) {
+            throw new ServiceException("设备编码已存在");
+        }
         return bsDeviceMapper.insertBsDevice(bsDevice);
     }
 

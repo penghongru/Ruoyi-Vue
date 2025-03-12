@@ -39,6 +39,12 @@ public class BsHardwareController extends BaseController {
     @Resource
     private IBsHardwareService bsHardwareService;
 
+    @ApiOperation("检查设备编码是否存在")
+    @GetMapping("/code/check/{code}")
+    public AjaxResult checkCodeExist(@PathVariable("code") String code) {
+        return AjaxResult.success(bsHardwareService.checkCodeExist(code));
+    }
+
     @ApiOperation("查询硬件管理列表")
     @PreAuthorize("@ss.hasPermi('business:hardware:list')")
     @GetMapping("/list")

@@ -110,9 +110,15 @@ public class IotMonitor {
     public String analysisData(String type, Double expandFactor, int serialNumber, String data) {
         switch (type) {
             case "BCD码":
-                return String.valueOf(Long.parseLong(data, 2));
+                return Lists.newArrayList(Splitter.fixedLength(4).split(data))
+                        .stream()
+                        .map(
+                                s -> Long.parseLong(s, 2)
+                        )
+                        .map(String::valueOf)
+                        .collect(Collectors.joining());
             case "时间12位":
-                return DateUtils.parseDateToStr("YYYY-MM-dd HH:mm:ss", DateUtils.parseDate(Lists.newArrayList(Splitter.fixedLength(4).split(data))
+                return DateUtils.parseDateToStr("HH:mm:ss", DateUtils.parseDate(Lists.newArrayList(Splitter.fixedLength(4).split(data))
                         .stream()
                         .map(
                                 s -> Long.parseLong(s, 2)
@@ -121,8 +127,6 @@ public class IotMonitor {
                         .collect(Collectors.joining())));
             case "时间戳":
                 return DateUtils.parseDateToStr("YYYY-MM-dd HH:mm:ss", new Date(Long.parseLong(data, 2)));
-            case "开关值":
-                return String.valueOf(Integer.parseInt(data, 2));
             case "无符号整数":
                 return String.valueOf(Integer.parseUnsignedInt(data, 2) * expandFactor);
             case "有符号整数":
@@ -132,6 +136,7 @@ public class IotMonitor {
             case "位序值":
                 StringBuilder builder = new StringBuilder(data);
                 return builder.reverse().charAt(serialNumber) + "";
+            case "开关值":
             default:
                 return data;
         }

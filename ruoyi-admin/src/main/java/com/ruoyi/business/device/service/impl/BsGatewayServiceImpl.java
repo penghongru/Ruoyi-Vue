@@ -5,6 +5,7 @@ import com.ruoyi.business.device.domain.BsGatewayDevice;
 import com.ruoyi.business.device.mapper.BsDeviceMapper;
 import com.ruoyi.business.device.mapper.BsGatewayMapper;
 import com.ruoyi.business.device.service.IBsGatewayService;
+import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.iot.handler.NettyServerHandler;
@@ -28,8 +29,11 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
     private BsGatewayMapper bsGatewayMapper;
     @Resource
     private NettyServerHandler nettyServerHandler;
-    @Resource
-    private BsDeviceMapper bsDeviceMapper;
+
+    @Override
+    public boolean checkCodeExist(String code) {
+        return bsGatewayMapper.selectBsGatewayByCode(code) != null;
+    }
 
     /**
      * 查询网关管理
@@ -62,6 +66,9 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
     @Transactional
     @Override
     public int insertBsGateway(BsGateway bsGateway) {
+        if (checkCodeExist(bsGateway.getCode())) {
+            throw new ServiceException("网关编码已存在");
+        }
         int rows = bsGatewayMapper.insertBsGateway(bsGateway);
         insertBsGatewayDevice(bsGateway);
         return rows;
@@ -84,6 +91,7 @@ public class BsGatewayServiceImpl implements IBsGatewayService {
     @Transactional
     @Override
     public int updateBsGateway(BsGateway bsGateway) {
+        bsGateway.setCode(null);
         bsGatewayMapper.deleteBsGatewayDeviceByGatewayId(bsGateway.getId());
         insertBsGatewayDevice(bsGateway);
         return bsGatewayMapper.updateBsGateway(bsGateway);
