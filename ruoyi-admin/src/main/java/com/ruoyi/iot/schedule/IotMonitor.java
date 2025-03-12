@@ -55,7 +55,7 @@ public class IotMonitor {
 
     public void readData(BsGateway gateway, BsGatewayDevice device) {
         BsHardware hardware = hardwareService.selectBsHardwareById(device.getHardwareId());
-        String batchNo = DateUtils.parseDateToStr("YYYYMMddHHmmssSSS",new Date());
+        String batchNo = DateUtils.parseDateToStr("YYYYMMddHHmmssSSS", new Date());
         Optional.ofNullable(hardware)
                 .map(BsHardware::getReadCommand)
                 .filter(StringUtils::isNotEmpty)
@@ -104,6 +104,7 @@ public class IotMonitor {
         deviceData.setPropertyName(property.getName());
         deviceData.setPropertyUnit(property.getUnit());
         deviceData.setOriginValue(binaryToHexByTable(data));
+        deviceData.setBatchNo(batchNo);
         deviceDataService.insertBsDeviceData(deviceData);
     }
 
