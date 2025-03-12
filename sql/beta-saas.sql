@@ -198,7 +198,7 @@ drop table if exists bs_device;
 create table bs_device
 (
     id                  bigint(20) auto_increment comment '编号',
-    code                varchar(64) comment '设备编号',
+    code                varchar(64) unique comment '设备编号',
     name                varchar(64) comment '设备名称',
     display_name        varchar(64) default '' comment '显示名称',
     nameplate           varchar(64) default '' comment '铭牌型号',
@@ -261,7 +261,7 @@ drop table if exists bs_gateway;
 create table bs_gateway
 (
     id               bigint(20) auto_increment comment '编号',
-    code             varchar(64) comment '网关编号',
+    code             varchar(64) unique comment '网关编号',
     name             varchar(64) comment '网关名称',
     customer_id      bigint(20) comment '客户编号',
     customer_name    varchar(64) comment '客户名称',
@@ -325,7 +325,7 @@ drop table if exists bs_hardware;
 create table bs_hardware
 (
     id           bigint(20) auto_increment comment '编号',
-    code         varchar(64) comment '硬件编号',
+    code         varchar(64) unique comment '硬件编号',
     name         varchar(64) comment '硬件名称',
     product_id   bigint(20) comment '产品编号',
     product_name varchar(64) comment '产品名称',
@@ -353,7 +353,7 @@ create table bs_hardware_property
 (
     id            bigint(20) auto_increment comment '编号',
     hardware_id   bigint(20) comment '硬件编号',
-    code          varchar(64) comment '属性编号',
+    code          varchar(64) unique comment '属性编号',
     name          varchar(64) comment '属性名称',
     unit          varchar(64) comment '属性单位',
     instruct_num  varchar(64) comment '指令序号',
