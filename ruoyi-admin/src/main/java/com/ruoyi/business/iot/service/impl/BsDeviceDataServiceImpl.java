@@ -1,14 +1,15 @@
 package com.ruoyi.business.iot.service.impl;
 
-import java.util.List;
-import org.springframework.stereotype.Service;
-import com.ruoyi.common.utils.StreamUtil;
-import com.ruoyi.business.iot.mapper.BsDeviceDataMapper;
 import com.ruoyi.business.iot.domain.BsDeviceData;
+import com.ruoyi.business.iot.mapper.BsDeviceDataMapper;
 import com.ruoyi.business.iot.service.IBsDeviceDataService;
+import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.config.TableManager;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
 
 /**
  * 设备上报数据Service业务层处理
@@ -20,6 +21,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class BsDeviceDataServiceImpl implements IBsDeviceDataService {
     @Resource
     private BsDeviceDataMapper bsDeviceDataMapper;
+    @Resource
+    private TableManager tableManager;
 
     /**
      * 查询设备上报数据
@@ -51,6 +54,7 @@ public class BsDeviceDataServiceImpl implements IBsDeviceDataService {
      */
     @Override
     public int insertBsDeviceData(BsDeviceData bsDeviceData) {
+        tableManager.createDeviceDataTableIfNotExist(bsDeviceData.getDeviceCode());
         return bsDeviceDataMapper.insertBsDeviceData(bsDeviceData);
     }
 
