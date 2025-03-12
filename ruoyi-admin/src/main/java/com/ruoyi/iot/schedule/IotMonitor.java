@@ -55,7 +55,7 @@ public class IotMonitor {
 
     public void readData(BsGateway gateway, BsGatewayDevice device) {
         BsHardware hardware = hardwareService.selectBsHardwareById(device.getHardwareId());
-        String batchNo = DateUtils.parseDateToStr("YYYYMMddHHmmssSSS", new Date());
+        String batchNo = DateUtils.parseDateToStr("yyyyMMddHHmmssSSS", new Date());
         Optional.ofNullable(hardware)
                 .map(BsHardware::getReadCommand)
                 .filter(StringUtils::isNotEmpty)
@@ -127,7 +127,7 @@ public class IotMonitor {
                         .map(String::valueOf)
                         .collect(Collectors.joining())));
             case "时间戳":
-                return DateUtils.parseDateToStr("YYYY-MM-dd HH:mm:ss", new Date(Long.parseLong(data, 2)));
+                return DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss", new Date(Long.parseLong(data, 2)));
             case "无符号整数":
                 return String.valueOf(Integer.parseUnsignedInt(data, 2) * expandFactor);
             case "有符号整数":
