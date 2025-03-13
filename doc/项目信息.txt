@@ -1,0 +1,44 @@
+好水不贵的服务器
+47.115.130.111
+root密码：hsbg@2024
+外网面板地址: https://47.115.130.111:29084/d543a0fd
+username: zgcfgagn
+password: 373cc8a1
+
+gw_vue
+aeFa8GMR3i7rMLa4
+
+admin
+111112
+
+
+
+总部：总管理员 admin/admin123
+总财务：小吴   caiwu_wu/123456
+广东分公司省总：邢日涅		xingrinie/123456
+海南分公司省总：南冠炯		nanguantong/123456
+广东区域经理两名：陈泰刚  吴永伟		chentaigang/123456	wuyongwei/123456
+海南区域经理三名：李霞  罗平  胡少润		lixia/123456	luoping/123456	hushaorun/123456
+广东店铺名称：深圳六约北会员店   深圳龙城中心会员店
+海南店铺名称：海口海甸岛会员店   海口滨海会员店  海口滨江会员店  海口永万路会员店  三亚海螺会员店
+
+罗德壮
+luodezhuang
+海南  海口   区域经理：就管理一个海口前置仓店，罗平不再管理前置仓店
+
+
+二期需求:
+	1. 首页
+		a.会员部收支修改为 收/支/结果
+	2. 添加工厂经营账目表
+		a. 与总部/分公司经营账目一致, 去除省名
+	3. 添加"厂长"角色
+		描述: 工厂经营账目表就只有厂长跟财务可以输入数据。总管理员审核,工厂经营账目表也只有厂长跟财务跟总管理员看得到
+
+
+
+
+update gw_io_detail set area_name = '海南省-区域-罗德壮' where store_name = '海口前置仓';
+update gw_storage set area_name = '海南省-区域-罗德壮' where store_name = '海口前置仓';
+update gw_customer_increase set area_name = '海南省-区域-罗德壮' where store_name = '海口前置仓';
+update gw_deposit set area_name = '海南省-区域-罗德壮' where store_name = '海口前置仓';
