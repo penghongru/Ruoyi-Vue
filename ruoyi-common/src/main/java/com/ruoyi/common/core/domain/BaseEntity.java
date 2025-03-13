@@ -61,6 +61,11 @@ public class BaseEntity implements Serializable {
     private String remark;
 
     /**
+     * 删除标志（0代表存在 2代表删除）
+     */
+    private String delFlag;
+
+    /**
      * 请求参数
      */
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
@@ -139,5 +144,13 @@ public class BaseEntity implements Serializable {
 
     public void setCode(String code) {
         this.code = code;
+    }
+
+    public String getDelFlag() {
+        return delFlag;
+    }
+
+    public void setDelFlag(String delFlag) {
+        this.delFlag = delFlag;
     }
 }

@@ -168,11 +168,19 @@ public class ${ClassName}Controller extends BaseController {
         return toAjax(${className}Service.update${ClassName}Batch(${className}List));
     }
 
-    @ApiOperation("删除${functionName}")
+    @ApiOperation("删除${functionName} - (逻辑删除)")
     @PreAuthorize("@ss.hasPermi('${permissionPrefix}:remove')")
-    @Log(title = "${functionName}", businessType = BusinessType.DELETE)
+    @Log(title = "${functionName} - (逻辑删除)", businessType = BusinessType.DELETE)
     @DeleteMapping("/{${pkColumn.javaField}s}")
     public AjaxResult remove(@PathVariable ${pkColumn.javaType}[] ${pkColumn.javaField}s) {
         return toAjax(${className}Service.delete${ClassName}By${pkColumn.capJavaField}s(${pkColumn.javaField}s));
+    }
+
+    @ApiOperation("删除${functionName} - (物理删除)")
+    @PreAuthorize("@ss.hasPermi('${permissionPrefix}:remove')")
+    @Log(title = "${functionName} - (物理删除)", businessType = BusinessType.DELETE)
+    @DeleteMapping("/real/{${pkColumn.javaField}s}")
+    public AjaxResult removeReal(@PathVariable ${pkColumn.javaType}[] ${pkColumn.javaField}s) {
+        return toAjax(${className}Service.delete${ClassName}By${pkColumn.capJavaField}sReal(${pkColumn.javaField}s));
     }
 }
