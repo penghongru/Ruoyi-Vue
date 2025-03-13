@@ -52,11 +52,14 @@ public class GenUtils {
             column.setHtmlType(GenConstants.HTML_DATETIME);
         } else if ("double".equals(dataType)) {
             column.setJavaType(GenConstants.TYPE_DOUBLE);
+            column.setHtmlType(GenConstants.HTML_INPUT);
+        } else if (dataType.contains("int")) {
+            column.setJavaType(GenConstants.TYPE_INTEGER);
         } else if (arraysContains(GenConstants.COLUMNTYPE_NUMBER, dataType)) {
             column.setHtmlType(GenConstants.HTML_INPUT);
 
             // 如果是浮点型 统一用BigDecimal
-            String[] str = StringUtils.split(StringUtils.substringBetween(column.getColumnType(), "(", ")"), ",");
+            String[] str = StringUtils.split(StringUtils.substringBetween(column.getColumnType(), "(" , ")"), ",");
             if (str != null && str.length == 2 && Integer.parseInt(str[1]) > 0) {
                 column.setJavaType(GenConstants.TYPE_BIGDECIMAL);
             }
@@ -64,15 +67,19 @@ public class GenUtils {
             // 如果是整形
             else if (str != null && str.length == 1 && Integer.parseInt(str[0]) <= 10) {
                 column.setJavaType(GenConstants.TYPE_INTEGER);
+                column.setHtmlType(GenConstants.HTML_INPUT);
             }
             // 长整形
             else {
                 column.setJavaType(GenConstants.TYPE_LONG);
+                column.setHtmlType(GenConstants.HTML_INPUT);
             }
         }
 
         // 插入字段（默认所有字段都需要插入）
-        column.setIsInsert(GenConstants.REQUIRE);
+        if (!arraysContains(GenConstants.COLUMNNAME_NOT_INSERT, columnName) && !column.isPk()) {
+            column.setIsInsert(GenConstants.REQUIRE);
+        }
 
         // 编辑字段
         if (!arraysContains(GenConstants.COLUMNNAME_NOT_EDIT, columnName) && !column.isPk()) {
@@ -90,6 +97,9 @@ public class GenUtils {
         // 查询字段类型
         if (StringUtils.endsWithIgnoreCase(columnName, "name")) {
             column.setQueryType(GenConstants.QUERY_LIKE);
+        }
+        if (StringUtils.endsWithIgnoreCase(columnName, "time")) {
+            column.setQueryType(GenConstants.BETWEEN);
         }
         // 状态字段设置单选框
         if (StringUtils.endsWithIgnoreCase(columnName, "status")) {
@@ -109,7 +119,7 @@ public class GenUtils {
             column.setHtmlType(GenConstants.HTML_FILE_UPLOAD);
         }
         // 内容字段设置富文本控件
-        else if (StringUtils.endsWithIgnoreCase(columnName, "content")) {
+        else if (StringUtils.endsWithIgnoreCase(columnName, "content") || StringUtils.endsWithIgnoreCase(columnName, "remark")) {
             column.setHtmlType(GenConstants.HTML_EDITOR);
         }
     }
@@ -190,7 +200,7 @@ public class GenUtils {
      * @return 替换后的名字
      */
     public static String replaceText(String text) {
-        return RegExUtils.replaceAll(text, "(?:表|若依)", "");
+        return RegExUtils.replaceAll(text, "(?:表|若依)" , "");
     }
 
     /**
@@ -215,7 +225,7 @@ public class GenUtils {
      */
     public static Integer getColumnLength(String columnType) {
         if (StringUtils.indexOf(columnType, "(") > 0) {
-            String length = StringUtils.substringBetween(columnType, "(", ")");
+            String length = StringUtils.substringBetween(columnType, "(" , ")");
             return Integer.valueOf(length);
         } else {
             return 0;
