@@ -4,15 +4,9 @@ package ${packageName}.domain.wrapper;
 import ${import};
 #end
 import com.ruoyi.common.utils.bean.BeanUtils;
-import org.apache.commons.lang3.builder.ToStringBuilder;
-import org.apache.commons.lang3.builder.ToStringStyle;
 import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
-import com.ruoyi.common.annotation.Excel;
 import ${packageName}.domain.${ClassName};
-import com.ruoyi.common.utils.bean.BeanUtils;
 #if($table.crud || $table.sub)
-import com.ruoyi.common.core.domain.BaseEntity;
 #elseif($table.tree)
 import com.ruoyi.common.core.domain.TreeEntity;
 #end

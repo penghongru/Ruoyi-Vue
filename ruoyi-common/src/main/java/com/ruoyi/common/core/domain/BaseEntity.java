@@ -68,7 +68,7 @@ public class BaseEntity implements Serializable {
     /**
      * 乐观锁
      */
-    private int version;
+    private Long version;
 
     /**
      * 租户id
@@ -164,11 +164,11 @@ public class BaseEntity implements Serializable {
         this.delFlag = delFlag;
     }
 
-    public int getVersion() {
+    public Long getVersion() {
         return version;
     }
 
-    public void setVersion(int version) {
+    public void setVersion(Long version) {
         this.version = version;
     }
 

@@ -131,7 +131,7 @@ public class ${ClassName}ServiceImpl extends BaseService<${ClassName}Wrapper> im
             ${className}Mapper.delete${subClassName}By${subTableFkClassName}(${className}.get${pkColumn.capJavaField}());
             insert${subClassName}(${className});
         #end
-        ${className}.setVersion(${className}.getVersion() + 1)
+        ${className}.setVersion(${className}.getVersion() + 1);
         return checkVersion(this.addRel(${className},${className}Mapper::update${ClassName}));
     }
 
@@ -144,7 +144,7 @@ public class ${ClassName}ServiceImpl extends BaseService<${ClassName}Wrapper> im
     @Transactional
     @Override
     public int update${ClassName}Origin(${ClassName}Wrapper ${className}) {
-        ${className}.setVersion(${className}.getVersion() + 1)
+        ${className}.setVersion(${className}.getVersion() + 1);
         return checkVersion(${className}Mapper.update${ClassName}(${className}));
     }
 

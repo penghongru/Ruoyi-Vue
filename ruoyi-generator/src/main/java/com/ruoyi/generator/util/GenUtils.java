@@ -53,8 +53,6 @@ public class GenUtils {
         } else if ("double".equals(dataType)) {
             column.setJavaType(GenConstants.TYPE_DOUBLE);
             column.setHtmlType(GenConstants.HTML_INPUT);
-        } else if (dataType.contains("int")) {
-            column.setJavaType(GenConstants.TYPE_INTEGER);
         } else if (arraysContains(GenConstants.COLUMNTYPE_NUMBER, dataType)) {
             column.setHtmlType(GenConstants.HTML_INPUT);
 
