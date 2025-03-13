@@ -83,11 +83,11 @@
           </div>
           <div class="bl pl-15 w100" style="height: 100%; padding-left: 30px; padding-right: 20px; padding-top: 20px;">
             <div v-if="postData.type === 0" style="margin-bottom: 50px;">
-              <div class="w100 p-10 d-f mt-10">
+              <div class="w100 p-10 d-f mt-10" v-if="configObj.flag !== '浙江'">
                 <div class="box-title mini-title ma-c">标签打印</div>
               </div>
 
-              <div class="w100 t-c">
+              <div class="w100 t-c" v-if="configObj.flag !== '浙江'">
                 <!-- <el-button :type="postData.printType === '1' ? 'primary' : 'default'" @click="postData.printType = '1'">100*100</el-button>
                 <el-button :type="postData.printType === '2' ? 'primary' : 'default'" @click="postData.printType = '2'">150*150</el-button> -->
                 <el-button :type="postData.printType === '3' ? 'primary' : 'default'" @click="postData.printType = '3'">200*200</el-button>
@@ -173,7 +173,7 @@ export default {
       user: {},
       wasteList: [],
       configObj: {},
-
+      postTime: 0,
       list: [],
       sourceList: [],
       storageList: [],
@@ -388,6 +388,30 @@ export default {
       this.postData.wasteId = this.type.id
       this.postData.wasteName = this.type.name
       this.postData.status = 1
+
+      if (this.postTime && new Date().getTime() - this.postTime < 1000 * 60 * 5) {
+        var postData = localStorage.getItem('_ADD_WAREHOUSE_RECORD')
+        if (postData) {
+          postData = JSON.parse(postData)
+          if (postData.wasteSourceId === this.postData.wasteSourceId && postData.storageId === this.postData.storageId && postData.weight === this.postData.weight) {
+            this.$confirm('当前提交与上次提交一致，是否继续提交？').then(_ => {
+              this.doPosting()
+            })
+            .catch(_ => {});
+          } else {
+            this.doPosting()
+          }
+        } else {
+          this.doPosting()
+        }
+      } else {
+        this.doPosting()
+      }
+    },
+    doPosting () {
+
+    localStorage.setItem('_ADD_WAREHOUSE_RECORD', JSON.stringify(this.postData))
+    this.postTime = new Date().getTime()
 
       this.submitDialog.isOpen = true
       this.submitDialog.isPost = true

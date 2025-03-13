@@ -41,7 +41,8 @@ export function generateImages (flag, printType, data, waste, enterprise, user) 
     }
     uploadInfo = JSON.parse(data.uploadInfo)
   }
-  console.log(data);
+  console.log(' - data ', data);
+  console.log(' - uploadInfo ', uploadInfo);
 
   const canvas = document.createElement('canvas');
   const qrCanvas = document.createElement('canvas');
@@ -88,6 +89,9 @@ export function generateImages (flag, printType, data, waste, enterprise, user) 
   }
   if (uploadInfo.data && uploadInfo.data.qrCode) {
     qrCode = uploadInfo.data.qrCode
+  }
+  if (uploadInfo.wlerEwmwb) {
+    qrCode = uploadInfo.wlerEwmwb
   }
 
   console.log(qrCode)
@@ -141,6 +145,9 @@ export function generateImages (flag, printType, data, waste, enterprise, user) 
   if (uploadInfo.info && uploadInfo.info.szsbm) {
     numberNs = uploadInfo.info.szsbm
   }
+  if (uploadInfo.wlerNumberCode) {
+    numberNs = uploadInfo.wlerNumberCode
+  }
 
 
   ctx.fillText(data.wasteName, w1, h1 + 15);
@@ -182,6 +189,7 @@ export function generateImages (flag, printType, data, waste, enterprise, user) 
   var y2 = mmToPx(26.8) + mmToPx(37.5) + mmToPx(6) + mmToPx(32)
   for (var idx in arr) {
     switch (arr[idx]) {
+      case 'T':
       case '毒性':
         ctx.beginPath();
         ctx.moveTo(x1, y1); // 起点
@@ -189,6 +197,7 @@ export function generateImages (flag, printType, data, waste, enterprise, user) 
         ctx.lineTo(x1 + 15, y1 - 5); // 画到第三个点，形成勾形
         ctx.stroke(); // 渲染路径
         break;
+      case 'C':
       case '腐蚀':
       case '腐蚀性':
         ctx.beginPath();
@@ -197,6 +206,7 @@ export function generateImages (flag, printType, data, waste, enterprise, user) 
         ctx.lineTo(x2 + 15, y1 - 5); // 画到第三个点，形成勾形
         ctx.stroke(); // 渲染路径
         break;
+      case 'I':
       case '易燃':
       case '易燃性':
         ctx.beginPath();
@@ -205,6 +215,7 @@ export function generateImages (flag, printType, data, waste, enterprise, user) 
         ctx.lineTo(x1 + 15, y2 - 5); // 画到第三个点，形成勾形
         ctx.stroke(); // 渲染路径
         break;
+      case 'R':
       case '反应':
       case '反应性':
         ctx.beginPath();

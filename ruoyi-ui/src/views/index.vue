@@ -71,12 +71,16 @@
             </div>
           </div>
         </router-link>
-        <div class="action-box action-box-bg6 pointer" v-else style="filter:grayscale(100%); -webkit-filter:grayscale(100%); -moz-filter:grayscale(100%); -ms-filter:grayscale(100%); -o-filter:grayscale(100%); filter:progid:DXImageTransform.Microsoft.BasicImage(grayscale=1); -webkit-filter:grayscale(1);">
+        <!-- <div class="action-box action-box-bg6 pointer" v-else style="filter:grayscale(100%); -webkit-filter:grayscale(100%); -moz-filter:grayscale(100%); -ms-filter:grayscale(100%); -o-filter:grayscale(100%); filter:progid:DXImageTransform.Microsoft.BasicImage(grayscale=1); -webkit-filter:grayscale(1);">
           <div class="tr-45-body">
             <svg t="1730824692166" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="5290" width="256" height="256"><path d="M158.4 660.8h1.6V800c0 35.2 28.8 64 64 64h576c35.2 0 64-28.8 64-64v-139.2h1.6c4.8-11.2 16-20.8 30.4-20.8s25.6 8 30.4 20.8h1.6V800c0 70.4-57.6 128-128 128H224c-70.4 0-128-57.6-128-128v-139.2h1.6C102.4 648 115.2 640 128 640s25.6 8 30.4 20.8zM160 352v-128c0-35.2 28.8-64 64-64h576c35.2 0 64 28.8 64 64v128c0 17.6 14.4 32 32 32s32-14.4 32-32v-128c0-70.4-57.6-128-128-128H224c-70.4 0-128 57.6-128 128v128c0 17.6 14.4 32 32 32s32-14.4 32-32z m-48 128h800c17.6 0 32 14.4 32 32s-14.4 32-32 32H112c-17.6 0-32-14.4-32-32s14.4-32 32-32z" fill="#ffffff" p-id="5291"></path></svg>
             <div class="m-t">
               扫码出库暂不可用
             </div>
+          </div>
+        </div> -->
+        <div v-else class="action-box action-box-bg3 pointer">
+          <div class="tr-45-body">
           </div>
         </div>
         <div class="action-box action-box-o0"></div>
