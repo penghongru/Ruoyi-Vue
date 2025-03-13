@@ -1,8 +1,10 @@
 package com.ruoyi.common.utils.uuid;
 
+import com.google.common.collect.ImmutableMap;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StringUtils;
 
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
@@ -16,10 +18,11 @@ public class Seq {
     public static final String uploadSeqType = "UPLOAD";
     // 机器标识
     private static final String machineCode = "A";
-    // 通用接口序列数
-    private static AtomicInteger commSeq = new AtomicInteger(1);
-    // 上传接口序列数
-    private static AtomicInteger uploadSeq = new AtomicInteger(1);
+
+    private static Map<String, AtomicInteger> seqMap = ImmutableMap.<String, AtomicInteger>builder()
+            .put("COMMON", new AtomicInteger(1))
+            .put("UPLOAD", new AtomicInteger(1))
+            .build();
 
     /**
      * 获取通用序列号
@@ -36,11 +39,7 @@ public class Seq {
      * @return 序列值
      */
     public static String getId(String type) {
-        AtomicInteger atomicInt = commSeq;
-        if (uploadSeqType.equals(type)) {
-            atomicInt = uploadSeq;
-        }
-        return getId(atomicInt, 3);
+        return getId(seqMap.get(type), 3);
     }
 
     /**

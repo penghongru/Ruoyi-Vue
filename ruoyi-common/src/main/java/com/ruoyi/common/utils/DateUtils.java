@@ -27,7 +27,7 @@ public class DateUtils extends org.apache.commons.lang3.time.DateUtils {
     private static String[] parsePatterns = {
             "yyyy-MM-dd", "yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd HH:mm", "yyyy-MM",
             "yyyy/MM/dd", "yyyy/MM/dd HH:mm:ss", "yyyy/MM/dd HH:mm", "yyyy/MM",
-            "yyyy.MM.dd", "yyyy.MM.dd HH:mm:ss", "yyyy.MM.dd HH:mm", "yyyy.MM"};
+            "yyyy.MM.dd", "yyyy.MM.dd HH:mm:ss", "yyyy.MM.dd HH:mm", "yyyy.MM" };
 
     /**
      * 获取当前Date型日期
@@ -36,6 +36,26 @@ public class DateUtils extends org.apache.commons.lang3.time.DateUtils {
      */
     public static Date getNowDate() {
         return new Date();
+    }
+
+    /**
+     * 计算两个日期相差的天数
+     * 
+     * @param start
+     * @param end
+     * @return
+     */
+    public long getDayDistance(Date start, Date end) {
+        return (end.getTime() - start.getTime()) / (1000 * 3600 * 24);
+    }
+
+    /**
+     * 获取当前时间戳序列
+     * 
+     * @return
+     */
+    public String getTimeStampCode() {
+        return parseDateToStr("yyyyMMddHHmmssSSS", getNowDate());
     }
 
     /**
