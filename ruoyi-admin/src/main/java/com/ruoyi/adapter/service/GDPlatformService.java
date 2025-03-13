@@ -487,7 +487,7 @@ public class GDPlatformService {
             body.put("qx", "1");
             body.put("mlnf", "2021");
             body.put("fwtx", waste.getDangerFeature());
-            body.put("wxcf", waste.getDangerous());
+            body.put("wxcf", waste.getDangerFeature());
             body.put("zycf", waste.getMainComponents());
             body.put("zysx", waste.getEmergencyMeasure());
             body.put("remark", "");
