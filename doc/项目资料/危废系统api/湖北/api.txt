@@ -1,0 +1,55 @@
+测试环境：
+1、企业基本信息获取接口：http://113.57.151.5:8050/hbtestServer/external/getEnter
+2、废物信息获取接口：http://113.57.151.5:8050/hbtestServer/external/getWaste
+3、生产设施信息获取接口：http://113.57.151.5:8050/hbtestServer/external/getProduceFacility
+4、贮存设施信息获取接口：http://113.57.151.5:8050/hbtestServer/external/getStorageFacility
+5、获取国家台账标签二维码接口：http://113.57.151.5:8050/hbtestServer/external/getQrcode
+6、危废入库接口：http://113.57.151.5:8050/hbtestServer/external/inbound
+7、危废撤销接口：http://113.57.151.5:8050/hbtestServer/external/cancel
+
+
+
+
+申请单位:武汉弗迪电池有限公司
+系统接入Key:8NW66TI6H1P1F7HQPUB3D5B2T69GUTPJ
+系统接入iv:1Mc2WhgT50tZnrTz
+
+
+企业名称:武汉弗迪电池有限公司
+统一社会信用代码:91420116303777079L
+国家平台ID：42011600001212806987   或者  15327182763
+
+
+
+国家平台ID：42011600001212806987
+登陆的用户名： 15327182763 
+
+
+
+
+http://113.57.151.5:8050/hbtest/#/
+账户15327182763
+密码77537@Byd
+
+
+{
+    "key":"8NW66TI6H1P1F7HQPUB3D5B2T69GUTPJ",
+    "iv":"1Mc2WhgT50tZnrTz",
+    "account":"15327182763",
+    "compName":"武汉弗迪电池有限公司",
+    "creditCode":"91420116303777079L",
+    "csssjbr":"测试经办人",
+    "zcssjbr":"测试经办人",
+    "ysbmjbr":"测试经办人"
+}
+
+
+
+湖北省 正式环境：
+1、企业基本信息获取接口：http://113.57.151.5:8050/hlwjjg/external/getEnter
+2、废物信息获取接口：http://113.57.151.5:8050/hlwjjg/external/getWaste
+3、生产设施信息获取接口：http://113.57.151.5:8050/hlwjjg/external/getProduceFacility
+4、贮存设施信息获取接口：http://113.57.151.5:8050/hlwjjg/external/getStorageFacility
+5、获取国家台账标签二维码接口：http://113.57.151.5:8050/hlwjjg/external/getQrcode
+6、危废入库接口：http://113.57.151.5:8050/hlwjjg/external/inbound
+7、危废撤销接口：http://113.57.151.5:8050/hlwjjg/external/cancel

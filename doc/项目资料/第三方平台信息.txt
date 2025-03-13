@@ -1,0 +1,16 @@
+平台标识（tpOpenId）：gm1504c49ukaoo2a19adut0vxyspe91s
+
+企业名称：绍兴弗迪电池有限公司
+省用户名（tpwUserName）：BYDYZB
+企业标识（bciOpenId）：7lg6ibjwe7c7omvjk1aytab8fkg6gyzg
+
+
+
+
+
+平台标识（tpOpenId）：gm1504c49ukaoo2a19adut0vxyspe91s
+
+企业名称：宁波弗迪电池有限公司
+省用户名：xuyanglong
+bciOpenId：zb9u7izndhz2sd4j9ouixpkdcei2myjf
+
