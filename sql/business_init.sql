@@ -17,4 +17,4 @@ create table b_template
     primary key (id)
 ) engine = innodb
   default charset = utf8mb4
-  auto_increment = 200 comment = '数据库基础表';
+  auto_increment = 0 comment = '数据库基础表';
