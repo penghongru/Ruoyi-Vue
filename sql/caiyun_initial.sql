@@ -237,7 +237,7 @@ create table cy_product_spec
     primary key (id)
 ) engine = innodb
   default charset = utf8mb4
-  auto_increment = 1 comment = '数据库基础表';
+  auto_increment = 1 comment = '产品规格表';
 
 -- ----------------------------
 -- 1、产品表

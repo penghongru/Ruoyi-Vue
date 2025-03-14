@@ -2,10 +2,12 @@
 <!DOCTYPE mapper
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.ruoyi.business.doc.mapper.CustomerFollowMapper">
+<mapper namespace="com.ruoyi.doc.mapper.CustomerFollowMapper">
 
     <resultMap type="CustomerFollow" id="CustomerFollowResult">
         <result property="id" column="id"/>
+        <result property="code" column="code"/>
+        <result property="status" column="status"/>
         <result property="customerId" column="customer_id"/>
         <result property="customerName" column="customer_name"/>
         <result property="followDate" column="follow_date"/>
@@ -13,16 +15,21 @@
         <result property="content" column="content"/>
         <result property="chargeId" column="charge_id"/>
         <result property="chargeName" column="charge_name"/>
-        <result property="status" column="status"/>
+        <result property="remark" column="remark"/>
+        <result property="metadata" column="metadata"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="version" column="version"/>
+        <result property="delFlag" column="del_flag"/>
         <result property="createBy" column="create_by"/>
         <result property="createTime" column="create_time"/>
         <result property="updateBy" column="update_by"/>
         <result property="updateTime" column="update_time"/>
-        <result property="remark" column="remark"/>
     </resultMap>
 
     <sql id="selectCustomerFollowVo">
         select id,
+               code,
+               status,
                customer_id,
                customer_name,
                follow_date,
@@ -30,29 +37,37 @@
                content,
                charge_id,
                charge_name,
-               status,
+               remark,
+               metadata,
+               tenant_id,
+               version,
+               del_flag,
                create_by,
                create_time,
                update_by,
-               update_time,
-               remark
+               update_time
         from cy_customer_follow
     </sql>
 
     <select id="selectCustomerFollowList" parameterType="CustomerFollow" resultMap="CustomerFollowResult">
         <include refid="selectCustomerFollowVo"/>
         <where>
+            <if test="code != null  and code != ''">and code = #{code}</if>
+            <if test="status != null  and status != ''">and status = #{status}</if>
             <if test="customerId != null ">and customer_id = #{customerId}</if>
-            <if test="customerName != null  and customerName != ''">and customer_name like concat('%', #{customerName}, '%')</if>
-            <if test="params.beginFollowDate != null">and follow_date &gt; #{params.beginFollowDate}</if>
-            <if test="params.endFollowDate != null">and follow_date &lt; #{params.endFollowDate}</if>
+            <if test="customerName != null  and customerName != ''">and customer_name like concat('%', #{customerName},
+                '%')
+            </if>
+            <if test="followDate != null ">and follow_date = #{followDate}</if>
             <if test="title != null  and title != ''">and title = #{title}</if>
             <if test="content != null  and content != ''">and content = #{content}</if>
             <if test="chargeId != null ">and charge_id = #{chargeId}</if>
-            <if test="chargeName != null  and chargeName != ''">and charge_name like concat('%', #{chargeName}, '%')</if>
-            <if test="status != null  and status != ''">and status = #{status}</if>
+            <if test="chargeName != null  and chargeName != ''">and charge_name like concat('%', #{chargeName}, '%')
+            </if>
+            <if test="delFlag == null or delFlag == ''">and del_flag = '0'</if>
+            <if test="delFlag != null and delFlag != ''">and del_flag = #{defFlag}</if>
         </where>
-        order by create_time desc
+        order by update_time desc
     </select>
 
     <select id="selectCustomerFollowById" parameterType="Long" resultMap="CustomerFollowResult">
@@ -63,6 +78,8 @@
     <insert id="insertCustomerFollow" parameterType="CustomerFollow" useGeneratedKeys="true" keyProperty="id">
         insert into cy_customer_follow
         <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="code != null">code,</if>
+            <if test="status != null">status,</if>
             <if test="customerId != null">customer_id,</if>
             <if test="customerName != null">customer_name,</if>
             <if test="followDate != null">follow_date,</if>
@@ -70,14 +87,19 @@
             <if test="content != null">content,</if>
             <if test="chargeId != null">charge_id,</if>
             <if test="chargeName != null">charge_name,</if>
-            <if test="status != null">status,</if>
+            <if test="remark != null">remark,</if>
+            <if test="metadata != null">metadata,</if>
+            <if test="tenantId != null">tenant_id,</if>
+            <if test="version != null">version,</if>
+            <if test="delFlag != null and delFlag != ''">del_flag,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
             <if test="updateTime != null">update_time,</if>
-            <if test="remark != null">remark,</if>
         </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="code != null">#{code},</if>
+            <if test="status != null">#{status},</if>
             <if test="customerId != null">#{customerId},</if>
             <if test="customerName != null">#{customerName},</if>
             <if test="followDate != null">#{followDate},</if>
@@ -85,18 +107,23 @@
             <if test="content != null">#{content},</if>
             <if test="chargeId != null">#{chargeId},</if>
             <if test="chargeName != null">#{chargeName},</if>
-            <if test="status != null">#{status},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="metadata != null">#{metadata},</if>
+            <if test="tenantId != null">#{tenantId},</if>
+            <if test="version != null">#{version},</if>
+            <if test="delFlag != null and delFlag != ''">#{delFlag},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
-            <if test="remark != null">#{remark},</if>
         </trim>
     </insert>
 
     <update id="updateCustomerFollow" parameterType="CustomerFollow">
         update cy_customer_follow
         <trim prefix="SET" suffixOverrides=",">
+            <if test="code != null">code = #{code},</if>
+            <if test="status != null">status = #{status},</if>
             <if test="customerId != null">customer_id = #{customerId},</if>
             <if test="customerName != null">customer_name = #{customerName},</if>
             <if test="followDate != null">follow_date = #{followDate},</if>
@@ -104,23 +131,39 @@
             <if test="content != null">content = #{content},</if>
             <if test="chargeId != null">charge_id = #{chargeId},</if>
             <if test="chargeName != null">charge_name = #{chargeName},</if>
-            <if test="status != null">status = #{status},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="metadata != null">metadata = #{metadata},</if>
+            <if test="tenantId != null">tenant_id = #{tenantId},</if>
+            <if test="version != null">version = #{version},</if>
+            <if test="delFlag != null and delFlag != ''">del_flag = #{delFlag},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>
             <if test="updateBy != null">update_by = #{updateBy},</if>
             <if test="updateTime != null">update_time = #{updateTime},</if>
-            <if test="remark != null">remark = #{remark},</if>
         </trim>
+        where id = #{id} and version = (#{version} - 1)
+    </update>
+
+    <update id="deleteCustomerFollowById" parameterType="Long">
+        update cy_customer_follow
+        set del_flag = '2'
         where id = #{id}
     </update>
 
-    <delete id="deleteCustomerFollowById" parameterType="Long">
+    <update id="deleteCustomerFollowByIds" parameterType="String">
+        update cy_customer_follow set del_flag = '2' where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <delete id="deleteCustomerFollowByIdReal" parameterType="Long">
         delete
         from cy_customer_follow
         where id = #{id}
     </delete>
 
-    <delete id="deleteCustomerFollowByIds" parameterType="String">
+    <delete id="deleteCustomerFollowByIdsReal" parameterType="String">
         delete from cy_customer_follow where id in
         <foreach item="id" collection="array" open="(" separator="," close=")">
             #{id}

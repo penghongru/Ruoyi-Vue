@@ -288,7 +288,7 @@
 </template>
 
 <script>
-import {addCustomer, delCustomer, getCustomer, listCustomer, updateCustomer} from "@/api/business/customer";
+import {addCustomer, delCustomer, getCustomer, listCustomer, updateCustomer} from "@/api/doc/customer";
 import DictDataEdit from "@/views/system/dict/dict-data-edit.vue";
 import UserSingleSelect from "@/views/system/user/user-single-select.vue";
 import ProductSingleSelect from "@/views/doc/product/product-single-select.vue";

@@ -2,10 +2,11 @@
 <!DOCTYPE mapper
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.ruoyi.business.order.mapper.OrderMapper">
+<mapper namespace="com.ruoyi.order.mapper.OrderMapper">
 
     <resultMap type="Order" id="OrderResult">
         <result property="id" column="id"/>
+        <result property="code" column="code"/>
         <result property="type" column="type"/>
         <result property="serialNumber" column="serial_number"/>
         <result property="customerId" column="customer_id"/>
@@ -32,59 +33,19 @@
         <result property="shelvesType" column="shelves_type"/>
         <result property="status" column="status"/>
         <result property="remark" column="remark"/>
+        <result property="metadata" column="metadata"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="version" column="version"/>
+        <result property="delFlag" column="del_flag"/>
         <result property="createBy" column="create_by"/>
         <result property="createTime" column="create_time"/>
         <result property="updateBy" column="update_by"/>
         <result property="updateTime" column="update_time"/>
-    </resultMap>
-
-    <resultMap id="OrderOrderProductResult" type="Order" extends="OrderResult">
-        <collection property="orderProductList" notNullColumn="sub_id" javaType="java.util.List" resultMap="OrderProductResult"/>
-    </resultMap>
-
-    <resultMap type="OrderProduct" id="OrderProductResult">
-        <result property="id" column="sub_id"/>
-        <result property="orderId" column="sub_order_id"/>
-        <result property="productId" column="sub_product_id"/>
-        <result property="productName" column="sub_product_name"/>
-        <result property="specModal" column="sub_spec_modal"/>
-        <result property="name" column="sub_name"/>
-        <result property="settle" column="sub_settle"/>
-        <result property="price" column="sub_price"/>
-        <result property="unitWeight" column="sub_unit_weight"/>
-        <result property="count" column="sub_count"/>
-        <result property="weight" column="sub_weight"/>
-        <result property="volume" column="sub_volume"/>
-        <result property="totalAmount" column="sub_total_amount"/>
-        <result property="createBy" column="sub_create_by"/>
-        <result property="createTime" column="sub_create_time"/>
-        <result property="updateBy" column="sub_update_by"/>
-        <result property="updateTime" column="sub_update_time"/>
-        <result property="remark" column="sub_remark"/>
-    </resultMap>
-    <resultMap type="OrderProduct" id="OrderProductOrigin">
-        <result property="id" column="id"/>
-        <result property="orderId" column="order_id"/>
-        <result property="productId" column="product_id"/>
-        <result property="productName" column="product_name"/>
-        <result property="specModal" column="spec_modal"/>
-        <result property="name" column="name"/>
-        <result property="settle" column="settle"/>
-        <result property="price" column="price"/>
-        <result property="unitWeight" column="unit_weight"/>
-        <result property="count" column="count"/>
-        <result property="weight" column="weight"/>
-        <result property="volume" column="volume"/>
-        <result property="totalAmount" column="total_amount"/>
-        <result property="createBy" column="create_by"/>
-        <result property="createTime" column="create_time"/>
-        <result property="updateBy" column="update_by"/>
-        <result property="updateTime" column="update_time"/>
-        <result property="remark" column="remark"/>
     </resultMap>
 
     <sql id="selectOrderVo">
         select id,
+               code,
                type,
                serial_number,
                customer_id,
@@ -111,6 +72,10 @@
                shelves_type,
                status,
                remark,
+               metadata,
+               tenant_id,
+               version,
+               del_flag,
                create_by,
                create_time,
                update_by,
@@ -121,22 +86,26 @@
     <select id="selectOrderList" parameterType="Order" resultMap="OrderResult">
         <include refid="selectOrderVo"/>
         <where>
+            <if test="code != null  and code != ''">and code = #{code}</if>
             <if test="type != null  and type != ''">and type = #{type}</if>
             <if test="serialNumber != null  and serialNumber != ''">and serial_number = #{serialNumber}</if>
             <if test="customerId != null ">and customer_id = #{customerId}</if>
-            <if test="customerName != null  and customerName != ''">and customer_name like concat('%', #{customerName}, '%')</if>
-            <if test="phone != null  and phone != ''">and phone like concat('%', #{phone}, '%')</if>
-            <if test="address != null  and address != ''">and address like concat('%', #{address}, '%')</if>
+            <if test="customerName != null  and customerName != ''">and customer_name like concat('%', #{customerName},
+                '%')
+            </if>
+            <if test="phone != null  and phone != ''">and phone = #{phone}</if>
+            <if test="address != null  and address != ''">and address = #{address}</if>
             <if test="businessId != null ">and business_id = #{businessId}</if>
-            <if test="businessName != null  and businessName != ''">and business_name like concat('%', #{businessName}, '%')</if>
-            <if test="orderPeople != null  and orderPeople != ''">and order_people like concat('%', #{orderPeople}, '%')</if>
-            <if test="params.beginOrderDate != null">and order_date &gt; #{params.beginOrderDate}</if>
-            <if test="params.endOrderDate != null">and order_date &lt; #{params.endOrderDate}</if>
-            <if test="params.beginDeliveryDate != null">and delivery_date &gt; #{params.beginDeliveryDate}</if>
-            <if test="params.endDeliveryDate != null">and delivery_date &lt; #{params.endDeliveryDate}</if>
-            <if test="params.beginInstallDate != null">and install_date &gt; #{params.beginInstallDate}</if>
-            <if test="params.endInstallDate != null">and install_date &lt; #{params.endInstallDate}</if>
-            <if test="paymentCertificate != null  and paymentCertificate != ''">and payment_certificate = #{paymentCertificate}</if>
+            <if test="businessName != null  and businessName != ''">and business_name like concat('%', #{businessName},
+                '%')
+            </if>
+            <if test="orderPeople != null  and orderPeople != ''">and order_people = #{orderPeople}</if>
+            <if test="orderDate != null ">and order_date = #{orderDate}</if>
+            <if test="deliveryDate != null ">and delivery_date = #{deliveryDate}</if>
+            <if test="installDate != null ">and install_date = #{installDate}</if>
+            <if test="paymentCertificate != null  and paymentCertificate != ''">and payment_certificate =
+                #{paymentCertificate}
+            </if>
             <if test="transFee != null ">and trans_fee = #{transFee}</if>
             <if test="installFee != null ">and install_fee = #{installFee}</if>
             <if test="tax != null ">and tax = #{tax}</if>
@@ -149,68 +118,21 @@
             <if test="volume != null ">and volume = #{volume}</if>
             <if test="shelvesType != null  and shelvesType != ''">and shelves_type = #{shelvesType}</if>
             <if test="status != null  and status != ''">and status = #{status}</if>
+            <if test="delFlag == null or delFlag == ''">and del_flag = '0'</if>
+            <if test="delFlag != null and delFlag != ''">and del_flag = #{defFlag}</if>
         </where>
-        order by create_time desc
+        order by update_time desc
     </select>
 
-    <select id="selectOrderById" parameterType="Long" resultMap="OrderOrderProductResult">
-        select a.id,
-               a.type,
-               a.serial_number,
-               a.customer_id,
-               a.customer_name,
-               a.phone,
-               a.address,
-               a.business_id,
-               a.business_name,
-               a.order_people,
-               a.order_date,
-               a.delivery_date,
-               a.install_date,
-               a.payment_certificate,
-               a.trans_fee,
-               a.install_fee,
-               a.tax,
-               a.extra_fee,
-               a.profit,
-               a.total_amount,
-               a.refund,
-               a.delivery_method,
-               a.weight,
-               a.volume,
-               a.shelves_type,
-               a.status,
-               a.remark,
-               a.create_by,
-               a.create_time,
-               a.update_by,
-               a.update_time,
-               b.id           as sub_id,
-               b.order_id     as sub_order_id,
-               b.product_id   as sub_product_id,
-               b.product_name as sub_product_name,
-               b.spec_modal as sub_spec_modal,
-               b.name         as sub_name,
-               b.settle       as sub_settle,
-               b.price        as sub_price,
-               b.unit_weight  as sub_unit_weight,
-               b.count        as sub_count,
-               b.weight       as sub_weight,
-               b.volume       as sub_volume,
-               b.total_amount as sub_total_amount,
-               b.create_by    as sub_create_by,
-               b.create_time  as sub_create_time,
-               b.update_by    as sub_update_by,
-               b.update_time  as sub_update_time,
-               b.remark       as sub_remark
-        from cy_order a
-                 left join cy_order_product b on b.order_id = a.id
-        where a.id = #{id}
+    <select id="selectOrderById" parameterType="Long" resultMap="OrderResult">
+        <include refid="selectOrderVo"/>
+        where id = #{id}
     </select>
 
     <insert id="insertOrder" parameterType="Order" useGeneratedKeys="true" keyProperty="id">
         insert into cy_order
         <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="code != null">code,</if>
             <if test="type != null">type,</if>
             <if test="serialNumber != null">serial_number,</if>
             <if test="customerId != null">customer_id,</if>
@@ -237,12 +159,17 @@
             <if test="shelvesType != null">shelves_type,</if>
             <if test="status != null">status,</if>
             <if test="remark != null">remark,</if>
+            <if test="metadata != null">metadata,</if>
+            <if test="tenantId != null">tenant_id,</if>
+            <if test="version != null">version,</if>
+            <if test="delFlag != null and delFlag != ''">del_flag,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null">update_by,</if>
             <if test="updateTime != null">update_time,</if>
         </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="code != null">#{code},</if>
             <if test="type != null">#{type},</if>
             <if test="serialNumber != null">#{serialNumber},</if>
             <if test="customerId != null">#{customerId},</if>
@@ -269,6 +196,10 @@
             <if test="shelvesType != null">#{shelvesType},</if>
             <if test="status != null">#{status},</if>
             <if test="remark != null">#{remark},</if>
+            <if test="metadata != null">#{metadata},</if>
+            <if test="tenantId != null">#{tenantId},</if>
+            <if test="version != null">#{version},</if>
+            <if test="delFlag != null and delFlag != ''">#{delFlag},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null">#{updateBy},</if>
@@ -279,6 +210,7 @@
     <update id="updateOrder" parameterType="Order">
         update cy_order
         <trim prefix="SET" suffixOverrides=",">
+            <if test="code != null">code = #{code},</if>
             <if test="type != null">type = #{type},</if>
             <if test="serialNumber != null">serial_number = #{serialNumber},</if>
             <if test="customerId != null">customer_id = #{customerId},</if>
@@ -305,45 +237,41 @@
             <if test="shelvesType != null">shelves_type = #{shelvesType},</if>
             <if test="status != null">status = #{status},</if>
             <if test="remark != null">remark = #{remark},</if>
+            <if test="metadata != null">metadata = #{metadata},</if>
+            <if test="tenantId != null">tenant_id = #{tenantId},</if>
+            <if test="version != null">version = #{version},</if>
+            <if test="delFlag != null and delFlag != ''">del_flag = #{delFlag},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>
             <if test="updateBy != null">update_by = #{updateBy},</if>
             <if test="updateTime != null">update_time = #{updateTime},</if>
         </trim>
+        where id = #{id} and version = (#{version} - 1)
+    </update>
+
+    <update id="deleteOrderById" parameterType="Long">
+        update cy_order
+        set del_flag = '2'
         where id = #{id}
     </update>
 
-    <delete id="deleteOrderById" parameterType="Long">
+    <update id="deleteOrderByIds" parameterType="String">
+        update cy_order set del_flag = '2' where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <delete id="deleteOrderByIdReal" parameterType="Long">
         delete
         from cy_order
         where id = #{id}
     </delete>
 
-    <delete id="deleteOrderByIds" parameterType="String">
+    <delete id="deleteOrderByIdsReal" parameterType="String">
         delete from cy_order where id in
         <foreach item="id" collection="array" open="(" separator="," close=")">
             #{id}
         </foreach>
     </delete>
-
-    <delete id="deleteOrderProductByOrderIds" parameterType="String">
-        delete from cy_order_product where order_id in
-        <foreach item="orderId" collection="array" open="(" separator="," close=")">
-            #{orderId}
-        </foreach>
-    </delete>
-
-    <delete id="deleteOrderProductByOrderId" parameterType="Long">
-        delete
-        from cy_order_product
-        where order_id = #{orderId}
-    </delete>
-
-    <insert id="batchOrderProduct">
-        insert into cy_order_product( id, order_id, product_id, product_name, spec_modal, name, settle, price, unit_weight, count, weight, volume, total_amount, create_by, create_time, update_by, update_time, remark) values
-        <foreach item="item" index="index" collection="list" separator=",">
-            ( #{item.id}, #{item.orderId}, #{item.productId}, #{item.productName}, #{item.specModal}, #{item.name}, #{item.settle}, #{item.price}, #{item.unitWeight}, #{item.count}, #{item.weight}, #{item.volume}, #{item.totalAmount}, #{item.createBy}, #{item.createTime}, #{item.updateBy},
-            #{item.updateTime}, #{item.remark})
-        </foreach>
-    </insert>
 </mapper>
