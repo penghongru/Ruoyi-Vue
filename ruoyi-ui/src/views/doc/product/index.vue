@@ -199,6 +199,15 @@
 
           <el-tab-pane label="运算公式" name="formula" class="compact-tab-pane">
             <div class="formula-container">
+              <div class="formula-tip-container">
+                <el-alert
+                  title="请按照数据运算的依赖关系依次添加运算公式"
+                  type="warning"
+                  :closable="false"
+                  show-icon
+                  class="formula-tip">
+                </el-alert>
+              </div>
               <div v-if="formulaList.length > 0">
                 <draggable v-model="formulaList"
                            :options="{animation: 150, ghostClass: 'sortable-ghost', handle: '.drag-formula-handle'}"
@@ -264,14 +273,7 @@
                   </el-card>
                 </draggable>
               </div>
-              <div class="formula-tip-container">
-                <el-alert
-                  title="请按照数据运算的依赖关系依次添加运算公式"
-                  type="warning"
-                  :closable="false"
-                  show-icon
-                  class="formula-tip">
-                </el-alert>
+              <div class="formula-add-btn-container">
                 <el-button type="primary" icon="el-icon-plus" @click="addFormula">添加运算公式</el-button>
               </div>
             </div>
@@ -292,9 +294,16 @@
               <template v-if="productSpecList.length > 0">
                 <el-card v-for="(item, index) in productSpecList" :key="index" class="product-spec-card" shadow="hover">
                   <div slot="header" class="product-spec-card-header">
-                    <el-checkbox :value="checkedProductSpec.includes(index+1)"
-                                 @change="(val) => handleSingleProductSpecSelect(val, index+1)"></el-checkbox>
-                    <span class="product-spec-index">序号: {{ index + 1 }}</span>
+                    <div class="product-card-header-left">
+                      <el-checkbox :value="checkedProductSpec.includes(index+1)"
+                                   @change="(val) => handleSingleProductSpecSelect(val, index+1)"></el-checkbox>
+                      <span class="header-name-label">规格:</span>
+                      <el-input
+                        v-model="item.name"
+                        placeholder="请输入名称"
+                        size="mini"
+                        class="header-name-input"></el-input>
+                    </div>
                     <el-button
                       type="danger"
                       icon="el-icon-delete"
@@ -304,17 +313,11 @@
                   </div>
 
                   <!-- 产品信息表单 -->
-                  <el-form label-width="140px" size="small" class="product-spec-form">
-                    <el-row :gutter="20">
-                      <el-col :span="24">
-                        <el-form-item label="名称" required>
-                          <el-input v-model="item.name" placeholder="请输入名称"></el-input>
-                        </el-form-item>
-                      </el-col>
-
+                  <el-form label-width="120px" size="small" class="product-spec-form">
+                    <el-row :gutter="5">
                       <!-- 规格参数使用栅格布局 -->
                       <template v-for="(model, modelIndex) in specModals">
-                        <el-col :span="8" :key="modelIndex">
+                        <el-col :span="12" :key="modelIndex">
                           <el-form-item>
                             <template slot="label">
                               <el-tooltip :content="model" placement="top" :disabled="model.length < 8">
@@ -1205,14 +1208,31 @@ export default {
 .formula-tip-container {
   display: flex;
   align-items: center;
-  margin-bottom: 15px;
-  margin-top: 10px;
+  margin-bottom: 20px;
+  margin-top: 0;
+  padding-bottom: 15px;
+  border-bottom: 1px dashed #EBEEF5;
+}
+
+/* 添加按钮容器样式 */
+.formula-add-btn-container {
+  text-align: center;
+  margin-top: 15px;
+  padding-top: 15px;
+  border-top: 1px dashed #EBEEF5;
+}
+
+.formula-add-btn-container .el-button {
+  padding: 10px 20px;
+  font-size: 14px;
 }
 
 .formula-tip {
   margin-right: 15px;
   flex: 1;
-  border-left: 4px solid #E6A23C;
+  border-left: 4px solid #E6A23C !important;
+  padding: 15px;
+  margin-bottom: 0;
 }
 
 .formula-tip .el-alert__title {
@@ -1222,6 +1242,7 @@ export default {
 
 .formula-tip .el-alert__icon {
   font-size: 16px;
+  margin-right: 10px;
 }
 
 .formula-draggable-container {
@@ -1282,24 +1303,6 @@ export default {
   overflow-y: auto;
 }
 
-/* 规格模板标签页样式优化 */
-.el-tabs__item[aria-controls="pane-specModal"] {
-  /* 规格模板标签样式 */
-}
-
-.el-tabs__content .el-tab-pane[id="pane-specModal"] {
-  display: flex;
-  flex-direction: column;
-}
-
-.el-tabs__content .el-tab-pane[id="pane-specModal"] > div {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 20px;
-}
-
 /* 紧凑型标签页样式 */
 .compact-tab-pane {
   padding: 15px !important;
@@ -1330,7 +1333,7 @@ export default {
 }
 
 .product-spec-card {
-  margin-bottom: 0 !important;
+  margin-bottom: 15px !important;
   transition: all 0.3s !important;
   border-radius: 4px !important;
   overflow: hidden !important;
@@ -1346,16 +1349,47 @@ export default {
 .product-spec-card-header {
   display: flex;
   align-items: center;
-  gap: 10px;
+  justify-content: space-between;
+}
+
+.product-card-header-left {
+  display: flex;
+  align-items: center;
+  flex: 1;
+}
+
+.header-name-label {
+  margin-left: 10px;
+  margin-right: 5px;
+  font-size: 13px;
+  font-weight: bold;
+  color: #606266;
+}
+
+.header-name-input {
+  width: 100px;
+}
+
+.header-name-input .el-input__inner {
+  height: 28px;
+  line-height: 28px;
+  border-radius: 4px;
+  text-align: left;
 }
 
 .product-spec-index {
   font-weight: bold;
-  flex: 1;
+  margin-left: 10px;
+}
+
+/* 左侧区域包含复选框和序号 */
+.product-spec-card-header .left-section {
+  display: flex;
+  align-items: center;
 }
 
 .product-spec-form .el-form-item {
-  margin-bottom: 10px !important;
+  margin-bottom: 5px !important;
 }
 
 /* 优化表单项样式 */
@@ -1363,10 +1397,12 @@ export default {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  line-height: 30px;
+  line-height: 24px;
   font-weight: bold;
   color: #606266;
   font-size: 13px;
+  padding-right: 10px;
+  text-align: right;
 }
 
 /* 为超长参数名称增加背景色以便区分 */
@@ -1383,31 +1419,38 @@ export default {
 }
 
 .product-spec-form .el-input {
-  width: 90%;
-  margin-right: 10px;
+  width: 95%;
+  margin-right: 0;
 }
 
 .product-spec-form .el-form-item__content {
-  line-height: 30px;
+  line-height: 24px;
+  margin-left: 120px !important;
 }
 
 /* 调整卡片内间距 */
 /* 在较小屏幕上调整布局 */
 @media screen and (min-width: 1400px) {
   .product-spec-form .el-row .el-col {
-    width: 25% !important;
+    width: 16.66% !important; /* 每行6个 */
   }
 }
 
 @media screen and (max-width: 1399px) and (min-width: 1201px) {
   .product-spec-form .el-row .el-col {
-    width: 33.33% !important;
+    width: 25% !important; /* 每行4个 */
   }
 }
 
-@media screen and (max-width: 1200px) and (min-width: 769px) {
+@media screen and (max-width: 1200px) and (min-width: 992px) {
   .product-spec-form .el-row .el-col {
-    width: 50% !important;
+    width: 33.33% !important; /* 每行3个 */
+  }
+}
+
+@media screen and (max-width: 991px) and (min-width: 769px) {
+  .product-spec-form .el-row .el-col {
+    width: 50% !important; /* 每行2个 */
   }
 }
 
@@ -1417,41 +1460,19 @@ export default {
   }
 }
 
-/* 优化卡片头部样式 */
-.el-card__header {
-  padding: 10px 15px;
-}
-
-.product-spec-card .el-checkbox {
-  margin-right: 0;
-}
-
-.product-spec-card .el-button--mini {
-  padding: 5px;
-}
-
-/* 调整卡片内间距和布局间距 */
+/* 优化卡片内间距和布局间距 */
 .product-spec-card .el-card__body {
-  padding: 5px 15px 15px;
+  padding: 5px 5px 5px;
 }
 
 .product-spec-form .el-row {
-  margin-left: -10px !important;
-  margin-right: -10px !important;
+  margin-left: -5px !important;
+  margin-right: -5px !important;
 }
 
 .product-spec-form .el-col {
-  padding-left: 10px !important;
-  padding-right: 10px !important;
-}
-
-/* 优化表单项间距 */
-.product-spec-form .el-form-item {
-  margin-bottom: 10px !important;
-}
-
-/* 更紧凑的表单行 */
-.product-spec-form .el-row .el-col {
-  margin-bottom: 5px;
+  padding-left: 2px !important;
+  padding-right: 2px !important;
 }
 </style>
+
