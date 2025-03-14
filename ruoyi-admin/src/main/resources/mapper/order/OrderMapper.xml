@@ -216,8 +216,8 @@
         ym_order_detail.store_sku as store_sku,
         ym_order.store_name as store_name,
         ym_order_detail.delivery_date as delivery_date,
-        sum(count) as order_count,
-        sum(pre_out_count) as pre_out_count
+        sum(ym_order_detail.count) as order_count,
+        sum(ym_order_detail.pre_out_count) as pre_out_count
         from ym_order_detail
         left join ym_order on ym_order.id = ym_order_detail.order_id
         <where>
