@@ -1,19 +1,27 @@
 package ${packageName}.service.impl;
 
 import java.util.List;
+
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
-#if($table.sub)
-import java.util.ArrayList;
-import com.ruoyi.common.utils.StringUtils;
-import org.springframework.transaction.annotation.Transactional;
-import ${packageName}.domain.${subClassName};
-#end
+import com.ruoyi.common.func.ServiceFunction;
+    #if($table.sub)
+    import java.util.ArrayList;
+
+    import com.ruoyi.common.utils.StringUtils;
+    import org.springframework.transaction.annotation.Transactional;
+    import ${packageName}.domain.${subClassName};
+    #end
 import ${packageName}.mapper.${ClassName}Mapper;
 import ${packageName}.domain.${ClassName};
+import ${packageName}.domain.wrapper.${ClassName}Wrapper;
 import ${packageName}.service.I${ClassName}Service;
 
 import javax.annotation.Resource;
+import java.util.List;
+import java.util.Optional;
+import com.ruoyi.common.core.service.BaseService;
+
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -23,9 +31,40 @@ import org.springframework.transaction.annotation.Transactional;
  * @date ${datetime}
  */
 @Service
-public class ${ClassName}ServiceImpl implements I${ClassName}Service {
+public class ${ClassName}ServiceImpl extends BaseService<${ClassName}Wrapper> implements I${ClassName}Service {
     @Resource
     private ${ClassName}Mapper ${className}Mapper;
+
+    @Override
+    public boolean checkCodeUnique(String code) {
+        ${ClassName} query = new ${ClassName}();
+        query.setCode(code);
+        return Optional.of(query)
+                .map(${className}Mapper::select${ClassName}List)
+                .map(List::size)
+                .orElse(0) > 0;
+    }
+
+    @Override
+    public ${ClassName}Wrapper wrapper(${ClassName} ${className}) {
+        ${ClassName}Wrapper wrapper = new ${ClassName}Wrapper(${className});
+        // todo 获取子表数据
+        return wrapper;
+    }
+
+    @Override
+    @Transactional
+    public int addRel(${ClassName}Wrapper wrapper, ServiceFunction<${ClassName}Wrapper> function) {
+        int result = function.apply(wrapper);
+        // todo 保存子表数据
+        return result;
+    }
+
+    @Override
+    @Transactional
+    public void deleteRel(Long id) {
+        // todo 删除子表数据
+    }
 
     /**
      * 查询${functionName}
@@ -34,8 +73,8 @@ public class ${ClassName}ServiceImpl implements I${ClassName}Service {
      * @return ${functionName}
      */
     @Override
-    public ${ClassName} select${ClassName}By${pkColumn.capJavaField}(${pkColumn.javaType} ${pkColumn.javaField}) {
-        return ${className}Mapper.select${ClassName}By${pkColumn.capJavaField}(${pkColumn.javaField});
+    public ${ClassName}Wrapper select${ClassName}By${pkColumn.capJavaField}(${pkColumn.javaType} ${pkColumn.javaField}) {
+        return this.wrapper(${className}Mapper.select${ClassName}By${pkColumn.capJavaField}(${pkColumn.javaField}));
     }
 
     /**
@@ -55,23 +94,24 @@ public class ${ClassName}ServiceImpl implements I${ClassName}Service {
      * @param ${className} ${functionName}
      * @return 结果
      */
-#if($table.sub)
     @Transactional
-#end
     @Override
-    public int insert${ClassName}(${ClassName} ${className}) {
-#if($table.sub)
-        int rows = ${className}Mapper.insert${ClassName}(${className});
-        insert${subClassName}(${className});
-        return rows;
-#else
-        return ${className}Mapper.insert${ClassName}(${className});
-#end
+    public int insert${ClassName}(${ClassName}Wrapper ${className}) {
+        #if($table.sub)
+            return this.addRel(${className},wrapper -> {
+                int rows = ${className}Mapper.insert${ClassName}(${className});
+                insert${subClassName}(${className});
+                return rows;
+            });
+        #else
+            ${className}.setTenantId(getTenantId());
+            return this.addRel(${className},${className}Mapper::insert${ClassName});
+        #end
     }
 
     @Transactional
     @Override
-    public int insert${ClassName}Batch(List<${ClassName}> ${className}List) {
+    public int insert${ClassName}Batch(List<${ClassName}Wrapper> ${className}List) {
         return StreamUtil.of(${className}List)
                 .mapToInt(this::insert${ClassName})
                 .sum();
@@ -83,83 +123,124 @@ public class ${ClassName}ServiceImpl implements I${ClassName}Service {
      * @param ${className} ${functionName}
      * @return 结果
      */
-#if($table.sub)
     @Transactional
-#end
     @Override
-    public int update${ClassName}(${ClassName} ${className}) {
-#if($table.sub)
-        ${className}Mapper.delete${subClassName}By${subTableFkClassName}(${className}.get${pkColumn.capJavaField}());
-        insert${subClassName}(${className});
-#end
-        return ${className}Mapper.update${ClassName}(${className});
+    public int update${ClassName}(${ClassName}Wrapper ${className}) {
+        this.deleteRel(${className}.getId());
+        #if($table.sub)
+            ${className}Mapper.delete${subClassName}By${subTableFkClassName}(${className}.get${pkColumn.capJavaField}());
+            insert${subClassName}(${className});
+        #end
+        ${className}.setVersion(${className}.getVersion() + 1);
+        return checkVersion(this.addRel(${className},${className}Mapper::update${ClassName}));
+    }
+
+    /**
+     * 修改${functionName} 不包含子表数据
+     *
+     * @param ${className} ${functionName}
+     * @return 结果
+     */
+    @Transactional
+    @Override
+    public int update${ClassName}Origin(${ClassName}Wrapper ${className}) {
+        ${className}.setVersion(${className}.getVersion() + 1);
+        return checkVersion(${className}Mapper.update${ClassName}(${className}));
     }
 
     @Transactional
     @Override
-    public int update${ClassName}Batch(List<${ClassName}> ${className}List) {
+    public int update${ClassName}Batch(List<${ClassName}Wrapper> ${className}List) {
         return StreamUtil.of(${className}List)
                 .mapToInt(this::update${ClassName})
                 .sum();
     }
 
     /**
-     * 批量删除${functionName}
+     * 批量删除${functionName} - (逻辑删除)
      *
      * @param ${pkColumn.javaField}s 需要删除的${functionName}主键
      * @return 结果
      */
-#if($table.sub)
     @Transactional
-#end
     @Override
     public int delete${ClassName}By${pkColumn.capJavaField}s(${pkColumn.javaType}[] ${pkColumn.javaField}s) {
-#if($table.sub)
-        ${className}Mapper.delete${subClassName}By${subTableFkClassName}s(${pkColumn.javaField}s);
-#end
+        for (Long ${pkColumn.javaField} : ${pkColumn.javaField}s) {
+            this.deleteRel(${pkColumn.javaField});
+        }
         return ${className}Mapper.delete${ClassName}By${pkColumn.capJavaField}s(${pkColumn.javaField}s);
     }
 
     /**
-     * 删除${functionName}信息
+     * 批量删除${functionName} - (物理删除)
+     *
+     * @param ${pkColumn.javaField}s 需要删除的${functionName}主键
+     * @return 结果
+     */
+    @Transactional
+    @Override
+    public int delete${ClassName}By${pkColumn.capJavaField}sReal(${pkColumn.javaType}[] ${pkColumn.javaField}s) {
+        #if($table.sub)
+                ${className}Mapper.delete${subClassName}By${subTableFkClassName}s(${pkColumn.javaField}s);
+        #end
+        for (Long ${pkColumn.javaField} : ${pkColumn.javaField}s) {
+            this.deleteRel(${pkColumn.javaField});
+        }
+        return ${className}Mapper.delete${ClassName}By${pkColumn.capJavaField}sReal(${pkColumn.javaField}s);
+    }
+
+    /**
+     * 删除${functionName}信息 - (逻辑删除)
      *
      * @param ${pkColumn.javaField} ${functionName}主键
      * @return 结果
      */
-#if($table.sub)
     @Transactional
-#end
     @Override
     public int delete${ClassName}By${pkColumn.capJavaField}(${pkColumn.javaType} ${pkColumn.javaField}) {
-#if($table.sub)
-        ${className}Mapper.delete${subClassName}By${subTableFkClassName}(${pkColumn.javaField});
-#end
+        this.deleteRel(${pkColumn.javaField});
         return ${className}Mapper.delete${ClassName}By${pkColumn.capJavaField}(${pkColumn.javaField});
     }
-#if($table.sub)
 
     /**
-     * 新增${subTable.functionName}信息
+     * 删除${functionName}信息 - (物理删除)
      *
-     * @param ${className} ${functionName}对象
+     * @param ${pkColumn.javaField} ${functionName}主键
+     * @return 结果
      */
-    public void insert${subClassName}(${ClassName} ${className}) {
-        List<${subClassName}> ${subclassName}List = ${className}.get${subClassName}List();
-        ${pkColumn.javaType} ${pkColumn.javaField} = ${className}.get${pkColumn.capJavaField}();
-        if (StringUtils.isNotNull(${subclassName}List)) {
-            List<${subClassName}> list = new ArrayList<${subClassName}>();
-            for (${subClassName} ${subclassName} : ${subclassName}List) {
-                ${subclassName}.set${subTableFkClassName}(${pkColumn.javaField});
-                ${subclassName}.setCreateBy(${className}.getCreateBy());
-                ${subclassName}.setCreateTime(${className}.getCreateTime());
-                ${subclassName}.setUpdateBy(${className}.getUpdateBy());
-                ${subclassName}.setUpdateTime(${className}.getUpdateTime());
-                list.add(${subclassName});
-            }
-            if (!list.isEmpty()) {
-                ${className}Mapper.batch${subClassName}(list);
+    @Transactional
+    @Override
+    public int delete${ClassName}By${pkColumn.capJavaField}Real(${pkColumn.javaType} ${pkColumn.javaField}) {
+        #if($table.sub)
+                ${className}Mapper.delete${subClassName}By${subTableFkClassName}(${pkColumn.javaField});
+        #end
+        this.deleteRel(${pkColumn.javaField});
+        return ${className}Mapper.delete${ClassName}By${pkColumn.capJavaField}Real(${pkColumn.javaField});
+    }
+    #if($table.sub)
+
+        /**
+         * 新增${subTable.functionName}信息
+         *
+         * @param ${className} ${functionName}对象
+         */
+        public void insert${subClassName}(${ClassName} ${className}) {
+            List<${subClassName}> ${subclassName}List = ${className}.get${subClassName}List();
+            ${pkColumn.javaType} ${pkColumn.javaField} = ${className}.get${pkColumn.capJavaField}();
+            if (StringUtils.isNotNull(${subclassName}List)) {
+                List<${subClassName}> list = new ArrayList<${subClassName}>();
+                for (${subClassName} ${subclassName} :${subclassName}List){
+                    ${subclassName}.set${subTableFkClassName}(${pkColumn.javaField});
+                    ${subclassName}.setCreateBy(${className}.getCreateBy());
+                    ${subclassName}.setCreateTime(${className}.getCreateTime());
+                    ${subclassName}.setUpdateBy(${className}.getUpdateBy());
+                    ${subclassName}.setUpdateTime(${className}.getUpdateTime());
+                    list.add(${subclassName});
+                }
+                if (!list.isEmpty()) {
+                        ${className}Mapper.batch${subClassName}(list);
+                }
             }
         }
-    }
-#end
+    #end
 }

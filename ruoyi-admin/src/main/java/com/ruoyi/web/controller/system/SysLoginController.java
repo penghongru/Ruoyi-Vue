@@ -21,6 +21,7 @@ import java.util.Set;
 /**
  * 登录验证
  * 参考文章:https://www.cnblogs.com/HumorChen/p/18039415
+ *
  * @author ruoyi
  */
 @Api(tags = "用户登录")
@@ -53,6 +54,7 @@ public class SysLoginController {
         ajax.put(Constants.TOKEN, token);
         return ajax;
     }
+
     @ApiOperation("微信公众号授权登录")
     @PostMapping("/wx/public/slice/login/{code}")
     public AjaxResult wxPublicSliceLogin(@ApiParam("微信网页授权码") @PathVariable("code") String code) {

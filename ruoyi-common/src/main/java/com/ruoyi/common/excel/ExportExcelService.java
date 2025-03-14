@@ -25,6 +25,33 @@ import java.util.Map;
 @Component
 public class ExportExcelService {
 
+    /**
+     * 将单元格内容转换为字符串
+     *
+     * @param cell 单元格
+     * @return 字符串内容
+     */
+    public static String convertCellValueToString(Cell cell) {
+        if (cell == null) {
+            return "";
+        }
+        switch (cell.getCellType()) {
+            case NUMERIC:   //数字
+                // 格式化科学计数法，取一位整数
+                return new DecimalFormat("0").format(cell.getNumericCellValue());
+            case STRING:    //字符串
+                return cell.getStringCellValue();
+            case BOOLEAN:   //布尔
+                return Boolean.toString(cell.getBooleanCellValue());
+            case FORMULA:   // 公式
+                return cell.getCellFormula();
+            case BLANK:     // 空值
+            case ERROR:     // 故障
+            default:
+                return "";
+        }
+    }
+
     public void exportExcelByTemplate(ExportExcelConfig config) throws IOException {
         // 加载导出excel模版
         XSSFWorkbook workbook = new XSSFWorkbook(getTemplateInputStream(config));
@@ -199,7 +226,6 @@ public class ExportExcelService {
         }
     }
 
-
     /**
      * 获取模版文件流
      *
@@ -213,33 +239,6 @@ public class ExportExcelService {
             return Files.newInputStream(Paths.get(path));
         } else {
             return FileUtils.openInputStream(ResourceUtils.getFile("classpath:template/" + config.getTemplate()));
-        }
-    }
-
-    /**
-     * 将单元格内容转换为字符串
-     *
-     * @param cell 单元格
-     * @return 字符串内容
-     */
-    public static String convertCellValueToString(Cell cell) {
-        if (cell == null) {
-            return "";
-        }
-        switch (cell.getCellType()) {
-            case NUMERIC:   //数字
-                // 格式化科学计数法，取一位整数
-                return new DecimalFormat("0").format(cell.getNumericCellValue());
-            case STRING:    //字符串
-                return cell.getStringCellValue();
-            case BOOLEAN:   //布尔
-                return Boolean.toString(cell.getBooleanCellValue());
-            case FORMULA:   // 公式
-                return cell.getCellFormula();
-            case BLANK:     // 空值
-            case ERROR:     // 故障
-            default:
-                return "";
         }
     }
 

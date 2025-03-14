@@ -1,9 +1,26 @@
 import request from '@/utils/request'
 
+// 检查${functionName}编码是否重复
+export function check${BusinessName}CodeUnique(code) {
+  return request({
+    url: '/${moduleName}/${businessName}/code/check/' + code,
+    method: 'get'
+  })
+}
+
 // 查询${functionName}列表
 export function list${BusinessName}(query) {
   return request({
     url: '/${moduleName}/${businessName}/list',
+    method: 'get',
+    params: query
+  })
+}
+
+// 查询${functionName}列表 - 包含子表数据
+export function list${BusinessName}Wrapper(query) {
+  return request({
+    url: '/${moduleName}/${businessName}/list/wrapper',
     method: 'get',
     params: query
   })
@@ -44,6 +61,15 @@ export function update${BusinessName}(data) {
   })
 }
 
+// 修改${functionName} - 不包含子表
+export function update${BusinessName}Origin(data) {
+  return request({
+    url: '/${moduleName}/${businessName}/origin',
+    method: 'put',
+    data: data
+  })
+}
+
 // 批量修改${functionName}
 export function update${BusinessName}Batch(data) {
   return request({
@@ -53,10 +79,17 @@ export function update${BusinessName}Batch(data) {
   })
 }
 
-// 删除${functionName}
+// 删除${functionName} - (逻辑删除)
 export function del${BusinessName}(${pkColumn.javaField}) {
   return request({
     url: '/${moduleName}/${businessName}/' + ${pkColumn.javaField},
+    method: 'delete'
+  })
+}
+// 删除${functionName} - (物理删除)
+export function del${BusinessName}Real(${pkColumn.javaField}) {
+  return request({
+    url: '/${moduleName}/${businessName}/real/' + ${pkColumn.javaField},
     method: 'delete'
   })
 }

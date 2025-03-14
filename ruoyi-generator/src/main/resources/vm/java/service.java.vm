@@ -1,26 +1,55 @@
 package ${packageName}.service;
 
 import java.util.List;
+
+import com.ruoyi.common.func.ServiceFunction;
 import ${packageName}.domain.${ClassName};
+import ${packageName}.domain.wrapper.${ClassName}Wrapper;
 
 /**
  * ${functionName}Service接口
- * 
+ *
  * @author ${author}
  * @date ${datetime}
  */
 public interface I${ClassName}Service {
+
+    /**
+     * 检查编码是否重复
+     * @return
+     */
+     boolean checkCodeUnique(String code);
+    /**
+     * 获取${functionName}包装数据
+     * @return
+     */
+     ${ClassName}Wrapper wrapper(${ClassName} ${className});
+
+    /**
+    * 保存子表数据
+    * @param wrapper
+    * @param function
+    * @return
+      */
+    int addRel(${ClassName}Wrapper wrapper, ServiceFunction<${ClassName}Wrapper> function);
+
+    /**
+    *  删除子表数据
+    * @param id
+    */
+    void deleteRel(Long id);
+
     /**
      * 查询${functionName}
-     * 
+     *
      * @param ${pkColumn.javaField} ${functionName}主键
      * @return ${functionName}
      */
-    ${ClassName} select${ClassName}By${pkColumn.capJavaField}(${pkColumn.javaType} ${pkColumn.javaField});
+     ${ClassName}Wrapper select${ClassName}By${pkColumn.capJavaField}(${pkColumn.javaType} ${pkColumn.javaField});
 
     /**
      * 查询${functionName}列表
-     * 
+     *
      * @param ${className} ${functionName}
      * @return ${functionName}集合
      */
@@ -28,11 +57,11 @@ public interface I${ClassName}Service {
 
     /**
      * 新增${functionName}
-     * 
+     *
      * @param ${className} ${functionName}
      * @return 结果
      */
-    int insert${ClassName}(${ClassName} ${className});
+    int insert${ClassName}(${ClassName}Wrapper ${className});
 
     /**
      * 批量新增${functionName}
@@ -40,37 +69,61 @@ public interface I${ClassName}Service {
      * @param ${className}List ${functionName}集合
      * @return 结果
      */
-    int insert${ClassName}Batch(List<${ClassName}> ${className}List);
+    int insert${ClassName}Batch(List<${ClassName}Wrapper> ${className}List);
 
     /**
      * 修改${functionName}
-     * 
+     *
      * @param ${className} ${functionName}
      * @return 结果
      */
-    int update${ClassName}(${ClassName} ${className});
+    int update${ClassName}(${ClassName}Wrapper ${className});
+
+    /**
+     * 修改${functionName} 不包含子表数据
+     *
+     * @param ${className} ${functionName}
+     * @return 结果
+     */
+    int update${ClassName}Origin(${ClassName}Wrapper ${className});
 
     /**
      * 批量修改${functionName}
-     * 
+     *
      * @param ${className}List ${functionName}集合
      * @return 结果
      */
-    int update${ClassName}Batch(List<${ClassName}> ${className}List);
+    int update${ClassName}Batch(List<${ClassName}Wrapper> ${className}List);
 
     /**
-     * 批量删除${functionName}
-     * 
+     * 批量删除${functionName} - (逻辑删除)
+     *
      * @param ${pkColumn.javaField}s 需要删除的${functionName}主键集合
      * @return 结果
      */
     int delete${ClassName}By${pkColumn.capJavaField}s(${pkColumn.javaType}[] ${pkColumn.javaField}s);
 
     /**
-     * 删除${functionName}信息
-     * 
+     * 批量删除${functionName} - (物理删除)
+     *
+     * @param ${pkColumn.javaField}s 需要删除的${functionName}主键集合
+     * @return 结果
+     */
+    int delete${ClassName}By${pkColumn.capJavaField}sReal(${pkColumn.javaType}[] ${pkColumn.javaField}s);
+
+    /**
+     * 删除${functionName}信息 - (逻辑删除)
+     *
      * @param ${pkColumn.javaField} ${functionName}主键
      * @return 结果
      */
     int delete${ClassName}By${pkColumn.capJavaField}(${pkColumn.javaType} ${pkColumn.javaField});
+
+    /**
+     * 删除${functionName}信息 - (物理删除)
+     *
+     * @param ${pkColumn.javaField} ${functionName}主键
+     * @return 结果
+     */
+    int delete${ClassName}By${pkColumn.capJavaField}Real(${pkColumn.javaType} ${pkColumn.javaField});
 }
