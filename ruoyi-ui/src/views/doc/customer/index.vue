@@ -50,21 +50,14 @@
         />
       </el-form-item>
       <el-form-item label="交易状态" prop="dealStatus">
-        <el-row :gutter="20">
-          <el-col :span="16">
-            <el-select v-model="queryParams.dealStatus" placeholder="请选择交易状态" clearable>
-              <el-option
-                v-for="dict in dict.type.cw_customer_deal_status"
-                :key="dict.value"
-                :label="dict.label"
-                :value="dict.value"
-              />
-            </el-select>
-          </el-col>
-          <el-col :span="8">
-            <dict-data-edit :dict-id="11"/>
-          </el-col>
-        </el-row>
+        <el-select v-model="queryParams.dealStatus" placeholder="请选择交易状态" clearable>
+          <el-option
+            v-for="dict in dict.type.cw_customer_deal_status"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -134,14 +127,29 @@
       <el-table-column label="单号" align="center" prop="orderNo"/>
       <el-table-column label="交易状态" align="center" prop="dealStatus">
         <template slot-scope="scope">
-          <dict-tag :options="dict.type.cw_customer_deal_status" :value="scope.row.dealStatus"/>
+          <!-- 根据状态文本设置标签样式 -->
+          <el-tag v-if="scope.row.dealStatus === '已成交'" type="success">
+            {{ scope.row.dealStatus }}
+          </el-tag>
+          <el-tag v-else-if="scope.row.dealStatus === '未成交'" type="warning">
+            {{ scope.row.dealStatus }}
+          </el-tag>
+          <el-tag v-else-if="scope.row.dealStatus === '跟进中'" type="warning">
+            {{ scope.row.dealStatus }}
+          </el-tag>
+          <el-tag v-else-if="scope.row.dealStatus === '重点客户'" type="danger">
+            {{ scope.row.dealStatus }}
+          </el-tag>
+          <el-tag v-else type="info">
+            {{ scope.row.dealStatus }}
+          </el-tag>
         </template>
       </el-table-column>
       <el-table-column label="备注" align="center" prop="remark"/>
       <el-table-column label="操作" align="center" width="280">
         <template slot-scope="scope">
           <el-dropdown trigger="click" @command="(command) => handleRecordOperation(command, scope.row)">
-            <el-button type="primary" size="mini">
+            <el-button type="primary" plain size="mini" icon="el-icon-notebook-1">
               客户记录<i class="el-icon-arrow-down el-icon--right"></i>
             </el-button>
             <el-dropdown-menu slot="dropdown">
@@ -368,21 +376,14 @@
           </el-col>
           <el-col :span="6">
             <el-form-item label="交易状态" prop="dealStatus">
-              <el-row :gutter="20">
-                <el-col :span="12">
-                  <el-select v-model="form.dealStatus" placeholder="请选择交易状态">
-                    <el-option
-                      v-for="dict in dict.type.cw_customer_deal_status"
-                      :key="dict.value"
-                      :label="dict.label"
-                      :value="dict.value"
-                    ></el-option>
-                  </el-select>
-                </el-col>
-                <el-col :span="8">
-                  <dict-data-edit :dict-id="11"/>
-                </el-col>
-              </el-row>
+              <el-select v-model="form.dealStatus" placeholder="请选择交易状态">
+                <el-option
+                  v-for="dict in dict.type.cw_customer_deal_status"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="24">
@@ -861,6 +862,41 @@ export default {
           }
         }
       });
+    },
+    // 获取交易状态对应的标签类型
+    getDealStatusType(status) {
+      // 添加调试日志
+      console.log("当前状态值:", status, "类型:", typeof status);
+
+      // 确保状态值是字符串类型
+      const statusStr = String(status);
+
+      // 根据不同状态返回不同的标签类型
+      switch (statusStr) {
+        case '0':
+          return 'info';     // 灰色
+        case '1':
+          return 'warning';  // 黄色 - 未成交
+        case '2':
+          return 'success';  // 绿色 - 已成交
+        case '3':
+          return 'warning';  // 黄色 - 未成交
+        case '4':
+          return 'danger';   // 红色
+        default:
+          console.log("未匹配到状态:", statusStr);
+          return 'info';     // 默认灰色
+      }
+    },
+    // 获取交易状态文本
+    getDealStatusText(status) {
+      if (this.dict.type.cw_customer_deal_status) {
+        const found = this.dict.type.cw_customer_deal_status.find(dict => dict.value === status);
+        if (found) {
+          return found.label;
+        }
+      }
+      return status;
     }
   }
 };
