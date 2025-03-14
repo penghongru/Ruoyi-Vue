@@ -1,0 +1,6 @@
+货架厂服务器的
+服务器地址47.94.82.44
+root密码：caiyunhuojia@2024
+宝塔面板地址: https://47.94.82.44:14177/c4d55916
+username: fbfrheqx
+password: f7f948f9
