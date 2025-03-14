@@ -160,40 +160,53 @@
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="规格模版">
-              <div>
-                <draggable v-model="specModals" :options="{animation: 150, ghostClass: 'ghost'}" handle=".el-tag"
-                           @end="specChange">
-                  <el-tag
-                    :key="tag"
-                    v-for="tag in specModals"
-                    closable
-                    :disable-transitions="false"
-                    @close="handleClose(tag)">
-                    <i class="el-icon-d-caret drag-handle"></i> {{ tag }}
-                  </el-tag>
-                </draggable>
-                <el-input
-                  class="input-new-tag"
-                  v-if="modelEditVisible"
-                  v-model="modelInputValue"
-                  ref="saveTagInput"
-                  size="small"
-                  @keyup.enter.native="handleInputConfirm"
-                  @blur="handleInputConfirm"
-                >
-                </el-input>
-                <el-button v-else class="button-new-tag" size="small" @click="showInput">添加参数</el-button>
-              </div>
+            <el-form-item label="备注" prop="remark">
+              <el-input v-model="form.remark" type="textarea" placeholder="请输入内容"/>
             </el-form-item>
           </el-col>
-          <el-col :span="24">
-            <el-form-item label="运算公式" prop="operationFormula">
-              <div class="formula-container">
-                <div v-if="formulaList.length > 0">
+        </el-row>
+        <el-tabs v-model="activeTab" type="border-card" style="margin-top: 20px"
+                 @tab-click="tab => handleTabChange(tab.name)">
+          <el-tab-pane label="规格模板" name="specModal" class="compact-tab-pane">
+            <div>
+              <draggable v-model="specModals" :options="{animation: 150, ghostClass: 'ghost'}" handle=".el-tag"
+                         @end="specChange">
+                <el-tag
+                  :key="tag"
+                  v-for="tag in specModals"
+                  closable
+                  :disable-transitions="false"
+                  @close="handleClose(tag)">
+                  <i class="el-icon-d-caret drag-handle"></i> {{ tag }}
+                </el-tag>
+              </draggable>
+              <el-input
+                class="input-new-tag"
+                v-if="modelEditVisible"
+                v-model="modelInputValue"
+                ref="saveTagInput"
+                size="small"
+                @keyup.enter.native="handleInputConfirm"
+                @blur="handleInputConfirm"
+              >
+              </el-input>
+              <el-button v-else class="button-new-tag" size="small" @click="showInput">添加参数</el-button>
+            </div>
+            <div v-if="specModals.length === 0" class="empty-placeholder">
+              <el-empty description="暂无规格参数，请点击添加参数按钮开始创建"></el-empty>
+            </div>
+          </el-tab-pane>
+
+          <el-tab-pane label="运算公式" name="formula" class="compact-tab-pane">
+            <div class="formula-container">
+              <div v-if="formulaList.length > 0">
+                <draggable v-model="formulaList"
+                           :options="{animation: 150, ghostClass: 'sortable-ghost', handle: '.drag-formula-handle'}"
+                           class="formula-draggable-container" @start="formulaDragging = true" @end="formulaChange">
                   <el-card v-for="(formula, index) in formulaList" :key="index" class="formula-item" shadow="hover"
                            ref="formulaCards">
                     <div class="formula-item-header">
+                      <i class="el-icon-rank drag-formula-handle"></i>
                       <span v-if="formula.name" class="formula-title">
                         <span class="result-param-name">{{ formula.name }}</span> 运算公式
                       </span>
@@ -249,51 +262,50 @@
                       <el-input v-model="formula.description" placeholder="请输入公式说明"></el-input>
                     </el-form-item>
                   </el-card>
-                </div>
-                <div class="formula-tip-container">
-                  <el-alert
-                    title="请按照数据运算的依赖关系依次添加运算公式"
-                    type="warning"
-                    :closable="false"
-                    show-icon
-                    class="formula-tip">
-                  </el-alert>
-                  <el-button type="primary" icon="el-icon-plus" @click="addFormula">添加运算公式</el-button>
-                </div>
+                </draggable>
               </div>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="备注" prop="remark">
-              <el-input v-model="form.remark" type="textarea" placeholder="请输入内容"/>
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-divider content-position="center">现货产品</el-divider>
-        <el-row :gutter="10" class="mb8">
-          <el-col :span="1.5">
-            <el-button type="primary" icon="el-icon-plus" size="mini" @click="handleAddProductSpec">添加</el-button>
-          </el-col>
-          <el-col :span="1.5">
-            <el-button type="danger" icon="el-icon-delete" size="mini" @click="handleDeleteProductSpec">删除</el-button>
-          </el-col>
-        </el-row>
-        <el-table :data="productSpecList" :row-class-name="rowProductSpecIndex" @selection-change="handleProductSpecSelectionChange" ref="productSpec">
-          <el-table-column type="selection" width="50" align="center" :key="Math.random()"/>
-          <el-table-column label="序号" align="center" prop="index" width="50" :key="Math.random()"/>
-          <el-table-column label="名称" prop="name" width="150" :key="Math.random()">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.name" placeholder="请输入名称"/>
-            </template>
-          </el-table-column>
-          <template v-for="(model, modelIndex) in specModals">
-            <el-table-column :label="model" width="150" :key="modelIndex + '-' + model">
-              <template slot-scope="scope">
-                <el-input v-model="scope.row.settleList[model]" placeholder="请输入参数"/>
+              <div class="formula-tip-container">
+                <el-alert
+                  title="请按照数据运算的依赖关系依次添加运算公式"
+                  type="warning"
+                  :closable="false"
+                  show-icon
+                  class="formula-tip">
+                </el-alert>
+                <el-button type="primary" icon="el-icon-plus" @click="addFormula">添加运算公式</el-button>
+              </div>
+            </div>
+          </el-tab-pane>
+
+          <el-tab-pane label="现货产品" name="productSpec" class="compact-tab-pane">
+            <el-row :gutter="10" class="mb8">
+              <el-col :span="1.5">
+                <el-button type="primary" icon="el-icon-plus" size="mini" @click="handleAddProductSpec">添加</el-button>
+              </el-col>
+              <el-col :span="1.5">
+                <el-button type="danger" icon="el-icon-delete" size="mini" @click="handleDeleteProductSpec">删除
+                </el-button>
+              </el-col>
+            </el-row>
+            <el-table :data="productSpecList" :row-class-name="rowProductSpecIndex"
+                      @selection-change="handleProductSpecSelectionChange" ref="productSpec">
+              <el-table-column type="selection" width="50" align="center" :key="Math.random()"/>
+              <el-table-column label="序号" align="center" prop="index" width="50" :key="Math.random()"/>
+              <el-table-column label="名称" prop="name" width="150" :key="Math.random()">
+                <template slot-scope="scope">
+                  <el-input v-model="scope.row.name" placeholder="请输入名称"/>
+                </template>
+              </el-table-column>
+              <template v-for="(model, modelIndex) in specModals">
+                <el-table-column :label="model" width="150" :key="modelIndex + '-' + model">
+                  <template slot-scope="scope">
+                    <el-input v-model="scope.row.settleList[model]" placeholder="请输入参数"/>
+                  </template>
+                </el-table-column>
               </template>
-            </el-table-column>
-          </template>
-        </el-table>
+            </el-table>
+          </el-tab-pane>
+        </el-tabs>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
@@ -369,7 +381,9 @@ export default {
       },
       formulaList: [],
       cursorPositions: {}, // 存储每个公式的光标位置
-      randomColors: {} // 存储随机颜色
+      randomColors: {}, // 存储随机颜色
+      formulaDragging: false, // 公式拖拽状态
+      activeTab: 'specModal' // 默认激活的标签页
     };
   },
   created() {
@@ -769,6 +783,41 @@ export default {
         this.cursorPositions[formulaIndex] = input.$refs.textarea.selectionStart;
       }
     },
+    // 公式拖拽后更新状态
+    formulaChange() {
+      this.$forceUpdate();
+      this.formulaDragging = false;
+      console.log('公式顺序已更新');
+    },
+    // 切换标签页
+    handleTabChange(tab) {
+      console.log('切换到标签页:', tab);
+      // 如果切换到现货产品标签页并且是新增表单，自动检查是否需要添加一行
+      if (tab === 'productSpec' && this.productSpecList.length === 0) {
+        this.handleAddProductSpec();
+      }
+
+      // 如果切换到规格模板标签页，检查是否有公式使用了已被删除的参数
+      if (tab === 'specModal' && this.formulaList.length > 0) {
+        this.checkFormulasForDeletedParams();
+      }
+    },
+
+    // 检查公式中是否使用了已删除的参数
+    checkFormulasForDeletedParams() {
+      const availableParams = new Set(this.specModals);
+      let hasWarning = false;
+
+      this.formulaList.forEach((formula, index) => {
+        if (formula.name && !availableParams.has(formula.name)) {
+          if (!hasWarning) {
+            this.$message.warning(`有公式使用了已删除的参数，请检查公式设置`);
+            hasWarning = true;
+          }
+          console.warn(`公式 ${index + 1} 的结果参数 "${formula.name}" 已不存在于规格模板中`);
+        }
+      });
+    },
     insertResultParam(formula, param) {
       // 直接设置结果参数
       formula.name = param;
@@ -1076,5 +1125,121 @@ export default {
 
 .formula-tip .el-alert__icon {
   font-size: 16px;
+}
+
+.formula-draggable-container {
+  width: 100%;
+}
+
+.drag-formula-handle {
+  cursor: move;
+  color: #909399;
+  margin-right: 10px;
+  font-size: 16px;
+  transition: all 0.3s;
+}
+
+.drag-formula-handle:hover {
+  color: #409EFF;
+  transform: scale(1.2);
+}
+
+.formula-item {
+  margin-bottom: 15px;
+  transition: all 0.3s;
+  border: 1px solid transparent;
+}
+
+.formula-item:hover {
+  border-color: #d1e9ff;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+}
+
+.sortable-ghost {
+  opacity: 0.6;
+  background-color: #e6f1fc !important;
+  border: 1px dashed #409EFF;
+}
+
+.sortable-drag {
+  background-color: #ffffff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  z-index: 100;
+}
+
+/* 标签页样式优化 */
+.el-tabs--border-card {
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+  border: 1px solid #EBEEF5;
+}
+
+.el-tabs__header {
+  background-color: #F5F7FA;
+  border-bottom: 1px solid #E4E7ED;
+}
+
+.el-tabs__item {
+  height: 40px;
+  line-height: 40px;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.3s;
+}
+
+.el-tabs__item.is-active {
+  color: #409EFF;
+  background-color: #fff;
+  border-right: 1px solid #DCDFE6;
+  border-left: 1px solid #DCDFE6;
+}
+
+.el-tabs__item:hover {
+  color: #409EFF;
+}
+
+.el-tab-pane {
+  padding: 20px;
+  min-height: auto;
+  max-height: 600px;
+  overflow-y: auto;
+}
+
+/* 规格模板标签页样式优化 */
+.el-tabs__item[aria-controls="pane-specModal"] {
+  /* 规格模板标签样式 */
+}
+
+.el-tabs__content .el-tab-pane[id="pane-specModal"] {
+  display: flex;
+  flex-direction: column;
+}
+
+.el-tabs__content .el-tab-pane[id="pane-specModal"] > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+/* 紧凑型标签页样式 */
+.compact-tab-pane {
+  padding: 15px !important;
+}
+
+.empty-placeholder {
+  margin-top: 20px;
+  text-align: center;
+}
+
+/* 优化标签页整体布局，减少不必要的空间 */
+.el-tabs--border-card > .el-tabs__content {
+  padding: 0;
+}
+
+/* 确保现货产品表格合适的尺寸 */
+.el-tabs__content .el-tab-pane[id="pane-productSpec"] {
+  max-height: 500px;
+  overflow-y: auto;
 }
 </style>
