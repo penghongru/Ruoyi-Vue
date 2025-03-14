@@ -959,23 +959,61 @@ export default {
 
 .formula-item {
   margin-bottom: 15px;
+  transition: all 0.3s;
+  border: 1px solid #EBEEF5;
   border-radius: 4px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+}
+
+.formula-item:hover {
+  border-color: #d1e9ff;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+}
+
+/* 增强公式卡片内部区分度 */
+.formula-item .el-form-item {
+  margin-bottom: 15px !important;
+  padding: 10px;
+  background-color: #f9f9f9;
+  border-radius: 4px;
+  border-left: 3px solid #409EFF;
+}
+
+.formula-item .el-form-item:last-child {
+  border-left-color: #67C23A;
+  background-color: #f0f9eb;
+}
+
+.formula-item .el-form-item:nth-child(2) {
+  border-left-color: #E6A23C;
+  background-color: #fdf6ec;
+}
+
+.formula-item .el-form-item__label {
+  font-weight: bold;
+  color: #303133;
 }
 
 .formula-item-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 15px;
+  margin-bottom: 20px;
+  padding: 10px 15px;
+  background-color: #ecf5ff;
+  border-bottom: 1px solid #d1e9ff;
+  border-radius: 4px 4px 0 0;
 }
 
 .formula-editor {
   width: 100%;
-  margin-bottom: 10px;
+  margin-bottom: 15px;
 }
 
 .formula-params {
   margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed #DCDFE6;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -984,6 +1022,7 @@ export default {
 .param-label {
   margin-right: 10px;
   font-weight: bold;
+  color: #606266;
 }
 
 .clickable-param {
@@ -1060,8 +1099,21 @@ export default {
 }
 
 .ghost {
-  opacity: 0.5;
-  background: #c8ebfb;
+  opacity: 0.6;
+  background-color: #e6f1fc !important;
+  border: 1px dashed #409EFF;
+}
+
+.sortable-ghost {
+  opacity: 0.6;
+  background-color: #e6f1fc !important;
+  border: 1px dashed #409EFF;
+}
+
+.sortable-drag {
+  background-color: #ffffff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  z-index: 100;
 }
 
 .spec-template-container {
@@ -1150,15 +1202,6 @@ export default {
   transform: translateY(-1px);
 }
 
-.el-divider--horizontal {
-  margin: 16px 0;
-}
-
-.el-table {
-  width: 100%;
-  table-layout: fixed;
-}
-
 .formula-tip-container {
   display: flex;
   align-items: center;
@@ -1188,37 +1231,18 @@ export default {
 .drag-formula-handle {
   cursor: move;
   color: #909399;
-  margin-right: 10px;
+  margin-right: 15px;
   font-size: 16px;
   transition: all 0.3s;
+  background-color: rgba(255, 255, 255, 0.5);
+  padding: 5px;
+  border-radius: 3px;
 }
 
 .drag-formula-handle:hover {
   color: #409EFF;
   transform: scale(1.2);
-}
-
-.formula-item {
-  margin-bottom: 15px;
-  transition: all 0.3s;
-  border: 1px solid transparent;
-}
-
-.formula-item:hover {
-  border-color: #d1e9ff;
-  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
-}
-
-.sortable-ghost {
-  opacity: 0.6;
-  background-color: #e6f1fc !important;
-  border: 1px dashed #409EFF;
-}
-
-.sortable-drag {
-  background-color: #ffffff;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  z-index: 100;
+  background-color: rgba(255, 255, 255, 0.8);
 }
 
 /* 标签页样式优化 */
