@@ -138,57 +138,49 @@
         </template>
       </el-table-column>
       <el-table-column label="备注" align="center" prop="remark"/>
-      <el-table-column label="操作" align="center" width="250">
+      <el-table-column label="操作" align="center" width="280">
         <template slot-scope="scope">
-          <el-row :gutter="20">
-            <el-col :span="8">
-              <el-button
-                size="mini"
-                type="text"
-                icon="el-icon-edit"
-                @click="displayCustomerFollow(scope.row.id)"
-              >跟进记录
-              </el-button>
-            </el-col>
-            <el-col :span="8">
-              <el-button
-                size="mini"
-                type="text"
-                icon="el-icon-edit"
-                @click="displayCustomerAfter(scope.row.id)"
-              >售后记录
-              </el-button>
-            </el-col>
-            <el-col :span="8">
-              <el-button
-                size="mini"
-                type="text"
-                icon="el-icon-edit"
-                @click="displayCustomerRefund(scope.row.id)"
-              >回访记录
-              </el-button>
-            </el-col>
-            <el-col :span="8">
-              <el-button
-                size="mini"
-                type="text"
-                icon="el-icon-edit"
-                @click="handleUpdate(scope.row)"
-                v-hasPermi="['business:customer:edit']"
-              >修改
-              </el-button>
-            </el-col>
-            <el-col :span="8">
-              <el-button
-                size="mini"
-                type="text"
-                icon="el-icon-delete"
-                @click="handleDelete(scope.row)"
-                v-hasPermi="['business:customer:remove']"
-              >删除
-              </el-button>
-            </el-col>
-          </el-row>
+          <el-dropdown trigger="click" @command="(command) => handleRecordOperation(command, scope.row)">
+            <el-button type="primary" size="mini">
+              客户记录<i class="el-icon-arrow-down el-icon--right"></i>
+            </el-button>
+            <el-dropdown-menu slot="dropdown">
+              <el-dropdown-item command="showFollow">
+                <i class="el-icon-document"></i> 查看跟进记录
+                <el-badge :value="scope.row.followCount || 0" :hidden="!scope.row.followCount" class="record-badge"
+                          type="primary"/>
+              </el-dropdown-item>
+              <el-dropdown-item command="showAfter">
+                <i class="el-icon-service"></i> 查看售后记录
+                <el-badge :value="scope.row.afterCount || 0" :hidden="!scope.row.afterCount" class="record-badge"
+                          type="success"/>
+              </el-dropdown-item>
+              <el-dropdown-item command="showRefund">
+                <i class="el-icon-phone-outline"></i> 查看回访记录
+                <el-badge :value="scope.row.refundCount || 0" :hidden="!scope.row.refundCount" class="record-badge"
+                          type="warning"/>
+              </el-dropdown-item>
+              <el-dropdown-item command="addRecord" divided>
+                <i class="el-icon-plus"></i> 添加记录
+              </el-dropdown-item>
+            </el-dropdown-menu>
+          </el-dropdown>
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-edit"
+            @click="handleUpdate(scope.row)"
+            v-hasPermi="['business:customer:edit']"
+          >修改
+          </el-button>
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-delete"
+            @click="handleDelete(scope.row)"
+            v-hasPermi="['business:customer:remove']"
+          >删除
+          </el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -207,6 +199,131 @@
       :limit.sync="queryParams.pageSize"
       @pagination="getList"
     />
+
+    <!-- 快速添加记录对话框 -->
+    <el-dialog :title="'为 ' + quickRecordForm.customerName + ' 添加记录'" :visible.sync="quickRecordDialogVisible"
+               width="60vw" append-to-body>
+      <el-tabs v-model="activeRecordTab" type="card">
+        <el-tab-pane label="跟进记录" name="follow">
+          <el-form ref="quickFollowForm" :model="quickRecordForm.follow" :rules="quickRecordRules" label-width="100px">
+            <el-form-item label="跟进时间" prop="followDate">
+              <el-date-picker clearable
+                              v-model="quickRecordForm.follow.followDate"
+                              type="date"
+                              value-format="yyyy-MM-dd"
+                              placeholder="请选择跟进时间">
+              </el-date-picker>
+            </el-form-item>
+            <el-form-item label="标题" prop="title">
+              <el-input v-model="quickRecordForm.follow.title" placeholder="请输入标题"/>
+            </el-form-item>
+            <el-form-item label="跟进内容" prop="content">
+              <editor v-model="quickRecordForm.follow.content" :min-height="192"
+                      :options="{theme: 'snow', placeholder: '请输入跟进内容...'}"/>
+            </el-form-item>
+            <el-form-item label="负责人" prop="chargeId">
+              <div @click="selectUser(quickRecordForm.follow)">
+                <el-input v-model="quickRecordForm.follow.chargeName" placeholder="请选择负责人" readonly>
+                  <el-button slot="append" icon="el-icon-user"></el-button>
+                </el-input>
+              </div>
+            </el-form-item>
+            <el-form-item label="状态" prop="status">
+              <el-select v-model="quickRecordForm.follow.status" placeholder="请选择状态">
+                <el-option
+                  v-for="dict in dict.type.cw_customer_follow_status"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                >
+                  <span :style="{color: getStatusColor('follow', dict.value)}">{{ dict.label }}</span>
+                </el-option>
+              </el-select>
+            </el-form-item>
+          </el-form>
+        </el-tab-pane>
+        <el-tab-pane label="售后记录" name="after">
+          <el-form ref="quickAfterForm" :model="quickRecordForm.after" :rules="quickRecordRules" label-width="100px">
+            <el-form-item label="售后时间" prop="afterDate">
+              <el-date-picker clearable
+                              v-model="quickRecordForm.after.afterDate"
+                              type="date"
+                              value-format="yyyy-MM-dd"
+                              placeholder="请选择售后时间">
+              </el-date-picker>
+            </el-form-item>
+            <el-form-item label="标题" prop="title">
+              <el-input v-model="quickRecordForm.after.title" placeholder="请输入标题"/>
+            </el-form-item>
+            <el-form-item label="售后内容" prop="content">
+              <editor v-model="quickRecordForm.after.content" :min-height="192"
+                      :options="{theme: 'snow', placeholder: '请输入售后内容...'}"/>
+            </el-form-item>
+            <el-form-item label="负责人" prop="chargeId">
+              <div @click="selectUser(quickRecordForm.after)">
+                <el-input v-model="quickRecordForm.after.chargeName" placeholder="请选择负责人" readonly>
+                  <el-button slot="append" icon="el-icon-user"></el-button>
+                </el-input>
+              </div>
+            </el-form-item>
+            <el-form-item label="状态" prop="status">
+              <el-select v-model="quickRecordForm.after.status" placeholder="请选择状态">
+                <el-option
+                  v-for="dict in dict.type.cw_customer_after_status"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                >
+                  <span :style="{color: getStatusColor('after', dict.value)}">{{ dict.label }}</span>
+                </el-option>
+              </el-select>
+            </el-form-item>
+          </el-form>
+        </el-tab-pane>
+        <el-tab-pane label="回访记录" name="refund">
+          <el-form ref="quickRefundForm" :model="quickRecordForm.refund" :rules="quickRecordRules" label-width="100px">
+            <el-form-item label="回访时间" prop="refundDate">
+              <el-date-picker clearable
+                              v-model="quickRecordForm.refund.refundDate"
+                              type="date"
+                              value-format="yyyy-MM-dd"
+                              placeholder="请选择回访时间">
+              </el-date-picker>
+            </el-form-item>
+            <el-form-item label="标题" prop="title">
+              <el-input v-model="quickRecordForm.refund.title" placeholder="请输入标题"/>
+            </el-form-item>
+            <el-form-item label="回访内容" prop="content">
+              <editor v-model="quickRecordForm.refund.content" :min-height="192"
+                      :options="{theme: 'snow', placeholder: '请输入回访内容...'}"/>
+            </el-form-item>
+            <el-form-item label="负责人" prop="chargeId">
+              <div @click="selectUser(quickRecordForm.refund)">
+                <el-input v-model="quickRecordForm.refund.chargeName" placeholder="请选择负责人" readonly>
+                  <el-button slot="append" icon="el-icon-user"></el-button>
+                </el-input>
+              </div>
+            </el-form-item>
+            <el-form-item label="状态" prop="status">
+              <el-select v-model="quickRecordForm.refund.status" placeholder="请选择状态">
+                <el-option
+                  v-for="dict in dict.type.cw_customer_refund_status"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                >
+                  <span :style="{color: getStatusColor('refund', dict.value)}">{{ dict.label }}</span>
+                </el-option>
+              </el-select>
+            </el-form-item>
+          </el-form>
+        </el-tab-pane>
+      </el-tabs>
+      <div slot="footer" class="dialog-footer">
+        <el-button type="primary" @click="submitQuickRecord">确 定</el-button>
+        <el-button @click="quickRecordDialogVisible = false">取 消</el-button>
+      </div>
+    </el-dialog>
 
     <!-- 添加或修改客户对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
@@ -281,25 +398,38 @@
       </div>
     </el-dialog>
     <product-single-select ref="productSelector"/>
-    <customer_after_display ref="customerAfterDisplay"/>
-    <customer_follow_display ref="customerFollowDisplay"/>
-    <customer_refund_display ref="customerRefundDisplay"/>
+    <customer-after-display ref="customerAfterDisplay"/>
+    <customer-follow-display ref="customerFollowDisplay"/>
+    <customer-refund-display ref="customerRefundDisplay"/>
+    <user-single-select ref="userSelector"/>
   </div>
 </template>
 
 <script>
-import {addCustomer, delCustomer, getCustomer, listCustomer, updateCustomer} from "@/api/doc/customer";
+import {listCustomer, getCustomer, delCustomer, addCustomer, updateCustomer, exportCustomer} from "@/api/doc/customer";
+import {addCustomer_follow as addFollow} from "@/api/doc/customer_follow";
+import {addCustomer_after as addAfter} from "@/api/doc/customer_after";
+import {addCustomer_refund as addRefund} from "@/api/doc/customer_refund";
+import customerFollowDisplay from '@/views/doc/customer_follow/customer_follow_display';
+import customerAfterDisplay from '@/views/doc/customer_after/customer_after_display';
+import customerRefundDisplay from '@/views/doc/customer_refund/customer_refund_display';
+import {parseTime} from '@/utils/ruoyi';
 import DictDataEdit from "@/views/system/dict/dict-data-edit.vue";
 import UserSingleSelect from "@/views/system/user/user-single-select.vue";
 import ProductSingleSelect from "@/views/doc/product/product-single-select.vue";
-import Customer_follow from "@/views/doc/customer_follow/index.vue";
-import Customer_after_display from "@/views/doc/customer_after/customer_after_display.vue";
-import Customer_follow_display from "@/views/doc/customer_follow/customer_follow_display.vue";
-import Customer_refund_display from "@/views/doc/customer_refund/customer_refund_display.vue";
+import Editor from "@/components/Editor";
 
 export default {
   name: "Customer",
-  components: {Customer_refund_display, Customer_follow_display, Customer_after_display, Customer_follow, ProductSingleSelect, UserSingleSelect, DictDataEdit},
+  components: {
+    ProductSingleSelect,
+    customerFollowDisplay,
+    customerAfterDisplay,
+    customerRefundDisplay,
+    UserSingleSelect,
+    DictDataEdit,
+    Editor
+  },
   props: {
     // 数量限制
     singleSelect: {
@@ -311,7 +441,7 @@ export default {
       default: false,
     },
   },
-  dicts: ['cw_customer_deal_status'],
+  dicts: ['cw_customer_deal_status', 'cw_customer_follow_status', 'cw_customer_after_status', 'cw_customer_refund_status'],
   data() {
     return {
       selection: [],
@@ -351,11 +481,44 @@ export default {
       // 表单参数
       form: {},
       // 表单校验
-      rules: {}
+      rules: {},
+      // 快速添加记录相关
+      quickRecordDialogVisible: false,
+      activeRecordTab: 'follow',
+      quickRecordForm: {
+        customerName: '',
+        follow: {
+          followDate: '',
+          title: '',
+          content: '',
+          status: '',
+          chargeId: null,
+          chargeName: ''
+        },
+        after: {
+          afterDate: '',
+          title: '',
+          content: '',
+          status: '',
+          chargeId: null,
+          chargeName: ''
+        },
+        refund: {
+          refundDate: '',
+          title: '',
+          content: '',
+          status: '',
+          chargeId: null,
+          chargeName: ''
+        },
+      },
+      quickRecordRules: {},
+      currentCustomerId: null
     };
   },
   created() {
     this.getList();
+    this.initQuickRecordRules();
   },
   methods: {
     displayCustomerRefund(customerId) {
@@ -371,6 +534,13 @@ export default {
       this.$refs.productSelector.startSelect(res => {
         data.productId = res.id;
         data.productName = res.name;
+      })
+    },
+    // 选择负责人
+    selectUser(data) {
+      this.$refs.userSelector.startSelectUser(res => {
+        data.chargeId = res.userId;
+        data.chargeName = res.nickName;
       })
     },
     /** 查询客户列表 */
@@ -490,7 +660,238 @@ export default {
       this.download('business/customer/export', {
         ...this.queryParams
       }, `customer_${new Date().getTime()}.xlsx`)
+    },
+    handleRecordOperation(command, row) {
+      this.currentCustomerId = row.id;
+      switch (command) {
+        case 'showFollow':
+          this.$refs.customerFollowDisplay.display(row.id, row.name);
+          break;
+        case 'showAfter':
+          this.$refs.customerAfterDisplay.display(row.id, row.name);
+          break;
+        case 'showRefund':
+          this.$refs.customerRefundDisplay.display(row.id, row.name);
+          break;
+        case 'addRecord':
+          this.activeRecordTab = 'follow';
+          this.resetQuickRecordForm();
+          this.quickRecordForm.customerId = row.id;
+          this.quickRecordForm.customerName = row.name;
+          this.quickRecordDialogVisible = true;
+          break;
+      }
+    },
+    initQuickRecordRules() {
+      // 初始化快速添加记录的表单规则
+      this.quickRecordRules = {
+        follow: {
+          followDate: [{required: true, message: '请选择跟进时间', trigger: 'change'}],
+          title: [{required: true, message: '请输入标题', trigger: 'blur'}],
+          content: [{required: true, message: '请输入跟进内容', trigger: 'blur'}],
+          status: [{required: true, message: '请选择状态', trigger: 'change'}],
+          chargeId: [{required: true, message: '请选择负责人', trigger: 'change'}],
+        },
+        after: {
+          afterDate: [{required: true, message: '请选择售后时间', trigger: 'change'}],
+          title: [{required: true, message: '请输入标题', trigger: 'blur'}],
+          content: [{required: true, message: '请输入售后内容', trigger: 'blur'}],
+          status: [{required: true, message: '请选择状态', trigger: 'change'}],
+          chargeId: [{required: true, message: '请选择负责人', trigger: 'change'}],
+        },
+        refund: {
+          refundDate: [{required: true, message: '请选择回访时间', trigger: 'change'}],
+          title: [{required: true, message: '请输入标题', trigger: 'blur'}],
+          content: [{required: true, message: '请输入回访内容', trigger: 'blur'}],
+          status: [{required: true, message: '请选择状态', trigger: 'change'}],
+          chargeId: [{required: true, message: '请选择负责人', trigger: 'change'}],
+        },
+      };
+    },
+    // 首字母大写
+    capitalizeFirstLetter(string) {
+      return string.charAt(0).toUpperCase() + string.slice(1);
+    },
+    // 根据记录类型和状态值获取对应的颜色
+    getStatusColor(recordType, value) {
+      // 默认颜色
+      if (!value) return '#606266';
+
+      // 跟进记录状态颜色
+      if (recordType === 'follow') {
+        switch (value) {
+          case '0':
+            return '#909399'; // 灰色 - 未处理
+          case '1':
+            return '#409EFF'; // 蓝色 - 跟进中
+          case '2':
+            return '#67C23A'; // 绿色 - 已成交
+          case '3':
+            return '#E6A23C'; // 黄色 - 已流失
+          case '4':
+            return '#F56C6C'; // 红色 - 重点客户
+          default:
+            return '#606266';  // 默认
+        }
+      }
+
+      // 售后记录状态颜色
+      if (recordType === 'after') {
+        switch (value) {
+          case '0':
+            return '#909399'; // 灰色 - 未处理
+          case '1':
+            return '#409EFF'; // 蓝色 - 处理中
+          case '2':
+            return '#67C23A'; // 绿色 - 已解决
+          case '3':
+            return '#F56C6C'; // 红色 - 未解决
+          default:
+            return '#606266';  // 默认
+        }
+      }
+
+      // 回访记录状态颜色
+      if (recordType === 'refund') {
+        switch (value) {
+          case '0':
+            return '#909399'; // 灰色 - 未回访
+          case '1':
+            return '#409EFF'; // 蓝色 - 已回访
+          case '2':
+            return '#67C23A'; // 绿色 - 满意
+          case '3':
+            return '#E6A23C'; // 黄色 - 一般
+          case '4':
+            return '#F56C6C'; // 红色 - 不满意
+          default:
+            return '#606266';  // 默认
+        }
+      }
+
+      return '#606266'; // 默认颜色
+    },
+    // 重置快速记录表单
+    resetQuickRecordForm() {
+      const today = parseTime(new Date(), '{y}-{m}-{d}');
+      this.quickRecordForm = {
+        customerId: null,
+        customerName: '',
+        follow: {
+          followDate: today,
+          title: '',
+          content: '',
+          status: '',
+          chargeId: null,
+          chargeName: ''
+        },
+        after: {
+          afterDate: today,
+          title: '',
+          content: '',
+          status: '',
+          chargeId: null,
+          chargeName: ''
+        },
+        refund: {
+          refundDate: today,
+          title: '',
+          content: '',
+          status: '',
+          chargeId: null,
+          chargeName: ''
+        }
+      };
+
+      // 确保富文本编辑器内容被重置
+      this.$nextTick(() => {
+        if (this.$refs.quickFollowForm) {
+          this.$refs.quickFollowForm.resetFields();
+        }
+        if (this.$refs.quickAfterForm) {
+          this.$refs.quickAfterForm.resetFields();
+        }
+        if (this.$refs.quickRefundForm) {
+          this.$refs.quickRefundForm.resetFields();
+        }
+      });
+    },
+    // 提交快速记录
+    submitQuickRecord() {
+      const recordType = this.activeRecordTab;
+      this.$refs[`quick${this.capitalizeFirstLetter(recordType)}Form`].validate(valid => {
+        if (valid) {
+          const formData = this.quickRecordForm[recordType];
+          formData.customerId = this.quickRecordForm.customerId;
+
+          // 根据记录类型选择对应的API方法
+          if (recordType === 'follow') {
+            addFollow(formData).then(response => {
+              this.$modal.msgSuccess('添加成功');
+              this.quickRecordDialogVisible = false;
+              // 刷新列表
+              this.getList();
+              // 刷新跟进记录列表（如果已打开）
+              if (this.$refs.customerFollowDisplay && this.$refs.customerFollowDisplay.dialog.open) {
+                this.$refs.customerFollowDisplay.getList();
+              }
+            });
+          } else if (recordType === 'after') {
+            addAfter(formData).then(response => {
+              this.$modal.msgSuccess('添加成功');
+              this.quickRecordDialogVisible = false;
+              // 刷新列表
+              this.getList();
+              // 刷新售后记录列表（如果已打开）
+              if (this.$refs.customerAfterDisplay && this.$refs.customerAfterDisplay.dialog.open) {
+                this.$refs.customerAfterDisplay.getList();
+              }
+            });
+          } else if (recordType === 'refund') {
+            addRefund(formData).then(response => {
+              this.$modal.msgSuccess('添加成功');
+              this.quickRecordDialogVisible = false;
+              // 刷新列表
+              this.getList();
+              // 刷新回访记录列表（如果已打开）
+              if (this.$refs.customerRefundDisplay && this.$refs.customerRefundDisplay.dialog.open) {
+                this.$refs.customerRefundDisplay.getList();
+              }
+            });
+          }
+        }
+      });
     }
   }
 };
 </script>
+
+<style scoped>
+.record-badge {
+  margin-left: 10px;
+}
+
+/* 富文本编辑器样式 */
+/deep/ .ql-container {
+  min-height: 192px;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+/deep/ .ql-editor {
+  min-height: 192px;
+}
+
+/deep/ .ql-toolbar.ql-snow {
+  border: 1px solid #DCDFE6;
+  border-bottom: none;
+  border-top-left-radius: 4px;
+  border-top-right-radius: 4px;
+}
+
+/deep/ .ql-container.ql-snow {
+  border: 1px solid #DCDFE6;
+  border-bottom-left-radius: 4px;
+  border-bottom-right-radius: 4px;
+}
+</style>

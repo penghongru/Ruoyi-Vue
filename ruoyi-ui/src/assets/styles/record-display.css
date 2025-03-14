@@ -1,0 +1,130 @@
+/* 记录显示样式 */
+.record-list-item {
+  margin-bottom: 16px;
+  border: 1px solid #EBEEF5;
+  border-radius: 4px;
+  overflow: hidden;
+  transition: all 0.3s;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.05);
+}
+
+.record-list-item:hover {
+  box-shadow: 0 2px 16px 0 rgba(0, 0, 0, 0.1);
+}
+
+.record-header {
+  padding: 12px 16px;
+  border-bottom: 1px solid #EBEEF5;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #F5F7FA;
+}
+
+.record-title {
+  font-size: 16px;
+  font-weight: bold;
+  color: #303133;
+  flex: 1;
+}
+
+.record-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: #606266;
+}
+
+.record-date {
+  color: #909399;
+}
+
+.record-status {
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+  display: inline-block;
+}
+
+/* 状态样式 - 明确定义每种状态的颜色 */
+.record-status-0 {
+  background-color: #F4F4F5 !important;
+  color: #909399 !important;
+}
+
+.record-status-1 {
+  background-color: #ECF5FF !important;
+  color: #409EFF !important;
+}
+
+.record-status-2 {
+  background-color: #F0F9EB !important;
+  color: #67C23A !important;
+}
+
+.record-status-3 {
+  background-color: #FDF6EC !important;
+  color: #E6A23C !important;
+}
+
+.record-status-4 {
+  background-color: #FEF0F0 !important;
+  color: #F56C6C !important;
+}
+
+.record-content {
+  padding: 16px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #606266;
+  background-color: #FFFFFF;
+}
+
+.record-footer {
+  padding: 8px 16px;
+  border-top: 1px solid #EBEEF5;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #FAFAFA;
+  font-size: 13px;
+  color: #909399;
+}
+
+.record-charge {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.record-charge-icon {
+  font-size: 14px;
+}
+
+/* 富文本内容样式优化 */
+.record-content img {
+  max-width: 100%;
+  height: auto;
+}
+
+.record-content p {
+  margin: 8px 0;
+}
+
+.record-content ul, .record-content ol {
+  padding-left: 20px;
+}
+
+.record-empty {
+  text-align: center;
+  padding: 30px 0;
+  color: #909399;
+  font-size: 14px;
+}
+
+.record-empty-icon {
+  font-size: 48px;
+  margin-bottom: 10px;
+  color: #DCDFE6;
+} 

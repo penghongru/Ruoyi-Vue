@@ -23,6 +23,7 @@ import "quill/dist/quill.core.css";
 import "quill/dist/quill.snow.css";
 import "quill/dist/quill.bubble.css";
 import { getToken } from "@/utils/auth";
+import {applyQuillPatch} from "./quill-fix";
 
 export default {
   name: "Editor",
@@ -123,6 +124,8 @@ export default {
   },
   methods: {
     init() {
+      // 应用补丁修复DOMNodeInserted警告已移至main.js全局应用
+
       const editor = this.$refs.editor;
       this.Quill = new Quill(editor, this.options);
       // 如果设置了上传地址则自定义图片上传事件
