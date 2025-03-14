@@ -168,29 +168,35 @@
         <el-tabs v-model="activeTab" type="border-card" style="margin-top: 20px"
                  @tab-click="tab => handleTabChange(tab.name)">
           <el-tab-pane label="规格模板" name="specModal" class="compact-tab-pane">
-            <div>
-              <draggable v-model="specModals" :options="{animation: 150, ghostClass: 'ghost'}" handle=".el-tag"
-                         @end="specChange">
-                <el-tag
-                  :key="tag"
-                  v-for="tag in specModals"
-                  closable
-                  :disable-transitions="false"
-                  @close="handleClose(tag)">
-                  <i class="el-icon-d-caret drag-handle"></i> {{ tag }}
-                </el-tag>
-              </draggable>
-              <el-input
-                class="input-new-tag"
-                v-if="modelEditVisible"
-                v-model="modelInputValue"
-                ref="saveTagInput"
-                size="small"
-                @keyup.enter.native="handleInputConfirm"
-                @blur="handleInputConfirm"
-              >
-              </el-input>
-              <el-button v-else class="button-new-tag" size="small" @click="showInput">添加参数</el-button>
+            <div class="spec-modal-container">
+              <div class="spec-tags-container">
+                <draggable v-model="specModals" :options="{animation: 150, ghostClass: 'ghost'}" handle=".el-tag"
+                           @end="specChange">
+                  <el-tag
+                    :key="tag"
+                    v-for="tag in specModals"
+                    closable
+                    :disable-transitions="false"
+                    @close="handleClose(tag)">
+                    <i class="el-icon-d-caret drag-handle"></i> {{ tag }}
+                  </el-tag>
+                </draggable>
+              </div>
+              <div class="spec-input-container">
+                <el-input
+                  class="input-new-tag"
+                  v-if="modelEditVisible"
+                  v-model="modelInputValue"
+                  ref="saveTagInput"
+                  size="small"
+                  @keyup.enter.native="handleInputConfirm"
+                  @blur="handleInputConfirm"
+                >
+                </el-input>
+                <el-button v-else class="button-new-tag" type="primary" size="small" icon="el-icon-plus"
+                           @click="showInput">添加参数
+                </el-button>
+              </div>
             </div>
             <div v-if="specModals.length === 0" class="empty-placeholder">
               <el-empty description="暂无规格参数，请点击添加参数按钮开始创建"></el-empty>
@@ -1024,14 +1030,13 @@ export default {
   margin-left: 10px;
   height: 32px;
   line-height: 30px;
-  padding-top: 0;
-  padding-bottom: 0;
+  padding: 0 15px;
 }
 
 .input-new-tag {
-  width: 90px;
+  width: 150px;
   margin-left: 10px;
-  vertical-align: bottom;
+  vertical-align: middle;
 }
 
 .formula-container {
@@ -1176,7 +1181,8 @@ export default {
 
 .drag-handle {
   cursor: move;
-  margin-right: 5px;
+  margin-right: 8px;
+  color: #909399;
 }
 
 .ghost {
@@ -1551,6 +1557,49 @@ export default {
 .product-spec-form .el-col {
   padding-left: 2px !important;
   padding-right: 2px !important;
+}
+
+/* 规格模板标签页样式优化 */
+.spec-modal-container {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.spec-tags-container {
+  display: flex;
+  flex-wrap: wrap;
+  min-height: 40px;
+  padding: 10px;
+  background-color: #f9f9f9;
+  border-radius: 4px;
+  border: 1px dashed #dcdfe6;
+}
+
+.spec-input-container {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 10px;
+}
+
+/* 拖拽图标样式优化 */
+.drag-handle {
+  cursor: move;
+  margin-right: 8px;
+  color: #909399;
+}
+
+/* 标签样式优化 */
+.el-tag {
+  margin: 5px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.el-tag:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
 }
 </style>
 
