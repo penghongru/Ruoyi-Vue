@@ -644,6 +644,16 @@ export default {
           return;
         }
 
+        // 替换规格模板参数中的中文符号为英文符号
+        if (this.specModals && this.specModals.length > 0) {
+          for (let i = 0; i < this.specModals.length; i++) {
+            // 创建一个临时对象来使用 replaceChinaSymbols 方法
+            const tempObj = {value: this.specModals[i]};
+            this.replaceChinaSymbols(tempObj, 'value');
+            this.specModals[i] = tempObj.value;
+          }
+        }
+
         // 替换所有公式中的中文符号为英文符号
         this.replaceAllChinaSymbols();
 
