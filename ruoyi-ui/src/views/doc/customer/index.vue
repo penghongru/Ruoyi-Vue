@@ -121,7 +121,15 @@
       <el-table-column label="名称" align="center" prop="name"/>
       <el-table-column label="电话" align="center" prop="phone"/>
       <el-table-column label="地址" align="center" prop="address"/>
-      <el-table-column label="咨询产品" align="center" prop="productName"/>
+      <el-table-column label="咨询产品" align="center" prop="productName">
+        <template slot-scope="scope">
+          <el-link type="primary" :underline="false" @click.native.stop="handleViewProduct(scope.row)"
+                   v-if="scope.row.productId">
+            {{ scope.row.productName }}
+          </el-link>
+          <span v-else>{{ scope.row.productName }}</span>
+        </template>
+      </el-table-column>
       <el-table-column label="店铺" align="center" prop="storeName"/>
       <el-table-column label="旺旺" align="center" prop="wangName"/>
       <el-table-column label="单号" align="center" prop="orderNo"/>
@@ -403,6 +411,134 @@
     <customer-follow-display ref="customerFollowDisplay"/>
     <customer-refund-display ref="customerRefundDisplay"/>
     <user-single-select ref="userSelector"/>
+    <!-- 添加产品详情弹窗 -->
+    <el-dialog :title="'产品详情 - ' + productDetail.name" :visible.sync="productDialog.open" width="70%"
+               append-to-body>
+      <div v-loading="productDialog.loading">
+        <!-- 基本信息 -->
+        <div class="detail-section">
+          <div class="section-header">
+            <i class="el-icon-info"></i>
+            <span>基本信息</span>
+          </div>
+          <el-row :gutter="20">
+            <el-col :span="24">
+              <div class="detail-item">
+                <div class="detail-label">产品名称</div>
+                <div class="detail-content">{{ productDetail.name || '无' }}</div>
+              </div>
+            </el-col>
+          </el-row>
+        </div>
+
+        <!-- 规格模板 -->
+        <div class="detail-section">
+          <div class="section-header">
+            <i class="el-icon-set-up"></i>
+            <span>规格模板</span>
+          </div>
+          <div v-if="productDetail.specModal && productDetail.specModal.length > 0" class="product-spec-list">
+            <el-tag
+              v-for="(spec, index) in productDetail.specModal"
+              :key="index"
+              :style="{ backgroundColor: getRandomLightColor(spec) }"
+              class="spec-tag">
+              {{ spec }}
+            </el-tag>
+          </div>
+          <el-empty v-else description="暂无规格模板" :image-size="80"></el-empty>
+        </div>
+
+        <!-- 运算公式 -->
+        <div class="detail-section">
+          <div class="section-header">
+            <i class="el-icon-s-operation"></i>
+            <span>运算公式</span>
+          </div>
+          <div v-if="isJsonFormula(productDetail.operationFormula)" class="formula-container">
+            <div v-for="(formula, index) in parsedFormulas" :key="index" class="formula-item">
+              <div class="formula-header">
+                <el-tag type="primary" size="medium">{{ formula.name || '公式 ' + (index + 1) }}</el-tag>
+                <span class="formula-desc" v-if="formula.description">{{ formula.description }}</span>
+              </div>
+              <div class="formula-expression">{{ formula.expression }}</div>
+            </div>
+          </div>
+          <div v-else-if="productDetail.operationFormula" class="formula-text">
+            {{ productDetail.operationFormula }}
+          </div>
+          <el-empty v-else description="暂无运算公式" :image-size="80"></el-empty>
+        </div>
+
+        <!-- 产品规格列表 -->
+        <div class="detail-section">
+          <div class="section-header">
+            <i class="el-icon-receiving"></i>
+            <span>产品规格</span>
+          </div>
+          <template v-if="productDetail.productSpecList && productDetail.productSpecList.length > 0">
+            <el-table :data="productDetail.productSpecList" border style="width: 100%" max-height="300">
+              <el-table-column prop="name" label="规格名称" min-width="120"></el-table-column>
+              <el-table-column v-for="(spec, index) in productDetail.specModal" :key="index"
+                               :prop="'settleList.' + spec" :label="spec" min-width="120">
+                <template slot-scope="scope">
+                  {{ getSpecValue(scope.row, spec) }}
+                </template>
+              </el-table-column>
+            </el-table>
+          </template>
+          <el-empty v-else description="暂无产品规格" :image-size="80"></el-empty>
+        </div>
+
+        <!-- 备注信息 -->
+        <div class="detail-section">
+          <div class="section-header">
+            <i class="el-icon-document"></i>
+            <span>备注信息</span>
+          </div>
+          <div class="remark-container">
+            {{ productDetail.remark || '无' }}
+          </div>
+        </div>
+
+        <!-- 其他信息 -->
+        <div class="detail-section">
+          <div class="section-header">
+            <i class="el-icon-more"></i>
+            <span>其他信息</span>
+          </div>
+          <el-row :gutter="20">
+            <el-col :span="6">
+              <div class="detail-item">
+                <div class="detail-label">创建人</div>
+                <div class="detail-content">{{ productDetail.createBy || '无' }}</div>
+              </div>
+            </el-col>
+            <el-col :span="6">
+              <div class="detail-item">
+                <div class="detail-label">创建时间</div>
+                <div class="detail-content">{{ productDetail.createTime || '无' }}</div>
+              </div>
+            </el-col>
+            <el-col :span="6">
+              <div class="detail-item">
+                <div class="detail-label">修改人</div>
+                <div class="detail-content">{{ productDetail.updateBy || '无' }}</div>
+              </div>
+            </el-col>
+            <el-col :span="6">
+              <div class="detail-item">
+                <div class="detail-label">修改时间</div>
+                <div class="detail-content">{{ productDetail.updateTime || '无' }}</div>
+              </div>
+            </el-col>
+          </el-row>
+        </div>
+      </div>
+      <div slot="footer" class="dialog-footer">
+        <el-button @click="productDialog.open = false">关 闭</el-button>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
@@ -411,6 +547,7 @@ import {listCustomer, getCustomer, delCustomer, addCustomer, updateCustomer, exp
 import {addCustomer_follow as addFollow} from "@/api/doc/customer_follow";
 import {addCustomer_after as addAfter} from "@/api/doc/customer_after";
 import {addCustomer_refund as addRefund} from "@/api/doc/customer_refund";
+import {getProduct} from "@/api/doc/product";
 import customerFollowDisplay from '@/views/doc/customer_follow/customer_follow_display';
 import customerAfterDisplay from '@/views/doc/customer_after/customer_after_display';
 import customerRefundDisplay from '@/views/doc/customer_refund/customer_refund_display';
@@ -514,7 +651,23 @@ export default {
         },
       },
       quickRecordRules: {},
-      currentCustomerId: null
+      currentCustomerId: null,
+      // 产品详情对话框
+      productDialog: {
+        open: false,
+        loading: false
+      },
+      // 产品详情
+      productDetail: {
+        id: null,
+        name: '',
+        specModal: [],
+        remark: '',
+        createBy: '',
+        createTime: '',
+        updateBy: '',
+        updateTime: ''
+      }
     };
   },
   created() {
@@ -897,6 +1050,111 @@ export default {
         }
       }
       return status;
+    },
+    // 查看产品详情
+    handleViewProduct(row) {
+      if (!row.productId) {
+        return;
+      }
+      this.productDialog.open = true;
+      this.productDialog.loading = true;
+
+      getProduct(row.productId).then(response => {
+        this.productDetail = response.data;
+
+        // 解析规格模板JSON字符串
+        if (this.productDetail.specModal && typeof this.productDetail.specModal === 'string') {
+          try {
+            this.productDetail.specModal = JSON.parse(this.productDetail.specModal);
+          } catch (e) {
+            console.error('解析规格模板JSON失败:', e);
+            this.productDetail.specModal = [];
+          }
+        } else if (!this.productDetail.specModal) {
+          this.productDetail.specModal = [];
+        }
+
+        // 处理产品规格列表
+        if (this.productDetail.productSpecList && this.productDetail.productSpecList.length > 0) {
+          this.productDetail.productSpecList.forEach(spec => {
+            // 如果settle是字符串，解析为对象
+            if (spec.settle && typeof spec.settle === 'string') {
+              try {
+                spec.settleList = JSON.parse(spec.settle);
+              } catch (e) {
+                console.error('解析产品规格settle JSON失败:', e);
+                spec.settleList = {};
+              }
+            } else if (!spec.settle) {
+              spec.settleList = {};
+            }
+          });
+        } else {
+          this.productDetail.productSpecList = [];
+        }
+
+        this.productDialog.loading = false;
+      }).catch(error => {
+        console.error('获取产品详情失败:', error);
+        this.productDialog.loading = false;
+        this.$modal.msgError('获取产品详情失败');
+      });
+    },
+    // 生成随机浅色背景颜色
+    getRandomLightColor(seed) {
+      // 使用固定种子确保同一规格名称始终生成相同颜色
+      const hash = this.hashCode(seed);
+      const h = hash % 360; // 色相 (0-360)
+      const s = 70; // 饱和度 (0-100)
+      const l = 85; // 亮度 (0-100)
+      return `hsl(${h}, ${s}%, ${l}%)`;
+    },
+    // 简单的字符串散列函数
+    hashCode(str) {
+      let hash = 0;
+      for (let i = 0; i < str.length; i++) {
+        hash = ((hash << 5) - hash) + str.charCodeAt(i);
+        hash = hash & hash; // 转换为32位整数
+      }
+      return Math.abs(hash);
+    },
+    // 判断是否为JSON格式的公式
+    isJsonFormula(formula) {
+      if (!formula) return false;
+      try {
+        const parsed = JSON.parse(formula);
+        return Array.isArray(parsed);
+      } catch (e) {
+        return false;
+      }
+    },
+    // 获取规格值
+    getSpecValue(row, specName) {
+      if (!row || !specName) return '';
+
+      if (row.settleList && typeof row.settleList === 'object') {
+        return row.settleList[specName] || '';
+      } else if (row.settle && typeof row.settle === 'string') {
+        try {
+          const settleObj = JSON.parse(row.settle);
+          return settleObj[specName] || '';
+        } catch (e) {
+          return '';
+        }
+      }
+      return '';
+    },
+  },
+  computed: {
+    parsedFormulas() {
+      if (!this.productDetail.operationFormula) return [];
+      try {
+        const formulas = JSON.parse(this.productDetail.operationFormula);
+        return Array.isArray(formulas) ? formulas : [];
+      } catch (e) {
+        console.error('解析运算公式JSON失败:', e);
+        return [];
+      }
     }
   }
 };
@@ -929,5 +1187,173 @@ export default {
   border: 1px solid #DCDFE6;
   border-bottom-left-radius: 4px;
   border-bottom-right-radius: 4px;
+}
+
+/* 产品详情样式 */
+.product-spec-list {
+  margin: 10px 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.spec-tag {
+  margin-right: 8px;
+  margin-bottom: 8px;
+  padding: 6px 12px;
+  border-radius: 4px;
+  font-weight: normal;
+  font-size: 13px;
+  color: #606266;
+  border: none;
+}
+
+.formula-container {
+  margin: 10px 0;
+}
+
+.formula-item {
+  background-color: #f8f8f8;
+  border-radius: 4px;
+  padding: 10px 15px;
+  margin-bottom: 10px;
+}
+
+.formula-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.formula-desc {
+  margin-left: 10px;
+  color: #909399;
+  font-size: 13px;
+}
+
+.formula-expression {
+  padding: 8px 12px;
+  background-color: #fff;
+  border-radius: 4px;
+  border: 1px solid #ebeef5;
+  font-family: monospace;
+}
+
+.formula-text {
+  padding: 10px;
+  background-color: #f8f8f8;
+  border-radius: 4px;
+  font-family: monospace;
+}
+
+.remark-container {
+  padding: 10px;
+  background-color: #f8f8f8;
+  border-radius: 4px;
+  min-height: 50px;
+}
+
+/* 产品详情弹窗样式 */
+.detail-section {
+  margin-bottom: 20px;
+  background-color: #ffffff;
+  border-radius: 4px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.section-header {
+  padding: 12px 15px;
+  border-bottom: 1px solid #ebeef5;
+  display: flex;
+  align-items: center;
+  font-weight: bold;
+  font-size: 14px;
+  color: #409EFF;
+}
+
+.section-header i {
+  margin-right: 8px;
+}
+
+.detail-item {
+  padding: 12px 15px;
+}
+
+.detail-label {
+  color: #606266;
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+
+.detail-content {
+  color: #303133;
+  font-size: 14px;
+  word-break: break-all;
+}
+
+.product-spec-list {
+  padding: 15px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.spec-tag {
+  margin-right: 8px;
+  margin-bottom: 8px;
+  padding: 6px 12px;
+  border-radius: 4px;
+  font-weight: normal;
+  font-size: 13px;
+  color: #606266;
+  border: none;
+}
+
+.formula-container {
+  padding: 15px;
+}
+
+.formula-item {
+  background-color: #f8f8f8;
+  border-radius: 4px;
+  padding: 10px 15px;
+  margin-bottom: 10px;
+}
+
+.formula-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.formula-desc {
+  margin-left: 10px;
+  color: #909399;
+  font-size: 13px;
+}
+
+.formula-expression {
+  padding: 8px 12px;
+  background-color: #fff;
+  border-radius: 4px;
+  border: 1px solid #ebeef5;
+  font-family: monospace;
+}
+
+.formula-text {
+  padding: 15px;
+  background-color: #f8f8f8;
+  border-radius: 4px;
+  font-family: monospace;
+}
+
+.remark-container {
+  padding: 15px;
+  min-height: 50px;
+  color: #303133;
+}
+
+/deep/ .el-empty {
+  padding: 20px 0;
 }
 </style>
