@@ -70,7 +70,9 @@
         <include refid="selectProductVo"/>
         <where>
             <if test="code != null  and code != ''">and code = #{code}</if>
-            <if test="name != null  and name != ''">and name like concat('%', #{name}, '%')</if>
+            <if test="name != null and name != ''">
+                AND name LIKE concat('%', #{name}, '%')
+            </if>
             <if test="specModal != null  and specModal != ''">and spec_modal = #{specModal}</if>
             <if test="operationFormula != null  and operationFormula != ''">and operation_formula =
                 #{operationFormula}

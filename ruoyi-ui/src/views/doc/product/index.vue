@@ -1,12 +1,14 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px"
+             @submit.native.prevent>
       <el-form-item label="名称" prop="name">
         <el-input
-          v-model="queryParams.name"
-          placeholder="请输入名称"
+          v-model.trim="queryParams.name"
+          placeholder="请输入名称关键字进行模糊搜索"
           clearable
           @keyup.enter.native="handleQuery"
+          class="fixed-width-input"
         />
       </el-form-item>
       <el-form-item>
@@ -66,11 +68,12 @@
     </el-row>
 
     <el-table v-loading="loading" :data="productList" @selection-change="handleSelectionChange" @row-click="onRowClick"
-              border>
-      <el-table-column type="selection" width="50" align="center" :key="Math.random()"/>
+              border height="calc(100vh - 240px)" class="stable-table" :cell-style="{padding: '8px 0'}"
+              border-width="0">
+      <el-table-column type="selection" width="50" align="center"/>
       <el-table-column label="编号" align="center" prop="id" width="55"/>
       <el-table-column label="名称" align="center" prop="name" width="150"/>
-      <el-table-column label="规格模板" min-width="450" align="center" :key="Math.random()">
+      <el-table-column label="规格模板" min-width="450" align="center">
         <template slot-scope="scope">
           <div v-if="scope.row.specModal" class="spec-template-container">
             <el-tag
@@ -85,7 +88,7 @@
           <span v-else>-</span>
         </template>
       </el-table-column>
-      <el-table-column label="运算公式" align="center" :key="Math.random()" min-width="150">
+      <el-table-column label="运算公式" align="center" width="200">
         <template slot-scope="scope">
           <div v-if="scope.row.operationFormula" class="formula-display">
             <el-tag type="success" v-if="isJsonFormula(scope.row.operationFormula)" class="formula-count-tag">
@@ -119,11 +122,10 @@
           <span v-else>-</span>
         </template>
       </el-table-column>
-      <el-table-column label="备注" align="center" prop="remark" min-width="150"/>
-      <el-table-column label="创建时间" align="center" prop="createTime" width="160" :key="Math.random()"/>
-      <el-table-column label="修改时间" align="center" prop="updateTime" width="160" :key="Math.random()"/>
-      <el-table-column label="操作" width="180" fixed="right" class-name="small-padding fixed-width"
-                       :key="Math.random()">
+      <el-table-column label="备注" align="center" prop="remark" width="200"/>
+      <el-table-column label="创建时间" align="center" prop="createTime" width="160"/>
+      <el-table-column label="修改时间" align="center" prop="updateTime" width="160"/>
+      <el-table-column label="操作" width="180" fixed="right" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button size="mini" type="text" icon="el-icon-edit" @click="handleUpdate(scope.row)"
                      v-hasPermi="['doc:product:edit']">修改
@@ -423,7 +425,9 @@ export default {
       cursorPositions: {}, // 存储每个公式的光标位置
       randomColors: {}, // 存储随机颜色
       formulaDragging: false, // 公式拖拽状态
-      activeTab: 'specModal' // 默认激活的标签页
+      activeTab: 'specModal', // 默认激活的标签页
+      // 防抖定时器
+      searchTimeout: null,
     };
   },
   created() {
@@ -499,7 +503,7 @@ export default {
     },
     /** 查询产品列表 */
     getList() {
-      this.loading = true;
+      // 先不设置loading，使用防抖后再显示loading状态
       listProduct(this.queryParams).then(response => {
         for (let i = 0; i < response.rows.length; i++) {
           try {
@@ -522,6 +526,8 @@ export default {
         }
         this.productList = response.rows;
         this.total = response.total;
+        this.loading = false;
+      }).catch(() => {
         this.loading = false;
       });
     },
@@ -550,8 +556,18 @@ export default {
     },
     /** 搜索按钮操作 */
     handleQuery() {
-      this.queryParams.pageNum = 1;
-      this.getList();
+      // 清除之前的定时器
+      if (this.searchTimeout) {
+        clearTimeout(this.searchTimeout);
+      }
+
+      // 使用防抖，避免频繁触发搜索
+      this.searchTimeout = setTimeout(() => {
+        this.queryParams.pageNum = 1;
+        // 只在真正执行搜索前设置loading状态
+        this.loading = true;
+        this.getList();
+      }, 200);
     },
     /** 重置按钮操作 */
     resetQuery() {
@@ -1148,6 +1164,7 @@ export default {
   text-align: center;
   flex-direction: row;
   flex-wrap: nowrap;
+  min-height: 30px; /* 确保高度稳定 */
 }
 
 .formula-list {
@@ -1221,18 +1238,25 @@ export default {
   padding: 5px;
   width: 100%;
   margin: 0 auto;
+  min-height: 30px; /* 确保即使没有标签也有一定高度 */
+  max-height: 120px; /* 限制最大高度 */
+  overflow-y: auto; /* 超出滚动 */
 }
 
 .spec-tag {
-  margin: 2px;
+  margin: 2px !important;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
   transition: all 0.3s;
   border: none;
   color: #606266;
+  flex-shrink: 0; /* 防止标签被挤压 */
 }
 
 .spec-tag:hover {
   transform: translateY(-2px);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
 }
 
 .formula-count-tag {
@@ -1610,6 +1634,37 @@ export default {
 .el-tag:hover {
   transform: translateY(-2px);
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+/* 固定宽度输入框 */
+.fixed-width-input {
+  width: 220px !important;
+}
+
+/* 稳定表格布局 */
+.stable-table {
+  min-height: 500px;
+  width: 100% !important;
+  table-layout: fixed !important;
+}
+
+.stable-table .el-table__header,
+.stable-table .el-table__body {
+  width: 100% !important;
+}
+
+/* 确保表格充满容器 */
+.app-container {
+  padding: 16px;
+  height: calc(100vh - 84px);
+  overflow-y: auto;
+}
+
+/* 调整规格模板容器最大高度 */
+.spec-template-container {
+  max-height: 120px;
+  overflow-y: auto;
+  min-height: 30px;
 }
 </style>
 
