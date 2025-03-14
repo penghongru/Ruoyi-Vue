@@ -78,7 +78,35 @@
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="运算公式" align="center" prop="operationFormula" width="800"/>
+      <el-table-column label="运算公式" align="center" width="800">
+        <template slot-scope="scope">
+          <div v-if="scope.row.operationFormula" class="formula-display">
+            <el-tag type="success" v-if="isJsonFormula(scope.row.operationFormula)">
+              {{ getFormulaCount(scope.row.operationFormula) }}个公式
+            </el-tag>
+            <span v-else>{{ scope.row.operationFormula }}</span>
+
+            <el-popover
+              v-if="isJsonFormula(scope.row.operationFormula)"
+              placement="top"
+              width="400"
+              trigger="hover">
+              <div class="formula-list">
+                <div v-for="(formula, index) in parseFormulasForDisplay(scope.row.operationFormula)" :key="index"
+                     class="formula-detail-item">
+                  <div class="formula-name">结果参数: {{ formula.name || '未设置' }}</div>
+                  <div class="formula-exp">{{ formula.expression }}</div>
+                  <div v-if="formula.description" class="formula-desc">说明: {{ formula.description }}</div>
+                  <el-divider
+                    v-if="index < parseFormulasForDisplay(scope.row.operationFormula).length - 1"></el-divider>
+                </div>
+              </div>
+              <el-button slot="reference" type="text" icon="el-icon-view">查看详情</el-button>
+            </el-popover>
+          </div>
+          <span v-else>-</span>
+        </template>
+      </el-table-column>
       <el-table-column label="备注" align="center" prop="remark" width="200"/>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
@@ -129,14 +157,17 @@
           <el-col :span="24">
             <el-form-item label="规格模版">
               <div>
-                <el-tag
-                  :key="tag"
-                  v-for="tag in specModals"
-                  closable
-                  :disable-transitions="false"
-                  @close="handleClose(tag)">
-                  {{ tag }}
-                </el-tag>
+                <draggable v-model="specModals" :options="{animation: 150, ghostClass: 'ghost'}" handle=".el-tag"
+                           @end="specChange">
+                  <el-tag
+                    :key="tag"
+                    v-for="tag in specModals"
+                    closable
+                    :disable-transitions="false"
+                    @close="handleClose(tag)">
+                    <i class="el-icon-d-caret drag-handle"></i> {{ tag }}
+                  </el-tag>
+                </draggable>
                 <el-input
                   class="input-new-tag"
                   v-if="modelEditVisible"
@@ -153,7 +184,66 @@
           </el-col>
           <el-col :span="24">
             <el-form-item label="运算公式" prop="operationFormula">
-              <el-input v-model="form.operationFormula" type="textarea" placeholder="请输入内容"/>
+              <div class="formula-container">
+                <div v-if="formulaList.length > 0">
+                  <el-card v-for="(formula, index) in formulaList" :key="index" class="formula-item" shadow="hover"
+                           ref="formulaCards">
+                    <div class="formula-item-header">
+                      <span>公式 {{ index + 1 }}</span>
+                      <el-button type="danger" icon="el-icon-delete" size="mini" circle
+                                 @click.prevent="removeFormula(index)"></el-button>
+                    </div>
+                    <el-form-item label="结果参数"
+                                  :rules="[{required: true, message: '结果参数不能为空', trigger: 'change'}]">
+                      <div class="formula-editor">
+                        <el-input v-model="formula.name" placeholder="点击右侧参数选择" readonly></el-input>
+                        <div class="formula-params">
+                          <span class="param-label">必选参数:</span>
+                          <el-tag
+                            v-for="param in specModals"
+                            :key="'result-'+param"
+                            size="small"
+                            @click="insertResultParam(formula, param)"
+                            :class="['clickable-param', formula.name === param ? 'param-selected' : '']">
+                            {{ param }}
+                          </el-tag>
+                        </div>
+                      </div>
+                    </el-form-item>
+                    <el-form-item label="公式内容"
+                                  :rules="[{required: true, message: '公式内容不能为空', trigger: 'blur'}]">
+                      <div class="formula-editor">
+                        <el-input
+                          v-model="formula.expression"
+                          type="textarea"
+                          rows="2"
+                          placeholder="请输入公式内容"
+                          @click="updateCursorPosition($event, index)"
+                          @keyup="updateCursorPosition($event, index)"
+                          @focus="updateCursorPosition($event, index)"
+                          @mouseup="updateCursorPosition($event, index)"
+                          :ref="`expressionInput${index}`">
+                        </el-input>
+                        <div class="formula-params">
+                          <span class="param-label">可用参数:</span>
+                          <el-tag
+                            v-for="param in specModals"
+                            :key="param"
+                            size="small"
+                            @click="insertParam(formula, param, index)"
+                            class="clickable-param">
+                            {{ param }}
+                          </el-tag>
+                        </div>
+                      </div>
+                    </el-form-item>
+                    <el-form-item label="公式说明">
+                      <el-input v-model="formula.description" placeholder="请输入公式说明"></el-input>
+                    </el-form-item>
+                  </el-card>
+                </div>
+                <el-button type="primary" icon="el-icon-plus" @click="addFormula">添加运算公式</el-button>
+              </div>
             </el-form-item>
           </el-col>
           <el-col :span="24">
@@ -186,20 +276,6 @@
               </template>
             </el-table-column>
           </template>
-          <el-table-column label="价格" prop="price" width="150" :key="Math.random()">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.price" placeholder="请输入价格">
-                <template slot="prepend">¥</template>
-              </el-input>
-            </template>
-          </el-table-column>
-          <el-table-column label="单重" prop="unitWeight" width="150" :key="Math.random()">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.unitWeight" placeholder="请输入单重">
-                <template slot="append">kg</template>
-              </el-input>
-            </template>
-          </el-table-column>
         </el-table>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -212,9 +288,13 @@
 
 <script>
 import {addProduct, delProduct, getProduct, listProduct, updateProduct} from "@/api/doc/product";
+import draggable from 'vuedraggable';
 
 export default {
   name: "Product",
+  components: {
+    draggable
+  },
   props: {
     // 数量限制
     singleSelect: {
@@ -269,13 +349,53 @@ export default {
         name: [
           {required: true, message: "名称不能为空", trigger: "blur"}
         ],
-      }
+      },
+      formulaList: [],
+      cursorPositions: {} // 存储每个公式的光标位置
     };
   },
   created() {
     this.getList();
   },
+  watch: {},
   methods: {
+    // 将公式列表转换为JSON格式
+    getFormulaJson() {
+      if (!this.formulaList || this.formulaList.length === 0) {
+        return '';
+      }
+      return JSON.stringify(this.formulaList);
+    },
+
+    // 从JSON解析公式数据
+    parseFormulaJson(json) {
+      if (!json) {
+        this.formulaList = [];
+        return;
+      }
+
+      try {
+        const formulas = JSON.parse(json);
+        if (Array.isArray(formulas)) {
+          this.formulaList = formulas;
+        } else {
+          // 兼容旧数据格式，将单个公式转换为列表
+          this.formulaList = [{
+            name: '',
+            expression: json,
+            description: ''
+          }];
+        }
+      } catch (error) {
+        console.error('解析运算公式JSON失败:', error);
+        // 如果解析失败，可能是旧格式的公式字符串，直接作为表达式
+        this.formulaList = [{
+          name: '',
+          expression: json,
+          description: ''
+        }];
+      }
+    },
     specChange() {
       this.$forceUpdate();
     },
@@ -332,6 +452,7 @@ export default {
       };
       this.productSpecList = [];
       this.specModals = [];
+      this.formulaList = [];
       this.resetForm("form");
     },
     /** 搜索按钮操作 */
@@ -378,6 +499,9 @@ export default {
           this.specModals = JSON.parse(response.data.specModal);
         }
         this.form = response.data;
+        // 解析运算公式JSON
+        this.parseFormulaJson(response.data.operationFormula);
+
         for (let i = 0; i < response.data.productSpecList.length; i++) {
           let settle = response.data.productSpecList[i].settle;
           if (settle === undefined || settle === null || settle === '') {
@@ -397,7 +521,40 @@ export default {
     /** 提交按钮 */
     submitForm() {
       this.$refs["form"].validate(valid => {
+        if (!valid) return;
+
+        // 验证每个公式都必须有结果参数和公式内容
+        let formulaValid = true;
+        let errorMsg = '';
+
+        if (this.formulaList.length === 0) {
+          this.$modal.msgError("请至少添加一个运算公式");
+          return;
+        }
+
+        for (let i = 0; i < this.formulaList.length; i++) {
+          const formula = this.formulaList[i];
+          if (!formula.name) {
+            formulaValid = false;
+            errorMsg = `公式 ${i + 1} 的结果参数不能为空`;
+            break;
+          }
+          if (!formula.expression) {
+            formulaValid = false;
+            errorMsg = `公式 ${i + 1} 的公式内容不能为空`;
+            break;
+          }
+        }
+
+        if (!formulaValid) {
+          this.$modal.msgError(errorMsg);
+          return;
+        }
+
         this.form.specModal = JSON.stringify(this.specModals);
+        // 生成JSON格式的运算公式
+        this.form.operationFormula = this.getFormulaJson();
+
         for (let i = 0; i < this.productSpecList.length; i++) {
           this.productSpecList[i].productName = this.form.name;
           this.productSpecList[i].settle = JSON.stringify(this.productSpecList[i].settleList);
@@ -445,8 +602,6 @@ export default {
         obj.settleList[this.specModals[i]] = '';
       }
       obj.settle = "";
-      obj.price = "";
-      obj.unitWeight = "";
       obj.remark = "";
       this.productSpecList.push(obj);
     },
@@ -471,13 +626,161 @@ export default {
       this.download('doc/product/export', {
         ...this.queryParams
       }, `product_${new Date().getTime()}.xlsx`)
+    },
+    addFormula() {
+      this.formulaList.push({
+        name: '',
+        expression: '',
+        description: ''
+      });
+      // 重置新公式的光标位置
+      const newIndex = this.formulaList.length - 1;
+      this.$nextTick(() => {
+        this.cursorPositions[newIndex] = 0;
+      });
+    },
+    removeFormula(index) {
+      this.formulaList.splice(index, 1);
+    },
+    insertParam(formula, param, formulaIndex) {
+      // 确保formulaIndex是有效的
+      if (formulaIndex === undefined || formulaIndex < 0 || formulaIndex >= this.formulaList.length) {
+        console.error('Invalid formula index:', formulaIndex);
+        return;
+      }
+
+      // 强制获取当前真实光标位置
+      this.updateCursorPositionForced(formulaIndex);
+
+      // 如果表达式为空，直接设置为参数值
+      if (!formula.expression) {
+        formula.expression = param;
+
+        // 插入后设置光标到末尾
+        this.$nextTick(() => {
+          const input = this.getInputRef(formulaIndex);
+          if (input) {
+            input.focus();
+            const len = param.length;
+            if (input.$refs.textarea) {
+              input.$refs.textarea.setSelectionRange(len, len);
+              this.cursorPositions[formulaIndex] = len;
+            }
+          }
+        });
+        return;
+      }
+
+      // 获取当前公式的光标位置，如果未定义则使用末尾位置
+      const cursorPos = this.cursorPositions[formulaIndex] !== undefined
+        ? this.cursorPositions[formulaIndex]
+        : formula.expression.length;
+
+      // 插入参数到光标位置
+      const before = formula.expression.substring(0, cursorPos);
+      const after = formula.expression.substring(cursorPos);
+
+      // 根据光标前的字符决定是否需要添加空格
+      let insertText = param;
+      if (before.length > 0 && ![' ', '+', '-', '*', '/', '(', '='].includes(before.slice(-1))) {
+        insertText = ' ' + insertText;
+      }
+
+      // 更新表达式
+      const newExp = before + insertText + after;
+      this.$set(formula, 'expression', newExp);
+
+      // 更新光标位置到插入参数后
+      const newPosition = cursorPos + insertText.length;
+      this.cursorPositions[formulaIndex] = newPosition;
+
+      // 重新聚焦输入框并设置光标位置
+      this.$nextTick(() => {
+        const input = this.getInputRef(formulaIndex);
+        if (input) {
+          input.focus();
+          if (input.$refs.textarea) {
+            input.$refs.textarea.setSelectionRange(newPosition, newPosition);
+          }
+        }
+      });
+    },
+
+    // 获取输入框引用
+    getInputRef(formulaIndex) {
+      if (!this.$refs[`expressionInput${formulaIndex}`] ||
+        !this.$refs[`expressionInput${formulaIndex}`][0]) {
+        console.warn(`Input reference not found for formula ${formulaIndex}`);
+        return null;
+      }
+      return this.$refs[`expressionInput${formulaIndex}`][0];
+    },
+
+    // 更新光标位置
+    updateCursorPosition(event, formulaIndex) {
+      if (event && event.target && formulaIndex !== undefined) {
+        this.cursorPositions[formulaIndex] = event.target.selectionStart;
+      }
+    },
+
+    // 强制获取当前光标位置
+    updateCursorPositionForced(formulaIndex) {
+      const input = this.getInputRef(formulaIndex);
+      if (input && input.$refs.textarea) {
+        this.cursorPositions[formulaIndex] = input.$refs.textarea.selectionStart;
+      }
+    },
+    insertResultParam(formula, param) {
+      // 直接设置结果参数
+      formula.name = param;
+    },
+    // 解析公式用于显示
+    parseFormulasForDisplay(jsonString) {
+      if (!jsonString) {
+        return [];
+      }
+
+      try {
+        const formulas = JSON.parse(jsonString);
+        if (Array.isArray(formulas)) {
+          return formulas;
+        } else {
+          // 兼容旧数据格式
+          return [{
+            name: '',
+            expression: jsonString,
+            description: ''
+          }];
+        }
+      } catch (error) {
+        // 解析失败，当作普通字符串处理
+        return [{
+          name: '',
+          expression: jsonString,
+          description: ''
+        }];
+      }
+    },
+    isJsonFormula(formula) {
+      try {
+        JSON.parse(formula);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    },
+    getFormulaCount(formula) {
+      if (this.isJsonFormula(formula)) {
+        const formulas = JSON.parse(formula);
+        return formulas.length;
+      }
+      return 1;
     }
   }
 }
 ;
 </script>
 <style>
-
 .el-tag + .el-tag {
   margin-left: 10px;
   margin-bottom: 5px;
@@ -495,5 +798,103 @@ export default {
   width: 90px;
   margin-left: 10px;
   vertical-align: bottom;
+}
+
+.formula-container {
+  margin-bottom: 20px;
+}
+
+.formula-item {
+  margin-bottom: 15px;
+  border-radius: 4px;
+}
+
+.formula-item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.formula-editor {
+  width: 100%;
+  margin-bottom: 10px;
+}
+
+.formula-params {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.param-label {
+  margin-right: 10px;
+  font-weight: bold;
+}
+
+.clickable-param {
+  cursor: pointer;
+  margin-right: 5px;
+  margin-bottom: 5px;
+  transition: all 0.3s;
+}
+
+.clickable-param:hover {
+  transform: scale(1.05);
+}
+
+.param-selected {
+  background-color: #67C23A;
+  color: #fff;
+  border-color: #67C23A;
+}
+
+.formula-display {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.formula-list {
+  max-height: 400px;
+  overflow-y: auto;
+  padding: 10px;
+}
+
+.formula-detail-item {
+  margin-bottom: 10px;
+}
+
+.formula-name {
+  font-weight: bold;
+  margin-bottom: 8px;
+  font-size: 14px;
+  color: #409EFF;
+}
+
+.formula-exp {
+  margin-top: 5px;
+  padding: 8px;
+  background-color: #f8f8f8;
+  border-radius: 4px;
+  font-family: monospace;
+}
+
+.formula-desc {
+  margin-top: 5px;
+  color: #666;
+  font-size: 12px;
+  font-style: italic;
+}
+
+.drag-handle {
+  cursor: move;
+  margin-right: 5px;
+}
+
+.ghost {
+  opacity: 0.5;
+  background: #c8ebfb;
 }
 </style>
