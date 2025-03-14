@@ -1,0 +1,14 @@
+http://106.12.140.24/index
+admin
+Yxw@123456
+
+
+
+雅曼服务器：
+106.12.140.24
+root密码：Aa36619232*
+外网面板地址: https://106.12.140.24:14030/3c1113eb
+username: 1d79i0or
+password: 26c46c54
+
+jdbc:mysql://139.9.47.126:3306/ryt_test?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
