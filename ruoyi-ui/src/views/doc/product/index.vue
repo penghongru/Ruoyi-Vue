@@ -638,6 +638,9 @@ export default {
           return;
         }
 
+        // 替换所有公式中的中文符号为英文符号
+        this.replaceAllChinaSymbols();
+
         this.form.specModal = JSON.stringify(this.specModals);
         // 生成JSON格式的运算公式
         this.form.operationFormula = this.getFormulaJson();
@@ -931,7 +934,82 @@ export default {
       // 生成柔和的背景色，确保文字可读性
       const h = hash % 360;
       return `hsl(${h}, 70%, 85%)`;
-    }
+    },
+    // 替换中文符号为英文符号
+    replaceChinaSymbols(obj, field, index) {
+      if (!obj[field]) return;
+
+      // 定义中文符号和对应的英文符号映射
+      const symbolMap = {
+        '（': '(',
+        '）': ')',
+        '【': '[',
+        '】': ']',
+        '｛': '{',
+        '｝': '}',
+        '：': ':',
+        '；': ';',
+        '，': ',',
+        '。': '.',
+        '？': '?',
+        '！': '!',
+        '"': '"',
+        '"': '"',
+        '\u2018': "'", // 中文单引号（左）
+        '\u2019': "'", // 中文单引号（右）
+        '＋': '+',
+        '－': '-',
+        '＊': '*',
+        '／': '/',
+        '＝': '=',
+        '％': '%',
+        '＜': '<',
+        '＞': '>',
+        '＆': '&',
+        '｜': '|',
+        '～': '~',
+        '＾': '^'
+      };
+
+      // 获取原始文本
+      const originalText = obj[field];
+
+      // 使用一种更直接的方式检查并替换文本
+      let result = '';
+
+      // 逐字符处理文本
+      for (let i = 0; i < originalText.length; i++) {
+        const char = originalText.charAt(i);
+        if (symbolMap[char]) {
+          result += symbolMap[char];
+        } else {
+          result += char;
+        }
+      }
+
+      // 只有当内容有变化时才更新
+      if (result !== originalText) {
+        this.$set(obj, field, result);
+      }
+
+      return result;
+    },
+
+    // 批量替换所有公式中的中文符号
+    replaceAllChinaSymbols() {
+      if (!this.formulaList || this.formulaList.length === 0) return;
+
+      // 遍历所有公式，替换expression中的中文符号
+      for (let i = 0; i < this.formulaList.length; i++) {
+        const formula = this.formulaList[i];
+        if (formula.expression) {
+          this.replaceChinaSymbols(formula, 'expression');
+        }
+        if (formula.description) {
+          this.replaceChinaSymbols(formula, 'description');
+        }
+      }
+    },
   }
 }
 ;
