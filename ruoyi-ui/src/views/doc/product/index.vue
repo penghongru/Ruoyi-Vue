@@ -73,14 +73,14 @@
       <el-table-column label="规格模板" min-width="450" align="center" :key="Math.random()">
         <template slot-scope="scope">
           <div v-if="scope.row.specModal" class="spec-template-container">
-            <el-tooltip effect="dark" placement="top" :key="index"
-                        v-for="(item, index) in Array.isArray(scope.row.specModal) ? scope.row.specModal : []"
-                        :content="item">
-              <el-tag size="small" class="spec-tag" :style="{ backgroundColor: getRandomLightColor(item) }">{{
-                  item
-                }}
-              </el-tag>
-            </el-tooltip>
+            <el-tag
+              v-for="(item, index) in Array.isArray(scope.row.specModal) ? scope.row.specModal : []"
+              :key="index"
+              size="small"
+              class="spec-tag"
+              :style="{ backgroundColor: getRandomLightColor(item) }">
+              {{ item }}
+            </el-tag>
           </div>
           <span v-else>-</span>
         </template>
