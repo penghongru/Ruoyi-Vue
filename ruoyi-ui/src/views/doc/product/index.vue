@@ -65,66 +65,71 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="productList" @selection-change="handleSelectionChange" @row-click="onRowClick">
-      <el-table-column type="selection" width="55" align="center"/>
+    <el-table v-loading="loading" :data="productList" @selection-change="handleSelectionChange" @row-click="onRowClick"
+              border>
+      <el-table-column type="selection" width="50" align="center" :key="Math.random()"/>
       <el-table-column label="编号" align="center" prop="id" width="55"/>
       <el-table-column label="名称" align="center" prop="name" width="150"/>
-      <el-table-column label="规格模版" align="center" width="800">
+      <el-table-column label="规格模板" min-width="450" align="center" :key="Math.random()">
         <template slot-scope="scope">
-          <el-tag
-            :key="tag"
-            v-for="tag in scope.row.specModals">
-            {{ tag }}
-          </el-tag>
+          <div v-if="scope.row.specModal" class="spec-template-container">
+            <el-tooltip effect="dark" placement="top" :key="index"
+                        v-for="(item, index) in Array.isArray(scope.row.specModal) ? scope.row.specModal : []"
+                        :content="item">
+              <el-tag size="small" class="spec-tag" :style="{ backgroundColor: getRandomLightColor(item) }">{{
+                  item
+                }}
+              </el-tag>
+            </el-tooltip>
+          </div>
+          <span v-else>-</span>
         </template>
       </el-table-column>
-      <el-table-column label="运算公式" align="center" width="800">
+      <el-table-column label="运算公式" align="center" :key="Math.random()" min-width="150">
         <template slot-scope="scope">
           <div v-if="scope.row.operationFormula" class="formula-display">
-            <el-tag type="success" v-if="isJsonFormula(scope.row.operationFormula)">
-              {{ getFormulaCount(scope.row.operationFormula) }}个公式
+            <el-tag type="success" v-if="isJsonFormula(scope.row.operationFormula)" class="formula-count-tag">
+              <i class="el-icon-magic-stick"></i> {{ getFormulaCount(scope.row.operationFormula) }}个公式
             </el-tag>
-            <span v-else>{{ scope.row.operationFormula }}</span>
+            <span v-else class="formula-text">{{ scope.row.operationFormula }}</span>
 
             <el-popover
               v-if="isJsonFormula(scope.row.operationFormula)"
               placement="top"
-              width="400"
-              trigger="hover">
+              width="500"
+              trigger="hover"
+              popper-class="formula-popover">
               <div class="formula-list">
                 <div v-for="(formula, index) in parseFormulasForDisplay(scope.row.operationFormula)" :key="index"
                      class="formula-detail-item">
-                  <div class="formula-name">结果参数: {{ formula.name || '未设置' }}</div>
+                  <div class="formula-header">
+                    <span class="formula-title">
+                      <span class="result-param-name">{{ formula.name || '未设置' }}</span> 运算公式
+                    </span>
+                  </div>
                   <div class="formula-exp">{{ formula.expression }}</div>
                   <div v-if="formula.description" class="formula-desc">说明: {{ formula.description }}</div>
                   <el-divider
                     v-if="index < parseFormulasForDisplay(scope.row.operationFormula).length - 1"></el-divider>
                 </div>
               </div>
-              <el-button slot="reference" type="text" icon="el-icon-view">查看详情</el-button>
+              <el-button slot="reference" type="text" icon="el-icon-view" class="view-formula-btn">查看详情</el-button>
             </el-popover>
           </div>
           <span v-else>-</span>
         </template>
       </el-table-column>
-      <el-table-column label="备注" align="center" prop="remark" width="200"/>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="备注" align="center" prop="remark" min-width="150"/>
+      <el-table-column label="创建时间" align="center" prop="createTime" width="160" :key="Math.random()"/>
+      <el-table-column label="修改时间" align="center" prop="updateTime" width="160" :key="Math.random()"/>
+      <el-table-column label="操作" width="180" fixed="right" class-name="small-padding fixed-width"
+                       :key="Math.random()">
         <template slot-scope="scope">
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-edit"
-            @click="handleUpdate(scope.row)"
-            v-hasPermi="['doc:product:edit']"
-          >修改
+          <el-button size="mini" type="text" icon="el-icon-edit" @click="handleUpdate(scope.row)"
+                     v-hasPermi="['doc:product:edit']">修改
           </el-button>
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-delete"
-            @click="handleDelete(scope.row)"
-            v-hasPermi="['doc:product:remove']"
-          >删除
+          <el-button size="mini" type="text" icon="el-icon-delete" @click="handleDelete(scope.row)"
+                     v-hasPermi="['doc:product:remove']">删除
           </el-button>
         </template>
       </el-table-column>
@@ -189,7 +194,10 @@
                   <el-card v-for="(formula, index) in formulaList" :key="index" class="formula-item" shadow="hover"
                            ref="formulaCards">
                     <div class="formula-item-header">
-                      <span>公式 {{ index + 1 }}</span>
+                      <span v-if="formula.name" class="formula-title">
+                        <span class="result-param-name">{{ formula.name }}</span> 运算公式
+                      </span>
+                      <span v-else>运算公式 {{ index + 1 }}</span>
                       <el-button type="danger" icon="el-icon-delete" size="mini" circle
                                  @click.prevent="removeFormula(index)"></el-button>
                     </div>
@@ -242,7 +250,16 @@
                     </el-form-item>
                   </el-card>
                 </div>
-                <el-button type="primary" icon="el-icon-plus" @click="addFormula">添加运算公式</el-button>
+                <div class="formula-tip-container">
+                  <el-alert
+                    title="请按照数据运算的依赖关系依次添加运算公式"
+                    type="warning"
+                    :closable="false"
+                    show-icon
+                    class="formula-tip">
+                  </el-alert>
+                  <el-button type="primary" icon="el-icon-plus" @click="addFormula">添加运算公式</el-button>
+                </div>
               </div>
             </el-form-item>
           </el-col>
@@ -351,7 +368,8 @@ export default {
         ],
       },
       formulaList: [],
-      cursorPositions: {} // 存储每个公式的光标位置
+      cursorPositions: {}, // 存储每个公式的光标位置
+      randomColors: {} // 存储随机颜色
     };
   },
   created() {
@@ -425,7 +443,23 @@ export default {
       this.loading = true;
       listProduct(this.queryParams).then(response => {
         for (let i = 0; i < response.rows.length; i++) {
-          response.rows[i].specModals = JSON.parse(response.rows[i].specModal);
+          try {
+            // 确保specModal是数组格式
+            response.rows[i].specModal = JSON.parse(response.rows[i].specModal);
+            if (!Array.isArray(response.rows[i].specModal)) {
+              // 如果不是数组，尝试将它转换为数组
+              const specModalValue = response.rows[i].specModal;
+              if (typeof specModalValue === 'string') {
+                response.rows[i].specModal = specModalValue.split(',');
+              } else {
+                response.rows[i].specModal = [];
+              }
+            }
+          } catch (e) {
+            // 如果解析失败，初始化为空数组
+            console.warn('解析规格模板失败', e);
+            response.rows[i].specModal = [];
+          }
         }
         this.productList = response.rows;
         this.total = response.total;
@@ -775,6 +809,17 @@ export default {
         return formulas.length;
       }
       return 1;
+    },
+    getRandomLightColor(seed) {
+      // 使用种子值生成一个稳定的颜色，这样相同参数名总是有相同的颜色
+      let hash = 0;
+      for (let i = 0; i < seed.length; i++) {
+        hash = seed.charCodeAt(i) + ((hash << 5) - hash);
+      }
+
+      // 生成柔和的背景色，确保文字可读性
+      const h = hash % 360;
+      return `hsl(${h}, 70%, 85%)`;
     }
   }
 }
@@ -853,17 +898,27 @@ export default {
 .formula-display {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 10px;
+  width: 100%;
+  height: 100%;
+  text-align: center;
+  flex-direction: row;
+  flex-wrap: nowrap;
 }
 
 .formula-list {
   max-height: 400px;
   overflow-y: auto;
-  padding: 10px;
+  padding: 16px;
 }
 
 .formula-detail-item {
-  margin-bottom: 10px;
+  margin-bottom: 16px;
+  background-color: #fafafa;
+  border-radius: 8px;
+  padding: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
 }
 
 .formula-name {
@@ -874,17 +929,20 @@ export default {
 }
 
 .formula-exp {
-  margin-top: 5px;
-  padding: 8px;
+  margin: 10px 0;
+  padding: 10px;
   background-color: #f8f8f8;
   border-radius: 4px;
   font-family: monospace;
+  white-space: pre-wrap;
+  word-break: break-all;
+  border-left: 3px solid #409EFF;
 }
 
 .formula-desc {
-  margin-top: 5px;
-  color: #666;
-  font-size: 12px;
+  margin-top: 8px;
+  color: #606266;
+  font-size: 13px;
   font-style: italic;
 }
 
@@ -896,5 +954,122 @@ export default {
 .ghost {
   opacity: 0.5;
   background: #c8ebfb;
+}
+
+.spec-template-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  justify-content: center;
+  padding: 5px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.spec-tag {
+  margin: 2px;
+  transition: all 0.3s;
+  border: none;
+  color: #606266;
+}
+
+.spec-tag:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.formula-count-tag {
+  padding: 6px 12px;
+  border-radius: 16px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+}
+
+.formula-count-tag i {
+  margin-right: 4px;
+}
+
+.formula-text {
+  font-family: monospace;
+  background-color: #f8f8f8;
+  padding: 4px 8px;
+  border-radius: 4px;
+  max-width: 300px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.formula-popover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  border-radius: 8px;
+}
+
+.formula-header {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.formula-title {
+  font-weight: bold;
+  color: #606266;
+  font-size: 15px;
+  text-align: center;
+}
+
+.result-param-name {
+  background-color: #f0f9eb;
+  color: #67C23A;
+  padding: 2px 6px;
+  border-radius: 3px;
+  border: 1px solid #e1f3d8;
+  font-weight: bold;
+}
+
+.view-formula-btn {
+  transition: all 0.3s;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.view-formula-btn:hover {
+  color: #409EFF;
+  transform: translateY(-1px);
+}
+
+.el-divider--horizontal {
+  margin: 16px 0;
+}
+
+.el-table {
+  width: 100%;
+  table-layout: fixed;
+}
+
+.formula-tip-container {
+  display: flex;
+  align-items: center;
+  margin-bottom: 15px;
+  margin-top: 10px;
+}
+
+.formula-tip {
+  margin-right: 15px;
+  flex: 1;
+  border-left: 4px solid #E6A23C;
+}
+
+.formula-tip .el-alert__title {
+  font-size: 15px;
+  font-weight: bold;
+}
+
+.formula-tip .el-alert__icon {
+  font-size: 16px;
 }
 </style>
