@@ -287,23 +287,54 @@
                 </el-button>
               </el-col>
             </el-row>
-            <el-table :data="productSpecList" :row-class-name="rowProductSpecIndex"
-                      @selection-change="handleProductSpecSelectionChange" ref="productSpec">
-              <el-table-column type="selection" width="50" align="center" :key="Math.random()"/>
-              <el-table-column label="序号" align="center" prop="index" width="50" :key="Math.random()"/>
-              <el-table-column label="名称" prop="name" width="150" :key="Math.random()">
-                <template slot-scope="scope">
-                  <el-input v-model="scope.row.name" placeholder="请输入名称"/>
-                </template>
-              </el-table-column>
-              <template v-for="(model, modelIndex) in specModals">
-                <el-table-column :label="model" width="150" :key="modelIndex + '-' + model">
-                  <template slot-scope="scope">
-                    <el-input v-model="scope.row.settleList[model]" placeholder="请输入参数"/>
-                  </template>
-                </el-table-column>
+            <!-- 卡片式布局替代表格 -->
+            <div class="product-spec-cards-container">
+              <template v-if="productSpecList.length > 0">
+                <el-card v-for="(item, index) in productSpecList" :key="index" class="product-spec-card" shadow="hover">
+                  <div slot="header" class="product-spec-card-header">
+                    <el-checkbox :value="checkedProductSpec.includes(index+1)"
+                                 @change="(val) => handleSingleProductSpecSelect(val, index+1)"></el-checkbox>
+                    <span class="product-spec-index">序号: {{ index + 1 }}</span>
+                    <el-button
+                      type="danger"
+                      icon="el-icon-delete"
+                      circle
+                      size="mini"
+                      @click="handleDeleteSingleProductSpec(index)"></el-button>
+                  </div>
+
+                  <!-- 产品信息表单 -->
+                  <el-form label-width="140px" size="small" class="product-spec-form">
+                    <el-row :gutter="20">
+                      <el-col :span="24">
+                        <el-form-item label="名称" required>
+                          <el-input v-model="item.name" placeholder="请输入名称"></el-input>
+                        </el-form-item>
+                      </el-col>
+
+                      <!-- 规格参数使用栅格布局 -->
+                      <template v-for="(model, modelIndex) in specModals">
+                        <el-col :span="8" :key="modelIndex">
+                          <el-form-item>
+                            <template slot="label">
+                              <el-tooltip :content="model" placement="top" :disabled="model.length < 8">
+                                <span>{{ model }}</span>
+                              </el-tooltip>
+                            </template>
+                            <el-input v-model="item.settleList[model]" placeholder="请输入参数"></el-input>
+                          </el-form-item>
+                        </el-col>
+                      </template>
+                    </el-row>
+                  </el-form>
+                </el-card>
               </template>
-            </el-table>
+
+              <!-- 空状态 -->
+              <div v-if="productSpecList.length === 0" class="empty-placeholder">
+                <el-empty description="暂无现货产品，请点击添加按钮开始创建"></el-empty>
+              </div>
+            </div>
           </el-tab-pane>
         </el-tabs>
       </el-form>
@@ -644,6 +675,29 @@ export default {
     /** 产品规格序号 */
     rowProductSpecIndex({row, rowIndex}) {
       row.index = rowIndex + 1;
+    },
+    /** 单个选择产品规格 */
+    handleSingleProductSpecSelect(val, index) {
+      if (val) {
+        // 添加到选中数组
+        if (!this.checkedProductSpec.includes(index)) {
+          this.checkedProductSpec.push(index);
+        }
+      } else {
+        // 从选中数组中移除
+        const idx = this.checkedProductSpec.indexOf(index);
+        if (idx !== -1) {
+          this.checkedProductSpec.splice(idx, 1);
+        }
+      }
+    },
+    /** 删除单个产品规格 */
+    handleDeleteSingleProductSpec(index) {
+      this.$modal.confirm('是否确认删除该产品规格？').then(() => {
+        this.productSpecList.splice(index, 1);
+        this.$message.success('删除成功');
+      }).catch(() => {
+      });
     },
     /** 产品规格添加按钮操作 */
     handleAddProductSpec() {
@@ -1241,5 +1295,139 @@ export default {
 .el-tabs__content .el-tab-pane[id="pane-productSpec"] {
   max-height: 500px;
   overflow-y: auto;
+}
+
+/* 现货产品卡片式布局样式 */
+.product-spec-cards-container {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.product-spec-card {
+  margin-bottom: 0 !important;
+  transition: all 0.3s !important;
+  border-radius: 4px !important;
+  overflow: hidden !important;
+  border: 1px solid #EBEEF5 !important;
+}
+
+.product-spec-card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !important;
+  transform: translateY(-2px) !important;
+  border-color: #d1e9ff !important;
+}
+
+.product-spec-card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.product-spec-index {
+  font-weight: bold;
+  flex: 1;
+}
+
+.product-spec-form .el-form-item {
+  margin-bottom: 10px !important;
+}
+
+/* 优化表单项样式 */
+.product-spec-form .el-form-item__label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 30px;
+  font-weight: bold;
+  color: #606266;
+  font-size: 13px;
+}
+
+/* 为超长参数名称增加背景色以便区分 */
+.product-spec-form .el-tooltip span {
+  display: inline-block;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+  background-color: #f5f7fa;
+  padding: 0 5px;
+  border-radius: 3px;
+}
+
+.product-spec-form .el-input {
+  width: 90%;
+  margin-right: 10px;
+}
+
+.product-spec-form .el-form-item__content {
+  line-height: 30px;
+}
+
+/* 调整卡片内间距 */
+/* 在较小屏幕上调整布局 */
+@media screen and (min-width: 1400px) {
+  .product-spec-form .el-row .el-col {
+    width: 25% !important;
+  }
+}
+
+@media screen and (max-width: 1399px) and (min-width: 1201px) {
+  .product-spec-form .el-row .el-col {
+    width: 33.33% !important;
+  }
+}
+
+@media screen and (max-width: 1200px) and (min-width: 769px) {
+  .product-spec-form .el-row .el-col {
+    width: 50% !important;
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .product-spec-form .el-row .el-col {
+    width: 100% !important;
+  }
+}
+
+/* 优化卡片头部样式 */
+.el-card__header {
+  padding: 10px 15px;
+}
+
+.product-spec-card .el-checkbox {
+  margin-right: 0;
+}
+
+.product-spec-card .el-button--mini {
+  padding: 5px;
+}
+
+/* 调整卡片内间距和布局间距 */
+.product-spec-card .el-card__body {
+  padding: 5px 15px 15px;
+}
+
+.product-spec-form .el-row {
+  margin-left: -10px !important;
+  margin-right: -10px !important;
+}
+
+.product-spec-form .el-col {
+  padding-left: 10px !important;
+  padding-right: 10px !important;
+}
+
+/* 优化表单项间距 */
+.product-spec-form .el-form-item {
+  margin-bottom: 10px !important;
+}
+
+/* 更紧凑的表单行 */
+.product-spec-form .el-row .el-col {
+  margin-bottom: 5px;
 }
 </style>
