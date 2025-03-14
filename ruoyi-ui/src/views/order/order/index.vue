@@ -415,8 +415,8 @@
                 <el-input v-model="scope.row.name" placeholder="请输入名称"/>
               </template>
             </el-table-column>
-            <template v-for="model in product.specModals">
-              <el-table-column :label="model" width="150" :key="Math.random()">
+            <template v-for="(model, modelIndex) in product.specModals">
+              <el-table-column :label="model" width="150" :key="modelIndex + '-' + model">
                 <template slot-scope="scope">
                   <el-input v-model="scope.row.settleList[model]" placeholder="请输入参数" @blur="calculatePrice(scope.row)" :disabled="specParamEditable(orderType)"/>
                 </template>

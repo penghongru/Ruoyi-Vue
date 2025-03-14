@@ -286,8 +286,8 @@
               <el-input v-model="scope.row.name" placeholder="请输入名称"/>
             </template>
           </el-table-column>
-          <template v-for="model in specModals">
-            <el-table-column :label="model" width="150" :key="Math.random()">
+          <template v-for="(model, modelIndex) in specModals">
+            <el-table-column :label="model" width="150" :key="modelIndex + '-' + model">
               <template slot-scope="scope">
                 <el-input v-model="scope.row.settleList[model]" placeholder="请输入参数"/>
               </template>
@@ -433,7 +433,12 @@ export default {
         if (this.specModals === undefined) {
           this.specModals = [];
         }
-        this.specModals.push(modelInputValue);
+        // 检查是否存在重复的参数名
+        if (this.specModals.indexOf(modelInputValue) !== -1) {
+          this.$message.warning(`规格参数 "${modelInputValue}" 已存在，请勿重复添加`);
+        } else {
+          this.specModals.push(modelInputValue);
+        }
       }
       this.modelEditVisible = false;
       this.modelInputValue = '';
