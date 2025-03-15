@@ -686,32 +686,54 @@ export default {
         // 直接使用产品名称作为规格名称，不添加编号后缀
         const specName = spotProduct.name;
 
-        // 创建默认规格项
-        const defaultSpec = {
-          productId: product.productId,
-          productName: product.productName,
-          name: specName,
-          price: product.price || 0,
-          count: 1,
-          totalAmount: product.price || 0,
-          settleList: { ...product.settleList },
-          remark: product.remark || '',
-          specModal: product.specModal
-        };
-
-        // 添加规格项到产品的规格列表顶部
-        product.specList.unshift(defaultSpec);
-
-        // 如果是新产品，将其添加到产品列表顶部
-        if (isNewProduct) {
-          this.orderProductList.unshift(product);
+        // 检查是否已经存在相同规格
+        let existingSpecIndex = -1;
+        if (!isNewProduct && product.specList && product.specList.length > 0) {
+          // 对于现货产品，我们只比较产品名称和规格名称
+          existingSpecIndex = product.specList.findIndex(spec => 
+            spec.productId === spotProduct.productId && 
+            spec.name === specName
+          );
         }
 
-        // 计算产品价格 - 需要计算规格项的价格而不是产品的价格
-        this.calculatePrice(defaultSpec);
+        if (existingSpecIndex !== -1) {
+          // 如果找到相同规格，增加数量
+          let existingSpec = product.specList[existingSpecIndex];
+          // 将字符串转为数字，确保计算正确
+          existingSpec.count = (parseFloat(existingSpec.count) || 0) + 1;
+          
+          // 重新计算总价
+          this.reactProductTotalAmount(existingSpec);
+          
+          console.log('找到相同规格，数量+1:', existingSpec);
+        } else {
+          // 创建默认规格项
+          const defaultSpec = {
+            productId: product.productId,
+            productName: product.productName,
+            name: specName,
+            price: product.price || 0,
+            count: 1,
+            totalAmount: product.price || 0,
+            settleList: { ...product.settleList },
+            remark: product.remark || '',
+            specModal: product.specModal
+          };
 
-        // 计算总价
-        this.reactProductTotalAmount(defaultSpec);
+          // 添加规格项到产品的规格列表顶部
+          product.specList.unshift(defaultSpec);
+
+          // 如果是新产品，将其添加到产品列表顶部
+          if (isNewProduct) {
+            this.orderProductList.unshift(product);
+          }
+
+          // 计算产品价格 - 需要计算规格项的价格而不是产品的价格
+          this.calculatePrice(defaultSpec);
+
+          // 计算总价
+          this.reactProductTotalAmount(defaultSpec);
+        }
 
         // 展开产品的规格面板
         this.$nextTick(() => {
