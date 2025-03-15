@@ -3,8 +3,21 @@
     <el-dialog :title="customerName ? customerName + ' 的回访记录' : '回访记录'" :visible.sync="dialog.open" width="70%"
                append-to-body>
       <div v-loading="loading">
+        <!-- 添加状态筛选 -->
+        <div class="filter-container">
+          <span class="filter-label">状态筛选：</span>
+          <el-radio-group v-model="filterStatus" size="small" @change="handleFilterChange">
+            <el-radio-button label="">全部</el-radio-button>
+            <el-radio-button v-for="dict in dict.type.cw_customer_refund_status"
+                             :key="dict.value"
+                             :label="dict.value">
+              {{ dict.label }}
+            </el-radio-button>
+          </el-radio-group>
+        </div>
+
         <!-- 记录为空时的提示 -->
-        <div v-if="recordList.length === 0" class="record-empty">
+        <div v-if="filteredRecordList.length === 0" class="record-empty">
           <i class="el-icon-document record-empty-icon"></i>
           <div>暂无回访记录</div>
         </div>
@@ -12,7 +25,7 @@
         <!-- 记录列表 -->
         <div v-else class="record-list">
           <!-- 列表项 -->
-          <div v-for="(item, index) in recordList" :key="index" class="record-list-item">
+          <div v-for="(item, index) in filteredRecordList" :key="index" class="record-list-item">
             <!-- 记录头部 -->
             <div class="record-header">
               <div class="record-title">{{ item.title }}</div>
@@ -128,7 +141,9 @@ export default {
         status: [
           {required: true, message: "状态不能为空", trigger: "change"}
         ]
-      }
+      },
+      filterStatus: '',
+      filteredRecordList: []
     }
   },
   created() {
@@ -169,6 +184,7 @@ export default {
           console.log("回访记录示例数据:", this.recordList[0]);
         }
         this.loading = false;
+        this.filteredRecordList = this.recordList;
       }).catch((error) => {
         console.error("回访记录API错误:", error);
         this.loading = false;
@@ -257,6 +273,16 @@ export default {
           });
         }
       });
+    },
+
+    // 处理筛选变化
+    handleFilterChange() {
+      console.log("回访记录筛选状态变更为:", this.filterStatus);
+      if (this.filterStatus) {
+        this.filteredRecordList = this.recordList.filter(item => item.status === this.filterStatus);
+      } else {
+        this.filteredRecordList = this.recordList;
+      }
     }
   }
 }
@@ -281,5 +307,19 @@ export default {
 
 /deep/ .ql-container {
   min-height: 200px;
+}
+
+.filter-container {
+  margin-bottom: 15px;
+  padding: 8px;
+  background-color: #f8f8f9;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+}
+
+.filter-label {
+  margin-right: 10px;
+  font-weight: 500;
 }
 </style>

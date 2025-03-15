@@ -135,22 +135,36 @@
       <el-table-column label="单号" align="center" prop="orderNo"/>
       <el-table-column label="交易状态" align="center" prop="dealStatus">
         <template slot-scope="scope">
-          <!-- 根据状态文本设置标签样式 -->
-          <el-tag v-if="scope.row.dealStatus === '已成交'" type="success">
-            {{ scope.row.dealStatus }}
-          </el-tag>
-          <el-tag v-else-if="scope.row.dealStatus === '未成交'" type="warning">
-            {{ scope.row.dealStatus }}
-          </el-tag>
-          <el-tag v-else-if="scope.row.dealStatus === '跟进中'" type="warning">
-            {{ scope.row.dealStatus }}
-          </el-tag>
-          <el-tag v-else-if="scope.row.dealStatus === '重点客户'" type="danger">
-            {{ scope.row.dealStatus }}
-          </el-tag>
-          <el-tag v-else type="info">
-            {{ scope.row.dealStatus }}
-          </el-tag>
+          <!-- 交易状态下拉菜单 -->
+          <el-dropdown @command="(command) => handleStatusChange(command, scope.row)" trigger="click">
+            <span class="el-dropdown-link">
+              <!-- 保留原有的标签样式 -->
+              <el-tag v-if="scope.row.dealStatus === '已成交'" type="success">
+                {{ scope.row.dealStatus }}
+              </el-tag>
+              <el-tag v-else-if="scope.row.dealStatus === '未成交'" type="warning">
+                {{ scope.row.dealStatus }}
+              </el-tag>
+              <el-tag v-else-if="scope.row.dealStatus === '跟进中'" type="warning">
+                {{ scope.row.dealStatus }}
+              </el-tag>
+              <el-tag v-else-if="scope.row.dealStatus === '重点客户'" type="danger">
+                {{ scope.row.dealStatus }}
+              </el-tag>
+              <el-tag v-else type="info">
+                {{ scope.row.dealStatus }}
+              </el-tag>
+              <i class="el-icon-arrow-down el-icon--right"></i>
+            </span>
+            <el-dropdown-menu slot="dropdown">
+              <el-dropdown-item
+                v-for="dict in dict.type.cw_customer_deal_status"
+                :key="dict.value"
+                :command="dict.value">
+                {{ dict.label }}
+              </el-dropdown-item>
+            </el-dropdown-menu>
+          </el-dropdown>
         </template>
       </el-table-column>
       <el-table-column label="备注" align="center" prop="remark"/>
@@ -437,7 +451,48 @@
             <i class="el-icon-set-up"></i>
             <span>规格模板</span>
           </div>
-          <div v-if="productDetail.specModal && productDetail.specModal.length > 0" class="product-spec-list">
+          <div
+            v-if="productDetail.specModal && productDetail.parsedSpecModal && productDetail.parsedSpecModal.params && productDetail.parsedSpecModal.params.length > 0"
+            class="spec-container">
+            <!-- 规格参数部分 -->
+            <div class="spec-params-section">
+              <div class="section-subtitle">规格参数：</div>
+              <div class="spec-tags-wrapper">
+                <el-tag
+                  v-for="(spec, index) in productDetail.parsedSpecModal.params"
+                  :key="index"
+                  :style="{ backgroundColor: getRandomLightColor(spec) }"
+                  class="spec-tag">
+                  {{ spec }}
+                </el-tag>
+              </div>
+            </div>
+
+            <!-- 特殊字段部分 -->
+            <div class="special-fields-section"
+                 v-if="productDetail.parsedSpecModal.priceField || productDetail.parsedSpecModal.weightField || productDetail.parsedSpecModal.volumeField">
+              <div class="section-subtitle">特殊字段：</div>
+              <div class="special-fields">
+                <div v-if="productDetail.parsedSpecModal.priceField" class="special-field">
+                  <span class="field-label">价格字段:</span>
+                  <el-tag type="success" size="small">{{ productDetail.parsedSpecModal.priceField }}</el-tag>
+                </div>
+                <div v-if="productDetail.parsedSpecModal.weightField" class="special-field">
+                  <span class="field-label">重量字段:</span>
+                  <el-tag type="warning" size="small">{{ productDetail.parsedSpecModal.weightField }}</el-tag>
+                </div>
+                <div v-if="productDetail.parsedSpecModal.volumeField" class="special-field">
+                  <span class="field-label">体积字段:</span>
+                  <el-tag type="info" size="small">{{ productDetail.parsedSpecModal.volumeField }}</el-tag>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 兼容旧的数据结构 -->
+          <div
+            v-else-if="productDetail.specModal && (Array.isArray(productDetail.specModal) && productDetail.specModal.length > 0)"
+            class="product-spec-list">
             <el-tag
               v-for="(spec, index) in productDetail.specModal"
               :key="index"
@@ -479,8 +534,12 @@
           <template v-if="productDetail.productSpecList && productDetail.productSpecList.length > 0">
             <el-table :data="productDetail.productSpecList" border style="width: 100%" max-height="300">
               <el-table-column prop="name" label="规格名称" min-width="120"></el-table-column>
-              <el-table-column v-for="(spec, index) in productDetail.specModal" :key="index"
-                               :prop="'settleList.' + spec" :label="spec" min-width="120">
+              <el-table-column
+                v-for="(spec, index) in productDetail.parsedSpecModal && productDetail.parsedSpecModal.params ? productDetail.parsedSpecModal.params : productDetail.specModal"
+                :key="index"
+                :prop="'settleList.' + spec"
+                :label="spec"
+                min-width="120">
                 <template slot-scope="scope">
                   {{ getSpecValue(scope.row, spec) }}
                 </template>
@@ -1065,13 +1124,36 @@ export default {
         // 解析规格模板JSON字符串
         if (this.productDetail.specModal && typeof this.productDetail.specModal === 'string') {
           try {
-            this.productDetail.specModal = JSON.parse(this.productDetail.specModal);
+            // 尝试解析为新的数据结构（对象格式）
+            const parsedData = JSON.parse(this.productDetail.specModal);
+
+            // 检查是否为新格式（含params字段的对象）
+            if (parsedData && typeof parsedData === 'object' && !Array.isArray(parsedData) && parsedData.params) {
+              this.productDetail.parsedSpecModal = parsedData;
+              this.productDetail.specModal = parsedData.params; // 兼容旧代码
+            }
+            // 处理旧格式（数组格式）
+            else if (Array.isArray(parsedData)) {
+              this.productDetail.specModal = parsedData;
+              // 创建新格式的对象
+              this.productDetail.parsedSpecModal = {
+                params: parsedData,
+                priceField: parsedData.length > 0 ? parsedData[0] : '',
+                weightField: '',
+                volumeField: ''
+              };
+            } else {
+              this.productDetail.specModal = [];
+              this.productDetail.parsedSpecModal = {params: []};
+            }
           } catch (e) {
             console.error('解析规格模板JSON失败:', e);
             this.productDetail.specModal = [];
+            this.productDetail.parsedSpecModal = {params: []};
           }
         } else if (!this.productDetail.specModal) {
           this.productDetail.specModal = [];
+          this.productDetail.parsedSpecModal = {params: []};
         }
 
         // 处理产品规格列表
@@ -1143,6 +1225,39 @@ export default {
         }
       }
       return '';
+    },
+    // 处理交易状态变化
+    handleStatusChange(status, row) {
+      if (status === row.dealStatus) {
+        return;
+      }
+
+      // 查找状态标签
+      const statusDict = this.dict.type.cw_customer_deal_status.find(item => item.value === status);
+      const statusLabel = statusDict ? statusDict.label : status;
+
+      this.$modal.confirm('确认要将客户 "' + row.name + '" 的交易状态修改为 "' + statusLabel + '" 吗？').then(() => {
+        // 构造包含必要字段的更新对象
+        const data = {
+          id: row.id,
+          dealStatus: status,  // 确保使用状态编码而不是文本
+          name: row.name,      // 添加必要字段
+          version: row.version // 添加版本号以防止并发修改问题
+        };
+
+        this.loading = true;
+        updateCustomer(data).then(response => {
+          this.$modal.msgSuccess("状态修改成功");
+          // 刷新整行数据，确保状态显示正确
+          this.getList();
+        }).catch(error => {
+          console.error('更新交易状态失败:', error);
+          this.$modal.msgError("更新交易状态失败: " + (error.message || "服务器错误"));
+        }).finally(() => {
+          this.loading = false;
+        });
+      }).catch(() => {
+      });
     },
   },
   computed: {
@@ -1355,5 +1470,74 @@ export default {
 
 /deep/ .el-empty {
   padding: 20px 0;
+}
+
+.special-fields {
+  margin-top: 15px;
+  padding-top: 10px;
+  border-top: 1px dashed #EBEEF5;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.special-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.field-label {
+  font-size: 13px;
+  color: #606266;
+  font-weight: bold;
+}
+
+.spec-container {
+  display: flex;
+  flex-direction: column;
+  padding: 15px;
+}
+
+.spec-params-section, .special-fields-section {
+  margin-bottom: 20px;
+  background-color: #fafafa;
+  border-radius: 4px;
+  padding: 15px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.section-subtitle {
+  font-weight: bold;
+  margin-bottom: 12px;
+  color: #409EFF;
+  font-size: 14px;
+  border-bottom: 1px solid #ebeef5;
+  padding-bottom: 8px;
+}
+
+.spec-tags-wrapper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 5px;
+}
+
+.special-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  padding: 5px;
+}
+
+.special-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  background-color: #fff;
+  padding: 8px 12px;
+  border-radius: 4px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
 }
 </style>
