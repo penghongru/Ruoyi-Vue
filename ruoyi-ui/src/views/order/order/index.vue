@@ -382,7 +382,7 @@
                                 <el-col :span="12">
                                   <el-form-item label="数量">
                                     <el-input v-model.number="spec.count" placeholder="请输入数量" 
-                                      type="number" min="1" @blur="reactProductTotalAmount(spec)" />
+                                      type="number" min="1" @blur="reactProductTotalAmount(spec)" @input="reactProductTotalAmount(spec)" />
                                   </el-form-item>
                                 </el-col>
                                 <el-col :span="12">
@@ -1156,15 +1156,55 @@ export default {
       // 计算总价并更新
       spec.price = price; // 更新价格字段
       spec.totalAmount = (price * count).toFixed(2);
+      
+      // 更新订单总重量、总体积和利润
+      this.reactWeight(this.form);
+      this.reactVolume(this.form);
       this.reactProfit(this.form);
     },
     reactWeight(order) {
       let totalWeight = 0;
       this.orderProductList.forEach(item => {
-        for (let i = 0; i < item.specList.length; i++) {
-          totalWeight += (item.specList[i].weight * item.specList[i].count);
+        // 检查产品是否有规格列表
+        if (item.specList && Array.isArray(item.specList)) {
+          for (let i = 0; i < item.specList.length; i++) {
+            const spec = item.specList[i];
+            // 获取数量
+            const count = parseFloat(spec.count) || 0;
+            
+            // 获取重量：优先使用spec.weight，该字段已在updateSpecialFields方法中从规格参数中更新
+            let weight = parseFloat(spec.weight) || 0;
+            
+            // 如果weight为0，尝试从规格参数中获取
+            if (weight === 0 && item.specModal && spec.settleList) {
+              try {
+                // 解析规格模板数据
+                let specModalData;
+                if (typeof item.specModal === 'string') {
+                  specModalData = JSON.parse(item.specModal);
+                } else {
+                  specModalData = item.specModal;
+                }
+                
+                // 从规格模板中获取重量字段
+                if (typeof specModalData === 'object' && !Array.isArray(specModalData)) {
+                  // 新格式
+                  if (specModalData.weightField && spec.settleList[specModalData.weightField]) {
+                    weight = parseFloat(spec.settleList[specModalData.weightField]) || 0;
+                  }
+                }
+              } catch(e) {
+                console.error('获取规格重量字段失败:', e);
+              }
+            }
+            
+            // 计算此规格的总重量
+            totalWeight += (weight * count);
+          }
         }
-      })
+      });
+      
+      // 更新订单总重量
       order.weight = totalWeight;
     },
     reactVolume(order) {
@@ -1304,6 +1344,8 @@ export default {
 
           if (specModalData.weightField && spec.settleList[specModalData.weightField]) {
             spec.unitWeight = spec.settleList[specModalData.weightField];
+            // 确保weight字段也被更新，用于总重量计算
+            spec.weight = spec.settleList[specModalData.weightField];
           }
 
           if (specModalData.volumeField && spec.settleList[specModalData.volumeField]) {
