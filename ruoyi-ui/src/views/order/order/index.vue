@@ -359,16 +359,14 @@
                               <el-row :gutter="20">
                                 <template v-if="spec.settleList">
                                   <!-- 规格参数字段 -->
-                                  <template v-for="(key, paramIndex) in getSpecParamKeys(spec)">
-                                    <el-col :span="6" :key="'param-' + paramIndex">
-                                      <el-form-item :label="key" class="param-form-item">
-                                        <el-input v-model="spec.settleList[key]"
-                                          :disabled="!specParamEditable(form.type) || isFormulaCalculatedField(product, key)"
-                                          @blur="handleSpecParamChange(product, spec, key)" placeholder="请输入参数值">
-                                        </el-input>
-                                      </el-form-item>
-                                    </el-col>
-                                  </template>
+                                  <el-col :span="6" v-for="(key, paramIndex) in getSpecParamKeys(spec)" :key="'param-' + paramIndex">
+                                    <el-form-item :label="key" class="param-form-item">
+                                      <el-input v-model="spec.settleList[key]"
+                                        :disabled="!specParamEditable(form.type) || isFormulaCalculatedField(product, key)"
+                                        @blur="handleSpecParamChange(product, spec, key)" placeholder="请输入参数值">
+                                      </el-input>
+                                    </el-form-item>
+                                  </el-col>
                                 </template>
 
                                 <!-- 分隔线 -->
@@ -531,6 +529,28 @@ export default {
   },
   created() {
     this.getList();
+  },
+  watch: {
+    // 监听总金额变化
+    'form.totalAmount': function(newVal) {
+      this.reactProfit(this.form);
+    },
+    // 监听运费变化
+    'form.transFee': function(newVal) {
+      this.reactProfit(this.form);
+    },
+    // 监听税费变化
+    'form.tax': function(newVal) {
+      this.reactProfit(this.form);
+    },
+    // 监听安装费变化
+    'form.installFee': function(newVal) {
+      this.reactProfit(this.form);
+    },
+    // 监听额外费用变化
+    'form.extraFee': function(newVal) {
+      this.reactProfit(this.form);
+    }
   },
   methods: {
     specParamEditable,
@@ -1264,12 +1284,24 @@ export default {
           }
         }
       })
-      order.profit = order.totalAmount || 0;
-      order.profit -= order.transFee || 0;
-      order.profit -= order.tax || 0;
-      order.profit -= order.installFee || 0;
-      order.profit -= order.extraFee || 0;
-      order.profit -= productAmount;
+      
+      // 确保所有金额字段都转换为数字，防止NaN
+      const totalAmount = parseFloat(order.totalAmount) || 0;
+      const transFee = parseFloat(order.transFee) || 0;
+      const tax = parseFloat(order.tax) || 0;
+      const installFee = parseFloat(order.installFee) || 0;
+      const extraFee = parseFloat(order.extraFee) || 0;
+      
+      // 计算利润
+      let profit = totalAmount;
+      profit -= transFee;
+      profit -= tax;
+      profit -= installFee;
+      profit -= extraFee;
+      profit -= productAmount;
+      
+      // 更新利润字段，并确保它是数字格式，保留两位小数
+      order.profit = profit.toFixed(2);
     },
     // 新增方法：获取规格参数的所有键
     getSpecParamKeys(spec) {
