@@ -820,7 +820,8 @@ export default {
       }
       obj.settle = "";
       obj.remark = "";
-      this.productSpecList.push(obj);
+      // 将新产品规格添加到列表顶部而不是底部
+      this.productSpecList.unshift(obj);
     },
 
     // 检查公式中是否使用了已删除的参数

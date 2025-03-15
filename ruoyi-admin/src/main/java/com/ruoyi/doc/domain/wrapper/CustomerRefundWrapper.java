@@ -1,8 +1,5 @@
 package com.ruoyi.doc.domain.wrapper;
 
-import java.util.Date;
-
-import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ruoyi.common.utils.bean.BeanUtils;
 import io.swagger.annotations.ApiModel;
 import com.ruoyi.doc.domain.CustomerRefund;

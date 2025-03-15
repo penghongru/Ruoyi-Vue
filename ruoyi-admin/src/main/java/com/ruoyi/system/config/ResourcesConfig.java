@@ -1,4 +1,4 @@
-package com.ruoyi.framework.config;
+package com.ruoyi.system.config;
 
 import java.util.concurrent.TimeUnit;
 import org.springframework.beans.factory.annotation.Autowired;
