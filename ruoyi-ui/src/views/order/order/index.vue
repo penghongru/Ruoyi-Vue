@@ -1210,10 +1210,46 @@ export default {
     reactVolume(order) {
       let totalVolume = 0;
       this.orderProductList.forEach(item => {
-        for (let i = 0; i < item.specList.length; i++) {
-          totalVolume += (item.specList[i].volume * item.specList[i].count);
+        // 检查产品是否有规格列表
+        if (item.specList && Array.isArray(item.specList)) {
+          for (let i = 0; i < item.specList.length; i++) {
+            const spec = item.specList[i];
+            // 获取数量
+            const count = parseFloat(spec.count) || 0;
+            
+            // 获取体积：优先使用spec.volume，该字段已在updateSpecialFields方法中从规格参数中更新
+            let volume = parseFloat(spec.volume) || 0;
+            
+            // 如果volume为0，尝试从规格参数中获取
+            if (volume === 0 && item.specModal && spec.settleList) {
+              try {
+                // 解析规格模板数据
+                let specModalData;
+                if (typeof item.specModal === 'string') {
+                  specModalData = JSON.parse(item.specModal);
+                } else {
+                  specModalData = item.specModal;
+                }
+                
+                // 从规格模板中获取体积字段
+                if (typeof specModalData === 'object' && !Array.isArray(specModalData)) {
+                  // 新格式
+                  if (specModalData.volumeField && spec.settleList[specModalData.volumeField]) {
+                    volume = parseFloat(spec.settleList[specModalData.volumeField]) || 0;
+                  }
+                }
+              } catch(e) {
+                console.error('获取规格体积字段失败:', e);
+              }
+            }
+            
+            // 计算此规格的总体积
+            totalVolume += (volume * count);
+          }
         }
-      })
+      });
+      
+      // 更新订单总体积
       order.volume = totalVolume;
     },
     reactProfit(order) {
@@ -1350,6 +1386,7 @@ export default {
 
           if (specModalData.volumeField && spec.settleList[specModalData.volumeField]) {
             spec.volume = spec.settleList[specModalData.volumeField];
+            // 确保volume字段被正确更新，用于总体积计算
           }
         } else if (Array.isArray(specModalData) && specModalData.length > 0) {
           // 旧格式
