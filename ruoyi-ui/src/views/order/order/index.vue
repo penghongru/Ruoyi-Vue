@@ -768,10 +768,90 @@ export default {
           product.productName = res.name;
           product.specModal = res.specModal;
           product.formula = res.operationFormula;
-          product.specModals = JSON.parse(res.specModal);
+          
+          // 尝试解析specModal数据
+          try {
+            if (typeof res.specModal === 'string') {
+              try {
+                // 首先尝试标准JSON解析
+                product.specModals = JSON.parse(res.specModal);
+              } catch (jsonError) {
+                console.warn('规格模板不是标准JSON格式，尝试使用替代方法解析', jsonError);
+                
+                // 如果不是有效的JSON，尝试将其作为逗号分隔的列表处理
+                if (res.specModal.includes(',')) {
+                  product.specModals = res.specModal.split(',').map(item => item.trim());
+                } else {
+                  // 如果也不是逗号分隔的列表，则作为单个字段处理
+                  product.specModals = [res.specModal];
+                }
+              }
+            } else if (Array.isArray(res.specModal)) {
+              product.specModals = res.specModal;
+            } else if (res.specModal && typeof res.specModal === 'object' && res.specModal.params) {
+              product.specModals = res.specModal.params;
+            } else {
+              product.specModals = [];
+            }
+            
+            // 确保specModals是有效的字段数组
+            if (product.specModals && typeof product.specModals === 'object' && !Array.isArray(product.specModals)) {
+              // 处理非数组格式的规格模板
+              if (product.specModals.params && Array.isArray(product.specModals.params)) {
+                product.specModals = product.specModals.params;
+              } else {
+                // 尝试从对象提取字段
+                const fields = [];
+                for (const key in product.specModals) {
+                  if (typeof product.specModals[key] === 'object' && product.specModals[key].field) {
+                    fields.push(product.specModals[key].field);
+                  } else if (typeof product.specModals[key] === 'string') {
+                    fields.push(product.specModals[key]);
+                  }
+                }
+                product.specModals = fields.length > 0 ? fields : [];
+              }
+            }
+          } catch (e) {
+            console.error('解析规格模板失败:', e);
+            product.specModals = [];
+          }
+          
+          // 初始化规格列表
+          product.specList = [];
+          
+          // 初始化默认规格
+          const defaultSpec = {
+            productId: product.productId,
+            productName: product.productName,
+            name: '',  // 修改：将产品名称改为空字符串
+            price: 0,
+            count: 1,
+            totalAmount: 0,
+            settleList: {},
+            remark: '',
+            specModal: product.specModal
+          };
+          
+          // 设置规格参数默认值
+          if (product.specModals && product.specModals.length > 0) {
+            product.specModals.forEach(field => {
+              defaultSpec.settleList[field] = '';
+            });
+          }
+          
+          // 添加规格到产品规格列表
+          product.specList.push(defaultSpec);
         }
-        this.orderProductList.unshift(product)
-      })
+        
+        // 添加产品到订单产品列表
+        this.orderProductList.unshift(product);
+        
+        // 展开规格面板
+        this.$nextTick(() => {
+          this.activeSpecs = ['spec-0'];
+        });
+      });
     },
     selectBusiness(data) {
       this.$refs.userSingleSelect.startSelectUser(res => {
