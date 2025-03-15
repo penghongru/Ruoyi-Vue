@@ -2,95 +2,43 @@
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
       <el-form-item label="单号" prop="serialNumber">
-        <el-input
-          v-model="queryParams.serialNumber"
-          placeholder="请输入单号关键字"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+        <el-input v-model="queryParams.serialNumber" placeholder="请输入单号关键字" clearable
+          @keyup.enter.native="handleQuery" />
       </el-form-item>
       <el-form-item label="客户" prop="customerName">
-        <el-input
-          v-model="queryParams.customerName"
-          placeholder="请输入客户关键字"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+        <el-input v-model="queryParams.customerName" placeholder="请输入客户关键字" clearable
+          @keyup.enter.native="handleQuery" />
       </el-form-item>
       <el-form-item label="电话" prop="phone">
-        <el-input
-          v-model="queryParams.phone"
-          placeholder="请输入电话关键字"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+        <el-input v-model="queryParams.phone" placeholder="请输入电话关键字" clearable @keyup.enter.native="handleQuery" />
       </el-form-item>
       <el-form-item label="地址" prop="address">
-        <el-input
-          v-model="queryParams.address"
-          placeholder="请输入地址关键字"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+        <el-input v-model="queryParams.address" placeholder="请输入地址关键字" clearable @keyup.enter.native="handleQuery" />
       </el-form-item>
       <el-form-item label="业务员" prop="businessName">
-        <el-input
-          v-model="queryParams.businessName"
-          placeholder="请输入业务员关键字"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+        <el-input v-model="queryParams.businessName" placeholder="请输入业务员关键字" clearable
+          @keyup.enter.native="handleQuery" />
       </el-form-item>
       <el-form-item label="下单人" prop="orderPeople">
-        <el-input
-          v-model="queryParams.orderPeople"
-          placeholder="请输入下单人"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+        <el-input v-model="queryParams.orderPeople" placeholder="请输入下单人" clearable @keyup.enter.native="handleQuery" />
       </el-form-item>
       <el-form-item label="下单日期">
-        <el-date-picker
-          v-model="dateRangeOrderDate"
-          style="width: 240px"
-          value-format="yyyy-MM-dd"
-          type="daterange"
-          range-separator="-"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-        ></el-date-picker>
+        <el-date-picker v-model="dateRangeOrderDate" style="width: 240px" value-format="yyyy-MM-dd" type="daterange"
+          range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
       </el-form-item>
       <el-form-item label="出货日期">
-        <el-date-picker
-          v-model="dateRangeDeliveryDate"
-          style="width: 240px"
-          value-format="yyyy-MM-dd"
-          type="daterange"
-          range-separator="-"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-        ></el-date-picker>
+        <el-date-picker v-model="dateRangeDeliveryDate" style="width: 240px" value-format="yyyy-MM-dd" type="daterange"
+          range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
       </el-form-item>
       <el-form-item label="安装日期">
-        <el-date-picker
-          v-model="dateRangeInstallDate"
-          style="width: 240px"
-          value-format="yyyy-MM-dd"
-          type="daterange"
-          range-separator="-"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-        ></el-date-picker>
+        <el-date-picker v-model="dateRangeInstallDate" style="width: 240px" value-format="yyyy-MM-dd" type="daterange"
+          range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
       </el-form-item>
       <el-form-item label="出货方式" prop="deliveryMethod">
-            <el-select v-model="queryParams.deliveryMethod" placeholder="请选择出货方式" clearable>
-              <el-option
-                v-for="dict in dict.type.cw_order_delivery_method"
-                :key="dict.value"
-                :label="dict.label"
-                :value="dict.value"
-              />
-            </el-select>
+        <el-select v-model="queryParams.deliveryMethod" placeholder="请选择出货方式" clearable>
+          <el-option v-for="dict in dict.type.cw_order_delivery_method" :key="dict.value" :label="dict.label"
+            :value="dict.value" />
+        </el-select>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -100,68 +48,43 @@
 
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
-        <el-button
-          type="primary"
-          plain
-          icon="el-icon-plus"
-          size="mini"
-          @click="handleAdd"
-          v-hasPermi="['order:' + orderType + ':add']"
-        >新增
+        <el-button type="primary" plain icon="el-icon-plus" size="mini" @click="handleAdd"
+          v-hasPermi="['order:' + orderType + ':add']">新增
         </el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button
-          type="success"
-          plain
-          icon="el-icon-edit"
-          size="mini"
-          :disabled="single"
-          @click="handleUpdate"
-          v-hasPermi="['order:' + orderType + ':edit']"
-        >修改
+        <el-button type="success" plain icon="el-icon-edit" size="mini" :disabled="single" @click="handleUpdate"
+          v-hasPermi="['order:' + orderType + ':edit']">修改
         </el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button
-          type="danger"
-          plain
-          icon="el-icon-delete"
-          size="mini"
-          :disabled="multiple"
-          @click="handleDelete"
-          v-hasPermi="['order:' + orderType + ':remove']"
-        >删除
+        <el-button type="danger" plain icon="el-icon-delete" size="mini" :disabled="multiple" @click="handleDelete"
+          v-hasPermi="['order:' + orderType + ':remove']">删除
         </el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button
-          type="warning"
-          plain
-          icon="el-icon-download"
-          size="mini"
-          @click="handleExport"
-          v-hasPermi="['order:' + orderType + ':export']"
-        >导出
+        <el-button type="warning" plain icon="el-icon-download" size="mini" @click="handleExport"
+          v-hasPermi="['order:' + orderType + ':export']">导出
         </el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="orderList" @selection-change="handleSelectionChange" @row-click="onRowClick" border>
-      <el-table-column type="selection" width="55" align="center"/>
-      <el-table-column label="编号" align="center" prop="id" width="60"/>
-      <el-table-column label="单号" align="center" prop="serialNumber" width="180"/>
+    <el-table v-loading="loading" :data="orderList" @selection-change="handleSelectionChange" @row-click="onRowClick"
+      border>
+      <el-table-column type="selection" width="55" align="center" />
+      <el-table-column label="编号" align="center" prop="id" width="60" />
+      <el-table-column label="单号" align="center" prop="serialNumber" width="180" />
       <el-table-column label="类型" align="center" prop="type" width="80">
         <template slot-scope="scope">
           <el-tag :type="scope.row.type === '现货' ? 'success' : 'primary'">{{ scope.row.type }}</el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="客户" align="center" prop="customerName" width="120"/>
-      <el-table-column label="电话" align="center" prop="phone" width="120"/>
-      <el-table-column label="地址" align="center" prop="address" :show-overflow-tooltip="true" min-width="150"/>
-      <el-table-column label="业务员" align="center" prop="businessName" width="90"/>
-      <el-table-column label="下单人" align="center" prop="orderPeople" width="90"/>
+      <el-table-column label="客户" align="center" prop="customerName" width="120" />
+      <el-table-column label="电话" align="center" prop="phone" width="120" />
+      <el-table-column label="地址" align="center" prop="address" :show-overflow-tooltip="true" min-width="150" />
+      <el-table-column label="业务员" align="center" prop="businessName" width="90" />
+      <el-table-column label="下单人" align="center" prop="orderPeople" width="90" />
       <el-table-column label="下单日期" align="center" prop="orderDate" width="100">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.orderDate, '{y}-{m}-{d}') }}</span>
@@ -179,11 +102,11 @@
       </el-table-column>
       <el-table-column label="付款凭证" align="center" prop="paymentCertificate" width="80">
         <template slot-scope="scope">
-          <image-preview :src="scope.row.paymentCertificate" :width="50" :height="50"/>
+          <image-preview :src="scope.row.paymentCertificate" :width="50" :height="50" />
         </template>
       </el-table-column>
-      <el-table-column label="利润" align="center" prop="profit" width="100"/>
-      <el-table-column label="合同总价" align="center" prop="totalAmount" width="100"/>
+      <el-table-column label="利润" align="center" prop="profit" width="100" />
+      <el-table-column label="合同总价" align="center" prop="totalAmount" width="100" />
       <el-table-column label="总重量" align="center" prop="weight" width="90">
         <template slot-scope="scope">
           <span>{{ scope.row.weight }} kg</span>
@@ -194,24 +117,14 @@
           <span>{{ scope.row.volume }} m³</span>
         </template>
       </el-table-column>
-      <el-table-column label="备注" align="center" prop="remark" :show-overflow-tooltip="true" min-width="100"/>
+      <el-table-column label="备注" align="center" prop="remark" :show-overflow-tooltip="true" min-width="100" />
       <el-table-column label="操作" align="center" width="180">
         <template slot-scope="scope">
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-edit"
-            @click="handleUpdate(scope.row)"
-            v-hasPermi="['order:' + orderType + ':edit']"
-          >修改
+          <el-button size="mini" type="text" icon="el-icon-edit" @click="handleUpdate(scope.row)"
+            v-hasPermi="['order:' + orderType + ':edit']">修改
           </el-button>
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-delete"
-            @click="handleDelete(scope.row)"
-            v-hasPermi="['order:' + orderType + ':remove']"
-          >删除
+          <el-button size="mini" type="text" icon="el-icon-delete" @click="handleDelete(scope.row)"
+            v-hasPermi="['order:' + orderType + ':remove']">删除
           </el-button>
         </template>
       </el-table-column>
@@ -223,14 +136,8 @@
       </el-col>
     </el-row>
 
-    <pagination
-      v-if="!multipleSelect"
-      v-show="total>0"
-      :total="total"
-      :page.sync="queryParams.pageNum"
-      :limit.sync="queryParams.pageSize"
-      @pagination="getList"
-    />
+    <pagination v-if="!multipleSelect" v-show="total > 0" :total="total" :page.sync="queryParams.pageNum"
+      :limit.sync="queryParams.pageSize" @pagination="getList" />
 
     <!-- 添加或修改订单对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
@@ -239,8 +146,8 @@
           <el-col :span="24">
             <div class="type-selector">
               <el-form-item label="订单类型" prop="type" required>
-                <el-radio-group v-model="form.type" @change="handleTypeChange" 
-                                :class="{'type-spot': form.type === '现货', 'type-custom': form.type === '定制'}">
+                <el-radio-group v-model="form.type" @change="handleTypeChange"
+                  :class="{ 'type-spot': form.type === '现货', 'type-custom': form.type === '定制' }">
                   <el-radio label="现货">
                     <span class="radio-label-content">
                       <i class="el-icon-shopping-cart-2"></i> 现货订单
@@ -263,83 +170,70 @@
           </el-col>
           <el-col :span="6">
             <el-form-item label="单号" prop="serialNumber">
-              <el-input v-model="form.serialNumber" placeholder="自动生成" disabled/>
+              <el-input v-model="form.serialNumber" placeholder="自动生成" disabled />
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="客户" prop="customerName">
               <div @click="selectCustomer(form)">
-                <el-input v-model="form.customerName" placeholder="选择客户" readonly/>
+                <el-input v-model="form.customerName" placeholder="选择客户" readonly />
               </div>
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="电话" prop="phone">
-              <el-input v-model="form.phone" placeholder="请输入电话"/>
+              <el-input v-model="form.phone" placeholder="请输入电话" />
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="地址" prop="address">
-              <el-input v-model="form.address" type="textarea" :rows="2" placeholder="请输入地址"/>
+              <el-input v-model="form.address" type="textarea" :rows="2" placeholder="请输入地址" />
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="业务员" prop="businessName">
               <div @click="selectBusiness(form)">
-                <el-input v-model="form.businessName" placeholder="选择业务员" readonly/>
+                <el-input v-model="form.businessName" placeholder="选择业务员" readonly />
               </div>
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="下单人" prop="orderPeople">
-              <el-input v-model="form.orderPeople" placeholder="请输入下单人"/>
+              <el-input v-model="form.orderPeople" placeholder="请输入下单人" />
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="下单日期" prop="orderDate">
-              <el-date-picker clearable
-                              v-model="form.orderDate"
-                              type="date"
-                              value-format="yyyy-MM-dd"
-                              placeholder="请选择下单日期">
+              <el-date-picker clearable v-model="form.orderDate" type="date" value-format="yyyy-MM-dd"
+                placeholder="请选择下单日期">
               </el-date-picker>
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="出货日期" prop="deliveryDate">
-              <el-date-picker clearable
-                              v-model="form.deliveryDate"
-                              type="date"
-                              value-format="yyyy-MM-dd"
-                              placeholder="请选择出货日期">
+              <el-date-picker clearable v-model="form.deliveryDate" type="date" value-format="yyyy-MM-dd"
+                placeholder="请选择出货日期">
               </el-date-picker>
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="安装日期" prop="installDate">
-              <el-date-picker clearable
-                              v-model="form.installDate"
-                              type="date"
-                              value-format="yyyy-MM-dd"
-                              placeholder="请选择安装日期">
+              <el-date-picker clearable v-model="form.installDate" type="date" value-format="yyyy-MM-dd"
+                placeholder="请选择安装日期">
               </el-date-picker>
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="回单" prop="refund">
-              <el-input v-model="form.refund" placeholder="请输入回单"/>
+              <el-input v-model="form.refund" placeholder="请输入回单" />
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="出货方式" prop="deliveryMethod">
-                  <el-select v-model="form.deliveryMethod" placeholder="请选择出货方式">
-                    <el-option
-                      v-for="dict in dict.type.cw_order_delivery_method"
-                      :key="dict.value"
-                      :label="dict.label"
-                      :value="dict.value"
-                    ></el-option>
-                  </el-select>
+              <el-select v-model="form.deliveryMethod" placeholder="请选择出货方式">
+                <el-option v-for="dict in dict.type.cw_order_delivery_method" :key="dict.value" :label="dict.label"
+                  :value="dict.value"></el-option>
+              </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -358,19 +252,20 @@
           </el-col>
           <el-col :span="24">
             <el-form-item label="付款凭证" prop="paymentCertificate">
-              <image-upload v-model="form.paymentCertificate"/>
+              <image-upload v-model="form.paymentCertificate" />
             </el-form-item>
           </el-col>
           <el-col :span="24">
             <el-form-item label="备注" prop="remark">
-              <el-input v-model="form.remark" type="textarea" placeholder="请输入内容"/>
+              <el-input v-model="form.remark" type="textarea" placeholder="请输入内容" />
             </el-form-item>
           </el-col>
         </el-row>
         <el-divider content-position="center">产品信息</el-divider>
         <el-row :gutter="10" class="mb8">
           <el-col :span="1.5" v-if="form.type === '定制'">
-            <el-button type="primary" icon="el-icon-plus" size="mini" @click="selectCustomizedProduct">选择定制产品</el-button>
+            <el-button type="primary" icon="el-icon-plus" size="mini"
+              @click="selectCustomizedProduct">选择定制产品</el-button>
           </el-col>
           <el-col :span="1.5" v-if="form.type === '现货'">
             <el-button type="primary" icon="el-icon-plus" size="mini" @click="selectSpotProduct">选择现货产品</el-button>
@@ -378,96 +273,83 @@
         </el-row>
         <div class="order-product-section">
           <div class="product-cards-container">
-            <div v-for="(product, productIndex) in orderProductList" :key="'product-' + productIndex" class="product-card-wrapper">
+            <div v-for="(product, productIndex) in orderProductList" :key="'product-' + productIndex"
+              class="product-card-wrapper">
               <el-card class="product-card" shadow="hover">
                 <div slot="header" class="product-card-header">
                   <span class="product-name">{{ product.productName }}</span>
                   <el-button type="danger" icon="el-icon-delete" size="mini" circle
-                            @click="removeProduct(productIndex)"></el-button>
+                    @click="removeProduct(productIndex)"></el-button>
                 </div>
-                
+
                 <!-- 卡片式产品规格展示 -->
                 <div class="product-specs">
                   <el-collapse v-model="activeSpecs">
-                    <el-collapse-item :title="`产品规格列表 (${product.specList ? product.specList.length : 0}个规格)`" :name="'spec-' + productIndex">
+                    <el-collapse-item :title="`产品规格列表 (${product.specList ? product.specList.length : 0}个规格)`"
+                      :name="'spec-' + productIndex">
                       <div v-if="product.specList && product.specList.length > 0">
                         <el-row :gutter="10" class="mb8">
                           <el-col :span="1.5">
-                            <el-button type="primary" size="mini" icon="el-icon-plus" 
-                                      @click="handleAddOrderProduct(product)"
-                                      v-if="addSpecVisible(form.type)">添加规格</el-button>
+                            <el-button type="primary" size="mini" icon="el-icon-plus"
+                              @click="handleAddOrderProduct(product)" v-if="addSpecVisible(form.type)">添加规格</el-button>
                           </el-col>
                         </el-row>
-                        
+
                         <!-- 卡片式展示每个规格 -->
                         <div class="spec-cards-container">
-                          <el-card v-for="(spec, specIndex) in product.specList" :key="'spec-' + productIndex + '-' + specIndex" 
-                                  class="spec-card" shadow="hover">
+                          <el-card v-for="(spec, specIndex) in product.specList"
+                            :key="'spec-' + productIndex + '-' + specIndex" class="spec-card" shadow="hover">
                             <div slot="header" class="spec-card-header">
-                              <el-input v-model="spec.name" placeholder="规格名称" size="small" style="width: 200px"></el-input>
+                              <el-input v-model="spec.name" placeholder="规格名称" size="small"
+                                style="width: 200px"></el-input>
                               <el-button type="danger" icon="el-icon-delete" size="mini" circle
-                                        @click="removeSpec(product, specIndex)"></el-button>
+                                @click="removeSpec(product, specIndex)"></el-button>
                             </div>
-                            
+
                             <!-- 规格参数 -->
-                            <el-form :model="spec" label-width="100px" size="small">
+                            <el-form :model="spec" label-width="120px" size="small">
                               <el-row :gutter="20">
                                 <template v-if="spec.settleList">
                                   <!-- 规格参数字段 -->
                                   <template v-for="(key, paramIndex) in getSpecParamKeys(spec)">
-                                    <el-col :span="12" :key="'param-' + paramIndex">
-                                      <el-form-item :label="key">
-                                        <el-input 
-                                          v-model="spec.settleList[key]"
+                                    <el-col :span="6" :key="'param-' + paramIndex">
+                                      <el-form-item :label="key" class="param-form-item">
+                                        <el-input v-model="spec.settleList[key]"
                                           :disabled="!specParamEditable(form.type) || isFormulaCalculatedField(product, key)"
-                                          @blur="handleSpecParamChange(product, spec, key)"
-                                          placeholder="请输入参数值">
-              </el-input>
-            </el-form-item>
-          </el-col>
+                                          @blur="handleSpecParamChange(product, spec, key)" placeholder="请输入参数值">
+                                        </el-input>
+                                      </el-form-item>
+                                    </el-col>
                                   </template>
                                 </template>
-                                
+
+                                <!-- 分隔线 -->
+                                <el-col :span="24">
+                                  <div class="spec-divider">
+                                    <span>数量和价格信息</span>
+                                  </div>
+                                </el-col>
+
                                 <!-- 特殊字段 -->
                                 <el-col :span="12">
-                                  <el-form-item label="价格">
-                                    <el-input v-model="spec.price" placeholder="自动计算" disabled>
-                <template slot="prepend">¥</template>
-              </el-input>
-            </el-form-item>
-          </el-col>
-                                <el-col :span="12">
-                                  <el-form-item label="重量">
-                                    <el-input v-model="spec.unitWeight" placeholder="自动计算" disabled>
-                                      <template slot="append">kg</template>
-              </el-input>
-            </el-form-item>
-          </el-col>
-                                <el-col :span="12">
-                                  <el-form-item label="体积">
-                                    <el-input v-model="spec.volume" placeholder="自动计算" disabled>
-                                      <template slot="append">m³</template>
-              </el-input>
-            </el-form-item>
-          </el-col>
-                                <el-col :span="12">
                                   <el-form-item label="数量">
-                                    <el-input v-model="spec.count" placeholder="请输入数量" @blur="reactProductTotalAmount(spec)"/>
-            </el-form-item>
-          </el-col>
+                                    <el-input v-model.number="spec.count" placeholder="请输入数量" 
+                                      type="number" min="1" @blur="reactProductTotalAmount(spec)" />
+                                  </el-form-item>
+                                </el-col>
                                 <el-col :span="12">
                                   <el-form-item label="总价">
                                     <el-input v-model="spec.totalAmount" placeholder="自动计算" disabled>
-                <template slot="prepend">¥</template>
-              </el-input>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
+                                      <template slot="prepend">¥</template>
+                                    </el-input>
+                                  </el-form-item>
+                                </el-col>
+                                <el-col :span="24">
                                   <el-form-item label="备注">
-                                    <el-input v-model="spec.remark" type="textarea" placeholder="请输入备注" rows="2"/>
-            </el-form-item>
-          </el-col>
-        </el-row>
+                                    <el-input v-model="spec.remark" type="textarea" placeholder="请输入备注" rows="2" />
+                                  </el-form-item>
+                                </el-col>
+                              </el-row>
                             </el-form>
                           </el-card>
                         </div>
@@ -478,9 +360,9 @@
                 </div>
               </el-card>
             </div>
-            
-            <el-empty v-if="!orderProductList || orderProductList.length === 0" 
-                      description="暂无产品，请点击添加按钮选择产品" :image-size="100"></el-empty>
+
+            <el-empty v-if="!orderProductList || orderProductList.length === 0" description="暂无产品，请点击添加按钮选择产品"
+              :image-size="100"></el-empty>
           </div>
         </div>
       </el-form>
@@ -489,26 +371,26 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
-    <customer-single-select ref="customerSingleSelect"/>
-    <user-single-select ref="userSingleSelect"/>
-    <product-single-select ref="productSingleSelect"/>
-    <product-spec-single-select ref="productSpecSingleSelect"/>
+    <customer-single-select ref="customerSingleSelect" />
+    <user-single-select ref="userSingleSelect" />
+    <product-single-select ref="productSingleSelect" />
+    <product-spec-single-select ref="productSpecSingleSelect" />
   </div>
 </template>
 
 <script>
-import {addOrder, calculateProductPrice, delOrder, getOrder, listOrder, updateOrder} from "@/api/order/order";
+import { addOrder, calculateProductPrice, delOrder, getOrder, listOrder, updateOrder } from "@/api/order/order";
 import DictDataEdit from "@/views/system/dict/dict-data-edit.vue";
 import CustomerSingleSelect from "@/views/doc/customer/customer-single-select.vue";
 import UserSingleSelect from "@/views/system/user/user-single-select.vue";
 import ProductSingleSelect from "@/views/doc/product/product-single-select.vue";
-import {getProduct} from "@/api/doc/product";
+import { getProduct } from "@/api/doc/product";
 import ProductSpecSingleSelect from "@/views/doc/product_spec/product-spec-single-select.vue";
-import {addSpecVisible, customerSelectVisible, specParamEditable, spotSelectVisible} from "@/views/order/order/component_visible";
+import { addSpecVisible, customerSelectVisible, specParamEditable, spotSelectVisible } from "@/views/order/order/component_visible";
 
 export default {
   name: "Order",
-  components: {ProductSpecSingleSelect, ProductSingleSelect, UserSingleSelect, CustomerSingleSelect, DictDataEdit},
+  components: { ProductSpecSingleSelect, ProductSingleSelect, UserSingleSelect, CustomerSingleSelect, DictDataEdit },
   props: {
     // 数量限制
     singleSelect: {
@@ -622,13 +504,13 @@ export default {
     async handleSpotProduct(spotProduct) {
       try {
         console.log('选择的现货产品:', spotProduct);
-        
+
         // 获取产品最新规格模板信息
         const productInfo = await this.getProductSpecTemplate(spotProduct.productId);
         if (!productInfo) {
           return;
         }
-        
+
         // 将产品添加到产品列表顶部
         let product = {
           isSpot: true,
@@ -653,12 +535,12 @@ export default {
           // 确保产品对象有specList属性，初始化为空数组
           specList: []
         };
-        
+
         // 设置规格模板
         try {
           if (productInfo.specModal) {
-            product.specModal = typeof productInfo.specModal === 'string' 
-              ? JSON.parse(productInfo.specModal) 
+            product.specModal = typeof productInfo.specModal === 'string'
+              ? JSON.parse(productInfo.specModal)
               : productInfo.specModal;
           } else {
             product.specModal = [];
@@ -667,17 +549,17 @@ export default {
           console.error('解析规格模板失败:', error);
           product.specModal = [];
         }
-        
+
         // 设置规格参数
         try {
           if (spotProduct.settle) {
             const settle = typeof spotProduct.settle === 'string'
               ? JSON.parse(spotProduct.settle)
               : spotProduct.settle;
-              
+
             if (settle && typeof settle === 'object') {
               product.settleList = { ...settle };
-              
+
               // 确保价格、重量、体积字段有初始值
               if (!product.settleList.price && product.price) {
                 product.settleList.price = product.price;
@@ -688,7 +570,7 @@ export default {
               if (!product.settleList.volume && product.volume) {
                 product.settleList.volume = product.volume;
               }
-              
+
               // 更新settle字段以保持一致
               product.settle = JSON.stringify(product.settleList);
             } else {
@@ -706,10 +588,10 @@ export default {
           };
           product.settle = JSON.stringify(product.settleList);
         }
-        
+
         // 如果有规格模板但没有设置规格参数，初始化默认值
-        if (product.specModal && product.specModal.length > 0 && 
-            (!product.settleList || Object.keys(product.settleList).length === 0)) {
+        if (product.specModal && product.specModal.length > 0 &&
+          (!product.settleList || Object.keys(product.settleList).length === 0)) {
           product.settleList = {};
           // 遍历规格模板，设置默认值
           product.specModal.forEach(modal => {
@@ -721,11 +603,11 @@ export default {
           product.settleList.price = product.price || 0;
           product.settleList.weight = product.weight || 0;
           product.settleList.volume = product.volume || 0;
-          
+
           // 更新settle字段
           product.settle = JSON.stringify(product.settleList);
         }
-        
+
         // 创建默认规格项，并添加到产品的规格列表顶部
         const defaultSpec = {
           productId: product.productId,
@@ -741,27 +623,25 @@ export default {
           remark: product.remark || '',
           specModal: product.specModal
         };
-        
+
         // 添加规格项到产品的规格列表顶部
         product.specList.unshift(defaultSpec);
-        
+
         // 将产品添加到产品列表顶部
         this.orderProductList.unshift(product);
-        
+
         // 计算产品价格 - 需要计算规格项的价格而不是产品的价格
         this.calculatePrice(defaultSpec);
-        
+
         // 计算总价
         this.reactProductTotalAmount(defaultSpec);
-        
+
         // 展开新添加产品的规格面板
         this.$nextTick(() => {
-          const index = 0; // 现在产品在列表顶部，索引为0
-          if (!this.activeSpecs.includes(index)) {
-            this.activeSpecs.push(index);
-          }
+          // 设置为activeSpecs数组中唯一的元素，确保产品规格默认展开
+          this.activeSpecs = ['spec-0'];
         });
-        
+
         console.log('成功添加现货产品:', product);
       } catch (error) {
         console.error('处理现货产品选择失败:', error);
@@ -813,31 +693,31 @@ export default {
         getOrder(id).then(response => {
           if (response.code === 200) {
             this.form = response.data;
-            
+
             // 设置订单类型（如果不存在）
             if (!this.form.type) {
               this.form.type = this.form.orderType === '1' ? '定制' : '现货';
             }
-            
+
             // 处理订单产品列表
             if (this.form.orderProducts) {
               this.orderProductList = [];
-              
+
               // 处理每个产品的Promise数组
               const promises = this.form.orderProducts.map(async product => {
                 // 确保产品ID存在
                 if (!product.productId) {
                   return;
                 }
-                
+
                 // 获取最新的产品规格模板信息
                 const productInfo = await this.getProductSpecTemplate(product.productId);
-                
+
                 // 设置规格模板
                 try {
                   if (productInfo && productInfo.specModal) {
-                    product.specModal = typeof productInfo.specModal === 'string' 
-                      ? JSON.parse(productInfo.specModal) 
+                    product.specModal = typeof productInfo.specModal === 'string'
+                      ? JSON.parse(productInfo.specModal)
                       : productInfo.specModal;
                   } else {
                     product.specModal = [];
@@ -846,14 +726,14 @@ export default {
                   console.error('解析规格模板失败:', error);
                   product.specModal = [];
                 }
-                
+
                 // 设置规格参数
                 try {
                   if (product.settle) {
                     const settle = typeof product.settle === 'string'
                       ? JSON.parse(product.settle)
                       : product.settle;
-                      
+
                     if (settle && typeof settle === 'object') {
                       product.settleList = { ...settle };
                     } else {
@@ -866,7 +746,7 @@ export default {
                   console.error('解析规格参数失败:', error);
                   product.settleList = {};
                 }
-                
+
                 // 确保价格、重量、体积字段有初始值
                 if (!product.settleList.price && product.price) {
                   product.settleList.price = product.price;
@@ -877,19 +757,19 @@ export default {
                 if (!product.settleList.volume && product.volume) {
                   product.settleList.volume = product.volume;
                 }
-                
+
                 // 更新settle字段
                 product.settle = JSON.stringify(product.settleList);
-                
+
                 // 添加到产品列表
                 this.orderProductList.push(product);
               });
-              
+
               // 等待所有产品处理完成
               Promise.all(promises).then(() => {
                 // 展开所有规格面板
                 this.$nextTick(() => {
-                  this.activeSpecs = this.orderProductList.map((_, index) => index);
+                  this.activeSpecs = this.orderProductList.map((_, index) => 'spec-' + index);
                 });
                 resolve();
               }).catch(err => {
@@ -1043,7 +923,7 @@ export default {
       });
     },
     /** 订单产品序号 */
-    rowOrderProductIndex({row, rowIndex}) {
+    rowOrderProductIndex({ row, rowIndex }) {
       row.index = rowIndex + 1;
     },
     /** 订单产品添加按钮操作 */
@@ -1105,7 +985,7 @@ export default {
     },
     calculatePrice(spec) {
       let product = null;
-      
+
       // 查找产品
       for (let i = 0; i < this.orderProductList.length; i++) {
         if (this.orderProductList[i].productId === spec.productId) {
@@ -1113,26 +993,26 @@ export default {
           break;
         }
       }
-      
+
       // 如果没有找到产品或公式，直接使用已有价格
       if (!product || !product.formula) {
         console.log('没有找到产品或公式，使用已有价格:', spec.price);
         if (spec.price) {
-        this.reactProductTotalAmount(spec);
+          this.reactProductTotalAmount(spec);
         }
         return;
       }
-      
+
       console.log('开始计算价格，产品类型:', this.form.type);
       console.log('规格参数:', spec.settleList);
-      
+
       // 现货订单，直接调用后端计算价格或使用已有价格
       if (this.form.type === '现货') {
         // 如果已经有价格，先用已有价格计算总价
         if (spec.price) {
           this.reactProductTotalAmount(spec);
         }
-        
+
         // 如果有合法的settleList和公式，则计算价格
         if (spec.settleList && Object.keys(spec.settleList).length > 0 && product.formula) {
           calculateProductPrice(product.formula, spec.settleList).then(response => {
@@ -1153,10 +1033,10 @@ export default {
           if (Array.isArray(formulas)) {
             // 计算所有公式
             this.calculateFormulas(product, spec, formulas);
-            
+
             // 更新价格、重量、体积字段
             this.updateSpecialFields(product, spec);
-            
+
             // 重新计算总价
             this.reactProductTotalAmount(spec);
           }
@@ -1167,7 +1047,50 @@ export default {
       }
     },
     reactProductTotalAmount(spec) {
-      spec.totalAmount = spec.price * spec.count;
+      // 确保数量为数值类型
+      const count = parseFloat(spec.count) || 0;
+      
+      // 获取规格中的价格
+      let price = parseFloat(spec.price) || 0;
+      
+      // 如果价格为0，尝试从规格参数中获取
+      if (price === 0) {
+        // 查找对应的产品
+        const product = this.orderProductList.find(p => 
+          p.specList && p.specList.some(s => s.productId === spec.productId)
+        );
+        
+        if (product && product.specModal) {
+          let specModalData;
+          try {
+            // 解析规格模板数据
+            if (typeof product.specModal === 'string') {
+              specModalData = JSON.parse(product.specModal);
+            } else {
+              specModalData = product.specModal;
+            }
+            
+            // 从规格模板中获取价格字段
+            if (typeof specModalData === 'object' && !Array.isArray(specModalData)) {
+              // 新格式
+              if (specModalData.priceField && spec.settleList && spec.settleList[specModalData.priceField]) {
+                price = parseFloat(spec.settleList[specModalData.priceField]) || 0;
+              }
+            } else if (Array.isArray(specModalData) && specModalData.length > 0) {
+              // 旧格式，第一个字段作为价格字段
+              if (spec.settleList && spec.settleList[specModalData[0]]) {
+                price = parseFloat(spec.settleList[specModalData[0]]) || 0;
+              }
+            }
+          } catch (e) {
+            console.error('解析规格模板数据失败:', e);
+          }
+        }
+      }
+      
+      // 计算总价并更新
+      spec.price = price; // 更新价格字段
+      spec.totalAmount = (price * count).toFixed(2);
       this.reactProfit(this.form);
     },
     reactWeight(order) {
@@ -1193,7 +1116,7 @@ export default {
       this.orderProductList.forEach(item => {
         // 添加对specList的存在性检查
         if (item.specList && Array.isArray(item.specList)) {
-        for (let i = 0; i < item.specList.length; i++) {
+          for (let i = 0; i < item.specList.length; i++) {
             if (item.specList[i] && item.specList[i].totalAmount) {
               productAmount += Number(item.specList[i].totalAmount) || 0;
             }
@@ -1212,11 +1135,11 @@ export default {
       if (!spec.settleList) return [];
       return Object.keys(spec.settleList);
     },
-    
+
     // 新增方法：判断是否为公式计算的字段
     isFormulaCalculatedField(product, fieldName) {
       if (!product.formula) return false;
-      
+
       try {
         const formulas = JSON.parse(product.formula);
         if (Array.isArray(formulas)) {
@@ -1227,27 +1150,27 @@ export default {
         return false;
       }
     },
-    
+
     // 新增方法：处理规格参数变化，触发公式计算
     handleSpecParamChange(product, spec, changedField) {
       // 只有在定制单中才需要触发公式计算
       if (this.form.type !== '定制') return;
-      
+
       if (!product.formula) return;
-      
+
       try {
         const formulas = JSON.parse(product.formula);
         if (!Array.isArray(formulas)) return;
-        
+
         // 计算所有公式
         this.calculateFormulas(product, spec, formulas);
-        
+
         // 更新价格、重量、体积字段
         this.updateSpecialFields(product, spec);
-        
+
         // 重新计算总价
         this.reactProductTotalAmount(spec);
-        
+
         // 更新订单的总重量、总体积和利润
         this.reactWeight(this.form);
         this.reactVolume(this.form);
@@ -1256,13 +1179,13 @@ export default {
         console.error('公式计算错误:', e);
       }
     },
-    
+
     // 新增方法：计算所有公式
     calculateFormulas(product, spec, formulas) {
       // 按照顺序计算所有公式
       for (const formula of formulas) {
         if (!formula.name || !formula.expression) continue;
-        
+
         // 创建表达式计算函数
         try {
           const expression = this.replaceFormulaVariables(formula.expression, spec.settleList);
@@ -1276,29 +1199,29 @@ export default {
         }
       }
     },
-    
+
     // 新增方法：替换公式中的变量为实际值
     replaceFormulaVariables(expression, values) {
       let result = expression;
-      
+
       // 替换所有变量
       for (const [key, value] of Object.entries(values)) {
         // 跳过空值
         if (value === '' || value === null || value === undefined) continue;
-        
+
         // 创建正则表达式匹配变量名
         const regex = new RegExp(key, 'g');
         // 替换为实际值
         result = result.replace(regex, parseFloat(value) || 0);
       }
-      
+
       return result;
     },
-    
+
     // 新增方法：更新特殊字段（价格、重量、体积）
     updateSpecialFields(product, spec) {
       if (!product.specModal) return;
-      
+
       try {
         let specModalData;
         if (typeof product.specModal === 'string') {
@@ -1306,18 +1229,18 @@ export default {
         } else {
           specModalData = product.specModal;
         }
-        
+
         // 判断是对象还是数组格式
         if (typeof specModalData === 'object' && !Array.isArray(specModalData)) {
           // 新格式
           if (specModalData.priceField && spec.settleList[specModalData.priceField]) {
             spec.price = spec.settleList[specModalData.priceField];
           }
-          
+
           if (specModalData.weightField && spec.settleList[specModalData.weightField]) {
             spec.unitWeight = spec.settleList[specModalData.weightField];
           }
-          
+
           if (specModalData.volumeField && spec.settleList[specModalData.volumeField]) {
             spec.volume = spec.settleList[specModalData.volumeField];
           }
@@ -1331,7 +1254,7 @@ export default {
         console.error('更新特殊字段错误:', e);
       }
     },
-    
+
     // 新增方法：移除整个产品
     removeProduct(productIndex) {
       this.$confirm('确定要删除此产品吗?', '提示', {
@@ -1343,9 +1266,9 @@ export default {
         this.reactWeight(this.form);
         this.reactVolume(this.form);
         this.reactProfit(this.form);
-      }).catch(() => {});
+      }).catch(() => { });
     },
-    
+
     // 新增方法：移除单个规格
     removeSpec(product, specIndex) {
       this.$confirm('确定要删除此规格吗?', '提示', {
@@ -1357,19 +1280,19 @@ export default {
         this.reactWeight(this.form);
         this.reactVolume(this.form);
         this.reactProfit(this.form);
-      }).catch(() => {});
+      }).catch(() => { });
     },
     handleTypeChange(type) {
       // 清空之前选择的产品，因为类型变化后需要重新选择产品
       this.orderProductList = [];
-      
+
       // 根据类型显示不同的产品选择按钮和功能
       if (type === '现货') {
         // 现货类型设置
         this.$nextTick(() => {
           // 确保DOM更新后再展开第一个规格面板（如果有的话）
           if (this.orderProductList.length > 0) {
-            this.activeSpecs = [`spec-0`];
+            this.activeSpecs = ['spec-0'];
           }
         });
       } else if (type === '定制') {
@@ -1377,33 +1300,33 @@ export default {
         this.$nextTick(() => {
           // 确保DOM更新后再展开第一个规格面板（如果有的话）
           if (this.orderProductList.length > 0) {
-            this.activeSpecs = [`spec-0`];
+            this.activeSpecs = ['spec-0'];
           }
         });
       }
-      
+
       // 通知用户类型已变更
       this.$message({
         message: `订单类型已切换为「${type}订单」`,
         type: 'info'
       });
     },
-    
+
     // 根据文本生成随机浅色背景色
     getRandomLightColor(text) {
       if (!text) return '#f0f0f0';
-      
+
       // 使用文本的哈希值生成固定颜色
       let hash = 0;
       for (let i = 0; i < text.length; i++) {
         hash = text.charCodeAt(i) + ((hash << 5) - hash);
       }
-      
+
       // 确保生成的是浅色调
       const h = Math.abs(hash) % 360;
       const s = 25 + Math.abs(hash) % 20; // 低饱和度
       const l = 80 + Math.abs(hash) % 15; // 高亮度
-      
+
       return `hsl(${h}, ${s}%, ${l}%)`;
     },
     /** 获取产品最新规格模板信息 */
@@ -1413,7 +1336,7 @@ export default {
         if (this.productMap && this.productMap[productId]) {
           return this.productMap[productId];
         }
-        
+
         // 如果没有缓存，则请求API获取产品信息
         const response = await getProduct(productId);
         if (response.code === 200 && response.data) {
@@ -1632,5 +1555,46 @@ export default {
   background-color: rgba(64, 158, 255, 0.1);
   border: 1px solid #409EFF;
 }
-</style>
 
+/* 规格参数表单项样式 */
+.param-form-item>>>.el-form-item__label {
+  min-width: 120px;
+  width: auto !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.param-form-item>>>.el-form-item__content {
+  margin-left: 120px !important;
+}
+
+/* 确保每行参数排列紧凑 */
+.param-form-item {
+  margin-bottom: 15px;
+}
+
+/* 规格参数与数量价格的分隔线样式 */
+.spec-divider {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin: 16px 0;
+  color: #409EFF;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.spec-divider::before,
+.spec-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background-color: #EBEEF5;
+}
+
+.spec-divider span {
+  display: inline-block;
+  padding: 0 10px;
+}
+</style>
