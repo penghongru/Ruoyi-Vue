@@ -3,6 +3,7 @@ package com.ruoyi.order.service.impl;
 import com.ruoyi.common.core.service.BaseService;
 import com.ruoyi.common.func.ServiceFunction;
 import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.common.utils.uuid.Seq;
 import com.ruoyi.order.domain.Order;
 import com.ruoyi.order.domain.OrderProduct;
 import com.ruoyi.order.domain.wrapper.OrderWrapper;
@@ -99,6 +100,7 @@ public class OrderServiceImpl extends BaseService<OrderWrapper> implements IOrde
     @Override
     public int insertOrder(OrderWrapper order) {
         order.setTenantId(getTenantId());
+        order.setCode(Seq.getId("OD"));
         return this.addRel(order, orderMapper::insertOrder);
     }
 

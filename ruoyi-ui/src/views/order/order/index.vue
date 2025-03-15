@@ -615,16 +615,25 @@ export default {
 
         // 设置规格模板
         try {
-          if (productInfo.specModal) {
+          if (productInfo && productInfo.specModal) {
             product.specModal = typeof productInfo.specModal === 'string'
               ? JSON.parse(productInfo.specModal)
               : productInfo.specModal;
-          } else {
-            product.specModal = [];
+            
+            // 初始化specModals字段，这对定制类型产品很重要
+            this.initProductSpecModals(product, productInfo);
+          }
+          
+          // 如果是定制类型订单，获取公式
+          if (this.form.type === '定制' && productInfo) {
+            // 优先使用后端返回的产品公式，如果没有则使用产品信息中的公式
+            if (!product.formula && productInfo.operationFormula) {
+              product.formula = productInfo.operationFormula;
+              console.log('获取产品公式成功:', product.productName, product.formula);
+            }
           }
         } catch (error) {
           console.error('解析规格模板失败:', error);
-          product.specModal = [];
         }
 
         // 设置规格参数
@@ -888,10 +897,132 @@ export default {
               this.form.type = this.form.orderType === '1' ? '定制' : '现货';
             }
 
-            // 处理订单产品列表
-            if (this.form.orderProducts) {
+            // 处理订单产品列表 - 修改为使用orderProductList字段
+            if (this.form.orderProductList) {
+              // 清空当前产品列表
               this.orderProductList = [];
-
+              
+              // 产品ID分组映射
+              const productGroups = {};
+              
+              // 按产品ID对规格进行分组
+              this.form.orderProductList.forEach(spec => {
+                if (!spec.productId) {
+                  return;
+                }
+                
+                // 如果该产品ID尚未分组，创建新分组
+                if (!productGroups[spec.productId]) {
+                  productGroups[spec.productId] = {
+                    productId: spec.productId,
+                    productName: spec.productName,
+                    specList: [],
+                    specModal: spec.specModal || []
+                  };
+                }
+                
+                // 解析settle数据到settleList
+                try {
+                  if (spec.settle) {
+                    spec.settleList = typeof spec.settle === 'string' 
+                      ? JSON.parse(spec.settle) 
+                      : spec.settle;
+                  } else {
+                    spec.settleList = {};
+                  }
+                } catch (error) {
+                  console.error('解析规格参数失败:', error);
+                  spec.settleList = {};
+                }
+                
+                // 将规格添加到对应产品的规格列表
+                productGroups[spec.productId].specList.push(spec);
+              });
+              
+              // 将分组后的产品添加到产品列表
+              for (const productId in productGroups) {
+                this.orderProductList.push(productGroups[productId]);
+              }
+              
+              // 获取产品规格模板信息并为定制类型产品初始化specModals
+              const promises = this.orderProductList.map(async product => {
+                // 获取最新的产品规格模板信息
+                const productInfo = await this.getProductSpecTemplate(product.productId);
+                
+                // 设置规格模板
+                try {
+                  if (productInfo && productInfo.specModal) {
+                    product.specModal = typeof productInfo.specModal === 'string'
+                      ? JSON.parse(productInfo.specModal)
+                      : productInfo.specModal;
+                    
+                    // 初始化specModals字段，这对定制类型产品很重要
+                    this.initProductSpecModals(product, productInfo);
+                  }
+                } catch (error) {
+                  console.error('解析规格模板失败:', error);
+                }
+                
+                // 为每个规格确保必要字段都存在
+                product.specList.forEach(spec => {
+                  // 确保价格、重量、体积字段有初始值
+                  if (!spec.settleList.price && spec.price) {
+                    spec.settleList.price = spec.price;
+                  }
+                  if (!spec.settleList.weight && spec.weight) {
+                    spec.settleList.weight = spec.weight;
+                  }
+                  if (!spec.settleList.volume && spec.volume) {
+                    spec.settleList.volume = spec.volume;
+                  }
+                  
+                  // 确保每个规格也有specModal字段
+                  if (!spec.specModal && product.specModal) {
+                    spec.specModal = product.specModal;
+                  }
+                  
+                  // 更新settle字段保持一致
+                  spec.settle = JSON.stringify(spec.settleList);
+                  
+                  // 如果是定制类型订单，计算公式
+                  if (this.form.type === '定制' && product.formula) {
+                    try {
+                      const formulas = JSON.parse(product.formula);
+                      if (Array.isArray(formulas)) {
+                        // 计算所有公式
+                        this.calculateFormulas(product, spec, formulas);
+                        
+                        // 更新价格、重量、体积字段
+                        this.updateSpecialFields(product, spec);
+                        
+                        // 重新计算总价
+                        this.reactProductTotalAmount(spec);
+                      }
+                    } catch (e) {
+                      console.error('计算公式失败:', e);
+                    }
+                  } else {
+                    // 非定制类型，只需计算总金额
+                    this.reactProductTotalAmount(spec);
+                  }
+                });
+              });
+              
+              // 等待所有产品信息处理完成
+              Promise.all(promises).then(() => {
+                // 展开所有规格面板
+                this.$nextTick(() => {
+                  this.activeSpecs = this.orderProductList.map((_, index) => 'spec-' + index);
+                });
+                resolve();
+              }).catch(err => {
+                console.error('处理产品数据失败:', err);
+                reject(err);
+              });
+            } else if (this.form.orderProducts) {
+              // 向下兼容，继续支持老的字段名
+              this.orderProductList = [];
+              
               // 处理每个产品的Promise数组
               const promises = this.form.orderProducts.map(async product => {
                 // 确保产品ID存在
@@ -1075,19 +1206,46 @@ export default {
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
+          // 重置orderProductList，准备从规格列表构建
           this.form.orderProductList = [];
+          
+          // 遍历每个产品
           for (let i = 0; i < this.orderProductList.length; i++) {
             let product = this.orderProductList[i];
+            
+            // 确保每个产品都有规格列表
+            if (!product.specList || product.specList.length === 0) {
+              continue;
+            }
+            
+            // 遍历每个规格
             for (let j = 0; j < product.specList.length; j++) {
               let spec = product.specList[j];
-              spec.settle = JSON.stringify(spec.settleList);
-              this.form.orderProductList.push(product.specList[j]);
+              
+              // 确保规格有settleList并转为JSON字符串
+              if (spec.settleList) {
+                // 确保更新settle字段与settleList保持一致
+                spec.settle = JSON.stringify(spec.settleList);
+              }
+              
+              // 添加规格到提交列表
+              this.form.orderProductList.push(spec);
             }
           }
+          
+          // 创建提交数据的副本
           const data = Object.assign({}, this.form);
-          data.orderProductList.forEach(product => {
-            product.settleList = JSON.stringify(product.settleList);
-          })
+          
+          // 再次确保每个规格的settleList是JSON字符串
+          if (data.orderProductList) {
+            data.orderProductList.forEach(product => {
+              if (typeof product.settleList !== 'string') {
+                product.settleList = JSON.stringify(product.settleList);
+              }
+            });
+          }
+          
+          // 提交数据
           if (data.id != null) {
             updateOrder(data).then(response => {
               this.$modal.msgSuccess("修改成功");
@@ -1980,6 +2138,77 @@ export default {
       const l = 80 + Math.abs(hash) % 15; // 高亮度
 
       return `hsl(${h}, ${s}%, ${l}%)`;
+    },
+    // 初始化specModals字段，这对定制类型产品很重要
+    initProductSpecModals(product, productInfo) {
+      try {
+        // 尝试从specModal中解析规格字段列表
+        if (typeof productInfo.specModal === 'string') {
+          try {
+            // 首先尝试标准JSON解析
+            product.specModals = JSON.parse(productInfo.specModal);
+          } catch (jsonError) {
+            console.warn('规格模板不是标准JSON格式，尝试使用替代方法解析', jsonError);
+            
+            // 如果不是有效的JSON，尝试将其作为逗号分隔的列表处理
+            if (productInfo.specModal.includes(',')) {
+              product.specModals = productInfo.specModal.split(',').map(item => item.trim());
+            } else {
+              // 如果也不是逗号分隔的列表，则作为单个字段处理
+              product.specModals = [productInfo.specModal];
+            }
+          }
+        } else if (Array.isArray(productInfo.specModal)) {
+          product.specModals = productInfo.specModal;
+        } else if (productInfo.specModal && typeof productInfo.specModal === 'object' && productInfo.specModal.params) {
+          product.specModals = productInfo.specModal.params;
+        } else {
+          product.specModals = [];
+        }
+        
+        // 确保specModals是有效的字段数组
+        if (product.specModals && typeof product.specModals === 'object' && !Array.isArray(product.specModals)) {
+          // 处理非数组格式的规格模板
+          if (product.specModals.params && Array.isArray(product.specModals.params)) {
+            product.specModals = product.specModals.params;
+          } else {
+            // 尝试从对象提取字段
+            const fields = [];
+            for (const key in product.specModals) {
+              if (typeof product.specModals[key] === 'object' && product.specModals[key].field) {
+                fields.push(product.specModals[key].field);
+              } else if (typeof product.specModals[key] === 'string') {
+                fields.push(product.specModals[key]);
+              }
+            }
+            product.specModals = fields.length > 0 ? fields : [];
+          }
+        }
+        
+        // 确保每个规格的settleList包含所有specModals字段
+        if (product.specList && product.specList.length > 0 && product.specModals && product.specModals.length > 0) {
+          product.specList.forEach(spec => {
+            if (!spec.settleList) {
+              spec.settleList = {};
+            }
+            
+            // 为每个规格字段设置默认值（如果不存在）
+            product.specModals.forEach(field => {
+              if (typeof field === 'string' && !spec.settleList[field]) {
+                spec.settleList[field] = '';
+              } else if (typeof field === 'object' && field.field && !spec.settleList[field.field]) {
+                spec.settleList[field.field] = '';
+              }
+            });
+            
+            // 更新settle字符串
+            spec.settle = JSON.stringify(spec.settleList);
+          });
+        }
+      } catch (e) {
+        console.error('初始化产品规格模板字段失败:', e);
+        product.specModals = [];
+      }
     },
   },
 };
