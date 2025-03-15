@@ -349,6 +349,7 @@
                             :key="'spec-' + productIndex + '-' + specIndex" class="spec-card" shadow="hover">
                             <div slot="header" class="spec-card-header">
                               <el-input v-model="spec.name" placeholder="规格名称" size="small"
+                                :disabled="form.type === '现货'"
                                 style="width: 200px"></el-input>
                               <el-button type="danger" icon="el-icon-delete" size="mini" circle
                                 @click="removeSpec(product, specIndex)"></el-button>
