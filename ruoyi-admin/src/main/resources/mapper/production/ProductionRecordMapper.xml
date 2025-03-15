@@ -1,0 +1,325 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.production.mapper.ProductionRecordMapper">
+
+    <resultMap type="ProductionRecord" id="ProductionRecordResult">
+        <result property="id" column="id"/>
+        <result property="code" column="code"/>
+        <result property="productionOrderCode" column="production_order_code"/>
+        <result property="productionProductName" column="production_product_name"/>
+        <result property="orderDate" column="order_date"/>
+        <result property="deliveryDate" column="delivery_date"/>
+        <result property="orderUser" column="order_user"/>
+        <result property="customerName" column="customer_name"/>
+        <result property="shippingMethod" column="shipping_method"/>
+        <result property="stampingTotal" column="stamping_total"/>
+        <result property="stampingInProgress" column="stamping_in_progress"/>
+        <result property="stampingCompleted" column="stamping_completed"/>
+        <result property="rollingTotal" column="rolling_total"/>
+        <result property="rollingInProgress" column="rolling_in_progress"/>
+        <result property="rollingCompleted" column="rolling_completed"/>
+        <result property="shearingTotal" column="shearing_total"/>
+        <result property="shearingInProgress" column="shearing_in_progress"/>
+        <result property="shearingCompleted" column="shearing_completed"/>
+        <result property="bendingTotal" column="bending_total"/>
+        <result property="bendingInProgress" column="bending_in_progress"/>
+        <result property="bendingCompleted" column="bending_completed"/>
+        <result property="laserCuttingTotal" column="laser_cutting_total"/>
+        <result property="laserCuttingInProgress" column="laser_cutting_in_progress"/>
+        <result property="laserCuttingCompleted" column="laser_cutting_completed"/>
+        <result property="weldingTotal" column="welding_total"/>
+        <result property="weldingInProgress" column="welding_in_progress"/>
+        <result property="weldingCompleted" column="welding_completed"/>
+        <result property="coatingTotal" column="coating_total"/>
+        <result property="coatingInProgress" column="coating_in_progress"/>
+        <result property="coatingCompleted" column="coating_completed"/>
+        <result property="isPrepared" column="is_prepared"/>
+        <result property="isPacked" column="is_packed"/>
+        <result property="isLoaded" column="is_loaded"/>
+        <result property="isShipped" column="is_shipped"/>
+        <result property="status" column="status"/>
+        <result property="remark" column="remark"/>
+        <result property="metadata" column="metadata"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="version" column="version"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <sql id="selectProductionRecordVo">
+        select id,
+               code,
+               production_order_code,
+               production_product_name,
+               order_date,
+               delivery_date,
+               order_user,
+               customer_name,
+               shipping_method,
+               stamping_total,
+               stamping_in_progress,
+               stamping_completed,
+               rolling_total,
+               rolling_in_progress,
+               rolling_completed,
+               shearing_total,
+               shearing_in_progress,
+               shearing_completed,
+               bending_total,
+               bending_in_progress,
+               bending_completed,
+               laser_cutting_total,
+               laser_cutting_in_progress,
+               laser_cutting_completed,
+               welding_total,
+               welding_in_progress,
+               welding_completed,
+               coating_total,
+               coating_in_progress,
+               coating_completed,
+               is_prepared,
+               is_packed,
+               is_loaded,
+               is_shipped,
+               status,
+               remark,
+               metadata,
+               tenant_id,
+               version,
+               del_flag,
+               create_by,
+               create_time,
+               update_by,
+               update_time
+        from cy_production_record
+    </sql>
+
+    <select id="selectProductionRecordList" parameterType="ProductionRecord" resultMap="ProductionRecordResult">
+        <include refid="selectProductionRecordVo"/>
+        <where>
+            <if test="code != null  and code != ''">and code = #{code}</if>
+            <if test="productionOrderCode != null  and productionOrderCode != ''">and production_order_code =
+                #{productionOrderCode}
+            </if>
+            <if test="productionProductName != null  and productionProductName != ''">and production_product_name like
+                concat('%', #{productionProductName}, '%')
+            </if>
+            <if test="orderDate != null ">and order_date = #{orderDate}</if>
+            <if test="deliveryDate != null ">and delivery_date = #{deliveryDate}</if>
+            <if test="orderUser != null  and orderUser != ''">and order_user = #{orderUser}</if>
+            <if test="customerName != null  and customerName != ''">and customer_name like concat('%', #{customerName},
+                '%')
+            </if>
+            <if test="shippingMethod != null  and shippingMethod != ''">and shipping_method = #{shippingMethod}</if>
+            <if test="stampingTotal != null ">and stamping_total = #{stampingTotal}</if>
+            <if test="stampingInProgress != null ">and stamping_in_progress = #{stampingInProgress}</if>
+            <if test="stampingCompleted != null ">and stamping_completed = #{stampingCompleted}</if>
+            <if test="rollingTotal != null ">and rolling_total = #{rollingTotal}</if>
+            <if test="rollingInProgress != null ">and rolling_in_progress = #{rollingInProgress}</if>
+            <if test="rollingCompleted != null ">and rolling_completed = #{rollingCompleted}</if>
+            <if test="shearingTotal != null ">and shearing_total = #{shearingTotal}</if>
+            <if test="shearingInProgress != null ">and shearing_in_progress = #{shearingInProgress}</if>
+            <if test="shearingCompleted != null ">and shearing_completed = #{shearingCompleted}</if>
+            <if test="bendingTotal != null ">and bending_total = #{bendingTotal}</if>
+            <if test="bendingInProgress != null ">and bending_in_progress = #{bendingInProgress}</if>
+            <if test="bendingCompleted != null ">and bending_completed = #{bendingCompleted}</if>
+            <if test="laserCuttingTotal != null ">and laser_cutting_total = #{laserCuttingTotal}</if>
+            <if test="laserCuttingInProgress != null ">and laser_cutting_in_progress = #{laserCuttingInProgress}</if>
+            <if test="laserCuttingCompleted != null ">and laser_cutting_completed = #{laserCuttingCompleted}</if>
+            <if test="weldingTotal != null ">and welding_total = #{weldingTotal}</if>
+            <if test="weldingInProgress != null ">and welding_in_progress = #{weldingInProgress}</if>
+            <if test="weldingCompleted != null ">and welding_completed = #{weldingCompleted}</if>
+            <if test="coatingTotal != null ">and coating_total = #{coatingTotal}</if>
+            <if test="coatingInProgress != null ">and coating_in_progress = #{coatingInProgress}</if>
+            <if test="coatingCompleted != null ">and coating_completed = #{coatingCompleted}</if>
+            <if test="isPrepared != null ">and is_prepared = #{isPrepared}</if>
+            <if test="isPacked != null ">and is_packed = #{isPacked}</if>
+            <if test="isLoaded != null ">and is_loaded = #{isLoaded}</if>
+            <if test="isShipped != null ">and is_shipped = #{isShipped}</if>
+            <if test="status != null  and status != ''">and status = #{status}</if>
+            <if test="delFlag == null or delFlag == ''">and del_flag = '0'</if>
+            <if test="delFlag != null and delFlag != ''">and del_flag = #{defFlag}</if>
+        </where>
+        order by update_time desc
+    </select>
+
+    <select id="selectProductionRecordById" parameterType="Long" resultMap="ProductionRecordResult">
+        <include refid="selectProductionRecordVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertProductionRecord" parameterType="ProductionRecord" useGeneratedKeys="true" keyProperty="id">
+        insert into cy_production_record
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="code != null">code,</if>
+            <if test="productionOrderCode != null">production_order_code,</if>
+            <if test="productionProductName != null">production_product_name,</if>
+            <if test="orderDate != null">order_date,</if>
+            <if test="deliveryDate != null">delivery_date,</if>
+            <if test="orderUser != null">order_user,</if>
+            <if test="customerName != null">customer_name,</if>
+            <if test="shippingMethod != null">shipping_method,</if>
+            <if test="stampingTotal != null">stamping_total,</if>
+            <if test="stampingInProgress != null">stamping_in_progress,</if>
+            <if test="stampingCompleted != null">stamping_completed,</if>
+            <if test="rollingTotal != null">rolling_total,</if>
+            <if test="rollingInProgress != null">rolling_in_progress,</if>
+            <if test="rollingCompleted != null">rolling_completed,</if>
+            <if test="shearingTotal != null">shearing_total,</if>
+            <if test="shearingInProgress != null">shearing_in_progress,</if>
+            <if test="shearingCompleted != null">shearing_completed,</if>
+            <if test="bendingTotal != null">bending_total,</if>
+            <if test="bendingInProgress != null">bending_in_progress,</if>
+            <if test="bendingCompleted != null">bending_completed,</if>
+            <if test="laserCuttingTotal != null">laser_cutting_total,</if>
+            <if test="laserCuttingInProgress != null">laser_cutting_in_progress,</if>
+            <if test="laserCuttingCompleted != null">laser_cutting_completed,</if>
+            <if test="weldingTotal != null">welding_total,</if>
+            <if test="weldingInProgress != null">welding_in_progress,</if>
+            <if test="weldingCompleted != null">welding_completed,</if>
+            <if test="coatingTotal != null">coating_total,</if>
+            <if test="coatingInProgress != null">coating_in_progress,</if>
+            <if test="coatingCompleted != null">coating_completed,</if>
+            <if test="isPrepared != null">is_prepared,</if>
+            <if test="isPacked != null">is_packed,</if>
+            <if test="isLoaded != null">is_loaded,</if>
+            <if test="isShipped != null">is_shipped,</if>
+            <if test="status != null">status,</if>
+            <if test="remark != null">remark,</if>
+            <if test="metadata != null">metadata,</if>
+            <if test="tenantId != null">tenant_id,</if>
+            <if test="version != null">version,</if>
+            <if test="delFlag != null and delFlag != ''">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="code != null">#{code},</if>
+            <if test="productionOrderCode != null">#{productionOrderCode},</if>
+            <if test="productionProductName != null">#{productionProductName},</if>
+            <if test="orderDate != null">#{orderDate},</if>
+            <if test="deliveryDate != null">#{deliveryDate},</if>
+            <if test="orderUser != null">#{orderUser},</if>
+            <if test="customerName != null">#{customerName},</if>
+            <if test="shippingMethod != null">#{shippingMethod},</if>
+            <if test="stampingTotal != null">#{stampingTotal},</if>
+            <if test="stampingInProgress != null">#{stampingInProgress},</if>
+            <if test="stampingCompleted != null">#{stampingCompleted},</if>
+            <if test="rollingTotal != null">#{rollingTotal},</if>
+            <if test="rollingInProgress != null">#{rollingInProgress},</if>
+            <if test="rollingCompleted != null">#{rollingCompleted},</if>
+            <if test="shearingTotal != null">#{shearingTotal},</if>
+            <if test="shearingInProgress != null">#{shearingInProgress},</if>
+            <if test="shearingCompleted != null">#{shearingCompleted},</if>
+            <if test="bendingTotal != null">#{bendingTotal},</if>
+            <if test="bendingInProgress != null">#{bendingInProgress},</if>
+            <if test="bendingCompleted != null">#{bendingCompleted},</if>
+            <if test="laserCuttingTotal != null">#{laserCuttingTotal},</if>
+            <if test="laserCuttingInProgress != null">#{laserCuttingInProgress},</if>
+            <if test="laserCuttingCompleted != null">#{laserCuttingCompleted},</if>
+            <if test="weldingTotal != null">#{weldingTotal},</if>
+            <if test="weldingInProgress != null">#{weldingInProgress},</if>
+            <if test="weldingCompleted != null">#{weldingCompleted},</if>
+            <if test="coatingTotal != null">#{coatingTotal},</if>
+            <if test="coatingInProgress != null">#{coatingInProgress},</if>
+            <if test="coatingCompleted != null">#{coatingCompleted},</if>
+            <if test="isPrepared != null">#{isPrepared},</if>
+            <if test="isPacked != null">#{isPacked},</if>
+            <if test="isLoaded != null">#{isLoaded},</if>
+            <if test="isShipped != null">#{isShipped},</if>
+            <if test="status != null">#{status},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="metadata != null">#{metadata},</if>
+            <if test="tenantId != null">#{tenantId},</if>
+            <if test="version != null">#{version},</if>
+            <if test="delFlag != null and delFlag != ''">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateProductionRecord" parameterType="ProductionRecord">
+        update cy_production_record
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="code != null">code = #{code},</if>
+            <if test="productionOrderCode != null">production_order_code = #{productionOrderCode},</if>
+            <if test="productionProductName != null">production_product_name = #{productionProductName},</if>
+            <if test="orderDate != null">order_date = #{orderDate},</if>
+            <if test="deliveryDate != null">delivery_date = #{deliveryDate},</if>
+            <if test="orderUser != null">order_user = #{orderUser},</if>
+            <if test="customerName != null">customer_name = #{customerName},</if>
+            <if test="shippingMethod != null">shipping_method = #{shippingMethod},</if>
+            <if test="stampingTotal != null">stamping_total = #{stampingTotal},</if>
+            <if test="stampingInProgress != null">stamping_in_progress = #{stampingInProgress},</if>
+            <if test="stampingCompleted != null">stamping_completed = #{stampingCompleted},</if>
+            <if test="rollingTotal != null">rolling_total = #{rollingTotal},</if>
+            <if test="rollingInProgress != null">rolling_in_progress = #{rollingInProgress},</if>
+            <if test="rollingCompleted != null">rolling_completed = #{rollingCompleted},</if>
+            <if test="shearingTotal != null">shearing_total = #{shearingTotal},</if>
+            <if test="shearingInProgress != null">shearing_in_progress = #{shearingInProgress},</if>
+            <if test="shearingCompleted != null">shearing_completed = #{shearingCompleted},</if>
+            <if test="bendingTotal != null">bending_total = #{bendingTotal},</if>
+            <if test="bendingInProgress != null">bending_in_progress = #{bendingInProgress},</if>
+            <if test="bendingCompleted != null">bending_completed = #{bendingCompleted},</if>
+            <if test="laserCuttingTotal != null">laser_cutting_total = #{laserCuttingTotal},</if>
+            <if test="laserCuttingInProgress != null">laser_cutting_in_progress = #{laserCuttingInProgress},</if>
+            <if test="laserCuttingCompleted != null">laser_cutting_completed = #{laserCuttingCompleted},</if>
+            <if test="weldingTotal != null">welding_total = #{weldingTotal},</if>
+            <if test="weldingInProgress != null">welding_in_progress = #{weldingInProgress},</if>
+            <if test="weldingCompleted != null">welding_completed = #{weldingCompleted},</if>
+            <if test="coatingTotal != null">coating_total = #{coatingTotal},</if>
+            <if test="coatingInProgress != null">coating_in_progress = #{coatingInProgress},</if>
+            <if test="coatingCompleted != null">coating_completed = #{coatingCompleted},</if>
+            <if test="isPrepared != null">is_prepared = #{isPrepared},</if>
+            <if test="isPacked != null">is_packed = #{isPacked},</if>
+            <if test="isLoaded != null">is_loaded = #{isLoaded},</if>
+            <if test="isShipped != null">is_shipped = #{isShipped},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="metadata != null">metadata = #{metadata},</if>
+            <if test="tenantId != null">tenant_id = #{tenantId},</if>
+            <if test="version != null">version = #{version},</if>
+            <if test="delFlag != null and delFlag != ''">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id} and version = (#{version} - 1)
+    </update>
+
+    <update id="deleteProductionRecordById" parameterType="Long">
+        update cy_production_record
+        set del_flag = '2'
+        where id = #{id}
+    </update>
+
+    <update id="deleteProductionRecordByIds" parameterType="String">
+        update cy_production_record set del_flag = '2' where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <delete id="deleteProductionRecordByIdReal" parameterType="Long">
+        delete
+        from cy_production_record
+        where id = #{id}
+    </delete>
+
+    <delete id="deleteProductionRecordByIdsReal" parameterType="String">
+        delete from cy_production_record where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

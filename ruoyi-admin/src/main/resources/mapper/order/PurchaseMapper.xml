@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.order.mapper.PurchaseMapper">
+
+    <resultMap type="Purchase" id="PurchaseResult">
+        <result property="id" column="id"/>
+        <result property="code" column="code"/>
+        <result property="productName" column="product_name"/>
+        <result property="purchaseDocuments" column="purchase_documents"/>
+        <result property="purchaseDate" column="purchase_date"/>
+        <result property="productParams" column="product_params"/>
+        <result property="expectedArrival" column="expected_arrival"/>
+        <result property="actualArrival" column="actual_arrival"/>
+        <result property="deliveryDocuments" column="delivery_documents"/>
+        <result property="hasStock" column="has_stock"/>
+        <result property="status" column="status"/>
+        <result property="remark" column="remark"/>
+        <result property="metadata" column="metadata"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="version" column="version"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <sql id="selectPurchaseVo">
+        select id, code, product_name, purchase_documents, purchase_date, product_params, expected_arrival,
+        actual_arrival, delivery_documents, has_stock, status, remark, metadata, tenant_id, version, del_flag,
+        create_by, create_time, update_by, update_time from cy_purchase
+    </sql>
+
+    <select id="selectPurchaseList" parameterType="Purchase" resultMap="PurchaseResult">
+        <include refid="selectPurchaseVo"/>
+        <where>
+            <if test="code != null  and code != ''">and code = #{code}</if>
+            <if test="productName != null  and productName != ''">and product_name like concat('%', #{productName},
+                '%')
+            </if>
+            <if test="purchaseDocuments != null  and purchaseDocuments != ''">and purchase_documents =
+                #{purchaseDocuments}
+            </if>
+            <if test="purchaseDate != null ">and purchase_date = #{purchaseDate}</if>
+            <if test="productParams != null  and productParams != ''">and product_params = #{productParams}</if>
+            <if test="expectedArrival != null ">and expected_arrival = #{expectedArrival}</if>
+            <if test="actualArrival != null ">and actual_arrival = #{actualArrival}</if>
+            <if test="deliveryDocuments != null  and deliveryDocuments != ''">and delivery_documents =
+                #{deliveryDocuments}
+            </if>
+            <if test="hasStock != null ">and has_stock = #{hasStock}</if>
+            <if test="status != null  and status != ''">and status = #{status}</if>
+            <if test="delFlag == null or delFlag == ''">and del_flag = '0'</if>
+            <if test="delFlag != null and delFlag != ''">and del_flag = #{defFlag}</if>
+        </where>
+        order by update_time desc
+    </select>
+
+    <select id="selectPurchaseById" parameterType="Long" resultMap="PurchaseResult">
+        <include refid="selectPurchaseVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertPurchase" parameterType="Purchase" useGeneratedKeys="true" keyProperty="id">
+        insert into cy_purchase
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="code != null">code,</if>
+            <if test="productName != null">product_name,</if>
+            <if test="purchaseDocuments != null">purchase_documents,</if>
+            <if test="purchaseDate != null">purchase_date,</if>
+            <if test="productParams != null">product_params,</if>
+            <if test="expectedArrival != null">expected_arrival,</if>
+            <if test="actualArrival != null">actual_arrival,</if>
+            <if test="deliveryDocuments != null">delivery_documents,</if>
+            <if test="hasStock != null">has_stock,</if>
+            <if test="status != null">status,</if>
+            <if test="remark != null">remark,</if>
+            <if test="metadata != null">metadata,</if>
+            <if test="tenantId != null">tenant_id,</if>
+            <if test="version != null">version,</if>
+            <if test="delFlag != null and delFlag != ''">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="code != null">#{code},</if>
+            <if test="productName != null">#{productName},</if>
+            <if test="purchaseDocuments != null">#{purchaseDocuments},</if>
+            <if test="purchaseDate != null">#{purchaseDate},</if>
+            <if test="productParams != null">#{productParams},</if>
+            <if test="expectedArrival != null">#{expectedArrival},</if>
+            <if test="actualArrival != null">#{actualArrival},</if>
+            <if test="deliveryDocuments != null">#{deliveryDocuments},</if>
+            <if test="hasStock != null">#{hasStock},</if>
+            <if test="status != null">#{status},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="metadata != null">#{metadata},</if>
+            <if test="tenantId != null">#{tenantId},</if>
+            <if test="version != null">#{version},</if>
+            <if test="delFlag != null and delFlag != ''">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updatePurchase" parameterType="Purchase">
+        update cy_purchase
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="code != null">code = #{code},</if>
+            <if test="productName != null">product_name = #{productName},</if>
+            <if test="purchaseDocuments != null">purchase_documents = #{purchaseDocuments},</if>
+            <if test="purchaseDate != null">purchase_date = #{purchaseDate},</if>
+            <if test="productParams != null">product_params = #{productParams},</if>
+            <if test="expectedArrival != null">expected_arrival = #{expectedArrival},</if>
+            <if test="actualArrival != null">actual_arrival = #{actualArrival},</if>
+            <if test="deliveryDocuments != null">delivery_documents = #{deliveryDocuments},</if>
+            <if test="hasStock != null">has_stock = #{hasStock},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="metadata != null">metadata = #{metadata},</if>
+            <if test="tenantId != null">tenant_id = #{tenantId},</if>
+            <if test="version != null">version = #{version},</if>
+            <if test="delFlag != null and delFlag != ''">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id} and version = (#{version} - 1)
+    </update>
+
+    <update id="deletePurchaseById" parameterType="Long">
+        update cy_purchase set del_flag = '2' where id = #{id}
+    </update>
+
+    <update id="deletePurchaseByIds" parameterType="String">
+        update cy_purchase set del_flag = '2' where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <delete id="deletePurchaseByIdReal" parameterType="Long">
+        delete from cy_purchase where id = #{id}
+    </delete>
+
+    <delete id="deletePurchaseByIdsReal" parameterType="String">
+        delete from cy_purchase where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
