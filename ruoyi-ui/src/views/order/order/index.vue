@@ -305,7 +305,7 @@
           </el-col>
           <el-col :span="24">
             <el-form-item label="备注" prop="remark">
-              <el-input v-model="form.remark" type="textarea" placeholder="请输入内容" />
+              <el-input v-model="form.remark" type="textarea" placeholder="请输入内容" style="width: 100%;" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -356,24 +356,25 @@
                                   <el-button type="primary" icon="el-icon-share" size="mini" circle
                                     @click="showFormulaDependency(product, spec)"></el-button>
                                 </el-tooltip>
-                                <el-button type="danger" icon="el-icon-delete" size="mini" circle
-                                  @click="removeSpec(product, specIndex)"></el-button>
+                              <el-button type="danger" icon="el-icon-delete" size="mini" circle
+                                @click="removeSpec(product, specIndex)"></el-button>
                               </div>
                             </div>
 
                             <!-- 规格参数 -->
                             <el-form :model="spec" label-width="120px" size="small">
-                              <el-row :gutter="20">
+                              <el-row :gutter="30">
                                 <!-- 如果有规格参数模板，显示相应的字段 -->
                                 <template v-if="product.specModals && product.specModals.length > 0">
-                                  <el-col :span="12" v-for="(field, fieldIndex) in product.specModals" :key="'field-' + productIndex + '-' + specIndex + '-' + fieldIndex">
-                                    <el-form-item :label="field" :class="{'has-error': hasCalculationError(spec, field)}">
+                                  <el-col :span="4" v-for="(field, fieldIndex) in product.specModals" :key="'field-' + productIndex + '-' + specIndex + '-' + fieldIndex">
+                                    <el-form-item :label="field" :class="{'has-error': hasCalculationError(spec, field)}" style="margin-bottom: 18px;">
                                       <el-input 
                                         v-model="spec.settleList[field]" 
                                         :placeholder="`请输入${field}`" 
-                                        :disabled="!specParamEditable(form.type) || isFormulaCalculatedField(spec, field)"
+                                        :disabled="isFormulaCalculatedField(spec, field)"
                                         @input="($event) => { $forceUpdate(); handleSpecParamChange(product, spec, field); }"
                                         @change="handleSpecParamChange(product, spec, field)" 
+                                        style="font-size: 12px; width: 100%;"
                                       />
                                       <div v-if="hasCalculationError(spec, field)" class="error-message">
                                         <i class="el-icon-warning-outline"></i>
@@ -384,22 +385,40 @@
                                 </template>
 
                                 <!-- 特殊字段 -->
-                                <el-col :span="12">
-                                  <el-form-item label="数量">
-                                    <el-input v-model.number="spec.count" placeholder="请输入数量"
-                                      type="number" min="1" @blur="reactProductTotalAmount(spec)" @input="reactProductTotalAmount(spec)" />
+                                <el-col :span="4">
+                                  <el-form-item label="数量" style="margin-bottom: 18px;">
+                                    <el-input 
+                                        v-model="spec.count" 
+                                        placeholder="请输入数量" 
+                                        :disabled="false"
+                                        @input="($event) => { $forceUpdate(); handleSpecQuantityChange(product, spec); }"
+                                        @change="handleSpecQuantityChange(product, spec)" 
+                                        style="font-size: 12px; width: 100%;"
+                                      />
                                   </el-form-item>
                                 </el-col>
-                                <el-col :span="12">
-                                  <el-form-item label="总价">
-                                    <el-input v-model="spec.totalAmount" placeholder="自动计算" disabled>
-                                      <template slot="prepend">¥</template>
-                                    </el-input>
+                                <el-col :span="4">
+                                  <el-form-item label="总价" style="margin-bottom: 18px;">
+                                    <el-input 
+                                        v-model="spec.totalAmount" 
+                                        placeholder="请输入总价" 
+                                        :disabled="true"
+                                        @input="($event) => { $forceUpdate(); handleSpecTotalPriceChange(product, spec); }"
+                                        @change="handleSpecTotalPriceChange(product, spec)" 
+                                        style="font-size: 12px; width: 100%;"
+                                      />
                                   </el-form-item>
                                 </el-col>
                                 <el-col :span="24">
-                                  <el-form-item label="备注">
-                                    <el-input v-model="spec.remark" type="textarea" placeholder="请输入备注" rows="2" />
+                                  <el-form-item label="备注" style="margin-bottom: 18px;">
+                                    <el-input 
+                                      v-model="spec.remark" 
+                                      placeholder="请输入备注" 
+                                      type="textarea"
+                                      :rows="2"
+                                      @input="$forceUpdate()"
+                                      style="font-size: 12px; width: 100%;"
+                                    />
                                   </el-form-item>
                                 </el-col>
                               </el-row>
@@ -582,6 +601,9 @@ export default {
       showFormulaGraph: false,
       formulaGraphField: '',
       formulaGraphDisplayMode: 'all',
+      // 公式依赖图数据
+      currentDependencyGraph: {},
+      currentVariables: {},
     };
   },
   created() {
@@ -1455,16 +1477,16 @@ export default {
         try {
           // 检查公式格式
           if (typeof product.formula === 'string') {
-            const formulas = JSON.parse(product.formula);
-            if (Array.isArray(formulas)) {
-              // 计算所有公式
-              this.calculateFormulas(product, spec, formulas);
-              
-              // 更新价格、重量、体积字段
-              this.updateSpecialFields(product, spec);
-              
-              // 重新计算总价
-              this.reactProductTotalAmount(spec);
+          const formulas = JSON.parse(product.formula);
+          if (Array.isArray(formulas)) {
+            // 计算所有公式
+            this.calculateFormulas(product, spec, formulas);
+
+            // 更新价格、重量、体积字段
+            this.updateSpecialFields(product, spec);
+
+            // 重新计算总价
+            this.reactProductTotalAmount(spec);
               console.log('[calculatePrice] 价格计算完成');
             }
           }
@@ -1671,12 +1693,12 @@ export default {
       if (!product || !product.formula) {
         return false;
       }
-      
+
       try {
         // 解析公式
         const formulas = JSON.parse(product.formula);
         if (!Array.isArray(formulas)) {
-          return false;
+        return false;
         }
         
         // 检查字段是否是任何公式的结果字段
@@ -1709,6 +1731,57 @@ export default {
         
         // 更新计算后的总金额
         this.reactProductTotalAmount(spec);
+      }, 300);
+    },
+
+    // 处理规格数量变化
+    handleSpecQuantityChange(product, spec) {
+      // 清除之前的定时器
+      if (this.debounceTimer) {
+        clearTimeout(this.debounceTimer);
+      }
+      
+      // 设置防抖定时器，300ms内只执行一次
+      this.debounceTimer = setTimeout(() => {
+        console.log(`【数量变化】数量值变更为: ${spec.count}`);
+        
+        // 确保数量是数值类型
+        spec.count = parseFloat(spec.count) || 0;
+        
+        // 记录当前状态到历史记录
+        this.addToFormulaHistory(product, spec);
+        
+        // 更新计算后的总金额
+        this.reactProductTotalAmount(spec);
+      }, 300);
+    },
+
+    // 处理规格总价变化
+    handleSpecTotalPriceChange(product, spec) {
+      // 清除之前的定时器
+      if (this.debounceTimer) {
+        clearTimeout(this.debounceTimer);
+      }
+      
+      // 设置防抖定时器，300ms内只执行一次
+      this.debounceTimer = setTimeout(() => {
+        console.log(`【总价变化】总价值变更为: ${spec.totalAmount}`);
+        
+        // 确保总价是数值类型
+        spec.totalAmount = parseFloat(spec.totalAmount) || 0;
+        
+        // 记录当前状态到历史记录
+        this.addToFormulaHistory(product, spec);
+        
+        // 如果数量大于0，可以反向计算单价
+        const count = parseFloat(spec.count) || 0;
+        if (count > 0) {
+          const totalPrice = parseFloat(spec.totalAmount) || 0;
+          // 更新单价 = 总价/数量
+          if (spec.settleList) {
+            spec.settleList.price = (totalPrice / count).toFixed(2);
+          }
+        }
       }, 300);
     },
 
@@ -1750,7 +1823,7 @@ export default {
       spec.settleList = JSON.parse(JSON.stringify(snapshot.settleValues));
       
       // 更新界面
-      this.$forceUpdate();
+          this.$forceUpdate();
       this.$message.success('已恢复到历史版本');
     },
 
@@ -2194,7 +2267,7 @@ export default {
       return result;
     },
 
-    // 计算所有公式
+      // 计算所有公式
     calculateFormulas(product, spec, formulas) {
       // 初始化变量对象，用于存储所有计算过程中的值
       const variables = {};
@@ -3080,5 +3153,52 @@ export default {
 
 .error-message i {
   margin-right: 5px;
+}
+</style>
+
+<style lang="scss" scoped>
+/* 优化窄列宽下的表单字段显示 */
+.spec-card .el-form-item {
+  margin-bottom: 18px;
+  /* 去掉自定义flex布局，使用Element UI默认布局 */
+  /* display: flex; */
+  /* flex-direction: row; */
+  /* align-items: center; */
+}
+
+.spec-card .el-form-item__label {
+  line-height: 1.2;
+  padding-bottom: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: right;
+}
+
+.spec-card .el-form-item__content {
+  /* 去掉自定义flex布局，使用Element UI默认布局 */
+  /* display: flex; */
+  /* align-items: center; */
+  width: 100%;
+}
+
+.spec-card .el-input {
+  width: 100%;
+}
+
+.spec-card .el-input__inner {
+  padding-left: 8px;
+  padding-right: 8px;
+  text-align: left;
+}
+
+/* 调整错误提示的样式 */
+.spec-card .error-message {
+  font-size: 12px;
+  color: #F56C6C;
+  margin-top: 4px;
+  line-height: 1.2;
+  text-align: left;
+  width: 100%;
 }
 </style>
