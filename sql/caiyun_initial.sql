@@ -1,4 +1,62 @@
 -- ----------------------------
+-- 生产记录
+-- ----------------------------
+DROP TABLE IF EXISTS cy_production_record;
+CREATE TABLE cy_production_record
+(
+    id                        BIGINT UNSIGNED AUTO_INCREMENT COMMENT '主键ID',
+    order_no                  VARCHAR(64) UNIQUE                                   NOT NULL COMMENT '单号（规则：PR20250315-0001）',
+    order_date                DATETIME                                             NOT NULL COMMENT '下单日期（精确到秒）',
+    delivery_date             DATETIME                                             NOT NULL COMMENT '出货日期（必填业务截止时间）',
+    order_user                VARCHAR(64)                                DEFAULT '' COMMENT '下单人（冗余存储姓名+工号）',
+    delivery_method           ENUM ('陆运','海运','空运')                DEFAULT '陆运' COMMENT '出货方式[5](@ref)',
+    stamping_total            BIGINT UNSIGNED                            DEFAULT 0 COMMENT '冲压总数量',
+    stamping_in_progress      BIGINT UNSIGNED                            DEFAULT 0 COMMENT '正在冲压数量',
+    stamping_completed        BIGINT UNSIGNED                            DEFAULT 0 COMMENT '冲压完成数量',
+
+    rolling_total             BIGINT UNSIGNED                            DEFAULT 0 COMMENT '滚轧总数量',
+    rolling_in_progress       BIGINT UNSIGNED                            DEFAULT 0 COMMENT '正在滚轧数量',
+    rolling_completed         BIGINT UNSIGNED                            DEFAULT 0 COMMENT '滚轧完成数量',
+
+    shearing_total            BIGINT UNSIGNED                            DEFAULT 0 COMMENT '剪板总数量',
+    shearing_in_progress      BIGINT UNSIGNED                            DEFAULT 0 COMMENT '正在剪板数量',
+    shearing_completed        BIGINT UNSIGNED                            DEFAULT 0 COMMENT '剪板完成数量',
+
+    bending_total             BIGINT UNSIGNED                            DEFAULT 0 COMMENT '折弯总数量',
+    bending_in_progress       BIGINT UNSIGNED                            DEFAULT 0 COMMENT '正在折弯数量',
+    bending_completed         BIGINT UNSIGNED                            DEFAULT 0 COMMENT '折弯完成数量',
+
+    laser_cutting_total       BIGINT UNSIGNED                            DEFAULT 0 COMMENT '激光切割总数量',
+    laser_cutting_in_progress BIGINT UNSIGNED                            DEFAULT 0 COMMENT '正在激光切割数量',
+    laser_cutting_completed   BIGINT UNSIGNED                            DEFAULT 0 COMMENT '激光切割完成数量',
+
+    welding_total             BIGINT UNSIGNED                            DEFAULT 0 COMMENT '焊接总数量',
+    welding_in_progress       BIGINT UNSIGNED                            DEFAULT 0 COMMENT '正在焊接数量',
+    welding_completed         BIGINT UNSIGNED                            DEFAULT 0 COMMENT '焊接完成数量',
+
+    spraying_total            BIGINT UNSIGNED                            DEFAULT 0 COMMENT '喷涂总数量',
+    spraying_in_progress      BIGINT UNSIGNED                            DEFAULT 0 COMMENT '正在喷涂数量',
+    spraying_completed        BIGINT UNSIGNED                            DEFAULT 0 COMMENT '喷涂完成数量',
+
+    rich_remark               TEXT COMMENT '富文本备注（支持HTML图文混排）[4](@ref)',
+
+    status                    ENUM ('PLANNING','PROCESSING','COMPLETED') DEFAULT 'PLANNING' COMMENT '状态[2](@ref)',
+    metadata                  JSON COMMENT '扩展元数据（如工艺参数JSON）',
+    tenant_id                 VARCHAR(64)                                DEFAULT 'default' COMMENT '租户隔离标识',
+    version                   BIGINT UNSIGNED                            DEFAULT 0 COMMENT '乐观锁版本号',
+    del_flag                  TINYINT(1)                                 DEFAULT 0 NOT NULL COMMENT '删除标记：0-正常 1-删除',
+    create_by                 VARCHAR(64)                                DEFAULT '' COMMENT '创建人',
+    create_time               DATETIME                                   DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_by                 VARCHAR(64)                                DEFAULT '' COMMENT '更新人',
+    update_time               DATETIME                                   DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+
+    PRIMARY KEY (id),
+    UNIQUE INDEX uniq_order_no (order_no),
+    INDEX idx_date_status (order_date, status)
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4
+  AUTO_INCREMENT = 100000 COMMENT ='生产记录';
+-- ----------------------------
 -- 生产单明细
 -- ----------------------------
 DROP TABLE IF EXISTS cy_production_order_detail;
