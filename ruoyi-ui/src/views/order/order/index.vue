@@ -1481,9 +1481,55 @@ export default {
       }).catch(() => { });
     },
     handleTypeChange(type) {
-      // 清空之前选择的产品，因为类型变化后需要重新选择产品
-      this.orderProductList = [];
-
+      // 检查是否有现有产品需要清空
+      const hasProducts = this.orderProductList && this.orderProductList.length > 0;
+      
+      // 如果有产品，则需要先确认再清空
+      if (hasProducts) {
+        this.$confirm(`切换订单类型将清空已选产品信息，是否确认切换为"${type}订单"？`, '提示', {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning'
+        }).then(() => {
+          // 用户确认切换，现在安全地清空产品列表
+          this.orderProductList = [];
+          
+          // 根据类型设置相关配置
+          this.setTypeSpecificSettings(type);
+          
+          // 重新计算利润
+          this.reactProfit(this.form);
+          
+          // 提示用户
+          this.$message({
+            message: `订单类型已切换为「${type}订单」，已清空原有产品信息`,
+            type: 'success'
+          });
+        }).catch(() => {
+          // 用户取消切换，恢复原来的订单类型
+          this.$nextTick(() => {
+            // 使用相反的类型恢复
+            const originalType = type === '现货' ? '定制' : '现货';
+            this.form.type = originalType;
+          });
+        });
+      } else {
+        // 没有产品需要清空，直接切换类型
+        this.setTypeSpecificSettings(type);
+        
+        // 重新计算利润（即使没有产品变化，也需要确保利润计算正确）
+        this.reactProfit(this.form);
+        
+        // 提示用户
+        this.$message({
+          message: `订单类型已切换为「${type}订单」`,
+          type: 'info'
+        });
+      }
+    },
+    
+    // 新增方法：根据订单类型设置相关配置
+    setTypeSpecificSettings(type) {
       // 根据类型显示不同的产品选择按钮和功能
       if (type === '现货') {
         // 现货类型设置
@@ -1502,30 +1548,6 @@ export default {
           }
         });
       }
-
-      // 通知用户类型已变更
-      this.$message({
-        message: `订单类型已切换为「${type}订单」`,
-        type: 'info'
-      });
-    },
-
-    // 根据文本生成随机浅色背景色
-    getRandomLightColor(text) {
-      if (!text) return '#f0f0f0';
-
-      // 使用文本的哈希值生成固定颜色
-      let hash = 0;
-      for (let i = 0; i < text.length; i++) {
-        hash = text.charCodeAt(i) + ((hash << 5) - hash);
-      }
-
-      // 确保生成的是浅色调
-      const h = Math.abs(hash) % 360;
-      const s = 25 + Math.abs(hash) % 20; // 低饱和度
-      const l = 80 + Math.abs(hash) % 15; // 高亮度
-
-      return `hsl(${h}, ${s}%, ${l}%)`;
     },
     /** 获取产品最新规格模板信息 */
     async getProductSpecTemplate(productId) {
@@ -1553,6 +1575,23 @@ export default {
         this.$modal.msgError('获取产品规格模板失败');
         return null;
       }
+    },
+    // 根据文本生成随机浅色背景色
+    getRandomLightColor(text) {
+      if (!text) return '#f0f0f0';
+
+      // 使用文本的哈希值生成固定颜色
+      let hash = 0;
+      for (let i = 0; i < text.length; i++) {
+        hash = text.charCodeAt(i) + ((hash << 5) - hash);
+      }
+
+      // 确保生成的是浅色调
+      const h = Math.abs(hash) % 360;
+      const s = 25 + Math.abs(hash) % 20; // 低饱和度
+      const l = 80 + Math.abs(hash) % 15; // 高亮度
+
+      return `hsl(${h}, ${s}%, ${l}%)`;
     },
   },
 };
