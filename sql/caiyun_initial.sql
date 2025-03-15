@@ -1,205 +1,467 @@
--- ----------------------------
--- 采购业务表
--- ----------------------------
-DROP TABLE IF EXISTS cy_purchase_order;
-CREATE TABLE cy_purchase_order
+DROP TABLE IF EXISTS cy_purchase;
+CREATE TABLE cy_purchase
 (
-    id               BIGINT UNSIGNED AUTO_INCREMENT COMMENT '主键ID',
-    order_no         VARCHAR(64) UNIQUE                               NOT NULL COMMENT '单号（规则：PO20250315-0001）',
-    product_name     VARCHAR(255)                           DEFAULT '' COMMENT '产品名称（冗余存储或关联物料表）',
-    purchase_docs    VARCHAR(1000)                          DEFAULT '' COMMENT '采购单据（文件路径逗号拼接）',
-    order_date       DATETIME                                         NOT NULL COMMENT '采购日期（精确到秒）',
-    product_params   TEXT COMMENT '产品参数（大文本，支持JSON/XML格式）',
-    expected_arrival DATETIME                                         NOT NULL COMMENT '预计来料日期',
-    actual_arrival   DATETIME                               DEFAULT NULL COMMENT '实际来料日期',
-    delivery_docs    VARCHAR(1000)                          DEFAULT '' COMMENT '送货单据（文件路径逗号拼接）',
-    has_stock        TINYINT(1)                             DEFAULT 0 COMMENT '是否有库存：0-无 1-有',
-    status           ENUM ('DRAFT','APPROVING','COMPLETED') DEFAULT 'DRAFT' COMMENT '状态[7](@ref)',
-    metadata         JSON COMMENT '扩展元数据（如审批流程参数）[1](@ref)',
-    tenant_id        VARCHAR(64)                            DEFAULT 'default' COMMENT '租户隔离标识',
-    version          BIGINT UNSIGNED                        DEFAULT 0 COMMENT '乐观锁版本号',
-    del_flag         TINYINT(1)                             DEFAULT 0 NOT NULL COMMENT '删除标记：0-正常 1-删除',
-    create_by        VARCHAR(64)                            DEFAULT '' COMMENT '创建人',
-    create_time      DATETIME                               DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-    update_by        VARCHAR(64)                            DEFAULT '' COMMENT '更新人',
-    update_time      DATETIME                               DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-
+    id                 BIGINT UNSIGNED AUTO_INCREMENT COMMENT '编号',
+    code               VARCHAR(64) UNIQUE COMMENT '采购单号',
+    product_name       VARCHAR(256) COMMENT '产品名称',
+    purchase_documents TEXT COMMENT '采购单据（逗号分隔路径）',
+    purchase_date      DATE COMMENT '采购日期',
+    product_params     VARCHAR(2048) COMMENT '产品参数',
+    expected_arrival   DATE COMMENT '预计来料日期',
+    actual_arrival     DATE COMMENT '来料日期',
+    delivery_documents TEXT COMMENT '送货单据（逗号分隔路径）',
+    has_stock          TINYINT         DEFAULT 0 COMMENT '是否有库存（0-否 1-是）',
+    status             VARCHAR(32)     DEFAULT '' COMMENT '状态',
+    remark             TEXT COMMENT '备注',
+    metadata           JSON COMMENT '拓展元数据',
+    tenant_id          VARCHAR(64)     DEFAULT NULL COMMENT '租户ID',
+    version            BIGINT UNSIGNED DEFAULT 0 COMMENT '版本号',
+    del_flag           CHAR(1)         DEFAULT '0' NOT NULL COMMENT '删除标记',
+    create_by          VARCHAR(64)     DEFAULT '' COMMENT '创建人',
+    create_time        DATETIME        DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_by          VARCHAR(64)     DEFAULT '' COMMENT '更新人',
+    update_time        DATETIME        DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
     PRIMARY KEY (id),
-    UNIQUE INDEX uniq_order_no (order_no),
-    INDEX idx_order_status (order_date, status),
-    INDEX idx_product_name (product_name)
+    INDEX idx_code (code),
+    INDEX idx_product (product_name(32))
 ) ENGINE = InnoDB
-  DEFAULT CHARSET = utf8mb4
-  AUTO_INCREMENT = 100000 COMMENT ='采购业务';
+  DEFAULT CHARSET = utf8mb4 COMMENT ='采购表';
 
--- ----------------------------
--- 生产记录
--- ----------------------------
 DROP TABLE IF EXISTS cy_production_record;
 CREATE TABLE cy_production_record
 (
-    id                        BIGINT UNSIGNED AUTO_INCREMENT COMMENT '主键ID',
-    order_no                  VARCHAR(64) UNIQUE                                   NOT NULL COMMENT '单号（规则：PR20250315-0001）',
-    order_date                DATETIME                                             NOT NULL COMMENT '下单日期（精确到秒）',
-    delivery_date             DATETIME                                             NOT NULL COMMENT '出货日期（必填业务截止时间）',
-    order_user                VARCHAR(64)                                DEFAULT '' COMMENT '下单人（冗余存储姓名+工号）',
-    delivery_method           ENUM ('陆运','海运','空运')                DEFAULT '陆运' COMMENT '出货方式[5](@ref)',
-    stamping_total            BIGINT UNSIGNED                            DEFAULT 0 COMMENT '冲压总数量',
-    stamping_in_progress      BIGINT UNSIGNED                            DEFAULT 0 COMMENT '正在冲压数量',
-    stamping_completed        BIGINT UNSIGNED                            DEFAULT 0 COMMENT '冲压完成数量',
+    id                        BIGINT UNSIGNED AUTO_INCREMENT COMMENT '编号',
+    code                      VARCHAR(64) UNIQUE COMMENT '记录单号',
+    production_order_code     VARCHAR(64) COMMENT '生产单号',
+    production_product_name   VARCHAR(256) COMMENT '生产单产品名称',
+    order_date                DATE COMMENT '下单日期',
+    delivery_date             DATE COMMENT '出货日期',
+    order_user                VARCHAR(64) COMMENT '下单人',
+    customer_name             VARCHAR(64) COMMENT '客户姓名',
+    shipping_method           VARCHAR(64) COMMENT '出货方式',
 
-    rolling_total             BIGINT UNSIGNED                            DEFAULT 0 COMMENT '滚轧总数量',
-    rolling_in_progress       BIGINT UNSIGNED                            DEFAULT 0 COMMENT '正在滚轧数量',
-    rolling_completed         BIGINT UNSIGNED                            DEFAULT 0 COMMENT '滚轧完成数量',
+    -- 冲压工序
+    stamping_total            INT COMMENT '冲压总数量',
+    stamping_in_progress      INT COMMENT '正在冲压数量',
+    stamping_completed        INT COMMENT '冲压完成数量',
 
-    shearing_total            BIGINT UNSIGNED                            DEFAULT 0 COMMENT '剪板总数量',
-    shearing_in_progress      BIGINT UNSIGNED                            DEFAULT 0 COMMENT '正在剪板数量',
-    shearing_completed        BIGINT UNSIGNED                            DEFAULT 0 COMMENT '剪板完成数量',
+    -- 滚轧工序
+    rolling_total             INT COMMENT '滚轧总数量',
+    rolling_in_progress       INT COMMENT '正在滚轧数量',
+    rolling_completed         INT COMMENT '滚轧完成数量',
 
-    bending_total             BIGINT UNSIGNED                            DEFAULT 0 COMMENT '折弯总数量',
-    bending_in_progress       BIGINT UNSIGNED                            DEFAULT 0 COMMENT '正在折弯数量',
-    bending_completed         BIGINT UNSIGNED                            DEFAULT 0 COMMENT '折弯完成数量',
+    -- 剪板工序
+    shearing_total            INT COMMENT '剪板总数量',
+    shearing_in_progress      INT COMMENT '正在剪板数量',
+    shearing_completed        INT COMMENT '剪板完成数量',
 
-    laser_cutting_total       BIGINT UNSIGNED                            DEFAULT 0 COMMENT '激光切割总数量',
-    laser_cutting_in_progress BIGINT UNSIGNED                            DEFAULT 0 COMMENT '正在激光切割数量',
-    laser_cutting_completed   BIGINT UNSIGNED                            DEFAULT 0 COMMENT '激光切割完成数量',
+    -- 折弯工序
+    bending_total             INT COMMENT '折弯总数量',
+    bending_in_progress       INT COMMENT '正在折弯数量',
+    bending_completed         INT COMMENT '折弯完成数量',
 
-    welding_total             BIGINT UNSIGNED                            DEFAULT 0 COMMENT '焊接总数量',
-    welding_in_progress       BIGINT UNSIGNED                            DEFAULT 0 COMMENT '正在焊接数量',
-    welding_completed         BIGINT UNSIGNED                            DEFAULT 0 COMMENT '焊接完成数量',
+    -- 激光切割
+    laser_cutting_total       INT COMMENT '激光切割总数量',
+    laser_cutting_in_progress INT COMMENT '正在激光切割数量',
+    laser_cutting_completed   INT COMMENT '激光切割完成数量',
 
-    spraying_total            BIGINT UNSIGNED                            DEFAULT 0 COMMENT '喷涂总数量',
-    spraying_in_progress      BIGINT UNSIGNED                            DEFAULT 0 COMMENT '正在喷涂数量',
-    spraying_completed        BIGINT UNSIGNED                            DEFAULT 0 COMMENT '喷涂完成数量',
+    -- 焊接工序
+    welding_total             INT COMMENT '焊接总数量',
+    welding_in_progress       INT COMMENT '正在焊接数量',
+    welding_completed         INT COMMENT '焊接完成数量',
 
-    rich_remark               TEXT COMMENT '富文本备注（支持HTML图文混排）[4](@ref)',
+    -- 喷涂工序
+    coating_total             INT COMMENT '喷涂总数量',
+    coating_in_progress       INT COMMENT '正在喷涂数量',
+    coating_completed         INT COMMENT '喷涂完成数量',
 
-    status                    ENUM ('PLANNING','PROCESSING','COMPLETED') DEFAULT 'PLANNING' COMMENT '状态[2](@ref)',
-    metadata                  JSON COMMENT '扩展元数据（如工艺参数JSON）',
-    tenant_id                 VARCHAR(64)                                DEFAULT 'default' COMMENT '租户隔离标识',
-    version                   BIGINT UNSIGNED                            DEFAULT 0 COMMENT '乐观锁版本号',
-    del_flag                  TINYINT(1)                                 DEFAULT 0 NOT NULL COMMENT '删除标记：0-正常 1-删除',
-    create_by                 VARCHAR(64)                                DEFAULT '' COMMENT '创建人',
-    create_time               DATETIME                                   DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-    update_by                 VARCHAR(64)                                DEFAULT '' COMMENT '更新人',
-    update_time               DATETIME                                   DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    -- 物流状态
+    is_prepared               TINYINT         DEFAULT 0 COMMENT '是否备货（0-否 1-是）',
+    is_packed                 TINYINT         DEFAULT 0 COMMENT '是否打包',
+    is_loaded                 TINYINT         DEFAULT 0 COMMENT '是否装车',
+    is_shipped                TINYINT         DEFAULT 0 COMMENT '是否发车',
 
-    PRIMARY KEY (id),
-    UNIQUE INDEX uniq_order_no (order_no),
-    INDEX idx_date_status (order_date, status)
-) ENGINE = InnoDB
-  DEFAULT CHARSET = utf8mb4
-  AUTO_INCREMENT = 100000 COMMENT ='生产记录';
--- ----------------------------
--- 生产单明细
--- ----------------------------
-DROP TABLE IF EXISTS cy_production_order_detail;
-CREATE TABLE cy_production_order_detail
-(
-    id                 BIGINT UNSIGNED AUTO_INCREMENT COMMENT '明细ID',
-    order_id           BIGINT UNSIGNED                       NOT NULL COMMENT '关联主表ID（业务逻辑维护）',
-    product_name       VARCHAR(255)                DEFAULT '' COMMENT '产品名称（冗余字段）',
-    product_params     TEXT COMMENT '产品参数（大文本，支持JSON/XML格式）',
-    quantity           DECIMAL(12, 3)              DEFAULT 0.000 COMMENT '计划数量（单位：件/千克）',
-    finished_quantity  DECIMAL(12, 3)              DEFAULT 0.000 COMMENT '成品数量（实际完成量）',
-    cutting_quantity   DECIMAL(12, 3)              DEFAULT 0.000 COMMENT '下料数量（原材料消耗量）',
-    remark             TEXT COMMENT '备注（大文本，工艺补充说明）',
-    delivery_method    ENUM ('陆运','海运','空运') DEFAULT '陆运' COMMENT '出货方式',
-    production_process TEXT COMMENT '生产工艺（大文本，如加工步骤）',
-    weight             DECIMAL(10, 2)              DEFAULT 0.00 COMMENT '重量（单位：千克）',
-    responsible_person VARCHAR(64)                 DEFAULT '' COMMENT '负责人（产线或班组）',
-    del_flag           TINYINT(1)                  DEFAULT 0 NOT NULL COMMENT '删除标记',
-    create_time        DATETIME                    DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-    update_time        DATETIME                    DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    -- 模板字段
+    status                    VARCHAR(32)     DEFAULT '进行中' COMMENT '状态',
+    remark                    TEXT COMMENT '备注',
+    metadata                  JSON COMMENT '拓展元数据',
+    tenant_id                 VARCHAR(64)     DEFAULT NULL COMMENT '租户ID',
+    version                   BIGINT UNSIGNED DEFAULT 0 COMMENT '版本号',
+    del_flag                  CHAR(1)         DEFAULT '0' NOT NULL COMMENT '删除标记',
+    create_by                 VARCHAR(64)     DEFAULT '' COMMENT '创建人',
+    create_time               DATETIME        DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_by                 VARCHAR(64)     DEFAULT '' COMMENT '更新人',
+    update_time               DATETIME        DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
 
     PRIMARY KEY (id),
-    INDEX idx_order_product (order_id, product_name)
+    INDEX idx_production_order (production_order_code, production_product_name),
+    INDEX idx_customer (customer_name),
+    INDEX idx_process_status (status)
 ) ENGINE = InnoDB
-  DEFAULT CHARSET = utf8mb4
-  AUTO_INCREMENT = 100000 COMMENT ='生产单明细';
--- ----------------------------
--- 生产单
--- ----------------------------
+  DEFAULT CHARSET = utf8mb4 COMMENT ='生产记录表';
+
 DROP TABLE IF EXISTS cy_production_order;
 CREATE TABLE cy_production_order
 (
-    id             BIGINT UNSIGNED AUTO_INCREMENT COMMENT '主键ID',
-    order_no       VARCHAR(64) UNIQUE                              NOT NULL COMMENT '单号（规则：PO+年月日+4位流水）',
-    contact_person VARCHAR(64)                           DEFAULT '' COMMENT '联系人（冗余存储姓名或编号）',
-    product_type   VARCHAR(32)                           DEFAULT '' COMMENT '产品类型（如机械件/电子件）',
-    order_date     DATETIME                                        NOT NULL COMMENT '制单日期（精确到秒）',
-    delivery_date  DATETIME                                        NOT NULL COMMENT '出货日期（必填业务截止时间）',
-    remark         TEXT COMMENT '备注（大文本，支持HTML格式）',
-    supervisor     VARCHAR(64)                           DEFAULT '' COMMENT '主管（审核人上级）',
-    auditor        VARCHAR(64)                           DEFAULT '' COMMENT '审核人（冗余字段）',
-    creator        VARCHAR(64)                           DEFAULT '' COMMENT '制单人（冗余字段）',
-    issue_contact  VARCHAR(64)                           DEFAULT '' COMMENT '问题联系人（质量/技术对接人）',
-    status         ENUM ('DRAFT','APPROVED','COMPLETED') DEFAULT 'DRAFT' COMMENT '状态：草稿/已审核/已完成',
-    metadata       JSON COMMENT '扩展元数据（JSON格式动态参数）',
-    tenant_id      VARCHAR(64)                           DEFAULT 'default' COMMENT '租户隔离标识',
-    version        BIGINT UNSIGNED                       DEFAULT 0 COMMENT '乐观锁版本号',
-    del_flag       TINYINT(1)                            DEFAULT 0 NOT NULL COMMENT '删除标记：0-正常 1-删除',
-    create_by      VARCHAR(64)                           DEFAULT '' COMMENT '创建人',
-    create_time    DATETIME                              DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-    update_by      VARCHAR(64)                           DEFAULT '' COMMENT '更新人',
-    update_time    DATETIME                              DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    id              BIGINT UNSIGNED AUTO_INCREMENT COMMENT '编号',
+    code            VARCHAR(64) UNIQUE COMMENT '单号',
+    status          VARCHAR(32)     DEFAULT '' COMMENT '状态',
+    contact_person  VARCHAR(64) COMMENT '联系人',
+    product_type    VARCHAR(64) COMMENT '产品类型',
+    order_date      DATE COMMENT '制单日期',
+    delivery_date   DATE COMMENT '出货日期',
+    remark          TEXT COMMENT '备注',
+    manager         VARCHAR(64) COMMENT '主管',
+    auditor         VARCHAR(64) COMMENT '审核',
+    order_creator   VARCHAR(64) COMMENT '制单',
+    problem_contact VARCHAR(64) COMMENT '问题联系人',
+    metadata        JSON COMMENT '拓展元数据',
+    tenant_id       VARCHAR(64)     DEFAULT NULL COMMENT '租户id',
+    version         BIGINT UNSIGNED DEFAULT 0 COMMENT '乐观锁版本号',
+    del_flag        CHAR(1)         DEFAULT '0' NOT NULL COMMENT '删除标记',
+    create_by       VARCHAR(64)     DEFAULT '' COMMENT '创建人',
+    create_time     DATETIME        DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_by       VARCHAR(64)     DEFAULT '' COMMENT '更新人',
+    update_time     DATETIME        DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
     PRIMARY KEY (id),
-    UNIQUE INDEX uniq_order_no (order_no),
-    INDEX idx_product_delivery (product_type, delivery_date)
+    INDEX idx_code (code)
 ) ENGINE = InnoDB
-  DEFAULT CHARSET = utf8mb4
-  AUTO_INCREMENT = 100000 COMMENT ='生产单';
--- ----------------------------
--- 9、核价单明细
--- ----------------------------
-DROP TABLE IF EXISTS cy_pricing_order_detail;
-CREATE TABLE cy_pricing_order_detail
-(
-    id             BIGINT UNSIGNED AUTO_INCREMENT COMMENT '明细ID',
-    order_id       BIGINT UNSIGNED                        NOT NULL COMMENT '关联主表ID',
-    product_name   VARCHAR(255)   DEFAULT '' COMMENT '产品名称',
-    product_params TEXT COMMENT '产品参数（大文本存储）',
-    quantity       DECIMAL(12, 3) DEFAULT 0.000 COMMENT '数量（支持小数）',
-    total_price    DECIMAL(16, 2) DEFAULT 0.00 COMMENT '总价（精度到分）',
-    product_type   ENUM ('工厂生产产品','非工厂生产产品') NOT NULL COMMENT '生产类型',
-    del_flag       TINYINT(1)     DEFAULT 0               NOT NULL COMMENT '删除标记',
-    create_time    DATETIME       DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-    update_time    DATETIME       DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-    PRIMARY KEY (id),
-    INDEX idx_order_product (order_id, product_name)
-) ENGINE = InnoDB
-  DEFAULT CHARSET = utf8mb4
-  AUTO_INCREMENT = 100000 COMMENT ='核价单明细';
--- ----------------------------
--- 9、定制核价单
--- ----------------------------
-DROP TABLE IF EXISTS cy_custom_pricing_order;
-CREATE TABLE cy_custom_pricing_order
-(
-    id                  BIGINT UNSIGNED AUTO_INCREMENT COMMENT '主键ID',
-    production_order_no VARCHAR(64) UNIQUE DEFAULT NULL COMMENT '生产单号（唯一标识）',
-    team_code           VARCHAR(32)        DEFAULT '' COMMENT '团队编码（关联团队表）',
-    order_user_id       BIGINT UNSIGNED COMMENT '下单人ID（关联用户表）',
-    order_date          DATETIME COMMENT '下单日期',
-    delivery_date       DATETIME COMMENT '出货日期',
-    shelf_type          VARCHAR(32)        DEFAULT 'A' COMMENT '货架类型（A/B/C型）',
-    rich_remark         TEXT COMMENT '富文本备注（支持HTML）',
-    status              TINYINT(1)         DEFAULT 1 COMMENT '状态：0-作废 1-生效',
-    metadata            JSON COMMENT '扩展元数据',
-    tenant_id           VARCHAR(64)        DEFAULT 'default' COMMENT '租户标识',
-    version             BIGINT UNSIGNED    DEFAULT 0 COMMENT '乐观锁版本号',
-    del_flag            TINYINT(1)         DEFAULT 0 NOT NULL COMMENT '删除标记',
-    create_by           VARCHAR(64)        DEFAULT '' COMMENT '创建人',
-    create_time         DATETIME           DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-    update_by           VARCHAR(64)        DEFAULT '' COMMENT '更新人',
-    update_time         DATETIME           DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  DEFAULT CHARSET = utf8mb4 COMMENT ='生产单主表';
 
+
+DROP TABLE IF EXISTS cy_production_product;
+CREATE TABLE cy_production_product
+(
+    id                  BIGINT UNSIGNED AUTO_INCREMENT COMMENT '编号',
+    production_order_id BIGINT UNSIGNED COMMENT '主表ID',
+    product_name        VARCHAR(256) COMMENT '名称',
+    product_params      VARCHAR(2048) COMMENT '产品参数',
+    quantity            INT COMMENT '数量',
+    completed_quantity  INT COMMENT '成品数量',
+    material_quantity   INT COMMENT '下料数量',
+    remark              TEXT COMMENT '备注',
+    shipping_method     VARCHAR(64) COMMENT '出货方式',
+    weight              DECIMAL(10, 2) COMMENT '重量',
+    responsible_person  VARCHAR(64) COMMENT '负责人',
+    metadata            JSON COMMENT '拓展元数据',
+    tenant_id           VARCHAR(64)     DEFAULT NULL COMMENT '租户id',
+    version             BIGINT UNSIGNED DEFAULT 0 COMMENT '乐观锁版本号',
+    del_flag            CHAR(1)         DEFAULT '0' NOT NULL COMMENT '删除标记',
+    create_by           VARCHAR(64)     DEFAULT '' COMMENT '创建人',
+    create_time         DATETIME        DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_by           VARCHAR(64)     DEFAULT '' COMMENT '更新人',
+    update_time         DATETIME        DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
     PRIMARY KEY (id),
-    UNIQUE INDEX idx_order_no (production_order_no),
-    INDEX idx_team_delivery (team_code, delivery_date)
+    INDEX idx_order_id (production_order_id)
 ) ENGINE = InnoDB
-  DEFAULT CHARSET = utf8mb4
-  AUTO_INCREMENT = 100000 COMMENT ='定制核价单';
+  DEFAULT CHARSET = utf8mb4 COMMENT ='生产单产品子表';
+
+
+DROP TABLE IF EXISTS cy_production_process;
+CREATE TABLE cy_production_process
+(
+    id                    BIGINT UNSIGNED AUTO_INCREMENT COMMENT '编号',
+    production_order_id   BIGINT UNSIGNED COMMENT '生产单号（关联主表ID）',
+    production_product_id BIGINT UNSIGNED COMMENT '产品子表ID',
+    process_code          VARCHAR(64) COMMENT '工序编号',
+    process_name          VARCHAR(64) COMMENT '工序名称',
+    process_type          VARCHAR(64) COMMENT '工序类型',
+    metadata              JSON COMMENT '拓展元数据',
+    tenant_id             VARCHAR(64)     DEFAULT NULL COMMENT '租户id',
+    version               BIGINT UNSIGNED DEFAULT 0 COMMENT '乐观锁版本号',
+    del_flag              CHAR(1)         DEFAULT '0' NOT NULL COMMENT '删除标记',
+    create_by             VARCHAR(64)     DEFAULT '' COMMENT '创建人',
+    create_time           DATETIME        DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_by             VARCHAR(64)     DEFAULT '' COMMENT '更新人',
+    update_time           DATETIME        DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (id),
+    INDEX idx_order_id (production_order_id),
+    INDEX idx_product_id (production_product_id),
+    INDEX idx_process_code (process_code)
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4 COMMENT ='生产单工序子表';
+
+DROP TABLE IF EXISTS cy_custom_quotation;
+CREATE TABLE cy_custom_quotation
+(
+    id                  BIGINT UNSIGNED AUTO_INCREMENT COMMENT '编号',
+    code                VARCHAR(64) UNIQUE COMMENT '核价单号',
+    team                VARCHAR(64) COMMENT '团队',
+    order_user          VARCHAR(64) COMMENT '下单人',
+    order_date          DATE COMMENT '下单日期',
+    delivery_date       DATE COMMENT '出货日期',
+    production_order_no VARCHAR(64) COMMENT '生产单号',
+    shelf_type          VARCHAR(64) COMMENT '货架类型',
+    status              VARCHAR(32)     DEFAULT '' COMMENT '状态',
+    remark              TEXT COMMENT '备注',
+    metadata            JSON COMMENT '拓展元数据',
+    tenant_id           VARCHAR(64)     DEFAULT NULL COMMENT '租户id',
+    version             BIGINT UNSIGNED DEFAULT 0 COMMENT '乐观锁版本号',
+    del_flag            CHAR(1)         DEFAULT '0' NOT NULL COMMENT '删除标记',
+    create_by           VARCHAR(64)     DEFAULT '' COMMENT '创建人',
+    create_time         DATETIME        DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_by           VARCHAR(64)     DEFAULT '' COMMENT '更新人',
+    update_time         DATETIME        DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (id),
+    INDEX idx_code (code)
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4 COMMENT ='定制核价单主表';
+
+DROP TABLE IF EXISTS cy_custom_quotation_item;
+CREATE TABLE cy_custom_quotation_item
+(
+    id             BIGINT UNSIGNED AUTO_INCREMENT COMMENT '编号',
+    quotation_id   BIGINT UNSIGNED COMMENT '主表ID',
+    product_name   VARCHAR(256) COMMENT '产品名称',
+    product_params VARCHAR(2048) COMMENT '产品参数',
+    quantity       INT COMMENT '数量',
+    total_price    DECIMAL(12, 2) COMMENT '总价',
+    product_type   VARCHAR(64) COMMENT '产品类型',
+    remark         TEXT COMMENT '备注',
+    metadata       JSON COMMENT '拓展元数据',
+    tenant_id      VARCHAR(64)     DEFAULT NULL COMMENT '租户id',
+    version        BIGINT UNSIGNED DEFAULT 0 COMMENT '乐观锁版本号',
+    del_flag       CHAR(1)         DEFAULT '0' NOT NULL COMMENT '删除标记',
+    create_by      VARCHAR(64)     DEFAULT '' COMMENT '创建人',
+    create_time    DATETIME        DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_by      VARCHAR(64)     DEFAULT '' COMMENT '更新人',
+    update_time    DATETIME        DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (id),
+    INDEX idx_quotation_id (quotation_id)
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4 COMMENT ='定制核价单子表';
+
+DROP TABLE IF EXISTS cy_delivery_order;
+CREATE TABLE cy_delivery_order
+(
+    id               BIGINT UNSIGNED AUTO_INCREMENT COMMENT '编号',
+    code             VARCHAR(64) UNIQUE COMMENT '送货单号',
+    company_name     VARCHAR(128) COMMENT '甲方公司名称',
+    receiver         VARCHAR(64) COMMENT '收货人',
+    receiver_phone   VARCHAR(20) COMMENT '收货人电话',
+    delivery_address VARCHAR(512) COMMENT '收获地址',
+    delivery_date    DATE COMMENT '送货日期',
+    status           VARCHAR(32)     DEFAULT '' COMMENT '状态',
+    remark           TEXT COMMENT '备注',
+    metadata         JSON COMMENT '拓展元数据',
+    tenant_id        VARCHAR(64)     DEFAULT NULL COMMENT '租户id',
+    version          BIGINT UNSIGNED DEFAULT 0 COMMENT '乐观锁版本号',
+    del_flag         CHAR(1)         DEFAULT '0' NOT NULL COMMENT '删除标记',
+    create_by        VARCHAR(64)     DEFAULT '' COMMENT '创建人',
+    create_time      DATETIME        DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_by        VARCHAR(64)     DEFAULT '' COMMENT '更新人',
+    update_time      DATETIME        DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (id),
+    INDEX idx_code (code)
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4 COMMENT ='送货单主表';
+
+DROP TABLE IF EXISTS cy_delivery_order_item;
+CREATE TABLE cy_delivery_order_item
+(
+    id           BIGINT UNSIGNED AUTO_INCREMENT COMMENT '编号',
+    order_id     BIGINT UNSIGNED COMMENT '主表ID',
+    product_name VARCHAR(256) COMMENT '产品名称',
+    quantity     INT COMMENT '产品数量',
+    remark       TEXT COMMENT '备注',
+    metadata     JSON COMMENT '拓展元数据',
+    tenant_id    VARCHAR(64)     DEFAULT NULL COMMENT '租户id',
+    version      BIGINT UNSIGNED DEFAULT 0 COMMENT '乐观锁版本号',
+    del_flag     CHAR(1)         DEFAULT '0' NOT NULL COMMENT '删除标记',
+    create_by    VARCHAR(64)     DEFAULT '' COMMENT '创建人',
+    create_time  DATETIME        DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_by    VARCHAR(64)     DEFAULT '' COMMENT '更新人',
+    update_time  DATETIME        DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (id),
+    INDEX idx_order_id (order_id)
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4 COMMENT ='送货单子表';
+
+DROP TABLE IF EXISTS cy_shipping_order;
+CREATE TABLE cy_shipping_order
+(
+    id              BIGINT UNSIGNED AUTO_INCREMENT COMMENT '编号',
+    code            VARCHAR(64) UNIQUE COMMENT '出货单号',
+    contact_person  VARCHAR(64) COMMENT '联系人',
+    product_type    VARCHAR(64) COMMENT '产品类型',
+    order_date      DATETIME COMMENT '制单日期',
+    manager         VARCHAR(64) COMMENT '主管',
+    order_creator   VARCHAR(64) COMMENT '制单',
+    problem_contact VARCHAR(64) COMMENT '问题联系人',
+    status          VARCHAR(32)     DEFAULT '' COMMENT '状态',
+    remark          TEXT COMMENT '备注',
+    metadata        JSON COMMENT '拓展元数据',
+    tenant_id       VARCHAR(64)     DEFAULT NULL COMMENT '租户id',
+    version         BIGINT UNSIGNED DEFAULT 0 COMMENT '乐观锁版本号',
+    del_flag        CHAR(1)         DEFAULT '0' NOT NULL COMMENT '删除标记',
+    create_by       VARCHAR(64)     DEFAULT '' COMMENT '创建人',
+    create_time     DATETIME        DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_by       VARCHAR(64)     DEFAULT '' COMMENT '更新人',
+    update_time     DATETIME        DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (id),
+    INDEX idx_code (code)
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4 COMMENT ='出货单主表';
+
+DROP TABLE IF EXISTS cy_shipping_order_item;
+CREATE TABLE cy_shipping_order_item
+(
+    id                 BIGINT UNSIGNED AUTO_INCREMENT COMMENT '编号',
+    order_id           BIGINT UNSIGNED COMMENT '主表ID',
+    product_name       VARCHAR(256) COMMENT '产品名称',
+    product_params     VARCHAR(2048) COMMENT '产品参数',
+    quantity           INT COMMENT '产品数量',
+    completed_quantity INT COMMENT '成品量',
+    weight             DECIMAL(10, 2) COMMENT '重量',
+    responsible_person VARCHAR(64) COMMENT '负责人',
+    remark             TEXT COMMENT '备注',
+    metadata           JSON COMMENT '拓展元数据',
+    tenant_id          VARCHAR(64)     DEFAULT NULL COMMENT '租户id',
+    version            BIGINT UNSIGNED DEFAULT 0 COMMENT '乐观锁版本号',
+    del_flag           CHAR(1)         DEFAULT '0' NOT NULL COMMENT '删除标记',
+    create_by          VARCHAR(64)     DEFAULT '' COMMENT '创建人',
+    create_time        DATETIME        DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_by          VARCHAR(64)     DEFAULT '' COMMENT '更新人',
+    update_time        DATETIME        DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (id),
+    INDEX idx_order_id (order_id)
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4 COMMENT ='出货单子表';
+
+DROP TABLE IF EXISTS cy_shipping_management;
+CREATE TABLE cy_shipping_management
+(
+    id          BIGINT UNSIGNED AUTO_INCREMENT COMMENT '编号',
+    code        VARCHAR(64) UNIQUE COMMENT '管理单号',
+    receiver    VARCHAR(64) COMMENT '接单人',
+    salary_base DECIMAL(10, 2) COMMENT '工资基数',
+    status      VARCHAR(32)     DEFAULT '' COMMENT '状态',
+    remark      TEXT COMMENT '备注',
+    metadata    JSON COMMENT '拓展元数据',
+    tenant_id   VARCHAR(64)     DEFAULT NULL COMMENT '租户id',
+    version     BIGINT UNSIGNED DEFAULT 0 COMMENT '乐观锁版本号',
+    del_flag    CHAR(1)         DEFAULT '0' NOT NULL COMMENT '删除标记',
+    create_by   VARCHAR(64)     DEFAULT '' COMMENT '创建人',
+    create_time DATETIME        DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_by   VARCHAR(64)     DEFAULT '' COMMENT '更新人',
+    update_time DATETIME        DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (id),
+    INDEX idx_code (code)
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4 COMMENT ='出货管理主表';
+
+DROP TABLE IF EXISTS cy_shipping_management_detail;
+CREATE TABLE cy_shipping_management_detail
+(
+    id                  BIGINT UNSIGNED AUTO_INCREMENT COMMENT '编号',
+    management_id       BIGINT UNSIGNED COMMENT '主表ID',
+    shipping_order_code VARCHAR(64) COMMENT '出货单号',
+    receive_time        DATETIME COMMENT '接单时间',
+    transfer_info       JSON COMMENT '转单信息',
+    pause_timer         INT COMMENT '暂停计时',
+    shipping_method     VARCHAR(64) COMMENT '出货方式',
+    shipping_time       DATETIME COMMENT '出货时间',
+    complete_time       DATETIME COMMENT '完成时间',
+    is_confirmed        TINYINT COMMENT '是否确认完成',
+    weight              DECIMAL(10, 2) COMMENT '重量',
+    amount              DECIMAL(12, 2) COMMENT '金额',
+    remark              TEXT COMMENT '备注',
+    metadata            JSON COMMENT '拓展元数据',
+    tenant_id           VARCHAR(64)     DEFAULT NULL COMMENT '租户id',
+    version             BIGINT UNSIGNED DEFAULT 0 COMMENT '乐观锁版本号',
+    del_flag            CHAR(1)         DEFAULT '0' NOT NULL COMMENT '删除标记',
+    create_by           VARCHAR(64)     DEFAULT '' COMMENT '创建人',
+    create_time         DATETIME        DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_by           VARCHAR(64)     DEFAULT '' COMMENT '更新人',
+    update_time         DATETIME        DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (id),
+    INDEX idx_management_id (management_id),
+    INDEX idx_shipping_order (shipping_order_code)
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4 COMMENT ='出货管理子表';
+
+DROP TABLE IF EXISTS cy_material_list;
+CREATE TABLE cy_material_list
+(
+    id             BIGINT UNSIGNED AUTO_INCREMENT COMMENT '主键编号',
+    code           VARCHAR(64) UNIQUE COMMENT '材料单号',
+    product_name   VARCHAR(256) COMMENT '产品名称',
+    product_params VARCHAR(2048) COMMENT '产品参数',
+    quantity       INT COMMENT '产品数量',
+    status         VARCHAR(32)     DEFAULT '' COMMENT '单据状态',
+    remark         TEXT COMMENT '备注说明',
+    metadata       JSON COMMENT '扩展元数据',
+    tenant_id      VARCHAR(64)     DEFAULT NULL COMMENT '租户标识',
+    version        BIGINT UNSIGNED DEFAULT 0 COMMENT '版本控制',
+    del_flag       CHAR(1)         DEFAULT '0' NOT NULL COMMENT '删除标记',
+    create_by      VARCHAR(64)     DEFAULT '' COMMENT '创建人',
+    create_time    DATETIME        DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_by      VARCHAR(64)     DEFAULT '' COMMENT '更新人',
+    update_time    DATETIME        DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (id),
+    INDEX idx_code (code)
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4 COMMENT ='材料清单表';
+
+DROP TABLE IF EXISTS cy_inventory_stock;
+CREATE TABLE cy_inventory_stock
+(
+    id             BIGINT UNSIGNED AUTO_INCREMENT COMMENT '编号',
+    code           VARCHAR(64) UNIQUE COMMENT '库存编号',
+    product_name   VARCHAR(256) COMMENT '产品名称',
+    product_params VARCHAR(2048) COMMENT '产品参数',
+    stock_quantity INT COMMENT '库存数量',
+    status         VARCHAR(32)     DEFAULT '' COMMENT '状态',
+    remark         TEXT COMMENT '备注',
+    metadata       JSON COMMENT '拓展元数据',
+    tenant_id      VARCHAR(64)     DEFAULT NULL COMMENT '租户id',
+    version        BIGINT UNSIGNED DEFAULT 0 COMMENT '乐观锁版本号',
+    del_flag       CHAR(1)         DEFAULT '0' NOT NULL COMMENT '删除标记',
+    create_by      VARCHAR(64)     DEFAULT '' COMMENT '创建人',
+    create_time    DATETIME        DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_by      VARCHAR(64)     DEFAULT '' COMMENT '更新人',
+    update_time    DATETIME        DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (id),
+    INDEX idx_code (code)
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4 COMMENT ='现货库存表';
+
+DROP TABLE IF EXISTS cy_production_process;
+CREATE TABLE cy_production_process
+(
+    id                  BIGINT UNSIGNED AUTO_INCREMENT COMMENT '编号',
+    code                VARCHAR(64) UNIQUE COMMENT '工序单号',
+    status              VARCHAR(32)     DEFAULT '' COMMENT '状态',
+    process_type        VARCHAR(64) COMMENT '工序类型',
+    production_order_no VARCHAR(64) COMMENT '生产单号',
+    process_serial      VARCHAR(64) COMMENT '生产工单工序编号',
+    product_name        VARCHAR(256) COMMENT '产品名称',
+    product_params      VARCHAR(2048) COMMENT '产品参数',
+    total_quantity      INT COMMENT '产品总量',
+    producing_quantity  INT COMMENT '生产中数量',
+    completed_quantity  INT COMMENT '完成数量',
+    start_date          DATETIME COMMENT '开始日期',
+    end_date            DATETIME COMMENT '完成日期',
+    receiver            VARCHAR(64) COMMENT '接单人',
+    receive_time        DATETIME COMMENT '接单时间',
+    transfer_info       JSON COMMENT '转单信息',
+    pause_timer         INT COMMENT '暂停计时',
+    is_confirmed        CHAR(1) COMMENT '是否完成确认',
+    area                DECIMAL(10, 2) COMMENT '面积',
+    unit_price          DECIMAL(10, 2) COMMENT '单价',
+    remark              TEXT COMMENT '备注',
+    metadata            JSON COMMENT '拓展元数据',
+    tenant_id           VARCHAR(64)     DEFAULT NULL COMMENT '租户id',
+    version             BIGINT UNSIGNED DEFAULT 0 COMMENT '乐观锁版本号',
+    del_flag            CHAR(1)         DEFAULT '0' NOT NULL COMMENT '删除标记',
+    create_by           VARCHAR(64)     DEFAULT '' COMMENT '创建人',
+    create_time         DATETIME        DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_by           VARCHAR(64)     DEFAULT '' COMMENT '更新人',
+    update_time         DATETIME        DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (id),
+    INDEX idx_code (code)
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4 COMMENT ='生产工序表';
 
 -- ----------------------------
 -- 8、订单产品表
