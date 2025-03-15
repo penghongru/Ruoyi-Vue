@@ -22,6 +22,7 @@ public class Seq {
     private static Map<String, AtomicInteger> seqMap = ImmutableMap.<String, AtomicInteger>builder()
             .put("COMMON", new AtomicInteger(1))
             .put("UPLOAD", new AtomicInteger(1))
+            .put("OD", new AtomicInteger(1))
             .build();
 
     /**
