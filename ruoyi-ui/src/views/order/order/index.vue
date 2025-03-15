@@ -413,24 +413,7 @@
                             <el-form :model="spec" label-width="100px" size="small">
                               <el-row :gutter="20">
                                 <template v-if="spec.settleList">
-                                  <el-col :span="24">
-                                    <div class="spec-params-preview">
-                                      <div class="spec-params-title">规格参数预览</div>
-                                      <template v-for="(key, paramIndex) in getSpecParamKeys(spec)">
-                                        <el-tag 
-                                          :key="'tag-' + paramIndex"
-                                          size="small"
-                                          class="spec-param-tag"
-                                          :style="{ backgroundColor: getRandomLightColor(key) }">
-                                          <span class="param-name">{{ key }}:</span> 
-                                          <span class="param-value">{{ spec.settleList[key] || '-' }}</span>
-                                        </el-tag>
-                                      </template>
-                                      <div v-if="getSpecParamKeys(spec).length === 0" class="no-params">
-                                        <i class="el-icon-warning-outline"></i> 暂无规格参数
-                                      </div>
-                                    </div>
-                                  </el-col>
+                                  <!-- 规格参数字段 -->
                                   <template v-for="(key, paramIndex) in getSpecParamKeys(spec)">
                                     <el-col :span="12" :key="'param-' + paramIndex">
                                       <el-form-item :label="key">
@@ -747,7 +730,7 @@ export default {
         const defaultSpec = {
           productId: product.productId,
           productName: product.productName,
-          name: '默认规格', // 默认规格名称
+          name: spotProduct.name || '默认规格', // 使用从选择的现货产品中获取的规格名称
           settle: product.settle,
           settleList: { ...product.settleList },
           price: product.price || 0,
