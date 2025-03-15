@@ -363,7 +363,9 @@
                                     <el-form-item :label="key" class="param-form-item">
                                       <el-input v-model="spec.settleList[key]"
                                         :disabled="!specParamEditable(form.type) || isFormulaCalculatedField(product, key)"
-                                        @blur="handleSpecParamChange(product, spec, key)" placeholder="请输入参数值">
+                                        @blur="handleSpecParamChange(product, spec, key)" 
+                                        @input="handleSpecParamChange(product, spec, key)"
+                                        placeholder="请输入参数值">
                                       </el-input>
                                     </el-form-item>
                                   </el-col>
@@ -1426,7 +1428,7 @@ export default {
       }
     },
 
-    // 新增方法：处理规格参数变化，触发公式计算
+    // 处理规格参数变化
     handleSpecParamChange(product, spec, changedField) {
       // 只有在定制单中才需要触发公式计算
       if (this.form.type !== '定制') return;
@@ -1434,63 +1436,365 @@ export default {
       if (!product.formula) return;
 
       try {
-        const formulas = JSON.parse(product.formula);
-        if (!Array.isArray(formulas)) return;
+        // 解析公式
+        let formulas;
+        try {
+          formulas = typeof product.formula === 'string' ? 
+            JSON.parse(product.formula) : product.formula;
+        } catch (parseError) {
+          console.error('解析公式失败:', parseError);
+          return;
+        }
+        
+        if (!Array.isArray(formulas) || formulas.length === 0) return;
 
+        // 记录修改前的所有值，用于比较
+        const oldValues = {...spec.settleList};
+        
         // 计算所有公式
         this.calculateFormulas(product, spec, formulas);
 
-        // 更新价格、重量、体积字段
-        this.updateSpecialFields(product, spec);
+        // 检查值是否有变化
+        let valuesChanged = false;
+        for (const key in spec.settleList) {
+          if (spec.settleList[key] !== oldValues[key]) {
+            valuesChanged = true;
+            break;
+          }
+        }
+        
+        // 如果有值变化，则更新界面
+        if (valuesChanged) {
+          // 更新价格、重量、体积字段
+          this.updateSpecialFields(product, spec);
 
-        // 重新计算总价
-        this.reactProductTotalAmount(spec);
+          // 重新计算总价
+          this.reactProductTotalAmount(spec);
 
-        // 更新订单的总重量、总体积和利润
-        this.reactWeight(this.form);
-        this.reactVolume(this.form);
-        this.reactProfit(this.form);
+          // 更新订单的总重量、总体积和利润
+          this.reactWeight(this.form);
+          this.reactVolume(this.form);
+          this.reactProfit(this.form);
+          
+          // 触发视图更新
+          this.$forceUpdate();
+        }
       } catch (e) {
         console.error('公式计算错误:', e);
       }
     },
 
-    // 新增方法：计算所有公式
+    // 提取公式中的必要参数
+    extractRequiredParams(expression) {
+      // 增强的正则表达式来匹配完整的变量名，避免匹配到表达式片段
+      // 这个正则表达式会匹配单独的变量名，而不是表达式的一部分
+      const varPattern = /(?<![+\-*/&|!%,.()[\]{}a-zA-Z0-9\u4e00-\u9fa5])([a-zA-Z\u4e00-\u9fa5][a-zA-Z0-9\u4e00-\u9fa5\(\)\[\]\{\}\s\-\+\._]*?[a-zA-Z0-9\u4e00-\u9fa5\)\]\}])(?![+\-*/&|!%,.()[\]{}a-zA-Z0-9\u4e00-\u9fa5])/g;
+      
+      const matches = [...new Set(expression.match(varPattern) || [])];
+      
+      // 过滤常见的JavaScript内置函数和常量
+      const jsBuiltIns = ['Math', 'parseInt', 'parseFloat', 'Number', 'String', 'Boolean', 'Array', 'Object', 'Date', 'RegExp', 'JSON', 'undefined', 'null', 'NaN', 'Infinity', 'isNaN', 'isFinite'];
+      
+      // 过滤常见的数学函数
+      const mathFunctions = ['sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'atan2', 'abs', 'ceil', 'floor', 'exp', 'log', 'pow', 'sqrt', 'max', 'min', 'random', 'round'];
+      
+      // 过滤数字表达式，如1000、7.85等
+      const isNumeric = (str) => !isNaN(parseFloat(str)) && isFinite(str);
+      
+      // 过滤掉运算符和冗余字符
+      const operators = ['return', '+', '-', '*', '/', '%', '&&', '||', '==', '===', '!=', '!==', '>', '<', '>=', '<=', '!', '?', ':', '(', ')', '[', ']', '{', '}'];
+      
+      // 过滤后的变量名列表
+      const filteredMatches = matches.filter(param => 
+        !jsBuiltIns.includes(param) && 
+        !mathFunctions.includes(param) && 
+        !operators.includes(param) && 
+        !isNumeric(param)
+      );
+      
+      // 二次处理：移除字符串末尾可能的操作符
+      const cleanMatches = filteredMatches.map(match => {
+        // 移除末尾可能的操作符和括号等非变量部分
+        return match.replace(/[+\-*/&|!%,.\s]+$/, '');
+      });
+      
+      return [...new Set(cleanMatches)];
+    },
+    
+    // 计算所有公式
     calculateFormulas(product, spec, formulas) {
-      // 按照顺序计算所有公式
+      // 构建依赖图来确定计算顺序
+      const dependencyMap = new Map();
+      const calculatedFields = new Set();
+      const formulaMap = new Map(); // 用于快速查找公式
+      const processedFormulas = new Set(); // 记录已处理的公式，避免重复处理
+      
+      // 首先建立公式查找映射
+      formulas.forEach(formula => {
+        if (formula.name && formula.expression) {
+          formulaMap.set(formula.name, formula);
+        }
+      });
+      
+      // 为每个公式创建依赖列表
       for (const formula of formulas) {
         if (!formula.name || !formula.expression) continue;
-
-        // 创建表达式计算函数
+        
+        // 找出表达式中依赖的所有字段
+        const dependencies = [];
+        
+        // 提取表达式中的变量名
+        const requiredParams = this.extractRequiredParams(formula.expression);
+        
+        // 遍历所有提取出的变量，检查它们是否存在于settleList或是其他公式的计算结果
+        for (const param of requiredParams) {
+          // 检查是否是其他公式的计算结果
+          if (formulaMap.has(param)) {
+            dependencies.push(param);
+            continue;
+          }
+          
+          // 检查是否在settleList中存在
+          if (param in spec.settleList) {
+            dependencies.push(param);
+          }
+        }
+        
+        dependencyMap.set(formula.name, dependencies);
+      }
+      
+      // 检测循环依赖
+      const detectCycle = (formulaName, visited = new Set(), path = []) => {
+        if (path.includes(formulaName)) {
+          console.error(`检测到循环依赖: ${path.join(' -> ')} -> ${formulaName}`);
+          return true;
+        }
+        
+        if (visited.has(formulaName)) return false;
+        visited.add(formulaName);
+        
+        const dependencies = dependencyMap.get(formulaName) || [];
+        path.push(formulaName);
+        
+        for (const dep of dependencies) {
+          if (dependencyMap.has(dep) && detectCycle(dep, visited, [...path])) {
+            return true;
+          }
+        }
+        
+        return false;
+      };
+      
+      // 检查所有公式是否存在循环依赖
+      for (const formula of formulas) {
+        if (formula.name && detectCycle(formula.name)) {
+          console.error(`公式 ${formula.name} 存在循环依赖，无法计算`);
+          // 将导致循环依赖的公式标记为已计算，避免无限循环
+          calculatedFields.add(formula.name);
+          processedFormulas.add(formula.name);
+        }
+      }
+      
+      // 根据依赖关系计算公式
+      const calculateFormula = (formulaName) => {
+        // 如果已经计算过或处理过，则跳过
+        if (calculatedFields.has(formulaName) || processedFormulas.has(formulaName)) return;
+        
+        // 标记为已处理，防止重复处理
+        processedFormulas.add(formulaName);
+        
+        // 找到对应的公式
+        const formula = formulaMap.get(formulaName);
+        if (!formula) return;
+        
+        // 首先计算所有依赖
+        const dependencies = dependencyMap.get(formulaName) || [];
+        for (const dep of dependencies) {
+          // 如果依赖也是计算字段，先计算依赖
+          if (dependencyMap.has(dep) && !calculatedFields.has(dep) && !processedFormulas.has(dep)) {
+            calculateFormula(dep);
+          }
+        }
+        
+        // 然后计算当前公式
         try {
-          const expression = this.replaceFormulaVariables(formula.expression, spec.settleList);
-          const result = eval(expression);
-          // 设置计算结果到对应字段
-          spec.settleList[formula.name] = result;
+          // 检查公式所需的所有参数是否都已输入
+          const requiredParams = this.extractRequiredParams(formula.expression);
+          const missingParams = this.checkMissingParams(requiredParams, spec.settleList);
+          
+          // 过滤掉已计算的公式依赖，这些依赖已经在计算过程中处理
+          const realMissingParams = missingParams.filter(param => !calculatedFields.has(param));
+          
+          if (realMissingParams.length > 0) {
+            // 对未能满足依赖关系的公式，给出更友好的提示
+            console.log(`公式 ${formula.name} 暂时无法计算：缺少必要参数 ${realMissingParams.join(', ')}`);
+            // 如果缺少必要参数，不进行计算，但标记为已处理
+            spec.settleList[formula.name] = '';
+            processedFormulas.add(formulaName);
+            return;
+          }
+          
+          const { expression, variableMap } = this.replaceFormulaVariables(formula.expression, spec.settleList);
+          
+          // 记录用于调试的信息
+          console.log(`计算公式 ${formula.name}，原始表达式: ${formula.expression}`);
+          console.log(`使用的变量值:`, variableMap);
+          
+          // 使用更安全的方法计算公式
+          let result = this.safeEvaluateExpression(expression, variableMap);
+          
+          // 检查计算结果
+          if (result === '' || result === null || result === undefined || isNaN(result)) {
+            console.log(`公式 ${formula.name} 计算结果无效，已忽略`);
+            spec.settleList[formula.name] = '';
+          } else {
+            // 设置计算结果到对应字段
+            spec.settleList[formula.name] = result;
+            console.log(`公式 ${formula.name} 计算结果: ${result}`);
+            calculatedFields.add(formula.name);
+          }
+          
+          // 关键优化：当一个公式计算完成后，重新检查所有未计算的公式
+          // 看是否有公式因为这个新计算出的结果而可以开始计算
+          for (const nextFormula of formulas) {
+            if (nextFormula.name && !calculatedFields.has(nextFormula.name) && !processedFormulas.has(nextFormula.name)) {
+              const nextRequiredParams = this.extractRequiredParams(nextFormula.expression);
+              const nextMissingParams = this.checkMissingParams(nextRequiredParams, spec.settleList);
+              const nextRealMissingParams = nextMissingParams.filter(param => !calculatedFields.has(param));
+              
+              // 如果没有缺失的参数，并且依赖当前刚计算的公式，则立即计算
+              if (nextRealMissingParams.length === 0 && 
+                  (dependencyMap.get(nextFormula.name) || []).includes(formula.name)) {
+                calculateFormula(nextFormula.name);
+              }
+            }
+          }
         } catch (e) {
           console.error(`计算公式 ${formula.name} 错误:`, e);
           // 计算错误时设置为空
           spec.settleList[formula.name] = '';
+          processedFormulas.add(formulaName);
         }
+      };
+      
+      // 计算所有公式
+      for (const formula of formulas) {
+        if (!formula.name || !formula.expression) continue;
+        calculateFormula(formula.name);
       }
     },
-
+    
+    // 检查缺少的参数
+    checkMissingParams(requiredParams, settleList) {
+      const missingParams = [];
+      
+      for (const param of requiredParams) {
+        let found = false;
+        
+        // 检查参数是否在settleList中存在且有值
+        if (param in settleList && 
+            settleList[param] !== '' && 
+            settleList[param] !== null && 
+            settleList[param] !== undefined) {
+          found = true;
+        }
+        
+        if (!found) {
+          missingParams.push(param);
+        }
+      }
+      
+      return missingParams;
+    },
     // 新增方法：替换公式中的变量为实际值
     replaceFormulaVariables(expression, values) {
-      let result = expression;
-
-      // 替换所有变量
+      // 创建一个变量映射，将公式中的变量名和实际值一一对应
+      const variableMap = {};
+      
+      // 遍历所有变量，创建映射
       for (const [key, value] of Object.entries(values)) {
-        // 跳过空值
         if (value === '' || value === null || value === undefined) continue;
-
-        // 创建正则表达式匹配变量名
-        const regex = new RegExp(key, 'g');
-        // 替换为实际值
-        result = result.replace(regex, parseFloat(value) || 0);
+        // 将变量值转换为数字
+        variableMap[key] = parseFloat(value) || 0;
       }
+      
+      return {
+        expression: expression,
+        variableMap: variableMap
+      };
+    },
 
-      return result;
+    // 安全计算表达式的方法，避免直接使用eval
+    safeEvaluateExpression(expression, variableMap) {
+      try {
+        // 创建一个计算函数，将变量映射作为参数传入
+        const paramNames = Object.keys(variableMap);
+        const paramValues = Object.values(variableMap);
+        
+        // 处理表达式：替换所有变量名为正确的JavaScript变量名
+        let safeExpression = expression;
+        
+        // 首先，对表达式中的所有变量按照长度排序（从最长到最短），避免子字符串替换问题
+        const sortedParamNames = [...paramNames].sort((a, b) => b.length - a.length);
+        
+        // 遍历并替换所有变量
+        for (let i = 0; i < sortedParamNames.length; i++) {
+          const paramName = sortedParamNames[i];
+          // 确保paramName存在于variableMap中且对应的值不为空
+          if (paramName in variableMap) {
+            // 转义正则表达式特殊字符
+            const escapedParam = paramName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            
+            // 创建正则表达式匹配整个变量名，避免部分匹配
+            const regex = new RegExp(escapedParam, 'g');
+            
+            // 替换为数组索引引用
+            const paramIndex = paramNames.indexOf(paramName);
+            safeExpression = safeExpression.replace(regex, `args[${paramIndex}]`);
+          }
+        }
+        
+        // 记录处理后的表达式，便于调试
+        console.log(`安全处理后的表达式: ${safeExpression}`);
+        
+        // 检查表达式是否还包含未替换的变量（有中文字符或特殊符号的）
+        // 使用正则表达式匹配可能的未替换变量
+        const unreplacedVarsRegex = /[^\w\s\(\)\[\]\{\}\.\+\-\*\/\%\&\|\!\=\<\>\?\:\;,]/g;
+        const potentialUnreplacedVars = safeExpression.match(unreplacedVarsRegex);
+        
+        if (potentialUnreplacedVars && potentialUnreplacedVars.length > 0) {
+          console.warn('表达式中可能存在未替换的变量:', potentialUnreplacedVars);
+          return '';
+        }
+        
+        // 创建并执行函数
+        try {
+          const calculatorFunction = new Function('args', `return ${safeExpression};`);
+          const result = calculatorFunction(paramValues);
+          
+          // 验证结果是否为合法数字
+          if (isNaN(result)) {
+            console.error('计算结果不是有效数字:', result);
+            return '';
+          }
+          
+          // 结果格式化为数字，保留两位小数
+          return parseFloat(result).toFixed(2);
+        } catch (evalError) {
+          console.error(`表达式计算失败: ${safeExpression}`, evalError);
+          // 如果是因为变量未定义导致的错误，说明表达式中还有未处理的变量
+          if (evalError instanceof ReferenceError) {
+            console.error('存在未定义的变量，表达式计算已取消');
+            return '';
+          }
+          throw evalError;
+        }
+      } catch (error) {
+        console.error('安全计算表达式失败:', error);
+        console.error('原始表达式:', expression);
+        console.error('变量映射:', variableMap);
+        return '';
+      }
     },
 
     // 新增方法：更新特殊字段（价格、重量、体积）
