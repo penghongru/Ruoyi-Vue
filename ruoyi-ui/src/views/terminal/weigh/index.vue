@@ -227,7 +227,7 @@ export default {
         for (var idx in this.list) {
           if (this.list[idx].id === this.printObj.data.wasteId) {
             isIn = true
-            var image = generateImages(this.printObj.printType, this.printObj.data, this.list[idx], this.configObj.content.enterprise, this.user.nickName + '/' + this.user.phonenumber)
+            var image = generateImages(this.configObj.flag, this.printObj.printType, this.printObj.data, this.list[idx], this.configObj.content.enterprise, this.user.nickName + '/' + this.user.phonenumber)
             this.printObj.image = image
           }
         }

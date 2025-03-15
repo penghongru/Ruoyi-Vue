@@ -35,6 +35,7 @@ export function generateImages (flag, printType, data, waste, enterprise, user) 
   if (flag === '安徽') {
     uploadInfo = data.uploadInfo
   } else {
+    console.log(data)
     if (!data.uploadInfo) {
       throw new Error('数据未上报数据');
       return
