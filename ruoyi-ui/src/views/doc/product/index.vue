@@ -367,7 +367,7 @@
                       <!-- 规格参数使用栅格布局 -->
                       <template v-for="(model, modelIndex) in specModalData.params">
                         <el-col :span="12" :key="modelIndex">
-                          <el-form-item>
+                          <el-form-item v-tabskip>
                             <template slot="label">
                               <el-tooltip :content="model" placement="top" :disabled="model.length < 8">
                                 <span>{{ model }}</span>
@@ -486,6 +486,12 @@ export default {
   created() {
     this.getList();
   },
+  mounted() {
+    // 处理Tab键导航问题
+    this.$nextTick(() => {
+      this.fixTabNavigation();
+    });
+  },
   watch: {},
   methods: {
     // 将公式列表转换为JSON格式
@@ -568,12 +574,101 @@ export default {
     },
 
     handleClose(tag) {
-      this.specModalData.params.splice(this.specModalData.params.indexOf(tag), 1);
+      // 保存删除前的参数信息，以便后续处理
+      const deletedParam = tag;
+      
+      // 检查是否有公式引用了该参数
+      const affectedFormulas = [];
+      if (this.formulaList && this.formulaList.length > 0) {
+        this.formulaList.forEach((formula, index) => {
+          // 检查公式表达式中是否包含被删除的参数
+          // 使用更安全的方式检测参数引用，处理特殊字符和中文
+          if (formula.expression && this.isParamReferencedInExpression(formula.expression, deletedParam)) {
+            affectedFormulas.push({
+              index: index + 1,
+              name: formula.name || `公式 ${index + 1}`,
+              expression: formula.expression
+            });
+          }
+        });
+      }
+
+      // 如果有公式引用了该参数，向用户确认是否继续删除
+      if (affectedFormulas.length > 0) {
+        const confirmMsg = `参数"${deletedParam}"被以下公式引用：\n` +
+          affectedFormulas.map(f => `- ${f.name}: ${f.expression}`).join('\n') +
+          '\n\n删除此参数可能导致这些公式计算错误。是否继续删除？';
+        
+        this.$confirm(confirmMsg, '警告', {
+          confirmButtonText: '确定删除',
+          cancelButtonText: '取消',
+          type: 'warning'
+        }).then(() => {
+          // 用户确认删除，执行删除操作
+          this.executeParamDeletion(deletedParam);
+        }).catch(() => {
+          // 用户取消删除操作
+          this.$message.info('已取消删除操作');
+        });
+      } else {
+        // 没有公式引用该参数，直接执行删除
+        this.executeParamDeletion(deletedParam);
+      }
+    },
+    
+    // 执行参数删除的实际操作
+    executeParamDeletion(deletedParam) {
+      // 从规格模板参数列表中删除该参数
+      this.specModalData.params.splice(this.specModalData.params.indexOf(deletedParam), 1);
 
       // 如果删除的是当前的价格字段，重置价格字段
-      if (this.specModalData.priceField === tag) {
+      if (this.specModalData.priceField === deletedParam) {
         this.specModalData.priceField = this.specModalData.params.length > 0 ? this.specModalData.params[0] : "";
       }
+      
+      // 如果删除的是当前的重量字段，重置重量字段
+      if (this.specModalData.weightField === deletedParam) {
+        this.specModalData.weightField = this.specModalData.params.length > 0 ? this.specModalData.params[0] : "";
+      }
+      
+      // 如果删除的是当前的体积字段，重置体积字段
+      if (this.specModalData.volumeField === deletedParam) {
+        this.specModalData.volumeField = this.specModalData.params.length > 0 ? this.specModalData.params[0] : "";
+      }
+
+      // 1. 同步删除现货产品列表中对应的参数
+      if (this.productSpecList && this.productSpecList.length > 0) {
+        this.productSpecList.forEach(product => {
+          if (product.settleList && product.settleList[deletedParam] !== undefined) {
+            // 使用Vue的响应式方法删除对象属性
+            this.$delete(product.settleList, deletedParam);
+          }
+        });
+      }
+
+      // 2. 同步删除以该参数为结果参数的运算公式
+      if (this.formulaList && this.formulaList.length > 0) {
+        // 找出所有以删除参数为结果参数的公式索引
+        const formulasToRemove = [];
+        this.formulaList.forEach((formula, index) => {
+          if (formula.name === deletedParam) {
+            formulasToRemove.push(index);
+          }
+        });
+
+        // 从后向前删除（避免索引变化导致的问题）
+        for (let i = formulasToRemove.length - 1; i >= 0; i--) {
+          this.formulaList.splice(formulasToRemove[i], 1);
+        }
+
+        // 如果删除了公式，显示提示
+        if (formulasToRemove.length > 0) {
+          this.$message.warning(`已删除${formulasToRemove.length}个使用参数"${deletedParam}"作为结果的公式`);
+        }
+      }
+      
+      // 提示用户删除成功
+      this.$message.success(`成功删除参数"${deletedParam}"及相关数据`);
     },
 
     showInput() {
@@ -822,23 +917,228 @@ export default {
       obj.remark = "";
       // 将新产品规格添加到列表顶部而不是底部
       this.productSpecList.unshift(obj);
+      
+      // 添加代码：产品添加后修复Tab键导航
+      this.$nextTick(() => {
+        this.fixTabNavigation();
+      });
     },
 
     // 检查公式中是否使用了已删除的参数
     checkFormulasForDeletedParams() {
       const availableParams = new Set(this.specModalData.params);
-      let hasWarning = false;
+      let hasResultWarning = false;
+      let hasExpressionWarning = false;
+      const affectedFormulas = [];
 
       this.formulaList.forEach((formula, index) => {
+        // 检查结果参数是否存在于当前规格模板参数中
         if (formula.name && !availableParams.has(formula.name)) {
-          if (!hasWarning) {
-            this.$message.warning(`有公式使用了已删除的参数，请检查公式设置`);
-            hasWarning = true;
+          if (!hasResultWarning) {
+            this.$message.warning(`有公式使用了已删除的参数作为结果参数，请检查公式设置`);
+            hasResultWarning = true;
           }
           console.warn(`公式 ${index + 1} 的结果参数 "${formula.name}" 已不存在于规格模板中`);
         }
+        
+        // 检查公式表达式中是否引用了已删除的参数
+        if (formula.expression) {
+          // 找出表达式中引用的所有已删除参数
+          const missingParams = this.findMissingParamsInExpression(formula.expression, availableParams);
+          
+          if (missingParams.length > 0) {
+            affectedFormulas.push({
+              index: index + 1,
+              name: formula.name || `公式 ${index + 1}`,
+              expression: formula.expression,
+              missingParams: missingParams
+            });
+          }
+        }
       });
+
+      // 如果有公式表达式引用了不存在的参数，显示警告
+      if (affectedFormulas.length > 0 && !hasExpressionWarning) {
+        // 生成详细信息展示
+        let detailMsg = `<div style="text-align:left;max-height:400px;overflow-y:auto;">
+          <p>检测到以下${affectedFormulas.length}个公式中引用了已删除的参数：</p>
+          <table style="width:100%;border-collapse:collapse;margin-top:10px;">
+            <tr style="background-color:#f5f7fa;font-weight:bold;">
+              <th style="padding:8px;border:1px solid #ebeef5;text-align:center;">序号</th>
+              <th style="padding:8px;border:1px solid #ebeef5;text-align:center;">公式名称</th>
+              <th style="padding:8px;border:1px solid #ebeef5;text-align:center;">被删除参数</th>
+              <th style="padding:8px;border:1px solid #ebeef5;text-align:center;">公式表达式</th>
+            </tr>`;
+            
+        affectedFormulas.forEach((formula, idx) => {
+          detailMsg += `<tr${idx % 2 === 1 ? ' style="background-color:#fafafa;"' : ''}>
+            <td style="padding:8px;border:1px solid #ebeef5;text-align:center;">${formula.index}</td>
+            <td style="padding:8px;border:1px solid #ebeef5;">${formula.name}</td>
+            <td style="padding:8px;border:1px solid #ebeef5;color:#f56c6c;font-weight:bold;">${formula.missingParams.join(', ')}</td>
+            <td style="padding:8px;border:1px solid #ebeef5;font-family:monospace;word-break:break-all;">${formula.expression}</td>
+          </tr>`;
+        });
+        
+        detailMsg += `</table>
+          <p style="margin-top:15px;color:#f56c6c;">这些公式引用了不存在的参数，可能会导致计算错误，请检查并修正。</p>
+        </div>`;
+
+        // 首先显示简短的警告消息
+        this.$message.warning(`检测到${affectedFormulas.length}个公式中引用了已删除的参数，点击查看详情`);
+        
+        // 然后显示包含详细信息的对话框
+        this.$alert(detailMsg, '公式参数问题详情', {
+          dangerouslyUseHTMLString: true,
+          confirmButtonText: '我知道了',
+          callback: () => {
+            console.log('用户查看了公式参数问题详情');
+          }
+        });
+        
+        hasExpressionWarning = true;
+        console.warn('以下公式引用了已删除的参数:', affectedFormulas);
+      }
     },
+    
+    // 查找表达式中引用的所有缺失参数
+    findMissingParamsInExpression(expression, availableParams) {
+      if (!expression) return [];
+      
+      // 将可用参数转换为数组，并按照长度降序排序（先检查较长的参数名）
+      const availableParamsArray = Array.from(availableParams).sort((a, b) => b.length - a.length);
+      
+      // 查找表达式中引用的所有不在可用参数列表中的参数
+      const missingParams = [];
+      // 获取潜在参数名称列表（按照特定顺序从公式中提取出来）
+      const potentialParams = this.extractPotentialParamsFromExpression(expression);
+      
+      // 检查每个潜在参数是否在可用参数列表中
+      potentialParams.forEach(param => {
+        if (!availableParams.has(param) && !this.isNumericConstant(param) && !this.isOperatorKeyword(param)) {
+          // 避免重复添加
+          if (!missingParams.includes(param)) {
+            missingParams.push(param);
+          }
+        }
+      });
+      
+      return missingParams;
+    },
+    
+    // 从表达式中提取可能的参数名
+    extractPotentialParamsFromExpression(expression) {
+      if (!expression) return [];
+      
+      // 创建参数提取结果数组
+      const potentialParams = [];
+      // 用于跟踪已处理的部分，避免重复处理
+      let processedExpression = expression;
+      
+      // 遍历所有规格模板参数（包括已删除的），尝试在表达式中找到它们
+      // 我们使用一个内部的检查函数来防止递归调用extractPotentialParams
+      const knownParams = this.getAllHistoricalParams();
+      
+      // 按参数长度降序排序，优先匹配最长的参数，避免部分匹配问题
+      knownParams.sort((a, b) => b.length - a.length);
+      
+      // 对于表达式中的每个已知参数，将其提取出来
+      knownParams.forEach(param => {
+        if (processedExpression.includes(param)) {
+          // 使用正则表达式检查这个参数是否作为独立单词出现在表达式中
+          // 独立意味着它前后是空格、操作符或表达式的开始/结束
+          const paramPattern = new RegExp(`(^|[\\s\\+\\-\\*\\/\\(\\)\\[\\]\\{\\}\\,\\.\\>\\<\\=\\!\\&\\|\\^\\~\\%\\?:])(${this.escapeRegExp(param)})([\\s\\+\\-\\*\\/\\(\\)\\[\\]\\{\\}\\,\\.\\>\\<\\=\\!\\&\\|\\^\\~\\%\\?:]|$)`, 'g');
+          let match;
+          while ((match = paramPattern.exec(processedExpression)) !== null) {
+            potentialParams.push(param);
+            // 在处理过的表达式中用空格替换已匹配的参数，防止重复匹配
+            // 使用前后的分隔符以保持表达式结构
+            const beforeMatch = match[1];
+            const afterMatch = match[3];
+            const replacement = beforeMatch + ' '.repeat(param.length) + afterMatch;
+            processedExpression = processedExpression.substring(0, match.index) +
+                                 replacement + 
+                                 processedExpression.substring(match.index + match[0].length);
+            // 重置正则表达式的lastIndex，因为字符串已经改变
+            paramPattern.lastIndex = match.index + replacement.length;
+          }
+        }
+      });
+      
+      // 处理剩余未识别的标记（可能包含未知参数）
+      // 将表达式中的运算符和括号替换为空格
+      const cleanedExpression = processedExpression.replace(/[\+\-\*\/\(\)\[\]\{\}\,\.\>\<\=\!\&\|\^\~\%\?\:]/g, ' ');
+      // 分割剩余表达式并过滤掉纯数字和空字符串
+      const remainingTokens = cleanedExpression.split(/\s+/).filter(token => 
+        token && !this.isNumericConstant(token) && !this.isOperatorKeyword(token));
+      
+      // 将剩余标记添加到潜在参数列表
+      remainingTokens.forEach(token => {
+        if (!potentialParams.includes(token)) {
+          potentialParams.push(token);
+        }
+      });
+      
+      return potentialParams;
+    },
+    
+    // 获取所有历史参数列表（当前参数+可能的已删除参数）
+    getAllHistoricalParams() {
+      // 从当前规格模板参数开始
+      const params = [...this.specModalData.params];
+      
+      // 添加所有公式的结果参数（可能包含已删除的参数）
+      if (this.formulaList && this.formulaList.length > 0) {
+        this.formulaList.forEach(formula => {
+          if (formula.name && !params.includes(formula.name)) {
+            params.push(formula.name);
+          }
+        });
+      }
+      
+      // 还可以从公式表达式中提取潜在参数名
+      // 但这可能会导致循环依赖，所以我们只使用已知的参数
+      
+      return params;
+    },
+    
+    // 转义正则表达式特殊字符
+    escapeRegExp(string) {
+      return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    },
+    
+    // 检查字符串是否为数字常量
+    isNumericConstant(str) {
+      return /^-?\d+(\.\d+)?$/.test(str);
+    },
+    
+    // 检查字符串是否为运算符或关键字
+    isOperatorKeyword(str) {
+      const operators = ['and', 'or', 'not', 'if', 'else', 'for', 'while', 'function', 'return', 'true', 'false', 'null', 'undefined'];
+      return operators.includes(str.toLowerCase());
+    },
+    
+    // 检查公式表达式中是否引用了指定参数
+    isParamReferencedInExpression(expression, paramName) {
+      if (!expression || !paramName) return false;
+      
+      // 使用正则表达式检查参数是否作为独立单词出现在表达式中
+      // 独立意味着它前后是空格、操作符或表达式的开始/结束
+      const paramPattern = new RegExp(`(^|[\\s\\+\\-\\*\\/\\(\\)\\[\\]\\{\\}\\,\\.\\>\\<\\=\\!\\&\\|\\^\\~\\%\\?:])(${this.escapeRegExp(paramName)})([\\s\\+\\-\\*\\/\\(\\)\\[\\]\\{\\}\\,\\.\\>\\<\\=\\!\\&\\|\\^\\~\\%\\?:]|$)`);
+      
+      return paramPattern.test(expression);
+    },
+    
+    // 判断一个字符串是否为常见的运算符符号
+    isOperatorSymbol(str) {
+      return ['+', '-', '*', '/', '=', '>', '<', '!', '&', '|', '^', '~', '%', '?', ':'].includes(str);
+    },
+    
+    // 判断一个字符串是否为常见的运算符或保留字
+    isOperator(str) {
+      const operators = ['and', 'or', 'not', 'if', 'else', 'for', 'while', 'function', 'return', 'true', 'false', 'null', 'undefined'];
+      return operators.includes(str.toLowerCase()) || this.isOperatorSymbol(str);
+    },
+
     insertResultParam(formula, param) {
       // 直接设置结果参数
       formula.name = param;
@@ -1200,6 +1500,28 @@ export default {
     removeFormula(index) {
       this.formulaList.splice(index, 1);
     },
+    // 修复Tab键导航，确保只有输入框能通过Tab键选中
+    fixTabNavigation() {
+      // 获取所有表单标签元素
+      const formLabels = document.querySelectorAll('.el-form-item__label, .el-form-item__label *');
+      formLabels.forEach(label => {
+        label.setAttribute('tabindex', '-1');
+      });
+      
+      // 确保所有非输入元素不能通过Tab键选中
+      const nonInputElements = document.querySelectorAll('.product-spec-form *:not(input):not(textarea):not(select):not(.el-input):not(.el-select)');
+      nonInputElements.forEach(element => {
+        if (!element.classList.contains('el-input__inner')) {
+          element.setAttribute('tabindex', '-1');
+        }
+      });
+      
+      // 确保输入框可以正常接收Tab键焦点
+      const inputElements = document.querySelectorAll('.product-spec-form .el-input__inner');
+      inputElements.forEach(input => {
+        input.removeAttribute('tabindex');
+      });
+    },
   }
 }
 </script>
@@ -1388,16 +1710,9 @@ export default {
 }
 
 .spec-template-container {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  justify-content: center;
-  padding: 5px;
-  width: 100%;
-  margin: 0 auto;
-  min-height: 30px; /* 确保即使没有标签也有一定高度 */
-  max-height: 120px; /* 限制最大高度 */
-  overflow-y: auto; /* 超出滚动 */
+  max-height: 120px;
+  overflow-y: auto;
+  min-height: 30px;
 }
 
 .spec-tag {
@@ -1817,13 +2132,6 @@ export default {
   overflow-y: auto;
 }
 
-/* 调整规格模板容器最大高度 */
-.spec-template-container {
-  max-height: 120px;
-  overflow-y: auto;
-  min-height: 30px;
-}
-
 /* 价格字段选择容器样式 */
 .price-field-select-container {
   display: flex;
@@ -1840,6 +2148,55 @@ export default {
   margin-right: 10px;
   color: #606266;
   min-width: 70px;
+}
+
+/* 添加以下样式确保标签不可被Tab键选中 */
+.el-form-item__label {
+  pointer-events: none;
+}
+
+/* 确保Tab键正确工作的辅助样式 */
+.product-spec-form .el-form-item {
+  outline: none;
+}
+
+/* 确保输入框在获取焦点时有明显的视觉反馈 */
+.product-spec-form .el-input__inner:focus {
+  border-color: #409EFF;
+  outline: 0;
+  box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.2);
+}
+
+/* 确保每个产品的表单元素在Tab键导航中保持在一起 */
+.product-spec-card {
+  contain: content;
+}
+
+/* 禁止标签元素获取焦点 */
+.el-form-item__label,
+.el-form-item__label * {
+  outline: none !important;
+}
+
+/* 优化Tab键导航 */
+.product-spec-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.product-spec-form .el-row {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+/* 确保输入框可以通过Tab键正确导航 */
+.product-spec-form .el-input__inner {
+  transition: all 0.2s;
+}
+
+.product-spec-form .el-input__inner:focus {
+  border-color: #409EFF;
+  box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.2);
 }
 </style>
 
