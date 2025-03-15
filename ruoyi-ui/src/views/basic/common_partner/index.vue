@@ -1,172 +1,172 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-                  <el-form-item label="其他合作商编码" prop="code">
-                    <el-input
-                        v-model="queryParams.code"
-                        placeholder="请输入其他合作商编码"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="其他合作商名称" prop="name">
-                    <el-input
-                        v-model="queryParams.name"
-                        placeholder="请输入其他合作商名称"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="业务联系人" prop="businessCharger">
-                    <el-input
-                        v-model="queryParams.businessCharger"
-                        placeholder="请输入业务联系人"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="业务联系电话" prop="businessPhone">
-                    <el-input
-                        v-model="queryParams.businessPhone"
-                        placeholder="请输入业务联系电话"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="委托到期时间">
-                    <el-date-picker
-                        v-model="dateRangeEntrustExpireTime"
-                        style="width: 240px"
-                        value-format="yyyy-MM-dd"
-                        type="daterange"
-                        range-separator="-"
-                        start-placeholder="开始日期"
-                        end-placeholder="结束日期"
-                    ></el-date-picker>
-                  </el-form-item>
-                  <el-form-item label="单位负责人编号" prop="unitChargerId">
-                    <el-input
-                        v-model="queryParams.unitChargerId"
-                        placeholder="请输入单位负责人编号"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="单位负责人姓名" prop="unitChargerName">
-                    <el-input
-                        v-model="queryParams.unitChargerName"
-                        placeholder="请输入单位负责人姓名"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="收款账户名称" prop="receiveName">
-                    <el-input
-                        v-model="queryParams.receiveName"
-                        placeholder="请输入收款账户名称"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="收款账户" prop="receiveAccount">
-                    <el-input
-                        v-model="queryParams.receiveAccount"
-                        placeholder="请输入收款账户"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="开户银行" prop="openBank">
-                    <el-input
-                        v-model="queryParams.openBank"
-                        placeholder="请输入开户银行"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="法人" prop="ledgePerson">
-                    <el-input
-                        v-model="queryParams.ledgePerson"
-                        placeholder="请输入法人"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="税号,统一社会信用代码" prop="taxId">
-                    <el-input
-                        v-model="queryParams.taxId"
-                        placeholder="请输入税号,统一社会信用代码"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="注册地址" prop="registerAddress">
-                    <el-input
-                        v-model="queryParams.registerAddress"
-                        placeholder="请输入注册地址"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="注册资金" prop="registerCapital">
-                    <el-input
-                        v-model="queryParams.registerCapital"
-                        placeholder="请输入注册资金"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="实缴资金" prop="paidRegisterCapital">
-                    <el-input
-                        v-model="queryParams.paidRegisterCapital"
-                        placeholder="请输入实缴资金"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="营业执照过期时间">
-                    <el-date-picker
-                        v-model="dateRangeLicenseExpireTime"
-                        style="width: 240px"
-                        value-format="yyyy-MM-dd"
-                        type="daterange"
-                        range-separator="-"
-                        start-placeholder="开始日期"
-                        end-placeholder="结束日期"
-                    ></el-date-picker>
-                  </el-form-item>
-                  <el-form-item label="对账联系人" prop="reconcileConnect">
-                    <el-input
-                        v-model="queryParams.reconcileConnect"
-                        placeholder="请输入对账联系人"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="对账联系电话" prop="reconcilePhone">
-                    <el-input
-                        v-model="queryParams.reconcilePhone"
-                        placeholder="请输入对账联系电话"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="邮箱" prop="email">
-                    <el-input
-                        v-model="queryParams.email"
-                        placeholder="请输入邮箱"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="传真" prop="fax">
-                    <el-input
-                        v-model="queryParams.fax"
-                        placeholder="请输入传真"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
+    <el-form class="search-box" :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+      <el-form-item label="其他合作商编码" prop="code">
+        <el-input
+            v-model="queryParams.code"
+            placeholder="请输入其他合作商编码"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="其他合作商名称" prop="name">
+        <el-input
+            v-model="queryParams.name"
+            placeholder="请输入其他合作商名称"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="业务联系人" prop="businessCharger">
+        <el-input
+            v-model="queryParams.businessCharger"
+            placeholder="请输入业务联系人"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="业务联系电话" prop="businessPhone">
+        <el-input
+            v-model="queryParams.businessPhone"
+            placeholder="请输入业务联系电话"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="委托到期时间">
+        <el-date-picker
+            v-model="dateRangeEntrustExpireTime"
+            style="width: 240px"
+            value-format="yyyy-MM-dd"
+            type="daterange"
+            range-separator="-"
+            start-placeholder="开始日期"
+            end-placeholder="结束日期"
+        ></el-date-picker>
+      </el-form-item>
+      <el-form-item label="单位负责人编号" prop="unitChargerId">
+        <el-input
+            v-model="queryParams.unitChargerId"
+            placeholder="请输入单位负责人编号"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="单位负责人姓名" prop="unitChargerName">
+        <el-input
+            v-model="queryParams.unitChargerName"
+            placeholder="请输入单位负责人姓名"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="收款账户名称" prop="receiveName">
+        <el-input
+            v-model="queryParams.receiveName"
+            placeholder="请输入收款账户名称"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="收款账户" prop="receiveAccount">
+        <el-input
+            v-model="queryParams.receiveAccount"
+            placeholder="请输入收款账户"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="开户银行" prop="openBank">
+        <el-input
+            v-model="queryParams.openBank"
+            placeholder="请输入开户银行"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="法人" prop="ledgePerson">
+        <el-input
+            v-model="queryParams.ledgePerson"
+            placeholder="请输入法人"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="税号,统一社会信用代码" prop="taxId">
+        <el-input
+            v-model="queryParams.taxId"
+            placeholder="请输入税号,统一社会信用代码"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="注册地址" prop="registerAddress">
+        <el-input
+            v-model="queryParams.registerAddress"
+            placeholder="请输入注册地址"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="注册资金" prop="registerCapital">
+        <el-input
+            v-model="queryParams.registerCapital"
+            placeholder="请输入注册资金"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="实缴资金" prop="paidRegisterCapital">
+        <el-input
+            v-model="queryParams.paidRegisterCapital"
+            placeholder="请输入实缴资金"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="营业执照过期时间">
+        <el-date-picker
+            v-model="dateRangeLicenseExpireTime"
+            style="width: 240px"
+            value-format="yyyy-MM-dd"
+            type="daterange"
+            range-separator="-"
+            start-placeholder="开始日期"
+            end-placeholder="结束日期"
+        ></el-date-picker>
+      </el-form-item>
+      <el-form-item label="对账联系人" prop="reconcileConnect">
+        <el-input
+            v-model="queryParams.reconcileConnect"
+            placeholder="请输入对账联系人"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="对账联系电话" prop="reconcilePhone">
+        <el-input
+            v-model="queryParams.reconcilePhone"
+            placeholder="请输入对账联系电话"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="邮箱" prop="email">
+        <el-input
+            v-model="queryParams.email"
+            placeholder="请输入邮箱"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="传真" prop="fax">
+        <el-input
+            v-model="queryParams.fax"
+            placeholder="请输入传真"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -221,53 +221,57 @@
 
     <el-table v-loading="loading" :data="common_partnerList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center" />
-              <el-table-column label="其他合作商编号" align="center" prop="id" />
-              <el-table-column label="其他合作商编码" align="center" prop="code" />
-              <el-table-column label="其他合作商名称" align="center" prop="name" />
-              <el-table-column label="业务联系人" align="center" prop="businessCharger" />
-              <el-table-column label="业务联系电话" align="center" prop="businessPhone" />
-              <el-table-column label="委托到期时间" align="center" prop="entrustExpireTime" width="180">
-                <template slot-scope="scope">
-                  <span>{{ parseTime(scope.row.entrustExpireTime, '{y}-{m}-{d}') }}</span>
-                </template>
-              </el-table-column>
-              <el-table-column label="单位负责人编号" align="center" prop="unitChargerId" />
-              <el-table-column label="单位负责人姓名" align="center" prop="unitChargerName" />
-              <el-table-column label="附件" align="center" prop="appendix" />
-              <el-table-column label="收款账户名称" align="center" prop="receiveName" />
-              <el-table-column label="收款账户" align="center" prop="receiveAccount" />
-              <el-table-column label="开户银行" align="center" prop="openBank" />
-              <el-table-column label="法人" align="center" prop="ledgePerson" />
-              <el-table-column label="税号,统一社会信用代码" align="center" prop="taxId" />
-              <el-table-column label="注册地址" align="center" prop="registerAddress" />
-              <el-table-column label="注册资金" align="center" prop="registerCapital" />
-              <el-table-column label="实缴资金" align="center" prop="paidRegisterCapital" />
-              <el-table-column label="营业执照过期时间" align="center" prop="licenseExpireTime" width="180">
-                <template slot-scope="scope">
-                  <span>{{ parseTime(scope.row.licenseExpireTime, '{y}-{m}-{d}') }}</span>
-                </template>
-              </el-table-column>
-              <el-table-column label="对账联系人" align="center" prop="reconcileConnect" />
-              <el-table-column label="对账联系电话" align="center" prop="reconcilePhone" />
-              <el-table-column label="邮箱" align="center" prop="email" />
-              <el-table-column label="传真" align="center" prop="fax" />
-              <el-table-column label="备注" align="center" prop="remark" />
+      <el-table-column label="其他合作商编号" align="center" prop="id" />
+      <el-table-column label="其他合作商编码" align="center" prop="code" />
+      <el-table-column label="其他合作商名称" align="center" prop="name" />
+      <el-table-column label="业务联系人" align="center" prop="businessCharger" />
+      <el-table-column label="业务联系电话" align="center" prop="businessPhone" />
+      <el-table-column label="委托到期时间" align="center" prop="entrustExpireTime" width="180">
+        <template slot-scope="scope">
+          <span>{{ parseTime(scope.row.entrustExpireTime, '{y}-{m}-{d}') }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="单位负责人编号" align="center" prop="unitChargerId" />
+      <el-table-column label="单位负责人姓名" align="center" prop="unitChargerName" />
+      <el-table-column label="附件" align="center" prop="appendix" />
+      <el-table-column label="收款账户名称" align="center" prop="receiveName" />
+      <el-table-column label="收款账户" align="center" prop="receiveAccount" />
+      <el-table-column label="开户银行" align="center" prop="openBank" />
+      <el-table-column label="法人" align="center" prop="ledgePerson" />
+      <el-table-column label="税号,统一社会信用代码" align="center" prop="taxId" />
+      <el-table-column label="注册地址" align="center" prop="registerAddress" />
+      <el-table-column label="注册资金" align="center" prop="registerCapital" />
+      <el-table-column label="实缴资金" align="center" prop="paidRegisterCapital" />
+      <el-table-column label="营业执照过期时间" align="center" prop="licenseExpireTime" width="180">
+        <template slot-scope="scope">
+          <span>{{ parseTime(scope.row.licenseExpireTime, '{y}-{m}-{d}') }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="对账联系人" align="center" prop="reconcileConnect" />
+      <el-table-column label="对账联系电话" align="center" prop="reconcilePhone" />
+      <el-table-column label="邮箱" align="center" prop="email" />
+      <el-table-column label="传真" align="center" prop="fax" />
+      <el-table-column label="备注" align="center" prop="remark" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
-          <el-button
-              size="mini"
-              type="text"
-              icon="el-icon-edit"
-              @click="handleUpdate(scope.row)"
-              v-hasPermi="['basic:common_partner:edit']"
-          >修改</el-button>
-          <el-button
-              size="mini"
-              type="text"
-              icon="el-icon-delete"
-              @click="handleDelete(scope.row)"
-              v-hasPermi="['basic:common_partner:remove']"
-          >删除</el-button>
+          <div>
+            <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-edit"
+                @click="handleUpdate(scope.row)"
+                v-hasPermi="['basic:common_partner:edit']"
+            >修改</el-button>
+          </div>
+          <div>
+            <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-delete"
+                @click="handleDelete(scope.row)"
+                v-hasPermi="['basic:common_partner:remove']"
+            >删除</el-button>
+          </div>
         </template>
       </el-table-column>
     </el-table>
@@ -288,141 +292,141 @@
     />
 
     <!-- 添加或修改其他合作商对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
+    <el-drawer :title="title" :visible.sync="open" size="60%" append-to-body>
+      <el-form ref="form" :model="form" :rules="rules" label-width="140px" class="m-r-lg">
         <el-row :gutter="20">
-                          <el-col :span="6">
-                            <el-form-item label="其他合作商编码" prop="code">
-                              <el-input v-model="form.code" placeholder="请输入其他合作商编码" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="其他合作商名称" prop="name">
-                              <el-input v-model="form.name" placeholder="请输入其他合作商名称" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="业务联系人" prop="businessCharger">
-                              <el-input v-model="form.businessCharger" placeholder="请输入业务联系人" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="业务联系电话" prop="businessPhone">
-                              <el-input v-model="form.businessPhone" placeholder="请输入业务联系电话" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="委托到期时间" prop="entrustExpireTime">
-                              <el-date-picker clearable
-                                              v-model="form.entrustExpireTime"
-                                              type="date"
-                                              value-format="yyyy-MM-dd"
-                                              placeholder="请选择委托到期时间">
-                              </el-date-picker>
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="单位负责人编号" prop="unitChargerId">
-                              <el-input v-model="form.unitChargerId" placeholder="请输入单位负责人编号" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="单位负责人姓名" prop="unitChargerName">
-                              <el-input v-model="form.unitChargerName" placeholder="请输入单位负责人姓名" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="24">
-                            <el-form-item label="附件" prop="appendix">
-                              <file-upload v-model="form.appendix"/>
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="收款账户名称" prop="receiveName">
-                              <el-input v-model="form.receiveName" placeholder="请输入收款账户名称" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="收款账户" prop="receiveAccount">
-                              <el-input v-model="form.receiveAccount" placeholder="请输入收款账户" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="开户银行" prop="openBank">
-                              <el-input v-model="form.openBank" placeholder="请输入开户银行" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="法人" prop="ledgePerson">
-                              <el-input v-model="form.ledgePerson" placeholder="请输入法人" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="税号,统一社会信用代码" prop="taxId">
-                              <el-input v-model="form.taxId" placeholder="请输入税号,统一社会信用代码" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="注册地址" prop="registerAddress">
-                              <el-input v-model="form.registerAddress" placeholder="请输入注册地址" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="注册资金" prop="registerCapital">
-                              <el-input v-model="form.registerCapital" placeholder="请输入注册资金" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="实缴资金" prop="paidRegisterCapital">
-                              <el-input v-model="form.paidRegisterCapital" placeholder="请输入实缴资金" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="营业执照过期时间" prop="licenseExpireTime">
-                              <el-date-picker clearable
-                                              v-model="form.licenseExpireTime"
-                                              type="date"
-                                              value-format="yyyy-MM-dd"
-                                              placeholder="请选择营业执照过期时间">
-                              </el-date-picker>
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="对账联系人" prop="reconcileConnect">
-                              <el-input v-model="form.reconcileConnect" placeholder="请输入对账联系人" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="对账联系电话" prop="reconcilePhone">
-                              <el-input v-model="form.reconcilePhone" placeholder="请输入对账联系电话" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="邮箱" prop="email">
-                              <el-input v-model="form.email" placeholder="请输入邮箱" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="传真" prop="fax">
-                              <el-input v-model="form.fax" placeholder="请输入传真" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="备注" prop="remark">
-                              <el-input v-model="form.remark" placeholder="请输入备注" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="删除标志" prop="delFlag">
-                              <el-input v-model="form.delFlag" placeholder="请输入删除标志" />
-                            </el-form-item>
-                          </el-col>
+          <el-col :span="12">
+            <el-form-item label="其他合作商编码" prop="code">
+              <el-input v-model="form.code" placeholder="请输入其他合作商编码" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="其他合作商名称" prop="name">
+              <el-input v-model="form.name" placeholder="请输入其他合作商名称" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="业务联系人" prop="businessCharger">
+              <el-input v-model="form.businessCharger" placeholder="请输入业务联系人" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="业务联系电话" prop="businessPhone">
+              <el-input v-model="form.businessPhone" placeholder="请输入业务联系电话" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="委托到期时间" prop="entrustExpireTime">
+              <el-date-picker clearable
+                              v-model="form.entrustExpireTime"
+                              type="date"
+                              value-format="yyyy-MM-dd"
+                              placeholder="请选择委托到期时间">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="单位负责人编号" prop="unitChargerId">
+              <el-input v-model="form.unitChargerId" placeholder="请输入单位负责人编号" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="单位负责人姓名" prop="unitChargerName">
+              <el-input v-model="form.unitChargerName" placeholder="请输入单位负责人姓名" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="附件" prop="appendix">
+              <file-upload v-model="form.appendix"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="收款账户名称" prop="receiveName">
+              <el-input v-model="form.receiveName" placeholder="请输入收款账户名称" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="收款账户" prop="receiveAccount">
+              <el-input v-model="form.receiveAccount" placeholder="请输入收款账户" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="开户银行" prop="openBank">
+              <el-input v-model="form.openBank" placeholder="请输入开户银行" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="法人" prop="ledgePerson">
+              <el-input v-model="form.ledgePerson" placeholder="请输入法人" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="统一社会信用代码" prop="taxId">
+              <el-input v-model="form.taxId" placeholder="请输入统一社会信用代码" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="注册地址" prop="registerAddress">
+              <el-input v-model="form.registerAddress" placeholder="请输入注册地址" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="注册资金" prop="registerCapital">
+              <el-input v-model="form.registerCapital" placeholder="请输入注册资金" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="实缴资金" prop="paidRegisterCapital">
+              <el-input v-model="form.paidRegisterCapital" placeholder="请输入实缴资金" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="营业执照过期时间" prop="licenseExpireTime">
+              <el-date-picker clearable
+                              v-model="form.licenseExpireTime"
+                              type="date"
+                              value-format="yyyy-MM-dd"
+                              placeholder="请选择营业执照过期时间" style="width: 100%;">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="对账联系人" prop="reconcileConnect">
+              <el-input v-model="form.reconcileConnect" placeholder="请输入对账联系人" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="对账联系电话" prop="reconcilePhone">
+              <el-input v-model="form.reconcilePhone" placeholder="请输入对账联系电话" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="邮箱" prop="email">
+              <el-input v-model="form.email" placeholder="请输入邮箱" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="传真" prop="fax">
+              <el-input v-model="form.fax" placeholder="请输入传真" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="备注" prop="remark">
+              <el-input v-model="form.remark" placeholder="请输入备注" />
+            </el-form-item>
+          </el-col>
+          <!-- <el-col :span="12">
+            <el-form-item label="删除标志" prop="delFlag">
+              <el-input v-model="form.delFlag" placeholder="请输入删除标志" />
+            </el-form-item>
+          </el-col> -->
         </el-row>
       </el-form>
-      <div slot="footer" class="dialog-footer">
+      <div class="drawer-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
-        <el-button @click="cancel">取 消</el-button>
+        <el-button @click="cancel" class="m-r">取 消</el-button>
       </div>
-    </el-dialog>
+    </el-drawer>
   </div>
 </template>
 
@@ -471,27 +475,27 @@
         queryParams: {
           pageNum: 1,
           pageSize: 10,
-                        code: null,
-                        name: null,
-                        businessCharger: null,
-                        businessPhone: null,
-                        entrustExpireTime: null,
-                        unitChargerId: null,
-                        unitChargerName: null,
-                        appendix: null,
-                        receiveName: null,
-                        receiveAccount: null,
-                        openBank: null,
-                        ledgePerson: null,
-                        taxId: null,
-                        registerAddress: null,
-                        registerCapital: null,
-                        paidRegisterCapital: null,
-                        licenseExpireTime: null,
-                        reconcileConnect: null,
-                        reconcilePhone: null,
-                        email: null,
-                        fax: null,
+          code: null,
+          name: null,
+          businessCharger: null,
+          businessPhone: null,
+          entrustExpireTime: null,
+          unitChargerId: null,
+          unitChargerName: null,
+          appendix: null,
+          receiveName: null,
+          receiveAccount: null,
+          openBank: null,
+          ledgePerson: null,
+          taxId: null,
+          registerAddress: null,
+          registerCapital: null,
+          paidRegisterCapital: null,
+          licenseExpireTime: null,
+          reconcileConnect: null,
+          reconcilePhone: null,
+          email: null,
+          fax: null,
         },
         // 表单参数
         form: {},

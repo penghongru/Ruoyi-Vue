@@ -1,6 +1,9 @@
 <template>
   <div class="login">
     <el-card shadow="always" style="border-radius: 20px;background-color: rgba(255,255,255,0.6)">
+      <div class="t-c p-t">
+        <img src="../assets/images/logo.png" class="login-logo" />
+      </div>
       <el-form ref="loginForm" :model="loginForm" :rules="loginRules" class="login-form">
         <el-form-item prop="username">
           <el-input
@@ -165,6 +168,9 @@ export default {
   background-image: url("../assets/images/login-background.jpg");
   background-size: cover;
 }
+.login-logo {
+  width: 220px;
+}
 .title {
   margin: 0px auto 30px auto;
   text-align: center;
@@ -172,7 +178,7 @@ export default {
 }
 
 .login-form {
-  width: 15vw;
+  width: 420px;
   padding: 25px 25px 5px 25px;
   .el-input {
     height: 38px;

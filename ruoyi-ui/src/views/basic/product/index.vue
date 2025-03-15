@@ -1,30 +1,30 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-                  <el-form-item label="商品编码" prop="code">
-                    <el-input
-                        v-model="queryParams.code"
-                        placeholder="请输入商品编码"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="商品名称" prop="name">
-                    <el-input
-                        v-model="queryParams.name"
-                        placeholder="请输入商品名称"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="年份" prop="productionDate">
-                    <el-input
-                        v-model="queryParams.productionDate"
-                        placeholder="请输入年份"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
+    <el-form class="search-box" :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+      <el-form-item label="商品编码" prop="code">
+        <el-input
+            v-model="queryParams.code"
+            placeholder="请输入商品编码"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="商品名称" prop="name">
+        <el-input
+            v-model="queryParams.name"
+            placeholder="请输入商品名称"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="年份" prop="productionDate">
+        <el-input
+            v-model="queryParams.productionDate"
+            placeholder="请输入年份"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -79,11 +79,11 @@
 
     <el-table v-loading="loading" :data="productList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center" />
-              <el-table-column label="商品编号" align="center" prop="id" />
-              <el-table-column label="商品编码" align="center" prop="code" />
-              <el-table-column label="商品名称" align="center" prop="name" />
-              <el-table-column label="年份" align="center" prop="productionDate" />
-              <el-table-column label="备注" align="center" prop="remark" />
+      <el-table-column label="商品编号" align="center" prop="id" />
+      <el-table-column label="商品编码" align="center" prop="code" />
+      <el-table-column label="商品名称" align="center" prop="name" />
+      <el-table-column label="年份" align="center" prop="productionDate" />
+      <el-table-column label="备注" align="center" prop="remark" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -120,41 +120,48 @@
     />
 
     <!-- 添加或修改商品管理对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
+    <el-drawer :title="title" :visible.sync="open" size="50%" append-to-body>
+      <el-form ref="form" :model="form" :rules="rules" label-width="100px" class="p-r-lg">
         <el-row :gutter="20">
-                          <el-col :span="6">
-                            <el-form-item label="商品编码" prop="code">
-                              <el-input v-model="form.code" placeholder="请输入商品编码" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="商品名称" prop="name">
-                              <el-input v-model="form.name" placeholder="请输入商品名称" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="年份" prop="productionDate">
-                              <el-input v-model="form.productionDate" placeholder="请输入年份" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="备注" prop="remark">
-                              <el-input v-model="form.remark" placeholder="请输入备注" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="删除标志" prop="delFlag">
-                              <el-input v-model="form.delFlag" placeholder="请输入删除标志" />
-                            </el-form-item>
-                          </el-col>
+          <el-col :span="24">
+            <el-form-item label="商品编码" prop="code">
+              <el-input v-model="form.code" placeholder="请输入商品编码" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="商品名称" prop="name">
+              <el-input v-model="form.name" placeholder="请输入商品名称" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="年份" prop="productionDate">
+              <el-input v-model="form.productionDate" placeholder="请输入年份" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="备注" prop="remark">
+              <el-input v-model="form.remark" placeholder="请输入备注" type="textarea" :rows="2" />
+            </el-form-item>
+          </el-col>
+          <!-- <el-col :span="24">
+            <el-form-item label="删除标志" prop="delFlag">
+              <el-switch
+                v-model="form.delFlag"
+                active-value="0"
+                inactive-value="1"
+                active-text="正常"
+                inactive-text="删除"
+                inactive-color="#F44336">
+              </el-switch>
+            </el-form-item>
+          </el-col> -->
         </el-row>
       </el-form>
-      <div slot="footer" class="dialog-footer">
+      <div class="drawer-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
-        <el-button @click="cancel">取 消</el-button>
+        <el-button @click="cancel" class="m-r">取 消</el-button>
       </div>
-    </el-dialog>
+    </el-drawer>
   </div>
 </template>
 

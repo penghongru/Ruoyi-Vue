@@ -1,39 +1,43 @@
 <template>
   <div class="navbar">
-    <hamburger id="hamburger-container" :is-active="sidebar.opened" class="hamburger-container" @toggleClick="toggleSideBar" />
+    <!-- <hamburger id="hamburger-container" :is-active="sidebar.opened" class="hamburger-container" @toggleClick="toggleSideBar" /> -->
 
-    <breadcrumb id="breadcrumb-container" class="breadcrumb-container" v-if="!topNav"/>
-    <top-nav id="topmenu-container" class="topmenu-container" v-if="topNav"/>
+    <!-- <breadcrumb id="breadcrumb-container" class="breadcrumb-container" v-if="!topNav"/> -->
+    <!-- <top-nav id="topmenu-container" class="topmenu-container" v-if="topNav"/> -->
 
     <div class="right-menu">
-      <template v-if="device!=='mobile'">
-        <search id="header-search" class="right-menu-item" />
 
-        <screenfull id="screenfull" class="right-menu-item hover-effect" />
+      <!-- <search id="header-search" class="right-menu-item" /> -->
 
-        <el-tooltip content="布局大小" effect="dark" placement="bottom">
-          <size-select id="size-select" class="right-menu-item hover-effect" />
-        </el-tooltip>
-
-      </template>
-
-      <el-dropdown class="avatar-container right-menu-item hover-effect" trigger="click">
+      <el-dropdown class="avatar-container user-avator-box" trigger="click">
         <div class="avatar-wrapper">
-          <img :src="avatar" class="user-avatar">
-          <i class="el-icon-caret-bottom" />
+          <i class="el-icon-set-up" />
+
+          <img :src="avatar" class="top-avatar">
         </div>
-        <el-dropdown-menu slot="dropdown">
+        <el-dropdown-menu slot="dropdown" style="width: 100px;">
           <router-link to="/user/profile">
             <el-dropdown-item>个人中心</el-dropdown-item>
           </router-link>
-          <el-dropdown-item @click.native="setting = true">
+          <!-- <el-dropdown-item @click.native="setting = true">
             <span>布局设置</span>
-          </el-dropdown-item>
-          <el-dropdown-item divided @click.native="logout">
+          </el-dropdown-item> -->
+          <el-dropdown-item @click.native="logout">
             <span>退出登录</span>
           </el-dropdown-item>
         </el-dropdown-menu>
       </el-dropdown>
+
+      <template v-if="device!=='mobile'">
+        <!-- <notice /> -->
+
+        <screenfull id="screenfull" class="right-menu-item hover-effect" />
+
+        <!-- <el-tooltip content="布局大小" effect="dark" placement="bottom">
+          <size-select id="size-select" class="right-menu-item hover-effect" />
+        </el-tooltip> -->
+
+      </template>
     </div>
   </div>
 </template>
@@ -44,6 +48,7 @@ import Breadcrumb from '@/components/Breadcrumb'
 import TopNav from '@/components/TopNav'
 import Hamburger from '@/components/Hamburger'
 import Screenfull from '@/components/Screenfull'
+// import Notice from '@/components/Notice'
 import SizeSelect from '@/components/SizeSelect'
 import Search from '@/components/HeaderSearch'
 import RuoYiGit from '@/components/RuoYi/Git'
@@ -55,6 +60,7 @@ export default {
     TopNav,
     Hamburger,
     Screenfull,
+    // Notice,
     SizeSelect,
     Search,
     RuoYiGit,
@@ -107,8 +113,8 @@ export default {
   height: 50px;
   overflow: hidden;
   position: relative;
-  background: #fff;
-  box-shadow: 0 1px 4px rgba(0,21,41,.08);
+  // background: #fff;
+  // box-shadow: 0 1px 4px rgba(0,21,41,.08);
 
   .hamburger-container {
     line-height: 46px;
@@ -123,13 +129,46 @@ export default {
     }
   }
 
+  .user-avator-box {
+    background: #fff !important;
+    border-radius: 22px;
+    cursor: pointer;
+    display: inline-block;
+    height: 22px;
+    line-height: 20px;
+    padding: 5px;
+    text-align: center;
+    margin-top: 10px;
+    height: 40px;
+
+    display: inline-block;
+    font-size: 18px;
+    color: #5a5e66;
+    vertical-align: text-bottom;
+
+    i {
+      margin-left: 6px;
+      margin-right: 8px;
+      margin-bottom: 1.5px;
+    }
+  }
+
+  .top-avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    margin-left: 8px;
+    margin-right: 5px;
+    vertical-align: bottom;
+  }
+
   .breadcrumb-container {
     float: left;
   }
 
   .topmenu-container {
     position: absolute;
-    left: 50px;
+    left: 0px;
   }
 
   .errLog-container {
@@ -141,6 +180,7 @@ export default {
     float: right;
     height: 100%;
     line-height: 50px;
+    display: flex;
 
     &:focus {
       outline: none;
@@ -149,7 +189,24 @@ export default {
     .right-menu-item {
       display: inline-block;
       padding: 0 8px;
-      height: 100%;
+      font-size: 18px;
+      color: #fff;
+      vertical-align: text-bottom;
+      margin-right: 20px;
+
+      background: rgb(240 245 255) !important;
+      border-radius: 50%;
+      cursor: pointer;
+      display: inline-block;
+      height: 22px;
+      line-height: 20px;
+      padding: 8px 10px;
+      text-align: center;
+      margin-top: 10px;
+      height: 40px;
+      width: 40px;
+
+      display: inline-block;
       font-size: 18px;
       color: #5a5e66;
       vertical-align: text-bottom;
@@ -165,17 +222,17 @@ export default {
     }
 
     .avatar-container {
-      margin-right: 30px;
+      margin-right: 10px;
 
       .avatar-wrapper {
-        margin-top: 5px;
+        margin-top: 3px;
         position: relative;
 
         .user-avatar {
           cursor: pointer;
           width: 40px;
           height: 40px;
-          border-radius: 10px;
+          border-radius: 20px;
         }
 
         .el-icon-caret-bottom {
@@ -188,5 +245,9 @@ export default {
       }
     }
   }
+}
+
+.el-dropdown-menu--medium .el-dropdown-menu__item {
+  font-size: 12px;
 }
 </style>

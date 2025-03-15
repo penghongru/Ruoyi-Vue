@@ -1,57 +1,57 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-                  <el-form-item label="合作商编号" prop="partnerId">
-                    <el-input
-                        v-model="queryParams.partnerId"
-                        placeholder="请输入合作商编号"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="合作商名称" prop="partnerName">
-                    <el-input
-                        v-model="queryParams.partnerName"
-                        placeholder="请输入合作商名称"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="协议编码" prop="code">
-                    <el-input
-                        v-model="queryParams.code"
-                        placeholder="请输入协议编码"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="协议有效期">
-                    <el-date-picker
-                        v-model="dateRangeAvailableTime"
-                        style="width: 240px"
-                        value-format="yyyy-MM-dd"
-                        type="daterange"
-                        range-separator="-"
-                        start-placeholder="开始日期"
-                        end-placeholder="结束日期"
-                    ></el-date-picker>
-                  </el-form-item>
-                  <el-form-item label="港口编号" prop="portId">
-                    <el-input
-                        v-model="queryParams.portId"
-                        placeholder="请输入港口编号"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
-                  <el-form-item label="港口名称" prop="portName">
-                    <el-input
-                        v-model="queryParams.portName"
-                        placeholder="请输入港口名称"
-                        clearable
-                        @keyup.enter.native="handleQuery"
-                    />
-                  </el-form-item>
+    <el-form class="search-box" :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+      <el-form-item label="合作商编号" prop="partnerId">
+        <el-input
+            v-model="queryParams.partnerId"
+            placeholder="请输入合作商编号"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="合作商名称" prop="partnerName">
+        <el-input
+            v-model="queryParams.partnerName"
+            placeholder="请输入合作商名称"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="协议编码" prop="code">
+        <el-input
+            v-model="queryParams.code"
+            placeholder="请输入协议编码"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="协议有效期">
+        <el-date-picker
+            v-model="dateRangeAvailableTime"
+            style="width: 240px"
+            value-format="yyyy-MM-dd"
+            type="daterange"
+            range-separator="-"
+            start-placeholder="开始日期"
+            end-placeholder="结束日期"
+        ></el-date-picker>
+      </el-form-item>
+      <el-form-item label="港口编号" prop="portId">
+        <el-input
+            v-model="queryParams.portId"
+            placeholder="请输入港口编号"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="港口名称" prop="portName">
+        <el-input
+            v-model="queryParams.portName"
+            placeholder="请输入港口名称"
+            clearable
+            @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -156,66 +156,66 @@
     />
 
     <!-- 添加或修改其他合作商协议对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
+    <el-drawer :title="title" :visible.sync="open" size="55%" append-to-body>
+      <el-form ref="form" :model="form" :rules="rules" label-width="100px" class="p-r-lg">
         <el-row :gutter="20">
-                          <el-col :span="6">
-                            <el-form-item label="合作商编号" prop="partnerId">
-                              <el-input v-model="form.partnerId" placeholder="请输入合作商编号" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="合作商名称" prop="partnerName">
-                              <el-input v-model="form.partnerName" placeholder="请输入合作商名称" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="协议编码" prop="code">
-                              <el-input v-model="form.code" placeholder="请输入协议编码" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="协议有效期" prop="availableTime">
-                              <el-date-picker clearable
-                                              v-model="form.availableTime"
-                                              type="date"
-                                              value-format="yyyy-MM-dd"
-                                              placeholder="请选择协议有效期">
-                              </el-date-picker>
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="24">
-                            <el-form-item label="收费标准" prop="feeInfo">
-                              <el-input v-model="form.feeInfo" type="textarea" placeholder="请输入内容" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="港口编号" prop="portId">
-                              <el-input v-model="form.portId" placeholder="请输入港口编号" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="港口名称" prop="portName">
-                              <el-input v-model="form.portName" placeholder="请输入港口名称" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="备注" prop="remark">
-                              <el-input v-model="form.remark" placeholder="请输入备注" />
-                            </el-form-item>
-                          </el-col>
-                          <el-col :span="6">
-                            <el-form-item label="删除标志" prop="delFlag">
-                              <el-input v-model="form.delFlag" placeholder="请输入删除标志" />
-                            </el-form-item>
-                          </el-col>
+          <el-col :span="12">
+            <el-form-item label="合作商编号" prop="partnerId">
+              <el-input v-model="form.partnerId" placeholder="请输入合作商编号" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="合作商名称" prop="partnerName">
+              <el-input v-model="form.partnerName" placeholder="请输入合作商名称" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="协议编码" prop="code">
+              <el-input v-model="form.code" placeholder="请输入协议编码" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="协议有效期" prop="availableTime">
+              <el-date-picker clearable
+                              v-model="form.availableTime"
+                              type="date"
+                              value-format="yyyy-MM-dd"
+                              placeholder="请选择协议有效期">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="收费标准" prop="feeInfo">
+              <el-input v-model="form.feeInfo" type="textarea" placeholder="请输入内容" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="港口编号" prop="portId">
+              <el-input v-model="form.portId" placeholder="请输入港口编号" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="港口名称" prop="portName">
+              <el-input v-model="form.portName" placeholder="请输入港口名称" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="备注" prop="remark">
+              <el-input v-model="form.remark" type="textarea" placeholder="请输入备注" />
+            </el-form-item>
+          </el-col>
+          <!-- <el-col :span="12">
+            <el-form-item label="删除标志" prop="delFlag">
+              <el-input v-model="form.delFlag" placeholder="请输入删除标志" />
+            </el-form-item>
+          </el-col> -->
         </el-row>
       </el-form>
-      <div slot="footer" class="dialog-footer">
+      <div class="drawer-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
-        <el-button @click="cancel">取 消</el-button>
+        <el-button @click="cancel" class="m-r">取 消</el-button>
       </div>
-    </el-dialog>
+    </el-drawer>
   </div>
 </template>
 

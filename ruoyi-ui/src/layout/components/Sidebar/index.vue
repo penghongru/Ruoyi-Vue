@@ -1,35 +1,44 @@
 <template>
     <div :class="{'has-logo':showLogo}" :style="{ backgroundColor: settings.sideTheme === 'theme-dark' ? variables.menuBackground : variables.menuLightBackground }">
-        <el-scrollbar :class="settings.sideTheme" wrap-class="scrollbar-wrapper">
-            <el-menu
-                :default-active="activeMenu"
-                :collapse="isCollapse"
-                :background-color="settings.sideTheme === 'theme-dark' ? variables.menuBackground : variables.menuLightBackground"
-                :text-color="settings.sideTheme === 'theme-dark' ? variables.menuColor : variables.menuLightColor"
-                :unique-opened="true"
-                :active-text-color="settings.theme"
-                :collapse-transition="false"
-                mode="vertical"
-            >
-                <sidebar-item
-                    v-for="(route, index) in sidebarRouters"
-                    :key="route.path  + index"
-                    :item="route"
-                    :base-path="route.path"
-                />
-            </el-menu>
-        </el-scrollbar>
+        <!-- <logo v-if="showLogo" :collapse="isCollapse" /> -->
+
+        <div style="display: flex;">
+          <main-menu id="main-menu" class="main-menu" />
+
+          <div class="sidebar-box">
+            <el-scrollbar :class="settings.sideTheme" wrap-class="scrollbar-wrapper">
+              <el-menu
+                  :default-active="activeMenu"
+                  :collapse="isCollapse"
+                  :background-color="settings.sideTheme === 'theme-dark' ? variables.menuBackground : variables.menuLightBackground"
+                  :text-color="settings.sideTheme === 'theme-dark' ? variables.menuColor : variables.menuLightColor"
+                  :unique-opened="true"
+                  :active-text-color="settings.theme"
+                  :collapse-transition="false"
+                  mode="vertical"
+              >
+                  <sidebar-item
+                      v-for="(route, index) in sidebarRouters"
+                      :key="route.path  + index"
+                      :item="route"
+                      :base-path="route.path"
+                  />
+              </el-menu>
+            </el-scrollbar>
+          </div>
+        </div>
     </div>
 </template>
 
 <script>
 import { mapGetters, mapState } from "vuex";
 import Logo from "./Logo";
+import MainMenu from '@/components/MainMenu'
 import SidebarItem from "./SidebarItem";
 import variables from "@/assets/styles/variables.scss";
 
 export default {
-    components: { SidebarItem, Logo },
+    components: { SidebarItem, Logo, MainMenu },
     computed: {
         ...mapState(["settings"]),
         ...mapGetters(["sidebarRouters", "sidebar"]),
