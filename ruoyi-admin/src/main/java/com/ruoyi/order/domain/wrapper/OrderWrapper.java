@@ -1,9 +1,11 @@
 package com.ruoyi.order.domain.wrapper;
 
 import java.util.Date;
+import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ruoyi.common.utils.bean.BeanUtils;
+import com.ruoyi.order.domain.OrderProduct;
 import io.swagger.annotations.ApiModel;
 import com.ruoyi.order.domain.Order;
 
@@ -23,5 +25,15 @@ public class OrderWrapper extends Order {
             return;
         }
         BeanUtils.copyProperties(order, this);
+    }
+
+    private List<OrderProduct> orderProductList;
+
+    public List<OrderProduct> getOrderProductList() {
+        return orderProductList;
+    }
+
+    public void setOrderProductList(List<OrderProduct> orderProductList) {
+        this.orderProductList = orderProductList;
     }
 }

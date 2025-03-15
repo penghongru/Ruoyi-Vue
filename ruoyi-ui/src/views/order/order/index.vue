@@ -363,7 +363,7 @@
                                     <el-form-item :label="key" class="param-form-item">
                                       <el-input v-model="spec.settleList[key]"
                                         :disabled="!specParamEditable(form.type) || isFormulaCalculatedField(product, key)"
-                                        @blur="handleSpecParamChange(product, spec, key)" 
+                                                @blur="handleSpecParamChange(product, spec, key)"
                                         @input="handleSpecParamChange(product, spec, key)"
                                         placeholder="请输入参数值">
                                       </el-input>
@@ -381,7 +381,7 @@
                                 <!-- 特殊字段 -->
                                 <el-col :span="12">
                                   <el-form-item label="数量">
-                                    <el-input v-model.number="spec.count" placeholder="请输入数量" 
+                                    <el-input v-model.number="spec.count" placeholder="请输入数量"
                                       type="number" min="1" @blur="reactProductTotalAmount(spec)" @input="reactProductTotalAmount(spec)" />
                                   </el-form-item>
                                 </el-col>
@@ -692,8 +692,8 @@ export default {
         let existingSpecIndex = -1;
         if (!isNewProduct && product.specList && product.specList.length > 0) {
           // 对于现货产品，我们只比较产品名称和规格名称
-          existingSpecIndex = product.specList.findIndex(spec => 
-            spec.productId === spotProduct.productId && 
+          existingSpecIndex = product.specList.findIndex(spec =>
+            spec.productId === spotProduct.productId &&
             spec.name === specName
           );
         }
@@ -703,10 +703,10 @@ export default {
           let existingSpec = product.specList[existingSpecIndex];
           // 将字符串转为数字，确保计算正确
           existingSpec.count = (parseFloat(existingSpec.count) || 0) + 1;
-          
+
           // 重新计算总价
           this.reactProductTotalAmount(existingSpec);
-          
+
           console.log('找到相同规格，数量+1:', existingSpec);
         } else {
           // 创建默认规格项
@@ -770,7 +770,7 @@ export default {
           product.productName = res.name;
           product.specModal = res.specModal;
           product.formula = res.operationFormula;
-          
+
           // 尝试解析specModal数据
           try {
             if (typeof res.specModal === 'string') {
@@ -779,7 +779,7 @@ export default {
                 product.specModals = JSON.parse(res.specModal);
               } catch (jsonError) {
                 console.warn('规格模板不是标准JSON格式，尝试使用替代方法解析', jsonError);
-                
+
                 // 如果不是有效的JSON，尝试将其作为逗号分隔的列表处理
                 if (res.specModal.includes(',')) {
                   product.specModals = res.specModal.split(',').map(item => item.trim());
@@ -795,7 +795,7 @@ export default {
             } else {
               product.specModals = [];
             }
-            
+
             // 确保specModals是有效的字段数组
             if (product.specModals && typeof product.specModals === 'object' && !Array.isArray(product.specModals)) {
               // 处理非数组格式的规格模板
@@ -818,10 +818,10 @@ export default {
             console.error('解析规格模板失败:', e);
             product.specModals = [];
           }
-          
+
           // 初始化规格列表
           product.specList = [];
-          
+
           // 初始化默认规格
           const defaultSpec = {
             productId: product.productId,
@@ -834,21 +834,21 @@ export default {
             remark: '',
             specModal: product.specModal
           };
-          
+
           // 设置规格参数默认值
           if (product.specModals && product.specModals.length > 0) {
             product.specModals.forEach(field => {
               defaultSpec.settleList[field] = '';
             });
           }
-          
+
           // 添加规格到产品规格列表
           product.specList.push(defaultSpec);
         }
-        
+
         // 添加产品到订单产品列表
         this.orderProductList.unshift(product);
-        
+
         // 展开规格面板
         this.$nextTick(() => {
           this.activeSpecs = ['spec-0'];
@@ -1084,14 +1084,18 @@ export default {
               this.form.orderProductList.push(product.specList[j]);
             }
           }
-          if (this.form.id != null) {
-            updateOrder(this.form).then(response => {
+          const data = Object.assign({}, this.form);
+          data.orderProductList.forEach(product => {
+            product.settleList = JSON.stringify(product.settleList);
+          })
+          if (data.id != null) {
+            updateOrder(data).then(response => {
               this.$modal.msgSuccess("修改成功");
               this.open = false;
               this.getList();
             });
           } else {
-            addOrder(this.form).then(response => {
+            addOrder(data).then(response => {
               this.$modal.msgSuccess("新增成功");
               this.open = false;
               this.getList();
@@ -1238,17 +1242,17 @@ export default {
     reactProductTotalAmount(spec) {
       // 确保数量为数值类型
       const count = parseFloat(spec.count) || 0;
-      
+
       // 获取规格中的价格
       let price = parseFloat(spec.price) || 0;
-      
+
       // 如果价格为0，尝试从规格参数中获取
       if (price === 0) {
         // 查找对应的产品
-        const product = this.orderProductList.find(p => 
+        const product = this.orderProductList.find(p =>
           p.specList && p.specList.some(s => s.productId === spec.productId)
         );
-        
+
         if (product && product.specModal) {
           let specModalData;
           try {
@@ -1258,7 +1262,7 @@ export default {
             } else {
               specModalData = product.specModal;
             }
-            
+
             // 从规格模板中获取价格字段
             if (typeof specModalData === 'object' && !Array.isArray(specModalData)) {
               // 新格式
@@ -1276,11 +1280,11 @@ export default {
           }
         }
       }
-      
+
       // 计算总价并更新
       spec.price = price; // 更新价格字段
       spec.totalAmount = (price * count).toFixed(2);
-      
+
       // 更新订单总重量、总体积和利润
       this.reactWeight(this.form);
       this.reactVolume(this.form);
@@ -1295,10 +1299,10 @@ export default {
             const spec = item.specList[i];
             // 获取数量
             const count = parseFloat(spec.count) || 0;
-            
+
             // 获取重量：优先使用spec.weight，该字段已在updateSpecialFields方法中从规格参数中更新
             let weight = parseFloat(spec.weight) || 0;
-            
+
             // 如果weight为0，尝试从规格参数中获取
             if (weight === 0 && item.specModal && spec.settleList) {
               try {
@@ -1309,7 +1313,7 @@ export default {
                 } else {
                   specModalData = item.specModal;
                 }
-                
+
                 // 从规格模板中获取重量字段
                 if (typeof specModalData === 'object' && !Array.isArray(specModalData)) {
                   // 新格式
@@ -1321,13 +1325,13 @@ export default {
                 console.error('获取规格重量字段失败:', e);
               }
             }
-            
+
             // 计算此规格的总重量
             totalWeight += (weight * count);
           }
         }
       });
-      
+
       // 更新订单总重量
       order.weight = totalWeight;
     },
@@ -1340,10 +1344,10 @@ export default {
             const spec = item.specList[i];
             // 获取数量
             const count = parseFloat(spec.count) || 0;
-            
+
             // 获取体积：优先使用spec.volume，该字段已在updateSpecialFields方法中从规格参数中更新
             let volume = parseFloat(spec.volume) || 0;
-            
+
             // 如果volume为0，尝试从规格参数中获取
             if (volume === 0 && item.specModal && spec.settleList) {
               try {
@@ -1354,7 +1358,7 @@ export default {
                 } else {
                   specModalData = item.specModal;
                 }
-                
+
                 // 从规格模板中获取体积字段
                 if (typeof specModalData === 'object' && !Array.isArray(specModalData)) {
                   // 新格式
@@ -1366,13 +1370,13 @@ export default {
                 console.error('获取规格体积字段失败:', e);
               }
             }
-            
+
             // 计算此规格的总体积
             totalVolume += (volume * count);
           }
         }
       });
-      
+
       // 更新订单总体积
       order.volume = totalVolume;
     },
@@ -1388,14 +1392,14 @@ export default {
           }
         }
       })
-      
+
       // 确保所有金额字段都转换为数字，防止NaN
       const totalAmount = parseFloat(order.totalAmount) || 0;
       const transFee = parseFloat(order.transFee) || 0;
       const tax = parseFloat(order.tax) || 0;
       const installFee = parseFloat(order.installFee) || 0;
       const extraFee = parseFloat(order.extraFee) || 0;
-      
+
       // 计算利润
       let profit = totalAmount;
       profit -= transFee;
@@ -1403,7 +1407,7 @@ export default {
       profit -= installFee;
       profit -= extraFee;
       profit -= productAmount;
-      
+
       // 更新利润字段，并确保它是数字格式，保留两位小数
       order.profit = profit.toFixed(2);
     },
@@ -1439,18 +1443,18 @@ export default {
         // 解析公式
         let formulas;
         try {
-          formulas = typeof product.formula === 'string' ? 
+          formulas = typeof product.formula === 'string' ?
             JSON.parse(product.formula) : product.formula;
         } catch (parseError) {
           console.error('解析公式失败:', parseError);
           return;
         }
-        
+
         if (!Array.isArray(formulas) || formulas.length === 0) return;
 
         // 记录修改前的所有值，用于比较
         const oldValues = {...spec.settleList};
-        
+
         // 计算所有公式
         this.calculateFormulas(product, spec, formulas);
 
@@ -1462,7 +1466,7 @@ export default {
             break;
           }
         }
-        
+
         // 如果有值变化，则更新界面
         if (valuesChanged) {
           // 更新价格、重量、体积字段
@@ -1475,7 +1479,7 @@ export default {
           this.reactWeight(this.form);
           this.reactVolume(this.form);
           this.reactProfit(this.form);
-          
+
           // 触发视图更新
           this.$forceUpdate();
         }
@@ -1489,38 +1493,38 @@ export default {
       // 增强的正则表达式来匹配完整的变量名，避免匹配到表达式片段
       // 这个正则表达式会匹配单独的变量名，而不是表达式的一部分
       const varPattern = /(?<![+\-*/&|!%,.()[\]{}a-zA-Z0-9\u4e00-\u9fa5])([a-zA-Z\u4e00-\u9fa5][a-zA-Z0-9\u4e00-\u9fa5\(\)\[\]\{\}\s\-\+\._]*?[a-zA-Z0-9\u4e00-\u9fa5\)\]\}])(?![+\-*/&|!%,.()[\]{}a-zA-Z0-9\u4e00-\u9fa5])/g;
-      
+
       const matches = [...new Set(expression.match(varPattern) || [])];
-      
+
       // 过滤常见的JavaScript内置函数和常量
       const jsBuiltIns = ['Math', 'parseInt', 'parseFloat', 'Number', 'String', 'Boolean', 'Array', 'Object', 'Date', 'RegExp', 'JSON', 'undefined', 'null', 'NaN', 'Infinity', 'isNaN', 'isFinite'];
-      
+
       // 过滤常见的数学函数
       const mathFunctions = ['sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'atan2', 'abs', 'ceil', 'floor', 'exp', 'log', 'pow', 'sqrt', 'max', 'min', 'random', 'round'];
-      
+
       // 过滤数字表达式，如1000、7.85等
       const isNumeric = (str) => !isNaN(parseFloat(str)) && isFinite(str);
-      
+
       // 过滤掉运算符和冗余字符
       const operators = ['return', '+', '-', '*', '/', '%', '&&', '||', '==', '===', '!=', '!==', '>', '<', '>=', '<=', '!', '?', ':', '(', ')', '[', ']', '{', '}'];
-      
+
       // 过滤后的变量名列表
-      const filteredMatches = matches.filter(param => 
-        !jsBuiltIns.includes(param) && 
-        !mathFunctions.includes(param) && 
-        !operators.includes(param) && 
+      const filteredMatches = matches.filter(param =>
+        !jsBuiltIns.includes(param) &&
+        !mathFunctions.includes(param) &&
+        !operators.includes(param) &&
         !isNumeric(param)
       );
-      
+
       // 二次处理：移除字符串末尾可能的操作符
       const cleanMatches = filteredMatches.map(match => {
         // 移除末尾可能的操作符和括号等非变量部分
         return match.replace(/[+\-*/&|!%,.\s]+$/, '');
       });
-      
+
       return [...new Set(cleanMatches)];
     },
-    
+
     // 计算所有公式
     calculateFormulas(product, spec, formulas) {
       // 构建依赖图来确定计算顺序
@@ -1528,24 +1532,24 @@ export default {
       const calculatedFields = new Set();
       const formulaMap = new Map(); // 用于快速查找公式
       const processedFormulas = new Set(); // 记录已处理的公式，避免重复处理
-      
+
       // 首先建立公式查找映射
       formulas.forEach(formula => {
         if (formula.name && formula.expression) {
           formulaMap.set(formula.name, formula);
         }
       });
-      
+
       // 为每个公式创建依赖列表
       for (const formula of formulas) {
         if (!formula.name || !formula.expression) continue;
-        
+
         // 找出表达式中依赖的所有字段
         const dependencies = [];
-        
+
         // 提取表达式中的变量名
         const requiredParams = this.extractRequiredParams(formula.expression);
-        
+
         // 遍历所有提取出的变量，检查它们是否存在于settleList或是其他公式的计算结果
         for (const param of requiredParams) {
           // 检查是否是其他公式的计算结果
@@ -1553,38 +1557,38 @@ export default {
             dependencies.push(param);
             continue;
           }
-          
+
           // 检查是否在settleList中存在
           if (param in spec.settleList) {
             dependencies.push(param);
           }
         }
-        
+
         dependencyMap.set(formula.name, dependencies);
       }
-      
+
       // 检测循环依赖
       const detectCycle = (formulaName, visited = new Set(), path = []) => {
         if (path.includes(formulaName)) {
           console.error(`检测到循环依赖: ${path.join(' -> ')} -> ${formulaName}`);
           return true;
         }
-        
+
         if (visited.has(formulaName)) return false;
         visited.add(formulaName);
-        
+
         const dependencies = dependencyMap.get(formulaName) || [];
         path.push(formulaName);
-        
+
         for (const dep of dependencies) {
           if (dependencyMap.has(dep) && detectCycle(dep, visited, [...path])) {
             return true;
           }
         }
-        
+
         return false;
       };
-      
+
       // 检查所有公式是否存在循环依赖
       for (const formula of formulas) {
         if (formula.name && detectCycle(formula.name)) {
@@ -1594,19 +1598,19 @@ export default {
           processedFormulas.add(formula.name);
         }
       }
-      
+
       // 根据依赖关系计算公式
       const calculateFormula = (formulaName) => {
         // 如果已经计算过或处理过，则跳过
         if (calculatedFields.has(formulaName) || processedFormulas.has(formulaName)) return;
-        
+
         // 标记为已处理，防止重复处理
         processedFormulas.add(formulaName);
-        
+
         // 找到对应的公式
         const formula = formulaMap.get(formulaName);
         if (!formula) return;
-        
+
         // 首先计算所有依赖
         const dependencies = dependencyMap.get(formulaName) || [];
         for (const dep of dependencies) {
@@ -1615,16 +1619,16 @@ export default {
             calculateFormula(dep);
           }
         }
-        
+
         // 然后计算当前公式
         try {
           // 检查公式所需的所有参数是否都已输入
           const requiredParams = this.extractRequiredParams(formula.expression);
           const missingParams = this.checkMissingParams(requiredParams, spec.settleList);
-          
+
           // 过滤掉已计算的公式依赖，这些依赖已经在计算过程中处理
           const realMissingParams = missingParams.filter(param => !calculatedFields.has(param));
-          
+
           if (realMissingParams.length > 0) {
             // 对未能满足依赖关系的公式，给出更友好的提示
             console.log(`公式 ${formula.name} 暂时无法计算：缺少必要参数 ${realMissingParams.join(', ')}`);
@@ -1633,16 +1637,16 @@ export default {
             processedFormulas.add(formulaName);
             return;
           }
-          
+
           const { expression, variableMap } = this.replaceFormulaVariables(formula.expression, spec.settleList);
-          
+
           // 记录用于调试的信息
           console.log(`计算公式 ${formula.name}，原始表达式: ${formula.expression}`);
           console.log(`使用的变量值:`, variableMap);
-          
+
           // 使用更安全的方法计算公式
           let result = this.safeEvaluateExpression(expression, variableMap);
-          
+
           // 检查计算结果
           if (result === '' || result === null || result === undefined || isNaN(result)) {
             console.log(`公式 ${formula.name} 计算结果无效，已忽略`);
@@ -1653,7 +1657,7 @@ export default {
             console.log(`公式 ${formula.name} 计算结果: ${result}`);
             calculatedFields.add(formula.name);
           }
-          
+
           // 关键优化：当一个公式计算完成后，重新检查所有未计算的公式
           // 看是否有公式因为这个新计算出的结果而可以开始计算
           for (const nextFormula of formulas) {
@@ -1661,9 +1665,9 @@ export default {
               const nextRequiredParams = this.extractRequiredParams(nextFormula.expression);
               const nextMissingParams = this.checkMissingParams(nextRequiredParams, spec.settleList);
               const nextRealMissingParams = nextMissingParams.filter(param => !calculatedFields.has(param));
-              
+
               // 如果没有缺失的参数，并且依赖当前刚计算的公式，则立即计算
-              if (nextRealMissingParams.length === 0 && 
+              if (nextRealMissingParams.length === 0 &&
                   (dependencyMap.get(nextFormula.name) || []).includes(formula.name)) {
                 calculateFormula(nextFormula.name);
               }
@@ -1676,48 +1680,48 @@ export default {
           processedFormulas.add(formulaName);
         }
       };
-      
+
       // 计算所有公式
       for (const formula of formulas) {
         if (!formula.name || !formula.expression) continue;
         calculateFormula(formula.name);
       }
     },
-    
+
     // 检查缺少的参数
     checkMissingParams(requiredParams, settleList) {
       const missingParams = [];
-      
+
       for (const param of requiredParams) {
         let found = false;
-        
+
         // 检查参数是否在settleList中存在且有值
-        if (param in settleList && 
-            settleList[param] !== '' && 
-            settleList[param] !== null && 
+        if (param in settleList &&
+          settleList[param] !== '' &&
+          settleList[param] !== null &&
             settleList[param] !== undefined) {
           found = true;
         }
-        
+
         if (!found) {
           missingParams.push(param);
         }
       }
-      
+
       return missingParams;
     },
     // 新增方法：替换公式中的变量为实际值
     replaceFormulaVariables(expression, values) {
       // 创建一个变量映射，将公式中的变量名和实际值一一对应
       const variableMap = {};
-      
+
       // 遍历所有变量，创建映射
       for (const [key, value] of Object.entries(values)) {
         if (value === '' || value === null || value === undefined) continue;
         // 将变量值转换为数字
         variableMap[key] = parseFloat(value) || 0;
       }
-      
+
       return {
         expression: expression,
         variableMap: variableMap
@@ -1730,13 +1734,13 @@ export default {
         // 创建一个计算函数，将变量映射作为参数传入
         const paramNames = Object.keys(variableMap);
         const paramValues = Object.values(variableMap);
-        
+
         // 处理表达式：替换所有变量名为正确的JavaScript变量名
         let safeExpression = expression;
-        
+
         // 首先，对表达式中的所有变量按照长度排序（从最长到最短），避免子字符串替换问题
         const sortedParamNames = [...paramNames].sort((a, b) => b.length - a.length);
-        
+
         // 遍历并替换所有变量
         for (let i = 0; i < sortedParamNames.length; i++) {
           const paramName = sortedParamNames[i];
@@ -1744,40 +1748,40 @@ export default {
           if (paramName in variableMap) {
             // 转义正则表达式特殊字符
             const escapedParam = paramName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-            
+
             // 创建正则表达式匹配整个变量名，避免部分匹配
             const regex = new RegExp(escapedParam, 'g');
-            
+
             // 替换为数组索引引用
             const paramIndex = paramNames.indexOf(paramName);
             safeExpression = safeExpression.replace(regex, `args[${paramIndex}]`);
           }
         }
-        
+
         // 记录处理后的表达式，便于调试
         console.log(`安全处理后的表达式: ${safeExpression}`);
-        
+
         // 检查表达式是否还包含未替换的变量（有中文字符或特殊符号的）
         // 使用正则表达式匹配可能的未替换变量
         const unreplacedVarsRegex = /[^\w\s\(\)\[\]\{\}\.\+\-\*\/\%\&\|\!\=\<\>\?\:\;,]/g;
         const potentialUnreplacedVars = safeExpression.match(unreplacedVarsRegex);
-        
+
         if (potentialUnreplacedVars && potentialUnreplacedVars.length > 0) {
           console.warn('表达式中可能存在未替换的变量:', potentialUnreplacedVars);
           return '';
         }
-        
+
         // 创建并执行函数
         try {
           const calculatorFunction = new Function('args', `return ${safeExpression};`);
           const result = calculatorFunction(paramValues);
-          
+
           // 验证结果是否为合法数字
           if (isNaN(result)) {
             console.error('计算结果不是有效数字:', result);
             return '';
           }
-          
+
           // 结果格式化为数字，保留两位小数
           return parseFloat(result).toFixed(2);
         } catch (evalError) {
@@ -1867,7 +1871,7 @@ export default {
     handleTypeChange(type) {
       // 检查是否有现有产品需要清空
       const hasProducts = this.orderProductList && this.orderProductList.length > 0;
-      
+
       // 如果有产品，则需要先确认再清空
       if (hasProducts) {
         this.$confirm(`切换订单类型将清空已选产品信息，是否确认切换为"${type}订单"？`, '提示', {
@@ -1877,13 +1881,13 @@ export default {
         }).then(() => {
           // 用户确认切换，现在安全地清空产品列表
           this.orderProductList = [];
-          
+
           // 根据类型设置相关配置
           this.setTypeSpecificSettings(type);
-          
+
           // 重新计算利润
           this.reactProfit(this.form);
-          
+
           // 提示用户
           this.$message({
             message: `订单类型已切换为「${type}订单」，已清空原有产品信息`,
@@ -1900,10 +1904,10 @@ export default {
       } else {
         // 没有产品需要清空，直接切换类型
         this.setTypeSpecificSettings(type);
-        
+
         // 重新计算利润（即使没有产品变化，也需要确保利润计算正确）
         this.reactProfit(this.form);
-        
+
         // 提示用户
         this.$message({
           message: `订单类型已切换为「${type}订单」`,
@@ -1911,7 +1915,7 @@ export default {
         });
       }
     },
-    
+
     // 新增方法：根据订单类型设置相关配置
     setTypeSpecificSettings(type) {
       // 根据类型显示不同的产品选择按钮和功能

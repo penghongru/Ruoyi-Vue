@@ -3,6 +3,7 @@ package com.ruoyi.order.mapper;
 import java.util.List;
 
 import com.ruoyi.order.domain.OrderProduct;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 订单产品Mapper接口
@@ -74,4 +75,6 @@ public interface OrderProductMapper {
      * @return 结果
      */
     int deleteOrderProductByIdsReal(Long[] ids);
+
+    int deleteOrderProductByOrderIdReal(@Param("orderId") Long OrderId);
 }
