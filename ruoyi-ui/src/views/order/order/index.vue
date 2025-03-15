@@ -351,33 +351,37 @@
                               <el-input v-model="spec.name" placeholder="规格名称" size="small"
                                 :disabled="form.type === '现货'"
                                 style="width: 200px"></el-input>
-                              <el-button type="danger" icon="el-icon-delete" size="mini" circle
-                                @click="removeSpec(product, specIndex)"></el-button>
+                              <div class="spec-card-actions">
+                                <el-tooltip content="查看公式依赖关系" placement="top" v-if="form.type === '定制' && product.formula">
+                                  <el-button type="primary" icon="el-icon-share" size="mini" circle
+                                    @click="showFormulaDependency(product, spec)"></el-button>
+                                </el-tooltip>
+                                <el-button type="danger" icon="el-icon-delete" size="mini" circle
+                                  @click="removeSpec(product, specIndex)"></el-button>
+                              </div>
                             </div>
 
                             <!-- 规格参数 -->
                             <el-form :model="spec" label-width="120px" size="small">
                               <el-row :gutter="20">
-                                <template v-if="spec.settleList">
-                                  <!-- 规格参数字段 -->
-                                  <el-col :span="6" v-for="(key, paramIndex) in getSpecParamKeys(spec)" :key="'param-' + paramIndex">
-                                    <el-form-item :label="key" class="param-form-item">
-                                      <el-input v-model="spec.settleList[key]"
-                                        :disabled="!specParamEditable(form.type) || isFormulaCalculatedField(product, key)"
-                                                @blur="handleSpecParamChange(product, spec, key)"
-                                        @input="handleSpecParamChange(product, spec, key)"
-                                        placeholder="请输入参数值">
-                                      </el-input>
+                                <!-- 如果有规格参数模板，显示相应的字段 -->
+                                <template v-if="product.specModals && product.specModals.length > 0">
+                                  <el-col :span="12" v-for="(field, fieldIndex) in product.specModals" :key="'field-' + productIndex + '-' + specIndex + '-' + fieldIndex">
+                                    <el-form-item :label="field" :class="{'has-error': hasCalculationError(spec, field)}">
+                                      <el-input 
+                                        v-model="spec.settleList[field]" 
+                                        :placeholder="`请输入${field}`" 
+                                        :disabled="!specParamEditable(form.type) || isFormulaCalculatedField(spec, field)"
+                                        @input="($event) => { $forceUpdate(); handleSpecParamChange(product, spec, field); }"
+                                        @change="handleSpecParamChange(product, spec, field)" 
+                                      />
+                                      <div v-if="hasCalculationError(spec, field)" class="error-message">
+                                        <i class="el-icon-warning-outline"></i>
+                                        <span>{{ getCalculationErrorMsg(spec, field) }}</span>
+                                      </div>
                                     </el-form-item>
                                   </el-col>
                                 </template>
-
-                                <!-- 分隔线 -->
-                                <el-col :span="24">
-                                  <div class="spec-divider">
-                                    <span>数量和价格信息</span>
-                                  </div>
-                                </el-col>
 
                                 <!-- 特殊字段 -->
                                 <el-col :span="12">
@@ -424,6 +428,36 @@
     <user-single-select ref="userSingleSelect" />
     <product-single-select ref="productSingleSelect" />
     <product-spec-single-select ref="productSpecSingleSelect" />
+    <!-- 添加公式依赖关系图弹窗 -->
+    <el-dialog title="公式依赖关系" :visible.sync="showFormulaGraph" width="80%" append-to-body>
+      <div class="formula-graph-container">
+        <div class="formula-graph-header">
+          <el-radio-group v-model="formulaGraphDisplayMode" size="small">
+            <el-radio-button label="all">显示所有依赖</el-radio-button>
+            <el-radio-button label="related">仅显示相关依赖</el-radio-button>
+          </el-radio-group>
+          <el-input
+            v-if="formulaGraphField"
+            :value="formulaGraphField"
+            readonly
+            size="small"
+            placeholder="当前活动字段"
+            style="width: 200px; margin-left: 15px;">
+            <template slot="prepend">当前字段</template>
+          </el-input>
+        </div>
+        <div class="formula-graph-body">
+          <formula-relation-graph
+            :dependency-graph="currentDependencyGraph"
+            :variables="currentVariables"
+            :active-field="formulaGraphField"
+            :display-mode="formulaGraphDisplayMode"
+            @node-click="handleGraphNodeClick"
+            style="height: 500px;">
+          </formula-relation-graph>
+        </div>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
@@ -436,10 +470,18 @@ import ProductSingleSelect from "@/views/doc/product/product-single-select.vue";
 import { getProduct } from "@/api/doc/product";
 import ProductSpecSingleSelect from "@/views/doc/product_spec/product-spec-single-select.vue";
 import { addSpecVisible, customerSelectVisible, specParamEditable, spotSelectVisible } from "@/views/order/order/component_visible";
+import FormulaRelationGraph from "@/components/Common/FormulaRelationGraph.vue";
 
 export default {
   name: "Order",
-  components: { ProductSpecSingleSelect, ProductSingleSelect, UserSingleSelect, CustomerSingleSelect, DictDataEdit },
+  components: { 
+    ProductSpecSingleSelect, 
+    ProductSingleSelect, 
+    UserSingleSelect, 
+    CustomerSingleSelect, 
+    DictDataEdit,
+    FormulaRelationGraph
+  },
   props: {
     // 数量限制
     singleSelect: {
@@ -528,6 +570,18 @@ export default {
       activeSpecs: [], // 当前展开的规格
       calculatedFields: {}, // 存储哪些字段是由公式计算的
       productMap: {}, // 用于缓存产品信息
+      originalStatus: null, // 记录原始订单状态
+      debounceTimer: null, // 用于防抖处理的计时器
+      // 公式计算相关
+      compiledFormulaCache: {}, // 公式编译缓存
+      formulaResultCache: {}, // 公式结果缓存
+      calculationErrors: {}, // 计算错误记录
+      formulaHistory: [], // 公式计算历史
+      maxHistoryLength: 10, // 最大历史记录数量
+      // 公式可视化
+      showFormulaGraph: false,
+      formulaGraphField: '',
+      formulaGraphDisplayMode: 'all',
     };
   },
   created() {
@@ -724,9 +778,8 @@ export default {
             productId: product.productId,
             productName: product.productName,
             name: specName,
-            price: product.price || 0,
             count: 1,
-            totalAmount: product.price || 0,
+            totalAmount: product.settleList && product.settleList.price ? product.settleList.price : 0,
             settleList: { ...product.settleList },
             remark: product.remark || '',
             specModal: product.specModal
@@ -837,7 +890,6 @@ export default {
             productId: product.productId,
             productName: product.productName,
             name: '',  // 修改：将产品名称改为空字符串
-            price: 0,
             count: 1,
             totalAmount: 0,
             settleList: {},
@@ -966,15 +1018,9 @@ export default {
                 
                 // 为每个规格确保必要字段都存在
                 product.specList.forEach(spec => {
-                  // 确保价格、重量、体积字段有初始值
-                  if (!spec.settleList.price && spec.price) {
-                    spec.settleList.price = spec.price;
-                  }
-                  if (!spec.settleList.weight && spec.weight) {
-                    spec.settleList.weight = spec.weight;
-                  }
-                  if (!spec.settleList.volume && spec.volume) {
-                    spec.settleList.volume = spec.volume;
+                  // 更新settle字符串，确保与最新的settleList保持一致
+                  if (spec.settleList) {
+                    spec.settle = JSON.stringify(spec.settleList);
                   }
                   
                   // 确保每个规格也有specModal字段
@@ -1196,11 +1242,33 @@ export default {
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
+      this.loading = true;
       this.reset();
-      const orderId = row.id || this.ids;
-      this.getOrder(orderId).then(() => {
-        this.title = "修改订单";
+      
+      // 是否是直接编辑行
+      const isRow = row && row.id;
+      const orderId = isRow ? row.id : this.ids[0];
+      console.log("[handleUpdate] 开始加载订单数据，ID:", orderId);
+      
+      this.getOrder(orderId).then(async () => {
+        this.loading = false;
+        
+        // 记录原始订单状态
+        this.originalStatus = this.form.status;
+        
+        // 只保留一条关键日志
+        console.log("[handleUpdate] 订单加载完成，类型：", this.form.type);
+        
+        // 主动获取产品公式数据
+        try {
+          await this.fetchProductFormulas();
+        } catch (error) {
+          console.error("[handleUpdate] 获取产品公式数据失败:", error);
+        }
+        
+        // 删除大量冗余日志，只在最后保留一条
         this.open = true;
+        this.title = "修改订单";
       });
     },
     /** 提交按钮 */
@@ -1230,7 +1298,18 @@ export default {
               }
               
               // 添加规格到提交列表
-              this.form.orderProductList.push(spec);
+              this.form.orderProductList.push({
+                id: spec.id,
+                orderId: spec.orderId,
+                productId: spec.productId,
+                productName: spec.productName,
+                name: spec.name,
+                specModal: spec.specModal,
+                count: spec.count,
+                totalAmount: spec.totalAmount,
+                settle: spec.settle,
+                remark: spec.remark
+              });
             }
           }
           
@@ -1336,32 +1415,26 @@ export default {
       }, `order_${new Date().getTime()}.xlsx`)
     },
     calculatePrice(spec) {
-      let product = null;
-
-      // 查找产品
-      for (let i = 0; i < this.orderProductList.length; i++) {
-        if (this.orderProductList[i].productId === spec.productId) {
-          product = this.orderProductList[i];
-          break;
-        }
-      }
-
-      // 如果没有找到产品或公式，直接使用已有价格
+      // 只保留一条关键日志
+      console.log("[calculatePrice] 开始计算价格，规格:", spec.name);
+      
+      // 查找对应的产品
+      const product = this.orderProductList.find(p =>
+        p.specList && p.specList.some(s => s === spec || (s.productId === spec.productId && s.name === spec.name))
+      );
+      
       if (!product || !product.formula) {
-        console.log('没有找到产品或公式，使用已有价格:', spec.price);
-        if (spec.price) {
+        // 如果settleList有价格，重新计算总价
+        if (spec.settleList && spec.settleList.price) {
           this.reactProductTotalAmount(spec);
         }
         return;
       }
 
-      console.log('开始计算价格，产品类型:', this.form.type);
-      console.log('规格参数:', spec.settleList);
-
       // 现货订单，直接调用后端计算价格或使用已有价格
       if (this.form.type === '现货') {
         // 如果已经有价格，先用已有价格计算总价
-        if (spec.price) {
+        if (spec.settleList && spec.settleList.price) {
           this.reactProductTotalAmount(spec);
         }
 
@@ -1369,31 +1442,38 @@ export default {
         if (spec.settleList && Object.keys(spec.settleList).length > 0 && product.formula) {
           calculateProductPrice(product.formula, spec.settleList).then(response => {
             if (response.data) {
-              spec.price = parseFloat(response.data).toFixed(2);
-              console.log('现货产品价格计算结果:', spec.price);
+              spec.settleList.price = parseFloat(response.data).toFixed(2);
+              console.log('[calculatePrice] 现货产品价格计算结果:', spec.settleList.price);
               this.reactProductTotalAmount(spec);
             }
           }).catch(error => {
-            console.error('计算价格失败:', error);
-            // 不要显示错误消息，避免干扰用户
+            console.error('[calculatePrice] 计算价格失败:', error);
           });
         }
       } else {
         // 定制订单，前端计算价格
         try {
-          const formulas = JSON.parse(product.formula);
-          if (Array.isArray(formulas)) {
-            // 计算所有公式
-            this.calculateFormulas(product, spec, formulas);
-
-            // 更新价格、重量、体积字段
-            this.updateSpecialFields(product, spec);
-
-            // 重新计算总价
-            this.reactProductTotalAmount(spec);
+          // 检查公式格式
+          if (typeof product.formula === 'string') {
+            const formulas = JSON.parse(product.formula);
+            if (Array.isArray(formulas)) {
+              // 计算所有公式
+              this.calculateFormulas(product, spec, formulas);
+              
+              // 更新价格、重量、体积字段
+              this.updateSpecialFields(product, spec);
+              
+              // 重新计算总价
+              this.reactProductTotalAmount(spec);
+              console.log('[calculatePrice] 价格计算完成');
+            }
           }
         } catch (e) {
-          console.error('解析公式失败:', e);
+          console.error('[calculatePrice] 解析公式失败:', e);
+          if (product.formula) {
+            console.error('[calculatePrice] 问题公式内容:', 
+              typeof product.formula === 'string' ? product.formula.substring(0, 100) : typeof product.formula);
+          }
           this.$modal.msgError('解析公式失败，请检查公式格式');
         }
       }
@@ -1402,10 +1482,15 @@ export default {
       // 确保数量为数值类型
       const count = parseFloat(spec.count) || 0;
 
-      // 获取规格中的价格
-      let price = parseFloat(spec.price) || 0;
+      // 从规格参数中获取价格
+      let price = 0;
+      
+      // 如果有settleList，尝试从中获取价格
+      if (spec.settleList) {
+        price = parseFloat(spec.settleList.price) || 0;
+      }
 
-      // 如果价格为0，尝试从规格参数中获取
+      // 如果价格仍为0，尝试从规格模板中获取
       if (price === 0) {
         // 查找对应的产品
         const product = this.orderProductList.find(p =>
@@ -1441,7 +1526,6 @@ export default {
       }
 
       // 计算总价并更新
-      spec.price = price; // 更新价格字段
       spec.totalAmount = (price * count).toFixed(2);
 
       // 更新订单总重量、总体积和利润
@@ -1459,11 +1543,14 @@ export default {
             // 获取数量
             const count = parseFloat(spec.count) || 0;
 
-            // 获取重量：优先使用spec.weight，该字段已在updateSpecialFields方法中从规格参数中更新
-            let weight = parseFloat(spec.weight) || 0;
+            // 从settleList中获取单重
+            let unitWeight = 0;
+            if (spec.settleList && spec.settleList.unitWeight) {
+              unitWeight = parseFloat(spec.settleList.unitWeight) || 0;
+            }
 
-            // 如果weight为0，尝试从规格参数中获取
-            if (weight === 0 && item.specModal && spec.settleList) {
+            // 尝试从规格模板中获取体重字段
+            if (unitWeight === 0 && item.specModal && spec.settleList) {
               try {
                 // 解析规格模板数据
                 let specModalData;
@@ -1473,20 +1560,20 @@ export default {
                   specModalData = item.specModal;
                 }
 
-                // 从规格模板中获取重量字段
+                // 从规格模板中获取体重字段
                 if (typeof specModalData === 'object' && !Array.isArray(specModalData)) {
                   // 新格式
                   if (specModalData.weightField && spec.settleList[specModalData.weightField]) {
-                    weight = parseFloat(spec.settleList[specModalData.weightField]) || 0;
+                    unitWeight = parseFloat(spec.settleList[specModalData.weightField]) || 0;
                   }
                 }
               } catch(e) {
-                console.error('获取规格重量字段失败:', e);
+                console.error('获取规格体重字段失败:', e);
               }
             }
 
             // 计算此规格的总重量
-            totalWeight += (weight * count);
+            totalWeight += (unitWeight * count);
           }
         }
       });
@@ -1504,10 +1591,13 @@ export default {
             // 获取数量
             const count = parseFloat(spec.count) || 0;
 
-            // 获取体积：优先使用spec.volume，该字段已在updateSpecialFields方法中从规格参数中更新
-            let volume = parseFloat(spec.volume) || 0;
+            // 从settleList中获取体积
+            let volume = 0;
+            if (spec.settleList && spec.settleList.volume) {
+              volume = parseFloat(spec.settleList.volume) || 0;
+            }
 
-            // 如果volume为0，尝试从规格参数中获取
+            // 如果volume为0，尝试从规格模板中获取
             if (volume === 0 && item.specModal && spec.settleList) {
               try {
                 // 解析规格模板数据
@@ -1578,272 +1668,603 @@ export default {
 
     // 新增方法：判断是否为公式计算的字段
     isFormulaCalculatedField(product, fieldName) {
-      if (!product.formula) return false;
-
-      try {
-        const formulas = JSON.parse(product.formula);
-        if (Array.isArray(formulas)) {
-          return formulas.some(formula => formula.name === fieldName);
-        }
+      if (!product || !product.formula) {
         return false;
+      }
+      
+      try {
+        // 解析公式
+        const formulas = JSON.parse(product.formula);
+        if (!Array.isArray(formulas)) {
+          return false;
+        }
+        
+        // 检查字段是否是任何公式的结果字段
+        return formulas.some(formula => formula.resultField === fieldName);
       } catch (e) {
+        console.error('检查计算字段失败:', e);
         return false;
       }
     },
 
-    // 处理规格参数变化
-    handleSpecParamChange(product, spec, changedField) {
-      // 只有在定制单中才需要触发公式计算
-      if (this.form.type !== '定制') return;
+    // 处理规格参数变化，优化后添加防抖
+    handleSpecParamChange(product, spec, fieldName) {
+      // 清除之前的定时器
+      if (this.debounceTimer) {
+        clearTimeout(this.debounceTimer);
+      }
+      
+      // 设置防抖定时器，300ms内只执行一次
+      this.debounceTimer = setTimeout(() => {
+        console.log(`【参数变化】${fieldName} 值变更为: ${spec.settleList[fieldName]}`);
+        
+        // 记录当前状态到历史记录
+        this.addToFormulaHistory(product, spec);
+        
+        // 先清除该字段的错误状态
+        this.clearCalculationError(spec, fieldName);
+        
+        // 触发公式计算
+        this.calculateDependentFormulas(product, spec, fieldName);
+        
+        // 更新计算后的总金额
+        this.reactProductTotalAmount(spec);
+      }, 300);
+    },
 
-      if (!product.formula) return;
+    // 添加到公式计算历史
+    addToFormulaHistory(product, spec) {
+      // 创建快照
+      const snapshot = {
+        timestamp: new Date().getTime(),
+        productId: product.productId,
+        specName: spec.name,
+        settleValues: JSON.parse(JSON.stringify(spec.settleList || {}))
+      };
+      
+      // 添加到历史记录开头
+      this.formulaHistory.unshift(snapshot);
+      
+      // 限制历史记录长度
+      if (this.formulaHistory.length > this.maxHistoryLength) {
+        this.formulaHistory.pop();
+      }
+    },
 
+    // 从历史记录恢复到指定版本
+    restoreFromHistory(historyIndex) {
+      if (historyIndex < 0 || historyIndex >= this.formulaHistory.length) {
+        return;
+      }
+      
+      const snapshot = this.formulaHistory[historyIndex];
+      
+      // 查找对应的产品和规格
+      const product = this.orderProductList.find(p => p.productId === snapshot.productId);
+      if (!product) return;
+      
+      const spec = product.specList.find(s => s.name === snapshot.specName);
+      if (!spec) return;
+      
+      // 恢复值
+      spec.settleList = JSON.parse(JSON.stringify(snapshot.settleValues));
+      
+      // 更新界面
+      this.$forceUpdate();
+      this.$message.success('已恢复到历史版本');
+    },
+
+    // 记录计算错误
+    recordCalculationError(spec, fieldName, error) {
+      if (!this.calculationErrors[spec.productId]) {
+        this.$set(this.calculationErrors, spec.productId, {});
+      }
+      
+      if (!this.calculationErrors[spec.productId][spec.name]) {
+        this.$set(this.calculationErrors[spec.productId], spec.name, {});
+      }
+      
+      this.$set(this.calculationErrors[spec.productId][spec.name], fieldName, {
+        message: error.message || '计算错误',
+        time: new Date().getTime()
+      });
+    },
+
+    // 清除计算错误
+    clearCalculationError(spec, fieldName) {
+      if (this.calculationErrors[spec.productId] && 
+          this.calculationErrors[spec.productId][spec.name] &&
+          this.calculationErrors[spec.productId][spec.name][fieldName]) {
+        this.$delete(this.calculationErrors[spec.productId][spec.name], fieldName);
+      }
+    },
+
+    // 检查字段是否有计算错误
+    hasCalculationError(spec, fieldName) {
+      return this.calculationErrors[spec.productId] && 
+             this.calculationErrors[spec.productId][spec.name] &&
+             this.calculationErrors[spec.productId][spec.name][fieldName];
+    },
+
+    // 获取字段的计算错误信息
+    getCalculationErrorMsg(spec, fieldName) {
+      if (this.hasCalculationError(spec, fieldName)) {
+        return this.calculationErrors[spec.productId][spec.name][fieldName].message;
+      }
+      return '';
+    },
+
+    // 改进的安全计算表达式方法，添加缓存机制
+    safeEval(expression, variables) {
       try {
-        // 解析公式
-        let formulas;
-        try {
-          formulas = typeof product.formula === 'string' ?
-            JSON.parse(product.formula) : product.formula;
-        } catch (parseError) {
-          console.error('解析公式失败:', parseError);
-          return;
+        // 计算缓存键
+        const cacheKey = this.generateFormulaKey(expression, variables);
+        
+        // 检查结果缓存
+        if (this.formulaResultCache[cacheKey] !== undefined) {
+          console.log(`【缓存命中】使用缓存结果: ${this.formulaResultCache[cacheKey]}`);
+          return this.formulaResultCache[cacheKey];
         }
+        
+        // 创建一个计算函数，将变量映射作为参数传入
+        const paramNames = Object.keys(variables);
+        const paramValues = Object.values(variables);
 
-        if (!Array.isArray(formulas) || formulas.length === 0) return;
+        // 处理表达式：替换所有变量名为正确的JavaScript变量名
+        let safeExpression = expression;
 
-        // 记录修改前的所有值，用于比较
-        const oldValues = {...spec.settleList};
+        // 首先，对表达式中的所有变量按照长度排序（从最长到最短），避免子字符串替换问题
+        const sortedParamNames = [...paramNames].sort((a, b) => b.length - a.length);
 
-        // 计算所有公式
-        this.calculateFormulas(product, spec, formulas);
+        // 遍历并替换所有变量
+        for (let i = 0; i < sortedParamNames.length; i++) {
+          const paramName = sortedParamNames[i];
+          // 确保paramName存在于variableMap中且对应的值不为空
+          if (paramName in variables) {
+            // 转义正则表达式特殊字符
+            const escapedParam = paramName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-        // 检查值是否有变化
-        let valuesChanged = false;
-        for (const key in spec.settleList) {
-          if (spec.settleList[key] !== oldValues[key]) {
-            valuesChanged = true;
-            break;
+            // 创建正则表达式匹配整个变量名，避免部分匹配
+            const regex = new RegExp(escapedParam, 'g');
+
+            // 替换为数组索引引用
+            const paramIndex = paramNames.indexOf(paramName);
+            safeExpression = safeExpression.replace(regex, `args[${paramIndex}]`);
           }
         }
 
-        // 如果有值变化，则更新界面
-        if (valuesChanged) {
-          // 更新价格、重量、体积字段
-          this.updateSpecialFields(product, spec);
+        // 简化日志，只记录处理后的表达式
+        console.log(`【处理表达式】${safeExpression}`);
 
-          // 重新计算总价
-          this.reactProductTotalAmount(spec);
+        // 检查表达式是否还包含未替换的变量（有中文字符或特殊符号的）
+        // 使用正则表达式匹配可能的未替换变量
+        const unreplacedVarsRegex = /[^\w\s\(\)\[\]\{\}\.\+\-\*\/\%\&\|\!\=\<\>\?\:\;,]/g;
+        const potentialUnreplacedVars = safeExpression.match(unreplacedVarsRegex);
 
-          // 更新订单的总重量、总体积和利润
-          this.reactWeight(this.form);
-          this.reactVolume(this.form);
-          this.reactProfit(this.form);
-
-          // 触发视图更新
-          this.$forceUpdate();
+        if (potentialUnreplacedVars && potentialUnreplacedVars.length > 0) {
+          console.warn('【未替换变量】', potentialUnreplacedVars);
+          return '';
         }
-      } catch (e) {
-        console.error('公式计算错误:', e);
+
+        // 检查是否有编译缓存
+        let calculatorFunction;
+        if (this.compiledFormulaCache[safeExpression]) {
+          calculatorFunction = this.compiledFormulaCache[safeExpression];
+          console.log(`【编译缓存命中】使用缓存函数`);
+        } else {
+          // 创建新函数并缓存
+          calculatorFunction = new Function('args', `return ${safeExpression};`);
+          this.compiledFormulaCache[safeExpression] = calculatorFunction;
+          console.log(`【编译缓存】缓存新函数`);
+        }
+
+        // 执行函数
+        try {
+          const result = calculatorFunction(paramValues);
+
+          // 验证结果是否为合法数字
+          if (isNaN(result)) {
+            console.error('【无效结果】计算结果不是有效数字');
+            return '';
+          }
+
+          // 结果格式化为数字，保留两位小数，但返回数字类型而不是字符串
+          const finalResult = parseFloat(parseFloat(result).toFixed(2));
+          console.log(`【计算表达式结果】${finalResult}`);
+          
+          // 缓存结果
+          this.formulaResultCache[cacheKey] = finalResult;
+          
+          return finalResult;
+        } catch (evalError) {
+          console.error(`【表达式计算失败】`, evalError);
+          // 如果是因为变量未定义导致的错误，说明表达式中还有未处理的变量
+          if (evalError instanceof ReferenceError) {
+            console.error('【变量错误】存在未定义的变量，计算已取消');
+            return '';
+          }
+          throw evalError;
+        }
+      } catch (error) {
+        console.error('【安全计算失败】', error);
+        return '';
       }
     },
 
+    // 生成公式缓存键
+    generateFormulaKey(expression, variables) {
+      // 创建包含表达式和变量值的字符串
+      const variableValues = Object.entries(variables)
+        .map(([key, value]) => `${key}:${value}`)
+        .sort()
+        .join(',');
+      
+      return `${expression}|${variableValues}`;
+    },
+
+    // 清除公式缓存
+    clearFormulaCache() {
+      this.compiledFormulaCache = {};
+      this.formulaResultCache = {};
+      console.log('【缓存清除】已清除所有公式缓存');
+    },
+
+    // 改进的计算依赖公式方法
+    calculateDependentFormulas(product, spec, changedField) {
+      try {
+        // 移除过多的JSON打印，改为清晰显示变更字段
+        console.log(`【触发计算】变更字段: ${changedField}`);
+        
+        // 获取产品公式
+        let formulas = [];
+        try {
+          if (typeof product.formula === 'string') {
+            formulas = JSON.parse(product.formula);
+          } else if (Array.isArray(product.formula)) {
+            formulas = product.formula;
+          }
+        } catch (error) {
+          console.error('解析公式失败:', error);
+          return;
+        }
+        
+        if (!Array.isArray(formulas) || formulas.length === 0) {
+          console.log(`【公式信息】产品无有效公式定义`);
+          return;
+        }
+        
+        // 构建依赖关系图
+        const dependencyGraph = {};
+        const resultFields = [];
+        
+        // 构建反向依赖图 - 从参数到公式的映射
+        const reverseDependencyGraph = {};
+        
+        // 记录所有结果字段
+        formulas.forEach((formula) => {
+          // 处理多种可能的公式表达式格式
+          const expression = formula.expression;
+          
+          if (formula.name && expression) {
+            resultFields.push(formula.name);
+            // 提取公式中的依赖参数
+            const depends = this.extractRequiredParams(expression);
+            dependencyGraph[formula.name] = {
+              formula: formula,
+              expression: expression,
+              depends: depends
+            };
+            
+            // 建立反向依赖关系
+            depends.forEach(param => {
+              if (!reverseDependencyGraph[param]) {
+                reverseDependencyGraph[param] = [];
+              }
+              if (!reverseDependencyGraph[param].includes(formula.name)) {
+                reverseDependencyGraph[param].push(formula.name);
+              }
+            });
+          }
+        });
+        
+        console.log(`【公式依赖】`, dependencyGraph);
+        console.log(`【反向依赖】`, reverseDependencyGraph);
+        
+        // 优先使用反向依赖图查找直接依赖的公式
+        let directDependentFields = [];
+        if (reverseDependencyGraph[changedField]) {
+          directDependentFields = reverseDependencyGraph[changedField];
+        }
+        
+        if (directDependentFields.length === 0) {
+          console.log(`【依赖分析】字段 ${changedField} 没有公式依赖，无需更新`);
+          return;
+        } else {
+          console.log(`【依赖分析】字段 ${changedField} 直接影响公式: ${directDependentFields.join(', ')}`);
+        }
+        
+        // 记录所有需要更新的字段，包括间接依赖
+        const fieldsToUpdate = new Set(directDependentFields);
+        
+        // 递归查找所有间接依赖
+        const findAllDependentFields = (field) => {
+          // 查找依赖于此字段的其他字段
+          for (const resultField in dependencyGraph) {
+            // 如果结果字段已经在待更新列表中，跳过
+            if (fieldsToUpdate.has(resultField)) continue;
+            
+            // 如果结果字段依赖于当前字段，添加到待更新列表
+            if (dependencyGraph[resultField].depends.includes(field)) {
+              fieldsToUpdate.add(resultField);
+              // 递归查找
+              findAllDependentFields(resultField);
+            }
+          }
+        };
+        
+        // 对每个直接依赖的字段递归查找其间接依赖
+        directDependentFields.forEach(field => {
+          findAllDependentFields(field);
+        });
+        
+        console.log(`【需更新】所有需要更新的字段: ${Array.from(fieldsToUpdate).join(', ')}`);
+        
+        // 确定计算顺序，避免重复计算
+        const updateOrder = this.determineCalculationOrder(dependencyGraph, Array.from(fieldsToUpdate));
+        console.log(`【计算顺序】`, updateOrder);
+        
+        // 收集需要的变量
+        const variables = {};
+        
+        // 将所有依赖参数添加到变量集合中
+        for (const field of fieldsToUpdate) {
+          const depends = dependencyGraph[field].depends;
+          depends.forEach(param => {
+            // 如果变量不是计算结果字段，从settleList中获取
+            if (!resultFields.includes(param)) {
+              if (spec.settleList && spec.settleList[param] !== undefined) {
+                variables[param] = parseFloat(spec.settleList[param]) || 0;
+              }
+            }
+          });
+        }
+        
+        console.log(`【初始变量】`, variables);
+        
+        // 标记是否有更新
+        let updated = false;
+        
+        // 按顺序计算每个公式
+        for (const field of updateOrder) {
+          if (fieldsToUpdate.has(field)) {
+            const formula = dependencyGraph[field].formula;
+            const expression = dependencyGraph[field].expression;
+            
+            try {
+              // 记录公式信息
+              console.log(`【计算公式】字段: ${field}, 表达式: ${expression}`);
+              
+              // 计算公式
+              const result = this.calculateFormula(expression, variables);
+              
+              // 更新结果，确保结果是数字类型
+              if (result !== null) {
+                const numericResult = parseFloat(result);
+                // 更新变量对象，使其在后续计算中可用
+                variables[field] = numericResult;
+                
+                // 使用Vue的$set方法确保响应式更新
+                if (!spec.settleList) {
+                  this.$set(spec, 'settleList', {});
+                }
+                
+                // 使用$set更新settleList中的字段值
+                this.$set(spec.settleList, field, numericResult);
+                
+                // 记录结果存储信息
+                console.log(`【计算结果】字段: ${field}, 结果: ${numericResult}`);
+                updated = true;
+              } else {
+                console.log(`【计算结果】字段: ${field}, 结果: 无效（计算失败或缺少参数）`);
+              }
+            } catch (e) {
+              console.error(`【计算错误】公式 ${field} 计算失败:`, e);
+              // 记录错误
+              this.recordCalculationError(spec, field, e);
+            }
+          }
+        }
+        
+        // 更新特殊字段
+        this.updateSpecialFields(product, spec);
+        
+        // 如果有任何字段更新，强制更新视图
+        if (updated) {
+          // 确保settle字段的更新是响应式的
+          this.$set(spec, 'settle', JSON.stringify(spec.settleList));
+          
+          // 强制更新视图
+          this.$forceUpdate();
+          console.log(`【存储完成】计算结果已保存并更新视图`);
+        }
+      } catch (e) {
+        console.error('【计算错误】分析公式依赖关系失败:', e);
+      }
+    },
+    
+    // 确定公式计算顺序，处理依赖关系
+    determineCalculationOrder(dependencyGraph, fieldsToUpdate) {
+      // 创建依赖计数对象
+      const dependencyCounts = {};
+      // 创建边集合
+      const edges = {};
+      
+      // 初始化
+      fieldsToUpdate.forEach(field => {
+        dependencyCounts[field] = 0;
+        edges[field] = [];
+      });
+      
+      // 构建有向图
+      fieldsToUpdate.forEach(field => {
+        const depends = dependencyGraph[field].depends;
+        depends.forEach(depend => {
+          // 如果依赖项也是需要计算的字段
+          if (fieldsToUpdate.includes(depend)) {
+            edges[depend].push(field);
+            dependencyCounts[field]++;
+          }
+        });
+      });
+      
+      // 拓扑排序
+      const queue = [];
+      const result = [];
+      
+      // 将入度为0的节点加入队列
+      fieldsToUpdate.forEach(field => {
+        if (dependencyCounts[field] === 0) {
+          queue.push(field);
+        }
+      });
+      
+      // 执行拓扑排序
+      while (queue.length > 0) {
+        const current = queue.shift();
+        result.push(current);
+        
+        // 减少邻接节点的入度
+        edges[current].forEach(next => {
+          dependencyCounts[next]--;
+          if (dependencyCounts[next] === 0) {
+            queue.push(next);
+          }
+        });
+      }
+      
+      // 检查是否有环
+      if (result.length !== fieldsToUpdate.length) {
+        console.error('【依赖错误】公式依赖关系中存在循环依赖');
+        // 如果有环，返回原始列表
+        return fieldsToUpdate;
+      }
+      
+      return result;
+    },
     // 提取公式中的必要参数
     extractRequiredParams(expression) {
-      // 增强的正则表达式来匹配完整的变量名，避免匹配到表达式片段
-      // 这个正则表达式会匹配单独的变量名，而不是表达式的一部分
-      const varPattern = /(?<![+\-*/&|!%,.()[\]{}a-zA-Z0-9\u4e00-\u9fa5])([a-zA-Z\u4e00-\u9fa5][a-zA-Z0-9\u4e00-\u9fa5\(\)\[\]\{\}\s\-\+\._]*?[a-zA-Z0-9\u4e00-\u9fa5\)\]\}])(?![+\-*/&|!%,.()[\]{}a-zA-Z0-9\u4e00-\u9fa5])/g;
-
-      const matches = [...new Set(expression.match(varPattern) || [])];
-
-      // 过滤常见的JavaScript内置函数和常量
+      if (!expression) {
+        return [];
+      }
+      
+      console.log(`【提取变量】从表达式中提取变量: ${expression}`);
+      
+      // 识别复合变量名如"横梁长度(mm)"
+      const complexVarPattern = /([a-zA-Z\u4e00-\u9fa5]+[\u4e00-\u9fa5]*[\s]*[a-zA-Z\u4e00-\u9fa5]*\([a-zA-Z\u4e00-\u9fa5\d]+\))/g;
+      const complexMatches = expression.match(complexVarPattern) || [];
+      
+      console.log(`【复合变量】找到复合变量: ${complexMatches.join(', ')}`);
+      
+      // 识别简单变量名如"横梁价格"
+      const simpleVarPattern = /([a-zA-Z\u4e00-\u9fa5][a-zA-Z0-9\u4e00-\u9fa5\s]+)(?![a-zA-Z0-9\u4e00-\u9fa5\(\)])/g;
+      const simpleMatches = expression.match(simpleVarPattern) || [];
+      
+      // 合并所有识别到的变量名
+      const allVariables = [...complexMatches, ...simpleMatches];
+      const uniqueVariables = [...new Set(allVariables)];
+      
+      console.log(`【初步匹配】找到可能的变量: ${uniqueVariables.join(', ')}`);
+      
+      // 过滤掉不需要的内容
       const jsBuiltIns = ['Math', 'parseInt', 'parseFloat', 'Number', 'String', 'Boolean', 'Array', 'Object', 'Date', 'RegExp', 'JSON', 'undefined', 'null', 'NaN', 'Infinity', 'isNaN', 'isFinite'];
-
-      // 过滤常见的数学函数
       const mathFunctions = ['sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'atan2', 'abs', 'ceil', 'floor', 'exp', 'log', 'pow', 'sqrt', 'max', 'min', 'random', 'round'];
-
-      // 过滤数字表达式，如1000、7.85等
-      const isNumeric = (str) => !isNaN(parseFloat(str)) && isFinite(str);
-
-      // 过滤掉运算符和冗余字符
       const operators = ['return', '+', '-', '*', '/', '%', '&&', '||', '==', '===', '!=', '!==', '>', '<', '>=', '<=', '!', '?', ':', '(', ')', '[', ']', '{', '}'];
-
-      // 过滤后的变量名列表
-      const filteredMatches = matches.filter(param =>
-        !jsBuiltIns.includes(param) &&
-        !mathFunctions.includes(param) &&
-        !operators.includes(param) &&
-        !isNumeric(param)
+      
+      // 过滤数字
+      const isNumeric = (str) => !isNaN(parseFloat(str)) && isFinite(str);
+      
+      const result = uniqueVariables.filter(variable => 
+        !jsBuiltIns.includes(variable) &&
+        !mathFunctions.includes(variable) &&
+        !operators.includes(variable) &&
+        !isNumeric(variable)
       );
-
-      // 二次处理：移除字符串末尾可能的操作符
-      const cleanMatches = filteredMatches.map(match => {
-        // 移除末尾可能的操作符和括号等非变量部分
-        return match.replace(/[+\-*/&|!%,.\s]+$/, '');
-      });
-
-      return [...new Set(cleanMatches)];
+      
+      console.log(`【提取结果】最终识别的变量: ${result.join(', ')}`);
+      return result;
     },
 
     // 计算所有公式
     calculateFormulas(product, spec, formulas) {
-      // 构建依赖图来确定计算顺序
-      const dependencyMap = new Map();
-      const calculatedFields = new Set();
-      const formulaMap = new Map(); // 用于快速查找公式
-      const processedFormulas = new Set(); // 记录已处理的公式，避免重复处理
-
-      // 首先建立公式查找映射
-      formulas.forEach(formula => {
-        if (formula.name && formula.expression) {
-          formulaMap.set(formula.name, formula);
-        }
-      });
-
-      // 为每个公式创建依赖列表
-      for (const formula of formulas) {
-        if (!formula.name || !formula.expression) continue;
-
-        // 找出表达式中依赖的所有字段
-        const dependencies = [];
-
-        // 提取表达式中的变量名
-        const requiredParams = this.extractRequiredParams(formula.expression);
-
-        // 遍历所有提取出的变量，检查它们是否存在于settleList或是其他公式的计算结果
-        for (const param of requiredParams) {
-          // 检查是否是其他公式的计算结果
-          if (formulaMap.has(param)) {
-            dependencies.push(param);
-            continue;
+      // 初始化变量对象，用于存储所有计算过程中的值
+      const variables = {};
+      
+      // 将settleList中的数值型参数添加到variables中
+      if (spec.settleList) {
+        for (const key in spec.settleList) {
+          if (!this.isFormulaCalculatedField(spec, key)) {
+            variables[key] = parseFloat(spec.settleList[key]) || 0;
           }
-
-          // 检查是否在settleList中存在
-          if (param in spec.settleList) {
-            dependencies.push(param);
-          }
-        }
-
-        dependencyMap.set(formula.name, dependencies);
-      }
-
-      // 检测循环依赖
-      const detectCycle = (formulaName, visited = new Set(), path = []) => {
-        if (path.includes(formulaName)) {
-          console.error(`检测到循环依赖: ${path.join(' -> ')} -> ${formulaName}`);
-          return true;
-        }
-
-        if (visited.has(formulaName)) return false;
-        visited.add(formulaName);
-
-        const dependencies = dependencyMap.get(formulaName) || [];
-        path.push(formulaName);
-
-        for (const dep of dependencies) {
-          if (dependencyMap.has(dep) && detectCycle(dep, visited, [...path])) {
-            return true;
-          }
-        }
-
-        return false;
-      };
-
-      // 检查所有公式是否存在循环依赖
-      for (const formula of formulas) {
-        if (formula.name && detectCycle(formula.name)) {
-          console.error(`公式 ${formula.name} 存在循环依赖，无法计算`);
-          // 将导致循环依赖的公式标记为已计算，避免无限循环
-          calculatedFields.add(formula.name);
-          processedFormulas.add(formula.name);
         }
       }
 
-      // 根据依赖关系计算公式
-      const calculateFormula = (formulaName) => {
-        // 如果已经计算过或处理过，则跳过
-        if (calculatedFields.has(formulaName) || processedFormulas.has(formulaName)) return;
-
-        // 标记为已处理，防止重复处理
-        processedFormulas.add(formulaName);
-
-        // 找到对应的公式
-        const formula = formulaMap.get(formulaName);
-        if (!formula) return;
-
-        // 首先计算所有依赖
-        const dependencies = dependencyMap.get(formulaName) || [];
-        for (const dep of dependencies) {
-          // 如果依赖也是计算字段，先计算依赖
-          if (dependencyMap.has(dep) && !calculatedFields.has(dep) && !processedFormulas.has(dep)) {
-            calculateFormula(dep);
-          }
-        }
-
-        // 然后计算当前公式
+      // 计算所有公式
+      formulas.forEach((formula, index) => {
         try {
-          // 检查公式所需的所有参数是否都已输入
-          const requiredParams = this.extractRequiredParams(formula.expression);
-          const missingParams = this.checkMissingParams(requiredParams, spec.settleList);
-
-          // 过滤掉已计算的公式依赖，这些依赖已经在计算过程中处理
-          const realMissingParams = missingParams.filter(param => !calculatedFields.has(param));
-
-          if (realMissingParams.length > 0) {
-            // 对未能满足依赖关系的公式，给出更友好的提示
-            console.log(`公式 ${formula.name} 暂时无法计算：缺少必要参数 ${realMissingParams.join(', ')}`);
-            // 如果缺少必要参数，不进行计算，但标记为已处理
-            spec.settleList[formula.name] = '';
-            processedFormulas.add(formulaName);
-            return;
-          }
-
-          const { expression, variableMap } = this.replaceFormulaVariables(formula.expression, spec.settleList);
-
-          // 记录用于调试的信息
-          console.log(`计算公式 ${formula.name}，原始表达式: ${formula.expression}`);
-          console.log(`使用的变量值:`, variableMap);
-
-          // 使用更安全的方法计算公式
-          let result = this.safeEvaluateExpression(expression, variableMap);
-
-          // 检查计算结果
-          if (result === '' || result === null || result === undefined || isNaN(result)) {
-            console.log(`公式 ${formula.name} 计算结果无效，已忽略`);
-            spec.settleList[formula.name] = '';
-          } else {
-            // 设置计算结果到对应字段
-            spec.settleList[formula.name] = result;
-            console.log(`公式 ${formula.name} 计算结果: ${result}`);
-            calculatedFields.add(formula.name);
-          }
-
-          // 关键优化：当一个公式计算完成后，重新检查所有未计算的公式
-          // 看是否有公式因为这个新计算出的结果而可以开始计算
-          for (const nextFormula of formulas) {
-            if (nextFormula.name && !calculatedFields.has(nextFormula.name) && !processedFormulas.has(nextFormula.name)) {
-              const nextRequiredParams = this.extractRequiredParams(nextFormula.expression);
-              const nextMissingParams = this.checkMissingParams(nextRequiredParams, spec.settleList);
-              const nextRealMissingParams = nextMissingParams.filter(param => !calculatedFields.has(param));
-
-              // 如果没有缺失的参数，并且依赖当前刚计算的公式，则立即计算
-              if (nextRealMissingParams.length === 0 &&
-                  (dependencyMap.get(nextFormula.name) || []).includes(formula.name)) {
-                calculateFormula(nextFormula.name);
-              }
+          // 检查公式的多种可能格式
+          const expression = formula.expression;
+          
+          if (expression && formula.name) {
+            // 计算公式结果
+            const result = this.calculateFormula(expression, variables);
+            
+            // 更新变量和settleList
+            if (result !== null) {
+              variables[formula.name] = result;
+              spec.settleList[formula.name] = result;
+              console.log(`[calculateFormulas] 字段[${formula.name}]更新为计算结果:${result}`);
             }
           }
         } catch (e) {
-          console.error(`计算公式 ${formula.name} 错误:`, e);
-          // 计算错误时设置为空
-          spec.settleList[formula.name] = '';
-          processedFormulas.add(formulaName);
+          console.error('计算公式失败:', e, formula);
         }
-      };
+      });
+    },
 
-      // 计算所有公式
-      for (const formula of formulas) {
-        if (!formula.name || !formula.expression) continue;
-        calculateFormula(formula.name);
+    // 计算单个公式
+    calculateFormula(formulaExpression, variables) {
+      try {
+        // 提取公式中需要的参数
+        const requiredParams = this.extractRequiredParams(formulaExpression);
+        
+        // 检查是否所有需要的参数都存在
+        const missingParams = [];
+        requiredParams.forEach(param => {
+          if (variables[param] === undefined) {
+            missingParams.push(param);
+          }
+        });
+        
+        if (missingParams.length > 0) {
+          console.log(`【缺少参数】${missingParams.join(', ')}`);
+          return null;
+        }
+        
+        // 记录使用的参数值
+        const usedParams = {};
+        requiredParams.forEach(param => {
+          if (variables[param] !== undefined) {
+            usedParams[param] = variables[param];
+          }
+        });
+        console.log(`【参数列表】`, usedParams);
+        
+        // 计算公式
+        const result = this.safeEval(formulaExpression, variables);
+        return result;
+      } catch (error) {
+        console.error('【计算失败】', error);
+        return null;
       }
     },
 
@@ -1887,117 +2308,15 @@ export default {
       };
     },
 
-    // 安全计算表达式的方法，避免直接使用eval
-    safeEvaluateExpression(expression, variableMap) {
-      try {
-        // 创建一个计算函数，将变量映射作为参数传入
-        const paramNames = Object.keys(variableMap);
-        const paramValues = Object.values(variableMap);
-
-        // 处理表达式：替换所有变量名为正确的JavaScript变量名
-        let safeExpression = expression;
-
-        // 首先，对表达式中的所有变量按照长度排序（从最长到最短），避免子字符串替换问题
-        const sortedParamNames = [...paramNames].sort((a, b) => b.length - a.length);
-
-        // 遍历并替换所有变量
-        for (let i = 0; i < sortedParamNames.length; i++) {
-          const paramName = sortedParamNames[i];
-          // 确保paramName存在于variableMap中且对应的值不为空
-          if (paramName in variableMap) {
-            // 转义正则表达式特殊字符
-            const escapedParam = paramName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-            // 创建正则表达式匹配整个变量名，避免部分匹配
-            const regex = new RegExp(escapedParam, 'g');
-
-            // 替换为数组索引引用
-            const paramIndex = paramNames.indexOf(paramName);
-            safeExpression = safeExpression.replace(regex, `args[${paramIndex}]`);
-          }
-        }
-
-        // 记录处理后的表达式，便于调试
-        console.log(`安全处理后的表达式: ${safeExpression}`);
-
-        // 检查表达式是否还包含未替换的变量（有中文字符或特殊符号的）
-        // 使用正则表达式匹配可能的未替换变量
-        const unreplacedVarsRegex = /[^\w\s\(\)\[\]\{\}\.\+\-\*\/\%\&\|\!\=\<\>\?\:\;,]/g;
-        const potentialUnreplacedVars = safeExpression.match(unreplacedVarsRegex);
-
-        if (potentialUnreplacedVars && potentialUnreplacedVars.length > 0) {
-          console.warn('表达式中可能存在未替换的变量:', potentialUnreplacedVars);
-          return '';
-        }
-
-        // 创建并执行函数
-        try {
-          const calculatorFunction = new Function('args', `return ${safeExpression};`);
-          const result = calculatorFunction(paramValues);
-
-          // 验证结果是否为合法数字
-          if (isNaN(result)) {
-            console.error('计算结果不是有效数字:', result);
-            return '';
-          }
-
-          // 结果格式化为数字，保留两位小数
-          return parseFloat(result).toFixed(2);
-        } catch (evalError) {
-          console.error(`表达式计算失败: ${safeExpression}`, evalError);
-          // 如果是因为变量未定义导致的错误，说明表达式中还有未处理的变量
-          if (evalError instanceof ReferenceError) {
-            console.error('存在未定义的变量，表达式计算已取消');
-            return '';
-          }
-          throw evalError;
-        }
-      } catch (error) {
-        console.error('安全计算表达式失败:', error);
-        console.error('原始表达式:', expression);
-        console.error('变量映射:', variableMap);
-        return '';
-      }
-    },
-
     // 新增方法：更新特殊字段（价格、重量、体积）
     updateSpecialFields(product, spec) {
-      if (!product.specModal) return;
-
-      try {
-        let specModalData;
-        if (typeof product.specModal === 'string') {
-          specModalData = JSON.parse(product.specModal);
-        } else {
-          specModalData = product.specModal;
-        }
-
-        // 判断是对象还是数组格式
-        if (typeof specModalData === 'object' && !Array.isArray(specModalData)) {
-          // 新格式
-          if (specModalData.priceField && spec.settleList[specModalData.priceField]) {
-            spec.price = spec.settleList[specModalData.priceField];
-          }
-
-          if (specModalData.weightField && spec.settleList[specModalData.weightField]) {
-            spec.unitWeight = spec.settleList[specModalData.weightField];
-            // 确保weight字段也被更新，用于总重量计算
-            spec.weight = spec.settleList[specModalData.weightField];
-          }
-
-          if (specModalData.volumeField && spec.settleList[specModalData.volumeField]) {
-            spec.volume = spec.settleList[specModalData.volumeField];
-            // 确保volume字段被正确更新，用于总体积计算
-          }
-        } else if (Array.isArray(specModalData) && specModalData.length > 0) {
-          // 旧格式
-          if (specModalData.length > 0 && spec.settleList[specModalData[0]]) {
-            spec.price = spec.settleList[specModalData[0]];
-          }
-        }
-      } catch (e) {
-        console.error('更新特殊字段错误:', e);
+      if (!spec.settleList) {
+        spec.settleList = {};
+        return;
       }
+
+      // 确保settle字段与settleList一致
+      spec.settle = JSON.stringify(spec.settleList);
     },
 
     // 新增方法：移除整个产品
@@ -2143,10 +2462,9 @@ export default {
     // 初始化specModals字段，这对定制类型产品很重要
     initProductSpecModals(product, productInfo) {
       try {
-        // 尝试从specModal中解析规格字段列表
+        // 解析产品规格模板信息
         if (typeof productInfo.specModal === 'string') {
           try {
-            // 首先尝试标准JSON解析
             product.specModals = JSON.parse(productInfo.specModal);
           } catch (jsonError) {
             console.warn('规格模板不是标准JSON格式，尝试使用替代方法解析', jsonError);
@@ -2210,6 +2528,263 @@ export default {
         console.error('初始化产品规格模板字段失败:', e);
         product.specModals = [];
       }
+    },
+    
+    // 检查字段是否为公式计算字段（不可编辑）
+    isFormulaCalculatedField(product, fieldName) {
+      if (!product || !product.formula) {
+        return false;
+      }
+      
+      try {
+        // 解析公式
+        const formulas = JSON.parse(product.formula);
+        if (!Array.isArray(formulas)) {
+          return false;
+        }
+        
+        // 检查字段是否是任何公式的结果字段
+        return formulas.some(formula => formula.resultField === fieldName);
+      } catch (e) {
+        console.error('检查计算字段失败:', e);
+        return false;
+      }
+    },
+    // 添加新方法：获取产品的公式数据
+    async fetchProductFormulas() {
+      try {
+        console.log("[fetchProductFormulas] 开始获取产品公式数据");
+        if (!this.orderProductList || this.orderProductList.length === 0) {
+          return;
+        }
+        
+        // 收集所有产品ID
+        const productIds = [];
+        this.orderProductList.forEach(product => {
+          if (product.productId && !productIds.includes(product.productId)) {
+            productIds.push(product.productId);
+          }
+        });
+        
+        if (productIds.length === 0) {
+          return;
+        }
+        
+        // 对每个产品ID执行查询
+        for (const productId of productIds) {
+          try {
+            // 调用后端API获取产品信息
+            const response = await getProduct(productId);
+            if (response.code === 200 && response.data) {
+              const productInfo = response.data;
+              
+              // 提取公式数据
+              let formulaData = null;
+              if (productInfo.operationFormula) {
+                formulaData = productInfo.operationFormula;
+                
+                // 更新orderProductList中的产品公式
+                if (formulaData) {
+                  let updated = 0;
+                  this.orderProductList.forEach(product => {
+                    if (product.productId == productId) {
+                      console.log(`[fetchProductFormulas] 更新产品[${product.name}]的公式数据`);
+                      product.formula = formulaData;
+                      product.operation_formula = formulaData;
+                      updated++;
+                      
+                      // 为每个规格也设置公式数据
+                      if (product.specList && product.specList.length > 0) {
+                        product.specList.forEach(spec => {
+                          spec.productFormula = formulaData;
+                          spec.productOperationFormula = formulaData;
+                        });
+                      }
+                    }
+                  });
+                }
+              }
+            }
+          } catch (err) {
+            console.error(`[fetchProductFormulas] 获取产品[${productId}]信息出错:`, err);
+          }
+        }
+        
+        console.log("[fetchProductFormulas] 产品公式数据获取完成");
+      } catch (error) {
+        console.error("[fetchProductFormulas] 获取产品公式数据失败:", error);
+        throw error;
+      }
+    },
+    // 判断是否为公式计算的字段
+    isFormulaCalculatedField(objWithFormula, fieldName) {
+      try {
+        if (!objWithFormula) {
+          return false;
+        }
+        
+        // 从对象中获取公式数据
+        let formulaData = null;
+        let formulaSource = '';
+        
+        // 首先尝试从productFormula中获取
+        if (objWithFormula.productFormula) {
+          formulaData = objWithFormula.productFormula;
+          formulaSource = 'productFormula';
+        }
+        // 如果没有，尝试从formula中获取
+        else if (objWithFormula.formula) {
+          formulaData = objWithFormula.formula;
+          formulaSource = 'formula';
+        }
+        // 如果都没有，无法确定计算字段
+        else {
+          return false;
+        }
+        
+        // 尝试解析公式数据
+        let formulas = null;
+        try {
+          if (typeof formulaData === 'string') {
+            formulas = JSON.parse(formulaData);
+          } else {
+            formulas = formulaData;
+          }
+        } catch (parseError) {
+          console.error(`[isFormulaCalculatedField] 公式数据JSON解析失败:`, parseError);
+          return false;
+        }
+        
+        if (!formulas) {
+          return false;
+        }
+        
+        // 处理单个公式对象的情况
+        if (!Array.isArray(formulas)) {
+          if (typeof formulas === 'object' && formulas !== null) {
+            formulas = [formulas];
+          } else {
+            return false;
+          }
+        }
+        
+        // 公式数组为空
+        if (formulas.length === 0) {
+          return false;
+        }
+        
+        // 检查字段是否是任何公式的结果字段
+        for (let index = 0; index < formulas.length; index++) {
+          const formula = formulas[index];
+          
+          // 检查formula是否有效
+          if (!formula) {
+            continue;
+          }
+          
+          // 检查resultField可能的不同命名 - 包括name作为有效的结果字段名称
+          const matches = formula.name === fieldName;
+          if (matches) {
+            return true;
+          }
+        }
+        
+        return false;
+      } catch (e) {
+        console.error(`[isFormulaCalculatedField] 检查计算字段失败:${fieldName}`, e);
+        return false;
+      }
+    },
+    // 处理输入变化
+    handleInputChange(spec, field) {
+      console.log(`[handleInputChange] 字段 ${field} 值已更改`);
+      
+      // 查找产品
+      const product = this.orderProductList.find(p =>
+        p.specList && p.specList.some(s => s === spec)
+      );
+      
+      if (product) {
+        this.handleSpecParamChange(product, spec, field);
+      } else {
+        // 如果找不到产品，退回到原始方法
+        this.calculatePrice(spec);
+      }
+    },
+    
+    // 防抖处理计算价格
+    debounceCalculatePrice: function(spec, field) {
+      if (this.debounceTimer) {
+        clearTimeout(this.debounceTimer);
+      }
+      this.debounceTimer = setTimeout(() => {
+        // 使用增强的计算方法，确保所有依赖公式都会重新计算
+        this.calculateDependentFormulas(spec, field);
+      }, 300); // 300毫秒防抖延迟
+    },
+    // 显示公式依赖关系图
+    showFormulaDependency(product, spec) {
+      try {
+        // 解析公式获取依赖关系图
+        const dependencyGraph = this.buildDependencyGraph(product);
+        if (Object.keys(dependencyGraph).length === 0) {
+          this.$message.warning('当前产品没有有效的公式依赖关系');
+          return;
+        }
+        
+        // 设置当前依赖图和变量数据
+        this.currentDependencyGraph = dependencyGraph;
+        this.currentVariables = spec.settleList || {};
+        
+        // 默认不选中任何字段
+        this.formulaGraphField = '';
+        
+        // 显示依赖图弹窗
+        this.showFormulaGraph = true;
+      } catch (error) {
+        console.error('显示公式依赖关系图失败:', error);
+        this.$message.error('显示公式依赖关系图失败');
+      }
+    },
+    
+    // 构建依赖关系图数据
+    buildDependencyGraph(product) {
+      const dependencyGraph = {};
+      
+      try {
+        // 获取公式数据
+        let formulas = [];
+        if (typeof product.formula === 'string') {
+          formulas = JSON.parse(product.formula);
+        } else if (Array.isArray(product.formula)) {
+          formulas = product.formula;
+        }
+        
+        if (!Array.isArray(formulas) || formulas.length === 0) {
+          return dependencyGraph;
+        }
+        
+        // 构建依赖关系图
+        formulas.forEach(formula => {
+          if (formula.name && formula.expression) {
+            const depends = this.extractRequiredParams(formula.expression);
+            dependencyGraph[formula.name] = {
+              expression: formula.expression,
+              depends: depends
+            };
+          }
+        });
+        
+        return dependencyGraph;
+      } catch (error) {
+        console.error('构建依赖关系图失败:', error);
+        return {};
+      }
+    },
+    
+    // 处理依赖图节点点击
+    handleGraphNodeClick(fieldName) {
+      this.formulaGraphField = fieldName;
     },
   },
 };
@@ -2463,5 +3038,47 @@ export default {
   font-size: 16px;
   color: #409EFF;
   margin-bottom: 10px;
+}
+
+/* 添加公式依赖图相关样式 */
+.formula-graph-container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+}
+
+.formula-graph-header {
+  display: flex;
+  align-items: center;
+  padding: 10px 0;
+  margin-bottom: 15px;
+  border-bottom: 1px solid #EBEEF5;
+}
+
+.formula-graph-body {
+  flex: 1;
+  min-height: 400px;
+}
+
+.spec-card-actions {
+  display: flex;
+  gap: 5px;
+}
+
+.has-error .el-input__inner {
+  border-color: #F56C6C;
+}
+
+.error-message {
+  color: #F56C6C;
+  font-size: 12px;
+  margin-top: 5px;
+  display: flex;
+  align-items: center;
+}
+
+.error-message i {
+  margin-right: 5px;
 }
 </style>
