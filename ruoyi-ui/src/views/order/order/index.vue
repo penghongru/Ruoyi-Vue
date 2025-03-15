@@ -251,6 +251,54 @@
             </el-form-item>
           </el-col>
           <el-col :span="24">
+            <div class="order-fee-section">
+              <el-row :gutter="20">
+                <el-col :span="6">
+                  <el-form-item label="订单总金额" prop="totalAmount">
+                    <el-input v-model="form.totalAmount" placeholder="请输入订单总金额">
+                      <template slot="prepend">¥</template>
+                    </el-input>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="6">
+                  <el-form-item label="运费" prop="transFee">
+                    <el-input v-model="form.transFee" placeholder="请输入运费">
+                      <template slot="prepend">¥</template>
+                    </el-input>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="6">
+                  <el-form-item label="税费" prop="tax">
+                    <el-input v-model="form.tax" placeholder="请输入税费">
+                      <template slot="prepend">¥</template>
+                    </el-input>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="6">
+                  <el-form-item label="安装费" prop="installFee">
+                    <el-input v-model="form.installFee" placeholder="请输入安装费">
+                      <template slot="prepend">¥</template>
+                    </el-input>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="6">
+                  <el-form-item label="额外费用" prop="extraFee">
+                    <el-input v-model="form.extraFee" placeholder="请输入额外费用">
+                      <template slot="prepend">¥</template>
+                    </el-input>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="6">
+                  <el-form-item label="利润" prop="profit">
+                    <el-input v-model="form.profit" placeholder="自动计算" disabled>
+                      <template slot="prepend">¥</template>
+                    </el-input>
+                  </el-form-item>
+                </el-col>
+              </el-row>
+            </div>
+          </el-col>
+          <el-col :span="24">
             <el-form-item label="付款凭证" prop="paymentCertificate">
               <image-upload v-model="form.paymentCertificate" />
             </el-form-item>
@@ -1613,5 +1661,17 @@ export default {
 .spec-divider span {
   display: inline-block;
   padding: 0 10px;
+}
+
+/* 费用信息区域样式 */
+.order-fee-section {
+  margin-top: 20px;
+}
+
+.section-title {
+  font-weight: bold;
+  font-size: 16px;
+  color: #409EFF;
+  margin-bottom: 10px;
 }
 </style>
