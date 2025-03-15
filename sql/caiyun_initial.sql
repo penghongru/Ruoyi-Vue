@@ -1,4 +1,38 @@
 -- ----------------------------
+-- 采购业务表
+-- ----------------------------
+DROP TABLE IF EXISTS cy_purchase_order;
+CREATE TABLE cy_purchase_order
+(
+    id               BIGINT UNSIGNED AUTO_INCREMENT COMMENT '主键ID',
+    order_no         VARCHAR(64) UNIQUE                               NOT NULL COMMENT '单号（规则：PO20250315-0001）',
+    product_name     VARCHAR(255)                           DEFAULT '' COMMENT '产品名称（冗余存储或关联物料表）',
+    purchase_docs    VARCHAR(1000)                          DEFAULT '' COMMENT '采购单据（文件路径逗号拼接）',
+    order_date       DATETIME                                         NOT NULL COMMENT '采购日期（精确到秒）',
+    product_params   TEXT COMMENT '产品参数（大文本，支持JSON/XML格式）',
+    expected_arrival DATETIME                                         NOT NULL COMMENT '预计来料日期',
+    actual_arrival   DATETIME                               DEFAULT NULL COMMENT '实际来料日期',
+    delivery_docs    VARCHAR(1000)                          DEFAULT '' COMMENT '送货单据（文件路径逗号拼接）',
+    has_stock        TINYINT(1)                             DEFAULT 0 COMMENT '是否有库存：0-无 1-有',
+    status           ENUM ('DRAFT','APPROVING','COMPLETED') DEFAULT 'DRAFT' COMMENT '状态[7](@ref)',
+    metadata         JSON COMMENT '扩展元数据（如审批流程参数）[1](@ref)',
+    tenant_id        VARCHAR(64)                            DEFAULT 'default' COMMENT '租户隔离标识',
+    version          BIGINT UNSIGNED                        DEFAULT 0 COMMENT '乐观锁版本号',
+    del_flag         TINYINT(1)                             DEFAULT 0 NOT NULL COMMENT '删除标记：0-正常 1-删除',
+    create_by        VARCHAR(64)                            DEFAULT '' COMMENT '创建人',
+    create_time      DATETIME                               DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_by        VARCHAR(64)                            DEFAULT '' COMMENT '更新人',
+    update_time      DATETIME                               DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+
+    PRIMARY KEY (id),
+    UNIQUE INDEX uniq_order_no (order_no),
+    INDEX idx_order_status (order_date, status),
+    INDEX idx_product_name (product_name)
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4
+  AUTO_INCREMENT = 100000 COMMENT ='采购业务';
+
+-- ----------------------------
 -- 生产记录
 -- ----------------------------
 DROP TABLE IF EXISTS cy_production_record;
