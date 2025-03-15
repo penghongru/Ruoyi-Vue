@@ -511,30 +511,37 @@ export default {
           return;
         }
 
-        // 将产品添加到产品列表顶部
-        let product = {
-          isSpot: true,
-          orderId: this.form.id,
-          orderSn: this.form.orderSn,
-          productId: spotProduct.productId,
-          productName: productInfo.name || spotProduct.productName,
-          size: spotProduct.size,
-          amount: spotProduct.amount || 1,
-          price: spotProduct.price || 0,
-          weight: spotProduct.weight || 0,
-          volume: spotProduct.volume || 0,
-          totalAmount: 0,
-          productFiles: spotProduct.productFiles || [],
-          color: spotProduct.color || '',
-          fabric: spotProduct.fabric || '',
-          formula: productInfo.formula || '',
-          remark: spotProduct.remark || '',
-          settle: spotProduct.settle || '',
-          settleList: {},
-          specModal: null,
-          // 确保产品对象有specList属性，初始化为空数组
-          specList: []
-        };
+        // 检查产品是否已存在于列表中
+        let existingProductIndex = this.orderProductList.findIndex(p => p.productId === spotProduct.productId);
+        let product;
+        let isNewProduct = existingProductIndex === -1;
+
+        if (isNewProduct) {
+          // 如果是新产品，创建产品对象
+          product = {
+            isSpot: true,
+            orderId: this.form.id,
+            orderSn: this.form.orderSn,
+            productId: spotProduct.productId,
+            productName: spotProduct.name,
+            model: spotProduct.model,
+            price: spotProduct.price,
+            unitWeight: spotProduct.weight,
+            weight: spotProduct.weight,
+            unit: spotProduct.unit,
+            volume: spotProduct.volume,
+            shelvesType: spotProduct.shelvesType,
+            warehouseId: spotProduct.warehouseId,
+            warehouse: spotProduct.warehouse,
+            formula: spotProduct.operationFormula,
+            remark: spotProduct.remark,
+            // 确保产品对象有specList属性，初始化为空数组
+            specList: []
+          };
+        } else {
+          // 如果产品已存在，使用已有产品
+          product = this.orderProductList[existingProductIndex];
+        }
 
         // 设置规格模板
         try {
@@ -608,18 +615,18 @@ export default {
           product.settle = JSON.stringify(product.settleList);
         }
 
-        // 创建默认规格项，并添加到产品的规格列表顶部
+        // 直接使用产品名称作为规格名称，不添加编号后缀
+        const specName = spotProduct.name;
+
+        // 创建默认规格项
         const defaultSpec = {
           productId: product.productId,
           productName: product.productName,
-          name: spotProduct.name || '默认规格', // 使用从选择的现货产品中获取的规格名称
-          settle: product.settle,
-          settleList: { ...product.settleList },
+          name: specName,
           price: product.price || 0,
-          unitWeight: product.weight || 0,
-          volume: product.volume || 0,
-          count: 1, // 默认数量为1
-          totalAmount: product.price || 0, // 默认总价为价格
+          count: 1,
+          totalAmount: product.price || 0,
+          settleList: { ...product.settleList },
           remark: product.remark || '',
           specModal: product.specModal
         };
@@ -627,8 +634,10 @@ export default {
         // 添加规格项到产品的规格列表顶部
         product.specList.unshift(defaultSpec);
 
-        // 将产品添加到产品列表顶部
-        this.orderProductList.unshift(product);
+        // 如果是新产品，将其添加到产品列表顶部
+        if (isNewProduct) {
+          this.orderProductList.unshift(product);
+        }
 
         // 计算产品价格 - 需要计算规格项的价格而不是产品的价格
         this.calculatePrice(defaultSpec);
@@ -636,10 +645,18 @@ export default {
         // 计算总价
         this.reactProductTotalAmount(defaultSpec);
 
-        // 展开新添加产品的规格面板
+        // 展开产品的规格面板
         this.$nextTick(() => {
-          // 设置为activeSpecs数组中唯一的元素，确保产品规格默认展开
-          this.activeSpecs = ['spec-0'];
+          // 如果是新产品，设置activeSpecs为第一个产品的规格
+          if (isNewProduct) {
+            this.activeSpecs = ['spec-0'];
+          } else {
+            // 如果是已有产品，确保该产品的规格面板是展开的
+            const productIndex = this.orderProductList.findIndex(p => p.productId === product.productId);
+            if (productIndex !== -1 && !this.activeSpecs.includes('spec-' + productIndex)) {
+              this.activeSpecs.push('spec-' + productIndex);
+            }
+          }
         });
 
         console.log('成功添加现货产品:', product);
