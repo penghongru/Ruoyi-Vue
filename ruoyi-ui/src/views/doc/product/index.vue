@@ -199,6 +199,32 @@
                 </el-select>
               </div>
 
+              <!-- 重量字段选择 -->
+              <div class="price-field-select-container" v-if="specModalData.params.length > 0">
+                <span class="price-field-label">重量字段：</span>
+                <el-select v-model="specModalData.weightField" placeholder="请选择重量字段" size="small">
+                  <el-option
+                    v-for="item in specModalData.params"
+                    :key="item"
+                    :label="item"
+                    :value="item">
+                  </el-option>
+                </el-select>
+              </div>
+
+              <!-- 体积字段选择 -->
+              <div class="price-field-select-container" v-if="specModalData.params.length > 0">
+                <span class="price-field-label">体积字段：</span>
+                <el-select v-model="specModalData.volumeField" placeholder="请选择体积字段" size="small">
+                  <el-option
+                    v-for="item in specModalData.params"
+                    :key="item"
+                    :label="item"
+                    :value="item">
+                  </el-option>
+                </el-select>
+              </div>
+
               <div class="spec-input-container">
                 <el-input
                   class="input-new-tag"
@@ -430,7 +456,9 @@ export default {
       // 规格模板数据
       specModalData: {
         params: [],
-        priceField: ""
+        priceField: "",
+        weightField: "",
+        volumeField: ""
       },
       // 表单参数
       form: {},
@@ -501,7 +529,7 @@ export default {
     // 解析规格模板数据
     parseSpecModalData(json) {
       if (!json) {
-        this.specModalData = {params: [], priceField: ""};
+        this.specModalData = {params: [], priceField: "", weightField: "", volumeField: ""};
         return;
       }
 
@@ -512,22 +540,26 @@ export default {
         if (data && typeof data === 'object' && !Array.isArray(data)) {
           this.specModalData = {
             params: data.params || [],
-            priceField: data.priceField || ""
+            priceField: data.priceField || "",
+            weightField: data.weightField || "",
+            volumeField: data.volumeField || ""
           };
         }
         // 处理旧格式（数组格式）
         else if (Array.isArray(data)) {
           this.specModalData = {
             params: data,
-            priceField: data.length > 0 ? data[0] : ""
+            priceField: data.length > 0 ? data[0] : "",
+            weightField: data.length > 1 ? data[1] : "",
+            volumeField: data.length > 2 ? data[2] : ""
           };
         } else {
           // 兜底处理
-          this.specModalData = {params: [], priceField: ""};
+          this.specModalData = {params: [], priceField: "", weightField: "", volumeField: ""};
         }
       } catch (error) {
         console.error('解析规格模板JSON失败:', error);
-        this.specModalData = {params: [], priceField: ""};
+        this.specModalData = {params: [], priceField: "", weightField: "", volumeField: ""};
       }
     },
 
@@ -631,7 +663,7 @@ export default {
         remark: null
       };
       this.productSpecList = [];
-      this.specModalData = {params: [], priceField: ""};
+      this.specModalData = {params: [], priceField: "", weightField: "", volumeField: ""};
       this.formulaList = [];
       this.resetForm("form");
     },
@@ -673,6 +705,16 @@ export default {
         if (this.specModalData.params.length > 0 && !this.specModalData.priceField) {
           this.$modal.msgError("请选择价格字段");
           return;
+        }
+
+        // 验证重量字段是否已设置（如果参数列表不为空）
+        if (this.specModalData.params.length > 0 && !this.specModalData.weightField) {
+          this.$modal.msgWarning("未选择重量字段，某些功能可能无法正常使用");
+        }
+
+        // 验证体积字段是否已设置（如果参数列表不为空）
+        if (this.specModalData.params.length > 0 && !this.specModalData.volumeField) {
+          this.$modal.msgWarning("未选择体积字段，某些功能可能无法正常使用");
         }
 
         // 验证每个公式都必须有结果参数和公式内容
@@ -717,6 +759,20 @@ export default {
             const tempPriceObj = {value: this.specModalData.priceField};
             this.replaceChinaSymbols(tempPriceObj, 'value');
             this.specModalData.priceField = tempPriceObj.value;
+          }
+
+          // 处理重量字段
+          if (this.specModalData.weightField) {
+            const tempWeightObj = {value: this.specModalData.weightField};
+            this.replaceChinaSymbols(tempWeightObj, 'value');
+            this.specModalData.weightField = tempWeightObj.value;
+          }
+
+          // 处理体积字段
+          if (this.specModalData.volumeField) {
+            const tempVolumeObj = {value: this.specModalData.volumeField};
+            this.replaceChinaSymbols(tempVolumeObj, 'value');
+            this.specModalData.volumeField = tempVolumeObj.value;
           }
         }
 
