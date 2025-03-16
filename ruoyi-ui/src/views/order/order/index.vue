@@ -829,6 +829,7 @@ export default {
       this.$refs.productSingleSelect.startSelect(res => {
         let product = productMap[res.id];
         if (product === undefined || product === null) {
+          // 产品不存在，创建新产品
           product = {};
           product.productId = res.id;
           product.productName = res.name;
@@ -907,14 +908,32 @@ export default {
 
           // 添加规格到产品规格列表
           product.specList.push(defaultSpec);
+          
+          // 添加产品到订单产品列表
+          this.orderProductList.unshift(product);
+        } else {
+          // 产品已存在，直接添加新规格
+          // 使用handleAddOrderProduct方法添加新规格
+          this.handleAddOrderProduct(product);
+          
+          // 找到产品在列表中的索引
+          const productIndex = this.orderProductList.findIndex(p => p.productId === product.productId);
+          if (productIndex !== -1) {
+            // 确保该产品的规格面板是展开的
+            if (!this.activeSpecs.includes('spec-' + productIndex)) {
+              this.activeSpecs.push('spec-' + productIndex);
+            }
+          }
         }
-
-        // 添加产品到订单产品列表
-        this.orderProductList.unshift(product);
 
         // 展开规格面板
         this.$nextTick(() => {
-          this.activeSpecs = ['spec-0'];
+          // 如果是新添加的产品才设置activeSpecs为第一个
+          if (product === productMap[res.id]) {
+            // 产品已存在，不需要重置activeSpecs
+          } else {
+            this.activeSpecs = ['spec-0'];
+          }
         });
       });
     },
