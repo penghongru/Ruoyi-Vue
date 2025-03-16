@@ -1,8 +1,8 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="单号" prop="serialNumber">
-        <el-input v-model="queryParams.serialNumber" placeholder="请输入单号关键字" clearable
+      <el-form-item label="单号" prop="code">
+        <el-input v-model="queryParams.code" placeholder="请输入单号关键字" clearable
           @keyup.enter.native="handleQuery" />
       </el-form-item>
       <el-form-item label="客户" prop="customerName">
@@ -74,7 +74,7 @@
       border>
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="编号" align="center" prop="id" width="60" />
-      <el-table-column label="单号" align="center" prop="serialNumber" width="180" />
+      <el-table-column label="单号" align="center" prop="code" width="180" />
       <el-table-column label="类型" align="center" prop="type" width="80">
         <template slot-scope="scope">
           <el-tag :type="scope.row.type === '现货' ? 'success' : 'primary'">{{ scope.row.type }}</el-tag>
@@ -534,7 +534,7 @@ export default {
         pageNum: 1,
         pageSize: 10,
         type: this.orderType,
-        serialNumber: null,
+        code: null,
         customerId: null,
         customerName: null,
         phone: null,
