@@ -84,7 +84,7 @@
       </el-row>
 
       <el-row :gutter="10">
-        <el-col :span="6">
+        <el-col :span="4">
           <el-form-item label="下单日期" prop="orderDate">
             <el-date-picker 
               clearable 
@@ -96,7 +96,7 @@
           </el-form-item>
         </el-col>
         
-        <el-col :span="6">
+        <el-col :span="4">
           <el-form-item label="出货日期" prop="deliveryDate">
             <el-date-picker 
               clearable 
@@ -108,7 +108,7 @@
           </el-form-item>
         </el-col>
         
-        <el-col :span="6">
+        <el-col :span="4">
           <el-form-item label="安装日期" prop="installDate">
             <el-date-picker 
               clearable 
@@ -130,7 +130,7 @@
       </el-row>
 
       <el-row :gutter="10">
-        <el-col :span="6">
+        <el-col :span="4">
           <el-form-item label="总金额" prop="totalAmount">
             <el-input-number 
               v-model="form.totalAmount" 
@@ -142,7 +142,7 @@
           </el-form-item>
         </el-col>
         
-        <el-col :span="6">
+        <el-col :span="4">
           <el-form-item label="运费" prop="transFee">
             <el-input-number 
               v-model="form.transFee" 
@@ -153,7 +153,7 @@
           </el-form-item>
         </el-col>
         
-        <el-col :span="6">
+        <el-col :span="4">
           <el-form-item label="税费" prop="tax">
             <el-input-number 
               v-model="form.tax" 
@@ -164,7 +164,7 @@
           </el-form-item>
         </el-col>
         
-        <el-col :span="6">
+        <el-col :span="4">
           <el-form-item label="安装费" prop="installFee">
             <el-input-number 
               v-model="form.installFee" 
@@ -174,10 +174,7 @@
               style="width: 100%;" />
           </el-form-item>
         </el-col>
-      </el-row>
-
-      <el-row :gutter="10">
-        <el-col :span="6">
+        <el-col :span="4">
           <el-form-item label="总重量(kg)" prop="weight">
             <el-input-number 
               v-model="form.weight" 
@@ -189,7 +186,7 @@
           </el-form-item>
         </el-col>
         
-        <el-col :span="6">
+        <el-col :span="4">
           <el-form-item label="总体积(m³)" prop="volume">
             <el-input-number 
               v-model="form.volume" 
@@ -201,7 +198,7 @@
           </el-form-item>
         </el-col>
         
-        <el-col :span="6">
+        <el-col :span="4">
           <el-form-item label="额外费用" prop="extraFee">
             <el-input-number 
               v-model="form.extraFee" 
@@ -212,7 +209,7 @@
           </el-form-item>
         </el-col>
         
-        <el-col :span="6">
+        <el-col :span="4">
           <el-form-item label="利润" prop="profit">
             <el-input-number 
               v-model="form.profit" 

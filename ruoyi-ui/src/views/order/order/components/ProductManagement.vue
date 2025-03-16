@@ -2,6 +2,7 @@
   <div class="product-management">
     <!-- 产品列表组件 -->
     <product-list
+      ref="productList"
       v-model="orderProductList"
       :order-type="orderType"
       @select-spot-product="selectSpotProduct"
@@ -160,77 +161,84 @@ export default {
     
     /** 选择定制产品 */
     selectCustomizedProduct() {
-      const productList = this.$refs.productList;
-      if (!productList) {
-        console.error('未找到产品列表组件');
-        return;
-      }
-      
-      const productSelect = productList.getProductSingleSelectRef();
-      if (!productSelect) {
-        console.error('未找到产品选择组件');
-        return;
-      }
-      
-      // 构建产品ID映射
-      const productMap = {};
-      this.orderProductList.forEach(item => {
-        productMap[item.productId] = item;
-      });
-      
-      productSelect.startSelect(async res => {
-        try {
-          console.log('选择的定制产品:', res);
-          
-          // 获取产品最新规格模板信息
-          const productInfo = await this.getProductSpecTemplate(res.id);
-          if (!productInfo) {
-            console.error('获取产品规格模板信息失败');
-            return;
-          }
-          
-          console.log('获取到产品信息:', productInfo.productName);
-          
-          let product = productMap[res.id];
-          if (product === undefined || product === null) {
-            // 产品不存在，创建新产品
-            console.log('创建新产品');
-            product = {
-              productId: res.id,
-              productName: res.name,
-              formula: res.operationFormula || productInfo.operationFormula,
-              specList: []
-            };
-            
-            // 设置规格模板
-            if (productInfo && productInfo.specModal) {
-              console.log('产品有规格模板数据');
-              product.specModal = typeof productInfo.specModal === 'string'
-                ? JSON.parse(productInfo.specModal)
-                : productInfo.specModal;
-                
-              // 初始化specModals字段
-              const { initProductSpecModals } = require('../utils/productHandlingUtils');
-              initProductSpecModals(product, productInfo);
-              
-              console.log('规格模板初始化完成，字段数量:', product.specModals ? product.specModals.length : 0);
-            } else {
-              console.warn('产品没有规格模板数据');
-            }
-
-            // 添加产品到订单产品列表
-            this.orderProductList.unshift(product);
-            
-            console.log('新产品添加成功:', product.productName);
-          }
-          
-          // 添加新规格
-          this.handleAddOrderProduct(product);
-        } catch (error) {
-          console.error('处理定制产品选择失败:', error);
-          this.$modal.msgError('处理定制产品选择失败');
+      try {
+        const productList = this.$refs.productList;
+        if (!productList) {
+          console.error('未找到产品列表组件');
+          this.$message.error('组件初始化错误，请刷新页面重试');
+          return;
         }
-      });
+        
+        const productSelect = productList.getProductSingleSelectRef();
+        if (!productSelect) {
+          console.error('未找到产品选择组件');
+          this.$message.error('产品选择组件未正确加载，请刷新页面重试');
+          return;
+        }
+        
+        // 构建产品ID映射
+        const productMap = {};
+        this.orderProductList.forEach(item => {
+          productMap[item.productId] = item;
+        });
+        
+        productSelect.startSelect(async res => {
+          try {
+            console.log('选择的定制产品:', res);
+            
+            // 获取产品最新规格模板信息
+            const productInfo = await this.getProductSpecTemplate(res.id);
+            if (!productInfo) {
+              console.error('获取产品规格模板信息失败');
+              return;
+            }
+            
+            console.log('获取到产品信息:', productInfo.productName);
+            
+            let product = productMap[res.id];
+            if (product === undefined || product === null) {
+              // 产品不存在，创建新产品
+              console.log('创建新产品');
+              product = {
+                productId: res.id,
+                productName: res.name,
+                formula: res.operationFormula || productInfo.operationFormula,
+                specList: []
+              };
+              
+              // 设置规格模板
+              if (productInfo && productInfo.specModal) {
+                console.log('产品有规格模板数据');
+                product.specModal = typeof productInfo.specModal === 'string'
+                  ? JSON.parse(productInfo.specModal)
+                  : productInfo.specModal;
+                
+                // 初始化specModals字段
+                const { initProductSpecModals } = require('../utils/productHandlingUtils');
+                initProductSpecModals(product, productInfo);
+                
+                console.log('规格模板初始化完成，字段数量:', product.specModals ? product.specModals.length : 0);
+              } else {
+                console.warn('产品没有规格模板数据');
+              }
+
+              // 添加产品到订单产品列表
+              this.orderProductList.unshift(product);
+              
+              console.log('新产品添加成功:', product.productName);
+            }
+            
+            // 添加新规格
+            this.handleAddOrderProduct(product);
+          } catch (error) {
+            console.error('处理定制产品选择失败:', error);
+            this.$modal.msgError('处理定制产品选择失败');
+          }
+        });
+      } catch (error) {
+        console.error('处理定制产品选择失败:', error);
+        this.$modal.msgError('处理定制产品选择失败');
+      }
     },
     
     /** 获取产品规格模板 */
