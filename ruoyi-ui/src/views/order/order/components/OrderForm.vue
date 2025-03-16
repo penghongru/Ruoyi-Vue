@@ -3,29 +3,6 @@
     <el-form ref="form" :model="form" :rules="rules" label-width="108px">
       <!-- 订单类型选择 -->
       <el-row>
-        <el-col :span="24">
-          <div class="type-selector">
-            <el-form-item label="订单类型" prop="type" required>
-              <el-radio-group 
-                v-model="form.type" 
-                @change="handleTypeChange"
-                :class="{ 'type-spot': form.type === '现货', 'type-custom': form.type === '定制' }">
-                <el-radio label="现货">
-                  <span class="radio-label-content">
-                    <i class="el-icon-shopping-cart-full"></i>
-                    现货订单
-                  </span>
-                </el-radio>
-                <el-radio label="定制">
-                  <span class="radio-label-content">
-                    <i class="el-icon-s-tools"></i>
-                    定制订单
-                  </span>
-                </el-radio>
-              </el-radio-group>
-            </el-form-item>
-          </div>
-        </el-col>
       </el-row>
 
       <!-- 基本信息 -->
@@ -36,6 +13,21 @@
       </el-row>
 
       <el-row :gutter="10">
+        
+        <el-col :span="6">
+          <div>
+            <el-form-item label="订单类型" prop="type" required>
+              <el-select 
+                v-model="form.type" 
+                @change="handleTypeChange"
+                :disabled="!!form.id"
+                placeholder="请选择订单类型">
+                <el-option label="现货订单" value="现货"></el-option>
+                <el-option label="定制订单" value="定制"></el-option>
+              </el-select>
+            </el-form-item>
+          </div>
+        </el-col>
         <el-col :span="6">
           <el-form-item label="订单编号" prop="code">
             <el-input v-model="form.code" placeholder="自动生成订单编号" disabled />
@@ -64,6 +56,30 @@
               <el-button size="mini" icon="el-icon-more" @click="selectBusiness(form)" />
             </div>
           </el-form-item>
+        </el-col>
+        <el-col :span="6">
+          <el-form-item label="出货方式" prop="deliveryMethod">
+            <el-select v-model="form.deliveryMethod" placeholder="请选择出货方式">
+              <el-option 
+                v-for="dict in dict.type.cw_order_delivery_method"
+                :key="dict.value" 
+                :label="dict.label"
+                :value="dict.value">
+              </el-option>
+            </el-select>
+          </el-form-item>
+        </el-col>
+        
+        <el-col :span="24">
+          <el-form-item label="地址" prop="address">
+            <el-input v-model="form.address" type="textarea" placeholder="请输入地址" />
+          </el-form-item>
+        </el-col>
+      </el-row>
+
+      <el-row>
+        <el-col :span="24">
+          <div class="order-title">日期信息</div>
         </el-col>
       </el-row>
 
@@ -104,26 +120,6 @@
           </el-form-item>
         </el-col>
         
-        <el-col :span="6">
-          <el-form-item label="出货方式" prop="deliveryMethod">
-            <el-select v-model="form.deliveryMethod" placeholder="请选择出货方式">
-              <el-option 
-                v-for="dict in dict.type.cw_order_delivery_method"
-                :key="dict.value" 
-                :label="dict.label"
-                :value="dict.value">
-              </el-option>
-            </el-select>
-          </el-form-item>
-        </el-col>
-      </el-row>
-
-      <el-row :gutter="10">
-        <el-col :span="24">
-          <el-form-item label="地址" prop="address">
-            <el-input v-model="form.address" type="textarea" placeholder="请输入地址" />
-          </el-form-item>
-        </el-col>
       </el-row>
 
       <!-- 费用信息 -->
@@ -393,46 +389,7 @@ export default {
 
 .type-selector {
   margin: 10px 0;
-  text-align: center;
-}
-
-.type-selector .el-radio-group {
-  display: flex;
-  justify-content: center;
-  margin: 10px 0;
-}
-
-.type-selector .el-radio {
-  margin-right: 30px;
-  padding: 10px 20px;
-  border: 1px solid #DCDFE6;
-  border-radius: 4px;
-  transition: all 0.3s;
-}
-
-.type-selector .el-radio:hover {
-  background-color: #f5f7fa;
-}
-
-.type-selector .type-spot .el-radio:first-child {
-  background-color: #ecf5ff;
-  border-color: #409EFF;
-}
-
-.type-selector .type-custom .el-radio:last-child {
-  background-color: #ecf5ff;
-  border-color: #409EFF;
-}
-
-.radio-label-content {
-  display: flex;
-  align-items: center;
-  font-size: 14px;
-}
-
-.radio-label-content i {
-  margin-right: 5px;
-  font-size: 18px;
+  text-align: left;
 }
 
 .input-with-button {
