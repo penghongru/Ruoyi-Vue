@@ -458,7 +458,7 @@
 </template>
 
 <script>
-import { addOrder, calculateProductPrice, delOrder, getOrder, listOrder, updateOrder } from "@/api/order/order";
+import { addOrder, delOrder, getOrder, listOrder, updateOrder } from "@/api/order/order";
 import DictDataEdit from "@/views/system/dict/dict-data-edit.vue";
 import CustomerSingleSelect from "@/views/doc/customer/customer-single-select.vue";
 import UserSingleSelect from "@/views/system/user/user-single-select.vue";
@@ -1455,40 +1455,36 @@ export default {
       }, `order_${new Date().getTime()}.xlsx`)
     },
     calculatePrice(spec) {
-      // 只保留一条关键日志
+      const product = this.getProductBySpec(spec);
       console.log("[calculatePrice] 开始计算价格，规格:", spec.name);
 
-      // 查找对应的产品
-      const product = this.orderProductList.find(p =>
-        p.specList && p.specList.some(s => s === spec || (s.productId === spec.productId && s.name === spec.name))
-      );
-
+      // 检查产品是否有效
       if (!product || !product.formula) {
-        // 如果settleList有价格，重新计算总价
-        if (spec.settleList && spec.settleList.price) {
-          this.reactProductTotalAmount(spec);
-        }
+        console.log("[calculatePrice] 无公式或产品无效，跳过计算");
         return;
       }
 
-      // 现货订单，直接调用后端计算价格或使用已有价格
       if (this.form.type === '现货') {
         // 如果已经有价格，先用已有价格计算总价
         if (spec.settleList && spec.settleList.price) {
           this.reactProductTotalAmount(spec);
         }
 
-        // 如果有合法的settleList和公式，则计算价格
+        // 如果有合法的settleList和公式，则使用前端逻辑计算价格
         if (spec.settleList && Object.keys(spec.settleList).length > 0 && product.formula) {
-          calculateProductPrice(product.formula, spec.settleList).then(response => {
-            if (response.data) {
-              spec.settleList.price = parseFloat(response.data).toFixed(2);
+          try {
+            // 使用前端逻辑计算价格
+            const price = this.safeEval(product.formula, spec.settleList);
+            if (price !== '') {
+              spec.settleList.price = parseFloat(price).toFixed(2);
               console.log('[calculatePrice] 现货产品价格计算结果:', spec.settleList.price);
               this.reactProductTotalAmount(spec);
+            } else {
+              console.error('[calculatePrice] 现货产品价格计算失败: 计算结果为空');
             }
-          }).catch(error => {
-            console.error('[calculatePrice] 计算价格失败:', error);
-          });
+          } catch (error) {
+            console.error('[calculatePrice] 现货产品价格计算失败:', error);
+          }
         }
       } else {
         // 定制订单，前端计算价格
@@ -2876,6 +2872,13 @@ export default {
     // 处理依赖图节点点击
     handleGraphNodeClick(fieldName) {
       this.formulaGraphField = fieldName;
+    },
+
+    // 查找规格对应的产品
+    getProductBySpec(spec) {
+      return this.orderProductList.find(p =>
+        p.specList && p.specList.some(s => s === spec || (s.productId === spec.productId && s.name === spec.name))
+      );
     },
   },
 };

@@ -46,12 +46,12 @@
       </el-table-column>
       <el-table-column label="价格" align="center" prop="price">
         <template slot-scope="scope">
-          <span class="price-display">¥ {{ scope.row.price || '0.00' }}</span>
+          <span class="price-display">¥ {{ scope.row._price || '0.00' }}</span>
         </template>
       </el-table-column>
       <el-table-column label="重量" align="center" prop="unitWeight">
         <template slot-scope="scope">
-          <span>{{ scope.row.unitWeight || '0' }} kg</span>
+          <span>{{ scope.row._weight || '0' }} kg</span>
         </template>
       </el-table-column>
       <el-table-column label="备注" align="center" prop="remark" min-width="150"/>
@@ -74,6 +74,7 @@
 
 <script>
 import { listProduct_spec } from "@/api/doc/product_spec";
+import { getProduct } from "@/api/doc/product";
 import Pagination from "@/components/Pagination";
 
 export default {
@@ -94,6 +95,8 @@ export default {
       total: 0,
       // 产品规格列表
       productSpecList: [],
+      // 产品信息缓存
+      productMap: {},
       // 查询参数
       queryParams: {
         pageNum: 1,
@@ -114,13 +117,20 @@ export default {
       this.dialog.open = false;
     },
     /** 查询产品规格列表 */
-    getList() {
+    async getList() {
       this.loading = true;
-      listProduct_spec(this.queryParams).then(response => {
+      try {
+        const response = await listProduct_spec(this.queryParams);
         this.productSpecList = response.rows;
         this.total = response.total;
+        
+        // 确保在初始化完成后才结束loading状态
+        await this.initSpecValues();
+      } catch(error) {
+        console.error('获取规格列表失败:', error);
+      } finally {
         this.loading = false;
-      });
+      }
     },
     /** 搜索按钮操作 */
     handleQuery() {
@@ -177,6 +187,120 @@ export default {
       const l = 80 + Math.abs(hash) % 15; // 高亮度
       
       return `hsl(${h}, ${s}%, ${l}%)`;
+    },
+    // 获取产品规格模板信息
+    async getProductSpecTemplate(productId) {
+      try {
+        // 检查是否已经有缓存的产品信息
+        if (this.productMap && this.productMap[productId]) {
+          return this.productMap[productId];
+        }
+
+        // 如果没有缓存，则请求API获取产品信息
+        const response = await getProduct(productId);
+        if (response.code === 200 && response.data) {
+          // 缓存产品信息
+          if (!this.productMap) {
+            this.productMap = {};
+          }
+          this.productMap[productId] = response.data;
+          return response.data;
+        } else {
+          this.$message.error('获取产品信息失败');
+          return null;
+        }
+      } catch (error) {
+        console.error('获取产品信息失败:', error);
+        this.$message.error('获取产品信息失败');
+        return null;
+      }
+    },
+    // 初始化规格价格和重量
+    async initSpecValues() {
+      const productIds = [...new Set(this.productSpecList.map(item => item.productId))];
+      
+      // 预先加载所有产品信息
+      const productPromises = productIds.map(id => this.getProductSpecTemplate(id));
+      await Promise.all(productPromises);
+      
+      // 处理每个规格
+      for (const row of this.productSpecList) {
+        try {
+          // 获取价格和重量，使用this.$set确保响应式
+          const price = await this.calculateSpecValue(row, 'price');
+          const weight = await this.calculateSpecValue(row, 'weight');
+          this.$set(row, '_price', price);
+          this.$set(row, '_weight', weight);
+        } catch (error) {
+          console.error('初始化规格值失败:', error);
+          this.$set(row, '_price', '0.00');
+          this.$set(row, '_weight', '0');
+        }
+      }
+    },
+    
+    // 计算规格的特定值
+    async calculateSpecValue(row, fieldType) {
+      try {
+        // 获取产品信息
+        const productInfo = this.productMap[row.productId];
+        if (!productInfo || !productInfo.specModal) {
+          console.log(`未找到产品信息或规格模板，productId: ${row.productId}`);
+          return fieldType === 'price' ? '0.00' : '0';
+        }
+        
+        // 解析规格参数(settle)
+        let settleData;
+        try {
+          settleData = typeof row.settle === 'string'
+            ? JSON.parse(row.settle)
+            : row.settle;
+        } catch (e) {
+          console.log(`解析规格参数失败: ${e.message}`);
+          return fieldType === 'price' ? '0.00' : '0';
+        }
+        
+        // 解析规格模板(specModal)
+        let specModalData;
+        try {
+          specModalData = typeof productInfo.specModal === 'string'
+            ? JSON.parse(productInfo.specModal)
+            : productInfo.specModal;
+        } catch (e) {
+          console.log(`解析规格模板失败: ${e.message}`);
+          return fieldType === 'price' ? '0.00' : '0';
+        }
+        
+        // 直接获取字段名
+        const fieldName = fieldType === 'price' 
+          ? specModalData.priceField
+          : specModalData.weightField;
+          
+        console.log(`${fieldType}字段名: ${fieldName}`);
+        
+        // 从规格参数中获取对应字段值
+        if (fieldName && settleData && settleData[fieldName] !== undefined) {
+          const value = parseFloat(settleData[fieldName]) || 0;
+          console.log(`找到${fieldType}值: ${value}, 来自字段: ${fieldName}`);
+          return value.toFixed(2);
+        }
+        
+        // 如果未找到对应字段值，则返回默认值
+        console.log(`未找到${fieldType}字段值`);
+        return fieldType === 'price' ? '0.00' : '0';
+      } catch (e) {
+        console.error(`计算${fieldType}值失败:`, e);
+      }
+      
+      return fieldType === 'price' ? '0.00' : '0';
+    },
+    // 获取规格价格 - 使用缓存值
+    getSpecPrice(row) {
+      return row._price || '0.00';
+    },
+    // 获取规格重量 - 使用缓存值
+    getSpecWeight(row) {
+      return row._weight || '0';
     }
   }
 }
