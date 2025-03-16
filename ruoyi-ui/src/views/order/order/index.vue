@@ -1006,9 +1006,7 @@ export default {
                 // 设置规格模板
                 try {
                   if (productInfo && productInfo.specModal) {
-                    product.specModal = typeof productInfo.specModal === 'string'
-                      ? JSON.parse(productInfo.specModal)
-                      : productInfo.specModal;
+                    product.specModal = JSON.parse(productInfo.specModal);
 
                     // 初始化specModals字段，这对定制类型产品很重要
                     this.initProductSpecModals(product, productInfo);
@@ -1019,18 +1017,13 @@ export default {
 
                 // 为每个规格确保必要字段都存在
                 product.specList.forEach(spec => {
+                  // 确保specModal字段被正确反序列化
+                    spec.specModal = JSON.parse(spec.specModal);
+
                   // 更新settle字符串，确保与最新的settleList保持一致
                   if (spec.settleList) {
                     spec.settle = JSON.stringify(spec.settleList);
                   }
-
-                  // 确保每个规格也有specModal字段
-                  if (!spec.specModal && product.specModal) {
-                    spec.specModal = product.specModal;
-                  }
-
-                  // 更新settle字段保持一致
-                  spec.settle = JSON.stringify(spec.settleList);
 
                   // 如果是定制类型订单，计算公式
                   if (this.form.type === '定制' && product.formula) {
@@ -1078,6 +1071,13 @@ export default {
                   return;
                 }
 
+                // 如果产品已有specModal，确保它被正确反序列化
+                if (product.specModal) {
+                  product.specModal = typeof product.specModal === 'string'
+                    ? JSON.parse(product.specModal)
+                    : product.specModal;
+                }
+
                 // 获取最新的产品规格模板信息
                 const productInfo = await this.getProductSpecTemplate(product.productId);
 
@@ -1087,12 +1087,12 @@ export default {
                     product.specModal = typeof productInfo.specModal === 'string'
                       ? JSON.parse(productInfo.specModal)
                       : productInfo.specModal;
-                  } else {
-                    product.specModal = [];
+
+                    // 初始化specModals字段，这对定制类型产品很重要
+                    this.initProductSpecModals(product, productInfo);
                   }
                 } catch (error) {
                   console.error('解析规格模板失败:', error);
-                  product.specModal = [];
                 }
 
                 // 设置规格参数
@@ -1305,7 +1305,7 @@ export default {
                 productId: spec.productId,
                 productName: spec.productName,
                 name: spec.name,
-                specModal: spec.specModal,
+                specModal: JSON.stringify(spec.specModal),
                 count: spec.count,
                 totalAmount: spec.totalAmount,
                 settle: spec.settle,
