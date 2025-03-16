@@ -1393,6 +1393,9 @@ export default {
       obj.totalAmount = "";
       obj.remark = "";
       obj.settleList = {};
+      // 确保添加formula属性，这样isFormulaCalculatedField方法才能正确识别哪些字段是由公式计算的
+      obj.formula = product.formula;
+      
       for (let i = 0; i < product.specModals.length; i++) {
         obj.settleList[product.specModals[i]] = '';
       }
@@ -1401,6 +1404,23 @@ export default {
       }
       product.checkedOrderProduct = [];
       product.specList.unshift(obj);
+      
+      // 如果有公式，计算一次初始值
+      if (this.form.type === '定制' && product.formula) {
+        try {
+          const formulas = JSON.parse(product.formula);
+          if (Array.isArray(formulas)) {
+            // 计算所有公式
+            this.calculateFormulas(product, obj, formulas);
+            // 更新价格等特殊字段
+            this.updateSpecialFields(product, obj);
+            // 计算总价
+            this.reactProductTotalAmount(obj);
+          }
+        } catch (e) {
+          console.error('新规格初始化计算公式失败:', e);
+        }
+      }
     },
     /** 订单产品删除按钮操作 */
     handleDeleteOrderProduct(product) {
