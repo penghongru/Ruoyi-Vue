@@ -77,7 +77,7 @@
         <template slot-scope="scope">
           <div v-if="scope.row.specModal" class="spec-template-container">
             <el-tag
-              v-for="(item, index) in Array.isArray(scope.row.specModal) ? scope.row.specModal : []"
+              v-for="(item, index) in parseSpecModalForDisplay(scope.row.specModal)"
               :key="index"
               size="small"
               class="spec-tag"
@@ -167,8 +167,7 @@
             </el-form-item>
           </el-col>
         </el-row>
-        <el-tabs v-model="activeTab" type="border-card" style="margin-top: 20px"
-                 @tab-click="tab => handleTabChange(tab.name)">
+        <el-tabs v-model="activeTab" type="card" @tab-click="handleTabChange">
           <el-tab-pane label="规格模板" name="specModal" class="compact-tab-pane">
             <div class="spec-modal-container">
               <div class="spec-tags-container">
@@ -245,7 +244,6 @@
               <el-empty description="暂无规格参数，请点击添加参数按钮开始创建"></el-empty>
             </div>
           </el-tab-pane>
-
           <el-tab-pane label="运算公式" name="formula" class="compact-tab-pane">
             <div class="formula-container">
               <div class="formula-tip-container">
@@ -327,65 +325,21 @@
               </div>
             </div>
           </el-tab-pane>
-
-          <el-tab-pane label="现货产品" name="productSpec" class="compact-tab-pane">
-            <el-row :gutter="10" class="mb8">
-              <el-col :span="1.5">
-                <el-button type="primary" icon="el-icon-plus" size="mini" @click="handleAddProductSpec">添加</el-button>
-              </el-col>
-              <el-col :span="1.5">
-                <el-button type="danger" icon="el-icon-delete" size="mini" @click="handleDeleteProductSpec">删除
-                </el-button>
-              </el-col>
-            </el-row>
-            <!-- 卡片式布局替代表格 -->
-            <div class="product-spec-cards-container">
-              <template v-if="productSpecList.length > 0">
-                <el-card v-for="(item, index) in productSpecList" :key="index" class="product-spec-card" shadow="hover">
-                  <div slot="header" class="product-spec-card-header">
-                    <div class="product-card-header-left">
-                      <el-checkbox :value="checkedProductSpec.includes(index+1)"
-                                   @change="(val) => handleSingleProductSpecSelect(val, index+1)"></el-checkbox>
-                      <span class="header-name-label">规格:</span>
-                      <el-input
-                        v-model="item.name"
-                        placeholder="请输入名称"
-                        size="mini"
-                        class="header-name-input"></el-input>
-                    </div>
-                    <el-button
-                      type="danger"
-                      icon="el-icon-delete"
-                      circle
-                      size="mini"
-                      @click="handleDeleteSingleProductSpec(index)"></el-button>
-                  </div>
-
-                  <!-- 产品信息表单 -->
-                  <el-form label-width="120px" size="small" class="product-spec-form">
-                    <el-row :gutter="5">
-                      <!-- 规格参数使用栅格布局 -->
-                      <template v-for="(model, modelIndex) in specModalData.params">
-                        <el-col :span="12" :key="modelIndex">
-                          <el-form-item v-tabskip>
-                            <template slot="label">
-                              <el-tooltip :content="model" placement="top" :disabled="model.length < 8">
-                                <span>{{ model }}</span>
-                              </el-tooltip>
-                            </template>
-                            <el-input v-model="item.settleList[model]" placeholder="请输入参数"></el-input>
-                          </el-form-item>
-                        </el-col>
-                      </template>
-                    </el-row>
-                  </el-form>
-                </el-card>
-              </template>
-
-              <!-- 空状态 -->
-              <div v-if="productSpecList.length === 0" class="empty-placeholder">
-                <el-empty description="暂无现货产品，请点击添加按钮开始创建"></el-empty>
-              </div>
+          <el-tab-pane label="现货产品" name="productSpec">
+            <div class="container-block">
+              <spec-list
+                :product="form"
+                :specs="productSpecList"
+                :editable="true"
+                :can-add="true"
+                :can-delete="true"
+                :selectable="false"
+                :auto-calculate="false"
+                :show-quantity="false"
+                :show-total="false"
+                :show-remark="false"
+                ref="specList">
+              </spec-list>
             </div>
           </el-tab-pane>
         </el-tabs>
@@ -401,11 +355,18 @@
 <script>
 import {addProduct, delProduct, getProduct, listProduct, updateProduct} from "@/api/doc/product";
 import draggable from 'vuedraggable';
+// 导入组件和服务
+import { SpecList, SpecCard, SpecParamForm } from "@/components/ProductSpec";
+import { loadProductDetail, saveProduct, getProductList, removeProduct } from "@/api/services/productService";
+import * as productFormulaUtils from "@/utils/product/productFormulaUtils";
 
 export default {
   name: "Product",
   components: {
-    draggable
+    draggable,
+    SpecList,
+    SpecCard,
+    SpecParamForm
   },
   props: {
     // 数量限制
@@ -704,36 +665,10 @@ export default {
 
     /** 查询产品列表 */
     getList() {
-      // 先不设置loading，使用防抖后再显示loading状态
-      listProduct(this.queryParams).then(response => {
-        for (let i = 0; i < response.rows.length; i++) {
-          try {
-            // 解析规格模板数据
-            const specModalJson = response.rows[i].specModal;
-            if (specModalJson) {
-              const specModalData = JSON.parse(specModalJson);
-
-              // 兼容旧数据格式（数组）和新数据格式（对象）
-              if (Array.isArray(specModalData)) {
-                response.rows[i].specModal = specModalData;
-              } else if (specModalData && typeof specModalData === 'object' && specModalData.params) {
-                response.rows[i].specModal = specModalData.params;
-              } else {
-                response.rows[i].specModal = [];
-              }
-            } else {
-              response.rows[i].specModal = [];
-            }
-          } catch (e) {
-            // 如果解析失败，初始化为空数组
-            console.warn('解析规格模板失败', e);
-            response.rows[i].specModal = [];
-          }
-        }
+      this.loading = true;
+      getProductList(this.queryParams).then(response => {
         this.productList = response.rows;
         this.total = response.total;
-        this.loading = false;
-      }).catch(() => {
         this.loading = false;
       });
     },
@@ -766,139 +701,97 @@ export default {
     /** 修改按钮操作 */
     handleUpdate(row) {
       this.reset();
-      const id = row.id || this.ids
-      getProduct(id).then(response => {
-        this.parseSpecModalData(response.data.specModal);
-        this.form = response.data;
-        // 解析运算公式JSON
-        this.parseFormulaJson(response.data.operationFormula);
-
-        for (let i = 0; i < response.data.productSpecList.length; i++) {
-          let settle = response.data.productSpecList[i].settle;
-          if (settle === undefined || settle === null || settle === '') {
-            response.data.productSpecList[i].settleList = {};
-            // 使用 specModalData.params 替代旧的 specModals
-            for (let j = 0; j < this.specModalData.params.length; j++) {
-              response.data.productSpecList[i].settleList[this.specModalData.params[j]] = "";
+      const productId = row.id || this.ids;
+      this.loading = true; // 添加加载状态
+      
+      loadProductDetail(productId).then(productData => {
+        // 设置基础表单数据
+        this.form = productData;
+        
+        // 设置产品规格列表
+        this.productSpecList = productData.productSpecList || [];
+        
+        // 设置规格模板数据
+        if (productData.specModal) {
+          // 确保specModalData是正确的格式
+          if (typeof productData.specModal === 'string') {
+            try {
+              this.specModalData = JSON.parse(productData.specModal);
+            } catch (e) {
+              console.error('解析规格模板失败，使用默认空值:', e);
+              this.specModalData = { params: [] };
             }
           } else {
-            this.$set(response.data.productSpecList[i], 'settleList', JSON.parse(settle))
+            this.specModalData = productData.specModal;
           }
+          
+          // 确保params字段存在
+          if (!this.specModalData.params) {
+            this.specModalData.params = [];
+          }
+        } else {
+          this.specModalData = { params: [] };
         }
-        this.productSpecList = response.data.productSpecList;
+        
+        // 设置公式列表
+        if (productData.operationFormula) {
+          // 确保formulaList是数组格式
+          if (typeof productData.operationFormula === 'string') {
+            try {
+              this.formulaList = JSON.parse(productData.operationFormula);
+              if (!Array.isArray(this.formulaList)) {
+                // 兼容旧格式，将其转换为数组格式
+                this.formulaList = [{
+                  name: '',
+                  expression: productData.operationFormula,
+                  description: ''
+                }];
+              }
+            } catch (e) {
+              console.error('解析操作公式失败，使用默认格式:', e);
+              this.formulaList = [{
+                name: '',
+                expression: productData.operationFormula || '',
+                description: ''
+              }];
+            }
+          } else if (Array.isArray(productData.operationFormula)) {
+            this.formulaList = productData.operationFormula;
+          } else {
+            this.formulaList = [];
+          }
+        } else {
+          this.formulaList = [];
+        }
+        
+        // 打开对话框
         this.open = true;
         this.title = "修改产品";
+        this.activeTab = 'specModal';
+        this.loading = false; // 关闭加载状态
+      }).catch(err => {
+        console.error('加载产品详情失败:', err);
+        this.loading = false; // 确保错误时也关闭加载状态
+        this.$message.error('加载产品详情失败，请重试');
       });
     },
 
     /** 提交按钮 */
     submitForm() {
       this.$refs["form"].validate(valid => {
-        if (!valid) return;
-
-        // 验证价格字段是否已设置
-        if (this.specModalData.params.length > 0 && !this.specModalData.priceField) {
-          this.$modal.msgError("请选择价格字段");
-          return;
-        }
-
-        // 验证重量字段是否已设置（如果参数列表不为空）
-        if (this.specModalData.params.length > 0 && !this.specModalData.weightField) {
-          this.$modal.msgWarning("未选择重量字段，某些功能可能无法正常使用");
-        }
-
-        // 验证体积字段是否已设置（如果参数列表不为空）
-        if (this.specModalData.params.length > 0 && !this.specModalData.volumeField) {
-          this.$modal.msgWarning("未选择体积字段，某些功能可能无法正常使用");
-        }
-
-        // 验证每个公式都必须有结果参数和公式内容
-        let formulaValid = true;
-        let errorMsg = '';
-
-        if (this.formulaList.length === 0) {
-          this.$modal.msgError("请至少添加一个运算公式");
-          return;
-        }
-
-        for (let i = 0; i < this.formulaList.length; i++) {
-          const formula = this.formulaList[i];
-          if (!formula.name) {
-            formulaValid = false;
-            errorMsg = `公式 ${i + 1} 的结果参数不能为空`;
-            break;
-          }
-          if (!formula.expression) {
-            formulaValid = false;
-            errorMsg = `公式 ${i + 1} 的公式内容不能为空`;
-            break;
-          }
-        }
-
-        if (!formulaValid) {
-          this.$modal.msgError(errorMsg);
-          return;
-        }
-
-        // 替换规格模板参数中的中文符号为英文符号
-        if (this.specModalData.params && this.specModalData.params.length > 0) {
-          for (let i = 0; i < this.specModalData.params.length; i++) {
-            // 创建一个临时对象来使用 replaceChinaSymbols 方法
-            const tempObj = {value: this.specModalData.params[i]};
-            this.replaceChinaSymbols(tempObj, 'value');
-            this.specModalData.params[i] = tempObj.value;
-          }
-
-          // 处理价格字段
-          if (this.specModalData.priceField) {
-            const tempPriceObj = {value: this.specModalData.priceField};
-            this.replaceChinaSymbols(tempPriceObj, 'value');
-            this.specModalData.priceField = tempPriceObj.value;
-          }
-
-          // 处理重量字段
-          if (this.specModalData.weightField) {
-            const tempWeightObj = {value: this.specModalData.weightField};
-            this.replaceChinaSymbols(tempWeightObj, 'value');
-            this.specModalData.weightField = tempWeightObj.value;
-          }
-
-          // 处理体积字段
-          if (this.specModalData.volumeField) {
-            const tempVolumeObj = {value: this.specModalData.volumeField};
-            this.replaceChinaSymbols(tempVolumeObj, 'value');
-            this.specModalData.volumeField = tempVolumeObj.value;
-          }
-        }
-
-        // 替换所有公式中的中文符号为英文符号
-        this.replaceAllChinaSymbols();
-
-        // 将规格模板数据转为JSON保存
-        this.form.specModal = JSON.stringify(this.specModalData);
-
-        // 生成JSON格式的运算公式
-        this.form.operationFormula = this.getFormulaJson();
-
-        for (let i = 0; i < this.productSpecList.length; i++) {
-          this.productSpecList[i].productName = this.form.name;
-          this.productSpecList[i].settle = JSON.stringify(this.productSpecList[i].settleList);
-        }
         if (valid) {
-          this.form.productSpecList = this.productSpecList;
-          if (this.form.id != null) {
-            updateProduct(this.form).then(response => {
-              this.$modal.msgSuccess("修改成功");
-              this.open = false;
-              this.getList();
-            });
-          } else {
-            addProduct(this.form).then(response => {
-              this.$modal.msgSuccess("新增成功");
-              this.open = false;
-              this.getList();
-            });
-          }
+          // 将规格模板数据转为JSON字符串
+          this.form.specModal = JSON.stringify(this.specModalData);
+          
+          // 将公式列表转为JSON字符串
+          this.form.operationFormula = JSON.stringify(this.formulaList);
+          
+          // 使用服务保存产品
+          saveProduct(this.form).then(response => {
+            this.$modal.msgSuccess("操作成功");
+            this.open = false;
+            this.getList();
+          });
         }
       });
     },
@@ -1239,16 +1132,34 @@ export default {
     },
     // 切换标签页
     handleTabChange(tab) {
-      console.log('切换到标签页:', tab);
-      // 如果切换到现货产品标签页并且是新增表单，自动检查是否需要添加一行
-      if (tab === 'productSpec' && this.productSpecList.length === 0) {
-        this.handleAddProductSpec();
-      }
-
-      // 如果切换到规格模板标签页，检查是否有公式使用了已被删除的参数
-      if (tab === 'specModal' && this.formulaList.length > 0) {
-        this.checkFormulasForDeletedParams();
-      }
+      const tabName = tab.name || tab;
+      console.time('tabChange-' + tabName);
+      
+      // 使用延迟渲染来优化性能
+      this.$nextTick(() => {
+        // 仅在当前激活的标签页上更新布局
+        if (tabName === 'productSpec') {
+          // 如果是现货产品标签页，更新规格列表布局
+          if (this.$refs.specList) {
+            // 检查updateLayout方法是否存在再调用
+            if (typeof this.$refs.specList.updateLayout === 'function') {
+              this.$refs.specList.updateLayout();
+            } else {
+              console.log('SpecList组件未提供updateLayout方法');
+              // 可以在这里添加备选方案，例如强制更新组件
+              this.$forceUpdate();
+            }
+          }
+        } else if (tabName === 'formula') {
+          // 重置公式编辑器光标位置
+          this.cursorPositions = {};
+        } else if (tabName === 'specModal') {
+          // 如果是规格模板标签页，更新随机颜色
+          this.$forceUpdate();
+        }
+        
+        console.timeEnd('tabChange-' + tabName);
+      });
     },
 
     // 解析公式用于显示
@@ -1428,13 +1339,12 @@ export default {
     /** 删除按钮操作 */
     handleDelete(row) {
       const ids = row.id || this.ids;
-      this.$modal.confirm('是否确认删除产品编号为"' + ids + '"的数据项？').then(function () {
-        return delProduct(ids);
+      this.$modal.confirm('是否确认删除产品编号为"' + ids + '"的数据项？').then(function() {
+        return removeProduct(ids);
       }).then(() => {
         this.getList();
         this.$modal.msgSuccess("删除成功");
-      }).catch(() => {
-      });
+      }).catch(() => {});
     },
     /** 产品规格序号 */
     rowProductSpecIndex({row, rowIndex}) {
@@ -1521,6 +1431,91 @@ export default {
       inputElements.forEach(input => {
         input.removeAttribute('tabindex');
       });
+    },
+    handleSpecParamChange(changedParams) {
+      // 这里可以添加处理规格参数变化的逻辑
+      console.log('规格参数变化:', changedParams);
+    },
+    parseSpecModalForDisplay(specModal) {
+      if (!specModal) return [];
+      
+      try {
+        // 如果是字符串，尝试解析为JSON
+        if (typeof specModal === 'string') {
+          try {
+            const parsed = JSON.parse(specModal);
+            
+            // 检查解析结果是否是对象（新格式）
+            if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+              // 处理包含params字段的对象
+              if (parsed.params && Array.isArray(parsed.params)) {
+                return parsed.params;
+              } 
+              // 处理所有键值对的对象（可能是老格式）
+              else {
+                const fields = [];
+                for (const key in parsed) {
+                  if (parsed.hasOwnProperty(key) && 
+                      key !== 'priceField' && 
+                      key !== 'weightField' && 
+                      key !== 'volumeField' && 
+                      typeof parsed[key] === 'string') {
+                    fields.push(parsed[key]);
+                  } else if (typeof parsed[key] === 'object' && parsed[key].field) {
+                    fields.push(parsed[key].field);
+                  }
+                }
+                return fields;
+              }
+            } 
+            // 检查解析结果是否是数组（旧格式）
+            else if (Array.isArray(parsed)) {
+              return parsed;
+            }
+          } catch (error) {
+            console.warn('JSON解析失败，尝试使用其他方式解析规格模板:', error);
+            // 非JSON字符串，尝试按逗号分隔解析
+            if (specModal.includes(',')) {
+              return specModal.split(',').map(item => item.trim());
+            }
+            // 单个字段
+            return [specModal];
+          }
+        } 
+        // 如果已经是对象（新格式）
+        else if (typeof specModal === 'object' && !Array.isArray(specModal)) {
+          // 处理包含params字段的对象
+          if (specModal.params && Array.isArray(specModal.params)) {
+            return specModal.params;
+          } 
+          // 处理所有键值对的对象
+          else {
+            const fields = [];
+            for (const key in specModal) {
+              if (specModal.hasOwnProperty(key) && 
+                  key !== 'priceField' && 
+                  key !== 'weightField' && 
+                  key !== 'volumeField') {
+                if (typeof specModal[key] === 'string') {
+                  fields.push(specModal[key]);
+                } else if (typeof specModal[key] === 'object' && specModal[key].field) {
+                  fields.push(specModal[key].field);
+                }
+              }
+            }
+            return fields;
+          }
+        }
+        // 如果已经是数组（旧格式）
+        else if (Array.isArray(specModal)) {
+          return specModal;
+        }
+      } catch (e) {
+        console.error('解析规格模板失败:', e);
+      }
+      
+      // 默认返回空数组
+      return [];
     },
   }
 }
@@ -2197,6 +2192,18 @@ export default {
 .product-spec-form .el-input__inner:focus {
   border-color: #409EFF;
   box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.2);
+}
+
+.spec-header-title {
+  font-size: 18px;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+.spec-footer-summary {
+  font-size: 14px;
+  color: #606266;
+  margin-top: 10px;
 }
 </style>
 
