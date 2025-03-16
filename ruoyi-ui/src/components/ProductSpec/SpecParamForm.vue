@@ -45,7 +45,7 @@
               <el-input 
                 v-model="spec.count" 
                 placeholder="请输入数量" 
-                :disabled="isReadOnly"
+                :disabled="isReadOnly && orderType === '现货'"
                 @input="handleCountChange"
                 type="number"
                 step="1"
@@ -149,6 +149,11 @@ export default {
     showRemark: {
       type: Boolean,
       default: true
+    },
+    // 订单类型
+    orderType: {
+      type: String,
+      default: '现货'
     }
   },
   data() {

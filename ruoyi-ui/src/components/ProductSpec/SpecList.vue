@@ -381,11 +381,9 @@ export default {
 
 <style scoped>
 .spec-list {
-  margin-bottom: 20px;
 }
 
 .spec-list-actions {
-  margin-bottom: 15px;
 }
 
 .spec-cards-container {

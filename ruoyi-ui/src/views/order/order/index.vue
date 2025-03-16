@@ -68,6 +68,16 @@
       :table-layout="'fixed'">
       <el-table-column type="selection" width="45" align="center" />
       <el-table-column label="编号" align="center" prop="id" width="60" />
+      <el-table-column label="订单类型" align="center" prop="type" min-width="80" show-overflow-tooltip>
+        <template slot-scope="scope">
+          <el-tag 
+            :type="getOrderTypeType(scope.row.type)" 
+            size="mini"
+            effect="plain">
+            {{ getOrderTypeLabel(scope.row.type) }}
+          </el-tag>
+        </template>
+      </el-table-column>
       <el-table-column label="单号" align="center" prop="code" min-width="160" show-overflow-tooltip />
       <el-table-column label="客户" align="center" prop="customerName" min-width="120" show-overflow-tooltip />
       <el-table-column label="电话" align="center" prop="phone" min-width="120" show-overflow-tooltip />
@@ -75,7 +85,6 @@
       <el-table-column label="下单人" align="center" prop="orderPeople" min-width="100" show-overflow-tooltip />
       <el-table-column label="下单日期" align="center" prop="orderDate" min-width="100" show-overflow-tooltip />
       <el-table-column label="出货日期" align="center" prop="deliveryDate" min-width="100" show-overflow-tooltip />
-      <el-table-column label="安装日期" align="center" prop="installDate" min-width="100" show-overflow-tooltip />
       <el-table-column label="出货方式" align="center" prop="deliveryMethod" min-width="100" show-overflow-tooltip>
         <template slot-scope="scope">
           <el-tag 
@@ -89,11 +98,6 @@
       <el-table-column label="总金额" align="center" prop="totalAmount" min-width="90" show-overflow-tooltip class-name="el-table-column--money">
         <template slot-scope="scope">
           {{ scope.row.totalAmount | numberFormat }}
-        </template>
-      </el-table-column>
-      <el-table-column label="额外费用" align="center" prop="extraFee" min-width="90" show-overflow-tooltip class-name="el-table-column--money">
-        <template slot-scope="scope">
-          {{ scope.row.extraFee | numberFormat }}
         </template>
       </el-table-column>
       <el-table-column label="利润" align="center" prop="profit" min-width="90" show-overflow-tooltip class-name="el-table-column--money">
@@ -170,7 +174,6 @@
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
-        <el-button v-if="form.type === '定制'" type="info" @click="showFormulaGraph">查看公式依赖</el-button>
       </div>
     </el-dialog>
   </div>
@@ -211,7 +214,7 @@ export default {
       type: String,
       default: null
     }
-  },
+    },
   
   dicts: ['cw_order_delivery_method'],
   
@@ -290,9 +293,9 @@ export default {
       // 如果已经在请求中，则不重复请求
       if (this.loading) {
         console.log('数据加载中，请稍候...');
-        return;
-      }
-      
+          return;
+        }
+
       this.loading = true;
       
       try {
@@ -314,14 +317,14 @@ export default {
         
         // 调用API获取数据
         getOrderList(params).then(response => {
-          this.orderList = response.rows;
-          this.total = response.total;
-          this.loading = false;
+        this.orderList = response.rows;
+        this.total = response.total;
+        this.loading = false;
         }).catch(error => {
           console.error('获取订单列表失败:', error);
           this.$message.error('获取数据失败，请重试');
           this.loading = false;
-        });
+      });
       } catch (error) {
         console.error('查询过程发生错误:', error);
         this.$message.error('发生未知错误，请刷新页面重试');
@@ -345,11 +348,11 @@ export default {
             if (this.form.orderProductList) {
               // 直接使用后端返回的处理好的产品列表
               this.orderProductList = this.form.orderProductList;
-              resolve();
+                resolve();
             } else if (this.form.orderProducts) {
               // 向下兼容，使用旧的字段名
               this.orderProductList = this.form.orderProducts;
-              resolve();
+                resolve();
             } else {
               resolve();
             }
@@ -373,6 +376,9 @@ export default {
     
     // 表单重置
     reset() {
+      // 先重置orderProductList，避免与form重置交叉影响
+      this.orderProductList = [];
+      
       this.form = {
         id: null,
         code: '',
@@ -395,15 +401,17 @@ export default {
         profit: 0,
         weight: 0,
         volume: 0,
+        shelvesType: null,
+        paymentCertificate: null,
         remark: null,
-        status: this.status,
-        orderType: this.orderType,
+        refund: null,
+        status: null,
         createBy: null,
         createTime: null,
         updateBy: null,
         updateTime: null
       };
-      this.orderProductList = [];
+      
       this.resetForm('form');
     },
     
@@ -458,8 +466,26 @@ export default {
       this.loading = true;
       const orderId = row.id || this.ids;
       loadOrderDetail(orderId).then(response => {
-        // 设置表单数据
-        this.form = response;
+        // 设置表单数据（不含产品列表）
+        const { orderProductList, ...formData } = response;
+        this.form = formData;
+        
+        // 单独处理订单产品列表，避免重复更新
+        console.log('接口返回的orderProductList:', response.orderProductList);
+        if (response.orderProductList && Array.isArray(response.orderProductList)) {
+          // 创建一个全新的数组引用，避免Vue响应式系统追踪中间状态
+          const processedList = response.orderProductList.map(item => ({ ...item }));
+          
+          // 一次性设置产品列表
+          this.$nextTick(() => {
+            this.orderProductList = processedList;
+            console.log('设置orderProductList完成, 长度:', this.orderProductList.length);
+          });
+        } else {
+          console.warn('接口返回的orderProductList无效:', response.orderProductList);
+          this.orderProductList = [];
+        }
+        
         // 打开对话框
         this.open = true;
         this.title = '修改订单';
@@ -480,9 +506,9 @@ export default {
         // 调用接口保存订单
         saveOrder(form).then(response => {
           this.$modal.msgSuccess('操作成功');
-          this.open = false;
-          this.getList();
-        });
+              this.open = false;
+              this.getList();
+            });
       }).catch(error => {
         console.error('表单验证失败:', error);
       });
@@ -534,7 +560,7 @@ export default {
       if (this.$refs.productManagement && this.orderProductList.length > 0) {
         const product = this.orderProductList[0];
         this.$refs.productManagement.showFormulaGraph('', product);
-      } else {
+        } else {
         this.$message.warning('没有可用的产品数据来显示公式依赖图');
       }
     },
@@ -560,6 +586,25 @@ export default {
       return deliveryMethod || '未知';
     },
 
+    /** 获取订单类型标签类型 */
+    getOrderTypeType(type) {
+      // 根据订单类型返回不同的标签类型
+      switch (type) {
+        case '定制':
+          return 'primary';
+        case '现货':
+          return 'success';
+        default:
+          return 'info'; // 默认为info类型
+      }
+    },
+
+    /** 获取订单类型标签文本 */
+    getOrderTypeLabel(type) {
+      // 直接返回类型文本，如果为空则显示未知
+      return type || '未知';
+    },
+
     /** 处理刷新按钮点击事件 */
     handleRefresh() {
       // 如果已经在刷新中，直接返回
@@ -567,7 +612,7 @@ export default {
         console.log('刷新操作已在进行中，请稍候...');
         return;
       }
-      
+
       // 设置锁定状态
       this.refreshLock = true;
       console.log('执行刷新操作');
@@ -587,7 +632,7 @@ export default {
 
 <style scoped>
 .order-editor-form {
-  padding: 10px;
+  padding: 10px 10px 0px 10px;
 }
 
 /* 表格布局优化 */
@@ -659,5 +704,13 @@ export default {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.product-management {
+  margin-bottom: 5px !important;
+}
+
+.dialog-footer {
+  margin-top: 0;
 }
 </style>

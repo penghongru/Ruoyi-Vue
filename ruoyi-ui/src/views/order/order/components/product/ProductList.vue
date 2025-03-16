@@ -1,5 +1,6 @@
 <template>
   <div class="product-list">
+    <el-divider>产品信息</el-divider>
     <!-- 工具栏 -->
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5" v-if="orderType === '定制'">
@@ -26,7 +27,6 @@
         :product="product"
         :index="productIndex"
         :order-type="orderType"
-        :active-names.sync="activeSpecs"
         @remove-product="removeProduct"
         @add-spec="$emit('add-spec', $event)"
         @delete-spec="$emit('delete-spec', $event)"
@@ -69,8 +69,7 @@ export default {
   
   data() {
     return {
-      productList: this.value,
-      activeSpecs: []
+      productList: this.value
     };
   },
   
@@ -111,17 +110,6 @@ export default {
         type: 'warning'
       }).then(() => {
         this.productList.splice(productIndex, 1);
-        // 从activeSpecs中移除该产品的折叠面板
-        this.activeSpecs = this.activeSpecs.filter(name => name !== 'spec-' + productIndex);
-        // 重新调整后续产品的折叠面板索引
-        this.activeSpecs = this.activeSpecs.map(name => {
-          const parts = name.split('-');
-          const index = parseInt(parts[1]);
-          if (index > productIndex) {
-            return 'spec-' + (index - 1);
-          }
-          return name;
-        });
         this.$emit('product-removed', productIndex);
       }).catch(() => {});
     },
@@ -141,13 +129,11 @@ export default {
 
 <style scoped>
 .product-list {
-  margin-bottom: 20px;
 }
 
 .product-cards-container {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  margin-top: 20px;
+  gap: 10px;
 }
 </style> 

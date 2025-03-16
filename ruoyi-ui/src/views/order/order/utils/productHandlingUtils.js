@@ -2,98 +2,97 @@
  * 产品处理工具函数
  * 负责产品初始化和规格处理
  */
-import { getProduct } from '@/api/doc/product';
+import { getProductInfo } from '@/api/doc/product';
 
 /**
  * 获取产品规格模板
  * @param {Number} productId 产品ID
- * @returns {Promise} 产品信息Promise
+ * @returns {Promise<Object>} 产品信息对象
  */
 export function fetchProductSpecTemplate(productId) {
   return new Promise((resolve, reject) => {
-    getProduct(productId).then(response => {
-      if (response.code === 200) {
+    if (!productId) {
+      console.error('获取产品规格模板失败：产品ID为空');
+      reject(new Error('产品ID不能为空'));
+      return;
+    }
+    
+    console.log('正在获取产品规格模板:', productId);
+    getProductInfo(productId).then(response => {
+      if (response.data) {
+        console.log('成功获取产品信息:', response.data.productName);
         resolve(response.data);
       } else {
-        console.error('获取产品规格模板失败:', response.msg);
-        reject(new Error(response.msg));
+        console.error('获取产品信息结果为空');
+        reject(new Error('获取产品信息失败，无数据返回'));
       }
     }).catch(error => {
-      console.error('获取产品规格模板失败:', error);
+      console.error('获取产品规格模板API调用失败:', error);
       reject(error);
     });
   });
 }
 
 /**
- * 初始化产品规格模态框
+ * 初始化产品规格模板
  * @param {Object} product 产品对象
- * @param {Object} productInfo 产品信息
+ * @param {Object} productInfo 产品信息对象
  */
 export function initProductSpecModals(product, productInfo) {
+  if (!product || !productInfo) {
+    console.warn('初始化产品规格模板失败：参数不完整');
+    return;
+  }
+  
   try {
-    if (!product.specModals) {
+    console.log('初始化产品规格模板:', productInfo.productName);
+    
+    // 处理规格模板
+    if (productInfo.specModal) {
+      let parsedSpecModal = null;
+      
+      // 如果是字符串，尝试解析
+      if (typeof productInfo.specModal === 'string') {
+        try {
+          parsedSpecModal = JSON.parse(productInfo.specModal);
+        } catch (error) {
+          console.error('解析规格模板失败:', error);
+          parsedSpecModal = null;
+        }
+      } else if (typeof productInfo.specModal === 'object') {
+        // 如果已经是对象，直接使用
+        parsedSpecModal = productInfo.specModal;
+      }
+      
+      // 根据不同格式处理
+      if (parsedSpecModal) {
+        // 检查是否包含params结构
+        if (parsedSpecModal.params) {
+          // 完整结构模板
+          product.specModals = parsedSpecModal.params;
+          product.priceField = parsedSpecModal.priceField || 'price';
+          product.weightField = parsedSpecModal.weightField || 'unitWeight';
+          product.volumeField = parsedSpecModal.volumeField || 'volume';
+        } else if (Array.isArray(parsedSpecModal)) {
+          // 数组格式
+          product.specModals = parsedSpecModal;
+        } else {
+          // 其他格式，视为对象
+          product.specModals = Object.keys(parsedSpecModal);
+        }
+      } else {
+        product.specModals = [];
+      }
+    } else {
+      console.warn('产品没有规格模板数据:', productInfo.productName);
       product.specModals = [];
     }
-
-    // 如果有specModal，解析为数组
-    if (productInfo.specModal) {
-      let specModalData;
-      
-      // 尝试解析specModal
-      if (typeof productInfo.specModal === 'string') {
-        specModalData = JSON.parse(productInfo.specModal);
-      } else {
-        specModalData = productInfo.specModal;
-      }
-
-      // 格式转换：如果是对象，尝试提取字段数组
-      if (specModalData && typeof specModalData === 'object') {
-        if (Array.isArray(specModalData)) {
-          // 已经是数组，直接使用
-          product.specModals = specModalData.map(item => {
-            if (typeof item === 'string') {
-              return item;
-            } else if (typeof item === 'object' && item.field) {
-              return item.field;
-            }
-            return null;
-          }).filter(Boolean);
-        } else if (specModalData.params) {
-          // 参数列表格式
-          product.specModals = specModalData.params;
-        } else {
-          // 尝试提取所有键
-          product.specModals = Object.keys(specModalData);
-        }
-      }
-    }
-
-    // 如果仍然为空，尝试从operationFormula推断
-    if (product.specModals.length === 0 && productInfo.operationFormula) {
-      try {
-        const formulas = JSON.parse(productInfo.operationFormula);
-        if (Array.isArray(formulas)) {
-          // 收集所有公式中的字段
-          const fields = new Set();
-          formulas.forEach(formula => {
-            if (formula.variables) {
-              formula.variables.forEach(variable => fields.add(variable));
-            }
-            if (formula.resultField) {
-              fields.add(formula.resultField);
-            }
-          });
-          product.specModals = Array.from(fields);
-        }
-      } catch (e) {
-        console.error('从公式解析规格模态框失败:', e);
-      }
-    }
-
-    console.log('初始化产品规格模态框完成，字段数:', product.specModals.length);
+    
+    console.log('产品规格模板初始化完成:', 
+              product.specModals ? `${product.specModals.length}个字段` : '无字段');
   } catch (error) {
-    console.error('初始化产品规格模态框失败:', error);
+    console.error('初始化产品规格模板出错:', error);
+    product.specModals = [];
   }
 }
 
@@ -139,42 +138,78 @@ export function createEmptySpec(product) {
 /**
  * 添加规格到产品
  * @param {Object} product 产品对象
- * @returns {Object} 添加的规格对象
+ * @returns {Object} 创建的新规格对象
  */
 export function addSpecToProduct(product) {
-  // 创建新规格
-  const newSpec = createEmptySpec(product);
+  if (!product) return null;
   
-  // 确保产品有规格列表
-  if (!product.specList) {
-    product.specList = [];
+  try {
+    // 确保specList存在
+    if (!product.specList) {
+      product.specList = [];
+    }
+    
+    // 生成新规格名称
+    const newSpecName = product.specList.length > 0
+      ? (product.specList.length + 1).toString()
+      : '1';
+    
+    // 创建新规格对象
+    const newSpec = {
+      productId: product.productId,
+      productName: product.productName,
+      name: newSpecName,
+      count: 1,
+      specModals: product.specModals,
+      settleList: {},
+      totalAmount: 0
+    };
+    
+    // 设置产品配置字段
+    if (product.priceField) {
+      newSpec.priceField = product.priceField;
+    }
+    if (product.weightField) {
+      newSpec.weightField = product.weightField;
+    }
+    if (product.volumeField) {
+      newSpec.volumeField = product.volumeField;
+    }
+    
+    // 如果有公式，添加公式到规格
+    if (product.formula) {
+      newSpec.formula = product.formula;
+    }
+    
+    // 添加到规格列表顶部
+    product.specList.unshift(newSpec);
+    
+    return newSpec;
+  } catch (error) {
+    console.error('添加规格到产品失败:', error);
+    return null;
   }
-  
-  // 添加到规格列表开头
-  product.specList.unshift(newSpec);
-  
-  return newSpec;
 }
 
 /**
- * 从产品中移除规格
+ * 从产品移除规格
  * @param {Object} product 产品对象
- * @param {Object} spec 要移除的规格对象
- * @returns {Boolean} 是否成功移除
+ * @param {Object} spec 规格对象
  */
 export function removeSpecFromProduct(product, spec) {
-  if (!product.specList) {
-    return false;
-  }
+  if (!product || !product.specList || !spec) return;
   
-  const index = product.specList.findIndex(s => s === spec);
-  if (index === -1) {
-    return false;
+  try {
+    const index = product.specList.findIndex(item => item === spec);
+    if (index > -1) {
+      product.specList.splice(index, 1);
+      console.log('规格已从产品移除:', spec.name);
+    } else {
+      console.warn('未找到要移除的规格:', spec.name);
+    }
+  } catch (error) {
+    console.error('从产品移除规格失败:', error);
   }
-  
-  // 移除规格
-  product.specList.splice(index, 1);
-  return true;
 }
 
 /**

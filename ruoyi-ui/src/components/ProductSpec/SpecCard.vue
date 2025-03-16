@@ -48,6 +48,7 @@
       :show-quantity="showQuantity"
       :show-total="showTotal"
       :show-remark="showRemark"
+      :order-type="orderType"
       @param-change="handleParamChange"
       @formulas-calculated="handleFormulasCalculated"
       @count-change="handleCountChange"
@@ -196,6 +197,11 @@ export default {
     showRemark: {
       type: Boolean,
       default: true
+    },
+    // 订单类型
+    orderType: {
+      type: String,
+      default: '现货'
     }
   },
   data() {
@@ -318,7 +324,7 @@ export default {
 
 <style scoped>
 .spec-card {
-  margin-bottom: 10px;
+  margin-bottom: 5px;
 }
 
 .spec-card-header {
@@ -364,12 +370,12 @@ export default {
 }
 
 .spec-details {
-  margin-top: 15px;
-  padding-top: 15px;
+  margin-top: 8px;
+  padding-top: 8px;
   border-top: 1px dashed #dcdfe6;
 }
 
 .spec-card-footer {
-  margin-top: 5px;
+  margin-top: 2px;
 }
 </style> 
