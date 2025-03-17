@@ -173,7 +173,7 @@
           <dict-tag :options="dict.type.cy_order_type" :value="scope.row.type"/>
         </template>
       </el-table-column>
-      <el-table-column label="订单号" align="center" prop="code"/>
+      <el-table-column label="订单号" align="center" prop="code" width="180"/>
       <el-table-column label="客户" align="center" prop="customerName"/>
       <el-table-column label="电话" align="center" prop="phone"/>
       <el-table-column label="地址" align="center" prop="address"/>
@@ -412,27 +412,27 @@
           </el-col>
           <el-col :span="6">
             <el-form-item label="合同总价" prop="totalAmount">
-              <el-input-number v-model="form.totalAmount" placeholder="请输入合同总价"/>
+              <el-input-number @change="reactProfit" v-model="form.totalAmount" placeholder="请输入合同总价"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="运费" prop="transFee">
-              <el-input-number v-model="form.transFee" placeholder="请输入运费"/>
+              <el-input-number @change="reactProfit" v-model="form.transFee" placeholder="请输入运费"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="安装费" prop="installFee">
-              <el-input-number v-model="form.installFee" placeholder="请输入安装费"/>
+              <el-input-number @change="reactProfit" v-model="form.installFee" placeholder="请输入安装费"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="税金" prop="tax">
-              <el-input-number v-model="form.tax" placeholder="请输入税金"/>
+              <el-input-number @change="reactProfit" v-model="form.tax" placeholder="请输入税金"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="其他费用" prop="extraFee">
-              <el-input-number v-model="form.extraFee" placeholder="请输入其他费用"/>
+              <el-input-number @change="reactProfit" v-model="form.extraFee" placeholder="请输入其他费用"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -607,6 +607,14 @@ export default {
     this.getList();
   },
   methods: {
+    reactProfit() {
+      this.form.profit = Number.parseFloat(this.form.totalAmount || 0)
+        - Number.parseFloat(this.form.transFee || 0)
+        - Number.parseFloat(this.form.installFee || 0)
+        - Number.parseFloat(this.form.tax || 0)
+        - Number.parseFloat(this.form.extraFee || 0)
+      console.log(`利润运算: ${this.form.profit} = ${this.form.totalAmount} - ${this.form.transFee} - ${this.form.installFee} - ${this.form.tax} - ${this.form.extraFee}`)
+    },
     startSelectCustomer(data) {
       this.$refs.customerSingleSelect.startSelect(res => {
         data.customerId = res.id;
