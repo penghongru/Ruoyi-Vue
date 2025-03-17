@@ -56,25 +56,26 @@
             <el-tag v-if="formula.isValidated" type="success" size="mini" style="margin-left: 8px;">已验证</el-tag>
             <el-tag v-else type="warning" size="mini" style="margin-left: 8px;">未验证</el-tag>
           </template>
-          <el-form-item label="公式名称">
-            <el-input v-model="formula.name" placeholder="公式名称将自动生成" :disabled="true" />
-          </el-form-item>
           <el-form-item label="公式说明">
             <el-input v-model="formula.desc" placeholder="请输入公式说明" />
           </el-form-item>
           <el-form-item label="运算字段">
-            <el-tag 
-              v-for="param in params" 
-              :key="param.name" 
-              :type="formula.result === param.name ? 'success' : 'info'" 
-              size="small" 
-              effect="plain"
-              class="clickable-tag"
-              @click="selectResultField(param.name, index)"
-            >
-              {{ formatParamDisplay(param) }}
-            </el-tag>
-            <el-tag v-if="params.length === 0" type="info" size="small">暂无参数</el-tag>
+            <div style="display: inline-block; width: 100%;">
+              <div class="operation-tags-wrapper">
+                <el-tag 
+                  v-for="param in params" 
+                  :key="param.name" 
+                  :type="formula.result === param.name ? 'success' : 'info'" 
+                  size="small" 
+                  effect="plain"
+                  class="clickable-tag"
+                  @click="selectResultField(param.name, index)"
+                >
+                  {{ formatParamDisplay(param) }}
+                </el-tag>
+                <el-tag v-if="params.length === 0" type="info" size="small">暂无参数</el-tag>
+              </div>
+            </div>
           </el-form-item>
           <el-form-item label="公式内容">
             <!-- 公式输入区域 -->
@@ -979,5 +980,16 @@ export default {
   font-size: 13px;
   margin-bottom: 5px;
   color: #606266;
+}
+
+.operation-tags-wrapper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 0;
+  padding: 0;
+  margin-top: 0;
+  width: 100%;
+  line-height: normal;
 }
 </style> 

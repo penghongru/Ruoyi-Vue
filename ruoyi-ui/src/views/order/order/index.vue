@@ -313,7 +313,7 @@
           <el-col :span="6">
             <el-form-item label="编码" prop="code">
               <el-input v-model="form.code" placeholder="请输入编码" />
-            </el-form-item>
+              </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="单号" prop="serialNumber">
@@ -361,7 +361,7 @@
                               v-model="form.orderDate"
                               type="date"
                               value-format="yyyy-MM-dd"
-                              placeholder="请选择下单日期">
+                placeholder="请选择下单日期">
               </el-date-picker>
             </el-form-item>
           </el-col>
@@ -371,7 +371,7 @@
                               v-model="form.deliveryDate"
                               type="date"
                               value-format="yyyy-MM-dd"
-                              placeholder="请选择出货日期">
+                placeholder="请选择出货日期">
               </el-date-picker>
             </el-form-item>
           </el-col>
@@ -381,7 +381,7 @@
                               v-model="form.installDate"
                               type="date"
                               value-format="yyyy-MM-dd"
-                              placeholder="请选择安装日期">
+                placeholder="请选择安装日期">
               </el-date-picker>
             </el-form-item>
           </el-col>
@@ -405,36 +405,36 @@
               <el-input v-model="form.tax" placeholder="请输入税金" />
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+                <el-col :span="6">
             <el-form-item label="其他费用" prop="extraFee">
               <el-input v-model="form.extraFee" placeholder="请输入其他费用" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
+                  </el-form-item>
+                </el-col>
+                <el-col :span="6">
             <el-form-item label="利润" prop="profit">
               <el-input v-model="form.profit" placeholder="请输入利润" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
+                  </el-form-item>
+                </el-col>
+                <el-col :span="6">
             <el-form-item label="合同总价" prop="totalAmount">
               <el-input v-model="form.totalAmount" placeholder="请输入合同总价" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
+                  </el-form-item>
+                </el-col>
+                <el-col :span="6">
             <el-form-item label="回单" prop="refund">
               <el-input v-model="form.refund" placeholder="请输入回单" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
+                  </el-form-item>
+                </el-col>
+                <el-col :span="6">
             <el-form-item label="出货方式" prop="deliveryMethod">
               <el-input v-model="form.deliveryMethod" placeholder="请输入出货方式" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
+                  </el-form-item>
+                </el-col>
+                <el-col :span="6">
             <el-form-item label="重量" prop="weight">
               <el-input v-model="form.weight" placeholder="请输入重量" />
-            </el-form-item>
-          </el-col>
+                  </el-form-item>
+                </el-col>
           <el-col :span="6">
             <el-form-item label="体积" prop="volume">
               <el-input v-model="form.volume" placeholder="请输入体积" />
@@ -443,9 +443,9 @@
           <el-col :span="24">
             <el-form-item label="备注">
               <editor v-model="form.remark" :min-height="192"/>
-            </el-form-item>
-          </el-col>
-        </el-row>
+                                  </el-form-item>
+                                </el-col>
+                              </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
