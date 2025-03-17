@@ -216,58 +216,50 @@
               </el-col>
             </el-row>
             
-            <el-table :data="productSpecList" :row-class-name="rowProductSpecIndex" @selection-change="handleProductSpecSelectionChange" ref="productSpec">
-              <el-table-column type="selection" width="50" align="center" />
-              <el-table-column label="序号" align="center" prop="index" width="50"/>
-              <el-table-column label="规格名称" prop="name" width="200">
-                <template slot-scope="scope">
-                  <el-input v-model="scope.row.name" placeholder="请输入规格名称" />
-                </template>
-              </el-table-column>
-              <el-table-column label="参数数据" prop="settle" width="300">
-                <template slot-scope="scope">
-                  <el-button size="mini" @click="editProductParams(scope.$index)">编辑参数</el-button>
-                  <span v-if="scope.row.settle" style="margin-left: 10px;">已设置</span>
-                  <span v-else style="margin-left: 10px; color: #F56C6C;">未设置</span>
-                </template>
-              </el-table-column>
-              <el-table-column label="状态" prop="status" width="150">
-                <template slot-scope="scope">
-                  <el-select v-model="scope.row.status" placeholder="请选择状态" style="width: 100%;">
-                    <el-option label="正常" value="正常" />
-                    <el-option label="禁用" value="禁用" />
-                  </el-select>
-                </template>
-              </el-table-column>
-              <el-table-column label="备注" prop="remark" width="200">
-                <template slot-scope="scope">
-                  <el-input v-model="scope.row.remark" placeholder="请输入备注" />
-                </template>
-              </el-table-column>
-            </el-table>
+            <!-- 卡片式现货产品列表 -->
+            <el-row :gutter="20">
+              <el-col :span="8" v-for="(productSpec, index) in productSpecList" :key="index" style="margin-bottom: 20px;">
+                <el-card shadow="hover" :class="{'product-card-selected': checkedProductSpec.includes(productSpec.index)}" @click.native="toggleProductSpecSelection(productSpec)">
+                  <i class="el-icon-close product-delete-icon" @click.stop="deleteProductSpec(index)"></i>
+                  <div slot="header" class="clearfix">
+                    <el-input v-model="productSpec.name" placeholder="请输入规格名称" style="width: calc(100% - 200px);" />
+                    <el-select v-model="productSpec.status" placeholder="状态" size="mini" style="width: 80px; float: right;margin-right: 90px;">
+                      <el-option label="正常" value="正常" />
+                      <el-option label="禁用" value="禁用" />
+                    </el-select>
+                  </div>
+                  
+                  <!-- 规格参数输入区域 -->
+                  <div class="param-input-list" v-if="specModalObj && specModalObj.params && specModalObj.params.length > 0">
+                    <div class="param-input-item" v-for="param in specModalObj.params" :key="param.name">
+                      <div class="param-label">
+                        <span>{{ param.name }}</span>
+                        <span class="param-unit" v-if="param.unit">({{ param.unit }})</span>
+                      </div>
+                      <el-input-number
+                        :value="getParamValue(productSpec, param.name)"
+                        :placeholder="'请输入' + param.name"
+                        :precision="2"
+                        :step="1"
+                        :controls-position="'right'"
+                        style="width: 100%;"
+                        @change="updateParamValue(productSpec, param.name, $event)"
+                      />
+                    </div>
+                  </div>
+                  
+                  <div class="product-card-footer">
+                    <el-input v-model="productSpec.remark" type="textarea" placeholder="请输入备注" :rows="2" />
+                  </div>
+                </el-card>
+              </el-col>
+            </el-row>
           </el-tab-pane>
         </el-tabs>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
-      </div>
-    </el-dialog>
-    
-    <!-- 现货产品参数设置对话框 -->
-    <el-dialog title="设置现货产品参数" :visible.sync="paramsDialogVisible" width="600px" append-to-body>
-      <el-form label-width="120px">
-        <el-form-item 
-          v-for="param in specModalObj.params" 
-          :key="param.name" 
-          :label="param.name + (param.unit ? '(' + param.unit + ')' : '')"
-        >
-          <el-input v-model="currentProductParams[param.name]" :placeholder="'请输入' + param.name" />
-        </el-form-item>
-      </el-form>
-      <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="saveProductParams">确 定</el-button>
-        <el-button @click="paramsDialogVisible = false">取 消</el-button>
       </div>
     </el-dialog>
     
@@ -675,6 +667,7 @@ export default {
     /** 添加现货产品 */
     handleAddProductSpec() {
       const obj = {
+        index: this.productSpecList.length + 1,
         productId: this.form.id,
         productName: this.form.name,
         name: "",
@@ -698,9 +691,12 @@ export default {
       }
     },
     
-    /** 现货产品多选框选中数据 */
-    handleProductSpecSelectionChange(selection) {
-      this.checkedProductSpec = selection.map(item => item.index)
+    /** 删除单个现货产品 */
+    deleteProductSpec(index) {
+      this.$modal.confirm('确认删除该现货产品吗？').then(() => {
+        this.productSpecList.splice(index, 1);
+        this.$message.success('删除成功');
+      }).catch(() => {});
     },
     
     /** 编辑现货产品参数 */
@@ -782,6 +778,54 @@ export default {
       this.download('doc/product/export', {
         ...this.queryParams
       }, `product_${new Date().getTime()}.xlsx`)
+    },
+    
+    /**
+     * 获取参数值
+     */
+    getParamValue(row, paramName) {
+      // 如果还没有参数数据，初始化一个空对象
+      if (!row.settleObj) {
+        // 尝试解析已存在的JSON字符串
+        if (row.settle) {
+          row.settleObj = this.parseJsonSafely(row.settle, {});
+        } else {
+          row.settleObj = {};
+        }
+      }
+      
+      // 返回参数值，如果不存在返回0
+      return row.settleObj[paramName] !== undefined ? row.settleObj[paramName] : 0;
+    },
+    
+    /**
+     * 更新参数值
+     */
+    updateParamValue(row, paramName, value) {
+      // 确保settleObj已初始化
+      if (!row.settleObj) {
+        row.settleObj = {};
+      }
+      
+      // 更新参数值
+      row.settleObj[paramName] = value;
+      
+      // 更新JSON字符串
+      row.settle = JSON.stringify(row.settleObj);
+    },
+    
+    /**
+     * 切换现货产品选择状态
+     */
+    toggleProductSpecSelection(productSpec) {
+      const index = this.checkedProductSpec.indexOf(productSpec.index);
+      if (index > -1) {
+        // 如果已选中，则取消选中
+        this.checkedProductSpec.splice(index, 1);
+      } else {
+        // 如果未选中，则选中
+        this.checkedProductSpec.push(productSpec.index);
+      }
     }
   }
 };
@@ -849,5 +893,63 @@ export default {
 
 .param-edit-icon:hover {
   color: #409EFF;
+}
+
+/* 现货产品卡片样式 */
+.product-card-selected {
+  border: 2px solid #409EFF;
+}
+
+.product-delete-icon {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  font-size: 16px;
+  color: #F56C6C;
+  cursor: pointer;
+  z-index: 100;
+  width: 20px;
+  height: 20px;
+  line-height: 20px;
+  text-align: center;
+  border-radius: 50%;
+}
+
+.product-delete-icon:hover {
+  background-color: #F56C6C;
+  color: #fff;
+}
+
+.param-input-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.param-input-item {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 5px;
+}
+
+.param-label {
+  font-size: 13px;
+  color: #606266;
+  margin-bottom: 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.param-unit {
+  color: #909399;
+  margin-left: 2px;
+}
+
+.product-card-footer {
+  margin-top: 15px;
+  border-top: 1px solid #EBEEF5;
+  padding-top: 15px;
 }
 </style>

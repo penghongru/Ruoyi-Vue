@@ -1,184 +1,217 @@
 <template>
   <div class="operation-formula">
-    <el-alert
-      title="运算公式用于设置规格参数间的计算关系"
-      type="info"
-      description="可以添加多个公式，实现参数间的自动计算功能"
-      show-icon
-      :closable="false"
-      style="margin-bottom: 20px;"
-    ></el-alert>
-    
-    <el-row style="margin-bottom: 10px;">
-      <el-button type="primary" size="mini" @click="handleAddFormula">添加运算公式</el-button>
-    </el-row>
-    
-    <el-collapse accordion v-model="activeFormulaName">
-      <el-collapse-item 
-        v-for="(formula, index) in formulas" 
-        :key="index" 
-        :name="index.toString()"
-      >
-        <template slot="title">
-          <span>{{ formula.name || '未命名公式' }}</span>
-          <el-tag v-if="formula.isValidated" type="success" size="mini" style="margin-left: 8px;">已验证</el-tag>
-          <el-tag v-else type="warning" size="mini" style="margin-left: 8px;">未验证</el-tag>
-        </template>
-        <el-form-item label="公式名称">
-          <el-input v-model="formula.name" placeholder="公式名称将自动生成" :disabled="true" />
-        </el-form-item>
-        <el-form-item label="公式说明">
-          <el-input v-model="formula.desc" placeholder="请输入公式说明" />
-        </el-form-item>
-        <el-form-item label="运算字段">
-          <el-select 
-            v-model="formula.result" 
-            placeholder="请选择结果字段"
-            @change="handleResultFieldChange(index)"
-          >
-            <el-option
-              v-for="param in params"
-              :key="param.name"
-              :label="formatParamDisplay(param)"
-              :value="param.name"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="公式内容">
-          <!-- 公式输入区域 -->
-          <el-input 
-            type="textarea" 
-            v-model="formula.formal" 
-            placeholder="请输入公式表达式，例如：length * width" 
-            :rows="3"
-            style="width: 100%;"
-            ref="formulaInput"
+    <!-- 现货产品模式：直接展示所有参数输入 -->
+    <div v-if="isSpotProduct" class="spot-product-params">
+      <el-alert
+        title="现货产品参数录入"
+        type="info"
+        description="请直接填写所有参数值"
+        show-icon
+        :closable="false"
+        style="margin-bottom: 20px;"
+      ></el-alert>
+      
+      <div class="params-grid">
+        <div 
+          v-for="param in params"
+          :key="param.name"
+          class="param-input-wrapper"
+        >
+          <div class="param-input-label">{{ formatParamDisplay(param) }}</div>
+          <el-input-number 
+            v-model="spotParamsValues[param.name]" 
+            :precision="2" 
+            :step="1"
+            :controls-position="'right'"
+            class="spot-param-input"
+            @change="handleSpotParamChange"
           />
-          
-          <!-- 快捷工具区域 -->
-          <div class="formula-quick-tools">
-            <!-- 参数选择区域 -->
-            <div class="tool-section">
-              <div class="tool-section-title">点击插入参数:</div>
-              <div class="tags-container">
-                <el-tag 
-                  v-for="param in params" 
-                  :key="param.name" 
-                  type="primary" 
-                  size="small" 
-                  effect="plain"
-                  class="clickable-tag"
-                  @click="insertParamToFormula(param.name, index)"
-                >
-                  {{ formatParamDisplay(param) }}
-                </el-tag>
-                <el-tag v-if="params.length === 0" type="info" size="small">暂无参数</el-tag>
-              </div>
-            </div>
-            
-            <!-- 函数选择区域 -->
-            <div class="tool-section">
-              <div class="tool-section-title">点击插入函数:</div>
-              <div class="function-groups">
-                <div class="tag-group">
-                  <div class="tag-group-title">基本运算:</div>
-                  <div class="tags-container">
-                    <el-tag type="info" size="small" effect="plain" class="clickable-tag" @click="insertMathFunction('Math.sqrt()', index)">平方根 √</el-tag>
-                    <el-tag type="info" size="small" effect="plain" class="clickable-tag" @click="insertMathFunction('Math.pow(, 2)', index)">平方 ^2</el-tag>
-                    <el-tag type="info" size="small" effect="plain" class="clickable-tag" @click="insertMathFunction('Math.abs()', index)">绝对值 |x|</el-tag>
-                  </div>
-                </div>
-                <div class="tag-group">
-                  <div class="tag-group-title">取整函数:</div>
-                  <div class="tags-container">
-                    <el-tag type="info" size="small" effect="plain" class="clickable-tag" @click="insertMathFunction('Math.round()', index)">四舍五入</el-tag>
-                    <el-tag type="info" size="small" effect="plain" class="clickable-tag" @click="insertMathFunction('Math.floor()', index)">向下取整</el-tag>
-                    <el-tag type="info" size="small" effect="plain" class="clickable-tag" @click="insertMathFunction('Math.ceil()', index)">向上取整</el-tag>
-                  </div>
-                </div>
-                <div class="tag-group">
-                  <div class="tag-group-title">三角函数:</div>
-                  <div class="tags-container">
-                    <el-tag type="info" size="small" effect="plain" class="clickable-tag" @click="insertMathFunction('Math.sin()', index)">正弦 sin</el-tag>
-                    <el-tag type="info" size="small" effect="plain" class="clickable-tag" @click="insertMathFunction('Math.cos()', index)">余弦 cos</el-tag>
-                    <el-tag type="info" size="small" effect="plain" class="clickable-tag" @click="insertMathFunction('Math.tan()', index)">正切 tan</el-tag>
-                  </div>
-                </div>
-                <div class="tag-group">
-                  <div class="tag-group-title">其他函数:</div>
-                  <div class="tags-container">
-                    <el-tag type="info" size="small" effect="plain" class="clickable-tag" @click="insertMathFunction('Math.max()', index)">最大值</el-tag>
-                    <el-tag type="info" size="small" effect="plain" class="clickable-tag" @click="insertMathFunction('Math.min()', index)">最小值</el-tag>
-                    <el-tag type="info" size="small" effect="plain" class="clickable-tag" @click="insertMathFunction('Math.log()', index)">对数 ln</el-tag>
-                    <el-tag type="info" size="small" effect="plain" class="clickable-tag" @click="insertMathFunction('Math.exp()', index)">指数 e^x</el-tag>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="formula-help" v-if="showFormulaHelp">
-            <p>公式支持基本数学运算符：+, -, *, /, (, )</p>
-            <p>变量：直接点击下方参数标签添加到公式中</p>
-            <p>函数：点击下方函数标签快速插入数学函数</p>
-          </div>
-        </el-form-item>
-        <el-form-item>
-          <el-button type="danger" size="mini" @click="handleRemoveFormula(index)">删除公式</el-button>
-          <el-button type="primary" size="mini" @click="handleTestFormula(index)">测试公式</el-button>
-          <el-button type="success" size="mini" @click="validateCurrentFormula(index)">验证公式</el-button>
-        </el-form-item>
-      </el-collapse-item>
-    </el-collapse>
-    
-    <!-- 测试公式弹窗 -->
-    <el-dialog 
-      title="测试公式计算" 
-      :visible.sync="testDialogVisible" 
-      width="900px" 
-      append-to-body
-      :close-on-click-modal="false"
-    >
-      <div v-if="testingFormula" class="formula-test-container">
-        <div class="formula-header">
-          <p class="formula-display">
-            公式: <span class="formula-text">{{ testingFormula.formal }}</span>
-          </p>
-        </div>
-        
-        <!-- 参数输入区域 -->
-        <div class="params-input-grid">
-          <div 
-            v-for="param in getUsedParamsInFormula(testingFormula.formal)"
-            :key="param.name"
-            class="param-input-item"
-          >
-            <div class="param-label">{{ formatParamDisplay(param) }}</div>
-            <el-input-number 
-              v-model="testParamValues[param.name]" 
-              :precision="2" 
-              :step="1"
-              :controls-position="'right'"
-              class="param-input"
-            />
-          </div>
-        </div>
-        
-        <div class="test-result" v-if="testResult">
-          <el-divider content-position="left">计算结果</el-divider>
-          <div v-if="testResult.error" class="error-message">
-            {{ testResult.error }}
-          </div>
-          <div v-else>
-            <p>结果: <span class="result-value">{{ testResult.value }}</span></p>
-            <p>存入字段: <span class="field-name">{{ testingFormula.result }}</span></p>
-          </div>
         </div>
       </div>
-      <span slot="footer" class="dialog-footer">
-        <el-button @click="testDialogVisible = false">关闭</el-button>
-        <el-button type="primary" @click="calculateTestResult">计算</el-button>
-      </span>
-    </el-dialog>
+    </div>
+    
+    <!-- 普通产品模式：通过运算公式计算 -->
+    <div v-else>
+      <el-alert
+        title="运算公式用于设置规格参数间的计算关系"
+        type="info"
+        description="可以添加多个公式，实现参数间的自动计算功能"
+        show-icon
+        :closable="false"
+        style="margin-bottom: 20px;"
+      ></el-alert>
+      
+      <el-row style="margin-bottom: 10px;">
+        <el-button type="primary" size="mini" @click="handleAddFormula">添加运算公式</el-button>
+      </el-row>
+      
+      <el-collapse accordion v-model="activeFormulaName">
+        <el-collapse-item 
+          v-for="(formula, index) in formulas" 
+          :key="index" 
+          :name="index.toString()"
+        >
+          <template slot="title">
+            <span>{{ formula.name || '未命名公式' }}</span>
+            <el-tag v-if="formula.isValidated" type="success" size="mini" style="margin-left: 8px;">已验证</el-tag>
+            <el-tag v-else type="warning" size="mini" style="margin-left: 8px;">未验证</el-tag>
+          </template>
+          <el-form-item label="公式名称">
+            <el-input v-model="formula.name" placeholder="公式名称将自动生成" :disabled="true" />
+          </el-form-item>
+          <el-form-item label="公式说明">
+            <el-input v-model="formula.desc" placeholder="请输入公式说明" />
+          </el-form-item>
+          <el-form-item label="运算字段">
+            <el-select 
+              v-model="formula.result" 
+              placeholder="请选择结果字段"
+              @change="handleResultFieldChange(index)"
+            >
+              <el-option
+                v-for="param in params"
+                :key="param.name"
+                :label="formatParamDisplay(param)"
+                :value="param.name"
+              />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="公式内容">
+            <!-- 公式输入区域 -->
+            <el-input 
+              type="textarea" 
+              v-model="formula.formal" 
+              placeholder="请输入公式表达式，例如：length * width" 
+              :rows="3"
+              style="width: 100%;"
+              ref="formulaInput"
+            />
+            
+            <!-- 快捷工具区域 -->
+            <div class="formula-quick-tools">
+              <!-- 参数选择区域 -->
+              <div class="tool-section">
+                <div class="tool-section-title">点击插入参数:</div>
+                <div class="tags-container">
+                  <el-tag 
+                    v-for="param in params" 
+                    :key="param.name" 
+                    type="primary" 
+                    size="small" 
+                    effect="plain"
+                    class="clickable-tag"
+                    @click="insertParamToFormula(param.name, index)"
+                  >
+                    {{ formatParamDisplay(param) }}
+                  </el-tag>
+                  <el-tag v-if="params.length === 0" type="info" size="small">暂无参数</el-tag>
+                </div>
+              </div>
+              
+              <!-- 函数选择区域 -->
+              <div class="tool-section">
+                <div class="tool-section-title">点击插入函数:</div>
+                <div class="function-groups">
+                  <div class="tag-group">
+                    <div class="tag-group-title">基本运算:</div>
+                    <div class="tags-container">
+                      <el-tag type="info" size="small" effect="plain" class="clickable-tag" @click="insertMathFunction('Math.sqrt()', index)">平方根 √</el-tag>
+                      <el-tag type="info" size="small" effect="plain" class="clickable-tag" @click="insertMathFunction('Math.pow(, 2)', index)">平方 ^2</el-tag>
+                      <el-tag type="info" size="small" effect="plain" class="clickable-tag" @click="insertMathFunction('Math.abs()', index)">绝对值 |x|</el-tag>
+                    </div>
+                  </div>
+                  <div class="tag-group">
+                    <div class="tag-group-title">取整函数:</div>
+                    <div class="tags-container">
+                      <el-tag type="info" size="small" effect="plain" class="clickable-tag" @click="insertMathFunction('Math.round()', index)">四舍五入</el-tag>
+                      <el-tag type="info" size="small" effect="plain" class="clickable-tag" @click="insertMathFunction('Math.floor()', index)">向下取整</el-tag>
+                      <el-tag type="info" size="small" effect="plain" class="clickable-tag" @click="insertMathFunction('Math.ceil()', index)">向上取整</el-tag>
+                    </div>
+                  </div>
+                  <div class="tag-group">
+                    <div class="tag-group-title">三角函数:</div>
+                    <div class="tags-container">
+                      <el-tag type="info" size="small" effect="plain" class="clickable-tag" @click="insertMathFunction('Math.sin()', index)">正弦 sin</el-tag>
+                      <el-tag type="info" size="small" effect="plain" class="clickable-tag" @click="insertMathFunction('Math.cos()', index)">余弦 cos</el-tag>
+                      <el-tag type="info" size="small" effect="plain" class="clickable-tag" @click="insertMathFunction('Math.tan()', index)">正切 tan</el-tag>
+                    </div>
+                  </div>
+                  <div class="tag-group">
+                    <div class="tag-group-title">其他函数:</div>
+                    <div class="tags-container">
+                      <el-tag type="info" size="small" effect="plain" class="clickable-tag" @click="insertMathFunction('Math.max()', index)">最大值</el-tag>
+                      <el-tag type="info" size="small" effect="plain" class="clickable-tag" @click="insertMathFunction('Math.min()', index)">最小值</el-tag>
+                      <el-tag type="info" size="small" effect="plain" class="clickable-tag" @click="insertMathFunction('Math.log()', index)">对数 ln</el-tag>
+                      <el-tag type="info" size="small" effect="plain" class="clickable-tag" @click="insertMathFunction('Math.exp()', index)">指数 e^x</el-tag>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="formula-help" v-if="showFormulaHelp">
+              <p>公式支持基本数学运算符：+, -, *, /, (, )</p>
+              <p>变量：直接点击下方参数标签添加到公式中</p>
+              <p>函数：点击下方函数标签快速插入数学函数</p>
+            </div>
+          </el-form-item>
+          <el-form-item>
+            <el-button type="danger" size="mini" @click="handleRemoveFormula(index)">删除公式</el-button>
+            <el-button type="primary" size="mini" @click="handleTestFormula(index)">测试公式</el-button>
+            <el-button type="success" size="mini" @click="validateCurrentFormula(index)">验证公式</el-button>
+          </el-form-item>
+        </el-collapse-item>
+      </el-collapse>
+      
+      <!-- 测试公式弹窗 -->
+      <el-dialog 
+        title="测试公式计算" 
+        :visible.sync="testDialogVisible" 
+        width="900px" 
+        append-to-body
+        :close-on-click-modal="false"
+      >
+        <div v-if="testingFormula" class="formula-test-container">
+          <div class="formula-header">
+            <p class="formula-display">
+              公式: <span class="formula-text">{{ testingFormula.formal }}</span>
+            </p>
+          </div>
+          
+          <!-- 参数输入区域 -->
+          <div class="params-input-grid">
+            <div 
+              v-for="param in getUsedParamsInFormula(testingFormula.formal)"
+              :key="param.name"
+              class="param-input-item"
+            >
+              <div class="param-label">{{ formatParamDisplay(param) }}</div>
+              <el-input-number 
+                v-model="testParamValues[param.name]" 
+                :precision="2" 
+                :step="1"
+                :controls-position="'right'"
+                class="param-input"
+              />
+            </div>
+          </div>
+          
+          <div class="test-result" v-if="testResult">
+            <el-divider content-position="left">计算结果</el-divider>
+            <div v-if="testResult.error" class="error-message">
+              {{ testResult.error }}
+            </div>
+            <div v-else>
+              <p>结果: <span class="result-value">{{ testResult.value }}</span></p>
+              <p>存入字段: <span class="field-name">{{ testingFormula.result }}</span></p>
+            </div>
+          </div>
+        </div>
+        <span slot="footer" class="dialog-footer">
+          <el-button @click="testDialogVisible = false">关闭</el-button>
+          <el-button type="primary" @click="calculateTestResult">计算</el-button>
+        </span>
+      </el-dialog>
+    </div>
   </div>
 </template>
 
@@ -209,6 +242,16 @@ export default {
     showFormulaHelp: {
       type: Boolean,
       default: true
+    },
+    // 是否为现货产品模式(现货产品直接展示所有参数输入，不通过公式计算)
+    isSpotProduct: {
+      type: Boolean,
+      default: false
+    },
+    // 现货产品的参数值
+    paramsValues: {
+      type: Object,
+      default: () => ({})
     }
   },
   data() {
@@ -222,7 +265,9 @@ export default {
       // 测试参数值
       testParamValues: {},
       // 测试结果
-      testResult: null
+      testResult: null,
+      // 现货产品参数值
+      spotParamsValues: this.paramsValues || {}
     }
   },
   computed: {
@@ -709,6 +754,14 @@ export default {
       cleaned = cleaned.replace(/\s+\)/g, ')')
       
       return cleaned
+    },
+    
+    /**
+     * 处理现货产品参数值变化
+     */
+    handleSpotParamChange() {
+      // 将现货产品的参数值同步到父组件
+      this.$emit('spot-params-change', this.spotParamsValues)
     }
   },
   mounted() {
@@ -862,5 +915,35 @@ export default {
 .param-input /deep/ .el-input-number__decrease,
 .param-input /deep/ .el-input-number__increase {
   width: 25px;
+}
+
+.spot-product-params {
+  width: 100%;
+}
+
+.params-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.param-input-wrapper {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 5px;
+}
+
+.param-input-label {
+  font-size: 14px;
+  color: #606266;
+  margin-bottom: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.spot-param-input {
+  width: 100%;
 }
 </style> 
