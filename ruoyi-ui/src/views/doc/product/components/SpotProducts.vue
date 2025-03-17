@@ -178,20 +178,6 @@ export default {
       this.formulaMap = formulaMap;
       this.dependencyGraph = dependencyGraph;
       
-      // 输出依赖关系日志
-      this.logDependencyGraph();
-    },
-    
-    /**
-     * 输出依赖图的日志
-     */
-    logDependencyGraph() {
-      console.log('公式依赖关系图:');
-      if (this.dependencyGraph) {
-        this.dependencyGraph.forEach((dependents, field) => {
-          console.log(`字段"${field}"被以下结果字段引用: ${dependents.join(', ')}`);
-        });
-      }
     },
     
     /**
