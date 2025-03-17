@@ -179,24 +179,24 @@
               </el-col>
             </el-row>
           </el-tab-pane>
-          
+
           <el-tab-pane label="规格模板" name="specModal" class="full-width-content">
-            <specification-template 
-              v-model="specModalObj" 
+            <specification-template
+              v-model="specModalObj"
               :formulas="operationFormulaArray"
               @param-renamed="handleParamRenamed"
               @param-removed="handleParamRemoved"
             />
           </el-tab-pane>
-          
+
           <el-tab-pane label="运算公式" name="formula">
-            <operation-formula 
-              v-model="operationFormulaArray" 
+            <operation-formula
+              v-model="operationFormulaArray"
               :params="specModalObj.params"
               ref="operationFormula"
             />
           </el-tab-pane>
-          
+
           <el-tab-pane label="现货产品" name="spotProducts">
             <spot-products
               v-model="productSpecList"
@@ -215,7 +215,7 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
-    
+
     <!-- 查看规格模板对话框 -->
     <el-dialog title="规格模板详情" :visible.sync="specModalDialogVisible" width="100%" append-to-body>
       <el-descriptions :column="1" border>
@@ -223,16 +223,16 @@
         <el-descriptions-item label="重量字段">{{ viewingSpecModal.weight }}</el-descriptions-item>
         <el-descriptions-item label="体积字段">{{ viewingSpecModal.volume }}</el-descriptions-item>
       </el-descriptions>
-      
+
       <el-divider content-position="left">规格参数列表</el-divider>
-      
+
       <el-table :data="viewingSpecModal.params" border style="width: 100%; margin-top: 10px;">
         <el-table-column type="index" label="序号" width="70" align="center" />
         <el-table-column prop="name" label="参数名称" />
         <el-table-column prop="unit" label="参数单位" />
       </el-table>
     </el-dialog>
-    
+
     <!-- 查看运算公式对话框 -->
     <el-dialog title="运算公式详情" :visible.sync="formulaDialogVisible" width="60%" append-to-body>
       <el-table :data="viewingFormula" border style="width: 100%">
@@ -378,36 +378,36 @@ export default {
   methods: {
     // 工具函数
     formatProductStatus,
-    
+
     /** 查询产品管理列表 */
     getList() {
       this.loading = true;
       this.queryParams.params = {};
-      
+
       // 处理日期范围
       if (this.dateRangeCreateTime && this.dateRangeCreateTime.length > 0) {
         this.queryParams.params["beginCreateTime"] = this.dateRangeCreateTime[0];
         this.queryParams.params["endCreateTime"] = this.dateRangeCreateTime[1];
       }
-      
+
       if (this.dateRangeUpdateTime && this.dateRangeUpdateTime.length > 0) {
         this.queryParams.params["beginUpdateTime"] = this.dateRangeUpdateTime[0];
         this.queryParams.params["endUpdateTime"] = this.dateRangeUpdateTime[1];
       }
-      
+
       listProduct(this.queryParams).then(response => {
         this.productList = response.rows;
         this.total = response.total;
         this.loading = false;
       });
     },
-    
+
     /** 取消按钮 */
     cancel() {
       this.open = false;
       this.reset();
     },
-    
+
     /** 表单重置 */
     reset() {
       this.form = {
@@ -420,7 +420,7 @@ export default {
         remark: null,
         metadata: null
       };
-      
+
       // 重置规格模板对象
       this.specModalObj = {
         price: '',
@@ -428,19 +428,19 @@ export default {
         volume: '',
         params: []
       };
-      
+
       // 重置运算公式数组
       this.operationFormulaArray = [];
       this.productSpecList = [];
       this.resetForm("form");
     },
-    
+
     /** 搜索按钮操作 */
     handleQuery() {
       this.queryParams.pageNum = 1;
       this.getList();
     },
-    
+
     /** 重置按钮操作 */
     resetQuery() {
       this.dateRangeCreateTime = [];
@@ -448,7 +448,7 @@ export default {
       this.resetForm("queryForm");
       this.handleQuery();
     },
-    
+
     /** 多选框选中数据 */
     handleSelectionChange(selection) {
       this.selection = selection;
@@ -456,7 +456,7 @@ export default {
       this.single = selection.length !== 1;
       this.multiple = !selection.length;
     },
-    
+
     /** 行点击事件 */
     onRowClick(row) {
       if (!this.singleSelect) {
@@ -464,7 +464,7 @@ export default {
       }
       this.$emit('onSingleSelect', row);
     },
-    
+
     /** 多选确认 */
     onMultipleSelectSure() {
       if (!this.multipleSelect) {
@@ -472,7 +472,7 @@ export default {
       }
       this.$emit('onMultipleSelect', this.selection);
     },
-    
+
     /** 新增按钮操作 */
     handleAdd() {
       this.reset();
@@ -480,15 +480,15 @@ export default {
       this.title = "添加产品";
       this.activeTab = 'basic';
     },
-    
+
     /** 修改按钮操作 */
     handleUpdate(row) {
       this.reset();
       const id = row.id || this.ids;
-      
+
       getProduct(id).then(response => {
         this.form = response.data;
-        
+
         // 解析规格模板JSON字符串
         if (this.form.specModal) {
           this.specModalObj = this.parseJsonSafely(this.form.specModal, {
@@ -498,7 +498,7 @@ export default {
             params: []
           });
         }
-        
+
         // 解析运算公式JSON字符串
         if (this.form.operationFormula) {
           this.operationFormulaArray = this.parseJsonSafely(this.form.operationFormula, []);
@@ -506,48 +506,71 @@ export default {
             this.operationFormulaArray = [];
           }
         }
-        
+
         // 设置现货产品列表
         this.productSpecList = response.data.productSpecList || [];
-        
+
+        // 为每个现货产品添加settleObj属性
+        this.productSpecList.forEach(productSpec => {
+          if (productSpec.settle) {
+            try {
+              productSpec.settleObj = JSON.parse(productSpec.settle);
+            } catch (e) {
+              console.error('解析产品规格settle字段失败:', e);
+              productSpec.settleObj = {};
+            }
+          } else {
+            productSpec.settleObj = {};
+          }
+
+          // 确保所有参数都有初始值
+          if (this.specModalObj && this.specModalObj.params) {
+            this.specModalObj.params.forEach(param => {
+              if (productSpec.settleObj[param.name] === undefined) {
+                productSpec.settleObj[param.name] = 0;
+              }
+            });
+          }
+        });
+
         this.open = true;
         this.title = "修改产品";
         this.activeTab = 'basic';
       });
     },
-    
+
     /** 提交按钮 */
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
           // 验证产品数据完整性
           const formData = this.deepClone(this.form);
-          
+
           // 新增时不提交code字段，让后端自动生成
           if (!formData.id) {
             formData.code = undefined;
           }
-          
+
           // 保存规格模板和运算公式到表单
           formData.specModal = JSON.stringify(this.specModalObj);
           formData.operationFormula = JSON.stringify(this.operationFormulaArray);
-          
+
           // 处理现货产品列表
           this.productSpecList.forEach(item => {
             // 确保产品ID和名称正确
             item.productId = formData.id;
             item.productName = formData.name;
           });
-          
+
           formData.productSpecList = this.productSpecList;
-          
+
           // 验证产品数据
           const validation = validateProduct(formData);
           if (!validation.valid) {
             this.$message.error(`表单数据不完整: ${validation.errors.join(', ')}`);
             return;
           }
-          
+
           if (formData.id != null) {
             updateProduct(formData).then(response => {
               this.$modal.msgSuccess("修改成功");
@@ -564,7 +587,7 @@ export default {
         }
       });
     },
-    
+
     /** 删除按钮操作 */
     handleDelete(row) {
       const ids = row.id || this.ids;
@@ -575,7 +598,7 @@ export default {
         this.$modal.msgSuccess("删除成功");
       }).catch(() => {});
     },
-    
+
     /** 更多操作命令处理 */
     handleCommand(command, row) {
       switch (command) {
@@ -587,7 +610,7 @@ export default {
           break;
       }
     },
-    
+
     /** 查看产品规格列表 */
     viewProductSpecs(row) {
       this.reset();
@@ -599,12 +622,12 @@ export default {
         this.activeTab = 'spotProducts';
       });
     },
-    
+
     /** 切换产品状态 */
     toggleProductStatus(row) {
       const newStatus = row.status === '正常' ? '禁用' : '正常';
       const statusText = newStatus === '正常' ? '启用' : '禁用';
-      
+
       this.$modal.confirm(`确认要${statusText}该产品吗？`).then(() => {
         const data = { id: row.id, status: newStatus };
         updateProduct(data).then(() => {
@@ -613,22 +636,22 @@ export default {
         });
       }).catch(() => {});
     },
-    
+
     /** 现货产品序号 */
     rowProductSpecIndex({ row, rowIndex }) {
       row.index = rowIndex + 1;
     },
-    
+
     /** 现货产品添加事件处理 */
     onProductSpecAdded(productSpec) {
       console.log('现货产品添加:', productSpec);
     },
-    
+
     /** 现货产品删除事件处理 */
     onProductSpecDeleted(productSpec, index) {
       console.log('现货产品删除:', productSpec, index);
     },
-    
+
     /** 查看规格模板 */
     viewSpecModal(row) {
       if (row.specModal) {
@@ -638,13 +661,13 @@ export default {
           volume: '',
           params: []
         });
-        
+
         this.specModalDialogVisible = true;
       } else {
         this.$message.info("该产品未设置规格模板");
       }
     },
-    
+
     /** 查看运算公式 */
     viewOperationFormula(row) {
       if (row.operationFormula) {
@@ -657,19 +680,19 @@ export default {
         this.$message.info("该产品未设置运算公式");
       }
     },
-    
+
     /** 处理参数重命名 - 从SpecificationTemplate组件调用 */
     handleParamRenamed({ oldName, newName }) {
       // 通知OperationFormula组件更新公式中的参数引用
       this.$refs.operationFormula.updateParamReferences(oldName, newName);
     },
-    
+
     /** 处理参数删除 - 从SpecificationTemplate组件调用 */
     handleParamRemoved(paramName) {
       // 通知OperationFormula组件移除使用了该参数的公式
       this.$refs.operationFormula.removeFormulasUsingParam(paramName);
     },
-    
+
     /** 导出按钮操作 */
     handleExport() {
       this.download('doc/product/export', {
