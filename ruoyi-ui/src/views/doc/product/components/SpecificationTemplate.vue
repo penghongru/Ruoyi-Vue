@@ -63,10 +63,10 @@
       <el-row>
         <el-col :span="4">
           <el-form-item label="价格字段" label-width="80px" required>
-            <el-select 
-              v-model="specData.price" 
-              placeholder="选择价格字段" 
-              style="margin-left: 10px" 
+            <el-select
+              v-model="specData.price"
+              placeholder="选择价格字段"
+              style="margin-left: 10px"
               clearable
               @change="checkSpecialFields"
             >
@@ -81,10 +81,10 @@
         </el-col>
         <el-col :span="4">
           <el-form-item label="重量字段" label-width="100px" required>
-            <el-select 
-              v-model="specData.weight" 
-              placeholder="选择重量字段" 
-              style="margin-left: 10px" 
+            <el-select
+              v-model="specData.weight"
+              placeholder="选择重量字段"
+              style="margin-left: 10px"
               clearable
               @change="checkSpecialFields"
             >
@@ -99,10 +99,10 @@
         </el-col>
         <el-col :span="4">
           <el-form-item label="体积字段" label-width="100px" required>
-            <el-select 
-              v-model="specData.volume" 
-              placeholder="选择体积字段" 
-              style="margin-left: 10px" 
+            <el-select
+              v-model="specData.volume"
+              placeholder="选择体积字段"
+              style="margin-left: 10px"
               clearable
               @change="checkSpecialFields"
             >
@@ -205,7 +205,8 @@ export default {
     'specData.params': {
       handler() {
         this.$nextTick(() => {
-          this.checkSpecialFields();
+          // 只在静默模式下检查，不显示提示
+          this.checkSpecialFields(true);
         });
       },
       deep: true
@@ -398,11 +399,15 @@ export default {
 
     /**
      * 检查特殊字段
+     * @param {boolean} silent 是否静默模式，静默模式下不显示警告提示
      */
-    checkSpecialFields() {
+    checkSpecialFields(silent = false) {
       // 检查参数列表是否为空
       if (!this.specData.params || this.specData.params.length === 0) {
-        this.$message.warning('请先添加规格参数，再选择特殊字段');
+        // 只有非静默模式下才显示警告
+        if (!silent) {
+          this.$message.warning('请先添加规格参数，再选择特殊字段');
+        }
         return false;
       }
 
@@ -463,8 +468,8 @@ export default {
         }
       }
 
-      // 显示警告消息
-      if (!isValid && message) {
+      // 显示警告消息，仅在非静默模式且有错误时显示
+      if (!isValid && message && !silent) {
         this.$message.warning(message);
       }
 
