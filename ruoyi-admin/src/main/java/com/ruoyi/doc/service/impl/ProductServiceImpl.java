@@ -1,13 +1,14 @@
 package com.ruoyi.doc.service.impl;
 
-import java.util.List;
+import java.util.*;
 
+import com.alibaba.fastjson2.JSONArray;
+import com.alibaba.fastjson2.JSONObject;
+import com.google.common.collect.ImmutableMap;
 import com.ruoyi.common.utils.uuid.Seq;
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.func.ServiceFunction;
-
-import java.util.ArrayList;
 
 import com.ruoyi.common.utils.StringUtils;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,7 +20,6 @@ import com.ruoyi.doc.service.IProductService;
 
 import javax.annotation.Resource;
 import java.util.List;
-import java.util.Optional;
 
 import com.ruoyi.common.core.service.BaseService;
 
@@ -99,6 +99,7 @@ public class ProductServiceImpl extends BaseService<ProductWrapper> implements I
     @Override
     public int insertProduct(ProductWrapper product) {
         product.setCode(Seq.getId("PD"));
+        setSoptMetadata(product);
         return this.addRel(product, wrapper -> {
             int rows = productMapper.insertProduct(product);
             insertProductSpec(product);
@@ -123,6 +124,7 @@ public class ProductServiceImpl extends BaseService<ProductWrapper> implements I
     @Transactional
     @Override
     public int updateProduct(ProductWrapper product) {
+        setSoptMetadata(product);
         this.deleteRel(product.getId());
         productMapper.deleteProductSpecByProductId(product.getId());
         insertProductSpec(product);
@@ -232,5 +234,27 @@ public class ProductServiceImpl extends BaseService<ProductWrapper> implements I
                 productMapper.batchProductSpec(list);
             }
         }
+    }
+
+
+    public void setSoptMetadata(Product product) {
+        if (product == null) {
+            return;
+        }
+        JSONArray formula = JSONArray.parse(product.getOperationFormula());
+        JSONObject specModal = JSONObject.parseObject(product.getSpecModal());
+        String metadata = JSONObject.toJSONString(ImmutableMap.of(
+                "operationFormula", formula,
+                "specModal", specModal
+        ));
+        Optional.of(product)
+                .map(Product::getProductSpecList)
+                .orElse(Collections.emptyList())
+                .forEach(spot -> {
+                    spot.setProductId(product.getId());
+                    spot.setProductName(product.getName());
+                    spot.setMetadata(metadata);
+                });
+
     }
 }
