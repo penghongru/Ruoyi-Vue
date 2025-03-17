@@ -4,7 +4,7 @@
     <el-alert
       title="规格参数设置说明"
       type="info"
-      description="1. 添加产品的规格参数（如长度、宽度、高度、材质等）；2. 设置价格、重量和体积对应的参数字段；3. 拖拽可调整参数顺序；4. 参数名称修改后，相关的运算公式会自动更新"
+      description="1. 添加产品的规格参数（如长度、宽度、高度、材质等）；2. 设置价格、重量和体积对应的参数字段（必填）；3. 拖拽可调整参数顺序；4. 参数名称修改后，相关的运算公式会自动更新"
       show-icon
       :closable="false"
       style="margin-bottom: 20px;"
@@ -53,17 +53,23 @@
       </div>
 
       <!-- 特殊字段设置区域 -->
-      <el-divider content-position="left">特殊字段设置</el-divider>
+      <el-divider content-position="left">特殊字段设置（必填）</el-divider>
 
       <el-row style="margin-bottom: 10px">
         <el-col :span="24">
-          <div class="field-tip">注意：价格字段、重量字段和体积字段为必填项，用于产品的基本属性计算</div>
+          <div class="field-tip">注意：价格字段、重量字段和体积字段为必填项，必须从参数列表中选择，否则无法保存产品</div>
         </el-col>
       </el-row>
       <el-row>
         <el-col :span="4">
           <el-form-item label="价格字段" label-width="80px" required>
-            <el-select v-model="specData.price" placeholder="选择价格字段" style="margin-left: 10px" clearable>
+            <el-select 
+              v-model="specData.price" 
+              placeholder="选择价格字段" 
+              style="margin-left: 10px" 
+              clearable
+              @change="checkSpecialFields"
+            >
               <el-option
                 v-for="param in specData.params"
                 :key="param.name"
@@ -75,7 +81,13 @@
         </el-col>
         <el-col :span="4">
           <el-form-item label="重量字段" label-width="100px" required>
-            <el-select v-model="specData.weight" placeholder="选择重量字段" style="margin-left: 10px" clearable>
+            <el-select 
+              v-model="specData.weight" 
+              placeholder="选择重量字段" 
+              style="margin-left: 10px" 
+              clearable
+              @change="checkSpecialFields"
+            >
               <el-option
                 v-for="param in specData.params"
                 :key="param.name"
@@ -87,7 +99,13 @@
         </el-col>
         <el-col :span="4">
           <el-form-item label="体积字段" label-width="100px" required>
-            <el-select v-model="specData.volume" placeholder="选择体积字段" style="margin-left: 10px" clearable>
+            <el-select 
+              v-model="specData.volume" 
+              placeholder="选择体积字段" 
+              style="margin-left: 10px" 
+              clearable
+              @change="checkSpecialFields"
+            >
               <el-option
                 v-for="param in specData.params"
                 :key="param.name"
@@ -180,6 +198,17 @@ export default {
       set(val) {
         this.$emit('input', val)
       }
+    }
+  },
+  watch: {
+    // 监听参数变化，更新特殊字段
+    'specData.params': {
+      handler() {
+        this.$nextTick(() => {
+          this.checkSpecialFields();
+        });
+      },
+      deep: true
     }
   },
   methods: {
@@ -337,12 +366,15 @@ export default {
       // 清除对应的特殊字段设置
       if (param.name === updatedSpecData.price) {
         updatedSpecData.price = ''
+        this.$message.warning('价格字段已被清空，请重新选择')
       }
       if (param.name === updatedSpecData.weight) {
         updatedSpecData.weight = ''
+        this.$message.warning('重量字段已被清空，请重新选择')
       }
       if (param.name === updatedSpecData.volume) {
         updatedSpecData.volume = ''
+        this.$message.warning('体积字段已被清空，请重新选择')
       }
 
       // 删除参数
@@ -350,6 +382,9 @@ export default {
 
       // 通过事件更新父组件数据
       this.$emit('input', updatedSpecData)
+      
+      // 通知父组件参数被删除
+      this.$emit('param-removed', param.name)
     },
 
     /**
@@ -359,6 +394,81 @@ export default {
       this.drag = false
       // 通知父组件参数顺序已更改
       this.$emit('params-reordered', this.specData.params)
+    },
+
+    /**
+     * 检查特殊字段
+     */
+    checkSpecialFields() {
+      // 检查参数列表是否为空
+      if (!this.specData.params || this.specData.params.length === 0) {
+        this.$message.warning('请先添加规格参数，再选择特殊字段');
+        return false;
+      }
+
+      let isValid = true;
+      let message = '';
+
+      // 检查价格字段
+      if (!this.specData.price) {
+        message = '价格字段不能为空';
+        isValid = false;
+      } else {
+        // 检查价格字段是否在参数列表中存在
+        const priceExists = this.specData.params.some(param => param.name === this.specData.price);
+        if (!priceExists) {
+          message = '所选价格字段不存在于参数列表中';
+          isValid = false;
+          
+          // 清空无效的价格字段
+          const updatedSpecData = this.deepClone(this.specData);
+          updatedSpecData.price = '';
+          this.$emit('input', updatedSpecData);
+        }
+      }
+
+      // 检查重量字段
+      if (!this.specData.weight) {
+        if (!message) message = '重量字段不能为空';
+        isValid = false;
+      } else {
+        // 检查重量字段是否在参数列表中存在
+        const weightExists = this.specData.params.some(param => param.name === this.specData.weight);
+        if (!weightExists) {
+          if (!message) message = '所选重量字段不存在于参数列表中';
+          isValid = false;
+          
+          // 清空无效的重量字段
+          const updatedSpecData = this.deepClone(this.specData);
+          updatedSpecData.weight = '';
+          this.$emit('input', updatedSpecData);
+        }
+      }
+
+      // 检查体积字段
+      if (!this.specData.volume) {
+        if (!message) message = '体积字段不能为空';
+        isValid = false;
+      } else {
+        // 检查体积字段是否在参数列表中存在
+        const volumeExists = this.specData.params.some(param => param.name === this.specData.volume);
+        if (!volumeExists) {
+          if (!message) message = '所选体积字段不存在于参数列表中';
+          isValid = false;
+          
+          // 清空无效的体积字段
+          const updatedSpecData = this.deepClone(this.specData);
+          updatedSpecData.volume = '';
+          this.$emit('input', updatedSpecData);
+        }
+      }
+
+      // 显示警告消息
+      if (!isValid && message) {
+        this.$message.warning(message);
+      }
+
+      return isValid;
     }
   }
 }

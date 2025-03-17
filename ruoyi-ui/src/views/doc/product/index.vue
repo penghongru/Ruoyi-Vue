@@ -545,20 +545,50 @@ export default {
       this.$refs["form"].validate(valid => {
         if (valid) {
           // 验证规格模板中的特殊字段是否已填写
+          if (!this.specModalObj.params || this.specModalObj.params.length === 0) {
+            this.$message.error('规格模板中至少需要添加一个规格参数');
+            this.activeTab = 'specModal';
+            return;
+          }
+
           if (!this.specModalObj.price) {
             this.$message.error('规格模板中的价格字段不能为空');
             this.activeTab = 'specModal';
             return;
           }
-
+          
+          // 验证价格字段是否在参数列表中存在
+          const priceParamExists = this.specModalObj.params.some(param => param.name === this.specModalObj.price);
+          if (!priceParamExists) {
+            this.$message.error('规格模板中选择的价格字段不存在于参数列表中');
+            this.activeTab = 'specModal';
+            return;
+          }
+          
           if (!this.specModalObj.weight) {
             this.$message.error('规格模板中的重量字段不能为空');
             this.activeTab = 'specModal';
             return;
           }
-
+          
+          // 验证重量字段是否在参数列表中存在
+          const weightParamExists = this.specModalObj.params.some(param => param.name === this.specModalObj.weight);
+          if (!weightParamExists) {
+            this.$message.error('规格模板中选择的重量字段不存在于参数列表中');
+            this.activeTab = 'specModal';
+            return;
+          }
+          
           if (!this.specModalObj.volume) {
             this.$message.error('规格模板中的体积字段不能为空');
+            this.activeTab = 'specModal';
+            return;
+          }
+          
+          // 验证体积字段是否在参数列表中存在
+          const volumeParamExists = this.specModalObj.params.some(param => param.name === this.specModalObj.volume);
+          if (!volumeParamExists) {
+            this.$message.error('规格模板中选择的体积字段不存在于参数列表中');
             this.activeTab = 'specModal';
             return;
           }
