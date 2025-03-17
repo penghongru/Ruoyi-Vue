@@ -63,18 +63,18 @@
             <el-input v-model="formula.desc" placeholder="请输入公式说明" />
           </el-form-item>
           <el-form-item label="运算字段">
-            <el-select 
-              v-model="formula.result" 
-              placeholder="请选择结果字段"
-              @change="handleResultFieldChange(index)"
+            <el-tag 
+              v-for="param in params" 
+              :key="param.name" 
+              :type="formula.result === param.name ? 'success' : 'info'" 
+              size="small" 
+              effect="plain"
+              class="clickable-tag"
+              @click="selectResultField(param.name, index)"
             >
-              <el-option
-                v-for="param in params"
-                :key="param.name"
-                :label="formatParamDisplay(param)"
-                :value="param.name"
-              />
-            </el-select>
+              {{ formatParamDisplay(param) }}
+            </el-tag>
+            <el-tag v-if="params.length === 0" type="info" size="small">暂无参数</el-tag>
           </el-form-item>
           <el-form-item label="公式内容">
             <!-- 公式输入区域 -->
@@ -762,6 +762,30 @@ export default {
     handleSpotParamChange() {
       // 将现货产品的参数值同步到父组件
       this.$emit('spot-params-change', this.spotParamsValues)
+    },
+    
+    /**
+     * 通过标签点击选择运算字段
+     */
+    selectResultField(paramName, index) {
+      const formula = this.formulas[index]
+      if (!formula) {
+        return
+      }
+      
+      // 更新选中的运算字段
+      const newFormulas = this.deepClone(this.formulas)
+      newFormulas[index].result = paramName
+      
+      // 根据选择的运算字段自动生成公式名称
+      const fieldName = this.getFieldDisplayName(paramName)
+      newFormulas[index].name = fieldName ? `${fieldName}计算公式` : ''
+      
+      // 重置公式验证状态
+      newFormulas[index].isValidated = false
+      
+      // 更新数据
+      this.$emit('input', newFormulas)
     }
   },
   mounted() {
@@ -791,7 +815,7 @@ export default {
 }
 
 .tool-section {
-  margin-bottom: 15px;
+  margin-bottom: 10px;
 }
 
 .tool-section-title {
@@ -945,5 +969,15 @@ export default {
 
 .spot-param-input {
   width: 100%;
+}
+
+.field-quick-select {
+  margin-top:9px;
+}
+
+.quick-select-title {
+  font-size: 13px;
+  margin-bottom: 5px;
+  color: #606266;
 }
 </style> 
