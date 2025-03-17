@@ -173,7 +173,7 @@
           <dict-tag :options="dict.type.cy_order_type" :value="scope.row.type"/>
         </template>
       </el-table-column>
-      <el-table-column label="编码" align="center" prop="code"/>
+      <el-table-column label="订单号" align="center" prop="code"/>
       <el-table-column label="客户" align="center" prop="customerName"/>
       <el-table-column label="电话" align="center" prop="phone"/>
       <el-table-column label="地址" align="center" prop="address"/>
@@ -308,7 +308,9 @@
         <el-row :gutter="20">
           <el-col :span="6">
             <el-form-item label="客户" prop="customerName">
-              <el-input v-model="form.customerName" placeholder="请输入客户"/>
+              <div @click="startSelectCustomer(form)">
+                <el-input v-model="form.customerName" placeholder="请选择客户"/>
+              </div>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -323,7 +325,9 @@
           </el-col>
           <el-col :span="6">
             <el-form-item label="业务员" prop="businessName">
-              <el-input v-model="form.businessName" placeholder="请输入业务员"/>
+              <div @click="startSelectUser(form)">
+                <el-input v-model="form.businessName" placeholder="请选择业务员"/>
+              </div>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -501,14 +505,19 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
+    <customer-single-select ref="customerSingleSelect"></customer-single-select>
+    <user-single-select ref="userSingleSelect"></user-single-select>
   </div>
 </template>
 
 <script>
 import {addOrder, delOrder, getOrder, listOrder, updateOrder} from "@/api/order/order";
+import CustomerSingleSelect from "@/views/doc/customer/customer-single-select.vue";
+import UserSingleSelect from "@/views/system/user/user-single-select.vue";
 
 export default {
   name: "Order",
+  components: {UserSingleSelect, CustomerSingleSelect},
   props: {
     // 数量限制
     singleSelect: {
@@ -598,6 +607,18 @@ export default {
     this.getList();
   },
   methods: {
+    startSelectCustomer(data) {
+      this.$refs.customerSingleSelect.startSelect(res => {
+        data.customerId = res.id;
+        data.customerName = res.name;
+      })
+    },
+    startSelectUser(data) {
+      this.$refs.userSingleSelect.startSelectUser(res => {
+        data.businessId = res.userId;
+        data.businessName = res.nickName;
+      })
+    },
     /** 查询订单管理列表 */
     getList() {
       this.loading = true;
