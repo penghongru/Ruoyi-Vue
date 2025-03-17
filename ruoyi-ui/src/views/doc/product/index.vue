@@ -544,6 +544,25 @@ export default {
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
+          // 验证规格模板中的特殊字段是否已填写
+          if (!this.specModalObj.price) {
+            this.$message.error('规格模板中的价格字段不能为空');
+            this.activeTab = 'specModal';
+            return;
+          }
+
+          if (!this.specModalObj.weight) {
+            this.$message.error('规格模板中的重量字段不能为空');
+            this.activeTab = 'specModal';
+            return;
+          }
+
+          if (!this.specModalObj.volume) {
+            this.$message.error('规格模板中的体积字段不能为空');
+            this.activeTab = 'specModal';
+            return;
+          }
+
           // 验证运算公式
           if (this.operationFormulaArray && this.operationFormulaArray.length > 0) {
             // 首先主动验证所有公式

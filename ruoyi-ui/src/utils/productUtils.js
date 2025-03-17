@@ -181,6 +181,19 @@ export function validateProduct(product) {
       if (!specModal.params || !Array.isArray(specModal.params) || specModal.params.length === 0) {
         errors.push('规格模板至少需要一个参数');
       }
+
+      // 验证特殊字段
+      if (!specModal.price) {
+        errors.push('规格模板中的价格字段不能为空');
+      }
+
+      if (!specModal.weight) {
+        errors.push('规格模板中的重量字段不能为空');
+      }
+
+      if (!specModal.volume) {
+        errors.push('规格模板中的体积字段不能为空');
+      }
     } catch (e) {
       errors.push('规格模板格式无效');
     }

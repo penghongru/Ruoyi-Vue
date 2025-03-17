@@ -55,9 +55,14 @@
       <!-- 特殊字段设置区域 -->
       <el-divider content-position="left">特殊字段设置</el-divider>
 
+      <el-row style="margin-bottom: 10px">
+        <el-col :span="24">
+          <div class="field-tip">注意：价格字段、重量字段和体积字段为必填项，用于产品的基本属性计算</div>
+        </el-col>
+      </el-row>
       <el-row>
         <el-col :span="4">
-          <el-form-item label="价格字段" label-width="100px">
+          <el-form-item label="价格字段" label-width="80px" required>
             <el-select v-model="specData.price" placeholder="选择价格字段" style="margin-left: 10px" clearable>
               <el-option
                 v-for="param in specData.params"
@@ -69,7 +74,7 @@
           </el-form-item>
         </el-col>
         <el-col :span="4">
-          <el-form-item label="重量字段" label-width="100px">
+          <el-form-item label="重量字段" label-width="100px" required>
             <el-select v-model="specData.weight" placeholder="选择重量字段" style="margin-left: 10px" clearable>
               <el-option
                 v-for="param in specData.params"
@@ -81,7 +86,7 @@
           </el-form-item>
         </el-col>
         <el-col :span="4">
-          <el-form-item label="体积字段" label-width="100px">
+          <el-form-item label="体积字段" label-width="100px" required>
             <el-select v-model="specData.volume" placeholder="选择体积字段" style="margin-left: 10px" clearable>
               <el-option
                 v-for="param in specData.params"
@@ -418,5 +423,13 @@ export default {
 
 .param-edit-icon:hover {
   color: #409EFF;
+}
+
+.field-tip {
+  font-size: 12px;
+  color: #F56C6C;
+  margin-top: 8px;
+  margin-left: 10px;
+  line-height: 1.2;
 }
 </style>
