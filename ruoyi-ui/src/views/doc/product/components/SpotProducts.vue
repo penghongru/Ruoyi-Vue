@@ -13,12 +13,6 @@
       <el-col :span="1.5">
         <el-button type="primary" icon="el-icon-plus" size="mini" @click="handleAddProductSpec">添加现货产品</el-button>
       </el-col>
-      <el-col :span="1.5">
-        <el-button type="danger" icon="el-icon-delete" size="mini" @click="handleDeleteProductSpec">删除现货产品</el-button>
-      </el-col>
-      <el-col :span="1.5">
-        <el-button type="info" icon="el-icon-view" size="mini" @click="showDependencyDetails">查看公式依赖</el-button>
-      </el-col>
     </el-row>
 
     <!-- 卡片式现货产品列表 -->
@@ -68,16 +62,11 @@
         </el-card>
       </el-col>
     </el-row>
-
-    <!-- 公式依赖关系对话框 -->
-    <el-dialog title="公式依赖关系" :visible.sync="dependencyDialogVisible" width="60%" append-to-body>
-      <pre class="dependency-pre">{{ dependencyDescription }}</pre>
-    </el-dialog>
   </div>
 </template>
 
 <script>
-import { calculateFormula, extractFields, buildFormulaGraph, calculateAllFormulas, generateDependencyDescription } from '@/utils/formulaUtils';
+import { extractFields, buildFormulaGraph, calculateAllFormulas } from '@/utils/formulaUtils';
 
 export default {
   name: 'SpotProducts',
@@ -106,11 +95,7 @@ export default {
       // 依赖图缓存
       dependencyGraph: null,
       // 公式映射缓存
-      formulaMap: null,
-      // 依赖关系对话框
-      dependencyDialogVisible: false,
-      // 依赖关系描述
-      dependencyDescription: ''
+      formulaMap: null
     };
   },
   computed: {
@@ -368,22 +353,6 @@ export default {
         // 如果未选中，则选中
         this.checkedProductSpec.push(productSpec.index);
       }
-    },
-    
-    /**
-     * 显示公式依赖关系详情
-     */
-    showDependencyDetails() {
-      if (!this.operationFormulaArray || this.operationFormulaArray.length === 0) {
-        this.$message.info('没有可用的公式依赖关系');
-        return;
-      }
-      
-      // 生成依赖关系描述
-      this.dependencyDescription = generateDependencyDescription(this.operationFormulaArray);
-      
-      // 显示对话框
-      this.dependencyDialogVisible = true;
     }
   }
 };
@@ -450,16 +419,5 @@ export default {
   margin-top: 15px;
   border-top: 1px solid #EBEEF5;
   padding-top: 15px;
-}
-
-.dependency-pre {
-  font-family: 'Courier New', monospace;
-  white-space: pre-wrap;
-  background-color: #f5f7fa;
-  padding: 15px;
-  border-radius: 4px;
-  border: 1px solid #dfe4ed;
-  overflow: auto;
-  max-height: 500px;
 }
 </style> 

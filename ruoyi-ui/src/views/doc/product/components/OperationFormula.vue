@@ -761,7 +761,6 @@ export default {
      * 处理现货产品参数值变化
      */
     handleSpotParamChange() {
-      // 将现货产品的参数值同步到父组件
       this.$emit('spot-params-change', this.spotParamsValues)
     },
     
