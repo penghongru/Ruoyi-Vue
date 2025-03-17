@@ -62,25 +62,16 @@
           v-hasPermi="['doc:product:remove']"
         >删除</el-button>
       </el-col>
-      <el-col :span="1.5">
-        <el-button
-          type="warning"
-          plain
-          icon="el-icon-download"
-          size="mini"
-          @click="handleExport"
-          v-hasPermi="['doc:product:export']"
-        >导出</el-button>
-      </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="productList" @selection-change="handleSelectionChange" @row-click="onRowClick">
+    <el-table v-loading="loading" :data="productList" @selection-change="handleSelectionChange" @row-click="onRowClick"
+              border>
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="编号" align="center" prop="id" width="70" />
-      <el-table-column label="编码" align="center" prop="code" width="110" />
+      <el-table-column label="编码" align="center" prop="code" width="180"/>
       <el-table-column label="名称" align="center" prop="name" min-width="120" />
-      <el-table-column label="规格模板" align="center" min-width="350">
+      <el-table-column label="规格模板" align="center" min-width="500">
         <template slot-scope="scope">
           <div v-if="scope.row.specModal">
             <div class="spec-preview">
@@ -97,10 +88,10 @@
               </div>
               <div class="params-list" v-if="getSpecParams(scope.row).length > 0">
                 <template v-if="getSpecParams(scope.row).length <= 10 || scope.row.showAllParams">
-                  <el-tag 
-                    v-for="param in getSpecParams(scope.row)" 
-                    :key="param.name" 
-                    size="mini" 
+                  <el-tag
+                    v-for="param in getSpecParams(scope.row)"
+                    :key="param.name"
+                    size="mini"
                     effect="plain"
                     class="param-tag-item"
                   >
@@ -108,17 +99,17 @@
                   </el-tag>
                 </template>
                 <template v-else>
-                  <el-tag 
-                    v-for="param in getSpecParams(scope.row).slice(0, 8)" 
-                    :key="param.name" 
-                    size="mini" 
+                  <el-tag
+                    v-for="param in getSpecParams(scope.row).slice(0, 8)"
+                    :key="param.name"
+                    size="mini"
                     effect="plain"
                     class="param-tag-item"
                   >
                     {{ param.name }}{{ param.unit ? `(${param.unit})` : '' }}
                   </el-tag>
-                  <el-button 
-                    type="text" 
+                  <el-button
+                    type="text"
                     size="mini"
                     @click="toggleParamsDisplay(scope.row)"
                   >
@@ -126,39 +117,9 @@
                   </el-button>
                 </template>
               </div>
-              <el-button size="mini" type="text" @click="viewSpecModal(scope.row)">查看详情</el-button>
             </div>
           </div>
           <el-button v-else size="mini" type="text" @click="viewSpecModal(scope.row)">未设置规格模板</el-button>
-        </template>
-      </el-table-column>
-      <el-table-column label="运算公式" align="center" min-width="220">
-        <template slot-scope="scope">
-          <div v-if="scope.row.operationFormula">
-            <div class="formula-preview">
-              <el-tag size="mini" type="success" v-if="getFormulas(scope.row).length > 0">
-                {{ getFormulas(scope.row).length }}个公式
-              </el-tag>
-              <div class="formula-list" v-if="getFormulas(scope.row).length > 0">
-                <div v-for="(formula, index) in getFormulas(scope.row).slice(0, 3)" :key="index" class="formula-item">
-                  <el-tooltip effect="dark" :content="formula.formal" placement="top">
-                    <span class="formula-name">{{ formula.name }}</span>
-                  </el-tooltip>
-                  <span class="formula-result">→ {{ formula.result }}</span>
-                </div>
-                <div v-if="getFormulas(scope.row).length > 3" class="formula-more">
-                  <span>...</span>
-                </div>
-              </div>
-              <el-button size="mini" type="text" @click="viewOperationFormula(scope.row)">查看详情</el-button>
-            </div>
-          </div>
-          <el-button v-else size="mini" type="text" @click="viewOperationFormula(scope.row)">未设置运算公式</el-button>
-        </template>
-      </el-table-column>
-      <el-table-column label="现货产品数量" align="center" width="100">
-        <template slot-scope="scope">
-          <el-tag>{{ scope.row.productSpecList ? scope.row.productSpecList.length : 0 }}</el-tag>
         </template>
       </el-table-column>
       <el-table-column label="状态" align="center" prop="status" width="80">
@@ -167,7 +128,7 @@
         </template>
       </el-table-column>
       <el-table-column label="创建时间" align="center" prop="createTime" width="160" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" min-width="150">
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" min-width="50">
         <template slot-scope="scope">
           <el-button
             size="mini"
@@ -183,15 +144,6 @@
             @click="handleDelete(scope.row)"
             v-hasPermi="['doc:product:remove']"
           >删除</el-button>
-          <el-dropdown size="mini" @command="(command) => handleCommand(command, scope.row)">
-            <span class="el-dropdown-link">
-              更多<i class="el-icon-arrow-down el-icon--right"></i>
-            </span>
-            <el-dropdown-menu slot="dropdown">
-              <el-dropdown-item command="viewSpecs">查看现货产品</el-dropdown-item>
-              <el-dropdown-item command="toggleStatus">{{ scope.row.status === '正常' ? '禁用' : '启用' }}</el-dropdown-item>
-            </el-dropdown-menu>
-          </el-dropdown>
         </template>
       </el-table-column>
     </el-table>
@@ -622,7 +574,7 @@ export default {
             this.activeTab = 'specModal';
             return;
           }
-          
+
           // 验证价格字段是否在参数列表中存在
           const priceParamExists = this.specModalObj.params.some(param => param.name === this.specModalObj.price);
           if (!priceParamExists) {
@@ -630,13 +582,13 @@ export default {
             this.activeTab = 'specModal';
             return;
           }
-          
+
           if (!this.specModalObj.weight) {
             this.$message.error('规格模板中的重量字段不能为空');
             this.activeTab = 'specModal';
             return;
           }
-          
+
           // 验证重量字段是否在参数列表中存在
           const weightParamExists = this.specModalObj.params.some(param => param.name === this.specModalObj.weight);
           if (!weightParamExists) {
@@ -644,13 +596,13 @@ export default {
             this.activeTab = 'specModal';
             return;
           }
-          
+
           if (!this.specModalObj.volume) {
             this.$message.error('规格模板中的体积字段不能为空');
             this.activeTab = 'specModal';
             return;
           }
-          
+
           // 验证体积字段是否在参数列表中存在
           const volumeParamExists = this.specModalObj.params.some(param => param.name === this.specModalObj.volume);
           if (!volumeParamExists) {
@@ -839,7 +791,7 @@ export default {
     getSpecParamsList(row) {
       const params = this.getSpecParams(row);
       if (params.length === 0) return '无参数';
-      
+
       return params.map(p => `${p.name}${p.unit ? '(' + p.unit + ')' : ''}`).join('、');
     },
 
@@ -1003,7 +955,6 @@ export default {
   gap: 5px;
   margin: 5px 0;
   width: 100%;
-  max-width: 330px;
 }
 
 .param-tag-item {
