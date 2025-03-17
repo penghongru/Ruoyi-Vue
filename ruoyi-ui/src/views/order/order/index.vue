@@ -165,50 +165,87 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="orderList" @selection-change="handleSelectionChange" @row-click="onRowClick">
+    <el-table v-loading="loading" :data="orderList" @selection-change="handleSelectionChange" @row-click="onRowClick"
+              border>
       <el-table-column type="selection" width="55" align="center"/>
-      <el-table-column label="编号" align="center" prop="id"/>
-      <el-table-column label="编码" align="center" prop="code"/>
       <el-table-column label="订单类型" align="center" prop="type">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.cy_order_type" :value="scope.row.type"/>
         </template>
       </el-table-column>
+      <el-table-column label="编码" align="center" prop="code"/>
       <el-table-column label="客户" align="center" prop="customerName"/>
       <el-table-column label="电话" align="center" prop="phone"/>
       <el-table-column label="地址" align="center" prop="address"/>
-      <el-table-column label="业务员" align="center" prop="businessName"/>
-      <el-table-column label="下单人" align="center" prop="orderPeople"/>
-      <el-table-column label="下单日期" align="center" prop="orderDate" width="180">
+      <el-table-column label="人员信息" align="center" prop="" width="150">
         <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.orderDate, '{y}-{m}-{d}') }}</span>
+          <el-row :gutter="20">
+            <el-col :span="24" style="margin-bottom: 3px;display: flex;">
+              <div style="display: flex; justify-content: space-between; text-align: center">
+                <span style="text-align: right; flex: 1">业务员:</span>
+                <span style="margin-left: 10px">{{ scope.row.businessName }}</span>
+              </div>
+            </el-col>
+            <el-col :span="24" style="margin-bottom: 3px;display: flex">
+              <div style="display: flex; justify-content: space-between;">
+                <span style="text-align: right; flex: 1">下单人:</span>
+                <span style="margin-left: 10px">{{ scope.row.orderPeople }}</span>
+              </div>
+            </el-col>
+          </el-row>
         </template>
       </el-table-column>
-      <el-table-column label="出货日期" align="center" prop="deliveryDate" width="180">
+      <el-table-column label="日期" align="center" prop="orderDate" width="180">
         <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.deliveryDate, '{y}-{m}-{d}') }}</span>
+          <el-row :gutter="20">
+            <el-col :span="24" style="margin-bottom: 3px;display: flex">
+              <span>下单日期:  <span>{{ parseTime(scope.row.orderDate, '{y}-{m}-{d}') }}</span></span>
+            </el-col>
+            <el-col :span="24" style="margin-bottom: 3px;display: flex">
+              <span>出货日期:  <span>{{ parseTime(scope.row.deliveryDate, '{y}-{m}-{d}') }}</span></span>
+            </el-col>
+            <el-col :span="24" style="display: flex">
+              <span>安装日期:  <span>{{ parseTime(scope.row.installDate, '{y}-{m}-{d}') }}</span></span>
+            </el-col>
+          </el-row>
         </template>
       </el-table-column>
-      <el-table-column label="安装日期" align="center" prop="installDate" width="180">
+      <el-table-column label="订单数据" align="center" prop="" width="150">
         <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.installDate, '{y}-{m}-{d}') }}</span>
+          <el-row :gutter="20">
+            <el-col :span="24" style="margin-bottom: 3px;display: flex">
+              <div style="display: flex; justify-content: space-between; align-items: center">
+                <span style="text-align: right; flex: 1">合同总价:</span>
+                <span style="margin-left: 10px">{{ scope.row.totalAmount }}</span>
+              </div>
+            </el-col>
+            <el-col :span="24" style="margin-bottom: 3px;display: flex">
+              <div style="display: flex; justify-content: space-between; align-items: center">
+                <span style="text-align: right; flex: 1">总重量:</span>
+                <span style="margin-left: 10px">{{ scope.row.weight }}</span>
+              </div>
+            </el-col>
+            <el-col :span="24" style="margin-bottom: 3px;display: flex">
+              <div style="display: flex; justify-content: space-between; align-items: center">
+                <span style="text-align: right; flex: 1">体积:</span>
+                <span style="margin-left: 10px">{{ scope.row.volume }}</span>
+              </div>
+            </el-col>
+            <el-col :span="24" style="margin-bottom: 3px;display: flex">
+              <div style="display: flex; justify-content: space-between; align-items: center">
+                <span style="text-align: right; flex: 1">利润:</span>
+                <span style="margin-left: 10px">{{ scope.row.profit }}</span>
+              </div>
+            </el-col>
+          </el-row>
         </template>
       </el-table-column>
       <el-table-column label="付款凭证" align="center" prop="paymentCertificate"/>
-      <el-table-column label="运费" align="center" prop="transFee"/>
-      <el-table-column label="安装费" align="center" prop="installFee"/>
-      <el-table-column label="税金" align="center" prop="tax"/>
-      <el-table-column label="其他费用" align="center" prop="extraFee"/>
-      <el-table-column label="利润" align="center" prop="profit"/>
-      <el-table-column label="合同总价" align="center" prop="totalAmount"/>
-      <el-table-column label="回单" align="center" prop="refund"/>
       <el-table-column label="出货方式" align="center" prop="deliveryMethod">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.cy_order_delivery_method" :value="scope.row.deliveryMethod"/>
         </template>
       </el-table-column>
-      <el-table-column label="重量" align="center" prop="weight"/>
-      <el-table-column label="体积" align="center" prop="volume"/>
       <el-table-column label="货架类型" align="center" prop="shelvesType">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.cy_shelves_type" :value="scope.row.shelvesType"/>
@@ -260,24 +297,17 @@
     <!-- 添加或修改订单管理对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
+        <el-col :span="6">
+          <el-form-item>
+            <el-radio-group v-model="form.type">
+              <el-radio-button v-for="dict in dict.type.cy_order_type" :label="dict.label"/>
+            </el-radio-group>
+          </el-form-item>
+        </el-col>
+        <el-col :span="24">
+          <el-divider>基础信息</el-divider>
+        </el-col>
         <el-row :gutter="20">
-          <el-col :span="6">
-            <el-form-item label="编码" prop="code">
-              <el-input v-model="form.code" placeholder="请输入编码"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="订单类型" prop="type">
-              <el-select v-model="form.type" placeholder="请选择订单类型">
-                <el-option
-                  v-for="dict in dict.type.cy_order_type"
-                  :key="dict.value"
-                  :label="dict.label"
-                  :value="dict.value"
-                ></el-option>
-              </el-select>
-            </el-form-item>
-          </el-col>
           <el-col :span="6">
             <el-form-item label="客户" prop="customerName">
               <el-input v-model="form.customerName" placeholder="请输入客户"/>
@@ -302,6 +332,43 @@
             <el-form-item label="下单人" prop="orderPeople">
               <el-input v-model="form.orderPeople" placeholder="请输入下单人"/>
             </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="回单" prop="refund">
+              <el-input v-model="form.refund" placeholder="请输入回单"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="出货方式" prop="deliveryMethod">
+              <el-select v-model="form.deliveryMethod" placeholder="请选择出货方式">
+                <el-option
+                  v-for="dict in dict.type.cy_order_delivery_method"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="货架类型" prop="shelvesType">
+              <el-select v-model="form.shelvesType" placeholder="请选择货架类型">
+                <el-option
+                  v-for="dict in dict.type.cy_shelves_type"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="备注">
+              <editor v-model="form.remark" :min-height="192"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-divider>日期信息</el-divider>
           </el-col>
           <el-col :span="6">
             <el-form-item label="下单日期" prop="orderDate">
@@ -334,94 +401,54 @@
             </el-form-item>
           </el-col>
           <el-col :span="24">
+            <el-divider>费用信息</el-divider>
+          </el-col>
+          <el-col :span="24">
             <el-form-item label="付款凭证" prop="paymentCertificate">
               <file-upload v-model="form.paymentCertificate"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
+            <el-form-item label="合同总价" prop="totalAmount">
+              <el-input-number v-model="form.totalAmount" placeholder="请输入合同总价"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
             <el-form-item label="运费" prop="transFee">
-              <el-input v-model="form.transFee" placeholder="请输入运费"/>
+              <el-input-number v-model="form.transFee" placeholder="请输入运费"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="安装费" prop="installFee">
-              <el-input v-model="form.installFee" placeholder="请输入安装费"/>
+              <el-input-number v-model="form.installFee" placeholder="请输入安装费"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="税金" prop="tax">
-              <el-input v-model="form.tax" placeholder="请输入税金"/>
+              <el-input-number v-model="form.tax" placeholder="请输入税金"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="其他费用" prop="extraFee">
-              <el-input v-model="form.extraFee" placeholder="请输入其他费用"/>
+              <el-input-number v-model="form.extraFee" placeholder="请输入其他费用"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="利润" prop="profit">
-              <el-input v-model="form.profit" placeholder="请输入利润"/>
+              <el-input-number v-model="form.profit" placeholder="自动计算" disabled/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
-            <el-form-item label="合同总价" prop="totalAmount">
-              <el-input v-model="form.totalAmount" placeholder="请输入合同总价"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="回单" prop="refund">
-              <el-input v-model="form.refund" placeholder="请输入回单"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="出货方式" prop="deliveryMethod">
-              <el-select v-model="form.deliveryMethod" placeholder="请选择出货方式">
-                <el-option
-                  v-for="dict in dict.type.cy_order_delivery_method"
-                  :key="dict.value"
-                  :label="dict.label"
-                  :value="dict.value"
-                ></el-option>
-              </el-select>
-            </el-form-item>
+          <el-col :span="24">
+            <el-divider>产品信息</el-divider>
           </el-col>
           <el-col :span="6">
             <el-form-item label="重量" prop="weight">
-              <el-input v-model="form.weight" placeholder="请输入重量"/>
+              <el-input v-model="form.weight" placeholder="自动计算" disabled/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="体积" prop="volume">
-              <el-input v-model="form.volume" placeholder="请输入体积"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="货架类型" prop="shelvesType">
-              <el-select v-model="form.shelvesType" placeholder="请选择货架类型">
-                <el-option
-                  v-for="dict in dict.type.cy_shelves_type"
-                  :key="dict.value"
-                  :label="dict.label"
-                  :value="dict.value"
-                ></el-option>
-              </el-select>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="订单状态" prop="status">
-              <el-radio-group v-model="form.status">
-                <el-radio
-                  v-for="dict in dict.type.cy_order_staus"
-                  :key="dict.value"
-                  :label="dict.value"
-                >{{ dict.label }}
-                </el-radio>
-              </el-radio-group>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="备注">
-              <editor v-model="form.remark" :min-height="192"/>
+              <el-input v-model="form.volume" placeholder="自动计算" disabled/>
             </el-form-item>
           </el-col>
         </el-row>
@@ -613,7 +640,7 @@ export default {
       this.form = {
         id: null,
         code: null,
-        type: null,
+        type: '现货订单',
         serialNumber: null,
         customerId: null,
         customerName: null,
