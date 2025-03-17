@@ -21,15 +21,21 @@
       >
         <template slot="title">
           <span>{{ formula.name || '未命名公式' }}</span>
+          <el-tag v-if="formula.isValidated" type="success" size="mini" style="margin-left: 8px;">已验证</el-tag>
+          <el-tag v-else type="warning" size="mini" style="margin-left: 8px;">未验证</el-tag>
         </template>
         <el-form-item label="公式名称">
-          <el-input v-model="formula.name" placeholder="请输入公式名称" />
+          <el-input v-model="formula.name" placeholder="公式名称将自动生成" :disabled="true" />
         </el-form-item>
         <el-form-item label="公式说明">
           <el-input v-model="formula.desc" placeholder="请输入公式说明" />
         </el-form-item>
         <el-form-item label="运算字段">
-          <el-select v-model="formula.result" placeholder="请选择结果字段">
+          <el-select 
+            v-model="formula.result" 
+            placeholder="请选择结果字段"
+            @change="handleResultFieldChange(index)"
+          >
             <el-option
               v-for="param in params"
               :key="param.name"
@@ -91,10 +97,20 @@
                   </div>
                 </div>
                 <div class="tag-group">
-                  <div class="tag-group-title">多值函数:</div>
+                  <div class="tag-group-title">三角函数:</div>
+                  <div class="tags-container">
+                    <el-tag type="info" size="small" effect="plain" class="clickable-tag" @click="insertMathFunction('Math.sin()', index)">正弦 sin</el-tag>
+                    <el-tag type="info" size="small" effect="plain" class="clickable-tag" @click="insertMathFunction('Math.cos()', index)">余弦 cos</el-tag>
+                    <el-tag type="info" size="small" effect="plain" class="clickable-tag" @click="insertMathFunction('Math.tan()', index)">正切 tan</el-tag>
+                  </div>
+                </div>
+                <div class="tag-group">
+                  <div class="tag-group-title">其他函数:</div>
                   <div class="tags-container">
                     <el-tag type="info" size="small" effect="plain" class="clickable-tag" @click="insertMathFunction('Math.max()', index)">最大值</el-tag>
                     <el-tag type="info" size="small" effect="plain" class="clickable-tag" @click="insertMathFunction('Math.min()', index)">最小值</el-tag>
+                    <el-tag type="info" size="small" effect="plain" class="clickable-tag" @click="insertMathFunction('Math.log()', index)">对数 ln</el-tag>
+                    <el-tag type="info" size="small" effect="plain" class="clickable-tag" @click="insertMathFunction('Math.exp()', index)">指数 e^x</el-tag>
                   </div>
                 </div>
               </div>
@@ -104,14 +120,12 @@
             <p>公式支持基本数学运算符：+, -, *, /, (, )</p>
             <p>变量：直接点击下方参数标签添加到公式中</p>
             <p>函数：点击下方函数标签快速插入数学函数</p>
-            <el-button type="text" size="mini" @click="validateCurrentFormula(index)">
-              验证公式语法
-            </el-button>
           </div>
         </el-form-item>
         <el-form-item>
           <el-button type="danger" size="mini" @click="handleRemoveFormula(index)">删除公式</el-button>
           <el-button type="primary" size="mini" @click="handleTestFormula(index)">测试公式</el-button>
+          <el-button type="success" size="mini" @click="validateCurrentFormula(index)">验证公式</el-button>
         </el-form-item>
       </el-collapse-item>
     </el-collapse>
@@ -220,6 +234,31 @@ export default {
       set(val) {
         this.$emit('input', val)
       }
+    },
+    // 判断所有公式是否都已验证通过
+    allFormulasValidated() {
+      if (!this.formulas || !this.formulas.length) {
+        return true
+      }
+      return this.formulas.every(formula => formula.isValidated)
+    }
+  },
+  watch: {
+    // 监听公式内容变化，如果变化则重置验证状态
+    'formulas': {
+      handler(newFormulas, oldFormulas) {
+        if (!newFormulas || !oldFormulas) return
+        
+        newFormulas.forEach((formula, index) => {
+          const oldFormula = oldFormulas[index]
+          if (oldFormula && 
+              (formula.formal !== oldFormula.formal || formula.result !== oldFormula.result)) {
+            // 公式内容或运算字段发生变化，重置验证状态
+            this.resetFormulaValidation(index)
+          }
+        })
+      },
+      deep: true
     }
   },
   methods: {
@@ -235,7 +274,8 @@ export default {
         name: '',
         desc: '',
         result: '',
-        formal: ''
+        formal: '',
+        isValidated: false
       })
       
       this.$emit('input', newFormulas)
@@ -258,14 +298,49 @@ export default {
       const formula = this.formulas[index]
       if (!formula || !formula.formal) {
         this.$message.warning('公式内容不能为空')
-        return
+        return false
       }
       
-      const result = validateFormula(formula.formal, this.params)
+      if (!formula.result) {
+        this.$message.warning('请选择运算字段')
+        return false
+      }
+      
+      // 清理公式中的无意义空格
+      const cleanedFormula = this.cleanFormulaSpaces(formula.formal)
+      
+      // 更新清理后的公式
+      if (cleanedFormula !== formula.formal) {
+        const newFormulas = this.deepClone(this.formulas)
+        newFormulas[index].formal = cleanedFormula
+        this.$emit('input', newFormulas)
+      }
+      
+      const result = validateFormula(cleanedFormula, this.params)
       if (result.valid) {
+        // 验证通过，更新公式的验证状态
+        const newFormulas = this.deepClone(this.formulas)
+        newFormulas[index].isValidated = true
+        this.$emit('input', newFormulas)
+        
         this.$message.success('公式语法正确')
+        return true
       } else {
+        // 验证失败，重置验证状态
+        this.resetFormulaValidation(index)
         this.$message.error(result.error)
+        return false
+      }
+    },
+    
+    /**
+     * 重置公式验证状态
+     */
+    resetFormulaValidation(index) {
+      const newFormulas = this.deepClone(this.formulas)
+      if (newFormulas[index]) {
+        newFormulas[index].isValidated = false
+        this.$emit('input', newFormulas)
       }
     },
     
@@ -536,6 +611,116 @@ export default {
       
       // 更新公式
       this.$emit('input', newFormulas)
+    },
+    
+    /**
+     * 处理运算字段变化时自动更新公式名称
+     */
+    handleResultFieldChange(index) {
+      const formula = this.formulas[index]
+      if (!formula || !formula.result) {
+        return
+      }
+      
+      // 根据选择的运算字段自动生成公式名称
+      const fieldName = this.getFieldDisplayName(formula.result)
+      formula.name = fieldName ? `${fieldName}计算公式` : ''
+      
+      // 更新公式数组
+      const newFormulas = this.deepClone(this.formulas)
+      newFormulas[index] = formula
+      
+      // 重置公式验证状态
+      newFormulas[index].isValidated = false
+      
+      this.$emit('input', newFormulas)
+    },
+    
+    /**
+     * 获取字段的显示名称
+     */
+    getFieldDisplayName(fieldName) {
+      if (!fieldName || !this.params) {
+        return ''
+      }
+      
+      const param = this.params.find(p => p.name === fieldName)
+      return param ? param.name : fieldName
+    },
+    
+    /**
+     * 外部调用方法：验证所有公式
+     * 用于父组件在保存时调用
+     */
+    validateAllFormulas() {
+      if (!this.formulas || !this.formulas.length) {
+        return true
+      }
+      
+      // 标记是否所有公式都验证通过
+      let allValid = true
+      
+      // 遍历并验证每个公式
+      for (let i = 0; i < this.formulas.length; i++) {
+        const formula = this.formulas[i]
+        
+        // 如果已验证，跳过
+        if (formula.isValidated) {
+          continue
+        }
+        
+        // 如果未验证，进行验证
+        const isValid = this.validateCurrentFormula(i)
+        if (!isValid) {
+          allValid = false
+          // 激活未验证通过的面板
+          this.activeFormulaName = i.toString()
+          break
+        }
+      }
+      
+      if (!allValid) {
+        this.$message.warning('存在未验证通过的公式，请检查')
+      }
+      
+      return allValid
+    },
+    
+    /**
+     * 清理公式中的无意义空格
+     * @param {String} formula - 原始公式字符串
+     * @returns {String} - 清理后的公式字符串
+     */
+    cleanFormulaSpaces(formula) {
+      if (!formula) return ''
+      
+      // 步骤1: 去除首尾空格
+      let cleaned = formula.trim()
+      
+      // 步骤2: 将连续多个空格替换为单个空格
+      cleaned = cleaned.replace(/\s+/g, ' ')
+      
+      // 步骤3: 删除运算符前后的空格
+      cleaned = cleaned.replace(/\s*([+\-*\/(),%])\s*/g, '$1')
+      
+      // 步骤4: 删除函数前后和括号内的空格
+      cleaned = cleaned.replace(/Math\s*\.\s*/g, 'Math.')
+      cleaned = cleaned.replace(/\(\s+/g, '(')
+      cleaned = cleaned.replace(/\s+\)/g, ')')
+      
+      return cleaned
+    }
+  },
+  mounted() {
+    // 向父组件暴露验证方法
+    if (this.$parent && this.$parent.$options.name) {
+      this.$parent.$refs.formulaValidator = this
+    }
+  },
+  beforeDestroy() {
+    // 清除引用
+    if (this.$parent && this.$parent.$refs.formulaValidator) {
+      this.$parent.$refs.formulaValidator = null
     }
   }
 }

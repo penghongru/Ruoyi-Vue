@@ -71,6 +71,10 @@ export function validateFormula(formula, params) {
     
     // 然后再处理剩余的英文变量名
     const testFormula = processedFormula.replace(/[a-zA-Z_][a-zA-Z0-9_]*/g, match => {
+      // 确保不替换Math对象的方法
+      if (match.startsWith('Math')) {
+        return match;
+      }
       return testParams.hasOwnProperty(match) ? `testParams['${match}']` : match;
     });
     
@@ -109,6 +113,10 @@ export function calculateFormula(formula, values) {
     
     // 然后再处理剩余的英文变量名
     const calcFormula = processedFormula.replace(/[a-zA-Z_][a-zA-Z0-9_]*/g, match => {
+      // 确保不替换Math对象的方法
+      if (match.startsWith('Math')) {
+        return match;
+      }
       return values.hasOwnProperty(match) ? `values['${match}']` : match;
     });
     
