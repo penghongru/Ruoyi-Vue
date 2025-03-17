@@ -186,6 +186,7 @@
               :formulas="operationFormulaArray"
               @param-renamed="handleParamRenamed"
               @param-removed="handleParamRemoved"
+              @param-added="handleParamAdded"
             />
           </el-tab-pane>
 
@@ -543,6 +544,40 @@ export default {
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
+          // 验证运算公式
+          if (this.operationFormulaArray && this.operationFormulaArray.length > 0) {
+            // 首先主动验证所有公式
+            let allValid = true;
+
+            if (this.$refs.operationFormula) {
+              allValid = this.$refs.operationFormula.validateAllFormulas();
+            }
+
+            // 如果验证不通过
+            if (!allValid) {
+              this.activeTab = 'formula'; // 切换到运算公式标签页
+              return;
+            }
+
+            // 二次检查，确保所有公式都已验证
+            const unverifiedFormulas = this.operationFormulaArray.filter(formula => !formula.isValidated);
+
+            if (unverifiedFormulas.length > 0) {
+              this.$message.error(`存在${unverifiedFormulas.length}个未验证的公式，请先验证所有公式后再保存`);
+              this.activeTab = 'formula'; // 切换到运算公式标签页
+
+              // 找到第一个未验证的公式，激活它的面板
+              if (this.$refs.operationFormula) {
+                const firstUnverifiedIndex = this.operationFormulaArray.findIndex(formula => !formula.isValidated);
+                if (firstUnverifiedIndex >= 0) {
+                  this.$refs.operationFormula.activeFormulaName = firstUnverifiedIndex.toString();
+                }
+              }
+
+              return;
+            }
+          }
+
           // 验证产品数据完整性
           const formData = this.deepClone(this.form);
 
@@ -685,12 +720,84 @@ export default {
     handleParamRenamed({ oldName, newName }) {
       // 通知OperationFormula组件更新公式中的参数引用
       this.$refs.operationFormula.updateParamReferences(oldName, newName);
+
+      // 只重置使用了旧参数名的公式的验证状态
+      this.$refs.operationFormula.resetFormulasValidation(oldName);
+
+      // 更新现货产品中的参数名称
+      this.updateProductSpecParams({oldName, newName, type: 'rename'});
     },
 
     /** 处理参数删除 - 从SpecificationTemplate组件调用 */
     handleParamRemoved(paramName) {
       // 通知OperationFormula组件移除使用了该参数的公式
       this.$refs.operationFormula.removeFormulasUsingParam(paramName);
+
+      // 只重置使用了该参数的公式的验证状态
+      this.$refs.operationFormula.resetFormulasValidation(paramName);
+
+      // 从现货产品中移除该参数
+      this.updateProductSpecParams({paramName, type: 'remove'});
+    },
+
+    /** 处理参数添加 - 从SpecificationTemplate组件调用 */
+    handleParamAdded(newParam) {
+      // 将新参数添加到现有现货产品中
+      this.updateProductSpecParams({newParam, type: 'add'});
+
+      // 新参数添加不需要重置任何公式的验证状态，因为现有公式中不可能使用新参数
+      // 所以这里不再调用resetFormulasValidation方法
+    },
+
+    /** 更新现货产品中的参数 */
+    updateProductSpecParams(options) {
+      if (!this.productSpecList || this.productSpecList.length === 0) {
+        return;
+      }
+
+      const {type, oldName, newName, paramName, newParam} = options;
+
+      // 更新每个现货产品规格
+      this.productSpecList.forEach(productSpec => {
+        // 确保settleObj存在
+        if (!productSpec.settleObj) {
+          if (productSpec.settle) {
+            try {
+              productSpec.settleObj = JSON.parse(productSpec.settle);
+            } catch (e) {
+              productSpec.settleObj = {};
+            }
+          } else {
+            productSpec.settleObj = {};
+          }
+        }
+
+        switch (type) {
+          case 'rename':
+            // 重命名参数：保持原参数值，但使用新的参数名
+            if (productSpec.settleObj.hasOwnProperty(oldName)) {
+              const value = productSpec.settleObj[oldName];
+              productSpec.settleObj[newName] = value;
+              delete productSpec.settleObj[oldName];
+            }
+            break;
+          case 'remove':
+            // 删除参数：从settleObj中移除该参数
+            if (productSpec.settleObj.hasOwnProperty(paramName)) {
+              delete productSpec.settleObj[paramName];
+            }
+            break;
+          case 'add':
+            // 添加参数：在settleObj中添加该参数，默认值为0
+            if (newParam && newParam.name && !productSpec.settleObj.hasOwnProperty(newParam.name)) {
+              productSpec.settleObj[newParam.name] = 0;
+            }
+            break;
+        }
+
+        // 更新settle字符串
+        productSpec.settle = JSON.stringify(productSpec.settleObj);
+      });
     },
 
     /** 导出按钮操作 */
