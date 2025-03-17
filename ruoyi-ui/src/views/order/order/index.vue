@@ -459,54 +459,46 @@
           <el-col :span="1.5">
             <el-button type="primary" icon="el-icon-plus" size="mini" @click="handleAddOrderProduct">添加</el-button>
           </el-col>
-          <el-col :span="1.5">
-            <el-button type="danger" icon="el-icon-delete" size="mini" @click="handleDeleteOrderProduct">删除
-            </el-button>
+          <!--          <el-col :span="1.5">-->
+          <!--            <el-button type="danger" icon="el-icon-delete" size="mini" @click="handleDeleteOrderProduct">删除-->
+          <!--            </el-button>-->
+          <!--          </el-col>-->
+        </el-row>
+        <el-row :gutter="10" class="mb8">
+          <el-col :span="8" v-for="product in orderProductList">
+            <el-card class="box-card" shadow="hover">
+              <div slot="header" class="clearfix">
+                <span>{{ product.productName }}</span>
+                <el-button style="float: right;" type="danger" icon="el-icon-delete" circle/>
+              </div>
+              <el-row :gutter="20">
+                <el-col :span="12">
+                  <el-form-item label="数量" prop="count">
+                    <el-input-number v-model="product.count"/>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="12">
+                  <el-form-item label="总价" prop="count">
+                    <el-input v-model="product.totalAmount" placeholder="自动计算" disabled/>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="24">
+                  <el-divider>规格参数</el-divider>
+                </el-col>
+              </el-row>
+            </el-card>
           </el-col>
         </el-row>
-        <el-table :data="orderProductList" :row-class-name="rowOrderProductIndex"
-                  @selection-change="handleOrderProductSelectionChange" ref="orderProduct">
-          <el-table-column type="selection" width="50" align="center"/>
-          <el-table-column label="序号" align="center" prop="index" width="50"/>
-          <el-table-column label="产品编号" prop="productId" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.productId" placeholder="请输入产品编号"/>
-            </template>
-          </el-table-column>
-          <el-table-column label="产品名称" prop="productName" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.productName" placeholder="请输入产品名称"/>
-            </template>
-          </el-table-column>
-          <el-table-column label="名称" prop="name" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.name" placeholder="请输入名称"/>
-            </template>
-          </el-table-column>
-          <el-table-column label="数量" prop="count" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.count" placeholder="请输入数量"/>
-            </template>
-          </el-table-column>
-          <el-table-column label="体积" prop="volume" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.volume" placeholder="请输入体积"/>
-            </template>
-          </el-table-column>
-          <el-table-column label="总价" prop="totalAmount" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.totalAmount" placeholder="请输入总价"/>
-            </template>
-          </el-table-column>
-        </el-table>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
-    <customer-single-select ref="customerSingleSelect"></customer-single-select>
-    <user-single-select ref="userSingleSelect"></user-single-select>
+    <customer-single-select ref="customerSingleSelect"/>
+    <user-single-select ref="userSingleSelect"/>
+    <product-spec-single-select ref="productSpecSingleSelect"/>
+    <product-single-select ref="productSingleSelect"/>
   </div>
 </template>
 
@@ -514,10 +506,12 @@
 import {addOrder, delOrder, getOrder, listOrder, updateOrder} from "@/api/order/order";
 import CustomerSingleSelect from "@/views/doc/customer/customer-single-select.vue";
 import UserSingleSelect from "@/views/system/user/user-single-select.vue";
+import ProductSpecSingleSelect from "@/views/doc/product_spec/product-spec-single-select.vue";
+import ProductSingleSelect from "@/views/doc/product/product-single-select.vue";
 
 export default {
   name: "Order",
-  components: {UserSingleSelect, CustomerSingleSelect},
+  components: {ProductSingleSelect, ProductSpecSingleSelect, UserSingleSelect, CustomerSingleSelect},
   props: {
     // 数量限制
     singleSelect: {
@@ -794,16 +788,26 @@ export default {
     },
     /** 订单产品添加按钮操作 */
     handleAddOrderProduct() {
-      let obj = {};
-      obj.productId = "";
-      obj.specModal = "";
-      obj.productName = "";
-      obj.name = "";
-      obj.settle = "";
-      obj.count = "";
-      obj.volume = "";
-      obj.totalAmount = "";
-      this.orderProductList.push(obj);
+      if (this.form.type === '现货订单') {
+        this.$refs.productSpecSingleSelect.startSelect(res => {
+          console.log(res);
+          let obj = {
+            productId: '',
+            specModal: '',
+            productName: '',
+            name: '',
+            settle: '',
+            count: 1,
+            totalAmount: 0,
+            metadata: '',
+          };
+          this.orderProductList.unshift(obj)
+        })
+      } else {
+        this.$refs.customerSingleSelect.startSelect(res => {
+
+        })
+      }
     },
     /** 订单产品删除按钮操作 */
     handleDeleteOrderProduct() {
