@@ -10,27 +10,23 @@ import com.ruoyi.order.domain.wrapper.OrderWrapper;
  * 订单管理Service接口
  *
  * @author hongru.super@gmail.com
- * @date 2025-03-14
+ * @date 2025-03-18
  */
 public interface IOrderService {
 
     /**
      * 检查编码是否重复
-     *
      * @return
      */
     boolean checkCodeUnique(String code);
-
     /**
      * 获取订单管理包装数据
-     *
      * @return
      */
     OrderWrapper wrapper(Order order);
 
     /**
      * 保存子表数据
-     *
      * @param wrapper
      * @param function
      * @return
@@ -38,8 +34,7 @@ public interface IOrderService {
     int addRel(OrderWrapper wrapper, ServiceFunction<OrderWrapper> function);
 
     /**
-     * 删除子表数据
-     *
+     *  删除子表数据
      * @param id
      */
     void deleteRel(Long id);

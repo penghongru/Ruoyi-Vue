@@ -2,16 +2,9 @@ package com.ruoyi.order.controller;
 
 import java.util.Date;
 import java.util.List;
-import java.util.Map;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.expression.Expression;
-import org.springframework.expression.ExpressionParser;
-import org.springframework.expression.spel.standard.SpelExpressionParser;
-import org.springframework.expression.spel.support.StandardEvaluationContext;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -26,7 +19,6 @@ import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.DateUtils;
-import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.StreamUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -40,14 +32,12 @@ import com.ruoyi.common.core.page.TableDataInfo;
  * 订单管理Controller
  *
  * @author hongru.super@gmail.com
- * @date 2025-03-14
+ * @date 2025-03-18
  */
 @Api(tags = "订单管理")
 @RestController
 @RequestMapping("/order/order")
 public class OrderController extends BaseController {
-    private static final Logger logger = LoggerFactory.getLogger(OrderController.class);
-
     @Resource
     private IOrderService orderService;
 
@@ -175,47 +165,5 @@ public class OrderController extends BaseController {
     @DeleteMapping("/real/{ids}")
     public AjaxResult removeReal(@PathVariable Long[] ids) {
         return toAjax(orderService.deleteOrderByIdsReal(ids));
-    }
-
-    /**
-     * 计算订单产品价格
-     */
-    @ApiOperation("计算订单产品价格")
-    @PostMapping("/product/price/calculate")
-    public AjaxResult calculateProductPrice(@RequestBody Map<String, Object> requestData) {
-        try {
-            String formula = (String) requestData.get("formula");
-            @SuppressWarnings("unchecked")
-            Map<String, Object> params = (Map<String, Object>) requestData.get("params");
-            
-            if (StringUtils.isEmpty(formula) || params == null) {
-                return AjaxResult.error("公式或参数不能为空");
-            }
-            
-            // 使用Spring表达式语言(SpEL)计算公式
-            ExpressionParser parser = new SpelExpressionParser();
-            StandardEvaluationContext context = new StandardEvaluationContext();
-            
-            // 将参数添加到表达式上下文
-            for (Map.Entry<String, Object> entry : params.entrySet()) {
-                context.setVariable(entry.getKey(), entry.getValue());
-            }
-            
-            // 预处理公式，替换变量名为SpEL格式
-            String spelFormula = formula;
-            for (String key : params.keySet()) {
-                spelFormula = spelFormula.replace(key, "#" + key);
-            }
-            
-            // 解析和计算表达式
-            Expression expression = parser.parseExpression(spelFormula);
-            Object result = expression.getValue(context);
-            
-            logger.info("订单产品价格计算成功，公式：{}，结果：{}", formula, result);
-            return AjaxResult.success(result);
-        } catch (Exception e) {
-            logger.error("计算产品价格失败", e);
-            return AjaxResult.error("计算价格失败: " + e.getMessage());
-        }
     }
 }

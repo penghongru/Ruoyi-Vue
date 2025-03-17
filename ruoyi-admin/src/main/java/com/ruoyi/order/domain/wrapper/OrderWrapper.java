@@ -1,11 +1,9 @@
 package com.ruoyi.order.domain.wrapper;
 
-import java.util.Date;
 import java.util.List;
-
+import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ruoyi.common.utils.bean.BeanUtils;
-import com.ruoyi.order.domain.OrderProduct;
 import io.swagger.annotations.ApiModel;
 import com.ruoyi.order.domain.Order;
 
@@ -13,7 +11,7 @@ import com.ruoyi.order.domain.Order;
  * 订单管理对象包装类 cy_order
  *
  * @author hongru.super@gmail.com
- * @date 2025-03-14
+ * @date 2025-03-18
  */
 @ApiModel(value = "订单管理")
 public class OrderWrapper extends Order {
@@ -25,15 +23,5 @@ public class OrderWrapper extends Order {
             return;
         }
         BeanUtils.copyProperties(order, this);
-    }
-
-    private List<OrderProduct> orderProductList;
-
-    public List<OrderProduct> getOrderProductList() {
-        return orderProductList;
-    }
-
-    public void setOrderProductList(List<OrderProduct> orderProductList) {
-        this.orderProductList = orderProductList;
     }
 }

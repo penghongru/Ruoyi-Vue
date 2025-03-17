@@ -1,5 +1,6 @@
 package com.ruoyi.order.domain;
 
+import java.util.List;
 import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import org.apache.commons.lang3.builder.ToStringBuilder;
@@ -11,9 +12,9 @@ import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
  * 订单管理对象 cy_order
- *
+ * 
  * @author hongru.super@gmail.com
- * @date 2025-03-14
+ * @date 2025-03-18
  */
 @ApiModel(value = "订单管理")
 public class Order extends BaseEntity {
@@ -30,11 +31,9 @@ public class Order extends BaseEntity {
     @ApiModelProperty(value = "订单类型")
     private String type;
 
-    @Excel(name = "单号")
     @ApiModelProperty(value = "单号")
     private String serialNumber;
 
-    @Excel(name = "客户编号")
     @ApiModelProperty(value = "客户编号")
     private Long customerId;
 
@@ -50,7 +49,6 @@ public class Order extends BaseEntity {
     @ApiModelProperty(value = "地址")
     private String address;
 
-    @Excel(name = "业务员编号")
     @ApiModelProperty(value = "业务员编号")
     private Long businessId;
 
@@ -141,6 +139,9 @@ public class Order extends BaseEntity {
     @ApiModelProperty(value = "删除标记: 0-正常;2-删除")
     private String delFlag;
 
+    @ApiModelProperty(value = "订单产品")
+    private List<OrderProduct> orderProductList;
+
     public void setId(Long id) {
         this.id = id;
     }
@@ -148,7 +149,6 @@ public class Order extends BaseEntity {
     public Long getId() {
         return id;
     }
-
     public void setCode(String code) {
         this.code = code;
     }
@@ -331,7 +331,6 @@ public class Order extends BaseEntity {
     public String getStatus() {
         return status;
     }
-
     public void setMetadata(String metadata) {
         this.metadata = metadata;
     }
@@ -339,7 +338,6 @@ public class Order extends BaseEntity {
     public String getMetadata() {
         return metadata;
     }
-
     public void setTenantId(String tenantId) {
         this.tenantId = tenantId;
     }
@@ -347,7 +345,6 @@ public class Order extends BaseEntity {
     public String getTenantId() {
         return tenantId;
     }
-
     public void setVersion(Long version) {
         this.version = version;
     }
@@ -355,13 +352,20 @@ public class Order extends BaseEntity {
     public Long getVersion() {
         return version;
     }
-
     public void setDelFlag(String delFlag) {
         this.delFlag = delFlag;
     }
 
     public String getDelFlag() {
         return delFlag;
+    }
+
+    public List<OrderProduct> getOrderProductList() {
+        return orderProductList;
+    }
+
+    public void setOrderProductList(List<OrderProduct> orderProductList) {
+        this.orderProductList = orderProductList;
     }
 
     @Override
@@ -403,6 +407,7 @@ public class Order extends BaseEntity {
                 .append("createTime", getCreateTime())
                 .append("updateBy", getUpdateBy())
                 .append("updateTime", getUpdateTime())
+                .append("orderProductList", getOrderProductList())
                 .toString();
     }
 }

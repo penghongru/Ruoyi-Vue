@@ -1,6 +1,14 @@
 import request from '@/utils/request'
 
-// 查询订单列表
+// 检查订单管理编码是否重复
+export function checkOrderCodeUnique(code) {
+  return request({
+    url: '/order/order/code/check/' + code,
+    method: 'get'
+  })
+}
+
+// 查询订单管理列表
 export function listOrder(query) {
   return request({
     url: '/order/order/list',
@@ -9,7 +17,16 @@ export function listOrder(query) {
   })
 }
 
-// 查询订单详细
+// 查询订单管理列表 - 包含子表数据
+export function listOrderWrapper(query) {
+  return request({
+    url: '/order/order/list/wrapper',
+    method: 'get',
+    params: query
+  })
+}
+
+// 查询订单管理详细
 export function getOrder(id) {
   return request({
     url: '/order/order/' + id,
@@ -17,7 +34,7 @@ export function getOrder(id) {
   })
 }
 
-// 新增订单
+// 新增订单管理
 export function addOrder(data) {
   return request({
     url: '/order/order',
@@ -26,7 +43,7 @@ export function addOrder(data) {
   })
 }
 
-// 批量新增订单
+// 批量新增订单管理
 export function addOrderBatch(data) {
   return request({
     url: '/order/order/batch',
@@ -35,7 +52,7 @@ export function addOrderBatch(data) {
   })
 }
 
-// 修改订单
+// 修改订单管理
 export function updateOrder(data) {
   return request({
     url: '/order/order',
@@ -44,7 +61,16 @@ export function updateOrder(data) {
   })
 }
 
-// 批量修改订单
+// 修改订单管理 - 不包含子表
+export function updateOrderOrigin(data) {
+  return request({
+    url: '/order/order/origin',
+    method: 'put',
+    data: data
+  })
+}
+
+// 批量修改订单管理
 export function updateOrderBatch(data) {
   return request({
     url: '/order/order/batch',
@@ -53,7 +79,7 @@ export function updateOrderBatch(data) {
   })
 }
 
-// 删除订单
+// 删除订单管理 - (逻辑删除)
 export function delOrder(id) {
   return request({
     url: '/order/order/' + id,
@@ -61,14 +87,10 @@ export function delOrder(id) {
   })
 }
 
-// 计算订单产品价格
-export function calculateProductPrice(formula, params) {
+// 删除订单管理 - (物理删除)
+export function delOrderReal(id) {
   return request({
-    url: '/order/order/product/price/calculate',
-    method: 'post',
-    data: {
-      formula: formula,
-      params: params
-    }
+    url: '/order/order/real/' + id,
+    method: 'delete'
   })
 }

@@ -1,34 +1,40 @@
 package com.ruoyi.order.service.impl;
 
-import com.ruoyi.common.core.service.BaseService;
-import com.ruoyi.common.func.ServiceFunction;
-import com.ruoyi.common.utils.StreamUtil;
+import java.util.List;
+
 import com.ruoyi.common.utils.uuid.Seq;
-import com.ruoyi.order.domain.Order;
-import com.ruoyi.order.domain.OrderProduct;
-import com.ruoyi.order.domain.wrapper.OrderWrapper;
-import com.ruoyi.order.mapper.OrderMapper;
-import com.ruoyi.order.mapper.OrderProductMapper;
-import com.ruoyi.order.service.IOrderService;
 import org.springframework.stereotype.Service;
+import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.common.func.ServiceFunction;
+
+import java.util.ArrayList;
+
+import com.ruoyi.common.utils.StringUtils;
 import org.springframework.transaction.annotation.Transactional;
+import com.ruoyi.order.domain.OrderProduct;
+import com.ruoyi.order.mapper.OrderMapper;
+import com.ruoyi.order.domain.Order;
+import com.ruoyi.order.domain.wrapper.OrderWrapper;
+import com.ruoyi.order.service.IOrderService;
 
 import javax.annotation.Resource;
 import java.util.List;
 import java.util.Optional;
 
+import com.ruoyi.common.core.service.BaseService;
+
+import org.springframework.transaction.annotation.Transactional;
+
 /**
  * 订单管理Service业务层处理
  *
  * @author hongru.super@gmail.com
- * @date 2025-03-14
+ * @date 2025-03-18
  */
 @Service
 public class OrderServiceImpl extends BaseService<OrderWrapper> implements IOrderService {
     @Resource
     private OrderMapper orderMapper;
-    @Resource
-    private OrderProductMapper orderProductMapper;
 
     @Override
     public boolean checkCodeUnique(String code) {
@@ -44,9 +50,6 @@ public class OrderServiceImpl extends BaseService<OrderWrapper> implements IOrde
     public OrderWrapper wrapper(Order order) {
         OrderWrapper wrapper = new OrderWrapper(order);
         // todo 获取子表数据
-        OrderProduct query = new OrderProduct();
-        query.setOrderId(order.getId());
-        wrapper.setOrderProductList(orderProductMapper.selectOrderProductList(query));
         return wrapper;
     }
 
@@ -55,9 +58,6 @@ public class OrderServiceImpl extends BaseService<OrderWrapper> implements IOrde
     public int addRel(OrderWrapper wrapper, ServiceFunction<OrderWrapper> function) {
         int result = function.apply(wrapper);
         // todo 保存子表数据
-        StreamUtil.of(wrapper.getOrderProductList())
-                .peek(product -> product.setOrderId(wrapper.getId()))
-                .forEach(orderProductMapper::insertOrderProduct);
         return result;
     }
 
@@ -65,7 +65,6 @@ public class OrderServiceImpl extends BaseService<OrderWrapper> implements IOrde
     @Transactional
     public void deleteRel(Long id) {
         // todo 删除子表数据
-        orderProductMapper.deleteOrderProductByOrderIdReal(id);
     }
 
     /**
@@ -99,9 +98,12 @@ public class OrderServiceImpl extends BaseService<OrderWrapper> implements IOrde
     @Transactional
     @Override
     public int insertOrder(OrderWrapper order) {
-        order.setTenantId(getTenantId());
         order.setCode(Seq.getId("OD"));
-        return this.addRel(order, orderMapper::insertOrder);
+        return this.addRel(order, wrapper -> {
+            int rows = orderMapper.insertOrder(order);
+            insertOrderProduct(order);
+            return rows;
+        });
     }
 
     @Transactional
@@ -122,6 +124,8 @@ public class OrderServiceImpl extends BaseService<OrderWrapper> implements IOrde
     @Override
     public int updateOrder(OrderWrapper order) {
         this.deleteRel(order.getId());
+        orderMapper.deleteOrderProductByOrderId(order.getId());
+        insertOrderProduct(order);
         order.setVersion(order.getVersion() + 1);
         return checkVersion(this.addRel(order, orderMapper::updateOrder));
     }
@@ -171,6 +175,7 @@ public class OrderServiceImpl extends BaseService<OrderWrapper> implements IOrde
     @Transactional
     @Override
     public int deleteOrderByIdsReal(Long[] ids) {
+        orderMapper.deleteOrderProductByOrderIds(ids);
         for (Long id : ids) {
             this.deleteRel(id);
         }
@@ -199,7 +204,32 @@ public class OrderServiceImpl extends BaseService<OrderWrapper> implements IOrde
     @Transactional
     @Override
     public int deleteOrderByIdReal(Long id) {
+        orderMapper.deleteOrderProductByOrderId(id);
         this.deleteRel(id);
         return orderMapper.deleteOrderByIdReal(id);
+    }
+
+    /**
+     * 新增订单产品信息
+     *
+     * @param order 订单管理对象
+     */
+    public void insertOrderProduct(Order order) {
+        List<OrderProduct> orderProductList = order.getOrderProductList();
+        Long id = order.getId();
+        if (StringUtils.isNotNull(orderProductList)) {
+            List<OrderProduct> list = new ArrayList<OrderProduct>();
+            for (OrderProduct orderProduct : orderProductList) {
+                orderProduct.setOrderId(id);
+                orderProduct.setCreateBy(order.getCreateBy());
+                orderProduct.setCreateTime(order.getCreateTime());
+                orderProduct.setUpdateBy(order.getUpdateBy());
+                orderProduct.setUpdateTime(order.getUpdateTime());
+                list.add(orderProduct);
+            }
+            if (!list.isEmpty()) {
+                orderMapper.batchOrderProduct(list);
+            }
+        }
     }
 }
