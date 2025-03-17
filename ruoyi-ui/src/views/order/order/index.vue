@@ -297,12 +297,10 @@
     <!-- 添加或修改订单管理对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
-        <el-col :span="6">
-          <el-form-item>
-            <el-radio-group v-model="form.type">
-              <el-radio-button v-for="dict in dict.type.cy_order_type" :label="dict.label"/>
-            </el-radio-group>
-          </el-form-item>
+        <el-col :span="24" style="display: flex;justify-content: center">
+          <el-radio-group v-model="form.type">
+            <el-radio-button v-for="dict in dict.type.cy_order_type" :label="dict.label"/>
+          </el-radio-group>
         </el-col>
         <el-col :span="24">
           <el-divider>基础信息</el-divider>
