@@ -5,6 +5,7 @@ import java.util.List;
 import com.ruoyi.common.func.ServiceFunction;
 import com.ruoyi.shipping.domain.DeliveryOrder;
 import com.ruoyi.shipping.domain.wrapper.DeliveryOrderWrapper;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 送货单Service接口
@@ -131,4 +132,7 @@ public interface IDeliveryOrderService {
      * @return 结果
      */
     int deleteDeliveryOrderByIdReal(Long id);
+
+    @Transactional(rollbackFor = Exception.class)
+    int createFromShippingOrder(Long shippingOrderId);
 }

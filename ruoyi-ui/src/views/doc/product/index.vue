@@ -1,15 +1,27 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px"
-             @submit.native.prevent>
-      <el-form-item label="名称" prop="name">
+    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+      <el-form-item label="编码" prop="code">
         <el-input
-          v-model.trim="queryParams.name"
-          placeholder="请输入名称关键字进行模糊搜索"
+          v-model="queryParams.code"
+          placeholder="请输入编码"
           clearable
           @keyup.enter.native="handleQuery"
-          class="fixed-width-input"
         />
+      </el-form-item>
+      <el-form-item label="名称" prop="name">
+        <el-input
+          v-model="queryParams.name"
+          placeholder="请输入名称"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="状态" prop="status">
+        <el-select v-model="queryParams.status" placeholder="产品状态" clearable>
+          <el-option label="正常" value="正常" />
+          <el-option label="禁用" value="禁用" />
+        </el-select>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -26,8 +38,7 @@
           size="mini"
           @click="handleAdd"
           v-hasPermi="['doc:product:add']"
-        >新增
-        </el-button>
+        >新增</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -38,8 +49,7 @@
           :disabled="single"
           @click="handleUpdate"
           v-hasPermi="['doc:product:edit']"
-        >修改
-        </el-button>
+        >修改</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -50,8 +60,7 @@
           :disabled="multiple"
           @click="handleDelete"
           v-hasPermi="['doc:product:remove']"
-        >删除
-        </el-button>
+        >删除</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -61,78 +70,62 @@
           size="mini"
           @click="handleExport"
           v-hasPermi="['doc:product:export']"
-        >导出
-        </el-button>
+        >导出</el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="productList" @selection-change="handleSelectionChange" @row-click="onRowClick"
-              border height="calc(100vh - 240px)" class="stable-table" :cell-style="{padding: '8px 0'}"
-              border-width="0">
-      <el-table-column type="selection" width="50" align="center"/>
-      <el-table-column label="编号" align="center" prop="id" width="55"/>
-      <el-table-column label="名称" align="center" prop="name" width="150"/>
-      <el-table-column label="规格模板" min-width="450" align="center">
+    <el-table v-loading="loading" :data="productList" @selection-change="handleSelectionChange" @row-click="onRowClick">
+      <el-table-column type="selection" width="55" align="center" />
+      <el-table-column label="编号" align="center" prop="id" width="80" />
+      <el-table-column label="编码" align="center" prop="code" width="120" />
+      <el-table-column label="名称" align="center" prop="name" width="150" />
+      <el-table-column label="规格模板" align="center" width="160">
         <template slot-scope="scope">
-          <div v-if="scope.row.specModal" class="spec-template-container">
-            <el-tag
-              v-for="(item, index) in parseSpecModalForDisplay(scope.row.specModal)"
-              :key="index"
-              size="small"
-              class="spec-tag"
-              :style="{ backgroundColor: getRandomLightColor(item) }">
-              {{ item }}
-            </el-tag>
-          </div>
-          <span v-else>-</span>
+          <el-button size="mini" type="text" @click="viewSpecModal(scope.row)">查看规格模板</el-button>
         </template>
       </el-table-column>
-      <el-table-column label="运算公式" align="center" width="200">
+      <el-table-column label="运算公式" align="center" width="160">
         <template slot-scope="scope">
-          <div v-if="scope.row.operationFormula" class="formula-display">
-            <el-tag type="success" v-if="isJsonFormula(scope.row.operationFormula)" class="formula-count-tag">
-              <i class="el-icon-magic-stick"></i> {{ getFormulaCount(scope.row.operationFormula) }}个公式
-            </el-tag>
-            <span v-else class="formula-text">{{ scope.row.operationFormula }}</span>
-
-            <el-popover
-              v-if="isJsonFormula(scope.row.operationFormula)"
-              placement="top"
-              width="500"
-              trigger="hover"
-              popper-class="formula-popover">
-              <div class="formula-list">
-                <div v-for="(formula, index) in parseFormulasForDisplay(scope.row.operationFormula)" :key="index"
-                     class="formula-detail-item">
-                  <div class="formula-header">
-                    <span class="formula-title">
-                      <span class="result-param-name">{{ formula.name || '未设置' }}</span> 运算公式
-                    </span>
-                  </div>
-                  <div class="formula-exp">{{ formula.expression }}</div>
-                  <div v-if="formula.description" class="formula-desc">说明: {{ formula.description }}</div>
-                  <el-divider
-                    v-if="index < parseFormulasForDisplay(scope.row.operationFormula).length - 1"></el-divider>
-                </div>
-              </div>
-              <el-button slot="reference" type="text" icon="el-icon-view" class="view-formula-btn">查看详情</el-button>
-            </el-popover>
-          </div>
-          <span v-else>-</span>
+          <el-button size="mini" type="text" @click="viewOperationFormula(scope.row)">查看运算公式</el-button>
         </template>
       </el-table-column>
-      <el-table-column label="备注" align="center" prop="remark" width="200"/>
-      <el-table-column label="创建时间" align="center" prop="createTime" width="160"/>
-      <el-table-column label="修改时间" align="center" prop="updateTime" width="160"/>
-      <el-table-column label="操作" width="180" fixed="right" class-name="small-padding fixed-width">
+      <el-table-column label="现货产品数量" align="center" width="120">
         <template slot-scope="scope">
-          <el-button size="mini" type="text" icon="el-icon-edit" @click="handleUpdate(scope.row)"
-                     v-hasPermi="['doc:product:edit']">修改
-          </el-button>
-          <el-button size="mini" type="text" icon="el-icon-delete" @click="handleDelete(scope.row)"
-                     v-hasPermi="['doc:product:remove']">删除
-          </el-button>
+          <el-tag>{{ scope.row.productSpecList ? scope.row.productSpecList.length : 0 }}</el-tag>
+        </template>
+      </el-table-column>
+      <el-table-column label="状态" align="center" prop="status" width="100">
+        <template slot-scope="scope">
+          <el-tag :type="scope.row.status === '正常' ? 'success' : 'info'">{{ scope.row.status }}</el-tag>
+        </template>
+      </el-table-column>
+      <el-table-column label="创建时间" align="center" prop="createTime" width="180" />
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+        <template slot-scope="scope">
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-edit"
+            @click="handleUpdate(scope.row)"
+            v-hasPermi="['doc:product:edit']"
+          >修改</el-button>
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-delete"
+            @click="handleDelete(scope.row)"
+            v-hasPermi="['doc:product:remove']"
+          >删除</el-button>
+          <el-dropdown size="mini" @command="(command) => handleCommand(command, scope.row)">
+            <span class="el-dropdown-link">
+              更多<i class="el-icon-arrow-down el-icon--right"></i>
+            </span>
+            <el-dropdown-menu slot="dropdown">
+              <el-dropdown-item command="viewSpecs">查看现货产品</el-dropdown-item>
+              <el-dropdown-item command="toggleStatus">{{ scope.row.status === '正常' ? '禁用' : '启用' }}</el-dropdown-item>
+            </el-dropdown-menu>
+          </el-dropdown>
         </template>
       </el-table-column>
     </el-table>
@@ -152,195 +145,106 @@
       @pagination="getList"
     />
 
-    <!-- 添加或修改产品对话框 -->
+    <!-- 添加或修改产品管理对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
-        <el-row :gutter="20">
-          <el-col :span="6">
-            <el-form-item label="名称" prop="name">
-              <el-input v-model="form.name" placeholder="请输入名称"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="备注" prop="remark">
-              <el-input v-model="form.remark" type="textarea" placeholder="请输入内容"/>
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-tabs v-model="activeTab" type="card" @tab-click="handleTabChange">
-          <el-tab-pane label="规格模板" name="specModal" class="compact-tab-pane">
-            <div class="spec-modal-container">
-              <div class="spec-tags-container">
-                <draggable v-model="specModalData.params" :options="{animation: 150, ghostClass: 'ghost'}"
-                           handle=".el-tag"
-                           @end="specChange">
-                  <el-tag
-                    :key="tag"
-                    v-for="tag in specModalData.params"
-                    closable
-                    :disable-transitions="false"
-                    @close="handleClose(tag)">
-                    <i class="el-icon-d-caret drag-handle"></i> {{ tag }}
-                  </el-tag>
-                </draggable>
-              </div>
-
-              <!-- 价格字段选择 -->
-              <div class="price-field-select-container" v-if="specModalData.params.length > 0">
-                <span class="price-field-label">价格字段：</span>
-                <el-select v-model="specModalData.priceField" placeholder="请选择价格字段" size="small">
-                  <el-option
-                    v-for="item in specModalData.params"
-                    :key="item"
-                    :label="item"
-                    :value="item">
-                  </el-option>
-                </el-select>
-              </div>
-
-              <!-- 重量字段选择 -->
-              <div class="price-field-select-container" v-if="specModalData.params.length > 0">
-                <span class="price-field-label">重量字段：</span>
-                <el-select v-model="specModalData.weightField" placeholder="请选择重量字段" size="small">
-                  <el-option
-                    v-for="item in specModalData.params"
-                    :key="item"
-                    :label="item"
-                    :value="item">
-                  </el-option>
-                </el-select>
-              </div>
-
-              <!-- 体积字段选择 -->
-              <div class="price-field-select-container" v-if="specModalData.params.length > 0">
-                <span class="price-field-label">体积字段：</span>
-                <el-select v-model="specModalData.volumeField" placeholder="请选择体积字段" size="small">
-                  <el-option
-                    v-for="item in specModalData.params"
-                    :key="item"
-                    :label="item"
-                    :value="item">
-                  </el-option>
-                </el-select>
-              </div>
-
-              <div class="spec-input-container">
-                <el-input
-                  class="input-new-tag"
-                  v-if="modelEditVisible"
-                  v-model="modelInputValue"
-                  ref="saveTagInput"
-                  size="small"
-                  @keyup.enter.native="handleInputConfirm"
-                  @blur="handleInputConfirm"
-                >
-                </el-input>
-                <el-button v-else class="button-new-tag" type="primary" size="small" icon="el-icon-plus"
-                           @click="showInput">添加参数
-                </el-button>
-              </div>
-            </div>
-            <div v-if="specModalData.params.length === 0" class="empty-placeholder">
-              <el-empty description="暂无规格参数，请点击添加参数按钮开始创建"></el-empty>
-            </div>
+      <el-form ref="form" :model="form" :rules="rules" label-width="120px">
+        <el-tabs v-model="activeTab">
+          <el-tab-pane label="基本信息" name="basic">
+            <el-row :gutter="20">
+              <el-col :span="8">
+                <el-form-item label="产品编码" prop="code">
+                  <el-input v-model="form.code" disabled placeholder="保存后自动生成编码" />
+                  <div class="form-tip">产品编码由系统自动生成，不允许手动修改</div>
+                </el-form-item>
+              </el-col>
+              <el-col :span="8">
+                <el-form-item label="产品名称" prop="name">
+                  <el-input v-model="form.name" placeholder="请输入产品名称" />
+                </el-form-item>
+              </el-col>
+              <el-col :span="8">
+                <el-form-item label="产品状态" prop="status">
+                  <el-select v-model="form.status" placeholder="请选择产品状态" style="width: 100%;">
+                    <el-option label="正常" value="正常" />
+                    <el-option label="禁用" value="禁用" />
+                  </el-select>
+                </el-form-item>
+              </el-col>
+            </el-row>
+            <el-row :gutter="20">
+              <el-col :span="24">
+                <el-form-item label="备注">
+                  <editor v-model="form.remark" :min-height="192"/>
+                </el-form-item>
+              </el-col>
+            </el-row>
           </el-tab-pane>
-          <el-tab-pane label="运算公式" name="formula" class="compact-tab-pane">
-            <div class="formula-container">
-              <div class="formula-tip-container">
-                <el-alert
-                  title="请按照数据运算的依赖关系依次添加运算公式"
-                  type="warning"
-                  :closable="false"
-                  show-icon
-                  class="formula-tip">
-                </el-alert>
-              </div>
-              <div v-if="formulaList.length > 0">
-                <draggable v-model="formulaList"
-                           :options="{animation: 150, ghostClass: 'sortable-ghost', handle: '.drag-formula-handle'}"
-                           class="formula-draggable-container" @start="formulaDragging = true" @end="formulaChange">
-                  <el-card v-for="(formula, index) in formulaList" :key="index" class="formula-item" shadow="hover"
-                           ref="formulaCards">
-                    <div class="formula-item-header">
-                      <i class="el-icon-rank drag-formula-handle"></i>
-                      <span v-if="formula.name" class="formula-title">
-                        <span class="result-param-name">{{ formula.name }}</span> 运算公式
-                      </span>
-                      <span v-else>运算公式 {{ index + 1 }}</span>
-                      <el-button type="danger" icon="el-icon-delete" size="mini" circle
-                                 @click.prevent="removeFormula(index)"></el-button>
-                    </div>
-                    <el-form-item label="结果参数"
-                                  :rules="[{required: true, message: '结果参数不能为空', trigger: 'change'}]">
-                      <div class="formula-editor">
-                        <el-input v-model="formula.name" placeholder="点击右侧参数选择" readonly></el-input>
-                        <div class="formula-params">
-                          <span class="param-label">必选参数:</span>
-                          <el-tag
-                            v-for="param in specModalData.params"
-                            :key="'result-'+param"
-                            size="small"
-                            @click="insertResultParam(formula, param)"
-                            :class="['clickable-param', formula.name === param ? 'param-selected' : '']">
-                            {{ param }}
-                          </el-tag>
-                        </div>
-                      </div>
-                    </el-form-item>
-                    <el-form-item label="公式内容"
-                                  :rules="[{required: true, message: '公式内容不能为空', trigger: 'blur'}]">
-                      <div class="formula-editor">
-                        <el-input
-                          v-model="formula.expression"
-                          type="textarea"
-                          rows="2"
-                          placeholder="请输入公式内容"
-                          @click="updateCursorPosition($event, index)"
-                          @keyup="updateCursorPosition($event, index)"
-                          @focus="updateCursorPosition($event, index)"
-                          @mouseup="updateCursorPosition($event, index)"
-                          :ref="`expressionInput${index}`">
-                        </el-input>
-                        <div class="formula-params">
-                          <span class="param-label">可用参数:</span>
-                          <el-tag
-                            v-for="param in specModalData.params"
-                            :key="param"
-                            size="small"
-                            @click="insertParam(formula, param, index)"
-                            class="clickable-param">
-                            {{ param }}
-                          </el-tag>
-                        </div>
-                      </div>
-                    </el-form-item>
-                    <el-form-item label="公式说明">
-                      <el-input v-model="formula.description" placeholder="请输入公式说明"></el-input>
-                    </el-form-item>
-                  </el-card>
-                </draggable>
-              </div>
-              <div class="formula-add-btn-container">
-                <el-button type="primary" icon="el-icon-plus" @click="addFormula">添加运算公式</el-button>
-              </div>
-            </div>
+          
+          <el-tab-pane label="规格模板" name="specModal" class="full-width-content">
+            <specification-template 
+              v-model="specModalObj" 
+              :formulas="operationFormulaArray"
+              @param-renamed="handleParamRenamed"
+              @param-removed="handleParamRemoved"
+            />
           </el-tab-pane>
-          <el-tab-pane label="现货产品" name="productSpec">
-            <div class="container-block">
-              <spec-list
-                :product="form"
-                :specs="productSpecList"
-                :editable="true"
-                :can-add="true"
-                :can-delete="true"
-                :selectable="false"
-                :auto-calculate="false"
-                :show-quantity="false"
-                :show-total="false"
-                :show-remark="false"
-                ref="specList">
-              </spec-list>
-            </div>
+          
+          <el-tab-pane label="运算公式" name="formula">
+            <operation-formula 
+              v-model="operationFormulaArray" 
+              :params="specModalObj.params"
+              ref="operationFormula"
+            />
+          </el-tab-pane>
+          
+          <el-tab-pane label="现货产品" name="spotProducts">
+            <el-alert
+              title="现货产品管理"
+              type="info"
+              description="在这里管理该产品的具体规格的现货产品信息"
+              show-icon
+              :closable="false"
+              style="margin-bottom: 20px;"
+            ></el-alert>
+            
+            <el-row :gutter="10" class="mb8">
+              <el-col :span="1.5">
+                <el-button type="primary" icon="el-icon-plus" size="mini" @click="handleAddProductSpec">添加现货产品</el-button>
+              </el-col>
+              <el-col :span="1.5">
+                <el-button type="danger" icon="el-icon-delete" size="mini" @click="handleDeleteProductSpec">删除现货产品</el-button>
+              </el-col>
+            </el-row>
+            
+            <el-table :data="productSpecList" :row-class-name="rowProductSpecIndex" @selection-change="handleProductSpecSelectionChange" ref="productSpec">
+              <el-table-column type="selection" width="50" align="center" />
+              <el-table-column label="序号" align="center" prop="index" width="50"/>
+              <el-table-column label="规格名称" prop="name" width="200">
+                <template slot-scope="scope">
+                  <el-input v-model="scope.row.name" placeholder="请输入规格名称" />
+                </template>
+              </el-table-column>
+              <el-table-column label="参数数据" prop="settle" width="300">
+                <template slot-scope="scope">
+                  <el-button size="mini" @click="editProductParams(scope.$index)">编辑参数</el-button>
+                  <span v-if="scope.row.settle" style="margin-left: 10px;">已设置</span>
+                  <span v-else style="margin-left: 10px; color: #F56C6C;">未设置</span>
+                </template>
+              </el-table-column>
+              <el-table-column label="状态" prop="status" width="150">
+                <template slot-scope="scope">
+                  <el-select v-model="scope.row.status" placeholder="请选择状态" style="width: 100%;">
+                    <el-option label="正常" value="正常" />
+                    <el-option label="禁用" value="禁用" />
+                  </el-select>
+                </template>
+              </el-table-column>
+              <el-table-column label="备注" prop="remark" width="200">
+                <template slot-scope="scope">
+                  <el-input v-model="scope.row.remark" placeholder="请输入备注" />
+                </template>
+              </el-table-column>
+            </el-table>
           </el-tab-pane>
         </el-tabs>
       </el-form>
@@ -349,25 +253,70 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
+    
+    <!-- 现货产品参数设置对话框 -->
+    <el-dialog title="设置现货产品参数" :visible.sync="paramsDialogVisible" width="600px" append-to-body>
+      <el-form label-width="120px">
+        <el-form-item 
+          v-for="param in specModalObj.params" 
+          :key="param.name" 
+          :label="param.name + (param.unit ? '(' + param.unit + ')' : '')"
+        >
+          <el-input v-model="currentProductParams[param.name]" :placeholder="'请输入' + param.name" />
+        </el-form-item>
+      </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button type="primary" @click="saveProductParams">确 定</el-button>
+        <el-button @click="paramsDialogVisible = false">取 消</el-button>
+      </div>
+    </el-dialog>
+    
+    <!-- 查看规格模板对话框 -->
+    <el-dialog title="规格模板详情" :visible.sync="specModalDialogVisible" width="100%" append-to-body>
+      <el-descriptions :column="1" border>
+        <el-descriptions-item label="价格字段">{{ viewingSpecModal.price }}</el-descriptions-item>
+        <el-descriptions-item label="重量字段">{{ viewingSpecModal.weight }}</el-descriptions-item>
+        <el-descriptions-item label="体积字段">{{ viewingSpecModal.volume }}</el-descriptions-item>
+      </el-descriptions>
+      
+      <el-divider content-position="left">规格参数列表</el-divider>
+      
+      <el-table :data="viewingSpecModal.params" border style="width: 100%; margin-top: 10px;">
+        <el-table-column type="index" label="序号" width="70" align="center" />
+        <el-table-column prop="name" label="参数名称" />
+        <el-table-column prop="unit" label="参数单位" />
+      </el-table>
+    </el-dialog>
+    
+    <!-- 查看运算公式对话框 -->
+    <el-dialog title="运算公式详情" :visible.sync="formulaDialogVisible" width="60%" append-to-body>
+      <el-table :data="viewingFormula" border style="width: 100%">
+        <el-table-column type="index" label="序号" width="70" align="center" />
+        <el-table-column prop="name" label="公式名称" width="150" />
+        <el-table-column prop="desc" label="公式说明" width="200" />
+        <el-table-column prop="result" label="结果字段" width="150" />
+        <el-table-column prop="formal" label="公式内容" />
+      </el-table>
+    </el-dialog>
   </div>
 </template>
 
 <script>
-import {addProduct, delProduct, getProduct, listProduct, updateProduct} from "@/api/doc/product";
+import { listProduct, getProduct, delProduct, addProduct, updateProduct } from "@/api/doc/product";
 import draggable from 'vuedraggable';
-// 导入组件和服务
-import { SpecList, SpecCard, SpecParamForm } from "@/components/ProductSpec";
-import { loadProductDetail, saveProduct, getProductList, removeProduct } from "@/api/services/productService";
-import * as productFormulaUtils from "@/utils/product/productFormulaUtils";
+import productMixin from '@/mixins/productMixin';
+import SpecificationTemplate from './components/SpecificationTemplate';
+import OperationFormula from './components/OperationFormula';
+import { validateProduct, formatProductStatus } from '@/utils/productUtils';
 
 export default {
   name: "Product",
   components: {
     draggable,
-    SpecList,
-    SpecCard,
-    SpecParamForm
+    SpecificationTemplate,
+    OperationFormula
   },
+  mixins: [productMixin],
   props: {
     // 数量限制
     singleSelect: {
@@ -381,13 +330,57 @@ export default {
   },
   data() {
     return {
-      modelEditVisible: false,
-      modelInputValue: '',
-      selection: [],
+      // 新参数输入
+      newParamName: '',
+      newParamUnit: '',
+      // 参数编辑对话框
+      paramEditDialogVisible: false,
+      // 正在编辑的参数
+      editingParam: {
+        name: '',
+        unit: '',
+        index: -1,
+        originalName: ''
+      },
+      // 拖动状态
+      drag: false,
+      // 活动标签页
+      activeTab: 'basic',
+      // 活动公式折叠面板
+      activeFormulaName: '0',
+      // 规格模板对象
+      specModalObj: {
+        price: '',
+        weight: '',
+        volume: '',
+        params: []
+      },
+      // 运算公式数组
+      operationFormulaArray: [],
+      // 当前编辑的现货产品参数
+      currentProductParams: {},
+      // 当前编辑的现货产品索引
+      currentProductIndex: -1,
+      // 参数设置对话框可见性
+      paramsDialogVisible: false,
+      // 规格模板对话框可见性
+      specModalDialogVisible: false,
+      // 正在查看的规格模板
+      viewingSpecModal: {
+        price: '',
+        weight: '',
+        volume: '',
+        params: []
+      },
+      // 运算公式对话框可见性
+      formulaDialogVisible: false,
+      // 正在查看的运算公式
+      viewingFormula: [],
       // 遮罩层
       loading: true,
       // 选中数组
       ids: [],
+      selection: [],
       // 子表选中数据
       checkedProductSpec: [],
       // 非单个禁用
@@ -398,1812 +391,463 @@ export default {
       showSearch: true,
       // 总条数
       total: 0,
-      // 产品表格数据
+      // 产品管理表格数据
       productList: [],
-      // 产品规格表格数据
+      // 产品规格管理表格数据
       productSpecList: [],
       // 弹出层标题
       title: "",
       // 是否显示弹出层
       open: false,
+      // 更新时间时间范围
+      dateRangeCreateTime: [],
+      // 更新时间时间范围
+      dateRangeUpdateTime: [],
       // 查询参数
       queryParams: {
         pageNum: 1,
         pageSize: 10,
+        code: null,
         name: null,
-        specModal: null,
-        operationFormula: null,
-      },
-      // 规格模板数据
-      specModalData: {
-        params: [],
-        priceField: "",
-        weightField: "",
-        volumeField: ""
+        status: null,
       },
       // 表单参数
       form: {},
       // 表单校验
       rules: {
+        // 编码由系统自动生成，不需要验证
         name: [
-          {required: true, message: "名称不能为空", trigger: "blur"}
+          { required: true, message: "产品名称不能为空", trigger: "blur" }
         ],
-      },
-      formulaList: [],
-      cursorPositions: {}, // 存储每个公式的光标位置
-      randomColors: {}, // 存储随机颜色
-      formulaDragging: false, // 公式拖拽状态
-      activeTab: 'specModal', // 默认激活的标签页
-      // 防抖定时器
-      searchTimeout: null,
+        status: [
+          { required: true, message: "产品状态不能为空", trigger: "change" }
+        ]
+      }
     };
-  },
-  computed: {
-    // 用于兼容旧代码的计算属性
-    specModals() {
-      return this.specModalData.params || [];
-    }
   },
   created() {
     this.getList();
   },
-  mounted() {
-    // 处理Tab键导航问题
-    this.$nextTick(() => {
-      this.fixTabNavigation();
-    });
-  },
-  watch: {},
   methods: {
-    // 将公式列表转换为JSON格式
-    getFormulaJson() {
-      if (!this.formulaList || this.formulaList.length === 0) {
-        return '';
-      }
-      return JSON.stringify(this.formulaList);
-    },
-
-    // 从JSON解析公式数据
-    parseFormulaJson(json) {
-      if (!json) {
-        this.formulaList = [];
-        return;
-      }
-
-      try {
-        const formulas = JSON.parse(json);
-        if (Array.isArray(formulas)) {
-          this.formulaList = formulas;
-        } else {
-          // 兼容旧数据格式，将单个公式转换为列表
-          this.formulaList = [{
-            name: '',
-            expression: json,
-            description: ''
-          }];
-        }
-      } catch (error) {
-        console.error('解析运算公式JSON失败:', error);
-        // 如果解析失败，可能是旧格式的公式字符串，直接作为表达式
-        this.formulaList = [{
-          name: '',
-          expression: json,
-          description: ''
-        }];
-      }
-    },
-
-    // 解析规格模板数据
-    parseSpecModalData(json) {
-      if (!json) {
-        this.specModalData = {params: [], priceField: "", weightField: "", volumeField: ""};
-        return;
-      }
-
-      try {
-        const data = JSON.parse(json);
-
-        // 检查是否为新格式（对象格式）
-        if (data && typeof data === 'object' && !Array.isArray(data)) {
-          this.specModalData = {
-            params: data.params || [],
-            priceField: data.priceField || "",
-            weightField: data.weightField || "",
-            volumeField: data.volumeField || ""
-          };
-        }
-        // 处理旧格式（数组格式）
-        else if (Array.isArray(data)) {
-          this.specModalData = {
-            params: data,
-            priceField: data.length > 0 ? data[0] : "",
-            weightField: data.length > 1 ? data[1] : "",
-            volumeField: data.length > 2 ? data[2] : ""
-          };
-        } else {
-          // 兜底处理
-          this.specModalData = {params: [], priceField: "", weightField: "", volumeField: ""};
-        }
-      } catch (error) {
-        console.error('解析规格模板JSON失败:', error);
-        this.specModalData = {params: [], priceField: "", weightField: "", volumeField: ""};
-      }
-    },
-
-    specChange() {
-      this.$forceUpdate();
-    },
-
-    handleClose(tag) {
-      // 保存删除前的参数信息，以便后续处理
-      const deletedParam = tag;
-      
-      // 检查是否有公式引用了该参数
-      const affectedFormulas = [];
-      if (this.formulaList && this.formulaList.length > 0) {
-        this.formulaList.forEach((formula, index) => {
-          // 检查公式表达式中是否包含被删除的参数
-          // 使用更安全的方式检测参数引用，处理特殊字符和中文
-          if (formula.expression && this.isParamReferencedInExpression(formula.expression, deletedParam)) {
-            affectedFormulas.push({
-              index: index + 1,
-              name: formula.name || `公式 ${index + 1}`,
-              expression: formula.expression
-            });
-          }
-        });
-      }
-
-      // 如果有公式引用了该参数，向用户确认是否继续删除
-      if (affectedFormulas.length > 0) {
-        const confirmMsg = `参数"${deletedParam}"被以下公式引用：\n` +
-          affectedFormulas.map(f => `- ${f.name}: ${f.expression}`).join('\n') +
-          '\n\n删除此参数可能导致这些公式计算错误。是否继续删除？';
-        
-        this.$confirm(confirmMsg, '警告', {
-          confirmButtonText: '确定删除',
-          cancelButtonText: '取消',
-          type: 'warning'
-        }).then(() => {
-          // 用户确认删除，执行删除操作
-          this.executeParamDeletion(deletedParam);
-        }).catch(() => {
-          // 用户取消删除操作
-          this.$message.info('已取消删除操作');
-        });
-      } else {
-        // 没有公式引用该参数，直接执行删除
-        this.executeParamDeletion(deletedParam);
-      }
-    },
+    // 工具函数
+    formatProductStatus,
     
-    // 执行参数删除的实际操作
-    executeParamDeletion(deletedParam) {
-      // 从规格模板参数列表中删除该参数
-      this.specModalData.params.splice(this.specModalData.params.indexOf(deletedParam), 1);
-
-      // 如果删除的是当前的价格字段，重置价格字段
-      if (this.specModalData.priceField === deletedParam) {
-        this.specModalData.priceField = this.specModalData.params.length > 0 ? this.specModalData.params[0] : "";
-      }
-      
-      // 如果删除的是当前的重量字段，重置重量字段
-      if (this.specModalData.weightField === deletedParam) {
-        this.specModalData.weightField = this.specModalData.params.length > 0 ? this.specModalData.params[0] : "";
-      }
-      
-      // 如果删除的是当前的体积字段，重置体积字段
-      if (this.specModalData.volumeField === deletedParam) {
-        this.specModalData.volumeField = this.specModalData.params.length > 0 ? this.specModalData.params[0] : "";
-      }
-
-      // 1. 同步删除现货产品列表中对应的参数
-      if (this.productSpecList && this.productSpecList.length > 0) {
-        this.productSpecList.forEach(product => {
-          if (product.settleList && product.settleList[deletedParam] !== undefined) {
-            // 使用Vue的响应式方法删除对象属性
-            this.$delete(product.settleList, deletedParam);
-          }
-        });
-      }
-
-      // 2. 同步删除以该参数为结果参数的运算公式
-      if (this.formulaList && this.formulaList.length > 0) {
-        // 找出所有以删除参数为结果参数的公式索引
-        const formulasToRemove = [];
-        this.formulaList.forEach((formula, index) => {
-          if (formula.name === deletedParam) {
-            formulasToRemove.push(index);
-          }
-        });
-
-        // 从后向前删除（避免索引变化导致的问题）
-        for (let i = formulasToRemove.length - 1; i >= 0; i--) {
-          this.formulaList.splice(formulasToRemove[i], 1);
-        }
-
-        // 如果删除了公式，显示提示
-        if (formulasToRemove.length > 0) {
-          this.$message.warning(`已删除${formulasToRemove.length}个使用参数"${deletedParam}"作为结果的公式`);
-        }
-      }
-      
-      // 提示用户删除成功
-      this.$message.success(`成功删除参数"${deletedParam}"及相关数据`);
-    },
-
-    showInput() {
-      this.modelEditVisible = true;
-      this.$nextTick(_ => {
-        this.$refs.saveTagInput.$refs.input.focus();
-      });
-    },
-
-    handleInputConfirm() {
-      let modelInputValue = this.modelInputValue;
-      if (modelInputValue) {
-        // 初始化参数数组（兼容旧数据）
-        if (!this.specModalData.params) {
-          this.specModalData.params = [];
-        }
-
-        // 检查是否存在重复的参数名
-        if (this.specModalData.params.indexOf(modelInputValue) !== -1) {
-          this.$message.warning(`规格参数 "${modelInputValue}" 已存在，请勿重复添加`);
-        } else {
-          this.specModalData.params.push(modelInputValue);
-
-          // 如果是第一个参数，自动设为价格字段
-          if (this.specModalData.params.length === 1) {
-            this.specModalData.priceField = modelInputValue;
-          }
-        }
-      }
-      this.modelEditVisible = false;
-      this.modelInputValue = '';
-    },
-
-    /** 查询产品列表 */
+    /** 查询产品管理列表 */
     getList() {
       this.loading = true;
-      getProductList(this.queryParams).then(response => {
+      this.queryParams.params = {};
+      
+      // 处理日期范围
+      if (this.dateRangeCreateTime && this.dateRangeCreateTime.length > 0) {
+        this.queryParams.params["beginCreateTime"] = this.dateRangeCreateTime[0];
+        this.queryParams.params["endCreateTime"] = this.dateRangeCreateTime[1];
+      }
+      
+      if (this.dateRangeUpdateTime && this.dateRangeUpdateTime.length > 0) {
+        this.queryParams.params["beginUpdateTime"] = this.dateRangeUpdateTime[0];
+        this.queryParams.params["endUpdateTime"] = this.dateRangeUpdateTime[1];
+      }
+      
+      listProduct(this.queryParams).then(response => {
         this.productList = response.rows;
         this.total = response.total;
         this.loading = false;
       });
     },
-
-    // 取消按钮
+    
+    /** 取消按钮 */
     cancel() {
       this.open = false;
       this.reset();
     },
-
-    // 表单重置
+    
+    /** 表单重置 */
     reset() {
       this.form = {
         id: null,
+        code: null,
         name: null,
         specModal: null,
         operationFormula: null,
-        createBy: null,
-        createTime: null,
-        updateBy: null,
-        updateTime: null,
-        remark: null
+        status: '正常',
+        remark: null,
+        metadata: null
       };
+      
+      // 重置规格模板对象
+      this.specModalObj = {
+        price: '',
+        weight: '',
+        volume: '',
+        params: []
+      };
+      
+      // 重置运算公式数组
+      this.operationFormulaArray = [];
       this.productSpecList = [];
-      this.specModalData = {params: [], priceField: "", weightField: "", volumeField: ""};
-      this.formulaList = [];
       this.resetForm("form");
     },
-
-    /** 修改按钮操作 */
-    handleUpdate(row) {
-      this.reset();
-      const productId = row.id || this.ids;
-      this.loading = true; // 添加加载状态
-      
-      loadProductDetail(productId).then(productData => {
-        // 设置基础表单数据
-        this.form = productData;
-        
-        // 设置产品规格列表
-        this.productSpecList = productData.productSpecList || [];
-        
-        // 设置规格模板数据
-        if (productData.specModal) {
-          // 确保specModalData是正确的格式
-          if (typeof productData.specModal === 'string') {
-            try {
-              this.specModalData = JSON.parse(productData.specModal);
-            } catch (e) {
-              console.error('解析规格模板失败，使用默认空值:', e);
-              this.specModalData = { params: [] };
-            }
-          } else {
-            this.specModalData = productData.specModal;
-          }
-          
-          // 确保params字段存在
-          if (!this.specModalData.params) {
-            this.specModalData.params = [];
-          }
-        } else {
-          this.specModalData = { params: [] };
-        }
-        
-        // 设置公式列表
-        if (productData.operationFormula) {
-          // 确保formulaList是数组格式
-          if (typeof productData.operationFormula === 'string') {
-            try {
-              this.formulaList = JSON.parse(productData.operationFormula);
-              if (!Array.isArray(this.formulaList)) {
-                // 兼容旧格式，将其转换为数组格式
-                this.formulaList = [{
-                  name: '',
-                  expression: productData.operationFormula,
-                  description: ''
-                }];
-              }
-            } catch (e) {
-              console.error('解析操作公式失败，使用默认格式:', e);
-              this.formulaList = [{
-                name: '',
-                expression: productData.operationFormula || '',
-                description: ''
-              }];
-            }
-          } else if (Array.isArray(productData.operationFormula)) {
-            this.formulaList = productData.operationFormula;
-          } else {
-            this.formulaList = [];
-          }
-        } else {
-          this.formulaList = [];
-        }
-        
-        // 打开对话框
-        this.open = true;
-        this.title = "修改产品";
-        this.activeTab = 'specModal';
-        this.loading = false; // 关闭加载状态
-      }).catch(err => {
-        console.error('加载产品详情失败:', err);
-        this.loading = false; // 确保错误时也关闭加载状态
-        this.$message.error('加载产品详情失败，请重试');
-      });
-    },
-
-    /** 提交按钮 */
-    submitForm() {
-      this.$refs["form"].validate(valid => {
-        if (valid) {
-          // 将规格模板数据转为JSON字符串
-          this.form.specModal = JSON.stringify(this.specModalData);
-          
-          // 将公式列表转为JSON字符串
-          this.form.operationFormula = JSON.stringify(this.formulaList);
-          
-          // 使用服务保存产品
-          saveProduct(this.form).then(response => {
-            this.$modal.msgSuccess("操作成功");
-            this.open = false;
-            this.getList();
-          });
-        }
-      });
-    },
-
-    // 产品规格添加按钮操作
-    handleAddProductSpec() {
-      let obj = {};
-      obj.productName = "";
-      obj.name = "";
-      obj.settleList = {};
-      // 使用 specModalData.params 替代旧的 specModals
-      for (let i = 0; i < this.specModalData.params.length; i++) {
-        obj.settleList[this.specModalData.params[i]] = '';
-      }
-      obj.settle = "";
-      obj.remark = "";
-      // 将新产品规格添加到列表顶部而不是底部
-      this.productSpecList.unshift(obj);
-      
-      // 添加代码：产品添加后修复Tab键导航
-      this.$nextTick(() => {
-        this.fixTabNavigation();
-      });
-    },
-
-    // 检查公式中是否使用了已删除的参数
-    checkFormulasForDeletedParams() {
-      const availableParams = new Set(this.specModalData.params);
-      let hasResultWarning = false;
-      let hasExpressionWarning = false;
-      const affectedFormulas = [];
-
-      this.formulaList.forEach((formula, index) => {
-        // 检查结果参数是否存在于当前规格模板参数中
-        if (formula.name && !availableParams.has(formula.name)) {
-          if (!hasResultWarning) {
-            this.$message.warning(`有公式使用了已删除的参数作为结果参数，请检查公式设置`);
-            hasResultWarning = true;
-          }
-          console.warn(`公式 ${index + 1} 的结果参数 "${formula.name}" 已不存在于规格模板中`);
-        }
-        
-        // 检查公式表达式中是否引用了已删除的参数
-        if (formula.expression) {
-          // 找出表达式中引用的所有已删除参数
-          const missingParams = this.findMissingParamsInExpression(formula.expression, availableParams);
-          
-          if (missingParams.length > 0) {
-            affectedFormulas.push({
-              index: index + 1,
-              name: formula.name || `公式 ${index + 1}`,
-              expression: formula.expression,
-              missingParams: missingParams
-            });
-          }
-        }
-      });
-
-      // 如果有公式表达式引用了不存在的参数，显示警告
-      if (affectedFormulas.length > 0 && !hasExpressionWarning) {
-        // 生成详细信息展示
-        let detailMsg = `<div style="text-align:left;max-height:400px;overflow-y:auto;">
-          <p>检测到以下${affectedFormulas.length}个公式中引用了已删除的参数：</p>
-          <table style="width:100%;border-collapse:collapse;margin-top:10px;">
-            <tr style="background-color:#f5f7fa;font-weight:bold;">
-              <th style="padding:8px;border:1px solid #ebeef5;text-align:center;">序号</th>
-              <th style="padding:8px;border:1px solid #ebeef5;text-align:center;">公式名称</th>
-              <th style="padding:8px;border:1px solid #ebeef5;text-align:center;">被删除参数</th>
-              <th style="padding:8px;border:1px solid #ebeef5;text-align:center;">公式表达式</th>
-            </tr>`;
-            
-        affectedFormulas.forEach((formula, idx) => {
-          detailMsg += `<tr${idx % 2 === 1 ? ' style="background-color:#fafafa;"' : ''}>
-            <td style="padding:8px;border:1px solid #ebeef5;text-align:center;">${formula.index}</td>
-            <td style="padding:8px;border:1px solid #ebeef5;">${formula.name}</td>
-            <td style="padding:8px;border:1px solid #ebeef5;color:#f56c6c;font-weight:bold;">${formula.missingParams.join(', ')}</td>
-            <td style="padding:8px;border:1px solid #ebeef5;font-family:monospace;word-break:break-all;">${formula.expression}</td>
-          </tr>`;
-        });
-        
-        detailMsg += `</table>
-          <p style="margin-top:15px;color:#f56c6c;">这些公式引用了不存在的参数，可能会导致计算错误，请检查并修正。</p>
-        </div>`;
-
-        // 首先显示简短的警告消息
-        this.$message.warning(`检测到${affectedFormulas.length}个公式中引用了已删除的参数，点击查看详情`);
-        
-        // 然后显示包含详细信息的对话框
-        this.$alert(detailMsg, '公式参数问题详情', {
-          dangerouslyUseHTMLString: true,
-          confirmButtonText: '我知道了',
-          callback: () => {
-            console.log('用户查看了公式参数问题详情');
-          }
-        });
-        
-        hasExpressionWarning = true;
-        console.warn('以下公式引用了已删除的参数:', affectedFormulas);
-      }
-    },
     
-    // 查找表达式中引用的所有缺失参数
-    findMissingParamsInExpression(expression, availableParams) {
-      if (!expression) return [];
-      
-      // 将可用参数转换为数组，并按照长度降序排序（先检查较长的参数名）
-      const availableParamsArray = Array.from(availableParams).sort((a, b) => b.length - a.length);
-      
-      // 查找表达式中引用的所有不在可用参数列表中的参数
-      const missingParams = [];
-      // 获取潜在参数名称列表（按照特定顺序从公式中提取出来）
-      const potentialParams = this.extractPotentialParamsFromExpression(expression);
-      
-      // 检查每个潜在参数是否在可用参数列表中
-      potentialParams.forEach(param => {
-        if (!availableParams.has(param) && !this.isNumericConstant(param) && !this.isOperatorKeyword(param)) {
-          // 避免重复添加
-          if (!missingParams.includes(param)) {
-            missingParams.push(param);
-          }
-        }
-      });
-      
-      return missingParams;
-    },
-    
-    // 从表达式中提取可能的参数名
-    extractPotentialParamsFromExpression(expression) {
-      if (!expression) return [];
-      
-      // 创建参数提取结果数组
-      const potentialParams = [];
-      // 用于跟踪已处理的部分，避免重复处理
-      let processedExpression = expression;
-      
-      // 遍历所有规格模板参数（包括已删除的），尝试在表达式中找到它们
-      // 我们使用一个内部的检查函数来防止递归调用extractPotentialParams
-      const knownParams = this.getAllHistoricalParams();
-      
-      // 按参数长度降序排序，优先匹配最长的参数，避免部分匹配问题
-      knownParams.sort((a, b) => b.length - a.length);
-      
-      // 对于表达式中的每个已知参数，将其提取出来
-      knownParams.forEach(param => {
-        if (processedExpression.includes(param)) {
-          // 使用正则表达式检查这个参数是否作为独立单词出现在表达式中
-          // 独立意味着它前后是空格、操作符或表达式的开始/结束
-          const paramPattern = new RegExp(`(^|[\\s\\+\\-\\*\\/\\(\\)\\[\\]\\{\\}\\,\\.\\>\\<\\=\\!\\&\\|\\^\\~\\%\\?:])(${this.escapeRegExp(param)})([\\s\\+\\-\\*\\/\\(\\)\\[\\]\\{\\}\\,\\.\\>\\<\\=\\!\\&\\|\\^\\~\\%\\?:]|$)`, 'g');
-          let match;
-          while ((match = paramPattern.exec(processedExpression)) !== null) {
-            potentialParams.push(param);
-            // 在处理过的表达式中用空格替换已匹配的参数，防止重复匹配
-            // 使用前后的分隔符以保持表达式结构
-            const beforeMatch = match[1];
-            const afterMatch = match[3];
-            const replacement = beforeMatch + ' '.repeat(param.length) + afterMatch;
-            processedExpression = processedExpression.substring(0, match.index) +
-                                 replacement + 
-                                 processedExpression.substring(match.index + match[0].length);
-            // 重置正则表达式的lastIndex，因为字符串已经改变
-            paramPattern.lastIndex = match.index + replacement.length;
-          }
-        }
-      });
-      
-      // 处理剩余未识别的标记（可能包含未知参数）
-      // 将表达式中的运算符和括号替换为空格
-      const cleanedExpression = processedExpression.replace(/[\+\-\*\/\(\)\[\]\{\}\,\.\>\<\=\!\&\|\^\~\%\?\:]/g, ' ');
-      // 分割剩余表达式并过滤掉纯数字和空字符串
-      const remainingTokens = cleanedExpression.split(/\s+/).filter(token => 
-        token && !this.isNumericConstant(token) && !this.isOperatorKeyword(token));
-      
-      // 将剩余标记添加到潜在参数列表
-      remainingTokens.forEach(token => {
-        if (!potentialParams.includes(token)) {
-          potentialParams.push(token);
-        }
-      });
-      
-      return potentialParams;
-    },
-    
-    // 获取所有历史参数列表（当前参数+可能的已删除参数）
-    getAllHistoricalParams() {
-      // 从当前规格模板参数开始
-      const params = [...this.specModalData.params];
-      
-      // 添加所有公式的结果参数（可能包含已删除的参数）
-      if (this.formulaList && this.formulaList.length > 0) {
-        this.formulaList.forEach(formula => {
-          if (formula.name && !params.includes(formula.name)) {
-            params.push(formula.name);
-          }
-        });
-      }
-      
-      // 还可以从公式表达式中提取潜在参数名
-      // 但这可能会导致循环依赖，所以我们只使用已知的参数
-      
-      return params;
-    },
-    
-    // 转义正则表达式特殊字符
-    escapeRegExp(string) {
-      return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    },
-    
-    // 检查字符串是否为数字常量
-    isNumericConstant(str) {
-      return /^-?\d+(\.\d+)?$/.test(str);
-    },
-    
-    // 检查字符串是否为运算符或关键字
-    isOperatorKeyword(str) {
-      const operators = ['and', 'or', 'not', 'if', 'else', 'for', 'while', 'function', 'return', 'true', 'false', 'null', 'undefined'];
-      return operators.includes(str.toLowerCase());
-    },
-    
-    // 检查公式表达式中是否引用了指定参数
-    isParamReferencedInExpression(expression, paramName) {
-      if (!expression || !paramName) return false;
-      
-      // 使用正则表达式检查参数是否作为独立单词出现在表达式中
-      // 独立意味着它前后是空格、操作符或表达式的开始/结束
-      const paramPattern = new RegExp(`(^|[\\s\\+\\-\\*\\/\\(\\)\\[\\]\\{\\}\\,\\.\\>\\<\\=\\!\\&\\|\\^\\~\\%\\?:])(${this.escapeRegExp(paramName)})([\\s\\+\\-\\*\\/\\(\\)\\[\\]\\{\\}\\,\\.\\>\\<\\=\\!\\&\\|\\^\\~\\%\\?:]|$)`);
-      
-      return paramPattern.test(expression);
-    },
-    
-    // 判断一个字符串是否为常见的运算符符号
-    isOperatorSymbol(str) {
-      return ['+', '-', '*', '/', '=', '>', '<', '!', '&', '|', '^', '~', '%', '?', ':'].includes(str);
-    },
-    
-    // 判断一个字符串是否为常见的运算符或保留字
-    isOperator(str) {
-      const operators = ['and', 'or', 'not', 'if', 'else', 'for', 'while', 'function', 'return', 'true', 'false', 'null', 'undefined'];
-      return operators.includes(str.toLowerCase()) || this.isOperatorSymbol(str);
-    },
-
-    insertResultParam(formula, param) {
-      // 直接设置结果参数
-      formula.name = param;
-    },
-    insertParam(formula, param, formulaIndex) {
-      // 确保formulaIndex是有效的
-      if (formulaIndex === undefined || formulaIndex < 0 || formulaIndex >= this.formulaList.length) {
-        console.error('Invalid formula index:', formulaIndex);
-        return;
-      }
-
-      // 强制获取当前真实光标位置
-      this.updateCursorPositionForced(formulaIndex);
-
-      // 如果表达式为空，直接设置为参数值
-      if (!formula.expression) {
-        formula.expression = param;
-
-        // 插入后设置光标到末尾
-        this.$nextTick(() => {
-          const input = this.getInputRef(formulaIndex);
-          if (input) {
-            input.focus();
-            const len = param.length;
-            if (input.$refs.textarea) {
-              input.$refs.textarea.setSelectionRange(len, len);
-              this.cursorPositions[formulaIndex] = len;
-            }
-          }
-        });
-        return;
-      }
-
-      // 获取当前公式的光标位置，如果未定义则使用末尾位置
-      const cursorPos = this.cursorPositions[formulaIndex] !== undefined
-        ? this.cursorPositions[formulaIndex]
-        : formula.expression.length;
-
-      // 插入参数到光标位置
-      const before = formula.expression.substring(0, cursorPos);
-      const after = formula.expression.substring(cursorPos);
-
-      // 根据光标前的字符决定是否需要添加空格
-      let insertText = param;
-      if (before.length > 0 && ![' ', '+', '-', '*', '/', '(', '='].includes(before.slice(-1))) {
-        insertText = ' ' + insertText;
-      }
-
-      // 更新表达式
-      const newExp = before + insertText + after;
-      this.$set(formula, 'expression', newExp);
-
-      // 更新光标位置到插入参数后
-      const newPosition = cursorPos + insertText.length;
-      this.cursorPositions[formulaIndex] = newPosition;
-
-      // 重新聚焦输入框并设置光标位置
-      this.$nextTick(() => {
-        const input = this.getInputRef(formulaIndex);
-        if (input) {
-          input.focus();
-          if (input.$refs.textarea) {
-            input.$refs.textarea.setSelectionRange(newPosition, newPosition);
-          }
-        }
-      });
-    },
-
-    // 获取输入框引用
-    getInputRef(formulaIndex) {
-      if (!this.$refs[`expressionInput${formulaIndex}`] ||
-        !this.$refs[`expressionInput${formulaIndex}`][0]) {
-        console.warn(`Input reference not found for formula ${formulaIndex}`);
-        return null;
-      }
-      return this.$refs[`expressionInput${formulaIndex}`][0];
-    },
-
-    // 更新光标位置
-    updateCursorPosition(event, formulaIndex) {
-      if (event && event.target && formulaIndex !== undefined) {
-        this.cursorPositions[formulaIndex] = event.target.selectionStart;
-      }
-    },
-
-    // 强制获取当前光标位置
-    updateCursorPositionForced(formulaIndex) {
-      const input = this.getInputRef(formulaIndex);
-      if (input && input.$refs.textarea) {
-        this.cursorPositions[formulaIndex] = input.$refs.textarea.selectionStart;
-      }
-    },
-    // 公式拖拽后更新状态
-    formulaChange() {
-      this.$forceUpdate();
-      this.formulaDragging = false;
-      console.log('公式顺序已更新');
-    },
-    // 切换标签页
-    handleTabChange(tab) {
-      const tabName = tab.name || tab;
-      console.time('tabChange-' + tabName);
-      
-      // 使用延迟渲染来优化性能
-      this.$nextTick(() => {
-        // 仅在当前激活的标签页上更新布局
-        if (tabName === 'productSpec') {
-          // 如果是现货产品标签页，更新规格列表布局
-          if (this.$refs.specList) {
-            // 检查updateLayout方法是否存在再调用
-            if (typeof this.$refs.specList.updateLayout === 'function') {
-              this.$refs.specList.updateLayout();
-            } else {
-              console.log('SpecList组件未提供updateLayout方法');
-              // 可以在这里添加备选方案，例如强制更新组件
-              this.$forceUpdate();
-            }
-          }
-        } else if (tabName === 'formula') {
-          // 重置公式编辑器光标位置
-          this.cursorPositions = {};
-        } else if (tabName === 'specModal') {
-          // 如果是规格模板标签页，更新随机颜色
-          this.$forceUpdate();
-        }
-        
-        console.timeEnd('tabChange-' + tabName);
-      });
-    },
-
-    // 解析公式用于显示
-    parseFormulasForDisplay(jsonString) {
-      if (!jsonString) {
-        return [];
-      }
-
-      try {
-        const formulas = JSON.parse(jsonString);
-        if (Array.isArray(formulas)) {
-          return formulas;
-        } else {
-          // 兼容旧数据格式
-          return [{
-            name: '',
-            expression: jsonString,
-            description: ''
-          }];
-        }
-      } catch (error) {
-        // 解析失败，当作普通字符串处理
-        return [{
-          name: '',
-          expression: jsonString,
-          description: ''
-        }];
-      }
-    },
-    isJsonFormula(formula) {
-      try {
-        JSON.parse(formula);
-        return true;
-      } catch (e) {
-        return false;
-      }
-    },
-    getFormulaCount(formula) {
-      if (this.isJsonFormula(formula)) {
-        const formulas = JSON.parse(formula);
-        return formulas.length;
-      }
-      return 1;
-    },
-    getRandomLightColor(seed) {
-      // 使用种子值生成一个稳定的颜色，这样相同参数名总是有相同的颜色
-      let hash = 0;
-      for (let i = 0; i < seed.length; i++) {
-        hash = seed.charCodeAt(i) + ((hash << 5) - hash);
-      }
-
-      // 生成柔和的背景色，确保文字可读性
-      const h = hash % 360;
-      return `hsl(${h}, 70%, 85%)`;
-    },
-    // 替换中文符号为英文符号
-    replaceChinaSymbols(obj, field, index) {
-      if (!obj[field]) return;
-
-      // 定义中文符号和对应的英文符号映射
-      const symbolMap = {
-        '（': '(',
-        '）': ')',
-        '【': '[',
-        '】': ']',
-        '｛': '{',
-        '｝': '}',
-        '：': ':',
-        '；': ';',
-        '，': ',',
-        '。': '.',
-        '？': '?',
-        '！': '!',
-        '"': '"',
-        '"': '"',
-        '\u2018': "'", // 中文单引号（左）
-        '\u2019': "'", // 中文单引号（右）
-        '＋': '+',
-        '－': '-',
-        '＊': '*',
-        '／': '/',
-        '＝': '=',
-        '％': '%',
-        '＜': '<',
-        '＞': '>',
-        '＆': '&',
-        '｜': '|',
-        '～': '~',
-        '＾': '^'
-      };
-
-      // 获取原始文本
-      const originalText = obj[field];
-
-      // 使用一种更直接的方式检查并替换文本
-      let result = '';
-
-      // 逐字符处理文本
-      for (let i = 0; i < originalText.length; i++) {
-        const char = originalText.charAt(i);
-        if (symbolMap[char]) {
-          result += symbolMap[char];
-        } else {
-          result += char;
-        }
-      }
-
-      // 只有当内容有变化时才更新
-      if (result !== originalText) {
-        this.$set(obj, field, result);
-      }
-
-      return result;
-    },
-
-    // 批量替换所有公式中的中文符号
-    replaceAllChinaSymbols() {
-      if (!this.formulaList || this.formulaList.length === 0) return;
-
-      // 遍历所有公式，替换expression中的中文符号
-      for (let i = 0; i < this.formulaList.length; i++) {
-        const formula = this.formulaList[i];
-        if (formula.expression) {
-          this.replaceChinaSymbols(formula, 'expression');
-        }
-        if (formula.description) {
-          this.replaceChinaSymbols(formula, 'description');
-        }
-      }
-    },
     /** 搜索按钮操作 */
     handleQuery() {
-      // 清除之前的定时器
-      if (this.searchTimeout) {
-        clearTimeout(this.searchTimeout);
-      }
-
-      // 使用防抖，避免频繁触发搜索
-      this.searchTimeout = setTimeout(() => {
-        this.queryParams.pageNum = 1;
-        // 只在真正执行搜索前设置loading状态
-        this.loading = true;
-        this.getList();
-      }, 200);
+      this.queryParams.pageNum = 1;
+      this.getList();
     },
+    
     /** 重置按钮操作 */
     resetQuery() {
+      this.dateRangeCreateTime = [];
+      this.dateRangeUpdateTime = [];
       this.resetForm("queryForm");
       this.handleQuery();
     },
-    // 多选框选中数据
+    
+    /** 多选框选中数据 */
     handleSelectionChange(selection) {
       this.selection = selection;
-      this.ids = selection.map(item => item.id)
-      this.single = selection.length !== 1
-      this.multiple = !selection.length
+      this.ids = selection.map(item => item.id);
+      this.single = selection.length !== 1;
+      this.multiple = !selection.length;
     },
+    
+    /** 行点击事件 */
     onRowClick(row) {
       if (!this.singleSelect) {
         return;
       }
-      this.$emit('onSingleSelect', row)
+      this.$emit('onSingleSelect', row);
     },
+    
+    /** 多选确认 */
     onMultipleSelectSure() {
       if (!this.multipleSelect) {
         return;
       }
-      this.$emit('onMultipleSelect', this.selection)
+      this.$emit('onMultipleSelect', this.selection);
     },
+    
     /** 新增按钮操作 */
     handleAdd() {
       this.reset();
       this.open = true;
       this.title = "添加产品";
+      this.activeTab = 'basic';
     },
-
+    
+    /** 修改按钮操作 */
+    handleUpdate(row) {
+      this.reset();
+      const id = row.id || this.ids;
+      
+      getProduct(id).then(response => {
+        this.form = response.data;
+        
+        // 解析规格模板JSON字符串
+        if (this.form.specModal) {
+          this.specModalObj = this.parseJsonSafely(this.form.specModal, {
+            price: '',
+            weight: '',
+            volume: '',
+            params: []
+          });
+        }
+        
+        // 解析运算公式JSON字符串
+        if (this.form.operationFormula) {
+          this.operationFormulaArray = this.parseJsonSafely(this.form.operationFormula, []);
+          if (!Array.isArray(this.operationFormulaArray)) {
+            this.operationFormulaArray = [];
+          }
+        }
+        
+        // 设置现货产品列表
+        this.productSpecList = response.data.productSpecList || [];
+        
+        this.open = true;
+        this.title = "修改产品";
+        this.activeTab = 'basic';
+      });
+    },
+    
+    /** 提交按钮 */
+    submitForm() {
+      this.$refs["form"].validate(valid => {
+        if (valid) {
+          // 验证产品数据完整性
+          const formData = this.deepClone(this.form);
+          
+          // 新增时不提交code字段，让后端自动生成
+          if (!formData.id) {
+            formData.code = undefined;
+          }
+          
+          // 保存规格模板和运算公式到表单
+          formData.specModal = JSON.stringify(this.specModalObj);
+          formData.operationFormula = JSON.stringify(this.operationFormulaArray);
+          
+          // 处理现货产品列表
+          this.productSpecList.forEach(item => {
+            // 确保产品ID和名称正确
+            item.productId = formData.id;
+            item.productName = formData.name;
+          });
+          
+          formData.productSpecList = this.productSpecList;
+          
+          // 验证产品数据
+          const validation = validateProduct(formData);
+          if (!validation.valid) {
+            this.$message.error(`表单数据不完整: ${validation.errors.join(', ')}`);
+            return;
+          }
+          
+          if (formData.id != null) {
+            updateProduct(formData).then(response => {
+              this.$modal.msgSuccess("修改成功");
+              this.open = false;
+              this.getList();
+            });
+          } else {
+            addProduct(formData).then(response => {
+              this.$modal.msgSuccess("新增成功");
+              this.open = false;
+              this.getList();
+            });
+          }
+        }
+      });
+    },
+    
     /** 删除按钮操作 */
     handleDelete(row) {
       const ids = row.id || this.ids;
       this.$modal.confirm('是否确认删除产品编号为"' + ids + '"的数据项？').then(function() {
-        return removeProduct(ids);
+        return delProduct(ids);
       }).then(() => {
         this.getList();
         this.$modal.msgSuccess("删除成功");
       }).catch(() => {});
     },
-    /** 产品规格序号 */
-    rowProductSpecIndex({row, rowIndex}) {
-      row.index = rowIndex + 1;
-    },
-    /** 单个选择产品规格 */
-    handleSingleProductSpecSelect(val, index) {
-      if (val) {
-        // 添加到选中数组
-        if (!this.checkedProductSpec.includes(index)) {
-          this.checkedProductSpec.push(index);
-        }
-      } else {
-        // 从选中数组中移除
-        const idx = this.checkedProductSpec.indexOf(index);
-        if (idx !== -1) {
-          this.checkedProductSpec.splice(idx, 1);
-        }
+    
+    /** 更多操作命令处理 */
+    handleCommand(command, row) {
+      switch (command) {
+        case 'viewSpecs':
+          this.viewProductSpecs(row);
+          break;
+        case 'toggleStatus':
+          this.toggleProductStatus(row);
+          break;
       }
     },
-    /** 删除单个产品规格 */
-    handleDeleteSingleProductSpec(index) {
-      this.$modal.confirm('是否确认删除该产品规格？').then(() => {
-        this.productSpecList.splice(index, 1);
-        this.$message.success('删除成功');
-      }).catch(() => {
+    
+    /** 查看产品规格列表 */
+    viewProductSpecs(row) {
+      this.reset();
+      getProduct(row.id).then(response => {
+        this.form = response.data;
+        this.productSpecList = response.data.productSpecList || [];
+        this.open = true;
+        this.title = "查看现货产品";
+        this.activeTab = 'spotProducts';
       });
     },
-    /** 产品规格删除按钮操作 */
+    
+    /** 切换产品状态 */
+    toggleProductStatus(row) {
+      const newStatus = row.status === '正常' ? '禁用' : '正常';
+      const statusText = newStatus === '正常' ? '启用' : '禁用';
+      
+      this.$modal.confirm(`确认要${statusText}该产品吗？`).then(() => {
+        const data = { id: row.id, status: newStatus };
+        updateProduct(data).then(() => {
+          this.$modal.msgSuccess(`${statusText}成功`);
+          this.getList();
+        });
+      }).catch(() => {});
+    },
+    
+    /** 现货产品序号 */
+    rowProductSpecIndex({ row, rowIndex }) {
+      row.index = rowIndex + 1;
+    },
+    
+    /** 添加现货产品 */
+    handleAddProductSpec() {
+      const obj = {
+        productId: this.form.id,
+        productName: this.form.name,
+        name: "",
+        settle: "",
+        status: "正常",
+        remark: ""
+      };
+      this.productSpecList.push(obj);
+    },
+    
+    /** 删除现货产品 */
     handleDeleteProductSpec() {
-      if (this.checkedProductSpec.length == 0) {
-        this.$modal.msgError("请先选择要删除的产品规格数据");
+      if (this.checkedProductSpec.length === 0) {
+        this.$modal.msgError("请先选择要删除的现货产品");
       } else {
         const productSpecList = this.productSpecList;
         const checkedProductSpec = this.checkedProductSpec;
-        this.productSpecList = productSpecList.filter(function (item) {
-          return checkedProductSpec.indexOf(item.index) == -1
+        this.productSpecList = productSpecList.filter(function(item) {
+          return checkedProductSpec.indexOf(item.index) === -1
         });
       }
     },
-    /** 复选框选中数据 */
+    
+    /** 现货产品多选框选中数据 */
     handleProductSpecSelectionChange(selection) {
       this.checkedProductSpec = selection.map(item => item.index)
     },
+    
+    /** 编辑现货产品参数 */
+    editProductParams(index) {
+      this.currentProductIndex = index;
+      const item = this.productSpecList[index];
+      
+      // 初始化参数对象
+      this.currentProductParams = {};
+      
+      // 如果已有参数数据，解析它
+      if (item.settle) {
+        this.currentProductParams = this.parseJsonSafely(item.settle, {});
+      }
+      
+      // 确保每个规格参数都有对应的字段
+      this.specModalObj.params.forEach(param => {
+        if (!this.currentProductParams[param.name]) {
+          this.currentProductParams[param.name] = '';
+        }
+      });
+      
+      this.paramsDialogVisible = true;
+    },
+    
+    /** 保存现货产品参数 */
+    saveProductParams() {
+      if (this.currentProductIndex >= 0 && this.currentProductIndex < this.productSpecList.length) {
+        // 将参数对象转换为JSON字符串存储
+        this.productSpecList[this.currentProductIndex].settle = JSON.stringify(this.currentProductParams);
+        this.$message.success("参数设置成功");
+      }
+      this.paramsDialogVisible = false;
+    },
+    
+    /** 查看规格模板 */
+    viewSpecModal(row) {
+      if (row.specModal) {
+        this.viewingSpecModal = this.parseJsonSafely(row.specModal, {
+          price: '',
+          weight: '',
+          volume: '',
+          params: []
+        });
+        
+        this.specModalDialogVisible = true;
+      } else {
+        this.$message.info("该产品未设置规格模板");
+      }
+    },
+    
+    /** 查看运算公式 */
+    viewOperationFormula(row) {
+      if (row.operationFormula) {
+        this.viewingFormula = this.parseJsonSafely(row.operationFormula, []);
+        if (!Array.isArray(this.viewingFormula)) {
+          this.viewingFormula = [];
+        }
+        this.formulaDialogVisible = true;
+      } else {
+        this.$message.info("该产品未设置运算公式");
+      }
+    },
+    
+    /** 处理参数重命名 - 从SpecificationTemplate组件调用 */
+    handleParamRenamed({ oldName, newName }) {
+      // 通知OperationFormula组件更新公式中的参数引用
+      this.$refs.operationFormula.updateParamReferences(oldName, newName);
+    },
+    
+    /** 处理参数删除 - 从SpecificationTemplate组件调用 */
+    handleParamRemoved(paramName) {
+      // 通知OperationFormula组件移除使用了该参数的公式
+      this.$refs.operationFormula.removeFormulasUsingParam(paramName);
+    },
+    
     /** 导出按钮操作 */
     handleExport() {
       this.download('doc/product/export', {
         ...this.queryParams
       }, `product_${new Date().getTime()}.xlsx`)
-    },
-    addFormula() {
-      this.formulaList.push({
-        name: '',
-        expression: '',
-        description: ''
-      });
-      // 重置新公式的光标位置
-      const newIndex = this.formulaList.length - 1;
-      this.$nextTick(() => {
-        this.cursorPositions[newIndex] = 0;
-      });
-    },
-    removeFormula(index) {
-      this.formulaList.splice(index, 1);
-    },
-    // 修复Tab键导航，确保只有输入框能通过Tab键选中
-    fixTabNavigation() {
-      // 获取所有表单标签元素
-      const formLabels = document.querySelectorAll('.el-form-item__label, .el-form-item__label *');
-      formLabels.forEach(label => {
-        label.setAttribute('tabindex', '-1');
-      });
-      
-      // 确保所有非输入元素不能通过Tab键选中
-      const nonInputElements = document.querySelectorAll('.product-spec-form *:not(input):not(textarea):not(select):not(.el-input):not(.el-select)');
-      nonInputElements.forEach(element => {
-        if (!element.classList.contains('el-input__inner')) {
-          element.setAttribute('tabindex', '-1');
-        }
-      });
-      
-      // 确保输入框可以正常接收Tab键焦点
-      const inputElements = document.querySelectorAll('.product-spec-form .el-input__inner');
-      inputElements.forEach(input => {
-        input.removeAttribute('tabindex');
-      });
-    },
-    handleSpecParamChange(changedParams) {
-      // 这里可以添加处理规格参数变化的逻辑
-      console.log('规格参数变化:', changedParams);
-    },
-    parseSpecModalForDisplay(specModal) {
-      if (!specModal) return [];
-      
-      try {
-        // 如果是字符串，尝试解析为JSON
-        if (typeof specModal === 'string') {
-          try {
-            const parsed = JSON.parse(specModal);
-            
-            // 检查解析结果是否是对象（新格式）
-            if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-              // 处理包含params字段的对象
-              if (parsed.params && Array.isArray(parsed.params)) {
-                return parsed.params;
-              } 
-              // 处理所有键值对的对象（可能是老格式）
-              else {
-                const fields = [];
-                for (const key in parsed) {
-                  if (parsed.hasOwnProperty(key) && 
-                      key !== 'priceField' && 
-                      key !== 'weightField' && 
-                      key !== 'volumeField' && 
-                      typeof parsed[key] === 'string') {
-                    fields.push(parsed[key]);
-                  } else if (typeof parsed[key] === 'object' && parsed[key].field) {
-                    fields.push(parsed[key].field);
-                  }
-                }
-                return fields;
-              }
-            } 
-            // 检查解析结果是否是数组（旧格式）
-            else if (Array.isArray(parsed)) {
-              return parsed;
-            }
-          } catch (error) {
-            console.warn('JSON解析失败，尝试使用其他方式解析规格模板:', error);
-            // 非JSON字符串，尝试按逗号分隔解析
-            if (specModal.includes(',')) {
-              return specModal.split(',').map(item => item.trim());
-            }
-            // 单个字段
-            return [specModal];
-          }
-        } 
-        // 如果已经是对象（新格式）
-        else if (typeof specModal === 'object' && !Array.isArray(specModal)) {
-          // 处理包含params字段的对象
-          if (specModal.params && Array.isArray(specModal.params)) {
-            return specModal.params;
-          } 
-          // 处理所有键值对的对象
-          else {
-            const fields = [];
-            for (const key in specModal) {
-              if (specModal.hasOwnProperty(key) && 
-                  key !== 'priceField' && 
-                  key !== 'weightField' && 
-                  key !== 'volumeField') {
-                if (typeof specModal[key] === 'string') {
-                  fields.push(specModal[key]);
-                } else if (typeof specModal[key] === 'object' && specModal[key].field) {
-                  fields.push(specModal[key].field);
-                }
-              }
-            }
-            return fields;
-          }
-        }
-        // 如果已经是数组（旧格式）
-        else if (Array.isArray(specModal)) {
-          return specModal;
-        }
-      } catch (e) {
-        console.error('解析规格模板失败:', e);
-      }
-      
-      // 默认返回空数组
-      return [];
-    },
+    }
   }
-}
+};
 </script>
-<style>
-.el-tag + .el-tag {
-  margin-left: 10px;
-  margin-bottom: 5px;
-}
 
-.button-new-tag {
-  margin-left: 10px;
-  height: 32px;
-  line-height: 30px;
-  padding: 0 15px;
-}
-
-.input-new-tag {
-  width: 150px;
-  margin-left: 10px;
-  vertical-align: middle;
-}
-
-.formula-container {
-  margin-bottom: 20px;
-}
-
-.formula-item {
-  margin-bottom: 15px;
-  transition: all 0.3s;
-  border: 1px solid #EBEEF5;
-  border-radius: 4px;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
-}
-
-.formula-item:hover {
-  border-color: #d1e9ff;
-  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
-}
-
-/* 增强公式卡片内部区分度 */
-.formula-item .el-form-item {
-  margin-bottom: 15px !important;
-  padding: 10px;
-  background-color: #f9f9f9;
-  border-radius: 4px;
-  border-left: 3px solid #409EFF;
-}
-
-.formula-item .el-form-item:last-child {
-  border-left-color: #67C23A;
-  background-color: #f0f9eb;
-}
-
-.formula-item .el-form-item:nth-child(2) {
-  border-left-color: #E6A23C;
-  background-color: #fdf6ec;
-}
-
-.formula-item .el-form-item__label {
-  font-weight: bold;
-  color: #303133;
-}
-
-.formula-item-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-  padding: 10px 15px;
-  background-color: #ecf5ff;
-  border-bottom: 1px solid #d1e9ff;
-  border-radius: 4px 4px 0 0;
-}
-
-.formula-editor {
-  width: 100%;
-  margin-bottom: 15px;
-}
-
-.formula-params {
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px dashed #DCDFE6;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-}
-
-.param-label {
-  margin-right: 10px;
-  font-weight: bold;
-  color: #606266;
-}
-
-.clickable-param {
+<style scoped>
+.el-dropdown-link {
   cursor: pointer;
-  margin-right: 5px;
-  margin-bottom: 5px;
-  transition: all 0.3s;
-}
-
-.clickable-param:hover {
-  transform: scale(1.05);
-}
-
-.param-selected {
-  background-color: #67C23A;
-  color: #fff;
-  border-color: #67C23A;
-}
-
-.formula-display {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  width: 100%;
-  height: 100%;
-  text-align: center;
-  flex-direction: row;
-  flex-wrap: nowrap;
-  min-height: 30px; /* 确保高度稳定 */
-}
-
-.formula-list {
-  max-height: 400px;
-  overflow-y: auto;
-  padding: 16px;
-}
-
-.formula-detail-item {
-  margin-bottom: 16px;
-  background-color: #fafafa;
-  border-radius: 8px;
-  padding: 12px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-}
-
-.formula-name {
-  font-weight: bold;
-  margin-bottom: 8px;
-  font-size: 14px;
   color: #409EFF;
 }
 
-.formula-exp {
-  margin: 10px 0;
-  padding: 10px;
-  background-color: #f8f8f8;
-  border-radius: 4px;
-  font-family: monospace;
-  white-space: pre-wrap;
-  word-break: break-all;
-  border-left: 3px solid #409EFF;
-}
-
-.formula-desc {
-  margin-top: 8px;
-  color: #606266;
-  font-size: 13px;
-  font-style: italic;
-}
-
-.drag-handle {
-  cursor: move;
-  margin-right: 8px;
+.form-tip {
+  font-size: 12px;
   color: #909399;
+  line-height: 1.2;
+  padding-top: 4px;
 }
 
-.ghost {
-  opacity: 0.6;
-  background-color: #e6f1fc !important;
-  border: 1px dashed #409EFF;
+/* 修复标签页中的内容左侧空白问题 */
+:deep(.el-tab-pane) {
+  padding-left: 0;
 }
 
-.sortable-ghost {
-  opacity: 0.6;
-  background-color: #e6f1fc !important;
-  border: 1px dashed #409EFF;
+:deep(.el-form-item__content) {
+  margin-left: 0 !important;
 }
 
-.sortable-drag {
-  background-color: #ffffff;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  z-index: 100;
+/* 规格模板特定样式 */
+.full-width-content {
+  padding-left: 0 !important;
+  margin-left: 0 !important;
 }
 
-.spec-template-container {
-  max-height: 120px;
-  overflow-y: auto;
-  min-height: 30px;
-}
-
-.spec-tag {
-  margin: 2px !important;
-  max-width: 120px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  transition: all 0.3s;
-  border: none;
-  color: #606266;
-  flex-shrink: 0; /* 防止标签被挤压 */
-}
-
-.spec-tag:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-}
-
-.formula-count-tag {
-  padding: 6px 12px;
-  border-radius: 16px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0;
-}
-
-.formula-count-tag i {
-  margin-right: 4px;
-}
-
-.formula-text {
-  font-family: monospace;
-  background-color: #f8f8f8;
-  padding: 4px 8px;
-  border-radius: 4px;
-  max-width: 300px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.formula-popover {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  border-radius: 8px;
-}
-
-.formula-header {
-  display: flex;
-  justify-content: center;
-  align-items: center;
+.param-tag-container {
+  margin-top: 10px;
   margin-bottom: 10px;
-}
-
-.formula-title {
-  font-weight: bold;
-  color: #606266;
-  font-size: 15px;
-  text-align: center;
-}
-
-.result-param-name {
-  background-color: #f0f9eb;
-  color: #67C23A;
-  padding: 2px 6px;
-  border-radius: 3px;
-  border: 1px solid #e1f3d8;
-  font-weight: bold;
-}
-
-.view-formula-btn {
-  transition: all 0.3s;
-  margin: 0;
-  white-space: nowrap;
-}
-
-.view-formula-btn:hover {
-  color: #409EFF;
-  transform: translateY(-1px);
-}
-
-.formula-tip-container {
-  display: flex;
-  align-items: center;
-  margin-bottom: 20px;
-  margin-top: 0;
-  padding-bottom: 15px;
-  border-bottom: 1px dashed #EBEEF5;
-}
-
-/* 添加按钮容器样式 */
-.formula-add-btn-container {
-  text-align: center;
-  margin-top: 15px;
-  padding-top: 15px;
-  border-top: 1px dashed #EBEEF5;
-}
-
-.formula-add-btn-container .el-button {
-  padding: 10px 20px;
-  font-size: 14px;
-}
-
-.formula-tip {
-  margin-right: 15px;
-  flex: 1;
-  border-left: 4px solid #E6A23C !important;
-  padding: 15px;
-  margin-bottom: 0;
-}
-
-.formula-tip .el-alert__title {
-  font-size: 15px;
-  font-weight: bold;
-}
-
-.formula-tip .el-alert__icon {
-  font-size: 16px;
-  margin-right: 10px;
-}
-
-.formula-draggable-container {
-  width: 100%;
-}
-
-.drag-formula-handle {
-  cursor: move;
-  color: #909399;
-  margin-right: 15px;
-  font-size: 16px;
-  transition: all 0.3s;
-  background-color: rgba(255, 255, 255, 0.5);
-  padding: 5px;
-  border-radius: 3px;
-}
-
-.drag-formula-handle:hover {
-  color: #409EFF;
-  transform: scale(1.2);
-  background-color: rgba(255, 255, 255, 0.8);
-}
-
-/* 标签页样式优化 */
-.el-tabs--border-card {
-  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
-  border: 1px solid #EBEEF5;
-}
-
-.el-tabs__header {
-  background-color: #F5F7FA;
-  border-bottom: 1px solid #E4E7ED;
-}
-
-.el-tabs__item {
-  height: 40px;
-  line-height: 40px;
-  font-size: 14px;
-  font-weight: 500;
-  transition: all 0.3s;
-}
-
-.el-tabs__item.is-active {
-  color: #409EFF;
-  background-color: #fff;
-  border-right: 1px solid #DCDFE6;
-  border-left: 1px solid #DCDFE6;
-}
-
-.el-tabs__item:hover {
-  color: #409EFF;
-}
-
-.el-tab-pane {
-  padding: 20px;
-  min-height: auto;
-  max-height: 600px;
-  overflow-y: auto;
-}
-
-/* 紧凑型标签页样式 */
-.compact-tab-pane {
-  padding: 15px !important;
-}
-
-.empty-placeholder {
-  margin-top: 20px;
-  text-align: center;
-}
-
-/* 优化标签页整体布局，减少不必要的空间 */
-.el-tabs--border-card > .el-tabs__content {
-  padding: 0;
-}
-
-/* 确保现货产品表格合适的尺寸 */
-.el-tabs__content .el-tab-pane[id="pane-productSpec"] {
-  max-height: 500px;
-  overflow-y: auto;
-}
-
-/* 现货产品卡片式布局样式 */
-.product-spec-cards-container {
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
-  margin-bottom: 20px;
-}
-
-.product-spec-card {
-  margin-bottom: 15px !important;
-  transition: all 0.3s !important;
-  border-radius: 4px !important;
-  overflow: hidden !important;
-  border: 1px solid #EBEEF5 !important;
-}
-
-.product-spec-card:hover {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !important;
-  transform: translateY(-2px) !important;
-  border-color: #d1e9ff !important;
-}
-
-.product-spec-card-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.product-card-header-left {
-  display: flex;
-  align-items: center;
-  flex: 1;
-}
-
-.header-name-label {
-  margin-left: 10px;
-  margin-right: 5px;
-  font-size: 13px;
-  font-weight: bold;
-  color: #606266;
-}
-
-.header-name-input {
-  width: 100px;
-}
-
-.header-name-input .el-input__inner {
-  height: 28px;
-  line-height: 28px;
+  padding: 10px;
+  border: 1px dashed #d9d9d9;
   border-radius: 4px;
-  text-align: left;
+  min-height: 100px;
 }
 
-.product-spec-index {
-  font-weight: bold;
-  margin-left: 10px;
-}
-
-/* 左侧区域包含复选框和序号 */
-.product-spec-card-header .left-section {
-  display: flex;
-  align-items: center;
-}
-
-.product-spec-form .el-form-item {
-  margin-bottom: 5px !important;
-}
-
-/* 优化表单项样式 */
-.product-spec-form .el-form-item__label {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  line-height: 24px;
-  font-weight: bold;
-  color: #606266;
-  font-size: 13px;
-  padding-right: 10px;
-  text-align: right;
-}
-
-/* 为超长参数名称增加背景色以便区分 */
-.product-spec-form .el-tooltip span {
-  display: inline-block;
-  max-width: 120px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  vertical-align: middle;
-  background-color: #f5f7fa;
-  padding: 0 5px;
-  border-radius: 3px;
-}
-
-.product-spec-form .el-input {
-  width: 95%;
-  margin-right: 0;
-}
-
-.product-spec-form .el-form-item__content {
-  line-height: 24px;
-  margin-left: 120px !important;
-}
-
-/* 调整卡片内间距 */
-/* 在较小屏幕上调整布局 */
-@media screen and (min-width: 1400px) {
-  .product-spec-form .el-row .el-col {
-    width: 16.66% !important; /* 每行6个 */
-  }
-}
-
-@media screen and (max-width: 1399px) and (min-width: 1201px) {
-  .product-spec-form .el-row .el-col {
-    width: 25% !important; /* 每行4个 */
-  }
-}
-
-@media screen and (max-width: 1200px) and (min-width: 992px) {
-  .product-spec-form .el-row .el-col {
-    width: 33.33% !important; /* 每行3个 */
-  }
-}
-
-@media screen and (max-width: 991px) and (min-width: 769px) {
-  .product-spec-form .el-row .el-col {
-    width: 50% !important; /* 每行2个 */
-  }
-}
-
-@media screen and (max-width: 768px) {
-  .product-spec-form .el-row .el-col {
-    width: 100% !important;
-  }
-}
-
-/* 优化卡片内间距和布局间距 */
-.product-spec-card .el-card__body {
-  padding: 5px 5px 5px;
-}
-
-.product-spec-form .el-row {
-  margin-left: -5px !important;
-  margin-right: -5px !important;
-}
-
-.product-spec-form .el-col {
-  padding-left: 2px !important;
-  padding-right: 2px !important;
-}
-
-/* 规格模板标签页样式优化 */
-.spec-modal-container {
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
-  margin-bottom: 20px;
-}
-
-.spec-tags-container {
+.tag-list {
   display: flex;
   flex-wrap: wrap;
-  min-height: 40px;
-  padding: 10px;
-  background-color: #f9f9f9;
-  border-radius: 4px;
-  border: 1px dashed #dcdfe6;
 }
 
-.spec-input-container {
-  display: flex;
-  justify-content: flex-start;
-  margin-top: 10px;
-}
-
-/* 拖拽图标样式优化 */
-.drag-handle {
-  cursor: move;
-  margin-right: 8px;
-  color: #909399;
-}
-
-/* 标签样式优化 */
-.el-tag {
+.param-tag {
   margin: 5px;
+  user-select: none;
+  cursor: move;
+}
+
+.unit-text {
+  margin-left: 3px;
+  color: #909399;
+  font-size: 12px;
+}
+
+.param-edit-icon {
+  margin-left: 5px;
   cursor: pointer;
-  transition: all 0.2s;
+  font-size: 12px;
 }
 
-.el-tag:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-}
-
-/* 固定宽度输入框 */
-.fixed-width-input {
-  width: 220px !important;
-}
-
-/* 稳定表格布局 */
-.stable-table {
-  min-height: 500px;
-  width: 100% !important;
-  table-layout: fixed !important;
-}
-
-.stable-table .el-table__header,
-.stable-table .el-table__body {
-  width: 100% !important;
-}
-
-/* 确保表格充满容器 */
-.app-container {
-  padding: 16px;
-  height: calc(100vh - 84px);
-  overflow-y: auto;
-}
-
-/* 价格字段选择容器样式 */
-.price-field-select-container {
-  display: flex;
-  align-items: center;
-  margin: 10px 0;
-  padding: 10px;
-  background-color: #f0f9eb;
-  border-radius: 4px;
-  border: 1px dashed #67C23A;
-}
-
-.price-field-label {
-  font-weight: bold;
-  margin-right: 10px;
-  color: #606266;
-  min-width: 70px;
-}
-
-/* 添加以下样式确保标签不可被Tab键选中 */
-.el-form-item__label {
-  pointer-events: none;
-}
-
-/* 确保Tab键正确工作的辅助样式 */
-.product-spec-form .el-form-item {
-  outline: none;
-}
-
-/* 确保输入框在获取焦点时有明显的视觉反馈 */
-.product-spec-form .el-input__inner:focus {
-  border-color: #409EFF;
-  outline: 0;
-  box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.2);
-}
-
-/* 确保每个产品的表单元素在Tab键导航中保持在一起 */
-.product-spec-card {
-  contain: content;
-}
-
-/* 禁止标签元素获取焦点 */
-.el-form-item__label,
-.el-form-item__label * {
-  outline: none !important;
-}
-
-/* 优化Tab键导航 */
-.product-spec-form {
-  display: flex;
-  flex-direction: column;
-}
-
-.product-spec-form .el-row {
-  display: flex;
-  flex-wrap: wrap;
-}
-
-/* 确保输入框可以通过Tab键正确导航 */
-.product-spec-form .el-input__inner {
-  transition: all 0.2s;
-}
-
-.product-spec-form .el-input__inner:focus {
-  border-color: #409EFF;
-  box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.2);
-}
-
-.spec-header-title {
-  font-size: 18px;
-  font-weight: bold;
-  margin-bottom: 10px;
-}
-
-.spec-footer-summary {
-  font-size: 14px;
-  color: #606266;
-  margin-top: 10px;
+.param-edit-icon:hover {
+  color: #409EFF;
 }
 </style>
-

@@ -1,0 +1,681 @@
+<template>
+  <div class="operation-formula">
+    <el-alert
+      title="运算公式用于设置规格参数间的计算关系"
+      type="info"
+      description="可以添加多个公式，实现参数间的自动计算功能"
+      show-icon
+      :closable="false"
+      style="margin-bottom: 20px;"
+    ></el-alert>
+    
+    <el-row style="margin-bottom: 10px;">
+      <el-button type="primary" size="mini" @click="handleAddFormula">添加运算公式</el-button>
+    </el-row>
+    
+    <el-collapse accordion v-model="activeFormulaName">
+      <el-collapse-item 
+        v-for="(formula, index) in formulas" 
+        :key="index" 
+        :name="index.toString()"
+      >
+        <template slot="title">
+          <span>{{ formula.name || '未命名公式' }}</span>
+        </template>
+        <el-form-item label="公式名称">
+          <el-input v-model="formula.name" placeholder="请输入公式名称" />
+        </el-form-item>
+        <el-form-item label="公式说明">
+          <el-input v-model="formula.desc" placeholder="请输入公式说明" />
+        </el-form-item>
+        <el-form-item label="运算字段">
+          <el-select v-model="formula.result" placeholder="请选择结果字段">
+            <el-option
+              v-for="param in params"
+              :key="param.name"
+              :label="formatParamDisplay(param)"
+              :value="param.name"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="公式内容">
+          <!-- 公式输入区域 -->
+          <el-input 
+            type="textarea" 
+            v-model="formula.formal" 
+            placeholder="请输入公式表达式，例如：length * width" 
+            :rows="3"
+            style="width: 100%;"
+            ref="formulaInput"
+          />
+          
+          <!-- 快捷工具区域 -->
+          <div class="formula-quick-tools">
+            <!-- 参数选择区域 -->
+            <div class="tool-section">
+              <div class="tool-section-title">点击插入参数:</div>
+              <div class="tags-container">
+                <el-tag 
+                  v-for="param in params" 
+                  :key="param.name" 
+                  type="primary" 
+                  size="small" 
+                  effect="plain"
+                  class="clickable-tag"
+                  @click="insertParamToFormula(param.name, index)"
+                >
+                  {{ formatParamDisplay(param) }}
+                </el-tag>
+                <el-tag v-if="params.length === 0" type="info" size="small">暂无参数</el-tag>
+              </div>
+            </div>
+            
+            <!-- 函数选择区域 -->
+            <div class="tool-section">
+              <div class="tool-section-title">点击插入函数:</div>
+              <div class="function-groups">
+                <div class="tag-group">
+                  <div class="tag-group-title">基本运算:</div>
+                  <div class="tags-container">
+                    <el-tag type="info" size="small" effect="plain" class="clickable-tag" @click="insertMathFunction('Math.sqrt()', index)">平方根 √</el-tag>
+                    <el-tag type="info" size="small" effect="plain" class="clickable-tag" @click="insertMathFunction('Math.pow(, 2)', index)">平方 ^2</el-tag>
+                    <el-tag type="info" size="small" effect="plain" class="clickable-tag" @click="insertMathFunction('Math.abs()', index)">绝对值 |x|</el-tag>
+                  </div>
+                </div>
+                <div class="tag-group">
+                  <div class="tag-group-title">取整函数:</div>
+                  <div class="tags-container">
+                    <el-tag type="info" size="small" effect="plain" class="clickable-tag" @click="insertMathFunction('Math.round()', index)">四舍五入</el-tag>
+                    <el-tag type="info" size="small" effect="plain" class="clickable-tag" @click="insertMathFunction('Math.floor()', index)">向下取整</el-tag>
+                    <el-tag type="info" size="small" effect="plain" class="clickable-tag" @click="insertMathFunction('Math.ceil()', index)">向上取整</el-tag>
+                  </div>
+                </div>
+                <div class="tag-group">
+                  <div class="tag-group-title">多值函数:</div>
+                  <div class="tags-container">
+                    <el-tag type="info" size="small" effect="plain" class="clickable-tag" @click="insertMathFunction('Math.max()', index)">最大值</el-tag>
+                    <el-tag type="info" size="small" effect="plain" class="clickable-tag" @click="insertMathFunction('Math.min()', index)">最小值</el-tag>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="formula-help" v-if="showFormulaHelp">
+            <p>公式支持基本数学运算符：+, -, *, /, (, )</p>
+            <p>变量：直接点击下方参数标签添加到公式中</p>
+            <p>函数：点击下方函数标签快速插入数学函数</p>
+            <el-button type="text" size="mini" @click="validateCurrentFormula(index)">
+              验证公式语法
+            </el-button>
+          </div>
+        </el-form-item>
+        <el-form-item>
+          <el-button type="danger" size="mini" @click="handleRemoveFormula(index)">删除公式</el-button>
+          <el-button type="primary" size="mini" @click="handleTestFormula(index)">测试公式</el-button>
+        </el-form-item>
+      </el-collapse-item>
+    </el-collapse>
+    
+    <!-- 测试公式弹窗 -->
+    <el-dialog 
+      title="测试公式计算" 
+      :visible.sync="testDialogVisible" 
+      width="900px" 
+      append-to-body
+      :close-on-click-modal="false"
+    >
+      <div v-if="testingFormula" class="formula-test-container">
+        <div class="formula-header">
+          <p class="formula-display">
+            公式: <span class="formula-text">{{ testingFormula.formal }}</span>
+          </p>
+        </div>
+        
+        <!-- 参数输入区域 -->
+        <div class="params-input-grid">
+          <div 
+            v-for="param in getUsedParamsInFormula(testingFormula.formal)"
+            :key="param.name"
+            class="param-input-item"
+          >
+            <div class="param-label">{{ formatParamDisplay(param) }}</div>
+            <el-input-number 
+              v-model="testParamValues[param.name]" 
+              :precision="2" 
+              :step="1"
+              :controls-position="'right'"
+              class="param-input"
+            />
+          </div>
+        </div>
+        
+        <div class="test-result" v-if="testResult">
+          <el-divider content-position="left">计算结果</el-divider>
+          <div v-if="testResult.error" class="error-message">
+            {{ testResult.error }}
+          </div>
+          <div v-else>
+            <p>结果: <span class="result-value">{{ testResult.value }}</span></p>
+            <p>存入字段: <span class="field-name">{{ testingFormula.result }}</span></p>
+          </div>
+        </div>
+      </div>
+      <span slot="footer" class="dialog-footer">
+        <el-button @click="testDialogVisible = false">关闭</el-button>
+        <el-button type="primary" @click="calculateTestResult">计算</el-button>
+      </span>
+    </el-dialog>
+  </div>
+</template>
+
+<script>
+import productMixin from '@/mixins/productMixin'
+import { 
+  formatParamDisplay, 
+  validateFormula, 
+  calculateFormula, 
+  updateFormulaReferences 
+} from '@/utils/productUtils'
+
+export default {
+  name: 'OperationFormula',
+  mixins: [productMixin],
+  props: {
+    // 公式数组
+    value: {
+      type: Array,
+      default: () => []
+    },
+    // 可用参数列表
+    params: {
+      type: Array,
+      default: () => []
+    },
+    // 是否显示公式帮助信息
+    showFormulaHelp: {
+      type: Boolean,
+      default: true
+    }
+  },
+  data() {
+    return {
+      // 当前活动的公式折叠面板
+      activeFormulaName: '0',
+      // 测试公式对话框
+      testDialogVisible: false,
+      // 正在测试的公式
+      testingFormula: null,
+      // 测试参数值
+      testParamValues: {},
+      // 测试结果
+      testResult: null
+    }
+  },
+  computed: {
+    // 计算属性，用于双向绑定
+    formulas: {
+      get() {
+        return this.value || []
+      },
+      set(val) {
+        this.$emit('input', val)
+      }
+    }
+  },
+  methods: {
+    // 公共工具函数
+    formatParamDisplay,
+    
+    /**
+     * 添加新公式
+     */
+    handleAddFormula() {
+      const newFormulas = this.deepClone(this.formulas)
+      newFormulas.push({
+        name: '',
+        desc: '',
+        result: '',
+        formal: ''
+      })
+      
+      this.$emit('input', newFormulas)
+      this.activeFormulaName = (newFormulas.length - 1).toString()
+    },
+    
+    /**
+     * 移除公式
+     */
+    handleRemoveFormula(index) {
+      const newFormulas = this.deepClone(this.formulas)
+      newFormulas.splice(index, 1)
+      this.$emit('input', newFormulas)
+    },
+    
+    /**
+     * 验证当前公式语法
+     */
+    validateCurrentFormula(index) {
+      const formula = this.formulas[index]
+      if (!formula || !formula.formal) {
+        this.$message.warning('公式内容不能为空')
+        return
+      }
+      
+      const result = validateFormula(formula.formal, this.params)
+      if (result.valid) {
+        this.$message.success('公式语法正确')
+      } else {
+        this.$message.error(result.error)
+      }
+    },
+    
+    /**
+     * 打开测试公式对话框
+     */
+    handleTestFormula(index) {
+      const formula = this.formulas[index]
+      if (!formula || !formula.formal) {
+        this.$message.warning('公式内容不能为空')
+        return
+      }
+      
+      // 初始化测试数据
+      this.testingFormula = this.deepClone(formula)
+      this.testParamValues = {}
+      
+      // 获取公式中使用的参数，并设置初始值
+      const usedParams = this.getUsedParamsInFormula(formula.formal)
+      usedParams.forEach(param => {
+        this.testParamValues[param.name] = 0
+      })
+      
+      this.testResult = null
+      this.testDialogVisible = true
+    },
+    
+    /**
+     * 计算测试结果
+     */
+    calculateTestResult() {
+      if (!this.testingFormula || !this.testingFormula.formal) {
+        return
+      }
+      
+      const result = calculateFormula(
+        this.testingFormula.formal, 
+        this.testParamValues
+      )
+      
+      // 如果计算成功且结果是数字，则保留两位小数
+      if (result && result.value !== null && !result.error && typeof result.value === 'number') {
+        result.value = Number(result.value.toFixed(2))
+      }
+      
+      this.testResult = result
+    },
+    
+    /**
+     * 获取公式中使用的参数
+     */
+    getUsedParamsInFormula(formula) {
+      if (!formula || !this.params || !this.params.length) {
+        return []
+      }
+      
+      // 创建用于存储识别到的参数的数组
+      const usedParams = []
+      
+      // 遍历参数列表，检查每个参数是否在公式中使用
+      this.params.forEach(param => {
+        if (!param.name) return
+        
+        // 对于中文和带空格的参数名，使用直接字符串匹配
+        if (param.name.includes(' ') || /[\u4e00-\u9fa5]/.test(param.name)) {
+          if (formula.includes(param.name)) {
+            usedParams.push(param)
+          }
+        } else {
+          // 对于英文参数名，使用正则表达式边界匹配确保完整匹配
+          const regex = new RegExp(`\\b${param.name}\\b`, 'g')
+          if (regex.test(formula)) {
+            usedParams.push(param)
+          }
+        }
+      })
+      
+      return usedParams
+    },
+    
+    /**
+     * 更新公式中的参数引用
+     * 当参数名称改变时，需要同步更新公式中的引用
+     */
+    updateParamReferences(oldName, newName) {
+      if (!oldName || !newName || oldName === newName) {
+        return
+      }
+      
+      const newFormulas = this.deepClone(this.formulas)
+      
+      newFormulas.forEach(formula => {
+        // 更新结果字段
+        if (formula.result === oldName) {
+          formula.result = newName
+        }
+        
+        // 更新公式内容中的引用
+        if (formula.formal) {
+          formula.formal = updateFormulaReferences(formula.formal, oldName, newName)
+        }
+      })
+      
+      this.$emit('input', newFormulas)
+    },
+    
+    /**
+     * 移除使用了指定参数的公式
+     */
+    removeFormulasUsingParam(paramName) {
+      if (!paramName) {
+        return
+      }
+      
+      const newFormulas = this.deepClone(this.formulas).filter(formula => {
+        // 过滤掉结果存入该参数的公式
+        if (formula.result === paramName) {
+          return false
+        }
+        
+        // 检查公式内容是否引用了该参数
+        if (formula.formal) {
+          const regex = new RegExp(`\\b${paramName}\\b`, 'g')
+          return !regex.test(formula.formal)
+        }
+        
+        return true
+      })
+      
+      if (newFormulas.length !== this.formulas.length) {
+        this.$emit('input', newFormulas)
+      }
+    },
+    
+    /**
+     * 插入参数到公式中
+     */
+    insertParamToFormula(paramName, index) {
+      // 如果公式对象不存在，直接返回
+      const formula = this.formulas[index]
+      if (!formula) {
+        return
+      }
+      
+      // 创建新的公式数组，避免直接修改props
+      const newFormulas = this.deepClone(this.formulas)
+      
+      // 获取文本输入框元素
+      const textareaEl = this.$refs.formulaInput
+      
+      // 将参数名用引号包裹，以支持带空格的变量名
+      const wrappedParamName = paramName.includes(' ') ? `["${paramName}"]` : paramName
+      
+      // 如果公式内容为空，直接设置为参数名
+      if (!formula.formal) {
+        newFormulas[index].formal = wrappedParamName
+        // 更新公式
+        this.$emit('input', newFormulas)
+        return
+      }
+      
+      // 当文本框存在时，在光标位置插入
+      if (textareaEl && textareaEl[index]) {
+        const textarea = textareaEl[index].$el.querySelector('textarea')
+        if (textarea) {
+          // 获取当前光标位置
+          const startPos = textarea.selectionStart
+          const endPos = textarea.selectionEnd
+          
+          // 在光标位置插入参数
+          const textBefore = formula.formal.substring(0, startPos)
+          const textAfter = formula.formal.substring(endPos)
+          
+          // 更新公式内容，在光标位置插入参数
+          newFormulas[index].formal = textBefore + wrappedParamName + textAfter
+          
+          // 更新公式
+          this.$emit('input', newFormulas)
+          
+          // 在下一个事件循环中设置新的光标位置
+          this.$nextTick(() => {
+            // 重新获取文本框，因为Vue可能会重新渲染
+            const newTextarea = this.$refs.formulaInput[index].$el.querySelector('textarea')
+            if (newTextarea) {
+              // 设置新的光标位置到插入的参数之后
+              const newCursorPos = startPos + wrappedParamName.length
+              newTextarea.setSelectionRange(newCursorPos, newCursorPos)
+              newTextarea.focus()
+            }
+          })
+          return
+        }
+      }
+      
+      // 如果无法获取文本框元素，回退到原来的末尾添加模式
+      newFormulas[index].formal += (formula.formal.endsWith(' ') ? '' : ' ') + wrappedParamName
+      
+      // 更新公式
+      this.$emit('input', newFormulas)
+    },
+    
+    /**
+     * 插入数学函数到公式中
+     */
+    insertMathFunction(func, index) {
+      // 如果公式对象不存在，直接返回
+      const formula = this.formulas[index]
+      if (!formula) {
+        return
+      }
+      
+      // 创建新的公式数组，避免直接修改props
+      const newFormulas = this.deepClone(this.formulas)
+      
+      // 获取文本输入框元素
+      const textareaEl = this.$refs.formulaInput
+      
+      // 如果公式内容为空，直接设置为函数
+      if (!formula.formal) {
+        newFormulas[index].formal = func
+        // 更新公式
+        this.$emit('input', newFormulas)
+        return
+      }
+      
+      // 当文本框存在时，在光标位置插入
+      if (textareaEl && textareaEl[index]) {
+        const textarea = textareaEl[index].$el.querySelector('textarea')
+        if (textarea) {
+          // 获取当前光标位置
+          const startPos = textarea.selectionStart
+          const endPos = textarea.selectionEnd
+          
+          // 在光标位置插入函数
+          const textBefore = formula.formal.substring(0, startPos)
+          const textAfter = formula.formal.substring(endPos)
+          
+          // 更新公式内容，在光标位置插入函数
+          newFormulas[index].formal = textBefore + func + textAfter
+          
+          // 更新公式
+          this.$emit('input', newFormulas)
+          
+          // 在下一个事件循环中设置新的光标位置
+          this.$nextTick(() => {
+            // 重新获取文本框，因为Vue可能会重新渲染
+            const newTextarea = this.$refs.formulaInput[index].$el.querySelector('textarea')
+            if (newTextarea) {
+              // 对于Math.xxx()这样的函数，将光标定位到括号内
+              const bracketPos = func.indexOf('(') + 1
+              if (bracketPos > 0) {
+                const newCursorPos = startPos + bracketPos
+                newTextarea.setSelectionRange(newCursorPos, newCursorPos)
+              } else {
+                // 如果没有括号，则将光标定位到函数后面
+                const newCursorPos = startPos + func.length
+                newTextarea.setSelectionRange(newCursorPos, newCursorPos)
+              }
+              newTextarea.focus()
+            }
+          })
+          return
+        }
+      }
+      
+      // 如果无法获取文本框元素，回退到原来的末尾添加模式
+      newFormulas[index].formal += (formula.formal.endsWith(' ') ? '' : ' ') + func
+      
+      // 更新公式
+      this.$emit('input', newFormulas)
+    }
+  }
+}
+</script>
+
+<style scoped>
+.operation-formula {
+  width: 100%;
+}
+
+.formula-quick-tools {
+  margin-top: 15px;
+  border-top: 1px dashed #ebeef5;
+  padding-top: 15px;
+}
+
+.tool-section {
+  margin-bottom: 15px;
+}
+
+.tool-section-title {
+  font-size: 14px;
+  font-weight: bold;
+  margin-bottom: 8px;
+  color: #606266;
+}
+
+.function-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.tags-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 8px;
+}
+
+.tag-group {
+  margin-bottom: 10px;
+}
+
+.tag-group-title {
+  font-size: 13px;
+  color: #909399;
+  margin-bottom: 5px;
+}
+
+.clickable-tag {
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.clickable-tag:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.formula-help {
+  margin-top: 10px;
+  padding: 8px;
+  background-color: #f5f7fa;
+  border-radius: 4px;
+  color: #606266;
+  font-size: 13px;
+}
+
+.formula-help p {
+  margin: 5px 0;
+}
+
+.formula-display {
+  margin-bottom: 15px;
+  font-size: 14px;
+}
+
+.formula-text {
+  font-weight: bold;
+  color: #409EFF;
+}
+
+.test-result {
+  margin-top: 20px;
+}
+
+.error-message {
+  color: #F56C6C;
+}
+
+.result-value {
+  font-weight: bold;
+  color: #67C23A;
+  font-size: 18px;
+}
+
+.field-name {
+  font-weight: bold;
+  color: #409EFF;
+}
+
+.formula-test-container {
+  max-height: 70vh;
+  overflow-y: auto;
+  padding: 0 5px;
+}
+
+.formula-header {
+  margin-bottom: 20px;
+}
+
+.params-input-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.param-input-item {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 5px;
+}
+
+.param-label {
+  font-size: 13px;
+  color: #606266;
+  margin-bottom: 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.param-input {
+  width: 100%;
+}
+
+.param-input /deep/ .el-input-number__decrease,
+.param-input /deep/ .el-input-number__increase {
+  width: 25px;
+}
+</style> 

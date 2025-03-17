@@ -2,6 +2,7 @@ package com.ruoyi.doc.service.impl;
 
 import java.util.List;
 
+import com.ruoyi.common.utils.uuid.Seq;
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.func.ServiceFunction;
@@ -27,7 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * 产品管理Service业务层处理
  *
- * @author hongru.super@gmail.com
+ * @author hongru.super@gmail.comd
  * @date 2025-03-14
  */
 @Service
@@ -97,6 +98,7 @@ public class ProductServiceImpl extends BaseService<ProductWrapper> implements I
     @Transactional
     @Override
     public int insertProduct(ProductWrapper product) {
+        product.setCode(Seq.getId("PD"));
         return this.addRel(product, wrapper -> {
             int rows = productMapper.insertProduct(product);
             insertProductSpec(product);

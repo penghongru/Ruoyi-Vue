@@ -58,6 +58,62 @@
       </el-form-item>
     </el-form>
 
+    <!-- 添加数据统计卡片 -->
+    <el-row :gutter="20" style="margin-bottom: 20px;">
+      <el-col :span="6">
+        <el-card shadow="hover" class="data-card">
+          <div class="data-card-item">
+            <div class="data-card-icon blue">
+              <i class="el-icon-tickets"></i>
+            </div>
+            <div class="data-card-info">
+              <div class="data-card-title">出货单总数</div>
+              <div class="data-card-value">{{ statisticsData.totalCount }}</div>
+            </div>
+          </div>
+        </el-card>
+      </el-col>
+      <el-col :span="6">
+        <el-card shadow="hover" class="data-card">
+          <div class="data-card-item">
+            <div class="data-card-icon yellow">
+              <i class="el-icon-time"></i>
+            </div>
+            <div class="data-card-info">
+              <div class="data-card-title">待发货</div>
+              <div class="data-card-value">{{ statisticsData.pendingCount }}</div>
+            </div>
+          </div>
+        </el-card>
+      </el-col>
+      <el-col :span="6">
+        <el-card shadow="hover" class="data-card">
+          <div class="data-card-item">
+            <div class="data-card-icon green">
+              <i class="el-icon-check"></i>
+            </div>
+            <div class="data-card-info">
+              <div class="data-card-title">已发货</div>
+              <div class="data-card-value">{{ statisticsData.shippedCount }}</div>
+            </div>
+          </div>
+        </el-card>
+      </el-col>
+      <el-col :span="6">
+        <el-card shadow="hover" class="data-card">
+          <div class="data-card-item">
+            <div class="data-card-icon purple">
+              <i class="el-icon-date"></i>
+            </div>
+            <div class="data-card-info">
+              <div class="data-card-title">本月出货量</div>
+              <div class="data-card-value">{{ statisticsData.monthlyCount }}</div>
+            </div>
+          </div>
+        </el-card>
+      </el-col>
+    </el-row>
+
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
         <el-button
@@ -108,11 +164,26 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="shipping_orderList" @selection-change="handleSelectionChange"
+    <!-- 添加视图切换按钮 -->
+    <el-radio-group v-model="viewMode" size="small" style="margin-bottom: 15px;">
+      <el-radio-button label="table">表格视图</el-radio-button>
+      <el-radio-button label="card">卡片视图</el-radio-button>
+    </el-radio-group>
+
+    <!-- 表格视图 -->
+    <el-table v-if="viewMode === 'table'" v-loading="loading" :data="shipping_orderList" @selection-change="handleSelectionChange"
               @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center"/>
       <el-table-column label="编号" align="center" prop="id"/>
       <el-table-column label="出货单号" align="center" prop="code"/>
+      <el-table-column label="来源现货订单" align="center">
+        <template slot-scope="scope">
+          <el-tag v-if="parseMetadata(scope.row.metadata) && parseMetadata(scope.row.metadata).sourceOrderCode" 
+                  size="small" type="info">
+            {{ parseMetadata(scope.row.metadata).sourceOrderCode }}
+          </el-tag>
+        </template>
+      </el-table-column>
       <el-table-column label="联系人" align="center" prop="contactPerson"/>
       <el-table-column label="产品类型" align="center" prop="productType"/>
       <el-table-column label="制单日期" align="center" prop="orderDate" width="180">
@@ -123,7 +194,11 @@
       <el-table-column label="主管" align="center" prop="manager"/>
       <el-table-column label="制单" align="center" prop="orderCreator"/>
       <el-table-column label="问题联系人" align="center" prop="problemContact"/>
-      <el-table-column label="状态" align="center" prop="status"/>
+      <el-table-column label="状态" align="center" prop="status">
+        <template slot-scope="scope">
+          <el-tag :type="getStatusType(scope.row.status)" effect="dark">{{ scope.row.status }}</el-tag>
+        </template>
+      </el-table-column>
       <el-table-column label="备注" align="center" prop="remark"/>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
@@ -143,9 +218,67 @@
             v-hasPermi="['shipping:shipping_order:remove']"
           >删除
           </el-button>
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-truck"
+            @click="handleCreateDeliveryOrder(scope.row)"
+            v-hasPermi="['shipping:shipping_order:edit']"
+          >创建送货单
+          </el-button>
         </template>
       </el-table-column>
     </el-table>
+
+    <!-- 卡片视图 -->
+    <div v-if="viewMode === 'card'">
+      <el-row :gutter="20">
+        <el-col :span="8" v-for="(item, index) in shipping_orderList" :key="index" style="margin-bottom: 20px;">
+          <el-card shadow="hover" class="order-card" @click.native="onRowClick(item)">
+            <div slot="header" class="clearfix">
+              <span class="order-code">{{ item.code }}</span>
+              <el-tag :type="getStatusType(item.status)" effect="dark" class="order-status">{{ item.status }}</el-tag>
+            </div>
+            <div class="order-info">
+              <div class="info-item">
+                <span class="label">联系人:</span>
+                <span class="value">{{ item.contactPerson }}</span>
+              </div>
+              <div class="info-item" v-if="parseMetadata(item.metadata) && parseMetadata(item.metadata).sourceOrderCode">
+                <span class="label">来源订单:</span>
+                <span class="value">
+                  <el-tag size="small" type="info">{{ parseMetadata(item.metadata).sourceOrderCode }}</el-tag>
+                </span>
+              </div>
+              <div class="info-item">
+                <span class="label">产品类型:</span>
+                <span class="value">{{ item.productType }}</span>
+              </div>
+              <div class="info-item">
+                <span class="label">制单日期:</span>
+                <span class="value">{{ parseTime(item.orderDate, '{y}-{m}-{d}') }}</span>
+              </div>
+              <div class="info-item">
+                <span class="label">主管:</span>
+                <span class="value">{{ item.manager }}</span>
+              </div>
+              <div class="info-item">
+                <span class="label">制单人:</span>
+                <span class="value">{{ item.orderCreator }}</span>
+              </div>
+            </div>
+            <div class="order-actions">
+              <el-button size="mini" type="text" icon="el-icon-edit" @click.stop="handleUpdate(item)"
+                v-hasPermi="['shipping:shipping_order:edit']">修改</el-button>
+              <el-button size="mini" type="text" icon="el-icon-delete" @click.stop="handleDelete(item)"
+                v-hasPermi="['shipping:shipping_order:remove']">删除</el-button>
+              <el-button size="mini" type="text" icon="el-icon-truck" @click.stop="handleCreateDeliveryOrder(item)"
+                v-hasPermi="['shipping:shipping_order:edit']">创建送货单</el-button>
+            </div>
+          </el-card>
+        </el-col>
+      </el-row>
+    </div>
 
     <el-row :gutter="20" v-if="multipleSelect">
       <el-col :span="1.5" :offset="22" style="margin-top: 20px">
@@ -165,93 +298,231 @@
     <!-- 添加或修改出货单对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="80vw" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
-        <el-row :gutter="20">
-          <el-col :span="6">
-            <el-form-item label="出货单号" prop="code">
-              <el-input v-model="form.code" placeholder="请输入出货单号"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="联系人" prop="contactPerson">
-              <el-input v-model="form.contactPerson" placeholder="请输入联系人"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="制单日期" prop="orderDate">
-              <el-date-picker clearable
-                              v-model="form.orderDate"
-                              type="date"
-                              value-format="yyyy-MM-dd"
-                              placeholder="请选择制单日期">
-              </el-date-picker>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="主管" prop="manager">
-              <el-input v-model="form.manager" placeholder="请输入主管"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="制单" prop="orderCreator">
-              <el-input v-model="form.orderCreator" placeholder="请输入制单"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="问题联系人" prop="problemContact">
-              <el-input v-model="form.problemContact" placeholder="请输入问题联系人"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="备注">
-              <editor v-model="form.remark" :min-height="192"/>
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-divider content-position="center">出货单明细信息</el-divider>
-        <el-row :gutter="10" class="mb8">
-          <el-col :span="1.5">
-            <el-button type="primary" icon="el-icon-plus" size="mini" @click="handleAddShippingOrderItem">添加
-            </el-button>
-          </el-col>
-          <el-col :span="1.5">
-            <el-button type="danger" icon="el-icon-delete" size="mini" @click="handleDeleteShippingOrderItem">删除
-            </el-button>
-          </el-col>
-        </el-row>
-        <el-table :data="shippingOrderItemList" :row-class-name="rowShippingOrderItemIndex"
-                  @selection-change="handleShippingOrderItemSelectionChange" ref="shippingOrderItem">
-          <el-table-column type="selection" width="50" align="center"/>
-          <el-table-column label="序号" align="center" prop="index" width="50"/>
-          <el-table-column label="产品名称" prop="productName" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.productName" placeholder="请输入产品名称"/>
-            </template>
-          </el-table-column>
-          <el-table-column label="产品数量" prop="quantity" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.quantity" placeholder="请输入产品数量"/>
-            </template>
-          </el-table-column>
-          <el-table-column label="成品量" prop="completedQuantity" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.completedQuantity" placeholder="请输入成品量"/>
-            </template>
-          </el-table-column>
-          <el-table-column label="重量" prop="weight" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.weight" placeholder="请输入重量"/>
-            </template>
-          </el-table-column>
-          <el-table-column label="负责人" prop="responsiblePerson" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.responsiblePerson" placeholder="请输入负责人"/>
-            </template>
-          </el-table-column>
-        </el-table>
+        <!-- 基本信息分组 -->
+        <div class="form-section">
+          <div class="section-title">
+            <i class="el-icon-document"></i> 基本信息
+          </div>
+          <el-row :gutter="20">
+            <el-col :span="6">
+              <el-form-item label="出货单号" prop="code">
+                <el-input v-model="form.code" placeholder="系统自动生成" :disabled="true"/>
+              </el-form-item>
+            </el-col>
+            <el-col :span="6" v-if="parseMetadata(form.metadata) && parseMetadata(form.metadata).sourceOrderCode">
+              <el-form-item label="来源订单">
+                <el-input v-model="parseMetadata(form.metadata).sourceOrderCode" disabled />
+              </el-form-item>
+            </el-col>
+            <el-col :span="6">
+              <el-form-item label="产品类型" prop="productType">
+                <el-input v-model="form.productType" placeholder="请输入产品类型"/>
+              </el-form-item>
+            </el-col>
+            <el-col :span="6">
+              <el-form-item label="制单日期" prop="orderDate">
+                <el-date-picker clearable
+                                v-model="form.orderDate"
+                                type="date"
+                                value-format="yyyy-MM-dd"
+                                placeholder="请选择制单日期">
+                </el-date-picker>
+              </el-form-item>
+            </el-col>
+            <el-col :span="6">
+              <el-form-item label="状态" prop="status">
+                <el-select v-model="form.status" placeholder="请选择状态">
+                  <el-option label="待发货" value="待发货" :disabled="isStatusDisabled('待发货')"></el-option>
+                  <el-option label="已发货" value="已发货" :disabled="isStatusDisabled('已发货')"></el-option>
+                  <el-option label="已取消" value="已取消" :disabled="isStatusDisabled('已取消')"></el-option>
+                </el-select>
+              </el-form-item>
+            </el-col>
+          </el-row>
+        </div>
+        
+        <!-- 联系人信息分组 -->
+        <div class="form-section">
+          <div class="section-title">
+            <i class="el-icon-user"></i> 联系人信息
+          </div>
+          <el-row :gutter="20">
+            <el-col :span="6">
+              <el-form-item label="联系人" prop="contactPerson">
+                <el-input v-model="form.contactPerson" placeholder="请输入联系人"/>
+              </el-form-item>
+            </el-col>
+            <el-col :span="6">
+              <el-form-item label="问题联系人" prop="problemContact">
+                <el-input v-model="form.problemContact" placeholder="请输入问题联系人"/>
+              </el-form-item>
+            </el-col>
+          </el-row>
+        </div>
+        
+        <!-- 负责人信息分组 -->
+        <div class="form-section">
+          <div class="section-title">
+            <i class="el-icon-s-custom"></i> 负责人信息
+          </div>
+          <el-row :gutter="20">
+            <el-col :span="6">
+              <el-form-item label="主管" prop="manager">
+                <el-input v-model="form.manager" placeholder="请输入主管"/>
+              </el-form-item>
+            </el-col>
+            <el-col :span="6">
+              <el-form-item label="制单" prop="orderCreator">
+                <el-input v-model="form.orderCreator" placeholder="请输入制单"/>
+              </el-form-item>
+            </el-col>
+          </el-row>
+        </div>
+        
+        <!-- 备注信息分组 -->
+        <div class="form-section">
+          <div class="section-title">
+            <i class="el-icon-edit-outline"></i> 备注信息
+          </div>
+          <el-row :gutter="20">
+            <el-col :span="24">
+              <el-form-item label="备注">
+                <editor v-model="form.remark" :min-height="192"/>
+              </el-form-item>
+            </el-col>
+          </el-row>
+        </div>
+        
+        <!-- 出货单明细信息 -->
+        <div class="form-section">
+          <div class="section-title">
+            <i class="el-icon-s-grid"></i> 出货单明细信息
+          </div>
+          <el-row :gutter="10" class="mb8">
+            <el-col :span="1.5">
+              <el-button type="primary" icon="el-icon-plus" size="mini" @click="openProductSelector">选择产品
+              </el-button>
+            </el-col>
+            <el-col :span="1.5">
+              <el-button type="danger" icon="el-icon-delete" size="mini" @click="handleDeleteShippingOrderItem">删除
+              </el-button>
+            </el-col>
+          </el-row>
+          <el-table :data="shippingOrderItemList" :row-class-name="rowShippingOrderItemIndex"
+                    @selection-change="handleShippingOrderItemSelectionChange" ref="shippingOrderItem"
+                    show-summary :summary-method="getSummaries" border>
+            <el-table-column type="selection" width="50" align="center"/>
+            <el-table-column label="序号" align="center" prop="index" width="50"/>
+            <el-table-column label="产品名称" prop="productName" width="180">
+              <template slot-scope="scope">
+                <el-input v-model="scope.row.productName" placeholder="请输入产品名称" size="small"/>
+              </template>
+            </el-table-column>
+            <el-table-column label="规格信息" prop="productParams" width="150">
+              <template slot-scope="scope">
+                <el-input v-model="scope.row.productParams" placeholder="请输入规格信息" size="small"/>
+              </template>
+            </el-table-column>
+            <el-table-column label="产品数量" prop="quantity" width="150">
+              <template slot-scope="scope">
+                <el-input-number 
+                  v-model="scope.row.quantity" 
+                  placeholder="请输入产品数量" 
+                  :min="0" 
+                  :precision="0"
+                  size="small"
+                  controls-position="right"
+                  style="width: 100%;"
+                  @change="calculateItemTotals(scope.row)"/>
+              </template>
+            </el-table-column>
+            <el-table-column label="成品量" prop="completedQuantity" width="150">
+              <template slot-scope="scope">
+                <el-input-number 
+                  v-model="scope.row.completedQuantity" 
+                  placeholder="请输入成品量" 
+                  :min="0" 
+                  :precision="0"
+                  size="small"
+                  controls-position="right"
+                  style="width: 100%;"
+                  @change="calculateItemTotals(scope.row)"/>
+              </template>
+            </el-table-column>
+            <el-table-column label="重量" prop="weight" width="150">
+              <template slot-scope="scope">
+                <el-input-number 
+                  v-model="scope.row.weight" 
+                  placeholder="请输入重量" 
+                  :min="0" 
+                  :precision="2"
+                  size="small"
+                  controls-position="right"
+                  style="width: 100%;"
+                  @change="calculateItemTotals(scope.row)"/>
+              </template>
+            </el-table-column>
+            <el-table-column label="负责人" prop="responsiblePerson" width="150">
+              <template slot-scope="scope">
+                <el-input v-model="scope.row.responsiblePerson" placeholder="请输入负责人" size="small"/>
+              </template>
+            </el-table-column>
+            <el-table-column label="库存状态" align="center" width="100">
+              <template slot-scope="scope">
+                <el-tag :type="getInventoryStatus(scope.row)" size="small">{{ getInventoryStatusText(scope.row) }}</el-tag>
+              </template>
+            </el-table-column>
+          </el-table>
+        </div>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
+      </div>
+    </el-dialog>
+
+    <!-- 产品选择器对话框 -->
+    <el-dialog title="选择产品" :visible.sync="productSelectorVisible" width="70%" append-to-body>
+      <el-form :model="productQueryParams" ref="productQueryForm" size="small" :inline="true" label-width="68px">
+        <el-form-item label="产品名称" prop="productName">
+          <el-input v-model="productQueryParams.productName" placeholder="请输入产品名称" clearable @keyup.enter.native="handleProductQuery" />
+        </el-form-item>
+        <el-form-item label="产品类型" prop="productType">
+          <el-select v-model="productQueryParams.productType" placeholder="请选择产品类型" clearable>
+            <el-option label="全部" value="" />
+            <el-option label="类型1" value="类型1" />
+            <el-option label="类型2" value="类型2" />
+          </el-select>
+        </el-form-item>
+        <el-form-item>
+          <el-button type="primary" icon="el-icon-search" size="mini" @click="handleProductQuery">搜索</el-button>
+          <el-button icon="el-icon-refresh" size="mini" @click="resetProductQuery">重置</el-button>
+        </el-form-item>
+      </el-form>
+      
+      <el-table v-loading="productLoading" :data="productList" @selection-change="handleProductSelectionChange" ref="productTable">
+        <el-table-column type="selection" width="55" align="center" />
+        <el-table-column label="产品ID" align="center" prop="id" width="80" />
+        <el-table-column label="产品名称" align="center" prop="name" />
+        <el-table-column label="产品类型" align="center" prop="type" />
+        <el-table-column label="规格型号" align="center" prop="model">
+          <template slot-scope="scope">
+            <el-tag size="medium" effect="plain" type="info" v-if="scope.row.model">{{ scope.row.model }}</el-tag>
+            <span v-else>-</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="库存数量" align="center" prop="stock">
+          <template slot-scope="scope">
+            <el-tag :type="scope.row.stock > 0 ? 'success' : 'danger'">{{ scope.row.stock || 0 }}</el-tag>
+          </template>
+        </el-table-column>
+      </el-table>
+      
+      <pagination v-show="productTotal > 0" :total="productTotal" :page.sync="productQueryParams.pageNum" :limit.sync="productQueryParams.pageSize" @pagination="getProductList" />
+      
+      <div slot="footer" class="dialog-footer">
+        <el-button type="primary" @click="confirmProductSelection">确 定</el-button>
+        <el-button @click="productSelectorVisible = false">取 消</el-button>
       </div>
     </el-dialog>
   </div>
@@ -263,8 +534,11 @@ import {
   getShipping_order,
   delShipping_order,
   addShipping_order,
-  updateShipping_order
+  updateShipping_order,
+  createDeliveryOrderFromShippingOrder
 } from "@/api/shipping/shipping_order";
+import { listProduct } from "@/api/doc/product";
+import { getInventoryByProductName, getInventoryByProductDetail } from "@/api/stock/inventory_stock";
 
 export default {
   name: "Shipping_order",
@@ -330,6 +604,26 @@ export default {
         delFlag: [
           {required: true, message: "删除标记不能为空", trigger: "blur"}
         ],
+      },
+      statisticsData: {
+        totalCount: 0,
+        pendingCount: 0,
+        shippedCount: 0,
+        monthlyCount: 0
+      },
+      // 视图模式：table表格视图，card卡片视图
+      viewMode: 'table',
+      // 产品选择器相关数据
+      productSelectorVisible: false,
+      productLoading: false,
+      productList: [],
+      productTotal: 0,
+      selectedProducts: [],
+      productQueryParams: {
+        pageNum: 1,
+        pageSize: 10,
+        productName: "",
+        productType: ""
       }
     };
   },
@@ -356,6 +650,10 @@ export default {
       listShipping_order(this.queryParams).then(response => {
         this.shipping_orderList = response.rows;
         this.total = response.total;
+        this.statisticsData.totalCount = response.total;
+        this.statisticsData.pendingCount = response.pendingCount;
+        this.statisticsData.shippedCount = response.shippedCount;
+        this.statisticsData.monthlyCount = response.monthlyCount;
         this.loading = false;
       });
     },
@@ -424,6 +722,10 @@ export default {
     /** 新增按钮操作 */
     handleAdd() {
       this.reset();
+      // 确保清除originalStatus
+      if (this.form.hasOwnProperty('originalStatus')) {
+        delete this.form.originalStatus;
+      }
       this.open = true;
       this.title = "添加出货单";
     },
@@ -433,6 +735,8 @@ export default {
       const id = row.id || this.ids
       getShipping_order(id).then(response => {
         this.form = response.data;
+        // 保存原始状态，用于后续状态转换判断
+        this.form.originalStatus = response.data.status;
         this.shippingOrderItemList = response.data.shippingOrderItemList;
         this.open = true;
         this.title = "修改出货单";
@@ -470,21 +774,28 @@ export default {
       }).catch(() => {
       });
     },
+    /** 创建送货单按钮操作 */
+    handleCreateDeliveryOrder(row) {
+      const id = row.id;
+      if (row.status !== '待发货') {
+        this.$modal.msgError("只能基于'待发货'状态的出货单创建送货单");
+        return;
+      }
+      
+      this.$modal.confirm('确认要基于此出货单创建送货单吗？').then(function() {
+        return createDeliveryOrderFromShippingOrder(id);
+      }).then(response => {
+        this.getList();
+        this.$modal.msgSuccess("送货单创建成功");
+      }).catch(() => {});
+    },
     /** 出货单明细序号 */
     rowShippingOrderItemIndex({row, rowIndex}) {
       row.index = rowIndex + 1;
     },
     /** 出货单明细添加按钮操作 */
     handleAddShippingOrderItem() {
-      let obj = {};
-      obj.productName = "";
-      obj.productParams = "";
-      obj.quantity = "";
-      obj.completedQuantity = "";
-      obj.weight = "";
-      obj.responsiblePerson = "";
-      obj.remark = "";
-      this.shippingOrderItemList.push(obj);
+      this.openProductSelector();
     },
     /** 出货单明细删除按钮操作 */
     handleDeleteShippingOrderItem() {
@@ -507,7 +818,352 @@ export default {
       this.download('shipping/shipping_order/export', {
         ...this.queryParams
       }, `shipping_order_${new Date().getTime()}.xlsx`)
-    }
+    },
+    /** 获取状态对应的样式类型 */
+    getStatusType(status) {
+      const statusMap = {
+        '待发货': 'warning',
+        '已发货': 'success',
+        '已取消': 'info',
+        '发货中': 'danger'
+      };
+      return statusMap[status] || '';
+    },
+    /** 计算表格汇总行 */
+    getSummaries(param) {
+      const { columns, data } = param;
+      const sums = [];
+      columns.forEach((column, index) => {
+        if (index === 0) {
+          sums[index] = '总计';
+          return;
+        }
+        if (column.property === 'quantity') {
+          const values = data.map(item => Number(item.quantity) || 0);
+          sums[index] = values.reduce((prev, curr) => {
+            return prev + curr;
+          }, 0);
+        } else if (column.property === 'weight') {
+          const values = data.map(item => Number(item.weight) || 0);
+          sums[index] = values.reduce((prev, curr) => {
+            return prev + curr;
+          }, 0).toFixed(2);
+        } else if (column.property === 'completedQuantity') {
+          const values = data.map(item => Number(item.completedQuantity) || 0);
+          sums[index] = values.reduce((prev, curr) => {
+            return prev + curr;
+          }, 0);
+        } else {
+          sums[index] = '';
+        }
+      });
+      return sums;
+    },
+    /** 计算行项目的总计值 */
+    calculateItemTotals(row) {
+      // 确保数值有效
+      row.quantity = Number(row.quantity) || 0;
+      row.completedQuantity = Number(row.completedQuantity) || 0;
+      row.weight = Number(row.weight) || 0;
+      
+      // 触发汇总计算
+      this.$forceUpdate();
+    },
+    
+    /** 获取库存状态类型 */
+    getInventoryStatus(row) {
+      // 判断是否有足够库存
+      if (row.quantity > row.availableStock) {
+        return 'danger';
+      } else if (row.quantity > 0 && row.availableStock > 0) {
+        return 'success';
+      } else {
+        return 'info';
+      }
+    },
+    
+    /** 获取库存状态文本 */
+    getInventoryStatusText(row) {
+      if (!row.availableStock && row.availableStock !== 0) {
+        return '未知';
+      } else if (row.quantity > row.availableStock) {
+        return '库存不足';
+      } else if (row.quantity > 0 && row.availableStock > 0) {
+        return '库存充足';
+      } else {
+        return '待确认';
+      }
+    },
+    
+    /** 检查库存状态 */
+    checkInventoryStatus(row) {
+      // 产品名称和规格是必须的
+      if (row.productName) {
+        // 使用产品名称和规格名称查询
+        const productParams = row.productParams || '';
+        
+        // 实际调用API查询库存
+        getInventoryByProductDetail(row.productName, productParams).then(res => {
+          if (res.code === 200 && res.data) {
+            row.availableStock = res.data.stockQuantity || 0;
+          } else {
+            row.availableStock = 0;
+          }
+        }).catch(() => {
+          row.availableStock = 0;
+        });
+      }
+    },
+    /** 打开产品选择器 */
+    openProductSelector() {
+      this.productSelectorVisible = true;
+      this.getProductList();
+    },
+    
+    /** 查询产品列表 */
+    getProductList() {
+      this.productLoading = true;
+      listProduct(this.productQueryParams).then(response => {
+        this.productList = response.rows || [];
+        this.productTotal = response.total;
+        
+        // 查询每个产品的库存
+        this.productList.forEach(product => {
+          this.getProductInventory(product).then(stock => {
+            this.$set(product, 'stock', stock);
+          });
+        });
+        
+        this.productLoading = false;
+      });
+    },
+    
+    /** 产品选择器搜索按钮操作 */
+    handleProductQuery() {
+      this.productQueryParams.pageNum = 1;
+      this.getProductList();
+    },
+    
+    /** 产品选择器重置按钮操作 */
+    resetProductQuery() {
+      this.resetForm("productQueryForm");
+      this.handleProductQuery();
+    },
+    
+    /** 产品多选框选中数据 */
+    handleProductSelectionChange(selection) {
+      this.selectedProducts = selection;
+    },
+    
+    /** 确认产品选择 */
+    confirmProductSelection() {
+      if (this.selectedProducts.length === 0) {
+        this.$modal.msgError("请至少选择一个产品");
+        return;
+      }
+      
+      // 将选中的产品添加到出货单明细中
+      this.selectedProducts.forEach(product => {
+        // 查找是否已存在相同产品和规格的明细项
+        const existItem = this.shippingOrderItemList.find(item => 
+          item.productName === product.name && 
+          item.productParams === (product.model || '')
+        );
+        
+        if (existItem) {
+          // 如果已存在该产品，增加数量
+          existItem.quantity = (parseInt(existItem.quantity) || 0) + 1;
+          this.calculateItemTotals(existItem);
+        } else {
+          // 添加新的产品项
+          const newItem = {
+            orderId: this.form.id,
+            productId: product.id,
+            productName: product.name,
+            productParams: product.model || '', // 保存规格信息
+            quantity: 1,
+            completedQuantity: 0,
+            weight: product.weight || 0,
+            responsiblePerson: "",
+            availableStock: product.stock || 0,
+            index: this.shippingOrderItemList.length + 1
+          };
+          
+          this.shippingOrderItemList.push(newItem);
+          this.calculateItemTotals(newItem);
+        }
+      });
+      
+      this.productSelectorVisible = false;
+    },
+    
+    /** 获取产品库存信息 */
+    getProductInventory(product) {
+      return new Promise((resolve) => {
+        if (!product || !product.name) {
+          resolve(0);
+          return;
+        }
+        
+        // 使用产品名称和规格（如果有）查询库存
+        const productParams = product.model || '';
+        
+        // 实际调用API查询库存
+        getInventoryByProductDetail(product.name, productParams).then(res => {
+          if (res.code === 200 && res.data) {
+            resolve(res.data.stockQuantity || 0);
+          } else {
+            resolve(0);
+          }
+        }).catch(() => {
+          resolve(0);
+        });
+      });
+    },
+    // 添加isStatusDisabled方法，判断状态是否应该被禁用
+    isStatusDisabled(targetStatus) {
+      // 如果是新增，不禁用任何状态
+      if (!this.form.id) {
+        return false;
+      }
+      
+      const currentStatus = this.form.originalStatus || this.form.status;
+      
+      // 如果目标状态和当前状态相同，不禁用
+      if (currentStatus === targetStatus) {
+        return false;
+      }
+      
+      // 根据当前状态确定禁用规则
+      switch (currentStatus) {
+        case "待发货":
+          // 待发货状态可以切换到任意其他状态
+          return false;
+        case "已发货":
+        case "已取消":
+          // 已发货和已取消状态不能再切换到其他状态
+          return true;
+        default:
+          return false;
+      }
+    },
+    parseMetadata(metadata) {
+      if (metadata) {
+        try {
+          return JSON.parse(metadata);
+        } catch (e) {
+          console.error("解析metadata失败", e);
+          return null;
+        }
+      }
+      return null;
+    },
   }
 };
 </script>
+<style scoped>
+.data-card {
+  height: 120px;
+}
+.data-card-item {
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+.data-card-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  margin-right: 15px;
+}
+.data-card-icon i {
+  font-size: 30px;
+  color: #fff;
+}
+.data-card-icon.blue {
+  background-color: #409EFF;
+}
+.data-card-icon.yellow {
+  background-color: #E6A23C;
+}
+.data-card-icon.green {
+  background-color: #67C23A;
+}
+.data-card-icon.purple {
+  background-color: #909399;
+}
+.data-card-info {
+  flex: 1;
+}
+.data-card-title {
+  font-size: 14px;
+  color: #606266;
+  margin-bottom: 10px;
+}
+.data-card-value {
+  font-size: 24px;
+  font-weight: bold;
+  color: #303133;
+}
+
+/* 订单卡片样式 */
+.order-card {
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.order-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+}
+.order-code {
+  font-weight: bold;
+  font-size: 16px;
+}
+.order-status {
+  float: right;
+}
+.order-info {
+  margin-bottom: 15px;
+}
+.info-item {
+  margin-bottom: 8px;
+  display: flex;
+}
+.info-item .label {
+  width: 80px;
+  color: #909399;
+}
+.info-item .value {
+  flex: 1;
+  color: #606266;
+}
+.order-actions {
+  text-align: right;
+  border-top: 1px solid #EBEEF5;
+  padding-top: 10px;
+}
+
+/* 表单分组样式 */
+.form-section {
+  margin-bottom: 25px;
+  background-color: #f9f9f9;
+  padding: 15px;
+  border-radius: 5px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+.section-title {
+  font-size: 16px;
+  font-weight: bold;
+  margin-bottom: 15px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #dcdfe6;
+  color: #409EFF;
+}
+.section-title i {
+  margin-right: 5px;
+}
+</style>
+

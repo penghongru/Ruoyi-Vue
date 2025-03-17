@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableMap;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StringUtils;
 
+import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -19,11 +20,7 @@ public class Seq {
     // 机器标识
     private static final String machineCode = "A";
 
-    private static Map<String, AtomicInteger> seqMap = ImmutableMap.<String, AtomicInteger>builder()
-            .put("COMMON", new AtomicInteger(1))
-            .put("UPLOAD", new AtomicInteger(1))
-            .put("OD", new AtomicInteger(1))
-            .build();
+    private static Map<String, AtomicInteger> seqMap = new HashMap<>();
 
     /**
      * 获取通用序列号
@@ -40,6 +37,9 @@ public class Seq {
      * @return 序列值
      */
     public static String getId(String type) {
+        if(!seqMap.containsKey(type)){
+            seqMap.put(type, new AtomicInteger(1));
+        }
         return getId(seqMap.get(type), 3);
     }
 

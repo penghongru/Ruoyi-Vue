@@ -4,3 +4,27 @@ root密码：caiyunhuojia@2024
 宝塔面板地址: https://47.94.82.44:14177/c4d55916
 username: fbfrheqx
 password: f7f948f9
+
+
+
+
+code 该字段无用
+
+productId 产品编号
+
+productName 产品名称
+
+name 规格名称
+
+settle 现货产品的参数数据信息
+
+price 价格 - 废弃
+
+unitWeight 单重 - 废弃
+
+status 状态 - 现货产品状态
+
+metadata - 拓展元数据 可用于存储实体类中不存在对应字段的数据, 以json字符串形式存储
+
+
+
