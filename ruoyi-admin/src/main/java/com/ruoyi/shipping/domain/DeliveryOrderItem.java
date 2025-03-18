@@ -2,8 +2,6 @@ package com.ruoyi.shipping.domain;
 
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
 
@@ -11,37 +9,50 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 送货单子对象 cy_delivery_order_item
  *
  * @author hongru.super@gmail.com
- * @date 2025-03-15
+ * @date 2025-03-19
  */
-@ApiModel(value = "送货单子")
 public class DeliveryOrderItem extends BaseEntity {
     private static final long serialVersionUID = 1L;
 
-    @ApiModelProperty(value = "编号")
+    /**
+     * 编号
+     */
     private Long id;
 
+    /** 主表ID */
     @Excel(name = "主表ID")
-    @ApiModelProperty(value = "主表ID")
     private Long orderId;
 
+    /** 产品名称 */
     @Excel(name = "产品名称")
-    @ApiModelProperty(value = "产品名称")
     private String productName;
 
+    /**
+     * 规格名称
+     */
+    @Excel(name = "规格名称")
+    private String specName;
+
+    /**
+     * 产品参数
+     */
+    @Excel(name = "产品参数")
+    private String productParams;
+
+    /** 产品数量 */
     @Excel(name = "产品数量")
-    @ApiModelProperty(value = "产品数量")
     private Long quantity;
 
-    @ApiModelProperty(value = "拓展元数据")
+    /** 拓展元数据 */
     private String metadata;
 
-    @ApiModelProperty(value = "租户id")
+    /** 租户id */
     private String tenantId;
 
-    @ApiModelProperty(value = "乐观锁版本号")
+    /** 乐观锁版本号 */
     private Long version;
 
-    @ApiModelProperty(value = "删除标记")
+    /** 删除标记 */
     private String delFlag;
 
     public void setId(Long id) {
@@ -51,7 +62,6 @@ public class DeliveryOrderItem extends BaseEntity {
     public Long getId() {
         return id;
     }
-
     public void setOrderId(Long orderId) {
         this.orderId = orderId;
     }
@@ -59,7 +69,6 @@ public class DeliveryOrderItem extends BaseEntity {
     public Long getOrderId() {
         return orderId;
     }
-
     public void setProductName(String productName) {
         this.productName = productName;
     }
@@ -68,6 +77,21 @@ public class DeliveryOrderItem extends BaseEntity {
         return productName;
     }
 
+    public void setSpecName(String specName) {
+        this.specName = specName;
+    }
+
+    public String getSpecName() {
+        return specName;
+    }
+
+    public void setProductParams(String productParams) {
+        this.productParams = productParams;
+    }
+
+    public String getProductParams() {
+        return productParams;
+    }
     public void setQuantity(Long quantity) {
         this.quantity = quantity;
     }
@@ -75,7 +99,6 @@ public class DeliveryOrderItem extends BaseEntity {
     public Long getQuantity() {
         return quantity;
     }
-
     public void setMetadata(String metadata) {
         this.metadata = metadata;
     }
@@ -83,7 +106,6 @@ public class DeliveryOrderItem extends BaseEntity {
     public String getMetadata() {
         return metadata;
     }
-
     public void setTenantId(String tenantId) {
         this.tenantId = tenantId;
     }
@@ -91,7 +113,6 @@ public class DeliveryOrderItem extends BaseEntity {
     public String getTenantId() {
         return tenantId;
     }
-
     public void setVersion(Long version) {
         this.version = version;
     }
@@ -99,7 +120,6 @@ public class DeliveryOrderItem extends BaseEntity {
     public Long getVersion() {
         return version;
     }
-
     public void setDelFlag(String delFlag) {
         this.delFlag = delFlag;
     }
@@ -110,10 +130,12 @@ public class DeliveryOrderItem extends BaseEntity {
 
     @Override
     public String toString() {
-        return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
+        return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
                 .append("id", getId())
                 .append("orderId", getOrderId())
                 .append("productName", getProductName())
+                .append("specName", getSpecName())
+                .append("productParams", getProductParams())
                 .append("quantity", getQuantity())
                 .append("remark", getRemark())
                 .append("metadata", getMetadata())

@@ -18,11 +18,15 @@ import com.ruoyi.shipping.domain.ShippingOrder;
 import com.ruoyi.shipping.domain.ShippingOrderItem;
 import com.ruoyi.shipping.domain.wrapper.DeliveryOrderItemWrapper;
 import com.ruoyi.shipping.domain.wrapper.DeliveryOrderWrapper;
+import com.ruoyi.shipping.domain.wrapper.ShippingOrderWrapper;
 import com.ruoyi.shipping.mapper.DeliveryOrderMapper;
 import com.ruoyi.shipping.service.IDeliveryOrderItemService;
 import com.ruoyi.shipping.service.IDeliveryOrderService;
 import com.ruoyi.shipping.service.IShippingOrderItemService;
 import com.ruoyi.shipping.service.IShippingOrderService;
+import com.ruoyi.stock.domain.InventoryStock;
+import com.ruoyi.stock.domain.wrapper.InventoryStockWrapper;
+import com.ruoyi.stock.service.IInventoryStockService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -57,6 +61,8 @@ public class DeliveryOrderServiceImpl extends BaseService<DeliveryOrderWrapper> 
     private IShippingOrderItemService shippingOrderItemService;
     @Resource
     private IOrderService orderService;
+    @Resource
+    private IInventoryStockService inventoryStockService;
 
     @Override
     public boolean checkCodeUnique(String code) {
@@ -407,7 +413,6 @@ public class DeliveryOrderServiceImpl extends BaseService<DeliveryOrderWrapper> 
         deliveryOrder.setDeliveryDate(DateUtils.getNowDate()); // 设置为当前日期
         deliveryOrder.setStatus("待送货"); // 设置初始状态为待送货
         deliveryOrder.setRemark("由出货单[" + shippingOrder.getCode() + "]自动创建");
-        JSONObject metadataObj = JSONObject.parseObject(shippingOrder.getMetadata());
 
         // 保存出货单相关信息到元数据
         deliveryOrder.setMetadata(JSONObject.toJSONString(ImmutableMap.of(
@@ -438,6 +443,8 @@ public class DeliveryOrderServiceImpl extends BaseService<DeliveryOrderWrapper> 
             DeliveryOrderItem item = new DeliveryOrderItem();
             item.setOrderId(deliveryOrder.getId());
             item.setProductName(shippingOrderItem.getProductName());
+            item.setSpecName(shippingOrderItem.getSpecName());
+            item.setProductParams(shippingOrderItem.getProductParams());
             item.setQuantity(shippingOrderItem.getQuantity());
             item.setTenantId(getTenantId());
             item.setCreateBy(username);
@@ -452,13 +459,13 @@ public class DeliveryOrderServiceImpl extends BaseService<DeliveryOrderWrapper> 
             // 6.2 扣减库存
             boolean stockReduced = reduceStock(
                     shippingOrderItem.getProductName(),
-                    shippingOrderItem.getProductParams(),
+                    shippingOrderItem.getSpecName(),
                     shippingOrderItem.getQuantity().intValue());
 
             if (!stockReduced) {
                 logger.warn("产品[{}]规格[{}]库存扣减失败，数量: {}",
                         shippingOrderItem.getProductName(),
-                        shippingOrderItem.getProductParams(),
+                        shippingOrderItem.getSpecName(),
                         shippingOrderItem.getQuantity());
                 // 注意：这里可以选择是否要抛出异常中断流程
                 // 如果为了数据一致性，应该抛出异常并回滚事务
@@ -490,6 +497,44 @@ public class DeliveryOrderServiceImpl extends BaseService<DeliveryOrderWrapper> 
         return rows;
     }
 
+    @Transactional
+    @Override
+    public String cancel(Long id) {
+        DeliveryOrderWrapper deliveryOrder = selectDeliveryOrderById(id);
+        JSONObject metadata = JSONObject.parseObject(deliveryOrder.getMetadata());
+        Long orderId = metadata.getLong("orderId");
+        OrderWrapper order = orderService.selectOrderById(orderId);
+        JSONObject orderMetadata = JSONObject.parseObject(order.getMetadata());
+        orderMetadata.remove("deliverOrderId");
+        orderMetadata.remove("deliverOrderCode");
+        order.setStatus("出货中");
+        Long shippingOrderId = metadata.getLong("shippingOrderId");
+        ShippingOrderWrapper shippingOrder = shippingOrderService.selectShippingOrderById(shippingOrderId);
+        JSONObject shippingOrderMetadata = JSONObject.parseObject(shippingOrder.getMetadata());
+        shippingOrderMetadata.remove("deliverOrderId");
+        shippingOrderMetadata.remove("deliverOrderCode");
+        shippingOrder.setStatus("待出货");
+        deliveryOrder.setStatus("已取消");
+        for (DeliveryOrderItem item : deliveryOrder.getDeliveryOrderItemList()) {
+            InventoryStock query = new InventoryStock();
+            query.setProductName(item.getProductName());
+            query.setSpecName(item.getSpecName());
+            StreamUtil.of(inventoryStockService.selectInventoryStockList(query))
+                    .findFirst()
+                    .map(InventoryStockWrapper::new)
+                    .ifPresent(stock -> {
+                        stock.setStockQuantity(stock.getStockQuantity() + item.getQuantity());
+                        inventoryStockService.updateInventoryStock(stock);
+                    });
+        }
+        order.setMetadata(JSONObject.toJSONString(orderMetadata));
+        orderService.updateOrderOrigin(order);
+        shippingOrder.setMetadata(JSONObject.toJSONString(shippingOrderMetadata));
+        shippingOrderService.updateShippingOrderOrigin(shippingOrder);
+        updateDeliveryOrderOrigin(deliveryOrder);
+        return "success";
+    }
+
     /**
      * 生成送货单编号
      *
@@ -507,21 +552,18 @@ public class DeliveryOrderServiceImpl extends BaseService<DeliveryOrderWrapper> 
      * @return 可用库存数量
      */
     private int getAvailableStock(String productName, String productParams) {
-        // 这里应该调用库存服务获取实际库存
-        // 例如：return inventoryStockService.getInventoryByProductDetail(productName, productParams).getStockQuantity();
-
-        // 临时实现：由于没有实际的库存服务引用，这里仅作为示例
         try {
             // 可以在这里添加日志
             logger.info("查询产品[{}]规格[{}]的库存", productName, productParams);
-
-            // TODO: 替换为实际的库存服务调用
-            // 假设调用方式类似：
-            // InventoryStock stock = inventoryStockService.getInventoryByProductDetail(productName, productParams);
-            // return stock != null ? stock.getStockQuantity() : 0;
-
-            // 临时返回一个虚拟值，实际项目中请替换为真实实现
-            return 100; // 假设默认库存为100
+            InventoryStock query = new InventoryStock();
+            query.setProductName(productName);
+            query.setProductParams(productParams);
+            Optional<InventoryStock> stockOpt = StreamUtil.of(inventoryStockService.selectInventoryStockList(query))
+                    .findFirst();
+            if (!stockOpt.isPresent()) {
+                return 0;
+            }
+            return stockOpt.map(InventoryStock::getStockQuantity).map(Long::intValue).orElse(0);
         } catch (Exception e) {
             logger.error("查询库存失败", e);
             return 0; // 查询失败时，假设库存为0，确保安全
@@ -531,26 +573,22 @@ public class DeliveryOrderServiceImpl extends BaseService<DeliveryOrderWrapper> 
     /**
      * 扣减产品库存
      *
-     * @param productName   产品名称
-     * @param productParams 产品参数
-     * @param quantity      扣减数量
+     * @param productName 产品名称
+     * @param specName    规格
+     * @param quantity    扣减数量
      * @return 是否扣减成功
      */
-    private boolean reduceStock(String productName, String productParams, int quantity) {
-        // 这里应该调用库存服务扣减库存
-        // 例如：return inventoryStockService.reduceStock(productName, productParams, quantity);
-
-        // 临时实现
-        try {
-            logger.info("扣减产品[{}]规格[{}]库存，数量: {}", productName, productParams, quantity);
-
-            // TODO: 替换为实际的库存扣减调用
-            // 例如：return inventoryStockService.reduceStock(productName, productParams, quantity);
-
-            return true; // 假设扣减成功
-        } catch (Exception e) {
-            logger.error("扣减库存失败", e);
-            return false;
-        }
+    private boolean reduceStock(String productName, String specName, int quantity) {
+        InventoryStock query = new InventoryStock();
+        query.setProductName(productName);
+        query.setSpecName(specName);
+        StreamUtil.of(inventoryStockService.selectInventoryStockList(query))
+                .findFirst()
+                .map(InventoryStockWrapper::new)
+                .ifPresent(stock -> {
+                    stock.setStockQuantity(stock.getStockQuantity() - quantity);
+                    inventoryStockService.updateInventoryStock(stock);
+                });
+        return true;
     }
 }

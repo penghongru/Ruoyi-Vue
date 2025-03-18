@@ -135,4 +135,6 @@ public interface IDeliveryOrderService {
 
     @Transactional(rollbackFor = Exception.class)
     int createFromShippingOrder(Long shippingOrderId);
+
+    String cancel(Long id);
 }
