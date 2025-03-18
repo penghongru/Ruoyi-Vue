@@ -243,52 +243,79 @@
     </el-table>
 
     <!-- 卡片视图 -->
-    <div v-if="viewMode === 'card'">
+    <div v-if="viewMode === 'card'" class="card-container">
       <el-row :gutter="20">
-        <el-col :span="8" v-for="(item, index) in shipping_orderList" :key="index" style="margin-bottom: 20px;">
-          <el-card shadow="hover" class="order-card" @click.native="onRowClick(item)">
-            <div slot="header" class="clearfix">
-              <span class="order-code">{{ item.code }}</span>
-              <el-tag :type="getStatusType(item.status)" effect="dark" class="order-status">{{ item.status }}</el-tag>
+        <el-col :xs="24" :sm="12" :md="8" :lg="6" v-for="(item, index) in shipping_orderList" :key="index" style="margin-bottom: 20px;">
+          <el-card shadow="hover" class="order-card" :class="'status-' + getStatusClass(item.status)" @click.native="onRowClick(item)">
+            <div class="status-indicator"></div>
+            <div class="card-header clearfix">
+              <div class="header-main">
+                <span class="order-code">{{ item.code }}</span>
+                <el-tag :type="getStatusType(item.status)" effect="dark" class="order-status">{{ item.status }}</el-tag>
+              </div>
+              <div class="header-sub" v-if="parseMetadata(item.metadata) && parseMetadata(item.metadata).orderCode">
+                <span class="sub-label">来源订单:</span>
+                <el-tag size="small" effect="plain" class="source-order">{{ parseMetadata(item.metadata).orderCode }}</el-tag>
+              </div>
             </div>
             <div class="order-info">
-              <div class="info-item">
-                <span class="label">联系人:</span>
-                <span class="value">{{ item.contactPerson }}</span>
-              </div>
-              <div class="info-item" v-if="parseMetadata(item.metadata) && parseMetadata(item.metadata).orderCode">
-                <span class="label">来源订单:</span>
-                <span class="value">
-                  <el-tag size="small" type="info">{{ parseMetadata(item.metadata).orderCode }}</el-tag>
-                </span>
-              </div>
-              <div class="info-item">
-                <span class="label">产品类型:</span>
-                <span class="value">{{ item.productType }}</span>
-              </div>
-              <div class="info-item">
-                <span class="label">制单日期:</span>
-                <span class="value">{{ parseTime(item.orderDate, '{y}-{m}-{d}') }}</span>
-              </div>
-              <div class="info-item">
-                <span class="label">主管:</span>
-                <span class="value">{{ item.manager }}</span>
-              </div>
-              <div class="info-item">
-                <span class="label">制单人:</span>
-                <span class="value">{{ item.orderCreator }}</span>
+              <div class="info-section">
+                <div class="section-title">基本信息</div>
+                <div class="info-grid">
+                  <div class="info-item">
+                    <i class="el-icon-user"></i>
+                    <span class="label">联系人:</span>
+                    <span class="value">{{ item.contactPerson || '-' }}</span>
+                  </div>
+                  <div class="info-item">
+                    <i class="el-icon-box"></i>
+                    <span class="label">产品类型:</span>
+                    <span class="value">{{ item.productType || '-' }}</span>
+                  </div>
+                  <div class="info-item">
+                    <i class="el-icon-date"></i>
+                    <span class="label">制单日期:</span>
+                    <span class="value">{{ parseTime(item.orderDate, '{y}-{m}-{d}') || '-' }}</span>
+                  </div>
+                  <div class="info-item">
+                    <i class="el-icon-s-custom"></i>
+                    <span class="label">主管:</span>
+                    <span class="value">{{ item.manager || '-' }}</span>
+                  </div>
+                  <div class="info-item">
+                    <i class="el-icon-edit-outline"></i>
+                    <span class="label">制单人:</span>
+                    <span class="value">{{ item.orderCreator || '-' }}</span>
+                  </div>
+                  <div class="info-item">
+                    <i class="el-icon-phone-outline"></i>
+                    <span class="label">问题联系:</span>
+                    <span class="value">{{ item.problemContact || '-' }}</span>
+                  </div>
+                </div>
               </div>
             </div>
             <div class="order-actions">
-              <el-button size="mini" type="text" icon="el-icon-edit" @click.stop="handleUpdate(item)"
+              <el-button
+                size="mini"
+                type="primary"
+                plain
+                icon="el-icon-edit"
+                @click.stop="handleUpdate(item)"
                 v-hasPermi="['shipping:shipping_order:edit']">修改</el-button>
-              <el-button size="mini" type="text" icon="el-icon-delete" @click.stop="handleDelete(item)"
+              <el-button
+                size="mini"
+                type="danger"
+                plain
+                icon="el-icon-delete"
+                @click.stop="handleDelete(item)"
                 v-hasPermi="['shipping:shipping_order:remove']">删除</el-button>
               <!-- 创建送货单按钮仅在待出货状态显示 -->
               <el-button
                 v-if="item.status === '待出货'"
                 size="mini"
-                type="text"
+                type="success"
+                plain
                 icon="el-icon-truck"
                 @click.stop="handleCreateDeliveryOrder(item)"
                 v-hasPermi="['shipping:shipping_order:edit']">创建送货单</el-button>
@@ -296,7 +323,8 @@
               <el-button
                 v-if="item.status === '待出货'"
                 size="mini"
-                type="text"
+                type="info"
+                plain
                 icon="el-icon-close"
                 @click.stop="handleCancelShipping(item)"
                 v-hasPermi="['shipping:shipping_order:edit']">取消出货</el-button>
@@ -882,6 +910,16 @@ export default {
       };
       return statusMap[status] || '';
     },
+    /** 获取状态对应的CSS类名 */
+    getStatusClass(status) {
+      const statusClassMap = {
+        '待出货': 'pending',
+        '已出货': 'shipped',
+        '已取消': 'canceled',
+        '发货中': 'shipping'
+      };
+      return statusClassMap[status] || 'default';
+    },
     /** 计算行项目的总计值 */
     calculateItemTotals(row) {
       // 确保数值有效
@@ -1166,37 +1204,145 @@ export default {
 .order-card {
   cursor: pointer;
   transition: all 0.3s;
+  position: relative;
+  border-radius: 8px;
+  overflow: hidden;
 }
 .order-card:hover {
   transform: translateY(-5px);
-  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 18px 0 rgba(0, 0, 0, 0.1);
 }
 .order-code {
   font-weight: bold;
   font-size: 16px;
+  margin-right: 10px;
 }
 .order-status {
-  float: right;
+  font-size: 12px;
 }
 .order-info {
   margin-bottom: 15px;
 }
-.info-item {
-  margin-bottom: 8px;
-  display: flex;
+
+/* 卡片视图样式 */
+.card-container {
+  padding: 10px 0;
 }
-.info-item .label {
-  width: 80px;
+
+.status-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  background-color: #409EFF;
+}
+
+.status-pending .status-indicator {
+  background-color: #E6A23C; /* 黄色 - 待出货 */
+}
+
+.status-shipped .status-indicator {
+  background-color: #67C23A; /* 绿色 - 已出货 */
+}
+
+.status-canceled .status-indicator {
+  background-color: #909399; /* 灰色 - 已取消 */
+}
+
+.status-shipping .status-indicator {
+  background-color: #F56C6C; /* 红色 - 发货中 */
+}
+
+.card-header {
+  padding: 0 0 15px 10px;
+  border-bottom: 1px solid #EBEEF5;
+  margin-bottom: 15px;
+}
+
+.header-main {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.header-sub {
+  display: flex;
+  align-items: center;
+  font-size: 12px;
   color: #909399;
 }
-.info-item .value {
-  flex: 1;
+
+.sub-label {
+  margin-right: 5px;
+}
+
+.source-order {
+  font-size: 12px;
+}
+
+.info-section {
+  padding: 0 0 0 10px;
+}
+
+.section-title {
+  font-size: 14px;
+  font-weight: bold;
+  margin-bottom: 10px;
   color: #606266;
 }
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.info-item {
+  display: flex;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.info-item i {
+  font-size: 14px;
+  margin-right: 5px;
+  color: #909399;
+  width: 16px;
+  text-align: center;
+}
+
+.info-item .label {
+  color: #909399;
+  font-size: 13px;
+  width: auto;
+  margin-right: 5px;
+}
+
+.info-item .value {
+  color: #606266;
+  font-size: 13px;
+  font-weight: 500;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .order-actions {
-  text-align: right;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 12px 0 0 10px;
   border-top: 1px solid #EBEEF5;
-  padding-top: 10px;
+  margin-top: 10px;
+}
+
+.order-actions .el-button {
+  margin-left: 0 !important;
+  margin-right: 10px;
+  margin-bottom: 5px;
 }
 
 /* 表单分组样式 */
@@ -1227,6 +1373,12 @@ export default {
 .spec-tag {
   margin-right: 5px;
   margin-bottom: 5px;
+}
+
+@media screen and (max-width: 1200px) {
+  .info-grid {
+    grid-template-columns: 1fr;
+  }
 }
 </style>
 
