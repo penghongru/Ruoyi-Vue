@@ -410,52 +410,68 @@
               <file-upload v-model="form.paymentCertificate"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="4">
             <el-form-item label="合同总价" prop="totalAmount">
-              <el-input-number @change="reactProfit(form,orderProductList)" v-model="form.totalAmount"
-                               placeholder="请输入合同总价"/>
+              <el-input type="number" @change="reactProfit(form,orderProductList)" v-model="form.totalAmount"
+                        placeholder="请输入合同总价">
+                <template slot="append">元</template>
+              </el-input>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="4">
             <el-form-item label="运费" prop="transFee">
-              <el-input-number @change="reactProfit(form,orderProductList)" v-model="form.transFee"
-                               placeholder="请输入运费"/>
+              <el-input type="number" @change="reactProfit(form,orderProductList)" v-model="form.transFee"
+                        placeholder="请输入运费">
+                <template slot="append">元</template>
+              </el-input>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="4">
             <el-form-item label="安装费" prop="installFee">
-              <el-input-number @change="reactProfit(form,orderProductList)" v-model="form.installFee"
-                               placeholder="请输入安装费"/>
+              <el-input type="number" @change="reactProfit(form,orderProductList)" v-model="form.installFee"
+                        placeholder="请输入安装费">
+                <template slot="append">元</template>
+              </el-input>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="4">
             <el-form-item label="税金" prop="tax">
-              <el-input-number @change="reactProfit(form,orderProductList)" v-model="form.tax"
-                               placeholder="请输入税金"/>
+              <el-input type="number" @change="reactProfit(form,orderProductList)" v-model="form.tax"
+                        placeholder="请输入税金">
+                <template slot="append">元</template>
+              </el-input>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="4">
             <el-form-item label="其他费用" prop="extraFee">
-              <el-input-number @change="reactProfit(form,orderProductList)" v-model="form.extraFee"
-                               placeholder="请输入其他费用"/>
+              <el-input type="number" @change="reactProfit(form,orderProductList)" v-model="form.extraFee"
+                        placeholder="请输入其他费用">
+                <template slot="append">元</template>
+              </el-input>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="4">
             <el-form-item label="利润" prop="profit">
-              <el-input-number v-model="form.profit" placeholder="自动计算" disabled/>
+              <el-input type="number" v-model="form.profit" placeholder="自动计算" disabled>
+                <template slot="append">元</template>
+              </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="24">
             <el-divider>产品信息</el-divider>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="4">
             <el-form-item label="重量" prop="weight">
-              <el-input v-model="form.weight" placeholder="自动计算" disabled/>
+              <el-input v-model="form.weight" placeholder="自动计算" disabled>
+                <template slot="append">kg</template>
+              </el-input>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="4">
             <el-form-item label="体积" prop="volume">
-              <el-input v-model="form.volume" placeholder="自动计算" disabled/>
+              <el-input v-model="form.volume" placeholder="自动计算" disabled>
+                <template slot="append">m³</template>
+              </el-input>
             </el-form-item>
           </el-col>
         </el-row>
@@ -502,7 +518,9 @@
                 </el-col>
                 <el-col :span="12">
                   <el-form-item label="总价">
-                    <el-input v-model="productSpec.totalAmount" placeholder="自动计算" disabled/>
+                    <el-input v-model="productSpec.totalAmount" placeholder="自动计算" disabled>
+                      <template slot="append">元</template>
+                    </el-input>
                   </el-form-item>
                 </el-col>
                 <el-col :span="24">
@@ -510,8 +528,10 @@
                 </el-col>
                 <el-form label-width="120">
                   <el-col :span="6" v-for="[key,value] in productSpec.settleObj">
-                    <el-form-item :label="`${key}(${getParamUnit(productSpec,key)})`">
-                      <el-input v-model="value" disabled/>
+                    <el-form-item :label="`${key}`">
+                      <el-input v-model="value" disabled>
+                        <template slot="append">{{ getParamUnit(productSpec, key) }}</template>
+                      </el-input>
                     </el-form-item>
                   </el-col>
                 </el-form>
@@ -542,9 +562,8 @@ import {
   deleteProductSpec,
   formatProductSpec,
   getParamUnit,
-  getProductPrice,
-  getProductVolume,
-  getProductWeight, reactProductCountChange, reactProfit, reactVolumeChange, reactWeightChange
+  reactProductCountChange,
+  reactProfit
 } from "@/views/order/order/productSpecUtil";
 
 export default {
