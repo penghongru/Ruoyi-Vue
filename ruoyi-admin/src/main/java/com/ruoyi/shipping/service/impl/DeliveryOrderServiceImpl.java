@@ -375,17 +375,17 @@ public class DeliveryOrderServiceImpl extends BaseService<DeliveryOrderWrapper> 
 
         for (ShippingOrderItem item : shippingOrderItems) {
             // 查询当前库存
-            int availableStock = getAvailableStock(item.getProductName(), item.getProductParams());
+            int availableStock = getAvailableStock(item.getProductName(), item.getSpecName());
             logger.info("产品[{}]规格[{}]的可用库存为: {}，需求数量: {}",
                     item.getProductName(),
-                    item.getProductParams(),
+                    item.getSpecName(),
                     availableStock,
                     item.getQuantity());
 
             if (availableStock < item.getQuantity()) {
                 String message = String.format("产品[%s]规格[%s]库存不足，需要: %d，实际库存: %d。\n",
                         item.getProductName(),
-                        item.getProductParams(),
+                        item.getSpecName(),
                         item.getQuantity(),
                         availableStock);
                 insufficientStockMessages.append(message);

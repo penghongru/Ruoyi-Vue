@@ -105,7 +105,7 @@
       <el-table-column label="甲方公司名称" align="center" prop="companyName"/>
       <el-table-column label="收货人" align="center" prop="receiver"/>
       <el-table-column label="收货人电话" align="center" prop="receiverPhone"/>
-      <el-table-column label="收获地址" align="center" prop="deliveryAddress"/>
+      <el-table-column label="收货地址" align="center" prop="deliveryAddress"/>
       <el-table-column label="送货日期" align="center" prop="deliveryDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.deliveryDate, '{y}-{m}-{d}') }}</span>
@@ -175,7 +175,7 @@
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="收获地址" prop="deliveryAddress">
+            <el-form-item label="收货地址" prop="deliveryAddress">
               <el-input v-model="form.deliveryAddress" type="textarea" placeholder="请输入内容"/>
             </el-form-item>
           </el-col>
@@ -192,11 +192,6 @@
           <el-col :span="24">
             <el-form-item label="备注">
               <editor v-model="form.remark" :min-height="192"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="拓展元数据" prop="metadata">
-              <el-input v-model="form.metadata" type="textarea" placeholder="请输入内容"/>
             </el-form-item>
           </el-col>
         </el-row>

@@ -140,18 +140,6 @@
       </el-col>
       <el-col :span="1.5">
         <el-button
-          type="danger"
-          plain
-          icon="el-icon-delete"
-          size="mini"
-          :disabled="multiple"
-          @click="handleDelete"
-          v-hasPermi="['shipping:shipping_order:remove']"
-        >删除
-        </el-button>
-      </el-col>
-      <el-col :span="1.5">
-        <el-button
           type="warning"
           plain
           icon="el-icon-download"
@@ -209,14 +197,6 @@
             @click="handleUpdate(scope.row)"
             v-hasPermi="['shipping:shipping_order:edit']"
           >修改
-          </el-button>
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-delete"
-            @click="handleDelete(scope.row)"
-            v-hasPermi="['shipping:shipping_order:remove']"
-          >删除
           </el-button>
           <!-- 创建送货单按钮仅在待出货状态显示 -->
           <el-button
@@ -303,13 +283,6 @@
                 icon="el-icon-edit"
                 @click.stop="handleUpdate(item)"
                 v-hasPermi="['shipping:shipping_order:edit']">修改</el-button>
-              <el-button
-                size="mini"
-                type="danger"
-                plain
-                icon="el-icon-delete"
-                @click.stop="handleDelete(item)"
-                v-hasPermi="['shipping:shipping_order:remove']">删除</el-button>
               <!-- 创建送货单按钮仅在待出货状态显示 -->
               <el-button
                 v-if="item.status === '待出货'"
@@ -917,7 +890,7 @@ export default {
       if (this.form.status !== '待出货') {
         return;
       }
-      
+
       // 产品名称和规格是必须的
       if (row.productName) {
         // 实际调用API查询库存
