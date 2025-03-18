@@ -384,4 +384,22 @@ public class ShippingOrderServiceImpl extends BaseService<ShippingOrderWrapper> 
     public ShippingOrderStatisticsDTO selectShippingOrderStatistics(ShippingOrder shippingOrder) {
         return shippingOrderMapper.selectShippingOrderStatistics(shippingOrder);
     }
+
+    @Transactional
+    @Override
+    public String cancel(Long id) {
+        ShippingOrderWrapper shippingOrder = selectShippingOrderById(id);
+        JSONObject metadata = JSONObject.parseObject(shippingOrder.getMetadata());
+        Long orderId = metadata.getLong("orderId");
+        OrderWrapper order = orderService.selectOrderById(orderId);
+        JSONObject orderMetadata = JSONObject.parseObject(order.getMetadata());
+        orderMetadata.remove("shippingOrderId");
+        orderMetadata.remove("shippingOrderCode");
+        order.setMetadata(JSONObject.toJSONString(orderMetadata));
+        order.setStatus("制单中");
+        orderService.updateOrderOrigin(order);
+        shippingOrder.setStatus("已取消");
+        updateShippingOrderOrigin(shippingOrder);
+        return "success";
+    }
 }

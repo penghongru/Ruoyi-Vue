@@ -156,4 +156,6 @@ public interface IShippingOrderService {
      * @return 统计数据
      */
     ShippingOrderStatisticsDTO selectShippingOrderStatistics(ShippingOrder shippingOrder);
+
+    String cancel(Long id);
 }

@@ -40,6 +40,13 @@ public class ShippingOrderController extends BaseController {
     @Resource
     private IOrderService orderService;
 
+    @ApiOperation("取消出货单")
+    @PreAuthorize("@ss.hasPermi('shipping:shipping_order:edit')")
+    @GetMapping("/cancel/{id}")
+    public AjaxResult cancel(@PathVariable("id") Long id) {
+        return AjaxResult.success(shippingOrderService.cancel(id));
+    }
+
     @ApiOperation("检查编码是否重复")
     @PreAuthorize("@ss.hasPermi('shipping:shipping_order:query')")
     @GetMapping("/code/check/{code}")
