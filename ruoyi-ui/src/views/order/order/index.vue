@@ -494,13 +494,6 @@
                 >创建出货单</el-button>
                 <el-button
                   size="mini"
-                  type="info"
-                  icon="el-icon-printer"
-                  @click.stop="handlePrint(item)"
-                  round
-                >打印订单</el-button>
-                <el-button
-                  size="mini"
                   type="warning"
                   icon="el-icon-view"
                   @click.stop="handleViewDetail(item)"
@@ -954,7 +947,7 @@ export default {
         this.orderList = response.rows;
         this.total = response.total;
         this.loading = false;
-        
+
         // 使用后端返回的统计数据
         if (response.statistics) {
           this.statisticsData = response.statistics;
