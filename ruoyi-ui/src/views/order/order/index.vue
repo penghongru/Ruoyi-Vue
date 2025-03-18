@@ -565,7 +565,8 @@
                 <el-form label-width="120">
                   <el-col :span="6" v-for="[key,value] in productSpec.settleObj" :key="key">
                     <el-form-item :label="`${key}`">
-                      <el-input v-model="value" disabled>
+                      <el-input v-model="value"
+                                :disabled="form.type === '现货订单' || isParamEditable(productSpec,key)">
                         <template slot="append">{{ getParamUnit(productSpec, key) }}</template>
                       </el-input>
                     </el-form-item>
@@ -599,8 +600,10 @@ import {
   formatProduct,
   formatProductSpec,
   getParamUnit,
+  isParamEditable,
   reactProductCountChange,
-  reactProfit, tranSettle
+  reactProfit,
+  tranSettle
 } from "@/views/order/order/productSpecUtil";
 
 export default {
@@ -698,6 +701,7 @@ export default {
     this.getList();
   },
   methods: {
+    isParamEditable,
     // 工具方法声明
     reactProductCountChange,
     deleteProductSpec,

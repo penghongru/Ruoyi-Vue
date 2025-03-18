@@ -168,10 +168,12 @@ export function formatProductSpec(productSpec) {
     specModal: JSON.stringify(metadata.specModal),
     specModalObj: metadata.specModal,
     settleObj: json2Map(productSpec.settle),
+    formulas: JSON.parse(metadata.operationFormula),
     count: productSpec.count || 1,
     metadata: productSpec.metadata,
     unitMap: {},
   };
+  productSpec.formulaMap = generateFormulaMap(productSpec);
   return productSpec;
 }
 
@@ -210,3 +212,43 @@ export function tranSettle(orderProductList) {
       .join(", ") + '}';
   }
 }
+
+export function isParamEditable(productSpec, param) {
+  for (let i = 0; i < productSpec.formulas.length; i++) {
+    let formula = productSpec.formulas[i];
+    if (formula.result === param) {
+      return true;
+    }
+  }
+  return false;
+}
+
+export function generateFormulaMap(productSpec) {
+  let formulaMap = new Map();
+  let params = JSON.parse(productSpec.specModalObj).params;
+  let formulas = productSpec.formulas;
+  for (let i = 0; i < formulas.length; i++) {
+    let formula = formulas[i];
+    let formal = formula.formal;
+    let result = formula.result;
+    formulaMap.set(result, {
+      "formal": formal,
+      'args': getFormalArgs(formal, params)
+    })
+  }
+  return formulaMap;
+}
+
+export function getFormalArgs(formal, params) {
+  let result = [];
+  for (let i = 0; i < params.length; i++) {
+    let param = params[i];
+    if (formal.indexOf(param.name) !== -1) {
+      result.push(param.name)
+    }
+  }
+  return result;
+}
+
+
+
