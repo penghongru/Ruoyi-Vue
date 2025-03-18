@@ -862,11 +862,16 @@ export default {
     /** 确认创建送货单 */
     confirmCreateDeliveryOrder(id) {
       this.$modal.confirm('确认要基于此出货单创建送货单吗？').then(function() {
+        console.log('调用创建送货单API，ID:', id);
         return createDeliveryOrderFromShippingOrder(id);
       }).then(response => {
+        console.log('创建送货单成功:', response);
         this.getList();
-        this.$modal.msgSuccess("送货单创建成功");
-      }).catch(() => {});
+        this.$modal.msgSuccess('送货单创建成功！出货单状态已更新为"已出货"，相关订单状态可能已更新为"送货中"。');
+      }).catch((error) => {
+        console.error('创建送货单失败:', error);
+        this.$modal.msgError('创建送货单失败！请检查系统日志或联系管理员。');
+      });
     },
     /** 出货单明细序号 */
     rowShippingOrderItemIndex({row, rowIndex}) {

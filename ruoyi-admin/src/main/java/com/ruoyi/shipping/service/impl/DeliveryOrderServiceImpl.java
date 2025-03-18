@@ -335,6 +335,23 @@ public class DeliveryOrderServiceImpl extends BaseService<DeliveryOrderWrapper> 
         if (shippingOrderItems == null || shippingOrderItems.isEmpty()) {
             throw new ServiceException("出货单中没有产品信息");
         }
+        
+        // 3.1 验证联系人信息
+        if (StringUtils.isEmpty(shippingOrder.getContactPerson())) {
+            throw new ServiceException("出货单的联系人信息未填写，无法创建送货单");
+        }
+        
+        // 3.2 验证负责人信息
+        boolean missingResponsiblePerson = false;
+        for (ShippingOrderItem item : shippingOrderItems) {
+            if (StringUtils.isEmpty(item.getResponsiblePerson())) {
+                missingResponsiblePerson = true;
+                break;
+            }
+        }
+        if (missingResponsiblePerson) {
+            throw new ServiceException("出货单明细中存在未填写负责人信息的项目，无法创建送货单");
+        }
 
         // 4. 创建送货单
         DeliveryOrderWrapper deliveryOrder = new DeliveryOrderWrapper();
@@ -517,6 +534,24 @@ public class DeliveryOrderServiceImpl extends BaseService<DeliveryOrderWrapper> 
 
             // 添加送货单信息
             metadataJson.put("deliveryOrder", deliveryOrderJson);
+            
+            // 8. 更新原订单状态（如果存在）
+            if (metadataJson.containsKey("sourceOrderCode") || metadataJson.containsKey("sourceOrderId")) {
+                try {
+                    // 记录需要将原订单更新为"送货中"状态
+                    metadataJson.put("updateSourceOrderStatus", true);
+                    
+                    // 如果系统中有直接更新原订单的接口，可以在这里调用
+                    // 例如：orderService.updateOrderStatus(sourceOrderId, "送货中");
+                    
+                    logger.info("标记原订单（{}）需要更新为送货中状态", 
+                        metadataJson.containsKey("sourceOrderCode") ? 
+                        metadataJson.getString("sourceOrderCode") : 
+                        metadataJson.getString("sourceOrderId"));
+                } catch (Exception e) {
+                    logger.error("更新原订单状态失败", e);
+                }
+            }
             
             // 更新出货单的metadata
             shippingOrder.setMetadata(metadataJson.toJSONString());

@@ -94,3 +94,11 @@ export function delShipping_orderReal(id) {
     method: 'delete'
   })
 }
+
+// 根据出货单创建送货单
+export function createDeliveryOrderFromShippingOrder(id) {
+  return request({
+    url: '/shipping/delivery_order/createFromShippingOrder/' + id,
+    method: 'post'
+  })
+}

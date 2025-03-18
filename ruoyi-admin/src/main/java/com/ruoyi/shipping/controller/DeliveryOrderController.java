@@ -166,4 +166,12 @@ public class DeliveryOrderController extends BaseController {
     public AjaxResult removeReal(@PathVariable Long[] ids) {
         return toAjax(deliveryOrderService.deleteDeliveryOrderByIdsReal(ids));
     }
+
+    @ApiOperation("根据出货单创建送货单")
+    @PreAuthorize("@ss.hasPermi('shipping:delivery_order:add')")
+    @Log(title = "根据出货单创建送货单", businessType = BusinessType.INSERT)
+    @PostMapping("/createFromShippingOrder/{id}")
+    public AjaxResult createFromShippingOrder(@PathVariable("id") Long id) {
+        return toAjax(deliveryOrderService.createFromShippingOrder(id));
+    }
 }
