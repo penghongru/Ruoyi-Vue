@@ -8,6 +8,7 @@ import javax.servlet.http.HttpServletResponse;
 import com.ruoyi.order.domain.Order;
 import com.ruoyi.order.domain.wrapper.OrderWrapper;
 import com.ruoyi.order.service.IOrderService;
+import com.ruoyi.shipping.domain.dto.ShippingOrderStatisticsDTO;
 import com.ruoyi.stock.service.IInventoryStockService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -64,7 +65,11 @@ public class ShippingOrderController extends BaseController {
     public TableDataInfo list(ShippingOrder shippingOrder) {
         startPage();
         List<ShippingOrder> list = shippingOrderService.selectShippingOrderList(shippingOrder);
-        return getDataTable(list);
+        TableDataInfo dataTable = getDataTable(list);
+        // 获取统计数据
+        ShippingOrderStatisticsDTO statistics = shippingOrderService.selectShippingOrderStatistics(shippingOrder);
+        dataTable.setStatistics(statistics);
+        return dataTable;
     }
 
     @ApiOperation("查询出货单列表,含包装数据")
@@ -73,7 +78,11 @@ public class ShippingOrderController extends BaseController {
     public TableDataInfo listWrapper(ShippingOrder shippingOrder) {
         startPage();
         List<ShippingOrder> list = shippingOrderService.selectShippingOrderList(shippingOrder);
-        return getDataTableWrapper(list, shippingOrderService::wrapper);
+        TableDataInfo dataTable = getDataTableWrapper(list, shippingOrderService::wrapper);
+        // 获取统计数据
+        ShippingOrderStatisticsDTO statistics = shippingOrderService.selectShippingOrderStatistics(shippingOrder);
+        dataTable.setStatistics(statistics);
+        return dataTable;
     }
 
     @ApiOperation("导出出货单列表")

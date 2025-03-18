@@ -324,8 +324,8 @@ public class DeliveryOrderServiceImpl extends BaseService<DeliveryOrderWrapper> 
         }
 
         // 2. 验证出货单状态
-        if (!"待发货".equals(shippingOrder.getStatus())) {
-            throw new ServiceException("只能基于'待发货'状态的出货单创建送货单");
+        if (!"待出货".equals(shippingOrder.getStatus())) {
+            throw new ServiceException("只能基于'待出货'状态的出货单创建送货单");
         }
 
         // 3. 查询出货单产品列表
@@ -485,8 +485,8 @@ public class DeliveryOrderServiceImpl extends BaseService<DeliveryOrderWrapper> 
             deliveryOrderItemService.insertDeliveryOrderItem(itemWrapper);
         }
 
-        // 7. 更新出货单状态为"已发货"
-        shippingOrder.setStatus("已发货");
+        // 7. 更新出货单状态为"已出货"
+        shippingOrder.setStatus("已出货");
         shippingOrder.setUpdateBy(username);
         shippingOrder.setUpdateTime(nowDate);
         

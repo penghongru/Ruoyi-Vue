@@ -199,4 +199,28 @@
             #{item.updateTime})
         </foreach>
     </insert>
+
+    <!-- 获取出货单统计数据 -->
+    <select id="selectShippingOrderStatistics" parameterType="ShippingOrder" resultType="com.ruoyi.shipping.domain.dto.ShippingOrderStatisticsDTO">
+        SELECT
+            COUNT(1) AS totalCount,
+            SUM(CASE WHEN status = '待出货' THEN 1 ELSE 0 END) AS pendingCount,
+            SUM(CASE WHEN status = '已出货' THEN 1 ELSE 0 END) AS shippedCount,
+            SUM(CASE WHEN DATE_FORMAT(order_date, '%Y%m') = DATE_FORMAT(NOW(), '%Y%m') THEN 1 ELSE 0 END) AS monthlyCount
+        FROM cy_shipping_order
+        <where>
+            <if test="code != null and code != ''">and code = #{code}</if>
+            <if test="contactPerson != null and contactPerson != ''">and contact_person = #{contactPerson}</if>
+            <if test="productType != null and productType != ''">and product_type = #{productType}</if>
+            <if test="params.beginOrderDate != null and params.beginOrderDate != '' and params.endOrderDate != null and params.endOrderDate != ''">
+                and order_date between #{params.beginOrderDate} and #{params.endOrderDate}
+            </if>
+            <if test="manager != null and manager != ''">and manager = #{manager}</if>
+            <if test="orderCreator != null and orderCreator != ''">and order_creator = #{orderCreator}</if>
+            <if test="problemContact != null and problemContact != ''">and problem_contact = #{problemContact}</if>
+            <if test="status != null and status != ''">and status = #{status}</if>
+            <if test="delFlag == null or delFlag == ''">and del_flag = '0'</if>
+            <if test="delFlag != null and delFlag != ''">and del_flag = #{delFlag}</if>
+        </where>
+    </select>
 </mapper>

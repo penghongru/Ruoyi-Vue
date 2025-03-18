@@ -12,6 +12,7 @@ import com.ruoyi.order.domain.OrderProduct;
 import com.ruoyi.order.service.IOrderService;
 import com.ruoyi.shipping.domain.ShippingOrder;
 import com.ruoyi.shipping.domain.ShippingOrderItem;
+import com.ruoyi.shipping.domain.dto.ShippingOrderStatisticsDTO;
 import com.ruoyi.shipping.domain.wrapper.ShippingOrderWrapper;
 import com.ruoyi.shipping.mapper.ShippingOrderMapper;
 import com.ruoyi.shipping.service.IShippingOrderService;
@@ -407,5 +408,16 @@ public class ShippingOrderServiceImpl extends BaseService<ShippingOrderWrapper> 
         if (remainingQuantity > 0) {
             throw new RuntimeException("库存不足：" + orderProduct.getProductName() + " - " + orderProduct.getName());
         }
+    }
+
+    /**
+     * 获取出货单统计数据
+     * 
+     * @param shippingOrder 出货单查询条件
+     * @return 统计数据
+     */
+    @Override
+    public ShippingOrderStatisticsDTO selectShippingOrderStatistics(ShippingOrder shippingOrder) {
+        return shippingOrderMapper.selectShippingOrderStatistics(shippingOrder);
     }
 }

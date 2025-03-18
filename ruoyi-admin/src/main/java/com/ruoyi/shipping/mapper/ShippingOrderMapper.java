@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.ruoyi.shipping.domain.ShippingOrder;
 import com.ruoyi.shipping.domain.ShippingOrderItem;
+import com.ruoyi.shipping.domain.dto.ShippingOrderStatisticsDTO;
 
 /**
  * 出货单Mapper接口
@@ -92,7 +93,6 @@ public interface ShippingOrderMapper {
      */
     int batchShippingOrderItem(List<ShippingOrderItem> shippingOrderItemList);
 
-
     /**
      * 通过出货单主键删除出货单明细信息
      *
@@ -100,4 +100,12 @@ public interface ShippingOrderMapper {
      * @return 结果
      */
     int deleteShippingOrderItemByOrderId(Long id);
+    
+    /**
+     * 获取出货单统计数据
+     * 
+     * @param shippingOrder 出货单查询条件
+     * @return 统计数据
+     */
+    ShippingOrderStatisticsDTO selectShippingOrderStatistics(ShippingOrder shippingOrder);
 }

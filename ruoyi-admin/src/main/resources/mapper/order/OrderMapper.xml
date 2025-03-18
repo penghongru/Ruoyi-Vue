@@ -148,7 +148,7 @@
             <if test="shelvesType != null  and shelvesType != ''">and shelves_type = #{shelvesType}</if>
             <if test="status != null  and status != ''">and status = #{status}</if>
             <if test="delFlag == null or delFlag == ''">and del_flag = '0'</if>
-            <if test="delFlag != null and delFlag != ''">and del_flag = #{defFlag}</if>
+            <if test="delFlag != null and delFlag != ''">and del_flag = #{delFlag}</if>
         </where>
         order by update_time desc
     </select>
@@ -429,7 +429,7 @@
             <if test="shelvesType != null  and shelvesType != ''">and shelves_type = #{shelvesType}</if>
             <if test="status != null  and status != ''">and status = #{status}</if>
             <if test="delFlag == null or delFlag == ''">and del_flag = '0'</if>
-            <if test="delFlag != null and delFlag != ''">and del_flag = #{defFlag}</if>
+            <if test="delFlag != null and delFlag != ''">and del_flag = #{delFlag}</if>
         </where>
     </select>
 </mapper>

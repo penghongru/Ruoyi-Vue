@@ -80,7 +80,7 @@
               <i class="el-icon-time"></i>
             </div>
             <div class="data-card-info">
-              <div class="data-card-title">待发货</div>
+              <div class="data-card-title">待出货</div>
               <div class="data-card-value">{{ statisticsData.pendingCount }}</div>
             </div>
           </div>
@@ -93,7 +93,7 @@
               <i class="el-icon-check"></i>
             </div>
             <div class="data-card-info">
-              <div class="data-card-title">已发货</div>
+              <div class="data-card-title">已出货</div>
               <div class="data-card-value">{{ statisticsData.shippedCount }}</div>
             </div>
           </div>
@@ -218,13 +218,25 @@
             v-hasPermi="['shipping:shipping_order:remove']"
           >删除
           </el-button>
+          <!-- 创建送货单按钮仅在待出货状态显示 -->
           <el-button
+            v-if="scope.row.status === '待出货'"
             size="mini"
             type="text"
             icon="el-icon-truck"
             @click="handleCreateDeliveryOrder(scope.row)"
             v-hasPermi="['shipping:shipping_order:edit']"
           >创建送货单
+          </el-button>
+          <!-- 添加取消出货按钮，仅在待出货状态显示 -->
+          <el-button
+            v-if="scope.row.status === '待出货'"
+            size="mini"
+            type="text"
+            icon="el-icon-close"
+            @click="handleCancelShipping(scope.row)"
+            v-hasPermi="['shipping:shipping_order:edit']"
+          >取消出货
           </el-button>
         </template>
       </el-table-column>
@@ -272,8 +284,22 @@
                 v-hasPermi="['shipping:shipping_order:edit']">修改</el-button>
               <el-button size="mini" type="text" icon="el-icon-delete" @click.stop="handleDelete(item)"
                 v-hasPermi="['shipping:shipping_order:remove']">删除</el-button>
-              <el-button size="mini" type="text" icon="el-icon-truck" @click.stop="handleCreateDeliveryOrder(item)"
+              <!-- 创建送货单按钮仅在待出货状态显示 -->
+              <el-button 
+                v-if="item.status === '待出货'"
+                size="mini" 
+                type="text" 
+                icon="el-icon-truck" 
+                @click.stop="handleCreateDeliveryOrder(item)"
                 v-hasPermi="['shipping:shipping_order:edit']">创建送货单</el-button>
+              <!-- 添加取消出货按钮，仅在待出货状态显示 -->
+              <el-button 
+                v-if="item.status === '待出货'"
+                size="mini" 
+                type="text" 
+                icon="el-icon-close" 
+                @click.stop="handleCancelShipping(item)"
+                v-hasPermi="['shipping:shipping_order:edit']">取消出货</el-button>
             </div>
           </el-card>
         </el-col>
@@ -332,8 +358,8 @@
             <el-col :span="6">
               <el-form-item label="状态" prop="status">
                 <el-select v-model="form.status" placeholder="请选择状态">
-                  <el-option label="待发货" value="待发货" :disabled="isStatusDisabled('待发货')"></el-option>
-                  <el-option label="已发货" value="已发货" :disabled="isStatusDisabled('已发货')"></el-option>
+                  <el-option label="待出货" value="待出货" :disabled="isStatusDisabled('待出货')"></el-option>
+                  <el-option label="已出货" value="已出货" :disabled="isStatusDisabled('已出货')"></el-option>
                   <el-option label="已取消" value="已取消" :disabled="isStatusDisabled('已取消')"></el-option>
                 </el-select>
               </el-form-item>
@@ -650,10 +676,21 @@ export default {
       listShipping_order(this.queryParams).then(response => {
         this.shipping_orderList = response.rows;
         this.total = response.total;
-        this.statisticsData.totalCount = response.total;
-        this.statisticsData.pendingCount = response.pendingCount;
-        this.statisticsData.shippedCount = response.shippedCount;
-        this.statisticsData.monthlyCount = response.monthlyCount;
+        
+        // 使用后端返回的统计数据
+        if (response.statistics) {
+          this.statisticsData.totalCount = response.statistics.totalCount || 0;
+          this.statisticsData.pendingCount = response.statistics.pendingCount || 0;
+          this.statisticsData.shippedCount = response.statistics.shippedCount || 0;
+          this.statisticsData.monthlyCount = response.statistics.monthlyCount || 0;
+        } else {
+          // 如果后端未返回统计数据，则保持原来的计算方式作为备用
+          this.statisticsData.totalCount = response.total || 0;
+          this.statisticsData.pendingCount = 0;
+          this.statisticsData.shippedCount = 0;
+          this.statisticsData.monthlyCount = 0;
+        }
+        
         this.loading = false;
       });
     },
@@ -777,11 +814,53 @@ export default {
     /** 创建送货单按钮操作 */
     handleCreateDeliveryOrder(row) {
       const id = row.id;
-      if (row.status !== '待发货') {
-        this.$modal.msgError("只能基于'待发货'状态的出货单创建送货单");
+      // 状态判断已通过v-if控制按钮显示，此处可以简化逻辑
+      
+      // 验证联系人和负责人信息是否已填写
+      if (!row.contactPerson || row.contactPerson.trim() === '') {
+        this.$modal.msgError("请先填写出货单的联系人信息再创建送货单");
         return;
       }
       
+      // 检查是否有明细数据
+      if (!row.shippingOrderItemList || row.shippingOrderItemList.length === 0) {
+        // 如果当前row没有shippingOrderItemList，则需要获取完整数据
+        getShipping_order(id).then(response => {
+          const fullData = response.data;
+          if (!fullData.shippingOrderItemList || fullData.shippingOrderItemList.length === 0) {
+            this.$modal.msgError("出货单没有明细数据，无法创建送货单");
+            return;
+          }
+          
+          // 检查负责人信息
+          const missingResponsiblePerson = fullData.shippingOrderItemList.some(item => 
+            !item.responsiblePerson || item.responsiblePerson.trim() === '');
+          
+          if (missingResponsiblePerson) {
+            this.$modal.msgError("请先为所有出货单明细填写负责人信息再创建送货单");
+            return;
+          }
+          
+          // 所有检查通过，确认创建送货单
+          this.confirmCreateDeliveryOrder(id);
+        });
+      } else {
+        // 检查负责人信息
+        const missingResponsiblePerson = row.shippingOrderItemList.some(item => 
+          !item.responsiblePerson || item.responsiblePerson.trim() === '');
+        
+        if (missingResponsiblePerson) {
+          this.$modal.msgError("请先为所有出货单明细填写负责人信息再创建送货单");
+          return;
+        }
+        
+        // 所有检查通过，确认创建送货单
+        this.confirmCreateDeliveryOrder(id);
+      }
+    },
+    
+    /** 确认创建送货单 */
+    confirmCreateDeliveryOrder(id) {
       this.$modal.confirm('确认要基于此出货单创建送货单吗？').then(function() {
         return createDeliveryOrderFromShippingOrder(id);
       }).then(response => {
@@ -822,8 +901,8 @@ export default {
     /** 获取状态对应的样式类型 */
     getStatusType(status) {
       const statusMap = {
-        '待发货': 'warning',
-        '已发货': 'success',
+        '待出货': 'warning',
+        '已出货': 'success',
         '已取消': 'info',
         '发货中': 'danger'
       };
@@ -1036,12 +1115,12 @@ export default {
       
       // 根据当前状态确定禁用规则
       switch (currentStatus) {
-        case "待发货":
-          // 待发货状态可以切换到任意其他状态
+        case "待出货":
+          // 待出货状态可以切换到任意其他状态
           return false;
-        case "已发货":
+        case "已出货":
         case "已取消":
-          // 已发货和已取消状态不能再切换到其他状态
+          // 已出货和已取消状态不能再切换到其他状态
           return true;
         default:
           return false;
@@ -1057,6 +1136,19 @@ export default {
         }
       }
       return null;
+    },
+    /** 取消出货按钮操作 */
+    handleCancelShipping(row) {
+      const id = row.id;
+      this.$modal.confirm('确认要取消此出货单吗？此操作不可恢复！').then(function() {
+        // 克隆对象，避免直接修改row
+        const updatedOrder = JSON.parse(JSON.stringify(row));
+        updatedOrder.status = '已取消';
+        return updateShipping_order(updatedOrder);
+      }).then(() => {
+        this.getList();
+        this.$modal.msgSuccess("出货单已取消");
+      }).catch(() => {});
     },
   }
 };

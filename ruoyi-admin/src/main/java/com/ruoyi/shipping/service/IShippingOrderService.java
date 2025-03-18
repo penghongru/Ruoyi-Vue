@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.ruoyi.common.func.ServiceFunction;
 import com.ruoyi.shipping.domain.ShippingOrder;
+import com.ruoyi.shipping.domain.dto.ShippingOrderStatisticsDTO;
 import com.ruoyi.shipping.domain.wrapper.ShippingOrderWrapper;
 
 /**
@@ -147,4 +148,12 @@ public interface IShippingOrderService {
      * @return 出货单包装数据
      */
     ShippingOrderWrapper createFromOrder(Long orderId);
+
+    /**
+     * 获取出货单统计数据
+     * 
+     * @param shippingOrder 出货单查询条件
+     * @return 统计数据
+     */
+    ShippingOrderStatisticsDTO selectShippingOrderStatistics(ShippingOrder shippingOrder);
 }
