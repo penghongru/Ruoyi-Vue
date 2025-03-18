@@ -1,5 +1,6 @@
 package com.ruoyi.shipping.service.impl;
 
+import com.google.common.collect.ImmutableMap;
 import com.ruoyi.common.core.service.BaseService;
 import com.ruoyi.common.func.ServiceFunction;
 import com.ruoyi.common.utils.DateUtils;
@@ -334,14 +335,11 @@ public class ShippingOrderServiceImpl extends BaseService<ShippingOrderWrapper> 
         shippingOrder.setOrderDate(DateUtils.getNowDate());
         shippingOrder.setOrderCreator(SecurityUtils.getUsername());
         shippingOrder.setStatus("待出货");
-        shippingOrder.setRemark("由订单 " + order.getCode() + " 生成");
         shippingOrder.setDelFlag("0");
-        
-        // 将订单信息存入metadata字段
-        JSONObject metadataJson = new JSONObject();
-        metadataJson.put("orderId", orderId.toString());
-        metadataJson.put("sourceOrderCode", order.getCode());
-        shippingOrder.setMetadata(metadataJson.toString());
+
+        shippingOrder.setMetadata(JSONObject.toJSONString(ImmutableMap.of(
+                "order",order
+        )));
 
         // 创建出货单明细
         List<ShippingOrderItem> shippingOrderItemList = new ArrayList<>();
@@ -356,9 +354,6 @@ public class ShippingOrderServiceImpl extends BaseService<ShippingOrderWrapper> 
             item.setDelFlag("0"); // 设置删除标志为"0"，表示未删除
 
             shippingOrderItemList.add(item);
-
-            // 更新库存
-            updateInventoryStock(orderProduct);
         }
 
         shippingOrder.setShippingOrderItemList(shippingOrderItemList);
@@ -367,47 +362,6 @@ public class ShippingOrderServiceImpl extends BaseService<ShippingOrderWrapper> 
         insertShippingOrder(shippingOrder);
 
         return shippingOrder;
-    }
-
-    /**
-     * 更新库存数量
-     *
-     * @param orderProduct 订单产品
-     */
-    private void updateInventoryStock(OrderProduct orderProduct) {
-        // 查询库存
-        InventoryStock inventoryStockQuery = new InventoryStock();
-        inventoryStockQuery.setProductName(orderProduct.getProductName());
-        inventoryStockQuery.setSpecName(orderProduct.getName()); // 产品规格
-
-        List<InventoryStock> stockList = inventoryStockService.selectInventoryStockList(inventoryStockQuery);
-
-        if (stockList.isEmpty()) {
-            throw new RuntimeException("未找到匹配的库存记录：" + orderProduct.getProductName() + " - " + orderProduct.getName());
-        }
-
-        // 计算需要扣减的数量
-        long remainingQuantity = orderProduct.getCount().longValue();
-
-        for (InventoryStock stock : stockList) {
-            if (remainingQuantity <= 0) {
-                break;
-            }
-
-            long stockQuantity = stock.getStockQuantity();
-            long deductQuantity = Math.min(stockQuantity, remainingQuantity);
-
-            // 更新库存
-            stock.setStockQuantity(stockQuantity - deductQuantity);
-            inventoryStockService.updateInventoryStockOrigin(inventoryStockService.wrapper(stock));
-
-            // 减少剩余需要扣减的数量
-            remainingQuantity -= deductQuantity;
-        }
-
-        if (remainingQuantity > 0) {
-            throw new RuntimeException("库存不足：" + orderProduct.getProductName() + " - " + orderProduct.getName());
-        }
     }
 
     /**

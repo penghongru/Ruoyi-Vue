@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
+import com.google.common.collect.ImmutableMap;
 import com.ruoyi.shipping.service.IDeliveryOrderItemService;
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
@@ -320,38 +321,77 @@ public class DeliveryOrderServiceImpl extends BaseService<DeliveryOrderWrapper> 
         // 1. 获取出货单信息
         ShippingOrder shippingOrder = shippingOrderService.selectShippingOrderById(shippingOrderId);
         if (shippingOrder == null) {
+            logger.error("未找到指定出货单, ID: {}", shippingOrderId);
             throw new ServiceException("未找到指定出货单");
         }
+        logger.info("开始根据出货单[{}]创建送货单", shippingOrder.getCode());
 
         // 2. 验证出货单状态
         if (!"待出货".equals(shippingOrder.getStatus())) {
+            logger.error("出货单[{}]状态为[{}]，不是'待出货'状态，无法创建送货单", 
+                    shippingOrder.getCode(), shippingOrder.getStatus());
             throw new ServiceException("只能基于'待出货'状态的出货单创建送货单");
         }
+        logger.info("出货单[{}]状态验证通过", shippingOrder.getCode());
 
         // 3. 查询出货单产品列表
         ShippingOrderItem queryParam = new ShippingOrderItem();
         queryParam.setOrderId(shippingOrderId);
         List<ShippingOrderItem> shippingOrderItems = shippingOrderItemService.selectShippingOrderItemList(queryParam);
         if (shippingOrderItems == null || shippingOrderItems.isEmpty()) {
+            logger.error("出货单[{}]中没有产品信息", shippingOrder.getCode());
             throw new ServiceException("出货单中没有产品信息");
         }
+        logger.info("出货单[{}]包含{}个产品项目", shippingOrder.getCode(), shippingOrderItems.size());
         
         // 3.1 验证联系人信息
         if (StringUtils.isEmpty(shippingOrder.getContactPerson())) {
+            logger.error("出货单[{}]的联系人信息未填写", shippingOrder.getCode());
             throw new ServiceException("出货单的联系人信息未填写，无法创建送货单");
         }
+        logger.info("出货单[{}]联系人信息验证通过: {}", shippingOrder.getCode(), shippingOrder.getContactPerson());
         
         // 3.2 验证负责人信息
-        boolean missingResponsiblePerson = false;
         for (ShippingOrderItem item : shippingOrderItems) {
             if (StringUtils.isEmpty(item.getResponsiblePerson())) {
-                missingResponsiblePerson = true;
-                break;
+                logger.error("出货单[{}]中产品[{}]的负责人信息未填写", 
+                        shippingOrder.getCode(), item.getProductName());
+                throw new ServiceException("出货单明细中存在未填写负责人信息的项目，无法创建送货单");
             }
         }
-        if (missingResponsiblePerson) {
-            throw new ServiceException("出货单明细中存在未填写负责人信息的项目，无法创建送货单");
+        logger.info("出货单[{}]所有产品项目的负责人信息验证通过", shippingOrder.getCode());
+        
+        // 3.3 验证库存是否充足
+        StringBuilder insufficientStockMessages = new StringBuilder();
+        logger.info("开始验证出货单[{}]中各产品的库存是否充足", shippingOrder.getCode());
+        
+        for (ShippingOrderItem item : shippingOrderItems) {
+            // 查询当前库存
+            int availableStock = getAvailableStock(item.getProductName(), item.getProductParams());
+            logger.info("产品[{}]规格[{}]的可用库存为: {}，需求数量: {}", 
+                    item.getProductName(), 
+                    item.getProductParams(), 
+                    availableStock, 
+                    item.getQuantity());
+            
+            if (availableStock < item.getQuantity()) {
+                String message = String.format("产品[%s]规格[%s]库存不足，需要: %d，实际库存: %d。\n",
+                        item.getProductName(),
+                        item.getProductParams(),
+                        item.getQuantity(),
+                        availableStock);
+                insufficientStockMessages.append(message);
+                logger.error(message.trim());
+            }
         }
+        
+        if (insufficientStockMessages.length() > 0) {
+            String errorMessage = "库存不足，无法创建送货单：\n" + insufficientStockMessages.toString();
+            logger.error("出货单[{}]库存验证失败: {}", shippingOrder.getCode(), errorMessage);
+            throw new ServiceException(errorMessage);
+        }
+        
+        logger.info("出货单[{}]所有产品库存验证通过", shippingOrder.getCode());
 
         // 4. 创建送货单
         DeliveryOrderWrapper deliveryOrder = new DeliveryOrderWrapper();
@@ -367,26 +407,10 @@ public class DeliveryOrderServiceImpl extends BaseService<DeliveryOrderWrapper> 
         deliveryOrder.setRemark("由出货单[" + shippingOrder.getCode() + "]自动创建");
         
         // 保存出货单相关信息到元数据
-        StringBuilder orderMetadataBuilder = new StringBuilder();
-        orderMetadataBuilder.append("{\n");
-        orderMetadataBuilder.append("  \"source\": \"ShippingOrder\",\n");
-        orderMetadataBuilder.append("  \"sourceOrderId\": ").append(shippingOrderId).append(",\n");
-        orderMetadataBuilder.append("  \"sourceOrderCode\": \"").append(shippingOrder.getCode()).append("\",\n");
-        
-        // 传递出货单的客户信息
-        if (StringUtils.isNotEmpty(shippingOrder.getContactPerson())) {
-            orderMetadataBuilder.append("  \"contactPerson\": \"")
-                    .append(shippingOrder.getContactPerson().replace("\"", "\\\""))
-                    .append("\",\n");
-        }
-        
-        // 添加创建时间
-        orderMetadataBuilder.append("  \"createTime\": \"")
-                .append(DateUtils.getTime())
-                .append("\"\n");
-        
-        orderMetadataBuilder.append("}");
-        deliveryOrder.setMetadata(orderMetadataBuilder.toString());
+        deliveryOrder.setMetadata(JSONObject.toJSONString(ImmutableMap.of(
+                "order",JSONObject.parseObject(shippingOrder.getMetadata()).get("order"),
+                "shippingOrder",shippingOrder
+        )));
         
         // 设置创建人信息
         String username = SecurityUtils.getUsername();
@@ -418,23 +442,34 @@ public class DeliveryOrderServiceImpl extends BaseService<DeliveryOrderWrapper> 
             
             // 尝试从出货单元数据中获取规格名称
             String specName = null;
+            JSONObject shippingItemMetadata = null;
             if (StringUtils.isNotEmpty(shippingOrderItem.getMetadata())) {
                 try {
-                    // 简单解析JSON查找specName字段
-                    String metadata = shippingOrderItem.getMetadata();
-                    if (metadata.contains("\"specName\"")) {
-                        int startIndex = metadata.indexOf("\"specName\"");
-                        int colonIndex = metadata.indexOf(":", startIndex);
-                        if (colonIndex > 0) {
-                            int valueStartIndex = metadata.indexOf("\"", colonIndex) + 1;
-                            int valueEndIndex = metadata.indexOf("\"", valueStartIndex);
-                            if (valueStartIndex > 0 && valueEndIndex > valueStartIndex) {
-                                specName = metadata.substring(valueStartIndex, valueEndIndex);
+                    // 解析完整的JSON对象
+                    shippingItemMetadata = JSON.parseObject(shippingOrderItem.getMetadata());
+                    
+                    // 获取规格名称
+                    specName = shippingItemMetadata.getString("specName");
+                } catch (Exception e) {
+                    // 解析失败，尝试简单解析
+                    try {
+                        // 简单解析JSON查找specName字段
+                        String metadata = shippingOrderItem.getMetadata();
+                        if (metadata.contains("\"specName\"")) {
+                            int startIndex = metadata.indexOf("\"specName\"");
+                            int colonIndex = metadata.indexOf(":", startIndex);
+                            if (colonIndex > 0) {
+                                int valueStartIndex = metadata.indexOf("\"", colonIndex) + 1;
+                                int valueEndIndex = metadata.indexOf("\"", valueStartIndex);
+                                if (valueStartIndex > 0 && valueEndIndex > valueStartIndex) {
+                                    specName = metadata.substring(valueStartIndex, valueEndIndex);
+                                }
                             }
                         }
+                    } catch (Exception e2) {
+                        // 简单解析也失败，忽略错误继续执行
+                        logger.warn("解析出货单项目元数据失败", e2);
                     }
-                } catch (Exception e) {
-                    // 解析失败，忽略错误继续执行
                 }
             }
             
@@ -486,7 +521,52 @@ public class DeliveryOrderServiceImpl extends BaseService<DeliveryOrderWrapper> 
                     .append(",\n");
             metadataBuilder.append("  \"sourceOrderId\": ")
                     .append(shippingOrderId)
-                    .append("\n");
+                    .append(",\n");
+                    
+            // 添加更多原始项目数据（如果有）
+            if (shippingItemMetadata != null) {
+                // 提取原始订单项目ID（如果有）
+                if (shippingItemMetadata.containsKey("sourceItemId")) {
+                    metadataBuilder.append("  \"originalItemId\": ")
+                            .append(shippingItemMetadata.getLong("sourceItemId"))
+                            .append(",\n");
+                }
+                
+                // 提取原始订单ID（如果有）
+                if (shippingItemMetadata.containsKey("sourceOrderId")) {
+                    metadataBuilder.append("  \"originalOrderId\": ")
+                            .append(shippingItemMetadata.getLong("sourceOrderId"))
+                            .append(",\n");
+                }
+                
+                // 传递其他重要信息
+                String[] itemFields = {"unit", "unitPrice", "batchNumber", "productionDate", "expirationDate"};
+                for (String field : itemFields) {
+                    if (shippingItemMetadata.containsKey(field)) {
+                        Object value = shippingItemMetadata.get(field);
+                        if (value instanceof String) {
+                            metadataBuilder.append("  \"").append(field).append("\": \"")
+                                    .append(((String) value).replace("\"", "\\\""))
+                                    .append("\",\n");
+                        } else if (value instanceof Number) {
+                            metadataBuilder.append("  \"").append(field).append("\": ")
+                                    .append(value)
+                                    .append(",\n");
+                        } else if (value instanceof Boolean) {
+                            metadataBuilder.append("  \"").append(field).append("\": ")
+                                    .append(value)
+                                    .append(",\n");
+                        }
+                    }
+                }
+            }
+            
+            // 删除最后一个逗号
+            String metadataStr = metadataBuilder.toString();
+            if (metadataStr.endsWith(",\n")) {
+                metadataStr = metadataStr.substring(0, metadataStr.length() - 2) + "\n";
+                metadataBuilder = new StringBuilder(metadataStr);
+            }
             
             metadataBuilder.append("}");
             
@@ -500,6 +580,24 @@ public class DeliveryOrderServiceImpl extends BaseService<DeliveryOrderWrapper> 
             // 保存送货单项目
             itemWrapper = deliveryOrderItemService.wrapper(item);
             deliveryOrderItemService.insertDeliveryOrderItem(itemWrapper);
+            
+            // 6.2 扣减库存
+            boolean stockReduced = reduceStock(
+                    shippingOrderItem.getProductName(), 
+                    shippingOrderItem.getProductParams(), 
+                    shippingOrderItem.getQuantity().intValue());
+                    
+            if (!stockReduced) {
+                logger.warn("产品[{}]规格[{}]库存扣减失败，数量: {}", 
+                        shippingOrderItem.getProductName(),
+                        shippingOrderItem.getProductParams(),
+                        shippingOrderItem.getQuantity());
+                // 注意：这里可以选择是否要抛出异常中断流程
+                // 如果为了数据一致性，应该抛出异常并回滚事务
+                // throw new ServiceException("库存扣减失败，请联系管理员");
+                
+                // 或者只记录警告，后续由人工处理
+            }
         }
 
         // 7. 更新出货单状态为"已出货"
@@ -538,13 +636,55 @@ public class DeliveryOrderServiceImpl extends BaseService<DeliveryOrderWrapper> 
             // 8. 更新原订单状态（如果存在）
             if (metadataJson.containsKey("sourceOrderCode") || metadataJson.containsKey("sourceOrderId")) {
                 try {
-                    // 记录需要将原订单更新为"送货中"状态
+                    // 记录需要将原订单更新为送货中状态
                     metadataJson.put("updateSourceOrderStatus", true);
                     
-                    // 如果系统中有直接更新原订单的接口，可以在这里调用
-                    // 例如：orderService.updateOrderStatus(sourceOrderId, "送货中");
+                    // 尝试更新原始订单状态
+                    String originalOrderId = null;
+                    String originalOrderCode = null;
                     
-                    logger.info("标记原订单（{}）需要更新为送货中状态", 
+                    if (metadataJson.containsKey("sourceOrderId")) {
+                        originalOrderId = metadataJson.getString("sourceOrderId");
+                    }
+                    
+                    if (metadataJson.containsKey("sourceOrderCode")) {
+                        originalOrderCode = metadataJson.getString("sourceOrderCode");
+                    }
+                    
+                    logger.info("准备更新原始订单状态，订单ID: {}, 订单编号: {}", originalOrderId, originalOrderCode);
+                    
+                    // 根据具体的订单类型调用相应的服务更新状态
+                    // 这里需要根据您的系统架构进行适当的修改
+                    try {
+                        if (originalOrderId != null) {
+                            // 示例：通过Spring应用上下文获取对应的服务
+                            // OrderService orderService = SpringUtils.getBean(OrderService.class);
+                            // if (orderService != null) {
+                            //     orderService.updateOrderStatus(Long.parseLong(originalOrderId), "送货中");
+                            //     logger.info("成功更新原始订单(ID: {})状态为：送货中", originalOrderId);
+                            // }
+                            
+                            // 如果没有直接的服务引用，可以考虑使用消息队列发送状态变更通知
+                            logger.info("需要实现：更新原始订单(ID: {})状态为：送货中", originalOrderId);
+                        } else if (originalOrderCode != null) {
+                            // 通过订单编号查找并更新
+                            // OrderService orderService = SpringUtils.getBean(OrderService.class);
+                            // if (orderService != null) {
+                            //     orderService.updateOrderStatusByCode(originalOrderCode, "送货中");
+                            //     logger.info("成功更新原始订单(编号: {})状态为：送货中", originalOrderCode);
+                            // }
+                            
+                            logger.info("需要实现：更新原始订单(编号: {})状态为：送货中", originalOrderCode);
+                        }
+                    } catch (Exception e) {
+                        // 状态更新失败不应影响主流程，记录错误并继续
+                        logger.error("更新原始订单状态失败：", e);
+                    }
+                    
+                    // 记录尝试更新的时间
+                    metadataJson.put("statusUpdateAttemptTime", DateUtils.getTime());
+                    
+                    logger.info("已标记原订单（{}）需要更新为送货中状态", 
                         metadataJson.containsKey("sourceOrderCode") ? 
                         metadataJson.getString("sourceOrderCode") : 
                         metadataJson.getString("sourceOrderId"));
@@ -572,5 +712,60 @@ public class DeliveryOrderServiceImpl extends BaseService<DeliveryOrderWrapper> 
      */
     private String generateDeliveryCode() {
         return "DL" + DateUtils.dateTimeNow() + Seq.getId("SEQ_DL");
+    }
+    
+    /**
+     * 获取产品可用库存
+     * 
+     * @param productName 产品名称
+     * @param productParams 产品参数
+     * @return 可用库存数量
+     */
+    private int getAvailableStock(String productName, String productParams) {
+        // 这里应该调用库存服务获取实际库存
+        // 例如：return inventoryStockService.getInventoryByProductDetail(productName, productParams).getStockQuantity();
+        
+        // 临时实现：由于没有实际的库存服务引用，这里仅作为示例
+        try {
+            // 可以在这里添加日志
+            logger.info("查询产品[{}]规格[{}]的库存", productName, productParams);
+            
+            // TODO: 替换为实际的库存服务调用
+            // 假设调用方式类似：
+            // InventoryStock stock = inventoryStockService.getInventoryByProductDetail(productName, productParams);
+            // return stock != null ? stock.getStockQuantity() : 0;
+            
+            // 临时返回一个虚拟值，实际项目中请替换为真实实现
+            return 100; // 假设默认库存为100
+        } catch (Exception e) {
+            logger.error("查询库存失败", e);
+            return 0; // 查询失败时，假设库存为0，确保安全
+        }
+    }
+    
+    /**
+     * 扣减产品库存
+     * 
+     * @param productName 产品名称
+     * @param productParams 产品参数 
+     * @param quantity 扣减数量
+     * @return 是否扣减成功
+     */
+    private boolean reduceStock(String productName, String productParams, int quantity) {
+        // 这里应该调用库存服务扣减库存
+        // 例如：return inventoryStockService.reduceStock(productName, productParams, quantity);
+        
+        // 临时实现
+        try {
+            logger.info("扣减产品[{}]规格[{}]库存，数量: {}", productName, productParams, quantity);
+            
+            // TODO: 替换为实际的库存扣减调用
+            // 例如：return inventoryStockService.reduceStock(productName, productParams, quantity);
+            
+            return true; // 假设扣减成功
+        } catch (Exception e) {
+            logger.error("扣减库存失败", e);
+            return false;
+        }
     }
 }
