@@ -118,13 +118,24 @@
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
         <el-button
+          type="success"
+          plain
+          icon="el-icon-plus"
+          size="mini"
+          @click="handleAdd('现货订单')"
+          v-hasPermi="['order:order:add']"
+        >新增现货订单
+        </el-button>
+      </el-col>
+      <el-col :span="1.5">
+        <el-button
           type="primary"
           plain
           icon="el-icon-plus"
           size="mini"
-          @click="handleAdd"
+          @click="handleAdd('定制订单')"
           v-hasPermi="['order:order:add']"
-        >新增
+        >新增定制订单
         </el-button>
       </el-col>
       <el-col :span="1.5">
@@ -174,9 +185,30 @@
         </template>
       </el-table-column>
       <el-table-column label="订单号" align="center" prop="code" width="180"/>
-      <el-table-column label="客户" align="center" prop="customerName"/>
-      <el-table-column label="电话" align="center" prop="phone"/>
-      <el-table-column label="地址" align="center" prop="address"/>
+      <el-table-column label="客户信息" align="center" prop="" width="350">
+        <template slot-scope="scope">
+          <el-row :gutter="20">
+            <el-col :span="24" style="margin-bottom: 3px;display: flex;">
+              <div style="display: flex; justify-content: space-between; text-align: center">
+                <span style="text-align: right; flex: 1">客户:</span>
+                <span style="margin-left: 10px">{{ scope.row.customerName }}</span>
+              </div>
+            </el-col>
+            <el-col :span="24" style="margin-bottom: 3px;display: flex">
+              <div style="display: flex; justify-content: space-between;">
+                <span style="text-align: right; flex: 1">电话:</span>
+                <span style="margin-left: 10px">{{ scope.row.phone }}</span>
+              </div>
+            </el-col>
+            <el-col :span="24" style="margin-bottom: 3px;display: flex">
+              <div style="display: flex; justify-content: space-between;">
+                <span style="text-align: right; flex: 1">地址:</span>
+                <span style="margin-left: 10px">{{ scope.row.address }}</span>
+              </div>
+            </el-col>
+          </el-row>
+        </template>
+      </el-table-column>
       <el-table-column label="人员信息" align="center" prop="" width="150">
         <template slot-scope="scope">
           <el-row :gutter="20">
@@ -583,6 +615,7 @@ export default {
   dicts: ['cy_order_type', 'cy_order_delivery_method', 'cy_shelves_type', 'cy_order_staus'],
   data() {
     return {
+      formOrderType: '现货订单',
       selection: [],
       // 遮罩层
       loading: true,
@@ -645,7 +678,9 @@ export default {
         status: null,
       },
       // 表单参数
-      form: {},
+      form: {
+        type: '现货订单'
+      },
       // 表单校验
       rules: {
         delFlag: [
@@ -739,7 +774,7 @@ export default {
         weight: null,
         volume: null,
         shelvesType: null,
-        status: null,
+        status: '制单中',
         remark: null,
         metadata: null,
         tenantId: null,
@@ -788,8 +823,9 @@ export default {
       this.$emit('onMultipleSelect', this.selection)
     },
     /** 新增按钮操作 */
-    handleAdd() {
+    handleAdd(type) {
       this.reset();
+      this.form.type = type;
       this.open = true;
       this.title = "添加订单管理";
     },
