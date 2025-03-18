@@ -88,16 +88,17 @@ export function reactWeightChange(form, orderProductList) {
  * @param data
  * @returns {Map<any, any>}
  */
-export function json2Map(data) {
-  const obj = JSON.parse(data);
-  const map = new Map();
-  for (const key in obj) {
-    if (obj.hasOwnProperty(key)) {
-      map.set(key, obj[key])
-    }
-  }
-  return map;
-}
+// export function json2Map(data) {
+//   const obj = JSON.parse(data);
+//   const map = new Map();
+//   for (const key in obj) {
+//     if (obj.hasOwnProperty(key)) {
+//       map.set(key, obj[key])
+//     }
+//   }
+//   return map;
+// }
+
 
 /**
  * 获取参数单位
@@ -123,7 +124,7 @@ export function getParamUnit(productSpec, param) {
  * @returns {*}
  */
 export function getProductSepcPrice(productSpec) {
-  return productSpec.settleObj.get(productSpec.specModalObj.price)
+  return productSpec.settleObj[productSpec.specModalObj.price]
 }
 
 /**
@@ -132,7 +133,7 @@ export function getProductSepcPrice(productSpec) {
  * @returns {*}
  */
 export function getProductSpecWeight(productSpec) {
-  return productSpec.settleObj.get(productSpec.specModalObj.weight)
+  return productSpec.settleObj[productSpec.specModalObj.weight]
 }
 
 /**
@@ -141,7 +142,7 @@ export function getProductSpecWeight(productSpec) {
  * @returns {*}
  */
 export function getProductSpecVolume(productSpec) {
-  return productSpec.settleObj.get(productSpec.specModalObj.volume)
+  return productSpec.settleObj[productSpec.specModalObj.volume]
 }
 
 /**
@@ -159,7 +160,8 @@ export function getProductSpecAmount(productSpec) {
  * @returns {{productId, productName, name, settle, specModal: string, specModalObj: (null|[]|string|*), settleObj: Map<any, any>, count: number, metadata, unitMap: {}}}
  */
 export function formatProductSpec(productSpec) {
-  let metadata = JSON.parse(productSpec.metadata);
+  let metadata = tryParseJSON(productSpec.metadata);
+  console.log(productSpec.settle)
   productSpec = {
     productId: productSpec.productId,
     productName: productSpec.productName,
@@ -167,14 +169,23 @@ export function formatProductSpec(productSpec) {
     settle: productSpec.settle,
     specModal: JSON.stringify(metadata.specModal),
     specModalObj: metadata.specModal,
-    settleObj: json2Map(productSpec.settle),
-    formulas: JSON.parse(metadata.operationFormula),
+    settleObj: tryParseJSON(productSpec.settle),
+    formulas: tryParseJSON(metadata.operationFormula),
     count: productSpec.count || 1,
     metadata: productSpec.metadata,
     unitMap: {},
   };
   productSpec.formulaMap = generateFormulaMap(productSpec);
   return productSpec;
+}
+
+// 安全解析 JSON 的辅助函数
+function tryParseJSON(jsonString) {
+  try {
+    return typeof jsonString === 'string' ? JSON.parse(jsonString) : jsonString;
+  } catch (e) {
+    return null;
+  }
 }
 
 /**
@@ -187,7 +198,7 @@ export function formatProduct(product) {
     productName: product.name,
     name: '',
     specModal: product.specModal,
-    specModalObj: JSON.parse(product.specModal),
+    specModalObj: tryParseJSON(product.specModal),
     count: 1,
     metadata: JSON.stringify({
       "operationFormula": product.operationFormula,
@@ -225,7 +236,7 @@ export function isParamEditable(productSpec, param) {
 
 export function generateFormulaMap(productSpec) {
   let formulaMap = new Map();
-  let params = JSON.parse(productSpec.specModalObj).params;
+  let params = tryParseJSON(productSpec.specModalObj).params;
   let formulas = productSpec.formulas;
   for (let i = 0; i < formulas.length; i++) {
     let formula = formulas[i];

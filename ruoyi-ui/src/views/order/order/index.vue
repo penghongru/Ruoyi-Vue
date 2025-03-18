@@ -563,9 +563,9 @@
                   <el-divider>规格参数</el-divider>
                 </el-col>
                 <el-form label-width="120">
-                  <el-col :span="6" v-for="[key,value] in productSpec.settleObj" :key="key">
+                  <el-col :span="6" v-for="(value,key) in productSpec.settleObj" :key="key">
                     <el-form-item :label="`${key}`">
-                      <el-input v-model="value"
+                      <el-input v-model="productSpec.settleObj[key]"
                                 @change="reactParamChange(productSpec,key)"
                                 :disabled="isParamDisable(productSpec,key)">
                         <template slot="append">{{ getParamUnit(productSpec, key) }}</template>
