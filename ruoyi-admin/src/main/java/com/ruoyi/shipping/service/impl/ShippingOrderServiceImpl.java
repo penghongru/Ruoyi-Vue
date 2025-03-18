@@ -1,5 +1,7 @@
 package com.ruoyi.shipping.service.impl;
 
+import com.alibaba.fastjson2.JSONObject;
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.ruoyi.common.core.service.BaseService;
 import com.ruoyi.common.func.ServiceFunction;
@@ -10,6 +12,7 @@ import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.uuid.Seq;
 import com.ruoyi.order.domain.Order;
 import com.ruoyi.order.domain.OrderProduct;
+import com.ruoyi.order.domain.wrapper.OrderWrapper;
 import com.ruoyi.order.service.IOrderService;
 import com.ruoyi.shipping.domain.ShippingOrder;
 import com.ruoyi.shipping.domain.ShippingOrderItem;
@@ -21,7 +24,6 @@ import com.ruoyi.stock.domain.InventoryStock;
 import com.ruoyi.stock.service.IInventoryStockService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import com.alibaba.fastjson2.JSONObject;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
@@ -317,7 +319,7 @@ public class ShippingOrderServiceImpl extends BaseService<ShippingOrderWrapper> 
     @Transactional
     public ShippingOrderWrapper createFromOrder(Long orderId) {
         // 获取订单信息
-        Order order = orderService.selectOrderById(orderId);
+        OrderWrapper order = orderService.selectOrderById(orderId);
         if (order == null || !"现货订单".equals(order.getType())) {
             throw new RuntimeException("订单不存在或不是现货订单");
         }
@@ -338,7 +340,8 @@ public class ShippingOrderServiceImpl extends BaseService<ShippingOrderWrapper> 
         shippingOrder.setDelFlag("0");
 
         shippingOrder.setMetadata(JSONObject.toJSONString(ImmutableMap.of(
-                "order",order
+                "orderId", order.getId(),
+                "orderCode", order.getCode()
         )));
 
         // 创建出货单明细
@@ -360,13 +363,19 @@ public class ShippingOrderServiceImpl extends BaseService<ShippingOrderWrapper> 
 
         // 保存出货单
         insertShippingOrder(shippingOrder);
+        order.setStatus("已出货");
+        order.setMetadata(JSONObject.toJSONString(ImmutableMap.of(
+                "shippingOrderId", shippingOrder.getId(),
+                "shippingOrderCode", shippingOrder.getCode()
+        )));
 
+        orderService.updateOrderOrigin(order);
         return shippingOrder;
     }
 
     /**
      * 获取出货单统计数据
-     * 
+     *
      * @param shippingOrder 出货单查询条件
      * @return 统计数据
      */

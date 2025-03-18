@@ -405,7 +405,7 @@
               size="mini"
               type="success"
               icon="el-icon-truck"
-              v-if="scope.row.type === '现货订单' && scope.row.status !== '已出货'"
+              v-if="scope.row.type === '现货订单' && scope.row.status === '制单中'"
               @click="createShippingOrder(scope.row)"
               round
             >出货单</el-button>
