@@ -19,6 +19,7 @@ import com.ruoyi.shipping.domain.ShippingOrderItem;
 import com.ruoyi.shipping.domain.wrapper.DeliveryOrderItemWrapper;
 import com.ruoyi.shipping.domain.wrapper.DeliveryOrderWrapper;
 import com.ruoyi.shipping.domain.wrapper.ShippingOrderWrapper;
+import com.ruoyi.shipping.domain.dto.DeliveryOrderStatisticsDTO;
 import com.ruoyi.shipping.mapper.DeliveryOrderMapper;
 import com.ruoyi.shipping.service.IDeliveryOrderItemService;
 import com.ruoyi.shipping.service.IDeliveryOrderService;
@@ -552,5 +553,10 @@ public class DeliveryOrderServiceImpl extends BaseService<DeliveryOrderWrapper> 
                     inventoryStockService.updateInventoryStock(stock);
                 });
         return true;
+    }
+
+    @Override
+    public DeliveryOrderStatisticsDTO selectDeliveryOrderStatistics(DeliveryOrder deliveryOrder) {
+        return deliveryOrderMapper.selectDeliveryOrderStatistics(deliveryOrder);
     }
 }

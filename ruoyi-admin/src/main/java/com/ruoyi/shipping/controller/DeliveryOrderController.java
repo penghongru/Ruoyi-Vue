@@ -23,6 +23,7 @@ import com.ruoyi.common.utils.StreamUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import com.ruoyi.shipping.domain.DeliveryOrder;
+import com.ruoyi.shipping.domain.dto.DeliveryOrderStatisticsDTO;
 import com.ruoyi.shipping.domain.wrapper.DeliveryOrderWrapper;
 import com.ruoyi.shipping.service.IDeliveryOrderService;
 import com.ruoyi.common.utils.poi.ExcelUtil;
@@ -68,7 +69,11 @@ public class DeliveryOrderController extends BaseController {
     public TableDataInfo list(DeliveryOrder deliveryOrder) {
         startPage();
         List<DeliveryOrder> list = deliveryOrderService.selectDeliveryOrderList(deliveryOrder);
-        return getDataTable(list);
+        TableDataInfo dataTable = getDataTable(list);
+        // 获取统计数据
+        DeliveryOrderStatisticsDTO statistics = deliveryOrderService.selectDeliveryOrderStatistics(deliveryOrder);
+        dataTable.setStatistics(statistics);
+        return dataTable;
     }
 
     @ApiOperation("查询送货单列表,含包装数据")
@@ -77,7 +82,11 @@ public class DeliveryOrderController extends BaseController {
     public TableDataInfo listWrapper(DeliveryOrder deliveryOrder) {
         startPage();
         List<DeliveryOrder> list = deliveryOrderService.selectDeliveryOrderList(deliveryOrder);
-        return getDataTableWrapper(list, deliveryOrderService::wrapper);
+        TableDataInfo dataTable = getDataTableWrapper(list, deliveryOrderService::wrapper);
+        // 获取统计数据
+        DeliveryOrderStatisticsDTO statistics = deliveryOrderService.selectDeliveryOrderStatistics(deliveryOrder);
+        dataTable.setStatistics(statistics);
+        return dataTable;
     }
 
     @ApiOperation("导出送货单列表")

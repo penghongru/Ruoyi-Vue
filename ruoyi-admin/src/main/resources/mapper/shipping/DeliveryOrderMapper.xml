@@ -211,7 +211,9 @@
     </delete>
 
     <delete id="deleteDeliveryOrderByIdsReal" parameterType="String">
-        delete from cy_delivery_order where id in
+        delete
+        from cy_delivery_order
+        where id in
         <foreach item="id" collection="array" open="(" separator="," close=")">
             #{id}
         </foreach>
@@ -239,4 +241,27 @@
             #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime})
         </foreach>
     </insert>
+
+    <!-- 获取送货单统计数据 -->
+    <select id="selectDeliveryOrderStatistics" parameterType="DeliveryOrder" resultType="com.ruoyi.shipping.domain.dto.DeliveryOrderStatisticsDTO">
+        SELECT
+            COUNT(1) AS totalCount,
+            SUM(CASE WHEN status = '待送货' THEN 1 ELSE 0 END) AS pendingCount,
+            SUM(CASE WHEN status IN ('已送达', '已签收') THEN 1 ELSE 0 END) AS completedCount,
+            SUM(CASE WHEN DATE_FORMAT(delivery_date, '%Y%m') = DATE_FORMAT(NOW(), '%Y%m') THEN 1 ELSE 0 END) AS monthlyCount
+        FROM cy_delivery_order
+        <where>
+            <if test="code != null and code != ''">and code = #{code}</if>
+            <if test="companyName != null and companyName != ''">and company_name like concat('%', #{companyName}, '%')</if>
+            <if test="receiver != null and receiver != ''">and receiver = #{receiver}</if>
+            <if test="receiverPhone != null and receiverPhone != ''">and receiver_phone = #{receiverPhone}</if>
+            <if test="deliveryAddress != null and deliveryAddress != ''">and delivery_address = #{deliveryAddress}</if>
+            <if test="params.beginDeliveryDate != null and params.beginDeliveryDate != '' and params.endDeliveryDate != null and params.endDeliveryDate != ''">
+                and delivery_date between #{params.beginDeliveryDate} and #{params.endDeliveryDate}
+            </if>
+            <if test="status != null and status != ''">and status = #{status}</if>
+            <if test="delFlag == null or delFlag == ''">and del_flag = '0'</if>
+            <if test="delFlag != null and delFlag != ''">and del_flag = #{delFlag}</if>
+        </where>
+    </select>
 </mapper>

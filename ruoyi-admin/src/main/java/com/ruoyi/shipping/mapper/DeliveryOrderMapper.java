@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.ruoyi.shipping.domain.DeliveryOrder;
 import com.ruoyi.shipping.domain.DeliveryOrderItem;
+import com.ruoyi.shipping.domain.dto.DeliveryOrderStatisticsDTO;
 
 /**
  * 送货单Mapper接口
@@ -94,10 +95,18 @@ public interface DeliveryOrderMapper {
 
 
     /**
-     * 通过送货单主键删除送货单子信息
+     * 通过送货单主键删除送货单明细信息
      *
      * @param id 送货单ID
      * @return 结果
      */
     int deleteDeliveryOrderItemByOrderId(Long id);
+
+    /**
+     * 获取送货单统计数据
+     * 
+     * @param deliveryOrder 送货单查询条件
+     * @return 统计数据
+     */
+    DeliveryOrderStatisticsDTO selectDeliveryOrderStatistics(DeliveryOrder deliveryOrder);
 }

@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.ruoyi.common.func.ServiceFunction;
 import com.ruoyi.shipping.domain.DeliveryOrder;
+import com.ruoyi.shipping.domain.dto.DeliveryOrderStatisticsDTO;
 import com.ruoyi.shipping.domain.wrapper.DeliveryOrderWrapper;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -139,4 +140,12 @@ public interface IDeliveryOrderService {
     String cancel(Long id);
 
     String deliver(Long id);
+
+    /**
+     * 获取送货单统计数据
+     * 
+     * @param deliveryOrder 送货单查询条件
+     * @return 统计数据
+     */
+    DeliveryOrderStatisticsDTO selectDeliveryOrderStatistics(DeliveryOrder deliveryOrder);
 }
