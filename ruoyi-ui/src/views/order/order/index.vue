@@ -424,59 +424,140 @@
               <el-tag :type="getStatusType(item.status)" effect="dark" class="order-card-status">{{ item.status }}</el-tag>
             </div>
             <div class="order-card-body">
-              <div class="order-card-section">
-                <div class="section-title">
-                  <i class="el-icon-user"></i> 客户信息
-                </div>
-                <div class="info-item">
-                  <span class="label">客户名称:</span>
-                  <span class="value">{{ item.customerName }}</span>
-                </div>
-                <div class="info-item">
-                  <span class="label">联系电话:</span>
-                  <span class="value">{{ item.phone }}</span>
-                </div>
-                <div class="info-item">
-                  <span class="label">地址:</span>
-                  <span class="value address-value">{{ item.address }}</span>
+              <!-- 卡片顶部区域 - 订单基本信息和类型 -->
+              <div class="order-card-top">
+                <div class="order-type-section">
+                  <el-tag size="small" :type="item.type === '现货订单' ? 'success' : 'primary'">{{ item.type }}</el-tag>
+                  <div class="payment-status">
+                    <el-tag v-if="item.paymentCertificate" type="success" size="small">
+                      <i class="el-icon-check"></i> 已付款
+                    </el-tag>
+                    <el-tag v-else type="danger" size="small">
+                      <i class="el-icon-close"></i> 待付款
+                    </el-tag>
+                  </div>
                 </div>
               </div>
 
-              <div class="order-card-section">
-                <div class="section-title">
-                  <i class="el-icon-date"></i> 日期信息
-                </div>
-                <div class="info-item">
-                  <span class="label">下单日期:</span>
-                  <span class="value">{{ parseTime(item.orderDate, '{y}-{m}-{d}') }}</span>
-                </div>
-                <div class="info-item">
-                  <span class="label">出货日期:</span>
-                  <span class="value">{{ parseTime(item.deliveryDate, '{y}-{m}-{d}') }}</span>
-                </div>
-              </div>
+              <!-- 卡片内容区域 - 网格布局 -->
+              <div class="order-card-grid">
+                <!-- 左侧列 - 客户和人员信息 -->
+                <div class="grid-column">
+                  <!-- 客户信息 -->
+                  <div class="order-card-section">
+                    <div class="section-title">
+                      <i class="el-icon-user"></i> 客户信息
+                    </div>
+                    <div class="info-item">
+                      <span class="label">客户名称:</span>
+                      <span class="value">{{ item.customerName }}</span>
+                    </div>
+                    <div class="info-item">
+                      <span class="label">联系电话:</span>
+                      <span class="value">{{ item.phone }}</span>
+                    </div>
+                    <div class="info-item">
+                      <span class="label">地址:</span>
+                      <span class="value address-value">{{ item.address }}</span>
+                    </div>
+                  </div>
 
-              <div class="order-card-section">
-                <div class="section-title">
-                  <i class="el-icon-money"></i> 订单数据
+                  <!-- 人员信息 -->
+                  <div class="order-card-section">
+                    <div class="section-title">
+                      <i class="el-icon-user-solid"></i> 人员信息
+                    </div>
+                    <div class="info-item">
+                      <span class="label">业务员:</span>
+                      <span class="value">{{ item.businessName }}</span>
+                    </div>
+                    <div class="info-item">
+                      <span class="label">下单人:</span>
+                      <span class="value">{{ item.orderPeople }}</span>
+                    </div>
+                  </div>
                 </div>
-                <div class="info-item">
-                  <span class="label">合同总价:</span>
-                  <span class="value price-value">{{ formatMoney(item.totalAmount) }}</span>
+
+                <!-- 中间列 - 日期和物流信息 -->
+                <div class="grid-column">
+                  <!-- 日期信息 -->
+                  <div class="order-card-section">
+                    <div class="section-title">
+                      <i class="el-icon-date"></i> 日期信息
+                    </div>
+                    <div class="info-item">
+                      <span class="label">下单日期:</span>
+                      <span class="value">{{ parseTime(item.orderDate, '{y}-{m}-{d}') }}</span>
+                    </div>
+                    <div class="info-item">
+                      <span class="label">出货日期:</span>
+                      <span class="value">{{ parseTime(item.deliveryDate, '{y}-{m}-{d}') }}</span>
+                    </div>
+                    <div class="info-item">
+                      <span class="label">安装日期:</span>
+                      <span class="value">{{ parseTime(item.installDate, '{y}-{m}-{d}') }}</span>
+                    </div>
+                  </div>
+
+                  <!-- 物流信息 -->
+                  <div class="order-card-section">
+                    <div class="section-title">
+                      <i class="el-icon-truck"></i> 物流信息
+                    </div>
+                    <div class="info-item">
+                      <span class="label">重量/体积:</span>
+                      <span class="value">{{ item.weight }} kg / {{ item.volume }} m³</span>
+                    </div>
+                    <div class="info-item">
+                      <span class="label">出货方式:</span>
+                      <span class="value">{{ item.deliveryMethod }}</span>
+                    </div>
+                    <div class="info-item">
+                      <span class="label">货架类型:</span>
+                      <span class="value">{{ item.shelvesType }}</span>
+                    </div>
+                  </div>
                 </div>
-                <div class="info-item">
-                  <span class="label">利润:</span>
-                  <span class="value profit-value">{{ formatMoney(item.profit) }}</span>
-                </div>
-                <div class="info-item">
-                  <span class="label">重量/体积:</span>
-                  <span class="value">{{ item.weight }} kg / {{ item.volume }} m³</span>
-                </div>
-                <div class="info-item">
-                  <span class="label">类型:</span>
-                  <span class="value">
-                    <el-tag size="small" :type="item.type === '现货订单' ? 'success' : 'primary'">{{ item.type }}</el-tag>
-                  </span>
+
+                <!-- 右侧列 - 费用和订单信息 -->
+                <div class="grid-column">
+                  <!-- 订单费用 -->
+                  <div class="order-card-section">
+                    <div class="section-title">
+                      <i class="el-icon-money"></i> 订单费用
+                    </div>
+                    <div class="info-item">
+                      <span class="label">合同总价:</span>
+                      <span class="value price-value">{{ formatMoney(item.totalAmount) }} 元</span>
+                    </div>
+                    <div class="info-item">
+                      <span class="label">利润:</span>
+                      <span class="value profit-value">{{ formatMoney(item.profit) }} 元</span>
+                    </div>
+                    <div class="info-item">
+                      <span class="label">运费:</span>
+                      <span class="value">{{ formatMoney(item.transFee) }} 元</span>
+                    </div>
+                    <div class="info-item">
+                      <span class="label">安装费:</span>
+                      <span class="value">{{ formatMoney(item.installFee) }} 元</span>
+                    </div>
+                  </div>
+
+                  <!-- 订单信息 -->
+                  <div class="order-card-section">
+                    <div class="section-title">
+                      <i class="el-icon-document"></i> 订单信息
+                    </div>
+                    <div class="info-item">
+                      <span class="label">回单:</span>
+                      <span class="value">{{ item.refund || '无' }}</span>
+                    </div>
+                    <div class="info-item">
+                      <span class="label">备注:</span>
+                      <span class="value">{{ item.remark ? '有' : '无' }}</span>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -502,8 +583,8 @@
               </div>
             </div>
           </el-card>
-      </el-col>
-    </el-row>
+        </el-col>
+      </el-row>
     </div>
 
     <pagination
@@ -1245,12 +1326,12 @@ export default {
   color: #606266;
 }
 .price-value {
-  color: #F56C6C;
   font-weight: bold;
+  color: #E6A23C;
 }
 .profit-value {
-  color: #67C23A;
   font-weight: bold;
+  color: #67C23A;
 }
 
 /* 订单卡片样式 */
@@ -1275,44 +1356,86 @@ export default {
 }
 .order-card-body {
   flex: 1;
-  margin-bottom: 15px;
+  margin-bottom: 10px;
+  max-height: 400px;
+  overflow-y: auto;
 }
-.order-card-section {
+
+/* 网格布局 */
+.order-card-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 15px;
+  padding: 0 5px;
+}
+.grid-column {
+  display: flex;
+  flex-direction: column;
+}
+.order-card-top {
   margin-bottom: 15px;
-  padding-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 5px;
+}
+.order-type-section {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+}
+.payment-status {
+  margin-right: 5px;
+}
+
+.order-card-section {
+  margin-bottom: 12px;
+  padding-bottom: 8px;
   border-bottom: 1px dashed #EBEEF5;
 }
 .order-card-section:last-child {
   border-bottom: none;
+  margin-bottom: 0;
 }
 .section-title {
   font-weight: bold;
   color: #606266;
-  margin-bottom: 10px;
-  font-size: 14px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  border-left: 3px solid #409EFF;
+  padding-left: 8px;
 }
 .info-item {
-  margin-bottom: 5px;
+  margin-bottom: 4px;
   display: flex;
-  font-size: 13px;
+  font-size: 12px;
+  line-height: 1.5;
 }
 .info-item .label {
-  width: 80px;
+  width: 65px;
   color: #909399;
+  flex-shrink: 0;
+  text-align: right;
+  margin-right: 5px;
 }
 .info-item .value {
   flex: 1;
   color: #606266;
+  word-break: break-all;
+  max-height: 36px;
+  overflow: hidden;
 }
 .address-value {
-  white-space: nowrap;
+  white-space: normal;
   overflow: hidden;
-  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
 }
 .order-card-footer {
   text-align: center;
   border-top: 1px solid #EBEEF5;
-  padding-top: 15px;
+  padding-top: 10px;
   display: flex;
   justify-content: center;
 }
