@@ -299,7 +299,7 @@
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-col :span="24" style="display: flex;justify-content: center">
           <el-radio-group v-model="form.type">
-            <el-radio-button v-for="dict in dict.type.cy_order_type" :label="dict.label"/>
+            <el-radio-button v-for="dict in dict.type.cy_order_type" :label="dict.label" :key="dict.label"/>
           </el-radio-group>
         </el-col>
         <el-col :span="24">
@@ -486,7 +486,7 @@
           <!--          </el-col>-->
         </el-row>
         <el-row :gutter="10" class="mb8">
-          <el-col :span="8" v-for="productSpec in orderProductList">
+          <el-col :span="8" v-for="productSpec in orderProductList" :key="productSpec.id">
             <el-card class="box-card" shadow="hover">
               <div slot="header" class="clearfix">
                 <el-row :gutter="20">
@@ -505,7 +505,7 @@
                   </el-col>
                   <el-col :span="4">
                     <el-button style="float: right;" type="danger" icon="el-icon-delete" circle
-                               @click="deleteProductSpec(productSpec,orderProductList)"/>
+                               @click="deleteProductSpec(productSpec,form,orderProductList)"/>
                   </el-col>
                 </el-row>
               </div>

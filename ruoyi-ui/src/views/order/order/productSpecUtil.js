@@ -1,4 +1,4 @@
-export function deleteProductSpec(productSpec, orderProductList) {
+export function deleteProductSpec(productSpec, form, orderProductList) {
   let index = -1;
   for (let i = 0; i < orderProductList; i++) {
     let item = orderProductList[i];
@@ -8,19 +8,19 @@ export function deleteProductSpec(productSpec, orderProductList) {
     }
   }
   productSpec.count = 0;
-  reactProductCountChange(productSpec)
+  reactProductCountChange(productSpec, form, orderProductList)
   orderProductList.splice(index, 1);
 }
 
 
-export function reactProductCountChange(product, form, orderProductList) {
-  let price = getProductPrice(product);
-  let weight = getProductWeight(product);
-  let volume = getProductVolume(product);
-  let count = product.count;
-  product.totalAmount = (price * count).toFixed(2);
-  product.weight = (weight * count).toFixed(2);
-  product.volume = (volume * count).toFixed(2);
+export function reactProductCountChange(productSpec, form, orderProductList) {
+  let price = getProductSepcPrice(productSpec);
+  let weight = getProductSpecWeight(productSpec);
+  let volume = getProductSpecVolume(productSpec);
+  let count = productSpec.count;
+  productSpec.totalAmount = (price * count).toFixed(2);
+  productSpec.weight = (weight * count).toFixed(2);
+  productSpec.volume = (volume * count).toFixed(2);
   reactWeightChange(form, orderProductList);
   reactVolumeChange(form, orderProductList);
   reactProfit(form, orderProductList);
@@ -52,7 +52,7 @@ export function reactProfit(form, orderProductList) {
 export function reactVolumeChange(form, orderProductList) {
   form.volume = 0;
   orderProductList.forEach(item => {
-    form.volume += Number.parseFloat(item.count * getProductVolume(item) || 0)
+    form.volume += Number.parseFloat(item.count * getProductSpecVolume(item) || 0)
   })
 }
 
@@ -64,7 +64,7 @@ export function reactVolumeChange(form, orderProductList) {
 export function reactWeightChange(form, orderProductList) {
   form.weight = 0;
   orderProductList.forEach(item => {
-    form.weight += Number.parseFloat(item.count * (getProductWeight(item) || 0))
+    form.weight += Number.parseFloat(item.count * (getProductSpecWeight(item) || 0))
   })
 }
 
@@ -107,7 +107,8 @@ export function getParamUnit(productSpec, param) {
  * @param productSpec
  * @returns {*}
  */
-export function getProductPrice(productSpec) {
+export function getProductSepcPrice(productSpec) {
+  console.log(productSpec)
   return productSpec.settleObj.get(productSpec.specModalObj.price)
 }
 
@@ -116,7 +117,7 @@ export function getProductPrice(productSpec) {
  * @param productSpec
  * @returns {*}
  */
-export function getProductWeight(productSpec) {
+export function getProductSpecWeight(productSpec) {
   return productSpec.settleObj.get(productSpec.specModalObj.weight)
 }
 
@@ -125,7 +126,7 @@ export function getProductWeight(productSpec) {
  * @param productSpec
  * @returns {*}
  */
-export function getProductVolume(productSpec) {
+export function getProductSpecVolume(productSpec) {
   return productSpec.settleObj.get(productSpec.specModalObj.volume)
 }
 
@@ -134,8 +135,8 @@ export function getProductVolume(productSpec) {
  * @param productSpec
  * @returns {number}
  */
-export function getProductAmount(productSpec) {
-  return Number.parseFloat(getProductPrice(productSpec)) * Number.parseFloat(productSpec.count)
+export function getProductSpecAmount(productSpec) {
+  return Number.parseFloat(getProductSepcPrice(productSpec)) * Number.parseFloat(productSpec.count)
 }
 
 /**
