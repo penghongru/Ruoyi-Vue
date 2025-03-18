@@ -1,5 +1,5 @@
 export function deleteProductSpec(productSpec, form, orderProductList) {
-  this.$confirm('此操作将产品数据, 是否继续?', '提示', {
+  this.$confirm('此操作将删除产品数据, 是否继续?', '提示', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
     type: 'warning'
@@ -123,7 +123,6 @@ export function getParamUnit(productSpec, param) {
  * @returns {*}
  */
 export function getProductSepcPrice(productSpec) {
-  console.log(productSpec)
   return productSpec.settleObj.get(productSpec.specModalObj.price)
 }
 
@@ -174,4 +173,40 @@ export function formatProductSpec(productSpec) {
     unitMap: {},
   };
   return productSpec;
+}
+
+/**
+ * 初始化产品数据
+ * @param product
+ */
+export function formatProduct(product) {
+  product = {
+    productId: product.id,
+    productName: product.name,
+    name: '',
+    specModal: product.specModal,
+    specModalObj: JSON.parse(product.specModal),
+    count: 1,
+    metadata: JSON.stringify({
+      "operationFormula": product.operationFormula,
+      "specModal": product.specModal
+    }),
+    unitMap: {},
+  };
+  product.settleObj = new Map();
+  for (let i = 0; i < product.specModalObj.params.length; i++) {
+    let item = product.specModalObj.params[i];
+    product.settleObj.set(item.name, 0);
+  }
+  product.settle = JSON.stringify(product.settleObj)
+  return product;
+}
+
+export function tranSettle(orderProductList) {
+  for (let i = 0; i < orderProductList.length; i++) {
+    let item = orderProductList[i];
+    item.settle = '{' + Array.from(item.settleObj.entries())
+      .map(([k, v]) => `"${k}":${v}`)
+      .join(", ") + '}';
+  }
 }

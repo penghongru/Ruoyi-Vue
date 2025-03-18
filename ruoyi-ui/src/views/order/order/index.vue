@@ -532,7 +532,11 @@
                   </el-col>
                   <el-col :span="8">
                     <el-form-item label-width="120">
-                      <div style="font-size: 14px;font-weight: bold;color: #004d8c">规格:{{ productSpec.name }}</div>
+                      <div style="display: flex;align-items: center;justify-content: center">
+                        <span
+                          style="font-size: 14px;font-weight: bold;color: #004d8c;display: flex;align-items: center;justify-content: center;width: 50px;margin-right: 5px">规格:</span>
+                        <el-input v-model="productSpec.name" :disabled="form.type === '现货订单'"/>
+                      </div>
                     </el-form-item>
                   </el-col>
                   <el-col :span="4">
@@ -545,7 +549,7 @@
                 <el-col :span="12">
                   <el-form-item label="数量">
                     <el-input-number @change="reactProductCountChange(productSpec,form,orderProductList)"
-                                     v-model="productSpec.count"/>
+                                     v-model="productSpec.count" :min="1"/>
                   </el-form-item>
                 </el-col>
                 <el-col :span="12">
@@ -559,7 +563,7 @@
                   <el-divider>规格参数</el-divider>
                 </el-col>
                 <el-form label-width="120">
-                  <el-col :span="6" v-for="[key,value] in productSpec.settleObj">
+                  <el-col :span="6" v-for="[key,value] in productSpec.settleObj" :key="key">
                     <el-form-item :label="`${key}`">
                       <el-input v-model="value" disabled>
                         <template slot="append">{{ getParamUnit(productSpec, key) }}</template>
@@ -592,10 +596,11 @@ import ProductSpecSingleSelect from "@/views/doc/product_spec/product-spec-singl
 import ProductSingleSelect from "@/views/doc/product/product-single-select.vue";
 import {
   deleteProductSpec,
+  formatProduct,
   formatProductSpec,
   getParamUnit,
   reactProductCountChange,
-  reactProfit
+  reactProfit, tranSettle
 } from "@/views/order/order/productSpecUtil";
 
 export default {
@@ -846,6 +851,7 @@ export default {
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
+          tranSettle(this.orderProductList)
           this.form.orderProductList = this.orderProductList;
           if (this.form.id != null) {
             updateOrder(this.form).then(response => {
@@ -885,12 +891,16 @@ export default {
           let obj = formatProductSpec(res);
           if (!this.checkSpecExist(obj)) {
             this.orderProductList.unshift(obj);
-            this.reactProductCountChange(obj)
+            reactProductCountChange(obj, this.form, this.orderProductList)
           }
         })
       } else {
-        this.$refs.customerSingleSelect.startSelect(res => {
-
+        this.$refs.productSingleSelect.startSelect(res => {
+          let obj = formatProduct(res);
+          if (!this.checkSpecExist(obj)) {
+            this.orderProductList.unshift(obj);
+            reactProductCountChange(obj, this.form, this.orderProductList)
+          }
         })
       }
     },
