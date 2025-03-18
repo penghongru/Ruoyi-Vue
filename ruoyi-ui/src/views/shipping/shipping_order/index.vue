@@ -439,18 +439,14 @@
                     border style="width: 100%; margin-bottom: 20px;" height="auto">
             <el-table-column type="selection" width="40" align="center"/>
             <el-table-column label="序号" align="center" prop="index" width="50"/>
-            <el-table-column label="产品名称" prop="productName" min-width="180">
-              <template slot-scope="scope">
-                <el-input v-model="scope.row.productName" placeholder="请输入产品名称" size="small"/>
-              </template>
-            </el-table-column>
+            <el-table-column label="产品名称" prop="productName" min-width="180"/>
             <el-table-column label="规格名称" prop="specName"/>
             <el-table-column label="规格信息" prop="productParams" min-width="220">
               <template slot-scope="scope">
                 <template v-if="scope.row.productParams">
                   <div class="spec-tags-container">
-                    <el-tag
-                      v-for="(spec, index) in formatSpecParams(scope.row.productParams)"
+                    <el-tag 
+                      v-for="(spec, index) in formatSpecParams(scope.row.productParams)" 
                       :key="index"
                       size="small"
                       effect="plain"
@@ -458,45 +454,14 @@
                       type="info">
                       {{ spec }}
                     </el-tag>
-                    <el-button type="text" size="mini" icon="el-icon-edit" @click="editProductParams(scope.row)"
-                               circle></el-button>
                   </div>
-                  <el-input v-model="scope.row.productParams" type="hidden"/>
                 </template>
-                <el-input v-else v-model="scope.row.productParams" placeholder="请输入规格信息" size="small"/>
+                <span v-else>-</span>
               </template>
             </el-table-column>
-            <el-table-column label="产品数量" prop="quantity" min-width="100">
-              <template slot-scope="scope">
-                <el-input-number
-                  v-model="scope.row.quantity"
-                  placeholder="请输入产品数量"
-                  :min="0"
-                  :precision="0"
-                  size="small"
-                  controls-position="right"
-                  style="width: 100%;"
-                  @change="calculateItemTotals(scope.row)"/>
-              </template>
-            </el-table-column>
-            <el-table-column label="重量" prop="weight" min-width="100">
-              <template slot-scope="scope">
-                <el-input-number
-                  v-model="scope.row.weight"
-                  placeholder="请输入重量"
-                  :min="0"
-                  :precision="2"
-                  size="small"
-                  controls-position="right"
-                  style="width: 100%;"
-                  @change="calculateItemTotals(scope.row)"/>
-              </template>
-            </el-table-column>
-            <el-table-column label="负责人" prop="responsiblePerson" min-width="120">
-              <template slot-scope="scope">
-                <el-input v-model="scope.row.responsiblePerson" placeholder="请输入负责人" size="small"/>
-              </template>
-            </el-table-column>
+            <el-table-column label="产品数量" prop="quantity" min-width="100"/>
+            <el-table-column label="重量" prop="weight" min-width="100"/>
+            <el-table-column label="负责人" prop="responsiblePerson" min-width="120"/>
             <el-table-column label="库存状态" align="center" min-width="90">
               <template slot-scope="scope">
                 <el-tag :type="getInventoryStatus(scope.row)" size="small">{{ getInventoryStatusText(scope.row) }}</el-tag>
@@ -553,19 +518,6 @@
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="confirmProductSelection">确 定</el-button>
         <el-button @click="productSelectorVisible = false">取 消</el-button>
-      </div>
-    </el-dialog>
-
-    <!-- 规格参数编辑对话框 -->
-    <el-dialog title="编辑规格参数" :visible.sync="paramEditVisible" width="70%" append-to-body>
-      <el-form :model="currentEditItem" :rules="rules" label-width="100px">
-        <el-form-item label="规格参数" prop="productParams">
-          <el-input v-model="editParamsValue" placeholder="请输入新的规格参数"/>
-        </el-form-item>
-      </el-form>
-      <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="saveProductParams">保存</el-button>
-        <el-button @click="cancelEditParams">取消</el-button>
       </div>
     </el-dialog>
   </div>
@@ -668,10 +620,6 @@ export default {
         productName: "",
         productType: ""
       },
-      // 规格参数编辑对话框
-      paramEditVisible: false,
-      currentEditItem: null,
-      editParamsValue: '',
     };
   },
   created() {
@@ -940,9 +888,6 @@ export default {
       row.quantity = Number(row.quantity) || 0;
       row.completedQuantity = Number(row.completedQuantity) || 0;
       row.weight = Number(row.weight) || 0;
-
-      // 已不需要触发汇总计算
-      // this.$forceUpdate();
     },
 
     /** 获取库存状态类型 */
@@ -1037,7 +982,7 @@ export default {
         return;
       }
 
-      // 将选中的产品添加到出货单明细中
+      // 将选中的产品添加到出货单明细中（只读展示）
       this.selectedProducts.forEach(product => {
         // 查找是否已存在相同产品和规格的明细项
         const existItem = this.shippingOrderItemList.find(item =>
@@ -1165,27 +1110,6 @@ export default {
 
       // 如果不是JSON也没有分隔符，则整体作为一个标签
       return [paramsStr];
-    },
-    /** 编辑产品规格参数 */
-    editProductParams(row) {
-      this.currentEditItem = row;
-      this.editParamsValue = row.productParams || '';
-      this.paramEditVisible = true;
-    },
-
-    /** 保存规格参数 */
-    saveProductParams() {
-      if (this.currentEditItem) {
-        this.currentEditItem.productParams = this.editParamsValue;
-        this.paramEditVisible = false;
-        this.currentEditItem = null;
-      }
-    },
-
-    /** 取消编辑规格参数 */
-    cancelEditParams() {
-      this.paramEditVisible = false;
-      this.currentEditItem = null;
     },
   }
 };
