@@ -471,7 +471,7 @@
             <el-table-column label="产品数量" prop="quantity" min-width="60" align="center"/>
             <el-table-column label="重量" prop="weight" min-width="60" align="center"/>
             <el-table-column label="负责人" prop="responsiblePerson" min-width="60" align="center"/>
-            <el-table-column label="库存状态" align="center" min-width="60">
+            <el-table-column label="库存状态" align="center" min-width="60" v-if="form.status === '待出货'">
               <template slot-scope="scope">
                 <el-tag :type="getInventoryStatus(scope.row)" size="small">{{ getInventoryStatusText(scope.row) }}</el-tag>
               </template>
@@ -591,12 +591,11 @@ export default {
     this.getList();
   },
   watch: {
-    // 监听产品数量变化，重新计算库存状态
     'shippingOrderItemList': {
       deep: true,
       handler(val) {
-        // 当明细列表发生变化时，检查库存状态
-        if (val && val.length > 0) {
+        // 只在待出货状态下检查库存
+        if (this.form.status === '待出货' && val && val.length > 0) {
           val.forEach(item => {
             if (item.productName && (!item.availableStock && item.availableStock !== 0)) {
               this.checkInventoryStatus(item);
@@ -725,10 +724,12 @@ export default {
         // 保存原始状态，用于后续状态转换判断
         this.form.originalStatus = response.data.status;
         this.shippingOrderItemList = response.data.shippingOrderItemList;
-        // 为每一行检查库存状态
-        this.shippingOrderItemList.forEach(item => {
-          this.checkInventoryStatus(item);
-        });
+        // 只在待出货状态下检查库存状态
+        if (this.form.status === '待出货') {
+          this.shippingOrderItemList.forEach(item => {
+            this.checkInventoryStatus(item);
+          });
+        }
         this.open = true;
         this.title = "修改出货单";
       });
@@ -912,9 +913,13 @@ export default {
 
     /** 检查库存状态 */
     checkInventoryStatus(row) {
+      // 只在待出货状态下进行库存检查
+      if (this.form.status !== '待出货') {
+        return;
+      }
+      
       // 产品名称和规格是必须的
       if (row.productName) {
-
         // 实际调用API查询库存
         getInventoryByProductDetail(row.productName, row.specName).then(res => {
           if (res.code === 200 && res.data) {
@@ -992,8 +997,10 @@ export default {
           // 如果已存在该产品，增加数量
           existItem.quantity = (parseInt(existItem.quantity) || 0) + 1;
           this.calculateItemTotals(existItem);
-          // 更新库存状态
-          this.checkInventoryStatus(existItem);
+          // 只在待出货状态下更新库存状态
+          if (this.form.status === '待出货') {
+            this.checkInventoryStatus(existItem);
+          }
         } else {
           // 添加新的产品项
           const newItem = {
@@ -1011,8 +1018,8 @@ export default {
 
           this.shippingOrderItemList.push(newItem);
           this.calculateItemTotals(newItem);
-          // 如果没有可用库存信息，则从产品库存中获取
-          if (!newItem.availableStock && newItem.availableStock !== 0) {
+          // 只在待出货状态下才检查库存
+          if (this.form.status === '待出货' && (!newItem.availableStock && newItem.availableStock !== 0)) {
             this.checkInventoryStatus(newItem);
           }
         }
