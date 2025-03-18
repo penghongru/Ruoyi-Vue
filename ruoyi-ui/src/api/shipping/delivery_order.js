@@ -102,3 +102,11 @@ export function cancelDeliveryOrder(id) {
     method: 'get'
   })
 }
+
+// 确认送货单送达
+export function confirmDelivery(id) {
+  return request({
+    url: '/shipping/delivery_order/deliver/' + id,
+    method: 'get'
+  })
+}

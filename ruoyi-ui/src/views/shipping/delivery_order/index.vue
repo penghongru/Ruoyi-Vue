@@ -151,6 +151,15 @@
             v-hasPermi="['shipping:delivery_order:edit']"
           >取消送货
           </el-button>
+          <el-button
+            v-if="scope.row.status === '待送货'"
+            size="mini"
+            type="text"
+            icon="el-icon-check"
+            @click="handleConfirmDelivery(scope.row)"
+            v-hasPermi="['shipping:delivery_order:edit']"
+          >确认送达
+          </el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -215,6 +224,15 @@
                 icon="el-icon-close"
                 @click.stop="handleCancelDelivery(item)"
                 v-hasPermi="['shipping:delivery_order:edit']">取消送货
+              </el-button>
+              <el-button
+                v-if="item.status === '待送货'"
+                size="mini"
+                type="success"
+                plain
+                icon="el-icon-check"
+                @click.stop="handleConfirmDelivery(item)"
+                v-hasPermi="['shipping:delivery_order:edit']">确认送达
               </el-button>
             </div>
           </el-card>
@@ -378,7 +396,8 @@ import {
   delDelivery_order,
   addDelivery_order,
   updateDelivery_order,
-  cancelDeliveryOrder
+  cancelDeliveryOrder,
+  confirmDelivery
 } from "@/api/shipping/delivery_order";
 
 export default {
@@ -656,6 +675,19 @@ export default {
       }).then(() => {
         this.getList();
         this.$modal.msgSuccess("送货单已成功取消");
+      }).catch(() => {
+        // 用户取消操作或接口调用失败，不做任何处理
+      });
+    },
+    /** 确认送货单送达按钮操作 */
+    handleConfirmDelivery(row) {
+      const id = row.id;
+      this.$modal.confirm('确认此送货单已送达吗？').then(function () {
+        // 调用确认送达接口
+        return confirmDelivery(id);
+      }).then(() => {
+        this.getList();
+        this.$modal.msgSuccess("送货单已确认送达");
       }).catch(() => {
         // 用户取消操作或接口调用失败，不做任何处理
       });
