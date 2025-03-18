@@ -483,6 +483,20 @@ public class DeliveryOrderServiceImpl extends BaseService<DeliveryOrderWrapper> 
         return "success";
     }
 
+    @Transactional
+    @Override
+    public String deliver(Long id) {
+        DeliveryOrderWrapper deliveryOrder = selectDeliveryOrderById(id);
+        JSONObject metadata = JSONObject.parseObject(deliveryOrder.getMetadata());
+        Long orderId = metadata.getLong("orderId");
+        OrderWrapper order = orderService.selectOrderById(orderId);
+        order.setStatus("已完成");
+        orderService.updateOrderOrigin(order);
+        deliveryOrder.setStatus("已送达");
+        updateDeliveryOrderOrigin(deliveryOrder);
+        return "success";
+    }
+
     /**
      * 生成送货单编号
      *

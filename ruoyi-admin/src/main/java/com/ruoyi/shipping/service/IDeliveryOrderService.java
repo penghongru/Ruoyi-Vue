@@ -137,4 +137,6 @@ public interface IDeliveryOrderService {
     int createFromShippingOrder(Long shippingOrderId);
 
     String cancel(Long id);
+
+    String deliver(Long id);
 }

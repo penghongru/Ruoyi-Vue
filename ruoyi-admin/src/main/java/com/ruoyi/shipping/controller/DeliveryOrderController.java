@@ -41,6 +41,13 @@ public class DeliveryOrderController extends BaseController {
     @Resource
     private IDeliveryOrderService deliveryOrderService;
 
+    @ApiOperation("确认送达")
+    @PreAuthorize("@ss.hasPermi('shipping:delivery_order:edit')")
+    @GetMapping("/deliver/{id}")
+    public AjaxResult deliver(@PathVariable("id") Long id) {
+        return AjaxResult.success(deliveryOrderService.deliver(id));
+    }
+
     @ApiOperation("取消送货单")
     @PreAuthorize("@ss.hasPermi('shipping:delivery_order:edit')")
     @GetMapping("/cancel/{id}")
