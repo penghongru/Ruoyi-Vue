@@ -106,56 +106,6 @@
       </el-col>
     </el-row>
 
-    <el-row :gutter="10" class="mb8">
-      <el-col :span="1.5">
-        <el-button
-          type="primary"
-          plain
-          icon="el-icon-plus"
-          size="mini"
-          @click="handleAdd"
-          v-hasPermi="['shipping:delivery_order:add']"
-        >新增
-        </el-button>
-      </el-col>
-      <el-col :span="1.5">
-        <el-button
-          type="success"
-          plain
-          icon="el-icon-edit"
-          size="mini"
-          :disabled="single"
-          @click="handleUpdate"
-          v-hasPermi="['shipping:delivery_order:edit']"
-        >修改
-        </el-button>
-      </el-col>
-      <el-col :span="1.5">
-        <el-button
-          type="danger"
-          plain
-          icon="el-icon-delete"
-          size="mini"
-          :disabled="multiple"
-          @click="handleDelete"
-          v-hasPermi="['shipping:delivery_order:remove']"
-        >删除
-        </el-button>
-      </el-col>
-      <el-col :span="1.5">
-        <el-button
-          type="warning"
-          plain
-          icon="el-icon-download"
-          size="mini"
-          @click="handleExport"
-          v-hasPermi="['shipping:delivery_order:export']"
-        >导出
-        </el-button>
-      </el-col>
-      <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
-    </el-row>
-
     <!-- 添加视图切换按钮 -->
     <el-radio-group v-model="viewMode" size="small" style="margin-bottom: 15px;">
       <el-radio-button label="table">表格视图</el-radio-button>
@@ -166,7 +116,6 @@
     <el-table v-if="viewMode === 'table'" v-loading="loading" :data="delivery_orderList" @selection-change="handleSelectionChange"
               @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center"/>
-      <el-table-column label="编号" align="center" prop="id"/>
       <el-table-column label="送货单号" align="center" prop="code"/>
       <el-table-column label="甲方公司名称" align="center" prop="companyName"/>
       <el-table-column label="收货人" align="center" prop="receiver"/>
@@ -192,14 +141,6 @@
             @click="handleUpdate(scope.row)"
             v-hasPermi="['shipping:delivery_order:edit']"
           >修改
-          </el-button>
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-delete"
-            @click="handleDelete(scope.row)"
-            v-hasPermi="['shipping:delivery_order:remove']"
-          >删除
           </el-button>
           <el-button
             v-if="scope.row.status === '待送货'"
@@ -266,13 +207,6 @@
                 icon="el-icon-edit"
                 @click.stop="handleUpdate(item)"
                 v-hasPermi="['shipping:delivery_order:edit']">修改</el-button>
-              <el-button
-                size="mini"
-                type="danger"
-                plain
-                icon="el-icon-delete"
-                @click.stop="handleDelete(item)"
-                v-hasPermi="['shipping:delivery_order:remove']">删除</el-button>
               <el-button
                 v-if="item.status === '待送货'"
                 size="mini"
@@ -378,16 +312,6 @@
           <div class="section-title">
             <i class="el-icon-s-grid"></i> 送货单明细信息
           </div>
-          <el-row :gutter="10" class="mb8">
-            <el-col :span="1.5">
-              <el-button type="primary" icon="el-icon-plus" size="mini" @click="handleAddDeliveryOrderItem">添加
-              </el-button>
-            </el-col>
-            <el-col :span="1.5">
-              <el-button type="danger" icon="el-icon-delete" size="mini" @click="handleDeleteDeliveryOrderItem">删除
-              </el-button>
-            </el-col>
-          </el-row>
           <el-table :data="deliveryOrderItemList" :row-class-name="rowDeliveryOrderItemIndex"
                    @selection-change="handleDeliveryOrderItemSelectionChange" ref="deliveryOrderItem"
                    border style="width: 100%; margin-bottom: 20px;" height="auto">
@@ -405,7 +329,20 @@
             </el-table-column>
             <el-table-column label="规格信息" prop="productParams" min-width="160" align="center">
               <template slot-scope="scope">
-                <span>{{ scope.row.productParams }}</span>
+                <template v-if="scope.row.productParams">
+                  <div class="spec-tags-container">
+                    <el-tag
+                      v-for="(spec, index) in formatSpecParams(scope.row.productParams)"
+                      :key="index"
+                      size="small"
+                      effect="plain"
+                      class="spec-tag"
+                      type="info">
+                      {{ spec }}
+                    </el-tag>
+                  </div>
+                </template>
+                <span v-else>-</span>
               </template>
             </el-table-column>
             <el-table-column label="产品数量" prop="quantity" min-width="60" align="center">
@@ -740,6 +677,26 @@ export default {
         '已签收': 'signed'
       };
       return statusClassMap[status] || 'pending';
+    },
+    /** 格式化规格参数以标签方式显示 */
+    formatSpecParams(paramsStr) {
+      if (!paramsStr) return [];
+
+      // 尝试解析JSON格式的规格参数
+      try {
+        const paramsObj = JSON.parse(paramsStr);
+        if (typeof paramsObj === 'object' && paramsObj !== null) {
+          // 如果是对象，将每个键值对转为标签
+          return Object.entries(paramsObj).map(([key, value]) => `${key}: ${value}`);
+        }
+      } catch (e) {
+        // 如果解析失败，按照分隔符拆分
+        // 假设规格参数用逗号、分号或换行符分隔
+        return paramsStr.split(/[,;\n]+/).filter(item => item.trim());
+      }
+
+      // 如果不是JSON也没有分隔符，则整体作为一个标签
+      return [paramsStr];
     }
   }
 };
@@ -942,5 +899,16 @@ export default {
   .info-grid {
     grid-template-columns: 1fr;
   }
+}
+
+.spec-tags-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.spec-tag {
+  margin-right: 5px;
+  margin-bottom: 5px;
 }
 </style>

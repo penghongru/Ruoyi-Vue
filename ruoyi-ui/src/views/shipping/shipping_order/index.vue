@@ -114,44 +114,6 @@
       </el-col>
     </el-row>
 
-    <el-row :gutter="10" class="mb8">
-      <el-col :span="1.5">
-        <el-button
-          type="primary"
-          plain
-          icon="el-icon-plus"
-          size="mini"
-          @click="handleAdd"
-          v-hasPermi="['shipping:shipping_order:add']"
-        >新增
-        </el-button>
-      </el-col>
-      <el-col :span="1.5">
-        <el-button
-          type="success"
-          plain
-          icon="el-icon-edit"
-          size="mini"
-          :disabled="single"
-          @click="handleUpdate"
-          v-hasPermi="['shipping:shipping_order:edit']"
-        >修改
-        </el-button>
-      </el-col>
-      <el-col :span="1.5">
-        <el-button
-          type="warning"
-          plain
-          icon="el-icon-download"
-          size="mini"
-          @click="handleExport"
-          v-hasPermi="['shipping:shipping_order:export']"
-        >导出
-        </el-button>
-      </el-col>
-      <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
-    </el-row>
-
     <!-- 添加视图切换按钮 -->
     <el-radio-group v-model="viewMode" size="small" style="margin-bottom: 15px;">
       <el-radio-button label="table">表格视图</el-radio-button>
@@ -162,7 +124,6 @@
     <el-table v-if="viewMode === 'table'" v-loading="loading" :data="shipping_orderList" @selection-change="handleSelectionChange"
               @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center"/>
-      <el-table-column label="编号" align="center" prop="id"/>
       <el-table-column label="出货单号" align="center" prop="code"/>
       <el-table-column label="来源现货订单" align="center">
         <template slot-scope="scope">

@@ -73,7 +73,6 @@
       border
     >
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="编号" align="center" prop="id" width="70" />
       <el-table-column label="编码" align="center" prop="code" width="180"/>
       <el-table-column label="名称" align="center" prop="name" min-width="120" />
       <el-table-column label="规格模板" align="center" min-width="350">
