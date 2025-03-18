@@ -448,9 +448,9 @@
                     border style="width: 100%; margin-bottom: 20px;" height="auto">
             <el-table-column type="selection" width="40" align="center"/>
             <el-table-column label="序号" align="center" prop="index" width="50"/>
-            <el-table-column label="产品名称" prop="productName" min-width="180"/>
-            <el-table-column label="规格名称" prop="specName"/>
-            <el-table-column label="规格信息" prop="productParams" min-width="220">
+            <el-table-column label="产品名称" prop="productName" width="240" align="center"/>
+            <el-table-column label="规格名称" prop="specName" align="center" width="100"/>
+            <el-table-column label="规格信息" prop="productParams" min-width="220" align="center">
               <template slot-scope="scope">
                 <template v-if="scope.row.productParams">
                   <div class="spec-tags-container">
@@ -468,10 +468,10 @@
                 <span v-else>-</span>
               </template>
             </el-table-column>
-            <el-table-column label="产品数量" prop="quantity" min-width="100"/>
-            <el-table-column label="重量" prop="weight" min-width="100"/>
-            <el-table-column label="负责人" prop="responsiblePerson" min-width="120"/>
-            <el-table-column label="库存状态" align="center" min-width="90">
+            <el-table-column label="产品数量" prop="quantity" min-width="60" align="center"/>
+            <el-table-column label="重量" prop="weight" min-width="60" align="center"/>
+            <el-table-column label="负责人" prop="responsiblePerson" min-width="60" align="center"/>
+            <el-table-column label="库存状态" align="center" min-width="60">
               <template slot-scope="scope">
                 <el-tag :type="getInventoryStatus(scope.row)" size="small">{{ getInventoryStatusText(scope.row) }}</el-tag>
               </template>
