@@ -3,6 +3,7 @@ package com.ruoyi.order.mapper;
 import java.util.List;
 import com.ruoyi.order.domain.Order;
 import com.ruoyi.order.domain.OrderProduct;
+import com.ruoyi.order.domain.dto.OrderStatisticsDTO;
 
 /**
  * 订单管理Mapper接口
@@ -99,4 +100,12 @@ public interface OrderMapper {
      * @return 结果
      */
     int deleteOrderProductByOrderId(Long id);
+
+    /**
+     * 获取订单统计数据
+     * 
+     * @param order 订单查询条件
+     * @return 统计数据
+     */
+    OrderStatisticsDTO selectOrderStatistics(Order order);
 }

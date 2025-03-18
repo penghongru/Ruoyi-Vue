@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.ruoyi.common.func.ServiceFunction;
 import com.ruoyi.order.domain.Order;
+import com.ruoyi.order.domain.dto.OrderStatisticsDTO;
 import com.ruoyi.order.domain.wrapper.OrderWrapper;
 
 /**
@@ -126,4 +127,12 @@ public interface IOrderService {
      * @return 结果
      */
     int deleteOrderByIdReal(Long id);
+
+    /**
+     * 获取订单统计数据
+     *
+     * @param order 查询条件
+     * @return 统计数据
+     */
+    OrderStatisticsDTO selectOrderStatistics(Order order);
 }

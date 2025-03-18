@@ -27,6 +27,7 @@ import com.ruoyi.order.domain.wrapper.OrderWrapper;
 import com.ruoyi.order.service.IOrderService;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.order.domain.dto.OrderStatisticsDTO;
 
 /**
  * 订单管理Controller
@@ -54,7 +55,13 @@ public class OrderController extends BaseController {
     public TableDataInfo list(Order order) {
         startPage();
         List<Order> list = orderService.selectOrderList(order);
-        return getDataTable(list);
+        
+        // 获取统计数据
+        OrderStatisticsDTO statistics = orderService.selectOrderStatistics(order);
+        TableDataInfo dataTable = getDataTable(list);
+        dataTable.setStatistics(statistics);
+        
+        return dataTable;
     }
 
     @ApiOperation("查询订单管理列表,含包装数据")

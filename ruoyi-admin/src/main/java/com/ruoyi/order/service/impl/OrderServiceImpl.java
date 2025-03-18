@@ -24,6 +24,7 @@ import java.util.Optional;
 import com.ruoyi.common.core.service.BaseService;
 
 import org.springframework.transaction.annotation.Transactional;
+import com.ruoyi.order.domain.dto.OrderStatisticsDTO;
 
 /**
  * 订单管理Service业务层处理
@@ -231,5 +232,16 @@ public class OrderServiceImpl extends BaseService<OrderWrapper> implements IOrde
                 orderMapper.batchOrderProduct(list);
             }
         }
+    }
+
+    /**
+     * 获取订单统计数据
+     *
+     * @param order 查询条件
+     * @return 统计数据
+     */
+    @Override
+    public OrderStatisticsDTO selectOrderStatistics(Order order) {
+        return orderMapper.selectOrderStatistics(order);
     }
 }

@@ -954,14 +954,11 @@ export default {
         this.orderList = response.rows;
         this.total = response.total;
         this.loading = false;
-        this.statisticsData.totalCount = response.total;
-        this.statisticsData.spotOrderCount = response.rows.filter(item => item.type === '现货订单').length;
-        this.statisticsData.pendingCount = response.rows.filter(item => item.status === '制单中').length;
-        this.statisticsData.monthlyCount = response.rows.filter(item => {
-          const orderDate = new Date(item.orderDate);
-          const currentDate = new Date();
-          return orderDate.getMonth() === currentDate.getMonth() && orderDate.getFullYear() === currentDate.getFullYear();
-        }).length;
+        
+        // 使用后端返回的统计数据
+        if (response.statistics) {
+          this.statisticsData = response.statistics;
+        }
       });
     },
     // 取消按钮

@@ -389,4 +389,47 @@
             #{item.updateTime})
         </foreach>
     </insert>
+
+    <!-- 获取订单统计数据 -->
+    <select id="selectOrderStatistics" parameterType="Order" resultType="com.ruoyi.order.domain.dto.OrderStatisticsDTO">
+        SELECT
+            COUNT(1) AS totalCount,
+            SUM(CASE WHEN type = '现货订单' THEN 1 ELSE 0 END) AS spotOrderCount,
+            SUM(CASE WHEN status = '制单中' THEN 1 ELSE 0 END) AS pendingCount,
+            SUM(CASE WHEN DATE_FORMAT(order_date, '%Y%m') = DATE_FORMAT(NOW(), '%Y%m') THEN 1 ELSE 0 END) AS monthlyCount
+        FROM cy_order
+        <where>
+            <if test="code != null  and code != ''">and code = #{code}</if>
+            <if test="type != null  and type != ''">and type = #{type}</if>
+            <if test="customerName != null  and customerName != ''">and customer_name like concat('%', #{customerName}, '%')</if>
+            <if test="phone != null  and phone != ''">and phone = #{phone}</if>
+            <if test="address != null  and address != ''">and address = #{address}</if>
+            <if test="businessName != null  and businessName != ''">and business_name like concat('%', #{businessName}, '%')</if>
+            <if test="orderPeople != null  and orderPeople != ''">and order_people = #{orderPeople}</if>
+            <if test="params.beginOrderDate != null and params.beginOrderDate != '' and params.endOrderDate != null and params.endOrderDate != ''">
+                and order_date between #{params.beginOrderDate} and #{params.endOrderDate}
+            </if>
+            <if test="params.beginDeliveryDate != null and params.beginDeliveryDate != '' and params.endDeliveryDate != null and params.endDeliveryDate != ''">
+                and delivery_date between #{params.beginDeliveryDate} and #{params.endDeliveryDate}
+            </if>
+            <if test="params.beginInstallDate != null and params.beginInstallDate != '' and params.endInstallDate != null and params.endInstallDate != ''">
+                and install_date between #{params.beginInstallDate} and #{params.endInstallDate}
+            </if>
+            <if test="paymentCertificate != null  and paymentCertificate != ''">and payment_certificate = #{paymentCertificate}</if>
+            <if test="transFee != null ">and trans_fee = #{transFee}</if>
+            <if test="installFee != null ">and install_fee = #{installFee}</if>
+            <if test="tax != null ">and tax = #{tax}</if>
+            <if test="extraFee != null ">and extra_fee = #{extraFee}</if>
+            <if test="profit != null ">and profit = #{profit}</if>
+            <if test="totalAmount != null ">and total_amount = #{totalAmount}</if>
+            <if test="refund != null  and refund != ''">and refund = #{refund}</if>
+            <if test="deliveryMethod != null  and deliveryMethod != ''">and delivery_method = #{deliveryMethod}</if>
+            <if test="weight != null ">and weight = #{weight}</if>
+            <if test="volume != null ">and volume = #{volume}</if>
+            <if test="shelvesType != null  and shelvesType != ''">and shelves_type = #{shelvesType}</if>
+            <if test="status != null  and status != ''">and status = #{status}</if>
+            <if test="delFlag == null or delFlag == ''">and del_flag = '0'</if>
+            <if test="delFlag != null and delFlag != ''">and del_flag = #{defFlag}</if>
+        </where>
+    </select>
 </mapper>
