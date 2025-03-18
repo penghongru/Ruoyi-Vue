@@ -1,11 +1,11 @@
 package com.ruoyi.order.domain;
 
-import org.apache.commons.lang3.builder.ToStringBuilder;
-import org.apache.commons.lang3.builder.ToStringStyle;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import org.apache.commons.lang3.builder.ToStringBuilder;
+import org.apache.commons.lang3.builder.ToStringStyle;
 
 /**
  * 订单产品对象 cy_order_product
@@ -48,29 +48,9 @@ public class OrderProduct extends BaseEntity {
     @ApiModelProperty(value = "配置")
     private String settle;
 
-    @Excel(name = "价格")
-    @ApiModelProperty(value = "价格")
-    private Double price;
-
-    @Excel(name = "单重")
-    @ApiModelProperty(value = "单重")
-    private Double unitWeight;
-
     @Excel(name = "数量")
     @ApiModelProperty(value = "数量")
     private Double count;
-
-    @Excel(name = "重量")
-    @ApiModelProperty(value = "重量")
-    private Double weight;
-
-    @Excel(name = "体积")
-    @ApiModelProperty(value = "体积")
-    private Double volume;
-
-    @Excel(name = "总价")
-    @ApiModelProperty(value = "总价")
-    private Double totalAmount;
 
     @Excel(name = "状态")
     @ApiModelProperty(value = "状态")
@@ -152,52 +132,12 @@ public class OrderProduct extends BaseEntity {
         return settle;
     }
 
-    public void setPrice(Double price) {
-        this.price = price;
-    }
-
-    public Double getPrice() {
-        return price;
-    }
-
-    public void setUnitWeight(Double unitWeight) {
-        this.unitWeight = unitWeight;
-    }
-
-    public Double getUnitWeight() {
-        return unitWeight;
-    }
-
     public void setCount(Double count) {
         this.count = count;
     }
 
     public Double getCount() {
         return count;
-    }
-
-    public void setWeight(Double weight) {
-        this.weight = weight;
-    }
-
-    public Double getWeight() {
-        return weight;
-    }
-
-    public void setVolume(Double volume) {
-        this.volume = volume;
-    }
-
-    public Double getVolume() {
-        return volume;
-    }
-
-    public void setTotalAmount(Double totalAmount) {
-        this.totalAmount = totalAmount;
-    }
-
-    public Double getTotalAmount() {
-        return totalAmount;
     }
 
     public void setStatus(String status) {
@@ -251,12 +191,7 @@ public class OrderProduct extends BaseEntity {
                 .append("productName", getProductName())
                 .append("name", getName())
                 .append("settle", getSettle())
-                .append("price", getPrice())
-                .append("unitWeight", getUnitWeight())
                 .append("count", getCount())
-                .append("weight", getWeight())
-                .append("volume", getVolume())
-                .append("totalAmount", getTotalAmount())
                 .append("status", getStatus())
                 .append("remark", getRemark())
                 .append("metadata", getMetadata())
