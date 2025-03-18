@@ -120,6 +120,11 @@
       <el-radio-button label="card">卡片视图</el-radio-button>
     </el-radio-group>
 
+
+    <el-row :gutter="10" class="mb8">
+      <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
+    </el-row>
+
     <!-- 表格视图 -->
     <el-table v-if="viewMode === 'table'" v-loading="loading" :data="shipping_orderList" @selection-change="handleSelectionChange"
               @row-click="onRowClick">
