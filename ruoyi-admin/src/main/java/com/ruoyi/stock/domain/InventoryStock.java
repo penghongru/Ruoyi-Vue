@@ -56,6 +56,12 @@ public class InventoryStock extends BaseEntity {
     @ApiModelProperty(value = "删除标记")
     private String delFlag;
 
+    @ApiModelProperty(value = "最小库存数量（查询用）")
+    private Long minStockQuantity;
+
+    @ApiModelProperty(value = "最大库存数量（查询用）")
+    private Long maxStockQuantity;
+
     public void setId(Long id) {
         this.id = id;
     }
@@ -133,6 +139,22 @@ public class InventoryStock extends BaseEntity {
 
     public String getDelFlag() {
         return delFlag;
+    }
+
+    public Long getMinStockQuantity() {
+        return minStockQuantity;
+    }
+
+    public void setMinStockQuantity(Long minStockQuantity) {
+        this.minStockQuantity = minStockQuantity;
+    }
+
+    public Long getMaxStockQuantity() {
+        return maxStockQuantity;
+    }
+
+    public void setMaxStockQuantity(Long maxStockQuantity) {
+        this.maxStockQuantity = maxStockQuantity;
     }
 
     @Override

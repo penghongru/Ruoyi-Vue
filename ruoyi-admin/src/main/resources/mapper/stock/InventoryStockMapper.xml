@@ -45,7 +45,7 @@
 
     <select id="selectInventoryStockList" parameterType="InventoryStock" resultMap="InventoryStockResult">
         <include refid="selectInventoryStockVo"/>
-        <where>
+        where del_flag = '0'
             <if test="code != null  and code != ''">and code = #{code}</if>
             <if test="productName != null  and productName != ''">and product_name like concat('%', #{productName},
                 '%')
@@ -53,16 +53,17 @@
             <if test="specName != null  and specName != ''">and spec_name like concat('%', #{specName}, '%')</if>
             <if test="productParams != null  and productParams != ''">and product_params = #{productParams}</if>
             <if test="stockQuantity != null ">and stock_quantity = #{stockQuantity}</if>
+            <if test="minStockQuantity != null">and stock_quantity &gt;= #{minStockQuantity}</if>
+            <if test="maxStockQuantity != null">and stock_quantity &lt;= #{maxStockQuantity}</if>
             <if test="status != null  and status != ''">and status = #{status}</if>
             <if test="delFlag == null or delFlag == ''">and del_flag = '0'</if>
             <if test="delFlag != null and delFlag != ''">and del_flag = #{defFlag}</if>
-        </where>
         order by update_time desc
     </select>
 
     <select id="selectInventoryStockById" parameterType="Long" resultMap="InventoryStockResult">
         <include refid="selectInventoryStockVo"/>
-        where id = #{id}
+        where id = #{id} and del_flag = '0'
     </select>
 
     <insert id="insertInventoryStock" parameterType="InventoryStock" useGeneratedKeys="true" keyProperty="id">
