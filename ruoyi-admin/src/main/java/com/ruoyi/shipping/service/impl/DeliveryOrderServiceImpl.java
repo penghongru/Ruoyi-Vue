@@ -541,7 +541,7 @@ public class DeliveryOrderServiceImpl extends BaseService<DeliveryOrderWrapper> 
      * @return 送货单编号
      */
     private String generateDeliveryCode() {
-        return "DL" + DateUtils.dateTimeNow() + Seq.getId("SEQ_DL");
+        return Seq.getId("DL");
     }
 
     /**
