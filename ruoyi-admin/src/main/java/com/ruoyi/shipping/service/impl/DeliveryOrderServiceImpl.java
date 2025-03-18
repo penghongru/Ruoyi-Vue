@@ -150,55 +150,11 @@ public class DeliveryOrderServiceImpl extends BaseService<DeliveryOrderWrapper> 
     @Transactional
     @Override
     public int updateDeliveryOrder(DeliveryOrderWrapper deliveryOrder) {
-        // 获取原始数据进行状态流转验证
-        DeliveryOrder oldDeliveryOrder = deliveryOrderMapper.selectDeliveryOrderById(deliveryOrder.getId());
-        if (oldDeliveryOrder != null && deliveryOrder.getStatus() != null
-                && !oldDeliveryOrder.getStatus().equals(deliveryOrder.getStatus())) {
-            // 验证状态流转是否合法
-            validateStatusTransition(oldDeliveryOrder.getStatus(), deliveryOrder.getStatus());
-        }
-
         this.deleteRel(deliveryOrder.getId());
         deliveryOrderMapper.deleteDeliveryOrderItemByOrderId(deliveryOrder.getId());
         insertDeliveryOrderItem(deliveryOrder);
-        deliveryOrder.setVersion(oldDeliveryOrder.getVersion() + 1);
+        deliveryOrder.setVersion(deliveryOrder.getVersion() + 1);
         return checkVersion(this.addRel(deliveryOrder, deliveryOrderMapper::updateDeliveryOrder));
-    }
-
-    /**
-     * 验证状态流转是否合法
-     *
-     * @param oldStatus 原状态
-     * @param newStatus 新状态
-     */
-    private void validateStatusTransition(String oldStatus, String newStatus) {
-        if (oldStatus == null || newStatus == null) {
-            return;
-        }
-
-        boolean isValid = false;
-
-        switch (oldStatus) {
-            case "待送货":
-                // 待送货状态只能流转到送货中
-                isValid = "送货中".equals(newStatus) || "待送货".equals(newStatus);
-                break;
-            case "送货中":
-                // 送货中状态只能流转到已送达
-                isValid = "已送达".equals(newStatus) || "送货中".equals(newStatus);
-                break;
-            case "已送达":
-                // 已送达状态不能再修改
-                isValid = "已送达".equals(newStatus);
-                break;
-            default:
-                isValid = true;
-                break;
-        }
-
-        if (!isValid) {
-            throw new ServiceException("送货单状态流转不合法，" + oldStatus + "状态不能直接变更为" + newStatus);
-        }
     }
 
     /**
@@ -210,14 +166,6 @@ public class DeliveryOrderServiceImpl extends BaseService<DeliveryOrderWrapper> 
     @Transactional
     @Override
     public int updateDeliveryOrderOrigin(DeliveryOrderWrapper deliveryOrder) {
-        // 获取原始数据进行状态流转验证
-        DeliveryOrder oldDeliveryOrder = deliveryOrderMapper.selectDeliveryOrderById(deliveryOrder.getId());
-        if (oldDeliveryOrder != null && deliveryOrder.getStatus() != null
-                && !oldDeliveryOrder.getStatus().equals(deliveryOrder.getStatus())) {
-            // 验证状态流转是否合法
-            validateStatusTransition(oldDeliveryOrder.getStatus(), deliveryOrder.getStatus());
-        }
-
         deliveryOrder.setVersion(deliveryOrder.getVersion() + 1);
         return checkVersion(deliveryOrderMapper.updateDeliveryOrder(deliveryOrder));
     }
@@ -548,16 +496,16 @@ public class DeliveryOrderServiceImpl extends BaseService<DeliveryOrderWrapper> 
      * 获取产品可用库存
      *
      * @param productName   产品名称
-     * @param productParams 产品参数
+     * @param specName 规格名称
      * @return 可用库存数量
      */
-    private int getAvailableStock(String productName, String productParams) {
+    private int getAvailableStock(String productName, String specName) {
         try {
             // 可以在这里添加日志
-            logger.info("查询产品[{}]规格[{}]的库存", productName, productParams);
+            logger.info("查询产品[{}]规格[{}]的库存", productName, specName);
             InventoryStock query = new InventoryStock();
             query.setProductName(productName);
-            query.setProductParams(productParams);
+            query.setSpecName(specName);
             Optional<InventoryStock> stockOpt = StreamUtil.of(inventoryStockService.selectInventoryStockList(query))
                     .findFirst();
             if (!stockOpt.isPresent()) {

@@ -802,7 +802,7 @@ export default {
       }).then(response => {
         console.log('创建送货单成功:', response);
         this.getList();
-        this.$modal.msgSuccess('送货单创建成功！出货单状态已更新为"已出货"，相关订单状态可能已更新为"送货中"。');
+        this.$modal.msgSuccess('送货单创建成功');
       }).catch((error) => {
         console.error('创建送货单失败:', error);
         this.$modal.msgError('创建送货单失败！请检查系统日志或联系管理员。');

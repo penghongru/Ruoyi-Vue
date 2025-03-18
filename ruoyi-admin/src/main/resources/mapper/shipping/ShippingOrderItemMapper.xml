@@ -8,6 +8,7 @@
         <result property="id" column="id"/>
         <result property="orderId" column="order_id"/>
         <result property="productName" column="product_name"/>
+        <result property="specName" column="spec_name"/>
         <result property="productParams" column="product_params"/>
         <result property="quantity" column="quantity"/>
         <result property="completedQuantity" column="completed_quantity"/>
@@ -25,9 +26,25 @@
     </resultMap>
 
     <sql id="selectShippingOrderItemVo">
-        select id, order_id, product_name, product_params, quantity, completed_quantity, weight, responsible_person,
-        remark, metadata, tenant_id, version, del_flag, create_by, create_time, update_by, update_time from
-        cy_shipping_order_item
+        select id,
+               order_id,
+               product_name,
+               spec_name,
+               product_params,
+               quantity,
+               completed_quantity,
+               weight,
+               responsible_person,
+               remark,
+               metadata,
+               tenant_id,
+               version,
+               del_flag,
+               create_by,
+               create_time,
+               update_by,
+               update_time
+        from cy_shipping_order_item
     </sql>
 
     <select id="selectShippingOrderItemList" parameterType="ShippingOrderItem" resultMap="ShippingOrderItemResult">
@@ -37,6 +54,7 @@
             <if test="productName != null  and productName != ''">and product_name like concat('%', #{productName},
                 '%')
             </if>
+            <if test="specName != null  and specName != ''">and spec_name like concat('%', #{specName}, '%')</if>
             <if test="productParams != null  and productParams != ''">and product_params = #{productParams}</if>
             <if test="quantity != null ">and quantity = #{quantity}</if>
             <if test="completedQuantity != null ">and completed_quantity = #{completedQuantity}</if>
@@ -60,6 +78,7 @@
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="orderId != null">order_id,</if>
             <if test="productName != null">product_name,</if>
+            <if test="specName != null">spec_name,</if>
             <if test="productParams != null">product_params,</if>
             <if test="quantity != null">quantity,</if>
             <if test="completedQuantity != null">completed_quantity,</if>
@@ -78,6 +97,7 @@
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="orderId != null">#{orderId},</if>
             <if test="productName != null">#{productName},</if>
+            <if test="specName != null">#{specName},</if>
             <if test="productParams != null">#{productParams},</if>
             <if test="quantity != null">#{quantity},</if>
             <if test="completedQuantity != null">#{completedQuantity},</if>
@@ -100,6 +120,7 @@
         <trim prefix="SET" suffixOverrides=",">
             <if test="orderId != null">order_id = #{orderId},</if>
             <if test="productName != null">product_name = #{productName},</if>
+            <if test="specName != null">spec_name = #{specName},</if>
             <if test="productParams != null">product_params = #{productParams},</if>
             <if test="quantity != null">quantity = #{quantity},</if>
             <if test="completedQuantity != null">completed_quantity = #{completedQuantity},</if>

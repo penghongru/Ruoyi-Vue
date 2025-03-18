@@ -94,3 +94,11 @@ export function delDelivery_orderReal(id) {
     method: 'delete'
   })
 }
+
+// 取消送货单
+export function cancelDeliveryOrder(id) {
+  return request({
+    url: '/shipping/delivery_order/cancel/' + id,
+    method: 'get'
+  })
+}

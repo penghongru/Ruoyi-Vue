@@ -8,6 +8,8 @@
         <result property="id" column="id"/>
         <result property="orderId" column="order_id"/>
         <result property="productName" column="product_name"/>
+        <result property="specName" column="spec_name"/>
+        <result property="productParams" column="product_params"/>
         <result property="quantity" column="quantity"/>
         <result property="remark" column="remark"/>
         <result property="metadata" column="metadata"/>
@@ -24,6 +26,8 @@
         select id,
                order_id,
                product_name,
+               spec_name,
+               product_params,
                quantity,
                remark,
                metadata,
@@ -44,6 +48,8 @@
             <if test="productName != null  and productName != ''">and product_name like concat('%', #{productName},
                 '%')
             </if>
+            <if test="specName != null  and specName != ''">and spec_name like concat('%', #{specName}, '%')</if>
+            <if test="productParams != null  and productParams != ''">and product_params = #{productParams}</if>
             <if test="quantity != null ">and quantity = #{quantity}</if>
             <if test="delFlag == null or delFlag == ''">and del_flag = '0'</if>
             <if test="delFlag != null and delFlag != ''">and del_flag = #{defFlag}</if>
@@ -61,6 +67,8 @@
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="orderId != null">order_id,</if>
             <if test="productName != null">product_name,</if>
+            <if test="specName != null">spec_name,</if>
+            <if test="productParams != null">product_params,</if>
             <if test="quantity != null">quantity,</if>
             <if test="remark != null">remark,</if>
             <if test="metadata != null">metadata,</if>
@@ -75,6 +83,8 @@
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="orderId != null">#{orderId},</if>
             <if test="productName != null">#{productName},</if>
+            <if test="specName != null">#{specName},</if>
+            <if test="productParams != null">#{productParams},</if>
             <if test="quantity != null">#{quantity},</if>
             <if test="remark != null">#{remark},</if>
             <if test="metadata != null">#{metadata},</if>
@@ -93,6 +103,8 @@
         <trim prefix="SET" suffixOverrides=",">
             <if test="orderId != null">order_id = #{orderId},</if>
             <if test="productName != null">product_name = #{productName},</if>
+            <if test="specName != null">spec_name = #{specName},</if>
+            <if test="productParams != null">product_params = #{productParams},</if>
             <if test="quantity != null">quantity = #{quantity},</if>
             <if test="remark != null">remark = #{remark},</if>
             <if test="metadata != null">metadata = #{metadata},</if>

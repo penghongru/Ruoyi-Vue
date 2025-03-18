@@ -201,6 +201,15 @@
             v-hasPermi="['shipping:delivery_order:remove']"
           >删除
           </el-button>
+          <el-button
+            v-if="scope.row.status === '待送货'"
+            size="mini"
+            type="text"
+            icon="el-icon-close"
+            @click="handleCancelDelivery(scope.row)"
+            v-hasPermi="['shipping:delivery_order:edit']"
+          >取消送货
+          </el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -264,6 +273,15 @@
                 icon="el-icon-delete"
                 @click.stop="handleDelete(item)"
                 v-hasPermi="['shipping:delivery_order:remove']">删除</el-button>
+              <el-button
+                v-if="item.status === '待送货'"
+                size="mini"
+                type="info"
+                plain
+                icon="el-icon-close"
+                @click.stop="handleCancelDelivery(item)"
+                v-hasPermi="['shipping:delivery_order:edit']">取消送货
+              </el-button>
             </div>
           </el-card>
         </el-col>
@@ -312,15 +330,6 @@
                                 value-format="yyyy-MM-dd"
                                 placeholder="请选择送货日期">
                 </el-date-picker>
-              </el-form-item>
-            </el-col>
-            <el-col :span="6">
-              <el-form-item label="状态" prop="status">
-                <el-select v-model="form.status" placeholder="请选择状态">
-                  <el-option label="待送货" value="待送货"></el-option>
-                  <el-option label="已送达" value="已送达"></el-option>
-                  <el-option label="已签收" value="已签收"></el-option>
-                </el-select>
               </el-form-item>
             </el-col>
           </el-row>
@@ -431,7 +440,8 @@ import {
   getDelivery_order,
   delDelivery_order,
   addDelivery_order,
-  updateDelivery_order
+  updateDelivery_order,
+  cancelDeliveryOrder
 } from "@/api/shipping/delivery_order";
 
 export default {
@@ -532,7 +542,7 @@ export default {
       listDelivery_order(this.queryParams).then(response => {
         this.delivery_orderList = response.rows;
         this.total = response.total;
-        
+
         // 使用后端返回的统计数据
         if (response.statistics) {
           this.statisticsData.totalCount = response.statistics.totalCount || 0;
@@ -546,7 +556,7 @@ export default {
           this.statisticsData.completedCount = 0;
           this.statisticsData.monthlyCount = 0;
         }
-        
+
         this.loading = false;
       });
     },
@@ -699,6 +709,19 @@ export default {
       this.download('shipping/delivery_order/export', {
         ...this.queryParams
       }, `delivery_order_${new Date().getTime()}.xlsx`)
+    },
+    /** 取消送货单按钮操作 */
+    handleCancelDelivery(row) {
+      const id = row.id;
+      this.$modal.confirm('确认要取消此送货单吗？此操作不可恢复！').then(function () {
+        // 调用取消送货单接口
+        return cancelDeliveryOrder(id);
+      }).then(() => {
+        this.getList();
+        this.$modal.msgSuccess("送货单已成功取消");
+      }).catch(() => {
+        // 用户取消操作或接口调用失败，不做任何处理
+      });
     },
     /** 获取状态对应的样式类型 */
     getStatusType(status) {
