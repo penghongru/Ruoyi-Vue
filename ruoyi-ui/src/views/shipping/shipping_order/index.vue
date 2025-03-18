@@ -383,15 +383,6 @@
                 </el-date-picker>
               </el-form-item>
             </el-col>
-            <el-col :span="6">
-              <el-form-item label="状态" prop="status">
-                <el-select v-model="form.status" placeholder="请选择状态">
-                  <el-option label="待出货" value="待出货" :disabled="isStatusDisabled('待出货')"></el-option>
-                  <el-option label="已出货" value="已出货" :disabled="isStatusDisabled('已出货')"></el-option>
-                  <el-option label="已取消" value="已取消" :disabled="isStatusDisabled('已取消')"></el-option>
-                </el-select>
-              </el-form-item>
-            </el-col>
           </el-row>
         </div>
 
@@ -452,16 +443,6 @@
           <div class="section-title">
             <i class="el-icon-s-grid"></i> 出货单明细信息
           </div>
-          <el-row :gutter="10" class="mb8">
-            <el-col :span="1.5">
-              <el-button type="primary" icon="el-icon-plus" size="mini" @click="openProductSelector">选择产品
-              </el-button>
-            </el-col>
-            <el-col :span="1.5">
-              <el-button type="danger" icon="el-icon-delete" size="mini" @click="handleDeleteShippingOrderItem">删除
-              </el-button>
-            </el-col>
-          </el-row>
           <el-table :data="shippingOrderItemList" :row-class-name="rowShippingOrderItemIndex"
                     @selection-change="handleShippingOrderItemSelectionChange" ref="shippingOrderItem"
                     border style="width: 100%; margin-bottom: 20px;" height="auto">
@@ -473,8 +454,8 @@
               <template slot-scope="scope">
                 <template v-if="scope.row.productParams">
                   <div class="spec-tags-container">
-                    <el-tag 
-                      v-for="(spec, index) in formatSpecParams(scope.row.productParams)" 
+                    <el-tag
+                      v-for="(spec, index) in formatSpecParams(scope.row.productParams)"
                       :key="index"
                       size="small"
                       effect="plain"
@@ -503,51 +484,6 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
-
-    <!-- 产品选择器对话框 -->
-    <el-dialog title="选择产品" :visible.sync="productSelectorVisible" width="70%" append-to-body>
-      <el-form :model="productQueryParams" ref="productQueryForm" size="small" :inline="true" label-width="68px">
-        <el-form-item label="产品名称" prop="productName">
-          <el-input v-model="productQueryParams.productName" placeholder="请输入产品名称" clearable @keyup.enter.native="handleProductQuery" />
-        </el-form-item>
-        <el-form-item label="产品类型" prop="productType">
-          <el-select v-model="productQueryParams.productType" placeholder="请选择产品类型" clearable>
-            <el-option label="全部" value="" />
-            <el-option label="类型1" value="类型1" />
-            <el-option label="类型2" value="类型2" />
-          </el-select>
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" icon="el-icon-search" size="mini" @click="handleProductQuery">搜索</el-button>
-          <el-button icon="el-icon-refresh" size="mini" @click="resetProductQuery">重置</el-button>
-        </el-form-item>
-      </el-form>
-
-      <el-table v-loading="productLoading" :data="productList" @selection-change="handleProductSelectionChange" ref="productTable">
-        <el-table-column type="selection" width="55" align="center" />
-        <el-table-column label="产品ID" align="center" prop="id" width="80" />
-        <el-table-column label="产品名称" align="center" prop="name" />
-        <el-table-column label="产品类型" align="center" prop="type" />
-        <el-table-column label="规格型号" align="center" prop="model">
-          <template slot-scope="scope">
-            <el-tag size="medium" effect="plain" type="info" v-if="scope.row.model">{{ scope.row.model }}</el-tag>
-            <span v-else>-</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="库存数量" align="center" prop="stock">
-          <template slot-scope="scope">
-            <el-tag :type="scope.row.stock > 0 ? 'success' : 'danger'">{{ scope.row.stock || 0 }}</el-tag>
-          </template>
-        </el-table-column>
-      </el-table>
-
-      <pagination v-show="productTotal > 0" :total="productTotal" :page.sync="productQueryParams.pageNum" :limit.sync="productQueryParams.pageSize" @pagination="getProductList" />
-
-      <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="confirmProductSelection">确 定</el-button>
-        <el-button @click="productSelectorVisible = false">取 消</el-button>
-      </div>
-    </el-dialog>
   </div>
 </template>
 
@@ -558,10 +494,11 @@ import {
   delShipping_order,
   addShipping_order,
   updateShipping_order,
-  createDeliveryOrderFromShippingOrder
+  createDeliveryOrderFromShippingOrder,
+  cancelShippingOrder
 } from "@/api/shipping/shipping_order";
 import { listProduct } from "@/api/doc/product";
-import { getInventoryByProductName, getInventoryByProductDetail } from "@/api/stock/inventory_stock";
+import {getInventoryByProductDetail} from "@/api/stock/inventory_stock";
 
 export default {
   name: "Shipping_order",
@@ -1120,14 +1057,14 @@ export default {
     handleCancelShipping(row) {
       const id = row.id;
       this.$modal.confirm('确认要取消此出货单吗？此操作不可恢复！').then(function() {
-        // 克隆对象，避免直接修改row
-        const updatedOrder = JSON.parse(JSON.stringify(row));
-        updatedOrder.status = '已取消';
-        return updateShipping_order(updatedOrder);
+        // 调用取消出货单接口
+        return cancelShippingOrder(id);
       }).then(() => {
         this.getList();
-        this.$modal.msgSuccess("出货单已取消");
-      }).catch(() => {});
+        this.$modal.msgSuccess("出货单已成功取消");
+      }).catch(() => {
+        // 用户取消操作或接口调用失败，不做任何处理
+      });
     },
     /** 格式化规格参数以标签方式显示 */
     formatSpecParams(paramsStr) {

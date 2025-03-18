@@ -102,3 +102,11 @@ export function createDeliveryOrderFromShippingOrder(id) {
     method: 'post'
   })
 }
+
+// 取消出货单
+export function cancelShippingOrder(id) {
+  return request({
+    url: '/shipping/shipping_order/cancel/' + id,
+    method: 'get'
+  })
+}
