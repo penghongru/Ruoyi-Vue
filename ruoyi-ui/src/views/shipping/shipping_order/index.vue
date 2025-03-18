@@ -590,6 +590,22 @@ export default {
   created() {
     this.getList();
   },
+  watch: {
+    // 监听产品数量变化，重新计算库存状态
+    'shippingOrderItemList': {
+      deep: true,
+      handler(val) {
+        // 当明细列表发生变化时，检查库存状态
+        if (val && val.length > 0) {
+          val.forEach(item => {
+            if (item.productName && (!item.availableStock && item.availableStock !== 0)) {
+              this.checkInventoryStatus(item);
+            }
+          });
+        }
+      }
+    }
+  },
   methods: {
     /** 查询出货单列表 */
     getList() {
@@ -700,7 +716,7 @@ export default {
       this.open = true;
       this.title = "添加出货单";
     },
-    /** 修改按钮操作 */
+    /** 查询出货单详细 */
     handleUpdate(row) {
       this.reset();
       const id = row.id || this.ids
@@ -709,6 +725,10 @@ export default {
         // 保存原始状态，用于后续状态转换判断
         this.form.originalStatus = response.data.status;
         this.shippingOrderItemList = response.data.shippingOrderItemList;
+        // 为每一行检查库存状态
+        this.shippingOrderItemList.forEach(item => {
+          this.checkInventoryStatus(item);
+        });
         this.open = true;
         this.title = "修改出货单";
       });
@@ -894,18 +914,21 @@ export default {
     checkInventoryStatus(row) {
       // 产品名称和规格是必须的
       if (row.productName) {
-        // 使用产品名称和规格名称查询
-        const specName = row.productParams || '';
 
         // 实际调用API查询库存
-        getInventoryByProductDetail(row.productName, specName).then(res => {
+        getInventoryByProductDetail(row.productName, row.specName).then(res => {
           if (res.code === 200 && res.data) {
-            row.availableStock = res.data.stockQuantity || 0;
+            // 使用Vue.set确保响应式更新
+            this.$set(row, 'availableStock', res.data.stockQuantity || 0);
           } else {
-            row.availableStock = 0;
+            this.$set(row, 'availableStock', 0);
           }
+          // 强制视图更新
+          this.$forceUpdate();
         }).catch(() => {
-          row.availableStock = 0;
+          this.$set(row, 'availableStock', 0);
+          // 强制视图更新
+          this.$forceUpdate();
         });
       }
     },
@@ -969,6 +992,8 @@ export default {
           // 如果已存在该产品，增加数量
           existItem.quantity = (parseInt(existItem.quantity) || 0) + 1;
           this.calculateItemTotals(existItem);
+          // 更新库存状态
+          this.checkInventoryStatus(existItem);
         } else {
           // 添加新的产品项
           const newItem = {
@@ -986,6 +1011,10 @@ export default {
 
           this.shippingOrderItemList.push(newItem);
           this.calculateItemTotals(newItem);
+          // 如果没有可用库存信息，则从产品库存中获取
+          if (!newItem.availableStock && newItem.availableStock !== 0) {
+            this.checkInventoryStatus(newItem);
+          }
         }
       });
 
