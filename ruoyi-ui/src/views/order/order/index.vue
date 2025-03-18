@@ -50,7 +50,7 @@
         <el-date-picker
           v-model="dateRangeOrderDate"
           style="width: 240px"
-          value-format="yyyy-MM-dd"
+                        value-format="yyyy-MM-dd"
           type="daterange"
           range-separator="-"
           start-placeholder="开始日期"
@@ -61,7 +61,7 @@
         <el-date-picker
           v-model="dateRangeDeliveryDate"
           style="width: 240px"
-          value-format="yyyy-MM-dd"
+                        value-format="yyyy-MM-dd"
           type="daterange"
           range-separator="-"
           start-placeholder="开始日期"
@@ -72,7 +72,7 @@
         <el-date-picker
           v-model="dateRangeInstallDate"
           style="width: 240px"
-          value-format="yyyy-MM-dd"
+                        value-format="yyyy-MM-dd"
           type="daterange"
           range-separator="-"
           start-placeholder="开始日期"
@@ -80,7 +80,11 @@
         ></el-date-picker>
       </el-form-item>
       <el-form-item label="出货方式" prop="deliveryMethod">
-        <el-select v-model="queryParams.deliveryMethod" placeholder="请选择出货方式" clearable>
+        <el-select
+          v-model="queryParams.deliveryMethod"
+          placeholder="请选择出货方式"
+          clearable
+        >
           <el-option
             v-for="dict in dict.type.cy_order_delivery_method"
             :key="dict.value"
@@ -114,6 +118,62 @@
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
       </el-form-item>
     </el-form>
+
+    <!-- 添加数据统计卡片 -->
+    <el-row :gutter="20" style="margin-bottom: 20px;">
+      <el-col :span="6">
+        <el-card shadow="hover" class="data-card">
+          <div class="data-card-item">
+            <div class="data-card-icon blue">
+              <i class="el-icon-s-order"></i>
+            </div>
+            <div class="data-card-info">
+              <div class="data-card-title">订单总数</div>
+              <div class="data-card-value">{{ statisticsData.totalCount }}</div>
+            </div>
+          </div>
+        </el-card>
+      </el-col>
+      <el-col :span="6">
+        <el-card shadow="hover" class="data-card">
+          <div class="data-card-item">
+            <div class="data-card-icon green">
+              <i class="el-icon-s-goods"></i>
+            </div>
+            <div class="data-card-info">
+              <div class="data-card-title">现货订单</div>
+              <div class="data-card-value">{{ statisticsData.spotOrderCount }}</div>
+            </div>
+          </div>
+        </el-card>
+      </el-col>
+      <el-col :span="6">
+        <el-card shadow="hover" class="data-card">
+          <div class="data-card-item">
+            <div class="data-card-icon orange">
+              <i class="el-icon-s-cooperation"></i>
+            </div>
+            <div class="data-card-info">
+              <div class="data-card-title">待出货</div>
+              <div class="data-card-value">{{ statisticsData.pendingCount }}</div>
+            </div>
+          </div>
+        </el-card>
+      </el-col>
+      <el-col :span="6">
+        <el-card shadow="hover" class="data-card">
+          <div class="data-card-item">
+            <div class="data-card-icon purple">
+              <i class="el-icon-money"></i>
+            </div>
+            <div class="data-card-info">
+              <div class="data-card-title">本月订单</div>
+              <div class="data-card-value">{{ statisticsData.monthlyCount }}</div>
+            </div>
+          </div>
+        </el-card>
+      </el-col>
+    </el-row>
 
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
@@ -162,172 +222,268 @@
         >删除
         </el-button>
       </el-col>
-      <el-col :span="1.5">
-        <el-button
-          type="warning"
-          plain
-          icon="el-icon-download"
-          size="mini"
-          @click="handleExport"
-          v-hasPermi="['order:order:export']"
-        >导出
-        </el-button>
-      </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="orderList" @selection-change="handleSelectionChange" @row-click="onRowClick"
-              border>
+    <!-- 添加视图切换按钮 -->
+    <el-radio-group v-model="viewMode" size="small" style="margin-bottom: 15px;">
+      <el-radio-button label="table">表格视图</el-radio-button>
+      <el-radio-button label="card">卡片视图</el-radio-button>
+    </el-radio-group>
+
+    <!-- 表格视图 -->
+    <el-table
+      v-if="viewMode === 'table'"
+      v-loading="loading"
+      :data="orderList"
+      @selection-change="handleSelectionChange"
+      @row-click="onRowClick"
+      border
+      style="width: 100%">
       <el-table-column type="selection" width="55" align="center"/>
-      <el-table-column label="订单类型" align="center" prop="type">
+      <el-table-column label="订单类型" align="center" prop="type" width="90">
         <template slot-scope="scope">
-          <dict-tag :options="dict.type.cy_order_type" :value="scope.row.type"/>
+          <el-tag :type="scope.row.type === '现货订单' ? 'success' : 'primary'" effect="dark">
+            {{ scope.row.type }}
+          </el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="订单号" align="center" prop="code" width="180"/>
-      <el-table-column label="客户信息" align="center" prop="" width="350">
+      <el-table-column label="订单号" align="center" prop="code" width="180">
+        <template slot-scope="scope">
+          <span class="order-code">{{ scope.row.code }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="客户信息" align="center" prop="" width="300">
         <template slot-scope="scope">
           <el-row :gutter="20">
-            <el-col :span="24" style="margin-bottom: 3px;display: flex;">
-              <div style="display: flex; justify-content: space-between; text-align: center">
-                <span style="text-align: right; flex: 1">客户:</span>
-                <span style="margin-left: 10px">{{ scope.row.customerName }}</span>
+            <el-col :span="24" style="margin-bottom: 3px;display: flex;justify-content: center;">
+              <div style="display: flex; justify-content: center; text-align: center">
+                <span style="text-align: right"><i class="el-icon-user"></i> 客户:</span>
+                <span style="margin-left: 10px; font-weight: bold;">{{ scope.row.customerName }}</span>
               </div>
             </el-col>
-            <el-col :span="24" style="margin-bottom: 3px;display: flex">
-              <div style="display: flex; justify-content: space-between;">
-                <span style="text-align: right; flex: 1">电话:</span>
+            <el-col :span="24" style="margin-bottom: 3px;display: flex;justify-content: center;">
+              <div style="display: flex; justify-content: center;">
+                <span style="text-align: right"><i class="el-icon-phone"></i> 电话:</span>
                 <span style="margin-left: 10px">{{ scope.row.phone }}</span>
               </div>
             </el-col>
-            <el-col :span="24" style="margin-bottom: 3px;display: flex">
-              <div style="display: flex; justify-content: space-between;">
-                <span style="text-align: right; flex: 1">地址:</span>
+            <el-col :span="24" style="margin-bottom: 3px;display: flex;justify-content: center;">
+              <div style="display: flex; justify-content: center;">
+                <span style="text-align: right"><i class="el-icon-location"></i> 地址:</span>
                 <span style="margin-left: 10px">{{ scope.row.address }}</span>
               </div>
             </el-col>
           </el-row>
         </template>
       </el-table-column>
-      <el-table-column label="人员信息" align="center" prop="" width="150">
+      <el-table-column label="人员信息" align="center" prop="" width="160">
         <template slot-scope="scope">
           <el-row :gutter="20">
-            <el-col :span="24" style="margin-bottom: 3px;display: flex;">
-              <div style="display: flex; justify-content: space-between; text-align: center">
-                <span style="text-align: right; flex: 1">业务员:</span>
-                <span style="margin-left: 10px">{{ scope.row.businessName }}</span>
+            <el-col :span="24" style="margin-bottom: 3px;display: flex;justify-content: center;">
+              <div style="display: flex; justify-content: center; text-align: center; width: 100%">
+                <span style="text-align: right; white-space: nowrap;"><i class="el-icon-service"></i> 业务员:</span>
+                <span style="margin-left: 10px; white-space: nowrap;">{{ scope.row.businessName }}</span>
               </div>
             </el-col>
-            <el-col :span="24" style="margin-bottom: 3px;display: flex">
-              <div style="display: flex; justify-content: space-between;">
-                <span style="text-align: right; flex: 1">下单人:</span>
-                <span style="margin-left: 10px">{{ scope.row.orderPeople }}</span>
+            <el-col :span="24" style="margin-bottom: 3px;display: flex;justify-content: center;">
+              <div style="display: flex; justify-content: center; width: 100%">
+                <span style="text-align: right; white-space: nowrap;"><i class="el-icon-s-custom"></i> 下单人:</span>
+                <span style="margin-left: 10px; white-space: nowrap;">{{ scope.row.orderPeople }}</span>
               </div>
             </el-col>
           </el-row>
         </template>
       </el-table-column>
-      <el-table-column label="日期" align="center" prop="orderDate" width="180">
+      <el-table-column label="日期" align="center" prop="orderDate" min-width="60">
         <template slot-scope="scope">
           <el-row :gutter="20">
-            <el-col :span="24" style="margin-bottom: 3px;display: flex">
-              <span>下单日期:  <span>{{ parseTime(scope.row.orderDate, '{y}-{m}-{d}') }}</span></span>
+            <el-col :span="24" style="margin-bottom: 3px;display: flex;justify-content: center; white-space: nowrap;">
+              <span><i class="el-icon-date"></i> 下单日期: <span class="date-value">{{ parseTime(scope.row.orderDate, '{y}-{m}-{d}') }}</span></span>
             </el-col>
-            <el-col :span="24" style="margin-bottom: 3px;display: flex">
-              <span>出货日期:  <span>{{ parseTime(scope.row.deliveryDate, '{y}-{m}-{d}') }}</span></span>
+            <el-col :span="24" style="margin-bottom: 3px;display: flex;justify-content: center; white-space: nowrap;">
+              <span><i class="el-icon-truck"></i> 出货日期: <span class="date-value">{{ parseTime(scope.row.deliveryDate, '{y}-{m}-{d}') }}</span></span>
             </el-col>
-            <el-col :span="24" style="display: flex">
-              <span>安装日期:  <span>{{ parseTime(scope.row.installDate, '{y}-{m}-{d}') }}</span></span>
+            <el-col :span="24" style="display: flex;justify-content: center; white-space: nowrap;">
+              <span><i class="el-icon-s-cooperation"></i> 安装日期: <span class="date-value">{{ parseTime(scope.row.installDate, '{y}-{m}-{d}') }}</span></span>
             </el-col>
           </el-row>
         </template>
       </el-table-column>
-      <el-table-column label="订单数据" align="center" prop="" width="150">
+      <el-table-column label="订单数据" align="center" prop="" min-width="180">
         <template slot-scope="scope">
           <el-row :gutter="20">
-            <el-col :span="24" style="margin-bottom: 3px;display: flex">
-              <div style="display: flex; justify-content: space-between; align-items: center">
-                <span style="text-align: right; flex: 1">合同总价:</span>
-                <span style="margin-left: 10px">{{ scope.row.totalAmount }}</span>
+            <el-col :span="24" style="margin-bottom: 3px;display: flex;justify-content: center;">
+              <div style="display: flex; justify-content: center; align-items: center; width: 100%">
+                <span style="text-align: right; white-space: nowrap;"><i class="el-icon-money"></i> 合同总价:</span>
+                <span style="margin-left: 10px; color: #F56C6C; font-weight: bold; white-space: nowrap;">{{ formatMoney(scope.row.totalAmount) }}</span>
               </div>
             </el-col>
-            <el-col :span="24" style="margin-bottom: 3px;display: flex">
-              <div style="display: flex; justify-content: space-between; align-items: center">
-                <span style="text-align: right; flex: 1">总重量:</span>
-                <span style="margin-left: 10px">{{ scope.row.weight }}</span>
+            <el-col :span="24" style="margin-bottom: 3px;display: flex;justify-content: center;">
+              <div style="display: flex; justify-content: center; align-items: center; width: 100%">
+                <span style="text-align: right; white-space: nowrap;"><i class="el-icon-heavy-rain"></i> 总重量:</span>
+                <span style="margin-left: 10px; white-space: nowrap;">{{ scope.row.weight }} kg</span>
               </div>
             </el-col>
-            <el-col :span="24" style="margin-bottom: 3px;display: flex">
-              <div style="display: flex; justify-content: space-between; align-items: center">
-                <span style="text-align: right; flex: 1">体积:</span>
-                <span style="margin-left: 10px">{{ scope.row.volume }}</span>
+            <el-col :span="24" style="margin-bottom: 3px;display: flex;justify-content: center;">
+              <div style="display: flex; justify-content: center; align-items: center; width: 100%">
+                <span style="text-align: right; white-space: nowrap;"><i class="el-icon-box"></i> 体积:</span>
+                <span style="margin-left: 10px; white-space: nowrap;">{{ scope.row.volume }} m³</span>
               </div>
             </el-col>
-            <el-col :span="24" style="margin-bottom: 3px;display: flex">
-              <div style="display: flex; justify-content: space-between; align-items: center">
-                <span style="text-align: right; flex: 1">利润:</span>
-                <span style="margin-left: 10px">{{ scope.row.profit }}</span>
+            <el-col :span="24" style="margin-bottom: 3px;display: flex;justify-content: center;">
+              <div style="display: flex; justify-content: center; align-items: center; width: 100%">
+                <span style="text-align: right; white-space: nowrap;"><i class="el-icon-coin"></i> 利润:</span>
+                <span style="margin-left: 10px; color: #67C23A; font-weight: bold; white-space: nowrap;">{{ formatMoney(scope.row.profit) }}</span>
               </div>
             </el-col>
           </el-row>
         </template>
       </el-table-column>
-      <el-table-column label="付款凭证" align="center" prop="paymentCertificate"/>
-      <el-table-column label="出货方式" align="center" prop="deliveryMethod">
+      <el-table-column label="出货信息" align="center" width="260">
         <template slot-scope="scope">
-          <dict-tag :options="dict.type.cy_order_delivery_method" :value="scope.row.deliveryMethod"/>
+          <el-row :gutter="20">
+            <el-col :span="24" style="margin-bottom: 3px;display: flex;justify-content: center;">
+              <div style="display: flex; justify-content: center; text-align: center; width: 100%">
+                <span style="text-align: right; white-space: nowrap;"><i class="el-icon-s-promotion"></i> 出货方式:</span>
+                <span style="margin-left: 10px; white-space: nowrap;">
+                  <dict-tag :options="dict.type.cy_order_delivery_method" :value="scope.row.deliveryMethod"/>
+                </span>
+              </div>
+            </el-col>
+            <el-col :span="24" style="margin-bottom: 3px;display: flex;justify-content: center;">
+              <div style="display: flex; justify-content: center; text-align: center; width: 100%">
+                <span style="text-align: right; white-space: nowrap;"><i class="el-icon-s-grid"></i> 货架类型:</span>
+                <span style="margin-left: 10px; white-space: nowrap;">
+                  <dict-tag :options="dict.type.cy_shelves_type" :value="scope.row.shelvesType"/>
+                </span>
+              </div>
+            </el-col>
+          </el-row>
         </template>
       </el-table-column>
-      <el-table-column label="货架类型" align="center" prop="shelvesType">
+      <el-table-column label="订单状态" align="center" width="90">
         <template slot-scope="scope">
-          <dict-tag :options="dict.type.cy_shelves_type" :value="scope.row.shelvesType"/>
+          <div>
+            <el-tag
+              :type="getStatusType(scope.row.status)"
+              effect="dark"
+            >{{ scope.row.status }}</el-tag>
+          </div>
         </template>
       </el-table-column>
-      <el-table-column label="订单状态" align="center" prop="status">
+      <el-table-column label="付款状态" align="center" width="100">
         <template slot-scope="scope">
-          <dict-tag :options="dict.type.cy_order_staus" :value="scope.row.status"/>
+          <div>
+            <el-tag v-if="scope.row.paymentCertificate" type="success" size="small">
+              <i class="el-icon-check"></i> 已付款
+            </el-tag>
+            <el-tag v-else type="danger" size="small">
+              <i class="el-icon-close"></i> 待付款
+            </el-tag>
+          </div>
         </template>
       </el-table-column>
-      <el-table-column label="备注" align="center" prop="remark"/>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" fixed="right" width="230">
         <template slot-scope="scope">
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-edit"
-            @click="handleUpdate(scope.row)"
-            v-hasPermi="['order:order:edit']"
-          >修改
-          </el-button>
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-delete"
-            @click="handleDelete(scope.row)"
-            v-hasPermi="['order:order:remove']"
-          >删除
-          </el-button>
-          <el-button
-            v-if="scope.row.type === '现货订单' && scope.row.status === '制单中'"
-            size="mini"
-            type="text"
-            icon="el-icon-s-promotion"
-            @click="createShippingOrder(scope.row)"
-            v-hasPermi="['shipping:shipping_order:add']"
-          >创建出货单
-          </el-button>
+          <el-dropdown trigger="click" @command="(command) => handleCommand(command, scope.row)">
+            <el-button size="medium" type="primary" icon="el-icon-more">操作</el-button>
+            <el-dropdown-menu slot="dropdown">
+              <el-dropdown-item command="update" icon="el-icon-edit">修改</el-dropdown-item>
+              <el-dropdown-item command="delete" icon="el-icon-delete">删除</el-dropdown-item>
+              <el-dropdown-item command="createShippingOrder" v-if="scope.row.type === '现货订单' && scope.row.status !== '已出货'" icon="el-icon-truck">创建出货单</el-dropdown-item>
+            </el-dropdown-menu>
+          </el-dropdown>
         </template>
       </el-table-column>
     </el-table>
 
-    <el-row :gutter="20" v-if="multipleSelect">
-      <el-col :span="1.5" :offset="22" style="margin-top: 20px">
-        <el-button type="primary" @click="onMultipleSelectSure">确定</el-button>
+    <!-- 卡片视图 -->
+    <div v-if="viewMode === 'card'">
+      <el-row :gutter="20">
+        <el-col :span="8" v-for="(item, index) in orderList" :key="index" style="margin-bottom: 20px;">
+          <el-card shadow="hover" class="order-card" @click.native="onRowClick(item)">
+            <div slot="header" class="clearfix">
+              <span class="order-card-code">{{ item.code }}</span>
+              <el-tag :type="getStatusType(item.status)" effect="dark" class="order-card-status">{{ item.status }}</el-tag>
+            </div>
+            <div class="order-card-body">
+              <div class="order-card-section">
+                <div class="section-title">
+                  <i class="el-icon-user"></i> 客户信息
+                </div>
+                <div class="info-item">
+                  <span class="label">客户名称:</span>
+                  <span class="value">{{ item.customerName }}</span>
+                </div>
+                <div class="info-item">
+                  <span class="label">联系电话:</span>
+                  <span class="value">{{ item.phone }}</span>
+                </div>
+                <div class="info-item">
+                  <span class="label">地址:</span>
+                  <span class="value address-value">{{ item.address }}</span>
+                </div>
+              </div>
+
+              <div class="order-card-section">
+                <div class="section-title">
+                  <i class="el-icon-date"></i> 日期信息
+                </div>
+                <div class="info-item">
+                  <span class="label">下单日期:</span>
+                  <span class="value">{{ parseTime(item.orderDate, '{y}-{m}-{d}') }}</span>
+                </div>
+                <div class="info-item">
+                  <span class="label">出货日期:</span>
+                  <span class="value">{{ parseTime(item.deliveryDate, '{y}-{m}-{d}') }}</span>
+                </div>
+              </div>
+
+              <div class="order-card-section">
+                <div class="section-title">
+                  <i class="el-icon-money"></i> 订单数据
+                </div>
+                <div class="info-item">
+                  <span class="label">合同总价:</span>
+                  <span class="value price-value">{{ formatMoney(item.totalAmount) }}</span>
+                </div>
+                <div class="info-item">
+                  <span class="label">利润:</span>
+                  <span class="value profit-value">{{ formatMoney(item.profit) }}</span>
+                </div>
+                <div class="info-item">
+                  <span class="label">重量/体积:</span>
+                  <span class="value">{{ item.weight }} kg / {{ item.volume }} m³</span>
+                </div>
+                <div class="info-item">
+                  <span class="label">类型:</span>
+                  <span class="value">
+                    <el-tag size="small" :type="item.type === '现货订单' ? 'success' : 'primary'">{{ item.type }}</el-tag>
+                  </span>
+                </div>
+              </div>
+            </div>
+            <div class="order-card-footer">
+              <el-button size="mini" type="text" icon="el-icon-edit" @click.stop="handleUpdate(item)">修改</el-button>
+              <el-button size="mini" type="text" icon="el-icon-delete" @click.stop="handleDelete(item)">删除</el-button>
+              <el-dropdown trigger="click" @command="(command) => handleCommand(command, item)">
+                <el-button size="mini" type="text">
+                  更多<i class="el-icon-arrow-down el-icon--right"></i>
+                </el-button>
+                <el-dropdown-menu slot="dropdown">
+                  <el-dropdown-item command="createShippingOrder" v-if="item.type === '现货订单' && item.status !== '已出货'" icon="el-icon-truck">创建出货单</el-dropdown-item>
+                  <el-dropdown-item command="print" icon="el-icon-printer">打印订单</el-dropdown-item>
+                  <el-dropdown-item command="viewDetail" icon="el-icon-view">查看详情</el-dropdown-item>
+                </el-dropdown-menu>
+              </el-dropdown>
+            </div>
+          </el-card>
       </el-col>
     </el-row>
+    </div>
 
     <pagination
-      v-if="!multipleSelect"
       v-show="total>0"
       :total="total"
       :page.sync="queryParams.pageNum"
@@ -341,11 +497,11 @@
         <el-col :span="24" style="display: flex;justify-content: center">
           <el-radio-group v-model="form.type">
             <el-radio-button v-for="dict in dict.type.cy_order_type" :label="dict.label" :key="dict.label"/>
-          </el-radio-group>
-        </el-col>
+              </el-radio-group>
+          </el-col>
         <el-col :span="24">
           <el-divider>基础信息</el-divider>
-        </el-col>
+          </el-col>
         <el-row :gutter="20">
           <el-col :span="6">
             <el-form-item label="客户" prop="customerName">
@@ -567,8 +723,8 @@
                       <template slot="append">元</template>
                     </el-input>
                   </el-form-item>
-                </el-col>
-                <el-col :span="24">
+          </el-col>
+          <el-col :span="24">
                   <el-divider>规格参数</el-divider>
                 </el-col>
                 <el-form label-width="120">
@@ -705,6 +861,13 @@ export default {
         delFlag: [
           {required: true, message: "删除标记: 0-正常;2-删除不能为空", trigger: "blur"}
         ],
+      },
+      viewMode: 'table',
+      statisticsData: {
+        totalCount: 0,
+        spotOrderCount: 0,
+        pendingCount: 0,
+        monthlyCount: 0
       }
     };
   },
@@ -761,6 +924,14 @@ export default {
         this.orderList = response.rows;
         this.total = response.total;
         this.loading = false;
+        this.statisticsData.totalCount = response.total;
+        this.statisticsData.spotOrderCount = response.rows.filter(item => item.type === '现货订单').length;
+        this.statisticsData.pendingCount = response.rows.filter(item => item.status === '制单中').length;
+        this.statisticsData.monthlyCount = response.rows.filter(item => {
+          const orderDate = new Date(item.orderDate);
+          const currentDate = new Date();
+          return orderDate.getMonth() === currentDate.getMonth() && orderDate.getFullYear() === currentDate.getFullYear();
+        }).length;
       });
     },
     // 取消按钮
@@ -968,6 +1139,168 @@ export default {
       }).catch(() => {
       });
     },
+    getStatusType(status) {
+      const statusTypeMap = {
+        '制单中': 'info',
+        '核价中': 'info',
+        '设计中': 'primary',
+        '生产中': 'warning',
+        '出货中': 'warning',
+        '送货中': 'warning',
+        '已完成': 'success',
+        '已取消': 'danger'
+      };
+      return statusTypeMap[status] || 'info';
+    },
+    handlePrint() {
+      // 实现打印订单的逻辑
+    },
+    handleCommand(command, row) {
+      if (command === 'createShippingOrder') {
+        this.createShippingOrder(row);
+      } else if (command === 'print') {
+        this.handlePrint();
+      } else if (command === 'viewDetail') {
+        // 实现查看详情的逻辑
+      } else if (command === 'update') {
+        this.handleUpdate(row);
+      } else if (command === 'delete') {
+        this.handleDelete(row);
+      }
+    },
+    // 格式化金额显示
+    formatMoney(value) {
+      if (!value && value !== 0) return '-';
+      return value.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    },
   }
 };
 </script>
+
+<style scoped>
+.data-card {
+  height: 120px;
+}
+.data-card-item {
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+.data-card-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  margin-right: 15px;
+}
+.data-card-icon i {
+  font-size: 30px;
+  color: #fff;
+}
+.data-card-icon.blue {
+  background-color: #409EFF;
+}
+.data-card-icon.green {
+  background-color: #67C23A;
+}
+.data-card-icon.orange {
+  background-color: #E6A23C;
+}
+.data-card-icon.purple {
+  background-color: #909399;
+}
+.data-card-info {
+  flex: 1;
+}
+.data-card-title {
+  font-size: 14px;
+  color: #606266;
+  margin-bottom: 10px;
+}
+.data-card-value {
+  font-size: 24px;
+  font-weight: bold;
+  color: #303133;
+}
+
+/* 订单表格样式 */
+.order-code {
+  font-weight: bold;
+  color: #409EFF;
+}
+.date-value {
+  color: #606266;
+}
+.price-value {
+  color: #F56C6C;
+  font-weight: bold;
+}
+.profit-value {
+  color: #67C23A;
+  font-weight: bold;
+}
+
+/* 订单卡片样式 */
+.order-card {
+  cursor: pointer;
+  transition: all 0.3s;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.order-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+}
+.order-card-code {
+  font-weight: bold;
+  font-size: 16px;
+  color: #409EFF;
+}
+.order-card-status {
+  float: right;
+}
+.order-card-body {
+  flex: 1;
+  margin-bottom: 15px;
+}
+.order-card-section {
+  margin-bottom: 15px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed #EBEEF5;
+}
+.order-card-section:last-child {
+  border-bottom: none;
+}
+.section-title {
+  font-weight: bold;
+  color: #606266;
+  margin-bottom: 10px;
+  font-size: 14px;
+}
+.info-item {
+  margin-bottom: 5px;
+  display: flex;
+  font-size: 13px;
+}
+.info-item .label {
+  width: 80px;
+  color: #909399;
+}
+.info-item .value {
+  flex: 1;
+  color: #606266;
+}
+.address-value {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.order-card-footer {
+  text-align: right;
+  border-top: 1px solid #EBEEF5;
+  padding-top: 10px;
+}
+</style>
