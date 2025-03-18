@@ -349,6 +349,7 @@ public class ShippingOrderServiceImpl extends BaseService<ShippingOrderWrapper> 
         for (OrderProduct orderProduct : orderProductList) {
             ShippingOrderItem item = new ShippingOrderItem();
             item.setProductName(orderProduct.getProductName());
+            item.setSpecName(orderProduct.getName());
             item.setProductParams(orderProduct.getSettle());
             item.setQuantity(orderProduct.getCount().longValue());
             item.setCompletedQuantity(0L); // 初始完成数量为0

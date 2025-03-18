@@ -436,20 +436,37 @@
           </el-row>
           <el-table :data="shippingOrderItemList" :row-class-name="rowShippingOrderItemIndex"
                     @selection-change="handleShippingOrderItemSelectionChange" ref="shippingOrderItem"
-                    show-summary :summary-method="getSummaries" border>
-            <el-table-column type="selection" width="50" align="center"/>
+                    border style="width: 100%; margin-bottom: 20px;" height="auto">
+            <el-table-column type="selection" width="40" align="center"/>
             <el-table-column label="序号" align="center" prop="index" width="50"/>
-            <el-table-column label="产品名称" prop="productName" width="180">
+            <el-table-column label="产品名称" prop="productName" min-width="180">
               <template slot-scope="scope">
                 <el-input v-model="scope.row.productName" placeholder="请输入产品名称" size="small"/>
               </template>
             </el-table-column>
-            <el-table-column label="规格信息" prop="productParams" width="150">
+            <el-table-column label="规格名称" prop="specName"/>
+            <el-table-column label="规格信息" prop="productParams" min-width="220">
               <template slot-scope="scope">
-                <el-input v-model="scope.row.productParams" placeholder="请输入规格信息" size="small"/>
+                <template v-if="scope.row.productParams">
+                  <div class="spec-tags-container">
+                    <el-tag
+                      v-for="(spec, index) in formatSpecParams(scope.row.productParams)"
+                      :key="index"
+                      size="small"
+                      effect="plain"
+                      class="spec-tag"
+                      type="info">
+                      {{ spec }}
+                    </el-tag>
+                    <el-button type="text" size="mini" icon="el-icon-edit" @click="editProductParams(scope.row)"
+                               circle></el-button>
+                  </div>
+                  <el-input v-model="scope.row.productParams" type="hidden"/>
+                </template>
+                <el-input v-else v-model="scope.row.productParams" placeholder="请输入规格信息" size="small"/>
               </template>
             </el-table-column>
-            <el-table-column label="产品数量" prop="quantity" width="150">
+            <el-table-column label="产品数量" prop="quantity" min-width="100">
               <template slot-scope="scope">
                 <el-input-number
                   v-model="scope.row.quantity"
@@ -462,20 +479,7 @@
                   @change="calculateItemTotals(scope.row)"/>
               </template>
             </el-table-column>
-            <el-table-column label="成品量" prop="completedQuantity" width="150">
-              <template slot-scope="scope">
-                <el-input-number
-                  v-model="scope.row.completedQuantity"
-                  placeholder="请输入成品量"
-                  :min="0"
-                  :precision="0"
-                  size="small"
-                  controls-position="right"
-                  style="width: 100%;"
-                  @change="calculateItemTotals(scope.row)"/>
-              </template>
-            </el-table-column>
-            <el-table-column label="重量" prop="weight" width="150">
+            <el-table-column label="重量" prop="weight" min-width="100">
               <template slot-scope="scope">
                 <el-input-number
                   v-model="scope.row.weight"
@@ -488,12 +492,12 @@
                   @change="calculateItemTotals(scope.row)"/>
               </template>
             </el-table-column>
-            <el-table-column label="负责人" prop="responsiblePerson" width="150">
+            <el-table-column label="负责人" prop="responsiblePerson" min-width="120">
               <template slot-scope="scope">
                 <el-input v-model="scope.row.responsiblePerson" placeholder="请输入负责人" size="small"/>
               </template>
             </el-table-column>
-            <el-table-column label="库存状态" align="center" width="100">
+            <el-table-column label="库存状态" align="center" min-width="90">
               <template slot-scope="scope">
                 <el-tag :type="getInventoryStatus(scope.row)" size="small">{{ getInventoryStatusText(scope.row) }}</el-tag>
               </template>
@@ -549,6 +553,19 @@
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="confirmProductSelection">确 定</el-button>
         <el-button @click="productSelectorVisible = false">取 消</el-button>
+      </div>
+    </el-dialog>
+
+    <!-- 规格参数编辑对话框 -->
+    <el-dialog title="编辑规格参数" :visible.sync="paramEditVisible" width="70%" append-to-body>
+      <el-form :model="currentEditItem" :rules="rules" label-width="100px">
+        <el-form-item label="规格参数" prop="productParams">
+          <el-input v-model="editParamsValue" placeholder="请输入新的规格参数"/>
+        </el-form-item>
+      </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button type="primary" @click="saveProductParams">保存</el-button>
+        <el-button @click="cancelEditParams">取消</el-button>
       </div>
     </el-dialog>
   </div>
@@ -650,7 +667,11 @@ export default {
         pageSize: 10,
         productName: "",
         productType: ""
-      }
+      },
+      // 规格参数编辑对话框
+      paramEditVisible: false,
+      currentEditItem: null,
+      editParamsValue: '',
     };
   },
   created() {
@@ -913,36 +934,6 @@ export default {
       };
       return statusMap[status] || '';
     },
-    /** 计算表格汇总行 */
-    getSummaries(param) {
-      const { columns, data } = param;
-      const sums = [];
-      columns.forEach((column, index) => {
-        if (index === 0) {
-          sums[index] = '总计';
-          return;
-        }
-        if (column.property === 'quantity') {
-          const values = data.map(item => Number(item.quantity) || 0);
-          sums[index] = values.reduce((prev, curr) => {
-            return prev + curr;
-          }, 0);
-        } else if (column.property === 'weight') {
-          const values = data.map(item => Number(item.weight) || 0);
-          sums[index] = values.reduce((prev, curr) => {
-            return prev + curr;
-          }, 0).toFixed(2);
-        } else if (column.property === 'completedQuantity') {
-          const values = data.map(item => Number(item.completedQuantity) || 0);
-          sums[index] = values.reduce((prev, curr) => {
-            return prev + curr;
-          }, 0);
-        } else {
-          sums[index] = '';
-        }
-      });
-      return sums;
-    },
     /** 计算行项目的总计值 */
     calculateItemTotals(row) {
       // 确保数值有效
@@ -950,8 +941,8 @@ export default {
       row.completedQuantity = Number(row.completedQuantity) || 0;
       row.weight = Number(row.weight) || 0;
 
-      // 触发汇总计算
-      this.$forceUpdate();
+      // 已不需要触发汇总计算
+      // this.$forceUpdate();
     },
 
     /** 获取库存状态类型 */
@@ -1155,6 +1146,47 @@ export default {
         this.$modal.msgSuccess("出货单已取消");
       }).catch(() => {});
     },
+    /** 格式化规格参数以标签方式显示 */
+    formatSpecParams(paramsStr) {
+      if (!paramsStr) return [];
+
+      // 尝试解析JSON格式的规格参数
+      try {
+        const paramsObj = JSON.parse(paramsStr);
+        if (typeof paramsObj === 'object' && paramsObj !== null) {
+          // 如果是对象，将每个键值对转为标签
+          return Object.entries(paramsObj).map(([key, value]) => `${key}: ${value}`);
+        }
+      } catch (e) {
+        // 如果解析失败，按照分隔符拆分
+        // 假设规格参数用逗号、分号或换行符分隔
+        return paramsStr.split(/[,;\n]+/).filter(item => item.trim());
+      }
+
+      // 如果不是JSON也没有分隔符，则整体作为一个标签
+      return [paramsStr];
+    },
+    /** 编辑产品规格参数 */
+    editProductParams(row) {
+      this.currentEditItem = row;
+      this.editParamsValue = row.productParams || '';
+      this.paramEditVisible = true;
+    },
+
+    /** 保存规格参数 */
+    saveProductParams() {
+      if (this.currentEditItem) {
+        this.currentEditItem.productParams = this.editParamsValue;
+        this.paramEditVisible = false;
+        this.currentEditItem = null;
+      }
+    },
+
+    /** 取消编辑规格参数 */
+    cancelEditParams() {
+      this.paramEditVisible = false;
+      this.currentEditItem = null;
+    },
   }
 };
 </script>
@@ -1245,22 +1277,32 @@ export default {
 
 /* 表单分组样式 */
 .form-section {
-  margin-bottom: 25px;
-  background-color: #f9f9f9;
+  margin-bottom: 20px;
   padding: 15px;
+  border: 1px solid #ebeef5;
   border-radius: 5px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.05);
 }
 .section-title {
   font-size: 16px;
   font-weight: bold;
   margin-bottom: 15px;
   padding-bottom: 10px;
-  border-bottom: 1px solid #dcdfe6;
-  color: #409EFF;
+  border-bottom: 1px solid #ebeef5;
 }
 .section-title i {
   margin-right: 5px;
+}
+
+.spec-tags-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.spec-tag {
+  margin-right: 5px;
+  margin-bottom: 5px;
 }
 </style>
 

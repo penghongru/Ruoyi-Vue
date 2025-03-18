@@ -1,11 +1,8 @@
 package com.ruoyi.shipping.domain;
 
 import java.math.BigDecimal;
-
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
 
@@ -13,53 +10,60 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 出货单明细对象 cy_shipping_order_item
  *
  * @author hongru.super@gmail.com
- * @date 2025-03-15
+ * @date 2025-03-19
  */
-@ApiModel(value = "出货单明细")
 public class ShippingOrderItem extends BaseEntity {
     private static final long serialVersionUID = 1L;
 
-    @ApiModelProperty(value = "编号")
+    /**
+     * 编号
+     */
     private Long id;
 
+    /** 主表ID */
     @Excel(name = "主表ID")
-    @ApiModelProperty(value = "主表ID")
     private Long orderId;
 
+    /** 产品名称 */
     @Excel(name = "产品名称")
-    @ApiModelProperty(value = "产品名称")
     private String productName;
 
+    /**
+     * 规格名称
+     */
+    @Excel(name = "规格名称")
+    private String specName;
+
+    /** 产品参数 */
     @Excel(name = "产品参数")
-    @ApiModelProperty(value = "产品参数")
     private String productParams;
 
+    /** 产品数量 */
     @Excel(name = "产品数量")
-    @ApiModelProperty(value = "产品数量")
     private Long quantity;
 
+    /** 成品量 */
     @Excel(name = "成品量")
-    @ApiModelProperty(value = "成品量")
     private Long completedQuantity;
 
+    /** 重量 */
     @Excel(name = "重量")
-    @ApiModelProperty(value = "重量")
     private BigDecimal weight;
 
+    /** 负责人 */
     @Excel(name = "负责人")
-    @ApiModelProperty(value = "负责人")
     private String responsiblePerson;
 
-    @ApiModelProperty(value = "拓展元数据")
+    /** 拓展元数据 */
     private String metadata;
 
-    @ApiModelProperty(value = "租户id")
+    /** 租户id */
     private String tenantId;
 
-    @ApiModelProperty(value = "乐观锁版本号")
+    /** 乐观锁版本号 */
     private Long version;
 
-    @ApiModelProperty(value = "删除标记")
+    /** 删除标记 */
     private String delFlag;
 
     public void setId(Long id) {
@@ -69,7 +73,6 @@ public class ShippingOrderItem extends BaseEntity {
     public Long getId() {
         return id;
     }
-
     public void setOrderId(Long orderId) {
         this.orderId = orderId;
     }
@@ -77,7 +80,6 @@ public class ShippingOrderItem extends BaseEntity {
     public Long getOrderId() {
         return orderId;
     }
-
     public void setProductName(String productName) {
         this.productName = productName;
     }
@@ -86,6 +88,13 @@ public class ShippingOrderItem extends BaseEntity {
         return productName;
     }
 
+    public void setSpecName(String specName) {
+        this.specName = specName;
+    }
+
+    public String getSpecName() {
+        return specName;
+    }
     public void setProductParams(String productParams) {
         this.productParams = productParams;
     }
@@ -93,7 +102,6 @@ public class ShippingOrderItem extends BaseEntity {
     public String getProductParams() {
         return productParams;
     }
-
     public void setQuantity(Long quantity) {
         this.quantity = quantity;
     }
@@ -101,7 +109,6 @@ public class ShippingOrderItem extends BaseEntity {
     public Long getQuantity() {
         return quantity;
     }
-
     public void setCompletedQuantity(Long completedQuantity) {
         this.completedQuantity = completedQuantity;
     }
@@ -109,7 +116,6 @@ public class ShippingOrderItem extends BaseEntity {
     public Long getCompletedQuantity() {
         return completedQuantity;
     }
-
     public void setWeight(BigDecimal weight) {
         this.weight = weight;
     }
@@ -117,7 +123,6 @@ public class ShippingOrderItem extends BaseEntity {
     public BigDecimal getWeight() {
         return weight;
     }
-
     public void setResponsiblePerson(String responsiblePerson) {
         this.responsiblePerson = responsiblePerson;
     }
@@ -125,7 +130,6 @@ public class ShippingOrderItem extends BaseEntity {
     public String getResponsiblePerson() {
         return responsiblePerson;
     }
-
     public void setMetadata(String metadata) {
         this.metadata = metadata;
     }
@@ -133,7 +137,6 @@ public class ShippingOrderItem extends BaseEntity {
     public String getMetadata() {
         return metadata;
     }
-
     public void setTenantId(String tenantId) {
         this.tenantId = tenantId;
     }
@@ -141,7 +144,6 @@ public class ShippingOrderItem extends BaseEntity {
     public String getTenantId() {
         return tenantId;
     }
-
     public void setVersion(Long version) {
         this.version = version;
     }
@@ -149,7 +151,6 @@ public class ShippingOrderItem extends BaseEntity {
     public Long getVersion() {
         return version;
     }
-
     public void setDelFlag(String delFlag) {
         this.delFlag = delFlag;
     }
@@ -164,6 +165,7 @@ public class ShippingOrderItem extends BaseEntity {
                 .append("id", getId())
                 .append("orderId", getOrderId())
                 .append("productName", getProductName())
+                .append("specName", getSpecName())
                 .append("productParams", getProductParams())
                 .append("quantity", getQuantity())
                 .append("completedQuantity", getCompletedQuantity())
