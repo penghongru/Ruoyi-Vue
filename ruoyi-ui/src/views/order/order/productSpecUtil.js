@@ -84,23 +84,6 @@ export function reactWeightChange(form, orderProductList) {
 }
 
 /**
- * 将json字符串转成map
- * @param data
- * @returns {Map<any, any>}
- */
-// export function json2Map(data) {
-//   const obj = JSON.parse(data);
-//   const map = new Map();
-//   for (const key in obj) {
-//     if (obj.hasOwnProperty(key)) {
-//       map.set(key, obj[key])
-//     }
-//   }
-//   return map;
-// }
-
-
-/**
  * 获取参数单位
  * @param productSpec
  * @param param
@@ -225,13 +208,23 @@ export function tranSettle(orderProductList) {
 }
 
 export function isParamEditable(productSpec, param) {
-  for (let i = 0; i < productSpec.formulas.length; i++) {
-    let formula = productSpec.formulas[i];
-    if (formula.result === param) {
-      return true;
-    }
+  let paramsEditCache = productSpec.paramsEditCache;
+  if (paramsEditCache === null || paramsEditCache === undefined) {
+    paramsEditCache = new Map();
+    productSpec.paramsEditCache = paramsEditCache;
   }
-  return false;
+  if (!paramsEditCache.has(param)) {
+    let result = false;
+    for (let i = 0; i < productSpec.formulas.length; i++) {
+      let formula = productSpec.formulas[i];
+      if (formula.result === param) {
+        result = true;
+      }
+    }
+    console.log(`${param}是否禁止编辑:`, result);
+    paramsEditCache.set(param, result)
+  }
+  return paramsEditCache.get(param);
 }
 
 export function generateFormulaMap(productSpec) {

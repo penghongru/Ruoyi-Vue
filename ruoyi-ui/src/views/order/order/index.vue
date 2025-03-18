@@ -703,10 +703,7 @@ export default {
   },
   methods: {
     isParamDisable(productSpec, param) {
-      console.log(`type:${this.form.type},productSpec:${productSpec},param: ${param},isParamEditable:${isParamEditable(productSpec, param)}`);
-      let result = this.form.type === '现货订单' || isParamEditable(productSpec, param);
-      console.log(`${param}是否禁止编辑:`, result);
-      return result;
+      return this.form.type === '现货订单' || isParamEditable(productSpec, param);
     },
     // 工具方法声明
     reactParamChange,
