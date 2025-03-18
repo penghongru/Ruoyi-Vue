@@ -295,7 +295,7 @@
           </el-row>
         </template>
       </el-table-column>
-      <el-table-column label="日期" align="center" prop="orderDate" min-width="60">
+      <el-table-column label="日期" align="center" prop="orderDate" min-width="80">
         <template slot-scope="scope">
           <el-row :gutter="20">
             <el-col :span="24" style="margin-bottom: 3px;display: flex;justify-content: center; white-space: nowrap;">
