@@ -1,15 +1,30 @@
 export function deleteProductSpec(productSpec, form, orderProductList) {
-  let index = -1;
-  for (let i = 0; i < orderProductList; i++) {
-    let item = orderProductList[i];
-    if (item.productId === productSpec.productId && item.name === productSpec.name) {
-      index = i;
-      break;
+  this.$confirm('此操作将产品数据, 是否继续?', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning'
+  }).then(() => {
+    let index = -1;
+    for (let i = 0; i < orderProductList; i++) {
+      let item = orderProductList[i];
+      if (item.productId === productSpec.productId && item.name === productSpec.name) {
+        index = i;
+        break;
+      }
     }
-  }
-  productSpec.count = 0;
-  reactProductCountChange(productSpec, form, orderProductList)
-  orderProductList.splice(index, 1);
+    productSpec.count = 0;
+    reactProductCountChange(productSpec, form, orderProductList)
+    orderProductList.splice(index, 1);
+    this.$message({
+      type: 'success',
+      message: '删除成功!',
+    });
+  }).catch(() => {
+    this.$message({
+      type: 'info',
+      message: '已取消删除'
+    });
+  });
 }
 
 
