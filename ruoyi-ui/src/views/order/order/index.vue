@@ -468,8 +468,21 @@
           <el-col :span="8" v-for="product in orderProductList">
             <el-card class="box-card" shadow="hover">
               <div slot="header" class="clearfix">
-                <span>{{ product.productName }}</span>
-                <el-button style="float: right;" type="danger" icon="el-icon-delete" circle/>
+                <el-row :gutter="20">
+                  <el-col :span="12">
+                    <el-form-item label="产品:" label-width="120">
+                      <div>{{ product.productName }}</div>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="8">
+                    <el-form-item label="规格:" label-width="120">
+                      <div>{{ product.name }}</div>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="4">
+                    <el-button style="float: right;" type="danger" icon="el-icon-delete" circle/>
+                  </el-col>
+                </el-row>
               </div>
               <el-row :gutter="20">
                 <el-col :span="12">
@@ -484,6 +497,11 @@
                 </el-col>
                 <el-col :span="24">
                   <el-divider>规格参数</el-divider>
+                </el-col>
+                <el-col :span="12" v-for="[key,value] in product.settleObj">
+                  <el-form-item :label="key" prop="count">
+                    <el-input v-model="value" disabled/>
+                  </el-form-item>
                 </el-col>
               </el-row>
             </el-card>
@@ -790,17 +808,24 @@ export default {
     handleAddOrderProduct() {
       if (this.form.type === '现货订单') {
         this.$refs.productSpecSingleSelect.startSelect(res => {
-          console.log(res);
+          console.log('选择现货产品:');
+          console.log(res)
+          let metadata = JSON.parse(res.metadata);
+          console.log('解析metadata:')
+          console.log(metadata)
           let obj = {
-            productId: '',
-            specModal: '',
-            productName: '',
-            name: '',
-            settle: '',
+            productId: res.productId,
+            specModal: JSON.stringify(metadata.specModal),
+            productName: res.productName,
+            name: res.name,
+            settle: res.settle,
+            settleObj: this.json2Map(res.settle),
             count: 1,
             totalAmount: 0,
-            metadata: '',
+            metadata: res.metadata,
           };
+          console.log(`创建订单产品:`)
+          console.log(obj)
           this.orderProductList.unshift(obj)
         })
       } else {
@@ -808,6 +833,16 @@ export default {
 
         })
       }
+    },
+    json2Map(data) {
+      const obj = JSON.parse(data);
+      const map = new Map();
+      for (const key in obj) {
+        if (obj.hasOwnProperty(key)) {
+          map.set(key, obj[key])
+        }
+      }
+      return map;
     },
     /** 订单产品删除按钮操作 */
     handleDeleteOrderProduct() {
