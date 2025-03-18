@@ -386,27 +386,27 @@
             <el-table-column label="序号" align="center" prop="index" width="50"/>
             <el-table-column label="产品名称" prop="productName" width="240" align="center">
               <template slot-scope="scope">
-                <el-input v-model="scope.row.productName" placeholder="请输入产品名称"/>
+                <span>{{ scope.row.productName }}</span>
               </template>
             </el-table-column>
             <el-table-column label="规格名称" prop="specName" align="center" width="100">
               <template slot-scope="scope">
-                <el-input v-model="scope.row.specName" placeholder="请输入规格名称"/>
+                <span>{{ scope.row.specName }}</span>
               </template>
             </el-table-column>
             <el-table-column label="规格信息" prop="productParams" min-width="160" align="center">
               <template slot-scope="scope">
-                <el-input v-model="scope.row.productParams" placeholder="请输入规格信息"/>
+                <span>{{ scope.row.productParams }}</span>
               </template>
             </el-table-column>
             <el-table-column label="产品数量" prop="quantity" min-width="60" align="center">
               <template slot-scope="scope">
-                <el-input-number v-model="scope.row.quantity" :min="1" controls-position="right" placeholder="请输入产品数量"/>
+                <span>{{ scope.row.quantity }}</span>
               </template>
             </el-table-column>
             <el-table-column label="重量" prop="weight" min-width="60" align="center">
               <template slot-scope="scope">
-                <el-input-number v-model="scope.row.weight" :min="0" :precision="2" controls-position="right" placeholder="请输入重量"/>
+                <span>{{ scope.row.weight }}</span>
               </template>
             </el-table-column>
             <el-table-column label="负责人" prop="responsiblePerson" min-width="80" align="center">

@@ -443,10 +443,17 @@
             </el-table-column>
             <el-table-column label="产品数量" prop="quantity" min-width="60" align="center"/>
             <el-table-column label="重量" prop="weight" min-width="60" align="center"/>
-            <el-table-column label="负责人" prop="responsiblePerson" min-width="60" align="center"/>
             <el-table-column label="库存状态" align="center" min-width="60" v-if="form.status === '待出货'">
               <template slot-scope="scope">
-                <el-tag :type="getInventoryStatus(scope.row)" size="small">{{ getInventoryStatusText(scope.row) }}</el-tag>
+                <el-tag :type="getInventoryStatus(scope.row)" size="small">{{
+                    getInventoryStatusText(scope.row)
+                  }}
+                </el-tag>
+              </template>
+            </el-table-column>
+            <el-table-column label="负责人" prop="responsiblePerson" min-width="80" align="center">
+              <template slot-scope="scope">
+                <el-input v-model="scope.row.responsiblePerson" placeholder="请输入负责人"/>
               </template>
             </el-table-column>
           </el-table>
