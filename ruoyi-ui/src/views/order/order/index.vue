@@ -621,29 +621,44 @@ export default {
     this.getList();
   },
   methods: {
+    reactVolumeChange() {
+      this.form.volume = 0;
+      this.orderProductList.forEach(item => {
+        this.form.volume += Number.parseFloat(item.count * this.getProductVolume(item) || 0)
+      })
+      console.log(`体积运算: ${this.form.volume} = ${this.orderProductList.map(item => item.count * this.getProductVolume(item))}`)
+    },
     reactWeightChange() {
-      let total = 0
+      this.form.weight = 0;
       this.orderProductList.forEach(item => {
         this.form.weight += Number.parseFloat(item.count * this.getProductWeight(item) || 0)
       })
-      console.log(`重量运算: ${total} = ${this.orderProductList.map(item => item.count * this.getProductWeight(item))}`)
-      this.$set(this.form, 'weight', Number.parseFloat(total).toFixed(2))
+      console.log(`重量运算: ${this.form.weight} = ${this.orderProductList.map(item => item.count * this.getProductWeight(item))}`)
     },
     reactProductCountChange(product) {
-      let price = Number.parseFloat(this.getProductPrice(product));
-      let weight = Number.parseFloat(this.getProductWeight(product));
-      let volume = Number.parseFloat(this.getProductVolume(product));
+      let price = this.getProductPrice(product);
+      let weight = this.getProductWeight(product);
+      let volume = this.getProductVolume(product);
+      console.log(`价格:${product.price};重量:${product.weight};体积:${product.volume}`)
       let count = product.count;
       product.totalAmount = (price * count).toFixed(2);
-      console.log(`数量变化: ${product.totalAmount} = ${price} * ${count}`)
+      product.weight = (weight * count).toFixed(2);
+      product.volume = (volume * count).toFixed(2);
       this.reactWeightChange();
+      this.reactVolumeChange();
+      this.reactProfit();
     },
     reactProfit() {
+      this.form.profit = 0;
       this.form.profit = Number.parseFloat(this.form.totalAmount || 0)
         - Number.parseFloat(this.form.transFee || 0)
         - Number.parseFloat(this.form.installFee || 0)
         - Number.parseFloat(this.form.tax || 0)
-        - Number.parseFloat(this.form.extraFee || 0)
+        - Number.parseFloat(this.form.extraFee || 0);
+
+      this.orderProductList.forEach(item => {
+        this.form.profit -= Number.parseFloat(item.totalAmount || 0)
+      })
       console.log(`利润运算: ${this.form.profit} = ${this.form.totalAmount} - ${this.form.transFee} - ${this.form.installFee} - ${this.form.tax} - ${this.form.extraFee}`)
     },
     startSelectCustomer(data) {
@@ -868,13 +883,13 @@ export default {
       }
     },
     getProductPrice(product) {
-      return Number.parseFloat(product.settleObj.get(product.specModalObj.price))
+      return product.settleObj.get(product.specModalObj.price)
     },
     getProductWeight(product) {
-      return Number.parseFloat(product.settleObj[product.specModalObj.weight])
+      return product.settleObj.get(product.specModalObj.weight)
     },
     getProductVolume(product) {
-      return Number.parseFloat(product.settleObj[product.specModalObj.volume])
+      return product.settleObj.get(product.specModalObj.volume)
     },
     getProductAmount(product) {
       return Number.parseFloat(this.getProductPrice(product)) * Number.parseFloat(product.count)
