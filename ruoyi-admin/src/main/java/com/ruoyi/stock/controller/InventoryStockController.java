@@ -57,6 +57,33 @@ public class InventoryStockController extends BaseController {
         return getDataTable(list);
     }
 
+    @ApiOperation("根据产品名称查询库存")
+    @PreAuthorize("@ss.hasPermi('stock:inventory_stock:query')")
+    @GetMapping("/product")
+    public AjaxResult getByProductName(String productName) {
+        InventoryStock query = new InventoryStock();
+        query.setProductName(productName);
+        List<InventoryStock> list = inventoryStockService.selectInventoryStockList(query);
+        if (list != null && !list.isEmpty()) {
+            return AjaxResult.success(list.get(0));
+        }
+        return AjaxResult.success(null);
+    }
+
+    @ApiOperation("根据产品名称和规格查询库存")
+    @PreAuthorize("@ss.hasPermi('stock:inventory_stock:query')")
+    @GetMapping("/product/detail")
+    public AjaxResult getByProductDetail(String productName, String specName) {
+        InventoryStock query = new InventoryStock();
+        query.setProductName(productName);
+        query.setSpecName(specName);
+        List<InventoryStock> list = inventoryStockService.selectInventoryStockList(query);
+        if (list != null && !list.isEmpty()) {
+            return AjaxResult.success(list.get(0));
+        }
+        return AjaxResult.success(null);
+    }
+
     @ApiOperation("查询现货库存列表,含包装数据")
     @PreAuthorize("@ss.hasPermi('stock:inventory_stock:list')")
     @GetMapping("/list/wrapper")

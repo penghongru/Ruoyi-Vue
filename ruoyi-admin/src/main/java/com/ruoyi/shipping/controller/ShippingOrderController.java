@@ -192,11 +192,12 @@ public class ShippingOrderController extends BaseController {
             // 2. 创建出货单
             ShippingOrderWrapper shippingOrder = shippingOrderService.createFromOrder(orderId);
 
-            // 3. 修改订单状态为"已出货"
-            OrderWrapper orderWrapper = new OrderWrapper();
-            orderWrapper.setId(orderId);
-            orderWrapper.setStatus("已出货");
-            orderService.updateOrderOrigin(orderWrapper);
+            // 3. 先获取完整的订单信息，再修改订单状态为"已出货"
+            OrderWrapper existingOrder = orderService.selectOrderById(orderId);
+            if (existingOrder != null) {
+                existingOrder.setStatus("已出货");
+                orderService.updateOrderOrigin(existingOrder);
+            }
 
             return AjaxResult.success("创建出货单成功", shippingOrder);
         } catch (Exception e) {

@@ -105,7 +105,14 @@ public class ShippingOrderServiceImpl extends BaseService<ShippingOrderWrapper> 
     @Transactional
     @Override
     public int insertShippingOrder(ShippingOrderWrapper shippingOrder) {
-        shippingOrder.setCode(Seq.getId("SHO"));
+        // 只有当code为空时才生成新的编码
+        if (shippingOrder.getCode() == null) {
+            shippingOrder.setCode(Seq.getId("SHO"));
+        }
+        // 确保delFlag字段被设置
+        if (shippingOrder.getDelFlag() == null) {
+            shippingOrder.setDelFlag("0");
+        }
         return this.addRel(shippingOrder, wrapper -> {
             int rows = shippingOrderMapper.insertShippingOrder(shippingOrder);
             insertShippingOrderItem(shippingOrder);
@@ -116,6 +123,15 @@ public class ShippingOrderServiceImpl extends BaseService<ShippingOrderWrapper> 
     @Transactional
     @Override
     public int insertShippingOrderBatch(List<ShippingOrderWrapper> shippingOrderList) {
+        // 确保每个对象都设置了必要的字段
+        shippingOrderList.forEach(shippingOrder -> {
+            if (shippingOrder.getCode() == null) {
+                shippingOrder.setCode(Seq.getId("SHO"));
+            }
+            if (shippingOrder.getDelFlag() == null) {
+                shippingOrder.setDelFlag("0");
+            }
+        });
         return StreamUtil.of(shippingOrderList)
                 .mapToInt(this::insertShippingOrder)
                 .sum();
@@ -232,6 +248,7 @@ public class ShippingOrderServiceImpl extends BaseService<ShippingOrderWrapper> 
                 shippingOrderItem.setCreateTime(shippingOrder.getCreateTime());
                 shippingOrderItem.setUpdateBy(shippingOrder.getUpdateBy());
                 shippingOrderItem.setUpdateTime(shippingOrder.getUpdateTime());
+                shippingOrderItem.setDelFlag("0"); // 设置删除标志为"0"，表示未删除
                 list.add(shippingOrderItem);
             }
             if (!list.isEmpty()) {
@@ -316,6 +333,7 @@ public class ShippingOrderServiceImpl extends BaseService<ShippingOrderWrapper> 
         shippingOrder.setOrderCreator(SecurityUtils.getUsername());
         shippingOrder.setStatus("待出货");
         shippingOrder.setRemark("由订单 " + order.getCode() + " 生成");
+        shippingOrder.setDelFlag("0");
 
         // 创建出货单明细
         List<ShippingOrderItem> shippingOrderItemList = new ArrayList<>();
@@ -327,6 +345,7 @@ public class ShippingOrderServiceImpl extends BaseService<ShippingOrderWrapper> 
             item.setCompletedQuantity(0L); // 初始完成数量为0
             item.setWeight(new BigDecimal(0)); // 初始重量为0
             item.setResponsiblePerson(SecurityUtils.getUsername());
+            item.setDelFlag("0"); // 设置删除标志为"0"，表示未删除
 
             shippingOrderItemList.add(item);
 
@@ -351,7 +370,7 @@ public class ShippingOrderServiceImpl extends BaseService<ShippingOrderWrapper> 
         // 查询库存
         InventoryStock inventoryStockQuery = new InventoryStock();
         inventoryStockQuery.setProductName(orderProduct.getProductName());
-        inventoryStockQuery.setProductParams(orderProduct.getName()); // 产品规格
+        inventoryStockQuery.setSpecName(orderProduct.getName()); // 产品规格
 
         List<InventoryStock> stockList = inventoryStockService.selectInventoryStockList(inventoryStockQuery);
 

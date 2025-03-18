@@ -900,10 +900,10 @@ export default {
       // 产品名称和规格是必须的
       if (row.productName) {
         // 使用产品名称和规格名称查询
-        const productParams = row.productParams || '';
+        const specName = row.productParams || '';
         
         // 实际调用API查询库存
-        getInventoryByProductDetail(row.productName, productParams).then(res => {
+        getInventoryByProductDetail(row.productName, specName).then(res => {
           if (res.code === 200 && res.data) {
             row.availableStock = res.data.stockQuantity || 0;
           } else {
@@ -1006,10 +1006,10 @@ export default {
         }
         
         // 使用产品名称和规格（如果有）查询库存
-        const productParams = product.model || '';
+        const specName = product.model || '';
         
         // 实际调用API查询库存
-        getInventoryByProductDetail(product.name, productParams).then(res => {
+        getInventoryByProductDetail(product.name, specName).then(res => {
           if (res.code === 200 && res.data) {
             resolve(res.data.stockQuantity || 0);
           } else {

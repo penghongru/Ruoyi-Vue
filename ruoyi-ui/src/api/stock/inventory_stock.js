@@ -34,6 +34,29 @@ export function getInventory_stock(id) {
   })
 }
 
+// 根据产品名称查询库存
+export function getInventoryByProductName(productName) {
+  return request({
+    url: '/stock/inventory_stock/product',
+    method: 'get',
+    params: {
+      productName: productName
+    }
+  })
+}
+
+// 根据产品名称和规格查询库存
+export function getInventoryByProductDetail(productName, specName) {
+  return request({
+    url: '/stock/inventory_stock/product/detail',
+    method: 'get',
+    params: {
+      productName: productName,
+      specName: specName
+    }
+  })
+}
+
 // 新增现货库存
 export function addInventory_stock(data) {
   return request({
