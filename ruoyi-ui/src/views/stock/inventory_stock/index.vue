@@ -17,6 +17,14 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
+      <el-form-item label="规格名称" prop="specName">
+        <el-input
+          v-model="queryParams.specName"
+          placeholder="请输入规格名称"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
       <el-form-item label="库存数量" prop="stockQuantity">
         <el-input
           v-model="queryParams.stockQuantity"
@@ -87,6 +95,7 @@
       <el-table-column label="编号" align="center" prop="id"/>
       <el-table-column label="库存编号" align="center" prop="code"/>
       <el-table-column label="产品名称" align="center" prop="productName"/>
+      <el-table-column label="规格名称" align="center" prop="specName"/>
       <el-table-column label="产品参数" align="center" prop="productParams"/>
       <el-table-column label="库存数量" align="center" prop="stockQuantity"/>
       <el-table-column label="状态" align="center" prop="status"/>
@@ -142,6 +151,11 @@
               <el-input v-model="form.productName" placeholder="请输入产品名称"/>
             </el-form-item>
           </el-col>
+          <el-col :span="6">
+            <el-form-item label="规格名称" prop="specName">
+              <el-input v-model="form.specName" placeholder="请输入规格名称"/>
+            </el-form-item>
+          </el-col>
           <el-col :span="24">
             <el-form-item label="产品参数" prop="productParams">
               <el-input v-model="form.productParams" type="textarea" placeholder="请输入内容"/>
@@ -155,6 +169,11 @@
           <el-col :span="24">
             <el-form-item label="备注">
               <editor v-model="form.remark" :min-height="192"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="拓展元数据" prop="metadata">
+              <el-input v-model="form.metadata" type="textarea" placeholder="请输入内容"/>
             </el-form-item>
           </el-col>
         </el-row>
@@ -210,9 +229,9 @@ export default {
       title: "",
       // 是否显示弹出层
       open: false,
-      // 备注时间范围
+      // 拓展元数据时间范围
       dateRangeCreateTime: [],
-      // 备注时间范围
+      // 拓展元数据时间范围
       dateRangeUpdateTime: [],
       // 查询参数
       queryParams: {
@@ -220,6 +239,7 @@ export default {
         pageSize: 10,
         code: null,
         productName: null,
+        specName: null,
         productParams: null,
         stockQuantity: null,
         status: null,
@@ -267,6 +287,7 @@ export default {
         id: null,
         code: null,
         productName: null,
+        specName: null,
         productParams: null,
         stockQuantity: null,
         status: null,

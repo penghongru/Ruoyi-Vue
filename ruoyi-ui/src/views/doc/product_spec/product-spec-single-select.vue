@@ -30,8 +30,8 @@
         <template slot-scope="scope">
           <div v-if="scope.row.settle" class="spec-params-container">
             <template v-if="isValidJson(scope.row.settle)">
-              <el-tag 
-                v-for="(value, key) in parseJson(scope.row.settle)" 
+              <el-tag
+                v-for="(value, key) in parseJson(scope.row.settle)"
                 :key="key"
                 size="small"
                 class="spec-param-tag"
@@ -42,16 +42,6 @@
             <span v-else>{{ scope.row.settle }}</span>
           </div>
           <span v-else>-</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="价格" align="center" prop="price">
-        <template slot-scope="scope">
-          <span class="price-display">¥ {{ scope.row._price || '0.00' }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="重量" align="center" prop="unitWeight">
-        <template slot-scope="scope">
-          <span>{{ scope.row._weight || '0' }} kg</span>
         </template>
       </el-table-column>
       <el-table-column label="备注" align="center" prop="remark" min-width="150"/>
@@ -123,7 +113,7 @@ export default {
         const response = await listProduct_spec(this.queryParams);
         this.productSpecList = response.rows;
         this.total = response.total;
-        
+
         // 确保在初始化完成后才结束loading状态
         await this.initSpecValues();
       } catch(error) {
@@ -174,18 +164,18 @@ export default {
     // 根据文本生成随机浅色背景色
     getRandomLightColor(text) {
       if (!text) return '#f0f0f0';
-      
+
       // 使用文本的哈希值生成固定颜色
       let hash = 0;
       for (let i = 0; i < text.length; i++) {
         hash = text.charCodeAt(i) + ((hash << 5) - hash);
       }
-      
+
       // 确保生成的是浅色调
       const h = Math.abs(hash) % 360;
       const s = 25 + Math.abs(hash) % 20; // 低饱和度
       const l = 80 + Math.abs(hash) % 15; // 高亮度
-      
+
       return `hsl(${h}, ${s}%, ${l}%)`;
     },
     // 获取产品规格模板信息
@@ -218,11 +208,11 @@ export default {
     // 初始化规格价格和重量
     async initSpecValues() {
       const productIds = [...new Set(this.productSpecList.map(item => item.productId))];
-      
+
       // 预先加载所有产品信息
       const productPromises = productIds.map(id => this.getProductSpecTemplate(id));
       await Promise.all(productPromises);
-      
+
       // 处理每个规格
       for (const row of this.productSpecList) {
         try {
@@ -238,7 +228,7 @@ export default {
         }
       }
     },
-    
+
     // 计算规格的特定值
     async calculateSpecValue(row, fieldType) {
       try {
@@ -248,7 +238,7 @@ export default {
           console.log(`未找到产品信息或规格模板，productId: ${row.productId}`);
           return fieldType === 'price' ? '0.00' : '0';
         }
-        
+
         // 解析规格参数(settle)
         let settleData;
         try {
@@ -259,7 +249,7 @@ export default {
           console.log(`解析规格参数失败: ${e.message}`);
           return fieldType === 'price' ? '0.00' : '0';
         }
-        
+
         // 解析规格模板(specModal)
         let specModalData;
         try {
@@ -270,28 +260,28 @@ export default {
           console.log(`解析规格模板失败: ${e.message}`);
           return fieldType === 'price' ? '0.00' : '0';
         }
-        
+
         // 直接获取字段名
-        const fieldName = fieldType === 'price' 
+        const fieldName = fieldType === 'price'
           ? specModalData.priceField
           : specModalData.weightField;
-          
+
         console.log(`${fieldType}字段名: ${fieldName}`);
-        
+
         // 从规格参数中获取对应字段值
         if (fieldName && settleData && settleData[fieldName] !== undefined) {
           const value = parseFloat(settleData[fieldName]) || 0;
           console.log(`找到${fieldType}值: ${value}, 来自字段: ${fieldName}`);
           return value.toFixed(2);
         }
-        
+
         // 如果未找到对应字段值，则返回默认值
         console.log(`未找到${fieldType}字段值`);
         return fieldType === 'price' ? '0.00' : '0';
       } catch (e) {
         console.error(`计算${fieldType}值失败:`, e);
       }
-      
+
       return fieldType === 'price' ? '0.00' : '0';
     },
     // 获取规格价格 - 使用缓存值

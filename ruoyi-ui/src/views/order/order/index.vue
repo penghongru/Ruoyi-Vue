@@ -307,6 +307,15 @@
             v-hasPermi="['order:order:remove']"
           >删除
           </el-button>
+          <el-button
+            v-if="scope.row.type === '现货订单' && scope.row.status === '制单中'"
+            size="mini"
+            type="text"
+            icon="el-icon-s-promotion"
+            @click="createShippingOrder(scope.row)"
+            v-hasPermi="['shipping:shipping_order:add']"
+          >创建出货单
+          </el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -606,6 +615,7 @@ import {
   reactProfit,
   tranSettle
 } from "@/views/order/order/productSpecUtil";
+import request from "@/utils/request";
 
 export default {
   name: "Order",
@@ -943,7 +953,21 @@ export default {
       this.download('order/order/export', {
         ...this.queryParams
       }, `order_${new Date().getTime()}.xlsx`)
-    }
+    },
+    /** 创建出货单按钮操作 */
+    createShippingOrder(row) {
+      this.$modal.confirm('确认要为订单"' + row.code + '"创建出货单吗？').then(() => {
+        this.loading = true;
+        request.post('/shipping/shipping_order/createFromOrder/' + row.id).then(response => {
+          this.$modal.msgSuccess(response.msg);
+          this.getList();
+          this.loading = false;
+        }).catch(error => {
+          this.loading = false;
+        });
+      }).catch(() => {
+      });
+    },
   }
 };
 </script>

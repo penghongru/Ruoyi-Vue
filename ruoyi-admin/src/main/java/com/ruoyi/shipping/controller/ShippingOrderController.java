@@ -5,6 +5,10 @@ import java.util.List;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 
+import com.ruoyi.order.domain.Order;
+import com.ruoyi.order.domain.wrapper.OrderWrapper;
+import com.ruoyi.order.service.IOrderService;
+import com.ruoyi.stock.service.IInventoryStockService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -40,6 +44,12 @@ import com.ruoyi.common.core.page.TableDataInfo;
 public class ShippingOrderController extends BaseController {
     @Resource
     private IShippingOrderService shippingOrderService;
+
+    @Resource
+    private IOrderService orderService;
+
+    @Resource
+    private IInventoryStockService inventoryStockService;
 
     @ApiOperation("检查编码是否重复")
     @PreAuthorize("@ss.hasPermi('shipping:shipping_order:query')")
@@ -165,5 +175,33 @@ public class ShippingOrderController extends BaseController {
     @DeleteMapping("/real/{ids}")
     public AjaxResult removeReal(@PathVariable Long[] ids) {
         return toAjax(shippingOrderService.deleteShippingOrderByIdsReal(ids));
+    }
+
+    @ApiOperation("从订单创建出货单")
+    @PreAuthorize("@ss.hasPermi('shipping:shipping_order:add')")
+    @Log(title = "从订单创建出货单", businessType = BusinessType.INSERT)
+    @PostMapping("/createFromOrder/{orderId}")
+    public AjaxResult createFromOrder(@PathVariable("orderId") Long orderId) {
+        try {
+            // 1. 检查库存是否充足
+            boolean isStockSufficient = shippingOrderService.checkStockSufficient(orderId);
+            if (!isStockSufficient) {
+                return AjaxResult.error("库存不足，无法创建出货单");
+            }
+
+            // 2. 创建出货单
+            ShippingOrderWrapper shippingOrder = shippingOrderService.createFromOrder(orderId);
+
+            // 3. 修改订单状态为"已出货"
+            OrderWrapper orderWrapper = new OrderWrapper();
+            orderWrapper.setId(orderId);
+            orderWrapper.setStatus("已出货");
+            orderService.updateOrderOrigin(orderWrapper);
+
+            return AjaxResult.success("创建出货单成功", shippingOrder);
+        } catch (Exception e) {
+            logger.error("创建出货单失败", e);
+            return AjaxResult.error("创建出货单失败：" + e.getMessage());
+        }
     }
 }

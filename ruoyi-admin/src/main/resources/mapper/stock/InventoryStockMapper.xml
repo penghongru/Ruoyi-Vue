@@ -8,6 +8,7 @@
         <result property="id" column="id"/>
         <result property="code" column="code"/>
         <result property="productName" column="product_name"/>
+        <result property="specName" column="spec_name"/>
         <result property="productParams" column="product_params"/>
         <result property="stockQuantity" column="stock_quantity"/>
         <result property="status" column="status"/>
@@ -26,6 +27,7 @@
         select id,
                code,
                product_name,
+               spec_name,
                product_params,
                stock_quantity,
                status,
@@ -48,6 +50,7 @@
             <if test="productName != null  and productName != ''">and product_name like concat('%', #{productName},
                 '%')
             </if>
+            <if test="specName != null  and specName != ''">and spec_name like concat('%', #{specName}, '%')</if>
             <if test="productParams != null  and productParams != ''">and product_params = #{productParams}</if>
             <if test="stockQuantity != null ">and stock_quantity = #{stockQuantity}</if>
             <if test="status != null  and status != ''">and status = #{status}</if>
@@ -67,6 +70,7 @@
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="code != null">code,</if>
             <if test="productName != null">product_name,</if>
+            <if test="specName != null">spec_name,</if>
             <if test="productParams != null">product_params,</if>
             <if test="stockQuantity != null">stock_quantity,</if>
             <if test="status != null">status,</if>
@@ -83,6 +87,7 @@
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="code != null">#{code},</if>
             <if test="productName != null">#{productName},</if>
+            <if test="specName != null">#{specName},</if>
             <if test="productParams != null">#{productParams},</if>
             <if test="stockQuantity != null">#{stockQuantity},</if>
             <if test="status != null">#{status},</if>
@@ -103,6 +108,7 @@
         <trim prefix="SET" suffixOverrides=",">
             <if test="code != null">code = #{code},</if>
             <if test="productName != null">product_name = #{productName},</if>
+            <if test="specName != null">spec_name = #{specName},</if>
             <if test="productParams != null">product_params = #{productParams},</if>
             <if test="stockQuantity != null">stock_quantity = #{stockQuantity},</if>
             <if test="status != null">status = #{status},</if>

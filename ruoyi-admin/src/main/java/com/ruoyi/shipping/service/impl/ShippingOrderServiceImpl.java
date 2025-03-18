@@ -1,28 +1,30 @@
 package com.ruoyi.shipping.service.impl;
 
-import java.util.List;
-
-import org.springframework.stereotype.Service;
-import com.ruoyi.common.utils.StreamUtil;
+import com.ruoyi.common.core.service.BaseService;
 import com.ruoyi.common.func.ServiceFunction;
-
-import java.util.ArrayList;
-
+import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.StringUtils;
-import org.springframework.transaction.annotation.Transactional;
-import com.ruoyi.shipping.domain.ShippingOrderItem;
-import com.ruoyi.shipping.mapper.ShippingOrderMapper;
+import com.ruoyi.common.utils.uuid.Seq;
+import com.ruoyi.order.domain.Order;
+import com.ruoyi.order.domain.OrderProduct;
+import com.ruoyi.order.service.IOrderService;
 import com.ruoyi.shipping.domain.ShippingOrder;
+import com.ruoyi.shipping.domain.ShippingOrderItem;
 import com.ruoyi.shipping.domain.wrapper.ShippingOrderWrapper;
+import com.ruoyi.shipping.mapper.ShippingOrderMapper;
 import com.ruoyi.shipping.service.IShippingOrderService;
+import com.ruoyi.stock.domain.InventoryStock;
+import com.ruoyi.stock.service.IInventoryStockService;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-
-import com.ruoyi.common.core.service.BaseService;
-
-import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 出货单Service业务层处理
@@ -34,6 +36,12 @@ import org.springframework.transaction.annotation.Transactional;
 public class ShippingOrderServiceImpl extends BaseService<ShippingOrderWrapper> implements IShippingOrderService {
     @Resource
     private ShippingOrderMapper shippingOrderMapper;
+
+    @Resource
+    private IOrderService orderService;
+
+    @Resource
+    private IInventoryStockService inventoryStockService;
 
     @Override
     public boolean checkCodeUnique(String code) {
@@ -97,6 +105,7 @@ public class ShippingOrderServiceImpl extends BaseService<ShippingOrderWrapper> 
     @Transactional
     @Override
     public int insertShippingOrder(ShippingOrderWrapper shippingOrder) {
+        shippingOrder.setCode(Seq.getId("SHO"));
         return this.addRel(shippingOrder, wrapper -> {
             int rows = shippingOrderMapper.insertShippingOrder(shippingOrder);
             insertShippingOrderItem(shippingOrder);
@@ -228,6 +237,149 @@ public class ShippingOrderServiceImpl extends BaseService<ShippingOrderWrapper> 
             if (!list.isEmpty()) {
                 shippingOrderMapper.batchShippingOrderItem(list);
             }
+        }
+    }
+
+    /**
+     * 检查订单对应的产品库存是否充足
+     *
+     * @param orderId 订单ID
+     * @return 库存是否充足
+     */
+    @Override
+    public boolean checkStockSufficient(Long orderId) {
+        // 获取订单信息
+        Order order = orderService.selectOrderById(orderId);
+        if (order == null || !"现货订单".equals(order.getType())) {
+            return false;
+        }
+
+        List<OrderProduct> orderProductList = order.getOrderProductList();
+        if (orderProductList == null || orderProductList.isEmpty()) {
+            return false;
+        }
+
+        // 检查每个产品的库存是否充足
+        for (OrderProduct orderProduct : orderProductList) {
+            // 查询库存
+            InventoryStock inventoryStockQuery = new InventoryStock();
+            inventoryStockQuery.setProductName(orderProduct.getProductName());
+            inventoryStockQuery.setSpecName(orderProduct.getName());
+
+            List<InventoryStock> stockList = inventoryStockService.selectInventoryStockList(inventoryStockQuery);
+
+            // 如果没有找到匹配的库存记录，或者库存不足
+            if (stockList.isEmpty()) {
+                return false;
+            }
+
+            // 累计库存数量
+            long totalStock = stockList.stream()
+                    .mapToLong(InventoryStock::getStockQuantity)
+                    .sum();
+
+            // 判断库存是否充足
+            if (totalStock < orderProduct.getCount().longValue()) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * 从订单创建出货单
+     *
+     * @param orderId 订单ID
+     * @return 出货单包装数据
+     */
+    @Override
+    @Transactional
+    public ShippingOrderWrapper createFromOrder(Long orderId) {
+        // 获取订单信息
+        Order order = orderService.selectOrderById(orderId);
+        if (order == null || !"现货订单".equals(order.getType())) {
+            throw new RuntimeException("订单不存在或不是现货订单");
+        }
+
+        List<OrderProduct> orderProductList = order.getOrderProductList();
+        if (orderProductList == null || orderProductList.isEmpty()) {
+            throw new RuntimeException("订单产品列表为空");
+        }
+
+        // 创建出货单
+        ShippingOrderWrapper shippingOrder = new ShippingOrderWrapper();
+        shippingOrder.setCode(Seq.getId("SHO")); // 生成出货单号
+        shippingOrder.setContactPerson(SecurityUtils.getUsername());
+        shippingOrder.setProductType("现货");
+        shippingOrder.setOrderDate(DateUtils.getNowDate());
+        shippingOrder.setOrderCreator(SecurityUtils.getUsername());
+        shippingOrder.setStatus("待出货");
+        shippingOrder.setRemark("由订单 " + order.getCode() + " 生成");
+
+        // 创建出货单明细
+        List<ShippingOrderItem> shippingOrderItemList = new ArrayList<>();
+        for (OrderProduct orderProduct : orderProductList) {
+            ShippingOrderItem item = new ShippingOrderItem();
+            item.setProductName(orderProduct.getProductName());
+            item.setProductParams(orderProduct.getSettle());
+            item.setQuantity(orderProduct.getCount().longValue());
+            item.setCompletedQuantity(0L); // 初始完成数量为0
+            item.setWeight(new BigDecimal(0)); // 初始重量为0
+            item.setResponsiblePerson(SecurityUtils.getUsername());
+
+            shippingOrderItemList.add(item);
+
+            // 更新库存
+            updateInventoryStock(orderProduct);
+        }
+
+        shippingOrder.setShippingOrderItemList(shippingOrderItemList);
+
+        // 保存出货单
+        insertShippingOrder(shippingOrder);
+
+        return shippingOrder;
+    }
+
+    /**
+     * 更新库存数量
+     *
+     * @param orderProduct 订单产品
+     */
+    private void updateInventoryStock(OrderProduct orderProduct) {
+        // 查询库存
+        InventoryStock inventoryStockQuery = new InventoryStock();
+        inventoryStockQuery.setProductName(orderProduct.getProductName());
+        inventoryStockQuery.setProductParams(orderProduct.getName()); // 产品规格
+
+        List<InventoryStock> stockList = inventoryStockService.selectInventoryStockList(inventoryStockQuery);
+
+        if (stockList.isEmpty()) {
+            throw new RuntimeException("未找到匹配的库存记录：" + orderProduct.getProductName() + " - " + orderProduct.getName());
+        }
+
+        // 计算需要扣减的数量
+        long remainingQuantity = orderProduct.getCount().longValue();
+
+        for (InventoryStock stock : stockList) {
+            if (remainingQuantity <= 0) {
+                break;
+            }
+
+            long stockQuantity = stock.getStockQuantity();
+            long deductQuantity = Math.min(stockQuantity, remainingQuantity);
+
+            // 更新库存
+            stock.setStockQuantity(stockQuantity - deductQuantity);
+            inventoryStockService.updateInventoryStockOrigin(inventoryStockService.wrapper(stock));
+
+            // 减少剩余需要扣减的数量
+            remainingQuantity -= deductQuantity;
+        }
+
+        if (remainingQuantity > 0) {
+            throw new RuntimeException("库存不足：" + orderProduct.getProductName() + " - " + orderProduct.getName());
         }
     }
 }

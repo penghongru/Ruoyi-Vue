@@ -131,4 +131,20 @@ public interface IShippingOrderService {
      * @return 结果
      */
     int deleteShippingOrderByIdReal(Long id);
+
+    /**
+     * 检查订单对应的产品库存是否充足
+     *
+     * @param orderId 订单ID
+     * @return 库存是否充足
+     */
+    boolean checkStockSufficient(Long orderId);
+
+    /**
+     * 从订单创建出货单
+     *
+     * @param orderId 订单ID
+     * @return 出货单包装数据
+     */
+    ShippingOrderWrapper createFromOrder(Long orderId);
 }

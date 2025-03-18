@@ -11,7 +11,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 现货库存对象 cy_inventory_stock
  *
  * @author hongru.super@gmail.com
- * @date 2025-03-15
+ * @date 2025-03-18
  */
 @ApiModel(value = "现货库存")
 public class InventoryStock extends BaseEntity {
@@ -27,6 +27,10 @@ public class InventoryStock extends BaseEntity {
     @Excel(name = "产品名称")
     @ApiModelProperty(value = "产品名称")
     private String productName;
+
+    @Excel(name = "规格名称")
+    @ApiModelProperty(value = "规格名称")
+    private String specName;
 
     @Excel(name = "产品参数")
     @ApiModelProperty(value = "产品参数")
@@ -59,7 +63,6 @@ public class InventoryStock extends BaseEntity {
     public Long getId() {
         return id;
     }
-
     public void setCode(String code) {
         this.code = code;
     }
@@ -67,7 +70,6 @@ public class InventoryStock extends BaseEntity {
     public String getCode() {
         return code;
     }
-
     public void setProductName(String productName) {
         this.productName = productName;
     }
@@ -76,6 +78,13 @@ public class InventoryStock extends BaseEntity {
         return productName;
     }
 
+    public void setSpecName(String specName) {
+        this.specName = specName;
+    }
+
+    public String getSpecName() {
+        return specName;
+    }
     public void setProductParams(String productParams) {
         this.productParams = productParams;
     }
@@ -83,7 +92,6 @@ public class InventoryStock extends BaseEntity {
     public String getProductParams() {
         return productParams;
     }
-
     public void setStockQuantity(Long stockQuantity) {
         this.stockQuantity = stockQuantity;
     }
@@ -91,7 +99,6 @@ public class InventoryStock extends BaseEntity {
     public Long getStockQuantity() {
         return stockQuantity;
     }
-
     public void setStatus(String status) {
         this.status = status;
     }
@@ -99,7 +106,6 @@ public class InventoryStock extends BaseEntity {
     public String getStatus() {
         return status;
     }
-
     public void setMetadata(String metadata) {
         this.metadata = metadata;
     }
@@ -107,7 +113,6 @@ public class InventoryStock extends BaseEntity {
     public String getMetadata() {
         return metadata;
     }
-
     public void setTenantId(String tenantId) {
         this.tenantId = tenantId;
     }
@@ -115,7 +120,6 @@ public class InventoryStock extends BaseEntity {
     public String getTenantId() {
         return tenantId;
     }
-
     public void setVersion(Long version) {
         this.version = version;
     }
@@ -123,7 +127,6 @@ public class InventoryStock extends BaseEntity {
     public Long getVersion() {
         return version;
     }
-
     public void setDelFlag(String delFlag) {
         this.delFlag = delFlag;
     }
@@ -138,6 +141,7 @@ public class InventoryStock extends BaseEntity {
                 .append("id", getId())
                 .append("code", getCode())
                 .append("productName", getProductName())
+                .append("specName", getSpecName())
                 .append("productParams", getProductParams())
                 .append("stockQuantity", getStockQuantity())
                 .append("status", getStatus())
