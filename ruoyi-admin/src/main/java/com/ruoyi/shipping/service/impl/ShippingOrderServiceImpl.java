@@ -19,6 +19,7 @@ import com.ruoyi.stock.domain.InventoryStock;
 import com.ruoyi.stock.service.IInventoryStockService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.alibaba.fastjson2.JSONObject;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
@@ -334,6 +335,12 @@ public class ShippingOrderServiceImpl extends BaseService<ShippingOrderWrapper> 
         shippingOrder.setStatus("待出货");
         shippingOrder.setRemark("由订单 " + order.getCode() + " 生成");
         shippingOrder.setDelFlag("0");
+        
+        // 将订单信息存入metadata字段
+        JSONObject metadataJson = new JSONObject();
+        metadataJson.put("orderId", orderId.toString());
+        metadataJson.put("sourceOrderCode", order.getCode());
+        shippingOrder.setMetadata(metadataJson.toString());
 
         // 创建出货单明细
         List<ShippingOrderItem> shippingOrderItemList = new ArrayList<>();
