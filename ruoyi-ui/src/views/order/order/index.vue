@@ -3,7 +3,7 @@
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
       <el-form-item label="订单类型" prop="type">
         <el-radio-group v-model="queryParams.type">
-          <el-radio-button v-for="dict in dict.type.cy_order_type" :label="dict.label"/>
+          <el-radio-button v-for="dict in dict.type.cy_order_type" :label="dict.label" :key="dict.label"/>
         </el-radio-group>
       </el-form-item>
       <el-form-item label="客户" prop="customerName">
@@ -480,7 +480,8 @@
                     </el-form-item>
                   </el-col>
                   <el-col :span="4">
-                    <el-button style="float: right;" type="danger" icon="el-icon-delete" circle/>
+                    <el-button style="float: right;" type="danger" icon="el-icon-delete" circle
+                               @click="deleteProductSpec"/>
                   </el-col>
                 </el-row>
               </div>
@@ -797,7 +798,9 @@ export default {
       const id = row.id || this.ids
       getOrder(id).then(response => {
         this.form = response.data;
-        this.orderProductList = response.data.orderProductList;
+        response.data.orderProductList.forEach(item => {
+          this.orderProductList.push(this.formatProductSpec(item))
+        });
         this.open = true;
         this.title = "修改订单管理";
       });
@@ -842,25 +845,8 @@ export default {
     handleAddOrderProduct() {
       if (this.form.type === '现货订单') {
         this.$refs.productSpecSingleSelect.startSelect(res => {
-          console.log(res)
-          let metadata = JSON.parse(res.metadata);
-          console.log(metadata)
-          let obj = {
-            productId: res.productId,
-            specModal: JSON.stringify(metadata.specModal),
-            specModalObj: metadata.specModal,
-            productName: res.productName,
-            name: res.name,
-            settle: res.settle,
-            settleObj: this.json2Map(res.settle),
-            count: 1,
-            totalAmount: 0,
-            metadata: res.metadata,
-            unitMap: {},
-          };
-          console.log(obj)
+          let obj = this.formatProductSpec(res)
           if (!this.checkSpecExist(obj)) {
-            console.log(`添加产品: ${obj}`)
             this.orderProductList.unshift(obj);
             this.reactProductCountChange(obj)
           }
@@ -871,10 +857,41 @@ export default {
         })
       }
     },
-    getParamUnit(product, param) {
-      if (product && product.specModalObj && product.specModalObj.params) {
-        for (let i = 0; i < product.specModalObj.params.length; i++) {
-          let item = product.specModalObj.params[i];
+    deleteProductSpec(productSpec) {
+      let index = -1;
+      for (let i = 0; i < this.orderProductList; i++) {
+        let item = this.orderProductList[i];
+        if (item.productId === productSpec.productId && item.name === productSpec.name) {
+          index = i;
+          break;
+        }
+      }
+      productSpec.count = 0;
+      this.reactProductCountChange(productSpec)
+      this.orderProductList.splice(index, 1);
+    },
+    formatProductSpec(productSpec) {
+      console.log('整理订单产品数据')
+      let metadata = JSON.parse(productSpec.metadata);
+      productSpec = {
+        productId: productSpec.productId,
+        productName: productSpec.productName,
+        name: productSpec.name,
+        settle: productSpec.settle,
+        specModal: JSON.stringify(metadata.specModal),
+        specModalObj: metadata.specModal,
+        settleObj: this.json2Map(productSpec.settle),
+        count: productSpec.count || 1,
+        metadata: productSpec.metadata,
+        unitMap: {},
+      };
+      console.log(productSpec)
+      return productSpec;
+    },
+    getParamUnit(productSpec, param) {
+      if (productSpec && productSpec.specModalObj && productSpec.specModalObj.params) {
+        for (let i = 0; i < productSpec.specModalObj.params.length; i++) {
+          let item = productSpec.specModalObj.params[i];
           if (item.name === param) {
             return item.unit
           }
@@ -882,22 +899,22 @@ export default {
         return ''
       }
     },
-    getProductPrice(product) {
-      return product.settleObj.get(product.specModalObj.price)
+    getProductPrice(productSpec) {
+      return productSpec.settleObj.get(productSpec.specModalObj.price)
     },
-    getProductWeight(product) {
-      return product.settleObj.get(product.specModalObj.weight)
+    getProductWeight(productSpec) {
+      return productSpec.settleObj.get(productSpec.specModalObj.weight)
     },
-    getProductVolume(product) {
-      return product.settleObj.get(product.specModalObj.volume)
+    getProductVolume(productSpec) {
+      return productSpec.settleObj.get(productSpec.specModalObj.volume)
     },
-    getProductAmount(product) {
-      return Number.parseFloat(this.getProductPrice(product)) * Number.parseFloat(product.count)
+    getProductAmount(productSpec) {
+      return Number.parseFloat(this.getProductPrice(productSpec)) * Number.parseFloat(productSpec.count)
     },
-    checkSpecExist(data) {
+    checkSpecExist(productSpec) {
       for (let i = 0; i < this.orderProductList.length; i++) {
         let product = this.orderProductList[i];
-        if (product.productId === data.productId && product.name === data.name) {
+        if (product.productId === productSpec.productId && product.name === productSpec.name) {
           product.count++;
           return true;
         }
