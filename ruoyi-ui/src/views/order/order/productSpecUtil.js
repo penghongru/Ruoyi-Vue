@@ -254,18 +254,9 @@ export function getFormalArgs(formal, params) {
   return result;
 }
 
-let paramChangeFlag = 0
-
 export function reactParamChange(productSpec, param) {
-  // if (paramChangeFlag === 1) {
-  //   return;
-  // }
-  paramChangeFlag = 1;
   let formulaMap = productSpec.formulaMap;
   let formulaMapElement = formulaMap[param];
   console.log(`变动参数${param}的公式`, formulaMapElement)
-
-
-  // paramChangeFlag = 0;
 }
 

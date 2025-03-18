@@ -707,7 +707,6 @@ export default {
     },
     // 工具方法声明
     reactParamChange,
-    isParamEditable,
     reactProductCountChange,
     deleteProductSpec,
     reactProfit,
