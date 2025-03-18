@@ -470,13 +470,13 @@
               <div slot="header" class="clearfix">
                 <el-row :gutter="20">
                   <el-col :span="12">
-                    <el-form-item label="产品:" label-width="120">
-                      <div>{{ product.productName }}</div>
+                    <el-form-item label-width="120">
+                      <div style="font-size: 18px;font-weight: bold;color: #30B08F">产品:{{ product.productName }}</div>
                     </el-form-item>
                   </el-col>
                   <el-col :span="8">
-                    <el-form-item label="规格:" label-width="120">
-                      <div>{{ product.name }}</div>
+                    <el-form-item label-width="120">
+                      <div style="font-size: 14px;font-weight: bold;color: #004d8c">规格:{{ product.name }}</div>
                     </el-form-item>
                   </el-col>
                   <el-col :span="4">
@@ -486,23 +486,25 @@
               </div>
               <el-row :gutter="20">
                 <el-col :span="12">
-                  <el-form-item label="数量" prop="count">
-                    <el-input-number v-model="product.count"/>
+                  <el-form-item label="数量">
+                    <el-input-number @change="reactProductCountChange(product)" v-model="product.count"/>
                   </el-form-item>
                 </el-col>
                 <el-col :span="12">
-                  <el-form-item label="总价" prop="count">
+                  <el-form-item label="总价">
                     <el-input v-model="product.totalAmount" placeholder="自动计算" disabled/>
                   </el-form-item>
                 </el-col>
                 <el-col :span="24">
                   <el-divider>规格参数</el-divider>
                 </el-col>
-                <el-col :span="12" v-for="[key,value] in product.settleObj">
-                  <el-form-item :label="key" prop="count">
-                    <el-input v-model="value" disabled/>
-                  </el-form-item>
-                </el-col>
+                <el-form label-width="120">
+                  <el-col :span="6" v-for="[key,value] in product.settleObj">
+                    <el-form-item :label="`${key}(${getParamUnit(product,key)})`">
+                      <el-input v-model="value" disabled/>
+                    </el-form-item>
+                  </el-col>
+                </el-form>
               </el-row>
             </el-card>
           </el-col>
@@ -619,6 +621,23 @@ export default {
     this.getList();
   },
   methods: {
+    reactWeightChange() {
+      let total = 0
+      this.orderProductList.forEach(item => {
+        this.form.weight += Number.parseFloat(item.count * this.getProductWeight(item) || 0)
+      })
+      console.log(`重量运算: ${total} = ${this.orderProductList.map(item => item.count * this.getProductWeight(item))}`)
+      this.$set(this.form, 'weight', Number.parseFloat(total).toFixed(2))
+    },
+    reactProductCountChange(product) {
+      let price = Number.parseFloat(this.getProductPrice(product));
+      let weight = Number.parseFloat(this.getProductWeight(product));
+      let volume = Number.parseFloat(this.getProductVolume(product));
+      let count = product.count;
+      product.totalAmount = (price * count).toFixed(2);
+      console.log(`数量变化: ${product.totalAmount} = ${price} * ${count}`)
+      this.reactWeightChange();
+    },
     reactProfit() {
       this.form.profit = Number.parseFloat(this.form.totalAmount || 0)
         - Number.parseFloat(this.form.transFee || 0)
@@ -808,14 +827,13 @@ export default {
     handleAddOrderProduct() {
       if (this.form.type === '现货订单') {
         this.$refs.productSpecSingleSelect.startSelect(res => {
-          console.log('选择现货产品:');
           console.log(res)
           let metadata = JSON.parse(res.metadata);
-          console.log('解析metadata:')
           console.log(metadata)
           let obj = {
             productId: res.productId,
             specModal: JSON.stringify(metadata.specModal),
+            specModalObj: metadata.specModal,
             productName: res.productName,
             name: res.name,
             settle: res.settle,
@@ -823,16 +841,53 @@ export default {
             count: 1,
             totalAmount: 0,
             metadata: res.metadata,
+            unitMap: {},
           };
-          console.log(`创建订单产品:`)
           console.log(obj)
-          this.orderProductList.unshift(obj)
+          if (!this.checkSpecExist(obj)) {
+            console.log(`添加产品: ${obj}`)
+            this.orderProductList.unshift(obj);
+            this.reactProductCountChange(obj)
+          }
         })
       } else {
         this.$refs.customerSingleSelect.startSelect(res => {
 
         })
       }
+    },
+    getParamUnit(product, param) {
+      if (product && product.specModalObj && product.specModalObj.params) {
+        for (let i = 0; i < product.specModalObj.params.length; i++) {
+          let item = product.specModalObj.params[i];
+          if (item.name === param) {
+            return item.unit
+          }
+        }
+        return ''
+      }
+    },
+    getProductPrice(product) {
+      return Number.parseFloat(product.settleObj.get(product.specModalObj.price))
+    },
+    getProductWeight(product) {
+      return Number.parseFloat(product.settleObj[product.specModalObj.weight])
+    },
+    getProductVolume(product) {
+      return Number.parseFloat(product.settleObj[product.specModalObj.volume])
+    },
+    getProductAmount(product) {
+      return Number.parseFloat(this.getProductPrice(product)) * Number.parseFloat(product.count)
+    },
+    checkSpecExist(data) {
+      for (let i = 0; i < this.orderProductList.length; i++) {
+        let product = this.orderProductList[i];
+        if (product.productId === data.productId && product.name === data.name) {
+          product.count++;
+          return true;
+        }
+      }
+      return false;
     },
     json2Map(data) {
       const obj = JSON.parse(data);
