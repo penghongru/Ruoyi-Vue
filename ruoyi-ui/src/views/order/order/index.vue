@@ -412,27 +412,32 @@
           </el-col>
           <el-col :span="6">
             <el-form-item label="合同总价" prop="totalAmount">
-              <el-input-number @change="reactProfit" v-model="form.totalAmount" placeholder="请输入合同总价"/>
+              <el-input-number @change="reactProfit(form,orderProductList)" v-model="form.totalAmount"
+                               placeholder="请输入合同总价"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="运费" prop="transFee">
-              <el-input-number @change="reactProfit" v-model="form.transFee" placeholder="请输入运费"/>
+              <el-input-number @change="reactProfit(form,orderProductList)" v-model="form.transFee"
+                               placeholder="请输入运费"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="安装费" prop="installFee">
-              <el-input-number @change="reactProfit" v-model="form.installFee" placeholder="请输入安装费"/>
+              <el-input-number @change="reactProfit(form,orderProductList)" v-model="form.installFee"
+                               placeholder="请输入安装费"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="税金" prop="tax">
-              <el-input-number @change="reactProfit" v-model="form.tax" placeholder="请输入税金"/>
+              <el-input-number @change="reactProfit(form,orderProductList)" v-model="form.tax"
+                               placeholder="请输入税金"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="其他费用" prop="extraFee">
-              <el-input-number @change="reactProfit" v-model="form.extraFee" placeholder="请输入其他费用"/>
+              <el-input-number @change="reactProfit(form,orderProductList)" v-model="form.extraFee"
+                               placeholder="请输入其他费用"/>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -465,43 +470,47 @@
           <!--          </el-col>-->
         </el-row>
         <el-row :gutter="10" class="mb8">
-          <el-col :span="8" v-for="product in orderProductList">
+          <el-col :span="8" v-for="productSpec in orderProductList">
             <el-card class="box-card" shadow="hover">
               <div slot="header" class="clearfix">
                 <el-row :gutter="20">
                   <el-col :span="12">
                     <el-form-item label-width="120">
-                      <div style="font-size: 18px;font-weight: bold;color: #30B08F">产品:{{ product.productName }}</div>
+                      <div style="font-size: 18px;font-weight: bold;color: #30B08F">产品:{{
+                          productSpec.productName
+                        }}
+                      </div>
                     </el-form-item>
                   </el-col>
                   <el-col :span="8">
                     <el-form-item label-width="120">
-                      <div style="font-size: 14px;font-weight: bold;color: #004d8c">规格:{{ product.name }}</div>
+                      <div style="font-size: 14px;font-weight: bold;color: #004d8c">规格:{{ productSpec.name }}</div>
                     </el-form-item>
                   </el-col>
                   <el-col :span="4">
                     <el-button style="float: right;" type="danger" icon="el-icon-delete" circle
-                               @click="deleteProductSpec"/>
+                               @click="deleteProductSpec(productSpec,orderProductList)"/>
                   </el-col>
                 </el-row>
               </div>
               <el-row :gutter="20">
                 <el-col :span="12">
                   <el-form-item label="数量">
-                    <el-input-number @change="reactProductCountChange(product)" v-model="product.count"/>
+                    <el-input-number @change="reactProductCountChange(productSpec,form,orderProductList)"
+                                     v-model="productSpec.count"/>
                   </el-form-item>
                 </el-col>
                 <el-col :span="12">
                   <el-form-item label="总价">
-                    <el-input v-model="product.totalAmount" placeholder="自动计算" disabled/>
+                    <el-input v-model="productSpec.totalAmount" placeholder="自动计算" disabled/>
                   </el-form-item>
                 </el-col>
                 <el-col :span="24">
                   <el-divider>规格参数</el-divider>
                 </el-col>
                 <el-form label-width="120">
-                  <el-col :span="6" v-for="[key,value] in product.settleObj">
-                    <el-form-item :label="`${key}(${getParamUnit(product,key)})`">
+                  <el-col :span="6" v-for="[key,value] in productSpec.settleObj">
+                    <el-form-item :label="`${key}(${getParamUnit(productSpec,key)})`">
                       <el-input v-model="value" disabled/>
                     </el-form-item>
                   </el-col>
@@ -529,7 +538,14 @@ import CustomerSingleSelect from "@/views/doc/customer/customer-single-select.vu
 import UserSingleSelect from "@/views/system/user/user-single-select.vue";
 import ProductSpecSingleSelect from "@/views/doc/product_spec/product-spec-single-select.vue";
 import ProductSingleSelect from "@/views/doc/product/product-single-select.vue";
-import {formatProductSpec} from "@/views/order/order/productSpecUtil";
+import {
+  deleteProductSpec,
+  formatProductSpec,
+  getParamUnit,
+  getProductPrice,
+  getProductVolume,
+  getProductWeight, reactProductCountChange, reactProfit, reactVolumeChange, reactWeightChange
+} from "@/views/order/order/productSpecUtil";
 
 export default {
   name: "Order",
@@ -623,46 +639,11 @@ export default {
     this.getList();
   },
   methods: {
-    reactVolumeChange() {
-      this.form.volume = 0;
-      this.orderProductList.forEach(item => {
-        this.form.volume += Number.parseFloat(item.count * this.getProductVolume(item) || 0)
-      })
-      console.log(`体积运算: ${this.form.volume} = ${this.orderProductList.map(item => item.count * this.getProductVolume(item))}`)
-    },
-    reactWeightChange() {
-      this.form.weight = 0;
-      this.orderProductList.forEach(item => {
-        this.form.weight += Number.parseFloat(item.count * this.getProductWeight(item) || 0)
-      })
-      console.log(`重量运算: ${this.form.weight} = ${this.orderProductList.map(item => item.count * this.getProductWeight(item))}`)
-    },
-    reactProductCountChange(product) {
-      let price = this.getProductPrice(product);
-      let weight = this.getProductWeight(product);
-      let volume = this.getProductVolume(product);
-      console.log(`价格:${product.price};重量:${product.weight};体积:${product.volume}`)
-      let count = product.count;
-      product.totalAmount = (price * count).toFixed(2);
-      product.weight = (weight * count).toFixed(2);
-      product.volume = (volume * count).toFixed(2);
-      this.reactWeightChange();
-      this.reactVolumeChange();
-      this.reactProfit();
-    },
-    reactProfit() {
-      this.form.profit = 0;
-      this.form.profit = Number.parseFloat(this.form.totalAmount || 0)
-        - Number.parseFloat(this.form.transFee || 0)
-        - Number.parseFloat(this.form.installFee || 0)
-        - Number.parseFloat(this.form.tax || 0)
-        - Number.parseFloat(this.form.extraFee || 0);
-
-      this.orderProductList.forEach(item => {
-        this.form.profit -= Number.parseFloat(item.totalAmount || 0)
-      })
-      console.log(`利润运算: ${this.form.profit} = ${this.form.totalAmount} - ${this.form.transFee} - ${this.form.installFee} - ${this.form.tax} - ${this.form.extraFee}`)
-    },
+    // 工具方法声明
+    reactProductCountChange,
+    deleteProductSpec,
+    reactProfit,
+    getParamUnit,
     startSelectCustomer(data) {
       this.$refs.customerSingleSelect.startSelect(res => {
         data.customerId = res.id;
@@ -858,42 +839,6 @@ export default {
         })
       }
     },
-    deleteProductSpec(productSpec) {
-      let index = -1;
-      for (let i = 0; i < this.orderProductList; i++) {
-        let item = this.orderProductList[i];
-        if (item.productId === productSpec.productId && item.name === productSpec.name) {
-          index = i;
-          break;
-        }
-      }
-      productSpec.count = 0;
-      this.reactProductCountChange(productSpec)
-      this.orderProductList.splice(index, 1);
-    },
-    getParamUnit(productSpec, param) {
-      if (productSpec && productSpec.specModalObj && productSpec.specModalObj.params) {
-        for (let i = 0; i < productSpec.specModalObj.params.length; i++) {
-          let item = productSpec.specModalObj.params[i];
-          if (item.name === param) {
-            return item.unit
-          }
-        }
-        return ''
-      }
-    },
-    getProductPrice(productSpec) {
-      return productSpec.settleObj.get(productSpec.specModalObj.price)
-    },
-    getProductWeight(productSpec) {
-      return productSpec.settleObj.get(productSpec.specModalObj.weight)
-    },
-    getProductVolume(productSpec) {
-      return productSpec.settleObj.get(productSpec.specModalObj.volume)
-    },
-    getProductAmount(productSpec) {
-      return Number.parseFloat(this.getProductPrice(productSpec)) * Number.parseFloat(productSpec.count)
-    },
     checkSpecExist(productSpec) {
       for (let i = 0; i < this.orderProductList.length; i++) {
         let product = this.orderProductList[i];
@@ -903,16 +848,6 @@ export default {
         }
       }
       return false;
-    },
-    json2Map(data) {
-      const obj = JSON.parse(data);
-      const map = new Map();
-      for (const key in obj) {
-        if (obj.hasOwnProperty(key)) {
-          map.set(key, obj[key])
-        }
-      }
-      return map;
     },
     /** 订单产品删除按钮操作 */
     handleDeleteOrderProduct() {

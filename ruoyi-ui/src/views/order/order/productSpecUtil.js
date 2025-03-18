@@ -1,10 +1,149 @@
+export function deleteProductSpec(productSpec, orderProductList) {
+  let index = -1;
+  for (let i = 0; i < orderProductList; i++) {
+    let item = orderProductList[i];
+    if (item.productId === productSpec.productId && item.name === productSpec.name) {
+      index = i;
+      break;
+    }
+  }
+  productSpec.count = 0;
+  reactProductCountChange(productSpec)
+  orderProductList.splice(index, 1);
+}
+
+
+export function reactProductCountChange(product, form, orderProductList) {
+  let price = getProductPrice(product);
+  let weight = getProductWeight(product);
+  let volume = getProductVolume(product);
+  let count = product.count;
+  product.totalAmount = (price * count).toFixed(2);
+  product.weight = (weight * count).toFixed(2);
+  product.volume = (volume * count).toFixed(2);
+  reactWeightChange(form, orderProductList);
+  reactVolumeChange(form, orderProductList);
+  reactProfit(form, orderProductList);
+}
+
+/**
+ * 计算产品利润
+ * @param form
+ * @param orderProductList
+ */
+export function reactProfit(form, orderProductList) {
+  form.profit = 0;
+  form.profit = Number.parseFloat(form.totalAmount || 0)
+    - Number.parseFloat(form.transFee || 0)
+    - Number.parseFloat(form.installFee || 0)
+    - Number.parseFloat(form.tax || 0)
+    - Number.parseFloat(form.extraFee || 0);
+
+  orderProductList.forEach(item => {
+    form.profit -= Number.parseFloat(item.totalAmount || 0)
+  })
+}
+
+/**
+ * 响应数据中产品数量改变时，更新表单中的体积
+ * @param form
+ * @param orderProductList
+ */
+export function reactVolumeChange(form, orderProductList) {
+  form.volume = 0;
+  orderProductList.forEach(item => {
+    form.volume += Number.parseFloat(item.count * getProductVolume(item) || 0)
+  })
+}
+
+/**
+ * 响应数据中产品重量改变时，更新表单中的重量
+ * @param form
+ * @param orderProductList
+ */
+export function reactWeightChange(form, orderProductList) {
+  form.weight = 0;
+  orderProductList.forEach(item => {
+    form.weight += Number.parseFloat(item.count * (getProductWeight(item) || 0))
+  })
+}
+
+/**
+ * 将json字符串转成map
+ * @param data
+ * @returns {Map<any, any>}
+ */
+export function json2Map(data) {
+  const obj = JSON.parse(data);
+  const map = new Map();
+  for (const key in obj) {
+    if (obj.hasOwnProperty(key)) {
+      map.set(key, obj[key])
+    }
+  }
+  return map;
+}
+
+/**
+ * 获取参数单位
+ * @param productSpec
+ * @param param
+ * @returns {*|string}
+ */
+export function getParamUnit(productSpec, param) {
+  if (productSpec && productSpec.specModalObj && productSpec.specModalObj.params) {
+    for (let i = 0; i < productSpec.specModalObj.params.length; i++) {
+      let item = productSpec.specModalObj.params[i];
+      if (item.name === param) {
+        return item.unit
+      }
+    }
+    return ''
+  }
+}
+
+/**
+ * 获取产品价格
+ * @param productSpec
+ * @returns {*}
+ */
+export function getProductPrice(productSpec) {
+  return productSpec.settleObj.get(productSpec.specModalObj.price)
+}
+
+/**
+ * 获取产品重量
+ * @param productSpec
+ * @returns {*}
+ */
+export function getProductWeight(productSpec) {
+  return productSpec.settleObj.get(productSpec.specModalObj.weight)
+}
+
+/**
+ * 获取产品体积
+ * @param productSpec
+ * @returns {*}
+ */
+export function getProductVolume(productSpec) {
+  return productSpec.settleObj.get(productSpec.specModalObj.volume)
+}
+
+/**
+ * 获取产品总价
+ * @param productSpec
+ * @returns {number}
+ */
+export function getProductAmount(productSpec) {
+  return Number.parseFloat(getProductPrice(productSpec)) * Number.parseFloat(productSpec.count)
+}
+
 /**
  * 初始化产品规格数据
  * @param productSpec
  * @returns {{productId, productName, name, settle, specModal: string, specModalObj: (null|[]|string|*), settleObj: Map<any, any>, count: number, metadata, unitMap: {}}}
  */
 export function formatProductSpec(productSpec) {
-  console.log('整理订单产品数据')
   let metadata = JSON.parse(productSpec.metadata);
   productSpec = {
     productId: productSpec.productId,
@@ -13,11 +152,10 @@ export function formatProductSpec(productSpec) {
     settle: productSpec.settle,
     specModal: JSON.stringify(metadata.specModal),
     specModalObj: metadata.specModal,
-    settleObj: this.json2Map(productSpec.settle),
+    settleObj: json2Map(productSpec.settle),
     count: productSpec.count || 1,
     metadata: productSpec.metadata,
     unitMap: {},
   };
-  console.log(productSpec)
   return productSpec;
 }
