@@ -340,7 +340,7 @@
           </el-row>
         </template>
       </el-table-column>
-      <el-table-column label="出货信息" align="center" width="260">
+      <el-table-column label="出货信息" align="center" prop="" min-width="180">
         <template slot-scope="scope">
           <el-row :gutter="20">
             <el-col :span="24" style="margin-bottom: 3px;display: flex;justify-content: center;">
@@ -384,16 +384,32 @@
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" fixed="right" width="230">
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" fixed="right" width="290">
         <template slot-scope="scope">
-          <el-dropdown trigger="click" @command="(command) => handleCommand(command, scope.row)">
-            <el-button size="medium" type="primary" icon="el-icon-more">操作</el-button>
-            <el-dropdown-menu slot="dropdown">
-              <el-dropdown-item command="update" icon="el-icon-edit">修改</el-dropdown-item>
-              <el-dropdown-item command="delete" icon="el-icon-delete">删除</el-dropdown-item>
-              <el-dropdown-item command="createShippingOrder" v-if="scope.row.type === '现货订单' && scope.row.status !== '已出货'" icon="el-icon-truck">创建出货单</el-dropdown-item>
-            </el-dropdown-menu>
-          </el-dropdown>
+          <div class="table-operation-buttons">
+            <el-button
+              size="mini"
+              type="primary"
+              icon="el-icon-edit"
+              @click="handleUpdate(scope.row)"
+              round
+            >修改</el-button>
+            <el-button
+              size="mini"
+              type="danger"
+              icon="el-icon-delete"
+              @click="handleDelete(scope.row)"
+              round
+            >删除</el-button>
+            <el-button
+              size="mini"
+              type="success"
+              icon="el-icon-truck"
+              v-if="scope.row.type === '现货订单' && scope.row.status !== '已出货'"
+              @click="createShippingOrder(scope.row)"
+              round
+            >出货单</el-button>
+          </div>
         </template>
       </el-table-column>
     </el-table>
@@ -465,18 +481,32 @@
               </div>
             </div>
             <div class="order-card-footer">
-              <el-button size="mini" type="text" icon="el-icon-edit" @click.stop="handleUpdate(item)">修改</el-button>
-              <el-button size="mini" type="text" icon="el-icon-delete" @click.stop="handleDelete(item)">删除</el-button>
-              <el-dropdown trigger="click" @command="(command) => handleCommand(command, item)">
-                <el-button size="mini" type="text">
-                  更多<i class="el-icon-arrow-down el-icon--right"></i>
-                </el-button>
-                <el-dropdown-menu slot="dropdown">
-                  <el-dropdown-item command="createShippingOrder" v-if="item.type === '现货订单' && item.status !== '已出货'" icon="el-icon-truck">创建出货单</el-dropdown-item>
-                  <el-dropdown-item command="print" icon="el-icon-printer">打印订单</el-dropdown-item>
-                  <el-dropdown-item command="viewDetail" icon="el-icon-view">查看详情</el-dropdown-item>
-                </el-dropdown-menu>
-              </el-dropdown>
+              <div class="card-operation-buttons">
+                <el-button size="mini" type="primary" icon="el-icon-edit" @click.stop="handleUpdate(item)" round>修改</el-button>
+                <el-button size="mini" type="danger" icon="el-icon-delete" @click.stop="handleDelete(item)" round>删除</el-button>
+                <el-button
+                  size="mini"
+                  type="success"
+                  icon="el-icon-truck"
+                  v-if="item.type === '现货订单' && item.status !== '已出货'"
+                  @click.stop="createShippingOrder(item)"
+                  round
+                >创建出货单</el-button>
+                <el-button
+                  size="mini"
+                  type="info"
+                  icon="el-icon-printer"
+                  @click.stop="handlePrint(item)"
+                  round
+                >打印订单</el-button>
+                <el-button
+                  size="mini"
+                  type="warning"
+                  icon="el-icon-view"
+                  @click.stop="handleViewDetail(item)"
+                  round
+                >查看详情</el-button>
+              </div>
             </div>
           </el-card>
       </el-col>
@@ -1155,18 +1185,9 @@ export default {
     handlePrint() {
       // 实现打印订单的逻辑
     },
-    handleCommand(command, row) {
-      if (command === 'createShippingOrder') {
-        this.createShippingOrder(row);
-      } else if (command === 'print') {
-        this.handlePrint();
-      } else if (command === 'viewDetail') {
-        // 实现查看详情的逻辑
-      } else if (command === 'update') {
-        this.handleUpdate(row);
-      } else if (command === 'delete') {
-        this.handleDelete(row);
-      }
+    handleViewDetail(row) {
+      // 查看详情功能实现
+      this.handleUpdate(row);
     },
     // 格式化金额显示
     formatMoney(value) {
@@ -1299,8 +1320,33 @@ export default {
   text-overflow: ellipsis;
 }
 .order-card-footer {
-  text-align: right;
+  text-align: center;
   border-top: 1px solid #EBEEF5;
-  padding-top: 10px;
+  padding-top: 15px;
+  display: flex;
+  justify-content: center;
+}
+
+.card-operation-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 8px;
+  width: 100%;
+}
+
+.table-operation-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.card-operation-buttons .el-button, .table-operation-buttons .el-button {
+  padding-left: 15px;
+  padding-right: 15px;
+  margin: 0;
+  flex-shrink: 0;
 }
 </style>
+
