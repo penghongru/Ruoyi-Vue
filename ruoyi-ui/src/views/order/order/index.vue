@@ -344,7 +344,7 @@
         <template slot-scope="scope">
           <el-row :gutter="20">
             <el-col :span="24" style="margin-bottom: 3px;display: flex;justify-content: center;">
-              <div style="display: flex; justify-content: center; text-align: center; width: 100%">
+              <div style="display: flex; justify-content: center; text-align: center; align-items: center; width: 100%">
                 <span style="text-align: right; white-space: nowrap;"><i class="el-icon-s-promotion"></i> 出货方式:</span>
                 <span style="margin-left: 10px; white-space: nowrap;">
                   <dict-tag :options="dict.type.cy_order_delivery_method" :value="scope.row.deliveryMethod"/>
@@ -352,7 +352,7 @@
               </div>
             </el-col>
             <el-col :span="24" style="margin-bottom: 3px;display: flex;justify-content: center;">
-              <div style="display: flex; justify-content: center; text-align: center; width: 100%">
+              <div style="display: flex; justify-content: center; text-align: center; align-items: center; width: 100%">
                 <span style="text-align: right; white-space: nowrap;"><i class="el-icon-s-grid"></i> 货架类型:</span>
                 <span style="margin-left: 10px; white-space: nowrap;">
                   <dict-tag :options="dict.type.cy_shelves_type" :value="scope.row.shelvesType"/>
