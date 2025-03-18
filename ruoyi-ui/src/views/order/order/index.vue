@@ -529,6 +529,7 @@ import CustomerSingleSelect from "@/views/doc/customer/customer-single-select.vu
 import UserSingleSelect from "@/views/system/user/user-single-select.vue";
 import ProductSpecSingleSelect from "@/views/doc/product_spec/product-spec-single-select.vue";
 import ProductSingleSelect from "@/views/doc/product/product-single-select.vue";
+import {formatProductSpec} from "@/views/order/order/productSpecUtil";
 
 export default {
   name: "Order",
@@ -799,7 +800,7 @@ export default {
       getOrder(id).then(response => {
         this.form = response.data;
         response.data.orderProductList.forEach(item => {
-          this.orderProductList.push(this.formatProductSpec(item))
+          this.orderProductList.push(formatProductSpec(item))
         });
         this.open = true;
         this.title = "修改订单管理";
@@ -845,7 +846,7 @@ export default {
     handleAddOrderProduct() {
       if (this.form.type === '现货订单') {
         this.$refs.productSpecSingleSelect.startSelect(res => {
-          let obj = this.formatProductSpec(res)
+          let obj = formatProductSpec(res);
           if (!this.checkSpecExist(obj)) {
             this.orderProductList.unshift(obj);
             this.reactProductCountChange(obj)
@@ -869,24 +870,6 @@ export default {
       productSpec.count = 0;
       this.reactProductCountChange(productSpec)
       this.orderProductList.splice(index, 1);
-    },
-    formatProductSpec(productSpec) {
-      console.log('整理订单产品数据')
-      let metadata = JSON.parse(productSpec.metadata);
-      productSpec = {
-        productId: productSpec.productId,
-        productName: productSpec.productName,
-        name: productSpec.name,
-        settle: productSpec.settle,
-        specModal: JSON.stringify(metadata.specModal),
-        specModalObj: metadata.specModal,
-        settleObj: this.json2Map(productSpec.settle),
-        count: productSpec.count || 1,
-        metadata: productSpec.metadata,
-        unitMap: {},
-      };
-      console.log(productSpec)
-      return productSpec;
     },
     getParamUnit(productSpec, param) {
       if (productSpec && productSpec.specModalObj && productSpec.specModalObj.params) {
