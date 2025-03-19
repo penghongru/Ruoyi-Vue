@@ -601,11 +601,11 @@
         <el-col :span="24" style="display: flex;justify-content: center">
           <el-radio-group v-model="form.type">
             <el-radio-button v-for="dict in dict.type.cy_order_type" :label="dict.label" :key="dict.label"/>
-              </el-radio-group>
-          </el-col>
+          </el-radio-group>
+        </el-col>
         <el-col :span="24">
           <el-divider>基础信息</el-divider>
-          </el-col>
+        </el-col>
         <el-row :gutter="20">
           <el-col :span="6">
             <el-form-item label="客户" prop="customerName">
@@ -781,10 +781,6 @@
           <el-col :span="1.5">
             <el-button type="primary" icon="el-icon-plus" size="mini" @click="handleAddOrderProduct">添加</el-button>
           </el-col>
-          <!--          <el-col :span="1.5">-->
-          <!--            <el-button type="danger" icon="el-icon-delete" size="mini" @click="handleDeleteOrderProduct">删除-->
-          <!--            </el-button>-->
-          <!--          </el-col>-->
         </el-row>
         <el-row :gutter="10" class="mb8">
           <el-col :span="8" v-for="productSpec in orderProductList" :key="productSpec.id">
@@ -827,12 +823,14 @@
                       <template slot="append">元</template>
                     </el-input>
                   </el-form-item>
-          </el-col>
-          <el-col :span="24">
+                </el-col>
+              </el-row>
+              <el-row>
+                <el-col :span="24">
                   <el-divider>规格参数</el-divider>
                 </el-col>
                 <el-form label-width="120">
-                  <el-col :span="6" v-for="(value,key) in productSpec.settleObj" :key="key">
+                  <el-col :span="8" v-for="(value,key) in productSpec.settleObj" :key="key" class="spec-param-item">
                     <el-form-item :label="`${key}`">
                       <el-input v-model="productSpec.settleObj[key]"
                                 @change="reactParamChange(productSpec,key)"
@@ -870,9 +868,13 @@ import {
   formatProduct,
   formatProductSpec,
   getParamUnit,
-  isParamEditable, reactParamChange,
+  getProductSpecPrice,
+  isParamEditable,
+  reactParamChange,
   reactProductCountChange,
   reactProfit,
+  reactWeightChange,
+  reactVolumeChange,
   tranSettle
 } from "@/views/order/order/productSpecUtil";
 import request from "@/utils/request";
@@ -1131,8 +1133,19 @@ export default {
       getOrder(id).then(response => {
         this.form = response.data;
         response.data.orderProductList.forEach(item => {
-          this.orderProductList.push(formatProductSpec(item))
+          const formattedItem = formatProductSpec(item);
+          // 初始化计算总价
+          if (formattedItem.count && !formattedItem.totalAmount) {
+            const price = getProductSpecPrice(formattedItem);
+            formattedItem.totalAmount = Number((price * formattedItem.count).toFixed(2));
+          }
+          this.orderProductList.push(formattedItem);
         });
+        // 更新表单中的总重量、总体积和利润
+        reactWeightChange(this.form, this.orderProductList);
+        reactVolumeChange(this.form, this.orderProductList);
+        reactProfit(this.form, this.orderProductList);
+        
         this.open = true;
         this.title = "修改订单管理";
       });
@@ -1460,6 +1473,12 @@ export default {
   padding-right: 15px;
   margin: 0;
   flex-shrink: 0;
+}
+
+/* 规格参数项样式 */
+.spec-param-item {
+  padding: 0 10px;
+  margin-bottom: 10px;
 }
 </style>
 

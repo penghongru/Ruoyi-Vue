@@ -180,6 +180,15 @@ export function getParamUnit(productSpec, param) {
 }
 
 /**
+ * 获取产品价格（修正拼写错误的别名函数）
+ * @param productSpec
+ * @returns {*}
+ */
+export function getProductSpecPrice(productSpec) {
+  return getProductSepcPrice(productSpec);
+}
+
+/**
  * 获取产品价格
  * @param productSpec
  * @returns {*}
