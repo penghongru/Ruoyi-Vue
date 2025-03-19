@@ -21,7 +21,7 @@ stages:
         commands:
           - mvn -B clean package -Dmaven.test.skip=true
         artifacts:
-          - name: ruoyi_admin
+          - name: service
             path:
               - ./ruoyi-admin/target/ruoyi-admin.jar
         settings: []
