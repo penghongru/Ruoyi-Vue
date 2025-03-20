@@ -1,25 +1,19 @@
 <template>
   <section class="app-main">
-    <transition name="fade-transform" mode="out-in">
-      <keep-alive :include="cachedViews">
-        <router-view v-if="!$route.meta.link" :key="key" />
-      </keep-alive>
-    </transition>
-    <iframe-toggle />
+    <keep-alive :include="cachedViews">
+      <router-view :key="key" />
+    </keep-alive>
   </section>
 </template>
 
 <script>
-import iframeToggle from "./IframeToggle/index"
-
 export default {
   name: 'AppMain',
-  components: { iframeToggle },
   computed: {
-    cachedViews() {
+    cachedViews () {
       return this.$store.state.tagsView.cachedViews
     },
-    key() {
+    key () {
       return this.$route.path
     }
   }
@@ -36,7 +30,8 @@ export default {
 }
 
 .fixed-header + .app-main {
-  padding-top: 50px;
+  padding: 12px;
+  padding-top: 62px;
 }
 
 .hasTagsView {
@@ -55,21 +50,7 @@ export default {
 // fix css style bug in open el-dialog
 .el-popup-parent--hidden {
   .fixed-header {
-    padding-right: 6px;
+    // padding-right: 17px;
   }
-}
-
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background-color: #f1f1f1;
-}
-
-::-webkit-scrollbar-thumb {
-  background-color: #c0c0c0;
-  border-radius: 3px;
 }
 </style>

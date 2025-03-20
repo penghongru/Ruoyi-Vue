@@ -1,6 +1,15 @@
 <template>
   <div class="login">
-    <el-card shadow="always" style="border-radius: 20px;background-color: rgba(255,255,255,0.6)">
+    <div class="pos-a" style="top: 0; left: 0;">
+      22
+    </div>
+
+    <img src="@/assets/images/login-banner.png" style="width: 650px; margin-right: 50px;" />
+    <el-card shadow="never" style="border-radius: 12px;background-color: rgba(255,255,255,0.9)">
+      <div style="padding: 10px; font-size: 25px;">
+        欢迎登陆系统
+      </div>
+
       <el-form ref="loginForm" :model="loginForm" :rules="loginRules" class="login-form">
         <el-form-item prop="username">
           <el-input
@@ -162,8 +171,9 @@ export default {
   justify-content: center;
   align-items: center;
   height: 100%;
-  background-image: url("../assets/images/login-background.jpg");
-  background-size: cover;
+  background-image: linear-gradient(309.65deg, rgba(208, 229, 244, 1) 0%, rgba(238, 245, 251, 0) 100%);
+  // background-image: url("../assets/images/login-background.jpg");
+  // background-size: cover;
 }
 .title {
   margin: 0px auto 30px auto;
@@ -172,7 +182,7 @@ export default {
 }
 
 .login-form {
-  width: 15vw;
+  width:450px;
   padding: 25px 25px 5px 25px;
   .el-input {
     height: 38px;
@@ -207,7 +217,7 @@ export default {
   bottom: 0;
   width: 100%;
   text-align: center;
-  color: #fff;
+  color: #8b8b8b;
   font-family: Arial;
   font-size: 12px;
   letter-spacing: 1px;

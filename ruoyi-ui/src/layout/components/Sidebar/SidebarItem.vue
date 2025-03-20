@@ -8,19 +8,32 @@
       </app-link>
     </template>
 
-    <el-submenu v-else ref="subMenu" :index="resolvePath(item.path)" popper-append-to-body>
-      <template slot="title">
-        <item v-if="item.meta" :icon="item.meta && item.meta.icon" :title="item.meta.title" />
-      </template>
+    <div v-else>
+      <li v-if="item.meta" style="font-size: 16px; padding: 10px 5px; margin-top: 10px;">
+        {{ item.meta.title }}
+      </li>
       <sidebar-item
-        v-for="(child, index) in item.children"
-        :key="child.path + index"
+        v-for="child in item.children"
+        :key="child.path"
         :is-nest="true"
         :item="child"
         :base-path="resolvePath(child.path)"
         class="nest-menu"
       />
-    </el-submenu>
+      <!-- <el-submenu ref="subMenu" :index="resolvePath(item.path)" popper-append-to-body>
+        <template slot="title">
+          <item v-if="item.meta" :icon="item.meta && item.meta.icon" :title="item.meta.title" />
+        </template>
+        <sidebar-item
+          v-for="child in item.children"
+          :key="child.path"
+          :is-nest="true"
+          :item="child"
+          :base-path="resolvePath(child.path)"
+          class="nest-menu"
+        />
+      </el-submenu> -->
+    </div>
   </div>
 </template>
 

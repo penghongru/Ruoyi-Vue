@@ -1,16 +1,19 @@
 <template>
   <div :class="classObj" class="app-wrapper" :style="{'--current-color': theme}">
     <div v-if="device==='mobile'&&sidebar.opened" class="drawer-bg" @click="handleClickOutside"/>
-    <sidebar v-if="!sidebar.hide" class="sidebar-container"/>
-    <div :class="{hasTagsView:needTagsView,sidebarHide:sidebar.hide}" class="main-container">
+    <sidebar class="sidebar-container"/>
+    <div class="pos-a p-t p-l-xs" style="left: 210px; top: 10px; z-index: 9;">
+      {{ $route.meta.title }}
+    </div>
+    <div :class="{hasTagsView:needTagsView}" class="main-container">
       <div :class="{'fixed-header':fixedHeader}">
-        <navbar/>
-        <tags-view v-if="needTagsView"/>
+        <navbar />
+        <!-- <tags-view v-if="needTagsView" /> -->
       </div>
-      <app-main/>
-      <right-panel>
-        <settings/>
-      </right-panel>
+      <app-main class="p-10" />
+      <!-- <right-panel>
+        <settings />
+      </right-panel> -->
     </div>
   </div>
 </template>
@@ -21,6 +24,7 @@ import { AppMain, Navbar, Settings, Sidebar, TagsView } from './components'
 import ResizeMixin from './mixin/ResizeHandler'
 import { mapState } from 'vuex'
 import variables from '@/assets/styles/variables.scss'
+// import { listSystem_settle } from '@/api/system/settle'
 
 export default {
   name: 'Layout',
@@ -43,6 +47,9 @@ export default {
       fixedHeader: state => state.settings.fixedHeader
     }),
     classObj() {
+      if (this.device !== 'mobile') {
+        this.sidebar.opened = true
+      }
       return {
         hideSidebar: !this.sidebar.opened,
         openSidebar: this.sidebar.opened,
@@ -54,7 +61,28 @@ export default {
       return variables;
     }
   },
+  data () {
+    return {
+      settle: {}
+    }
+  },
+  created () {
+    // this.getSettle()
+  },
   methods: {
+    getSettle () {
+      listSystem_settle({ domain: window.document.domain }).then((res) => {
+        if (res.rows.length === 0) {
+          listSystem_settle({ domain: 'default' }).then((res) => {
+            res.rows[0].settle = JSON.parse(res.rows[0].settle)
+            this.$set(this, 'settle', res.rows[0])
+          })
+        } else {
+          res.rows[0].settle = JSON.parse(res.rows[0].settle)
+          this.$set(this, 'settle', res.rows[0])
+        }
+      })
+    },
     handleClickOutside() {
       this.$store.dispatch('app/closeSideBar', { withoutAnimation: false })
     }
@@ -99,10 +127,6 @@ export default {
 
   .hideSidebar .fixed-header {
     width: calc(100% - 54px);
-  }
-
-  .sidebarHide .fixed-header {
-    width: 100%;
   }
 
   .mobile .fixed-header {

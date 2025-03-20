@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small">
+    <el-form class="search-box" v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small">
       <el-form-item label="产品编号" prop="code">
         <el-input
           v-model="queryParams.code"
@@ -157,73 +157,141 @@
     />
 
     <!-- 添加或修改产品对话框 -->
-    <el-dialog :title="title" :visible.sync="open" append-to-body width="80vw">
-      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
-        <el-row :gutter="20">
-          <el-col :span="6">
-            <el-form-item label="产品编号" prop="code">
-              <el-input v-model="form.code" placeholder="请输入产品编号"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="产品名称" prop="name">
-              <el-input v-model="form.name" placeholder="请输入产品名称"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="产品标识" prop="flag">
-              <el-radio-group v-model="form.flag">
-                <el-radio
-                  v-for="dict in dict.type.beta_product_flag"
-                  :key="dict.value"
-                  :label="dict.value"
-                >{{ dict.label }}
-                </el-radio>
-              </el-radio-group>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="产品描述" prop="description">
-              <el-input v-model="form.description" placeholder="请输入内容" type="textarea"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="产品图片" prop="productImg">
-              <image-upload v-model="form.productImg"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="在线图片" prop="onlineImg">
-              <image-upload v-model="form.onlineImg"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="离线图片" prop="offlineImg">
-              <image-upload v-model="form.offlineImg"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="报警图片" prop="alarmImg">
-              <image-upload v-model="form.alarmImg"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="运行图片" prop="runningImg">
-              <image-upload v-model="form.runningImg"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="删除标志" prop="delFlag">
-              <el-input v-model="form.delFlag" placeholder="请输入删除标志"/>
-            </el-form-item>
-          </el-col>
-        </el-row>
+    <el-drawer :title="title" :visible.sync="open" append-to-body size="960px">
+      <el-form ref="form" :model="form" :rules="rules" label-width="90px" class="p-l-lg p-r-lg">
+        <el-tabs>
+          <el-tab-pane label="产品信息">
+            <el-row :gutter="20">
+              <el-col :span="12">
+                <el-form-item label="产品编号" prop="code">
+                  <el-input v-model="form.code" placeholder="请输入产品编号"/>
+                </el-form-item>
+              </el-col>
+              <el-col :span="12">
+                <el-form-item label="产品名称" prop="name">
+                  <el-input v-model="form.name" placeholder="请输入产品名称"/>
+                </el-form-item>
+              </el-col>
+              <el-col :span="24">
+                <el-form-item label="产品标识" prop="flag">
+                  <el-radio-group v-model="form.flag">
+                    <el-radio
+                      v-for="dict in dict.type.beta_product_flag"
+                      :key="dict.value"
+                      :label="dict.value">
+                      <span class="m-l-xxs">
+                        {{ dict.label }}
+                      </span>
+                    </el-radio>
+                  </el-radio-group>
+                </el-form-item>
+              </el-col>
+              <el-col :span="24">
+                <el-form-item label="产品描述" prop="description">
+                  <el-input v-model="form.description" placeholder="请输入内容" type="textarea"/>
+                </el-form-item>
+              </el-col>
+              <el-col :span="12">
+                <el-form-item label="产品图片" prop="productImg">
+                  <image-upload v-model="form.productImg"/>
+                </el-form-item>
+              </el-col>
+              <el-col :span="12">
+                <el-form-item label="在线图片" prop="onlineImg">
+                  <image-upload v-model="form.onlineImg"/>
+                </el-form-item>
+              </el-col>
+              <el-col :span="12">
+                <el-form-item label="离线图片" prop="offlineImg">
+                  <image-upload v-model="form.offlineImg"/>
+                </el-form-item>
+              </el-col>
+              <el-col :span="12">
+                <el-form-item label="报警图片" prop="alarmImg">
+                  <image-upload v-model="form.alarmImg"/>
+                </el-form-item>
+              </el-col>
+              <el-col :span="12">
+                <el-form-item label="运行图片" prop="runningImg">
+                  <image-upload v-model="form.runningImg"/>
+                </el-form-item>
+              </el-col>
+              <!-- <el-col :span="6">
+                <el-form-item label="删除标志" prop="delFlag">
+                  <el-input v-model="form.delFlag" placeholder="请输入删除标志"/>
+                </el-form-item>
+              </el-col> -->
+            </el-row>
+          </el-tab-pane>
+          <el-tab-pane label="产品属性">
+            <el-button type="primary" @click="addProperty" size="mini" class="pull-right m-r">添加</el-button>
+            <el-table :data="form.properties" size="mini">
+              <el-table-column align="center" label="#" width="50">
+                <template slot-scope="scope">
+                  {{ scope.$index + 1 }}
+                </template>
+              </el-table-column>
+              <el-table-column align="center" label="属性编号">
+                <template slot-scope="scope">
+                  <el-input v-model="scope.row.code" />
+                </template>
+              </el-table-column>
+              <el-table-column align="center" label="属性名称">
+                <template slot-scope="scope">
+                  <el-input v-model="scope.row.name" />
+                </template>
+              </el-table-column>
+              <el-table-column align="center" label="属性单位">
+                <template slot-scope="scope">
+                  <el-input v-model="scope.row.unit" />
+                </template>
+              </el-table-column>
+              <el-table-column align="center" label="值下限">
+                <template slot-scope="scope">
+                  <el-input v-model="scope.row.min" />
+                </template>
+              </el-table-column>
+              <el-table-column align="center" label="值上限">
+                <template slot-scope="scope">
+                  <el-input v-model="scope.row.max" />
+                </template>
+              </el-table-column>
+              <el-table-column align="center" label="属性图标">
+                <template slot-scope="scope">
+                  <el-input v-model="scope.row.icon" />
+                </template>
+              </el-table-column>
+              <el-table-column align="center" label="属性分组">
+                <template slot-scope="scope">
+                  <el-input v-model="scope.row.gro" />
+                </template>
+              </el-table-column>
+              <el-table-column align="center" label="属性类型">
+                <template slot-scope="scope">
+                  <el-input v-model="scope.row.type" />
+                </template>
+              </el-table-column>
+              <el-table-column align="center" label="是否累加值">
+                <template slot-scope="scope">
+                  <el-switch v-model="scope.row.isAccumulate" active-value="1" inactive-value="0">
+                  </el-switch>
+                </template>
+              </el-table-column>
+              <el-table-column align="center" label="是否显示">
+                <template slot-scope="scope">
+                  <el-switch v-model="scope.row.isShow" active-value="1" inactive-value="0">
+                  </el-switch>
+                </template>
+              </el-table-column>
+            </el-table>
+          </el-tab-pane>
+        </el-tabs>
       </el-form>
-      <div slot="footer" class="dialog-footer">
+      <div class="drawer-footer m-t">
         <el-button type="primary" @click="submitForm">确 定</el-button>
-        <el-button @click="cancel">取 消</el-button>
+        <el-button @click="cancel" class="m-r">取 消</el-button>
       </div>
-    </el-dialog>
+    </el-drawer>
   </div>
 </template>
 
@@ -303,6 +371,12 @@ export default {
       this.open = false;
       this.reset();
     },
+    addProperty () {
+      this.form.properties.push({
+        code: null,
+        isShow: '1'
+      })
+    },
     // 表单重置
     reset() {
       this.form = {
@@ -316,6 +390,7 @@ export default {
         offlineImg: null,
         alarmImg: null,
         runningImg: null,
+        properties: [],
         delFlag: null,
         createBy: null,
         createTime: null,
