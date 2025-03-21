@@ -203,6 +203,4 @@ public interface ISysUserService {
      * @return 结果
      */
     public String importUser(List<SysUser> userList, Boolean isUpdateSupport, String operName);
-
-    SysUser findUserByWxOpenId(String openId);
 }

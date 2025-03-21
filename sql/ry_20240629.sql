@@ -51,7 +51,6 @@ values (109, 102, '0,100,102', '财务部门', 2, '谷雨', '15888888888', 'peng
 drop table if exists sys_user;
 create table sys_user (
   user_id           bigint(20)      not null auto_increment    comment '用户ID',
-  wx_open_id varchar(32) comment '微信公众平台唯一标识',
   dept_id           bigint(20)      default null               comment '部门ID',
   user_name         varchar(30)     not null                   comment '用户账号',
   nick_name         varchar(30)     not null                   comment '用户昵称',
