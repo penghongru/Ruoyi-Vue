@@ -221,7 +221,7 @@
 
     <el-table v-loading="loading" :data="common_partnerList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="其他合作商编号" align="center" prop="id" />
+      <el-table-column label="编号" align="center" prop="id" />
       <el-table-column label="其他合作商编码" align="center" prop="code" />
       <el-table-column label="其他合作商名称" align="center" prop="name" />
       <el-table-column label="业务联系人" align="center" prop="businessCharger" />
@@ -231,9 +231,9 @@
           <span>{{ parseTime(scope.row.entrustExpireTime, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="单位负责人编号" align="center" prop="unitChargerId" />
+      <!-- <el-table-column label="单位负责人编号" align="center" prop="unitChargerId" /> -->
       <el-table-column label="单位负责人姓名" align="center" prop="unitChargerName" />
-      <el-table-column label="附件" align="center" prop="appendix" />
+      <!-- <el-table-column label="附件" align="center" prop="appendix" />
       <el-table-column label="收款账户名称" align="center" prop="receiveName" />
       <el-table-column label="收款账户" align="center" prop="receiveAccount" />
       <el-table-column label="开户银行" align="center" prop="openBank" />
@@ -251,7 +251,7 @@
       <el-table-column label="对账联系电话" align="center" prop="reconcilePhone" />
       <el-table-column label="邮箱" align="center" prop="email" />
       <el-table-column label="传真" align="center" prop="fax" />
-      <el-table-column label="备注" align="center" prop="remark" />
+      <el-table-column label="备注" align="center" prop="remark" /> -->
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <div>
@@ -321,10 +321,13 @@
                               v-model="form.entrustExpireTime"
                               type="date"
                               value-format="yyyy-MM-dd"
-                              placeholder="请选择委托到期时间">
+                              placeholder="请选择委托到期时间"
+                              class="w100">
               </el-date-picker>
             </el-form-item>
           </el-col>
+        </el-row>
+        <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="单位负责人编号" prop="unitChargerId">
               <el-input v-model="form.unitChargerId" placeholder="请输入单位负责人编号" />
@@ -366,6 +369,16 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
+            <el-form-item label="营业执照过期时间" prop="licenseExpireTime">
+              <el-date-picker clearable
+                              v-model="form.licenseExpireTime"
+                              type="date"
+                              value-format="yyyy-MM-dd"
+                              placeholder="请选择营业执照过期时间" style="width: 100%;">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
             <el-form-item label="注册地址" prop="registerAddress">
               <el-input v-model="form.registerAddress" placeholder="请输入注册地址" />
             </el-form-item>
@@ -380,16 +393,8 @@
               <el-input v-model="form.paidRegisterCapital" placeholder="请输入实缴资金" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
-            <el-form-item label="营业执照过期时间" prop="licenseExpireTime">
-              <el-date-picker clearable
-                              v-model="form.licenseExpireTime"
-                              type="date"
-                              value-format="yyyy-MM-dd"
-                              placeholder="请选择营业执照过期时间" style="width: 100%;">
-              </el-date-picker>
-            </el-form-item>
-          </el-col>
+        </el-row>
+        <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="对账联系人" prop="reconcileConnect">
               <el-input v-model="form.reconcileConnect" placeholder="请输入对账联系人" />
@@ -410,9 +415,9 @@
               <el-input v-model="form.fax" placeholder="请输入传真" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :span="24">
             <el-form-item label="备注" prop="remark">
-              <el-input v-model="form.remark" placeholder="请输入备注" />
+              <el-input type="textarea" :rows="2" v-model="form.remark" placeholder="请输入备注" />
             </el-form-item>
           </el-col>
           <!-- <el-col :span="12">

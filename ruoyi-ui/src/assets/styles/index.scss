@@ -422,6 +422,10 @@ h4, .h4, h5, .h5, h6, .h6 { margin-top: 5px !important; margin-bottom: 5px !impo
   box-shadow: 0 1px 1px 0 rgba(0, 0, 0, 0.1);
 }
 
+.el-picker-panel {
+  transform: scale(0.9) !important;
+}
+
 
 .el-drawer__header {
   margin-bottom: 20px;
@@ -442,18 +446,25 @@ h4, .h4, h5, .h5, h6, .h6 { margin-top: 5px !important; margin-bottom: 5px !impo
   margin-bottom: 5px;
 }
 .search-box .el-form-item {
-  width: 170px;
+  width: 205px;
   margin-bottom: 5px !important;
   display: inline-grid !important;
 }
 .search-box .el-form-item label {
   width: 100% !important;
   line-height: 22px !important;
+  font-size: 13px !important;
   text-align: left;
 }
-.search-box .el-form-item .el-form-item__content {
+.search-box .el-form-item .el-form-item__content,
+.search-box .el-form-item .el-form-item__content .el-date-editor {
   width: 100% !important;
 }
+.search-box .el-form-item .el-form-item__content .el-input__inner {
+  padding-left: 5px !important;
+  padding-right: 5px !important;
+}
+
 .search-box .el-form-item .el-form-item__content button {
   margin-top: 24px;
 }

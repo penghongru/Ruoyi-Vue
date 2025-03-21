@@ -106,36 +106,40 @@
 
     <el-table v-loading="loading" :data="common_partner_contractList" @selection-change="handleSelectionChange" @row-click="onRowClick">
       <el-table-column type="selection" width="55" align="center" />
-              <el-table-column label="编号" align="center" prop="id" />
-              <el-table-column label="合作商编号" align="center" prop="partnerId" />
-              <el-table-column label="合作商名称" align="center" prop="partnerName" />
-              <el-table-column label="协议编码" align="center" prop="code" />
-              <el-table-column label="协议有效期" align="center" prop="availableTime" width="180">
-                <template slot-scope="scope">
-                  <span>{{ parseTime(scope.row.availableTime, '{y}-{m}-{d}') }}</span>
-                </template>
-              </el-table-column>
-              <el-table-column label="业务项目" align="center" prop="businessType" />
-              <el-table-column label="收费标准" align="center" prop="feeInfo" />
-              <el-table-column label="港口编号" align="center" prop="portId" />
-              <el-table-column label="港口名称" align="center" prop="portName" />
-              <el-table-column label="备注" align="center" prop="remark" />
+      <el-table-column label="编号" align="center" prop="id" />
+      <el-table-column label="合作商编号" align="center" prop="partnerId" />
+      <el-table-column label="合作商名称" align="center" prop="partnerName" />
+      <el-table-column label="协议编码" align="center" prop="code" />
+      <el-table-column label="协议有效期" align="center" prop="availableTime" width="180">
+        <template slot-scope="scope">
+          <span>{{ parseTime(scope.row.availableTime, '{y}-{m}-{d}') }}</span>
+        </template>
+      </el-table-column>
+      <!-- <el-table-column label="业务项目" align="center" prop="businessType" /> -->
+      <el-table-column label="收费标准" align="center" prop="feeInfo" />
+      <el-table-column label="港口编号" align="center" prop="portId" />
+      <el-table-column label="港口名称" align="center" prop="portName" />
+      <el-table-column label="备注" align="center" prop="remark" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
-          <el-button
-              size="mini"
-              type="text"
-              icon="el-icon-edit"
-              @click="handleUpdate(scope.row)"
-              v-hasPermi="['basic:common_partner_contract:edit']"
-          >修改</el-button>
-          <el-button
-              size="mini"
-              type="text"
-              icon="el-icon-delete"
-              @click="handleDelete(scope.row)"
-              v-hasPermi="['basic:common_partner_contract:remove']"
-          >删除</el-button>
+          <div>
+            <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-edit"
+                @click="handleUpdate(scope.row)"
+                v-hasPermi="['basic:common_partner_contract:edit']"
+            >修改</el-button>
+          </div>
+          <div>
+            <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-delete"
+                @click="handleDelete(scope.row)"
+                v-hasPermi="['basic:common_partner_contract:remove']"
+            >删除</el-button>
+          </div>
         </template>
       </el-table-column>
     </el-table>
@@ -262,14 +266,14 @@
         queryParams: {
           pageNum: 1,
           pageSize: 10,
-                        partnerId: null,
-                        partnerName: null,
-                        code: null,
-                        availableTime: null,
-                        businessType: null,
-                        feeInfo: null,
-                        portId: null,
-                        portName: null,
+          partnerId: null,
+          partnerName: null,
+          code: null,
+          availableTime: null,
+          businessType: null,
+          feeInfo: null,
+          portId: null,
+          portName: null,
         },
         // 表单参数
         form: {},
@@ -304,21 +308,21 @@
       // 表单重置
       reset() {
         this.form = {
-                        id: null,
-                        partnerId: null,
-                        partnerName: null,
-                        code: null,
-                        availableTime: null,
-                        businessType: null,
-                        feeInfo: null,
-                        portId: null,
-                        portName: null,
-                        remark: null,
-                        delFlag: null,
-                        createBy: null,
-                        createTime: null,
-                        updateBy: null,
-                        updateTime: null
+          id: null,
+          partnerId: null,
+          partnerName: null,
+          code: null,
+          availableTime: null,
+          businessType: null,
+          feeInfo: null,
+          portId: null,
+          portName: null,
+          remark: null,
+          delFlag: null,
+          createBy: null,
+          createTime: null,
+          updateBy: null,
+          updateTime: null
         };
         this.resetForm("form");
       },
