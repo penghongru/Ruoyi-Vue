@@ -1,20 +1,21 @@
-Ö¸ÁîÔËĞĞ£º
+æ‰‹åŠ¨å¯åŠ¨åå°æœåŠ¡
 C:\workspace\jdk\bin\java  -Xmx1024M -Xms256M  -Dspring.config.location=C:\workspace\server\application.yml -jar C:\workspace\server\ruoyi-admin.jar
 
-µ¼³öÊı¾İ¿â£º£¨ÔÚmysql bin Ä¿Â¼ÏÂÖ´ĞĞ£©
+åœ¨ç³»ç»Ÿç›®å½•  C:\Program Files\MySQL\MySQL Server 5.7\bin ä¸‹æ‰§è¡Œ, è·å–å½“å‰æ•°æ®åº“å¤‡ä»½
 mysqldump -uroot -p --databases hazardous-waste  >bak.sql
+å¯†ç : admin
 
 
-Êı¾İ¿â¸üĞÂ£º
+ï¿½ï¿½ï¿½İ¿ï¿½ï¿½ï¿½Â£ï¿½
 ---------------------------------------------------------------------------------------------------------------------------
-Ìí¼Ó²ú·ÏÔ´Ä¬ÈÏÖµ£º
+ï¿½ï¿½Ó²ï¿½ï¿½ï¿½Ô´Ä¬ï¿½ï¿½Öµï¿½ï¿½
 alter table hw_warehouse_record
     alter column waste_source_id set default -1;
 
 alter table hw_warehouse_record
     alter column waste_source_name set default '-';
 ---------------------------------------------------------------------------------------------------------------------------
-Èë¿â¼ÇÂ¼Ìí¼Ó±¸×¢×Ö¶Î£º
+ï¿½ï¿½ï¿½ï¿½Â¼ï¿½ï¿½Ó±ï¿½×¢ï¿½Ö¶Î£ï¿½
 ALTER TABLE `hw_warehouse_record` 
-ADD COLUMN `remark` varchar(512) NULL COMMENT '±¸×¢' AFTER `package_count`;
+ADD COLUMN `remark` varchar(512) NULL COMMENT 'ï¿½ï¿½×¢' AFTER `package_count`;
 ---------------------------------------------------------------------------------------------------------------------------
