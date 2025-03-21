@@ -21,10 +21,10 @@ import com.ruoyi.common.utils.SecurityUtils;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Service;
 
-import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 
 @Service
 @ConfigurationProperties("adapter.ah")
@@ -48,12 +48,13 @@ public class AHPlatformService {
 
     /**
      * 产废设施信息查询接口
+     *
      * @return
      */
     public String facilityList() {
         HttpResponse<String> response = null;
         try {
-            Map<String,String> body = new HashMap<>();
+            Map<String, String> body = new HashMap<>();
             body.put("token", token);
             Unirest.setTimeouts(0, 0);
             response = Unirest.post(urlMap.get("facilityList"))
@@ -67,12 +68,13 @@ public class AHPlatformService {
 
     /**
      * 贮存设施信息查询接口
+     *
      * @return
      */
     public String storageList() {
         HttpResponse<String> response = null;
         try {
-            Map<String,String> body = new HashMap<>();
+            Map<String, String> body = new HashMap<>();
             body.put("token", token);
             Unirest.setTimeouts(0, 0);
             response = Unirest.post(urlMap.get("storageList"))
@@ -86,12 +88,13 @@ public class AHPlatformService {
 
     /**
      * 危废信息查询接口
+     *
      * @return
      */
     public String wasteList() {
         HttpResponse<String> response = null;
         try {
-            Map<String,String> body = new HashMap<>();
+            Map<String, String> body = new HashMap<>();
             body.put("token", token);
             Unirest.setTimeouts(0, 0);
             response = Unirest.post(urlMap.get("wasteList"))
@@ -105,20 +108,23 @@ public class AHPlatformService {
 
     /**
      * 数字化标签打印接口
+     *
      * @return
      */
     public String printLabel(WarehouseRecord warehouseRecord) {
-        String uploadInfo = warehouseRecord.getUploadInfo();
-        JSONObject val = JSONObject.parseObject(uploadInfo);
-        JSONObject info = JSONObject.from(val.getJSONObject("data"));
-        String packageCode = info.getString("packageCode");
+        String packageCode = Optional.ofNullable(warehouseRecord)
+                .map(WarehouseRecord::getUploadInfo)
+                .map(JSONObject::parseObject)
+                .map(obj -> obj.getJSONObject("data"))
+                .map(obj -> obj.getString("packageCode"))
+                .orElseThrow(() -> new ServiceException(String.format("获取packageCode失败, 当前记录上报信息: %s，,请确认上报是否成功", Optional.ofNullable(warehouseRecord).map(WarehouseRecord::getUploadInfo).orElse(""))));
         HttpResponse<String> response = null;
         try {
-            Map<String,String> body = new HashMap<>();
+            Map<String, String> body = new HashMap<>();
             body.put("token", token);
-            ImmutableMap<String, String> data = ImmutableMap.<String,String>builder()
-                    .put("entId",entId)
-                    .put("packageCode",packageCode)
+            ImmutableMap<String, String> data = ImmutableMap.<String, String>builder()
+                    .put("entId", entId)
+                    .put("packageCode", packageCode)
                     .build();
             body.put("data", encodeData(JSONObject.toJSONString(data)));
             Unirest.setTimeouts(0, 0);
@@ -133,6 +139,7 @@ public class AHPlatformService {
 
     /**
      * 取消称重接口
+     *
      * @return
      */
     public void cancelWeight(WarehouseRecord warehouseRecord) {
@@ -141,11 +148,11 @@ public class AHPlatformService {
         String packageCode = val.getString("packageCode");
         HttpResponse<String> response = null;
         try {
-            Map<String,String> body = new HashMap<>();
+            Map<String, String> body = new HashMap<>();
             body.put("token", token);
-            ImmutableMap<String, String> data = ImmutableMap.<String,String>builder()
-                    .put("entId",entId)
-                    .put("packageCode",packageCode)
+            ImmutableMap<String, String> data = ImmutableMap.<String, String>builder()
+                    .put("entId", entId)
+                    .put("packageCode", packageCode)
                     .build();
             body.put("data", encodeData(JSONObject.toJSONString(data)));
             Unirest.setTimeouts(0, 0);
@@ -159,6 +166,7 @@ public class AHPlatformService {
 
     /**
      * 危废产生称重申报接口
+     *
      * @return
      */
     public void reportWeight(WarehouseRecord warehouseRecord) {
@@ -176,18 +184,18 @@ public class AHPlatformService {
             throw new ServiceException("产废源不存在");
         }
         try {
-            Map<String,String> body = new HashMap<>();
+            Map<String, String> body = new HashMap<>();
             body.put("token", token);
-            ImmutableMap<String, String> data = ImmutableMap.<String,String>builder()
-                    .put("entId",entId)
-                    .put("storageId",storage.getPlatformId())
-                    .put("wasteId",waste.getPlatformId())
-                    .put("productFacilityId",wasteSource.getFacilityCode())
-                    .put("quantity",warehouseRecord.getWeight().toString())
+            ImmutableMap<String, String> data = ImmutableMap.<String, String>builder()
+                    .put("entId", entId)
+                    .put("storageId", storage.getPlatformId())
+                    .put("wasteId", waste.getPlatformId())
+                    .put("productFacilityId", wasteSource.getFacilityCode())
+                    .put("quantity", warehouseRecord.getWeight().toString())
 //                    .put("quantity","0.01")
-                    .put("unit",warehouseRecord.getUnit())
-                    .put("produceDate", DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss",warehouseRecord.getGenerateDate()))
-                    .put("remark","称重入库")
+                    .put("unit", warehouseRecord.getUnit())
+                    .put("produceDate", DateUtils.parseDateToStr("yyyy-MM-dd HH:mm:ss", warehouseRecord.getGenerateDate()))
+                    .put("remark", "称重入库")
                     .build();
             body.put("data", encodeData(JSONObject.toJSONString(data)));
             Unirest.setTimeouts(0, 0);
