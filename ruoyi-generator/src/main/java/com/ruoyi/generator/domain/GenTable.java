@@ -131,6 +131,16 @@ public class GenTable extends BaseEntity {
      */
     private String parentMenuName;
 
+    /**
+     * 子表信息
+     */
+    private List<GenTableChild> childList;
+
+    /**
+     * 子表代码生成信息
+     */
+    private List<GenTable> childTables;
+
     public static boolean isSub(String tplCategory) {
         return tplCategory != null && StringUtils.equals(GenConstants.TPL_SUB, tplCategory);
     }
@@ -333,5 +343,21 @@ public class GenTable extends BaseEntity {
 
     public boolean isSuperColumn(String javaField) {
         return isSuperColumn(this.tplCategory, javaField);
+    }
+
+    public List<GenTableChild> getChildList() {
+        return childList;
+    }
+
+    public void setChildList(List<GenTableChild> childList) {
+        this.childList = childList;
+    }
+
+    public List<GenTable> getChildTables() {
+        return childTables;
+    }
+
+    public void setChildTables(List<GenTable> childTables) {
+        this.childTables = childTables;
     }
 }

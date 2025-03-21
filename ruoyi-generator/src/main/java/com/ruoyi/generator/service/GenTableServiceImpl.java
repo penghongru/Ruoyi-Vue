@@ -9,11 +9,13 @@ import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.generator.domain.GenTable;
 import com.ruoyi.generator.domain.GenTableColumn;
+import com.ruoyi.generator.mapper.GenTableChildMapper;
 import com.ruoyi.generator.mapper.GenTableColumnMapper;
 import com.ruoyi.generator.mapper.GenTableMapper;
 import com.ruoyi.generator.util.GenUtils;
 import com.ruoyi.generator.util.VelocityInitializer;
 import com.ruoyi.generator.util.VelocityUtils;
+import jdk.internal.util.xml.impl.ReaderUTF8;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.velocity.Template;
@@ -21,7 +23,6 @@ import org.apache.velocity.VelocityContext;
 import org.apache.velocity.app.Velocity;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,9 +31,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.StringWriter;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
@@ -49,6 +48,8 @@ public class GenTableServiceImpl implements IGenTableService {
 
     @Resource
     private GenTableMapper genTableMapper;
+    @Resource
+    private GenTableChildMapper genTableChildMapper;
 
     @Resource
     private GenTableColumnMapper genTableColumnMapper;
@@ -60,12 +61,21 @@ public class GenTableServiceImpl implements IGenTableService {
      * @param template 模板文件路径
      * @return 生成地址
      */
-    public static String getGenPath(GenTable table, String template) {
+    public static List<String> getGenPath(GenTable table, String template) {
+        List<String> result = new ArrayList<>();
         String genPath = table.getGenPath();
+        String suffix;
         if (StringUtils.equals(genPath, "/")) {
-            return System.getProperty("user.dir") + File.separator + "src" + File.separator + VelocityUtils.getFileName(template, table);
+            suffix = System.getProperty("user.dir") + File.separator + "src";
+        } else {
+            suffix = genPath + File.separator;
         }
-        return genPath + File.separator + VelocityUtils.getFileName(template, table);
+        List<String> fileNames = Optional.of(VelocityUtils.getFileName(template, table))
+                .orElse(Collections.emptyList());
+        for (String fileName : fileNames) {
+            result.add(suffix +  fileName);
+        }
+        return result;
     }
 
     /**
@@ -267,8 +277,11 @@ public class GenTableServiceImpl implements IGenTableService {
                 Template tpl = Velocity.getTemplate(template, Constants.UTF8);
                 tpl.merge(context, sw);
                 try {
-                    String path = getGenPath(table, template);
-                    FileUtils.writeStringToFile(new File(path), sw.toString(), CharsetKit.UTF_8);
+                    List<String> paths = Optional.of(getGenPath(table, template))
+                            .orElse(Collections.emptyList());
+                    for (String path : paths) {
+                        FileUtils.writeStringToFile(new File(path), sw.toString(), CharsetKit.UTF_8);
+                    }
                 } catch (IOException e) {
                     throw new ServiceException("渲染模板失败，表名：" + table.getTableName());
                 }
@@ -364,7 +377,13 @@ public class GenTableServiceImpl implements IGenTableService {
             tpl.merge(context, sw);
             try {
                 // 添加到zip
-                zip.putNextEntry(new ZipEntry(VelocityUtils.getFileName(template, table)));
+                List<ZipEntry> entryList = Optional.of(VelocityUtils.getFileName(template, table))
+                        .orElse(Collections.emptyList())
+                        .stream().map(ZipEntry::new)
+                        .collect(Collectors.toList());
+                for (ZipEntry entry : entryList) {
+                    zip.putNextEntry(entry);
+                }
                 IOUtils.write(sw.toString(), zip, Constants.UTF8);
                 IOUtils.closeQuietly(sw);
                 zip.flush();
@@ -436,10 +455,16 @@ public class GenTableServiceImpl implements IGenTableService {
      * @param table 业务表信息
      */
     public void setSubTable(GenTable table) {
-//        String subTableName = table.getSubTableName();
-//        if (StringUtils.isNotEmpty(subTableName)) {
-//            table.setSubTable(genTableMapper.selectGenTableByName(subTableName));
-//        }
+        table.setChildTables(new ArrayList<>());
+        table.setChildList(new ArrayList<>());
+        Optional.of(table)
+                .map(GenTable::getTableId)
+                .map(genTableChildMapper::selectGenTableChildByParentId)
+                .orElse(Collections.emptyList())
+                .forEach(genTableChild -> {
+                    table.getChildList().add(genTableChild);
+                    table.getChildTables().add(genTableMapper.selectGenTableByName(genTableChild.getSubTableName()));
+                });
     }
 
     /**

@@ -9,10 +9,8 @@ import com.ruoyi.generator.domain.GenTable;
 import com.ruoyi.generator.domain.GenTableColumn;
 import org.apache.velocity.VelocityContext;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * 模板处理工具类
@@ -41,13 +39,47 @@ public class VelocityUtils {
      * @return 模板列表
      */
     public static VelocityContext prepareContext(GenTable genTable) {
+        VelocityContext velocityContext = new VelocityContext();
+        fillTableContext(genTable, velocityContext);
+        setMenuVelocityContext(velocityContext, genTable);
+        if (GenConstants.TPL_TREE.equals(genTable.getTplCategory())) {
+            setTreeVelocityContext(velocityContext, genTable);
+        }
+        if (GenConstants.TPL_SUB.equals(genTable.getTplCategory())) {
+            setSubVelocityContext(velocityContext, genTable);
+        }
+        return velocityContext;
+    }
+
+    public static void setSubVelocityContext(VelocityContext context, GenTable genTable) {
+        // todo 添加子表上下文
+        List<VelocityContext> childContextList = genTable.getChildTables().stream().map(child -> {
+            VelocityContext velocityContext = new VelocityContext();
+            fillTableContext(child, velocityContext);
+            return velocityContext;
+        }).collect(Collectors.toList());
+        context.put("childContextList", childContextList);
+//        GenTable subTable = genTable.getSubTable();
+//        String subTableName = genTable.getSubTableName();
+//        String subTableFkName = genTable.getSubTableFkName();
+//        String subClassName = genTable.getSubTable().getClassName();
+//        String subTableFkClassName = StringUtils.convertToCamelCase(subTableFkName);
+//
+//        context.put("subTable", subTable);
+//        context.put("subTableName", subTableName);
+//        context.put("subTableFkName", subTableFkName);
+//        context.put("subTableFkClassName", subTableFkClassName);
+//        context.put("subTableFkclassName", StringUtils.uncapitalize(subTableFkClassName));
+//        context.put("subClassName", subClassName);
+//        context.put("subclassName", StringUtils.uncapitalize(subClassName));
+//        context.put("subImportList", getImportList(genTable.getSubTable()));
+    }
+
+    private static void fillTableContext(GenTable genTable, VelocityContext velocityContext) {
         String moduleName = genTable.getModuleName();
         String businessName = genTable.getBusinessName();
         String packageName = genTable.getPackageName();
-        String tplCategory = genTable.getTplCategory();
         String functionName = genTable.getFunctionName();
-
-        VelocityContext velocityContext = new VelocityContext();
         velocityContext.put("tplCategory", genTable.getTplCategory());
         velocityContext.put("tableName", genTable.getTableName());
         velocityContext.put("functionName", StringUtils.isNotEmpty(functionName) ? functionName : "【请填写功能名称】");
@@ -66,14 +98,6 @@ public class VelocityUtils {
         velocityContext.put("columns", genTable.getColumns());
         velocityContext.put("table", genTable);
         velocityContext.put("dicts", getDicts(genTable));
-        setMenuVelocityContext(velocityContext, genTable);
-        if (GenConstants.TPL_TREE.equals(tplCategory)) {
-            setTreeVelocityContext(velocityContext, genTable);
-        }
-        if (GenConstants.TPL_SUB.equals(tplCategory)) {
-            setSubVelocityContext(velocityContext, genTable);
-        }
-        return velocityContext;
     }
 
     public static void setMenuVelocityContext(VelocityContext context, GenTable genTable) {
@@ -102,24 +126,6 @@ public class VelocityUtils {
         }
     }
 
-    public static void setSubVelocityContext(VelocityContext context, GenTable genTable) {
-        // todo 添加子表上下文
-//        GenTable subTable = genTable.getSubTable();
-//        String subTableName = genTable.getSubTableName();
-//        String subTableFkName = genTable.getSubTableFkName();
-//        String subClassName = genTable.getSubTable().getClassName();
-//        String subTableFkClassName = StringUtils.convertToCamelCase(subTableFkName);
-//
-//        context.put("subTable", subTable);
-//        context.put("subTableName", subTableName);
-//        context.put("subTableFkName", subTableFkName);
-//        context.put("subTableFkClassName", subTableFkClassName);
-//        context.put("subTableFkclassName", StringUtils.uncapitalize(subTableFkClassName));
-//        context.put("subClassName", subClassName);
-//        context.put("subclassName", StringUtils.uncapitalize(subClassName));
-//        context.put("subImportList", getImportList(genTable.getSubTable()));
-    }
-
     /**
      * 获取模板信息
      *
@@ -134,7 +140,6 @@ public class VelocityUtils {
         }
         List<String> templates = new ArrayList<String>();
         templates.add("vm/java/domain.java.vm");
-        templates.add("vm/java/domainWrapper.java.vm");
         templates.add("vm/java/mapper.java.vm");
         templates.add("vm/java/service.java.vm");
         templates.add("vm/java/serviceImpl.java.vm");
@@ -156,7 +161,8 @@ public class VelocityUtils {
     /**
      * 获取文件名
      */
-    public static String getFileName(String template, GenTable genTable) {
+    public static List<String> getFileName(String template, GenTable genTable) {
+        List<String> result = new ArrayList<>();
         // 包路径
         String packageName = genTable.getPackageName();
         // 模块名
@@ -170,33 +176,39 @@ public class VelocityUtils {
         String mybatisPath = MYBATIS_PATH + "/" + moduleName;
         String vuePath = "vue";
         if (template.contains("domain.java.vm")) {
-            return StringUtils.format("{}/domain/{}.java", javaPath, className);
+            result.add(StringUtils.format("{}/domain/{}.java", javaPath, className));
         }
         // todo 添加子表的模版和文件路径
-//        else if (template.contains("sub-domain.java.vm") && StringUtils.equals(GenConstants.TPL_SUB, genTable.getTplCategory())) {
-//            return StringUtils.format("{}/domain/{}.java", javaPath, genTable.getSubTable().getClassName());
-//        }
-        else if (template.contains("mapper.java.vm")) {
-            return StringUtils.format("{}/mapper/{}Mapper.java", javaPath, className);
-        } else if (template.contains("service.java.vm")) {
-            return StringUtils.format("{}/service/I{}Service.java", javaPath, className);
-        } else if (template.contains("serviceImpl.java.vm")) {
-            return StringUtils.format("{}/service/impl/{}ServiceImpl.java", javaPath, className);
-        } else if (template.contains("controller.java.vm")) {
-            return StringUtils.format("{}/controller/{}Controller.java", javaPath, className);
-        } else if (template.contains("mapper.xml.vm")) {
-            return StringUtils.format("{}/{}Mapper.xml", mybatisPath, className);
-        } else if (template.contains("sql.vm")) {
-            return businessName + "Menu.sql";
-        } else if (template.contains("api.js.vm")) {
-            return StringUtils.format("{}/api/{}/{}.js", vuePath, moduleName, businessName);
-        } else if (template.contains("index.vue.vm")) {
-            return StringUtils.format("{}/views/{}/{}/index.vue", vuePath, moduleName, businessName);
-        } else if (template.contains("index-tree.vue.vm")) {
-            return StringUtils.format("{}/views/{}/{}/index.vue", vuePath, moduleName, businessName);
-        } else {
-            return "";
+        else if (template.contains("sub-domain.java.vm") && StringUtils.equals(GenConstants.TPL_SUB, genTable.getTplCategory())) {
+            result.addAll(Optional.ofNullable(genTable)
+                    .map(GenTable::getChildTables)
+                    .orElse(Collections.emptyList())
+                    .stream()
+                    .map(child -> {
+                        return StringUtils.format("{}/domain/{}.java", javaPath, child.getClassName());
+                    })
+                    .collect(Collectors.toList()));
         }
+        else if (template.contains("mapper.java.vm")) {
+            result.add(StringUtils.format("{}/mapper/{}Mapper.java", javaPath, className));
+        } else if (template.contains("service.java.vm")) {
+            result.add(StringUtils.format("{}/service/I{}Service.java", javaPath, className));
+        } else if (template.contains("serviceImpl.java.vm")) {
+            result.add(StringUtils.format("{}/service/impl/{}ServiceImpl.java", javaPath, className));
+        } else if (template.contains("controller.java.vm")) {
+            result.add(StringUtils.format("{}/controller/{}Controller.java", javaPath, className));
+        } else if (template.contains("mapper.xml.vm")) {
+            result.add(StringUtils.format("{}/{}Mapper.xml", mybatisPath, className));
+        } else if (template.contains("sql.vm")) {
+            result.add(businessName + "Menu.sql");
+        } else if (template.contains("api.js.vm")) {
+            result.add(StringUtils.format("{}/api/{}/{}.js", vuePath, moduleName, businessName));
+        } else if (template.contains("index.vue.vm")) {
+            result.add(StringUtils.format("{}/views/{}/{}/index.vue", vuePath, moduleName, businessName));
+        } else if (template.contains("index-tree.vue.vm")) {
+            result.add(StringUtils.format("{}/views/{}/{}/index.vue", vuePath, moduleName, businessName));
+        }
+        return result;
     }
 
     /**

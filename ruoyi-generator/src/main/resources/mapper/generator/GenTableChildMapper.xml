@@ -36,6 +36,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <include refid="selectGenTableChildVo"/>
         where id = #{id}
     </select>
+    <select id="selectGenTableChildByParentId" parameterType="Long" resultMap="GenTableChildResult">
+        <include refid="selectGenTableChildVo"/>
+        where table_id = #{tableId}
+    </select>
 
     <insert id="insertGenTableChild" parameterType="GenTableChild" useGeneratedKeys="true" keyProperty="id">
         insert into gen_table_child

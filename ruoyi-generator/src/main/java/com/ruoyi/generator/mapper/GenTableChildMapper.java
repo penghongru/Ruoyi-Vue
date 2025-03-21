@@ -2,6 +2,7 @@ package com.ruoyi.generator.mapper;
 
 import java.util.List;
 import com.ruoyi.generator.domain.GenTableChild;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 代码生成业务子Mapper接口
@@ -73,4 +74,6 @@ public interface GenTableChildMapper {
      * @return 结果
      */
     int deleteGenTableChildByIdsReal(Long[] ids);
+
+    List<GenTableChild> selectGenTableChildByParentId(@Param("tableId") Long tableId);
 }
