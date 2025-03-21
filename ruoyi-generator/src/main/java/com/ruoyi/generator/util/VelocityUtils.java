@@ -103,6 +103,7 @@ public class VelocityUtils {
     }
 
     public static void setSubVelocityContext(VelocityContext context, GenTable genTable) {
+        // todo 添加子表上下文
 //        GenTable subTable = genTable.getSubTable();
 //        String subTableName = genTable.getSubTableName();
 //        String subTableFkName = genTable.getSubTableFkName();
@@ -170,9 +171,8 @@ public class VelocityUtils {
         String vuePath = "vue";
         if (template.contains("domain.java.vm")) {
             return StringUtils.format("{}/domain/{}.java", javaPath, className);
-        } else if (template.contains("domainWrapper.java.vm")) {
-            return StringUtils.format("{}/domain/wrapper/{}Wrapper.java", javaPath, className);
         }
+        // todo 添加子表的模版和文件路径
 //        else if (template.contains("sub-domain.java.vm") && StringUtils.equals(GenConstants.TPL_SUB, genTable.getTplCategory())) {
 //            return StringUtils.format("{}/domain/{}.java", javaPath, genTable.getSubTable().getClassName());
 //        }
@@ -218,6 +218,7 @@ public class VelocityUtils {
      */
     public static HashSet<String> getImportList(GenTable genTable) {
         HashSet<String> importList = new HashSet<String>();
+        // todo 添加子表的导入信息
 //        List<GenTableColumn> columns = genTable.getColumns();
 //        GenTable subGenTable = genTable.getSubTable();
 //        if (StringUtils.isNotNull(subGenTable)) {
@@ -244,6 +245,7 @@ public class VelocityUtils {
         List<GenTableColumn> columns = genTable.getColumns();
         Set<String> dicts = new HashSet<String>();
         addDicts(dicts, columns);
+        // todo 添加子表的字典组
 //        if (StringUtils.isNotNull(genTable.getSubTable())) {
 //            List<GenTableColumn> subColumns = genTable.getSubTable().getColumns();
 //            addDicts(dicts, subColumns);
