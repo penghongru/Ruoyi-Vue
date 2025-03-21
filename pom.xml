@@ -154,6 +154,20 @@
                 <version>${ruoyi.version}</version>
             </dependency>
 
+            <!-- 功能整合模块 -->
+            <dependency>
+                <groupId>com.ruoyi</groupId>
+                <artifactId>ruoyi-platform</artifactId>
+                <version>${ruoyi.version}</version>
+            </dependency>
+
+            <!-- 业务逻辑模块 -->
+            <dependency>
+                <groupId>com.ruoyi</groupId>
+                <artifactId>ruoyi-business</artifactId>
+                <version>${ruoyi.version}</version>
+            </dependency>
+
             <!-- 代码生成-->
             <dependency>
                 <groupId>com.ruoyi</groupId>
@@ -192,6 +206,8 @@
         <module>ruoyi-quartz</module>
         <module>ruoyi-generator</module>
         <module>ruoyi-common</module>
+        <module>ruoyi-platform</module>
+        <module>ruoyi-business</module>
     </modules>
     <packaging>pom</packaging>
 
