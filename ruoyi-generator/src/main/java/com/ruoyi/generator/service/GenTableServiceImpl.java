@@ -25,6 +25,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.annotation.Resource;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
@@ -46,10 +47,10 @@ import java.util.zip.ZipOutputStream;
 public class GenTableServiceImpl implements IGenTableService {
     private static final Logger log = LoggerFactory.getLogger(GenTableServiceImpl.class);
 
-    @Autowired
+    @Resource
     private GenTableMapper genTableMapper;
 
-    @Autowired
+    @Resource
     private GenTableColumnMapper genTableColumnMapper;
 
     /**
@@ -390,13 +391,14 @@ public class GenTableServiceImpl implements IGenTableService {
                 throw new ServiceException("树父编码字段不能为空");
             } else if (StringUtils.isEmpty(paramsObj.getString(GenConstants.TREE_NAME))) {
                 throw new ServiceException("树名称字段不能为空");
-            } else if (GenConstants.TPL_SUB.equals(genTable.getTplCategory())) {
-                if (StringUtils.isEmpty(genTable.getSubTableName())) {
-                    throw new ServiceException("关联子表的表名不能为空");
-                } else if (StringUtils.isEmpty(genTable.getSubTableFkName())) {
-                    throw new ServiceException("子表关联的外键名不能为空");
-                }
             }
+//            else if (GenConstants.TPL_SUB.equals(genTable.getTplCategory())) {
+//                if (StringUtils.isEmpty(genTable.getSubTableName())) {
+//                    throw new ServiceException("关联子表的表名不能为空");
+//                } else if (StringUtils.isEmpty(genTable.getSubTableFkName())) {
+//                    throw new ServiceException("子表关联的外键名不能为空");
+//                }
+//            }
         }
     }
 
@@ -415,17 +417,17 @@ public class GenTableServiceImpl implements IGenTableService {
         if (StringUtils.isNull(table.getPkColumn())) {
             table.setPkColumn(table.getColumns().get(0));
         }
-        if (GenConstants.TPL_SUB.equals(table.getTplCategory())) {
-            for (GenTableColumn column : table.getSubTable().getColumns()) {
-                if (column.isPk()) {
-                    table.getSubTable().setPkColumn(column);
-                    break;
-                }
-            }
-            if (StringUtils.isNull(table.getSubTable().getPkColumn())) {
-                table.getSubTable().setPkColumn(table.getSubTable().getColumns().get(0));
-            }
-        }
+//        if (GenConstants.TPL_SUB.equals(table.getTplCategory())) {
+//            for (GenTableColumn column : table.getSubTable().getColumns()) {
+//                if (column.isPk()) {
+//                    table.getSubTable().setPkColumn(column);
+//                    break;
+//                }
+//            }
+//            if (StringUtils.isNull(table.getSubTable().getPkColumn())) {
+//                table.getSubTable().setPkColumn(table.getSubTable().getColumns().get(0));
+//            }
+//        }
     }
 
     /**
@@ -434,10 +436,10 @@ public class GenTableServiceImpl implements IGenTableService {
      * @param table 业务表信息
      */
     public void setSubTable(GenTable table) {
-        String subTableName = table.getSubTableName();
-        if (StringUtils.isNotEmpty(subTableName)) {
-            table.setSubTable(genTableMapper.selectGenTableByName(subTableName));
-        }
+//        String subTableName = table.getSubTableName();
+//        if (StringUtils.isNotEmpty(subTableName)) {
+//            table.setSubTable(genTableMapper.selectGenTableByName(subTableName));
+//        }
     }
 
     /**

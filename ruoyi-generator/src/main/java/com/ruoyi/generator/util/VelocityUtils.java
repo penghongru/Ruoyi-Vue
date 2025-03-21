@@ -103,20 +103,20 @@ public class VelocityUtils {
     }
 
     public static void setSubVelocityContext(VelocityContext context, GenTable genTable) {
-        GenTable subTable = genTable.getSubTable();
-        String subTableName = genTable.getSubTableName();
-        String subTableFkName = genTable.getSubTableFkName();
-        String subClassName = genTable.getSubTable().getClassName();
-        String subTableFkClassName = StringUtils.convertToCamelCase(subTableFkName);
-
-        context.put("subTable", subTable);
-        context.put("subTableName", subTableName);
-        context.put("subTableFkName", subTableFkName);
-        context.put("subTableFkClassName", subTableFkClassName);
-        context.put("subTableFkclassName", StringUtils.uncapitalize(subTableFkClassName));
-        context.put("subClassName", subClassName);
-        context.put("subclassName", StringUtils.uncapitalize(subClassName));
-        context.put("subImportList", getImportList(genTable.getSubTable()));
+//        GenTable subTable = genTable.getSubTable();
+//        String subTableName = genTable.getSubTableName();
+//        String subTableFkName = genTable.getSubTableFkName();
+//        String subClassName = genTable.getSubTable().getClassName();
+//        String subTableFkClassName = StringUtils.convertToCamelCase(subTableFkName);
+//
+//        context.put("subTable", subTable);
+//        context.put("subTableName", subTableName);
+//        context.put("subTableFkName", subTableFkName);
+//        context.put("subTableFkClassName", subTableFkClassName);
+//        context.put("subTableFkclassName", StringUtils.uncapitalize(subTableFkClassName));
+//        context.put("subClassName", subClassName);
+//        context.put("subclassName", StringUtils.uncapitalize(subClassName));
+//        context.put("subImportList", getImportList(genTable.getSubTable()));
     }
 
     /**
@@ -172,9 +172,11 @@ public class VelocityUtils {
             return StringUtils.format("{}/domain/{}.java", javaPath, className);
         } else if (template.contains("domainWrapper.java.vm")) {
             return StringUtils.format("{}/domain/wrapper/{}Wrapper.java", javaPath, className);
-        } else if (template.contains("sub-domain.java.vm") && StringUtils.equals(GenConstants.TPL_SUB, genTable.getTplCategory())) {
-            return StringUtils.format("{}/domain/{}.java", javaPath, genTable.getSubTable().getClassName());
-        } else if (template.contains("mapper.java.vm")) {
+        }
+//        else if (template.contains("sub-domain.java.vm") && StringUtils.equals(GenConstants.TPL_SUB, genTable.getTplCategory())) {
+//            return StringUtils.format("{}/domain/{}.java", javaPath, genTable.getSubTable().getClassName());
+//        }
+        else if (template.contains("mapper.java.vm")) {
             return StringUtils.format("{}/mapper/{}Mapper.java", javaPath, className);
         } else if (template.contains("service.java.vm")) {
             return StringUtils.format("{}/service/I{}Service.java", javaPath, className);
@@ -215,20 +217,20 @@ public class VelocityUtils {
      * @return 返回需要导入的包列表
      */
     public static HashSet<String> getImportList(GenTable genTable) {
-        List<GenTableColumn> columns = genTable.getColumns();
-        GenTable subGenTable = genTable.getSubTable();
         HashSet<String> importList = new HashSet<String>();
-        if (StringUtils.isNotNull(subGenTable)) {
-            importList.add("java.util.List");
-        }
-        for (GenTableColumn column : columns) {
-            if (!column.isSuperColumn() && GenConstants.TYPE_DATE.equals(column.getJavaType())) {
-                importList.add("java.util.Date");
-                importList.add("com.fasterxml.jackson.annotation.JsonFormat");
-            } else if (!column.isSuperColumn() && GenConstants.TYPE_BIGDECIMAL.equals(column.getJavaType())) {
-                importList.add("java.math.BigDecimal");
-            }
-        }
+//        List<GenTableColumn> columns = genTable.getColumns();
+//        GenTable subGenTable = genTable.getSubTable();
+//        if (StringUtils.isNotNull(subGenTable)) {
+//            importList.add("java.util.List");
+//        }
+//        for (GenTableColumn column : columns) {
+//            if (!column.isSuperColumn() && GenConstants.TYPE_DATE.equals(column.getJavaType())) {
+//                importList.add("java.util.Date");
+//                importList.add("com.fasterxml.jackson.annotation.JsonFormat");
+//            } else if (!column.isSuperColumn() && GenConstants.TYPE_BIGDECIMAL.equals(column.getJavaType())) {
+//                importList.add("java.math.BigDecimal");
+//            }
+//        }
         return importList;
     }
 
@@ -242,10 +244,10 @@ public class VelocityUtils {
         List<GenTableColumn> columns = genTable.getColumns();
         Set<String> dicts = new HashSet<String>();
         addDicts(dicts, columns);
-        if (StringUtils.isNotNull(genTable.getSubTable())) {
-            List<GenTableColumn> subColumns = genTable.getSubTable().getColumns();
-            addDicts(dicts, subColumns);
-        }
+//        if (StringUtils.isNotNull(genTable.getSubTable())) {
+//            List<GenTableColumn> subColumns = genTable.getSubTable().getColumns();
+//            addDicts(dicts, subColumns);
+//        }
         return StringUtils.join(dicts, ", ");
     }
 

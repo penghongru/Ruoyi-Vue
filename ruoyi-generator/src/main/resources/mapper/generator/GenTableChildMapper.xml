@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.generator.mapper.GenTableChildMapper">
+    
+    <resultMap type="GenTableChild" id="GenTableChildResult">
+        <result property="id"    column="id"    />
+        <result property="tableId"    column="table_id"    />
+        <result property="subTableName"    column="sub_table_name"    />
+        <result property="subTableFkName"    column="sub_table_fk_name"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"    column="remark"    />
+    </resultMap>
+
+    <sql id="selectGenTableChildVo">
+        select id, table_id, sub_table_name, sub_table_fk_name, create_by, create_time, update_by, update_time, remark from gen_table_child
+    </sql>
+
+    <select id="selectGenTableChildList" parameterType="GenTableChild" resultMap="GenTableChildResult">
+        <include refid="selectGenTableChildVo"/>
+        <where>  
+            <if test="tableId != null "> and table_id = #{tableId}</if>
+            <if test="subTableName != null  and subTableName != ''"> and sub_table_name = #{subTableName}</if>
+            <if test="subTableFkName != null  and subTableFkName != ''"> and sub_table_fk_name = #{subTableFkName}</if>
+            <if test="delFlag == null or delFlag == ''">and del_flag = '0'</if>
+            <if test="delFlag != null and delFlag != ''">and del_flag = #{defFlag}</if>
+        </where>
+        order by update_time desc
+    </select>
+    
+    <select id="selectGenTableChildById" parameterType="Long" resultMap="GenTableChildResult">
+        <include refid="selectGenTableChildVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertGenTableChild" parameterType="GenTableChild" useGeneratedKeys="true" keyProperty="id">
+        insert into gen_table_child
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="tableId != null">table_id,</if>
+            <if test="subTableName != null">sub_table_name,</if>
+            <if test="subTableFkName != null">sub_table_fk_name,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="tableId != null">#{tableId},</if>
+            <if test="subTableName != null">#{subTableName},</if>
+            <if test="subTableFkName != null">#{subTableFkName},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+         </trim>
+    </insert>
+
+    <update id="updateGenTableChild" parameterType="GenTableChild">
+        update gen_table_child
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="tableId != null">table_id = #{tableId},</if>
+            <if test="subTableName != null">sub_table_name = #{subTableName},</if>
+            <if test="subTableFkName != null">sub_table_fk_name = #{subTableFkName},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where id = #{id} and version = (#{version} - 1)
+    </update>
+
+    <update id="deleteGenTableChildById" parameterType="Long">
+        update gen_table_child set del_flag = '2' where id = #{id}
+    </update>
+
+    <update id="deleteGenTableChildByIds" parameterType="String">
+        update gen_table_child set del_flag = '2' where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <delete id="deleteGenTableChildByIdReal" parameterType="Long">
+        delete from gen_table_child where id = #{id}
+    </delete>
+
+    <delete id="deleteGenTableChildByIdsReal" parameterType="String">
+        delete from gen_table_child where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
