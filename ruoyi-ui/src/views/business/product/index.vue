@@ -225,64 +225,119 @@
           </el-tab-pane>
           <el-tab-pane label="产品属性">
             <el-button type="primary" @click="addProperty" size="mini" class="pull-right m-r">添加</el-button>
+
+            <el-row :gutter="10" class="w100 d-fr">
+              <el-col :span="12" v-for="(propertie, idx) in form.properties" :key="'propertie-' + idx">
+                <div class="box-dashed p-10 m-t">
+                  <el-input v-model="form.properties[idx].code" placeholder="请输入属性编号" size="mini">
+                    <template slot="prepend">属性编号</template>
+                  </el-input>
+                  <el-input v-model="form.properties[idx].name" placeholder="请输入属性名称" size="mini" class="m-t">
+                    <template slot="prepend">属性名称</template>
+                  </el-input>
+                  <el-input v-model="form.properties[idx].unit" placeholder="请输入属性单位" size="mini" class="m-t">
+                    <template slot="prepend">属性单位</template>
+                  </el-input>
+                  <el-input v-model="form.properties[idx].min" placeholder="请输入值下限" size="mini" class="m-t">
+                    <template slot="prepend">值下限</template>
+                  </el-input>
+                  <el-input v-model="form.properties[idx].max" placeholder="请输入值上限" size="mini" class="m-t">
+                    <template slot="prepend">值上限</template>
+                  </el-input>
+                  <el-input v-model="form.properties[idx].icon" placeholder="请输入属性图标" size="mini" class="m-t">
+                    <template slot="prepend">属性图标</template>
+                  </el-input>
+                  <el-input v-model="form.properties[idx].gro" placeholder="请输入属性分组" size="mini" class="m-t">
+                    <template slot="prepend">属性分组</template>
+                  </el-input>
+                  <el-input v-model="form.properties[idx].type" placeholder="请输入属性类型" size="mini" class="m-t">
+                    <template slot="prepend">属性类型</template>
+                  </el-input>
+                  <el-row :gutter="10">
+                    <el-col :span="12">
+                      <div class="m-t el-input el-input--mini el-input-group el-input-group--prepend">
+                        <div class="el-input-group__prepend">是否累加值</div>
+                        <div class="el-input__inner">
+                          <el-switch v-model="form.properties[idx].isAccumulate" active-value="1" inactive-value="0"> 
+                            <template slot="active">是</template>
+                            <template slot="inactive">否</template>
+                          </el-switch>
+                        </div>
+                      </div>
+                    </el-col>
+                    <el-col :span="12">
+                      <div class="m-t el-input el-input--mini el-input-group el-input-group--prepend">
+                        <div class="el-input-group__prepend">是否显示</div>
+                        <div class="el-input__inner">
+                          <el-switch v-model="form.properties[idx].isShow" active-value="1" inactive-value="0">
+                          </el-switch> 
+                        </div>
+                      </div>
+                    </el-col>
+                    <el-col :span="12">
+                      <div class="m-t el-input el-input--mini el-input-group el-input-group--prepend">
+                        <div class="el-input-group__prepend">是否图表</div>
+                        <div class="el-input__inner">
+                          <el-switch v-model="form.properties[idx].isChart" active-value="1" inactive-value="0"> 
+                            <template slot="active">是</template>
+                            <template slot="inactive">否</template>
+                          </el-switch>
+                        </div>
+                      </div>
+                    </el-col>
+                    <el-col :span="12">
+                      <div class="m-t el-input el-input--mini el-input-group el-input-group--prepend">
+                        <div class="el-input-group__prepend">是否设置值</div>
+                        <div class="el-input__inner">
+                          <el-switch v-model="form.properties[idx].isSetter" active-value="1" inactive-value="0">
+                            <template slot="active">是</template>
+                            <template slot="inactive">否</template>
+                          </el-switch> 
+                        </div>
+                      </div>
+                    </el-col>
+                    <el-col :span="12">
+                      <div class="m-t el-input el-input--mini el-input-group el-input-group--prepend">
+                        <div class="el-input-group__prepend">是否组态显示</div>
+                        <div class="el-input__inner">
+                          <el-switch v-model="form.properties[idx].isGroup" active-value="1" inactive-value="0"> 
+                            <template slot="active">是</template>
+                            <template slot="inactive">否</template>
+                          </el-switch>
+                        </div>
+                      </div>
+                    </el-col>
+                    <el-col :span="12">
+                      <div class="m-t el-input el-input--mini el-input-group el-input-group--prepend">
+                        <div class="el-input-group__prepend">是否报警</div>
+                        <div class="el-input__inner">
+                          <el-switch v-model="form.properties[idx].isAlarm" active-value="1" inactive-value="0">
+                            <template slot="active">是</template>
+                            <template slot="inactive">否</template>
+                          </el-switch> 
+                        </div>
+                      </div>
+                    </el-col>
+                  </el-row>
+                </div>
+              </el-col>
+            </el-row>
+          </el-tab-pane>
+          <el-tab-pane label="设备型号">
+            <el-button type="primary" @click="addProperty" size="mini" class="pull-right m-r">添加</el-button>
             <el-table :data="form.properties" size="mini">
               <el-table-column align="center" label="#" width="50">
                 <template slot-scope="scope">
                   {{ scope.$index + 1 }}
                 </template>
               </el-table-column>
-              <el-table-column align="center" label="属性编号">
-                <template slot-scope="scope">
-                  <el-input v-model="scope.row.code" />
-                </template>
-              </el-table-column>
-              <el-table-column align="center" label="属性名称">
-                <template slot-scope="scope">
-                  <el-input v-model="scope.row.name" />
-                </template>
-              </el-table-column>
-              <el-table-column align="center" label="属性单位">
-                <template slot-scope="scope">
-                  <el-input v-model="scope.row.unit" />
-                </template>
-              </el-table-column>
-              <el-table-column align="center" label="值下限">
-                <template slot-scope="scope">
-                  <el-input v-model="scope.row.min" />
-                </template>
-              </el-table-column>
-              <el-table-column align="center" label="值上限">
-                <template slot-scope="scope">
-                  <el-input v-model="scope.row.max" />
-                </template>
-              </el-table-column>
-              <el-table-column align="center" label="属性图标">
-                <template slot-scope="scope">
-                  <el-input v-model="scope.row.icon" />
-                </template>
-              </el-table-column>
-              <el-table-column align="center" label="属性分组">
-                <template slot-scope="scope">
-                  <el-input v-model="scope.row.gro" />
-                </template>
-              </el-table-column>
-              <el-table-column align="center" label="属性类型">
-                <template slot-scope="scope">
-                  <el-input v-model="scope.row.type" />
-                </template>
-              </el-table-column>
-              <el-table-column align="center" label="是否累加值">
-                <template slot-scope="scope">
-                  <el-switch v-model="scope.row.isAccumulate" active-value="1" inactive-value="0">
-                  </el-switch>
-                </template>
-              </el-table-column>
+
               <el-table-column align="center" label="是否显示">
-                <template slot-scope="scope">
-                  <el-switch v-model="scope.row.isShow" active-value="1" inactive-value="0">
-                  </el-switch>
-                </template>
-              </el-table-column>
+                  <template slot-scope="scope">
+                    <el-switch v-model="scope.row.isShow" active-value="1" inactive-value="0">
+                    </el-switch>
+                  </template>
+                </el-table-column>
             </el-table>
           </el-tab-pane>
         </el-tabs>
