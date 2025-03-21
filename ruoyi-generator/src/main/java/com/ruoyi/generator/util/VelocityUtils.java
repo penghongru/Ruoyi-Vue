@@ -75,7 +75,7 @@ public class VelocityUtils {
 //        context.put("subImportList", getImportList(genTable.getSubTable()));
     }
 
-    private static void fillTableContext(GenTable genTable, VelocityContext velocityContext) {
+    public static void fillTableContext(GenTable genTable, VelocityContext velocityContext) {
         String moduleName = genTable.getModuleName();
         String businessName = genTable.getBusinessName();
         String packageName = genTable.getPackageName();

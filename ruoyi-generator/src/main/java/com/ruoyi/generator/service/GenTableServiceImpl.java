@@ -226,11 +226,25 @@ public class GenTableServiceImpl implements IGenTableService {
         // 获取模板列表
         List<String> templates = VelocityUtils.getTemplateList(table.getTplCategory(), table.getTplWebType());
         for (String template : templates) {
-            // 渲染模板
-            StringWriter sw = new StringWriter();
             Template tpl = Velocity.getTemplate(template, Constants.UTF8);
-            tpl.merge(context, sw);
-            dataMap.put(template, sw.toString());
+            if ("vm/java/sub-domain.java.vm".equals(template)) {
+                // 渲染子表模板
+                VelocityContext childContext = new VelocityContext();
+                Optional.of(table)
+                        .map(GenTable::getChildTables)
+                        .orElse(Collections.emptyList())
+                        .forEach(child -> {
+                            StringWriter sw = new StringWriter();
+                            VelocityUtils.fillTableContext(child,childContext);
+                            tpl.merge(childContext, sw);
+                            dataMap.put(child.getClassName() + ".java.vm", sw.toString());
+                        });
+            } else {
+                // 渲染模板
+                StringWriter sw = new StringWriter();
+                tpl.merge(context, sw);
+                dataMap.put(template, sw.toString());
+            }
         }
         return dataMap;
     }

@@ -52,9 +52,9 @@ public class ${ClassName} extends ${Entity} {
 
 #end
 #end
-#if($table.sub)
-    @ApiModelProperty(value = "$table.subTable.functionName")
-    private List<${subClassName}> ${subclassName}List;
+#foreach($child in $childContextList)
+    @ApiModelProperty(value = "$child.functionName")
+    private List<${child.ClassName}> ${child.className}List;
 
 #end
 #foreach ($column in $columns)
@@ -74,13 +74,13 @@ public class ${ClassName} extends ${Entity} {
 #end
 #end
 
-#if($table.sub)
-    public List<${subClassName}> get${subClassName}List() {
-        return ${subclassName}List;
+#foreach($child in $childContextList)
+    public List<${child.ClassName}> get${child.ClassName}List() {
+        return ${child.className}List;
     }
 
-    public void set${subClassName}List(List<${subClassName}> ${subclassName}List) {
-        this.${subclassName}List = ${subclassName}List;
+    public void set${child.ClassName}List(List<${child.ClassName}> ${child.className}List) {
+        this.${child.className}List = ${child.className}List;
     }
 
 #end
@@ -93,10 +93,10 @@ public class ${ClassName} extends ${Entity} {
 #else
 #set($AttrName=$column.javaField.substring(0,1).toUpperCase() + ${column.javaField.substring(1)})
 #end
-            .append("${column.javaField}", get${AttrName}())
+           .append("${column.javaField}", get${AttrName}())
 #end
-#if($table.sub)
-            .append("${subclassName}List", get${subClassName}List())
+#foreach($child in $childContextList)
+           .append("${child.className}List", get${child.ClassName}List())
 #end
             .toString();
     }
