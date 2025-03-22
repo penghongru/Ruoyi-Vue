@@ -42,5 +42,5 @@ xcopy "%HTML_SRC%" "%DOCKER_DIR%html\" /E /Y || (echo [ERROR] 复制前端资源
 if not exist "%DOCKER_DIR%db\" mkdir "%DOCKER_DIR%db"
 copy "%PROJECT_ROOT%sql\*.sql" "%DOCKER_DIR%db\" || (echo [ERROR] 复制SQL文件失败；pause；exit 1)
 
-docker-compose build
+docker-compose build --no-cache
 pause

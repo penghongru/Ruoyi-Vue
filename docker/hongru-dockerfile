@@ -1,17 +1,16 @@
-# 基础镜像
-FROM bitnami/java:17@sha256:470e65d16756542cbc38473ce4d9b8ac4586338d89c3d9fd6fd373653f4f7669
-# author
-LABEL maintainer="彭鸿儒 <hongru.super@gmail>" \
-      version="1.0" \
-      description="后台服务"
+# 构建阶段
+FROM eclipse-temurin:17-jdk-alpine AS builder
+WORKDIR /app
+COPY ./jar/*.jar app.jar
+RUN java -Djarmode=layertools -jar app.jar extract
 
-# 挂载目录
-VOLUME /home/hongru
-# 创建目录
-RUN mkdir -p /home/hongru
-# 指定路径
-WORKDIR /home/hongru
-# 复制jar文件到路径
-COPY ./jar/*.jar /home/hongru/hongru.jar
-# 启动应用
-ENTRYPOINT ["java","-jar","hongru.jar"]
+# 运行阶段
+FROM eclipse-temurin:17-jre-alpine
+RUN addgroup -S appuser && adduser -S appuser -G appuser
+WORKDIR /app
+COPY --from=builder /app/dependencies/ ./
+COPY --from=builder /app/spring-boot-loader/ ./
+COPY --from=builder /app/snapshot-dependencies/ ./
+COPY --from=builder /app/application/ ./
+USER appuser  # 非root用户[4](@ref)
+ENTRYPOINT ["java", "org.springframework.boot.loader.JarLauncher"]
