@@ -1,0 +1,17 @@
+# 基础镜像
+FROM bitnami/java:17@sha256:470e65d16756542cbc38473ce4d9b8ac4586338d89c3d9fd6fd373653f4f7669
+# author
+LABEL maintainer="彭鸿儒 <hongru.super@gmail>" \
+      version="1.0" \
+      description="后台服务"
+
+# 挂载目录
+VOLUME /home/hongru
+# 创建目录
+RUN mkdir -p /home/hongru
+# 指定路径
+WORKDIR /home/hongru
+# 复制jar文件到路径
+COPY ./jar/*.jar /home/hongru/hongru.jar
+# 启动应用
+ENTRYPOINT ["java","-jar","hongru.jar"]

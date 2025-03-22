@@ -1,0 +1,9 @@
+# 基础镜像
+FROM bitnami/mysql:5.7@sha256:6c5b962faf5ab94ff91ff2dc5d16a3e4b496ef0d6bd4aef3446668e5c2b2ae2a
+# author
+LABEL maintainer="彭鸿儒 <hongru.super@gmail>" \
+      version="1.0" \
+      description="mysql服务"
+
+# 执行sql脚本
+ADD ./db/*.sql /docker-entrypoint-initdb.d/
