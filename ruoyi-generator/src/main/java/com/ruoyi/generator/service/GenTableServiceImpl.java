@@ -8,6 +8,7 @@ import com.ruoyi.common.core.text.CharsetKit;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.generator.domain.GenTable;
+import com.ruoyi.generator.domain.GenTableChild;
 import com.ruoyi.generator.domain.GenTableColumn;
 import com.ruoyi.generator.mapper.GenTableChildMapper;
 import com.ruoyi.generator.mapper.GenTableColumnMapper;
@@ -33,6 +34,7 @@ import java.io.StringWriter;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -87,6 +89,9 @@ public class GenTableServiceImpl implements IGenTableService {
     public GenTable selectGenTableById(Long id) {
         GenTable genTable = genTableMapper.selectGenTableById(id);
         setTableFromOptions(genTable);
+        GenTableChild query = new GenTableChild();
+        query.setTableId(id);
+        genTable.setChildList(genTableChildMapper.selectGenTableChildList(query));
         return genTable;
     }
 
@@ -150,6 +155,14 @@ public class GenTableServiceImpl implements IGenTableService {
                 genTableColumnMapper.updateGenTableColumn(cenTableColumn);
             }
         }
+        genTableChildMapper.deleteGenTableChildByTableIdReal(genTable.getTableId());
+        Optional.of(genTable)
+                .map(GenTable::getChildList)
+                .orElse(Collections.emptyList())
+                .forEach(child -> {
+                    child.setTableId(genTable.getTableId());
+                    genTableChildMapper.updateGenTableChild(child);
+                });
     }
 
     /**
@@ -162,6 +175,7 @@ public class GenTableServiceImpl implements IGenTableService {
     @Transactional
     public void deleteGenTableByIds(Long[] tableIds) {
         genTableMapper.deleteGenTableByIds(tableIds);
+        Stream.of(tableIds).forEach(genTableChildMapper::deleteGenTableChildByTableIdReal);
         genTableColumnMapper.deleteGenTableColumnByIds(tableIds);
     }
 

@@ -101,4 +101,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             #{id}
         </foreach>
     </delete>
+    <delete id="deleteGenTableChildByTableIdReal" parameterType="Long">
+        delete from gen_table_child where table_id = #{tableId}
+    </delete>
 </mapper>

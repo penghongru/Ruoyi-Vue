@@ -76,4 +76,6 @@ public interface GenTableChildMapper {
     int deleteGenTableChildByIdsReal(Long[] ids);
 
     List<GenTableChild> selectGenTableChildByParentId(@Param("tableId") Long tableId);
+
+    int deleteGenTableChildByTableIdReal(@Param("tableId") Long tableId);
 }
