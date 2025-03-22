@@ -318,7 +318,7 @@
 #end
         </el-row>
 #if($table.sub)
-            <el-tabs type="border-card">
+            <el-tabs type="card">
 #foreach($child in $childContextList)
                 <el-tab-pane label="${child.functionName}">
                   <el-row :gutter="10" class="mb8">
