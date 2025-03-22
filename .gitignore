@@ -53,3 +53,5 @@ nbdist/
 /docker/db/business_init.sql
 /docker/db/quartz.sql
 /docker/db/ry_20240629.sql
+/docker/frontend_done.flag
+/docker/backend_done.flag
