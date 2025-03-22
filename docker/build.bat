@@ -15,11 +15,11 @@ del "%DOCKER_DIR%frontend_done.flag" 2>nul
 
 :: 启动后端编译（独立窗口）
 echo 启动后端编译...
-start "后端编译窗口" cmd /k "cd /d "%PROJECT_ROOT%" && (echo [%time%] 后端编译中... & mvn clean package -Dmaven.test.skip=true) && (echo done > "%DOCKER_DIR%backend_done.flag") || (echo [ERROR] 后端编译失败！ & pause)"
+start "后端编译窗口" cmd /k "cd /d "%PROJECT_ROOT%" && (echo [%time%] 后端编译中... & mvn -T 4 clean package -Dmaven.test.skip=true) && (echo done > "%DOCKER_DIR%backend_done.flag") || (echo [ERROR] 后端编译失败！ & pause)"
 
 :: 启动前端编译（独立窗口）
 echo 启动前端编译...
-start "前端编译窗口" cmd /k "cd /d "%FRONTEND_DIR%" && (echo [%time%] 前端编译中... & npm run build:prod) && (echo done > "%DOCKER_DIR%frontend_done.flag") || (echo [ERROR] 前端编译失败！ & pause)"
+start "前端编译窗口" cmd /k "cd /d "%FRONTEND_DIR%" && (echo [%time%] 前端编译中... & npm run build:prod -- --parallel) && (echo done > "%DOCKER_DIR%frontend_done.flag") || (echo [ERROR] 前端编译失败！ & pause)"
 
 :: 超时检测循环（每5秒检查一次）
 set TIMEOUT=1800
