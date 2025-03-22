@@ -4,12 +4,11 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.utils.StreamUtil;
-import com.ruoyi.common.func.ServiceFunction;
 import com.ruoyi.generator.mapper.GenTableChildMapper;
 import com.ruoyi.generator.domain.GenTableChild;
 
 import javax.annotation.Resource;
-import java.util.Optional;
+
 import com.ruoyi.common.core.service.BaseService;
 
 import org.springframework.transaction.annotation.Transactional;

@@ -392,25 +392,23 @@ public class GenTableServiceImpl implements IGenTableService {
         for (String template : templates) {
             // 渲染模板
             try {
-                renderTemplate(table, context, template, (writer, ctx, type, childTable) -> {
-                    Optional.of(VelocityUtils.getFileName(template, table))
-                            .orElse(Collections.emptyList())
-                            .stream()
-                            .filter(filename -> !RenderTemplateReaction.CHILD_RENDER.equals(type) || filename.contains(childTable.getClassName()))
-                            .findFirst()
-                            .map(filename -> {
-                                try {
-                                    zip.putNextEntry(new ZipEntry(filename));
-                                    IOUtils.write(writer.toString(), zip, Constants.UTF8);
-                                    zip.flush();
-                                    zip.closeEntry();
-                                } catch (IOException e) {
-                                    throw new RuntimeException(e);
-                                }
-                                return filename;
-                            })
-                            .orElseThrow(() -> new ServiceException("模版路径获取失败：" + template));
-                });
+                renderTemplate(table, context, template, (writer, ctx, type, childTable) -> Optional.of(VelocityUtils.getFileName(template, table))
+                        .orElse(Collections.emptyList())
+                        .stream()
+                        .filter(filename -> !RenderTemplateReaction.CHILD_RENDER.equals(type) || filename.contains(childTable.getClassName()))
+                        .findFirst()
+                        .map(filename -> {
+                            try {
+                                zip.putNextEntry(new ZipEntry(filename));
+                                IOUtils.write(writer.toString(), zip, Constants.UTF8);
+                                zip.flush();
+                                zip.closeEntry();
+                            } catch (IOException e) {
+                                throw new RuntimeException(e);
+                            }
+                            return filename;
+                        })
+                        .orElseThrow(() -> new ServiceException("模版路径获取失败：" + template)));
             } catch (Exception e) {
                 log.error("渲染模板失败，表名：{}", table.getTableName(), e);
             }
@@ -549,6 +547,6 @@ public class GenTableServiceImpl implements IGenTableService {
         String MAIN_RENDER = "main";
         String CHILD_RENDER = "child";
 
-        void reaction(StringWriter writer, VelocityContext ctx, String type, GenTable childTable) throws Exception;
+        void reaction(StringWriter writer, VelocityContext ctx, String type, GenTable childTable);
     }
 }

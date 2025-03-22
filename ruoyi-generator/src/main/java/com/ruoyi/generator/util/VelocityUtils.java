@@ -142,7 +142,7 @@ public class VelocityUtils {
         if ("element-plus".equals(tplWebType)) {
             useWebType = "vm/vue/v3";
         }
-        List<String> templates = new ArrayList<String>();
+        List<String> templates = new ArrayList<>();
         templates.add("vm/java/domain.java.vm");
         templates.add("vm/java/mapper.java.vm");
         templates.add("vm/java/service.java.vm");
@@ -228,7 +228,7 @@ public class VelocityUtils {
      * @return 返回需要导入的包列表
      */
     public static HashSet<String> getImportList(GenTable genTable) {
-        HashSet<String> importList = new HashSet<String>();
+        HashSet<String> importList = new HashSet<>();
         List<GenTable> childTables = Optional.of(genTable)
                 .map(GenTable::getChildTables)
                 .orElse(Collections.emptyList());
@@ -257,7 +257,7 @@ public class VelocityUtils {
      */
     public static String getDicts(GenTable genTable) {
         List<GenTableColumn> columns = genTable.getColumns();
-        Set<String> dicts = new HashSet<String>();
+        Set<String> dicts = new HashSet<>();
         addDicts(dicts, columns);
         List<GenTable> childTables = Optional.of(genTable)
                 .map(GenTable::getChildTables)

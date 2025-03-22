@@ -1,10 +1,12 @@
 package com.ruoyi.common.utils.sign;
 
+import com.ruoyi.common.exception.ServiceException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.util.Optional;
 
 /**
  * Md5加密方法
@@ -20,8 +22,7 @@ public class Md5Utils {
             algorithm = MessageDigest.getInstance("MD5");
             algorithm.reset();
             algorithm.update(s.getBytes("UTF-8"));
-            byte[] messageDigest = algorithm.digest();
-            return messageDigest;
+            return algorithm.digest();
         } catch (Exception e) {
             log.error("MD5 Error...", e);
         }
@@ -32,7 +33,7 @@ public class Md5Utils {
         if (hash == null) {
             return null;
         }
-        StringBuffer buf = new StringBuffer(hash.length * 2);
+        StringBuilder buf = new StringBuilder(hash.length * 2);
         int i;
 
         for (i = 0; i < hash.length; i++) {
@@ -45,11 +46,11 @@ public class Md5Utils {
     }
 
     public static String hash(String s) {
-        try {
-            return new String(toHex(md5(s)).getBytes(StandardCharsets.UTF_8), StandardCharsets.UTF_8);
-        } catch (Exception e) {
-            log.error("not supported charset...{}", e);
-            return s;
-        }
+        return Optional.of(s)
+                .map(Md5Utils::md5)
+                .map(Md5Utils::toHex)
+                .map(str -> str.getBytes(StandardCharsets.UTF_8))
+                .map(str -> new String(str, StandardCharsets.UTF_8))
+                .orElseThrow(() -> new ServiceException("加密异常"));
     }
 }

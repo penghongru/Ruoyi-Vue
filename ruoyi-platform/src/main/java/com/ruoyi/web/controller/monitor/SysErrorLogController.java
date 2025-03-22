@@ -22,7 +22,7 @@ import java.util.Map;
 public class SysErrorLogController extends BaseController {
 
     @PostMapping("/content")
-    public AjaxResult getErrorLog(@RequestBody Map<String, String> requestBody) throws IOException {
+    public AjaxResult getErrorLog(@RequestBody Map<String, String> requestBody) {
         StringBuilder sb = new StringBuilder();
         File file = new File(requestBody.get("logPath")); // 要读取以上路径的input。txt文件
         byte[] bytes = new byte[1024];

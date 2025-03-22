@@ -35,21 +35,19 @@ public class ExportExcelService {
         if (cell == null) {
             return "";
         }
-        switch (cell.getCellType()) {
-            case NUMERIC:   //数字
+        return switch (cell.getCellType()) {
+            case NUMERIC ->   //数字
                 // 格式化科学计数法，取一位整数
-                return new DecimalFormat("0").format(cell.getNumericCellValue());
-            case STRING:    //字符串
-                return cell.getStringCellValue();
-            case BOOLEAN:   //布尔
-                return Boolean.toString(cell.getBooleanCellValue());
-            case FORMULA:   // 公式
-                return cell.getCellFormula();
-            case BLANK:     // 空值
-            case ERROR:     // 故障
-            default:
-                return "";
-        }
+                    new DecimalFormat("0").format(cell.getNumericCellValue());
+            case STRING ->    //字符串
+                    cell.getStringCellValue();
+            case BOOLEAN ->   //布尔
+                    Boolean.toString(cell.getBooleanCellValue());
+            case FORMULA ->   // 公式
+                    cell.getCellFormula();     // 空值
+            // 故障
+            default -> "";
+        };
     }
 
     public void exportExcelByTemplate(ExportExcelConfig config) throws IOException {
