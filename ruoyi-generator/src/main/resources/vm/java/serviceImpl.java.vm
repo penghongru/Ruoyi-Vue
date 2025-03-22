@@ -109,7 +109,7 @@ public class ${ClassName}ServiceImpl extends BaseService<${ClassName}> implement
         #if($table.sub)
         #foreach($child in $childContextList)
         ${className}Mapper.delete${child.ClassName}By${child.TableFkClassName}(${className}.get${pkColumn.capJavaField}());
-        insert${child.ClassName}List(${className});
+        insert${child.ClassName}(${className});
         #end
         #end
         ${className}.setVersion(${className}.getVersion() + 1);
