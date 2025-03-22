@@ -6,6 +6,7 @@ import com.ruoyi.common.constant.GenConstants;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.generator.domain.GenTable;
+import com.ruoyi.generator.domain.GenTableChild;
 import com.ruoyi.generator.domain.GenTableColumn;
 import org.apache.velocity.VelocityContext;
 
@@ -53,9 +54,26 @@ public class VelocityUtils {
 
     public static void setSubVelocityContext(VelocityContext context, GenTable genTable) {
         // todo 添加子表上下文
+        Map<String, GenTable> childTableMap = genTable.getChildTables().stream()
+                .collect(Collectors.toMap(GenTable::getTableName, v -> v));
+        Map<String, GenTableChild> childMap = genTable.getChildList().stream()
+                .collect(Collectors.toMap(GenTableChild::getSubTableName, v -> v));
         List<VelocityContext> childContextList = genTable.getChildTables().stream().map(child -> {
             VelocityContext velocityContext = new VelocityContext();
             fillTableContext(child, velocityContext);
+            String childTableName = child.getTableName();
+            GenTableChild genTableChild = childMap.get(childTableName);
+            String subTableName = child.getTableName();
+            String subTableFkName = genTableChild.getSubTableFkName();
+            String subClassName = child.getClassName();
+            String subTableFkClassName = StringUtils.convertToCamelCase(subTableFkName);
+            context.put("subTableName", subTableName);
+            context.put("TableFkName", subTableFkName);
+            context.put("TableFkClassName", subTableFkClassName);
+            context.put("TableFkclassName", StringUtils.uncapitalize(subTableFkClassName));
+            context.put("ClassName", subClassName);
+            context.put("className", StringUtils.uncapitalize(subClassName));
+            context.put("ImportList", getImportList(child));
             return velocityContext;
         }).collect(Collectors.toList());
         context.put("childContextList", childContextList);
@@ -188,8 +206,7 @@ public class VelocityUtils {
                         return StringUtils.format("{}/domain/{}.java", javaPath, child.getClassName());
                     })
                     .collect(Collectors.toList()));
-        }
-        else if (template.contains("mapper.java.vm")) {
+        } else if (template.contains("mapper.java.vm")) {
             result.add(StringUtils.format("{}/mapper/{}Mapper.java", javaPath, className));
         } else if (template.contains("service.java.vm")) {
             result.add(StringUtils.format("{}/service/I{}Service.java", javaPath, className));
