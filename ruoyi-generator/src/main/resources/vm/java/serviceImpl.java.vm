@@ -157,9 +157,7 @@ public class ${ClassName}ServiceImpl extends BaseService<${ClassName}Wrapper> im
         #if($table.sub)
         #foreach($child in $childContextList)
         ${className}Mapper.delete${child.ClassName}By${child.TableFkClassName}(${className}.get${pkColumn.capJavaField}());
-        insert${child.ClassName}(${className});
         #end
-        ${className}Mapper.delete${subClassName}By${subTableFkClassName}s(${pkColumn.javaField}s);
         #end
         return ${className}Mapper.delete${ClassName}By${pkColumn.capJavaField}sReal(${pkColumn.javaField}s);
     }
