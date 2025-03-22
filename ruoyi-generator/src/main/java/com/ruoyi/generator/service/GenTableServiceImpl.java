@@ -379,25 +379,23 @@ public class GenTableServiceImpl implements IGenTableService {
             // 渲染模板
             try {
                 renderTemplate(table, context, template, (writer, ctx, type, childTable) -> {
-                    String fileName = Optional.of(VelocityUtils.getFileName(template, table))
+                    Optional.of(VelocityUtils.getFileName(template, table))
                             .orElse(Collections.emptyList())
                             .stream()
-                            .filter(filename -> {
-                                if (RenderTemplateReaction.MAIN_RENDER.equals(type)) {
-                                    return true;
-                                } else if (RenderTemplateReaction.CHILD_RENDER.equals(type)) {
-                                    return filename.contains(table.getClassName());
-                                }
-                                return true;
-                            })
+                            .filter(filename -> !RenderTemplateReaction.CHILD_RENDER.equals(type) || filename.contains(table.getClassName()))
                             .findFirst()
-                            .orElse("");
-                    if (StringUtils.isNotEmpty(fileName)) {
-                        zip.putNextEntry(new ZipEntry(fileName));
-                        IOUtils.write(writer.toString(), zip, Constants.UTF8);
-                        zip.flush();
-                        zip.closeEntry();
-                    }
+                            .map(filename -> {
+                                try {
+                                    zip.putNextEntry(new ZipEntry(filename));
+                                    IOUtils.write(writer.toString(), zip, Constants.UTF8);
+                                    zip.flush();
+                                    zip.closeEntry();
+                                } catch (IOException e) {
+                                    throw new RuntimeException(e);
+                                }
+                                return filename;
+                            })
+                            .orElseThrow(() -> new ServiceException("模版路径获取失败：" + template));
                 });
             } catch (Exception e) {
                 log.error("渲染模板失败，表名：{}", table.getTableName(), e);
