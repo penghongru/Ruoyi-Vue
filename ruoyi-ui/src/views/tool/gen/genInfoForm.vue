@@ -182,42 +182,57 @@
     </el-row>
     <el-row v-show="info.tplCategory == 'sub'">
       <h4 class="form-header">关联信息</h4>
-      <el-col :span="12">
-        <el-form-item>
-          <span slot="label">
-            关联子表的表名
-            <el-tooltip content="关联子表的表名， 如：sys_user" placement="top">
-              <i class="el-icon-question"></i>
-            </el-tooltip>
-          </span>
-          <el-select v-model="info.subTableName" placeholder="请选择" @change="subSelectChange">
-            <el-option
-              v-for="(table, index) in tables"
-              :key="index"
-              :label="table.tableName + '：' + table.tableComment"
-              :value="table.tableName"
-            ></el-option>
-          </el-select>
-        </el-form-item>
-      </el-col>
-      <el-col :span="12">
-        <el-form-item>
-          <span slot="label">
-            子表关联的外键名
-            <el-tooltip content="子表关联的外键名， 如：user_id" placement="top">
-              <i class="el-icon-question"></i>
-            </el-tooltip>
-          </span>
-          <el-select v-model="info.subTableFkName" placeholder="请选择">
-            <el-option
-              v-for="(column, index) in subColumns"
-              :key="index"
-              :label="column.columnName + '：' + column.columnComment"
-              :value="column.columnName"
-            ></el-option>
-          </el-select>
-        </el-form-item>
-      </el-col>
+      <div class="sub-table-container">
+        <div v-for="(child, index) in childTableList" :key="index" class="sub-table-item">
+          <el-col :span="11">
+            <el-form-item>
+              <span slot="label">
+                关联子表的表名
+                <el-tooltip content="关联子表的表名， 如：sys_user" placement="top">
+                  <i class="el-icon-question"></i>
+                </el-tooltip>
+              </span>
+              <el-select style="width: 400px" v-model="child.subTableName" placeholder="请选择" @change="(value) => subSelectChange(value, index)">
+                <el-option
+                  v-for="(table, tableIndex) in tables"
+                  :key="tableIndex"
+                  :label="table.tableName + '：' + table.tableComment"
+                  :value="table.tableName"
+                ></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="11">
+            <el-form-item>
+              <span slot="label">
+                子表关联的外键名
+                <el-tooltip content="子表关联的外键名， 如：user_id" placement="top">
+                  <i class="el-icon-question"></i>
+                </el-tooltip>
+              </span>
+              <el-select style="width: 300px" v-model="child.subTableFkName" placeholder="请选择">
+                <el-option
+                  v-for="(column, columnIndex) in subColumnsList[index]"
+                  :key="columnIndex"
+                  :label="column.columnName + '：' + column.columnComment"
+                  :value="column.columnName"
+                ></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="2">
+            <el-button
+              type="danger"
+              icon="el-icon-delete"
+              circle
+              @click="removeChildTable(index)"
+              style="margin-top: 10px;"
+              v-if="childTableList.length > 1"
+            ></el-button>
+          </el-col>
+        </div>
+        <el-button type="primary" icon="el-icon-plus" @click="addChildTable">添加子表</el-button>
+      </div>
     </el-row>
   </el-form>
 </template>
@@ -244,7 +259,8 @@ export default {
   },
   data() {
     return {
-      subColumns: [],
+      subColumnsList: [], // 存储每个子表的列信息
+      childTableList: [], // 存储子表配置
       rules: {
         tplCategory: [
           { required: true, message: "请选择生成模板", trigger: "blur" }
@@ -265,14 +281,14 @@ export default {
     };
   },
   watch: {
-    'info.subTableName': function(val) {
-      this.setSubTableColumns(val);
-    },
-    'info.tplWebType': function(val) {
-      if (val === '') {
-        this.info.tplWebType = "element-ui";
+    'info.tplCategory': function(val) {
+      if (val === 'sub') {
+        this.initChildTableList();
       }
     }
+  },
+  created() {
+    this.initChildTableList();
   },
   methods: {
     /** 转换菜单数据结构 */
@@ -286,27 +302,104 @@ export default {
         children: node.children
       };
     },
+    /** 初始化子表列表 */
+    initChildTableList() {
+      if (this.info.childList && this.info.childList.length > 0) {
+        // 存在子表信息，使用已有数据
+        this.childTableList = this.info.childList.map(item => ({
+          subTableName: item.subTableName,
+          subTableFkName: item.subTableFkName,
+          id: item.id || null,
+          tableId: item.tableId || null,
+        }));
+
+        // 初始化每个子表的列信息
+        this.childTableList.forEach((child, index) => {
+          this.setSubTableColumns(child.subTableName, index);
+        });
+      } else if (this.info.tplCategory === 'sub') {
+        // 没有子表信息，但选择了主子表模板，初始化一个空记录
+        this.childTableList = [{
+          subTableName: '',
+          subTableFkName: '',
+          id: null,
+          tableId: null
+        }];
+        this.subColumnsList = [[]];
+      } else {
+        // 其他情况，置空子表列表
+        this.childTableList = [];
+        this.subColumnsList = [];
+      }
+    },
+    /** 添加子表配置 */
+    addChildTable() {
+      this.childTableList.push({
+        subTableName: '',
+        subTableFkName: '',
+        id: null,
+        tableId: null
+      });
+      this.subColumnsList.push([]);
+    },
+    /** 移除子表配置 */
+    removeChildTable(index) {
+      this.childTableList.splice(index, 1);
+      this.subColumnsList.splice(index, 1);
+    },
     /** 选择子表名触发 */
-    subSelectChange(value) {
-      this.info.subTableFkName = '';
+    subSelectChange(value, index) {
+      // 清空当前子表的外键选择
+      this.childTableList[index].subTableFkName = '';
+      // 设置子表的列信息
+      this.setSubTableColumns(value, index);
     },
     /** 选择生成模板触发 */
     tplSelectChange(value) {
       if(value !== 'sub') {
-        this.info.subTableName = '';
-        this.info.subTableFkName = '';
+        // 非主子表模板，清空子表数据
+        this.childTableList = [];
+        this.subColumnsList = [];
+      } else {
+        // 是主子表模板，初始化一个空的子表配置
+        this.childTableList = [{
+          subTableName: '',
+          subTableFkName: '',
+          id: null,
+          tableId: null
+        }];
+        this.subColumnsList = [[]];
       }
     },
     /** 设置关联外键 */
-    setSubTableColumns(value) {
+    setSubTableColumns(value, index) {
       for (var item in this.tables) {
         const name = this.tables[item].tableName;
         if (value === name) {
-          this.subColumns = this.tables[item].columns;
+          this.$set(this.subColumnsList, index, this.tables[item].columns);
           break;
         }
       }
+    },
+    /** 获取子表信息，用于保存 */
+    getChildList() {
+      if (!this.info.tplCategory || this.info.tplCategory !== 'sub') {
+        return [];
+      }
+      return this.childTableList.filter(item => item.subTableName && item.subTableFkName);
     }
   }
 };
 </script>
+
+<style scoped>
+.sub-table-container {
+  padding: 10px 0;
+}
+.sub-table-item {
+  display: flex;
+  margin-bottom: 10px;
+  border-bottom: 1px dashed #eee;
+  padding-bottom: 15px;
+}
+</style>

@@ -193,6 +193,10 @@ export default {
             treeParentCode: genTable.treeParentCode,
             parentMenuId: genTable.parentMenuId
           };
+          // 获取子表配置信息
+          if (genTable.tplCategory === 'sub') {
+            genTable.childList = this.$refs.genInfo.getChildList();
+          }
           updateGenTable(genTable).then(res => {
             this.$modal.msgSuccess(res.msg);
             if (res.code === 200) {

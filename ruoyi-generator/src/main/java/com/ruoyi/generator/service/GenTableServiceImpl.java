@@ -161,7 +161,7 @@ public class GenTableServiceImpl implements IGenTableService {
                 .orElse(Collections.emptyList())
                 .forEach(child -> {
                     child.setTableId(genTable.getTableId());
-                    genTableChildMapper.updateGenTableChild(child);
+                    genTableChildMapper.insertGenTableChild(child);
                 });
     }
 
