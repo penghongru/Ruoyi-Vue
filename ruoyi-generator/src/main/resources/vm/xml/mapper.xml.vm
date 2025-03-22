@@ -11,15 +11,20 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 #if($table.sub)
 
-    <resultMap id="${ClassName}${subClassName}Result" type="${ClassName}" extends="${ClassName}Result">
-        <collection property="${subclassName}List" ofType="${subClassName}" column="${pkColumn.columnName}" select="select${subClassName}List" />
+    <resultMap id="${ClassName}${child.ClassName}}Result" type="${ClassName}" extends="${ClassName}Result">
+#foreach($child in $childContextList)
+        <collection property="${child.ClassName}List" ofType="${child.ClassName}" column="${pkColumn.columnName}" select="select${child.ClassName}List" />
+#end
     </resultMap>
 
-    <resultMap type="${subClassName}" id="${subClassName}Result">
-#foreach ($column in $subTable.columns)
+#foreach($child in $childContextList)
+    <resultMap type="${child.ClassName}" id="${child.ClassName}Result">
+#foreach ($column in $child.columns)
         <result property="${column.javaField}"    column="${column.columnName}"    />
 #end
     </resultMap>
+#end
+
 #end
 
     <sql id="select${ClassName}Vo">
@@ -61,7 +66,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         order by update_time desc
     </select>
     
-    <select id="select${ClassName}By${pkColumn.capJavaField}" parameterType="${pkColumn.javaType}" resultMap="#if($table.sub)${ClassName}${subClassName}Result#else${ClassName}Result#end">
+    <select id="select${ClassName}By${pkColumn.capJavaField}" parameterType="${pkColumn.javaType}" resultMap="#if($table.sub)${ClassName}${child.ClassName}}Result#else${ClassName}Result#end">
 #if($table.crud || $table.tree)
         <include refid="select${ClassName}Vo"/>
         where ${pkColumn.columnName} = #{${pkColumn.javaField}}
@@ -72,12 +77,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 #end
     </select>
 #if($table.sub)
+#foreach($child in $childContextList)
 
-    <select id="select${subClassName}List" resultMap="${subClassName}Result">
-        select#foreach ($column in $subTable.columns) $column.columnName#if($foreach.count != $subTable.columns.size()),#end#end
-        from ${subTableName}
-        where ${subTableFkName} = #{${subTableFkName}}
+    <select id="select${child.ClassName}List" resultMap="${child.ClassName}Result">
+        select#foreach ($column in $child.columns) $column.columnName#if($foreach.count != $child.columns.size()),#end#end
+        from ${child.tableName}
+        where ${child.TableFkName} = #{${child.TableFkName}}
     </select>
+#end
 #end
 
     <insert id="insert${ClassName}" parameterType="${ClassName}"#if($pkColumn.increment) useGeneratedKeys="true" keyProperty="$pkColumn.javaField"#end>
@@ -132,23 +139,25 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         </foreach>
     </delete>
 #if($table.sub)
+#foreach($child in $childContextList)
 
-    <delete id="delete${subClassName}By${subTableFkClassName}s" parameterType="String">
-        delete from ${subTableName} where ${subTableFkName} in
-        <foreach item="${subTableFkclassName}" collection="array" open="(" separator="," close=")">
-            #{${subTableFkclassName}}
+    <delete id="delete${child.ClassName}By${child.TableFkClassName}s" parameterType="String">
+        delete from ${child.tableName} where ${child.TableFkName} in
+        <foreach item="${child.TableFkclassName}" collection="array" open="(" separator="," close=")">
+            #{${child.TableFkclassName}}
         </foreach>
     </delete>
 
-    <delete id="delete${subClassName}By${subTableFkClassName}" parameterType="${pkColumn.javaType}">
-        delete from ${subTableName} where ${subTableFkName} = #{${subTableFkclassName}}
+    <delete id="delete${child.ClassName}By${child.TableFkClassName}" parameterType="${pkColumn.javaType}">
+        delete from ${child.tableName} where ${child.TableFkName} = #{${child.TableFkclassName}}
     </delete>
 
-    <insert id="batch${subClassName}">
-        insert into ${subTableName}(#foreach($column in $subTable.columns) $column.columnName#if($foreach.count != $subTable.columns.size()),#end#end) values
+    <insert id="batch${child.ClassName}">
+        insert into ${child.tableName}(#foreach($column in $child.columns) $column.columnName#if($foreach.count != $child.columns.size()),#end#end) values
 		<foreach item="item" index="index" collection="list" separator=",">
-            (#foreach($column in $subTable.columns) #{item.$column.javaField}#if($foreach.count != $subTable.columns.size()),#end#end)
+            (#foreach($column in $child.columns) #{item.$column.javaField}#if($foreach.count != $child.columns.size()),#end#end)
         </foreach>
     </insert>
+#end
 #end
 </mapper>

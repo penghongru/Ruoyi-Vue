@@ -30,7 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
  * @date ${datetime}
  */
 @Service
-public class ${ClassName}ServiceImpl extends BaseService<${ClassName}Wrapper> implements I${ClassName}Service {
+public class ${ClassName}ServiceImpl extends BaseService<${ClassName}> implements I${ClassName}Service {
     @Resource
     private ${ClassName}Mapper ${className}Mapper;
 
@@ -195,7 +195,7 @@ public class ${ClassName}ServiceImpl extends BaseService<${ClassName}Wrapper> im
     #if($table.sub)
     #foreach($child in $childContextList)
     /**
-     * 新增${child.Table.functionName}信息
+     * 新增${child.functionName}信息
      *
      * @param ${className} ${functionName}对象
      */

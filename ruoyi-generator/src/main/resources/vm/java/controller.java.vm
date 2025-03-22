@@ -23,7 +23,6 @@ import com.ruoyi.common.utils.StreamUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import ${packageName}.domain.${ClassName};
-import ${packageName}.domain.wrapper.${ClassName}Wrapper;
 import ${packageName}.service.I${ClassName}Service;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 #if($table.crud || $table.sub)
@@ -67,22 +66,6 @@ public class ${ClassName}Controller extends BaseController {
         }
     #end
 
-    @ApiOperation("查询${functionName}列表,含包装数据")
-    @PreAuthorize("@ss.hasPermi('${permissionPrefix}:list')")
-    @GetMapping("/list/wrapper")
-    #if($table.crud || $table.sub)
-    public TableDataInfo listWrapper(${ClassName} ${className}) {
-        startPage();
-        List<${ClassName}> list = ${className}Service.select${ClassName}List(${className});
-        return getDataTableWrapper(list, ${className}Service::wrapper);
-    }
-    #elseif($table.tree)
-        public AjaxResult listWrapper(${ClassName} ${className}) {
-            List<${ClassName}> list = ${className}Service.select${ClassName}List(${className});
-            return success(list);
-        }
-    #end
-
     @ApiOperation("导出${functionName}列表")
     @PreAuthorize("@ss.hasPermi('${permissionPrefix}:export')")
     @Log(title = "${functionName}", businessType = BusinessType.EXPORT)
@@ -104,7 +87,7 @@ public class ${ClassName}Controller extends BaseController {
     @PreAuthorize("@ss.hasPermi('${permissionPrefix}:add')")
     @Log(title = "${functionName}", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@RequestBody ${ClassName}Wrapper ${className}) {
+    public AjaxResult add(@RequestBody ${ClassName} ${className}) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
         ${className}.setCreateBy(username);
@@ -118,7 +101,7 @@ public class ${ClassName}Controller extends BaseController {
     @PreAuthorize("@ss.hasPermi('${permissionPrefix}:add')")
     @Log(title = "${functionName}", businessType = BusinessType.INSERT)
     @PostMapping("/batch")
-    public AjaxResult addBatch(@RequestBody List<${ClassName}Wrapper> ${className}List) {
+    public AjaxResult addBatch(@RequestBody List<${ClassName}> ${className}List) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
         StreamUtil.of(${className}List).forEach(${className} ->{
@@ -134,7 +117,7 @@ public class ${ClassName}Controller extends BaseController {
     @PreAuthorize("@ss.hasPermi('${permissionPrefix}:edit')")
     @Log(title = "${functionName}", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@RequestBody ${ClassName}Wrapper ${className}) {
+    public AjaxResult edit(@RequestBody ${ClassName} ${className}) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
         ${className}.setUpdateBy(username);
@@ -146,7 +129,7 @@ public class ${ClassName}Controller extends BaseController {
     @PreAuthorize("@ss.hasPermi('${permissionPrefix}:edit')")
     @Log(title = "${functionName}", businessType = BusinessType.UPDATE)
     @PutMapping("/origin")
-    public AjaxResult editOrigin(@RequestBody ${ClassName}Wrapper ${className}) {
+    public AjaxResult editOrigin(@RequestBody ${ClassName} ${className}) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
         ${className}.setUpdateBy(username);
@@ -158,7 +141,7 @@ public class ${ClassName}Controller extends BaseController {
     @PreAuthorize("@ss.hasPermi('${permissionPrefix}:edit')")
     @Log(title = "${functionName}", businessType = BusinessType.UPDATE)
     @PutMapping("/batch")
-    public AjaxResult editBatch(@RequestBody List<${ClassName}Wrapper> ${className}List) {
+    public AjaxResult editBatch(@RequestBody List<${ClassName}> ${className}List) {
         String username = getUsername();
         Date nowDate = DateUtils.getNowDate();
         StreamUtil.of(${className}List).forEach(${className} ->{
