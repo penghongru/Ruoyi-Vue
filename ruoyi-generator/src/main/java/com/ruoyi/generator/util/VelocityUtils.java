@@ -202,9 +202,7 @@ public class VelocityUtils {
                     .map(GenTable::getChildTables)
                     .orElse(Collections.emptyList())
                     .stream()
-                    .map(child -> {
-                        return StringUtils.format("{}/domain/{}.java", javaPath, child.getClassName());
-                    })
+                    .map(child -> StringUtils.format("{}/domain/{}.java", javaPath, child.getClassName()))
                     .collect(Collectors.toList()));
         } else if (template.contains("mapper.java.vm")) {
             result.add(StringUtils.format("{}/mapper/{}Mapper.java", javaPath, className));

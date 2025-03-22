@@ -15,7 +15,6 @@ import com.ruoyi.generator.mapper.GenTableMapper;
 import com.ruoyi.generator.util.GenUtils;
 import com.ruoyi.generator.util.VelocityInitializer;
 import com.ruoyi.generator.util.VelocityUtils;
-import jdk.internal.util.xml.impl.ReaderUTF8;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.velocity.Template;
@@ -73,7 +72,7 @@ public class GenTableServiceImpl implements IGenTableService {
         List<String> fileNames = Optional.of(VelocityUtils.getFileName(template, table))
                 .orElse(Collections.emptyList());
         for (String fileName : fileNames) {
-            result.add(suffix +  fileName);
+            result.add(suffix + fileName);
         }
         return result;
     }
@@ -226,24 +225,16 @@ public class GenTableServiceImpl implements IGenTableService {
         // 获取模板列表
         List<String> templates = VelocityUtils.getTemplateList(table.getTplCategory(), table.getTplWebType());
         for (String template : templates) {
-            Template tpl = Velocity.getTemplate(template, Constants.UTF8);
-            if ("vm/java/sub-domain.java.vm".equals(template)) {
-                // 渲染子表模板
-                VelocityContext childContext = new VelocityContext();
-                Optional.of(table)
-                        .map(GenTable::getChildTables)
-                        .orElse(Collections.emptyList())
-                        .forEach(child -> {
-                            StringWriter sw = new StringWriter();
-                            VelocityUtils.fillTableContext(child,childContext);
-                            tpl.merge(childContext, sw);
-                            dataMap.put(child.getClassName() + ".java.vm", sw.toString());
-                        });
-            } else {
-                // 渲染模板
-                StringWriter sw = new StringWriter();
-                tpl.merge(context, sw);
-                dataMap.put(template, sw.toString());
+            try {
+                renderTemplate(table, context, template, (writer, ctx, type, childTable) -> {
+                    if (type.equals(RenderTemplateReaction.CHILD_RENDER)) {
+                        dataMap.put(childTable.getClassName() + ".java.vm", writer.toString());
+                    } else if (type.equals(RenderTemplateReaction.MAIN_RENDER)) {
+                        dataMap.put(template, writer.toString());
+                    }
+                });
+            } catch (Exception e) {
+                log.error("渲染模板失败，表名：{}", table.getTableName(), e);
             }
         }
         return dataMap;
@@ -386,26 +377,64 @@ public class GenTableServiceImpl implements IGenTableService {
         List<String> templates = VelocityUtils.getTemplateList(table.getTplCategory(), table.getTplWebType());
         for (String template : templates) {
             // 渲染模板
-            StringWriter sw = new StringWriter();
-            Template tpl = Velocity.getTemplate(template, Constants.UTF8);
-            tpl.merge(context, sw);
             try {
-                // 添加到zip
-                List<ZipEntry> entryList = Optional.of(VelocityUtils.getFileName(template, table))
-                        .orElse(Collections.emptyList())
-                        .stream().map(ZipEntry::new)
-                        .collect(Collectors.toList());
-                for (ZipEntry entry : entryList) {
-                    zip.putNextEntry(entry);
-                }
-                IOUtils.write(sw.toString(), zip, Constants.UTF8);
-                IOUtils.closeQuietly(sw);
-                zip.flush();
-                zip.closeEntry();
-            } catch (IOException e) {
-                log.error("渲染模板失败，表名：" + table.getTableName(), e);
+                renderTemplate(table, context, template, (writer, ctx, type, childTable) -> {
+                    String fileName = Optional.of(VelocityUtils.getFileName(template, table))
+                            .orElse(Collections.emptyList())
+                            .stream()
+                            .filter(filename -> {
+                                if (RenderTemplateReaction.MAIN_RENDER.equals(type)) {
+                                    return true;
+                                } else if (RenderTemplateReaction.CHILD_RENDER.equals(type)) {
+                                    return filename.contains(table.getClassName());
+                                }
+                                return true;
+                            })
+                            .findFirst()
+                            .orElse("");
+                    if (StringUtils.isNotEmpty(fileName)) {
+                        zip.putNextEntry(new ZipEntry(fileName));
+                        IOUtils.write(writer.toString(), zip, Constants.UTF8);
+                        zip.flush();
+                        zip.closeEntry();
+                    }
+                });
+            } catch (Exception e) {
+                log.error("渲染模板失败，表名：{}", table.getTableName(), e);
             }
         }
+    }
+
+    public <T> void renderTemplate(GenTable table, VelocityContext context, String template, RenderTemplateReaction reaction) throws Exception {
+        Template tpl = Velocity.getTemplate(template, Constants.UTF8);
+        if ("vm/java/sub-domain.java.vm".equals(template)) {
+            // 渲染子表模板
+            VelocityContext childContext = new VelocityContext();
+            List<GenTable> childTables = Optional.of(table)
+                    .map(GenTable::getChildTables)
+                    .orElse(Collections.emptyList());
+            for (GenTable child : childTables) {
+                StringWriter writer = new StringWriter();
+                VelocityUtils.fillTableContext(child, childContext);
+                tpl.merge(childContext, writer);
+                reaction.reaction(writer, childContext, RenderTemplateReaction.CHILD_RENDER, child);
+                IOUtils.closeQuietly(writer);
+            }
+        } else {
+            // 渲染模板
+            StringWriter writer = new StringWriter();
+            tpl.merge(context, writer);
+            reaction.reaction(writer, context, RenderTemplateReaction.MAIN_RENDER, null);
+            IOUtils.closeQuietly(writer);
+        }
+    }
+
+    public void fillEntry(ZipOutputStream zip, String template, StringWriter writer) throws IOException {
+        zip.putNextEntry(new ZipEntry(template));
+        IOUtils.write(writer.toString(), zip, Constants.UTF8);
+        IOUtils.closeQuietly(writer);
+        zip.flush();
+        zip.closeEntry();
     }
 
     /**
@@ -501,5 +530,13 @@ public class GenTableServiceImpl implements IGenTableService {
             genTable.setParentMenuId(parentMenuId);
             genTable.setParentMenuName(parentMenuName);
         }
+    }
+
+    @FunctionalInterface
+    public interface RenderTemplateReaction {
+        String MAIN_RENDER = "main";
+        String CHILD_RENDER = "child";
+
+        void reaction(StringWriter writer, VelocityContext ctx, String type, GenTable childTable) throws Exception;
     }
 }
