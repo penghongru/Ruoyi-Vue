@@ -332,7 +332,7 @@
                   <el-table :data="${child.className}List" :row-class-name="row${child.ClassName}Index" @selection-change="handle${child.ClassName}SelectionChange" ref="${child.className}">
                     <el-table-column type="selection" width="50" align="center" />
                     <el-table-column label="序号" align="center" prop="index" width="50"/>
-                      #foreach($column in $subTable.columns)
+                      #foreach($column in $child.columns)
                           #set($javaField=$column.javaField)
                           #set($parentheseIndex=$column.columnComment.indexOf("（"))
                           #if($parentheseIndex != -1)
