@@ -109,7 +109,7 @@ public class ${ClassName}ServiceImpl extends BaseService<${ClassName}> implement
         #if($table.sub)
         #foreach($child in $childContextList)
         ${className}Mapper.delete${child.ClassName}By${child.TableFkClassName}(${className}.get${pkColumn.capJavaField}());
-        insert${child.ClassName}(${className});
+        insert${child.ClassName}List(${className});
         #end
         #end
         ${className}.setVersion(${className}.getVersion() + 1);
@@ -159,8 +159,7 @@ public class ${ClassName}ServiceImpl extends BaseService<${ClassName}> implement
     @Override
     public int delete${ClassName}By${pkColumn.capJavaField}sReal(${pkColumn.javaType}[] ${pkColumn.javaField}s) {
         #if($table.sub)
-        Stream.of(${pkColumn.javaField}s)
-            .forEach(id -> {
+        Stream.of(${pkColumn.javaField}s).forEach(id -> {
                 #foreach($child in $childContextList)
                 ${className}Mapper.delete${child.ClassName}By${child.TableFkClassName}(id);
                 #end
