@@ -11,9 +11,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 #if($table.sub)
 
-    <resultMap id="${ClassName}${child.ClassName}}Result" type="${ClassName}" extends="${ClassName}Result">
+    <resultMap id="${ClassName}DetailResult" type="${ClassName}" extends="${ClassName}Result">
 #foreach($child in $childContextList)
-        <collection property="${child.ClassName}List" ofType="${child.ClassName}" column="${pkColumn.columnName}" select="select${child.ClassName}List" />
+        <collection property="${child.className}List" ofType="${child.ClassName}" column="${pkColumn.columnName}" select="select${child.ClassName}List" />
 #end
     </resultMap>
 
@@ -66,7 +66,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         order by update_time desc
     </select>
     
-    <select id="select${ClassName}By${pkColumn.capJavaField}" parameterType="${pkColumn.javaType}" resultMap="#if($table.sub)${ClassName}${child.ClassName}}Result#else${ClassName}Result#end">
+    <select id="select${ClassName}By${pkColumn.capJavaField}" parameterType="${pkColumn.javaType}" resultMap="#if($table.sub)${ClassName}DetailResult#else${ClassName}Result#end">
 #if($table.crud || $table.tree)
         <include refid="select${ClassName}Vo"/>
         where ${pkColumn.columnName} = #{${pkColumn.javaField}}

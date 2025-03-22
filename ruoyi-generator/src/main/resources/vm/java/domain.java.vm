@@ -9,6 +9,7 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import com.ruoyi.common.annotation.Excel;
 #if($table.crud || $table.sub)
+import java.util.List;
 import com.ruoyi.common.core.domain.BaseEntity;
 #foreach($child in $childContextList)
 import ${packageName}.domain.${child.ClassName};

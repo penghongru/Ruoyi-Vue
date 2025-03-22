@@ -382,7 +382,7 @@ public class GenTableServiceImpl implements IGenTableService {
                     Optional.of(VelocityUtils.getFileName(template, table))
                             .orElse(Collections.emptyList())
                             .stream()
-                            .filter(filename -> !RenderTemplateReaction.CHILD_RENDER.equals(type) || filename.contains(table.getClassName()))
+                            .filter(filename -> !RenderTemplateReaction.CHILD_RENDER.equals(type) || filename.contains(childTable.getClassName()))
                             .findFirst()
                             .map(filename -> {
                                 try {

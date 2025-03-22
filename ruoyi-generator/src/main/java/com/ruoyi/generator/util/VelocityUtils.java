@@ -193,7 +193,7 @@ public class VelocityUtils {
         String javaPath = PROJECT_PATH + "/" + StringUtils.replace(packageName, ".", "/");
         String mybatisPath = MYBATIS_PATH + "/" + moduleName;
         String vuePath = "vue";
-        if (template.contains("domain.java.vm")) {
+        if (template.contains("domain.java.vm") && !template.contains("sub-domain.java.vm")) {
             result.add(StringUtils.format("{}/domain/{}.java", javaPath, className));
         }
         // todo 添加子表的模版和文件路径
