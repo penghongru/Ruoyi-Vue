@@ -213,7 +213,7 @@ public class ${ClassName}ServiceImpl extends BaseService<${ClassName}Wrapper> im
                 list.add(${child.className});
             }
             if (!list.isEmpty()) {
-                    ${className}Mapper.batch${child.ClassName}(list);
+                ${className}Mapper.batch${child.ClassName}(list);
             }
         }
     }
