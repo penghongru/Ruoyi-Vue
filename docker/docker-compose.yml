@@ -4,7 +4,7 @@ services:
     container_name: hongru-mysql
     image: bitnami/mysql:5.7
     build:
-      context: ..
+      context: .
       dockerfile: mysql-dockerfile
     ports:
       - "3306:3306"
@@ -27,7 +27,7 @@ services:
     container_name: hongru-redis
     image: redis:7.4.2
     build:
-      context: ..
+      context: .
       dockerfile: redis-dockerfile
     ports:
       - "6379:6379"
@@ -39,7 +39,7 @@ services:
     container_name: hongru-nginx
     image: nginx:1.27
     build:
-      context: ..
+      context: .
       dockerfile: nginx-dockerfile
     ports:
       - "80:80"
@@ -55,7 +55,7 @@ services:
   hongru-server:
     container_name: hongru-server
     build:
-      context: ..
+      context: .
       dockerfile: hongru-dockerfile
     ports:
       - "8080:8080"

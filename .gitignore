@@ -45,3 +45,11 @@ nbdist/
 !*/build/*.java
 !*/build/*.html
 !*/build/*.xml
+/docker/jar/ruoyi-admin.jar
+/docker/html/favicon.ico
+/docker/html/index.html
+/docker/html/index.html.gz
+/docker/html/robots.txt
+/docker/db/business_init.sql
+/docker/db/quartz.sql
+/docker/db/ry_20240629.sql
