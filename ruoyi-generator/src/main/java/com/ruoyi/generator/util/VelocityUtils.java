@@ -4,6 +4,7 @@ import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.common.constant.GenConstants;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.StreamUtil;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.generator.domain.GenTable;
 import com.ruoyi.generator.domain.GenTableChild;
@@ -53,7 +54,6 @@ public class VelocityUtils {
     }
 
     public static void setSubVelocityContext(VelocityContext context, GenTable genTable) {
-        // todo 添加子表上下文
         Map<String, GenTable> childTableMap = genTable.getChildTables().stream()
                 .collect(Collectors.toMap(GenTable::getTableName, v -> v));
         Map<String, GenTableChild> childMap = genTable.getChildList().stream()
@@ -77,20 +77,6 @@ public class VelocityUtils {
             return velocityContext;
         }).collect(Collectors.toList());
         context.put("childContextList", childContextList);
-//        GenTable subTable = genTable.getSubTable();
-//        String subTableName = genTable.getSubTableName();
-//        String subTableFkName = genTable.getSubTableFkName();
-//        String subClassName = genTable.getSubTable().getClassName();
-//        String subTableFkClassName = StringUtils.convertToCamelCase(subTableFkName);
-//
-//        context.put("subTable", subTable);
-//        context.put("subTableName", subTableName);
-//        context.put("subTableFkName", subTableFkName);
-//        context.put("subTableFkClassName", subTableFkClassName);
-//        context.put("subTableFkclassName", StringUtils.uncapitalize(subTableFkClassName));
-//        context.put("subClassName", subClassName);
-//        context.put("subclassName", StringUtils.uncapitalize(subClassName));
-//        context.put("subImportList", getImportList(genTable.getSubTable()));
     }
 
     public static void fillTableContext(GenTable genTable, VelocityContext velocityContext) {
@@ -195,10 +181,8 @@ public class VelocityUtils {
         String vuePath = "vue";
         if (template.contains("domain.java.vm") && !template.contains("sub-domain.java.vm")) {
             result.add(StringUtils.format("{}/domain/{}.java", javaPath, className));
-        }
-        // todo 添加子表的模版和文件路径
-        else if (template.contains("sub-domain.java.vm") && StringUtils.equals(GenConstants.TPL_SUB, genTable.getTplCategory())) {
-            result.addAll(Optional.ofNullable(genTable)
+        } else if (template.contains("sub-domain.java.vm") && StringUtils.equals(GenConstants.TPL_SUB, genTable.getTplCategory())) {
+            result.addAll(Optional.of(genTable)
                     .map(GenTable::getChildTables)
                     .orElse(Collections.emptyList())
                     .stream()
@@ -245,20 +229,23 @@ public class VelocityUtils {
      */
     public static HashSet<String> getImportList(GenTable genTable) {
         HashSet<String> importList = new HashSet<String>();
-        // todo 添加子表的导入信息
-//        List<GenTableColumn> columns = genTable.getColumns();
-//        GenTable subGenTable = genTable.getSubTable();
-//        if (StringUtils.isNotNull(subGenTable)) {
-//            importList.add("java.util.List");
-//        }
-//        for (GenTableColumn column : columns) {
-//            if (!column.isSuperColumn() && GenConstants.TYPE_DATE.equals(column.getJavaType())) {
-//                importList.add("java.util.Date");
-//                importList.add("com.fasterxml.jackson.annotation.JsonFormat");
-//            } else if (!column.isSuperColumn() && GenConstants.TYPE_BIGDECIMAL.equals(column.getJavaType())) {
-//                importList.add("java.math.BigDecimal");
-//            }
-//        }
+        List<GenTable> childTables = Optional.of(genTable)
+                .map(GenTable::getChildTables)
+                .orElse(Collections.emptyList());
+        if (!childTables.isEmpty()) {
+            importList.add("java.util.List");
+        }
+        StreamUtil.of(childTables)
+                .map(GenTable::getColumns)
+                .flatMap(StreamUtil::of)
+                .forEach(column -> {
+                    if (!column.isSuperColumn() && GenConstants.TYPE_DATE.equals(column.getJavaType())) {
+                        importList.add("java.util.Date");
+                        importList.add("com.fasterxml.jackson.annotation.JsonFormat");
+                    } else if (!column.isSuperColumn() && GenConstants.TYPE_BIGDECIMAL.equals(column.getJavaType())) {
+                        importList.add("java.math.BigDecimal");
+                    }
+                });
         return importList;
     }
 
@@ -272,11 +259,12 @@ public class VelocityUtils {
         List<GenTableColumn> columns = genTable.getColumns();
         Set<String> dicts = new HashSet<String>();
         addDicts(dicts, columns);
-        // todo 添加子表的字典组
-//        if (StringUtils.isNotNull(genTable.getSubTable())) {
-//            List<GenTableColumn> subColumns = genTable.getSubTable().getColumns();
-//            addDicts(dicts, subColumns);
-//        }
+        List<GenTable> childTables = Optional.of(genTable)
+                .map(GenTable::getChildTables)
+                .orElse(Collections.emptyList());
+        for (GenTable childTable : childTables) {
+            addDicts(dicts, childTable.getColumns());
+        }
         return StringUtils.join(dicts, ", ");
     }
 
