@@ -8,7 +8,9 @@ import com.ruoyi.common.utils.StreamUtil;
 import java.util.ArrayList;
 import com.ruoyi.common.utils.StringUtils;
 import org.springframework.transaction.annotation.Transactional;
-import ${packageName}.domain.${subClassName};
+#foreach($child in $childContextList)
+import ${packageName}.domain.${child.ClassName};
+#end
 #end
 import ${packageName}.mapper.${ClassName}Mapper;
 import ${packageName}.domain.${ClassName};

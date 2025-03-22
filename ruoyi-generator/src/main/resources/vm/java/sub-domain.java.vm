@@ -14,6 +14,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * @author ${author}
  * @date ${datetime}
  */
+@ApiModel(value = "${functionName}")
 public class ${ClassName} extends BaseEntity {
     private static final long serialVersionUID = 1L;
 
@@ -36,6 +37,7 @@ public class ${ClassName} extends BaseEntity {
     @Excel(name = "${comment}")
 #end
 #end
+    @ApiModelProperty(value = "$column.columnComment")
     private $column.javaType $column.javaField;
 
 #end
