@@ -7,13 +7,12 @@ services:
     ports:
       - "3306:3306"
     volumes:
+      - ./db:/docker-entrypoint-initdb.d
       - ./mysql/conf:/etc/mysql/conf.d
       - ./mysql/data:/var/lib/mysql  # 数据持久化
     environment:
       MYSQL_DATABASE: 'hongru-business'
-      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/mysql_root_password  # 密码安全存储
-    secrets:
-      - mysql_root_password
+      MYSQL_ROOT_PASSWORD: jsM8NwTMgGdtStJCHGByPy2uH8eyWbkJ
     networks:
       - backend
     healthcheck:  # 添加健康检查
@@ -40,7 +39,7 @@ services:
     ports:
       - "80:80"
     volumes:
-      - ./html/dist:/usr/share/nginx/html  # 使用Nginx标准目录
+      - ./html:/usr/share/nginx/html  # 使用Nginx标准目录
       - ./conf/nginx.conf:/etc/nginx/nginx.conf
     depends_on:
       - hongru-server
@@ -70,7 +69,3 @@ networks:
     driver: bridge
   backend:
     internal: true  # 禁止外部直接访问
-
-secrets:
-  mysql_root_password:
-    file: ./secrets/mysql_root_password.txt  # 密码文件存储

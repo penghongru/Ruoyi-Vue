@@ -1,3 +1,0 @@
-FROM bitnami/mysql:5.7.43
-COPY ./db/*.sql /docker-entrypoint-initdb.d/
-RUN chown -R mysql:mysql /docker-entrypoint-initdb.d
