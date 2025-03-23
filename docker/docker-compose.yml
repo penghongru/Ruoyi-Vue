@@ -28,6 +28,11 @@ services:
       - ./data/redis:/data
       - ./conf/redis.conf:/usr/local/etc/redis/redis.conf  # 标准化路径
     command: redis-server /usr/local/etc/redis/redis.conf
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]  # 检查 Redis 是否可响应
+      interval: 10s
+      timeout: 5s
+      retries: 3
     networks:
       - backend
 
@@ -40,8 +45,7 @@ services:
       - ./html:/usr/share/nginx/html  # 使用Nginx标准目录
       - ./conf/nginx.conf:/etc/nginx/nginx.conf
     depends_on:
-      hongru-server:
-        condition: service_healthy
+      - hongru-server
     networks:
       - frontend
 
@@ -59,6 +63,8 @@ services:
       SPRING_PROFILES_ACTIVE: prod
     depends_on:
       hongru-mysql:
+        condition: service_healthy  # 依赖健康状态
+      hongru-redis:
         condition: service_healthy  # 依赖健康状态
     networks:
       - frontend

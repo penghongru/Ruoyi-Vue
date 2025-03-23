@@ -4,8 +4,12 @@
 mkdir -p ./server/{logs,uploadPath}
 sudo chmod 777 -R ./server
 
+
 # 构建镜像
 docker-compose build --no-cache
 
+# 停止运行中的容器
+docker-compose down
+
 # 启动容器
-CURRENT_UID=$(id -u) CURRENT_GID=$(id -g) docker-compose up -d
+docker-compose up -d
