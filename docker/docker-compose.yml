@@ -49,10 +49,6 @@ services:
     build:
       context: .
       dockerfile: hongru-dockerfile
-      args:  # 动态传入宿主机用户 UID/GID
-        - APP_UID=${CURRENT_UID:-1000}
-        - APP_GID=${CURRENT_GID:-1000}
-    user: "${CURRENT_UID:-1000}:${CURRENT_GID:-1000}"  # 容器运行时用户
     container_name: hongru-server
     ports:
       - "8080:8080"
