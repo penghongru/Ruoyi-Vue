@@ -60,8 +60,6 @@ services:
     depends_on:
       hongru-mysql:
         condition: service_healthy  # 依赖健康状态
-      hongru-redis:
-        condition: service_healthy
     networks:
       - frontend
       - backend
@@ -70,4 +68,4 @@ networks:
   frontend:
     driver: bridge
   backend:
-    internal: false  # 禁止外部直接访问
+    internal: true  # 禁止外部直接访问
