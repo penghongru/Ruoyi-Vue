@@ -8,7 +8,7 @@ RUN java -Djarmode=layertools -jar -Dspring.config.location=file:/app/config/ ap
 
 # 运行阶段
 FROM eclipse-temurin:17-jre-alpine
-RUN addgroup -S appuser && adduser -S appuser -G appuser
+RUN addgroup -S www && adduser -S www -G www
 WORKDIR /app
 # 复制配置文件到镜像的 config 目录
 COPY --from=builder /app/config/ /app/config/
@@ -17,5 +17,5 @@ COPY --from=builder /app/dependencies/ ./
 COPY --from=builder /app/spring-boot-loader/ ./
 COPY --from=builder /app/snapshot-dependencies/ ./
 COPY --from=builder /app/application/ ./
-USER appuser
+USER www
 ENTRYPOINT ["java", "org.springframework.boot.loader.JarLauncher"]
