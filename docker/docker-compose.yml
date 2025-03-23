@@ -8,8 +8,8 @@ services:
       - "3306:3306"
     volumes:
       - ./db:/docker-entrypoint-initdb.d
-      - ./mysql/conf:/etc/mysql/conf.d
-      - ./mysql/data:/var/lib/mysql  # 数据持久化
+      - ./conf/mysql.conf/:/etc/mysql/conf.d
+      - ./data/mysql:/var/lib/mysql  # 数据持久化
     environment:
       MYSQL_DATABASE: 'hongru-business'
       MYSQL_ROOT_PASSWORD: jsM8NwTMgGdtStJCHGByPy2uH8eyWbkJ
@@ -27,7 +27,7 @@ services:
     ports:
       - "6379:6379"
     volumes:
-      - ./redis/data:/data
+      - ./data/redis:/data
       - ./conf/redis.conf:/usr/local/etc/redis/redis.conf  # 标准化路径
     command: redis-server /usr/local/etc/redis/redis.conf
     networks:
@@ -54,7 +54,7 @@ services:
     ports:
       - "8080:8080"
     volumes:
-      - ./hongru/logs:/app/logs  # 标准化日志路径
+      - ./server/logs:/app/logs  # 标准化日志路径
     environment:
       SPRING_PROFILES_ACTIVE: prod
     depends_on:
