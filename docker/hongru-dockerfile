@@ -1,21 +1,22 @@
-# 构建阶段
-FROM eclipse-temurin:17-jdk-alpine AS builder
-WORKDIR /app
-COPY ./jar/*.jar app.jar
-# 将外部配置放入 config 目录
-COPY ./jar/application.yml config/application.yml
-RUN java -Djarmode=layertools -jar -Dspring.config.location=file:/app/config/ app.jar extract
-
 # 运行阶段
 FROM eclipse-temurin:17-jre-alpine
-RUN addgroup -S www && adduser -S www -G www
-WORKDIR /app
-# 复制配置文件到镜像的 config 目录
-COPY --from=builder /app/config/ /app/config/
-# 复制应用层
-COPY --from=builder /app/dependencies/ ./
-COPY --from=builder /app/spring-boot-loader/ ./
-COPY --from=builder /app/snapshot-dependencies/ ./
-COPY --from=builder /app/application/ ./
+
+# 新增：通过 ARG 动态获取 UID/GID
+ARG APP_UID=1000
+ARG APP_GID=1000
+
+# 创建固定 UID/GID 的用户和组（避免与宿主机用户冲突）
+RUN addgroup -S -g ${APP_GID} www && \
+    adduser -S -u ${APP_UID} -G www www && \
+    # 提前创建挂载目录并设置权限
+    mkdir -p /app/logs /app/upload && \
+    chown -R www:www /app/logs /app/upload
+
+# 复制文件后再次确认权限（防止构建过程中文件被 root 用户拥有）
+COPY --from=builder --chown=www:www /app/dependencies/ ./
+COPY --from=builder --chown=www:www /app/spring-boot-loader/ ./
+COPY --from=builder --chown=www:www /app/snapshot-dependencies/ ./
+COPY --from=builder --chown=www:www /app/application/ ./
+
 USER www
 ENTRYPOINT ["java", "org.springframework.boot.loader.JarLauncher"]

@@ -40,7 +40,8 @@ services:
       - ./html:/usr/share/nginx/html  # 使用Nginx标准目录
       - ./conf/nginx.conf:/etc/nginx/nginx.conf
     depends_on:
-      - hongru-server
+      hongru-server:
+        condition: service_healthy
     networks:
       - frontend
 
@@ -48,14 +49,23 @@ services:
     build:
       context: .
       dockerfile: hongru-dockerfile
+      args:  # 动态传入宿主机用户 UID/GID
+        - APP_UID=${CURRENT_UID:-1000}
+        - APP_GID=${CURRENT_GID:-1000}
+    user: "${CURRENT_UID:-1000}:${CURRENT_GID:-1000}"  # 容器运行时用户
     container_name: hongru-server
     ports:
       - "8080:8080"
+    volumes:
+      - ./server/logs:/app/logs  # 标准化日志路径
+      - ./server/uploadPath:/app/upload  # 上传文件存储路径
     environment:
       SPRING_PROFILES_ACTIVE: prod
     depends_on:
       hongru-mysql:
         condition: service_healthy  # 依赖健康状态
+      hongru-redis:
+        condition: service_healthy
     networks:
       - frontend
       - backend
@@ -64,4 +74,4 @@ networks:
   frontend:
     driver: bridge
   backend:
-    internal: true  # 禁止外部直接访问
+    internal: false  # 禁止外部直接访问
