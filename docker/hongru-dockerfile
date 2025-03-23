@@ -2,7 +2,8 @@
 FROM eclipse-temurin:17-jdk-alpine AS builder
 WORKDIR /app
 COPY ./jar/*.jar app.jar
-RUN java -Djarmode=layertools -jar app.jar extract
+COPY ./jar/*.yml application.yml
+RUN java -Djarmode=layertools -jar -Dspring.config.location=/app/application.yml app.jar extract
 
 # 运行阶段
 FROM eclipse-temurin:17-jre-alpine

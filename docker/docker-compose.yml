@@ -10,7 +10,7 @@ services:
       - ./mysql/conf:/etc/mysql/conf.d
       - ./mysql/data:/var/lib/mysql  # 数据持久化
     environment:
-      MYSQL_DATABASE: 'ry-vue'
+      MYSQL_DATABASE: 'hongru-business'
       MYSQL_ROOT_PASSWORD_FILE: /run/secrets/mysql_root_password  # 密码安全存储
     secrets:
       - mysql_root_password
