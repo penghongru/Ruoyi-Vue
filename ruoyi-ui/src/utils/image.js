@@ -33,7 +33,11 @@ export function generateImages (flag, printType, data, waste, enterprise, user) 
   printType = '3'
   var uploadInfo = null
   if (flag === '安徽') {
-    uploadInfo = JSON.parse(data.uploadInfo)
+    if (typeof data.uploadInfo === 'string') {
+      uploadInfo = JSON.parse(data.uploadInfo)
+    } else {
+      uploadInfo = data.uploadInfo
+    }
   } else {
     console.log(data)
     if (!data.uploadInfo) {
