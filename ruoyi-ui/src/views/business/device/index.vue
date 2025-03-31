@@ -17,7 +17,7 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="显示名称" prop="displayName">
+      <!-- <el-form-item label="显示名称" prop="displayName">
         <el-input
           v-model="queryParams.displayName"
           clearable
@@ -312,7 +312,7 @@
           type="daterange"
           value-format="yyyy-MM-dd"
         ></el-date-picker>
-      </el-form-item>
+      </el-form-item> -->
       <el-form-item label="状态" prop="status">
         <el-select v-model="queryParams.status" clearable placeholder="请选择状态">
           <el-option
@@ -323,7 +323,7 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="是否测试" prop="isTest">
+      <!-- <el-form-item label="是否测试" prop="isTest">
         <el-select v-model="queryParams.isTest" clearable placeholder="请选择是否测试">
           <el-option
             v-for="dict in dict.type.sys_int_yes_no"
@@ -432,7 +432,7 @@
             :value="dict.value"
           />
         </el-select>
-      </el-form-item>
+      </el-form-item> -->
       <el-form-item>
         <el-button icon="el-icon-search" size="mini" type="primary" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>

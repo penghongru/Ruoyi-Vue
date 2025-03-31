@@ -62,6 +62,12 @@ export default {
       type: Array,
       default: () => ["doc", "xls", "ppt", "txt", "pdf"],
     },
+    obj: {
+      type: Object,
+      default: () => {
+        return {};
+      }
+    },
     // 是否显示提示
     isShowTip: {
       type: Boolean,
@@ -147,6 +153,8 @@ export default {
     // 上传成功回调
     handleUploadSuccess(res, file) {
       if (res.code === 200) {
+        this.obj.name = file.name
+        this.obj.type = file.raw.type
         this.uploadList.push({ name: res.fileName, url: res.fileName });
         this.uploadedSuccessfully();
       } else {

@@ -128,7 +128,7 @@
               size="mini"
               type="text"
               @click="handleUpdate(scope.row)"
-            >修改
+            >修改产品
             </el-button>
           </div>
           <div>
@@ -138,7 +138,7 @@
               size="mini"
               type="text"
               @click="handleDelete(scope.row)"
-            >删除
+            >删除产品
             </el-button>
           </div>
         </template>

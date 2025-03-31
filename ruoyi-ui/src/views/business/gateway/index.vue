@@ -305,7 +305,7 @@
         </template>
       </el-table-column>
       <!-- <el-table-column align="center" label="物联网卡状态" prop="cardStatus"/> -->
-      <el-table-column align="center" class-name="small-padding fixed-width" label="操作">
+      <el-table-column align="center" class-name="small-padding fixed-width" label="操作" width="95">
         <template slot-scope="scope">
           <div>
             <el-button
@@ -314,7 +314,7 @@
               size="mini"
               type="text"
               @click="handleUpdate(scope.row)"
-            >修改
+            >修改网关
             </el-button>
           </div>
           <div>
@@ -324,7 +324,7 @@
               size="mini"
               type="text"
               @click="handleDelete(scope.row)"
-            >删除
+            >删除网关
             </el-button>
           </div>
         </template>
@@ -401,9 +401,9 @@
               <el-input v-model="form.readInterval" placeholder="请输入读取间隔(s)"/>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :span="24">
             <el-form-item label="网关描述" prop="description">
-              <el-input v-model="form.description" placeholder="请输入网关描述"/>
+              <el-input v-model="form.description" type="textarea" placeholder="请输入网关描述"/>
             </el-form-item>
           </el-col>
           <el-col :span="24">

@@ -135,10 +135,10 @@
       <el-table-column align="center" label="编号" prop="id"/>
       <el-table-column align="center" label="硬件编号" prop="code"/>
       <el-table-column align="center" label="硬件名称" prop="name"/>
-      <el-table-column align="center" label="产品编号" prop="productId"/>
-      <el-table-column align="center" label="产品名称" prop="productName"/>
-      <el-table-column align="center" label="厂商编号" prop="factoryId"/>
-      <el-table-column align="center" label="厂商名称" prop="factoryName"/>
+      <el-table-column align="center" label="产品" prop="productId"/>
+      <!-- <el-table-column align="center" label="产品名称" prop="productName"/> -->
+      <el-table-column align="center" label="厂商" prop="factoryId"/>
+      <!-- <el-table-column align="center" label="厂商名称" prop="factoryName"/> -->
       <el-table-column align="center" label="硬件描述" prop="description"/>
       <el-table-column align="center" label="硬件图片" prop="hardwareImg" width="100">
         <template slot-scope="scope">
@@ -169,22 +169,26 @@
       <el-table-column align="center" label="校验方式" prop="checkMethod"/>
       <el-table-column align="center" class-name="small-padding fixed-width" label="操作">
         <template slot-scope="scope">
-          <el-button
-            v-hasPermi="['business:hardware:edit']"
-            icon="el-icon-edit"
-            size="mini"
-            type="text"
-            @click="handleUpdate(scope.row)"
-          >修改
-          </el-button>
-          <el-button
-            v-hasPermi="['business:hardware:remove']"
-            icon="el-icon-delete"
-            size="mini"
-            type="text"
-            @click="handleDelete(scope.row)"
-          >删除
-          </el-button>
+          <div>
+            <el-button
+              v-hasPermi="['business:hardware:edit']"
+              icon="el-icon-edit"
+              size="mini"
+              type="text"
+              @click="handleUpdate(scope.row)"
+            >修改硬件
+            </el-button>
+          </div>
+          <div>
+            <el-button
+              v-hasPermi="['business:hardware:remove']"
+              icon="el-icon-delete"
+              size="mini"
+              type="text"
+              @click="handleDelete(scope.row)"
+            >删除硬件
+            </el-button>
+          </div>
         </template>
       </el-table-column>
     </el-table>
@@ -220,7 +224,7 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="产品" prop="productId">
-              <el-input v-model="form.productId" placeholder="请输入产品编号"/>
+              <ChoiceProduct v-model="form.productId" />
             </el-form-item>
           </el-col>
           <!-- <el-col :span="12">
@@ -367,9 +371,13 @@
 
 <script>
 import {addHardware, delHardware, getHardware, listHardware, updateHardware} from "@/api/business/hardware";
+import { ChoiceProduct } from '@/components/ProductManage'
 
 export default {
   name: "Hardware",
+  components: {
+    ChoiceProduct
+  },
   props: {
     // 数量限制
     singleSelect: {

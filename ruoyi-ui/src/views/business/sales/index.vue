@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small">
+    <el-form class="search-box" v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small">
       <el-form-item label="用户编号" prop="userId">
         <el-input
           v-model="queryParams.userId"
@@ -125,36 +125,31 @@
     />
 
     <!-- 添加或修改销售人员对话框 -->
-    <el-dialog :title="title" :visible.sync="open" append-to-body width="80vw">
-      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
+    <el-drawer :title="title" :visible.sync="open" append-to-body size="580px">
+      <el-form ref="form" :model="form" :rules="rules" label-width="100px" class="p-r-lg m-t">
         <el-row :gutter="20">
-          <el-col :span="6">
+          <el-col :span="24">
             <el-form-item label="用户编号" prop="userId">
               <el-input v-model="form.userId" placeholder="请输入用户编号"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="24">
             <el-form-item label="公众号id" prop="wxPublicId">
               <el-input v-model="form.wxPublicId" placeholder="请输入公众号id"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="24">
             <el-form-item label="居住地址" prop="address">
               <el-input v-model="form.address" placeholder="请输入居住地址"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
-            <el-form-item label="删除标志" prop="delFlag">
-              <el-input v-model="form.delFlag" placeholder="请输入删除标志"/>
-            </el-form-item>
-          </el-col>
         </el-row>
       </el-form>
-      <div slot="footer" class="dialog-footer">
+      <div class="drawer-footer m-t">
         <el-button type="primary" @click="submitForm">确 定</el-button>
-        <el-button @click="cancel">取 消</el-button>
+        <el-button @click="cancel" class="m-r">取 消</el-button>
       </div>
-    </el-dialog>
+    </el-drawer>
   </div>
 </template>
 
