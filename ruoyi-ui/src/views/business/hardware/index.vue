@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small">
+    <el-form class="search-box" v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small">
       <el-form-item label="硬件编号" prop="code">
         <el-input
           v-model="queryParams.code"
@@ -25,30 +25,30 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="产品名称" prop="productName">
+      <!-- <el-form-item label="产品名称" prop="productName">
         <el-input
           v-model="queryParams.productName"
           clearable
           placeholder="请输入产品名称"
           @keyup.enter.native="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="厂商编号" prop="factoryId">
+      </el-form-item> -->
+      <el-form-item label="厂商" prop="factoryId">
         <el-input
           v-model="queryParams.factoryId"
           clearable
-          placeholder="请输入厂商编号"
+          placeholder="请输入厂商"
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="厂商名称" prop="factoryName">
+      <!-- <el-form-item label="厂商名称" prop="factoryName">
         <el-input
           v-model="queryParams.factoryName"
           clearable
           placeholder="请输入厂商名称"
           @keyup.enter.native="handleQuery"
         />
-      </el-form-item>
+      </el-form-item> -->
       <el-form-item label="硬件描述" prop="description">
         <el-input
           v-model="queryParams.description"
@@ -135,10 +135,10 @@
       <el-table-column align="center" label="编号" prop="id"/>
       <el-table-column align="center" label="硬件编号" prop="code"/>
       <el-table-column align="center" label="硬件名称" prop="name"/>
-      <el-table-column align="center" label="产品编号" prop="productId"/>
-      <el-table-column align="center" label="产品名称" prop="productName"/>
-      <el-table-column align="center" label="厂商编号" prop="factoryId"/>
-      <el-table-column align="center" label="厂商名称" prop="factoryName"/>
+      <el-table-column align="center" label="产品" prop="productId"/>
+      <!-- <el-table-column align="center" label="产品名称" prop="productName"/> -->
+      <el-table-column align="center" label="厂商" prop="factoryId"/>
+      <!-- <el-table-column align="center" label="厂商名称" prop="factoryName"/> -->
       <el-table-column align="center" label="硬件描述" prop="description"/>
       <el-table-column align="center" label="硬件图片" prop="hardwareImg" width="100">
         <template slot-scope="scope">
@@ -169,22 +169,26 @@
       <el-table-column align="center" label="校验方式" prop="checkMethod"/>
       <el-table-column align="center" class-name="small-padding fixed-width" label="操作">
         <template slot-scope="scope">
-          <el-button
-            v-hasPermi="['business:hardware:edit']"
-            icon="el-icon-edit"
-            size="mini"
-            type="text"
-            @click="handleUpdate(scope.row)"
-          >修改
-          </el-button>
-          <el-button
-            v-hasPermi="['business:hardware:remove']"
-            icon="el-icon-delete"
-            size="mini"
-            type="text"
-            @click="handleDelete(scope.row)"
-          >删除
-          </el-button>
+          <div>
+            <el-button
+              v-hasPermi="['business:hardware:edit']"
+              icon="el-icon-edit"
+              size="mini"
+              type="text"
+              @click="handleUpdate(scope.row)"
+            >修改硬件
+            </el-button>
+          </div>
+          <div>
+            <el-button
+              v-hasPermi="['business:hardware:remove']"
+              icon="el-icon-delete"
+              size="mini"
+              type="text"
+              @click="handleDelete(scope.row)"
+            >删除硬件
+            </el-button>
+          </div>
         </template>
       </el-table-column>
     </el-table>
@@ -205,167 +209,175 @@
     />
 
     <!-- 添加或修改硬件管理对话框 -->
-    <el-dialog :title="title" :visible.sync="open" append-to-body width="80vw">
-      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
+    <el-drawer :title="title" :visible.sync="open" append-to-body size="860px">
+      <el-form ref="form" :model="form" :rules="rules" label-width="100px" class="p-r-lg">
         <el-row :gutter="20">
-          <el-col :span="6">
+          <el-col :span="12">
             <el-form-item label="硬件编号" prop="code">
               <el-input v-model="form.code" placeholder="请输入硬件编号"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="12">
             <el-form-item label="硬件名称" prop="name">
               <el-input v-model="form.name" placeholder="请输入硬件名称"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
-            <el-form-item label="产品编号" prop="productId">
-              <el-input v-model="form.productId" placeholder="请输入产品编号"/>
+          <el-col :span="12">
+            <el-form-item label="产品" prop="productId">
+              <ChoiceProduct v-model="form.productId" />
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <!-- <el-col :span="12">
             <el-form-item label="产品名称" prop="productName">
               <el-input v-model="form.productName" placeholder="请输入产品名称"/>
             </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="厂商编号" prop="factoryId">
+          </el-col> -->
+          <el-col :span="12">
+            <el-form-item label="厂商" prop="factoryId">
               <el-input v-model="form.factoryId" placeholder="请输入厂商编号"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <!-- <el-col :span="12">
             <el-form-item label="厂商名称" prop="factoryName">
               <el-input v-model="form.factoryName" placeholder="请输入厂商名称"/>
             </el-form-item>
-          </el-col>
-          <el-col :span="6">
+          </el-col> -->
+          <el-col :span="12">
             <el-form-item label="硬件描述" prop="description">
               <el-input v-model="form.description" placeholder="请输入硬件描述"/>
             </el-form-item>
           </el-col>
-          <el-col :span="24">
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
             <el-form-item label="硬件图片" prop="hardwareImg">
               <image-upload v-model="form.hardwareImg"/>
             </el-form-item>
           </el-col>
-          <el-col :span="24">
+          <el-col :span="12">
             <el-form-item label="在线图片" prop="onlineImg">
               <image-upload v-model="form.onlineImg"/>
             </el-form-item>
           </el-col>
-          <el-col :span="24">
+          <el-col :span="12">
             <el-form-item label="离线图片" prop="offlineImg">
               <image-upload v-model="form.offlineImg"/>
             </el-form-item>
           </el-col>
-          <el-col :span="24">
+          <el-col :span="12">
             <el-form-item label="报警图片" prop="alarmImg">
               <image-upload v-model="form.alarmImg"/>
             </el-form-item>
           </el-col>
-          <el-col :span="24">
+          <el-col :span="12">
             <el-form-item label="运行图片" prop="runningImg">
               <image-upload v-model="form.runningImg"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="12">
             <el-form-item label="读取命令" prop="readCommand">
               <el-input v-model="form.readCommand" placeholder="请输入读取命令"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="12">
             <el-form-item label="校验方式" prop="checkMethod">
               <el-input v-model="form.checkMethod" placeholder="请输入校验方式"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <!-- <el-col :span="12">
             <el-form-item label="删除标志" prop="delFlag">
               <el-input v-model="form.delFlag" placeholder="请输入删除标志"/>
             </el-form-item>
-          </el-col>
+          </el-col> -->
         </el-row>
-        <el-divider content-position="center">硬件属性信息</el-divider>
-        <el-row :gutter="10" class="mb8">
-          <el-col :span="1.5">
-            <el-button icon="el-icon-plus" size="mini" type="primary" @click="handleAddBsHardwareProperty">添加
-            </el-button>
-          </el-col>
-          <el-col :span="1.5">
-            <el-button icon="el-icon-delete" size="mini" type="danger" @click="handleDeleteBsHardwareProperty">删除
-            </el-button>
-          </el-col>
-        </el-row>
-        <el-table ref="bsHardwareProperty" :data="bsHardwarePropertyList"
-                  :row-class-name="rowBsHardwarePropertyIndex" @selection-change="handleBsHardwarePropertySelectionChange">
-          <el-table-column align="center" type="selection" width="50"/>
-          <el-table-column align="center" label="序号" prop="index" width="50"/>
-          <el-table-column label="属性编号" prop="code" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.code" placeholder="请输入属性编号"/>
-            </template>
-          </el-table-column>
-          <el-table-column label="属性名称" prop="name" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.name" placeholder="请输入属性名称"/>
-            </template>
-          </el-table-column>
-          <el-table-column label="属性单位" prop="unit" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.unit" placeholder="请输入属性单位"/>
-            </template>
-          </el-table-column>
-          <el-table-column label="指令序号" prop="instructNum" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.instructNum" placeholder="请输入指令序号"/>
-            </template>
-          </el-table-column>
-          <el-table-column label="读取位置" prop="readLocation" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.readLocation" placeholder="请输入读取位置"/>
-            </template>
-          </el-table-column>
-          <el-table-column label="读取长度" prop="readLength" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.readLength" placeholder="请输入读取长度"/>
-            </template>
-          </el-table-column>
-          <el-table-column label="是否小端" prop="isLittleEnd" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.isLittleEnd" placeholder="请输入是否小端"/>
-            </template>
-          </el-table-column>
-          <el-table-column label="数据类型" prop="type" width="150">
-            <template slot-scope="scope">
-              <el-select v-model="scope.row.type" placeholder="请选择数据类型">
-                <el-option
-                  v-for="dict in dict.type.beta_hardware_data_type"
-                  :key="dict.value"
-                  :label="dict.label"
-                  :value="dict.value"
-                ></el-option>
-              </el-select>
-            </template>
-          </el-table-column>
-          <el-table-column label="数据序号" prop="serialNumber" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.serialNumber" placeholder="请输入数据序号"/>
-            </template>
-          </el-table-column>
-        </el-table>
+        <div class="p-l-lg">
+          <el-divider content-position="center">硬件属性信息</el-divider>
+          <el-row :gutter="10" class="mb8">
+            <el-col :span="1.5">
+              <el-button icon="el-icon-plus" size="mini" type="primary" @click="handleAddBsHardwareProperty">添加
+              </el-button>
+            </el-col>
+            <el-col :span="1.5">
+              <el-button icon="el-icon-delete" size="mini" type="danger" @click="handleDeleteBsHardwareProperty">删除
+              </el-button>
+            </el-col>
+          </el-row>
+          <el-table ref="bsHardwareProperty" :data="bsHardwarePropertyList"
+                    :row-class-name="rowBsHardwarePropertyIndex" @selection-change="handleBsHardwarePropertySelectionChange">
+            <el-table-column align="center" type="selection" width="50"/>
+            <el-table-column align="center" label="序号" prop="index" width="50"/>
+            <el-table-column label="属性编号" prop="code" width="150">
+              <template slot-scope="scope">
+                <el-input v-model="scope.row.code" placeholder="请输入属性编号"/>
+              </template>
+            </el-table-column>
+            <el-table-column label="属性名称" prop="name" width="150">
+              <template slot-scope="scope">
+                <el-input v-model="scope.row.name" placeholder="请输入属性名称"/>
+              </template>
+            </el-table-column>
+            <el-table-column label="属性单位" prop="unit" width="150">
+              <template slot-scope="scope">
+                <el-input v-model="scope.row.unit" placeholder="请输入属性单位"/>
+              </template>
+            </el-table-column>
+            <el-table-column label="指令序号" prop="instructNum" width="150">
+              <template slot-scope="scope">
+                <el-input v-model="scope.row.instructNum" placeholder="请输入指令序号"/>
+              </template>
+            </el-table-column>
+            <el-table-column label="读取位置" prop="readLocation" width="150">
+              <template slot-scope="scope">
+                <el-input v-model="scope.row.readLocation" placeholder="请输入读取位置"/>
+              </template>
+            </el-table-column>
+            <el-table-column label="读取长度" prop="readLength" width="150">
+              <template slot-scope="scope">
+                <el-input v-model="scope.row.readLength" placeholder="请输入读取长度"/>
+              </template>
+            </el-table-column>
+            <el-table-column label="是否小端" prop="isLittleEnd" width="150">
+              <template slot-scope="scope">
+                <el-input v-model="scope.row.isLittleEnd" placeholder="请输入是否小端"/>
+              </template>
+            </el-table-column>
+            <el-table-column label="数据类型" prop="type" width="150">
+              <template slot-scope="scope">
+                <el-select v-model="scope.row.type" placeholder="请选择数据类型">
+                  <el-option
+                    v-for="dict in dict.type.beta_hardware_data_type"
+                    :key="dict.value"
+                    :label="dict.label"
+                    :value="dict.value"
+                  ></el-option>
+                </el-select>
+              </template>
+            </el-table-column>
+            <el-table-column label="数据序号" prop="serialNumber" width="150">
+              <template slot-scope="scope">
+                <el-input v-model="scope.row.serialNumber" placeholder="请输入数据序号"/>
+              </template>
+            </el-table-column>
+          </el-table>
+        </div>
       </el-form>
-      <div slot="footer" class="dialog-footer">
+      <div class="drawer-footer m-t p-r">
         <el-button type="primary" @click="submitForm">确 定</el-button>
-        <el-button @click="cancel">取 消</el-button>
+        <el-button @click="cancel" class="m-r">取 消</el-button>
       </div>
-    </el-dialog>
+    </el-drawer>
   </div>
 </template>
 
 <script>
 import {addHardware, delHardware, getHardware, listHardware, updateHardware} from "@/api/business/hardware";
+import { ChoiceProduct } from '@/components/ProductManage'
 
 export default {
   name: "Hardware",
+  components: {
+    ChoiceProduct
+  },
   props: {
     // 数量限制
     singleSelect: {

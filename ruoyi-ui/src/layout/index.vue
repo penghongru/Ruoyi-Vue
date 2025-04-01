@@ -1,11 +1,11 @@
 <template>
   <div :class="classObj" class="app-wrapper" :style="{'--current-color': theme}">
     <div v-if="device==='mobile'&&sidebar.opened" class="drawer-bg" @click="handleClickOutside"/>
-    <sidebar class="sidebar-container"/>
-    <div class="pos-a p-t p-l-xs" style="left: 210px; top: 10px; z-index: 9;">
+    <sidebar class="sidebar-container"  :style="sidebarRouters.length > 0 ? 'width: 200px !important;' : 'width: 55px !important;'" />
+    <div class="pos-a p-t p-l-xs" :style="sidebarRouters.length > 0 ? 'left: 210px;  top: 10px; z-index: 9;' : 'left: 65px;  top: 10px; z-index: 9;'">
       {{ $route.meta.title }}
     </div>
-    <div :class="{hasTagsView:needTagsView}" class="main-container">
+    <div :class="{hasTagsView:needTagsView}" class="main-container" :style="sidebarRouters.length > 0 ? 'margin-left: 200px;' : 'margin-left: 50px; padding-left: 10px;'">
       <div :class="{'fixed-header':fixedHeader}">
         <navbar />
         <!-- <tags-view v-if="needTagsView" /> -->
@@ -22,7 +22,7 @@
 import RightPanel from '@/components/RightPanel'
 import { AppMain, Navbar, Settings, Sidebar, TagsView } from './components'
 import ResizeMixin from './mixin/ResizeHandler'
-import { mapState } from 'vuex'
+import { mapGetters, mapState } from 'vuex'
 import variables from '@/assets/styles/variables.scss'
 // import { listSystem_settle } from '@/api/system/settle'
 
@@ -46,6 +46,7 @@ export default {
       needTagsView: state => state.settings.tagsView,
       fixedHeader: state => state.settings.fixedHeader
     }),
+    ...mapGetters(["sidebarRouters"]),
     classObj() {
       if (this.device !== 'mobile') {
         this.sidebar.opened = true

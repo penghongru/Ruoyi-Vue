@@ -119,24 +119,28 @@
           <image-preview :height="50" :src="scope.row.runningImg" :width="50"/>
         </template>
       </el-table-column>
-      <el-table-column align="center" class-name="small-padding fixed-width" label="操作">
+      <el-table-column align="center" class-name="small-padding fixed-width" label="操作" width="80">
         <template slot-scope="scope">
-          <el-button
-            v-hasPermi="['business:product:edit']"
-            icon="el-icon-edit"
-            size="mini"
-            type="text"
-            @click="handleUpdate(scope.row)"
-          >修改
-          </el-button>
-          <el-button
-            v-hasPermi="['business:product:remove']"
-            icon="el-icon-delete"
-            size="mini"
-            type="text"
-            @click="handleDelete(scope.row)"
-          >删除
-          </el-button>
+          <div>
+            <el-button
+              v-hasPermi="['business:product:edit']"
+              icon="el-icon-edit"
+              size="mini"
+              type="text"
+              @click="handleUpdate(scope.row)"
+            >修改产品
+            </el-button>
+          </div>
+          <div>
+            <el-button
+              v-hasPermi="['business:product:remove']"
+              icon="el-icon-delete"
+              size="mini"
+              type="text"
+              @click="handleDelete(scope.row)"
+            >删除产品
+            </el-button>
+          </div>
         </template>
       </el-table-column>
     </el-table>
@@ -225,62 +229,272 @@
           </el-tab-pane>
           <el-tab-pane label="产品属性">
             <el-button type="primary" @click="addProperty" size="mini" class="pull-right m-r">添加</el-button>
+
+            <el-row :gutter="10" class="w100 d-fr">
+              <el-col :span="12" v-for="(propertie, idx) in form.properties" :key="'propertie-' + idx">
+                <div class="box-dashed p-10 m-t pos-r">
+                  <el-button 
+                    class="pos-a"
+                    style="right: -10px; top: -10px; z-index: 9;"
+                    icon="el-icon-delete"
+                    size="mini"
+                    circle
+                    @click="removeItemByKey('properties', idx)">
+                  </el-button>
+
+                  <el-input v-model="form.properties[idx].code" placeholder="请输入属性编号" size="mini">
+                    <template slot="prepend">属性编号</template>
+                  </el-input>
+                  <el-input v-model="form.properties[idx].name" placeholder="请输入属性名称" size="mini" class="m-t">
+                    <template slot="prepend">属性名称</template>
+                  </el-input>
+                  <el-input v-model="form.properties[idx].unit" placeholder="请输入属性单位" size="mini" class="m-t">
+                    <template slot="prepend">属性单位</template>
+                  </el-input>
+                  <el-input v-model="form.properties[idx].min" placeholder="请输入值下限" size="mini" class="m-t">
+                    <template slot="prepend">值下限</template>
+                  </el-input>
+                  <el-input v-model="form.properties[idx].max" placeholder="请输入值上限" size="mini" class="m-t">
+                    <template slot="prepend">值上限</template>
+                  </el-input>
+                  <el-input v-model="form.properties[idx].icon" placeholder="请输入属性图标" size="mini" class="m-t">
+                    <template slot="prepend">属性图标</template>
+                  </el-input>
+                  <el-input v-model="form.properties[idx].gro" placeholder="请输入属性分组" size="mini" class="m-t">
+                    <template slot="prepend">属性分组</template>
+                  </el-input>
+                  <el-input v-model="form.properties[idx].type" placeholder="请输入属性类型" size="mini" class="m-t">
+                    <template slot="prepend">属性类型</template>
+                  </el-input>
+                  <el-row :gutter="10">
+                    <el-col :span="12">
+                      <div class="m-t el-input el-input--mini el-input-group el-input-group--prepend">
+                        <div class="el-input-group__prepend">是否累加值</div>
+                        <div class="el-input__inner">
+                          <el-switch v-model="form.properties[idx].isAccumulate" active-value="1" inactive-value="0"> 
+                            <template slot="active">是</template>
+                            <template slot="inactive">否</template>
+                          </el-switch>
+                        </div>
+                      </div>
+                    </el-col>
+                    <el-col :span="12">
+                      <div class="m-t el-input el-input--mini el-input-group el-input-group--prepend">
+                        <div class="el-input-group__prepend">是否显示</div>
+                        <div class="el-input__inner">
+                          <el-switch v-model="form.properties[idx].isShow" active-value="1" inactive-value="0">
+                          </el-switch> 
+                        </div>
+                      </div>
+                    </el-col>
+                    <el-col :span="12">
+                      <div class="m-t el-input el-input--mini el-input-group el-input-group--prepend">
+                        <div class="el-input-group__prepend">是否图表</div>
+                        <div class="el-input__inner">
+                          <el-switch v-model="form.properties[idx].isChart" active-value="1" inactive-value="0"> 
+                            <template slot="active">是</template>
+                            <template slot="inactive">否</template>
+                          </el-switch>
+                        </div>
+                      </div>
+                    </el-col>
+                    <el-col :span="12">
+                      <div class="m-t el-input el-input--mini el-input-group el-input-group--prepend">
+                        <div class="el-input-group__prepend">是否设置值</div>
+                        <div class="el-input__inner">
+                          <el-switch v-model="form.properties[idx].isSetter" active-value="1" inactive-value="0">
+                            <template slot="active">是</template>
+                            <template slot="inactive">否</template>
+                          </el-switch> 
+                        </div>
+                      </div>
+                    </el-col>
+                    <el-col :span="12">
+                      <div class="m-t el-input el-input--mini el-input-group el-input-group--prepend">
+                        <div class="el-input-group__prepend">是否组态显示</div>
+                        <div class="el-input__inner">
+                          <el-switch v-model="form.properties[idx].isGroup" active-value="1" inactive-value="0"> 
+                            <template slot="active">是</template>
+                            <template slot="inactive">否</template>
+                          </el-switch>
+                        </div>
+                      </div>
+                    </el-col>
+                    <el-col :span="12">
+                      <div class="m-t el-input el-input--mini el-input-group el-input-group--prepend">
+                        <div class="el-input-group__prepend">是否报警</div>
+                        <div class="el-input__inner">
+                          <el-switch v-model="form.properties[idx].isAlarm" active-value="1" inactive-value="0">
+                            <template slot="active">是</template>
+                            <template slot="inactive">否</template>
+                          </el-switch> 
+                        </div>
+                      </div>
+                    </el-col>
+                    <el-col :span="24">
+                      <div class="m-t el-input el-input--mini el-input-group el-input-group--prepend">
+                        <div class="el-input-group__prepend">报警标识</div>
+                        <div class="el-input__inner">
+                          <el-radio-group v-model="form.properties[idx].errorFlag" size="mini">
+                            <el-radio-button label="无"></el-radio-button>
+                            <el-radio-button label="1级"></el-radio-button>
+                            <el-radio-button label="2级"></el-radio-button>
+                            <el-radio-button label="3级"></el-radio-button>
+                          </el-radio-group>
+                        </div>
+                      </div>
+                    </el-col>
+                    <el-col :span="24">
+                      <el-input v-model="form.properties[idx].alarm1" placeholder="请输入1级报警值" size="mini" class="m-t">
+                        <template slot="prepend">1级报警值</template>
+                      </el-input>
+                    </el-col>
+                    <el-col :span="24">
+                      <el-input v-model="form.properties[idx].alarm2" placeholder="请输入2级报警值" size="mini" class="m-t">
+                        <template slot="prepend">2级报警值</template>
+                      </el-input>
+                    </el-col>
+                    <el-col :span="24">
+                      <el-input v-model="form.properties[idx].alarm3" placeholder="请输入3级报警值" size="mini" class="m-t">
+                        <template slot="prepend">3级报警值</template>
+                      </el-input>
+                    </el-col>
+                  </el-row>
+                </div>
+              </el-col>
+            </el-row>
+          </el-tab-pane>
+          <el-tab-pane label="设备型号">
+            <el-button type="primary" @click="addProperty" size="mini" class="pull-right m-r">添加</el-button>
             <el-table :data="form.properties" size="mini">
               <el-table-column align="center" label="#" width="50">
                 <template slot-scope="scope">
                   {{ scope.$index + 1 }}
                 </template>
               </el-table-column>
-              <el-table-column align="center" label="属性编号">
+              <el-table-column align="center" label="设备型号">
                 <template slot-scope="scope">
-                  <el-input v-model="scope.row.code" />
+                  <el-input v-model="scope.row.code" placeholder="请输入设备型号" size="mini">
+                  </el-input>
                 </template>
               </el-table-column>
-              <el-table-column align="center" label="属性名称">
+              <el-table-column align="center" label="型号名称">
                 <template slot-scope="scope">
-                  <el-input v-model="scope.row.name" />
+                  <el-input v-model="scope.row.name" placeholder="请输入型号名称" size="mini">
+                  </el-input>
                 </template>
               </el-table-column>
-              <el-table-column align="center" label="属性单位">
+              <el-table-column align="center" label="型号描述">
                 <template slot-scope="scope">
-                  <el-input v-model="scope.row.unit" />
+                  <el-input v-model="scope.row.description" placeholder="请输入型号描述" size="mini">
+                  </el-input>
                 </template>
               </el-table-column>
-              <el-table-column align="center" label="值下限">
+              <el-table-column align="center" label="型号类型">
                 <template slot-scope="scope">
-                  <el-input v-model="scope.row.min" />
+                  <el-input v-model="scope.row.type" placeholder="请输入型号类型" size="mini">
+                  </el-input>
                 </template>
               </el-table-column>
-              <el-table-column align="center" label="值上限">
+              <el-table-column align="center" label="操作" width="90">
                 <template slot-scope="scope">
-                  <el-input v-model="scope.row.max" />
+                  <el-button 
+                    icon="el-icon-delete"
+                    size="mini"
+                    type="text"
+                    @click="removeItemByKey('properties', scope.$index)">
+                    删除
+                  </el-button>
                 </template>
               </el-table-column>
-              <el-table-column align="center" label="属性图标">
+            </el-table>
+          </el-tab-pane>
+          <el-tab-pane label="产品配件">
+            <el-button type="primary" @click="addFits" size="mini" class="pull-right m-r">添加</el-button>
+            <el-table :data="form.fits" size="mini">
+              <el-table-column align="center" label="#" width="50">
                 <template slot-scope="scope">
-                  <el-input v-model="scope.row.icon" />
+                  {{ scope.$index + 1 }}
                 </template>
               </el-table-column>
-              <el-table-column align="center" label="属性分组">
+              <el-table-column align="center" label="配件编号">
                 <template slot-scope="scope">
-                  <el-input v-model="scope.row.gro" />
+                  <el-input v-model="scope.row.code" placeholder="请输入配件编号" size="mini">
+                  </el-input>
                 </template>
               </el-table-column>
-              <el-table-column align="center" label="属性类型">
+              <el-table-column align="center" label="配件名称">
                 <template slot-scope="scope">
-                  <el-input v-model="scope.row.type" />
+                  <el-input v-model="scope.row.name" placeholder="请输入配件名称" size="mini">
+                  </el-input>
                 </template>
               </el-table-column>
-              <el-table-column align="center" label="是否累加值">
+              <el-table-column align="center" label="配件价格">
                 <template slot-scope="scope">
-                  <el-switch v-model="scope.row.isAccumulate" active-value="1" inactive-value="0">
-                  </el-switch>
+                  <el-input v-model="scope.row.price" placeholder="请输入配件价格" size="mini">
+                  </el-input>
                 </template>
               </el-table-column>
-              <el-table-column align="center" label="是否显示">
+              <el-table-column align="center" label="操作" width="90">
                 <template slot-scope="scope">
-                  <el-switch v-model="scope.row.isShow" active-value="1" inactive-value="0">
-                  </el-switch>
+                  <el-button 
+                    icon="el-icon-delete"
+                    size="mini"
+                    type="text"
+                    @click="removeItemByKey('fits', scope.$index)">
+                    删除
+                  </el-button>
+                </template>
+              </el-table-column>
+            </el-table>
+          </el-tab-pane>
+          <el-tab-pane label="产品报警">
+            <el-button type="primary" @click="addAlarms" size="mini" class="pull-right m-r">添加</el-button>
+            <el-table :data="form.alarms" size="mini">
+              <el-table-column align="center" label="#" width="50">
+                <template slot-scope="scope">
+                  {{ scope.$index + 1 }}
+                </template>
+              </el-table-column>
+              <el-table-column align="center" label="报警编号">
+                <template slot-scope="scope">
+                  <el-input v-model="scope.row.code" placeholder="请输入报警编号" size="mini">
+                  </el-input>
+                </template>
+              </el-table-column>
+              <el-table-column align="center" label="报警名称">
+                <template slot-scope="scope">
+                  <el-input v-model="scope.row.name" placeholder="请输入报警名称" size="mini">
+                  </el-input>
+                </template>
+              </el-table-column>
+              <el-table-column align="center" label="1级报警值">
+                <template slot-scope="scope">
+                  <el-input v-model="scope.row.alarm1" placeholder="请输入1级报警值" size="mini">
+                  </el-input>
+                </template>
+              </el-table-column>
+              <el-table-column align="center" label="2级报警值">
+                <template slot-scope="scope">
+                  <el-input v-model="scope.row.alarm2" placeholder="请输入2级报警值" size="mini">
+                  </el-input>
+                </template>
+              </el-table-column>
+              <el-table-column align="center" label="3级报警值">
+                <template slot-scope="scope">
+                  <el-input v-model="scope.row.alarm3" placeholder="请输入3级报警值" size="mini">
+                  </el-input>
+                </template>
+              </el-table-column>
+              <el-table-column align="center" label="操作" width="90">
+                <template slot-scope="scope">
+                  <el-button 
+                    icon="el-icon-delete"
+                    size="mini"
+                    type="text"
+                    @click="removeItemByKey('alarms', scope.$index)">
+                    删除
+                  </el-button>
                 </template>
               </el-table-column>
             </el-table>
@@ -357,6 +571,10 @@ export default {
     this.getList();
   },
   methods: {
+    removeItemByKey (key, idx) {
+      this.form[key].splice(idx, 1)
+    },
+
     /** 查询产品列表 */
     getList() {
       this.loading = true;
@@ -374,7 +592,21 @@ export default {
     addProperty () {
       this.form.properties.push({
         code: null,
+        name: null,
         isShow: '1'
+      })
+    },
+    addFits () {
+      this.form.fits.push({
+        code: null,
+        name: null,
+        price: null,
+      })
+    },
+    addAlarms () {
+      this.form.alarms.push({
+        code: null,
+        name: null,
       })
     },
     // 表单重置

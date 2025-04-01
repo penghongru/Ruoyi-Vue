@@ -29,6 +29,7 @@ import { constantRoutes } from "@/router"
 export default {
   data () {
     return {
+      init: true,
       miniLogo: null,
       // 顶部栏初始数
       visibleNumber: 15,
@@ -95,10 +96,19 @@ export default {
           activePath = "index";
         }
       }
-      var routes = this.activeRoutes(activePath);
-      if (routes.length === 0) {
-        activePath = this.currentIndex || this.defaultRouter()
-        this.activeRoutes(activePath);
+      // var routes = this.activeRoutes(activePath);
+      // console.log(activePath)
+      if (this.init) {
+        // console.log(routes)
+        // activePath = this.currentIndex || this.defaultRouter()
+        if (activePath.substr(0, 2) === '//') {
+          activePath = activePath.substr(1)
+          this.activeRoutes('');
+        } else {
+          this.activeRoutes(activePath);
+          this.activeRoutes('/' + activePath);
+        }
+        this.init = false
       }
       return activePath;
     },
@@ -142,6 +152,7 @@ export default {
       } else if (key.indexOf("/redirect") !== -1) {
         // /redirect 路径内部打开
         this.$router.push({ path: key.replace("/redirect", "") });
+        this.activeRoutes('');
       } else {
         // 显示左侧联动菜单
         this.activeRoutes(key);
@@ -149,6 +160,10 @@ export default {
     },
     // 当前激活的路由
     activeRoutes (key) {
+      if (key === '') {
+        this.$store.commit("SET_SIDEBAR_ROUTERS", []);
+        return [];
+      }
       var routes = [];
       if (this.childrenMenus && this.childrenMenus.length > 0) {
         this.childrenMenus.map((item) => {
@@ -159,6 +174,9 @@ export default {
       }
       if (routes.length > 0) {
         this.$store.commit("SET_SIDEBAR_ROUTERS", routes);
+        if (!this.init) {
+          this.$router.push({ path: routes[0].path.replace("//", "/") });
+        }
       }
       return routes;
     },

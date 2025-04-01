@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small">
+    <el-form class="search-box" v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small">
       <el-form-item label="文件名称" prop="name">
         <el-input
           v-model="queryParams.name"
@@ -84,29 +84,38 @@
     <el-table v-loading="loading" :data="knowledgeList" @selection-change="handleSelectionChange"
               @row-click="onRowClick">
       <el-table-column align="center" type="selection" width="55"/>
-      <el-table-column align="center" label="编号" prop="id"/>
-      <el-table-column align="center" label="文件名称" prop="name"/>
-      <el-table-column align="center" label="文件类型" prop="type"/>
-      <el-table-column align="center" label="文件路径" prop="filePath"/>
-      <el-table-column align="center" label="描述" prop="description"/>
-      <el-table-column align="center" class-name="small-padding fixed-width" label="操作">
+      <el-table-column align="center" label="编号" width="85" prop="id"/>
+      <el-table-column align="center" label="文件类型" width="170" prop="type"/>
+      <el-table-column align="center" label="文件名称" prop="filePath">
         <template slot-scope="scope">
-          <el-button
-            v-hasPermi="['business:knowledge:edit']"
-            icon="el-icon-edit"
-            size="mini"
-            type="text"
-            @click="handleUpdate(scope.row)"
-          >修改
-          </el-button>
-          <el-button
-            v-hasPermi="['business:knowledge:remove']"
-            icon="el-icon-delete"
-            size="mini"
-            type="text"
-            @click="handleDelete(scope.row)"
-          >删除
-          </el-button>
+          <el-link :href="`${baseUrl}${scope.row.filePath}`" :underline="false" target="_blank">
+            <span class="el-icon-document"> {{ scope.row.name }} </span>
+          </el-link>
+        </template>
+      </el-table-column>
+      <el-table-column align="center" label="描述" prop="description"/>
+      <el-table-column align="center" class-name="small-padding fixed-width" label="操作" width="95">
+        <template slot-scope="scope">
+          <div>
+            <el-button
+              v-hasPermi="['business:knowledge:edit']"
+              icon="el-icon-edit"
+              size="mini"
+              type="text"
+              @click="handleUpdate(scope.row)"
+            >修改文件
+            </el-button>
+          </div>
+          <div>
+            <el-button
+              v-hasPermi="['business:knowledge:remove']"
+              icon="el-icon-delete"
+              size="mini"
+              type="text"
+              @click="handleDelete(scope.row)"
+            >删除文件
+            </el-button>
+          </div>
         </template>
       </el-table-column>
     </el-table>
@@ -127,41 +136,36 @@
     />
 
     <!-- 添加或修改知识库对话框 -->
-    <el-dialog :title="title" :visible.sync="open" append-to-body width="80vw">
-      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
+    <el-drawer :title="title" :visible.sync="open" append-to-body size="580px">
+      <el-form ref="form" :model="form" :rules="rules" label-width="100px" class="p-r-lg m-t">
         <el-row :gutter="20">
-          <el-col :span="6">
+          <el-col :span="24">
             <el-form-item label="文件名称" prop="name">
               <el-input v-model="form.name" placeholder="请输入文件名称"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="24">
             <el-form-item label="文件类型" prop="type">
               <el-input v-model="form.type" placeholder="请输入文件类型"/>
             </el-form-item>
           </el-col>
           <el-col :span="24">
             <el-form-item label="文件路径" prop="filePath">
-              <file-upload v-model="form.filePath"/>
+              <file-upload :obj="form" v-model="form.filePath" :limit="1" />
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="24">
             <el-form-item label="描述" prop="description">
-              <el-input v-model="form.description" placeholder="请输入描述"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="删除标志" prop="delFlag">
-              <el-input v-model="form.delFlag" placeholder="请输入删除标志"/>
+              <el-input v-model="form.description" type="textarea" placeholder="请输入描述"/>
             </el-form-item>
           </el-col>
         </el-row>
       </el-form>
-      <div slot="footer" class="dialog-footer">
+      <div class="drawer-footer m-t">
         <el-button type="primary" @click="submitForm">确 定</el-button>
-        <el-button @click="cancel">取 消</el-button>
+        <el-button @click="cancel" class="m-r">取 消</el-button>
       </div>
-    </el-dialog>
+    </el-drawer>
   </div>
 </template>
 
@@ -183,6 +187,7 @@ export default {
   },
   data() {
     return {
+      baseUrl: process.env.VUE_APP_BASE_API,
       selection: [],
       // 遮罩层
       loading: true,

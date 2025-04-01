@@ -449,7 +449,7 @@ h4, .h4, h5, .h5, h6, .h6 { margin-top: 5px !important; margin-bottom: 5px !impo
   margin-bottom: 5px;
 }
 .search-box .el-form-item {
-  width: 170px;
+  width: 200px;
   margin-bottom: 5px !important;
   display: inline-grid !important;
 }
@@ -462,7 +462,7 @@ h4, .h4, h5, .h5, h6, .h6 { margin-top: 5px !important; margin-bottom: 5px !impo
 .search-box .el-form-item .el-input__inner {
   padding: 0 8px !important;
 }
-.search-box .el-form-item .el-form-item__content {
+.search-box .el-form-item .el-form-item__content, .search-box .el-form-item .el-date-editor, .search-box .el-form-item .el-select {
   width: 100% !important;
 }
 .search-box .el-form-item .el-form-item__content button {
@@ -520,6 +520,9 @@ h4, .h4, h5, .h5, h6, .h6 { margin-top: 5px !important; margin-bottom: 5px !impo
 .form-box .el-input-number .el-input-number__increase, .form-drawer .el-input-number .el-input-number__increase {
   margin-top: 2px !important;
   line-height: 14px !important;
+}
+.el-radio .el-radio__label {
+  margin-left: 2px;
 }
 
 .el-tabs__nav-wrap::after {

@@ -1,10 +1,12 @@
 <template>
   <div class="login">
-    <div class="pos-a" style="top: 0; left: 0;">
-      22
+    <div class="pos-r">
+      <div class="pos-a" style="top: -100px; left: 0; font-size: 20px;">
+        <img src="@/assets/images/logo-z.png" style="width: 80px; margin-right: 10px; vertical-align: middle;" />
+        物联网管理平台
+      </div>
+      <img src="@/assets/images/login-banner.png" style="width: 650px; margin-right: 50px;" />
     </div>
-
-    <img src="@/assets/images/login-banner.png" style="width: 650px; margin-right: 50px;" />
     <el-card shadow="never" style="border-radius: 12px;background-color: rgba(255,255,255,0.9)">
       <div style="padding: 10px; font-size: 25px;">
         欢迎登陆系统

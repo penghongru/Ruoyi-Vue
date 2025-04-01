@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <el-form v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small">
+    <el-form class="search-box" v-show="showSearch" ref="queryForm" :inline="true" :model="queryParams" label-width="68px" size="small">
       <el-form-item label="设备编号" prop="code">
         <el-input
           v-model="queryParams.code"
@@ -17,7 +17,7 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="显示名称" prop="displayName">
+      <!-- <el-form-item label="显示名称" prop="displayName">
         <el-input
           v-model="queryParams.displayName"
           clearable
@@ -312,7 +312,7 @@
           type="daterange"
           value-format="yyyy-MM-dd"
         ></el-date-picker>
-      </el-form-item>
+      </el-form-item> -->
       <el-form-item label="状态" prop="status">
         <el-select v-model="queryParams.status" clearable placeholder="请选择状态">
           <el-option
@@ -323,7 +323,7 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="是否测试" prop="isTest">
+      <!-- <el-form-item label="是否测试" prop="isTest">
         <el-select v-model="queryParams.isTest" clearable placeholder="请选择是否测试">
           <el-option
             v-for="dict in dict.type.sys_int_yes_no"
@@ -432,7 +432,7 @@
             :value="dict.value"
           />
         </el-select>
-      </el-form-item>
+      </el-form-item> -->
       <el-form-item>
         <el-button icon="el-icon-search" size="mini" type="primary" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -496,7 +496,7 @@
       <el-table-column align="center" label="设备名称" prop="name"/>
       <el-table-column align="center" label="显示名称" prop="displayName"/>
       <el-table-column align="center" label="铭牌型号" prop="nameplate"/>
-      <el-table-column align="center" label="总公司名称" prop="rootCompanyName"/>
+      <!-- <el-table-column align="center" label="总公司名称" prop="rootCompanyName"/>
       <el-table-column align="center" label="设备型号" prop="model"/>
       <el-table-column align="center" label="硬件编号" prop="hardwareId"/>
       <el-table-column align="center" label="硬件名称" prop="hardwareName"/>
@@ -557,7 +557,7 @@
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.salesDate, '{y}-{m}-{d}') }}</span>
         </template>
-      </el-table-column>
+      </el-table-column> -->
       <el-table-column align="center" label="状态" prop="status">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.beta_device_status" :value="scope.row.status"/>
@@ -583,7 +583,7 @@
           <dict-tag :options="dict.type.sys_int_yes_no" :value="scope.row.isFix"/>
         </template>
       </el-table-column>
-      <el-table-column align="center" label="是否显示压力露点" prop="isPressurePoint">
+      <!-- <el-table-column align="center" label="是否显示压力露点" prop="isPressurePoint">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.sys_int_yes_no" :value="scope.row.isPressurePoint"/>
         </template>
@@ -617,7 +617,7 @@
         <template slot-scope="scope">
           <dict-tag :options="dict.type.sys_int_yes_no" :value="scope.row.isDryerFlow"/>
         </template>
-      </el-table-column>
+      </el-table-column> -->
       <el-table-column align="center" class-name="small-padding fixed-width" label="操作">
         <template slot-scope="scope">
           <el-button
@@ -656,70 +656,70 @@
     />
 
     <!-- 添加或修改设备管理对话框 -->
-    <el-dialog :title="title" :visible.sync="open" append-to-body width="80vw">
-      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
+    <el-drawer :title="title" :visible.sync="open" append-to-body size="960px">
+      <el-form ref="form" :model="form" :rules="rules" label-width="100px" class="p-r-lg">
         <el-row :gutter="20">
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="设备编号" prop="code">
               <el-input v-model="form.code" placeholder="请输入设备编号"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="设备名称" prop="name">
               <el-input v-model="form.name" placeholder="请输入设备名称"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="显示名称" prop="displayName">
               <el-input v-model="form.displayName" placeholder="请输入显示名称"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="铭牌型号" prop="nameplate">
               <el-input v-model="form.nameplate" placeholder="请输入铭牌型号"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="总公司名称" prop="rootCompanyName">
               <el-input v-model="form.rootCompanyName" placeholder="请输入总公司名称"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="设备型号" prop="model">
               <el-input v-model="form.model" placeholder="请输入设备型号"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="硬件编号" prop="hardwareId">
               <el-input v-model="form.hardwareId" placeholder="请输入硬件编号"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="硬件名称" prop="hardwareName">
               <el-input v-model="form.hardwareName" placeholder="请输入硬件名称"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="网关编号" prop="gatewayId">
               <el-input v-model="form.gatewayId" placeholder="请输入网关编号"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="网关名称" prop="gatewayName">
               <el-input v-model="form.gatewayName" placeholder="请输入网关名称"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="客户编号" prop="customerId">
               <el-input v-model="form.customerId" placeholder="请输入客户编号"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="客户名称" prop="customerName">
               <el-input v-model="form.customerName" placeholder="请输入客户名称"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="行业" prop="industry">
               <el-select v-model="form.industry" placeholder="请选择行业">
                 <el-option
@@ -731,47 +731,47 @@
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="代理商编号" prop="agentId">
               <el-input v-model="form.agentId" placeholder="请输入代理商编号"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="代理商名称" prop="agentName">
               <el-input v-model="form.agentName" placeholder="请输入代理商名称"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="项目编号" prop="projectId">
               <el-input v-model="form.projectId" placeholder="请输入项目编号"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="项目名称" prop="projectName">
               <el-input v-model="form.projectName" placeholder="请输入项目名称"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="负责人名称" prop="chargerName">
               <el-input v-model="form.chargerName" placeholder="请输入负责人名称"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="负责人电话" prop="chargerPhone">
               <el-input v-model="form.chargerPhone" placeholder="请输入负责人电话"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="设备描述" prop="description">
               <el-input v-model="form.description" placeholder="请输入设备描述"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="485编号" prop="cmdCode">
               <el-input v-model="form.cmdCode" placeholder="请输入485编号"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="更换日期" prop="replaceDate">
               <el-date-picker v-model="form.replaceDate"
                               clearable
@@ -781,17 +781,17 @@
               </el-date-picker>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="更换单位" prop="replaceCompany">
               <el-input v-model="form.replaceCompany" placeholder="请输入更换单位"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="更换人" prop="replacerName">
               <el-input v-model="form.replacerName" placeholder="请输入更换人"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="更换人电话" prop="replacerPhone">
               <el-input v-model="form.replacerPhone" placeholder="请输入更换人电话"/>
             </el-form-item>
@@ -801,47 +801,47 @@
               <image-upload v-model="form.deviceImg"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="额定流量" prop="rateFlow">
               <el-input v-model="form.rateFlow" placeholder="请输入额定流量"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="省市区" prop="areaData">
               <el-input v-model="form.areaData" placeholder="请输入省市区"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="坐标" prop="coordinate">
               <el-input v-model="form.coordinate" placeholder="请输入坐标"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="详细地址" prop="detailAddress">
               <el-input v-model="form.detailAddress" placeholder="请输入详细地址"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="销售员编号" prop="salesId">
               <el-input v-model="form.salesId" placeholder="请输入销售员编号"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="销售员名称" prop="salesName">
               <el-input v-model="form.salesName" placeholder="请输入销售员名称"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="销售员电话" prop="salesPhone">
               <el-input v-model="form.salesPhone" placeholder="请输入销售员电话"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="销售订单编号" prop="salesOrderCode">
               <el-input v-model="form.salesOrderCode" placeholder="请输入销售订单编号"/>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="销售类型" prop="salesType">
               <el-radio-group v-model="form.salesType">
                 <el-radio
@@ -853,7 +853,7 @@
               </el-radio-group>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="读取日期" prop="readDate">
               <el-date-picker v-model="form.readDate"
                               clearable
@@ -863,7 +863,7 @@
               </el-date-picker>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="激活日期" prop="activeDate">
               <el-date-picker v-model="form.activeDate"
                               clearable
@@ -873,7 +873,7 @@
               </el-date-picker>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="销售日期" prop="salesDate">
               <el-date-picker v-model="form.salesDate"
                               clearable
@@ -883,7 +883,7 @@
               </el-date-picker>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="状态" prop="status">
               <el-select v-model="form.status" placeholder="请选择状态">
                 <el-option
@@ -895,7 +895,7 @@
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="是否测试" prop="isTest">
               <el-radio-group v-model="form.isTest">
                 <el-radio
@@ -907,7 +907,7 @@
               </el-radio-group>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="是否报警" prop="isAlarm">
               <el-radio-group v-model="form.isAlarm">
                 <el-radio
@@ -919,7 +919,7 @@
               </el-radio-group>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="是否保养中" prop="isMaintain">
               <el-radio-group v-model="form.isMaintain">
                 <el-radio
@@ -931,7 +931,7 @@
               </el-radio-group>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="是否维修中" prop="isFix">
               <el-radio-group v-model="form.isFix">
                 <el-radio
@@ -943,7 +943,7 @@
               </el-radio-group>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="是否显示压力露点" prop="isPressurePoint">
               <el-radio-group v-model="form.isPressurePoint">
                 <el-radio
@@ -955,7 +955,7 @@
               </el-radio-group>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="是否显示压差" prop="isPressureDiff">
               <el-radio-group v-model="form.isPressureDiff">
                 <el-radio
@@ -967,7 +967,7 @@
               </el-radio-group>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="是否显示再生气耗" prop="isGasRegenerate">
               <el-radio-group v-model="form.isGasRegenerate">
                 <el-radio
@@ -979,7 +979,7 @@
               </el-radio-group>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="是否总耗统计" prop="isTotalPowerCost">
               <el-radio-group v-model="form.isTotalPowerCost">
                 <el-radio
@@ -991,7 +991,7 @@
               </el-radio-group>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="是否总流量统计" prop="isTotalFlow">
               <el-radio-group v-model="form.isTotalFlow">
                 <el-radio
@@ -1003,7 +1003,7 @@
               </el-radio-group>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="是否空压机电耗统计" prop="isAirPowerCost">
               <el-radio-group v-model="form.isAirPowerCost">
                 <el-radio
@@ -1015,7 +1015,7 @@
               </el-radio-group>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="8">
             <el-form-item label="是否干燥机电耗统计" prop="isDryerFlow">
               <el-radio-group v-model="form.isDryerFlow">
                 <el-radio
@@ -1027,18 +1027,18 @@
               </el-radio-group>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <!-- <el-col :span="8">
             <el-form-item label="删除标志" prop="delFlag">
               <el-input v-model="form.delFlag" placeholder="请输入删除标志"/>
             </el-form-item>
-          </el-col>
+          </el-col> -->
         </el-row>
       </el-form>
-      <div slot="footer" class="dialog-footer">
+      <div class="drawer-footer m-t p-r">
         <el-button type="primary" @click="submitForm">确 定</el-button>
-        <el-button @click="cancel">取 消</el-button>
+        <el-button @click="cancel" class="m-r">取 消</el-button>
       </div>
-    </el-dialog>
+    </el-drawer>
   </div>
 </template>
 
